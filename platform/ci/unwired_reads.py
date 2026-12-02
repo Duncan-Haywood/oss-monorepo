@@ -14,7 +14,8 @@ So `unwired_reads.json` records, per item, the paths it touched under `strace`
 (opened, probed or listed), cut to their first two levels: `docs/reports`,
 `ventures/<slug>`, `portfolio/ledger`, a root file's name, `ventures/*` for an
 item that listed `ventures/` itself, and `*` for one that listed the root or
-ran `git` (which sees every tracked path). `needed()` then keeps an item when
+touched this repository's `.git` (git on it sees every tracked path; git in a
+fixture repository under /tmp does not count, since 2026-12-02). `needed()` then keeps an item when
 any changed path falls inside what it read.
 
 It fails open, toward running more:
@@ -35,6 +36,9 @@ narrow; `main` pushes that change code still run everything.
 
     python3 platform/ci/unwired_reads.py trace     # regenerate (needs strace; ~10 min)
     python3 platform/ci/unwired_reads.py show docs/reports/x.md prompts/runs/y.yaml
+    python3 platform/ci/unwired_reads.py stale     # items the map no longer covers
+
+Re-trace when `stale` lists many: each listed item runs on every pull request.
 """
 import argparse
 import datetime
@@ -125,27 +129,134 @@ def selector(changed, data=None, root=ROOT):
     return needed
 
 
+def pool_names():
+    """The result name of every item the unwired pool runs, in no set order."""
+    import main_health
+    import unwired_checks
+    work = [(unwired_checks.run_node_suite, p) for p in unwired_checks.unwired_node_suites()]
+    work += [(unwired_checks.run_suite, p) for p in unwired_checks.unwired_tests()]
+    work += [(unwired_checks.run_suite, p) for p in unwired_checks.unwired_portfolio_tests()]
+    work += [(main_health.run, p) for p in unwired_checks.unwired()]
+    work += [(main_health.run, p[0] if isinstance(p, tuple) else p) for p in unwired_checks.unwired_extra()]
+    return sorted({unwired_checks.item_name(runner, p) for runner, p in work})
+
+
+def staleness(names, data=None, root=ROOT):
+    """(missing, changed): the names among `names` the map has no entry for, and
+    those whose source file no longer matches its traced sha256. Both always
+    run, so a map that has drifted skips little: on 2026-12-02, six days after
+    the last trace, 97 of 344 items were one or the other and a change with no
+    code in it still ran a median 92% of the work
+    (docs/history/ci-perf-2026-12-02-unwired-reads-retrace.md)."""
+    data = load() if data is None else data
+    items = (data or {}).get("items") or {}
+    missing = sorted(n for n in names if n not in items)
+    changed = sorted(n for n in names if n in items
+                     and sha(Path(root) / items[n].get("path", "")) != items[n].get("sha256"))
+    return missing, changed
+
+
 # ---- regenerating the map -------------------------------------------------
 
-_CALL = re.compile(r'^\d+\s+(\w+)\((?:(?:AT_FDCWD|\d+), )?"([^"]*)"(.*)$')
+_CALL = re.compile(r'^\d+\s+(\w+)\((AT_FDCWD, |\d+, )?"([^"]*)"(.*)$')
+_LINE = re.compile(r"^(\d+)\s+(.*)$")
+_RESUMED = re.compile(r"^<\.\.\. (\w+) resumed>(.*)$")
+_RET = re.compile(r"\)\s+= (-?\d+)")  # strace pads short calls: `chdir("/x")    = 0`
+STRACE_SET = "trace=%file,%process,fchdir,close,dup,dup2,dup3,fcntl"
+_FD_CALLS = ("close", "dup", "dup2", "dup3", "fcntl")
+_FIRST_ARG = re.compile(r"^\w+\(([^,)\s]*)")
 
 
-def reads_from_trace(lines, bases, root=ROOT):
-    """The map keys for one item's strace output (`-f -e trace=%file,execve`).
-    Relative paths are resolved against each of `bases` (the item's working
-    directory, the repo root, platform/ci): a child that changed directory
-    makes one of them wrong, and keeping all of them only ever adds keys."""
+def reads_from_trace(lines, bases, root=ROOT, start_cwd=None):
+    """The map keys for one item's strace output (`-f -e STRACE_SET`).
+
+    Without `start_cwd` (traces taken before 2026-12-02, which had no process
+    events): a relative path is resolved against each of `bases` (the item's
+    working directory, the repo root, platform/ci), since a child that changed
+    directory makes one of them wrong, and any `git` that ran counts as
+    reading everything.
+
+    With `start_cwd` (the traced process's working directory), each process's
+    directory is followed through `chdir`, `fork`/`clone` (a CLONE_FS child
+    shares its parent's) and `fchdir`, and each process's open descriptors
+    through `open*`, `dup*`, `fcntl(F_DUPFD)` and `close` (a CLONE_FILES child
+    shares its parent's table), so a relative path resolves against its own
+    process's directory or the descriptor it names (`shutil.rmtree` walks a
+    fixture's `.git` as `openat(3, ".git")`). A path whose directory or
+    descriptor is unknown still resolves against every base. `git` no longer counts as everything by itself: git on this
+    repository opens its `.git` (to find the repository, then the index), and
+    `area` maps any `.git` path to `*`, so only git in a fixture repository
+    under a temporary directory stops counting. Before 2026-12-02 that rule put
+    101 of 344 items (192 s of 420 s serial) at `*`, among them
+    test_concurrency_tax (9,255 git runs, none on this repository)."""
     out = set()
-    for line in lines:
-        m = _CALL.match(line)
+    tracking = start_cwd is not None
+    cwd = {}        # pid -> one-element list, shared by CLONE_FS processes
+    fds = {}        # pid -> {fd: path or None}, shared by CLONE_FILES processes
+    pending = {}    # pid -> text of an <unfinished ...> call
+    first = True
+    for raw in lines:
+        raw = raw.rstrip("\n")
+        lm = _LINE.match(raw)
+        if not lm:
+            continue
+        pid, body = lm.groups()
+        if first and tracking:
+            cwd[pid] = [str(start_cwd)]
+        first = False
+        unfinished = body.endswith("<unfinished ...>")
+        if unfinished:
+            # Its path counts now (a call killed mid-way never resumes); what it
+            # did to the directory waits for the result on its resumed line.
+            body = pending[pid] = body[:-len("<unfinished ...>")].rstrip()
+        rm = _RESUMED.match(body)
+        if rm:
+            body = pending.pop(pid, rm.group(1) + "(") + rm.group(2)
+        call = body.split("(", 1)[0]
+        ret = None if unfinished else _RET.search(body)
+        ok = ret is not None and not ret.group(1).startswith("-")
+        here = cwd.get(pid, [None])[0]
+        table = fds.setdefault(pid, {})
+        if tracking and call in _FD_CALLS:
+            src = _FIRST_ARG.match(body).group(1)
+            if call == "close":
+                table.pop(src, None)
+            elif ok:  # dup, dup2, dup3, fcntl(F_DUPFD...) return the copy
+                if call != "fcntl" or "F_DUPFD" in body:
+                    table[ret.group(1)] = table.get(src)
+            continue
+        if tracking and call in ("clone", "clone3", "fork", "vfork"):
+            if ok and ret.group(1) != "0":
+                child = ret.group(1)
+                if child not in cwd:  # a child that already moved keeps its own
+                    cwd[child] = cwd.get(pid, [None]) if "CLONE_FS" in body else [here]
+                if child not in fds:
+                    fds[child] = table if "CLONE_FILES" in body else dict(table)
+            continue
+        if tracking and call == "fchdir":
+            if ok:
+                cwd.setdefault(pid, [None])[0] = table.get(_FIRST_ARG.match(body).group(1))
+            continue
+        m = _CALL.match(f"{pid} {body}")
         if not m:
             continue
-        call, p, rest = m.groups()
-        if call == "execve" and p.rsplit("/", 1)[-1] == "git":
+        call, dirfd, p, rest = m.groups()
+        if call == "execve" and p.rsplit("/", 1)[-1] == "git" and not tracking:
             out.add("*")
             continue
+        dirfd = (dirfd or "").strip(", ")
+        start = here if dirfd in ("", "AT_FDCWD") else table.get(dirfd)
+        if p.startswith("/"):
+            cands = [p]
+        elif tracking and start:
+            cands = [os.path.normpath(os.path.join(start, p))]
+        else:
+            cands = [os.path.normpath(os.path.join(b, p)) for b in bases]
+        if tracking and call == "chdir" and ok:
+            cwd.setdefault(pid, [None])[0] = cands[0] if len(cands) == 1 else None
+        if tracking and call in ("open", "openat", "openat2", "creat") and ok:
+            table[ret.group(1)] = cands[0] if len(cands) == 1 else None
         listing = "O_DIRECTORY" in rest
-        cands = [p] if p.startswith("/") else [os.path.normpath(os.path.join(b, p)) for b in bases]
         for c in cands:
             key = area(c, listing, root)
             if key:
@@ -172,7 +283,7 @@ def trace(out_path=READS_FILE, jobs=4):
                 count[0] += 1
                 f = tmp / f"{count[0]}.trace"
                 seen.setdefault(tag[0], (tag[1], []))[1].append((f, k.get("cwd")))
-            argv = ["strace", "-f", "-qq", "-e", "trace=%file,execve", "-o", str(f), *argv]
+            argv = ["strace", "-f", "-qq", "-e", STRACE_SET, "-o", str(f), *argv]
         return real(argv, *a, **k)
 
     def wrap(fn, namer):
@@ -200,7 +311,7 @@ def trace(out_path=READS_FILE, jobs=4):
             bases = {str(ROOT), str(HERE), str(Path(cwd).resolve()) if cwd else str(ROOT)}
             try:
                 with open(f, errors="replace") as fh:
-                    reads |= reads_from_trace(fh, bases)
+                    reads |= reads_from_trace(fh, bases, start_cwd=Path(cwd).resolve() if cwd else Path.cwd())
             except OSError:
                 reads.add("*")
             f.unlink(missing_ok=True)
@@ -228,6 +339,7 @@ def main(argv=None):
     t.add_argument("--jobs", type=int, default=4)
     s = sub.add_parser("show", help="which items a change of these paths would run")
     s.add_argument("paths", nargs="+")
+    sub.add_parser("stale", help="items missing from the map or changed since the trace")
     args = ap.parse_args(argv)
     if args.cmd == "trace":
         data = trace(jobs=args.jobs)
@@ -235,13 +347,27 @@ def main(argv=None):
         print(f"{len(data['items'])} items traced at {data['commit']}, {always} read everything; "
               f"{len(data['red'])} red during the trace: {' '.join(data['red']) or 'none'}")
         return 0
+    if args.cmd == "stale":
+        names = pool_names()
+        missing, changed = staleness(names)
+        data = load() or {}
+        print(f"{len(missing) + len(changed)} of {len(names)} items run on every pull request "
+              f"because the map (traced {data.get('taken')}) does not cover them: "
+              f"{len(missing)} added since, {len(changed)} edited since")
+        for label, group in (("added", missing), ("edited", changed)):
+            for n in group:
+                print(f"  {label}: {n}")
+        return 0
     needed = selector(args.paths)
     data = load() or {"items": {}}
     if needed is None:
         print("everything runs (a code path changed, or no map)")
         return 0
-    run = [n for n in data["items"] if needed(n)]
-    print(f"{len(run)} of {len(data['items'])} mapped items run:")
+    # Every item the pool runs, not just the mapped ones: an unmapped item always
+    # runs, and counting only the map hid 49 of them on 2026-12-02.
+    names = pool_names()
+    run = [n for n in names if needed(n)]
+    print(f"{len(run)} of {len(names)} items run ({len(data['items'])} in the map):")
     for n in run:
         print(f"  {n}")
     return 0
