@@ -7,20 +7,22 @@
   "input_sha256": "20453bb101005f0b2b7a2bbd00593c1743d9646a6ac22be06239cc431a0993d8",
   "follow_up_inputs": [],
   "model": "claude-opus-5-5",
-  "models_seen": [],
-  "started": null,
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T23:56:18Z",
   "ended": "2026-12-02T00:09:38Z",
-  "wall_minutes": null,
-  "tokens_in": null,
-  "tokens_out": null,
-  "cost_usd": null,
-  "tool_calls": null,
-  "task": "bet #3 front door: débours sur une facture électronique (French search page), measured; INV-076 built-in check",
+  "wall_minutes": 24.55,
+  "tokens_in": 11553825,
+  "tokens_out": 50382,
+  "cost_usd": 4.6224,
+  "tool_calls": 89,
+  "task": "bet #3 front door: d\u00e9bours sur une facture \u00e9lectronique (French search page), measured; INV-076 built-in check",
   "projects": [
     "einvoice-preflight",
     "einvoice-pro"
   ],
-  "pr": null,
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21219",
   "repo": "Duncan-Haywood/oss-monorepo",
   "commits": [],
   "lines_added": null,
@@ -49,7 +51,7 @@
     {
       "file": "ventures/einvoice-preflight/debours-facture-electronique.html",
       "why": "earlier French pages quote BOFiP; no outside host was reachable, so CGI art. 267 II-2 is summarised and the page says it is a summary, not a quotation",
-      "did": "marked summary and pointed readers to Légifrance; test asserts the marker",
+      "did": "marked summary and pointed readers to L\u00e9gifrance; test asserts the marker",
       "result": "page ships without an unverifiable quotation"
     },
     {
@@ -60,10 +62,83 @@
     }
   ],
   "writeups": [
-    "docs/posts/2026-11-29-cross-border-e-invoice-rejections-explained.md (extended: 'Update, 2026-12-02: disbursements (débours) and category O')"
+    "docs/posts/2026-11-29-cross-border-e-invoice-rejections-explained.md (extended: 'Update, 2026-12-02: disbursements (d\u00e9bours) and category O')"
   ],
   "goal": "$10k MRR via bet #3 (E-invoice fix-and-explain): French search traffic to the free checker, front door to the paid accountant plan",
-  "notes": "Local verification: python3 platform/ci/run_venture_tests.py einvoice-preflight einvoice-pro -> 2 suites run, 0 failed (einvoice-preflight 3378 tests, einvoice-pro 3206 tests), site page checks, typecheck and unwired checks ok. Official rules run with slimdom 4.3.5 + fontoxpath 3.34.0 installed. risk_review.py: nothing blocked; one 'address' hit on france-e-invoice-mandate.html is an existing sentence about delivery addresses, no personal data. Bench: O beside S rejected (BR-O-11/12/02), E + Débours (with or without VATEX-EU-79-C) passes, S 20% and Z pass, amount added to due without a line fails BR-CO-16, O-only invoice passes only without VAT numbers.",
+  "notes": "Local verification: python3 platform/ci/run_venture_tests.py einvoice-preflight einvoice-pro -> 2 suites run, 0 failed (einvoice-preflight 3378 tests, einvoice-pro 3206 tests), site page checks, typecheck and unwired checks ok. Official rules run with slimdom 4.3.5 + fontoxpath 3.34.0 installed. risk_review.py: nothing blocked; one 'address' hit on france-e-invoice-mandate.html is an existing sentence about delivery addresses, no personal data. Bench: O beside S rejected (BR-O-11/12/02), E + D\u00e9bours (with or without VATEX-EU-79-C) passes, S 20% and Z pass, amount added to due without a line fails BR-CO-16, O-only invoice passes only without VAT numbers.",
   "corrections": [],
-  "redteam": null
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "602c9959-ca34-564f-a279-640829055353",
+    "transcripts": 1,
+    "first": "2026-12-01T23:56:18Z",
+    "last": "2026-12-02T00:20:51Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 83,
+        "input": 159,
+        "output": 50382,
+        "thinking": 8678,
+        "cache_read": 11386567,
+        "cache_write_5m": 0,
+        "cache_write_1h": 167099,
+        "api_equivalent_usd": 4.6224,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 83,
+      "input": 159,
+      "output": 50382,
+      "thinking": 8678,
+      "cache_read": 11386567,
+      "cache_write_5m": 0,
+      "cache_write_1h": 167099,
+      "api_equivalent_usd": 4.6224,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.986,
+    "tool_calls": 89,
+    "tools": {
+      "Bash": 87,
+      "Write": 2
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 24.55,
+      "active_minutes": 24.55,
+      "model_minutes": 8.91,
+      "tool_minutes": 15.64,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "bench + page + rule check in two editions, by analogy with the steuerfrei PR",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 129.8,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
 }
