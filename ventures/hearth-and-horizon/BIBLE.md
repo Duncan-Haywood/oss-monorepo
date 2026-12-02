@@ -419,6 +419,8 @@ before writing the first scene.
 
 **Hearth & Horizon**
 
+- **Six small rinses** *(Drafting, 2026-12-02.)* (proposed 2026-12-02): on an invented settlement of 412 people on Arcadia Planitia, Mars, in 2141, the agronomist floods the first bed of washed regolith with its whole water share to wash out the perchlorate (about half a percent by mass, near what the Phoenix lander measured in 2008), and the soil still holds 390 mg/kg against a medical officer's 6 mg/kg rule (99.9% out). Model: batch rinses, 0.25 L of water held per kg of drained soil, perchlorate fully dissolved and not adsorbed; remaining fraction per rinse 0.25/(0.25 + W). The same 3.6 L/kg as one flood leaves 1/15.4 (390 mg/kg); as six rinses of 0.6 L/kg leaves 0.294^6 (3.88 mg/kg); five leave 13.2. Eight beds of 875 kg (7 t, 42 kg of perchlorate); the water steward's reasonable no is to 25.2 t at once (over the settlement's 1%-of-reserve rule on 1,100 t); the fix borrows 4.2 t a rinse through a perchlorate-reducing bioreactor and the still, 3 sols a rinse, 18 sols in all; the flooded bed needs four more rinses (2.92 mg/kg), 6.0 L/kg in all, two-thirds more than the rinses alone. The idea comes from an 81-year-old former laundress (three small basins, not one tub). Honesty beats: the bacteria breathe the perchlorate's oxygen themselves (27 kg of O in 42 kg, none to keep); the reference dose (0.7 micrograms per kg body weight a day, US National Research Council 2005) and the iodide-uptake mechanism are real, the bed and leaf limits are the settlement's own and invented; not medical advice. 'perchlorate', 'rinse', 'leach' and 'lettuce' are unused in `overlap.mjs`.
+
 **For Other Minds**
 
 **Little Lamps** (check each feast day against the General Roman Calendar and
