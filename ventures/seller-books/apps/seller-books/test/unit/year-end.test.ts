@@ -169,7 +169,7 @@ describe("expense list", () => {
       "2026-03-01",
       "'=HYPERLINK(evil)",
       "shipping_postage",
-      "27a",
+      "27b",
       "4.50",
       "eBay",
       "Poly mailers",

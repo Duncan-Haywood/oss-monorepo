@@ -309,6 +309,29 @@ line amounts, a three-decimal VAT amount) or compare the header line total
 with the lines; the official rules catch all three, so the page's button
 always turns them on.
 
+## Update, 2026-12-01: discounts and charges on the whole invoice
+
+A discount on the whole invoice is its own record in an e-invoice (BG-20,
+with a reason or reason code, a VAT category and rate), and three totals must
+already include it. A German page,
+[Rabatt in der E-Rechnung](https://duncan-haywood.github.io/oss-monorepo/einvoice-preflight/e-rechnung-rabatt.html),
+measures fourteen ways of writing a 20 euro discount, in UBL and CII
+(`rabatt-bench.mjs`):
+
+- **Refused by the official rules:** no reason and no code (`BR-33`,
+  `BR-CO-21`), a word in the code field (`BR-CL-19`), no VAT category
+  (`BR-32`), a missing allowance total (`BR-CO-11`), a net total or VAT
+  breakdown not reduced by the discount (`BR-CO-13`, `BR-S-08`), the wrong VAT
+  rate (`BR-S-08`), and a discount line with a negative price (`BR-27`).
+- **Passes:** code `95` without text, a discount line with quantity -1, and
+  a percentage that does not match the amount (15 % of 200 with an amount of
+  20). No official rule recomputes the percentage; the checker does
+  (`INV-051`).
+- **Fixed along the way:** the checker read the reason code, base and
+  percentage only from UBL files, so in CII it called a code-only discount
+  "no reason" and missed the wrong percentage. Both syntaxes now give the same
+  result in every row.
+
 ## Update, 2026-12-01: small invoices up to 250 euro (§ 33 UStDV)
 
 German invoices whose gross total is at most 250 euro (Kleinbetragsrechnungen,
