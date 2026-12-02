@@ -31,8 +31,8 @@
   "outcome": "partial",
   "errors": [
     {
-      "what": "adversarial-gate red on PR #21241: the verdict job's sparse checkout (PR #21211) omits platform/security/locks/pyyaml.txt",
-      "fix": "PR #21267 by another run; I waited for it rather than duplicate, then merged main in"
+      "what": "adversarial-gate red on every PR since PR #21211: the verdict job's sparse checkout omits platform/security/locks/pyyaml.txt",
+      "fix": "PR #21267 has the fix, but the gate runs main's workflow (pull_request_target), so the fix fails the same gate. The ruleset has no bypass actors, so I sent the owner a notification 2026-12-02 ~04:45 UTC. PR #21241 stays open, green apart from this gate."
     }
   ],
   "integrity_issues": [],
@@ -40,6 +40,10 @@
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "The claim succeeded as port-terms--2, but another run was already porting the same fix under the slug reland-21145 (PR #21212). Neither claim caught the other because the slugs differed, and the duplicate only showed up as a merge conflict after CI went green. The port claim could also check open PRs that touch the paid edition's drifted files."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "A required gate that judges every PR, its own fix included, with main's copy has no recovery path when that copy breaks. #21211 changed the gate's checkout without the gate's own job running it first, and nothing merged after 03:26 UTC. A gate-workflow change could run the new verdict job on the PR before it merges, or the ruleset could carry one documented owner bypass for this case."
     }
   ],
   "deviations": [
@@ -52,7 +56,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "The security queue had nothing to take (13 claimed), and the ideas inbox was empty. --bets listed the einvoice-preflight edition port as free, ungated work. I ported terms.mjs and three test files from the free edition, and run_venture_tests einvoice-pro passed 3,209 tests with 0 failed. edition_drift now reports 0 files. At merge time main already had the same port (PR #21212, re-land of #21145). I merged main in and kept only what main lacked: the 11 two-slice bank-code test cases in bic.test.mjs. node --test on bic, period and terms: 50 pass after the merge.",
+  "notes": "The security queue had nothing to take (13 claimed), and the ideas inbox was empty. --bets listed the einvoice-preflight edition port as free, ungated work. I ported terms.mjs and three test files from the free edition, and run_venture_tests einvoice-pro passed 3,209 tests with 0 failed. edition_drift now reports 0 files. At merge time main already had the same port (PR #21212, re-land of #21145). I merged main in and kept only what main lacked: the 11 two-slice bank-code test cases in bic.test.mjs. node --test on bic, period and terms: 50 pass after the merge. I could not merge: blocked on PR #21267 landing (owner action needed).",
   "corrections": [],
   "redteam": null,
   "usage": {
