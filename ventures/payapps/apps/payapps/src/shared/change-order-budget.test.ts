@@ -4,6 +4,7 @@ import {
   changeOrderBudgetTotal,
   planBudgetMoves,
   splitDelta,
+  typedBudgetChange,
 } from "./change-order-budget";
 import {
   computeEstimate,
@@ -227,5 +228,67 @@ describe("a revised takeoff's change order moves the budget a re-won bid would h
         }
       });
     }
+  });
+});
+
+describe("typedBudgetChange (a hand-typed change order's budget box and its cost types)", () => {
+  it("reads the budget box alone, blank as none", () => {
+    expect(typedBudgetChange("")).toEqual({ ok: true, budgetCents: null, budgetSplit: null });
+    expect(typedBudgetChange("1,250.50")).toEqual({
+      ok: true,
+      budgetCents: 125050,
+      budgetSplit: null,
+    });
+    expect(typedBudgetChange("-300")).toEqual({ ok: true, budgetCents: -30000, budgetSplit: null });
+    expect(typedBudgetChange("abc").ok).toBe(false);
+  });
+
+  it("takes the types' sum when the budget box is blank, leaving blank and $0 types out", () => {
+    expect(
+      typedBudgetChange("", { labor: "400", material: "$600.25", equipment: " ", other: "0" }),
+    ).toEqual({ ok: true, budgetCents: 100025, budgetSplit: { labor: 40000, material: 60025 } });
+  });
+
+  it("accepts types that match the budget box to the cent, refuses ones that do not", () => {
+    expect(typedBudgetChange("1000", { labor: "400", subcontract: "600" })).toEqual({
+      ok: true,
+      budgetCents: 100000,
+      budgetSplit: { labor: 40000, subcontract: 60000 },
+    });
+    const off = typedBudgetChange("1000", { labor: "400", subcontract: "600.01" });
+    expect(off).toEqual({
+      ok: false,
+      error:
+        "The cost types add up to +$1,000.01, not the cost budget change of +$1,000.00: fix one, or clear the budget box to use their sum",
+    });
+  });
+
+  it("names the type it cannot read, and refuses types adding to $0", () => {
+    const bad = typedBudgetChange("", { equipment: "ten" });
+    expect(bad.ok).toBe(false);
+    expect(!bad.ok && bad.error).toMatch(/equipment budget change/);
+    expect(typedBudgetChange("", { labor: "100", material: "-100" }).ok).toBe(false);
+  });
+
+  it("a deduct split by type takes each type off, and approval moves the split line type by type", () => {
+    const t = typedBudgetChange("-500", { labor: "-200", material: "-300" });
+    expect(t).toEqual({
+      ok: true,
+      budgetCents: -50000,
+      budgetSplit: { labor: -20000, material: -30000 },
+    });
+    if (!t.ok) throw new Error("unreachable");
+    const plan = planBudgetMoves(
+      [{ sovLineId: "a", budgetCents: t.budgetCents, budgetSplit: t.budgetSplit }],
+      [{ sovLineId: "a", budgetCents: 300000, split: { labor: 100000, material: 200000 } }],
+    );
+    expect(plan.moves).toEqual([
+      {
+        sovLineId: "a",
+        beforeCents: 300000,
+        afterCents: 250000,
+        split: { labor: 80000, material: 170000 },
+      },
+    ]);
   });
 });
