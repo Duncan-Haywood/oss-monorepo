@@ -28,7 +28,7 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     "pushed an unformatted test; CI `payapps (lint...)` failed on biome format; fixed with `npx biome format --write` in a second commit"
   ],
@@ -37,6 +37,10 @@
     {
       "file": "prompts/redteam.py",
       "issue": "campaign --target on src/shared/legal.ts (0.6 s suite) seeded 0 mutants and still appended an empty campaign to the record; `targets --probe` could say a file has no mutable lines before you commit to it."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "since PR #21211 the adversarial-gate verdict job sparse-checks-out only .github and platform/ci, then installs from platform/security/locks/pyyaml.txt: every PR red, main frozen since 2026-12-02 03:26 UTC; fixes #21267/#21288/#21293/#21303 cannot pass main's copy. Owner notified to admin-merge #21267."
     }
   ],
   "deviations": [
@@ -55,7 +59,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Targets chosen from bet #1 (payapps), files changed on main in the last 3 days plus the shared billing package. Billing subscription-events: 8/8 caught. No real defects found.",
+  "notes": "Targets chosen from bet #1 (payapps), files changed on main in the last 3 days plus the shared billing package. Billing subscription-events: 8/8 caught. No real defects found. PR left open, unmerged: blocked by the main-wide adversarial-gate break, not by this change; it should go green on a re-run once #21267 lands.",
   "corrections": [],
   "redteam": {
     "campaigns": [
