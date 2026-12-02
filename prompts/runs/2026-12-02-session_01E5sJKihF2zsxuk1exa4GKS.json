@@ -26,7 +26,7 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 9,
@@ -35,6 +35,10 @@
     {
       "what": "Started a bash command with a stray `cat > file` and no stdin, so it hung and went to the background; stopped it with TaskStop and re-ran the edit",
       "cost_minutes": 2
+    },
+    {
+      "what": "Required adversarial-gate red, not from this diff: since PR #21211 its verdict job's sparse checkout omits platform/security/locks/pyyaml.txt, and the gate runs main's copy, so main has been frozen since 03:26 UTC. Fix PRs #21267/#21288/#21293 are blocked the same way; owner notified to admin-merge #21267.",
+      "cost_minutes": 10
     }
   ],
   "integrity_issues": [],
@@ -60,7 +64,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Catch rate 17/24 (71%) before, 24/24 after (rerun). Guard added: 9 vitest cases across job-cost-qbo, follow-up-email and insurance-requirements tests; no new platform/ci check (see deviations).",
+  "notes": "Catch rate 17/24 (71%) before, 24/24 after (rerun). Guard added: 9 vitest cases across job-cost-qbo, follow-up-email and insurance-requirements tests; no new platform/ci check (see deviations). Merge blocked by the main-wide adversarial-gate break; PR stays open and lands once #21267 merges and main is merged in.",
   "corrections": [],
   "redteam": {
     "campaigns": [
