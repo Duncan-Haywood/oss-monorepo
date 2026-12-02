@@ -480,6 +480,13 @@ export function validateIncident(
   }
   if (r.closedOn !== null && isInstant(r.discoveredAt) && r.closedOn < r.discoveredAt.slice(0, 10))
     errors.push("Closed is before discovered.");
+  // A closed incident drops off the report-overdue warning, so a mistyped year must not close it
+  // early. The UTC date 14 hours on is "today" in every time zone (UTC+14 is the furthest ahead).
+  if (
+    r.closedOn !== null &&
+    r.closedOn > new Date(now.getTime() + 14 * HOUR_MS).toISOString().slice(0, 10)
+  )
+    errors.push("Closed is in the future: check the date.");
   if (r.timeline.length > MAX_TIMELINE_ENTRIES)
     errors.push(`A timeline holds at most ${MAX_TIMELINE_ENTRIES} entries.`);
   if (r.timeline.some((e) => !isInstant(e.at)))

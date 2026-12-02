@@ -73,6 +73,12 @@ class MutateTextTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             qm.mutate_text("a\na\n", "a", "b", None)
         assert qm.mutate_text("a\na\n", "a", "b", 2) == ("a\nb\n", 2)
+        try:
+            qm.mutate_text("a\nx\na\n", "a", "b", None)
+        except ValueError as e:
+            assert "--occurrence 1: line 1, --occurrence 2: line 3" in str(e)
+        else:
+            raise AssertionError("ambiguous --old should raise")
 
     def test_missing(self):
         with self.assertRaises(ValueError):

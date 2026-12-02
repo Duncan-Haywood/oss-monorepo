@@ -30,6 +30,8 @@ type Coverage = {
   withEvidence: number;
   withoutEvidence: { id: string }[];
   percentWithEvidence: number | null;
+  objectivesWithoutEvidence: { id: string; objectiveIds: string[] }[];
+  objectivesMetWithoutEvidence: number;
 };
 const coverage = async (t: Tenant, level: 1 | 2) =>
   (
@@ -131,5 +133,66 @@ describe("evidence coverage on the score", () => {
     await upload(other, "AC.L2-3.1.1");
     const c = await coverage(t, 2);
     expect(c.withoutEvidence.map((m) => m.id)).toEqual(["AC.L2-3.1.1"]);
+  });
+
+  it("lists objectives marked met that only other objectives' files back", async () => {
+    const t = await setupTenant();
+    const res = await api(path(t, "/controls/AC.L2-3.1.1"), {
+      method: "PATCH",
+      as: t.userId,
+      json: {
+        status: "implemented",
+        objectiveResults: { "3.1.1[a]": "met", "3.1.1[b]": "met", "3.1.1[c]": "not_met" },
+      },
+    });
+    expect(res.status, await res.clone().text()).toBe(200);
+    const fileId = await upload(t, "AC.L2-3.1.1");
+    // Untagged, the file backs the whole requirement.
+    expect((await coverage(t, 2)).objectivesWithoutEvidence).toEqual([]);
+
+    const tag = (controlId: string, evidenceId: string, objectiveIds: string[]) =>
+      api(path(t, `/controls/${controlId}/evidence/${evidenceId}/objectives`), {
+        method: "PUT",
+        as: t.userId,
+        json: { objectiveIds },
+      });
+    expect((await tag("AC.L2-3.1.1", fileId, ["3.1.1[a]"])).status).toBe(200);
+    let c = await coverage(t, 2);
+    expect(c.withoutEvidence).toEqual([]);
+    expect(c.objectivesWithoutEvidence).toEqual([
+      { id: "AC.L2-3.1.1", nistId: "3.1.1", objectiveIds: ["3.1.1[b]"] },
+    ]);
+    expect(c.objectivesMetWithoutEvidence).toBe(1);
+
+    // A file uploaded elsewhere and linked here, tagged on the link, closes the gap.
+    const other = await upload(t, "AC.L2-3.1.2");
+    const link = await api(path(t, "/controls/AC.L2-3.1.1/evidence-links"), {
+      method: "POST",
+      as: t.userId,
+      json: { evidenceId: other },
+    });
+    expect(link.status, await link.clone().text()).toBeLessThan(300);
+    // Untagged, the link backs the whole requirement.
+    expect((await coverage(t, 2)).objectivesWithoutEvidence).toEqual([]);
+    expect((await tag("AC.L2-3.1.1", other, ["3.1.1[b]"])).status).toBe(200);
+    expect((await coverage(t, 2)).objectivesWithoutEvidence).toEqual([]);
+    expect((await tag("AC.L2-3.1.1", other, ["3.1.1[c]"])).status).toBe(200);
+    c = await coverage(t, 2);
+    expect(c.objectivesWithoutEvidence.map((r) => r.objectiveIds)).toEqual([["3.1.1[b]"]]);
+
+    // A kept artifact (hash only, never tagged) backs every objective.
+    const kept = await api(path(t, "/evidence/kept"), {
+      method: "POST",
+      as: t.userId,
+      json: {
+        fileName: "accounts.xlsx",
+        sizeBytes: 10,
+        sha256: "b".repeat(64),
+        controlId: "AC.L2-3.1.1",
+        keptAt: "File server",
+      },
+    });
+    expect(kept.status, await kept.clone().text()).toBe(201);
+    expect((await coverage(t, 2)).objectivesWithoutEvidence).toEqual([]);
   });
 });

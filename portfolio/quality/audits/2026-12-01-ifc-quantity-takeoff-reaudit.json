@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-01",
+  "subject": "ventures/ifc-quantity-takeoff",
+  "stratum": "flagship",
+  "seed": "reaudit-2026-12-01-b5fc",
+  "drawn_by": "reaudit",
+  "auditor": "agent session (Claude), see run record",
+  "status": "audited",
+  "professional": "a senior quantity surveyor / cost estimator who prices from BIM models (CostX or Solibri ITO user); first checks: units other than metres, openings and recesses deducted, steel by length and mass, sloped members",
+  "prior_audit": "portfolio/quality/audits/2026-11-28-ifc-quantity-takeoff-reaudit.json",
+  "prior_defects": [
+    {"index": 0, "severity": "low", "basis": "marked", "status": "closed",
+     "what": "revolved areas and CSG primitives had no box (Uniformat basis 'geometry not read')",
+     "evidence": "audit-ft.ifc: the 90-degree revolved ring and the IfcRightCircularCylinder both read 'frame member with no slab or roof found over it', a basis from geometry; geom.test.mjs 're-audit 2026-11-28' checks the boxes"},
+    {"index": 1, "severity": "low", "basis": "open", "status": "open",
+     "what": "very large modules",
+     "evidence": "wc -l: geom.mjs 3,278 (3,227 on 2026-11-28), qto.mjs 2,001; still growing"}
+  ],
+  "scores": {"correctness": 3, "completeness": 3, "verification": 3, "craft": 3, "claims": 3, "fitness": 3, "domain": 3},
+  "evidence": {
+    "correctness": "Seven outputs recomputed by hand on a new auditor-written model in feet, square feet, cubic feet and degrees (eval/audit-2026-12-01/audit-ft.ifc, committed): slab 100/99 ft3 with a partial recess, oblique extrusion 8 ft3, CHS 1.49226 ft3 and 331.71 kg, quarter ring by Pappus 2.35619 ft3 with the angle in degrees, CSG cylinder 4 pi ft3, equal angle 0.95 ft3 / 211.17 kg / 20 ft. All volumes, areas and steel masses match to the printed precision. One wrong output: the raking column's length is 2.4384 m (its 8 ft rise), not 3.048 m along the member. Not 4: hand formulas only, no second takeoff tool.",
+    "completeness": "CLI rows, BoQ, conversion-based units (feet, ft2, ft3, degrees), stored quantities in ft3 converted and checked ('gross agrees; net agrees'), member length and steel weight from geometry, Uniformat basis for revolved and CSG bodies (the prior gap) all worked end to end. Browser page not walked this round.",
+    "verification": "run_venture_tests.py ifc-quantity-takeoff: 299/299 on arrival, 300/300 with the new test. Three mutants: CHS inner radius (caught), conversion-based unit factor dropped (caught), CSG cylinder volume r^2 h -> r^3 (survived; the 2026-11-28 test checked only the cylinder's box). The new test reads the auditor's model and catches it.",
+    "craft": "Read geom.mjs profile cases (1525-1600), IFCEXTRUDEDAREASOLID (1669-1690), CSG primitives (1820-1840), qto.mjs readUnits factorOf (75-100), memberLength and the area cuts (1630-1706). Clear, commented, Unresolved instead of guesses. Defects: the extrusion's axis is the profile normal, not the sweep (oblique members); modules still growing.",
+    "claims": "README:259 said members get 'the body's extent along its extrusion'; for an oblique extrusion it is the extent normal to the profile, now stated as a known gap in this PR. No-warranty paragraph index.html:272, 'has not been reviewed by one' README:471, served copy clean (served-copy.mjs).",
+    "fitness": "An imperial model (Revit US exports declare feet) quantifies correctly in m3 and kg, and stored ft3 figures are converted and agree. The gap a US estimator would hit: a raking steel brace or column priced per foot reads short by the lean; priced per ton it is right.",
+    "domain": "Against NRM2 and CostX practice: net volumes with recesses and openings deducted, steel by mass at 7,850 kg/m3, member length as the nominal length along the member (Qto_ColumnBaseQuantities.Length). Departures: oblique-member length (above); a partial recess is deducted from a slab's net plan area only when it crosses the mid-depth cut (a 0.26 ft recess removes 4 ft2, a 0.24 ft one nothing), where a QS would not deduct a recess from the slab's area at all."
+  },
+  "checks": [
+    {"dimension": "correctness", "what": "Slab 20 x 10 x 0.5 ft with a 2 x 2 x 0.25 ft recess, feet as IfcConversionBasedUnit", "method": "hand, 1 ft3 = 0.028316846592 m3", "command": "node ventures/ifc-quantity-takeoff/cli.mjs ventures/ifc-quantity-takeoff/eval/audit-2026-12-01/audit-ft.ifc --rows /dev/stdout", "expected": "2.831685 gross, 2.803368 net", "observed": "2.831685 / 2.803368", "result": "pass"},
+    {"dimension": "correctness", "what": "Stored NetVolume 99 and GrossVolume 100 in CUBIC FOOT", "method": "conversion 0.028316846592", "command": "same", "expected": "stored 2.803368 / 2.831685, agrees", "observed": "Stored GrossVolume 2.831685, NetVolume 2.803368, 'gross agrees; net agrees'", "result": "pass"},
+    {"dimension": "correctness", "what": "Oblique extrusion 1 x 1 ft, depth 10 along (0, 0.6, 0.8)", "method": "prism volume = profile area x depth x dz", "command": "same", "expected": "8 ft3 = 0.226535 m3", "observed": "0.226535", "result": "pass"},
+    {"dimension": "correctness", "what": "Oblique member's length", "method": "Qto_ColumnBaseQuantities Length: nominal length along the member", "command": "same", "expected": "10 ft = 3.048 m", "observed": "Computed length 2.4384 m (the rise)", "result": "fail"},
+    {"dimension": "correctness", "what": "IfcCircleHollowProfileDef r 0.5 ft, wall 0.05 ft, 10 ft, Steel A500", "method": "pi (R^2 - r^2) L; x 7850", "command": "same", "expected": "0.042256 m3, 331.71 kg", "observed": "0.042256, 331.70959 kg", "result": "pass"},
+    {"dimension": "correctness", "what": "IfcRevolvedAreaSolid 0.5 x 1 ft at radius 3 ft, angle 90 in DEGREE units", "method": "Pappus theta R A", "command": "same", "expected": "2.35619 ft3 = 0.066720 m3", "observed": "0.06672", "result": "pass"},
+    {"dimension": "correctness", "what": "IfcRightCircularCylinder r 1 ft h 4 ft", "method": "pi r^2 h", "command": "same", "expected": "0.355839 m3", "observed": "0.35584", "result": "pass"},
+    {"dimension": "correctness", "what": "IfcLShapeProfileDef 0.5 x 0.5 x 0.05 ft, 20 ft, steel", "method": "hand area 0.0475 ft2; x 7850", "command": "same", "expected": "0.026901 m3, 6.096 m, 211.17 kg", "observed": "0.026901, 6.096, 211.172883", "result": "pass"},
+    {"dimension": "domain", "what": "Recess depth either side of the slab's mid-depth", "method": "QS practice: a recess does not reduce the slab's area", "command": "audit-ft.ifc with the recess 0.24 and 0.26 ft deep (sed copy), --rows", "expected": "net plan area unchanged both times (or a consistent rule)", "observed": "0.24 ft: 18.580608 m2; 0.26 ft: 18.208996 m2 (4 ft2 deducted)", "result": "fail"},
+    {"dimension": "craft", "what": "Prior defect 0: revolved and CSG bodies have a box", "method": "Uniformat basis read from geometry", "command": "same", "expected": "basis not 'geometry not read'", "observed": "'frame member with no slab or roof found over it' for both", "result": "pass"},
+    {"dimension": "verification", "what": "Test suite", "method": "run", "command": "python3 platform/ci/run_venture_tests.py ifc-quantity-takeoff", "expected": "pass", "observed": "299/299 on arrival; 300/300 with the new test", "result": "pass"},
+    {"dimension": "claims", "what": "README member-length paragraph", "method": "against the oblique-extrusion output", "command": "sed -n 259,270p ventures/ifc-quantity-takeoff/README.md", "expected": "the limit stated", "observed": "'extent along its extrusion' without the oblique case (stated in this PR)", "result": "partial"},
+    {"dimension": "claims", "what": "Disclaimer and served URLs", "method": "page and served copy", "command": "node platform/pages/served-copy.mjs ifc-quantity-takeoff", "expected": "present; no placeholder origins", "observed": "No-warranty paragraph index.html:272; no placeholder or retired origin", "result": "pass"}
+  ],
+  "mutations": [
+    {"where": "geom.mjs:1536", "change": "circle(n(3) - n(4)) -> circle(n(3) - 2 * n(4))", "caught": true, "test_cmd": "node --test *.test.mjs"},
+    {"where": "qto.mjs:90", "change": "const f = (v ?? 1) * (base ? base.f : 1); -> const f = (v ?? 1);", "caught": true, "test_cmd": "node --test *.test.mjs"},
+    {"where": "geom.mjs:1827", "change": "return csgBox(Math.PI * r ** 2 * h, -> return csgBox(Math.PI * r ** 2 * r,", "caught": false, "test_cmd": "node --test *.test.mjs"}
+  ],
+  "defects": [
+    {"severity": "medium", "what": "An obliquely extruded member's length is its extent normal to the profile (its rise), not its length along the member: 2.4384 m for a 3.048 m raking column; its cross-section is the flat profile. Volume and steel mass are right; a per-metre rate is low by the lean. Stated in the README and NEXT.md in this PR; not fixed (the extent along the sweep would read 10.6 ft because the ends are cut level, so a fix needs the sweep length and a re-check of the stored CrossSectionArea agreement).", "where": "ventures/ifc-quantity-takeoff/geom.mjs:1685", "category": "scope-gap", "origin": "spec"},
+    {"severity": "low", "what": "No test checked a CSG primitive's volume: r^2 h -> r^3 in the cylinder survived. Test added in this PR from the auditor's model.", "where": "ventures/ifc-quantity-takeoff/geom.mjs:1827", "category": "untested-core", "origin": "tests", "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21182"},
+    {"severity": "low", "what": "A partial-depth recess is deducted from a slab's net plan area only when it crosses the mid-depth cut (0.26 ft of 0.5 ft deducts 4 ft2, 0.24 ft nothing).", "where": "ventures/ifc-quantity-takeoff/qto.mjs:1645", "category": "domain-rule", "origin": "spec"},
+    {"severity": "low", "what": "Modules keep growing: geom.mjs 3,278 lines, qto.mjs 2,001.", "where": "ventures/ifc-quantity-takeoff/geom.mjs:1", "category": "code-craft", "origin": "implementation"}
+  ],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21182"],
+  "verdict": "Meets the bar on re-audit. The 2026-11-28 fix holds: revolved and CSG bodies now have a box and a geometric Uniformat basis. Seven outputs recomputed by hand on a new feet-and-degrees model all match in volume, area and steel mass, and stored cubic-foot quantities convert and agree. New findings: an obliquely extruded (raking) member reads its rise as its length (8 ft for 10 ft), a partial recess changes the slab's net plan area only past mid-depth, and a seeded error in the CSG cylinder's volume went uncaught (test added here). The modules are still growing."
+}

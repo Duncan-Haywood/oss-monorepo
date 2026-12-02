@@ -372,6 +372,8 @@ ${rows}
   <p>Driving to source inventory or to drop off packages can be business mileage. You can deduct either the IRS standard mileage rate for business miles or your actual car expenses, under the IRS rules for choosing between them. The IRS sets the rate and can change it during a year (it did in 2026), so the worksheet uses the rate in effect on each trip's date. The rates, a worked 2026 example and the log to keep: <a href="${href("/mileage-deduction")}">mileage deduction for resellers</a>; and <a href="${IRS_MILEAGE}">the IRS standard mileage rates</a>.</p>
   <h2>Home office and equipment</h2>
   <p>Stock kept at home can put line 30 on the worksheet by the simplified method, and equipment you keep (a camera, a label printer, shelving) is split at the de minimis safe harbor: line 27a, or Form 4562 for larger purchases. The rules and a worked example: <a href="${href("/home-office-and-equipment")}">home office and equipment deductions for resellers</a>.</p>
+  <h2>Typing it into tax software</h2>
+  <p>TurboTax, H&amp;R Block, FreeTaxUSA and the rest fill in this same form. What to have ready, and the four entries that go wrong (payouts as sales, a blank line 35, stock as supplies, one mileage rate for 2026): <a href="${href("/reseller-tax-software")}">filing reseller taxes in tax software</a>.</p>
   <h2>Every expense line</h2>
   <p>Fees, promoted listings, mailers, labels, a storage unit, software: which line each one goes on, and the mistakes that count a cost twice, in <a href="${href("/reseller-tax-deductions")}">reseller tax deductions by Schedule C line</a>.</p>
   <h2>Quarterly estimated tax</h2>
@@ -5356,7 +5358,7 @@ ${outRows}
   <h2>If a 1099-K comes</h2>
   <p>In the example, the buyer's card paid the mall, not you, so the card payments are the mall's. Ask your mall whether it sends any tax form for dealers' sales; this page does not guess. A payment app or marketplace that paid you directly reports on Form 1099-K once you are over the federal line: &ldquo;${esc(IRS_1099K_THRESHOLD_QUOTE)}&rdquo; (<a href="${IRS_1099K}">IRS</a>). No form does not mean no income: <a href="${href("/1099-k")}">the 1099-K page</a> says how one is matched to your books.</p>
   <h2>Keeping the books in ${esc(SITE_NAME)}</h2>
-  <p>Ask the mall for the month's statement as a spreadsheet or CSV, and import it as &ldquo;Another marketplace&rdquo;. ${esc(SITE_NAME)} shows your own header row and suggests which column is which; you confirm. On the example it picks the sold price rather than the tag, the commission as a commission and the card fee as a processing fee, the dealer net for the payout check, and leaves the voided ticket out with its reason. A row with a negative price is a return, with its commission credited back. If your mall files the sales tax, take the suggested sales tax column off before you import, so none of it is listed as yours to file; if you file it, keep it, and the tax handed back on a return lowers what you owe. Add the booth rent once a month as an expense in the under Expenses as Rent (line 20b)ldquo;rentunder Expenses as Rent (line 20b)rdquo; category (line 20b). Sell on eBay or Etsy too? They go in the same books.</p>
+  <p>Ask the mall for the month's statement as a spreadsheet or CSV, and import it as &ldquo;Another marketplace&rdquo;. ${esc(SITE_NAME)} shows your own header row and suggests which column is which; you confirm. On the example it picks the sold price rather than the tag, the commission as a commission and the card fee as a processing fee, the dealer net for the payout check, and leaves the voided ticket out with its reason. A row with a negative price is a return, with its commission credited back. If your mall files the sales tax, take the suggested sales tax column off before you import, so none of it is listed as yours to file; if you file it, keep it, and the tax handed back on a return lowers what you owe. Add the booth rent once a month as an expense in the &ldquo;rent&rdquo; category (line 20b). Sell on eBay or Etsy too? They go in the same books.</p>
   <p class="muted">Every figure on this page is invented and checked by <code>test/antique-mall-booth-taxes.test.mjs</code> against the app's own import. Rules and thresholds change; check them before you file.</p>
   <h2>Questions</h2>
 ${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
@@ -6473,7 +6475,7 @@ ${lineRows}
     <p class="muted">${usd(ex.purchases)} was spent on stock, but only ${usd(l.line42)} is cost of goods sold this year. The ${usd(l.line41)} still on the shelves is next year's line 35, and becomes cost of goods when it sells.</p>
   </div>
   <h2>Bulk lots, bins and mystery boxes</h2>
-  <p>Part III needs a cost for each item that sold and each item still unsold, but a lot is bought for one price. ${esc(SITE_NAME)} spreads a lot's cost evenly over the items in it, or in proportion to each item's expected price when you choose that split, unless you type a cost for an item yourself; the shares always add back up to exactly what you paid. Which split suits a particular lot is your call: <a href="${href("/storage-unit-taxes")}">storage unit and pallet flipping taxes</a> works one unit both ways and shows how the choice moves profit between years. A sealed box of cards is the same rule: <a href="${href("/trading-card-taxes")}">sports card and Pokémon card taxes</a> splits one over its hits and its base cards. So is a season ticket package: <a href="${href("/ticket-resale-taxes")}">ticket resale taxes</a> splits one over its games. So is a thrift store receipt for a cartful of pieces: <a href="${href("/thrift-flipping-taxes")}">thrift flipping taxes</a> splits two hauls and works the year, sourcing miles included, to Schedule C. Estate sales bring a last-day box price, and online estate auctions a buyerA last-day box at an estate sale is the even-split case, and an online estate auction adds its premium and tax to the lot:rsquo;s premium and tax on the lot: <a href="${href("/estate-sale-flipping-taxes")}">estate and garage sale flipping taxes</a> works both, and says when a garage sale or an inherited estate is not a business at all. A library sale bag of used books is the even-split case: <a href="${href("/book-flipping-taxes")}">book flipping taxes</a> splits one and follows its books to Amazon's warehouse, the recycling bin and Schedule C. Refinishing adds cost after the purchase: <a href="${href("/furniture-flipping-taxes")}">furniture flipping taxes</a> puts the stain, the pulls and the hauler into each piece&rsquo;s cost and carries an unsold piece&rsquo;s into next year. A store receipt with sales tax and a coupon on it is shared by price: <a href="${href("/retail-arbitrage-taxes")}">retail arbitrage taxes</a> puts each item&rsquo;s part of the tax in its cost, with a return and a kept item worked to Schedule C. A release receipt with a pair to flip and a pair to wear on it is the same split: <a href="${href("/sneaker-reselling-taxes")}">sneaker reselling taxes</a> shares one by retail price, takes the worn pair out of line 36 and works StockX, eBay and a cash sale to Schedule C. The stock report then shows <a href="${href("/reseller-sell-through-rate")}">whether each lot has paid for itself</a>, along with sell-through and days to sell. Keeping purchases in a spreadsheet for now? The free <a href="${href("/reseller-inventory-spreadsheet")}">reseller inventory spreadsheet</a> has a row per purchase, the lot rule and a year summary of these lines, and imports into ${esc(SITE_NAME)} later.</p>
+  <p>Part III needs a cost for each item that sold and each item still unsold, but a lot is bought for one price. ${esc(SITE_NAME)} spreads a lot's cost evenly over the items in it, or in proportion to each item's expected price when you choose that split, unless you type a cost for an item yourself; the shares always add back up to exactly what you paid. Which split suits a particular lot is your call: <a href="${href("/storage-unit-taxes")}">storage unit and pallet flipping taxes</a> works one unit both ways and shows how the choice moves profit between years. A sealed box of cards is the same rule: <a href="${href("/trading-card-taxes")}">sports card and Pokémon card taxes</a> splits one over its hits and its base cards. So is a season ticket package: <a href="${href("/ticket-resale-taxes")}">ticket resale taxes</a> splits one over its games. So is a thrift store receipt for a cartful of pieces: <a href="${href("/thrift-flipping-taxes")}">thrift flipping taxes</a> splits two hauls and works the year, sourcing miles included, to Schedule C. A last-day box at an estate sale is the even-split case, and an online estate auction adds its buyer&rsquo;s premium and tax to the lot: <a href="${href("/estate-sale-flipping-taxes")}">estate and garage sale flipping taxes</a> works both, and says when a garage sale or an inherited estate is not a business at all. A library sale bag of used books is the even-split case: <a href="${href("/book-flipping-taxes")}">book flipping taxes</a> splits one and follows its books to Amazon's warehouse, the recycling bin and Schedule C. Refinishing adds cost after the purchase: <a href="${href("/furniture-flipping-taxes")}">furniture flipping taxes</a> puts the stain, the pulls and the hauler into each piece&rsquo;s cost and carries an unsold piece&rsquo;s into next year. A store receipt with sales tax and a coupon on it is shared by price: <a href="${href("/retail-arbitrage-taxes")}">retail arbitrage taxes</a> puts each item&rsquo;s part of the tax in its cost, with a return and a kept item worked to Schedule C. A release receipt with a pair to flip and a pair to wear on it is the same split: <a href="${href("/sneaker-reselling-taxes")}">sneaker reselling taxes</a> shares one by retail price, takes the worn pair out of line 36 and works StockX, eBay and a cash sale to Schedule C. The stock report then shows <a href="${href("/reseller-sell-through-rate")}">whether each lot has paid for itself</a>, along with sell-through and days to sell. Keeping purchases in a spreadsheet for now? The free <a href="${href("/reseller-inventory-spreadsheet")}">reseller inventory spreadsheet</a> has a row per purchase, the lot rule and a year summary of these lines, and imports into ${esc(SITE_NAME)} later.</p>
   <h2>Receipts for what you paid</h2>
   <p>Line 36 is only as good as the records behind it. <a href="${IRS_PUB_583}">IRS Publication 583</a> on inventory: &ldquo;${esc(INVENTORY_DOCS_QUOTE)}&rdquo; The documents it names are ${esc(
     INVENTORY_DOCS.map((d) => d.toLowerCase())
@@ -15063,7 +15065,7 @@ ${rows}
   <h2>How long to keep them</h2>
   <p>Generally until the period of limitations for the return runs out: 3 years after it is filed, 6 if the income left off is more than 25% of the gross income the return shows, and with no limit if no return was filed (Publication 583, &ldquo;How Long To Keep Records&rdquo;). For stock the clock starts later than you might think: &ldquo;${esc(KEEP_PROPERTY_QUOTE)} disposition.&rdquo; An item bought in 2024 that sells in 2026 is in <a href="${href("/cost-of-goods-sold")}">cost of goods sold</a> on the 2026 return, so its receipt is needed until that return's period ends. And an item still unsold is in your <a href="${href("/year-end-inventory-count")}">year-end inventory</a> every year until it sells.</p>
   <h2>Next year, in ${esc(SITE_NAME)}</h2>
-  <p>The Inventory page has a &ldquo;Receipts for what you paid&rdquo; panel: for the year you pick, how many of the items you bought that year have a receipt behind their cost, how much cost has none, and the costliest items with nothing attached, so the hunt starts with the ones that matter. A receipt (a photo or PDF, up to five per purchase) goes on the lot it paid for and covers every item in it, or on an item bought on its own. The check counts any file attached; it does not judge whether a file is enough. A file you put together yourself (the statement line, the listing, the dated note) can be ticked as a &ldquo;Rebuilt record&rdquo; when you attach it, or marked later from the list: the panel then says how many items have only a rebuilt record, and the year-end ZIP puts REBUILT in each such file's name and lists them in its README, so your preparer sees which files are reconstructions.</p>
+  <p>The Inventory page has a &ldquo;Receipts for what you paid&rdquo; panel: for the year you pick, how many of the items you bought that year have a receipt behind their cost, how much cost has none, and the costliest items with nothing attached, so the hunt starts with the ones that matter. A receipt (a photo or PDF, up to five per purchase) goes on the lot it paid for and covers every item in it, or on an item bought on its own. The check counts any file attached; it does not judge whether a file is enough. A file you put together yourself (the statement line, the listing, the dated note) can be ticked as a &ldquo;Rebuilt record&rdquo; when you attach it, or marked later from the list: the panel then says how many items have only a rebuilt record, and the year-end ZIP puts REBUILT in each such file's name and lists them in its README, so your preparer sees which files are reconstructions. Expenses work the same way: a receipt on an expense (supplies, postage, fees) can be ticked as a rebuilt record when the card statement line or the order confirmation stands in for the vendor&rsquo;s receipt, and the year-end ZIP&rsquo;s <code>receipts/</code> folder names it the same way.</p>
   <p>&ldquo;Fill from a receipt photo&rdquo; on the &ldquo;Add a lot&rdquo; form reads a photo of a till receipt on your own device, fills in the total, date and store, and keeps the photo as the lot's receipt: take it at the till, before the paper fades. A <a href="${href("/reseller-inventory-spreadsheet")}">sourcing sheet</a> with a &ldquo;Receipt&rdquo; column brings its files in with it. At year end, every receipt is in the year's ZIP in <code>purchase-receipts/</code>, named by date, vendor and amount.</p>
   <p class="muted">IRS and statute wording read ${esc(NO_RECEIPTS_CHECKED_ON)} from the pages linked above. The year above is invented.</p>
   <h2>Questions</h2>
@@ -15637,6 +15639,442 @@ ${NOT_TAX_ADVICE}`;
   };
 }
 
+// /reseller-tax-software: the searches resellers make when they sit down to file ("how to enter ebay sales in
+// turbotax", "turbotax for resellers", "freetaxusa schedule c inventory", "h&r block cost of goods sold"). Every
+// program fills the same Schedule C, so the page works from the form's lines, not from any program's screens
+// (none of which this session could open): what to have ready, the order the form asks for it, and four entries
+// that go wrong, each priced on one invented 2026. TAX_SOFTWARE_EXAMPLE goes through the app's own buildScheduleC
+// in test/reseller-tax-software.test.mjs, so the "type this" column is the worksheet's, line for line.
+export const TAX_SOFTWARE_YEAR = 2026;
+export const TAX_SOFTWARE_EXAMPLE = {
+  /** Line 41 of the 2025 return, which is 2026's line 35: the two items still on hand on 2025-12-31. */
+  filedOpeningCents: 18500,
+  items: [
+    { title: "Denim jacket", bought: "2025-11-02", costCents: 11000, sold: "2026-02-10" },
+    { title: "Record player", bought: "2025-12-15", costCents: 7500, sold: null },
+    { title: "Wool coat", bought: "2026-03-05", costCents: 14000, sold: "2026-03-20" },
+    { title: "Leather bag", bought: "2026-07-11", costCents: 9000, sold: "2026-08-02" },
+    { title: "Camera lens", bought: "2026-08-15", costCents: 25000, sold: "2026-09-30" },
+    { title: "Brass lamp", bought: "2026-10-04", costCents: 6000, sold: null },
+  ],
+  /** One order per sold item, from the platform's own report (invented amounts, no platform's rate). */
+  orders: [
+    {
+      item: "Denim jacket",
+      itemCents: 26000,
+      shipCents: 1200,
+      feeCents: 3660,
+      adCents: 0,
+      labelCents: 1000,
+    },
+    {
+      item: "Wool coat",
+      itemCents: 32000,
+      shipCents: 1500,
+      feeCents: 4500,
+      adCents: 1300,
+      labelCents: 1200,
+    },
+    {
+      item: "Leather bag",
+      itemCents: 21000,
+      shipCents: 0,
+      feeCents: 4200,
+      adCents: 0,
+      labelCents: 0,
+    },
+    {
+      item: "Camera lens",
+      itemCents: 56000,
+      shipCents: 1500,
+      feeCents: 7600,
+      adCents: 0,
+      labelCents: 1400,
+    },
+  ],
+  /** A partial refund on the lens (a scratch the listing missed); the buyer kept it. */
+  refund: { date: "2026-10-05", cents: 5000 },
+  subscription: { date: "2026-06-01", cents: 6000 },
+  supplies: { date: "2026-04-10", cents: 4500 },
+  trips: [
+    { date: "2026-03-04", miles: 60 },
+    { date: "2026-08-14", miles: 80 },
+  ],
+};
+
+const tsItem = (title, ex = TAX_SOFTWARE_EXAMPLE) => ex.items.find((i) => i.title === title);
+
+/** The example in buildScheduleC's input shape. */
+export function taxSoftwareInput(ex = TAX_SOFTWARE_EXAMPLE) {
+  const sales = ex.orders.map((o) => {
+    const it = tsItem(o.item, ex);
+    const fees = [{ kind: "marketplace_fee", amountCents: o.feeCents }];
+    if (o.adCents) fees.push({ kind: "advertising", amountCents: o.adCents });
+    return {
+      kind: "order",
+      date: it.sold,
+      itemCents: o.itemCents,
+      shippingChargedCents: o.shipCents,
+      refundCents: 0,
+      shippingLabelCents: o.labelCents,
+      fees,
+      cogsCents: it.costCents,
+    };
+  });
+  sales.push({
+    kind: "refund",
+    date: ex.refund.date,
+    itemCents: 0,
+    shippingChargedCents: 0,
+    refundCents: ex.refund.cents,
+    shippingLabelCents: 0,
+    fees: [],
+    cogsCents: 0,
+  });
+  return {
+    year: TAX_SOFTWARE_YEAR,
+    sales,
+    charges: [
+      { date: ex.subscription.date, kind: "subscription", amountCents: ex.subscription.cents },
+    ],
+    expenses: [{ date: ex.supplies.date, category: "supplies", amountCents: ex.supplies.cents }],
+    items: ex.items.map((i) => ({
+      title: i.title,
+      acquiredDate: i.bought,
+      costCents: i.costCents,
+      status: i.sold ? "sold" : "in_stock",
+      disposedDate: i.sold,
+    })),
+    unallocatedLots: [],
+    businessMiles: ex.trips.reduce((s, t) => s + t.miles, 0),
+    mileageRateCents: null,
+    mileage: ex.trips,
+    filedOpeningCents: ex.filedOpeningCents,
+  };
+}
+
+/** The worksheet's lines for the example, worked by hand (the test checks the app gives the same). */
+export function taxSoftwareLines(ex = TAX_SOFTWARE_EXAMPLE) {
+  const y = String(TAX_SOFTWARE_YEAR);
+  const sum = (list, f) => list.reduce((s, x) => s + f(x), 0);
+  const line1 = sum(ex.orders, (o) => o.itemCents + o.shipCents);
+  const line2 = ex.refund.cents;
+  const line3 = line1 - line2;
+  const line35 = ex.filedOpeningCents;
+  const line36 = sum(
+    ex.items.filter((i) => i.bought.startsWith(y)),
+    (i) => i.costCents,
+  );
+  const line41 = sum(
+    ex.items.filter((i) => !i.sold),
+    (i) => i.costCents,
+  );
+  const line42 = line35 + line36 - line41;
+  const line5 = line3 - line42;
+  const line8 = sum(ex.orders, (o) => o.adCents);
+  const [h1, h2] = MILEAGE_RATES.filter((r) => r.from.startsWith(y));
+  const milesFirst = sum(
+    ex.trips.filter((t) => t.date <= h1.to),
+    (t) => t.miles,
+  );
+  const milesSecond = sum(
+    ex.trips.filter((t) => t.date >= h2.from),
+    (t) => t.miles,
+  );
+  const line9 = Math.round(milesFirst * h1.cents) + Math.round(milesSecond * h2.cents);
+  const line10 = sum(ex.orders, (o) => o.feeCents);
+  const line22 = ex.supplies.cents;
+  const postage = sum(ex.orders, (o) => o.labelCents);
+  const software = ex.subscription.cents;
+  const line27a = postage + software;
+  const line28 = line8 + line9 + line10 + line22 + line27a;
+  const line29 = line5 - line28;
+  return {
+    line1,
+    line2,
+    line3,
+    line4: line42,
+    line5,
+    line7: line5,
+    line8,
+    line9,
+    line10,
+    line22,
+    line27a,
+    postage,
+    software,
+    line28,
+    line29,
+    line31: line29,
+    line35,
+    line36,
+    line40: line35 + line36,
+    line41,
+    line42,
+    miles: milesFirst + milesSecond,
+    milesFirst,
+    milesSecond,
+    rateFirst: h1.cents,
+    rateSecond: h2.cents,
+  };
+}
+
+/** What each of the four mistakes does to line 31 in the example (positive = profit overstated). */
+export function taxSoftwareMistakes(ex = TAX_SOFTWARE_EXAMPLE) {
+  const L = taxSoftwareLines(ex);
+  const payouts = L.line3 - L.line10 - L.line8 - L.postage;
+  // 1. Payouts typed as line 1 (no line 2), with the fees, ads and labels still deducted.
+  const fromPayouts = payouts - L.line42 - L.line28;
+  // 2. Line 35 left at zero: last year's closing stock never reaches cost of goods sold.
+  const noOpening = L.line3 - (L.line36 - L.line41) - L.line28;
+  // 3. The year's stock purchases deducted as supplies, with no Part III.
+  const purchasesAsSupplies = L.line3 - (L.line28 + L.line36);
+  // 4. Every mile at one rate.
+  const atFirst = Math.round(L.miles * L.rateFirst);
+  const atSecond = Math.round(L.miles * L.rateSecond);
+  return {
+    payouts,
+    fromPayouts: { line31: fromPayouts, off: fromPayouts - L.line31 },
+    noOpening: { line31: noOpening, off: noOpening - L.line31 },
+    purchasesAsSupplies: { line31: purchasesAsSupplies, off: purchasesAsSupplies - L.line31 },
+    oneRate: { atFirst, atSecond, offFirst: L.line9 - atFirst, offSecond: L.line9 - atSecond },
+  };
+}
+
+function resellerTaxSoftware() {
+  const path = "/reseller-tax-software";
+  const title = "Filing reseller taxes in TurboTax or other tax software";
+  const description =
+    "Entering resale sales in TurboTax, H&R Block or FreeTaxUSA: what to have ready, Schedule C line by line, and four entries that go wrong.";
+  const ex = TAX_SOFTWARE_EXAMPLE;
+  const L = taxSoftwareLines(ex);
+  const M = taxSoftwareMistakes(ex);
+  const off = (c) => `${c > 0 ? "+" : c < 0 ? "−" : ""}${dollars(Math.abs(c))}`;
+  const typeRows = [
+    [
+      "Part I",
+      "1",
+      "Gross receipts or sales",
+      L.line1,
+      "Item sales plus the shipping buyers paid, from each platform's own report, before fees.",
+    ],
+    ["Part I", "2", "Returns and allowances", L.line2, "Refunds you gave, full or partial."],
+    [
+      "Part III",
+      "35",
+      "Inventory at beginning of year",
+      L.line35,
+      "Line 41 of last year's return, exactly.",
+    ],
+    ["Part III", "36", "Purchases", L.line36, "Stock bought this year, at cost."],
+    [
+      "Part III",
+      "41",
+      "Inventory at end of year",
+      L.line41,
+      "The cost of what was still on hand on December 31.",
+    ],
+    [
+      "Part III",
+      "42",
+      "Cost of goods sold",
+      L.line42,
+      "35 + 36 − 41; the program carries it to line 4.",
+    ],
+    ["Part II", "8", "Advertising", L.line8, "Promoted and boosted listing fees."],
+    [
+      "Part II",
+      "9",
+      "Car and truck expenses",
+      L.line9,
+      `${L.miles} business miles, each priced at the IRS rate on its date.`,
+    ],
+    ["Part II", "10", "Commissions and fees", L.line10, "Marketplace selling fees."],
+    ["Part II", "22", "Supplies", L.line22, "Mailers, tape, poly bags."],
+    [
+      "Part V / 27a",
+      "27a",
+      "Other expenses",
+      L.line27a,
+      `Listed by name in Part V: postage and labels ${dollars(L.postage)}, platform subscription ${dollars(L.software)}.`,
+    ],
+    [
+      "Part II",
+      "31",
+      "Net profit",
+      L.line31,
+      "What the program should show; if it differs, find the line that does.",
+    ],
+  ];
+  const typeTable = typeRows
+    .map(
+      ([part, line, label, cents, note]) =>
+        `        <tr><td>${esc(part)}</td><th scope="row">${esc(line)}</th><td>${esc(label)}</td><td>${dollars(cents)}</td><td>${esc(note)}</td></tr>`,
+    )
+    .join("\n");
+  const itemRows = ex.items
+    .map(
+      (i) =>
+        `        <tr><th scope="row">${esc(i.title)}</th><td>${esc(rateDate(i.bought))}, ${esc(i.bought.slice(0, 4))}</td><td>${dollars(i.costCents)}</td><td>${i.sold ? `${esc(rateDate(i.sold))}, ${esc(i.sold.slice(0, 4))}` : "on hand Dec 31"}</td></tr>`,
+    )
+    .join("\n");
+  const mistakeRows = [
+    [
+      "Payouts typed as gross receipts, fees still deducted",
+      M.fromPayouts.line31,
+      M.fromPayouts.off,
+    ],
+    ["Line 35 left at zero", M.noOpening.line31, M.noOpening.off],
+    [
+      "Stock purchases deducted as supplies, no Part III",
+      M.purchasesAsSupplies.line31,
+      M.purchasesAsSupplies.off,
+    ],
+  ]
+    .map(
+      ([what, c, d]) =>
+        `        <tr><th scope="row">${esc(what)}</th><td>${dollars(c)}</td><td>${off(d)}</td></tr>`,
+    )
+    .join("\n");
+  const ready = [
+    `Your Schedule C worksheet for the year (or your own totals by line).`,
+    "Last year's return, for line 41: it becomes this year's line 35.",
+    "The cost of what was on hand on December 31, from a count or your item records.",
+    "Each Form 1099-K you received, to check against your sales, not to add to them.",
+    "Your mileage log, split at July 1 for 2026, and the car's details for Part IV: the date it went into business use, and its business, commuting and other miles.",
+    "Equipment bought during the year, with prices, and the square feet of any space at home used for stock.",
+    "The quarterly estimated payments you made, which go on Form 1040, not Schedule C.",
+  ];
+  const faqs = [
+    {
+      q: "How do I enter eBay or Poshmark sales in TurboTax?",
+      a: `As a business on Schedule C, not as a hobby or as personal sales. Gross receipts (line 1) are the year's item sales plus the shipping buyers paid, from each platform's own report, before fees; refunds go on line 2; fees, ads and labels go on their own expense lines; and what the items cost goes through Part III, cost of goods sold. Any program that prepares Schedule C asks for the same lines, because it is filling in the same form.`,
+    },
+    {
+      q: "Do I enter my 1099-K and my sales?",
+      a: `The sales a Form 1099-K reports are already inside your line 1: the form is a record of payments you received, not income on top of your sales. Enter gross receipts once, from your own books, and if your program asks about the form, attach it to this business rather than adding it as separate income. Your line 1 can differ from the form; why, and how to reconcile them, is on the 1099-K page.`,
+    },
+    {
+      q: "Where does cost of goods sold go in tax software?",
+      a: `Part III of Schedule C: inventory at the start of the year (line 35), purchases (36), inventory at the end of the year (41), and cost of goods sold (42), which the form carries to line 4. Line 35 must be last year's line 41. A program that starts a new year with no figure carried in leaves line 35 blank unless you type it, and in the example on this page that overstates profit by ${dollars(M.noOpening.off)}.`,
+    },
+    {
+      q: "Which inventory method do I pick?",
+      a: `The form asks how closing inventory is valued (line 33). The Schedule C instructions say: "${VALUATION_QUOTE}" A reseller who records each item at what it cost, as ${SITE_NAME} does, is valuing at cost. If you change methods from one year to the next, ask a preparer first.`,
+    },
+    {
+      q: "Does the 2026 mileage rate change matter?",
+      a: `Yes, if you drove for the business on both sides of July 1. The IRS rate was ${L.rateFirst} cents a mile to June 30, 2026 and ${L.rateSecond} cents from July 1. If your program asks for one figure of business miles, check how it prices a year with two rates; in the example, one rate for all ${L.miles} miles is off by ${dollars(Math.abs(M.oneRate.offFirst))} or ${dollars(Math.abs(M.oneRate.offSecond))}. The worksheet gives line 9 in dollars, priced by date, with the miles under each rate.`,
+    },
+  ];
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">TurboTax, H&amp;R Block, FreeTaxUSA and the others all fill in the same Schedule C (Form 1040). So the work is not learning a program: it is having each line's figure ready and knowing the four places a reseller's numbers go wrong. This page shows both on one invented year, with the figures the ${esc(SITE_NAME)} worksheet gives for it.</p>
+  <h2>Have these ready before you open the program</h2>
+  ${list(ready)}
+  <h2>One invented 2026</h2>
+  <div class="worked">
+    <p class="muted">An invented reseller with six items: two left over from 2025 and four bought in 2026. Every price, fee and mile here is invented, not any platform's rate.</p>
+    <div class="table-scroll"><table>
+      <caption>The items</caption>
+      <thead><tr><th scope="col">Item</th><th scope="col">Bought</th><th scope="col">Cost</th><th scope="col">Sold</th></tr></thead>
+      <tbody>
+${itemRows}
+      </tbody>
+    </table></div>
+    <p>The four sales came to ${dollars(L.line1)} with the shipping buyers paid, one partial refund of ${dollars(L.line2)}, ${dollars(L.line10)} of selling fees, ${dollars(L.line8)} of promoted listings and ${dollars(L.postage)} of labels. Add a ${dollars(L.software)} store subscription, ${dollars(L.line22)} of mailers and ${L.miles} business miles (${L.milesFirst} in March, ${L.milesSecond} in August). The 2025 return showed ${dollars(L.line35)} of closing inventory.</p>
+  </div>
+  <h2>What to type, line by line</h2>
+  <p>The form's order: income first (Part I), then cost of goods sold (Part III, which feeds line 4), then expenses (Part II), with other expenses itemised in Part V. Your program may ask in a different order or in plain-language questions, but each answer lands on one of these lines.</p>
+  <div class="table-scroll"><table>
+    <caption>Schedule C ${TAX_SOFTWARE_YEAR}, the example's figures</caption>
+    <thead><tr><th scope="col">Part</th><th scope="col">Line</th><th scope="col">What the form calls it</th><th scope="col">Type</th><th scope="col">Where it comes from</th></tr></thead>
+    <tbody>
+${typeTable}
+    </tbody>
+  </table></div>
+  <p>Gross profit (line 5) is ${dollars(L.line5)}, total expenses (line 28) ${dollars(L.line28)}. With no home office (line 30) the net profit is ${dollars(L.line31)}, which also goes to Schedule SE for <a href="${href("/self-employment-tax")}">self-employment tax</a>. These are the worksheet's own figures: the page's test runs this year through the app.</p>
+  <h2>Four entries that go wrong</h2>
+  <h3>1. Payouts typed as sales</h3>
+  <p>The deposits in your bank are sales less fees, ads, labels and refunds: ${dollars(M.payouts)} here, against ${dollars(L.line1)} of gross receipts. Type the deposits on line 1 and the fees on their own lines as well, and the fees come off twice. Line 1 is the gross figure from each platform's report; the fees are deducted once, on lines 8, 10 and 27a. (A <a href="${href("/1099-k")}">Form 1099-K</a> reports the gross too, which is one more reason the deposits are the wrong number.)</p>
+  <h3>2. Line 35 left at zero</h3>
+  <p>Opening inventory is what was on hand when the year began, and it has to equal the closing inventory on last year's return. Left blank, the ${dollars(L.line35)} of stock carried in from 2025 never becomes cost of goods sold: the jacket's cost disappears when it sells, and so would the record player's if it sold next year.</p>
+  <h3>3. Stock purchases deducted as supplies</h3>
+  <p>Typing the year's ${dollars(L.line36)} of stock purchases as an expense skips Part III: it deducts what you bought, not what you sold. Here that drops the ${dollars(L.line35)} carried in and keeps the ${dollars(L.line41)} still on the shelf, so profit is off by the difference. In a year you buy heavily for the next one, it goes the other way. Inventory rules for small sellers, with the IRS wording: <a href="${href("/cost-of-goods-sold")}">cost of goods sold for resellers</a>.</p>
+  <div class="table-scroll"><table>
+    <caption>Line 31 in the example, done right and done wrong</caption>
+    <thead><tr><th scope="col">Entry</th><th scope="col">Net profit</th><th scope="col">Against ${dollars(L.line31)}</th></tr></thead>
+    <tbody>
+        <tr><th scope="row">The worksheet's lines</th><td>${dollars(L.line31)}</td><td>${dollars(0)}</td></tr>
+${mistakeRows}
+    </tbody>
+  </table></div>
+  <h3>4. Every mile at one rate</h3>
+  <p>The IRS changed the standard mileage rate on July 1, 2026, from ${L.rateFirst} to ${L.rateSecond} cents a mile. The example's ${L.milesFirst} March miles and ${L.milesSecond} August miles come to ${dollars(L.line9)} at their own rates; all ${L.miles} at the January rate would be ${dollars(M.oneRate.atFirst)}, and at the July rate ${dollars(M.oneRate.atSecond)}. A small sum here, more on a year of sourcing runs. Claiming line 9 also brings Part IV's questions about the car: <a href="${href("/mileage-deduction")}">the mileage deduction for resellers</a>.</p>
+  <h2>In ${esc(SITE_NAME)}</h2>
+  <p>Import each platform's own report, link the sales to your items, and log the miles; the Tax page then gives the Schedule C worksheet, as a PDF and a CSV, with the same lines as the table above, line 35 checked against the figure you type from last year's return, and line 9 priced by date. Keep it open beside your tax program and type each line across, or download the year-end ZIP for a preparer. Which line each kind of cost goes on: <a href="${href("/reseller-tax-deductions")}">reseller tax deductions by Schedule C line</a> and <a href="${href("/schedule-c-worksheet")}">the Schedule C worksheet</a>.</p>
+  <h2>Questions</h2>
+${faqs.map((q) => `  <h3>${esc(q.q)}</h3>\n  <p>${esc(q.a)}</p>`).join("\n")}
+  <p class="muted">TurboTax, H&amp;R Block and FreeTaxUSA are their owners' trademarks; none of them endorses ${esc(SITE_NAME)}, and this page describes no program's screens, plans or prices. ${esc(SITE_NAME)} does not prepare or file returns.</p>
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "taxsoftware" })}</div>`;
+  const text = `# ${title}
+
+Every tax program fills the same Schedule C (Form 1040). Have each line's figure ready, and watch four entries that go wrong. This page describes no program's screens.
+
+## Have ready
+
+${ready.map((r) => `- ${r}`).join("\n")}
+
+## One invented ${TAX_SOFTWARE_YEAR}, line by line
+
+| Part | Line | Form's name | Type | From |
+| --- | --- | --- | --- | --- |
+${typeRows.map(([p, l, n, c, w]) => `| ${p} | ${l} | ${n} | ${dollars(c)} | ${w} |`).join("\n")}
+
+Gross profit ${dollars(L.line5)}, total expenses ${dollars(L.line28)}, net profit ${dollars(L.line31)}. Six items: ${ex.items.map((i) => `${i.title} bought ${i.bought} for ${dollars(i.costCents)}${i.sold ? `, sold ${i.sold}` : ", on hand Dec 31"}`).join("; ")}.
+
+## Four entries that go wrong
+
+1. Payouts (${dollars(M.payouts)}) typed as line 1 with fees still deducted: net profit ${dollars(M.fromPayouts.line31)} (${off(M.fromPayouts.off)}).
+2. Line 35 left at zero: net profit ${dollars(M.noOpening.line31)} (${off(M.noOpening.off)}).
+3. Stock purchases deducted as supplies, no Part III: net profit ${dollars(M.purchasesAsSupplies.line31)} (${off(M.purchasesAsSupplies.off)}).
+4. Every mile at one rate: ${dollars(M.oneRate.atFirst)} or ${dollars(M.oneRate.atSecond)} against ${dollars(L.line9)} by date (${L.rateFirst} cents to June 30, 2026, ${L.rateSecond} cents from July 1).
+
+## In ${SITE_NAME}
+
+The Tax page gives the Schedule C worksheet (PDF and CSV) with these lines, line 35 checked against last year's return, line 9 priced by date, and a year-end ZIP for a preparer. ${SITE_NAME} does not prepare or file returns.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+TurboTax, H&R Block and FreeTaxUSA are their owners' trademarks; none endorses ${SITE_NAME}.
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "Tax software", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
 export function allPages() {
   return [
     home(),
@@ -15701,6 +16139,7 @@ export function allPages() {
     compare(),
     sellerLedgerAlternative(),
     quickbooksForResellers(),
+    resellerTaxSoftware(),
     a2xAlternative(),
     linkMyBooksAlternative(),
     myResellerGenieAlternative(),

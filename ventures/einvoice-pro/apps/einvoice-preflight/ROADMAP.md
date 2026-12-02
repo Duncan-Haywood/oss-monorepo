@@ -8,6 +8,17 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- Tax-exempt lines and INV-075 (2026-12-01, e-rechnung-steuerfrei): the free front-door page
+  `ventures/einvoice-preflight/e-rechnung-steuerfrei.html` (when § 4 UStG supplies need an e-invoice, quoting § 14 Abs. 2
+  UStG and UStAE 14.1 as amended on 15 Oct 2025; a mixed E + 19 % invoice changed 14 ways, `steuerfrei-bench.mjs`,
+  bound by `steuerfrei.test.mjs`). The measurement found a made-up VATEX code (`VATEX-DE-4-14`) failing BR-CL-22 while
+  the built-in checks said nothing: `tax.mjs` `inspectExemptionReasonCodes` now reports INV-075 against the 106 codes
+  in `vatex-codes.mjs` (a test fails if BR-CL-22 in `plain/en16931-ubl.json` drifts), in both editions, with
+  EN/DE/FR/NL explanations in the paid catalogue. Not done: Z with an exemption reason (BR-Z-10) and O beside other
+  categories (BR-O-02/-11/-12) are still caught only by the official rules; a VATEX code that contradicts the reason
+  text (education code, medical reason) is caught by nothing; native German read of the page.
+
+
 - Rent and standing invoices (2026-12-01, e-rechnung-vermietung): German front-door page
   `ventures/einvoice-preflight/e-rechnung-vermietung.html` for landlords and property managers (exempt residential
   letting vs. commercial rent with the § 9 option, the Dauerrechnung, the lease as attachment), bound by its test to
@@ -17,6 +28,18 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   and the paid explanations (en/de/fr/nl) say one date alone is allowed. Not done: legal points read from ETL's
   summary, not the BMF letter (bundesfinanzministerium.de 503 from this session); no UBL variant of the bench; no
   check that a Dauerrechnung says it is one.
+- Facture électronique pour les experts-comptables (2026-12-01, facture-electronique-expert-comptable): a French
+  front-door page for the bet's paying buyer, `facture-electronique-expert-comptable.html` in the free edition,
+  the counterpart of `e-rechnung-steuerberater.html`. `expert-comptable-bench.mjs` reruns the five French benches
+  (mentions-2026, micro-entrepreneur, avoir, facture-btp, facture-acompte) and keeps the 42 cases their own pages
+  call wrong: 28 rejected by the official EN 16931 + BR-FR rules, 1 flagged by the built-in check only (buyer
+  SIREN missing without the BAR note), 2 warnings only (INV-066, INV-070), 11 passing every rule (operation
+  category, VAT-on-debits option, delivery address, negative cancellation with no reference, 20 % VAT on a
+  reverse-charge site, retention as a discount, a final invoice charging the deposit again or deducting it net).
+  Those 11 are the page's review list, the case for a per-client review service; the test binds the table and
+  counts to the bench. Linked from six French pages, the sitemap and llms.txt. Not done: no new French legal
+  source was read (no outside host reachable); the page restates only what the five source pages cite, and the
+  dashboard has no "relecture" checklist per client yet (waits on demand).
 - Kleinbetragsrechnung und E-Rechnung (2026-12-01, e-rechnung-kleinbetragsrechnung): a German front-door page in
   the free edition, `e-rechnung-kleinbetragsrechnung.html`, for invoices up to 250 euro gross (§ 33 UStDV), which
   may stay paper or PDF. `kleinbetrag-bench.mjs` writes a complete 142.80 euro XRechnung and ZUGFeRD (CII) and leaves
