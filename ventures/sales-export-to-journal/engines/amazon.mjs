@@ -175,7 +175,8 @@ export function categoryOf(row) {
     if (/^shipping/.test(desc)) return "shipping";
     return "sales";
   }
-  if (/cost of advertising|advertising/.test(desc) || /advertising/.test(type)) return "advertising";
+  // Sponsored Products charges can arrive as amount-type "Cost of Advertising" with a generic description.
+  if (/advertising/.test(desc) || /advertising/.test(type) || /advertising/.test(at)) return "advertising";
   if (/subscription/.test(desc)) return "subscription";
   if (/reimburs/.test(desc) || /reimburs/.test(type)) return "reimbursements";
   if (/reserve/.test(desc)) return "reserve";
