@@ -167,6 +167,10 @@ test("FL claim of lien refuses a missing owner, a bad amount, unpaid over total,
   fail({ lastFurnishedOn: "2026-02-01" }, "lastFurnishedOn");
   fail({ firstFurnishedOn: "March 3" }, "firstFurnishedOn");
   assert.ok(renderNotice(f, { ...DATA, amountUnpaid: "$186,400.00" }).ok);
+  // A one-day job: the first and last day furnished are the same day, which is not out of order.
+  assert.ok(
+    renderNotice(f, { ...DATA, firstFurnishedOn: "2026-09-18", lastFurnishedOn: "2026-09-18" }).ok,
+  );
 });
 
 test("FL claim of lien dates: 90 days to record, 15 days after recording to serve, calendar days", () => {
