@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "PR #21325 not merged: required adversarial-gate red on main's own copy (priv-security-gate.yml verdict job's sparse checkout omits platform/security/locks/pyyaml.txt since #21211); main frozen since 03:26 UTC; fix PRs #21267/#21288/#21293 need an owner admin merge."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -39,6 +41,10 @@
     {
       "file": "ventures/seller-books/apps/seller-books/ROADMAP.md",
       "issue": "The 'Returned to the store' entry's 'Not done: a return in a later year' was closed by a later entry (return-later-year) but the old Not done line still reads as open, so --bets' 'Not done' count misleads; I claimed it, found it built at routes/org/inventory.ts:648 and released the claim."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "A required gate that runs main's copy cannot be fixed by a PR when it is itself broken; land-your-work.md has no break-glass path, so every session after 03:26 UTC builds work it cannot land."
     }
   ],
   "deviations": [
@@ -59,7 +65,7 @@
     "ventures/einvoice-pro/apps/einvoice-preflight/pro/README.md (OpenAPI 'Field by field' section)"
   ],
   "goal": null,
-  "notes": "Security queue empty (82 claimed). No ideas or requests. Routed to ventures/1. Tests: einvoice-preflight 3397 and einvoice-pro 3211 pass; mutation checks fail the new tests as expected.",
+  "notes": "Security queue empty (82 claimed). No ideas or requests. Routed to ventures/1. Tests: einvoice-preflight 3397 and einvoice-pro 3211 pass; mutation checks fail the new tests as expected. All other checks green; PR left ready for merge once the gate fix lands (needs a merge of main then).",
   "corrections": [],
   "redteam": null,
   "usage": {
