@@ -413,6 +413,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/how-to-quote-tapping",
+      label: "How to quote tapped holes",
+      title: `How to quote tapped holes: tapping vs thread milling · ${SITE_NAME}`,
+      description:
+        "Quote tapped holes: tap time from the pitch, thread mill time from the helix, tool wear, broken taps as fallout, and when thread milling pays.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
       path: "/how-to-quote-laser-marking",
       label: "How to quote laser marking",
       title: `How to quote laser marking: cycle time and fixtures · ${SITE_NAME}`,
