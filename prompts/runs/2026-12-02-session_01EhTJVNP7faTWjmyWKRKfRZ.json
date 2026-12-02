@@ -28,8 +28,11 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "Required adversarial-gate check fails on every PR since PR #21211: main's sparse checkout omits platform/security/locks/pyyaml.txt. The fix, PR #21267, can't pass its own gate, so main has been frozen since 03:26 UTC. Notified the owner to admin-merge PR #21267. This PR waits behind it.",
+    "changed-ventures red only on check_site_fresh (the live site is 6.6 h stale); all 44 venture suites passed."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -46,7 +49,7 @@
       "file": "alerts/1895.md",
       "why": "It says a baseline acceptance goes in a PR of its own. These findings already exist on main, so the gate doesn't block this PR, and the entries depend on the Dockerfile fix and the test in this PR.",
       "did": "Put the baseline entries in the same PR as the fix.",
-      "result": "pending CI"
+      "result": "blocked: the required gate is broken on main, unrelated to this PR"
     },
     {
       "file": "prompts/security/prompt-0.md",
