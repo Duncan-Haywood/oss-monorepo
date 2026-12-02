@@ -24,6 +24,7 @@ import {
 import { nextChangeOrderNumber } from "@shared/tm-tickets";
 import { formatQuantity, formatUnitPrice } from "@shared/unit-price";
 import { useState } from "react";
+import { KeptTakeoffPlan } from "./kept-takeoff-plan";
 
 const KIND_LABEL = { added: "Added", removed: "Removed", changed: "Changed" } as const;
 const signed = (c: number) => (c > 0 ? `+${formatCents(c)}` : formatCents(c));
@@ -54,6 +55,8 @@ export function TakeoffRevisionPanel(props: {
   };
   /** Open estimate: put the revised lines in the editor. */
   onApply?: (lines: EstimateLineInput[]) => void;
+  /** The estimate's takeoff-plan route: a plan kept there re-runs without a file. */
+  planPath?: string;
 }) {
   const { won } = props;
   const [open, setOpen] = useState(false);
@@ -65,6 +68,7 @@ export function TakeoffRevisionPanel(props: {
   const [read, setRead] = useState<EstimateImportResult | null>(null);
   const [number, setNumber] = useState<string | null>(null);
   const [applied, setApplied] = useState(false);
+  const [takeoffNotes, setTakeoffNotes] = useState<string[]>([]);
 
   if (!open)
     return (
@@ -77,8 +81,9 @@ export function TakeoffRevisionPanel(props: {
     defaultBidItem: bidItem.trim() || "Base bid",
     defaultCategory: "material" as const,
   };
-  const show = (r: EstimateImportResult) => {
+  const show = (r: EstimateImportResult, notes: string[] = []) => {
     setRead(r);
+    setTakeoffNotes(notes);
     setApplied(false);
   };
   const onFile = async (file: File | undefined) => {
@@ -125,6 +130,7 @@ export function TakeoffRevisionPanel(props: {
           : "Apply it to put the revised lines in the editor, then Save lines."}{" "}
         The file is read in this browser and never uploaded.
       </p>
+      {props.planPath && <KeptTakeoffPlan path={props.planPath} options={options} onRead={show} />}
       <div className="flex flex-wrap items-end gap-3 text-sm">
         <label className="block">
           <span className="text-xs text-slate-500">Bid item when the sheet has none</span>
@@ -178,6 +184,11 @@ export function TakeoffRevisionPanel(props: {
               ? `Nothing moved: ${rev.unchanged} line${rev.unchanged === 1 ? "" : "s"} match the bid.`
               : `${rev.changes.length} line${rev.changes.length === 1 ? "" : "s"} moved, ${rev.unchanged} unchanged. Price change: ${signed(rev.priceDeltaCents)} (cost ${signed(rev.costDeltaCents)}).`}
           </p>
+          {takeoffNotes.map((n) => (
+            <p key={`takeoff-${n}`} className="text-xs text-slate-600">
+              Takeoff: {n}
+            </p>
+          ))}
           {rev.notes.map((n) => (
             <p key={n} className="text-xs text-slate-600">
               {n}

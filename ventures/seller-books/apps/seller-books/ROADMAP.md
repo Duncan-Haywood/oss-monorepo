@@ -7,6 +7,23 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Empty report pages say why (2026-12-01, first-run-empty-states): closes first-run-walkthrough's "the empty
+  P&L tables show bare headers with no 'nothing imported yet' line". Both the P&L and the Schedule C worksheet
+  open on the current calendar year, so from January to April, when most sellers do last year's books, they
+  opened on an empty year: $0.00 tiles and bare table headers that read as a failed import. A new
+  `GET /api/orgs/:orgId/getting-started/years` returns the span of dated rows (sales, refunds, platform
+  charges, expenses, mileage trips: earliest, latest, the years with any), and `emptyHint`
+  (`src/shared/books-span.ts`) turns it into one card (`components/empty-range.tsx`): a shop with no dated
+  rows gets "Nothing imported yet" with a link to Imports (viewers are told an editor imports); a shop with
+  rows elsewhere gets "No sales, charges or expenses in 2027. Your books run from ... to ..." and a "Show
+  2026" button (the latest year before the range, else the earliest after, else the whole year a partial
+  range sits in). The P&L hides its tiles and tables when the range has no rows; the worksheet stays as it
+  is, with the card above it. Tests: `test/unit/books-span.test.ts`, the span case in
+  `test/worker/getting-started.test.ts` (empty, after an import and a 2019 trip, another shop's span,
+  non-member 404), `test/e2e/25-empty-range.spec.ts`. Built without a seller asking (every Next item waits
+  on demand). Not done: the Sales, Inventory and Estimated tax pages still open on the current year with no
+  such hint.
+
 - The QBI loss on the Schedule C worksheet, and kept from viewers (2026-12-01, qbi-loss-on-worksheet), closing
   the entry below's "Not done: the QBI loss is not shown on the Schedule C page or the worksheet PDF". The
   worksheet (page, JSON, CSV, PDF and the year-end ZIP's copy) now carries this business's Form 8995 lines 2
@@ -53,6 +70,19 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   `test/worker/estimate-calendar.test.ts` (made, shown once, reset, off, roles, per member, the amount against
   `reminderFigures`, covered after a September payment, demoted and removed members, 404s). Not done: no e2e test
   of the card; Google Calendar refreshes a subscription on its own schedule (up to about a day), which the page says.
+- Rebuilt expense records labelled (2026-12-01, expense-receipt-rebuilt): the first "Not done" of the "Rebuilt records
+  labelled" entry below. An expense's receipt can be marked as a rebuilt record (a card or bank statement line, the order
+  confirmation, a dated note of what it was for, put together after the expense rather than the vendor's receipt): the
+  same "Rebuilt record" box when attaching a file and "Mark rebuilt" / "Not rebuilt" on each file, worded for a vendor
+  rather than a seller (`expense_receipt.rebuilt`, migration 0030; `?rebuilt=1` on upload, a bad value refused;
+  `PATCH /expenses/:id/receipts/:receiptId`, editors only). The file still counts as the expense's receipt; the year-end
+  ZIP puts REBUILT in its `receipts/` name and the README lists each one by name in the vendor's words. The shop export
+  carries the flag. Why: an expense rebuilt from a statement is at least as common as a rebuilt purchase (a shipping
+  label bought online, a supply run paid by card), and a preparer reading the ZIP should see which files are not
+  the vendor's own. Tests: `test/worker/receipts.test.ts` (upload with and without the mark, a bad flag, mark and
+  unmark, wrong expense, other shop, viewer, export, ZIP names and README), `test/unit/zip.test.ts` (the README's
+  expense wording, singular and plural, none). Not done: no e2e spec clicks either box; the expense list does not
+  count expenses whose only receipt is rebuilt (there is no expense "proof" panel to put it in yet).
 - Sourcing-sheet lots, part 2 (2026-12-01, sourcing-sheet-lots-part-2): a lot whose items sit on rows with different
   purchase dates. An estate sale run Friday to Sunday is written with its receipt on Friday's first row and the other
   days' rows left without a cost; grouped by name and date, those rows were skipped ("no cost on any of its rows").
@@ -150,7 +180,8 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   against the app's `purchaseProof`). Tests: `test/unit/receipts.test.ts`, `test/unit/zip.test.ts`,
   `test/worker/purchase-receipts.test.ts` (upload, mark, unmark, proof, other shop, viewer, export, ZIP and
   README), `../seller-books-site/test/reseller-no-receipts.test.mjs`. Not done: expense receipts have no such
-  mark (an expense rebuilt from a statement is common too); no e2e spec clicks the new box.
+  mark (an expense rebuilt from a statement is common too; done 2026-12-01, expense-receipt-rebuilt, above); no e2e
+  spec clicks the new box.
 - "No receipts?" page (2026-12-01, reseller-no-receipts): the site's `/reseller-no-receipts` is the front door for
   the tax-season searches "reselling no receipts" and "lost receipts cost of goods". It quotes what the IRS asks of a
   purchase record (payee, amount, proof of payment, date, description; "a combination of supporting documents"),

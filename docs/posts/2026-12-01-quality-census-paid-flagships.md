@@ -393,5 +393,43 @@ Fixed in [#21126](https://github.com/Duncan-Haywood/oss-monorepo/pull/21126):
 **Verdict: claims rises to 3; correctness and verification stay at 2** until a later round
 re-scores the fixes. Print Atelier still misses the bar.
 
+## Re-audit the same night: the sales-export converter's four engine defects
+
+A [re-audit](../../portfolio/quality/audits/2026-12-01-sales-export-to-journal-reaudit.json)
+of the sales-export converter checked all eight defects from the morning census against
+`main`. Three had been closed by #20976: the page no longer promises a tax and shipping split
+for Shopify and Stripe, it describes an unbalanced payout correctly, and the README's test
+command runs. The other five were open on arrival, and three of them still gave a wrong
+answer when re-run:
+- a Stripe Balance "all transactions" export scored 55 for Stripe and 75 for four other
+  readers, so it was read as Gumroad;
+- an Etsy statement with a $3.00 Etsy Ads row and a $5.12 shipping label, both written under
+  "Fees & Taxes", booked $8.12 to Etsy Fees and nothing to advertising or labels;
+- an Amazon "Cost of Advertising" charge with a generic description went to Uncategorised.
+
+Two outputs we recomputed outside the engine held to the cent. The Stripe sample's rows sum to
+$559.54, the payout row. The Shopify sample gives September sales of $197.99 and fees of
+$6.54, October sales of $468.99 and fees of $33.70, and a cleared total of $546.54, the payout.
+
+**Fixed in [#21206](https://github.com/Duncan-Haywood/oss-monorepo/pull/21206)**, in the
+single-platform tools and copied into the converter:
+- **Stripe Balance exports.** "Transfer" and "Transfer Date (UTC)" are read as the payout and
+  its date, and the payout row proves the rows. The test file's $93.85 payout (two charges of
+  $96.80 and $48.25 net, less a $20.00 refund, a $30.00 chargeback and a $1.20 fee) now agrees. A chargeback written as an "adjustment" is booked to
+  Disputes, with its $15 fee under Fees. The converter detects the layout as Stripe.
+- **Etsy "Fees & Taxes".** The amount follows the row's type: ads to advertising, labels to
+  labels, tax to tax, unknown rows to Uncategorised for review. A refund's fee credit still
+  reduces fees.
+- **Amazon advertising** is recognised from the amount-type.
+- **Detection is tested directly.** The threshold and error-penalty mutants that survived the
+  morning's 92 tests are now caught, along with a change to the signature boost and to the
+  payout-agreement bonus. Every sample's reconciliation is asserted (113 tests).
+
+**Still open:** sales tax inside Shopify and Stripe gross charges is booked as revenue (the page
+says so; splitting it needs the order export), the Xero download writes account names where
+Xero expects codes, and the new layouts are from the vendors' documented columns, not a real
+download. **Correctness and verification stay at 2; claims rises to 3** because #20976 fixed
+the overclaims. The converter misses the bar until a later round re-scores the fixes.
+
 *These are the repository's own audits of its own work, by the same kind of agent that wrote
 it. Every check row, command and seeded bug is in the linked JSON files.*

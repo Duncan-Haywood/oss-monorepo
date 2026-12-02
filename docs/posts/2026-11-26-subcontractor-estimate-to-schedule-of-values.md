@@ -2,7 +2,7 @@
 title: "Subcontractor estimating: price the bid from your costs, then bill from the same numbers"
 seo_title: "Subcontractor estimate to proposal to schedule of values"
 date: 2026-11-26
-tags: [for-customers, payapps, construction, estimating, bid-alternates, price-list, bid-follow-up, schedule-of-values, job-costing, budget-by-cost-type, pay-app-guides]
+tags: [for-customers, payapps, construction, estimating, wall-framing-takeoff, bid-alternates, price-list, bid-follow-up, schedule-of-values, job-costing, budget-by-cost-type, pay-app-guides]
 description: "Price a bid from costs and a price list, add alternates, send prices only, follow up, then start the job's schedule of values and labor and material budgets."
 ---
 
@@ -176,6 +176,14 @@ bid, "Create pending change order" makes one change order on the job, numbered a
 with an item for each bid item whose price moved on the schedule-of-values line of the same name
 (or a new line for a bid item the job does not have yet). It is pending like any other change order
 until the GC approves it. An add alternate the GC did not take is shown and left out.
+
+If the bid came from our residential takeoff, there is no file to export each time. Keep the
+takeoff's plan file (the one its page saves with "Save plan file") on the estimate once. When the
+plans change, choose the revised plan in its place and press "Re-run the takeoff from the kept
+plan": the takeoff runs in your browser and its material list goes into the same comparison, line
+for line what exporting its CSV and choosing that would give. The list's "Members cut from those
+boards" rows, the studs and plates the boards are cut into, are a check on the order rather than
+more to buy, so they are left off the comparison and the import.
 
 ### The change order carries its cost, and approval moves the budget
 

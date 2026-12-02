@@ -152,3 +152,9 @@ test("rows without a settlement summary row are journalled with a warning", () =
 test("parseSettlements on an empty string reports an error and does not throw", () => {
   assert.equal(parseSettlements("").findings[0].severity, "error");
 });
+
+test("advertising is recognised from the amount-type when the description is generic", () => {
+  const row = { type: "ServiceFee", amountType: "Cost of Advertising", desc: "TransactionTotalAmount" };
+  assert.equal(categoryOf(row), "advertising");
+  assert.equal(categoryOf({ type: "ServiceFee", amountType: "other-transaction", desc: "Subscription Fee" }), "subscription");
+});

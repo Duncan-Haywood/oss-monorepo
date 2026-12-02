@@ -1813,3 +1813,30 @@ export const vendorMergeSchema = z
     sameCompany: z.boolean().optional(),
   })
   .strict();
+
+/** The largest takeoff plan an estimate keeps (src/client/lib/takeoff-plan.ts says the same). */
+export const MAX_TAKEOFF_PLAN_CHARS = 512 * 1024;
+/** PUT /estimates/:id/takeoff-plan: the plan JSON, kept as text and never run on the server. */
+export const estimateTakeoffPlanSchema = z
+  .object({
+    fileName: z.string().trim().min(1).max(200),
+    plan: z
+      .string()
+      .min(2)
+      .max(MAX_TAKEOFF_PLAN_CHARS, "This plan is over 512 KB.")
+      .refine((s) => {
+        try {
+          const v: unknown = JSON.parse(s);
+          return (
+            !!v &&
+            typeof v === "object" &&
+            !Array.isArray(v) &&
+            Array.isArray((v as { walls?: unknown }).walls)
+          );
+        } catch {
+          return false;
+        }
+      }, 'Not a takeoff plan: a JSON object with a "walls" list.'),
+  })
+  .strict();
+export type EstimateTakeoffPlanBody = z.infer<typeof estimateTakeoffPlanSchema>;
