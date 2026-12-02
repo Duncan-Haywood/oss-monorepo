@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createRequire } from "node:module";
 import { runPlain, plainAvailable } from "./plain-node.mjs";
-import { createPlainRunner, specNormalizeSpace, xmlWhitespaceRewrite } from "./plain-schematron.mjs";
+import { absoluteContext, createPlainRunner, rewriteLongRepeat, specNormalizeSpace, xmlWhitespaceRewrite } from "./plain-schematron.mjs";
 import { runSchematron, schematronAvailable } from "./schematron.mjs";
 import { hasSpecificFix } from "./schematron-fixes.mjs";
 
@@ -245,4 +245,51 @@ test("decimalCommaValues takes 350,00 and 1.234,56, not a point, a list or a nam
   assert.equal(hits("350.00"), 0);
   assert.equal(hits("1,2,3"), 0);
   assert.equal(hits("Müller, Hans"), 0);
+});
+
+// Perf, 2026-12-02 (docs/history/einvoice-plain-engine-perf-2026-12-02.md): two rewrites that
+// must select and decide exactly what the expressions they replace do.
+test("absoluteContext: only contexts that select the same nodes from any node", () => {
+  for (const c of ["/a", "/a[b = 1]", "(/a | /b)[x]/c", "(/a)[1] | /b/c", "(/a | /b)[(root(.)/((/a | /b)/c = 'x | y'))]/d"]) assert.ok(absoluteContext(c), c);
+  for (const c of ["a", "/a | b", "(/a | b)/c", "(/a) except /b", "(/a), /b", "(a|/b)", "(/a)/b | c", "/a || 'x'"]) assert.ok(!absoluteContext(c), c);
+});
+
+test("an absolute context gives the same nodes alone as under //( ) on the examples, every shipped rule set", { skip }, () => {
+  const require = createRequire(import.meta.url);
+  const fx = require("fontoxpath");
+  const { parseXmlDocument } = require("slimdom");
+  // UBL invoices and credit notes, German, Dutch and Peppol: the four sets with such contexts are UBL.
+  const docs = ["ubl-invoice.xml", "ubl-credit-note-with-defects.xml", "peppol-credit-note.xml", "peppol-nl-credit-note.xml", "peppol-self-billing-invoice.xml"].map((f) => parseXmlDocument(read(f)));
+  let checked = 0;
+  for (const file of readdirSync(new URL("./plain/", import.meta.url)).filter((f) => f.endsWith(".json") && f !== "manifest.json")) {
+    const rules = JSON.parse(readFileSync(new URL(`./plain/${file}`, import.meta.url), "utf8"));
+    if (!rules.patterns) continue;
+    const options = { namespaceResolver: (p) => rules.ns[p] ?? null };
+    for (const rule of rules.patterns.flatMap((p) => p.rules)) {
+      if (rule.context.startsWith("/") || !absoluteContext(rule.context)) continue;
+      for (const doc of docs) {
+        let wrapped;
+        try { wrapped = fx.evaluateXPathToNodes(`//(${rule.context})`, doc, null, null, options); } catch { continue; }
+        assert.deepEqual(fx.evaluateXPathToNodes(rule.context, doc, null, null, options), wrapped, `${file}: ${rule.context.slice(0, 80)}`);
+        checked++;
+      }
+    }
+  }
+  assert.ok(checked > 100, `only ${checked} context/example pairs compared`);
+});
+
+test("a rewritten length regex decides every edge case as the regex does", { skip }, () => {
+  const require = createRequire(import.meta.url);
+  const fx = require("fontoxpath");
+  const values = ["", "a", "ab", "abc", "a😀b", "a\nb", "ab\n", "\rab", "a b", " ab ", "x".repeat(200), "x".repeat(201), `${"x".repeat(199)}\n`];
+  for (const [min, max] of [[1, 2], [1, 3], [2, 3], [0, 3], [1, 200], [3, 3]]) {
+    const regex = `matches(.,'^(.{${min},${max}})$')`;
+    const plain = rewriteLongRepeat(regex);
+    assert.notEqual(plain, regex);
+    for (const v of values) {
+      const doc = fx.evaluateXPathToFirstNode("/a/text()", require("slimdom").parseXmlDocument("<a>x</a>"));
+      doc.data = v;
+      assert.equal(fx.evaluateXPathToBoolean(plain, doc), fx.evaluateXPathToBoolean(regex, doc), `${regex} on ${JSON.stringify(v)}`);
+    }
+  }
 });

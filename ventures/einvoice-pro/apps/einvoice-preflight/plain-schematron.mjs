@@ -111,6 +111,69 @@ export const slackTest = (test) => {
   return null;
 };
 
+// True when a rule context selects the same nodes from any node of the document: every
+// top-level `|` branch is an absolute path, or a bracketed group of such branches followed
+// only by predicates and steps. `//(E)` then equals `E`, and asking it once instead of at
+// every node of the file is the difference: KoSIT's XRechnung UBL contexts read
+// `(/ubl:Invoice[...] | /cn:CreditNote[...])/cac:Item`, and `//(...)` evaluated them
+// at each of the ~300 nodes of a small invoice, 9 ms a rule (perf, 2026-12-02).
+export function absoluteContext(context) {
+  const branches = [];
+  let depth = 0;
+  let quote = "";
+  let start = 0;
+  const t = context.trim();
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (quote) { if (c === quote) quote = ""; continue; }
+    if (c === "'" || c === '"') { quote = c; continue; }
+    if ("([{".includes(c)) depth++;
+    else if (")]}".includes(c)) depth--;
+    else if (depth === 0 && c === "|" && t[i + 1] !== "|") { branches.push(t.slice(start, i)); start = i + 1; }
+  }
+  if (depth !== 0 || quote) return false;
+  branches.push(t.slice(start));
+  return branches.every((raw) => {
+    const b = raw.trim();
+    if (b.startsWith("/")) return !hasTopLevelOperator(b);
+    if (!b.startsWith("(")) return false;
+    const close = matchingClose(b);
+    if (close < 0 || !absoluteContext(b.slice(1, close))) return false;
+    const rest = b.slice(close + 1);
+    return rest === "" || ((rest.startsWith("[") || rest.startsWith("/")) && !hasTopLevelOperator(rest));
+  });
+}
+
+// Index of the bracket closing the one that opens `s`, else -1.
+function matchingClose(s) {
+  let depth = 0;
+  let quote = "";
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (quote) { if (c === quote) quote = ""; continue; }
+    if (c === "'" || c === '"') { quote = c; continue; }
+    if ("([{".includes(c)) depth++;
+    else if (")]}".includes(c) && --depth === 0) return i;
+  }
+  return -1;
+}
+
+// A path with anything but steps and predicates at its top level (whitespace, which
+// separates every keyword operator, a comma, or an operator character) is not one path.
+function hasTopLevelOperator(s) {
+  let depth = 0;
+  let quote = "";
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (quote) { if (c === quote) quote = ""; continue; }
+    if (c === "'" || c === '"') { quote = c; continue; }
+    if ("([{".includes(c)) depth++;
+    else if (")]}".includes(c)) depth--;
+    else if (depth === 0 && /[\s,|=<>!+]/.test(c)) return true;
+  }
+  return false;
+}
+
 const safely = (fn) => { try { return fn(); } catch { return false; } };
 
 // XPath's whitespace is #x20, #x9, #xD and #xA only (XML 1.0 S; F&O 3.1 normalize-space,
@@ -205,11 +268,15 @@ export function xmlWhitespaceRewrite(expr) {
 // one state per count, so CIUS-PT's attachment rule DT-CIUS-PT-111.1,
 // matches(.,'^(.{1,6826666})$'), never finishes on a file with an attachment (4.4 GB
 // after 15 minutes on AMA's own examples, 2026-11-11). A whole-string length test with
-// a large bound is rewritten to the same test without the regex: "." matches any
+// a bound is rewritten to the same test without the regex: "." matches any
 // character but a newline or carriage return, and ^...$ anchor the whole string.
+// Small bounds cost too: CIUS-PT's 54 `.{1,200}` field-length rules took 16 ms each on
+// a typical file and 77 ms on a 200-character value, half of every Portuguese check
+// (2026-12-02). Both sides count code points in fontoxpath 3.34, as in Saxon ("a😀b"
+// is 3 long and matches `.{1,3}`, not `.{1,2}`), so every bound is rewritten.
 const LONG_REPEAT = /matches\(\s*\.\s*,\s*'\^\(?\.\{(\d+),(\d+)\}\)?\$'\s*\)/g;
-export const rewriteLongRepeat = (test) => test.replace(LONG_REPEAT, (whole, min, max) => (
-  Number(max) < 1000 ? whole : `(string-length(.) ge ${Number(min)} and string-length(.) le ${Number(max)} and not(matches(., '[\\n\\r]')))`
+export const rewriteLongRepeat = (test) => test.replace(LONG_REPEAT, (_, min, max) => (
+  `(string-length(.) ge ${Number(min)} and string-length(.) le ${Number(max)} and not(matches(., '[\\n\\r]')))`
 ));
 
 function locate(node) {
@@ -295,7 +362,7 @@ export function createPlainRunner({ fontoxpath, parseXml, xmlWhitespace = true }
       const seen = new Set(); // within a pattern, the first rule that matches a node owns it
       for (const rule of pattern.rules) {
         const context = ws(rule.context);
-        const select = context.startsWith("/") ? context : `//(${context})`;
+        const select = context.startsWith("/") || absoluteContext(context) ? context : `//(${context})`;
         let nodes;
         try {
           nodes = evaluateXPathToNodes(select, doc, null, null, xpath);
