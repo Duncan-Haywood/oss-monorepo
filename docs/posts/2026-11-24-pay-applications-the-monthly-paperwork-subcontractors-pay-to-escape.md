@@ -814,6 +814,12 @@ schedule of values, and where that trade usually loses money.
   daily reports, the base course and the later surface course on separate
   lines, unready base by others sent as an RFI before paving, weather and
   piecemeal trips priced as change orders, and retainage asked for by phase.
+- [Commercial solar](https://marisstella.app/pay-app-guides/solar-contractor-billing.html)
+  (added 2026-12-02): modules, inverters and racking billed as stored
+  materials on delivery, the install split by array, milestone schedules
+  mapped to SOV lines, roof attachment questions settled in an RFI before
+  the first hole, and final payment tied to what the installer controls
+  rather than the utility's permission to operate.
 
 ## What exists now, free
 
