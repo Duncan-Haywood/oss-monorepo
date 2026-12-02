@@ -86,6 +86,17 @@ without a second upload. Each row also says where its records usually live alrea
 register for 8.4.1.1 and 8.1.4, the gauge list and document control for 8.5.1.1, the people tab for
 training under 8.1.3.
 
+For 8.4.1.1's periodic review, the Suppliers tab's receiving log does the arithmetic. Log each delivery
+with its promised date, received date and pieces rejected. Each supplier's on-time and accepted shares
+over the last 365 days then work themselves out. Since 2026-12-01 you can also type your own pass marks,
+for example 95% on time and 98% accepted. The app suggests no number, because the standard sets none and
+your customer's flow-down may. Pick a review interval of 3, 6, 12 or 24 months. Each supplier's row then
+says when it is below a mark, never reviewed or overdue, and shows the date of the next review. You
+record each review as a date and a decision ("kept approved, corrective action raised for late
+deliveries"). The management review's supplier input lists the suppliers below your marks and the
+reviews that are due, so the evidence an auditor asks for at 8.4.1.1 sits in one place. Whether a
+supplier stays approved is still your call. A flag never changes a supplier's status.
+
 The block has its own readiness figure, so a shop with no aerospace work sees its ISO 9001 percentage
 unchanged. The downloadable gap report adds an AS9100D section once you start a row. Headings that are
 our description are marked as such on the page and in the report.

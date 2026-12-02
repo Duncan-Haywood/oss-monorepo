@@ -59,7 +59,8 @@ class MoneyComma(unittest.TestCase):
         self.assertEqual(self.run_main(d)[0], 0)
 
     def test_repository_is_green(self):
-        self.assertEqual(g.compare(g.scan(g.ROOT), g.read_baseline(g.BASELINE)), [])
+        # main() as the unwired check runs it, so unwired_checks.COVERED_BY_TREE_TEST skips that second scan.
+        self.assertEqual(g.main([]), 0)
 
     def test_the_fixed_parsers_stay_off_the_baseline(self):
         base = g.read_baseline(g.BASELINE)

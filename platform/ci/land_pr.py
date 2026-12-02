@@ -203,7 +203,9 @@ def regen_indexes(run=subprocess.run, git=None):
         if r.returncode != 0:
             print(f"land_pr: {script} --write failed; run it by hand:\n{r.stderr}", file=sys.stderr)
             return []
-    stale = [ln[3:] for ln in git("status", "--porcelain", "--", *INDEX_FILES).splitlines() if ln.strip()]
+    # git() strips its output, which eats the first line's leading space (" M path"), so a fixed
+    # [3:] slice cut the path's first letter ("ortfolio/...", 2026-12-01). Split on the status instead.
+    stale = [ln.split(maxsplit=1)[1] for ln in git("status", "--porcelain", "--", *INDEX_FILES).splitlines() if ln.strip()]
     if not stale:
         return []
     run(["git", "add", "--", *stale], check=True)
@@ -253,18 +255,37 @@ def ready(repo, pr, api=gh):
     return True
 
 
+# Polling while pending. Every session shares one token's hourly REST budget, and runs that
+# polled every 30 to 60 s, or wrapped `checks` in their own loops, spent it for everyone (seven
+# friction reports, 2026-12-01: "a 30 s poll loop ... exhausted the shared quota"; "one poll
+# script read the 403 body as 'nothing pending' and stopped early"). The required gates take ten
+# minutes or more, so the wait starts at 60 s and backs off to 180 s, and a rate-limit refusal
+# mid-wait waits out RATE_PAUSE and polls again instead of exiting.
+POLL_FIRST, POLL_MAX, POLL_GROWTH, RATE_PAUSE = 60, 180, 1.5, 300
+
+
 def cmd_checks(a, api=gh, sleep=time.sleep, clock=time.monotonic):
     deadline = clock() + (a.wait or 0)
     if getattr(a, "ready", False):
         ready(a.repo, resolve(a.repo, a.number, api), api)
+    interval = POLL_FIRST
     while True:
-        pr = resolve(a.repo, a.number, api)
-        state, lines = summarize_checks(check_runs(a.repo, pr["head"]["sha"], api))
+        try:
+            pr = resolve(a.repo, a.number, api)
+            state, lines = summarize_checks(check_runs(a.repo, pr["head"]["sha"], api))
+        except ApiError as e:
+            if "rate limit" not in str(e).lower() or clock() + 1 >= deadline:
+                raise
+            print(f"land_pr: rate limited while waiting; polling again in {RATE_PAUSE // 60} min "
+                  "(the wait goes on, nothing to do)", file=sys.stderr)
+            sleep(min(RATE_PAUSE, max(1, deadline - clock())))
+            continue
         if state != "pending" or clock() >= deadline:
             print(f"#{pr['number']} head {pr['head']['sha'][:9]}")
             print("\n".join(lines))
             return {"green": 0, "red": 1, "pending": 3}[state]
-        sleep(min(60, max(1, deadline - clock())))
+        sleep(min(interval, max(1, deadline - clock())))
+        interval = min(POLL_MAX, int(interval * POLL_GROWTH))
 
 
 # A red check that is not required still lets GitHub merge. PR #20992 merged

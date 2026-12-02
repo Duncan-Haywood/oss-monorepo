@@ -88,6 +88,15 @@ in order:
    without it: a 12 in ladder adds 3.1 to 4.8% of the roof framing bought (only the barges new boards on 8 of 12),
    24 in lookouts 8.9 to 10.8% (`gable-overhang-bench.mjs`, pinned by its test). The rake's nails and hangers:
    done 2026-12-01 (rake-overhang-fasteners, barge-fascia-nails). Not done: a real roof's rake order compared.
+   Hurricane (rafter) ties: **front door 2026-12-01** (hurricane-ties). `how-many-hurricane-ties.html` (both
+   editions): the takeoff's `fasteners.rafterTies` count (one per rafter and jack heel, two per truss) on four
+   houses as 16 in gables, 24 in truss gables and 16 in hips at 6:12: 2 x (length / spacing + 1) is the gable and
+   truss count on all four; a hip takes 54% and 61% more than a gable on the same walls; perimeter / 16 lands
+   within 3 ties on 665 of 901 hip footprints (-4 to +6) but orders 57 to 65% too many for a gable; pitch moves
+   nothing (`hurricane-ties-bench.mjs`, pinned by its test). Also fixed: both roof notes said hurricane ties were
+   "not in the takeoff" though `rafterTies` has counted them since it landed, and the takeoff's option is now
+   labelled "Rafter (hurricane) ties", the word buyers search. Not done: hip rafters' corner connectors and
+   gable-end truss clips (both left to the engineer, listed beside the count).
    Subfloor sheets without a saw kerf: **done 2026-11-30** (subfloor-sheets). `floor.mjs` (both editions)
    charged the subfloor the lumber's 1/8 in kerf, so each staggered course's two 48 in half sheets took a
    sheet each and a 24 in rip strip took a whole sheet: 1 to 6 sheets over on the bench's 16 floors (33 for
@@ -121,8 +130,13 @@ in order:
    schedule of values, so a change order re-runs the takeoff and moves the billed amounts.
    **Part done 2026-12-01** (hand-off-estimating-revised-takeoff): payapps' estimate reads a re-run
    material list against the bid and turns the priced difference into the open bid's lines or a won
-   job's pending change order (`apps/payapps/src/shared/takeoff-revision.ts`). Still to do: the plan
-   kept on the job itself, so the re-run happens there without a file.
+   job's pending change order (`apps/payapps/src/shared/takeoff-revision.ts`). The plan kept on the
+   estimate, **done 2026-12-01** (takeoff-plan-on-job): `planlist.mjs` (`materialListFromPlan`) is the
+   CLI's `--material-list` for a plan JSON as one pure function (CSV equal to the CLI's on seven plans
+   covering every listed section, `planlist.test.mjs`; the CLI now imports `normalise` from it), and
+   payapps keeps a plan on an estimate and re-runs it in the browser on a copy of these modules
+   (`apps/payapps/scripts/sync-takeoff.mjs`, held to this source by its parity test). Still to do: the
+   plan edited inside the suite instead of re-chosen as a file, and on the won job's own page.
 4. **Tenant rules.** Every stored plan, export and price list is per org
    (`c.var.tenant.orgId`, R2 keys under `orgs/{orgId}/`), with a cross-tenant test, as
    apps/grants does.
@@ -623,6 +637,7 @@ Ticked items are on `main`.
 - 2026-11-29: ice and water shield counted in whole courses (underlayment-ice-shield-rolls). `roof.mjs`'s `iceShield` ordered the eave strip's area x 1.10 / 200 sq ft, as if a 36 in roll could be cut to the 37.9 to 46.9 in that 24 in inside the wall takes behind a 12 in overhang; laying the courses out (free edition's `underlayment-bench.mjs`, 16 houses x gable and hip) showed it 1 or 2 rolls short on all 32 roofs (37 rolls against 56 laid on the gables, 57 against 80 on the hips). Now: courses of `iceShieldWidth` (36 in) lapped `iceShieldLap` (3 in), each hip course shortened at its 8 diagonal ends and lapped 6 in over each hip, `iceShieldCourses` and `iceShieldLaid` reported, default waste 1.05 for end laps; never under the laid count, at most one roll over, in both editions (`roof.test.mjs` hand sums). The material list and budget follow by themselves. The underlayment rule was checked the same way and is within one roll. Typed roll sizes and laps, invented houses; no roofer's order compared.
 - 2026-12-01: floor joists counted, front door (how-many-floor-joists). `how-many-floor-joists.html` answers "how many floor joists do I need" from `floor-joist-bench.mjs` (pinned by `floor-joist-bench.test.mjs`): the rule width / spacing rounded up + 1 against `joistCentres` on every width from 20 to 60 ft at 12, 16, 19.2 and 24 in (at 16 in 331 of 481 widths match, 150 one over, the widths 1 to 5 in past a multiple of the spacing where the layout drops a mark beside the end joist; never under), then the 2x10 boards the cutting-stock solver buys for the eight subfloor-bench floors with a mid-depth beam: lines x 2 + rims is the count or 1 over plain, a 42 x 120 in stairwell adds 3 to 5 boards and 8 hangers (the shortcut 2 to 5 short), a wall along the joists adds 2, 24 in saves 18 to 29. Linked from `floor-calculator.html`, the more-tools block, sitemap and llms.txt. Generated floors only; spans not checked; no framer's order compared.
 - 2026-12-01: drywall sheets counted, front door (how-many-sheets-of-drywall). `how-many-sheets-of-drywall.html` (both editions, byte-identical) answers "how many sheets of drywall do I need" from `drywall-bench.mjs` (pinned by `drywall-bench.test.mjs`): the inside faces of the outside walls and a flat ceiling of the four siding-bench houses hung by `drywall.mjs` with 8 and 9 ft walls and 4 x 8 and 4 x 12 sheets (16 cases), packed and with joints on framing, against area / sheet, + 10% and + 15%. Hung counts ran 2 to 13% over the bare area count; + 10% covered the packed hang on 14 of 16 and was 2 sheets short on the 32 x 48 ft house with 12 ft sheets (each 32 ft ceiling course takes 12 + 12 + 8 ft and its 4 ft offcut fits nothing: 36 ceiling sheets for 32 of area); + 15% covered all 16. Linked from `drywall-calculator.html`, the more-tools block, sitemap and llms.txt. Not done: the packed hang never joins two offcuts within a course, so on that house the joist-snapped hang bought 2 fewer sheets than the default; partitions and closets are not in the bench. Invented houses only.
+- 2026-12-01: roof trusses counted, front door (how-many-trusses). `how-many-trusses.html` (both editions, byte-identical) answers "how many roof trusses do I need" from `how-many-trusses-bench.mjs` (pinned by `how-many-trusses-bench.test.mjs`): the length / spacing + 1 rule against `roof.mjs`'s truss layout on every length from 20 to 60 ft at 24, 19.2 and 16 in (at 24 in it matched on 381 of 481 lengths and was one over on 100, never under), and the four rafter-page houses at 6:12 framed with trusses at 24 in beside 2x8 rafters at 16 in: 96 trusses against 300 rafters and barge rafters, 192 uplift ties against 284 (`fasteners.mjs` rafterTies: two per truss, one per rafter), the same 238 sheathing sheets with 14,662 nails against 16,756 (56 a sheet at 24 in, 64 at 16 in). Linked from `roof-calculator.html`, `how-many-rafters.html`, the more-tools block, sitemap and llms.txt. Not done: hip truss sets (the calculator refuses trusses on a hip), truss prices, and the rake overhang on a truss roof (the truss maker's detail, not counted). Invented houses only.
 
 - Sale terms (2026-11-28, takeoff-sale-terms): Terms of Sale, Refund Policy and Privacy notice
   pages (`terms.html`, `refunds.html`, `privacy.html`) served beside the app for Paddle's website

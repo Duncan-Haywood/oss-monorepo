@@ -7,3 +7,8 @@ onlyBuiltDependencies:
   - esbuild
   - workerd
   - sharp
+
+# GHSA-37g9-w4hg-h9qr: miniflare and @cloudflare/vite-plugin pin ws below the
+# fixed release; force the patched one until they bump it.
+overrides:
+  "ws@<8.23.0": 8.23.0
