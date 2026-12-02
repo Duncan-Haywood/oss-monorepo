@@ -421,6 +421,14 @@ before writing the first scene.
 
 **For Other Minds**
 
+- **Two more pairs of hands** *(Drafting, 2026-12-02.)* Brooks's law on a
+  fit-out: a Mayo builder's office agent books two agency carpenters for the
+  last seven working days before a parish centre's blessing (27
+  carpenter-days left, three on the job: nine days). Five carpenters, it says,
+  finish in 5.4. The lead carpenter asks who will show them the job. With his
+  ramp-up figures the first week gets slower, and the gain by the deadline is
+  under two carpenter-days; deferring the store room and one Saturday does it.
+
 **Little Lamps** (check each feast day against the General Roman Calendar and
 the sources, and mark legend as legend)
 
