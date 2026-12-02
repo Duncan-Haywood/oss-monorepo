@@ -1,4 +1,13 @@
-import type { BlockTemplate, FieldSpec, FormDefinition, SignatureLineTemplate } from "./types.ts";
+import type {
+  BlockTemplate,
+  FieldSpec,
+  FormDefinition,
+  SignatureLineTemplate,
+  ValidationError,
+  WaiverData,
+} from "./types.ts";
+import { formatCents } from "./validate.ts";
+import { amountInWords } from "./words.ts";
 
 /**
  * Massachusetts' one statutory waiver form, the Partial Waiver and Subordination of Lien of
@@ -195,6 +204,61 @@ export const MA_GENERAL_NOTES: readonly string[] = [
   "Massachusetts (Mass. Gen. Laws c. 254, § 32): an agreement purporting to bar the filing of a notice of contract or the enforcement of a lien is void and unenforceable, except as § 32(1)-(4) list. For a partial waiver given by a person who has filed or recorded a notice of contract under § 2, choose the Massachusetts Partial Waiver and Subordination of Lien instead of this form. Ask Massachusetts counsel whether this general form is enforceable on your job.",
 ];
 
+/** Case, hyphens and spacing aside, so "Forty Eight" and "forty-eight" read the same. */
+const wordsKey = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[\s-]+/g, " ")
+    .trim();
+
+/**
+ * The form is signed under the penalties of perjury, so figures that disagree are refused rather
+ * than printed: the payment in words against the figures, when the words are written the way
+ * `amountInWords` writes them ("... and NN/100 Dollars"; other wording is the signer's own), and
+ * the header's pay-application arithmetic, line 6 = line 4 - line 5 and line 8 = line 6 - line 7
+ * (the G702's own lines, which PayApps fills from its summary). Line 3 is not checked: line 2 is
+ * free text.
+ */
+export function maCrossCheck(data: WaiverData): ValidationError[] {
+  const errors: ValidationError[] = [];
+  const cents = (k: string) => data[k] as number;
+  const words = String(data.paymentAmountWords ?? "");
+  if (/and\s+\d{2}\s*\/\s*100\s+dollars\s*$/i.test(words)) {
+    const expected = amountInWords(cents("paymentAmountCents"));
+    if (wordsKey(words) !== wordsKey(expected)) {
+      errors.push({
+        field: "paymentAmountWords",
+        code: "INVALID_MONEY",
+        message: `Payment received, in words ("${words.trim()}") does not match the figures (${formatCents(cents("paymentAmountCents"))}, "${expected}").`,
+      });
+    }
+  }
+  const line = (field: string, label: string, got: number, want: number, how: string) => {
+    if (got !== want) {
+      errors.push({
+        field,
+        code: "INVALID_MONEY",
+        message: `${label} (${formatCents(got)}) should be ${how}: ${formatCents(want)}.`,
+      });
+    }
+  };
+  line(
+    "totalPayableCents",
+    "Line 6, total payable",
+    cents("totalPayableCents"),
+    cents("completedToDateCents") - cents("retainageCents"),
+    "line 4 (completed to date) less line 5 (retainage)",
+  );
+  line(
+    "currentAmountDueCents",
+    "Line 8, current amount due",
+    cents("currentAmountDueCents"),
+    cents("totalPayableCents") - cents("previousPaymentsCents"),
+    "line 6 (total payable) less line 7 (previous payments)",
+  );
+  return errors;
+}
+
 export function maPartialForm(): FormDefinition {
   return {
     id: MA_PARTIAL_FORM_ID,
@@ -217,5 +281,6 @@ export function maPartialForm(): FormDefinition {
     body: MA_BODY,
     appliesTo: MA_APPLIES_TO,
     notes: MA_NOTES,
+    crossCheck: maCrossCheck,
   };
 }
