@@ -12,6 +12,20 @@ nothing to copy. No customers yet. Paid plans are dark
 
 ## Done (this MVP)
 
+- The company's address on the proposal and the other documents sent to the GC (2026-12-01, every
+  plan, company-address-estimate-pdfs; closes the second "Not done" of company-address-g702-sworn
+  below). The address and phone saved under Company details reached the G702 and the change order
+  request only; the proposal (the first document a GC sees from a sub), the RFI, the submittal
+  transmittal, the daily report, the T&M ticket and the close-out transmittal printed the company's
+  name alone. Each now prints the same small line under the name (`contractorContact` from
+  `application-pdf.ts`: address and "Tel." phone, the phone dropped first when the column is too
+  narrow, nothing when neither is saved), its loader reading the two columns
+  (`loadEstimateDocument`, `loadCloseoutBinder`, `loadSubmittalTransmittal`, `loadRfiDocument`,
+  `loadDailyReportDocument`, `loadTmTicketDocument`). Nothing new is stored; privacy policy version
+  2026-12-01.5 lists where the address is printed. Test: `test/worker/company-address-documents.test.ts`
+  downloads all six through their routes, before (no "Tel.") and after saving (the line, after the
+  name). Not done: the CSV summary's address row; the WIP, schedule, punch list and lookahead PDFs
+  (internal documents) keep the name alone; a phone that does not fit is dropped, not wrapped.
 - The takeoff's material list imports without its member check (2026-12-01, every plan, hand-off-estimating-takeoff-to-estimate-page): "Import from a spreadsheet" on an estimate now recognises the framing takeoff's material list by its exact header (`section,item,size,length,qty,unit,note[,cost]`) and leaves out its "Members cut from those boards" rows (the pieces the boards are cut into, already paid for in the boards) and its unpriced measurements in sq ft, ft or squares, each with a reason and one note. Before, the worked house's list came in as 34 lines, 15 of them $0 lines to "price", which would bill the lumber twice, and a $0 schedule-of-values line on winning; now 19. Any other sheet keeps every row, and a priced measurement is kept. `src/shared/estimate-import.ts`; tests: `estimate-import.test.ts` and `takeoff-handoff-parity.test.ts`, which runs the takeoff's real output (ventures/residential-takeoff) through import, estimate and `jobFromEstimate` and pins the figures its front-door page quotes.
 - The company's address on the G702, the change order request and the sworn statement (2026-12-01,
   every plan, company-address-g702-sworn; closes part of company-address-prefill's "Not done"). The
@@ -2916,12 +2930,31 @@ nothing to copy. No customers yet. Paid plans are dark
   (catalogue re-exported). Why: estimators type supplier names on bids before any order exists, and a
   bid carried with "abc supply, inc." while the jobs say "ABC Supply" kept showing the stray spelling
   on the bid's lines until the bid was won. Not done: the editor offering a merge
-  from the bid itself (today it suggests the known spelling as you type).
+  from the bid itself (today it suggests the known spelling as you type; landed 2026-12-01,
+  estimate-vendor-use-known, next entry).
+
+- Estimates, the company's spelling put on a bid's lines in one click (2026-12-01, every plan,
+  estimate-vendor-use-known): the Not done of the entry above. The editor already said "On your jobs
+  as ABC Supply; the won job uses that name" under a line typed "abc supply, inc.", but the bid kept
+  the stray spelling until it was won (or until someone ran the company-wide merge). Now that hint
+  has a button, "Use that name on this bid" (or "on the 3 lines" when other lines name the same
+  company), and above the lines a note counts every line spelled differently from the jobs with
+  "Use your jobs' spellings" to fix them all; both change the editor's rows, saved with Save lines
+  as any edit is. Only lines on material, equipment and subcontract keep a supplier; a name new to
+  the company, one already spelled its way, a blank and a different company on the key ("ABC Supply
+  West") are left alone, and only the vendor moves, so no amount does. Hidden on a won bid (its lines
+  are locked). Pure `withKnownSpellings` (optional `onlyKey`, a `vendorKey`) in `src/shared/estimate.ts`,
+  on `knownSpelling`. Tests: `src/shared/estimate.test.ts` (three spellings rewritten and five lines
+  left, amounts unchanged, input not mutated, one company only, nothing known, a second pass changes
+  nothing). The estimating section of the marketing site says so (catalogue re-exported). Why: a bid's
+  lines are printed nowhere by vendor, but the estimator reads them, and the merge page was the only
+  other way to tidy a bid. Not done: no component test renders the estimate page's buttons (the page
+  needs the router and query client; the logic is in the pure function), and no e2e test.
 
 - Subs and suppliers, QuickBooks vendor ids kept on imports (2026-12-01, Crew and up, as job costing
   is, qbo-vendor-id): the "QuickBooks vendor id kept with the name" Not done of the merge entry
   above. Costs and purchase orders imported from QuickBooks now keep the vendor they were paid to
-  (`qbo_vendor_id`, "<realm>:<vendor id>", migration 0125; a check's or card charge's payee only
+  (`qbo_vendor_id`, "<realm>:<vendor id>", migration 0126; a check's or card charge's payee only
   when QuickBooks types it "Vendor", since an employee's or customer's id can equal a vendor's), and
   a later import of the same vendor is saved under the name already saved for it here: renamed on
   the job-cost page or merged on the Subs and suppliers page (the most recently changed row wins),
@@ -3013,6 +3046,32 @@ nothing to copy. No customers yet. Paid plans are dark
   done: the job's cost budgets moved with the change order (they move only when it is approved and
   re-budgeted by hand today), labor scaled from the material change, and the takeoff page sending its
   list straight to a job without a file.
+
+- Estimates, part 2, the takeoff plan kept on the estimate (2026-12-01, every plan; takeoff-plan-on-job,
+  the "Not done" above and bet #6's suite step 3, "the plan kept on the job itself, so the re-run
+  happens there without a file"): "Compare a revised takeoff" now offers to keep the residential
+  takeoff's plan file (the JSON its page saves with "Save plan file") on the estimate. Kept, it shows
+  its name and date and a "Re-run the takeoff from the kept plan" button: the takeoff runs in this
+  browser on the copied takeoff modules (`src/client/vendor/takeoff/`, loaded only on that click) and
+  its material list goes through the estimate import into the same comparison a chosen CSV does, so
+  the same plan gives the same lines either way (tested). When the plans change, the revised plan
+  replaces the kept one ("Replace it with a revised plan") and the re-run compares it; "Remove the
+  kept plan" drops it. The server stores the text and never runs it: one row per estimate in
+  `estimate_takeoff_plans` (migration 0125, deleted with the estimate), `GET/PUT/DELETE
+  /api/orgs/:orgId/estimates/:id/takeoff-plan` (members read, editors write; a JSON object with a
+  `walls` list, at most 512 KB). The copy is `node apps/payapps/scripts/sync-takeoff.mjs` from
+  `ventures/residential-takeoff/apps/wall-framing-takeoff/planlist.mjs` and what it imports (the deploy
+  checks out this venture alone, so it cannot import across ventures); `src/shared/takeoff-vendor-parity.test.ts`
+  fails in `payapps CI` when the copy and its source differ. (The import's skipping of the list's
+  "Members cut from those boards" and measurement rows, landed the same day by takeoff-to-estimate,
+  applies to the re-run too.)
+  Tests: `test/worker/estimate-takeoff-plan.test.ts` (keep, replace, remove; not a plan, over the size,
+  an extra key refused; viewers read and cannot write; another company's route 404; deleted with the
+  estimate), `test/unit/takeoff-plan-rerun.test.ts` (re-run equals the exported CSV's lines, a longer
+  wall moves the comparison, a refused plan says why, the file check), `test/unit/kept-takeoff-plan-ui.test.tsx`
+  (keep, re-run into the comparison, replace, remove, a CSV refused before sending). Not done: the plan kept on the won job's own
+  page (it stays on the estimate the job came from), a plan edited in the suite rather than re-chosen,
+  and the free edition of the takeoff (`ventures/wall-framing-takeoff`) has no `planlist.mjs`.
 
 - Estimates, part 2, a revised takeoff's labor scaled with its material (2026-12-01, every plan, as
   the revised takeoff is; revised-takeoff-labor-scaled): the second Not done of the entry above. A

@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "e25aacf2-484b-4c9d-b46f-d3270e81468b",
+  "id": "223dd00c-8d4e-4801-a0df-f763bed45e02",
   "prevId": "1c22a8f6-ea92-4498-9ce8-1535aeb50a80",
   "tables": {
     "account": {
@@ -2681,6 +2681,113 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
+    "estimate_takeoff_plans": {
+      "name": "estimate_takeoff_plans",
+      "columns": {
+        "estimate_id": {
+          "name": "estimate_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "org_id": {
+          "name": "org_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "file_name": {
+          "name": "file_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "plan": {
+          "name": "plan",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "saved_by": {
+          "name": "saved_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "estimate_takeoff_plans_org_idx": {
+          "name": "estimate_takeoff_plans_org_idx",
+          "columns": [
+            "org_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "estimate_takeoff_plans_estimate_id_estimates_id_fk": {
+          "name": "estimate_takeoff_plans_estimate_id_estimates_id_fk",
+          "tableFrom": "estimate_takeoff_plans",
+          "tableTo": "estimates",
+          "columnsFrom": [
+            "estimate_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "estimate_takeoff_plans_org_id_organization_id_fk": {
+          "name": "estimate_takeoff_plans_org_id_organization_id_fk",
+          "tableFrom": "estimate_takeoff_plans",
+          "tableTo": "organization",
+          "columnsFrom": [
+            "org_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "estimate_takeoff_plans_saved_by_user_id_fk": {
+          "name": "estimate_takeoff_plans_saved_by_user_id_fk",
+          "tableFrom": "estimate_takeoff_plans",
+          "tableTo": "user",
+          "columnsFrom": [
+            "saved_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
     "estimates": {
       "name": "estimates",
       "columns": {
@@ -5260,13 +5367,6 @@
           "notNull": false,
           "autoincrement": false
         },
-        "qbo_vendor_id": {
-          "name": "qbo_vendor_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "created_by": {
           "name": "created_by",
           "type": "text",
@@ -5305,14 +5405,6 @@
             "qbo_source"
           ],
           "isUnique": true
-        },
-        "job_cost_commitments_qbo_vendor_idx": {
-          "name": "job_cost_commitments_qbo_vendor_idx",
-          "columns": [
-            "org_id",
-            "qbo_vendor_id"
-          ],
-          "isUnique": false
         }
       },
       "foreignKeys": {
@@ -5467,13 +5559,6 @@
           "notNull": false,
           "autoincrement": false
         },
-        "qbo_vendor_id": {
-          "name": "qbo_vendor_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "created_by": {
           "name": "created_by",
           "type": "text",
@@ -5513,14 +5598,6 @@
             "qbo_source"
           ],
           "isUnique": true
-        },
-        "job_cost_entries_qbo_vendor_idx": {
-          "name": "job_cost_entries_qbo_vendor_idx",
-          "columns": [
-            "org_id",
-            "qbo_vendor_id"
-          ],
-          "isUnique": false
         }
       },
       "foreignKeys": {
