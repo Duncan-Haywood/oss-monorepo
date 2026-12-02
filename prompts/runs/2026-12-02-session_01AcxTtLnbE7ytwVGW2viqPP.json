@@ -28,10 +28,17 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "Required check adversarial-gate red on PR #21387 because of main's own workflow: since PR #21211 the verdict job's sparse checkout leaves out platform/security/locks/pyyaml.txt. Main has been frozen since about 03:26 UTC on 2026-12-02. Fix PR #21267 is open but cannot pass the gate it fixes. Push notification sent to the owner asking for an admin merge."
+  ],
   "integrity_issues": [],
-  "doc_friction": [],
+  "doc_friction": [
+    {
+      "file": "CLAUDE.md",
+      "issue": "'Every session lands its own work' cannot be met while a required gate is broken in main's own copy. Nothing in the landing steps says to look for a frozen main before starting (stale_base_checks.py in PR #21327 would)."
+    }
+  ],
   "deviations": [
     {
       "file": "prompts/creative/prompt-0.md",
@@ -48,7 +55,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Security queue empty (83 claimed); ideas inbox empty. Routed to creative/0, and creative_due drew little-lamps. Project: Hearth & Horizon, Little Lamps; piece john-damascene-and-the-hymns-at-mar-saba (1,513 words, feast 4 Dec). Facts checked against Wikipedia and the OCA Life. The hand legend is left out of the story for the age group and labelled as legend in the note.",
+  "notes": "Security queue empty (83 claimed); ideas inbox empty. Routed to creative/0, and creative_due drew little-lamps. Project: Hearth & Horizon, Little Lamps; piece john-damascene-and-the-hymns-at-mar-saba (1,513 words, feast 4 Dec). Facts checked against Wikipedia and the OCA Life. The hand legend is left out of the story for the age group and labelled as legend in the note. Not merged: main frozen by the adversarial-gate sparse-checkout bug; PR #21387 left ready to merge once PR #21267 lands.",
   "corrections": [],
   "redteam": null,
   "usage": {
