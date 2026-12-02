@@ -2029,3 +2029,58 @@ test("planeAreas signed: a coping cut by a groove, two boxes sharing a face", as
   const S = planeAreas(two, true).map((p) => +p.area.toFixed(9)).sort((a, b) => a - b);
   assert.deepEqual(S, [1, 1, 2, 2, 2, 2]);
 });
+
+// A raking column: a flat 200 x 200 mm profile extruded 3,048 mm (10 ft)
+// along (0.6, 0, 0.8), as Revit writes a slanted column with level end cuts.
+// IFC4 IfcExtrudedAreaSolid: Depth is the distance swept along
+// ExtrudedDirection, so the member is 3.048 m long; the cut square to it is
+// A x cos(lean) = 0.04 x 0.8 m2; Cavalieri gives A x depth x 0.8 m3. Before
+// the quality fix of 2026-12-02 it read 2.4384 m (the rise) and 0.04 m2.
+const rakeFile = ({ rotated = false, clipped = false } = {}) => `ISO-10303-21;HEADER;FILE_SCHEMA(('IFC4'));ENDSEC;DATA;
+#1=IFCPROJECT('0YvctVUKr0kugbFTf53O9L',$,'p',$,$,$,$,$,#2);
+#2=IFCUNITASSIGNMENT((#3));
+#3=IFCSIUNIT(*,.LENGTHUNIT.,.MILLI.,.METRE.);
+#10=IFCCARTESIANPOINT((0.,0.,0.));
+#11=IFCAXIS2PLACEMENT3D(#10,${rotated ? "#17,#18" : "$,$"});
+#12=IFCLOCALPLACEMENT($,#11);
+#13=IFCAXIS2PLACEMENT2D(#10,$);
+#15=IFCAXIS2PLACEMENT3D(#10,$,$);
+#16=IFCDIRECTION((0.6,0.,0.8));
+#17=IFCDIRECTION((0.,-1.,0.));
+#18=IFCDIRECTION((1.,0.,0.));
+#19=IFCDIRECTION((0.,0.,1.));
+#20=IFCRECTANGLEPROFILEDEF(.AREA.,'200x200',#13,200.,200.);
+#21=IFCEXTRUDEDAREASOLID(#20,#15,#16,3048.);
+#30=IFCCARTESIANPOINT((0.,0.,2000.));
+#31=IFCAXIS2PLACEMENT3D(#30,#19,$);
+#32=IFCPLANE(#31);
+#33=IFCHALFSPACESOLID(#32,.F.);
+#34=IFCBOOLEANCLIPPINGRESULT(.DIFFERENCE.,#21,#33);
+#22=IFCSHAPEREPRESENTATION($,'Body','SweptSolid',(${clipped ? "#34" : "#21"}));
+#23=IFCPRODUCTDEFINITIONSHAPE($,$,(#22));
+#24=IFCCOLUMN('1YvctVUKr0kugbFTf53O9A',$,'rake',$,$,#12,#23,'C/1');
+ENDSEC;END-ISO-10303-21;`;
+
+test("members: a raking column extruded obliquely is as long as its depth, and its cross-section is cut square to the lean", () => {
+  for (const rotated of [false, true]) {
+    const [r] = takeoff(parseStep(rakeFile({ rotated }))).rows;
+    close(r.computed.length, 3.048, 1e-9);
+    close(r.computed.areas.cross.gross, 0.04 * 0.8, 1e-6);
+    close(r.computed.gross, 0.04 * 3.048 * 0.8, 1e-9);
+    close(rowQuantities(r).length, 3.048, 1e-9);
+  }
+  // a cope clipped off the top is a processing feature: the nominal length
+  // stays the depth (Qto_ColumnBaseQuantities Length)
+  const [c] = takeoff(parseStep(rakeFile({ clipped: true }))).rows;
+  close(c.computed.length, 3.048, 1e-9);
+  close(c.computed.gross, 0.04 * 2.0, 1e-6);
+  // the square-cut column it is compared with is unchanged
+  const square = takeoff(parseStep(rakeFile().replace("#16=IFCDIRECTION((0.6,0.,0.8))", "#16=IFCDIRECTION((0.,0.,1.))"))).rows[0];
+  close(square.computed.length, 3.048, 1e-9);
+  close(square.computed.areas.cross.gross, 0.04, 1e-6);
+  // a slab extruded the same way keeps its plan area: the profile, cut
+  // normal to the profile plane, not to the lean
+  const slab = takeoff(parseStep(rakeFile().replace("IFCCOLUMN(", "IFCSLAB("))).rows[0];
+  close(slab.computed.areas.plan.gross, 0.04, 1e-6);
+  assert.equal(slab.computed.length, undefined);
+});

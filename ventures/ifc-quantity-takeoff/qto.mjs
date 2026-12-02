@@ -1667,7 +1667,8 @@ function computeAreas(type, solids, W, f) {
   if (AREA_KINDS.cross.test(type)) {
     // a faceted member has no extrusion: its length runs along the face
     // normal (an end face's) in whose direction the body is longest
-    const n = body.axis ?? (body.terms.length ? null : prismAxis(body) ?? thinnestNormal(body, () => true, true)?.n);
+    // an oblique extrusion is cut square to its lean, not to its profile
+    const n = body.lean?.dir ?? body.axis ?? (body.terms.length ? null : prismAxis(body) ?? thinnestNormal(body, () => true, true)?.n);
     if (n) {
       out.cross = cut(n);
       // the body's whole surface: Revit writes half of it as some members'
@@ -1700,6 +1701,8 @@ export function memberLength(type, body, f) {
   if (REBAR_CLASS.test(type)) return body?.sweepLength != null ? body.sweepLength * f : null;
   if (!LINEAR_CLASS.test(type) || !body || (body.mesh && !body.shells)) return null;
   const n = body.axis ?? (body.terms.length ? null : prismAxis(body) ?? thinnestNormal(body, () => true, true)?.n);
+  // an oblique extrusion's depth along its lean (geom.mjs, lean)
+  if (body.lean?.length > 0) return body.lean.length * f;
   if (!n) return null;
   const [lo, hi] = extentOf(body, n);
   return hi > lo ? (hi - lo) * f : null;
