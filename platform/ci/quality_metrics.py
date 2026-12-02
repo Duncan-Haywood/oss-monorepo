@@ -394,19 +394,24 @@ def paused_note(n: int, what: str) -> str:
 SEV_RANK = {"high": 0, "medium": 1, "low": 2}
 
 
-def queue(audits: list[dict], severity: str = "medium", seed: str | None = None) -> list[dict]:
+def queue(audits: list[dict], severity: str = "medium", seed: str | None = None, keep=None) -> list[dict]:
     """Defects from each subject's latest audit that no fix PR is recorded against (`defect_fixed`), worst first.
     Source-only defects (fixed by the build at deploy) are left out.
 
     With `seed`, subjects within a severity come in a seeded shuffle (a subject's defects stay together, in
     index order) instead of oldest audit first: two fix sessions that started the same minute both took the
     top medium row, research/sequential-slashing, before either had a PR to see (run-record doc_friction on
-    quality_audit.py, 2026-11-16T16:41). sample and census already add a random seed tail for this race."""
+    quality_audit.py, 2026-11-16T16:41). sample and census already add a random seed tail for this race.
+
+    With `keep`, a predicate on the subject, only those subjects' latest audits are read: `touched` asks about a
+    handful of subjects, and classifying every open defect to keep a few cost 0.2 s a call (2026-12-02)."""
     latest: dict[str, dict] = {}
     for a in chronological(audits):
         latest[a["subject"]] = a
     out = []
     for a in latest.values():
+        if keep is not None and not keep(a["subject"]):
+            continue
         for i, d in enumerate(a.get("defects") or []):
             if defect_fixed(a, d):
                 continue
@@ -437,8 +442,8 @@ def touched(audits: list[dict], paths, severity: str = "low") -> list[dict]:
     paths = [p for p in paths if not p.startswith("portfolio/quality/")]
     if not paths:
         return []
-    return [r for r in queue(audits, severity)
-            if any(p == r["subject"] or p.startswith(r["subject"] + "/") for p in paths)]
+    return queue(audits, severity,
+                 keep=lambda s: any(p == s or p.startswith(s + "/") for p in paths))
 
 
 def touched_lines(rows: list[dict], limit: int = 12) -> list[str]:
