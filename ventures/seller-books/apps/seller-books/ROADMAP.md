@@ -7,6 +7,21 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Sales, Inventory and Quarterly estimates say why they are empty (2026-12-02, empty-range-more-pages): closes
+  first-run-empty-states' "Not done: the Sales, Inventory and Estimated tax pages still open on the current year
+  with no such hint". Quarterly estimates opens on the current year like the worksheet, and January's payment is
+  last year's fourth, so it now carries the same `EmptyRangeHint` ("No sales, charges, expenses or trips in 2027
+  ... Show 2026"; switching drops unsaved keystrokes, as typing a year does). Sales has no year (it lists the
+  latest 500), so its empty table now says "No sales yet" with a link to Imports for editors (viewers are told
+  who imports) or, with "Only orders without an item" ticked, "Every order is linked to an inventory item".
+  Inventory's Lots and Items tables say what goes in them when empty, and the "Receipts for what you paid" card,
+  empty for the year on screen, names the years the stock was bought in and offers "Show 2025"; its year list,
+  fixed at this year and the two before, now also lists any older year with stock (`yearsOf`, `yearChoices` in
+  `src/shared/books-span.ts`), so stock bought four years ago can be checked at all. Tests:
+  `test/unit/books-span.test.ts` (both helpers), a second case in `test/e2e/25-empty-range.spec.ts` (all three
+  pages, a purchase four years back). Built without a seller asking. Not done: the books span leaves out stock
+  purchases, so a shop with only inventory entered gets "Nothing imported yet" on the P&L and estimates; the
+  receipts card reads its years from the first 500 items.
 - Other expenses on line 27b (2026-12-02, line-27b-other-expenses): the worksheet, the year-end expense list,
   the expense form's help, the docs and every site page put Part V's total (postage, subscriptions, small
   equipment) on line 27a. That was the 2024 form's numbering. The 2025 and 2026 forms (irs.gov `f1040sc.pdf`
