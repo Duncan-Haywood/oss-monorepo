@@ -28,13 +28,19 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "adversarial-gate (priv-security-gate.yml verdict job) fails on every PR based on main since PR #21211 (02:17 UTC 2026-12-02): it sparse-checks out .github and platform/ci but installs platform/security/locks/pyyaml.txt. The fix, PR #21267, is judged by main's broken copy and is red too, so it needs an admin merge by the owner. PR #21250 left open, otherwise green."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "ventures/seller-books/apps/seller-books/ROADMAP.md",
       "issue": "first-run-empty-states' Not done said the Sales page 'opens on the current year'; it has no year filter at all (lists the latest 500 sales), so the gap there was a plain empty state, not a year switch."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "'A change to a gate is judged by the old gate' with 'no approval path' means a gate that breaks itself (PR #21211) cannot be fixed by any agent PR; nothing documents the recovery path (owner admin merge)."
     }
   ],
   "deviations": [
@@ -42,14 +48,14 @@
       "file": "CLAUDE.md",
       "why": "No post written: a product-UI onboarding fix with nothing new for a reader; roadmap_claim's 'Start here' suggested a front-door page for bet #5, but the obvious unfilled search (hobby vs business) is already covered by /personal-items-or-business, so I took a 'Not done' product gap instead.",
       "did": "Shipped empty states on three app pages with unit and e2e tests; ROADMAP Done entry as the write-up.",
-      "result": "Merged with tests green locally."
+      "result": "PR #21250 green on every check except adversarial-gate, which is red repo-wide (see errors); not merged."
     }
   ],
   "writeups": [
     "ventures/seller-books/apps/seller-books/ROADMAP.md (Done entry: empty-range-more-pages)"
   ],
   "goal": null,
-  "notes": "Security queue: 13 alerts all claimed (exit 3). IDEAS empty. Routed ventures/1. Claimed seller-books --slug empty-range-more-pages. Verification: pnpm typecheck clean; vitest unit 65 files / 680 tests passed; e2e 25-empty-range.spec.ts 2 passed.",
+  "notes": "Security queue: 13 alerts all claimed (exit 3). IDEAS empty. Routed ventures/1. Claimed seller-books --slug empty-range-more-pages. Verification: pnpm typecheck clean; vitest unit 65 files / 680 tests passed; e2e 25-empty-range.spec.ts 2 passed. First head: 34/34 green but merge refused (ROADMAP conflict with main); merged main in (both sides only added Done entries), typecheck and unit (689) re-run clean; new head's adversarial-gate red from the repo-wide bug; rerun-failed-jobs reproduced it.",
   "corrections": [],
   "redteam": null,
   "usage": {
