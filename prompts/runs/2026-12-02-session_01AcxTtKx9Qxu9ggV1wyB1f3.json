@@ -1,0 +1,127 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01AcxTtKx9Qxu9ggV1wyB1f3",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-02T11:07:04Z",
+  "ended": "2026-12-02T11:15:00Z",
+  "wall_minutes": 21.17,
+  "tokens_in": 6809067,
+  "tokens_out": 28658,
+  "cost_usd": 2.8711,
+  "tool_calls": 63,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21334",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "First version redirected `axis` to the lean, which would also have tilted slab and roof plan-area cuts (qto.mjs computeAreas uses body.axis); caught by reading the other axis consumer before merge, restructured into a separate `lean` field with a slab test."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/quality_audit.py queue --severity high",
+      "issue": "Every one of the ~20 high rows is 'assumed fixed'; the three I checked (ucr-fee-calculator #0-2, bridal-hair-makeup #0) are fixed in code but unmarked, so the high queue mostly sends fix sessions to bookkeeping. `queue --paid --severity high` was empty."
+    },
+    {
+      "file": "ventures/ifc-quantity-takeoff",
+      "issue": "`node --test ventures/ifc-quantity-takeoff/` from the repo root fails (1 suite, path resolution); run_venture_tests.py or cd into the venture works."
+    }
+  ],
+  "deviations": [],
+  "writeups": [
+    "docs/posts/2026-11-28-quality-reaudit-ifc-quantity-takeoff.md (new dated section 2026-12-02)"
+  ],
+  "goal": null,
+  "notes": "Quality mode: fix (seeded draw; 89 high defects open). High queue rows were all assumed-fixed; paid high queue empty. Took ventures/ifc-quantity-takeoff (construction, paid) medium defect #0 from 2026-12-01 reaudit: oblique extrusion length/cross-section. Fixed (3.048 m and A*cos lean), regression test, 4 seeded mutations all caught, auditor's hand-written audit-ft.ifc now matches hand figures. Corpus: 26 public web-ifc models, 465 oblique extrusions, 0 of 40,983 rows changed. Fix PR: #21334. Share meeting the bar: n/a (fix round, no scores changed).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "c1da8ec7-4cf3-57ef-a8f8-8c5ac06066d7",
+    "transcripts": 1,
+    "first": "2026-12-02T11:07:04Z",
+    "last": "2026-12-02T11:28:14Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 63,
+        "input": 120,
+        "output": 28658,
+        "thinking": 5563,
+        "cache_read": 6688984,
+        "cache_write_5m": 0,
+        "cache_write_1h": 119963,
+        "api_equivalent_usd": 2.8711,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 63,
+      "input": 120,
+      "output": 28658,
+      "thinking": 5563,
+      "cache_read": 6688984,
+      "cache_write_5m": 0,
+      "cache_write_1h": 119963,
+      "api_equivalent_usd": 2.8711,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.982,
+    "tool_calls": 63,
+    "tools": {
+      "Bash": 62,
+      "Monitor": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 21.17,
+      "active_minutes": 21.17,
+      "model_minutes": 5.96,
+      "tool_minutes": 15.21,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "senior dev: reproduce geometry bug, fix, tests, corpus before/after run, write-up",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 139.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
