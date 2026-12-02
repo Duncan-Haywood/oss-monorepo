@@ -151,6 +151,58 @@ for later runs. Item 3 needs the owner, because it spends money.
    - `land_pr.py checks --wait` already backs off. The missing piece is a
      queue-depth reading at the start of a run.
 
+## Second pass: CodeQL (pull requests)
+
+The check runs of PR #21211's head show where a typical non-venture PR's
+runner time goes. CodeQL took 2,279 of roughly 3,900 job-seconds: 1,542 s
+for javascript-typescript, 632 s for python and 105 s for actions. That PR
+changed no JavaScript at all.
+
+`platform/security/codeql_scope.py` now adds two cuts for every pull
+request, on top of the venture fast lane:
+
+- **A language with no changed file analyses only the anchor folder.**
+  `codeql_gate.py` judges only the lines a PR changes, so with none in that
+  language there is nothing to judge. The category still uploads, so the
+  ruleset's `code_scanning` rule is satisfied. HTML, Vue and template files
+  count as JavaScript, and a deleted file counts as touched.
+- **`research/` goes into `paths-ignore` unless the PR touches it.** The
+  research portfolio is paused and holds about two thirds of the Python
+  (9,151 files).
+
+Every push to `main` and the weekly run still analyse the whole tree. A
+flow from changed code into unchanged research code is therefore still
+reported, one merge later, into the `security-alerts` queue. `actions` is
+never scoped. 17 unit tests cover the cases.
+
+## The longer plan (owner, 2026-12-02: "optimize the system significantly ... persistent runners etc.")
+
+Ranked by measured runner time saved.
+
+1. **Persistent self-hosted runners with a warm git mirror.**
+   - Checkout and setup are a third or more of every job. A runner that
+     keeps a local mirror fetches a few MB per job, not the 2.5 GB tree.
+   - Same-repository PRs and `main` would use these runners. Fork PRs stay
+     on `ubuntu-latest`, which every `runs-on` expression already does.
+   - Lives in `platform/aws` once the account applies stacks. The repository
+     going private would remove the fork question entirely.
+2. **One job for the small always-on gates.**
+   - `ci-policy`, `control-plane`, `conflict-markers`, `risk-review` and the
+     cheap scanners each pay a queue wait, a checkout and a toolchain setup
+     for seconds of work.
+   - One job could run them all after one sparse checkout and post each
+     required check run by name.
+   - The language for a consolidated runner (Python with no installs, or a
+     single Rust binary) is secondary. The checks' own logic takes seconds;
+     the savings are the jobs that disappear.
+   - The required-check names stay. The gate scripts that run main's copy
+     keep doing so.
+3. **`portfolio-validate` affected-only** (the morning note's candidate 2).
+4. **A smaller tree.** Move the 614 MB of `.mp3` files to object storage
+   served by the site.
+5. **The Pages `test` job:** split its builder suite so a venture-only PR
+   runs only the part that walks `ventures/`.
+
 ## Verification
 
 - `python3 platform/ci/validate_workflows.py`: all 153 workflow files valid.
