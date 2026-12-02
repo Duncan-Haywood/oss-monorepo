@@ -1,7 +1,7 @@
 ---
 kind: brief
 date: 2026-12-02
-subjects: [pages, funnel, payapps, seller-books, cmmc, jobshop-quote]
+subjects: [pages, payapps, seller-books, cmmc, jobshop-quote]
 title: An open paid bet's door now wins a free tool's footer
 description: 17 free tools named a product outside the bet ranking in their footer instead of the open bet their visitors are customers for; the build now shows the bet. Their traffic is small (7 loads in 14 days).
 ---
