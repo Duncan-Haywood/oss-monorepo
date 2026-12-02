@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "Could not merge PR #21349: required adversarial-gate fails on every PR (missing platform/security/locks/pyyaml.txt in its sparse checkout; fix is PR #21267, which needs an admin merge). changed-ventures also red: check_site_fresh says the live site is 11.5 h stale (Cloudflare token expired, PR #21271). Both are main-wide and predate this PR."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -51,7 +53,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Security queue: 82 alerts, all claimed (exit 3). Ideas inbox empty. Route: process/1, critique mode (no agent-owned backlog row). main_health.py found one red suite, a false red from a pytest temp-root race; fixed with a per-run --basetemp and a deterministic test (red without the fix). main has been unable to merge since 03:26 UTC (adversarial-gate needs PR #21267, admin merge; owner pinged 09:25 by another run), so this PR may wait behind it.",
+  "notes": "Security queue: 82 alerts, all claimed (exit 3). Ideas inbox empty. Route: process/1, critique mode (no agent-owned backlog row). main_health.py found one red suite, a false red from a pytest temp-root race; fixed with a per-run --basetemp and a deterministic test (red without the fix). main has been unable to merge since 03:26 UTC (adversarial-gate needs PR #21267, admin merge; owner pinged 09:25 by another run), so this PR may wait behind it. Did not re-ping the owner: the owner-ping claim says not before 15:00 UTC and it was 14:12. PR #21349 is ready and green apart from those two main-wide reds; any run can merge it once #21267 lands (pass --allow-red changed-ventures if the site is still stale).",
   "corrections": [],
   "redteam": null,
   "usage": {
