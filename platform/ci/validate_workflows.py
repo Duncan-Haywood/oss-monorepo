@@ -115,6 +115,7 @@ about, one paragraph above where it is described):
 
 Usage: python3 platform/ci/validate_workflows.py
 """
+import functools
 import re
 import sys
 from pathlib import Path
@@ -133,7 +134,13 @@ class DuplicateKeyError(yaml.YAMLError):
     """A mapping in the document repeats a key."""
 
 
-class _StrictLoader(yaml.SafeLoader):
+# libyaml's parser when this PyYAML has it (CI's wheel does), as in
+# portfolio/router/validate.py: the pure-Python parser was nearly all of this
+# script's 3.6 s and of its unit suite's 9 s (perf, 2026-12-02).
+_BASE_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+
+
+class _StrictLoader(_BASE_LOADER):
     """SafeLoader that rejects duplicate mapping keys rather than keeping the last.
 
     Overriding construct_mapping covers nested mappings too, so a job that
@@ -156,12 +163,31 @@ class _StrictLoader(yaml.SafeLoader):
         return super().construct_mapping(node, deep=deep)
 
 
+@functools.lru_cache(maxsize=None)
+def _load_strict(text):
+    """The document in `text`, rejecting repeated keys. Cached on the text: main()
+    reads each workflow in four checks, and parsed it four times. Callers only
+    read the result; it is shared."""
+    return yaml.load(text, Loader=_StrictLoader)
+
+
+def _load(text):
+    """What `yaml.safe_load(text)` returns (a repeated key keeps the last value),
+    from the strict parse when that succeeds: when it does, the two loaders build
+    the same data. Any strict failure (a repeated key, a `<<` merge key, which the
+    strict loader cannot construct) parses again the plain way."""
+    try:
+        return _load_strict(text)
+    except yaml.YAMLError:
+        return yaml.load(text, Loader=_BASE_LOADER)
+
+
 def check(path, errors):
     def err(msg):
         errors.append(f"{path.relative_to(REPO_ROOT)}: {msg}")
 
     try:
-        data = yaml.load(path.read_text(), Loader=_StrictLoader)
+        data = _load_strict(path.read_text())
     except DuplicateKeyError as exc:
         err(
             f"repeats a mapping key -- {exc}. The later block silently wins, so a "
@@ -445,7 +471,7 @@ def check_unique_names(paths):
     names = {}
     for path in paths:
         try:
-            data = yaml.safe_load(path.read_text())
+            data = _load(path.read_text())
         except yaml.YAMLError:
             continue
         if not isinstance(data, dict):
@@ -552,7 +578,7 @@ def check_venture_tests_run(paths, ventures_dir=VENTURES_DIR):
     runners = []
     for path in paths:
         try:
-            data = yaml.safe_load(path.read_text())
+            data = _load(path.read_text())
         except yaml.YAMLError:
             continue  # check() reports the parse failure itself
         if not isinstance(data, dict) or not _runs_js_tests(data):
@@ -637,7 +663,7 @@ def check_no_duplicate_venture_test_workflows(paths):
     errors = []
     for path in paths:
         try:
-            data = yaml.safe_load(path.read_text())
+            data = _load(path.read_text())
         except yaml.YAMLError:
             continue
         if not isinstance(data, dict):
