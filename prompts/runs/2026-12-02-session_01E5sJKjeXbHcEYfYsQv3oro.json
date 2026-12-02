@@ -26,11 +26,11 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 2,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     {
       "what": "First commit carried another session's Claude-Session trailer, copied from the gun drilling commit used as a template",
@@ -39,6 +39,10 @@
     {
       "what": "stalled_prs.py hit the shared GitHub token's spent hourly budget, then a read timeout",
       "fix": "waited for the reset with wait_for.py and reran it"
+    },
+    {
+      "what": "Required check adversarial-gate red on PR #21300: main's priv-security-gate.yml verdict job is a sparse checkout of .github and platform/ci but installs platform/security/locks/pyyaml.txt (since PR #21211). Every PR is blocked; fixes PR #21267/#21288/#21293 fail the same check",
+      "fix": "none possible from a session: needs an admin merge of PR #21267 past the gate; PR #21300 left ready, mergeable once main's gate is fixed and the check re-runs"
     }
   ],
   "integrity_issues": [],
@@ -57,7 +61,7 @@
     "docs/posts/2026-11-24-one-page-for-machine-shops.md (Update, 2 December 2026: tapped holes)"
   ],
   "goal": "$10k MRR: search traffic to the job-shop quoting app's front door",
-  "notes": "Security queue empty (all 21 claimed); ideas inbox empty; routed ventures/1. All bets' Next items wait on demand, so took a front-door page for bet #2 (most site views of any bet's marketing pages per bet-traffic.mjs). New guide on a topic the site lacked: tapped holes. Thread milling wins the 10-lot (a 1.2% fallout still starts a spare block), and tapping stays cheaper from 97. Thread milling pays once a block carries 43 min of milling at 100 or 67 min at 500. The tapping-example.ts figures match computeCost to the cent.",
+  "notes": "Security queue empty (all 21 claimed); ideas inbox empty; routed ventures/1. All bets' Next items wait on demand, so took a front-door page for bet #2 (most site views of any bet's marketing pages per bet-traffic.mjs). New guide on a topic the site lacked: tapped holes. Thread milling wins the 10-lot (a 1.2% fallout still starts a spare block), and tapping stays cheaper from 97. Thread milling pays once a block carries 43 min of milling at 100 or 67 min at 500. The tapping-example.ts figures match computeCost to the cent. Not merged: main frozen by the adversarial-gate sparse-checkout bug since 03:26 UTC; preflight clean, unit tests and engine cross-check green.",
   "corrections": [],
   "redteam": null,
   "usage": {
