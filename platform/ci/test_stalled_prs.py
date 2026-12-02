@@ -225,5 +225,66 @@ class UnreadableHintTest(unittest.TestCase):
                          "list open PRs by hand")
 
 
+class FlakyReadsTest(unittest.TestCase):
+    """2026-12-01/02: one read timing out among ~500 aborted the whole list (two runs)."""
+
+    def test_one_unreadable_pr_is_listed_not_fatal(self):
+        prs = [pr(1, hours_quiet=72), pr(2, hours_quiet=72)]
+        by_n = {p["number"]: p for p in prs}
+
+        def detail(n):
+            if n == 2:
+                raise TimeoutError("The read operation timed out")
+            return by_n[n]
+        rows = sp.stalled(prs, files_of=lambda n: [{"filename": "ventures/x/a.mjs"}], detail_of=detail,
+                          checks_of=lambda sha: GREEN,
+                          head_time_of=lambda sha: NOW - dt.timedelta(hours=72),
+                          rules=RULES, now=NOW, nap=lambda s: None)
+        self.assertEqual([(r["number"], r["bucket"]) for r in rows], [(1, "ready"), (2, "unread")])
+        text = sp.render(rows)
+        self.assertIn("## unread (1)", text)
+        self.assertIn("| #2 | ? | pr 2 (The read operation timed out) |", text)
+
+    def test_a_rate_limit_still_aborts(self):
+        import urllib.error
+        e = urllib.error.HTTPError("https://api.github.com/x", 403, "Forbidden", {}, None)
+
+        def detail(n):
+            raise e
+        with self.assertRaises(urllib.error.HTTPError):
+            sp.stalled([pr(1, hours_quiet=72)], files_of=lambda n: [{"filename": "ventures/x/a.mjs"}],
+                       detail_of=detail, checks_of=lambda sha: GREEN,
+                       head_time_of=lambda sha: NOW - dt.timedelta(hours=72),
+                       rules=RULES, now=NOW, nap=lambda s: None)
+
+    def test_get_retries_a_timeout_but_not_a_404(self):
+        import io
+        import urllib.error
+
+        class Resp(io.BytesIO):
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+        calls = []
+
+        def flaky(req, timeout):
+            calls.append(1)
+            if len(calls) < 3:
+                raise TimeoutError("The read operation timed out")
+            return Resp(b'{"ok": true}')
+        self.assertEqual(sp.ohp.get("/x", opener=flaky, nap=lambda s: None), {"ok": True})
+        self.assertEqual(len(calls), 3)
+        calls.clear()
+
+        def missing(req, timeout):
+            calls.append(1)
+            raise urllib.error.HTTPError("https://api.github.com/x", 404, "Not Found", {}, None)
+        with self.assertRaises(urllib.error.HTTPError):
+            sp.ohp.get("/x", opener=missing, nap=lambda s: None)
+        self.assertEqual(len(calls), 1)
+
+
 if __name__ == "__main__":
     unittest.main()
