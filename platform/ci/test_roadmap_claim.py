@@ -642,6 +642,25 @@ class ClaimRaceTest(unittest.TestCase):
         self.assertEqual(code, 4, out)
         self.assertIn("DONE", out)
 
+    def test_reland_claims_read_in_one_fetch(self):
+        # 2026-12-02: one fetch per re-land claim cost 14 s of a 64 s --bets; they now share one.
+        # A live claim counts, a released one and a 7-hour-old one do not.
+        self.assertEqual(self.main(self.a, "--slug", "reland-101")[0], 0)
+        self.assertEqual(self.main(self.a, "--slug", "reland-102")[0], 0)
+        self.assertEqual(self.main(self.a, "--slug", "reland-103")[0], 0)
+        self.assertEqual(self.main(self.a, "--release", "reland-102")[0], 0)
+        fetches = []
+        real = rc.git
+        def spy(repo, *args, **kw):
+            if args[:1] == ("fetch",):
+                fetches.append(args)
+            return real(repo, *args, **kw)
+        with mock.patch.object(rc, "git", spy):
+            got = rc.reland_claims(self.b, rc.time.time())
+        self.assertEqual(got, {101, 103})
+        self.assertEqual(len(fetches), 1, fetches)
+        self.assertEqual(rc.reland_claims(self.b, rc.time.time() + 7 * 3600), set())
+
     def test_merged_whole_item_lists_as_merged(self):
         self.assertEqual(self.main(self.a, "--claim", "1")[0], 0)
         self.merge("QuickBooks, part 5: SOV lines")
