@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "PR #21333 cannot merge: required adversarial-gate fails on main's copy (sparse checkout from PR #21211 omits platform/security/locks/pyyaml.txt). Main frozen since 03:26 UTC; fix PR #21267 deadlocked by the same check. Owner notified to admin-merge PR #21267."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -39,6 +41,10 @@
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "--bets says 'Start here: front-door pages for bet #5', but bet #5's site already has ~60 pages and this session's proxy blocks every outside host, so a new page sourced from the web couldn't be built. Re-landing stalled PRs was the useful work."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "The required check runs main's copy, so a broken gate on main can't be fixed by any PR without an admin merge. stalled_prs/--bets should say 'main frozen by gate X' up front, not list 30 PRs as red."
     }
   ],
   "deviations": [
