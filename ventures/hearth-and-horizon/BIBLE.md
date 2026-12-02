@@ -419,8 +419,6 @@ before writing the first scene.
 
 **Hearth & Horizon**
 
-- *The lot he would rather have* *(Drafting, 2026-12-02.)* (proposed 2026-12-02): fair division with money. Three siblings on Pico, in the Azores, in the 2060s divide their mother's estate (the house in Madalena, the vineyard currais at Criação Velha, the adega with the still) equally by her will. An appraiser's market split pleases nobody; Knaster's sealed bids (Steinhaus 1948: highest bid takes each item, each heir is owed a third of their own total, the winners pay in, the pot's surplus is shared equally) leave each heir more than a third by their own numbers, and still one envies another. Worked bids, thousands of euros, house/vineyard/adega: Rosa 240/105/60 (share 135), Tomás 110/130/75 (share 105), Inês 175/140/60 (share 125). Rosa takes the house and pays 105 in, Tomás takes the adega and draws 30, Inês takes the vineyard and pays 15; the pot of 90 gives 30 each, so Rosa pays 75 net, Tomás receives 60, Inês 15. Tomás has 135 by his figures but values Inês's lot at 130 + 15 = 145. Moving 5 from Inês to Tomás (Rosa -75, Tomás +65, Inês +10) leaves nobody envious (Tomás 140 against 140, Inês 150, Rosa 165); envy-free payments with money always exist (Alkan, Demange and Gale 1991). Inês's honest high bid on the house raised her share, which is why Knaster paid her: show it, and do not make it a cheat.
-
 **For Other Minds**
 
 **Little Lamps** (check each feast day against the General Roman Calendar and
