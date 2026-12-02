@@ -739,6 +739,15 @@ Ticked items are on `main`.
   (204 to 212); with a cross wing at 3: 6 x 3 = 18. Off by default because whether the fascia is nailed into
   the barge, the barge into a sub-fascia, or both, and with what, is the builder's detail, not a count we can
   default. Tests: `rake-fasteners.test.mjs`.
+- [x] **How to estimate a siding job, worked (front door, done 2026-12-02, how-to-estimate-a-siding-job):**
+  `how-to-estimate-a-siding-job.html` (both editions, byte-identical) prices one re-siding job, the 28 x 40 ft
+  6:12-gable house of `siding-bench.mjs`, line by line with example prices: 12 ft lap boards at 7 in, every butt
+  joint on a stud (188 boards laid, the same as net + 10%; 198 ordered with a 5% breakage allowance), starter,
+  corners, trim, wrap (2 rolls laid out vs. 1 by area), flashing, tape, nails, caulk, tear-off on gross squares,
+  install on net, carried sheathing; cost $9,894.08, bid $11,971.84. Figures from `siding-estimate-guide-bench.mjs`,
+  pinned by its test, which also checks the siding takeoff post's new "Pricing a re-siding job" section. Linked
+  from more-tools (every page's footer), sitemap and llms.txt. Not done: no siding contractor's bid compared; one
+  storey only, no soffit, fascia or paint lines.
 
 ## Known gaps (quality audit 2026-12-01, the paid edition)
 
