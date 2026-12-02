@@ -8,6 +8,16 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- Mixed 7 % and 19 % rates and INV-078 (2026-12-02, e-rechnung-mehrere-steuersaetze): the free German front-door
+  page `ventures/einvoice-preflight/e-rechnung-mehrere-steuersaetze.html` (one VAT breakdown row per rate; a discount
+  or shipping charge on the whole invoice split between the rates; a bookshop invoice changed 14 ways,
+  `steuersaetze-bench.mjs`, bound by `steuersaetze.test.mjs`). The measurement found the rate written as 0.07, a 5 %
+  rate and a blended 12.66 % line passing every check, built-in and official: `tax.mjs` `inspectGermanVatRates` now
+  warns (INV-078) on a German seller's S rate other than 7 or 19 (5 and 16 in the second half of 2020), in both
+  editions, explained in EN/DE/FR/NL in the paid catalogue. Not done: code AA for the reduced rate (BR-CL-17/18) is
+  caught only by the official rules; a discount or shipping booked at one rate passes everything; the Python CLI does
+  not report INV-078; native German read of the page.
+
 - Tax-exempt lines and INV-075 (2026-12-01, e-rechnung-steuerfrei): the free front-door page
   `ventures/einvoice-preflight/e-rechnung-steuerfrei.html` (when § 4 UStG supplies need an e-invoice, quoting § 14 Abs. 2
   UStG and UStAE 14.1 as amended on 15 Oct 2025; a mixed E + 19 % invoice changed 14 ways, `steuerfrei-bench.mjs`,
