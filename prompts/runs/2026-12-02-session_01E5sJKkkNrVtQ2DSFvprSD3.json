@@ -1,0 +1,141 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01E5sJKkkNrVtQ2DSFvprSD3",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-02T22:17:54Z",
+  "ended": "2026-12-02T22:27:19Z",
+  "wall_minutes": 9.63,
+  "tokens_in": 6595479,
+  "tokens_out": 48192,
+  "cost_usd": 3.3504,
+  "tool_calls": 67,
+  "task": "cmmc (bet #4): first article inspection log, the AS9100D 8.5.1.3 record [as9100-additions-first-article]",
+  "projects": [
+    "cmmc"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21393",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 21,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets led with two red deploys (cmmc, seller-books) whose fix PR #21384 had been updated minutes earlier by another run; it says to read the PR first, which took one API call. Fine, but the red-deploy line could say 'updated N min ago' so a run knows straight away the deploy is being handled."
+    },
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "issue": "The growth-path pointer ('Least-worked topic: AS9100 additions') was the useful one: the ROADMAP Next item for the FAI log was gated 'if aerospace shops ask', yet the suspect-parts register under the same gate had been built the day before. The gate wording and the --bets advice conflict; I followed --bets."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "ventures/cmmc/apps/cmmc/ROADMAP.md",
+      "why": "The FAI log item was marked 'if aerospace shops ask' (waits on demand). --bets says a feature buyers expect from any competitor is table stakes, and it is the least-worked growth topic.",
+      "did": "Built the log as the AS9100 additions slice and closed the gate's wording in the Next item.",
+      "result": "Shipped with tests; demand is still unmeasured."
+    },
+    {
+      "file": "prompt.md",
+      "why": "No new blog post. The free FAI checker page already covers the topic for search, and a post per PR is discouraged (CLAUDE.md, 'consolidated posts').",
+      "did": "Updated the marketing site's AS9100 feature list (and so llms.txt) and the app README instead.",
+      "result": "No new thin post."
+    }
+  ],
+  "writeups": [
+    "ventures/cmmc/apps/cmmc/README.md (First article inspections row)",
+    "ventures/cmmc/apps/cmmc/ROADMAP.md (Done entry with Not done list)"
+  ],
+  "goal": null,
+  "notes": "Security queue: 83 alerts, all claimed (exit 3). Ideas inbox empty. Route: ventures/1. Red cmmc and seller-books deploys were left to PR #21384, which another run had updated minutes before. Built the first_article table (migration 0037), shared rules, service, routes, the card on the ISO 9001 tab and tests (13 shared, 4 worker, 4 client). Full app suite: 1056 unit and 305 worker tests passed.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "48522a0b-1381-5a68-90dc-0e23740d82e3",
+    "transcripts": 1,
+    "first": "2026-12-02T22:17:54Z",
+    "last": "2026-12-02T22:27:32Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 59,
+        "input": 113,
+        "output": 48192,
+        "thinking": 6429,
+        "cache_read": 6458568,
+        "cache_write_5m": 0,
+        "cache_write_1h": 136798,
+        "api_equivalent_usd": 3.3504,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 59,
+      "input": 113,
+      "output": 48192,
+      "thinking": 6429,
+      "cache_read": 6458568,
+      "cache_write_5m": 0,
+      "cache_write_1h": 136798,
+      "api_equivalent_usd": 3.3504,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.979,
+    "tool_calls": 67,
+    "tools": {
+      "Bash": 61,
+      "Write": 6
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 9.63,
+      "active_minutes": 9.63,
+      "model_minutes": 6.26,
+      "tool_minutes": 3.37,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 10.0,
+      "basis": "a mid-level full-stack engineer: schema, migration, rules, API, React card and three test files",
+      "rate_usd_per_hour": 100.0,
+      "usd": 1000.0
+    },
+    "leverage": 298.5,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
