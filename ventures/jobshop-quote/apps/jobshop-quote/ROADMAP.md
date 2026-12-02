@@ -16,24 +16,16 @@ checks the pair. No customers yet.
 
 ## Done (v0.1, this core)
 
-- The plan fills a machine's idle stretches (2026-12-01, every plan, claim `shop-load-fill-gaps`; the
-  "running clock first" entry's "Not done: ... the plan still fills no gaps on a machine"). Why: each
-  operation went on its machine after the last one placed there, so while a part due first sat on the
-  lathe the mill stood idle on the plan, and a later job's 4 h mill op that could run in that time was
-  queued behind it; finish dates and new quotes' lead times came out later than the floor would run
-  them. Now an operation goes in the first idle stretch on its machine that it fits whole and that
-  starts after its own previous operation is done (backfilling); nothing already placed moves, so no
-  job due earlier finishes later, and a batch is never split across two stretches. Each machine also
-  shows the idle hours left before its booked-until day ("4 h idle before then"), where a rush job
-  can go. New quotes' lead times (per break and whole order) use the same stretches without taking a
-  placed job's time. `Timeline`, `earliestSlot`, `book`, `idleDays`, `MachineLoad.idleHours` in
-  `src/shared/shop-load.ts`; page text and the site's shop load limits say it. Tests:
-  `src/shared/shop-load.test.ts` ("idle stretches on a machine are filled": the slot search, a fill
-  while the machine waits, no earlier job later, too long to fit, not ready in time, a new quote's
-  lead time and whole order; with a shift start, the hours of today already past are booked as each
-  machine's first run, so nothing is placed in them nor counted idle; the running-clock test's lathe
-  op now fills its gap, day 2). Not done: the plan is still greedy (each job placed once, in
-  due-date order, never re-sequenced to cut lateness).
+- E2 Shop System alternative page (2026-12-01, front door, claim `e2-shop-system-alternative`):
+  https://marisstella.app/jobshop/e2-shop-system-alternative. Why: E2's owner, ECI, now lists E2 MFG
+  "for existing customers" and calls JobBOSS² its go-forward ERP for job shops, and shoptech.com opens the
+  JobBOSS² page, so every E2 shop faces a choice, and "E2 Shop System alternative" is a search they make
+  at that moment. Every E2 fact quotes ECI's own pages (the 2020 Shoptech acquisition release, the 2021
+  JobBOSS² launch release, the E2 MFG page, the customer events page, a migration webinar page), read
+  2026-12-01; the page never says E2 is discontinued or end of life, because ECI does not, and a test
+  holds that. It says what E2 does that this app does not, that there is no E2 connection, and links the
+  JobBOSS² and ProShop pages. Tests: `jobshop-site/test/unit/site.test.ts` ("/e2-shop-system-alternative").
+  Not done: a QuotedPart page; whether E2 can export rates to a spreadsheet (not on ECI's public pages).
 - Shift start: the plan starts now, not this morning (2026-12-01, every plan to read, admins to set, claim
   `shop-load-shift-start`; the running-clock entry's "Not done: the finish date still counts today in full (the
   shop has no shift start time to place "now" within the day)"). Why: a lead time worked out at 2 pm gave every
@@ -73,6 +65,10 @@ checks the pair. No customers yet.
   `test/e2e/32-customers-page.spec.ts`. The site's win/loss and CoC module pages and llms.txt say it.
   Not done: renaming or merging two customers spelled differently ("Beta Inc" vs "Beta Machining");
   customer notes, payment terms or a default contact kept per customer; several ship-to addresses.
+  Follow-up (2026-12-02, claim `customer-list-addresses`, from superseded PR #21180): an "Only the N
+  with no address" box narrows the list to customers with no bill-to saved (their quote PDF prints a
+  bare company name), with the search or alone (`filterCustomers(..., noAddressOnly)`; test
+  `src/shared/customers.test.ts`).
 - ProShop alternative page (2026-12-01, front door, claim `proshop-alternative`; the JobBOSS² page's
   "Not done: ProShop and QuotedPart pages"): https://marisstella.app/jobshop/proshop-alternative. Why:
   ProShop sells to the same aerospace, defense and medical machine shops this app quotes for, and a shop
@@ -119,6 +115,24 @@ checks the pair. No customers yet.
   unplannable job, two in one machine, a new quote's lead time) and `test/worker/op-time.test.ts`
   (start and stop through the API). Not done: the finish date still counts today in full (the shop
   has no shift start time to place "now" within the day); the plan still fills no gaps on a machine.
+- The plan fills a machine's idle stretches (2026-12-01, every plan, claim `shop-load-fill-gaps`; the
+  "running clock first" entry's "Not done: ... the plan still fills no gaps on a machine"). Why: each
+  operation went on its machine after the last one placed there, so while a part due first sat on the
+  lathe the mill stood idle on the plan, and a later job's 4 h mill op that could run in that time was
+  queued behind it; finish dates and new quotes' lead times came out later than the floor would run
+  them. Now an operation goes in the first idle stretch on its machine that it fits whole and that
+  starts after its own previous operation is done (backfilling); nothing already placed moves, so no
+  job due earlier finishes later, and a batch is never split across two stretches. Each machine also
+  shows the idle hours left before its booked-until day ("4 h idle before then"), where a rush job
+  can go. New quotes' lead times (per break and whole order) use the same stretches without taking a
+  placed job's time. `Timeline`, `earliestSlot`, `book`, `idleDays`, `MachineLoad.idleHours` in
+  `src/shared/shop-load.ts`; page text and the site's shop load limits say it. Tests:
+  `src/shared/shop-load.test.ts` ("idle stretches on a machine are filled": the slot search, a fill
+  while the machine waits, no earlier job later, too long to fit, not ready in time, a new quote's
+  lead time and whole order; with a shift start, the hours of today already past are booked as each
+  machine's first run, so nothing is placed in them nor counted idle; the running-clock test's lathe
+  op now fills its gap, day 2). Not done: the plan is still greedy (each job placed once, in
+  due-date order, never re-sequenced to cut lateness).
 - JobBOSS² alternative page (2026-12-01, front door, claim `jobboss-alternative`; the Paperless Parts
   page's "Not done: pages for the other rivals on `/compare`"): https://marisstella.app/jobshop/jobboss-alternative.
   Why: shops searching "JobBOSS alternative" are often ones that mainly need quoting and were shown an
@@ -1567,6 +1581,25 @@ checks the pair. No customers yet.
   not in the text, so a print full of them is read as untoleranced; every size names its text line
   for the estimator to check); a scanned drawing's OCR text; ISO 2768-1 table 2 for radii and
   chamfers; the angular table.
+- Tolerance check, ISO 2768-1 table 2 for radii and chamfers on the drawing (2026-12-01, every plan,
+  claim `iso-2768-radii-chamfers-angles`; the entry above's "Not done"). Why: a large plate whose
+  lengths are all 30 mm or more, with R2 edges and 0.5 x 45° chamfers, was read at its smallest length
+  (±0.3 mm under m) while the class allows ±0.2 mm at those edges; ISO 2768-1 gives broken edges
+  (external radii and chamfer heights) their own table, looser than table 1 at the same size, so a
+  radius can be a part's tightest general tolerance only when its lengths are all large.
+  `drawingSizesFromText` now reads R and CR radii and chamfers by their height ("1 x 45°", "45° X
+  0,5") on dimension-only lines as `feature: "edge"` sizes ("R2 mm radius (text line 4)"), and
+  `iso2768AtPartSizes` reads those on `ISO2768_EDGE_MM` (0.5-3, 3-6, over 6 mm; f and m ±0.2/0.5/1,
+  c and v ±0.4/1/2): "ISO 2768-m, a 0.0157 in (0.40 mm) zone, at the drawing's 0.5 mm chamfer (text
+  line 6) (0.5-3 mm, ISO 2768-1 table 2); ±1 mm at its CR8 mm radius (text line 7)". Left out and said
+  so: SR (a spherical surface, not an edge), repeats (4X R3), C-notation (C1 reads the same as a
+  border zone reference), and the angular table (table 3 reads an angle at its shorter leg, which the
+  text does not give). The /machining-tolerances guide prints table 2, held to the reader's by
+  `test/unit/site-tolerance-example.test.ts`; catalogue re-exported. Values: ISO 2768-1 table 2 as
+  widely reproduced, not re-read against a copy this run. Tests: `src/shared/drawing-sizes.test.ts`
+  ("radii and chamfers, ISO 2768-1 table 2", `iso2768EdgePlusMinusMm`). Not done: an internal radius
+  is read on the same table (a text layer cannot tell them apart; the label names it); the angular
+  table; C-notation chamfers.
 
 - First article list, part 1 (2026-11-28, every plan, fai-form3-draft): each drawing PDF with text
   on the RFQ page has a "First article list (CSV)" link (`GET /rfqs/:id/files/:fileId/form3.csv`):

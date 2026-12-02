@@ -18,6 +18,7 @@ import type { OrgInfo } from "../lib/types";
 import { btnCls, btnGhostCls, Card, ErrorText, Field, inputCls } from "../ui";
 import { ReceiptsCard } from "./Receipts";
 import { SupplierImport } from "./SupplierImport";
+import { SuspectPartsCard } from "./SuspectParts";
 
 export interface SupplierItem {
   id: string;
@@ -528,6 +529,7 @@ export function SuppliersView({
           onUpgrade={onUpgrade}
         />
       )}
+      {data && <SuspectPartsCard orgId={orgId} info={info} onUpgrade={onUpgrade} />}
     </div>
   );
 }

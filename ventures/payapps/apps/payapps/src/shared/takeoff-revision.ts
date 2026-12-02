@@ -23,11 +23,16 @@
 //   labor). A bid item with labor but no material in the bid has nothing to scale from and is left
 //   as bid, named in the notes.
 // The price change per bid item is the estimate's own math (`computeEstimate`) on the lines after
-// minus the lines before, so the change order carries the same tax and markup the bid did.
+// minus the lines before, so the change order carries the same tax and markup the bid did. The cost
+// budget change per bid item is the same subtraction on the budget a won bid sets (`jobFromEstimate`:
+// cost with tax, split by type with the tax on material), so approving the change order moves the
+// job's cost budgets by exactly what the revision adds (src/shared/change-order-budget.ts).
 
+import { type BudgetSplit, splitDelta } from "./change-order-budget";
 import {
   type Alternates,
   bidItemKey,
+  budgetByCategory,
   computeEstimate,
   type EstimateLineInput,
   type EstimateRates,
@@ -67,6 +72,10 @@ export interface TakeoffItemDelta {
   markupDeltaCents: number;
   /** cost + tax + markup, after minus before: the change order amount for this item. */
   priceDeltaCents: number;
+  /** cost + tax, after minus before: the job-cost budget change for this item. */
+  budgetDeltaCents: number;
+  /** That change by cost type (the tax on material); null when no type moved. */
+  budgetDeltaByCategory: BudgetSplit | null;
 }
 
 export interface TakeoffRevision {
@@ -79,6 +88,8 @@ export interface TakeoffRevision {
   /** Sum of `items` that are in the job. */
   priceDeltaCents: number;
   costDeltaCents: number;
+  /** cost + tax of the items in the job: what approving the change order adds to the budgets. */
+  budgetDeltaCents: number;
   /** The categories compared (those the revised file carries). */
   categories: CostCategory[];
   /** Bid items with lines in the compared categories but no row in the file, left as bid. */
@@ -282,6 +293,8 @@ export function compareTakeoff(
       taxDeltaCents: d("taxCents"),
       markupDeltaCents: d("markupCents"),
       priceDeltaCents: d("priceCents"),
+      budgetDeltaCents: d("costCents") + d("taxCents"),
+      budgetDeltaByCategory: splitDelta(w ? budgetByCategory(w) : {}, n ? budgetByCategory(n) : {}),
     });
   }
   const inJobItems = items.filter((i) => i.inJob);
@@ -327,6 +340,7 @@ export function compareTakeoff(
     items,
     priceDeltaCents: inJobItems.reduce((s, i) => s + i.priceDeltaCents, 0),
     costDeltaCents: inJobItems.reduce((s, i) => s + i.costDeltaCents, 0),
+    budgetDeltaCents: inJobItems.reduce((s, i) => s + i.budgetDeltaCents, 0),
     categories,
     missingItems: [...missing.values()],
     lines,
@@ -418,15 +432,25 @@ export interface SovLineRef {
   description: string;
 }
 
+interface ChangeOrderItemBudget {
+  /** The item's cost budget change, moved onto the line's budget when the change order is approved. */
+  budgetCents: number | null;
+  budgetSplit: BudgetSplit | null;
+}
+
 export type ChangeOrderItemInput =
-  | { sovLineId: string; amountCents: number }
-  | { newLine: { itemNumber: string; description: string }; amountCents: number };
+  | ({ sovLineId: string; amountCents: number } & ChangeOrderItemBudget)
+  | ({
+      newLine: { itemNumber: string; description: string };
+      amountCents: number;
+    } & ChangeOrderItemBudget);
 
 /**
  * The pending change order a won bid's revised takeoff becomes: one item per bid item in the job
  * whose price moved, on the job's schedule-of-values line of the same name (the won bid made those
  * lines from its bid items), else a new line numbered after the job's highest whole number. Items
- * with a $0 price change are left out; the change order API takes at most 100 items.
+ * with a $0 price change are left out; the change order API takes at most 100 items. Each carries
+ * the item's cost budget change, split by type, for the approval to move the job's budgets.
  */
 export function changeOrderItemsFromRevision(
   rev: Pick<TakeoffRevision, "items">,
@@ -446,11 +470,16 @@ export function changeOrderItemsFromRevision(
   for (const i of rev.items) {
     if (!i.inJob || i.priceDeltaCents === 0) continue;
     const line = byName.get(bidItemKey(i.bidItem));
-    if (line) out.push({ sovLineId: line.id, amountCents: i.priceDeltaCents });
+    const budget: ChangeOrderItemBudget = {
+      budgetCents: i.budgetDeltaCents,
+      budgetSplit: i.budgetDeltaByCategory,
+    };
+    if (line) out.push({ sovLineId: line.id, amountCents: i.priceDeltaCents, ...budget });
     else
       out.push({
         newLine: { itemNumber: String(next++), description: i.bidItem.slice(0, 300) },
         amountCents: i.priceDeltaCents,
+        ...budget,
       });
   }
   return out.slice(0, 100);

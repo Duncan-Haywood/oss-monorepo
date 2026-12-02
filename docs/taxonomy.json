@@ -18,7 +18,7 @@
   "topics": [
     {"id": "ci", "label": "Reading CI, check runs and runner starvation",
      "aliases": ["continuous-integration", "check-runs", "runners", "starvation", "workflows", "github-actions"],
-     "covered_by": ["CLAUDE.md#Reading CI", ".github/prompts/verify-and-merge.md#Reading CI"]},
+     "covered_by": [".github/prompts/verify-and-merge.md#Reading CI"]},
     {"id": "landing", "label": "Opening, verifying and merging your own PR", "infer": false,
      "aliases": ["merge", "merging", "pull-request", "pr", "unlanded-work", "land-your-work"],
      "covered_by": ["CLAUDE.md#Every session lands its own work", ".github/prompts/land-your-work.md#The finish line", ".github/prompts/verify-and-merge.md"]},
