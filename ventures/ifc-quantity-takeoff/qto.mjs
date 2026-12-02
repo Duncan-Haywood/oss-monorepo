@@ -1701,6 +1701,8 @@ export function memberLength(type, body, f) {
   if (!LINEAR_CLASS.test(type) || !body || (body.mesh && !body.shells)) return null;
   const n = body.axis ?? (body.terms.length ? null : prismAxis(body) ?? thinnestNormal(body, () => true, true)?.n);
   if (!n) return null;
+  // an oblique extrusion's depth along its lean (geom.mjs, axisLength)
+  if (body.axis && body.axisLength > 0) return body.axisLength * f;
   const [lo, hi] = extentOf(body, n);
   return hi > lo ? (hi - lo) * f : null;
 }
