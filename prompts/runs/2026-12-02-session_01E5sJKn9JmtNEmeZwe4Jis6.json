@@ -27,12 +27,14 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 3,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "adversarial-gate red on #21340, as on every PR since #21211: main's priv-security-gate.yml sparse checkout omits platform/security/locks/pyyaml.txt. The fix (#21267/#21288/#21293) is owner-tier; owner notified. PR left ready, not merged."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
