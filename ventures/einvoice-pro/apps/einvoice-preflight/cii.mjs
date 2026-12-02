@@ -446,6 +446,9 @@ export function parseCiiInvoice(source) {
   // line period BG-26, read for XR-014 (e-rechnung-pflichtangaben, 2026-11-30).
   const deliveryDate = nestedText(firstChild(transaction, "ApplicableHeaderTradeDelivery"), "ActualDeliverySupplyChainEvent", "OccurrenceDateTime", "DateTimeString");
   if (deliveryDate) invoice.delivery_date = isoDate(deliveryDate) || deliveryDate;
+  // BT-80, the deliver-to country, read for INV-077 (an intra-EU supply needs it, BR-IC-12; 2026-12-01).
+  const deliveryCountry = nestedText(firstChild(transaction, "ApplicableHeaderTradeDelivery"), "ShipToTradeParty", "PostalTradeAddress", "CountryID");
+  if (deliveryCountry) invoice.delivery_country = deliveryCountry;
   const billing = firstChild(settlement, "BillingSpecifiedPeriod");
   if (billing) {
     const start = nestedText(billing, "StartDateTime", "DateTimeString");
