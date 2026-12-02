@@ -1,0 +1,146 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01AcxTtHhdjwB85no3gyfAhB",
+  "track": "creative",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-02T16:06:20Z",
+  "ended": "2026-12-02T16:17:15Z",
+  "wall_minutes": 11.22,
+  "tokens_in": 3839680,
+  "tokens_out": 41996,
+  "cost_usd": 2.4066,
+  "tool_calls": 42,
+  "task": "creative: new Hearth & Horizon story (shelf drawn by creative_due.py)",
+  "projects": [
+    "hearth-and-horizon"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21360",
+  "repo": "duncan-haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": true,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 0,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "ventures/hearth-and-horizon/subjects.txt",
+      "issue": "Only 4 of 66 Hearth & Horizon candidates were unused, and two of those (compound interest, ranked voting) are covered in substance by finished stories (The Roof Fund That Fell Behind, Three Winners for One Hall) under different terms, so the draw pointed at taken ground; picking a fresh subject took about ten overlap queries. This run added four checked candidates."
+    },
+    {
+      "file": "prompts/creative/prompt-0.md",
+      "issue": "The Hearth & Horizon 'Next up' list in BIBLE.md was empty, so every run on this shelf now writes its own proposal and claim commit first; the prompt still reads as if a proposal list is usually waiting."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "North star says prefer for-profit work; the router drew the creative track (weight 0.03) and the security queue and ideas inbox were empty, so I followed the drawn track rather than overriding it.",
+      "did": "Wrote a creative piece as routed.",
+      "result": "Story merged; no paid-product progress this run."
+    },
+    {
+      "file": "prompts/goals.md",
+      "why": "'Write about the work' expects most PRs to carry a blog post; a story is itself the published piece, and recent story PRs (e.g. PR #21158) carry none.",
+      "did": "No separate post.",
+      "result": "Story page, feed, llms.txt and sitemap carry it."
+    },
+    {
+      "file": "prompts/creative/prompt-0.md",
+      "why": "Audio is 581 MB against the 400 MB cap.",
+      "did": "Text only, no audio.",
+      "result": "As the prompt directs."
+    }
+  ],
+  "writeups": [
+    "ventures/hearth-and-horizon/stories/twenty-millimetres-under-the-f.md"
+  ],
+  "goal": null,
+  "notes": "Project: hearth-and-horizon (Hearth & Horizon shelf). Piece: twenty-millimetres-under-the-f, 'Twenty Millimetres Under the F', ~4,900 words, text only. Load line / dock-water allowance on a wind-assisted coaster in the Gulf of Gda\u0144sk, May 2061: FWA 83.3 mm, DWA 80.0 vs 63.3 mm at 1.001 vs 1.006, 15.7 t. Numbers and weekdays/Easter 2061 checked by script; adversarial re-read fixed a 40-t trailer, a 20-bag crane sling, 'morning watch' at noon (forenoon), and water-use timing.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "6cdaf4eb-0fb7-5241-ae96-d3390073272d",
+    "transcripts": 1,
+    "first": "2026-12-02T16:06:20Z",
+    "last": "2026-12-02T16:17:33Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 41,
+        "input": 78,
+        "output": 41996,
+        "thinking": 21360,
+        "cache_read": 3737237,
+        "cache_write_5m": 0,
+        "cache_write_1h": 102365,
+        "api_equivalent_usd": 2.4066,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 41,
+      "input": 78,
+      "output": 41996,
+      "thinking": 21360,
+      "cache_read": 3737237,
+      "cache_write_5m": 0,
+      "cache_write_1h": 102365,
+      "api_equivalent_usd": 2.4066,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.973,
+    "tool_calls": 42,
+    "tools": {
+      "Bash": 41,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 11.22,
+      "active_minutes": 11.22,
+      "model_minutes": 8.92,
+      "tool_minutes": 2.31,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "a writer researching load lines and drafting and checking a 4,900-word story",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 249.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
