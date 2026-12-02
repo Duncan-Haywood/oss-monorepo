@@ -53,6 +53,7 @@ import re
 import shlex
 import subprocess
 import sys
+import tempfile
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
@@ -244,13 +245,19 @@ def run_suite(path, timeout=main_health.TIMEOUT):
     python = pytest_python() if plain else sys.executable
     if python is None:
         return name, 0, f"{SKIPPED} pytest-style suite and no python3 here has pytest"
-    cmd = ["-m", "pytest", "-q", "-p", "no:cacheprovider", path.name] if plain \
-        else ["-m", "unittest", path.stem]
-    try:
-        r = subprocess.run([python, *cmd], cwd=path.parent,
-                           capture_output=True, text=True, timeout=timeout)
-    except subprocess.TimeoutExpired:
-        return name, main_health.TIMED_OUT, f"timed out after {timeout} s"
+    # Each pytest run gets its own --basetemp. Without it the suites this sweep
+    # runs in parallel share /tmp/pytest-of-<user>, and one run's cleanup of the
+    # `pytest-current` symlink raced another's: main_health.py read
+    # portfolio/router/test_flagship_field.py as FAIL on 2026-12-02 with
+    # "FileNotFoundError: ... /tmp/pytest-of-root/pytest-current", every test passed.
+    with tempfile.TemporaryDirectory(prefix="run-suite-") as tmp:
+        cmd = ["-m", "pytest", "-q", "-p", "no:cacheprovider", f"--basetemp={tmp}/t", path.name] \
+            if plain else ["-m", "unittest", path.stem]
+        try:
+            r = subprocess.run([python, *cmd], cwd=path.parent,
+                               capture_output=True, text=True, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            return name, main_health.TIMED_OUT, f"timed out after {timeout} s"
     out = (r.stdout + r.stderr).strip()
     if r.returncode != 0 and (mod := missing_module(out, path.parent)):
         return name, 0, f"{SKIPPED} needs {mod}, not installed here"
