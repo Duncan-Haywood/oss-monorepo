@@ -139,6 +139,8 @@ class CheckSparsePaths(unittest.TestCase):
         self.assertEqual(c.main(["--root", str(self.repo.root)]), 1)
         self.repo.wf("jobs: {}\n")
         self.assertEqual(c.main(["--root", str(self.repo.root)]), 0)
+        with tempfile.TemporaryDirectory() as empty:
+            self.assertEqual(c.main(["--root", empty]), 2)
 
 
 if __name__ == "__main__":

@@ -139,6 +139,9 @@ def main(argv=None):
     a = ap.parse_args(argv)
     root = a.root.resolve()
     files = a.workflows or sorted((root / ".github" / "workflows").glob("*.y*ml"))
+    if not files:
+        print(f"check_sparse_paths: no workflow files under {root}/.github/workflows: wrong --root?", file=sys.stderr)
+        return 2
     bad = 0
     for wf in files:
         for job, label, rel, entries in check_workflow(wf, root):
