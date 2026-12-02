@@ -1,0 +1,136 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01AcxTtLYqVJJJhAqyQYtL4g",
+  "track": "perf",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-02T07:06:54Z",
+  "ended": "2026-12-02T07:22:20Z",
+  "wall_minutes": 15.71,
+  "tokens_in": 4619360,
+  "tokens_out": 20780,
+  "cost_usd": 1.978,
+  "tool_calls": 56,
+  "task": "perf: Pages site build artifact upload on PRs",
+  "projects": [
+    ".github/workflows/pages.yml"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21307",
+  "repo": "duncan-haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 0,
+  "outcome": "success",
+  "errors": [
+    {
+      "what": "Comparing old vs new redteam.uninstalled_apps first raised CalledProcessError: the old module's default repo= arg was bound at import to the scratch copy's path",
+      "fix": "passed the repo explicitly"
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/perf/prompt-0.md",
+      "issue": "Step 3 points at the Prompts suite and other local suites, but the duplicate check (slug_dupe.py, roadmap_claim.py) only runs once you have a slug, which is after the fix. This run built and verified the redteam_guards index (42 s to 17 s) and then found PR #21282 claimed the same fix 2 h earlier under a different slug ('redteam-guard-index' vs 'redteam-targets-index'), so slug_dupe found nothing. Listing live perf claims (roadmap_claim prints them) before profiling would have saved about 15 minutes."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/perf/prompt-0.md",
+      "why": "No post in docs/posts: a skipped artifact upload is a one-line CI change of little interest to a reader; the history doc carries the reading.",
+      "did": "history doc only",
+      "result": "write-up in docs/history"
+    }
+  ],
+  "writeups": [
+    "docs/history/ci-perf-2026-12-02-pages-build-upload-main-only.md"
+  ],
+  "goal": null,
+  "notes": "Metric: 'Upload the built site for inspection' step in pages.yml (Portfolio Pages site build). Before: median 14.0 s (p90 19 s) of a 76.5 s median job, 4.95 of 29.2 job-minutes over 24 PR/main jobs in ci_profile.py --runs 600 (2026-12-02 06:16-07:07Z), step times from the cached job JSON. The artifact is 304 MB / 21,803 files (built locally with build_pages_site.py) with 4,079 stored copies, and nothing downloads it. After: the step is skipped on pull_request (0 s); this is a projection, so the next ci_profile reading confirms it. Also measured but dropped as a duplicate of PR #21282: Prompts suite 42.4 s -> 16.9 s locally, from indexing vitest guards once per scan (uninstalled_apps 21.6 s -> 0.44 s, identical results for all 1,087 .ts files). run_workflow_locally --for-changes: 10/10 selected passed (pages.yml 6/6, portfolio-validate 104/104); priv-codeql and priv-security-gate had no verdict locally, and priv-agent-cross-review cannot run outside PR CI.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "435f6e1e-5309-522c-9251-9e5d6e8ef35a",
+    "transcripts": 1,
+    "first": "2026-12-02T07:06:54Z",
+    "last": "2026-12-02T07:22:37Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 54,
+        "input": 102,
+        "output": 20780,
+        "thinking": 3822,
+        "cache_read": 4537447,
+        "cache_write_5m": 0,
+        "cache_write_1h": 81811,
+        "api_equivalent_usd": 1.978,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 54,
+      "input": 102,
+      "output": 20780,
+      "thinking": 3822,
+      "cache_read": 4537447,
+      "cache_write_5m": 0,
+      "cache_write_1h": 81811,
+      "api_equivalent_usd": 1.978,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.982,
+    "tool_calls": 56,
+    "tools": {
+      "Bash": 53,
+      "Edit": 2,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 15.71,
+      "active_minutes": 15.71,
+      "model_minutes": 4.55,
+      "tool_minutes": 11.15,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 1.5,
+      "basis": "profile CI pool, find unused artifact, verify, write up; plus the profiled-then-dropped redteam index",
+      "rate_usd_per_hour": 100.0,
+      "usd": 150.0
+    },
+    "leverage": 75.8,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
