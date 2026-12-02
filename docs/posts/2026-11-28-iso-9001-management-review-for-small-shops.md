@@ -83,7 +83,9 @@ shows that period's figures from those records:
 - **Audits:** internal audits done, findings by grade, and planned audits that slipped.
 - **Measurement:** gauges in use, calibrations in the period, out-of-tolerance results still missing an
   impact record, and gauges overdue today.
-- **Suppliers:** supplier problems logged as corrective actions, and gaps on the CMMC flow-down register.
+- **Suppliers:** supplier problems logged as corrective actions, gaps on the CMMC flow-down register, and
+  from the receiving log the period's deliveries, the share on time, late deliveries by supplier and the
+  pieces rejected at receiving (see "Supplier on-time delivery" below).
 - **Risks:** cyber incidents logged in the period.
 - **Quality objectives:** each objective's months met out of months recorded, its latest result, and
   the months nobody recorded (see the next section).
@@ -237,6 +239,33 @@ The review's nonconformities input now counts the log for its period, next to th
 
 (That example is the one the workspace's own test checks, word for word.) The log downloads as a CSV
 with one row per NCR, for a customer who asks or for the registrar.
+
+## Supplier on-time delivery, from the receiving log you already keep (added 2026-12-01)
+
+Most auditors ask how you monitor your suppliers (ISO 9001 8.4), and an aerospace customer will ask
+about on-time delivery by name. The usual answer is a receiving clipboard typed into Excel once in a
+while. The workspace's Suppliers tab has a **Receiving log**: each delivery's supplier, PO, what came in,
+the date the PO promised, the date it arrived, pieces received and pieces rejected at receiving, and the
+NCR for them. Each supplier's on-time share, mean days late and accepted share over the last year work
+themselves out, worst first, and the management review's supplier input counts them for its period.
+
+You do not have to retype last year's log to start. **Import a receiving log** reads the spreadsheet
+you keep now (an .xlsx, read in your browser so only the sheet you pick is sent, or a CSV), shows a
+preview, and adds the rows when you confirm. What it reads, and what it refuses to guess:
+
+- each row needs the date received, the supplier and the quantity received;
+- the supplier is matched by name to your supplier list, ignoring case and punctuation. A supplier that
+  is not on the list is left out and named in the preview; a receiving row never adds a supplier,
+  because the approved supplier list is its own record;
+- on time works out from a promised or due date column only. An "On time? Y/N" or "Days late" column is
+  not read: a yes with no date behind it is not something an auditor can check;
+- pieces rejected come from a rejected count, or from received minus accepted. A row whose result says
+  rejected but gives no count is left out rather than counted as a whole lot rejected;
+- a delivery already in the log (same supplier, PO, item, date and quantity) is left as it is, so the
+  log's own CSV export, or the same file twice, imports as no change.
+
+The preview works on every plan; adding the rows needs Level 2 + Quality, as logging a delivery does.
+The app sets no pass mark: what on-time share keeps a supplier approved is your rule or your customer's.
 
 ## Remembering the next one
 

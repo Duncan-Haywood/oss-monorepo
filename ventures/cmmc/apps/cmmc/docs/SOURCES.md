@@ -286,6 +286,12 @@ or an interval, so:
 - The management review's supplier input gains today's lines (below the marks; reviews due), computed when
   a draft is built and frozen with the rest once the review is final.
 
+The import (`src/shared/receipts-import.ts`, added 2026-12-01) quotes nothing either. Its column hints are
+the app's own guesses at the headers a shop's receiving log uses ("Date Rec'd", "Vendor", "Qty Rejected",
+"Due Date"); none comes from a standard or another product. It reads on time only from a promised date
+(never from an on-time yes/no, which no one can check), and it never creates a supplier from a receiving
+row: the approved supplier list is its own record.
+
 ## Suspect and counterfeit parts (`src/shared/suspect-parts.ts`)
 
 No source text is quoted. The 60-day notice and GIDEP report and holding a suspect item are FAR 52.246-26

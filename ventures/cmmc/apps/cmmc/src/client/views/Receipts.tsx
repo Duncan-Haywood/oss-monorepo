@@ -15,6 +15,7 @@ import { useState } from "react";
 import { api } from "../lib/api";
 import type { OrgInfo } from "../lib/types";
 import { btnCls, btnGhostCls, Card, ErrorText, Field, inputCls } from "../ui";
+import { ReceiptImport } from "./ReceiptImport";
 
 export interface ReceiptItem {
   id: string;
@@ -291,6 +292,7 @@ export function ReceiptsCard({
   const refresh = () => qc.invalidateQueries({ queryKey: ["supplier-receipts", orgId] });
   const [form, setForm] = useState(EMPTY);
   const [editing, setEditing] = useState<string | null>(null);
+  const [importing, setImporting] = useState(false);
   const data = list.data;
   const reset = () => {
     setForm({ ...EMPTY, receivedOn: data?.today ?? "" });
@@ -348,14 +350,37 @@ export function ReceiptsCard({
     <Card
       title="Receiving log"
       actions={
-        data && data.total > 0 ? (
-          <a className={btnGhostCls} href={`/api/orgs/${orgId}/supplier-receipts/export.csv`}>
-            Download CSV
-          </a>
-        ) : undefined
+        <div className="flex flex-wrap gap-2">
+          {canEdit && !importing && suppliers.length > 0 && (
+            <button type="button" className={btnGhostCls} onClick={() => setImporting(true)}>
+              Import a receiving log
+            </button>
+          )}
+          {data && data.total > 0 && (
+            <a className={btnGhostCls} href={`/api/orgs/${orgId}/supplier-receipts/export.csv`}>
+              Download CSV
+            </a>
+          )}
+        </div>
       }
     >
       <ErrorText error={list.error} />
+      {importing && data && (
+        <div className="mb-4">
+          <ReceiptImport
+            orgId={orgId}
+            today={data.today}
+            canAdd={info.plan.quality}
+            onUpgrade={isAdmin ? onUpgrade : undefined}
+            onImported={() => {
+              refresh();
+              qc.invalidateQueries({ queryKey: ["quality-objectives", orgId] });
+              qc.invalidateQueries({ queryKey: ["reviews", orgId] });
+            }}
+            onClose={() => setImporting(false)}
+          />
+        </div>
+      )}
       <p className="mb-3 text-sm text-stone-700">
         Each delivery from a supplier: the date the PO promised, the date it came in, and the pieces
         you rejected at receiving inspection. Each supplier's on-time and accepted figures work

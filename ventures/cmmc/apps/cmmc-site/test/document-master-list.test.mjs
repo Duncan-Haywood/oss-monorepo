@@ -122,7 +122,17 @@ const DOCS = [
     addMonths(iso(-100), 24),
   ],
   [doc("D-11", { status: "Obsolete", withdrawn: excelDate(iso(-5)) }), CHECK_TEXT.obsolete, ""],
-  [doc("D-12", { approvedOn: excelDate("2024-01-31"), every: "36" }), CHECK_TEXT.ok, "2027-01-31"],
+  // A fixed date, so its check moves with today: OK until 60 days out, then due soon, then overdue
+  // (it was pinned to OK and failed from 2026-12-02 on).
+  [
+    doc("D-12", { approvedOn: excelDate("2024-01-31"), every: "36" }),
+    "2027-01-31" < iso(0)
+      ? CHECK_TEXT.overdue
+      : "2027-01-31" <= iso(60)
+        ? CHECK_TEXT.dueSoon
+        : CHECK_TEXT.ok,
+    "2027-01-31",
+  ],
 ];
 
 const soffice = spawnSync("soffice", ["--version"], { encoding: "utf8" }).status === 0;
@@ -210,8 +220,9 @@ test("LibreOffice works out each document's next review, check and the Summary t
     assert.equal(Number(f("Obsolete, kept for the record")), 1);
     assert.equal(Number(f("Not released (no revision with an approval date)")), 3);
     assert.equal(Number(f("Released with no approver")), 1);
-    assert.equal(Number(f("Reviews overdue")), 1);
-    assert.equal(Number(f("Reviews due within 60 days")), 1);
+    const count = (text) => DOCS.filter(([, check]) => check === text).length;
+    assert.equal(Number(f("Reviews overdue")), count(CHECK_TEXT.overdue));
+    assert.equal(Number(f("Reviews due within 60 days")), count(CHECK_TEXT.dueSoon));
     assert.match(f("What an auditor would ask about first"), /^Reviews overdue/);
 
     const b = sum("blank");
