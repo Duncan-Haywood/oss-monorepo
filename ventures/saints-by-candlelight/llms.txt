@@ -18,10 +18,11 @@
 - Every episode is written by an AI (Claude) and read by a synthetic voice, and says so at the start.
 - Each script ends with spoken "notes for the curious" naming its sources and what was invented; each page front matter also carries `history`, `legend` and `fiction` lines.
 - Catholic and Orthodox in scope; it stays off ground where the two traditions differ. It is not catechesis and has not been reviewed by any Church authority.
-- 190 episodes; audio for episodes 1 to 29, the rest text only for now.
+- 191 episodes; audio for episodes 1 to 29, the rest text only for now.
 
 ## Episodes, newest first
 
+- [191. Elisha and the Arrow at the Window](https://example.invalid/saints-by-candlelight/elisha-and-the-arrow-at-the-window.html): An old prophet on his sickbed puts his hands over a young king's hands, opens the east window and tells him to shoot.
 - [190. Zephaniah and the Song over Jerusalem](https://example.invalid/saints-by-candlelight/zephaniah-and-the-song-over-jerusalem.html): A prophet in young King Josiah's Jerusalem says the Lord will search the city with lamps, then ends with God singing over his people.
 - [189. Samuel and the Stone Called Ebenezer](https://example.invalid/saints-by-candlelight/samuel-and-the-stone-called-ebenezer.html): Israel gathers at Mizpah to pour out water and pray. Thunder answers Samuel, and he sets up a stone: hitherto the Lord has helped us.
 - [188. The Three Mighty Men and the Water from the Well of Bethlehem](https://example.invalid/saints-by-candlelight/the-three-mighty-men-and-the-water-from-the-well-of-bethlehem.html): Homesick David wishes aloud for water from Bethlehem's well. Three of his men fetch it through a Philistine camp, and he pours it out.
