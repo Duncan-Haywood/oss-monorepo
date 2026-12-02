@@ -533,6 +533,99 @@ function FiledOpeningForm({
   );
 }
 
+/**
+ * Business startup costs (section 195): one total paid before the business began (not stock, not equipment)
+ * and the day it began. The worksheet deducts up to $5,000 that year and amortizes the rest over 180 months,
+ * as Part V rows (shared/startup-costs.ts).
+ */
+function StartupCostsForm({ orgId }: { orgId: string }) {
+  const qc = useQueryClient();
+  const saved = useQuery({
+    queryKey: ["startup-costs", orgId],
+    queryFn: () =>
+      api<{ total: number | null; began: string | null }>(orgPath(orgId, "/reports/startup-costs")),
+  });
+  const [total, setTotal] = useState<string | null>(null);
+  const [began, setBegan] = useState<string | null>(null);
+  const totalValue = total ?? (saved.data?.total == null ? "" : saved.data.total.toFixed(2));
+  const beganValue = began ?? saved.data?.began ?? "";
+  const done = () => {
+    setTotal(null);
+    setBegan(null);
+    qc.invalidateQueries({ queryKey: ["startup-costs", orgId] });
+    qc.invalidateQueries({ queryKey: ["schedule-c", orgId] });
+  };
+  const save = useMutation({
+    mutationFn: () =>
+      api(orgPath(orgId, "/reports/startup-costs"), {
+        method: "PUT",
+        body: { total: formNum(totalValue), began: beganValue },
+      }),
+    onSuccess: done,
+  });
+  const remove = useMutation({
+    mutationFn: () => api(orgPath(orgId, "/reports/startup-costs"), { method: "DELETE" }),
+    onSuccess: done,
+  });
+  const parsed = formNum(totalValue);
+  return (
+    <form
+      className="mt-3 flex flex-wrap items-end gap-3 border-t border-stone-200 pt-3"
+      data-testid="startup-costs"
+      onSubmit={(e) => {
+        e.preventDefault();
+        save.mutate();
+      }}
+    >
+      <p className="w-full text-sm text-stone-600">
+        Startup costs: what you spent before the business began on things like a course, market
+        research, trips to find suppliers or an opening ad. Not stock (enter it as items or lots)
+        and not equipment (enter it as an equipment expense). Up to $5,000 is deducted the year the
+        business began, less anything over $50,000 in all; the rest is spread over 180 months from
+        that month.
+      </p>
+      <label>
+        <span className="label">Startup costs in all ($)</span>
+        <input
+          className="input w-36"
+          inputMode="decimal"
+          required
+          value={totalValue}
+          onChange={(e) => setTotal(e.target.value)}
+        />
+      </label>
+      <label>
+        <span className="label">Day the business began</span>
+        <input
+          className="input"
+          type="date"
+          required
+          value={beganValue}
+          onChange={(e) => setBegan(e.target.value)}
+        />
+      </label>
+      <button
+        className="btn"
+        type="submit"
+        disabled={save.isPending || parsed == null || parsed < 0 || !beganValue}
+      >
+        Save
+      </button>
+      {saved.data?.total != null && (
+        <button
+          className="btn-secondary"
+          type="button"
+          disabled={remove.isPending}
+          onClick={() => remove.mutate()}
+        >
+          Remove
+        </button>
+      )}
+      <ErrorText error={save.error ?? remove.error} />
+    </form>
+  );
+}
+
 function Lines({ lines }: { lines: ScLine[] }) {
   return (
     <table className="table">
@@ -806,12 +899,15 @@ export function ScheduleCPage() {
             result={ws.form8829 ?? null}
             prior={ws.priorForm8829 ?? null}
           />
-          {ws.otherExpenses.length > 0 && (
-            <section className="card">
-              <h2 className="mb-2 font-medium">Part V: other expenses</h2>
+          <section className="card">
+            <h2 className="mb-2 font-medium">Part V: other expenses</h2>
+            {ws.otherExpenses.length > 0 ? (
               <Lines lines={ws.otherExpenses} />
-            </section>
-          )}
+            ) : (
+              <p className="text-sm text-stone-600">None this year.</p>
+            )}
+            <StartupCostsForm orgId={orgId} />
+          </section>
           {ws.form8995 && (
             <section className="card">
               <h2 className="mb-1 font-medium">Form 8995: qualified business income</h2>

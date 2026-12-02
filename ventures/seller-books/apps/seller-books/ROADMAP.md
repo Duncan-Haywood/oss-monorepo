@@ -7,6 +7,22 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Startup costs, section 195 (2026-12-02, reseller-startup-costs): what a new reseller spent before the business
+  began, other than stock and equipment (a course, market research, trips to find suppliers, an opening ad), as
+  one total and the day it began, saved once per shop (`startup_costs`, migration 0031; `GET/PUT/DELETE
+  /api/orgs/:orgId/reports/startup-costs`, editors save, viewers read; in the shop's data export). The Schedule C
+  worksheet (`startupCosts` input, `src/shared/startup-costs.ts`) deducts up to $5,000 the year the business
+  began, less the excess over $50,000, and amortizes the rest ratably over 180 months from that month, each
+  year's share worked from the months elapsed so the 180 shares add up to the cent; both are Part V rows on line
+  27a, with a Form 4562 Part VI note in the first year when part is amortized, and the year to date for
+  quarterly estimates counts the months through its last day. A form under Part V on the Schedule C page
+  enters it. Rule quoted from the 2025 Schedule C instructions (Part V, "Business startup costs") and the Form
+  4562 instructions (no statement, irrevocable). The marketing site's `/reseller-startup-costs` page works an
+  invented first year through `buildScheduleC` and a $7,200 case through `startupCostsForYear`. Tests:
+  `test/unit/startup-costs.test.ts`, `test/worker/startup-costs.test.ts`. Built without a seller asking (front
+  door for bet #5). Not done: several dated startup cost rows (one total only); an election out of the
+  deduction (capitalising everything); costs of a business that never began; a vehicle's own depreciation.
+
 - Empty report pages say why (2026-12-01, first-run-empty-states): closes first-run-walkthrough's "the empty
   P&L tables show bare headers with no 'nothing imported yet' line". Both the P&L and the Schedule C worksheet
   open on the current calendar year, so from January to April, when most sellers do last year's books, they
