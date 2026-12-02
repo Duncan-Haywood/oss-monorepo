@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e551b'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EE%3C/text%3E%3C/svg%3E"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Débours sur une facture électronique : E, O ou 20 % ?</title>
+<meta name="description" content="Débours (frais de greffe, droits avancés pour le client) en Factur-X, CII ou UBL : quelle catégorie de TVA, et ce que les règles EN 16931 et BR-FR rejettent.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/debours-facture-electronique.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Débours sur une facture électronique : E, O ou 20 % ?">
+<meta property="og:description" content="Débours (frais de greffe, droits avancés pour le client) en Factur-X, CII ou UBL : quelle catégorie de TVA, et ce que les règles EN 16931 et BR-FR rejettent.">
+<meta property="og:url" content="https://example.invalid/einvoice-preflight/debours-facture-electronique.html">
+<meta property="og:locale" content="fr_FR">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Comment faire apparaître des débours sur une facture électronique ?", "acceptedAnswer": {"@type": "Answer", "text": "Sur une ligne à part, en catégorie exonérée (E), avec le motif « Débours » (BT-120) et, si vous le souhaitez, le code VATEX-EU-79-C (BT-121), qui renvoie à l'article 79, point c, de la directive TVA. Dans notre mesure, cette ligne a passé les règles officielles (EN 16931 et BR-FR) à côté d'honoraires à 20 %, avec ou sans le code. Savoir si la somme est bien un débours relève de vous et de votre expert-comptable."}}, {"@type": "Question", "name": "Peut-on mettre les débours en catégorie O (hors champ) ?", "acceptedAnswer": {"@type": "Answer", "text": "Pas à côté d'autres lignes. L'EN 16931 n'admet la catégorie O que seule sur la facture (BR-O-11, BR-O-12) et sans les numéros de TVA du vendeur et de l'acheteur (BR-O-02). Dans notre mesure, des débours en O à côté d'honoraires taxés ont été rejetés par ces trois règles. Une facture à part ne contenant que les débours en O passe, mais seulement sans les numéros de TVA."}}, {"@type": "Question", "name": "Faut-il facturer la TVA sur les débours ?", "acceptedAnswer": {"@type": "Answer", "text": "Les débours qui remplissent les conditions de l'article 267, II-2° du CGI (dépenses engagées au nom et pour le compte du client, inscrites en comptes de passage, justifiées au réel) sont exclus de la base de la TVA. Des frais refacturés qui ne les remplissent pas sont taxés comme le reste de la prestation. Les règles de la facture électronique ne font pas la différence : une ligne de débours à 20 % les passe toutes. C'est une question pour votre expert-comptable."}}, {"@type": "Question", "name": "Peut-on ajouter les débours au net à payer sans ligne ?", "acceptedAnswer": {"@type": "Answer", "text": "Non. Le net à payer doit égaler le total TTC moins les acomptes, plus l'arrondi (BR-CO-16). Dans notre mesure, 45,59 euros ajoutés au net à payer sans ligne ni frais ont fait rejeter la facture par les règles officielles et par cet outil (INV-029)."}}, {"@type": "Question", "name": "Débours en catégorie Z (taux zéro), est-ce correct ?", "acceptedAnswer": {"@type": "Answer", "text": "Les règles l'acceptent : dans notre mesure, une ligne de débours en Z a passé toutes les règles. Mais Z désigne une opération taxable au taux zéro, ce qui n'est pas la situation de débours exclus de la base. Les règles ne contrôlent pas ce choix ; préférez E avec le motif « Débours »."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{max-width:900px;margin:auto;padding:1.5rem}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem}header{margin:1rem 0}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.05;margin:.3rem 0;max-width:26ch}.lede{font-size:1.05rem;max-width:64ch;color:#3d4f5f}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1.1rem 1.3rem;box-shadow:0 8px 24px #15202b10;margin:1rem 0}h2{margin-top:0}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.92rem}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #d3dbe4;vertical-align:top}th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:#3d4f5f}.fine,.note{font-size:.88rem;color:#3d4f5f}footer{color:#3d4f5f;font-size:.86rem}footer p{margin:.6rem 0}.cta{display:inline-block;background:#0b5f8a;color:#fff;padding:.6rem 1rem;border-radius:10px;text-decoration:none;font-weight:600;margin:.2rem .4rem .2rem 0}.cta.alt{background:#fff;color:#0b5f8a;border:1px solid #0b5f8a}code{overflow-wrap:anywhere}</style>
+
+</head>
+<body>
+<main>
+<p class="eyebrow"><a href="./" hreflang="en">E-invoice Preflight</a> · <a href="verifier-facture-electronique.html">Vérifier une facture électronique</a> · <a href="creer-facture-electronique.html">Créer une facture électronique</a> · <a href="br-fr-error-codes.html" hreflang="en">Codes BR-FR</a></p>
+<header>
+<h1>Débours sur une facture électronique : quelle catégorie de TVA ?</h1>
+<p class="lede">Frais de greffe, droits d'enregistrement, timbres : quand vous avancez une somme au nom et pour le compte de votre client, elle figure sur votre facture sans TVA. Avec la facture électronique, chaque ligne porte une catégorie de TVA, et les règles la contrôlent. Dans notre mesure, des débours en catégorie O (hors champ) à côté d'honoraires taxés sont rejetés ; en catégorie E avec le motif « Débours », ils passent.</p>
+<p><a class="cta" href="./?profil=france#drop">Vérifier une facture avec les règles françaises</a> <a class="cta alt" href="creer-facture-electronique.html">Créer une facture</a></p>
+</header>
+<section>
+<h2>Débours ou frais refacturés : la question fiscale d'abord</h2>
+<p>Selon l'article 267, II-2° du CGI, les sommes avancées au nom et pour le compte du client sont exclues de la base de la TVA lorsque l'intermédiaire en rend compte au client, les inscrit dans des comptes de passage et justifie de leur nature et de leur montant exact. Des frais que vous engagez pour votre propre compte puis refacturez (déplacement, photocopies, sous-traitance) ne sont pas des débours : ils suivent la TVA de la prestation.</p>
+<p class="fine">Résumé de l'article, pas une citation : le texte n'était pas joignable depuis l'environnement où cette page a été écrite, le 2 décembre 2026. Lisez-le sur Légifrance. Savoir si une somme est un débours relève de vous et de votre expert-comptable ; aucune règle de la facture électronique ne le vérifie.</p>
+</section>
+<section>
+<h2>Mesuré : ce que les contrôles trouvent</h2>
+<p>Point de départ : une facture d'exemple écrite par le créateur de factures avec le profil France (un cabinet parisien, un client parisien), avec une ligne d'honoraires de 950,00 euros à 20 % et 45,59 euros de frais de greffe payés au nom et pour le compte du client. Dans chaque fichier, les débours sont codés d'une seule façon ; puis deux contrôles : les règles officielles (le Schematron EN 16931 du CEN et les règles BR-FR de FNFE-MPE) et les contrôles propres à cet outil. Tous les fichiers sont en CII, le XML que porte une Factur-X.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Fichier</th><th scope="col">règles officielles</th><th scope="col">cet outil</th></tr></thead>
+<tbody>
+<tr><td>Honoraires seuls, sans débours</td><td>aucun message</td><td>aucun message</td></tr>
+<tr><td>Débours en ligne à 20 % (S), comme les honoraires</td><td>aucun message</td><td>aucun message</td></tr>
+<tr><td>Débours en ligne exonérée (E), motif « Débours » et code VATEX-EU-79-C</td><td>aucun message</td><td>aucun message</td></tr>
+<tr><td>Débours en ligne exonérée (E), motif « Débours » sans code</td><td>aucun message</td><td>aucun message</td></tr>
+<tr><td>Débours en ligne hors champ (O) à côté des honoraires</td><td>rejeté : <a href="rules/fr/br-o-02.html">BR-O-02</a>, <a href="rules/fr/br-o-11.html">BR-O-11</a>, <a href="rules/fr/br-o-12.html">BR-O-12</a></td><td>erreur INV-076 (catégorie O mêlée à d'autres, numéros de TVA)</td></tr>
+<tr><td>Débours en ligne à 0 % (Z)</td><td>aucun message</td><td>aucun message</td></tr>
+<tr><td>Débours en frais de pied de facture (charge E, VATEX-EU-79-C)</td><td>aucun message</td><td>aucun message</td></tr>
+<tr><td>Débours ajoutés au net à payer, sans ligne</td><td>rejeté : <a href="rules/fr/br-co-16.html">BR-CO-16</a></td><td>erreur INV-029 (net à payer différent du total)</td></tr>
+<tr><td>Débours sur une facture à part, exonérée (E), code VATEX-EU-79-C</td><td>aucun message</td><td>aucun message</td></tr>
+<tr><td>Débours sur une facture à part, hors champ (O), avec les numéros de TVA</td><td>rejeté : <a href="rules/fr/br-o-02.html">BR-O-02</a></td><td>erreur INV-076 (numéros de TVA sur une facture O)</td></tr>
+<tr><td>Débours sur une facture à part, hors champ (O), sans numéros de TVA</td><td>aucun message</td><td>aucun message</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">Mesuré le 2 décembre 2026 avec <code>debours-bench.mjs</code> dans le code source de cet outil ; le tableau est lié au résultat du script. « Aucun message » veut dire que le fichier passe le contrôle, pas qu'il est juste au regard de la TVA, ni qu'une plateforme agréée l'acceptera.</p>
+<p><strong>Ce que les règles rejettent :</strong> des débours en catégorie O à côté d'honoraires taxés (BR-O-11 et BR-O-12 : la catégorie O reste seule ; BR-O-02 : pas de numéro de TVA sur une facture qui en contient), une facture de débours en O qui garde les numéros de TVA (BR-O-02), et des débours ajoutés au net à payer sans ligne (BR-CO-16).</p>
+<p><strong>Ce qui passe, et que personne ne contrôle :</strong> des débours à 20 %, qui font payer au client une TVA qu'il ne devait pas si la somme est un vrai débours (la TVA de la facture passe de 190,00 à 199,12 euros), et des débours en Z, une catégorie qui veut dire « taxable au taux zéro ». Les règles ne savent pas ce qu'est un débours ; elles ne voient qu'une ligne bien formée.</p>
+<p><strong>Ce qui passe et décrit la situation :</strong> une ligne en catégorie E avec le motif « Débours », avec ou sans le code <code>VATEX-EU-79-C</code> (son libellé renvoie à l'article 79, point c, de la directive 2006/112/CE, qui exclut de la base les sommes remboursées au titre de dépenses engagées au nom et pour le compte du client), sur la facture des honoraires ou en frais de pied de facture.</p>
+<p><strong>Ce que la mesure a corrigé :</strong> avant cette page, les contrôles propres à l'outil laissaient passer la catégorie O mêlée à d'autres et les numéros de TVA sur une facture O, que seules les règles officielles rejetaient ; ils les signalent désormais (INV-076). Le créateur de factures, lui, refusait déjà une ligne O à côté d'autres lignes. Avec le profil France, il demande aussi un numéro de TVA au vendeur ; il ne peut donc pas écrire la facture de débours en O sans numéros de TVA, la seule forme en O qui passe.</p>
+</section>
+<section>
+<h2>Avant d'envoyer une facture avec des débours</h2>
+<ul>
+<li><strong>Vérifier que ce sont des débours :</strong> payés au nom et pour le compte du client, en comptes de passage, au montant exact ; sinon, la TVA de la prestation s'applique.</li>
+<li><strong>Une ligne à part :</strong> catégorie E, taux 0, motif « Débours » (BT-120) ; le code VATEX-EU-79-C (BT-121) en plus si votre logiciel le propose.</li>
+<li><strong>Pas de catégorie O à côté d'autres lignes,</strong> ni de Z.</li>
+<li><strong>Jamais hors des lignes :</strong> le net à payer doit retomber sur le total TTC moins les acomptes.</li>
+<li><strong>Vérifier le fichier entier :</strong> <a href="verifier-facture-electronique.html">vérifier une facture électronique</a> contrôle aussi les totaux, le SIREN et les autres règles BR-FR ; les autres catégories exonérées : <a href="facture-electronique-btp.html">autoliquidation dans le BTP</a>, <a href="facture-electronique-micro-entrepreneur.html">franchise en base</a>.</li>
+</ul>
+</section>
+<section>
+<h2>Pour les experts-comptables et les équipes de facturation</h2>
+<p>Ce que les règles officielles laissent passer, et que le cabinet doit relire : <a href="facture-electronique-expert-comptable.html">facture électronique, la liste de relecture de l'expert-comptable</a>.</p>
+<p>Un service payant, qui explique en français chaque règle non respectée, propose un fichier corrigé et contrôle les factures de nombreux clients à la fois, est en préparation. Rien n'est encore en vente : <a href="https://marisstella.app/industries/eu-e-invoicing/">accès anticipé et échéances</a>.</p>
+</section>
+<section id="faq">
+<h2>Questions fréquentes</h2>
+<h3>Comment faire apparaître des débours sur une facture électronique ?</h3>
+<p>Sur une ligne à part, en catégorie exonérée (E), avec le motif « Débours » (BT-120) et, si vous le souhaitez, le code VATEX-EU-79-C (BT-121), qui renvoie à l'article 79, point c, de la directive TVA. Dans notre mesure, cette ligne a passé les règles officielles (EN 16931 et BR-FR) à côté d'honoraires à 20 %, avec ou sans le code. Savoir si la somme est bien un débours relève de vous et de votre expert-comptable.</p>
+<h3>Peut-on mettre les débours en catégorie O (hors champ) ?</h3>
+<p>Pas à côté d'autres lignes. L'EN 16931 n'admet la catégorie O que seule sur la facture (BR-O-11, BR-O-12) et sans les numéros de TVA du vendeur et de l'acheteur (BR-O-02). Dans notre mesure, des débours en O à côté d'honoraires taxés ont été rejetés par ces trois règles. Une facture à part ne contenant que les débours en O passe, mais seulement sans les numéros de TVA.</p>
+<h3>Faut-il facturer la TVA sur les débours ?</h3>
+<p>Les débours qui remplissent les conditions de l'article 267, II-2° du CGI (dépenses engagées au nom et pour le compte du client, inscrites en comptes de passage, justifiées au réel) sont exclus de la base de la TVA. Des frais refacturés qui ne les remplissent pas sont taxés comme le reste de la prestation. Les règles de la facture électronique ne font pas la différence : une ligne de débours à 20 % les passe toutes. C'est une question pour votre expert-comptable.</p>
+<h3>Peut-on ajouter les débours au net à payer sans ligne ?</h3>
+<p>Non. Le net à payer doit égaler le total TTC moins les acomptes, plus l'arrondi (BR-CO-16). Dans notre mesure, 45,59 euros ajoutés au net à payer sans ligne ni frais ont fait rejeter la facture par les règles officielles et par cet outil (INV-029).</p>
+<h3>Débours en catégorie Z (taux zéro), est-ce correct ?</h3>
+<p>Les règles l'acceptent : dans notre mesure, une ligne de débours en Z a passé toutes les règles. Mais Z désigne une opération taxable au taux zéro, ce qui n'est pas la situation de débours exclus de la base. Les règles ne contrôlent pas ce choix ; préférez E avec le motif « Débours ».</p>
+</section>
+<footer>
+<p><strong>Sans garantie (no warranty).</strong> Cet outil est gratuit et fourni sans aucune garantie, expresse ou implicite. Il ne constitue pas un conseil juridique, fiscal, financier ou comptable et ne remplace pas un professionnel (not legal, tax, financial, or accounting advice). <strong>Vérifiez le résultat vous-même avant de vous y fier.</strong> Dans la mesure permise par la loi, les auteurs déclinent toute responsabilité pour les dommages liés à son utilisation.</p>
+<p><strong>Rien ne quitte votre navigateur.</strong> Tous les contrôles s'exécutent localement. Cette page ne charge aucun script. Seuls les textes publiés par l'administration fiscale et les règles en vigueur des plateformes font foi.</p>
+<p class="support">Free to use and source available. Gratuit et au code ouvert : le <a href="LICENSE" rel="noopener">code est sous licence FSL-1.1-MIT</a> ; <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> est facultatif et ne change rien à ce que fait l'outil.</p>
+</footer>
+</main>
+</body></html>

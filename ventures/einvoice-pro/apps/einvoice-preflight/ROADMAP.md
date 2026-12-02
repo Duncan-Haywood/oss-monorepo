@@ -8,6 +8,17 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- Débours and INV-076 (2026-12-02, debours-facture-electronique): the free French front-door page
+  `ventures/einvoice-preflight/debours-facture-electronique.html` (disbursements such as frais de greffe beside fees at
+  20 %; 11 codings, `debours-bench.mjs`, bound by `debours.test.mjs`). Category O beside S is rejected (BR-O-11, -12,
+  -02), E with "Débours" and VATEX-EU-79-C passes, 20 % and Z pass every rule. The measurement closed one "Not done"
+  of the steuerfrei entry below: `tax.mjs` `inspectOutOfScopeCategory` reports INV-076 for O beside another category
+  and for O with the seller's or buyer's VAT number, in both editions, explained in EN/DE/FR/NL in the paid catalogue;
+  `steuerfrei.test.mjs` and its page updated. Not done: CGI art. 267 II-2° is summarised, not quoted (no outside host
+  from the session); the creator's France profile asks for a seller VAT number, so it cannot write the one O-only
+  invoice that passes; whether plateformes agréées accept VATEX-EU-79-C is unmeasured; Z with a reason (BR-Z-10)
+  still official-only; the expert-comptable review list does not yet rerun this bench; native French read.
+
 - Tax-exempt lines and INV-075 (2026-12-01, e-rechnung-steuerfrei): the free front-door page
   `ventures/einvoice-preflight/e-rechnung-steuerfrei.html` (when § 4 UStG supplies need an e-invoice, quoting § 14 Abs. 2
   UStG and UStAE 14.1 as amended on 15 Oct 2025; a mixed E + 19 % invoice changed 14 ways, `steuerfrei-bench.mjs`,
