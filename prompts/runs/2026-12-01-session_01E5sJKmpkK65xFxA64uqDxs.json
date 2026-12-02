@@ -28,7 +28,7 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     "CI: jobshop-quote llm-guards rate limiter test failed once on the merge commit (timing; passes locally, unrelated). GitHub REST budget ran out three times while waiting on checks."
   ],
@@ -37,6 +37,10 @@
     {
       "file": "ventures/jobshop-quote/apps/jobshop-quote/ROADMAP.md",
       "issue": "The customer-address entry's Not done note named the Desktop IIF bill-to columns `BADDR`; on a TRNS (invoice) row they are `ADDR1`-`ADDR5` (BADDR is the !CUST list's), as the repo's own QUICKBOOKS.md invoice-example citation (`... ADDR4 DUEDATE TERMS ...`) shows. Corrected in this PR."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "#21211 narrowed the adversarial-gate verdict job's sparse checkout to .github and platform/ci, but the job installs platform/security/locks/pyyaml.txt, so every PR's required adversarial-gate fails. The workflow runs on pull_request_target (main's copy), so the fix PR #21267 fails the same way; the ruleset has no bypass actors, so nothing can merge until the owner admin-merges #21267 or relaxes the ruleset. No break-glass path is documented in docs/security/agent-hardening.md."
     }
   ],
   "deviations": [
@@ -64,7 +68,7 @@
     "jobshop-site QuickBooks module page"
   ],
   "goal": null,
-  "notes": "Local checks: qbo-sync npm test 126 pass + tsc; jobshop-quote tsc, unit src/shared 1035 pass, worker quickbooks/quickbooks-batch/customer-address 40 pass, legal docs 10 pass; jobshop-site unit 299 pass. Online import CSV left without an address column (Intuit import columns unverifiable offline).",
+  "notes": "Local checks: qbo-sync npm test 126 pass + tsc; jobshop-quote tsc, unit src/shared 1035 pass, worker quickbooks/quickbooks-batch/customer-address 40 pass, legal docs 10 pass; jobshop-site unit 299 pass. Online import CSV left without an address column (Intuit import columns unverifiable offline). PR #21178 was all-green except adversarial-gate (infra failure above) as of 2026-12-02 05:20 UTC; left open and mergeable once the gate is fixed. Owner notified.",
   "corrections": [],
   "redteam": null,
   "usage": {
