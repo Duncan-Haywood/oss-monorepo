@@ -52,6 +52,7 @@ export function OrgLayout() {
     return <Navigate to="/sign-in" search={{ next: window.location.pathname } as never} />;
   const nav = [
     ["/app/$orgId", "Quote log"],
+    ["/app/$orgId/customers", "Customers"],
     ["/app/$orgId/win-loss", "Win/loss"],
     ["/app/$orgId/shop-load", "Shop load"],
     ["/app/$orgId/rfqs", "RFQs"],

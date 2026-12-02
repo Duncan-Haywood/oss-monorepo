@@ -137,6 +137,9 @@ export interface EvidenceCoverageView {
   withEvidence: number;
   withoutEvidence: { id: string; nistId: string }[];
   percentWithEvidence: number | null;
+  /** Requirements with objectives marked met and no file behind them (absent from older responses). */
+  objectivesWithoutEvidence?: { id: string; nistId: string; objectiveIds: string[] }[];
+  objectivesMetWithoutEvidence?: number;
 }
 
 export interface ScoreResponse {
