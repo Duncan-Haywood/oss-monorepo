@@ -7,21 +7,29 @@ do not edit by hand. Take the first one whose claim branch
 
 Triaged already: alerts in `platform/security/codeql-triage.json` are listed apart, at the end; `docs/reports/*security-queue*.md` on main has earlier runs' notes. A false positive you find goes in the JSON file with its reason (only the owner can dismiss alerts).
 
-Scanned commit: `b73eb3349d2d` (the commit most open alerts were last seen on). Fixes merged after it are still listed until CodeQL finishes on a newer main: `git diff --stat b73eb3349d2d origin/main -- <path>` before fixing (each alert file says how).
+Scanned commit: `b897e18bbbd9` (the commit most open alerts were last seen on). Fixes merged after it are still listed until CodeQL finishes on a newer main: `git diff --stat b897e18bbbd9 origin/main -- <path>` before fixing (each alert file says how).
 
 - [critical] #1838 `GHSA-ghv9-86vm-4v8m` in `ventures/local-site-studio/package-lock.json:1`: alerts/1838.md
 - [high] #1758 `CVE-2026-48815` in `ventures/trial-converter/Dockerfile:1`: alerts/1758.md
 - [high] #1864 `GHSA-37g9-w4hg-h9qr` in `ventures/ai-first-markets/package-lock.json:1`: alerts/1864.md
-- [high] #1865 `GHSA-37g9-w4hg-h9qr` in `ventures/cmmc/pnpm-lock.yaml:1`: alerts/1865.md
-- [high] #1866 `GHSA-37g9-w4hg-h9qr` in `ventures/cmmc/pnpm-lock.yaml:1`: alerts/1866.md
-- [high] #1867 `GHSA-37g9-w4hg-h9qr` in `ventures/jobshop-quote/pnpm-lock.yaml:1`: alerts/1867.md
-- [high] #1868 `GHSA-37g9-w4hg-h9qr` in `ventures/jobshop-quote/pnpm-lock.yaml:1`: alerts/1868.md
 - [high] #1869 `GHSA-37g9-w4hg-h9qr` in `ventures/local-site-studio/package-lock.json:1`: alerts/1869.md
-- [high] #1870 `GHSA-37g9-w4hg-h9qr` in `ventures/payapps/pnpm-lock.yaml:1`: alerts/1870.md
-- [high] #1871 `GHSA-37g9-w4hg-h9qr` in `ventures/payapps/pnpm-lock.yaml:1`: alerts/1871.md
 - [high] #1872 `GHSA-37g9-w4hg-h9qr` in `ventures/real-estate-agent-photo-app/docs-site/package-lock.json:1`: alerts/1872.md
-- [high] #1873 `GHSA-37g9-w4hg-h9qr` in `ventures/seller-books/pnpm-lock.yaml:1`: alerts/1873.md
-- [high] #1874 `GHSA-37g9-w4hg-h9qr` in `ventures/seller-books/pnpm-lock.yaml:1`: alerts/1874.md
+- [high] #1878 `CVE-2026-107494` in `platform/counter/deploy/Dockerfile.caddy:1`: alerts/1878.md
+- [high] #1879 `CVE-2026-107494` in `platform/counter/deploy/Dockerfile.caddy:1`: alerts/1879.md
+- [high] #1880 `CVE-2026-107494` in `platform/counter/deploy/Dockerfile.caddy:1`: alerts/1880.md
+- [high] #1881 `CVE-2026-107494` in `platform/counter/deploy/Dockerfile.caddy:1`: alerts/1881.md
+- [high] #1882 `CVE-2026-107494` in `ventures/ca-crypto-acb-calculator/Dockerfile:1`: alerts/1882.md
+- [high] #1883 `CVE-2026-107494` in `ventures/ca-crypto-acb-calculator/Dockerfile:1`: alerts/1883.md
+- [high] #1884 `CVE-2026-107494` in `ventures/trial-converter/Dockerfile:1`: alerts/1884.md
+- [high] #1885 `CVE-2026-107494` in `ventures/trial-converter/Dockerfile:1`: alerts/1885.md
+- [high] #1886 `CVE-2026-140252` in `ventures/trial-converter/Dockerfile:1`: alerts/1886.md
+- [high] #1887 `CVE-2026-107494` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1887.md
+- [high] #1888 `CVE-2026-107494` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1888.md
+- [high] #1889 `CVE-2026-140252` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1889.md
+- [high] #1890 `CVE-2026-32882` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/1890.md
+- [high] #1891 `CVE-2026-84384` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/1891.md
+- [high] #1892 `CVE-2026-84447` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/1892.md
+- [high] #1893 `CVE-2026-140252` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/1893.md
 
 ## Triaged, awaiting dismissal
 
