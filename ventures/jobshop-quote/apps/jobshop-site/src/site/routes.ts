@@ -413,6 +413,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/how-to-quote-small-hole-edm",
+      label: "How to quote small-hole EDM",
+      title: `How to quote small-hole EDM: burn time and tubes · ${SITE_NAME}`,
+      description:
+        "Quote small holes in a hardened part: burn minutes a hole, tube electrode wear, an EDM shop's price a hole and minimum, and where sending out pays.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
       path: "/how-to-quote-laser-marking",
       label: "How to quote laser marking",
       title: `How to quote laser marking: cycle time and fixtures · ${SITE_NAME}`,
