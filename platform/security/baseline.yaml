@@ -1052,3 +1052,27 @@ accepted:
     fingerprint: 1bab8db5d7702452
     reason: "libssl3 3.5.9-r0 in the golang 1.27.4-alpine3.24 build stage pinned by digest (not yet rebuilt upstream on 2026-12-01). The build stage only downloads verified Go modules and compiles a static CGO_ENABLED=0 binary; nothing from it but /out/caddy is copied into the shipped image, so the package never ships, and the QUIC flaw needs an OpenSSL QUIC server or client, which the build does not run. Code-scanning alert #1856."
     added: 2026-12-01
+  - tool: trivy-image
+    rule: CVE-2026-107494
+    path: platform/counter/deploy/Dockerfile.caddy
+    fingerprint: d5ee9f537f4bd411
+    reason: "libcrypto3 3.5.9-r0 (OpenSSL denial of service via unbounded QUIC frame queueing, fixed in 3.5.10-r0) in the alpine 3.24.4 base pinned by digest; Docker Hub had not rebuilt alpine:3.24 on 2026-12-02 (the tag still resolves to the pinned digest). trivy-image scans only the FROM ref; the runtime stage's first RUN is apk upgrade, and the Alpine v3.24 main index served 3.5.10-r0 on 2026-12-02, so the shipped image gets the fixed package (deploy.test.mjs checks the apk upgrade). Caddy is a static Go binary that uses Go's crypto, not OpenSSL. The fingerprint ties the entry to this digest, so a rebuilt base re-scans clean. Code-scanning alert #1878."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-107494
+    path: platform/counter/deploy/Dockerfile.caddy
+    fingerprint: 88e2ca3fd53c18d3
+    reason: "libssl3 3.5.9-r0 (OpenSSL denial of service via unbounded QUIC frame queueing, fixed in 3.5.10-r0) in the alpine 3.24.4 base pinned by digest; Docker Hub had not rebuilt alpine:3.24 on 2026-12-02 (the tag still resolves to the pinned digest). trivy-image scans only the FROM ref; the runtime stage's first RUN is apk upgrade, and the Alpine v3.24 main index served 3.5.10-r0 on 2026-12-02, so the shipped image gets the fixed package (deploy.test.mjs checks the apk upgrade). Caddy is a static Go binary that uses Go's crypto, not OpenSSL. The fingerprint ties the entry to this digest, so a rebuilt base re-scans clean. Code-scanning alert #1879."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-107494
+    path: platform/counter/deploy/Dockerfile.caddy
+    fingerprint: 88081d7a62d0db67
+    reason: "libcrypto3 3.5.9-r0 (OpenSSL QUIC frame-queueing denial of service, fixed in 3.5.10-r0) in the golang 1.27.4-alpine3.24 build stage pinned by digest (not yet rebuilt upstream on 2026-12-02). The build stage only downloads verified Go modules and compiles a static CGO_ENABLED=0 binary; nothing from it but /out/caddy is copied into the shipped image, so the package never ships, and the flaw needs an OpenSSL QUIC endpoint, which the build does not run. Code-scanning alert #1880."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-107494
+    path: platform/counter/deploy/Dockerfile.caddy
+    fingerprint: 1bab8db5d7702452
+    reason: "libssl3 3.5.9-r0 (OpenSSL QUIC frame-queueing denial of service, fixed in 3.5.10-r0) in the golang 1.27.4-alpine3.24 build stage pinned by digest (not yet rebuilt upstream on 2026-12-02). The build stage only downloads verified Go modules and compiles a static CGO_ENABLED=0 binary; nothing from it but /out/caddy is copied into the shipped image, so the package never ships, and the flaw needs an OpenSSL QUIC endpoint, which the build does not run. Code-scanning alert #1881."
+    added: 2026-12-02
