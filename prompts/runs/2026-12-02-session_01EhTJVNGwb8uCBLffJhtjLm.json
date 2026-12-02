@@ -26,15 +26,19 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 13,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     {
       "what": "land_pr.py open hit the shared GitHub REST budget (0 left); waited ~18 min with wait_for.py",
       "impact": "delay"
+    },
+    {
+      "what": "required check adversarial-gate red on every PR: .github/workflows/priv-security-gate.yml (since PR #21211) sparse-checks out .github + platform/ci but pip-installs platform/security/locks/pyyaml.txt. The fix, PR #21267, fails the same gate because it runs main's copy: a deadlock. main has not moved since 6aa46378f.",
+      "impact": "PR #21284 cannot merge; owner notified"
     }
   ],
   "integrity_issues": [],
@@ -50,6 +54,12 @@
       "why": "queue's default high rows are free single-purpose tools (demoted by goals.md); chose two medium defects in a paid product instead, per the quality prompt's north-star preference",
       "did": "fixed local-site-studio defects 2 and 3",
       "result": "merged fix with 13 tests; reverting each fix fails 7 and 2 tests"
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "why": "merge blocked by the deadlocked required gate; bypassing a required security check is an owner decision",
+      "did": "left PR #21284 ready and green except that gate; waited 30 min on #21267; notified the owner",
+      "result": "unmerged at session end"
     }
   ],
   "writeups": [
