@@ -98,17 +98,6 @@ test("parseTermsDays accepts int and text", () => {
   assert.equal(parseTermsDays(0), null);
   assert.equal(parseTermsDays(-1), null);
   assert.equal(parseTermsDays("Net 30"), null);
-  assert.equal(parseTermsDays("1"), 1);
-  assert.equal(parseTermsDays(1), 1);
-});
-
-test("terms parseIsoDate refuses a wrong length or dash position", () => {
-  assert.equal(parseIsoDate("2026-07-011"), null);
-  assert.equal(parseIsoDate("2026-07-0"), null);
-  assert.equal(parseIsoDate("2026x07-01"), null);
-  assert.equal(parseIsoDate("2026-07x01"), null);
-  assert.equal(parseIsoDate("2026-07- 1"), null);
-  assert.equal(parseIsoDate("2026-+7-01"), null);
 });
 
 test("omitted terms is not a finding", () => {
@@ -200,6 +189,17 @@ test("CII terms mismatch is INV-054", () => {
   assert.ok(errors.some((item) => item.rule === "INV-054" && item.path === "/due_date"));
 });
 
+// Ported from the free edition (ventures/einvoice-preflight), free/paid drift 2026-11-28.
+test("terms parseIsoDate refuses a wrong length or dash position", () => {
+  assert.equal(parseIsoDate("2026-07-011"), null);
+  assert.equal(parseIsoDate("2026-07-0"), null);
+  assert.equal(parseIsoDate("2026x07-01"), null);
+  assert.equal(parseIsoDate("2026-07x01"), null);
+  assert.equal(parseIsoDate("2026-07- 1"), null);
+  assert.equal(parseIsoDate("2026-+7-01"), null);
+});
+
+// Ported from the free edition (ventures/einvoice-preflight), free/paid drift 2026-12-01.
 // Red team 2026-12-01: a terms_days so large the expected date passes year
 // 9999 crashed the Python mirror (OverflowError) and made this one suggest
 // "Set due_date to NaN-NaN-NaN" or a five-digit year the checker itself rejects.

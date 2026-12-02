@@ -28,10 +28,15 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [],
   "integrity_issues": [],
-  "doc_friction": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "The claim succeeded as port-terms--2, but another run was already porting the same fix under the slug reland-21145 (PR #21212). Neither claim caught the other because the slugs differed, and the duplicate only showed up as a merge conflict after CI went green. The port claim could also check open PRs that touch the paid edition's drifted files."
+    }
+  ],
   "deviations": [
     {
       "file": "prompts/goals.md",
@@ -42,7 +47,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "The security queue had nothing to take (13 claimed), and the ideas inbox was empty. --bets listed the einvoice-preflight edition port as free, ungated work. I ported terms.mjs and three test files from the free edition, and run_venture_tests einvoice-pro passed 3,209 tests with 0 failed. edition_drift now reports 0 files.",
+  "notes": "The security queue had nothing to take (13 claimed), and the ideas inbox was empty. --bets listed the einvoice-preflight edition port as free, ungated work. I ported terms.mjs and three test files from the free edition, and run_venture_tests einvoice-pro passed 3,209 tests with 0 failed. edition_drift now reports 0 files. At merge time main already had the same port (PR #21212, re-land of #21145). I merged main in and kept only what main lacked: the 11 two-slice bank-code test cases in bic.test.mjs. node --test on bic, period and terms: 50 pass after the merge.",
   "corrections": [],
   "redteam": null,
   "usage": {

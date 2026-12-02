@@ -183,6 +183,13 @@ export const ISO2768_ROWS: { cls: string; name: string; plusMinusMm: (number | n
   { cls: "v", name: "very coarse", plusMinusMm: [null, 0.5, 1, 1.5, 2.5, 4, 6, 8] },
 ];
 
+/** ISO 2768-1 table 2: broken edges (external radii and chamfer heights), ± mm by size range. */
+export const ISO2768_EDGE_RANGES = ["0.5–3", "3–6", "over 6"] as const;
+export const ISO2768_EDGE_ROWS: { classes: string; plusMinusMm: number[] }[] = [
+  { classes: "f and m", plusMinusMm: [0.2, 0.5, 1] },
+  { classes: "c and v", plusMinusMm: [0.4, 1, 2] },
+];
+
 /** "0.0010": a zone in inches, to four places (five under .001). */
 export function inchZone(zoneIn: number): string {
   return zoneIn < 0.001 ? zoneIn.toFixed(5) : zoneIn.toFixed(4);
