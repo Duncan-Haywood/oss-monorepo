@@ -22,6 +22,12 @@ import {
 } from "./anodizing-example";
 import { EXAMPLE as ASM_EXAMPLE, priceAssemblyExample } from "./assembly-example";
 import {
+  EXAMPLE as BB_EXAMPLE,
+  type BbBreak,
+  type BbVariantResult,
+  priceBeadBlastingExample,
+} from "./bead-blasting-example";
+import {
   EXAMPLE as BO_EXAMPLE,
   type BoBreak,
   type BoLoadCheck,
@@ -2752,6 +2758,7 @@ export function deburringGuidePage(ctx: RenderContext): Html {
     built</a>.</p>
     <p>The machining itself: <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to quote
     a CNC machining job</a>; finishing after the burrs are off:
+    <a class="link" href="${href(ctx, "/how-to-quote-bead-blasting")}">how to quote bead blasting</a>,
     <a class="link" href="${href(ctx, "/how-to-quote-anodizing")}">how to quote anodizing</a> and
     <a class="link" href="${href(ctx, "/how-to-quote-outside-processing")}">how to quote outside
     processing</a>; stamped parts tumbled after the press:
@@ -3403,7 +3410,8 @@ export function anodizingGuidePage(ctx: RenderContext): Html {
     processing</a>; for the parts before they are anodized,
     <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to quote a CNC machining
     job</a> and <a class="link" href="${href(ctx, "/how-to-quote-deburring")}">how to quote
-    deburring</a>; for small parts plated in a barrel and priced per hundred,
+    deburring</a>; for a bead-blasted satin finish before the anodize,
+    <a class="link" href="${href(ctx, "/how-to-quote-bead-blasting")}">how to quote bead blasting</a>; for small parts plated in a barrel and priced per hundred,
     <a class="link" href="${href(ctx, "/how-to-quote-plating")}">how to quote plating</a>; for coating in your own powder line,
     <a class="link" href="${href(ctx, "/how-to-quote-powder-coating")}">how to quote powder coating</a>;
     for lot charges in general, <a class="link" href="${href(ctx, "/machine-shop-minimum-charge")}">machine
@@ -4188,6 +4196,248 @@ export function blackOxideGuidePage(ctx: RenderContext): Html {
   </div>
 </section>
 ${ctaBand(ctx, "Quote your next black oxide job this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
+ * A guide aimed at the searches blasting shops and machine shops with their own cabinet make ("how to
+ * quote bead blasting", "bead blasting price per part", "bead blasting cost per square inch", "masking
+ * for bead blasting cost"). Method plus one made-up job of machined aluminium blocks: the blasted area,
+ * the minutes at the nozzle from a coverage rate, handling per part, masking plugs and minutes when bores
+ * and threads stay bright, media per part and the certificate per lot, priced in ./bead-blasting-example
+ * blasted all over and masked to the cent the app's costing engine gives
+ * (apps/jobshop-quote/test/unit/site-bead-blasting-example.test.ts), then checked against a flat
+ * per-square-inch price list. No industry figures, specification values or finishers' prices are quoted.
+ */
+export function beadBlastingGuidePage(ctx: RenderContext): Html {
+  const e = BB_EXAMPLE;
+  const r = priceBeadBlastingExample(e);
+  const [plain, masked] = r.variants;
+  if (!plain || !masked) throw new Error("the bead blasting guide prices two variants");
+  const [small, mid, large] = plain.breaks;
+  const [mSmall, mMid, mLarge] = masked.breaks;
+  const [aSmall, aMid, aLarge] = plain.areas;
+  const [maSmall, , maLarge] = masked.areas;
+  if (
+    !small ||
+    !mid ||
+    !large ||
+    !mSmall ||
+    !mMid ||
+    !mLarge ||
+    !aSmall ||
+    !aMid ||
+    !aLarge ||
+    !maSmall ||
+    !maLarge
+  )
+    throw new Error("the bead blasting guide example quotes three quantities");
+  const v1 = e.variants[1];
+  if (!v1) throw new Error("the bead blasting guide prices two variants");
+  const n = (q: number) => q.toLocaleString("en-US");
+  const pctBps = (bps: number) => `${bps / 100}%`;
+  const rateOf = (i: number) => usdCents(e.machines[i]?.hourlyRateCents ?? 0);
+  const machineName = (i: number) => e.machines[i]?.name ?? "";
+  const mills = (m: number) => `$${(m / 1000).toFixed(3)}`;
+  const each = (b: BbBreak) =>
+    b.unitPriceMills != null ? mills(b.unitPriceMills) : usdCents(b.unitPriceCents);
+  const perIn2 = (h: number) => `${(h / 100).toFixed(2)}¢`;
+  const flat = e.flatList;
+  const maskOp = masked.operations[0];
+  const plainOp = plain.operations[0];
+  if (!maskOp || !plainOp) throw new Error("the bead blasting guide has a prep step");
+  const lines: [string, (b: BbBreak) => string][] = [
+    ["Parts started", (b) => n(b.starts)],
+    ["Setup (masking, media check, first part)", (b) => usdCents(b.setupCents)],
+    ["Run time", (b) => usdCents(b.runCents)],
+    ["Media, plugs and certificate", (b) => usdCents(b.extrasCents)],
+    ["Cost", (b) => usdCents(b.costCents)],
+    ["Markup", (b) => usdCents(b.markupCents)],
+    ["Lot charge (line minimum)", (b) => usdCents(b.minimumAdjustmentCents)],
+    ["Price each", each],
+    ["Line total", (b) => usdCents(b.totalCents)],
+  ];
+  const table = (res: BbVariantResult, caption: string) => html`<div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">${caption}</caption>
+        <thead><tr><th scope="col">Line</th>${res.breaks.map((b) => html`<th scope="col">${n(b.quantity)} ${e.partName}s</th>`)}</tr></thead>
+        <tbody>
+          ${lines.map(
+            ([label, cell]) =>
+              html`<tr><th scope="row">${label}</th>${res.breaks.map((b) => html`<td>${cell(b)}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>`;
+  const areaRows = plain.areas.map((a, i) => {
+    const m = masked.areas[i];
+    if (!m) throw new Error("both variants quote the same quantities");
+    const vs = (short: number) =>
+      short >= 0
+        ? `${usdCents(short)} more than the list`
+        : `${usdCents(-short)} less than the list`;
+    return html`<tr><th scope="row">${n(a.quantity)}</th><td>${n(a.areaIn2)}</td><td>${usdCents(a.flatCents)}</td><td>${perIn2(a.quotedHundredthsCentPerIn2)} (${vs(a.flatShortCents)})</td><td>${perIn2(m.quotedHundredthsCentPerIn2)} (${vs(m.flatShortCents)})</td></tr>`;
+  });
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote bead blasting</h1>
+    <p class="lead">Bead blasting looks like it should be priced by the square inch: the nozzle has to
+    pass over every face, so a bigger part takes longer. That holds only while the nozzle is most of
+    the work. Getting each part in and out of the cabinet, plugging the bores and threads that must stay
+    bright, and the media check and certificate that cost the same for ${n(small.quantity)} parts as for
+    ${n(large.quantity)} do not care about area. Here is the method, a worked example at
+    ${n(small.quantity)}, ${n(mid.quantity)} and ${n(large.quantity)} aluminium blocks blasted all over
+    and with their holes masked, and what a flat per-square-inch list would have charged for the same
+    work.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in seven steps</h2>
+    <ol>
+      <li><strong>Read the drawing and order for what changes the price.</strong> The finish it asks for
+      (a media and a look, or a roughness to hit), which faces are blasted, which features must stay
+      bright (threads, bores, sealing faces, datum surfaces), whether a sample or a finish standard
+      decides the look, a certificate of conformance, and packaging that keeps the finish from being
+      marked. A finish named only as "bead blast" is a question to the customer, not a guess.</li>
+      <li><strong>Work out the blasted area.</strong> Every face the nozzle has to cover, less what is
+      masked. Area drives the minutes at the nozzle and the media used.</li>
+      <li><strong>Time the nozzle from a coverage rate you have measured.</strong> Blast a test part and
+      time it: the square inches a minute your operator covers to an even finish, with your cabinet,
+      media and pressure. The blasted area ÷ that rate is the nozzle's minutes a part.</li>
+      <li><strong>Add the handling.</strong> Putting a part through the cabinet door, turning it to reach
+      every face and taking it out costs the same for a small part as a big one. On small parts it can be
+      most of the cabinet time.</li>
+      <li><strong>Price the masking as its own work.</strong> Plugs, caps and tape cost money per part,
+      and pushing them in and pulling them out is bench time per part, often as long as the blasting.
+      Cutting tape and setting up the first part is a setup.</li>
+      <li><strong>Charge the once-per-job work once, and allow for re-blasts.</strong> The media check
+      and test coupon, the first-part look and the certificate are per job or per lot. Parts with a
+      patchy finish or a missed edge are blasted again, so plan the parts started.</li>
+      <li><strong>Add a lot charge, quote every quantity and check the result per square inch.</strong>
+      Repeat the sum at each break and set the price per square inch it comes to beside your list before
+      you send it.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>Customer-supplied machined 6061 aluminium ${e.partName}s, ${e.part.lengthIn} × ${e.part.widthIn} ×
+    ${e.part.heightIn} in, glass bead blasted to a satin finish on every face, quoted two ways: blasted
+    all over, and with four tapped holes and a bore plugged so they stay bright.
+    <strong>Every number here is made up to show the arithmetic</strong>; they are not typical coverage
+    rates, handling times, media costs, finishers' prices, rates or allowances for any media, pressure,
+    specification, cabinet, region or trade, and nothing here says which finish or masking a part needs.
+    Use your own. The only geometry is a block's six faces.</p>
+    <ul>
+      <li><strong>Area:</strong> 2 × (${e.part.lengthIn} × ${e.part.widthIn} + ${e.part.lengthIn} ×
+      ${e.part.heightIn} + ${e.part.widthIn} × ${e.part.heightIn}) is ${n(r.areaIn2PerPart)} sq in a
+      ${e.partName}. Masked, ${v1.maskedAreaIn2} sq in is under the plugs, so the nozzle covers
+      ${masked.blastedAreaIn2}.</li>
+      <li><strong>Degrease and wipe</strong> at the ${machineName(e.prep.machine)} at
+      ${rateOf(e.prep.machine)} an hour: ${e.prep.minutesPerPart} min a part. Masked, plugging the holes
+      adds ${v1.maskMinutesPerPart} min a part (${maskOp.cycleMinutesPerPart} min in all) and
+      ${v1.maskSetupMinutes} min once to set up the first part.</li>
+      <li><strong>The cabinet</strong>, ${machineName(e.blast.machine).toLowerCase()} at
+      ${rateOf(e.blast.machine)} an hour: at ${e.coverageIn2PerMin} sq in a minute the nozzle takes
+      ${plain.nozzleMinutesExact.toFixed(2)} min on ${n(r.areaIn2PerPart)} sq in, plus
+      ${e.handlingMinutesPerPart} min to get the part in, turned and out: ${plain.cabinetMinutes} min a part
+      (${masked.cabinetMinutes} masked). The media check and test coupon are ${e.mediaCheckMinutes} min
+      once per job.</li>
+      <li><strong>Blow off, look over and bag</strong> at the ${machineName(e.finish.machine)}:
+      ${e.finish.minutesPerPart} min a part, and ${e.finish.firstPartMinutes} min for the first part once
+      per job.</li>
+      <li><strong>Media, plugs and certificate:</strong> glass bead and filters at
+      ${usdCents(e.mediaCentsPerFt2)} a sq ft blasted is ${usdCents(plain.mediaCents)} a part;
+      ${v1.plugsPerPart} plugs at ${usdCents(e.plugCents)} are ${usdCents(v1.plugsPerPart * e.plugCents)} a
+      part when masked; the certificate of conformance is ${usdCents(e.certLotCents)} a lot. All are marked
+      up ${pctBps(e.materialMarkupBps)}.</li>
+      <li><strong>Re-blasts:</strong> ${pctBps(e.falloutBps)} of the parts started, so
+      ${n(small.quantity)}, ${n(mid.quantity)} and ${n(large.quantity)} are priced on ${n(small.starts)},
+      ${n(mid.starts)} and ${n(large.starts)} started.</li>
+      <li><strong>Markup and lot charge:</strong> none on labor (the shop rates are taken to hold the margin
+      already); a ${usdCents(e.minimumLineCents)} minimum per line as the lot charge.</li>
+    </ul>
+    ${table(plain, `${plain.label}, at three quantities. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.`)}
+    ${table(masked, `${masked.label}: the same ${e.partName}s with plugging, plugs and pulling the masking added.`)}
+    <p>Then set each quote beside a flat price list of ${usdCents(flat.centsPerIn2)} a square inch with a
+    ${usdCents(flat.lotMinimumCents)} lot minimum (made up too), the kind of list that is quoted from the
+    part's size alone:</p>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">Square inches shipped (${e.partName}s × ${n(r.areaIn2PerPart)} sq in), the flat list's charge, and each quote per square inch against the list.</caption>
+        <thead><tr><th scope="col">Blocks</th><th scope="col">Sq in</th><th scope="col">Flat list</th><th scope="col">All over, a sq in</th><th scope="col">Masked, a sq in</th></tr></thead>
+        <tbody>${areaRows}</tbody>
+      </table>
+    </div>
+    <p>What the tables show:</p>
+    <ul>
+      <li><strong>Masking is the price, not the blasting.</strong> At ${n(large.quantity)} ${e.partName}s
+      the masked order is ${usdCents(mLarge.totalCents)} against ${usdCents(large.totalCents)} blasted all
+      over, ${each(mLarge)} a part against ${each(large)}, though the nozzle covers less area. Plugging
+      and pulling the masking takes ${v1.maskMinutesPerPart} min a part, longer than the nozzle's
+      ${masked.nozzleMinutesExact.toFixed(2)}, and the plugs cost more than the media.</li>
+      <li><strong>A flat per-square-inch list cannot see the masking.</strong> It charges both orders
+      the same ${usdCents(maLarge.flatCents)} at ${n(large.quantity)}: ${usdCents(aLarge.flatCents - large.totalCents)}
+      more than the quote for the plain blocks, and ${usdCents(maLarge.flatShortCents)} short on the masked
+      ones, below their ${usdCents(mLarge.costCents)} cost. Ask what stays bright, and price masking per
+      feature on top of any list.</li>
+      <li><strong>Handling is a quarter of the cabinet here.</strong> Of the ${plain.cabinetMinutes} min a
+      ${e.partName} spends in the cabinet, ${e.handlingMinutesPerPart} min is getting it in and out
+      (${pctBps(plain.handlingShareBps)}). Halve the part's area and the nozzle time halves, the handling
+      does not: per square inch, small parts cost more to blast.</li>
+      <li><strong>The small lot is all fixed cost.</strong> ${n(small.quantity)} plain ${e.partName}s cost
+      ${usdCents(small.costCents)}, so the ${usdCents(e.minimumLineCents)} minimum adds
+      ${usdCents(small.minimumAdjustmentCents)}: ${usdCents(small.totalCents)},
+      ${perIn2(aSmall.quotedHundredthsCentPerIn2)} a square inch against ${perIn2(aLarge.quotedHundredthsCentPerIn2)}
+      at ${n(large.quantity)}. Masked, the setups and plugs carry it past the minimum to
+      ${usdCents(mSmall.totalCents)}, ${usdCents(maSmall.flatShortCents)} more than the list's minimum.</li>
+      <li><strong>Media is pennies; the minutes are the cost.</strong> Glass bead and filters are
+      ${usdCents(plain.mediaCents)} a part, against ${usdCents(Math.round(large.runCents / large.starts))}
+      of station time a part at ${n(large.quantity)} blasted all over.</li>
+    </ul>
+
+    <h2>Mistakes that lose money on jobs you win</h2>
+    <ul>
+      <li><strong>One price per square inch for every part.</strong> Area sets the nozzle's minutes, but
+      not the handling, the masking or the lot's paperwork. Check the list against the minutes.</li>
+      <li><strong>Not asking what stays bright.</strong> Threads, bores and sealing faces plugged or taped
+      can double the price; quote masking per feature.</li>
+      <li><strong>Guessing the coverage rate.</strong> Time a test part on your own cabinet with the
+      customer's media and finish, and keep the figure with the quote.</li>
+      <li><strong>No allowance for re-blasts.</strong> A patchy face or a missed edge goes back in the
+      cabinet; plan the parts started.</li>
+      <li><strong>No lot charge.</strong> Ten parts need the same media check, first-part look and
+      certificate as five hundred.</li>
+    </ul>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>${SITE_NAME} does not measure surface area, time a nozzle or count masking plugs: you work out the
+    area, the minutes at the nozzle and the handling, and type them in. Each quote line then carries the
+    customer's parts as customer-supplied material (no material charge), one operation per station at that
+    station's rate (bench and blast cabinet), the masking setup, the media check and the first-part look as
+    setups charged once per quantity break, media and plugs as extras per part and the certificate as an
+    extra per lot, the allowance for re-blasts as fallout, so the station minutes are priced on the parts
+    started, and the line minimum as the lot charge. Both tables are priced to the cent the app gives for
+    the same inputs, checked by a test in its code. The per-square-inch check is yours. You can
+    <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a>.</p>
+    <p>For blasting sent out to a finisher with a lot minimum rather than done in house, see
+    <a class="link" href="${href(ctx, "/how-to-quote-outside-processing")}">how to quote outside
+    processing</a>; for the burrs before the blast,
+    <a class="link" href="${href(ctx, "/how-to-quote-deburring")}">how to quote deburring</a>; for the
+    anodize that often follows a bead-blasted finish,
+    <a class="link" href="${href(ctx, "/how-to-quote-anodizing")}">how to quote anodizing</a>; for the
+    machined parts before they are blasted,
+    <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to quote a CNC machining
+    job</a>; for lot charges in general,
+    <a class="link" href="${href(ctx, "/machine-shop-minimum-charge")}">machine shop minimum charges</a>;
+    for your rates, <a class="link" href="${href(ctx, "/machine-shop-hourly-rate")}">how to work out a
+    shop hourly rate</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
+    engineering or financial advice, does not say what a finish specification requires or which finish
+    or masking a part needs, and the coverage rates, handling times, media costs, prices and rates in it
+    are made up. Check every quote before you send it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote your next bead blasting job this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
 }
 
 /**
@@ -9307,7 +9557,9 @@ export function outsideProcessingGuidePage(ctx: RenderContext): Html {
     passivation on your own line, or as a passivator:
     <a class="link" href="${href(ctx, "/how-to-quote-passivation")}">how to quote passivation</a>; for black
     oxide in bulk baskets, on your own line or as a finisher:
-    <a class="link" href="${href(ctx, "/how-to-quote-black-oxide")}">how to quote black oxide</a>; for what goes on the quote you send, the
+    <a class="link" href="${href(ctx, "/how-to-quote-black-oxide")}">how to quote black oxide</a>; for
+    glass bead blasting in a cabinet, masked or not:
+    <a class="link" href="${href(ctx, "/how-to-quote-bead-blasting")}">how to quote bead blasting</a>; for what goes on the quote you send, the
     <a class="link" href="${href(ctx, "/machine-shop-quote-template")}">machine shop quote template</a>.</p>
     <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
     engineering or financial advice, and the prices, minimums, times and rates in it are made up.
@@ -11569,6 +11821,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/how-to-quote-plating": platingGuidePage,
   "/how-to-quote-passivation": passivationGuidePage,
   "/how-to-quote-black-oxide": blackOxideGuidePage,
+  "/how-to-quote-bead-blasting": beadBlastingGuidePage,
   "/how-to-quote-metal-stamping": stampingGuidePage,
   "/how-to-quote-tube-bending": tubeBendingGuidePage,
   "/how-to-quote-plate-rolling": plateRollingGuidePage,

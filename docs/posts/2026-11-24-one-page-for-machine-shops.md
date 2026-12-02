@@ -2153,3 +2153,29 @@ publishing a list. A test in Job Shop Quote's code prices both conditions
 with the app's costing engine and checks every figure to the cent. The app
 does not measure area, fill baskets or keep a per-pound list, so that
 arithmetic is the estimator's, and the guide says so.
+
+## Update, 2 December 2026: bead blasting, and why masking breaks a per-square-inch price
+
+Bead blasting is often priced by the square inch, since the nozzle has to
+cover every face. A new guide, [how to quote bead
+blasting](https://marisstella.app/jobshop/how-to-quote-bead-blasting), works a
+made-up machined 6061 block (4 × 3 × 1.5 in, 45 sq in) at 10, 100 and 500,
+blasted all over and with four tapped holes and a bore plugged, then sets each
+quote beside a flat list of 7¢ a square inch with a $95 lot minimum.
+
+- **The nozzle is not the whole cabinet.** At 30 sq in a minute the nozzle
+  takes 1.5 min a block, and getting it in, turned and out adds 0.5 min: a
+  quarter of the cabinet time does not shrink with the part.
+- **Masking is the price.** Plugging and pulling the masking is 1.5 min a
+  block on the bench, longer than the nozzle's 1.45, and five plugs cost more
+  than the glass bead. 500 masked blocks come to $2,575 against $1,525
+  blasted all over.
+- **A per-square-inch list cannot see it.** It charges both 500-block orders
+  $1,575: $50 more than the plain quote and $1,000 short on the masked one,
+  below its $2,499.17 cost.
+
+Every rate, coverage rate, handling time, media cost and list price in it is
+made up. A test in Job Shop Quote's code prices both versions with the app's
+costing engine and checks every figure to the cent. The app does not measure
+area or time a nozzle, so that arithmetic is the estimator's, and the guide
+says so.
