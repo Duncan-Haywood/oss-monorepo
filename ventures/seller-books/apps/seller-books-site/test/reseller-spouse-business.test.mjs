@@ -54,7 +54,15 @@ describe("the reselling with your spouse page", () => {
     // The page's claim that splitting does not change the total, beyond rounding.
     assert.ok(Math.abs(one.tax - 2 * each.tax) <= 1);
     const h = html();
-    for (const f of ["$30,000.00", "$15,000.00", "$27,705.00", "$13,852.50", "$4,238.87", "$2,119.43", "$4,238.86"])
+    for (const f of [
+      "$30,000.00",
+      "$15,000.00",
+      "$27,705.00",
+      "$13,852.50",
+      "$4,238.87",
+      "$2,119.43",
+      "$4,238.86",
+    ])
       assert.ok(h.includes(f), f);
   });
 
