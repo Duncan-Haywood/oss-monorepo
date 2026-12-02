@@ -30,7 +30,8 @@
   "tests_added": null,
   "outcome": "partial",
   "errors": [
-    "Main frozen since 03:26 UTC: the required adversarial-gate check (pull_request_target, so main's copy) fails on every PR because a sparse checkout dropped platform/security/locks/pyyaml.txt; this PR cannot pass it until an admin merges PR #21267 or #21293."
+    "Main frozen since 03:26 UTC: the required adversarial-gate check (pull_request_target, so main's copy) fails on every PR because a sparse checkout dropped platform/security/locks/pyyaml.txt; this PR cannot pass it until an admin merges PR #21267 or #21293.",
+    "My page first shipped with a duplicate <head> and no viewport meta (copied the wrong line range from the Ohio page); CI validate (check_markup_basics.py) caught it, fixed in a follow-up commit. The local venture test run does not include that check."
   ],
   "integrity_issues": [],
   "doc_friction": [
