@@ -231,14 +231,16 @@
       "what": "CAN-SPAM footer falls back to the placeholder '[Registered business address - Colorado, USA]' when NEXT_PUBLIC_COMPANY_ADDRESS is unset, and sendEmail sends real cold outreach with it once RESEND_API_KEY is set; the only guard is a dashboard banner. 15 U.S.C. 7704(a)(5) requires a valid physical postal address in commercial email.",
       "where": "ventures/local-site-studio/src/lib/email/resend.ts:155",
       "category": "domain-rule",
-      "origin": "spec"
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21284"
     },
     {
       "severity": "medium",
       "what": "Operator auth fails open: with OPERATOR_DASHBOARD_PASSWORD unset the dashboard and its server actions (lead data, outbound email, Stripe actions) are open, including under NODE_ENV=production (confirmed with next start: /dashboard 200). Should fail closed outside development.",
       "where": "ventures/local-site-studio/src/lib/auth/operator.ts:5",
       "category": "code-craft",
-      "origin": "implementation"
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21284"
     },
     {
       "severity": "medium",
@@ -291,6 +293,6 @@
       "origin": "claims"
     }
   ],
-  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/20971"],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/20971", "https://github.com/Duncan-Haywood/oss-monorepo/pull/21284"],
   "verdict": "Does not meet the bar and is not finished (correctness 2, claims 2, verification 3, median 2). The billing core is right: four checkout totals and both annual-savings figures match hand calculation, Stripe dispute/refund/subscription handling matches Stripe's own enums, one-click unsubscribe works per RFC 8058, and 4,059 tests pass with 6 of 6 seeded mutants caught. It falls short on three checkable points: qualifyEaaBuyer({employees: 5, turnoverEur: 3000000}) returns 'obligated' where Recommendation 2003/361/EC makes that shop a possible exempt microenterprise (and a test pins it); the Complete tier is sold with an AI phone agent and booking that do not exist (bundles.ts:95-96 vs /docs/voice-agent-flow); and outreach can go out with a placeholder postal address and an open operator dashboard when env vars are unset. Nothing is deployed (marisstella.app/local-site-studio/ 404), so no buyer can act on these yet."
 }
