@@ -1,7 +1,7 @@
 ---
 title: "Pay applications: the monthly paperwork subcontractors pay to escape"
 date: 2026-11-24
-updated: 2026-12-01
+updated: 2026-12-02
 tags: [construction, subcontractors, electrical-contractors, hvac-contractors, drywall-contractors, concrete-contractors, site-work-contractors, roofing-contractors, masonry-contractors, painting-contractors, millwork-contractors, flooring-contractors, glazing-contractors, steel-contractors, fire-sprinkler-contractors, demolition-contractors, waterproofing-contractors, billing, retainage, lien-waivers, stored-materials, schedule-of-values, certified-payroll, davis-bacon, insurance-certificates, pay-app-guides, for-customers]
 description: "What a monthly pay application involves for a trade sub, what billing tools charge today (sourced), and PayApps, now open free on one job."
 ---
@@ -125,6 +125,21 @@ $331). The new
 has the plan table, a calculator for your own head count, and which subs are
 better off with the full suite (crew scheduling, a GPS time clock, service
 dispatch, QuickBooks Desktop) and which only need pay-app billing.
+
+Contractor Foreman is the opposite case: the billing *is* what separates its
+tiers. Its [pricing page](https://contractorforeman.com/pricing/), read on
+2026-12-02, prices each plan for the whole company with a cap on users, and
+its comparison table checks "AIA Style Invoicing (G702 and G703)" on Pro and
+Unlimited only. Retainage, progress invoicing, change orders and the
+QuickBooks Online link start one step lower, on Plus. So a one-person office
+whose GCs want G702/G703 pay apps needs Pro, $221 a month billed yearly
+($2,654 a year) or $279 month to month, which is $657 a year more than Plus
+on yearly billing. The
+[Contractor Foreman alternative page](https://marisstella.app/pay-app-guides/contractor-foreman-alternatives.html)
+has the plan table, a picker that finds the cheapest plan for your head count
+and the features you tick, and which subs are better off with the whole suite
+(estimates and takeoffs, scheduling, time cards, a client portal) and which
+only need pay-app billing.
 
 Buildertrend comes up too, usually because a GC or a remodeler the sub
 works for runs on it. It is built for the other side of the job: its
