@@ -28,15 +28,21 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "GitHub search API returned a secondary rate limit (403) when searching open saints-by-candlelight PRs; fell back to git ls-remote of claim branches"
+    "GitHub search API returned a secondary rate limit (403) when searching open saints-by-candlelight PRs; fell back to git ls-remote of claim branches",
+    "PR #21371 cannot merge: required adversarial-gate fails on every PR since #21211 (main's sparse checkout omits platform/security/locks/pyyaml.txt); main frozen since 2026-12-02 03:26 UTC. Fixes #21267/#21288/#21293/#21303 are open and blocked by the same gate; per docs/reports/2026-12-02-main-frozen-sparse-gate.md (on PR #21293) an admin merge is needed and the owner was already notified, so this run did not notify again.",
+    "First Security gate run on the PR ended cancelled with no replacement (it triggers on opened/synchronize only, not ready_for_review); rerun-failed-jobs restarted it."
   ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "--slug claimed under claim/saints-by-candlelight/ even though another run had claimed the same slug under claim/creative/ that morning; it printed only a notice, so I had to release and re-pick by hand. Creative claims are split across two namespaces."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "Step 4 says readying restarts the required gates, but priv-security-gate.yml no longer triggers on ready_for_review; its run ended cancelled and land_pr.py reported it RED with no rerun coming. I needed rerun-failed-jobs."
     }
   ],
   "deviations": [
@@ -49,7 +55,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Saints by Candlelight, episode 191, elisha-and-the-arrow-at-the-window (2 Kings 13:14-25). Text only; audio 581 MB over the 400 MB cap. Security queue: 82 alerts, all claimed. Ideas inbox empty. Jeremiah entry was taken by another run (claim/creative/), so switched.",
+  "notes": "Saints by Candlelight, episode 191, elisha-and-the-arrow-at-the-window (2 Kings 13:14-25). Text only; audio 581 MB over the 400 MB cap. Security queue: 82 alerts, all claimed. Ideas inbox empty. Jeremiah entry was taken by another run (claim/creative/), so switched. Left PR #21371 open and ready; it should land once the gate fix merges.",
   "corrections": [],
   "redteam": null,
   "usage": {
