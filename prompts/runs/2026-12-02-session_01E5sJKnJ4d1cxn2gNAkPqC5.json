@@ -26,15 +26,19 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 2,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     {
       "what": "A blanket str.replace of `${machineName(p.machine).toLowerCase()}` in pages.ts also hit the broaching guide's line; caught by reading the diff before export and restored.",
       "impact": "none shipped"
+    },
+    {
+      "what": "adversarial-gate red on every PR since #21211: its sparse checkout (.github, platform/ci) omits platform/security/locks/pyyaml.txt, which the job pip-installs. adversarial-rules, adversarial-llm and security-scan all passed for #21256; only the verdict job failed. The fix (#21267) runs main's broken gate too, so it cannot go green: needs an owner/admin merge.",
+      "impact": "PR #21256 green except that job, left open; not merged with --allow-red because it is a required security gate"
     }
   ],
   "integrity_issues": [],
@@ -46,6 +50,10 @@
     {
       "file": "ventures/jobshop-quote/apps/jobshop-site/src/site/pages.ts",
       "issue": "11,000-line file; every guide page is added by hand in four places (pages.ts renderer + PAGES map, routes.ts, module-data.ts, layout.ts footer) with no checklist in the site README. The gun-drilling guide test was the only map."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "A change to a gate that runs main's copy can deadlock the repo: the fix PR is judged by the broken gate. The CI-at-scale PR (#21211) had no check that a sparse job's checkout covers the paths its steps read."
     }
   ],
   "deviations": [
@@ -60,7 +68,7 @@
     "ventures/jobshop-quote/apps/jobshop-site (catalogue-export/how-to-quote-small-hole-edm.html): the customer-facing guide"
   ],
   "goal": "$10k MRR: search traffic into Job Shop Quote sign-up (bet #2)",
-  "notes": "Bet queue had no free ungated item; --bets 'Start here' pointed at front-door pages for bet #2. Picked small-hole EDM (no dupe, claimed). Worked example: D2 plate, 8 holes, in house vs sent out; crossover 14 plates, checked against computeCost to the cent. Site unit tests 305/305, tsc clean in both apps, biome clean.",
+  "notes": "Bet queue had no free ungated item; --bets 'Start here' pointed at front-door pages for bet #2. Picked small-hole EDM (no dupe, claimed). Worked example: D2 plate, 8 holes, in house vs sent out; crossover 14 plates, checked against computeCost to the cent. Site unit tests 305/305, tsc clean in both apps, biome clean. Merged main once (catalogue export stale after e2-shop-system-alternative landed). Waited 55 min for #21267; main had no merges in that hour. Owner notified.",
   "corrections": [],
   "redteam": null,
   "usage": {
