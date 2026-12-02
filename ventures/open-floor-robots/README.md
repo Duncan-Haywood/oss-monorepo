@@ -1,7 +1,7 @@
-# Open Floor Robots: build your own robot vacuum, robot mop, or vacuum-mop combo
+# Floor Robots: a robot vacuum, robot mop and vacuum-mop combo on one chassis
 
-Open-source hardware and software for three home cleaning robots that
-share one 330 mm round chassis (base, drive, battery, lidar, cliff
+This project's proprietary design (CAD, firmware, parts list and planning
+software) for three cleaning robots that share one 330 mm round chassis (base, drive, battery, lidar, cliff
 sensors, electronics) and swap only the rear module:
 
 - **Robot vacuum.** Roller brush, side brush, dust bin, 60 mm brushless fan.
@@ -10,20 +10,29 @@ sensors, electronics) and swap only the rear module:
 - **Robot vacuum-mop combo.** The vacuum's nozzle and side brush, a split
   bin and tank, and a narrower pad behind the nozzle.
 
-**Try the cleaning simulator in your browser** (pick a room, add
-furniture, see what each robot reaches):
+**The cleaning simulator is free to try in your browser** (pick a room,
+add furniture, see what each robot reaches):
 https://marisstella.app/open-floor-robots/
 
-Everything is FSL-1.1-MIT-licensed. You can build it, change it, and sell it
-under your own brand; if you sell one, you are the manufacturer
-([safety.md](hardware/safety.md), "No compliance claim").
+**Licence: all rights reserved.** The source is visible here so it can be
+read, but no licence is granted ([LICENSE](LICENSE)): using, building,
+copying or selling the design needs a written licence. Versions published
+earlier under MIT or FSL-1.1-MIT stay under that licence at those commits.
+The design is unbuilt and tested only in simulation and CAD; it carries no
+compliance claim ([safety.md](hardware/safety.md), "No compliance claim").
+
+- **Manufacturers and partners:** ask to license the design and production
+  setup at hello@marisstella.app.
+- **Cleaning businesses and facilities:** ask at hello@marisstella.app to
+  hear when we make it.
 
 ![One chassis, three modules](hardware/diagrams/modules-top.svg)
 
-## Manufacture it
+## Manufacturing package (documentation of the design)
 
 A parametric CAD model in code ([`cad/`](cad/README.md), build123d)
-generates a complete fab package for each robot. They are committed under
+generates this project's fab package for each robot. Making parts from
+them needs a written licence. They are committed under
 [`manufacturing/`](manufacturing/) (GitHub renders the STLs in 3D):
 
 | Robot | Package | Browse |
@@ -54,8 +63,7 @@ Every build checks, and fails if any check fails:
 
 > **Status:** design v0.1. The CAD, planner, power model and firmware logic
 > are tested in simulation and in CAD; **no robot has been built yet**.
-> Lidar mapping and scan matching are not written yet (roadmap). Builders:
-> please open issues with what you find.
+> Lidar mapping and scan matching are not written yet (roadmap).
 
 ## What's here
 
@@ -64,14 +72,17 @@ Every build checks, and fails if any check fails:
 | [`hardware/chassis.md`](hardware/chassis.md) | The shared platform: layers, and why the wheels, casters and cliff sensors sit where they do |
 | [`hardware/vacuum.md`](hardware/vacuum.md), [`mop.md`](hardware/mop.md), [`combo.md`](hardware/combo.md) | Each cleaning module, its sizing and its trade-offs |
 | [`hardware/electronics.md`](hardware/electronics.md) | Block diagram, ESP32-S3 pin map, PWM channels, power budget, wiring |
-| [`hardware/safety.md`](hardware/safety.md) | What the design does about each hazard, the lithium battery, and the builder's responsibilities |
+| [`hardware/safety.md`](hardware/safety.md) | What the design does about each hazard, the lithium battery, and the maker's responsibilities |
 | [`hardware/bom-*.csv`](hardware/) | Bills of materials with rough cost estimates: ~$420 vacuum, ~$400 mop, ~$470 combo |
 | [`src/floorbots/`](src/floorbots/) | Python package for the Pi: room grids, coverage planner, noisy simulator, pure pursuit, battery and return-to-dock planning, fan and mop-water sizing, serial protocol |
 | [`firmware/esp32/`](firmware/esp32/README.md) | MicroPython firmware: watchdog, stop button, bumper, cliff back-off, wheel drop, battery and temperature faults, no-puddle pump interlock |
 | [`cad/`](cad/README.md), [`manufacturing/`](manufacturing/) | Parametric CAD (build123d) and the generated packages |
 | `index.html`, `sim.mjs` | The browser simulator (a port of the Python planner, tested to give the identical path) |
 
-## Quick start (software)
+## Running the software (licensees and this project)
+
+The Python package is under the same all-rights-reserved notice; these
+commands are how this project runs it.
 
 ```
 pip install "git+https://github.com/duncan-haywood/oss-monorepo#subdirectory=ventures/open-floor-robots"
@@ -176,18 +187,18 @@ cd cad && python3 -m unittest discover -s tests         # CAD checks (needs pip 
 
 ## Safety, warranty, privacy
 
-**No warranty.** This tool is provided free and as-is, without warranty of
+**No warranty.** The simulator and this repository's documentation are provided free and as-is, without warranty of
 any kind, express or implied. It is not engineering, electrical or safety
 advice, and it does not replace a qualified professional. **You are
 responsible for reviewing and verifying its output before relying on
-it**, and for building and operating any robot safely and lawfully. To the
+it**, and for operating any robot safely and lawfully. To the
 maximum extent permitted by law, the authors accept no liability for any
 loss, damage or injury arising from its use. Read
-[`hardware/safety.md`](hardware/safety.md) before building: lithium
+[`hardware/safety.md`](hardware/safety.md): lithium
 batteries, mains chargers and spinning brushes can cause fire and injury.
 
 **Best-effort hosting, no SLA.** The web page is free and experimental and
-may move or go offline without notice. Clone the repository to keep a copy.
+may move or go offline without notice.
 
 **Privacy.** The web page runs entirely in your browser. Nothing you type
 or draw is uploaded, and there are no accounts, cookies or analytics

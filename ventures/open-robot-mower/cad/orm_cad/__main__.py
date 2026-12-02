@@ -8,7 +8,7 @@ from .params import Dock, Mower
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(prog="orm_cad", description="Build a manufacturing package for the Open Robot Mower or its dock.")
+    ap = argparse.ArgumentParser(prog="orm_cad", description="Build a manufacturing package for the Robot Mower or its dock.")
     ap.add_argument("robot", choices=["mower", "dock"])
     ap.add_argument("--out", default=None)
     ap.add_argument("--set", action="append", default=[], metavar="NAME=VALUE",

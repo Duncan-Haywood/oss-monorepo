@@ -1,13 +1,17 @@
-# Build your own robot lawn mower: open-source, wire-free, fully designed
+# Robot Mower: a wire-free robot lawn mower, fully designed
 
-> Build your own robot lawn mower. An open-source robotic mower with wire-free RTK GNSS navigation, a guarded pivoting-blade disc, a floating bump shell, ESP32 safety firmware and a complete CAD manufacturing package (FSL-1.1-MIT). Plan your own lawn's mowing pattern in the browser.
+> A proprietary robotic lawn mower design (CAD, firmware, parts list) by this project: wire-free RTK GNSS navigation, a guarded pivoting-blade disc, a floating bump shell and ESP32 safety firmware. Unbuilt and simulation-tested. The browser lawn planner is free to try.
 
-Free to use and source available (FSL-1.1-MIT). Results are estimates from the numbers typed in, not legal, tax, financial or professional advice.
+The source is visible in the repository but all rights are reserved: using, building, copying or selling the design needs a written licence. Manufacturers and partners can ask to license the design and production setup, and landscaping and grounds-care businesses can ask to hear when we make it: hello@marisstella.app.
+
+As of 2026-12-02 (the date the design was closed), no mower has been built or tested.
+
+Planner results are estimates from the numbers typed in, not legal, tax, financial or professional advice.
 
 ## Pages
 
-- [The tool](https://duncan-haywood.github.io/oss-monorepo/open-robot-mower/)
+- [The lawn planner](https://duncan-haywood.github.io/oss-monorepo/open-robot-mower/)
 
 ## Source
 
-- [Source code and README](https://github.com/duncan-haywood/oss-monorepo/tree/main/ventures/open-robot-mower): FSL-1.1-MIT licensed.
+- [Source code and README](https://github.com/duncan-haywood/oss-monorepo/tree/main/ventures/open-robot-mower): all rights reserved ([licence notice](https://github.com/duncan-haywood/oss-monorepo/blob/main/ventures/open-robot-mower/LICENSE)).

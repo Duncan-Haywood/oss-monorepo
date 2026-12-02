@@ -15,7 +15,7 @@ writes
     ../<variant>-package.zip
 
 The STEP/DXF normalisation, deterministic zip and drawing views are the
-Open Tennis Robots generator's (ventures/open-tennis-robots/cad), reused.
+Tennis Robots generator's (ventures/open-tennis-robots/cad), reused.
 """
 
 from __future__ import annotations

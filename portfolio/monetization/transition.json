@@ -2,19 +2,19 @@
   "generated_by": "portfolio/monetization/transition.py",
   "depth_product_lines": 5000,
   "counts": {
-    "mit-commons": 5,
+    "mit-commons": 2,
     "mit-deployer-run": 1,
     "mit-lead-magnet": 1417,
-    "proprietary": 29
+    "proprietary": 32
   },
   "models": {
     "subscription": 17,
-    "one-off": 12
+    "one-off": 15
   },
   "proprietary": [
     {
       "venture": "payapps",
-      "source_lines": 181983,
+      "source_lines": 184478,
       "track": "proprietary",
       "why": "flagship #1: the depth people pay for",
       "model": "subscription",
@@ -25,7 +25,7 @@
     },
     {
       "venture": "jobshop-quote",
-      "source_lines": 132518,
+      "source_lines": 134769,
       "track": "proprietary",
       "why": "flagship #2: the depth people pay for",
       "model": "subscription",
@@ -38,7 +38,7 @@
     },
     {
       "venture": "einvoice-preflight",
-      "source_lines": 40778,
+      "source_lines": 40924,
       "track": "proprietary",
       "why": "flagship #3: the depth people pay for",
       "model": "subscription",
@@ -57,7 +57,7 @@
     },
     {
       "venture": "cmmc",
-      "source_lines": 108831,
+      "source_lines": 112198,
       "track": "proprietary",
       "why": "flagship #4: the depth people pay for",
       "model": "subscription",
@@ -68,7 +68,7 @@
     },
     {
       "venture": "seller-books",
-      "source_lines": 76256,
+      "source_lines": 77740,
       "track": "proprietary",
       "why": "flagship #5: the depth people pay for",
       "model": "subscription",
@@ -79,7 +79,7 @@
     },
     {
       "venture": "wall-framing-takeoff",
-      "source_lines": 19349,
+      "source_lines": 19359,
       "track": "proprietary",
       "why": "flagship #6: the depth people pay for",
       "model": "one-off",
@@ -160,6 +160,17 @@
       "move_order": 12
     },
     {
+      "venture": "open-tennis-robots",
+      "source_lines": 20275,
+      "track": "proprietary",
+      "why": "a closed hardware design: sold as a design-and-production licence to a manufacturer, or as a product we make (owner, 2026-12-02)",
+      "model": "one-off",
+      "model_why": "a closed hardware design: sold as a design-and-production licence to a manufacturer, or as a product we make (owner, 2026-12-02)",
+      "third_party_licences": [],
+      "moved": null,
+      "move_order": 13
+    },
+    {
       "venture": "ids-model-check",
       "source_lines": 20307,
       "track": "proprietary",
@@ -170,7 +181,7 @@
         "ventures/ids-model-check/samples/bsi-ifc43/LICENSE.md"
       ],
       "moved": null,
-      "move_order": 13
+      "move_order": 14
     },
     {
       "venture": "xer-schedule-check",
@@ -181,7 +192,7 @@
       "model_why": "runs in the user's browser or machine; no per-user cost to serve",
       "third_party_licences": [],
       "moved": null,
-      "move_order": 14
+      "move_order": 15
     },
     {
       "venture": "ifc-quantity-takeoff",
@@ -192,7 +203,7 @@
       "model_why": "runs in the user's browser or machine; no per-user cost to serve",
       "third_party_licences": [],
       "moved": null,
-      "move_order": 15
+      "move_order": 16
     },
     {
       "venture": "local-site-studio",
@@ -203,11 +214,11 @@
       "model_why": "hosted sites for local businesses (hosting, domain, edits) are a monthly cost per customer",
       "third_party_licences": [],
       "moved": null,
-      "move_order": 16
+      "move_order": 17
     },
     {
       "venture": "einvoice-pro",
-      "source_lines": 60357,
+      "source_lines": 61163,
       "track": "proprietary",
       "why": "over 5000 lines of product code, more than a single-page tool",
       "model": "subscription",
@@ -218,7 +229,7 @@
         "ventures/einvoice-pro/apps/einvoice-preflight/fixtures/hungary-nav/LICENCE-NAV.md"
       ],
       "moved": null,
-      "move_order": 17
+      "move_order": 18
     },
     {
       "venture": "petal-and-wing",
@@ -229,11 +240,11 @@
       "model_why": "runs in the user's browser or machine; no per-user cost to serve",
       "third_party_licences": [],
       "moved": null,
-      "move_order": 18
+      "move_order": 19
     },
     {
       "venture": "residential-takeoff",
-      "source_lines": 27029,
+      "source_lines": 27224,
       "track": "proprietary",
       "why": "over 5000 lines of product code, more than a single-page tool",
       "model": "subscription",
@@ -242,7 +253,7 @@
         "ventures/residential-takeoff/apps/wall-framing-takeoff/LICENSE"
       ],
       "moved": null,
-      "move_order": 19
+      "move_order": 20
     },
     {
       "venture": "ig-media-pipeline",
@@ -253,7 +264,7 @@
       "model_why": "runs in the user's browser or machine; no per-user cost to serve",
       "third_party_licences": [],
       "moved": null,
-      "move_order": 20
+      "move_order": 21
     },
     {
       "venture": "shed-designer",
@@ -264,7 +275,7 @@
       "model_why": "runs a server-side part (claims-sync.test.mjs): a monthly cost per user",
       "third_party_licences": [],
       "moved": null,
-      "move_order": 21
+      "move_order": 22
     },
     {
       "venture": "print-atelier",
@@ -277,7 +288,7 @@
         "ventures/print-atelier/site/LICENSE"
       ],
       "moved": null,
-      "move_order": 22
+      "move_order": 23
     },
     {
       "venture": "clothing-design-studio",
@@ -288,18 +299,18 @@
       "model_why": "runs in the user's browser or machine; no per-user cost to serve",
       "third_party_licences": [],
       "moved": null,
-      "move_order": 23
+      "move_order": 24
     },
     {
       "venture": "pay-app-guides",
-      "source_lines": 13174,
+      "source_lines": 13208,
       "track": "proprietary",
       "why": "over 5000 lines of product code, more than a single-page tool",
       "model": "one-off",
       "model_why": "runs in the user's browser or machine; no per-user cost to serve",
       "third_party_licences": [],
       "moved": null,
-      "move_order": 24
+      "move_order": 25
     },
     {
       "venture": "babysitting-business-kit",
@@ -310,7 +321,7 @@
       "model_why": "runs a server-side part (automations-server.mjs): a monthly cost per user",
       "third_party_licences": [],
       "moved": null,
-      "move_order": 25
+      "move_order": 26
     },
     {
       "venture": "machine-shop-guides",
@@ -321,7 +332,7 @@
       "model_why": "runs a server-side part (pdf-parser-sync.test.mjs): a monthly cost per user",
       "third_party_licences": [],
       "moved": null,
-      "move_order": 26
+      "move_order": 27
     },
     {
       "venture": "retail-pilot-intel",
@@ -332,7 +343,7 @@
       "model_why": "runs in the user's browser or machine; no per-user cost to serve",
       "third_party_licences": [],
       "moved": null,
-      "move_order": 27
+      "move_order": 28
     },
     {
       "venture": "real-estate-agent-photo-app",
@@ -345,27 +356,46 @@
         "ventures/real-estate-agent-photo-app/site/LICENSE"
       ],
       "moved": null,
-      "move_order": 28
+      "move_order": 29
     },
     {
       "venture": "sales-export-to-journal",
-      "source_lines": 6705,
+      "source_lines": 6717,
       "track": "proprietary",
       "why": "over 5000 lines of product code, more than a single-page tool",
       "model": "one-off",
       "model_why": "runs in the user's browser or machine; no per-user cost to serve",
       "third_party_licences": [],
       "moved": null,
-      "move_order": 29
+      "move_order": 30
+    },
+    {
+      "venture": "open-robot-mower",
+      "source_lines": 3885,
+      "track": "proprietary",
+      "why": "a closed hardware design: sold as a design-and-production licence to a manufacturer, or as a product we make (owner, 2026-12-02)",
+      "model": "one-off",
+      "model_why": "a closed hardware design: sold as a design-and-production licence to a manufacturer, or as a product we make (owner, 2026-12-02)",
+      "third_party_licences": [],
+      "moved": null,
+      "move_order": 31
+    },
+    {
+      "venture": "open-floor-robots",
+      "source_lines": 3883,
+      "track": "proprietary",
+      "why": "a closed hardware design: sold as a design-and-production licence to a manufacturer, or as a product we make (owner, 2026-12-02)",
+      "model": "one-off",
+      "model_why": "a closed hardware design: sold as a design-and-production licence to a manufacturer, or as a product we make (owner, 2026-12-02)",
+      "third_party_licences": [],
+      "moved": null,
+      "move_order": 32
     }
   ],
   "stay_mit": {
     "mit-commons": [
       "chant-forge",
-      "open-floor-robots",
-      "open-house-plans",
-      "open-robot-mower",
-      "open-tennis-robots"
+      "open-house-plans"
     ],
     "mit-deployer-run": [
       "sales-agent"

@@ -1,7 +1,7 @@
 # Build and sell Open Tennis Robots
 
 **Selling waits for MIT, or for permission.** Everything in this project
-(hardware designs, firmware, software, docs) is under the FSL-1.1-MIT licence
+(hardware designs, firmware, software, docs) is under an all-rights-reserved notice
 ([`LICENSE`](../LICENSE)). You may build the feeder or the collector, change it
 and use it yourself. Selling it as a kit or an assembled machine is a
 Competing Use under that licence until each version turns MIT, two years after

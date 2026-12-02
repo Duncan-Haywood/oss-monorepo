@@ -129,7 +129,7 @@ def _lawn_args(sp):
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(prog="mowerbot", description="Open Robot Mower planning and design tools. " + DISCLAIMER)
+    ap = argparse.ArgumentParser(prog="mowerbot", description="Robot Mower planning and design tools. " + DISCLAIMER)
     ap.add_argument("--version", action="version", version=__version__)
     sub = ap.add_subparsers(dest="cmd", required=True)
     sp = sub.add_parser("plan", help="plan a lawn: stripes, loops, time, planned coverage")

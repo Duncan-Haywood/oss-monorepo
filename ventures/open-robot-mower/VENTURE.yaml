@@ -1,15 +1,19 @@
 name: open-robot-mower
 description: >-
-  Open-source hardware and software for a DIY robotic lawn mower: wire-free RTK
-  GNSS navigation (perimeter-wire option described), rear-wheel drive with front
-  casters, a 232 mm pivoting razor-blade disc inside a full guard ring with
-  20-50 mm height adjustment, a floating shell on hall-effect lift and bump
-  sensors, tilt, rain and stop-button inputs, a 7S Li-ion pack and a charging
-  dock. Ships a Python planning package (coverage planner, closed-loop RTK
+  Robot Mower: a proprietary robotic lawn mower design (all rights reserved;
+  source visible, using, building, copying or selling it needs a written
+  licence), unbuilt and simulation-tested. Wire-free RTK GNSS navigation
+  (perimeter-wire option described), rear-wheel drive with front casters, a
+  232 mm pivoting razor-blade disc inside a full guard ring with 20-50 mm
+  height adjustment, a floating shell on hall-effect lift and bump sensors,
+  tilt, rain and stop-button inputs, a 7S Li-ion pack and a charging dock. The
+  design includes a Python planning package (coverage planner, closed-loop RTK
   simulation, charge sessions, blade stop time, slope limits), ESP32 firmware
-  with a blade interlock, BOMs and design docs, a browser lawn planner, and a
-  complete manufacturing package (DXF, STL, STEP, BOM, drawings) generated from
-  parametric code-CAD for the mower and the dock.
+  with a blade interlock, BOMs and design docs, and a manufacturing package
+  (DXF, STL, STEP, BOM, drawings) generated from parametric code-CAD. The
+  browser lawn planner is free to try. Routes to revenue: license the design
+  and production setup to a manufacturer, or make and sell the product
+  ourselves to landscaping and grounds-care businesses.
 stage: prototype
 owner: duncan
 
@@ -20,26 +24,39 @@ owner: duncan
 # venture (ventures/open-floor-robots). Modelled on open-tennis-robots, whose
 # CAD generator pattern it reuses.
 #
-# First visitor: searches "DIY robot lawn mower", "open source robotic mower",
-# "build a robot lawn mower", "RTK robot mower", "robot mower without boundary
-# wire"; r/robotics, r/lawncare and maker communities (posting there under the
-# portfolio's name is owner-only). Volume not measured with an external tool.
+# Closed on 2026-12-02 (owner: "i think we close these either sell designs and
+# product set up or try to get products going ourselves. i don't mean stop
+# them i mean close them"). From that date the design is all rights reserved
+# (LICENSE); versions published earlier under MIT or FSL-1.1-MIT stay under
+# that licence at those commits. Display name is now "Robot Mower"; the slug
+# and URLs are unchanged.
+#
+# First visitor (since the close): a mower or outdoor-power-equipment maker
+# looking for a ready design to license, or a landscaping or grounds-care
+# business searching "RTK robot mower", "robot mower without boundary wire",
+# "commercial robot lawn mower". Before the close it was makers searching
+# "DIY robot lawn mower". Posting in communities under the portfolio's name is
+# owner-only. Volume not measured with an external tool.
 #
 # Liability boundary: design files and simulation, explicitly v0.1 and unbuilt;
 # not engineering, electrical or safety advice; safety.md (hazard in numbers,
 # what is and is not protected, rules for running it) and the no-warranty
-# clause on every surface. IEC 60335-2-107 is named for builders and sellers to
-# meet, with no claim of compliance. Firmware enforces the blade interlock,
+# clause on every surface. IEC 60335-2-107 is named for whoever manufactures
+# it (us or a licensee) to meet, with no claim of compliance. Firmware enforces the blade interlock,
 # latched stops and watchdog; the stop button cuts the blade in hardware.
-# Sellers are the manufacturer. Not affiliated with any mower maker.
+# Whoever manufactures and sells it is the manufacturer. Not affiliated with
+# any mower maker.
 #
-# Path to revenue (rails off): donations; third parties building kits; a
-# hosted lawn-mapping tool later.
+# Path to revenue (since 2026-12-02): a design and production-setup licence to
+# a manufacturer, or making and selling the mower ourselves; a hosted
+# lawn-mapping tool later. No partner, customer or price exists yet.
 
 hypotheses:
   - claim: >-
-      Makers will star, fork or open build issues on an open-source RTK robot
-      mower design within 90 days of it being on the published site.
+      At least one manufacturer or partner asks to license the design and
+      production setup, or at least three landscaping or grounds-care
+      businesses ask to hear when it is made, within 180 days of the closed
+      page being on the published site.
     status: untested
     checked: null
     evidence: customer-contact
@@ -63,7 +80,7 @@ budget:
   protected: true
 
 kill_criteria:
-  - Fewer than three distinct GitHub users (issues, stars, forks or build reports) engage within 120 days of the page being reachable from the published site.
+  - No licensing enquiry from a manufacturer or partner and fewer than three early-access enquiries from businesses within 180 days of the closed page being reachable from the published site.
   - A builder reports that the blade cannot be made to stop within the 1 s design target with the specified relay brake, and no change to the design fixes it.
 
 links:

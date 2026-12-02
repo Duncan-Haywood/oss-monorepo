@@ -91,7 +91,7 @@ test("index links one hop to the open-floor-robots sibling", () => {
 // Quality round 124 (portfolio/quality/audits/2026-11-30-open-tennis-robots.json):
 // after the 2026-11-24 move to FSL-1.1-MIT, four surfaces still said anyone may
 // sell builds "with no royalty and no permission needed".
-test("selling claims match the FSL-1.1-MIT licence", () => {
+test("selling claims match the all-rights-reserved notice", () => {
   assert.match(page("LICENSE"), /Competing Use/);
   for (const name of ["index.html", "README.md", "llms.txt", "sell/README.md"]) {
     const text = page(name);

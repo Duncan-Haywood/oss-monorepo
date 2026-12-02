@@ -1,7 +1,11 @@
-# Open Robot Mower: a DIY robot lawn mower, fully designed and open source
+# Robot Mower: a wire-free robot lawn mower, fully designed
 
-An open-source robotic lawn mower you can build from laser-cut aluminium,
-3D-printed parts and parts you can buy:
+A proprietary robotic lawn mower design (CAD, firmware, parts list) by this
+project, made from laser-cut aluminium, 3D-printed parts and bought-in
+parts. It is unbuilt and simulation-tested. The source is visible here, but
+**all rights are reserved** ([LICENSE](LICENSE)): using, building, copying
+or selling the design needs a written licence. The browser lawn planner is
+free to try.
 
 - **Wire-free.** It navigates by RTK GNSS to a couple of centimetres, so
   there is no boundary wire to bury. A perimeter-wire option is described
@@ -17,23 +21,31 @@ An open-source robotic lawn mower you can build from laser-cut aluminium,
 - **Docks to charge** on a pegged-down dock with contacts that stay dead
   until a mower is on them.
 
-**Plan your own lawn in your browser:**
+**Plan your lawn in your browser (free):**
 https://marisstella.app/open-robot-mower/
 
-Everything is FSL-1.1-MIT-licensed. You can build it, change it, and sell it under
-your own brand. If you sell it, you are the manufacturer (see
-[safety](hardware/safety.md)).
+Two ways in:
+
+- **Manufacturers and partners** can ask to license the design and its
+  production setup: [hello@marisstella.app](mailto:hello@marisstella.app?subject=Licensing%3A%20Robot%20Mower).
+- **Landscaping and grounds-care businesses** can ask to hear when we make
+  it: [hello@marisstella.app](mailto:hello@marisstella.app?subject=Early%20access%3A%20Robot%20Mower).
+
+Whoever manufactures and sells mowers to this design, this project or a
+licensee, is the manufacturer and carries the duties in
+[safety](hardware/safety.md).
 
 > **Status: design v0.1, unbuilt, simulation-tested.** The CAD passes its
 > collision, clearance, hole-alignment and printer-fit checks, and the
 > planner, simulation and firmware logic are unit-tested. No mower has been
 > built yet, and every performance number below is a model under stated
-> assumptions. Builders: please open issues with what you find.
+> assumptions.
 
-## Manufacture it
+## The manufacturing package
 
-A parametric CAD model in code ([`cad/`](cad/README.md), build123d)
-generates the whole fab package. It is committed at
+This section documents the design's own production files; reading them
+grants no licence to make anything from them. A parametric CAD model in
+code ([`cad/`](cad/README.md), build123d) generates the whole fab package. It is committed at
 [`manufacturing/mower-package.zip`](manufacturing/mower-package.zip)
 ([browse](manufacturing/mower/); GitHub renders the STLs in 3D), with the
 dock at [`manufacturing/dock-package.zip`](manufacturing/dock-package.zip):
@@ -70,7 +82,10 @@ stale.
 | [`cad/`](cad/README.md), [`manufacturing/`](manufacturing/) | Parametric CAD (build123d) and the generated fab packages |
 | `index.html`, `sim.mjs` | The browser lawn planner (a port of the Python planner, tested against it) |
 
-## Quick start (software)
+## Software (for the project and licensees)
+
+The Python package is part of the proprietary design. These commands are
+for the project's own development and for licensees:
 
 ```
 pip install "git+https://github.com/duncan-haywood/oss-monorepo#subdirectory=ventures/open-robot-mower"
@@ -153,9 +168,12 @@ PYTHONPATH=src python3 -m mowerbot.fixtures            # regenerate fixtures aft
 
 ## Licence and disclaimer
 
-MIT ([LICENSE](LICENSE)).
+All rights reserved ([LICENSE](LICENSE)). The source is visible, but no
+licence is granted: using, building, copying or selling the design needs a
+written agreement. Earlier versions published under the MIT licence or
+FSL-1.1-MIT stay under that licence at those commits.
 
-**No warranty.** This tool is provided free and as-is, without warranty of
+**No warranty.** This planner is provided free and as-is, without warranty of
 any kind, express or implied. It is not engineering, electrical or safety
 advice, and it does not replace a qualified professional. Spinning mower
 blades can cause serious injury. **You are responsible for reviewing and
