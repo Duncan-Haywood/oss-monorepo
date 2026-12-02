@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "Merge blocked: required adversarial-gate red on every PR since #21211 (priv-security-gate.yml sparse checkout omits platform/security/locks/pyyaml.txt); owner-tier fix open as PR #21267. changed-ventures red from check_site_fresh: Pages deploy failing since 03:26 UTC with Cloudflare 'Authentication error [code: 10000]' at 'Deploy the shard Worker'. Owner notified of both."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -53,6 +55,12 @@
       "why": "No docs/posts post: a CI parser swap is a history-doc finding, not reader interest.",
       "did": "Wrote docs/history/validate-workflows-yaml-once-perf-2026-12-02.md only.",
       "result": "n/a"
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "'merge it yourself': not merged, since the only red checks are unrelated but one is the required adversarial-gate, which I won't bypass with --allow-red.",
+      "did": "Left PR #21376 open and ready, and notified the owner.",
+      "result": "It merges as soon as #21267 lands and the gate re-runs."
     }
   ],
   "writeups": [
