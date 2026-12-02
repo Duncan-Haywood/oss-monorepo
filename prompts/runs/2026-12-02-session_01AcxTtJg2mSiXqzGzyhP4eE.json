@@ -26,14 +26,15 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 4,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     "Two site honesty checks failed on the first full run: a $600.00 example amount hit the blanket '$600' ban, and the blanket '$5,000' ban blocked the section 195 cap. Fixed by changing the amount and scoping the $5,000 rule like the existing $2,500 one.",
-    "PR merge returned 405 because of conflicts: main took migration 0031 and a ROADMAP entry. Merged main in, kept both ROADMAP entries, and ran migration_regen.py --fix, which renumbered the migration to 0032. Worker tests 245 pass, unit tests 686 pass."
+    "PR merge returned 405 because of conflicts: main took migration 0031 and a ROADMAP entry. Merged main in, kept both ROADMAP entries, and ran migration_regen.py --fix, which renumbered the migration to 0032. Worker tests 245 pass, unit tests 686 pass.",
+    "The required adversarial-gate check is red on every PR since #21211 (02:17 UTC): the verdict job's sparse checkout (.github, platform/ci) leaves out platform/security/locks/pyyaml.txt, so its pip install fails. The fix, PR #21267, is blocked by the same broken gate because the gate runs main's copy and the ruleset has no bypass. Owner notified. #21240 was green apart from this and waits on it."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -44,6 +45,10 @@
     {
       "file": "ventures/seller-books/apps/seller-books-site/test/site.test.mjs",
       "issue": "'$5,000' was banned site-wide as an old 1099-K amount, which also blocked a page on the section 195 $5,000 cap. Replaced with a scoped rule."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "A gate that runs main's copy has no recovery path when main's copy is broken: the fix PR cannot pass the gate it fixes, and docs/security/agent-hardening.md names no break-glass step."
     }
   ],
   "deviations": [
