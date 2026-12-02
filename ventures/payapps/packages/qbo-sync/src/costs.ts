@@ -83,6 +83,11 @@ export interface ExpenseLine {
   /** Check, Cash or CreditCard for a Purchase. */
   paymentType?: string;
   vendorName?: string;
+  /**
+   * The vendor's QuickBooks id (the bill's `VendorRef`, or a check's or card charge's `EntityRef`
+   * when its `type` is "Vendor"): it stays the same when the vendor is renamed in QuickBooks.
+   */
+  vendorId?: string;
   /** The line's customer or job, when it names one. */
   customerId?: string;
   /** The line's class, when it carries one. */
@@ -107,6 +112,8 @@ export interface PurchaseOrderLine {
   txnDate: IsoDate;
   docNumber?: string;
   vendorName?: string;
+  /** The vendor's QuickBooks id (`VendorRef.value`). */
+  vendorId?: string;
   customerId?: string;
   /** The line's class, or the order's own class when the line has none. */
   classId?: string;
@@ -189,7 +196,8 @@ interface QboExpenseTxn {
   PaymentType?: string;
   Credit?: boolean;
   VendorRef?: QboRef;
-  EntityRef?: QboRef;
+  /** Purchases only: the payee, a vendor, customer or employee (`type`). */
+  EntityRef?: QboRef & { type?: string };
   /** Purchase orders only. */
   POStatus?: string;
   ManuallyClosed?: boolean;
@@ -260,7 +268,13 @@ export function expenseLinesOf(
 ): ExpenseLine[] {
   const out: ExpenseLine[] = [];
   const negative = txnType === "VendorCredit" || (txnType === "Purchase" && txn.Credit === true);
-  const vendor = (txnType === "Purchase" ? txn.EntityRef : txn.VendorRef)?.name;
+  const ref = txnType === "Purchase" ? txn.EntityRef : txn.VendorRef;
+  const vendor = ref?.name;
+  // A check's payee can be an employee or a customer, whose ids share numbers with vendors'.
+  const vendorId =
+    txnType === "Purchase" && txn.EntityRef?.type !== "Vendor"
+      ? undefined
+      : ref?.value || undefined;
   (txn.Line ?? []).forEach((l, i) => {
     const detail = expenseDetail(l);
     const customerId = detail?.CustomerRef?.value;
@@ -277,6 +291,7 @@ export function expenseLinesOf(
       ...(txn.DocNumber ? { docNumber: txn.DocNumber } : {}),
       ...(txnType === "Purchase" && txn.PaymentType ? { paymentType: txn.PaymentType } : {}),
       ...(vendor ? { vendorName: vendor } : {}),
+      ...(vendorId ? { vendorId } : {}),
       ...(customerId ? { customerId } : {}),
       ...(classId ? { classId } : {}),
       ...(detail.AccountRef?.name ? { accountName: detail.AccountRef.name } : {}),
@@ -366,6 +381,7 @@ export function purchaseOrderLinesOf(txn: QboExpenseTxn, match: JobMatch): Purch
       txnDate: txn.TxnDate ?? "",
       ...(txn.DocNumber ? { docNumber: txn.DocNumber } : {}),
       ...(txn.VendorRef?.name ? { vendorName: txn.VendorRef.name } : {}),
+      ...(txn.VendorRef?.value ? { vendorId: txn.VendorRef.value } : {}),
       ...(customerId ? { customerId } : {}),
       ...(classId ? { classId } : {}),
       ...(detail.AccountRef?.name ? { accountName: detail.AccountRef.name } : {}),
@@ -468,6 +484,8 @@ export interface FakeExpenseInput {
   /** A card refund (Purchase only): counts negative. */
   credit?: boolean;
   vendorName?: string;
+  /** The vendor's id; defaults to `v-<vendorName>` (set it to model a vendor renamed in QuickBooks). */
+  vendorId?: string;
   lines: {
     /** The purchase order (and its line) this bill or check line was made from. */
     purchaseOrder?: { txnId: string; lineId?: string };
@@ -502,6 +520,8 @@ export interface FakePurchaseOrderInput {
   txnDate: IsoDate;
   docNumber?: string;
   vendorName?: string;
+  /** The vendor's id; defaults to `v-<vendorName>`. */
+  vendorId?: string;
   status?: "Open" | "Closed";
   manuallyClosed?: boolean;
   /** The order's own class, for lines that carry none. */
@@ -575,7 +595,7 @@ export class FakeCostBook implements JobCostReader {
     this.seq += 1;
     const id = String(1000 + this.seq);
     const ref = input.vendorName
-      ? { value: `v-${input.vendorName}`, name: input.vendorName }
+      ? { value: input.vendorId ?? `v-${input.vendorName}`, name: input.vendorName }
       : undefined;
     this.txns.push({
       type: input.txnType,
@@ -585,7 +605,11 @@ export class FakeCostBook implements JobCostReader {
         ...(input.docNumber ? { DocNumber: input.docNumber } : {}),
         ...(input.paymentType ? { PaymentType: input.paymentType } : {}),
         ...(input.credit ? { Credit: true } : {}),
-        ...(ref ? (input.txnType === "Purchase" ? { EntityRef: ref } : { VendorRef: ref }) : {}),
+        ...(ref
+          ? input.txnType === "Purchase"
+            ? { EntityRef: { ...ref, type: "Vendor" } }
+            : { VendorRef: ref }
+          : {}),
         Line: fakeLines(input.lines),
       },
     });
@@ -638,7 +662,12 @@ export class FakeCostBook implements JobCostReader {
       TxnDate: input.txnDate,
       ...(input.docNumber ? { DocNumber: input.docNumber } : {}),
       ...(input.vendorName
-        ? { VendorRef: { value: `v-${input.vendorName}`, name: input.vendorName } }
+        ? {
+            VendorRef: {
+              value: input.vendorId ?? `v-${input.vendorName}`,
+              name: input.vendorName,
+            },
+          }
         : {}),
       POStatus: input.status ?? "Open",
       ...(input.manuallyClosed ? { ManuallyClosed: true } : {}),
