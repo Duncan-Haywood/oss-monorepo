@@ -17,8 +17,8 @@
 //   listed, to be re-budgeted by hand.
 // Several items on one line add up first. Runs in the Worker and the browser.
 
-import { COST_CATEGORIES, type CostCategory } from "./job-cost";
-import { formatCents } from "./money";
+import { COST_CATEGORIES, COST_CATEGORY_LABELS, type CostCategory } from "./job-cost";
+import { formatCents, parseDollarsToCents } from "./money";
 
 export type BudgetSplit = Partial<Record<CostCategory, number>>;
 
@@ -181,4 +181,57 @@ export function changeOrderBudgetNote(co: {
   if (co.budgetMovedCents === co.budgetCents)
     return `moved the cost budgets ${signedDollars(co.budgetMovedCents)}`;
   return `moved the cost budgets ${signedDollars(co.budgetMovedCents)} of ${signedDollars(co.budgetCents)}: re-budget the rest by hand`;
+}
+
+/** What a person typed on a hand-typed change order: the budget change and, optionally, by type. */
+export type TypedBudget =
+  | { ok: true; budgetCents: number | null; budgetSplit: BudgetSplit | null }
+  | { ok: false; error: string };
+
+/**
+ * The cost budget change of a hand-typed change order item, read from the form's budget box and
+ * its optional box per cost type (blank boxes are left out). With types filled and the budget box
+ * blank, the budget is their sum; with both filled they must agree to the cent, so the split the
+ * approval moves type by type always sums to the line's change (the API refuses one that does not).
+ * Types that add to $0 are refused: approval moves nothing for a $0 change, so a move between
+ * types belongs on the job-cost page.
+ */
+export function typedBudgetChange(
+  budgetText: string,
+  splitText: Partial<Record<CostCategory, string>> = {},
+): TypedBudget {
+  const total = budgetText.trim();
+  const budget = total === "" ? null : parseDollarsToCents(total);
+  if (total !== "" && budget === null)
+    return {
+      ok: false,
+      error:
+        "Enter the cost budget change in dollars (negative for a deduction), or leave it blank",
+    };
+  const split: BudgetSplit = {};
+  for (const c of COST_CATEGORIES) {
+    const t = (splitText[c] ?? "").trim();
+    if (t === "") continue;
+    const v = parseDollarsToCents(t);
+    if (v === null)
+      return {
+        ok: false,
+        error: `Enter the ${COST_CATEGORY_LABELS[c].toLowerCase()} budget change in dollars (negative for a deduction), or leave it blank`,
+      };
+    if (v !== 0) split[c] = v;
+  }
+  if (!hasSplit(split)) return { ok: true, budgetCents: budget, budgetSplit: null };
+  const sum = budgetSplitSum(split);
+  if (budget !== null && budget !== sum)
+    return {
+      ok: false,
+      error: `The cost types add up to ${signedDollars(sum)}, not the cost budget change of ${signedDollars(budget)}: fix one, or clear the budget box to use their sum`,
+    };
+  if (sum === 0)
+    return {
+      ok: false,
+      error:
+        "The cost types add up to $0.00, so approving would move no budget: move budget between types on the job-cost page instead",
+    };
+  return { ok: true, budgetCents: sum, budgetSplit: split };
 }

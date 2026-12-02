@@ -1,7 +1,8 @@
 // One project: schedule of values, change orders and pay applications.
 import type { PayAppDetailDto, ProjectDetailDto, RfiDto, SovLineDto } from "@shared/api/types";
-import { changeOrderBudgetNote } from "@shared/change-order-budget";
+import { changeOrderBudgetNote, typedBudgetChange } from "@shared/change-order-budget";
 import { lastEmailedText } from "@shared/change-order-email";
+import { COST_CATEGORIES, COST_CATEGORY_LABELS, type CostCategory } from "@shared/job-cost";
 import { formatBps, formatCents, parseDollarsToCents } from "@shared/money";
 import { changeOrderDraftFromRfi, rfiLabel } from "@shared/rfi";
 import {
@@ -129,6 +130,10 @@ export function ProjectPage() {
     sent: "",
     days: "",
   });
+  // The budget change by cost type (optional, each box blank or dollars): approval moves a split
+  // line type by type instead of leaving the change "not split" (src/shared/change-order-budget.ts).
+  const [coSplit, setCoSplit] = useState<Partial<Record<CostCategory, string>>>({});
+  const [coSplitOpen, setCoSplitOpen] = useState(false);
   // Set by "Start a change order" on an answered RFI: the change order saved next is linked to it.
   const [coRfi, setCoRfi] = useState<{ id: string; number: number } | null>(null);
   const coForm = useRef<HTMLFormElement>(null);
@@ -148,20 +153,18 @@ export function ProjectPage() {
         throw new Error("Enter the contract time requested in whole calendar days (0 for none)");
       // The cost budget change (optional): approving the change order moves the line's job-cost
       // budget by it (src/shared/change-order-budget.ts).
-      const budgetText = co.budget.trim();
-      const budgetCents = budgetText === "" ? null : parseDollarsToCents(budgetText);
-      if (budgetText !== "" && budgetCents === null)
-        throw new Error(
-          "Enter the cost budget change in dollars (negative for a deduction), or leave it blank",
-        );
+      const typed = typedBudgetChange(co.budget, coSplitOpen ? coSplit : {});
+      if (!typed.ok) throw new Error(typed.error);
+      const { budgetCents, budgetSplit } = typed;
       const item =
         co.target === "new"
           ? {
               newLine: { itemNumber: co.newItem, description: co.description },
               amountCents: cents,
               budgetCents,
+              budgetSplit,
             }
-          : { sovLineId: co.target, amountCents: cents, budgetCents };
+          : { sovLineId: co.target, amountCents: cents, budgetCents, budgetSplit };
       return api<ProjectDetailDto>(path("/change-orders"), {
         method: "POST",
         body: {
@@ -194,6 +197,8 @@ export function ProjectPage() {
         sent: "",
         days: "",
       });
+      setCoSplit({});
+      setCoSplitOpen(false);
     },
   });
   const coAction = useMutation({
@@ -1063,17 +1068,48 @@ export function ProjectPage() {
           >
             Add change order
           </button>
-          <label className="col-span-2 flex items-center gap-2 text-xs text-slate-500 sm:col-span-6">
-            <span className="shrink-0">Cost budget change ($, optional)</span>
-            <input
-              className="input w-32 text-right"
-              inputMode="decimal"
-              aria-label="Cost budget change in dollars (optional)"
-              title="What the change adds to your cost on the line (cost with tax, without markup). On plans with job costing, approving the change order moves the line's job-cost budget by it."
-              value={co.budget}
-              onChange={(e) => setCo({ ...co, budget: e.target.value })}
-            />
-          </label>
+          <div className="col-span-2 flex flex-wrap items-center gap-2 text-xs text-slate-500 sm:col-span-6">
+            <label className="flex items-center gap-2">
+              <span className="shrink-0">Cost budget change ($, optional)</span>
+              <input
+                className="input w-32 text-right"
+                inputMode="decimal"
+                aria-label="Cost budget change in dollars (optional)"
+                title="What the change adds to your cost on the line (cost with tax, without markup). On plans with job costing, approving the change order moves the line's job-cost budget by it."
+                value={co.budget}
+                onChange={(e) => setCo({ ...co, budget: e.target.value })}
+              />
+            </label>
+            <button
+              type="button"
+              className="underline"
+              aria-expanded={coSplitOpen}
+              onClick={() => setCoSplitOpen(!coSplitOpen)}
+            >
+              {coSplitOpen ? "No split" : "Split by cost type"}
+            </button>
+          </div>
+          {coSplitOpen && (
+            <fieldset className="col-span-2 flex flex-wrap items-center gap-2 text-xs text-slate-500 sm:col-span-6">
+              <legend className="sr-only">Cost budget change by cost type</legend>
+              {COST_CATEGORIES.map((c) => (
+                <label key={c} className="flex items-center gap-1">
+                  <span>{COST_CATEGORY_LABELS[c]}</span>
+                  <input
+                    className="input w-24 text-right"
+                    inputMode="decimal"
+                    aria-label={`${COST_CATEGORY_LABELS[c]} budget change in dollars (optional)`}
+                    value={coSplit[c] ?? ""}
+                    onChange={(e) => setCoSplit({ ...coSplit, [c]: e.target.value })}
+                  />
+                </label>
+              ))}
+              <span>
+                Leave the budget box blank to use their sum. On a line budgeted by cost type,
+                approving moves each type, so the job-cost report keeps the split.
+              </span>
+            </fieldset>
+          )}
         </form>
         <ErrorText error={addCo.error} />
       </section>

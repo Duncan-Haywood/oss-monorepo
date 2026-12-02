@@ -3130,6 +3130,25 @@ nothing to copy. No customers yet. Paid plans are dark
   not moved (it is a forecast dated when typed); the budget box takes one figure, not a split, on a
   hand-typed change order.
 
+- Change orders, a hand-typed cost budget split by cost type (2026-12-02, every plan that has change
+  orders; the budget moves on plans with job costing, change-order-budget-split): the second half of the
+  Not done above ("the budget box takes one figure, not a split, on a hand-typed change order"). The
+  job page's change-order form gains "Split by cost type" beside the budget box: a box each for labor,
+  material, equipment, subcontract and other. Blank types are left out; with the budget box blank the
+  change is their sum; with both filled they must agree to the cent, or the form says by how much
+  (the API already refused a split that does not add up). Types adding to $0 are refused with a
+  pointer to the job-cost page, since approval moves nothing for a $0 change. Approval then moves a
+  line budgeted by type type by type (`planBudgetMoves`, unchanged), instead of moving the line and
+  leaving the change "not split". Pure `typedBudgetChange` in `src/shared/change-order-budget.ts`;
+  `src/client/pages/project.tsx`. No API or migration change (`budgetSplit` was already accepted
+  and stored, for revised takeoffs). Tests: `src/shared/change-order-budget.test.ts` (box alone,
+  types summed, matched and mismatched to the cent, an unreadable type named, $0 refused, a split
+  deduct moving a split line type by type), `test/e2e/04-second-month.spec.ts` (types typed, the
+  pending note states their sum). The change order section of the marketing site says so
+  (catalogue re-exported). Why: a PM pricing an extra knows it is, say, $2,500 of labor and $3,500
+  of material; typed as one figure, the job-cost report could not tell which type ran over. Not
+  done: a split on a change order with more than one item (the form adds one item).
+
 - Job-cost page, a typed vendor matched to the company's own spelling (2026-12-01, Crew and up, as job
   costing is, commitment-vendor-match): the first half of the estimate-vendor-match-known Not done
   ("the same matching when a person types a commitment on the job-cost page"). `JobCostDto` now
