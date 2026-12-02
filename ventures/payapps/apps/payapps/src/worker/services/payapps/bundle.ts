@@ -10,6 +10,7 @@ import type {
   ProjectDto,
   SovLineDto,
 } from "@shared/api/types";
+import { changeOrderBudgetTotal } from "@shared/change-order-budget";
 import { parsePlacement } from "@shared/gc-export/procore-placement";
 import { type LienBillingApp, type LienDeadlineResult, lienDeadline } from "@shared/lien-deadline";
 import type { MillerNoticeRecord } from "@shared/miller-log";
@@ -449,7 +450,15 @@ export function projectDetailDto(b: ProjectBundle): ProjectDetailDto {
     lastEmailedOn: co.lastEmailedOn,
     createdOn: co.createdAt.toISOString().slice(0, 10),
     totalCents: co.items.reduce((s, i) => s + i.amountCents, 0),
-    items: co.items.map((i) => ({ id: i.id, sovLineId: i.sovLineId, amountCents: i.amountCents })),
+    budgetCents: changeOrderBudgetTotal(co.items),
+    budgetMovedCents: co.budgetMovedCents,
+    items: co.items.map((i) => ({
+      id: i.id,
+      sovLineId: i.sovLineId,
+      amountCents: i.amountCents,
+      budgetCents: i.budgetCents,
+      budgetSplit: i.budgetSplit,
+    })),
   }));
   return {
     ...projectDto(b.project),

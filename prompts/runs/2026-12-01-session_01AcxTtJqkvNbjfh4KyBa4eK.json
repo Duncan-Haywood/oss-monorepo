@@ -1,0 +1,133 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01AcxTtJqkvNbjfh4KyBa4eK",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T19:07:31Z",
+  "ended": "2026-12-01T19:22:06Z",
+  "wall_minutes": 14.91,
+  "tokens_in": 13605126,
+  "tokens_out": 58663,
+  "cost_usd": 5.3976,
+  "tool_calls": 98,
+  "task": "payapps (bet #1): Florida Claim of Lien (Fla. Stat. \u00a7 713.08(3)) drafted from the job [fl-claim-of-lien]",
+  "projects": [
+    "ventures/payapps",
+    "ventures/pay-app-guides"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21147",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 14,
+  "outcome": "success",
+  "errors": [
+    "First package typecheck failed: I used new ValidationError codes (UNPAID_OVER_TOTAL, LAST_BEFORE_FIRST) that ErrorCode does not allow; switched to INVALID_MONEY / INVALID_DATE as ga-affidavit.ts does.",
+    "Full unit run caught test/unit/fl-notice-log.test.tsx reading fetch calls[0]; the new draft panel under the log makes its own GET first. Fixed the test to find the PATCH by URL."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "ventures/payapps/apps/payapps/ROADMAP.md",
+      "issue": "Most 'Not done:' notes in older Done entries are already closed by later entries (Georgia weekends/holidays, Florida files per record, returned mail, tier), so the 44 'Not done' gaps roadmap_claim.py --bets counts for payapps overstate free work; it took ~10 minutes of greps to find one still open. A closing marker on the old note (as this PR adds to the Florida NTO entry) would let the counter skip them."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "`npx tsc` is blocked by a hook in ventures/payapps (no node_modules); `pnpm install --frozen-lockfile` then `pnpm exec tsc` works. The cloud-session notes do not say a pnpm venture needs the install before typecheck."
+    }
+  ],
+  "deviations": [],
+  "writeups": [
+    "ventures/payapps/apps/payapps/ROADMAP.md (Done entry at the top)",
+    "ventures/pay-app-guides/florida-notice-to-owner.html (claim of lien form and the PayApps draft, extended rather than a new post)",
+    "ventures/payapps/apps/payapps-site (features page, lien deadline page, llms.txt and llms-full.txt re-exported)"
+  ],
+  "goal": "$10k MRR: deepen the top bet's Florida lien workflow (second-largest specialty-trade state) for paying Crew-plan subs",
+  "notes": "Security queue: 12 alerts, all claimed (exit 3). Ideas inbox empty. Routed ventures/1. Picked a still-open ROADMAP gap on bet #1: the Florida claim of lien (\u00a7 713.08) listed as not done in the Notice to Owner entry; slug_dupe found none; claimed claim/payapps/fl-claim-of-lien. Fetched \u00a7 713.08 (and \u00a7 713.31 to verify the fraudulent-lien note) from flsenate.gov 2026-12-01. Verification: packages/lien-waivers node --test 347/347; payapps unit 223 files / 2272 tests pass (4 skipped), worker 126 files / 785 tests pass; tsc clean for app and package; biome no errors; pay-app-guides flnto.test.mjs 13/13; venture-preflight payapps run in background (result in PR). No post written: the customer-facing write-up is the extended Florida Notice to Owner guide, per the consolidation direction.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "3754219e-c281-5065-a6fd-521f1e536b75",
+    "transcripts": 1,
+    "first": "2026-12-01T19:07:31Z",
+    "last": "2026-12-01T19:22:26Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 90,
+        "input": 168,
+        "output": 58663,
+        "thinking": 9667,
+        "cache_read": 13412308,
+        "cache_write_5m": 0,
+        "cache_write_1h": 192650,
+        "api_equivalent_usd": 5.3976,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 90,
+      "input": 168,
+      "output": 58663,
+      "thinking": 9667,
+      "cache_read": 13412308,
+      "cache_write_5m": 0,
+      "cache_write_1h": 192650,
+      "api_equivalent_usd": 5.3976,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.986,
+    "tool_calls": 98,
+    "tools": {
+      "Bash": 92,
+      "Write": 6
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 14.91,
+      "active_minutes": 14.91,
+      "model_minutes": 10.57,
+      "tool_minutes": 4.34,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 10.0,
+      "basis": "statute read and form encoding with word-for-word test, worker route and prefill, UI panel, three test files, site/guide copy: about 1.5 days for a senior full-stack dev who knows the codebase",
+      "rate_usd_per_hour": 100.0,
+      "usd": 1000.0
+    },
+    "leverage": 185.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
