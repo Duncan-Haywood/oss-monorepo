@@ -225,7 +225,8 @@ export function assessCall(callerInput, recipientInput) {
  * the wiretap statute itself does not require the verbal-consent request.
  */
 export function disclosureScript(requirement, { company = "[Your Company]", purpose = "quality and training purposes" } = {}) {
-  const co = String(company || "[Your Company]").trim() || "[Your Company]";
+  // "Acme Inc." must not become "with Acme Inc.. This call" in the spoken script.
+  const co = String(company || "[Your Company]").trim().replace(/\.+$/, "") || "[Your Company]";
   const why = String(purpose || "quality and training purposes").trim() || "quality and training purposes";
   if (requirement === ALL_PARTY) {
     return (

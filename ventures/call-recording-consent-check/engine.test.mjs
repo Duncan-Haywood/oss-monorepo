@@ -149,3 +149,21 @@ test("Oregon phone calls are one-party under ORS 165.540(1)(a); Pennsylvania cit
   assert.match(getRule("Connecticut").note, /one-party/);
   assert.match(getRule("Delaware").note, /2402/);
 });
+
+// Quality audit 2026-11-12, defect 6: a company name ending in a period read "Acme Inc.. This call".
+test("disclosure script does not double the period after a company name like 'Acme Inc.'", () => {
+  const s = disclosureScript("all-party", { company: "Acme Inc." });
+  assert.match(s, /with Acme Inc\. This call/);
+  assert.doesNotMatch(s, /\.\./);
+});
+
+// Quality audit 2026-11-12, defect 3: the explainer's FAQ said only two states carry a disclosed ambiguity
+// while the table also notes Connecticut's and Delaware's statute splits.
+test("explainer FAQ names all four disclosed ambiguities or splits", async () => {
+  const { readFileSync } = await import("node:fs");
+  const html = readFileSync(new URL("./why-call-recording-consent-laws-differ-by-state.html", import.meta.url), "utf8");
+  // The visible FAQ answer and its JSON-LD copy both name the Delaware split.
+  assert.equal((html.match(/Delaware \(wiretap act one-party/g) || []).length, 2);
+  for (const st of ["Nevada", "Michigan", "Connecticut", "Delaware"]) assert.ok(getRule(st).note, `${st} has a note`);
+  assert.doesNotMatch(html, /"text":"Two, named explicitly/);
+});
