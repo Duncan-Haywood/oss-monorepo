@@ -365,7 +365,11 @@ describe("honesty rules", () => {
     assert.ok(sentences.length > 0);
     for (const s of sentences) {
       assert.ok(!/1099/.test(s), s);
-      assert.match(s, /start-?up|\$5,000 (limit|deduction|becomes|election)|180 months|under \$5,000|over \$5,000/, s);
+      assert.match(
+        s,
+        /start-?up|\$5,000 (limit|deduction|becomes|election)|180 months|under \$5,000|over \$5,000/,
+        s,
+      );
     }
   });
 
