@@ -27,11 +27,11 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 13,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     {
       "what": "First push rejected: the remote work branch still held this session's abandoned re-land merge of PR #21000; force-with-lease was refused by the auto-mode classifier",
@@ -40,6 +40,10 @@
     {
       "what": "After merging main, PR #21036 had moved knownVendors from estimates.ts to job-cost.ts, so the merged tree failed typecheck (CI had been green on the pre-merge head)",
       "fix": "import from ./job-cost; re-ran typecheck, unit 2263 pass, worker 788 pass"
+    },
+    {
+      "what": "PR #21095 merged main four times (catalogue exports and D1 migration numbers 0123-0126 taken by parallel PRs), then fixed two drifts already red on main (payapps takeoff roof.mjs parity; jobshop-site stale catalogue). Since #21211 (02:17 UTC 12-02) main's required adversarial-gate verdict job sparse-checks out .github and platform/ci but installs from platform/security/locks/pyyaml.txt, so it fails on every PR; the fix PR #21267 fails the same gate (a gate change is judged by the old gate). No PR has merged since 03:26 UTC.",
+      "fix": "none possible from a session: owner admin-merge of #21267 (or a bypass) needed; #21095 has auto-merge on and will land once the gate passes on re-run"
     }
   ],
   "integrity_issues": [],
@@ -55,6 +59,10 @@
     {
       "file": "CLAUDE.md",
       "issue": "the git rule says not to force-push a branch with commits you lack, but gives no path for discarding your own unpublished, abandoned commits on your own session branch; merge -s ours worked"
+    },
+    {
+      "file": "docs/security/agent-hardening.md",
+      "issue": "'a change to a gate is judged by the old gate' has no recovery path when the old gate itself is broken for every PR (as after #21211): the fix cannot pass and the documented allowlist route does not apply to an infrastructure failure"
     }
   ],
   "deviations": [
@@ -83,7 +91,7 @@
     "ventures/payapps/apps/payapps-site/src/site/pages.ts (job-costing feature list)"
   ],
   "goal": null,
-  "notes": "Security queue: 12 alerts all claimed (exit 3). IDEAS empty. Routed ventures/1 by draw. roadmap_claim --bets: every bet's Next items gated; took the payapps 'Not done' from vendor-spellings-merge (QuickBooks vendor id). Another candidate (commitment-vendor-match) was already claimed and in PR #21036. Verification: qbo-sync 124 pass (both copies), payapps typecheck+biome clean, unit 2240 pass/4 skipped, worker 787 pass, payapps-site unit 58 pass, jobshop-quote typecheck clean, check_shared_package_drift OK, risk_review nothing blocked. Second pass after main moved: merge conflict in payapps-site feature list (kept both lines, re-exported catalogue); fixed knownVendors import.",
+  "notes": "Security queue: 12 alerts all claimed (exit 3). IDEAS empty. Routed ventures/1 by draw. roadmap_claim --bets: every bet's Next items gated; took the payapps 'Not done' from vendor-spellings-merge (QuickBooks vendor id). Another candidate (commitment-vendor-match) was already claimed and in PR #21036. Verification: qbo-sync 124 pass (both copies), payapps typecheck+biome clean, unit 2240 pass/4 skipped, worker 787 pass, payapps-site unit 58 pass, jobshop-quote typecheck clean, check_shared_package_drift OK, risk_review nothing blocked. Second pass after main moved: merge conflict in payapps-site feature list (kept both lines, re-exported catalogue); fixed knownVendors import. Final state: PR #21095 green on every check except main's broken adversarial-gate; auto-merge (squash) enabled.",
   "corrections": [],
   "redteam": null,
   "usage": {
