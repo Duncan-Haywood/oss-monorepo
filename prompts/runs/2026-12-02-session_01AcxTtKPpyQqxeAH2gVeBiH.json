@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "Not merged: required check adversarial-gate fails on every PR since #21211 (its sparse checkout omits platform/security/locks/pyyaml.txt). Fix PRs #21267/#21288 deadlock on the same gate; the main ruleset has no bypass actors and the owner was already notified by #21288's run. Auto-merge enabled on #21287."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -39,6 +41,10 @@
     {
       "file": "platform/ci/wait_for.py",
       "issue": "I passed a marker regex to --until, which takes a shell command; the tool caught it but then waited for the full timeout although the job had already exited."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets told me to re-land PR #21204 as 'Finish first' but did not say that main's required adversarial-gate was red for every PR, so neither the re-land nor any other PR could merge; a red required gate on main should come before 'Finish first'."
     }
   ],
   "deviations": [
