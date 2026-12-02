@@ -12,6 +12,27 @@ nothing to copy. No customers yet. Paid plans are dark
 
 ## Done (this MVP)
 
+- Florida's Claim of Lien as recorded, with the 15-day service reminder (2026-12-02, Crew and up, editors save,
+  fl-claim-of-lien-recorded; closes the first "Not done" of fl-claim-of-lien below). The claim's draft
+  ended at printing: once the clerk recorded it nothing kept the day, and nothing reminded the sub that
+  § 713.08(4)(c) wants it "served on the owner ... before recording or within 15 days after recording"
+  (late, it is "voidable to the extent that the failure or delay is shown to have been prejudicial").
+  The claim of lien panel now saves the day recorded, the clerk's reference (official records book and
+  page or instrument number) and the day served on the owner (`projects.fl_lien_recorded_on`,
+  `fl_lien_recording`, `fl_lien_served_on`, migration 0127; `PUT .../notices/fl/claim-of-lien/recorded`,
+  a null day clearing all three, a served day refused without a recorded one) and shows the serve-by
+  day (`flLienServeBy`). Recorded and not served, the cash page and weekly email say to serve it "in N
+  days, by" the 15th day, and after it that the claim was due and is voidable only as far as the delay
+  prejudiced someone (`flLienServeText`, `src/shared/cash-report.ts`); a recorded claim ends the Florida
+  lien deadline's "record by" line, as a filed Texas affidavit does. The job history logs each change
+  (`fl_lien_recorded_set`). Job dates and a public-record reference, no personal data, so no privacy
+  change. Tests: `test/worker/fl-lien-recorded.test.ts` (plan gate, the saved record and serve-by day,
+  the in-window and late wording, the record-by line gone, served stops it, history once per change,
+  input, viewer and tenant gates), `test/unit/fl-claim-of-lien.test.tsx`. The marketing site, llms.txt
+  and the Florida Notice to Owner guide say so. Not done: the claim's one-year life (§ 713.22(1)) and
+  the owner's shortening of it (§ 713.21(4)) from the recorded day, once those sections' text is in
+  `packages/lien-waivers/sources/`; the termination rule of § 713.08(5); Florida's contractor's final
+  payment affidavit (§ 713.06(3)(d)); public jobs (§ 255.05 bond claims).
 - Florida's Claim of Lien drafted from the job (2026-12-01, Crew and up to print, fl-claim-of-lien;
   closes the claim-of-lien half of the Florida Notice to Owner entry's "Not done"). A Florida sub
   that is not paid records a claim of lien within 90 days of its last day (Fla. Stat. § 713.08(5)) and
@@ -40,8 +61,8 @@ nothing to copy. No customers yet. Paid plans are dark
   `test/unit/fl-claim-of-lien.test.tsx`; form fields pinned in `test/fixtures/form-fields.json`. The
   marketing site, llms.txt and the Florida Notice to Owner guide say so. Why: Florida has the second
   most specialty-trade establishments (44,445, bets.md), and the claim of lien is what the Notice to
-  Owner protects. Not done: a record of the claim as recorded (day, book and page) with the 15-day
-  service reminder on the cash page, the termination rule of § 713.08(5), Florida's contractor's
+  Owner protects. Not done: (the claim as recorded with the 15-day service reminder, done 2026-12-02,
+  fl-claim-of-lien-recorded) the termination rule of § 713.08(5), Florida's contractor's
   final payment affidavit (§ 713.06(3)(d)), and public jobs (§ 255.05 bond claims).
 - The company's address on the proposal and the other documents sent to the GC (2026-12-01, every
   plan, company-address-estimate-pdfs; closes the second "Not done" of company-address-g702-sworn

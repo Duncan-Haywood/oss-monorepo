@@ -224,6 +224,12 @@ export interface CashReportProjectInput {
     tier?: "contractor" | "subcontractor" | "sub-subcontractor" | null;
   } | null;
   /**
+   * Florida Claim of Lien as recorded (services/payapps/fl-claim-of-lien.ts): the day recorded and the
+   * day served on the owner. Recorded and not served puts § 713.08(4)(c)'s 15-day reminder on the
+   * page, and a recorded claim ends the lien deadline's "record by" line. Absent when not entered.
+   */
+  flLien?: { recordedOn: string; servedOn: string | null } | null;
+  /**
    * The last day to record a lien on the job (src/shared/lien-deadline.ts), from its saved state and
    * dates or its billing. Absent when the job has no state set or PayApps does not carry the state.
    */
@@ -633,6 +639,27 @@ export function caNoticeText(
 }
 
 /**
+ * The cash page's (and the weekly email's) reminder to serve a recorded Florida claim of lien on the
+ * owner: "before recording or within 15 days after recording" (Fla. Stat. § 713.08(4)(c)). Late, the
+ * claim is "voidable to the extent that the failure or delay is shown to have been prejudicial", so
+ * the wording says to serve it now rather than that the lien is lost. Nothing once a served day is
+ * saved.
+ */
+export function flLienServeText(
+  l: { recordedOn: string; servedOn: string | null } | null | undefined,
+  asOf: string,
+): string | null {
+  if (!l || l.servedOn || !/^\d{4}-\d{2}-\d{2}$/.test(l.recordedOn)) return null;
+  const serveBy = addDays(l.recordedOn, 15);
+  if (asOf <= serveBy) {
+    const days = daysBetween(asOf, serveBy);
+    const when = days === 0 ? "today" : days === 1 ? "tomorrow" : `in ${days} days`;
+    return `Florida claim of lien recorded ${l.recordedOn}: serve it on the owner ${when}, by ${serveBy} (15 days after recording, Fla. Stat. § 713.08(4)(c)), and save the day served on the job's claim of lien panel.`;
+  }
+  return `Florida claim of lien recorded ${l.recordedOn} and no service on the owner is saved; it was due by ${serveBy}. Serve it now: a claim not served within 15 days after recording is voidable to the extent the delay is shown to have prejudiced someone entitled to rely on the service (Fla. Stat. § 713.08(4)(c)).`;
+}
+
+/**
  * The cash page's (and the weekly email's) reminder to serve Florida's Notice to Owner: 45 calendar
  * days after first furnishing (Fla. Stat. § 713.06(2)(a)), or mailed by registered, Global Express
  * Guaranteed or certified mail within 40 days to count as served that day (§ 713.18(2)). Once the 45
@@ -875,13 +902,17 @@ export function projectCash(p: CashReportProjectInput, asOf: string): CashReport
   if (caText) actions.push(caText);
   const flText = flNoticeText(p.status === "active" ? p.flNotice : null, asOf);
   if (flText) actions.push(flText);
+  const flLienText = flLienServeText(p.flLien, asOf);
+  if (flLienText) actions.push(flLienText);
   // A filed Texas lien affidavit for unpaid work (§ 53.052(b)-(c)) ends the "file by" line; its
   // copies and suit date follow from txWorkAffidavitTexts below.
   const txWork = p.txNotice?.workAffidavit;
   const txFiled = Boolean(txWork?.filedOn) && p.lienDeadline?.state === "TX";
+  // A recorded Florida claim of lien likewise ends the "record by" line.
+  const flRecorded = Boolean(p.flLien?.recordedOn) && p.lienDeadline?.state === "FL";
   const lien = p.lienDeadline ?? null;
   const lienText = lienDeadlineText(
-    txFiled ? null : lien,
+    txFiled || flRecorded ? null : lien,
     { outstandingCents, retainageHeldCents, workComplete },
     asOf,
   );

@@ -1102,6 +1102,16 @@ export const flClaimOfLienPdfSchema = z.object({
     .refine((r) => Object.keys(r).length <= 30, "Too many fields"),
 });
 export type FlClaimOfLienPdfBody = z.infer<typeof flClaimOfLienPdfSchema>;
+/**
+ * PUT /projects/:id/notices/fl/claim-of-lien/recorded: the claim of lien as the clerk recorded it
+ * (§ 713.08(5)) and the day it was served on the owner (§ 713.08(4)(c)). A null recordedOn clears all.
+ */
+export const flLienRecordedSchema = z.object({
+  recordedOn: isoDate.nullable(),
+  recording: z.string().trim().max(120).nullish(),
+  servedOn: isoDate.nullish(),
+});
+export type FlLienRecordedBody = z.infer<typeof flLienRecordedSchema>;
 /** POST /projects/:id/notices/tx/sends: a Texas notice of claim recorded as sent to one recipient. */
 export const txNoticeSendSchema = z
   .object({
