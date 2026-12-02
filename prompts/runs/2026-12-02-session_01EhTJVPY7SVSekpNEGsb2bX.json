@@ -27,11 +27,11 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 4,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     {
       "what": "first barrel-following version of vitest_guards re-read every barrel per test per target",
@@ -42,6 +42,11 @@
       "what": "land_pr.py open hit the shared GitHub token's hourly REST budget (0 left)",
       "effect": "waited ~11 min for the reset",
       "fix": "waited with wait_for.py"
+    },
+    {
+      "what": "required check adversarial-gate red on PR #21273 and every PR since #21211 merged (02:17 UTC)",
+      "effect": "PR cannot merge",
+      "fix": "none possible from a session: the verdict job's sparse checkout lacks platform/security/locks/pyyaml.txt; PR #21267 (another session) fixes it but is blocked by the same gate (main's copy on pull_request_target, no bypass actors). Owner notified to land #21267 by admin bypass or by un-requiring the check for one merge."
     }
   ],
   "integrity_issues": [],
@@ -49,6 +54,10 @@
     {
       "file": "prompts/redteam/prompt-0.md",
       "issue": "Step 1 says the tool picks 'the suite that guards' a file; for vitest apps it missed tests that import through a barrel index.ts, so a campaign's 'escaped' list held 2 mutants the repo's tests do catch. Fixed in redteam.py, but the prompt could tell runs to sanity-check an escape against `grep -rl <export name>` in the test tree before writing a test."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "No path for a fix to a required gate that main's own copy breaks: the fix PR runs the broken gate too and can never be green. Needs a documented owner break-glass step (or a gate self-test on the workflow PR that changes it, before merge)."
     }
   ],
   "deviations": [
@@ -61,7 +70,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Guard added (step 4b): redteam.py vitest_guards now follows barrel re-exports, so every future campaign on a payapps/jobshop-quote/seller-books module reached via index.ts runs the suites that actually guard it. First run: opening.ts mutants at lines 327 and 390 were caught by summary.test.ts. Catch rate 64% -> 100% after fix.",
+  "notes": "Guard added (step 4b): redteam.py vitest_guards now follows barrel re-exports, so every future campaign on a payapps/jobshop-quote/seller-books module reached via index.ts runs the suites that actually guard it. First run: opening.ts mutants at lines 327 and 390 were caught by summary.test.ts. Catch rate 64% -> 100% after fix. Left ready and unmerged: it lands as soon as PR #21267 (gate sparse-checkout fix) is on main and the checks re-run.",
   "corrections": [],
   "redteam": {
     "campaigns": [
