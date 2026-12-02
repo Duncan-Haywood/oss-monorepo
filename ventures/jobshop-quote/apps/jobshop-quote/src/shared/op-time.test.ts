@@ -1,7 +1,10 @@
 // Time clock per operation: every figure below is worked by hand in the comment beside it.
 import { describe, expect, it } from "vitest";
 import {
+  averagedClockedCycles,
+  averagedJobs,
   type ClockedCycle,
+  type ClockedJob,
   clockedCount,
   clockedCycle,
   entryMinutes,
@@ -182,5 +185,89 @@ describe("clocked cycle time for the next quote", () => {
     expect(inputs.operations[0]?.cycleMinutesPerPart).toBe(8);
     expect(clockedCount(cycles)).toBe(1);
     expect(clockedCount([null])).toBe(0);
+  });
+});
+
+describe("clocked cycle time averaged over won jobs", () => {
+  const ok = (clockedMinutes: number, starts: number, setup: number): ClockedCycle => ({
+    cycleMinutesPerPart: Math.round(((clockedMinutes - setup) * 100) / starts) / 100,
+    clockedMinutes,
+    starts,
+  });
+  const gap: ClockedCycle = { cycleMinutesPerPart: null, gap: "not-done" };
+  const routing = [
+    { machineId: "mill", setupMinutes: 60 },
+    { machineId: "lathe", setupMinutes: 30 },
+  ];
+  const job = (
+    lineId: string,
+    cycles: (ClockedCycle | null)[],
+    revision: string | null = "B",
+    operations = routing,
+  ): ClockedJob => ({ lineId, revision, operations, cycles });
+  const target = { revision: "B", operations: [{ machineId: "mill" }, { machineId: "lathe" }] };
+
+  it("pools run minutes over parts started, so the bigger job weighs more", () => {
+    // Job 1: mill 255 min for 25 parts, setup 60: 195 min of run. Job 2: 660 min for 100, setup
+    // 60: 600 min. Pooled: (195 + 600) / 125 = 6.36 min a part (a plain mean of 7.8 and 6.0
+    // would say 6.9). Lathe clocked on job 1 only: (100 - 30) / 25 = 2.8.
+    const a = averagedClockedCycles(target, [
+      job("j1", [ok(255, 25, 60), ok(100, 25, 30)]),
+      job("j2", [ok(660, 100, 60), gap]),
+    ]);
+    expect(a).toEqual([
+      { cycleMinutesPerPart: 6.36, jobs: 2, starts: 125 },
+      { cycleMinutesPerPart: 2.8, jobs: 1, starts: 25 },
+    ]);
+    expect(averagedJobs(a)).toBe(2);
+  });
+
+  it("pools only the same step on the same machine", () => {
+    // Job 2 ran Op 10 on the lathe: a different process, left out of Op 10.
+    const moved = [
+      { machineId: "lathe", setupMinutes: 60 },
+      { machineId: "lathe", setupMinutes: 30 },
+    ];
+    const a = averagedClockedCycles(target, [
+      job("j1", [ok(255, 25, 60), null]),
+      job("j2", [ok(660, 100, 60), null], "B", moved),
+    ]);
+    expect(a[0]).toEqual({ cycleMinutesPerPart: 7.8, jobs: 1, starts: 25 });
+    expect(a[1]).toBeNull();
+  });
+
+  it("leaves out another revision, keeps a blank one", () => {
+    // Rev A is a different drawing; a job with no revision may be the same part.
+    const a = averagedClockedCycles(target, [
+      job("j1", [ok(255, 25, 60), null], "A"),
+      job("j2", [ok(660, 100, 60), null], null),
+    ]);
+    expect(a[0]).toEqual({ cycleMinutesPerPart: 6, jobs: 1, starts: 100 });
+  });
+
+  it("takes the newest MAX_AVERAGED_JOBS jobs that have a clocked operation", () => {
+    // An unclocked job does not use up a place. Jobs 1-5 run 7 min a part (setup 60, 10 parts:
+    // 130 min); job 6 ran 20 and is the oldest, so it is left out.
+    const seven = ok(130, 10, 60);
+    const jobs = [
+      job("unclocked", [gap, gap]),
+      ...["j1", "j2", "j3", "j4", "j5"].map((id) => job(id, [seven, null])),
+      job("j6", [ok(260, 10, 60), null]),
+    ];
+    expect(averagedClockedCycles(target, jobs)[0]).toEqual({
+      cycleMinutesPerPart: 7,
+      jobs: 5,
+      starts: 50,
+    });
+  });
+
+  it("has nothing to offer when no job clocked the step", () => {
+    const a = averagedClockedCycles(target, [job("j1", [gap, null])]);
+    expect(a).toEqual([null, null]);
+    expect(averagedJobs(a)).toBe(0);
+    expect(clockedCount(a)).toBe(0);
+    // A copy with no figures changes nothing.
+    const inputs = { operations: [{ cycleMinutesPerPart: 8 }, { cycleMinutesPerPart: 3 }] };
+    expect(withClockedCycles(inputs, a)).toEqual(inputs);
   });
 });
