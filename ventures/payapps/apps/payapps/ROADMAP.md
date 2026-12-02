@@ -12,6 +12,32 @@ nothing to copy. No customers yet. Paid plans are dark
 
 ## Done (this MVP)
 
+- Florida's Contractor's Final Payment Affidavit drafted from the job (2026-12-02, Crew and up to print,
+  fl-final-payment-affidavit; closes "Florida's contractor's final payment affidavit (§ 713.06(3)(d))"
+  from the claim of lien entry's "Not done"). A Florida contractor (the company with the direct
+  contract with the owner, which is what a small GC or a sub working straight for an owner is) must
+  give the owner this sworn affidavit when final payment comes due, and at least 5 days before suing on
+  its lien; without it "The contractor shall have no lien or right of action against the owner". Under
+  "Notices served (Florida)", beside the claim of lien, "Draft the final payment affidavit" prints the
+  statute's form whole, word for word (`packages/lien-waivers/src/fl-final-affidavit.ts`, snapshot
+  `sources/fl-713-06-3d.txt`, fetched from the Florida Senate's 2026 Statutes): the company as
+  contractor, the job's owner (or the party billed when no owner is saved, and the panel says so),
+  what the sent pay apps leave unpaid plus the retainage held as the final payment, and one line per
+  vendor on the job's subcontracts and purchase orders (each once, case-insensitive). PayApps records
+  what is committed and invoiced to a vendor, not what has been paid, so no amount is guessed: each
+  line waits for the amount still due, a vendor paid in full is deleted, and "None" prints "None.".
+  Lines are read as a name then an amount ("Bay Drywall Inc. $1,200.00", "Sunbelt Supply - 340.50")
+  and printed as "Name: $amount"; a line without an amount is refused, naming it. The notes quote §
+  713.06(3)(d)1, 2 and 5 (each quote checked against the snapshot). Nothing is saved, so no privacy
+  change. Routes `GET .../notices/fl/final-affidavit`, `POST .../notices/fl/final-affidavit.pdf`
+  (`services/payapps/fl-final-affidavit.ts`). Tests: `packages/lien-waivers/test/fl-final-affidavit.test.ts`
+  (the whole form against the snapshot, every quote, the lienor list's parsing and refusals),
+  `test/worker/fl-final-affidavit.test.ts` (prefill with and without an owner and commitments, the
+  plan gate, the unfilled prefill refused, the PDF, None, field errors, tenant isolation); form fields
+  pinned in `test/fixtures/form-fields.json`. The marketing site and llms.txt say so. Not done: the
+  same affidavit for a progress payment (§ 713.06(3)(c)1, the statute's form is worded for the final
+  one); amounts from bills paid, once PayApps records payments to vendors; who among the vendors served
+  a Notice to Owner (PayApps logs the notices the company serves, not those it receives).
 - Florida's Claim of Lien drafted from the job (2026-12-01, Crew and up to print, fl-claim-of-lien;
   closes the claim-of-lien half of the Florida Notice to Owner entry's "Not done"). A Florida sub
   that is not paid records a claim of lien within 90 days of its last day (Fla. Stat. § 713.08(5)) and
@@ -42,7 +68,7 @@ nothing to copy. No customers yet. Paid plans are dark
   most specialty-trade establishments (44,445, bets.md), and the claim of lien is what the Notice to
   Owner protects. Not done: a record of the claim as recorded (day, book and page) with the 15-day
   service reminder on the cash page, the termination rule of § 713.08(5), Florida's contractor's
-  final payment affidavit (§ 713.06(3)(d)), and public jobs (§ 255.05 bond claims).
+  final payment affidavit (§ 713.06(3)(d), done 2026-12-02, fl-final-payment-affidavit), and public jobs (§ 255.05 bond claims).
 - The company's address on the proposal and the other documents sent to the GC (2026-12-01, every
   plan, company-address-estimate-pdfs; closes the second "Not done" of company-address-g702-sworn
   below). The address and phone saved under Company details reached the G702 and the change order

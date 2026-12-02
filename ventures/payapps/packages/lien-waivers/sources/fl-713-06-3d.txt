@@ -1,0 +1,34 @@
+# Fla. Stat. § 713.06(3)(d), the contractor's final payment affidavit, text as published by the Florida
+# Senate (2026 Florida Statutes).
+# Source: https://www.flsenate.gov/Laws/Statutes/2026/713.06 (paragraph (3)(d) only; § 713.06 last
+# amended ss. 2, 3, ch. 2003-177).
+# Fetched: 2026-12-02 (tags stripped, each paragraph and form line on its own line; a printed rule is
+# "____" and each caption the statute prints in place of a blank, e.g. "(name of affiant)", is kept as
+# printed; wording unchanged).
+# Public law. Used by test/fl-final-affidavit.test.ts to check the encoded affidavit and its notes.
+(d) When the final payment under a direct contract becomes due the contractor:
+1. The contractor shall give to the owner a final payment affidavit stating, if that be the fact, that all lienors under his or her direct contract who have timely served a notice to owner on the owner and the contractor have been paid in full or, if the fact be otherwise, showing the name of each such lienor who has not been paid in full and the amount due or to become due each for labor, services, or materials furnished. The affidavit must be in substantially the following form:
+CONTRACTOR’S FINAL PAYMENT AFFIDAVIT
+State of Florida
+County of ____
+Before me, the undersigned authority, personally appeared (name of affiant), who, after being first duly sworn, deposes and says of his or her personal knowledge the following:
+1. He or she is the (title of affiant), of (name of contractor’s business), which does business in the State of Florida, hereinafter referred to as the “Contractor.”
+2. Contractor, pursuant to a contract with (name of owner), hereinafter referred to as the “Owner,” has furnished or caused to be furnished labor, materials, and services for the construction of certain improvements to real property as more particularly set forth in said contract.
+3. This affidavit is executed by the Contractor in accordance with section 713.06 of the Florida Statutes for the purposes of obtaining final payment from the Owner in the amount of $____.
+4. All work to be performed under the contract has been fully completed, and all lienors under the direct contract have been paid in full, except the following listed lienors:
+NAME OF LIENOR____ AMOUNT DUE____
+Signed, sealed, and delivered this ____ day of ____, ____,
+By (name of affiant)
+(title of affiant)
+(name of contractor’s business)
+Sworn to and subscribed before me this ____ day of ____ by (name of affiant), who is personally known to me or produced ____ as identification, and did take an oath.
+(name of notary public)
+Notary Public
+My Commission Expires:
+(date of expiration of commission)
+The contractor shall have no lien or right of action against the owner for labor, services, or materials furnished under the direct contract while in default for not giving the owner the affidavit; however, the negligent inclusion or omission of any information in the affidavit which has not prejudiced the owner does not constitute a default that operates to defeat an otherwise valid lien. The contractor shall execute the affidavit and deliver it to the owner at least 5 days before instituting an action as a prerequisite to the institution of any action to enforce his or her lien under this chapter, even if the final payment has not become due because the contract is terminated for a reason other than completion and regardless of whether the contractor has any lienors working under him or her or not.
+2. If the contractor’s affidavit required in this subsection recites any outstanding bills for labor, services, or materials, the owner may, after giving the contractor at least 10 days’ written notice, pay such bills in full direct to the person or firm to which they are due, if the balance due on a direct contract at the time the affidavit is given is sufficient to pay them and lienors giving notice, and shall deduct the amounts so paid from the balance due the contractor. Lienors listed in said affidavit not giving notice, whose 45-day notice time has not expired, shall be paid in full or pro rata, as appropriate, from any balance then remaining due the contractor; but no lienor whose notice time has expired shall be paid by the owner or by any other person except the person with whom that lienor has a contract.
+3. If the balance due is not sufficient to pay in full all lienors listed in the affidavit and entitled to payment from the owner under this part and other lienors giving notice, the owner shall pay no money to anyone until such time as the contractor has furnished him or her with the difference; however, if the contractor fails to furnish the difference within 10 days from delivery of the affidavit or notice from the owner to the contractor to furnish the affidavit, the owner shall determine the amount due each lienor and shall disburse to them the amounts due from him or her on a direct contract in accordance with the procedure established by subsection (4).
+4. The owner shall have the right to rely on the contractor’s affidavit given under this paragraph in making the final payment, unless there are lienors giving notice who are not listed in the affidavit. If there are lienors giving notice who are not so listed, the owner may pay such lienors and any persons listed in the affidavit that are entitled to be paid by the owner under subparagraph 2. and shall thereupon be discharged of any further responsibility under the direct contract, except for any balance that may be due to the contractor.
+5. The owner shall retain the final payment due under the direct contract that shall not be disbursed until the contractor’s affidavit under subparagraph 1. has been furnished to the owner.
+6. When final payment has become due to the contractor and the owner fails to withhold as required by subparagraph 5., the property improved shall be subject to the full amount of all valid liens of which the owner has notice at the time the contractor furnishes his or her affidavit.(e)

@@ -11,6 +11,7 @@ import {
   dailyReportBackupSchema,
   delayBackupSchema,
   flClaimOfLienPdfSchema,
+  flFinalAffidavitPdfSchema,
   flFirstFurnishedSchema,
   flNoticeDeliveredSchema,
   flNoticeSendSchema,
@@ -98,6 +99,10 @@ import {
 import { loadDailyReportDocument } from "../../services/payapps/daily-reports";
 import { loadChangeOrderRequest } from "../../services/payapps/documents";
 import { flClaimOfLienDraft, renderFlClaimOfLien } from "../../services/payapps/fl-claim-of-lien";
+import {
+  flFinalAffidavitDraft,
+  renderFlFinalAffidavit,
+} from "../../services/payapps/fl-final-affidavit";
 import {
   addFlNoticeFile,
   deleteFlNoticeFile,
@@ -1145,6 +1150,32 @@ routes.post(
       headers: {
         "Content-Type": "application/pdf",
         "Content-Disposition": 'attachment; filename="florida-claim-of-lien.pdf"',
+        "Cache-Control": "no-store",
+      },
+    });
+  },
+);
+
+// Florida's contractor's final payment affidavit (§ 713.06(3)(d)1) drafted from the job (Crew and up
+// to print; nothing is saved).
+routes.get("/:projectId/notices/fl/final-affidavit", async (c) =>
+  c.json(await flFinalAffidavitDraft(c.var.ctx, c.var.tenant.orgId, c.req.param("projectId"))),
+);
+
+routes.post(
+  "/:projectId/notices/fl/final-affidavit.pdf",
+  validate("json", flFinalAffidavitPdfSchema),
+  async (c) => {
+    const { document, sample } = await renderFlFinalAffidavit(
+      c.var.ctx,
+      c.var.tenant.orgId,
+      c.req.param("projectId"),
+      c.req.valid("json"),
+    );
+    return new Response(noticePdf(document, { sample }).slice().buffer, {
+      headers: {
+        "Content-Type": "application/pdf",
+        "Content-Disposition": 'attachment; filename="florida-final-payment-affidavit.pdf"',
         "Cache-Control": "no-store",
       },
     });
