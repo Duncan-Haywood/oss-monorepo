@@ -95,7 +95,7 @@ BLOCKER = re.compile(
     r"|waiting (?:on|for) the owner|blocked (?:on|by)\b|needs the owner",
     re.I)
 
-ORDER = ["landed", "obsolete", "ready", "unknown merge", "orphan draft", "unfinished", "red", "conflicted", "no checks", "pending", "blocked"]
+ORDER = ["landed", "obsolete", "ready", "unknown merge", "orphan draft", "unfinished", "red", "conflicted", "no checks", "pending", "unread", "blocked"]
 WHAT = {
     "landed": ("its files are on main already (column: identical/total): read the few that "
                "differ, then close with that evidence; supersede_check.py is the full check "
@@ -114,6 +114,8 @@ WHAT = {
     "no checks": "CI never ran on this head: verify locally or push a merge of main",
     "unknown merge": "green and quiet, but GitHub had not computed mergeability after 4 reads: run again, or merge main in first",
     "pending": "checks still running on a quiet branch: look again later",
+    "unread": ("GitHub did not answer for this PR after retries (column: the error): run "
+               "again, or read it by hand with gh api pulls/<n> and commits/<sha>/check-runs"),
     "blocked": "left open on purpose: leave it",
 }
 
@@ -293,8 +295,23 @@ def stalled(prs: list[dict], files_of, detail_of, checks_of, head_time_of, rules
                 **({"on_main": f"{counts[0]}/{counts[1]}"} if counts else {}),
                 **({"gone": f"{gone[0]}/{gone[1]}"} if gone else {})}
 
+    def safe(item):
+        """One PR's failed read costs that PR, not the whole list: a single
+        timeout among ~500 reads aborted the run twice (2026-12-01/02). A
+        rate limit still aborts, since every later read fails the same way."""
+        try:
+            return one(item)
+        except Exception as e:
+            if getattr(e, "code", None) in (403, 429):
+                raise
+            pr = item[0]
+            return {"number": pr["number"], "title": pr.get("title", ""), "bucket": "unread",
+                    "draft": bool(pr.get("draft")), "created_at": pr.get("created_at", ""),
+                    "quiet_hours": None, "branch": pr["head"].get("ref", ""),
+                    "error": str(e)[:80]}
+
     with ThreadPoolExecutor(max_workers=16) as pool:
-        rows = [r for r in pool.map(one, unowned) if r]
+        rows = [r for r in pool.map(safe, unowned) if r]
     rows.sort(key=lambda r: (ORDER.index(r["bucket"]), r["created_at"], r["number"]))
     return rows
 
@@ -312,8 +329,10 @@ def render(rows: list[dict]) -> str:
                 "| PR | quiet | title |", "|---|---|---|"]
         for r in group:
             q = r["quiet_hours"]
-            quiet = f"{q:.0f} h" if q < 48 else f"{q / 24:.0f} d"
+            quiet = "?" if q is None else f"{q:.0f} h" if q < 48 else f"{q / 24:.0f} d"
             title = r['title'].replace('|', '/')
+            if bucket == "unread":
+                title += f" ({r['error'].replace('|', '/')})"
             if bucket == "landed":
                 title += f" ({r['on_main']} identical on main)"
             elif bucket == "obsolete":
