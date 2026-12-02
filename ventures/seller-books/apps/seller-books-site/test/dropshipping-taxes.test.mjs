@@ -124,11 +124,11 @@ describe("the dropshipping taxes page", () => {
       5: 188303,
       8: 52000,
       10: 10692,
-      "27a": 63355,
+      "27b": 63355,
       28: 126047,
       31: 62256,
     });
-    // Every cent paid to suppliers is cost of goods, shipping on line 27a, or came back as a refund.
+    // Every cent paid to suppliers is cost of goods, shipping on line 27b, or came back as a refund.
     assert.equal(y.partIII[42] + y.postage + y.supplierRefunds, y.paidSuppliers);
     assert.equal(y.partIII[41], 0);
     assert.equal(y.supplierTax, 103);

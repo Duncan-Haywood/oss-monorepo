@@ -1,5 +1,5 @@
 // eBay Seller Hub > Payments > Reports > "Transaction report" (CSV). One row = one ledger entry: Order,
-// Refund, Shipping label, Other fee, Claim, Payout, Charge, Adjustment, Hold... Fees are itemised per order
+// Refund, Shipping label, Other fee, Claim, Payment dispute, Payout, Charge, Adjustment, Hold... Fees are itemised per order
 // row. The file starts with a few preamble lines and columns are customisable, so headers are matched by
 // name (docs/IMPORTERS.md#ebay).
 import {
@@ -111,7 +111,32 @@ export function parseEbayTransactionReport(text: string): ImportParseResult {
         });
         continue;
       }
-      if (type === "refund" || type === "claim") {
+      // eBay's reconciliation page (help id 4847, read 2026-12-02) defines Claim as "Charges or credits related to
+      // eBay Money Back Guarantee (eMBG) refunds" and Payment dispute as "When a buyer requests their money back
+      // by reporting an issue with their order to their bank". So either row can carry money *to* the seller
+      // (eBay covering a claim, a dispute decided for the seller). That is not a second refund to the buyer:
+      // it reverses one, booked as a negative return as the Shopify importer books a won chargeback.
+      const buyerMoneyBack = type === "refund" || type === "claim" || type === "payment dispute";
+      if (buyerMoneyBack && type !== "refund" && net != null && net > 0) {
+        out.sales.push({
+          kind: "refund",
+          externalId: `${ext}:refund`,
+          orderId,
+          date,
+          title: `${row.get("type")} credited to you${description ? `: ${description}` : ""}`,
+          sku: row.get("customLabel") || null,
+          quantity: 1,
+          itemCents: 0,
+          shippingChargedCents: 0,
+          salesTaxCents: 0,
+          refundCents: -net,
+          shippingLabelCents: 0,
+          netCents: net,
+          fees: [],
+        });
+        continue;
+      }
+      if (buyerMoneyBack) {
         // Money back to the buyer; eBay credits part of the fees back on the same row.
         const fees: ParsedFee[] = [];
         pushFee(fees, "final_value", row.get("fvfVariable"), col("fvfVariable"), -1);
