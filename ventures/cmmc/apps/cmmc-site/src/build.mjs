@@ -57,6 +57,7 @@ import {
 } from "./site.mjs";
 import { buildSspDocx, SSP_FILE } from "./ssp-template.mjs";
 import { buildSupplierListWorkbook, SUPPLIER_LIST_FILE } from "./supplier-list.mjs";
+import { buildTrainingMatrixWorkbook, TRAINING_MATRIX_FILE } from "./training-matrix.mjs";
 import { buildTrainingRecordsWorkbook, TRAINING_FILE } from "./training-records.mjs";
 import { buildVisitorLogWorkbook, VISITOR_LOG_FILE } from "./visitor-log.mjs";
 
@@ -430,6 +431,7 @@ export function build({
   files[COUNTERFEIT_FILE] = buildCounterfeitWorkbook();
   files[MR_FILE] = buildManagementReviewWorkbook();
   files[QO_FILE] = buildQualityObjectivesWorkbook();
+  files[TRAINING_MATRIX_FILE] = buildTrainingMatrixWorkbook();
   files[DOC_LIST_FILE] = buildDocumentListWorkbook();
   files[SUPPLIER_LIST_FILE] = buildSupplierListWorkbook();
   files[VISITOR_LOG_FILE] = buildVisitorLogWorkbook();
