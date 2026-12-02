@@ -51,6 +51,23 @@ describe("inForce", () => {
 });
 
 describe("checkRequirements", () => {
+  it("an umbrella recorded at $0 makes up nothing", () => {
+    const umbrella = cert({
+      id: "ins_umb",
+      kind: "umbrella",
+      eachOccurrenceCents: 0,
+      aggregateCents: null,
+    });
+    const [r] = checkRequirements(
+      [req({ umbrellaCounts: true })],
+      [cert({ eachOccurrenceCents: M - 1 }), umbrella],
+      "2026-06-01",
+    );
+    expect(r?.met).toBe(false);
+    expect(r?.usedUmbrella).toBe(false);
+    expect(r?.gaps[0]?.message).toContain("plus the umbrella's $0 is");
+  });
+
   it("meets a requirement the certificate covers", () => {
     const [r] = checkRequirements([req()], [cert()], "2026-06-01");
     expect(r).toMatchObject({ met: true, certificateId: "ins_gl", gaps: [], usedUmbrella: false });

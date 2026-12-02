@@ -53,6 +53,8 @@ describe("followUpKind", () => {
   it("asks about the balance whenever something was received", () => {
     expect(followUpKind(job(), app({ receivedCents: 100, daysPastDue: 0 }))).toBe("balance");
     expect(needsFollowUp(job(), app({ receivedCents: 100, daysPastDue: 0 }))).toBe(true);
+    // One cent received is still a short payment, not an unpaid application.
+    expect(followUpKind(job(), app({ receivedCents: 1, daysPastDue: 0 }))).toBe("balance");
   });
   it("without pay terms, uses the report's 30-days-old rule", () => {
     const noTerms = job({ payTermsDays: null });
@@ -115,6 +117,12 @@ describe("followUpEmail", () => {
     );
     expect(e.body).toContain("The application was for $42,750.00, which leaves $1,250.00 unpaid.");
     expect(e.body).toContain("what the balance is held for");
+  });
+
+  it("before the due date, states the due date the pay terms give", () => {
+    const e = followUpEmail(job(), app({ dueOn: "2026-10-25", daysPastDue: 0, ageDays: 10 }), from);
+    expect(e.kind).toBe("status");
+    expect(e.body).toContain("By our subcontract's pay terms (30 days) it is due on 2026-10-25.");
   });
 
   it("before the due date, checks it is in for processing; no job number and no terms", () => {
@@ -265,6 +273,15 @@ describe("late-payment interest in the drafts", () => {
     const first = followUpEmail(j, app({ interestCents: 2_000 }), from);
     expect(first.kind).toBe("reminder");
     expect(first.body).not.toContain("interest");
+  });
+
+  it("states even one cent of accrued interest", () => {
+    const e = followUpEmail(
+      job({ lateInterest: tx }),
+      app({ ageDays: 85, daysPastDue: 55, interestCents: 1 }),
+      from,
+    );
+    expect(e.body).toContain("$0.01 has accrued on this application so far");
   });
 
   it("no rate, nothing accrued or not past due: no interest line", () => {
