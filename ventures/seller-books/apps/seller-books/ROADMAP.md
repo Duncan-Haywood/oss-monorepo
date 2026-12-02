@@ -590,6 +590,20 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   `/home-office-and-equipment` has a worked Form 8829 example run through the app's function
   (`test/home-office-8829.test.mjs`). Tests: `test/unit/form-8829.test.ts`, `test/worker/home-office-8829.test.ts`.
 
+- Consignment taxes page (2026-12-01, consignment-taxes): the site's `/consignment-taxes` is the front door for
+  the "consignment shop taxes" and "is consignment income taxable" searches, a seller the site had no page for
+  (`grep -i consign` found nothing in either app). It says the sale price is line 1 and the shop's split line 10
+  (the antique mall page's rule, without the booth), that a piece on the shop's rail on December 31 is still
+  closing inventory (Publication 538's possession sentence, as quoted on the book flipping page), and that a piece
+  the shop donates at the end of the period leaves stock with no charitable deduction when bought the same year
+  (Publication 526, as quoted on the unsold-inventory page). An invented 2026 of six pieces at a shop keeping 40%
+  (three sold, one picked up and sold on eBay, one donated, two on the rail) runs through the app's own
+  `buildScheduleC` and `listDonations` (`../seller-books-site/test/consignment-taxes.test.mjs`). Linked from the
+  antique mall page, every footer, llms.txt and the sitemap. No new outside source: irs.gov was refused by the
+  proxy this session. Not done: the consignee side (a seller taking other people's things on consignment) is named
+  and sent to a preparer, with no rule stated, until an IRS source on reporting the owner's share can be read; the
+  app has no "at a consignment shop" location on an item, so the year-end count sheet does not separate them.
+
 ## Next
 
 - Form 8829, part 2b: additions and improvements to the home after business use began (their own depreciation

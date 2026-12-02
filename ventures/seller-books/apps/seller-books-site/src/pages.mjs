@@ -5326,7 +5326,7 @@ function antiqueMallBoothTaxes() {
   <h1>${esc(title)}</h1>
   <p class="lead">In an antique mall or a vintage marketplace, the buyer pays the mall, not you. The mall rings up the sale at its register, keeps a commission and often a card fee, takes your booth rent out of what it owes you, and may keep the sales tax to file itself. Once a month you get a dealer statement and a check. The check is not your income and it is not your profit. Here is where each part goes, and one invented month of a dealer statement worked to Schedule C lines.</p>
   <h2>Is it taxable?</h2>
-  <p>What you sold decides it. Your own things sold for less than you paid are not income, whoever rings them up (<a href="${href("/personal-items-or-business")}">personal items or a business</a>). Pieces you bought to resell, at estate sales, auctions or thrift stores, are business or hobby income, and the booth is where most dealers find out they are running a business: rent every month, a commission on every sale, stock on the shelves on December 31.</p>
+  <p>What you sold decides it. Your own things sold for less than you paid are not income, whoever rings them up (<a href="${href("/personal-items-or-business")}">personal items or a business</a>). Pieces you bought to resell, at estate sales, auctions or thrift stores, are business or hobby income, and the booth is where most dealers find out they are running a business: rent every month, a commission on every sale, stock on the shelves on December 31. Leaving pieces with a consignment shop instead, with no booth? The split and the pieces still on its rail at year end are on <a href="${href("/consignment-taxes")}">consignment taxes</a>.</p>
   <h2>The four numbers on a dealer statement</h2>
   <ul>
     <li><strong>The sold price</strong> is your gross receipts (line 1), at the price the buyer paid, so after any dealer discount the mall gave with your say-so. A tag of ${cents(9500)} sold at ${cents(8550)} is ${cents(8550)} of income.</li>
@@ -11697,6 +11697,323 @@ ${NOT_TAX_ADVICE}`;
   };
 }
 
+// /consignment-taxes: the searches consignors make ("consignment shop taxes", "do I pay taxes on consignment
+// sales", "is consignment income taxable", "consignment split tax deduction"). What sets consignment apart
+// from a booth or a marketplace: the pieces sit in someone else's shop for weeks, still yours, and leave in
+// one of four ways at the end of the consignment period (sold, picked up, donated by the shop under the
+// agreement, or still on the floor on December 31). No new outside source: the possession rule is Publication
+// 538 as quoted on the book flipping page (BOOK_CHECKED_ON), the donated-stock rule Publication 526 as quoted
+// on the unsold-inventory page, the 1099-K line as the PayPal page quotes it, and the line for the shop's
+// split is the one the antique mall page already uses. The shop, its 40% share and every amount are invented.
+// What the IRS says about someone who sells other people's things on consignment was not reachable from this
+// session (irs.gov refused), so that side is named and sent to a preparer, with nothing stated as a rule.
+// test/consignment-taxes.test.mjs runs the year through the app's own buildScheduleC and listDonations.
+export const CONSIGN_YEAR = 2026;
+/** The invented shop's terms: its share of each sale and the consignment period. */
+export const CONSIGN_TERMS = { shopPct: 40, periodDays: 90 };
+/** One invented consignor's 2026: six pieces bought to resell, all placed at one shop. */
+export const CONSIGN_EXAMPLE = {
+  items: [
+    {
+      id: "coat",
+      title: "Wool overcoat",
+      bought: "2026-01-24",
+      costCents: 1800,
+      placed: "2026-02-10",
+      sold: { date: "2026-03-05", cents: 9000, at: "shop" },
+    },
+    {
+      id: "bag",
+      title: "Leather handbag",
+      bought: "2026-01-24",
+      costCents: 2500,
+      placed: "2026-02-10",
+      tagCents: 15000,
+      sold: { date: "2026-04-18", cents: 12000, at: "shop" },
+    },
+    {
+      id: "scarves",
+      title: "Silk scarves (three)",
+      bought: "2026-01-31",
+      costCents: 600,
+      placed: "2026-02-10",
+      donated: { date: "2026-05-11", valueCents: 1500 },
+    },
+    {
+      id: "sweater",
+      title: "Cashmere sweater",
+      bought: "2026-01-31",
+      costCents: 900,
+      placed: "2026-02-10",
+      pickedUp: "2026-05-11",
+      sold: { date: "2026-06-02", cents: 5500, at: "eBay", feeCents: 730, labelCents: 550 },
+    },
+    {
+      id: "dress",
+      title: "Vintage evening dress",
+      bought: "2026-10-17",
+      costCents: 4000,
+      placed: "2026-11-14",
+    },
+    {
+      id: "jacket",
+      title: "Denim jacket",
+      bought: "2026-11-21",
+      costCents: 1200,
+      placed: "2026-12-05",
+    },
+  ],
+};
+
+/** The shop's share of a sale at the shop, at the invented split, to the cent. */
+export const shopShare = (cents, pct = CONSIGN_TERMS.shopPct) => Math.round((cents * pct) / 100);
+
+/** The year's Schedule C lines and Part III, worked here; the test checks them against the app's worksheet. */
+export function consignYear(ex = CONSIGN_EXAMPLE) {
+  const items = ex.items.map((i) => {
+    const s = i.sold;
+    const feeCents = s ? (s.at === "shop" ? shopShare(s.cents) : s.feeCents) : 0;
+    return {
+      ...i,
+      feeCents,
+      payoutCents: s && s.at === "shop" ? s.cents - feeCents : null,
+      onHand: !s && !i.donated,
+    };
+  });
+  const sum = (list, f) => list.reduce((a, i) => a + f(i), 0);
+  const sold = items.filter((i) => i.sold);
+  const atShop = sold.filter((i) => i.sold.at === "shop");
+  const purchasesCents = sum(items, (i) => i.costCents);
+  const closingCents = sum(
+    items.filter((i) => i.onHand),
+    (i) => i.costCents,
+  );
+  const line42 = purchasesCents - closingCents;
+  const line1 = sum(sold, (i) => i.sold.cents);
+  const line10 = sum(sold, (i) => i.feeCents);
+  const postage = sum(sold, (i) => i.sold.labelCents ?? 0);
+  const line5 = line1 - line42;
+  const line28 = line10 + postage;
+  return {
+    items,
+    purchasesCents,
+    shopSalesCents: sum(atShop, (i) => i.sold.cents),
+    shopShareCents: sum(atShop, (i) => i.feeCents),
+    payoutsCents: sum(atShop, (i) => i.payoutCents),
+    donatedCostCents: sum(
+      items.filter((i) => i.donated),
+      (i) => i.costCents,
+    ),
+    lines: {
+      1: line1,
+      4: line42,
+      5: line5,
+      10: line10,
+      "27b": postage,
+      28: line28,
+      31: line5 - line28,
+    },
+    partIII: { 35: 0, 36: purchasesCents, 40: purchasesCents, 41: closingCents, 42: line42 },
+  };
+}
+
+function consignmentTaxes() {
+  const path = "/consignment-taxes";
+  const title = "Consignment taxes: the shop split and unsold pieces";
+  const description =
+    "Is consignment income taxable? The shop's split on Schedule C, pieces still at the shop on Dec 31, ones it donates, and a consignor's year worked through.";
+  const y = consignYear();
+  const T = CONSIGN_TERMS;
+  const item = (id) => y.items.find((i) => i.id === id);
+  const bag = item("bag");
+  const scarves = item("scarves");
+  const sweater = item("sweater");
+  const onHand = y.items.filter((i) => i.onHand);
+  const L = y.lines;
+  const P = y.partIII;
+  const fate = (i) =>
+    i.sold
+      ? i.sold.at === "shop"
+        ? `sold at the shop ${rateDate(i.sold.date)} for ${dollars(i.sold.cents)}; shop's ${T.shopPct}% ${dollars(i.feeCents)}, paid to you ${dollars(i.payoutCents)}`
+        : `picked up ${rateDate(i.pickedUp)}, sold on ${i.sold.at} ${rateDate(i.sold.date)} for ${dollars(i.sold.cents)}`
+      : i.donated
+        ? `period over, donated by the shop ${rateDate(i.donated.date)}`
+        : "still at the shop on Dec 31";
+  const itemRows = y.items
+    .map(
+      (i) =>
+        `        <tr><th scope="row">${esc(i.title)}<br><span class="muted">placed ${esc(rateDate(i.placed))}</span></th><td>${dollars(i.costCents)}</td><td>${esc(fate(i))}</td></tr>`,
+    )
+    .join("\n");
+  const rows = (list) =>
+    list
+      .map(
+        ([n, label, c]) =>
+          `        <tr><th scope="row">${n}</th><td>${esc(label)}</td><td>${dollars(c)}</td></tr>`,
+      )
+      .join("\n");
+  const lineRows = rows([
+    ["1", "Gross receipts (three sales at their full price)", L[1]],
+    ["4", "Cost of goods sold (line 42)", L[4]],
+    ["5", "Gross profit", L[5]],
+    [
+      "10",
+      `Commissions and fees (the shop's ${dollars(y.shopShareCents)}, eBay's ${dollars(sweater.feeCents)})`,
+      L[10],
+    ],
+    ["27b", "Other expenses: the eBay shipping label", L["27b"]],
+    ["28", "Total expenses", L[28]],
+    ["31", "Net profit", L[31]],
+  ]);
+  const partRows = rows([
+    ["35", "Inventory at the start of the year", P[35]],
+    ["36", "Purchases (all six pieces)", P[36]],
+    [
+      "41",
+      `Inventory at the end of the year (the ${onHand.length} pieces still at the shop)`,
+      P[41],
+    ],
+    ["42", "Cost of goods sold (three sold, one donated by the shop)", P[42]],
+  ]);
+  const faqs = [
+    {
+      q: "Do I pay taxes on consignment sales?",
+      a: "It depends on what you consigned. Your own clothes, furniture or things you no longer want, sold for less than you paid, are personal items sold at a loss: not income, and the loss is not deductible. Things you bought in order to resell, and then placed with a shop, are a business (or a hobby), and the profit is taxable whether or not any tax form arrives.",
+    },
+    {
+      q: "Is my income the consignment check or the sale price?",
+      a: `The sale price. The check is what is left after the shop took its share, and the shop's share is a cost of selling, on line 10. In the example the shop sold ${dollars(y.shopSalesCents)} of pieces and paid out ${dollars(y.payoutsCents)}; line 1 carries the ${dollars(y.shopSalesCents)} and line 10 the ${dollars(y.shopShareCents)}. Profit comes out the same, but only the full figures match what the shop's statement and any form it sends would show.`,
+    },
+    {
+      q: "Are pieces sitting at the consignment shop on December 31 still my inventory?",
+      a: `Yes, if you bought them to resell. Publication 538's list of what to include in inventory starts with “${PUB_538_POSSESSION_QUOTE}” A consigned piece is still yours until a buyer pays for it, so its cost goes on line 41 even though it is on someone else's rail. Here that is ${dollars(P[41])} for ${onHand.length} pieces. Ask the shop for a list of what of yours is on its floor on December 31.`,
+    },
+    {
+      q: "The shop donated my unsold pieces. Can I deduct them?",
+      a: `They have left your stock, so they are not on line 41 and their cost stays in cost of goods sold (line 42). Bought and given away in the same year, there is no charitable deduction as well: Publication 526, “${PUB_526_SAME_YEAR_QUOTE}” From opening inventory, the unsold inventory page has Publication 526's rule. Whether a donation the shop made under your agreement counts as yours is a question for your preparer; the receipt, if any, is usually in the shop's name.`,
+    },
+    {
+      q: "I sell other people's things on consignment. How is that taxed?",
+      a: "That is the other side of the counter: the buyer pays you, and part of the money belongs to the owner. Once you pass the federal line, a marketplace or payment app reports the whole sale to you on Form 1099-K, owner's share and all. Keep each consignment agreement and a record of every payout to an owner. How to report the owner's share is a question to settle with a preparer before the year starts; this page does not answer it.",
+    },
+  ];
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">Consigning means leaving pieces with a shop (or sending them to a consignment site) that sells them for you, keeps a share of each sale and pays you the rest. The pieces sit in the shop for weeks, still yours, and at the end of the consignment period each one has sold, come back to you, or been donated by the shop. That raises three tax questions a marketplace sale does not: what the income is, where the shop's split goes, and what is still yours on December 31. This page answers them and works one invented consignor's year to Schedule C.</p>
+  <h2>Is consignment income taxable?</h2>
+  <p>What you consigned decides it, not how it was sold. Clearing out your own closet through a consignment shop is selling personal items, usually for less than you paid: not income, and the loss is not deductible (<a href="${href("/personal-items-or-business")}">personal items, a hobby or a business</a>). Buying pieces at thrift stores and estate sales in order to consign them is a business, and its profit is taxable with or without a form. Doing both? Keep them apart from the first piece.</p>
+  <h2>The shop's split</h2>
+  <ul>
+    <li><strong>The sale price</strong> is your gross receipts, Schedule C line 1, after any markdown the shop took with your agreement. A handbag tagged ${dollars(bag.tagCents)} that sold at ${dollars(bag.sold.cents)} is ${dollars(bag.sold.cents)} of income.</li>
+    <li><strong>The shop's share</strong> is a commission, line 10, commissions and fees. It is not taken off line 1 first. Any monthly or yearly consignor fee the shop charges goes there too.</li>
+    <li><strong>The check</strong> is neither your income nor your profit: it is the sale less the shop's share. Reporting only checks hides a cost inside a smaller income figure, and no statement or form would match it.</li>
+    <li><strong>Sales tax</strong> the shop collects at its register is the shop's to file under its own permit, and none of it is your income. <a href="${href("/reseller-sales-tax")}">Sales tax for resellers</a> has the rest.</li>
+  </ul>
+  <p>The same four numbers, with booth rent added, are on <a href="${href("/antique-mall-booth-taxes")}">antique mall booth taxes</a>, which works a dealer statement row by row.</p>
+  <h2>Pieces still at the shop on December 31</h2>
+  <p>A consigned piece is not sold until a buyer pays for it, so on December 31 it is still your stock, counted at what you paid on line 41, wherever it hangs. <a href="${IRS_PUB_538}">Publication 538</a> lists what to include in inventory, starting with &ldquo;${esc(PUB_538_POSSESSION_QUOTE)}&rdquo; (read ${esc(BOOK_CHECKED_ON)}; the same rule covers books at an Amazon warehouse on <a href="${href("/book-flipping-taxes")}">book flipping taxes</a>). Ask the shop for a list of your items on its floor at year end, and count them with the rest: <a href="${href("/year-end-inventory-count")}">year-end inventory count</a>.</p>
+  <h2>When the consignment period ends</h2>
+  <ul>
+    <li><strong>Picked up:</strong> it is back on your shelf, still stock at its original cost. Sell it elsewhere and it is an ordinary sale with that cost.</li>
+    <li><strong>Donated or kept by the shop</strong> under the agreement: it has left your stock, so it is not on line 41 and its cost stays in cost of goods sold. A piece bought this year carries no charitable deduction as well: <a href="${IRS_PUB_526}">Publication 526</a>, &ldquo;${esc(PUB_526_SAME_YEAR_QUOTE)}&rdquo; Older stock has its own rule on <a href="${href("/unsold-inventory")}">unsold inventory</a>.</li>
+    <li><strong>Still there:</strong> line 41, as above.</li>
+  </ul>
+  <h2>One consignor's year</h2>
+  <div class="worked">
+    <p class="muted">An invented 2026: six pieces bought to resell and placed at one invented shop that keeps ${T.shopPct}% of each sale, runs a ${T.periodDays}-day consignment period and donates what is not picked up. The split, the eBay fee and every price are invented, not any shop's or site's terms.</p>
+    <div class="table-scroll"><table>
+      <caption>The six pieces</caption>
+      <thead><tr><th scope="col">Piece</th><th scope="col">Cost</th><th scope="col">This year</th></tr></thead>
+      <tbody>
+${itemRows}
+      </tbody>
+    </table></div>
+    <div class="table-scroll"><table>
+      <caption>Schedule C Part III</caption>
+      <thead><tr><th scope="col">Line</th><th scope="col">What</th><th scope="col">Amount</th></tr></thead>
+      <tbody>
+${partRows}
+      </tbody>
+    </table></div>
+    <div class="table-scroll"><table>
+      <caption>Schedule C, the lines this year uses</caption>
+      <thead><tr><th scope="col">Line</th><th scope="col">What</th><th scope="col">Amount</th></tr></thead>
+      <tbody>
+${lineRows}
+      </tbody>
+    </table></div>
+  </div>
+  <p>The shop's checks add up to ${dollars(y.payoutsCents)}, against ${dollars(y.shopSalesCents)} of sales at the shop: the ${dollars(y.shopShareCents)} difference is the shop's share on line 10. The ${dollars(P[41])} of the dress and the jacket, still on the shop's rail, carries into 2027 on line 41 and comes off as they sell. The scarves' ${dollars(scarves.costCents)} is in line 42 with the pieces that sold, and nowhere else. The sweater came home and sold on eBay at its original ${dollars(sweater.costCents)} cost.</p>
+  <h2>If you take consignments from others</h2>
+  <p>Selling other people's things for a cut (a consignment store, or an eBay drop-off service) is the other side: buyers pay you, and part of each sale is the owner's. A marketplace or payment app reports the full sale on <a href="${href("/1099-k")}">Form 1099-K</a> once you pass the federal line: &ldquo;${esc(IRS_1099K_THRESHOLD_QUOTE)}&rdquo; (<a href="${IRS_1099K}">IRS</a>). Keep each owner's agreement and every payout. How to report the owner's share is a question to settle with a preparer before the year starts; this page does not answer it.</p>
+  <h2>Keeping the books in ${esc(SITE_NAME)}</h2>
+  <p>Add each piece to the Inventory page with what you paid, the day you bought it. It stays in stock while it is at the shop, so a year-end count includes it. Ask the shop for its statement as a spreadsheet or CSV and import it as &ldquo;Another marketplace&rdquo;: you confirm which column is the sale price and which is the shop's share, filed as a commission on line 10, then link each sale to its piece. A piece the shop donated is written off as donated, with what it was worth that day; the worksheet lists it with Publication 526's limit, here $0.00 because it was bought this year. The worksheet above is the app's own arithmetic: <code>test/consignment-taxes.test.mjs</code> runs this year through it.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  <p class="muted">The rules quoted are from the IRS pages linked here, as quoted and dated on this site's book flipping, unsold inventory and PayPal pages; the year above is invented.</p>
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "consign" })}</div>`;
+  const text = `# ${title}
+
+Consigning: a shop sells your pieces, keeps a share and pays you the rest. Three questions a marketplace sale does not raise: what the income is, where the shop's split goes, what is still yours on December 31.
+
+## Is it taxable?
+
+Your own things sold for less than you paid: personal, not income. Pieces bought to resell and consigned: a business, taxable with or without a form.
+
+## The shop's split
+
+- Sale price: gross receipts, line 1 (after any agreed markdown).
+- The shop's share and any consignor fee: line 10, commissions and fees.
+- The check is neither income nor profit.
+- Sales tax the shop collects is the shop's to file.
+
+## Pieces at the shop on December 31
+
+Still your stock, on line 41 at cost. Publication 538 (${IRS_PUB_538}, read ${BOOK_CHECKED_ON}): "${PUB_538_POSSESSION_QUOTE}"
+
+## When the period ends
+
+Picked up: still stock. Donated by the shop: out of stock, cost stays in cost of goods sold; bought this year, no charitable deduction (Publication 526, ${IRS_PUB_526}: "${PUB_526_SAME_YEAR_QUOTE}").
+
+## One invented year (2026), a shop keeping ${T.shopPct}%
+
+${mdList(y.items.map((i) => `${i.title}: cost ${dollars(i.costCents)}, ${fate(i)}.`))}
+
+Part III: line 36 ${dollars(P[36])}, line 41 ${dollars(P[41])}, line 42 ${dollars(P[42])}. Schedule C: line 1 ${dollars(L[1])}, line 5 ${dollars(L[5])}, line 10 ${dollars(L[10])}, line 27b ${dollars(L["27b"])}, line 28 ${dollars(L[28])}, line 31 ${dollars(L[31])}. Shop checks ${dollars(y.payoutsCents)}.
+
+## Taking consignments from others
+
+Buyers pay you; part is the owner's. A 1099-K reports the full sale. Keep agreements and payouts; settle the reporting with a preparer.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "Consignment taxes", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
 // /reseller-fees-compared: the search a reseller makes before choosing where to list ("ebay vs poshmark
 // fees", "which reselling app has the lowest fees"). No new outside source: every rate here is one this site
 // already quotes on a platform's own tax page, with the date it was read there (FEE_SOURCES names the page and
@@ -15816,6 +16133,7 @@ export function allPages() {
     thriftFlippingTaxes(),
     estateSaleFlippingTaxes(),
     bookFlippingTaxes(),
+    consignmentTaxes(),
     furnitureFlippingTaxes(),
     retailArbitrageTaxes(),
     sneakerResellingTaxes(),
