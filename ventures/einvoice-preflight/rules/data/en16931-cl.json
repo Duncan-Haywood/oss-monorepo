@@ -784,5 +784,137 @@
   },
   "ubl": "<cac:AccountingCustomerParty>\n  <cac:Party>\n    <cbc:EndpointID schemeID=\"0204\">04011000-12345-34</cbc:EndpointID>\n  </cac:Party>\n</cac:AccountingCustomerParty>",
   "cii": "<ram:BuyerTradeParty>\n  <ram:Name>Example Buyer GmbH</ram:Name>\n  <ram:URIUniversalCommunication>\n    <ram:URIID schemeID=\"0204\">04011000-12345-34</ram:URIID>\n  </ram:URIUniversalCommunication>\n</ram:BuyerTradeParty>"
+ },
+ {
+  "id": "BR-CL-19",
+  "source": "en16931",
+  "terms": [
+   "BT-98",
+   "BT-140"
+  ],
+  "en": {
+   "title": "Allowance reason code is not a UNCL 5189 code",
+   "meaning": "An allowance's reason code (BT-98 on the whole invoice, BT-140 on a line) must come from the UNCL 5189 list as EN 16931 uses it: 41, 42, 60, 62 to 68, 70, 71, 88, 95, 100 and 102 to 105. 95 is a plain discount, 64 a special agreement, 100 a special rebate, 105 a yearly turnover rebate. Words, leading zeros and charge codes are refused. The rule also reads allowances on an item's price in UBL.",
+   "causes": [
+    "A charge reason code such as FC (freight) was put on an allowance: the charge indicator says false, so the code is read against the allowance list.",
+    "The reason was written into the code field as a word (\"Discount\", \"Skonto\", \"Rabatt\") instead of the reason text.",
+    "The software's own discount number was exported unchanged, or with a leading zero (095)."
+   ],
+   "fix": [
+    "Put a UNCL 5189 code in cbc:AllowanceChargeReasonCode (UBL) or ram:ReasonCode (CII), for example 95 for a discount.",
+    "Put the words in the reason text instead: cbc:AllowanceChargeReason (UBL) or ram:Reason (CII). The text alone is enough; the code is optional when the text is there.",
+    "If the amount is really added to the invoice (freight, packing), it is a charge: set the charge indicator to true and use a charge code (BR-CL-20)."
+   ]
+  },
+  "de": {
+   "title": "Grundcode eines Nachlasses ist kein UNCL-5189-Code",
+   "meaning": "Der Grundcode eines Nachlasses (BT-98 für die ganze Rechnung, BT-140 für eine Position) muss aus der Liste UNCL 5189 stammen, wie die EN 16931 sie verwendet: 41, 42, 60, 62 bis 68, 70, 71, 88, 95, 100 und 102 bis 105. 95 ist ein einfacher Rabatt, 64 eine Sondervereinbarung, 100 ein Sonderrabatt, 105 ein Jahresumsatzbonus. Wörter, führende Nullen und Zuschlagscodes werden abgelehnt. In UBL prüft die Regel auch Nachlässe auf den Preis eines Artikels.",
+   "causes": [
+    "Ein Zuschlagscode wie FC (Fracht) wurde auf einen Nachlass gesetzt: Der Indikator sagt false, also wird der Code gegen die Nachlassliste geprüft.",
+    "Der Grund wurde als Wort („Rabatt“, „Skonto“, „Discount“) in das Codefeld geschrieben statt in den Grundtext.",
+    "Die eigene Rabattnummer der Software wurde unverändert exportiert oder mit führender Null (095)."
+   ],
+   "fix": [
+    "Tragen Sie einen UNCL-5189-Code in cbc:AllowanceChargeReasonCode (UBL) oder ram:ReasonCode (CII) ein, zum Beispiel 95 für einen Rabatt.",
+    "Schreiben Sie die Worte stattdessen in den Grundtext: cbc:AllowanceChargeReason (UBL) oder ram:Reason (CII). Der Text allein genügt; der Code ist freiwillig, wenn der Text da ist.",
+    "Wird der Betrag tatsächlich auf die Rechnung aufgeschlagen (Fracht, Verpackung), ist es ein Zuschlag: Setzen Sie den Indikator auf true und verwenden Sie einen Zuschlagscode (BR-CL-20)."
+   ]
+  },
+  "fr": {
+   "title": "Code motif de remise non conforme à l'UNCL 5189",
+   "meaning": "Le code motif d'une remise (BT-98 pour toute la facture, BT-140 pour une ligne) doit provenir de la liste UNCL 5189 telle que l'EN 16931 l'utilise : 41, 42, 60, 62 à 68, 70, 71, 88, 95, 100 et 102 à 105. 95 est une remise simple, 64 un accord spécial, 100 un rabais spécial, 105 une ristourne sur chiffre d'affaires annuel. Les mots, les zéros initiaux et les codes de frais sont refusés. En UBL, la règle lit aussi les remises sur le prix d'un article.",
+   "causes": [
+    "Un code de frais comme FC (transport) a été mis sur une remise : l'indicateur vaut false, donc le code est contrôlé contre la liste des remises.",
+    "Le motif a été écrit en toutes lettres (« Remise », « Escompte », « Discount ») dans le champ code au lieu du texte du motif.",
+    "Le numéro de remise propre au logiciel a été exporté tel quel, ou avec un zéro initial (095)."
+   ],
+   "fix": [
+    "Saisissez un code UNCL 5189 dans cbc:AllowanceChargeReasonCode (UBL) ou ram:ReasonCode (CII), par exemple 95 pour une remise.",
+    "Mettez plutôt les mots dans le texte du motif : cbc:AllowanceChargeReason (UBL) ou ram:Reason (CII). Le texte seul suffit ; le code est facultatif quand le texte est présent.",
+    "Si le montant s'ajoute réellement à la facture (transport, emballage), c'est un frais : passez l'indicateur à true et utilisez un code de frais (BR-CL-20)."
+   ]
+  },
+  "nl": {
+   "title": "Redencode van een korting is geen UNCL 5189-code",
+   "meaning": "De redencode van een korting (BT-98 voor de hele factuur, BT-140 voor een regel) moet uit de lijst UNCL 5189 komen zoals EN 16931 die gebruikt: 41, 42, 60, 62 tot en met 68, 70, 71, 88, 95, 100 en 102 tot en met 105. 95 is een gewone korting, 64 een speciale afspraak, 100 een speciale rabat, 105 een jaaromzetbonus. Woorden, voorloopnullen en toeslagcodes worden geweigerd. In UBL controleert de regel ook kortingen op de prijs van een artikel.",
+   "causes": [
+    "Een toeslagcode zoals FC (vracht) is op een korting gezet: de indicator zegt false, dus de code wordt tegen de kortingslijst gecontroleerd.",
+    "De reden is als woord (\"Korting\", \"Discount\", \"Rabatt\") in het codeveld geschreven in plaats van in de redentekst.",
+    "Het eigen kortingsnummer van de software is ongewijzigd geëxporteerd, of met een voorloopnul (095)."
+   ],
+   "fix": [
+    "Zet een UNCL 5189-code in cbc:AllowanceChargeReasonCode (UBL) of ram:ReasonCode (CII), bijvoorbeeld 95 voor een korting.",
+    "Zet de woorden in de redentekst: cbc:AllowanceChargeReason (UBL) of ram:Reason (CII). De tekst alleen volstaat; de code is optioneel als de tekst er staat.",
+    "Wordt het bedrag echt bij de factuur opgeteld (vracht, verpakking), dan is het een toeslag: zet de indicator op true en gebruik een toeslagcode (BR-CL-20)."
+   ]
+  },
+  "ubl": "<cac:AllowanceCharge>\n  <cbc:ChargeIndicator>false</cbc:ChargeIndicator>\n  <cbc:AllowanceChargeReasonCode>95</cbc:AllowanceChargeReasonCode>\n  <cbc:AllowanceChargeReason>Discount</cbc:AllowanceChargeReason>\n  <cbc:Amount currencyID=\"EUR\">10.00</cbc:Amount>\n  <cac:TaxCategory>\n    <cbc:ID>S</cbc:ID>\n    <cbc:Percent>19</cbc:Percent>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:TaxCategory>\n</cac:AllowanceCharge>",
+  "cii": "<ram:SpecifiedTradeAllowanceCharge>\n  <ram:ChargeIndicator><udt:Indicator>false</udt:Indicator></ram:ChargeIndicator>\n  <ram:ActualAmount>10.00</ram:ActualAmount>\n  <ram:ReasonCode>95</ram:ReasonCode>\n  <ram:Reason>Discount</ram:Reason>\n  <ram:CategoryTradeTax>\n    <ram:TypeCode>VAT</ram:TypeCode>\n    <ram:CategoryCode>S</ram:CategoryCode>\n    <ram:RateApplicablePercent>19</ram:RateApplicablePercent>\n  </ram:CategoryTradeTax>\n</ram:SpecifiedTradeAllowanceCharge>"
+ },
+ {
+  "id": "BR-CL-20",
+  "source": "en16931",
+  "terms": [
+   "BT-105",
+   "BT-145"
+  ],
+  "en": {
+   "title": "Charge reason code is not a UNCL 7161 code",
+   "meaning": "A charge's reason code (BT-105 on the whole invoice, BT-145 on a line) must come from the UNCL 7161 list: letter codes in capitals such as FC for a freight service, PC for packing, SAA for shipping and handling, ABL for additional packaging, ABK for miscellaneous, or ZZZ for mutually defined. Lower case, words and allowance codes are refused.",
+   "causes": [
+    "An allowance code such as 95 (discount) was put on a charge: the charge indicator says true, so the code is read against the charge list.",
+    "The code is in lower case (fc) or the reason was written into the code field as a word (\"Freight\", \"Fracht\", \"Port\").",
+    "The software's own surcharge number was exported unchanged."
+   ],
+   "fix": [
+    "Put a UNCL 7161 code in cbc:AllowanceChargeReasonCode (UBL) or ram:ReasonCode (CII), in capitals, for example FC for freight.",
+    "Put the words in the reason text instead: cbc:AllowanceChargeReason (UBL) or ram:Reason (CII). The text alone is enough; the code is optional when the text is there.",
+    "If the amount is really taken off the invoice (a discount), it is an allowance: set the charge indicator to false and use an allowance code (BR-CL-19)."
+   ]
+  },
+  "de": {
+   "title": "Grundcode eines Zuschlags ist kein UNCL-7161-Code",
+   "meaning": "Der Grundcode eines Zuschlags (BT-105 für die ganze Rechnung, BT-145 für eine Position) muss aus der Liste UNCL 7161 stammen: Buchstabencodes in Großbuchstaben, etwa FC für Frachtkosten, PC für Verpackung, SAA für Versand und Handling, ABL für zusätzliche Verpackung, ABK für Sonstiges oder ZZZ für einvernehmlich festgelegt. Kleinbuchstaben, Wörter und Nachlasscodes werden abgelehnt.",
+   "causes": [
+    "Ein Nachlasscode wie 95 (Rabatt) wurde auf einen Zuschlag gesetzt: Der Indikator sagt true, also wird der Code gegen die Zuschlagsliste geprüft.",
+    "Der Code ist kleingeschrieben (fc), oder der Grund wurde als Wort („Fracht“, „Porto“, „Freight“) in das Codefeld geschrieben.",
+    "Die eigene Zuschlagsnummer der Software wurde unverändert exportiert."
+   ],
+   "fix": [
+    "Tragen Sie einen UNCL-7161-Code in Großbuchstaben in cbc:AllowanceChargeReasonCode (UBL) oder ram:ReasonCode (CII) ein, zum Beispiel FC für Fracht.",
+    "Schreiben Sie die Worte stattdessen in den Grundtext: cbc:AllowanceChargeReason (UBL) oder ram:Reason (CII). Der Text allein genügt; der Code ist freiwillig, wenn der Text da ist.",
+    "Wird der Betrag tatsächlich von der Rechnung abgezogen (ein Rabatt), ist es ein Nachlass: Setzen Sie den Indikator auf false und verwenden Sie einen Nachlasscode (BR-CL-19)."
+   ]
+  },
+  "fr": {
+   "title": "Code motif de frais non conforme à l'UNCL 7161",
+   "meaning": "Le code motif de frais (BT-105 pour toute la facture, BT-145 pour une ligne) doit provenir de la liste UNCL 7161 : des codes en lettres majuscules comme FC pour le transport, PC pour l'emballage, SAA pour l'expédition et la manutention, ABL pour un emballage supplémentaire, ABK pour divers, ou ZZZ pour défini d'un commun accord. Les minuscules, les mots et les codes de remise sont refusés.",
+   "causes": [
+    "Un code de remise comme 95 (remise) a été mis sur des frais : l'indicateur vaut true, donc le code est contrôlé contre la liste des frais.",
+    "Le code est en minuscules (fc) ou le motif a été écrit en toutes lettres (« Transport », « Port », « Freight ») dans le champ code.",
+    "Le numéro de frais propre au logiciel a été exporté tel quel."
+   ],
+   "fix": [
+    "Saisissez un code UNCL 7161 en majuscules dans cbc:AllowanceChargeReasonCode (UBL) ou ram:ReasonCode (CII), par exemple FC pour le transport.",
+    "Mettez plutôt les mots dans le texte du motif : cbc:AllowanceChargeReason (UBL) ou ram:Reason (CII). Le texte seul suffit ; le code est facultatif quand le texte est présent.",
+    "Si le montant est réellement déduit de la facture (une remise), c'est une remise : passez l'indicateur à false et utilisez un code de remise (BR-CL-19)."
+   ]
+  },
+  "nl": {
+   "title": "Redencode van een toeslag is geen UNCL 7161-code",
+   "meaning": "De redencode van een toeslag (BT-105 voor de hele factuur, BT-145 voor een regel) moet uit de lijst UNCL 7161 komen: lettercodes in hoofdletters, zoals FC voor vracht, PC voor verpakking, SAA voor verzending en behandeling, ABL voor extra verpakking, ABK voor diversen of ZZZ voor onderling afgesproken. Kleine letters, woorden en kortingscodes worden geweigerd.",
+   "causes": [
+    "Een kortingscode zoals 95 (korting) is op een toeslag gezet: de indicator zegt true, dus de code wordt tegen de toeslaglijst gecontroleerd.",
+    "De code is in kleine letters (fc) of de reden is als woord (\"Vracht\", \"Verzendkosten\", \"Freight\") in het codeveld geschreven.",
+    "Het eigen toeslagnummer van de software is ongewijzigd geëxporteerd."
+   ],
+   "fix": [
+    "Zet een UNCL 7161-code in hoofdletters in cbc:AllowanceChargeReasonCode (UBL) of ram:ReasonCode (CII), bijvoorbeeld FC voor vracht.",
+    "Zet de woorden in de redentekst: cbc:AllowanceChargeReason (UBL) of ram:Reason (CII). De tekst alleen volstaat; de code is optioneel als de tekst er staat.",
+    "Wordt het bedrag echt van de factuur afgetrokken (een korting), dan is het een korting: zet de indicator op false en gebruik een kortingscode (BR-CL-19)."
+   ]
+  },
+  "ubl": "<cac:AllowanceCharge>\n  <cbc:ChargeIndicator>true</cbc:ChargeIndicator>\n  <cbc:AllowanceChargeReasonCode>FC</cbc:AllowanceChargeReasonCode>\n  <cbc:AllowanceChargeReason>Freight</cbc:AllowanceChargeReason>\n  <cbc:Amount currencyID=\"EUR\">12.00</cbc:Amount>\n  <cac:TaxCategory>\n    <cbc:ID>S</cbc:ID>\n    <cbc:Percent>19</cbc:Percent>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:TaxCategory>\n</cac:AllowanceCharge>",
+  "cii": "<ram:SpecifiedTradeAllowanceCharge>\n  <ram:ChargeIndicator><udt:Indicator>true</udt:Indicator></ram:ChargeIndicator>\n  <ram:ActualAmount>12.00</ram:ActualAmount>\n  <ram:ReasonCode>FC</ram:ReasonCode>\n  <ram:Reason>Freight</ram:Reason>\n  <ram:CategoryTradeTax>\n    <ram:TypeCode>VAT</ram:TypeCode>\n    <ram:CategoryCode>S</ram:CategoryCode>\n    <ram:RateApplicablePercent>19</ram:RateApplicablePercent>\n  </ram:CategoryTradeTax>\n</ram:SpecifiedTradeAllowanceCharge>"
  }
 ]

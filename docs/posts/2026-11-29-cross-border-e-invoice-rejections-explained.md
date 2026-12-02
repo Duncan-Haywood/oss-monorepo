@@ -522,3 +522,41 @@ EN 16931 and XRechnung rules
 Not done: the checker's own rules still say nothing about `Z` with a reason
 or `O` beside other categories. The official rules, which run beside them,
 catch both.
+
+## Update, 2026-12-02: discount and freight reason codes (BR-CL-19, BR-CL-20, BR-CO-20)
+
+A discount or a freight charge can carry a reason code as well as a reason
+in words. The two lists are different: discounts take numbers from UNCL 5189,
+charges take capital-letter codes from UNCL 7161. Two of the eight code-list
+rules the last update left without a page cover these lists, and they now have
+pages in English, German, French and Dutch. A third new page covers a line's
+billing period with no dates (`BR-CO-20`). We ran each claim through the
+official EN 16931 rules, in UBL and CII (`rules/rules.test.mjs`, "allowance
+and charge reason-code pages"):
+
+- **The indicator decides which list applies.** `FC` (freight service) on a
+  record whose charge indicator is `false` fails `BR-CL-19`. `95` (discount)
+  on one marked `true` fails `BR-CL-20`. Decide which the record really is
+  (an amount taken off is an allowance, one added is a charge), then pick
+  the code from that list.
+- **Words go in the reason, not the code.** `Discount`, `SKONTO` and
+  `Freight` in the code field fail. The same words in the reason text pass,
+  with no code at all. A leading zero (`095`) and lower case (`fc`) fail.
+- **Nothing checks that code and text agree.** Code `95` with the text
+  "Freight" passes: the rules meant to check this (`BR-CO-05` to `-08`)
+  always pass.
+- **Four rules come in pairs.** `BR-CO-21` to `-24` run exactly the test of
+  `BR-33`, `-38`, `-42` and `-44` on the same elements, so a discount with no
+  reason fails both rules of its pair. The paid edition now explains
+  `BR-CO-21` to `-24` with the matching page instead of passing them to a
+  model. A test compares the two rules' official tests in both syntaxes.
+- **A line period needs a date.** An empty `cac:InvoicePeriod` on a line,
+  or one holding only a description code, fails `BR-CO-20`. A start date
+  alone or an end date alone passes.
+- **Corrected along the way:** the `BR-33` page said code `100` means
+  "special agreement". In the UNCL 5189 list OpenPeppol publishes, `100` is
+  "Special rebate" and `64` is "Special agreement". All four languages are
+  fixed.
+
+Six code-list rules (`BR-CL-07`, `-08`, `-13`, `-15`, `-21`, `-26`) still
+have no page.
