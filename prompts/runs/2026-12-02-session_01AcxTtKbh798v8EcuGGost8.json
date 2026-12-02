@@ -28,13 +28,19 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "Not merged: the required adversarial-gate check runs main's copy, which fails with no such file platform/security/locks/pyyaml.txt (sparse checkout leaves it out). Main has had no merge since 03:26 UTC. The fix PRs #21267 and #21293 fail the same gate, so only an owner admin merge can break the deadlock. I left PR #21322 open and ready; it is unrelated to the failure."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/security_next.py",
       "issue": "--claim gave this run one tar alert (#1939) while six sibling alerts with the same root cause in the same Dockerfile went to other runs one at a time. The claim was per alert, not per file, so up to seven PRs each append one baseline entry for the same package. Batching by (path, package fingerprint) would turn that into a single PR."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "The required adversarial-gate runs main's copy. When main's copy breaks, the PR that fixes it fails too, and no doc covers that bootstrapping case beyond telling the owner."
     }
   ],
   "deviations": [
