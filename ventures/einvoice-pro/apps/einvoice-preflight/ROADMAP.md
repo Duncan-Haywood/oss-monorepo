@@ -14,6 +14,7 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   five-digit year the checker itself rejects; an expected date before year 1000 keeps four year digits. Ported
   with the red team's tests (`terms.test.mjs`, the ABA prefix and DK/LI bank-code boundaries in `bic.test.mjs`,
   an array period in `period.test.mjs`); `edition_drift.py --slug einvoice-preflight` now reports no drift.
+  The ES/HU/MC/PT/SM two-slice bank-code cases from the free `bic.test.mjs` followed on 2026-12-02 (PR #21241).
 - Facture électronique pour les experts-comptables (2026-12-01, facture-electronique-expert-comptable): a French
   front-door page for the bet's paying buyer, `facture-electronique-expert-comptable.html` in the free edition,
   the counterpart of `e-rechnung-steuerberater.html`. `expert-comptable-bench.mjs` reruns the five French benches
