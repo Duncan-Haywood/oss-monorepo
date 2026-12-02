@@ -77,6 +77,56 @@ describe("eBay transaction report", () => {
     expect(refund ? refund.refundCents - -sumFees(refund.fees) : 0).toBe(-(refund?.netCents ?? 0));
   });
 
+  // eBay's reconciliation page (help id 4847, read 2026-12-02): Claim is "Charges or credits related to eBay
+  // Money Back Guarantee (eMBG) refunds"; Payment dispute is a buyer asking their bank for the money back.
+  describe("claims and payment disputes", () => {
+    const text = fixture("ebay-transaction-report.csv");
+    const refundLine = text.split("\n").find((l) => l.includes('"Refund"')) ?? "";
+    // The fixture without its Refund row, so each case adds exactly one row of its own.
+    const header = text.split("\n").filter((l) => !l.includes('"Refund"'));
+    const withRow = (row: string) => parseEbayTransactionReport([...header, row].join("\n"));
+    const asType = (type: string) => refundLine.replace('"Refund"', `"${type}"`);
+    const asCredit = (type: string) =>
+      asType(type).replace('"-39.06"', '"45.00"').replace('"-48.30"', '"45.00"');
+
+    it("books a claim or payment dispute that pays the buyer as a refund, like a Refund row", () => {
+      for (const type of ["Claim", "Payment dispute"]) {
+        const refunds = withRow(asType(type)).sales.filter((x) => x.kind === "refund");
+        expect(refunds, type).toHaveLength(1);
+        expect(refunds[0], type).toMatchObject({ refundCents: 4500, netCents: -3906 });
+        expect(withRow(asType(type)).charges.some((c) => c.description?.startsWith(type))).toBe(
+          false,
+        );
+      }
+    });
+
+    it("books a claim or dispute credited to the seller as a reversed return, not a second refund", () => {
+      for (const type of ["Claim", "Payment dispute"]) {
+        const parsed = withRow(asCredit(type));
+        expect(
+          parsed.sales.filter((x) => x.kind === "refund"),
+          type,
+        ).toEqual([
+          expect.objectContaining({
+            orderId: "01-11111-22222",
+            date: "2026-02-02",
+            refundCents: -4500,
+            netCents: 4500,
+            fees: [],
+          }),
+        ]);
+        expect(
+          parsed.charges.some((c) => c.description?.startsWith(type)),
+          type,
+        ).toBe(false);
+      }
+      // A buyer's dispute and the seller's win, both in one file, leave returns at zero (as Shopify's do).
+      const both = withRow(`${asType("Payment dispute")}\n${asCredit("Payment dispute")}`);
+      const refunds = both.sales.filter((x) => x.kind === "refund");
+      expect(refunds.reduce((sum, x) => sum + x.refundCents, 0)).toBe(0);
+    });
+  });
+
   it("turns labels and promoted-listing fees into account charges", () => {
     expect(r.charges.map((c) => [c.kind, c.amountCents, c.date])).toEqual([
       ["shipping_label", 875, "2026-01-06"],
