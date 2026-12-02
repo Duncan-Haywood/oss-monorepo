@@ -28,10 +28,11 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     "docker build could not run: no Docker daemon in the container; relied on the live Alpine 3.24 APKINDEX instead",
-    "pyenv.py run with no module list picked an interpreter without pytest; naming pytest pyyaml fixed it"
+    "pyenv.py run with no module list picked an interpreter without pytest; naming pytest pyyaml fixed it",
+    "required adversarial-gate fails on every PR started after #21211 (sparse checkout omits platform/security/locks); fix PR #21267 is itself blocked by the same gate and ruleset 26239454 has no bypass actors; owner notified; PR #21264 left ready, unmerged"
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -42,6 +43,10 @@
     {
       "file": "platform/security/scan.py",
       "issue": "trivy-image scans only the FROM ref, so every Alpine CVE fixed after the pinned digest needs a baseline entry even when apk upgrade already ships the fix; third such batch for this Dockerfile in three days"
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "a broken main copy of a required gate deadlocks its own fix: the ruleset has no bypass actor, so a gate regression needs the owner every time"
     }
   ],
   "deviations": [
