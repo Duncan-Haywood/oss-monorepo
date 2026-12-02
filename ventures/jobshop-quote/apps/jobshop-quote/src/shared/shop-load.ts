@@ -4,7 +4,10 @@
 //
 // The model, kept small on purpose and printed on the page:
 // - Time is counted in working days, Monday to Friday, from the start of the shop's today, skipping
-//   the days the shop lists as closed (its holidays, a shutdown week). Overtime and second shifts are
+//   the days the shop lists as closed (its holidays, a shutdown week). When the shop has saved the
+//   time its first shift starts, the hours of today already past are gone: a machine that runs 8
+//   hours a day, with the shift starting at 7:00, has 4 left at 11:00 and none after 15:00, so work
+//   planned now starts from there, not from this morning. Overtime and second shifts are
 //   not known; a machine's capacity is the hours a day the shop typed for it on the shop load page. A machine without one is not planned: a job that needs it is listed as
 //   "can't plan" with the reason, never given a guessed capacity.
 // - Jobs go in by due date (earliest first; no due date last), then by the day they were won. Each
@@ -116,6 +119,11 @@ export interface MachineLoad {
 export interface ShopLoad {
   /** The day counting starts from (today, or the next working day when the shop is closed today). */
   startOn: string;
+  /**
+   * Hours of today's shift already past, taken off each machine's day before anything is placed;
+   * 0 with no shift start saved, before it, or when the shop is closed today.
+   */
+  hoursGone: number;
   jobs: PlannedJob[];
   machines: MachineLoad[];
 }
@@ -155,6 +163,37 @@ export type ClosedDays = ReadonlySet<string>;
 export const NO_CLOSED_DAYS: ClosedDays = new Set<string>();
 /** Most closed days a shop lists (a few years of holidays plus a shutdown week or two). */
 export const MAX_CLOSED_DAYS = 200;
+
+/** "07:00" or "6:30": when the shop's first shift starts, 24-hour clock, in the shop's time zone. */
+export const SHIFT_START_RE = /^([01]?\d|2[0-3]):([0-5]\d)$/;
+
+/** "6:30" -> "06:30"; null when it is not a time of day. */
+export function normalShiftStart(raw: string): string | null {
+  const m = SHIFT_START_RE.exec(raw.trim());
+  if (!m) return null;
+  return `${(m[1] as string).padStart(2, "0")}:${m[2]}`;
+}
+
+/**
+ * Hours of today's shift already past at `nowMinutes` (minutes since the shop's midnight), given the
+ * saved shift start; 0 with none saved (the plan then counts today in full, as before) or before it.
+ */
+export function shiftHoursGone(shiftStart: string | null | undefined, nowMinutes: number): number {
+  if (!shiftStart || !Number.isFinite(nowMinutes)) return 0;
+  const start = normalShiftStart(shiftStart);
+  if (start === null) return 0;
+  const [h, m] = start.split(":").map(Number) as [number, number];
+  return Math.max(0, nowMinutes - (h * 60 + m)) / 60;
+}
+
+/**
+ * The part of today's working day a machine has already lost, in working days (0 to 1): the hours
+ * gone over its hours a day, capped at the whole day. Not planned machines lose nothing.
+ */
+export function dayGone(m: LoadMachine, hoursGone: number): number {
+  if (m.hoursPerDay === null || !(hoursGone > 0)) return 0;
+  return Math.min(1, hoursGone / m.hoursPerDay);
+}
 
 const isWeekend = (d: Date) => d.getUTCDay() === 0 || d.getUTCDay() === 6;
 const isOff = (d: Date, closed: ClosedDays) => isWeekend(d) || closed.has(fmtDay(d));
@@ -386,10 +425,22 @@ function schedule(
   machineRows: ReadonlyArray<LoadMachine>,
   today: string,
   closed: ClosedDays,
+  hoursGoneToday = 0,
 ): Scheduled {
   const startOn = firstWorkingDay(today, closed);
   const machines = machineMap(machineRows);
   const free = new Map<string, number>();
+  // The hours of today already past are gone on every machine; on a day the shop is closed the
+  // plan starts at the next working day's start, so nothing is gone.
+  const hoursGone = startOn === today && hoursGoneToday > 0 ? hoursGoneToday : 0;
+  const origin = new Map<string, number>();
+  for (const m of machines.values()) {
+    const gone = dayGone(m, hoursGone);
+    if (gone > 0) {
+      origin.set(m.id, gone);
+      free.set(m.id, gone);
+    }
+  }
   const hoursOn = new Map<string, number>();
   const jobsOn = new Map<string, Set<string>>();
   const planned: PlannedJob[] = [];
@@ -508,17 +559,23 @@ function schedule(
     .filter((m) => m.active || (hoursOn.get(m.id) ?? 0) > 0)
     .map((m) => {
       const end = free.get(m.id) ?? 0;
+      const booked = end - (origin.get(m.id) ?? 0);
       return {
         id: m.id,
         name: m.name,
         hoursPerDay: m.hoursPerDay,
         hours: round2(hoursOn.get(m.id) ?? 0),
-        bookedDays: round2(end),
-        bookedUntil: end > EPS ? finishDay(startOn, end, closed).day : null,
+        bookedDays: round2(booked),
+        bookedUntil: booked > EPS ? finishDay(startOn, end, closed).day : null,
         jobs: jobsOn.get(m.id)?.size ?? 0,
       };
     });
-  return { load: { startOn, jobs: planned, machines: machineLoads }, closed, free, machines };
+  return {
+    load: { startOn, hoursGone: round2(hoursGone), jobs: planned, machines: machineLoads },
+    closed,
+    free,
+    machines,
+  };
 }
 
 /** The open jobs on the machines, in due-date order, with each machine's booked days. */
@@ -527,8 +584,9 @@ export function shopLoad(
   machines: ReadonlyArray<LoadMachine>,
   today: string,
   closed: ClosedDays = NO_CLOSED_DAYS,
+  hoursGone = 0,
 ): ShopLoad {
-  return schedule(jobs, machines, today, closed).load;
+  return schedule(jobs, machines, today, closed, hoursGone).load;
 }
 
 /**
@@ -542,8 +600,9 @@ export function leadTimes(
   machineRows: ReadonlyArray<LoadMachine>,
   today: string,
   closed: ClosedDays = NO_CLOSED_DAYS,
+  hoursGone = 0,
 ): LeadTime[] {
-  const base = schedule(jobs, machineRows, today, closed);
+  const base = schedule(jobs, machineRows, today, closed, hoursGone);
   return inputs.quantities.map((quantity) => {
     const line: LoadLine = {
       partNumber,
@@ -609,10 +668,11 @@ export function orderLeadTime(
   today: string,
   extraDays: number,
   closed: ClosedDays = NO_CLOSED_DAYS,
+  hoursGone = 0,
 ): OrderLeadTime {
   if (!Number.isInteger(extraDays) || extraDays < 0 || extraDays > MAX_EXTRA_DAYS)
     throw new RangeError(`extra days must be a whole number from 0 to ${MAX_EXTRA_DAYS}`);
-  const base = schedule(jobs, machineRows, today, closed);
+  const base = schedule(jobs, machineRows, today, closed, hoursGone);
   const quantities: OrderLeadTime["quantities"] = [];
   const lines: LoadLine[] = [];
   const problems: string[] = [];

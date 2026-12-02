@@ -260,9 +260,31 @@ AS9100D are copyrighted, and AS9100D's mention of on-time delivery is described,
 (PO, item, date promised, date received, quantity, rejected at receiving, NCR) are the app's own reading of
 a machine shop's receiving clipboard. On time means received on or before the promised date, counted in the
 month the delivery arrived; a delivery with no promised date is left out of the on-time share. Accepted is
-pieces received less pieces rejected, over pieces received. The app sets no pass mark for a supplier: that
-is the shop's approved-supplier rule or its customer's flow-down. All figures are arithmetic on the shop's
-own rows, checked in `supplier-receipts.test.ts` with hand-worked cases.
+pieces received less pieces rejected, over pieces received. The app sets no default pass mark for a supplier:
+that is the shop's approved-supplier rule or its customer's flow-down (the shop types its own; next section).
+All figures are arithmetic on the shop's own rows, checked in `supplier-receipts.test.ts` with hand-worked
+cases.
+
+## Supplier review (`src/shared/supplier-receipts.ts`, "Supplier review")
+
+Added 2026-12-01 (as9100-additions-supplier-review). The source is one already in hand and hashed under
+"AS9100D" above: IAQG's 9100:2016-Series Clarifications table, row 8.4.1.1, whose answer reads "Clause
+8.4.1.1c requires a periodic review of external provider performance, including conformity and on-time
+delivery" (excerpt in `test/fixtures/as9100d-sources.txt`). That is IAQG's own summary of the clause, not the
+standard's text, which is not quoted. ISO 9001:2015 8.4.1 is named as a pointer only. Neither sets a number
+or an interval, so:
+
+- **The marks are the shop's.** An on-time share and an accepted share, each optional, compared with the
+  last 365 days' figures. "Below" is strictly less than the mark. A figure that does not exist (no promised
+  dates, so no on-time share) is never flagged. The app suggests no value.
+- **The interval is the shop's.** 3, 6, 12 or 24 months, 12 by default (the app's choice, matching the
+  management review's default). Next review = last review + the interval (a day the month lacks becomes
+  its last day, `calendar-date.ts`); overdue on that date; "due soon" within 30 days, the app's choice.
+  A supplier with deliveries in the window and no review recorded is "never reviewed".
+- **The decision is the shop's.** The review is a date and a free-text note (kept approved, put on
+  probation, removed). The app does not change the supplier's status on the strength of a flag.
+- The management review's supplier input gains today's lines (below the marks; reviews due), computed when
+  a draft is built and frozen with the rest once the review is final.
 
 The import (`src/shared/receipts-import.ts`, added 2026-12-01) quotes nothing either. Its column hints are
 the app's own guesses at the headers a shop's receiving log uses ("Date Rec'd", "Vendor", "Qty Rejected",

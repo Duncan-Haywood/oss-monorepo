@@ -95,6 +95,7 @@ const card: RateCardDto = {
     materialPriceMaxAgeDays: 90,
     workOrderPrefix: null,
     workOrderStart: null,
+    shiftStart: null,
   },
   machines: [
     machine({}),
