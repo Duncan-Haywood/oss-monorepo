@@ -1,0 +1,141 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01EhTJVNhbfn9XNhHt9XvC6f",
+  "track": "perf",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-02T07:55:57Z",
+  "ended": "2026-12-02T08:09:35Z",
+  "wall_minutes": 13.88,
+  "tokens_in": 5167133,
+  "tokens_out": 21684,
+  "cost_usd": 2.1054,
+  "tool_calls": 59,
+  "task": "perf: payapps browser e2e set-up on pull requests (Playwright PR git diff on blobless clone)",
+  "projects": [
+    "payapps",
+    "jobshop-quote",
+    "seller-books"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21314",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": false,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 0,
+  "outcome": "partial",
+  "errors": [
+    {
+      "what": "PreToolUse hook blocked `pkill -f` and `npx biome`; switched to bracketed pkill pattern and `pnpm exec biome` after installing deps",
+      "cost_minutes": 2
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "docs/history/bet-e2e-d1-migrations-perf-2026-11-30.md",
+      "issue": "Its 'not changed' list rated Playwright's GitCommitInfo probe at 3 s from the log's timeout message; the message is printed after the command finishes, and the real cost was 25-28 s per PR run. Annotated in place."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "adversarial-gate verdict job's sparse checkout (PR #21211) omits platform/security/locks, so every PR fails 'No such file' on the PyYAML install; main frozen since 03:26 UTC. Fix is PR #21267 (owner-tier priv-* file). This run's PR #21314 is green on every other check and waits on it; owner notified."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "ventures/jobshop-quote/apps/jobshop-site/catalogue-export/",
+      "why": "main's jobshop-site catalogue export was stale (PR #21208 and PR #21234 merged in parallel, each missing the other's cross-link), failing jobshop-site CI that this PR triggers; regenerated with `pnpm export:catalogue` (2 lines) to fix forward rather than wait",
+      "did": "committed the regenerated export in this perf PR",
+      "result": "catalogue-export test passes locally"
+    }
+  ],
+  "writeups": [
+    "docs/history/playwright-git-diff-perf-2026-12-02.md",
+    "docs/posts/2026-10-20-we-almost-rewrote-it-in-rust.md (new 2026-12-02 section)"
+  ],
+  "goal": null,
+  "notes": "Metric: time from `pnpm test:e2e` step start to Playwright's 'Running N tests' in payapps (browser e2e). Before (CI job logs): PR 37.1 s (job 143293725675) vs main push 12.4/12.5 s; step 82-95 s on PRs vs 59-60 s on main. Cause: Playwright 1.63 gitCommitInfoPlugin runs `git cat-file -e <PR base>^{commit}` on a depth-1 blob:none checkout, which lazily fetches the base commit + history (28.4 s reproduced on a fresh blobless clone). Fix: captureGitInfo: { diff: false } in three bets' configs. Local measurement of Playwright set-up on a fresh blobless depth-1 sparse clone with a fake pull_request event: before 31.4 s and 39.3 s, after 1.22 s and 1.19 s. payapps e2e 10/10 passing locally (52.9 s). Expected CI saving ~25 s per payapps PR e2e job. Security queue: none to take (21 claimed). Ideas inbox empty. Not merged: required adversarial-gate red for infra reasons on every PR (see doc_friction); rerun its failed job after PR #21267 lands, then `land_pr.py merge`.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "b53a4f6e-b927-5fe7-8f60-5737dc64847f",
+    "transcripts": 1,
+    "first": "2026-12-02T07:55:57Z",
+    "last": "2026-12-02T08:09:50Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 59,
+        "input": 112,
+        "output": 21684,
+        "thinking": 4924,
+        "cache_read": 5085243,
+        "cache_write_5m": 0,
+        "cache_write_1h": 81778,
+        "api_equivalent_usd": 2.1054,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 59,
+      "input": 112,
+      "output": 21684,
+      "thinking": 4924,
+      "cache_read": 5085243,
+      "cache_write_5m": 0,
+      "cache_write_1h": 81778,
+      "api_equivalent_usd": 2.1054,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.984,
+    "tool_calls": 59,
+    "tools": {
+      "Bash": 59
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 13.88,
+      "active_minutes": 13.88,
+      "model_minutes": 4.35,
+      "tool_minutes": 9.54,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 2.0,
+      "basis": "senior engineer: read CI logs, find plugin source, reproduce on blobless clone, fix, write up",
+      "rate_usd_per_hour": 100.0,
+      "usd": 200.0
+    },
+    "leverage": 95.0,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
