@@ -15340,6 +15340,292 @@ ${NOT_TAX_ADVICE}`;
   };
 }
 
+// /reseller-startup-costs: the searches a new reseller makes before the first sale ("startup costs reselling
+// business", "can I deduct inventory I bought before starting", "deduct reselling course"). The rule is quoted
+// from the 2025 Instructions for Schedule C (Part V, "Business startup costs"), the 2025 Instructions for Form
+// 4562 (the election) and IRS Tax Tip 2021-166 (what counts; the IRS marks it historical, and the page says
+// so); stock from Publication 334's purchases rule, equipment from Publication 583. All read on
+// STARTUP_CHECKED_ON. The reseller and every amount are invented; test/reseller-startup-costs.test.mjs runs
+// the split through the app's own startupCostsForYear and the first year through buildScheduleC.
+export const STARTUP_CHECKED_ON = "2026-12-02";
+export const SC_INSTRUCTIONS_URL = "https://www.irs.gov/instructions/i1040sc";
+export const F4562_INSTRUCTIONS_URL = "https://www.irs.gov/instructions/i4562";
+export const STARTUP_TIP_URL =
+  "https://www.irs.gov/newsroom/heres-how-businesses-can-deduct-startup-costs-from-their-federal-taxes";
+export const PUB_334_URL = "https://www.irs.gov/publications/p334";
+export const SC_STARTUP_QUOTE =
+  "If your business began in 2025, you can elect to deduct up to $5,000 of certain business startup costs. The $5,000 limit is reduced (but not below zero) by the amount by which your total startup costs exceed $50,000. Your remaining startup costs can be amortized over a 180-month period beginning with the month the business began.";
+export const F4562_ELECTION_QUOTE =
+  "You are not required to attach a statement to make this election. Once made, the election is irrevocable.";
+export const STARTUP_DEFINITION_QUOTE =
+  "Start-up costs are amounts the business paid or incurred for creating an active trade or business or investigating the creation or acquisition of an active trade or business.";
+export const STARTUP_DEDUCTIBLE_TEST_QUOTE =
+  "It's a cost a business could deduct if they paid or incurred it to operate an existing active trade or business, in the same field as the one the business entered into.";
+export const STARTUP_BEFORE_TEST_QUOTE =
+  "It's a cost a business pays or incurs before the day their active trade or business begins.";
+export const STARTUP_EXCLUDED_QUOTE =
+  "Start-up costs don't include deductible interest, taxes, or research and experimental costs.";
+export const PUB_334_MERCHANT_QUOTE =
+  "If you are a merchant, use the cost of all merchandise you bought for sale.";
+export const PUB_583_ASSET_QUOTE =
+  "You usually recover costs for a particular asset (such as machinery or office equipment) through depreciation (discussed next).";
+
+/**
+ * One invented reseller who made the first sale on April 15, 2026. What they spent before it: startup costs,
+ * stock and two pieces of equipment. Then three sales by year end. `bigger` is a second seller with a $6,000
+ * mentorship, to show the 180 months; `phaseout` a third, to show the $50,000 reduction.
+ */
+export const STARTUP_YEAR = 2026;
+export const STARTUP_EXAMPLE = {
+  began: "2026-04-15",
+  startup: [
+    { what: "An online reselling course", date: "2026-01-20", cents: 34900 },
+    { what: "A pricing research app, January to March", date: "2026-03-31", cents: 5997 },
+    {
+      what: "A trip to a wholesale show to meet suppliers (gas, parking, one night)",
+      date: "2026-02-21",
+      cents: 38000,
+    },
+    {
+      what: "Business cards and an ad for the shop's opening week",
+      date: "2026-04-01",
+      cents: 12000,
+    },
+  ],
+  stock: [
+    {
+      id: "denim",
+      what: "A bale of vintage denim",
+      date: "2026-03-10",
+      cents: 61000,
+      sold: { date: "2026-05-02", cents: 180000, feeCents: 27000 },
+    },
+    {
+      id: "jackets",
+      what: "Six leather jackets",
+      date: "2026-03-14",
+      cents: 40000,
+      sold: { date: "2026-06-19", cents: 110000, feeCents: 16500 },
+    },
+    {
+      id: "pyrex",
+      what: "A box of Pyrex",
+      date: "2026-03-22",
+      cents: 30000,
+      sold: { date: "2026-09-08", cents: 90000, feeCents: 13500 },
+    },
+    { id: "cameras", what: "Four film cameras", date: "2026-03-28", cents: 20000, sold: null },
+  ],
+  equipment: [
+    { what: "A ring light", date: "2026-03-02", cents: 18900 },
+    { what: "A shipping scale", date: "2026-03-02", cents: 5900 },
+  ],
+  bigger: {
+    totalCents: 720000,
+    deductedCents: 500000,
+    amortizedCents: 220000,
+    first: { months: 9, amortizationCents: 11000 },
+    second: { amortizationCents: 14667 },
+  },
+  phaseout: { totalCents: 5300000, deductedCents: 200000, amortizedCents: 5100000 },
+};
+
+/** The invented first year, worked: the startup total and where it goes, Part III and the Schedule C lines. */
+export function startupYear(ex = STARTUP_EXAMPLE) {
+  const sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
+  const startupCents = sum(ex.startup, (c) => c.cents);
+  // Under $5,000: all of it is deducted the year the business began, nothing amortized.
+  const deductedCents = Math.min(
+    startupCents,
+    Math.max(0, 500000 - Math.max(0, startupCents - 5000000)),
+  );
+  const stockCents = sum(ex.stock, (s) => s.cents);
+  const equipmentCents = sum(ex.equipment, (e) => e.cents);
+  const sold = ex.stock.filter((s) => s.sold);
+  const gross = sum(sold, (s) => s.sold.cents);
+  const fees = sum(sold, (s) => s.sold.feeCents);
+  const closing = sum(
+    ex.stock.filter((s) => !s.sold),
+    (s) => s.cents,
+  );
+  const cogs = stockCents - closing;
+  const l27b = deductedCents + equipmentCents;
+  const l28 = fees + l27b;
+  return {
+    startupCents,
+    deductedCents,
+    amortizedCents: startupCents - deductedCents,
+    stockCents,
+    equipmentCents,
+    partIII: { 35: 0, 36: stockCents, 40: stockCents, 41: closing, 42: cogs },
+    lines: {
+      1: gross,
+      4: cogs,
+      5: gross - cogs,
+      10: fees,
+      "27b": l27b,
+      28: l28,
+      31: gross - cogs - l28,
+    },
+  };
+}
+
+function resellerStartupCosts() {
+  const path = "/reseller-startup-costs";
+  const title = "Starting a reselling business: startup costs";
+  const description =
+    "A new reseller's startup costs, first stock and equipment: which is deducted now, which waits for the sale, and the $5,000 startup cost election, worked.";
+  const ex = STARTUP_EXAMPLE;
+  const y = startupYear(ex);
+  const usd = (c) =>
+    `$${(c / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const b = ex.bigger;
+  const p = ex.phaseout;
+  const faqs = [
+    {
+      q: "Can I deduct the inventory I bought before I started selling?",
+      a: `Not as a startup cost, and not when you buy it. Stock goes through cost of goods sold: “${PUB_334_MERCHANT_QUOTE}” (Publication 334). It is a purchase on Schedule C, Part III, line 36, and it lowers your profit as each piece sells; what is still on the shelf on December 31 is closing inventory and waits for next year.`,
+    },
+    {
+      q: "Is a reselling course deductible?",
+      a: `Paid before your first sale, it is a startup cost: “${STARTUP_DEFINITION_QUOTE}” Up to $5,000 of startup costs is deducted in the year the business began, and the rest over 180 months. Paid once you are already selling, it is an ordinary business expense of that year.`,
+    },
+    {
+      q: "When does a reselling business begin?",
+      a: "The tax rules turn on the day the active business begins, and they do not define it for resellers. Your first listing or first sale are the usual marks, but it is a judgment about your facts; agree it with your preparer and keep the date. It also starts the 180 months.",
+    },
+    {
+      q: "Do I have to file anything to deduct startup costs?",
+      a: `No separate statement. The Instructions for Form 4562: “${F4562_ELECTION_QUOTE}” If part of the costs is amortized, amortization that begins that year goes on Form 4562, Part VI, attached to the return.`,
+    },
+    {
+      q: "What if I never started the business?",
+      a: "Section 195 is for a business that begins. Costs of an idea you dropped are a different question (whether you were investigating a specific business or a general search), and one to put to a preparer with your receipts.",
+    },
+    {
+      q: `Does ${SITE_NAME} handle startup costs?`,
+      a: `Its Schedule C worksheet works out the startup cost election from your total and the day the business began: the first year's deduction and each year's share of the 180 months, as rows on line 27b. Stock goes in as items and lots (Part III), equipment as equipment (line 27b or Form 4562).`,
+    },
+  ];
+  const rows = [
+    ...ex.startup.map((c) => [
+      c.what,
+      c.date,
+      c.cents,
+      "Startup cost",
+      "Line 27b (Part V), the year the business began",
+    ]),
+    ...ex.stock.map((s) => [
+      s.what,
+      s.date,
+      s.cents,
+      "Stock",
+      "Part III, line 36; line 4 as it sells",
+    ]),
+    ...ex.equipment.map((e) => [
+      e.what,
+      e.date,
+      e.cents,
+      "Equipment",
+      "Line 27b under the de minimis safe harbor",
+    ]),
+  ];
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">Before the first sale there is usually a course, some stock, a ring light, a few trips. The IRS sorts that money three ways, and only one of them is a &ldquo;startup cost&rdquo;: stock waits for the sale, equipment is equipment, and the rest is deducted under a $5,000 election. Here is the rule, quoted, and one invented first year through ${esc(SITE_NAME)}'s own worksheet.</p>
+  <h2>Three kinds of money spent before you open</h2>
+  <ul>
+    <li><strong>Stock</strong> is merchandise, not a startup cost: &ldquo;${esc(PUB_334_MERCHANT_QUOTE)}&rdquo; (<a href="${PUB_334_URL}">Publication 334</a>). It is a purchase in Part III and comes off your profit as <a href="${href("/cost-of-goods-sold")}">cost of goods sold</a> when each piece sells.</li>
+    <li><strong>Equipment</strong> you keep and use is an asset: &ldquo;${esc(PUB_583_ASSET_QUOTE)}&rdquo; (<a href="${PUB_583_URL}">Publication 583</a>). A ring light or a scale usually goes on line 27b under the de minimis safe harbor; a laptop over $2,500 goes on Form 4562 (<a href="${href("/home-office-and-equipment")}">home office and equipment</a>).</li>
+    <li><strong>Everything else</strong> before the business began, the course, the research, the trips to find suppliers, the opening ad, is a startup cost: &ldquo;${esc(STARTUP_DEFINITION_QUOTE)}&rdquo;</li>
+  </ul>
+  <h2>The startup cost rule</h2>
+  <p>From the Schedule C instructions, Part V: &ldquo;${esc(SC_STARTUP_QUOTE)}&rdquo; (<a href="${SC_INSTRUCTIONS_URL}">Instructions for Schedule C</a>; the 2025 edition, the newest when read, so it names 2025.) And the election takes no paperwork: &ldquo;${esc(F4562_ELECTION_QUOTE)}&rdquo; (<a href="${F4562_INSTRUCTIONS_URL}">Instructions for Form 4562</a>).</p>
+  <p>A cost counts only if it passes two tests. The IRS's tax tip on the rule lists them: &ldquo;${esc(STARTUP_DEDUCTIBLE_TEST_QUOTE)}&rdquo; and &ldquo;${esc(STARTUP_BEFORE_TEST_QUOTE)}&rdquo; Also: &ldquo;${esc(STARTUP_EXCLUDED_QUOTE)}&rdquo; (<a href="${STARTUP_TIP_URL}">IRS Tax Tip 2021-166</a>, which the IRS now marks as historical; the Schedule C and Form 4562 instructions above are the current text.)</p>
+  <p>The first test is why stock is never a startup cost: a reseller already in business does not deduct stock when buying it, so it cannot be deducted early either.</p>
+  <h2>One first year, worked</h2>
+  <p>An invented reseller made the first sale on ${esc(ex.began)}. Before that day:</p>
+  <div class="table-scroll"><table>
+    <thead><tr><th scope="col">Spent on</th><th scope="col">Date</th><th scope="col">Amount</th><th scope="col">Kind</th><th scope="col">Where it goes</th></tr></thead>
+    <tbody>
+${rows.map(([w, d, c, k, where]) => `      <tr><td>${esc(w)}</td><td>${esc(d)}</td><td>${usd(c)}</td><td>${esc(k)}</td><td>${esc(where)}</td></tr>`).join("\n")}
+    </tbody>
+  </table></div>
+  <p>Startup costs come to ${usd(y.startupCents)}, under $5,000, so all ${usd(y.deductedCents)} is deducted in 2026 and nothing is amortized. The ${usd(y.stockCents)} of stock is a purchase on line 36. Three lots sold by December for ${usd(y.lines[1])} with ${usd(y.lines[10])} of fees; the film cameras did not, so their ${usd(y.partIII[41])} is closing inventory on line 41, and cost of goods sold is ${usd(y.partIII[42])}.</p>
+  <div class="table-scroll"><table>
+    <thead><tr><th scope="col">Schedule C, 2026</th><th scope="col">Amount</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Line 1, gross receipts</th><td>${usd(y.lines[1])}</td></tr>
+      <tr><th scope="row">Line 4, cost of goods sold (Part III: 36 ${usd(y.partIII[36])} less 41 ${usd(y.partIII[41])})</th><td>${usd(y.lines[4])}</td></tr>
+      <tr><th scope="row">Line 10, marketplace fees</th><td>${usd(y.lines[10])}</td></tr>
+      <tr><th scope="row">Line 27b, startup costs ${usd(y.deductedCents)} and equipment ${usd(y.equipmentCents)}</th><td>${usd(y.lines["27b"])}</td></tr>
+      <tr><th scope="row">Line 28, total expenses</th><td>${usd(y.lines[28])}</td></tr>
+      <tr><th scope="row">Line 31, net profit</th><td>${usd(y.lines[31])}</td></tr>
+    </tbody>
+  </table></div>
+  <p>Had the ${usd(y.stockCents)} of stock been deducted as a startup cost, the year would show a loss, and the ${usd(y.partIII[42])} would come off again as each piece sold: the same dollar deducted twice.</p>
+  <h2>Over $5,000: the 180 months</h2>
+  <p>A second invented seller paid for a $6,000 mentorship and $1,200 of trips before opening in April 2026: ${usd(b.totalCents)} of startup costs. The startup cost deduction for 2026 is ${usd(b.deductedCents)}. The other ${usd(b.amortizedCents)} is spread over 180 months from April: ${b.first.months} months in 2026, ${usd(b.first.amortizationCents)}, so 2026 takes ${usd(b.deductedCents + b.first.amortizationCents)} in all, then ${usd(b.second.amortizationCents)} in 2027 and about that every year until 2041. The 2026 return carries Form 4562 for the amortization that began that year.</p>
+  <p>The reduction above $50,000 rarely touches a reseller, but it works dollar for dollar: ${usd(p.totalCents)} of startup costs is ${usd(p.totalCents - 5000000)} over, so the $5,000 becomes ${usd(p.deductedCents)} and ${usd(p.amortizedCents)} is amortized. At $55,000 nothing is deducted at once.</p>
+  <h2>What to keep</h2>
+  <p>The receipts, sorted the same three ways, and the date the business began, written down. A stock receipt also becomes the cost of each piece in it (<a href="${href("/thrift-flipping-taxes")}">splitting a haul</a> shows how); trips need the miles logged as you go (<a href="${href("/mileage-deduction")}">mileage</a>).</p>
+  <h2>In ${esc(SITE_NAME)}</h2>
+  <p>Enter the startup total and the day the business began, and the Schedule C worksheet works out the election: the first year's deduction and each year's share of the 180 months, as their own rows on line 27b, with a note when Form 4562 is needed. Stock goes in as items and lots, so Part III and line 41 follow from what sold; equipment goes in as equipment. It needs no bank feed. It is a worksheet for you or your preparer, not a filed return.</p>
+  <p class="muted">IRS wording read ${esc(STARTUP_CHECKED_ON)} from the pages linked above. The sellers and every amount are invented; the split and the first year are the app's own figures.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "startup" })}</div>`;
+  const text = `# ${title}
+
+Before the first sale, the IRS sorts what you spent three ways. Stock is merchandise (Publication 334, ${PUB_334_URL}): "${PUB_334_MERCHANT_QUOTE}" Equipment is an asset (Publication 583, ${PUB_583_URL}): "${PUB_583_ASSET_QUOTE}" The rest is a startup cost: "${STARTUP_DEFINITION_QUOTE}"
+
+## The startup cost rule
+
+Instructions for Schedule C, Part V (2025 edition, ${SC_INSTRUCTIONS_URL}): "${SC_STARTUP_QUOTE}" Instructions for Form 4562 (${F4562_INSTRUCTIONS_URL}): "${F4562_ELECTION_QUOTE}"
+
+IRS Tax Tip 2021-166 (marked historical, ${STARTUP_TIP_URL}): "${STARTUP_DEDUCTIBLE_TEST_QUOTE}" "${STARTUP_BEFORE_TEST_QUOTE}" "${STARTUP_EXCLUDED_QUOTE}"
+
+## One first year, worked (invented)
+
+Business began ${ex.began}. Startup costs ${usd(y.startupCents)}, all deducted in 2026. Stock ${usd(y.stockCents)} on Part III line 36; ${usd(y.partIII[41])} unsold on line 41; cost of goods sold ${usd(y.partIII[42])}. Equipment ${usd(y.equipmentCents)} on line 27b (de minimis). Line 1 ${usd(y.lines[1])}, line 10 ${usd(y.lines[10])}, line 27b ${usd(y.lines["27b"])}, line 28 ${usd(y.lines[28])}, line 31 ${usd(y.lines[31])}.
+
+## Over $5,000
+
+${usd(b.totalCents)} of startup costs, business began April 2026: ${usd(b.deductedCents)} deducted in 2026, ${usd(b.amortizedCents)} over 180 months (${usd(b.first.amortizationCents)} for ${b.first.months} months of 2026, ${usd(b.second.amortizationCents)} in 2027). ${usd(p.totalCents)}: ${usd(p.deductedCents)} deducted, ${usd(p.amortizedCents)} amortized.
+
+## In ${SITE_NAME}
+
+The Schedule C worksheet works out the election from the startup total and the day the business began, as rows on line 27b. Wording read ${STARTUP_CHECKED_ON}.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "Reseller startup costs", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
 // /reseller-tax-software: the searches resellers make when they sit down to file ("how to enter ebay sales in
 // turbotax", "turbotax for resellers", "freetaxusa schedule c inventory", "h&r block cost of goods sold"). Every
 // program fills the same Schedule C, so the page works from the form's lines, not from any program's screens
@@ -15836,6 +16122,7 @@ export function allPages() {
     selfEmploymentTaxPage(),
     qbiDeductionPage(),
     resellerLlc(),
+    resellerStartupCosts(),
     compare(),
     sellerLedgerAlternative(),
     quickbooksForResellers(),
