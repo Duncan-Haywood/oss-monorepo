@@ -27,7 +27,8 @@ test("JSON-LD parses and the FAQ matches the visible questions", () => {
 
 test("SEO basics", () => {
   const html = page("index.html");
-  assert.match(html, /<title>Open Tennis Robots/);
+  assert.match(html, /<title>Tennis Robots/);
+  assert.doesNotMatch(html, /<title>Open /);
   assert.match(html, /<meta name="description" content="[^"]{80,}/);
   assert.match(html, /<link rel="canonical" href="\.\/index\.html">/);
   assert.match(html, /<meta property="og:title"/);
@@ -88,14 +89,35 @@ test("index links one hop to the open-floor-robots sibling", () => {
   assert.match(page("index.html"), /href="\.\.\/open-floor-robots\/"/);
 });
 
-// Quality round 124 (portfolio/quality/audits/2026-11-30-open-tennis-robots.json):
-// after the 2026-11-24 move to FSL-1.1-MIT, four surfaces still said anyone may
-// sell builds "with no royalty and no permission needed".
-test("selling claims match the all-rights-reserved notice", () => {
-  assert.match(page("LICENSE"), /Competing Use/);
-  for (const name of ["index.html", "README.md", "llms.txt", "sell/README.md"]) {
-    const text = page(name);
-    assert.doesNotMatch(text, /no royalty|no permission needed|· MIT LICENCE|Open source under the FSL/, name);
-    if (/\bsell/i.test(text)) assert.match(text, /Competing Use/, name);
+// Quality round 124 (portfolio/quality/audits/2026-11-30-open-tennis-robots.json)
+// caught surfaces that still said anyone may sell builds "with no royalty and no
+// permission needed". On 2026-12-02 the design was closed (all rights reserved):
+// no surface may still invite building or selling, or call it open source.
+test("every surface matches the all-rights-reserved notice", () => {
+  assert.match(page("LICENSE"), /All rights reserved/);
+  assert.match(page("LICENSE"), /No right to use, copy, modify/);
+  assert.match(page("pyproject.toml"), /license = \{text = "LicenseRef-AllRightsReserved"\}/);
+  for (const name of ["index.html", "README.md", "llms.txt", "sell/README.md", "VENTURE.yaml", "pyproject.toml"]) {
+    const text = page(name).split("\n").filter((l) => !l.startsWith("#") || name !== "VENTURE.yaml").join("\n");
+    assert.doesNotMatch(text, /open[- ]source|FSL|Competing Use|\bMIT\b|turns MIT|free to build|no royalty|no permission needed|fork it|build your own .* from these/i, name);
+    assert.doesNotMatch(text, /Open Tennis Robots/, name);
   }
+  for (const name of ["index.html", "README.md", "llms.txt", "sell/README.md"]) {
+    assert.match(page(name), /all rights reserved/i, name);
+    assert.match(page(name), /written licence/, name);
+  }
+});
+
+test("the page offers the two closed-design routes through the portfolio's contact address", () => {
+  const html = page("index.html");
+  assert.match(html, /href="mailto:hello@marisstella\.app\?subject=Licence%3A%20Tennis%20Robots"/);
+  assert.match(html, /href="mailto:hello@marisstella\.app\?subject=Early%20access%3A%20Tennis%20Robots"/);
+  const blocks = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map((m) => JSON.parse(m[1]));
+  assert.equal(blocks[0].name, "Tennis Robots");
+  assert.equal(blocks[0].license, "https://github.com/duncan-haywood/oss-monorepo/blob/main/ventures/open-tennis-robots/LICENSE");
+  assert.match(blocks[0].offers.description, /browser/);
+  const faq = Object.fromEntries(blocks[1].mainEntity.map((q) => [q.name, q.acceptedAnswer.text]));
+  assert.match(faq["Can I build my own tennis ball machine?"], /^Not from this design without a licence/);
+  assert.match(faq["Can I sell tennis robots built from these designs?"], /^Only with a written licence/);
+  assert.match(html, /not yet built and tested/);
 });
