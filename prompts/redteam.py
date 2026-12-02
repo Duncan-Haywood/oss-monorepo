@@ -32,6 +32,7 @@ Standard library only.
 
 from __future__ import annotations
 
+import functools
 import argparse
 import importlib.util
 import json
@@ -343,8 +344,54 @@ def _vitest_suite(path: Path, app: Path) -> tuple[list[str], Path] | None:
 ALIAS_DIR = re.compile(r"""["'](@[\w-]+)["']\s*:\s*fileURLToPath\(\s*new URL\(\s*["']\./([\w./-]+)["']""")
 # A module specifier: any string literal that starts with ./, ../ or @ (an import, a
 # re-export, a dynamic import or a vi.mock path; extra matches only add a suite to run).
-SPECIFIER = re.compile(r"""["']((?:\.{1,2}/|@)[^"'\s]+)["']""")
+SPECIFIER = re.compile(r"""["']((?:\.{1,2}/|@)[^"'\s]+|\.{1,2})["']""")
 TS_EXT = re.compile(r"\.(?:[cm]?[jt]sx?)$")
+# A re-export, `export { x } from "./opening"` or `export * from "./opening"`: how a
+# barrel (an index.ts) hands a test the module it guards.
+REEXPORT = re.compile(r"""\bexport\s+(?:type\s+)?(?:\*(?:\s+as\s+\w+)?|\{[^}]*\})\s*from\s*["']([^"']+)["']""")
+BARREL_DEPTH = 3
+BARREL_EXTS = (".ts", ".tsx", ".mts", ".js", ".mjs")
+
+
+@functools.lru_cache(maxsize=None)
+def _source(path: str) -> str:
+    try:
+        return Path(path).read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return ""
+
+
+@functools.lru_cache(maxsize=None)
+def _module_files(base: str) -> tuple[str, ...]:
+    """The source files a specifier can load: the path itself, with a JS/TS extension,
+    or the directory's index; test files never (they are not barrels)."""
+    stem = TS_EXT.sub("", base)
+    cands = [base] + [stem + e for e in BARREL_EXTS] + [f"{stem}/index{e}" for e in BARREL_EXTS]
+    return tuple(c for c in dict.fromkeys(cands)
+                 if c.endswith(BARREL_EXTS) and ".test." not in c and Path(c).is_file())
+
+
+@functools.lru_cache(maxsize=None)
+def _reexported(mod: str, depth: int, aliases: tuple[tuple[str, Path], ...]) -> frozenset[str]:
+    """Every module path (extension stripped) `mod` re-exports, following barrels
+    `depth` levels down."""
+    out: set[str] = set()
+    if depth <= 0:
+        return frozenset(out)
+    amap = dict(aliases)
+    for spec in REEXPORT.findall(_source(mod)):
+        if spec.startswith("."):
+            base = (Path(mod).parent / spec).resolve().as_posix()
+        else:
+            name, _, rest = spec.partition("/")
+            if name not in amap or not rest:
+                continue
+            base = (amap[name] / rest).resolve().as_posix()
+        out.add(TS_EXT.sub("", base))
+        out.add(base)
+        for sub in _module_files(base):
+            out |= _reexported(sub, depth - 1, aliases)
+    return frozenset(out)
 
 
 def vitest_guards(path: Path, app: Path) -> list[Path]:
@@ -364,17 +411,27 @@ def vitest_guards(path: Path, app: Path) -> list[Path]:
     except OSError:
         pass
     want = TS_EXT.sub("", path.resolve().as_posix())
+    akey = tuple(sorted(aliases.items()))
+
+    def base_of(test: Path, spec: str) -> Path | None:
+        if spec.startswith("."):
+            return (test.parent / spec).resolve()
+        name, _, rest = spec.partition("/")
+        if name not in aliases or not rest:
+            return None
+        return (aliases[name] / rest).resolve()
 
     def resolves(test: Path, spec: str) -> bool:
-        if spec.startswith("."):
-            base = (test.parent / spec).resolve()
-        else:
-            name, _, rest = spec.partition("/")
-            if name not in aliases or not rest:
-                return False
-            base = (aliases[name] / rest).resolve()
+        base = base_of(test, spec)
+        if base is None:
+            return False
         got = base.as_posix()
-        return TS_EXT.sub("", got) == want or got == want
+        if TS_EXT.sub("", got) == want or got == want:
+            return True
+        # A barrel: `import { openingFromImport } from "."` reaches sov-import/opening.ts
+        # through index.ts's `export { ... } from "./opening"`. Read as escaped before:
+        # summary.test.ts guards opening.ts that way (red team 2026-12-02).
+        return any(want in _reexported(mod, BARREL_DEPTH, akey) for mod in _module_files(got))
 
     sibling = path.with_name(path.stem + ".test.ts")
     found: list[Path] = []
@@ -383,8 +440,7 @@ def vitest_guards(path: Path, app: Path) -> list[Path]:
             if t == sibling or t.suffix not in (".ts", ".tsx") or t.name.endswith(".worker.test.ts") \
                     or "node_modules" in t.parts:
                 continue
-            body = t.read_text(encoding="utf-8", errors="replace")
-            if any(resolves(t, s) for s in SPECIFIER.findall(body)):
+            if any(resolves(t, s) for s in SPECIFIER.findall(_source(str(t)))):
                 found.append(t)
     return ([sibling] if sibling.is_file() else []) + found
 
