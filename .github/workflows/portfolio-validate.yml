@@ -469,6 +469,17 @@ jobs:
         working-directory: platform/ci
         run: python3 -m unittest test_check_jsonld
 
+      # A sparse-checkout job that reads a file outside its list fails with
+      # "No such file". On 2026-12-02 that broke the required adversarial-gate
+      # on every PR (PR #21211, fixed by PR #21267), and the fix could not pass
+      # the gate it fixed, because the gate runs main's copy of the workflow.
+      - name: Check sparse-checkout jobs read only what they check out
+        run: python3 platform/ci/check_sparse_paths.py
+
+      - name: Sparse-checkout path checker unit tests
+        working-directory: platform/ci
+        run: python3 -m unittest test_check_sparse_paths
+
       # The visible side of "Honest marketing": no "trusted by N", star
       # ratings or award claims the repo cannot back (competitor claims that
       # are attributed to the competitor are allowed).
