@@ -1,0 +1,139 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01AcxTtGoGJE2PRBLQXqDnqx",
+  "track": "process",
+  "prompt_version": 2,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-02T04:05:57Z",
+  "ended": "2026-12-02T04:13:28Z",
+  "wall_minutes": 15.27,
+  "tokens_in": 4153738,
+  "tokens_out": 16842,
+  "cost_usd": 1.7657,
+  "tool_calls": 49,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21274",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "adversarial-gate red on PR #21274: main's verdict job (priv-security-gate.yml, sparse checkout since PR #21211) cannot open platform/security/locks/pyyaml.txt; every PR is blocked, including the fix PR #21267, because pull_request_target runs main's copy. Owner notified to admin-merge #21267."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompt.md",
+      "issue": "step 0 security claim: 21 queued, 21 claimed, exit 3 (usual)."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "The shared GitHub REST budget was at 0 when the run first called the API (before opening the PR); waited about 9 min for the reset."
+    },
+    {
+      "file": "prompts/runs (doc_friction)",
+      "issue": "One 2026-12-02 report (supplier price lists '2 merged') no longer reproduced: --bets now prints 4 merged, so part of the friction list is already fixed by the time a process run reads it."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "A required pull_request_target check that breaks on main cannot be fixed by any PR (the fix runs main's broken copy too); nothing in land-your-work.md or docs/security/risk-review.md says the only way out is an owner admin merge, so runs open duplicate fixes and wait."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/process/prompt-2.md",
+      "why": "Wrote no post: process tooling change with no reader outside agents; the backlog rows P128/P129 hold the evidence.",
+      "did": "backlog rows only",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Critique mode (no workable agent-owned backlog row). Backlog ids: P128, P129 (new, done). Topic: roadmap_claim.py --bets, the top doc_friction file (72 reports for --bets, 890 for the file, promptctl measure 2026-12-02). Not merged at session end: blocked by the main-wide adversarial-gate failure (fix PR #21267 awaits an owner admin merge). The PR lands once the gate is fixed and checks re-run.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "89bae1b4-e8e0-583a-bcb7-238fc05bee9f",
+    "transcripts": 1,
+    "first": "2026-12-02T04:05:57Z",
+    "last": "2026-12-02T04:21:13Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 48,
+        "input": 90,
+        "output": 16842,
+        "thinking": 2556,
+        "cache_read": 4077010,
+        "cache_write_5m": 0,
+        "cache_write_1h": 76638,
+        "api_equivalent_usd": 1.7657,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 48,
+      "input": 90,
+      "output": 16842,
+      "thinking": 2556,
+      "cache_read": 4077010,
+      "cache_write_5m": 0,
+      "cache_write_1h": 76638,
+      "api_equivalent_usd": 1.7657,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.982,
+    "tool_calls": 49,
+    "tools": {
+      "Bash": 49
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 15.27,
+      "active_minutes": 15.27,
+      "model_minutes": 3.78,
+      "tool_minutes": 11.49,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 1.5,
+      "basis": "read friction, two small tool changes with tests, backlog rows",
+      "rate_usd_per_hour": 100.0,
+      "usd": 150.0
+    },
+    "leverage": 85.0,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

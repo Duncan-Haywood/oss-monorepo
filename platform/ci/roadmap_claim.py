@@ -928,6 +928,25 @@ def app_home(app: str, repo: str) -> tuple[str, Path]:
     return repo, Path(repo) / "apps" / app
 
 
+def app_where(app: str, home: str, app_dir: Path) -> str:
+    """', code in <path>' for a bet's line in --bets, plus the other edition when one exists.
+
+    The line used to say only ', claims in /home/user/oss-monorepo', which names the clone and
+    not the app: on 2026-12-02 a run read ventures/wall-framing-takeoff/ROADMAP.md (the frozen
+    free edition) instead of ventures/residential-takeoff/apps/wall-framing-takeoff (the bet),
+    because --bets printed the app name and both directories carry it.
+    """
+    try:
+        rel = str(app_dir.relative_to(home))
+    except ValueError:
+        rel = str(app_dir)
+    out = f", code in {rel}"
+    other = Path(home) / "ventures" / app
+    if other.is_dir() and other.resolve() not in (app_dir.resolve(), *app_dir.resolve().parents):
+        out += f" (not ventures/{app}, a separate edition)"
+    return out
+
+
 def bet_apps(bets_md: str) -> list[tuple[int, str, str]]:
     """(rank, bet name, app dir) from bets.md's ranking table; the app is the last cell's path.
 
@@ -1274,7 +1293,12 @@ def print_not_done(notes: dict[str, tuple[int, Path, list]], least: int | None, 
         except ValueError:
             where = path
         print(f"    {where}:{n} ({lead}): not done: {note[:110]}{'...' if len(note) > 110 else ''}")
-    print("    Read the entry first (a later one may have closed it), then claim it with `--slug`.")
+    # Runs that found a note already closed said so only in doc_friction (seven records,
+    # 2026-12-01..02), so the next run read the same stale note. _CLOSED_IN_PLACE already
+    # drops a note marked "(done: ...)"; this line asks for the mark.
+    print("    Read the entry first (a later one may have closed it), then claim it with `--slug`. "
+          "If it is already built, write `(done: <slug or PR>)` after the note in your PR, so "
+          "--bets stops listing it.")
 
 
 LAUNCH_HEAD = "must do before a public launch"
@@ -2043,7 +2067,7 @@ def bets_overview(repo: str, bets_md: Path, stale_s: float, tag: str | None, pro
             err = ls.stderr.strip() if ls is not None else "no clone"
             print(f"{rank:>3}. {app}: claims unreadable in {home} ({err[:120]}) ({name})")
             continue
-        where = "" if home == repo else f", claims in {home}"
+        where = app_where(app, home, app_dir)
         claims = parse_claims(ls.stdout, app)
         try:
             info = claim_info(home, app, claims)

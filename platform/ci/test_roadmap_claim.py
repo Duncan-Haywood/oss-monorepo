@@ -394,7 +394,7 @@ class ClaimRaceTest(unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertIn("listing only the bets whose app is in this repository", out)
         self.assertIn("payapps: 2 Next, free and not gated: #3; 1 live claim(s)", out)
-        self.assertIn(f"claims in {pub}", out)
+        self.assertIn("code in ventures/payapps/apps/payapps", out)
         self.assertIn("cmmc: not in this clone", out)
         self.assertRegex(out, r"Start here: bet #1 payapps, item #3 ")
 
@@ -1582,6 +1582,39 @@ class EditionDriftLine(unittest.TestCase):
             with contextlib.redirect_stdout(out):
                 rc.print_edition_drift([(3, "Tool", "tool")])
         self.assertIn("edition_drift skipped", out.getvalue())
+
+
+class DoneMarkTest(unittest.TestCase):
+    """The mark print_not_done asks for is the one not_done_notes drops."""
+
+    def test_asked_for_mark_drops_the_note(self):
+        roadmap = ("## Done\n\n- Bond claims (2026-11-28, bonds): Not done: Vermont "
+                   "(done: bonds-vermont).\n- Liens (2026-11-27): Not done: holidays.\n")
+        self.assertEqual([note for _, _, note in rc.not_done_notes(roadmap)], ["holidays"])
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc.print_not_done({"payapps": (1, Path("ROADMAP.md"), rc.not_done_notes(roadmap))}, None, None)
+        self.assertIn("write `(done: <slug or PR>)` after the note", out.getvalue())
+
+
+class AppWhereTest(unittest.TestCase):
+    """--bets names where a bet's code is, and a same-named edition that is not it."""
+
+    def test_path_and_other_edition(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            app = root / "ventures/residential-takeoff/apps/wall-framing-takeoff"
+            app.mkdir(parents=True)
+            (root / "ventures/wall-framing-takeoff").mkdir()
+            where = rc.app_where("wall-framing-takeoff", d, app)
+        self.assertEqual(where, ", code in ventures/residential-takeoff/apps/wall-framing-takeoff"
+                                " (not ventures/wall-framing-takeoff, a separate edition)")
+
+    def test_parent_venture_is_not_another_edition(self):
+        with tempfile.TemporaryDirectory() as d:
+            app = Path(d) / "ventures/cmmc/apps/cmmc"
+            app.mkdir(parents=True)
+            self.assertEqual(rc.app_where("cmmc", d, app), ", code in ventures/cmmc/apps/cmmc")
 
 
 if __name__ == "__main__":
