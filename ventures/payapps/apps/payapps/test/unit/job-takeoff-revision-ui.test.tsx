@@ -115,7 +115,15 @@ it("links the bid and posts the revised takeoff as a pending change order on the
     body: {
       number: "CO-2",
       description: "Revised takeoff against EST-0007: Framing +$92.40",
-      items: [{ sovLineId: "sov_1", amountCents: 9240 }],
+      // The bid's cost of the change ($80 + $4 tax) becomes the line's job-cost budget.
+      items: [
+        {
+          sovLineId: "sov_1",
+          amountCents: 9240,
+          budgetCents: 8400,
+          budgetSplit: { material: 8400 },
+        },
+      ],
     },
   });
 });
