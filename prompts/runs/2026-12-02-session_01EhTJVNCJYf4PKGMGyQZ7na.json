@@ -28,13 +28,19 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "PR #21378 could not merge: required adversarial-gate fails on every PR since #21211 (sparse verdict-job checkout omits platform/security/locks/pyyaml.txt). Fix exists in PR #21267 but is judged by main's broken gate; needs owner bypass-merge. Owner notified 2026-12-02 ~20:15 UTC."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/quality_audit.py",
       "issue": "`queue --severity high --paid` printed 0 open highs while the unfiltered queue lists 89; the quality prompt says to prefer paid products, but none had open highs, so I fell back to the free-tool queue."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "A pull_request_target gate that is itself broken on main cannot accept its own fix; land-your-work.md has no path for 'required gate red on main and self-blocking' except an owner bypass."
     }
   ],
   "deviations": [],
@@ -42,7 +48,7 @@
     "docs/posts/2026-11-13-quality-audit-round-61.md (dated follow-up section added)"
   ],
   "goal": null,
-  "notes": "Quality mode fix (seeded). Subject ventures/uk-savings-interest-tax-calculator (round-61 audit). Re-checked all 7 defects: 0,1,2,4,5,6 closed by PR #15397 (independent engine agrees on 6,561 grid pairs) and marked fixed; defect 3 (ISA saving ignored the \u00a320,000 subscription cap) fixed in PR #21378 with 3 tests. No sample round today, so no share-at-the-bar figure. Fix PRs: #21378.",
+  "notes": "Quality mode fix (seeded). Subject ventures/uk-savings-interest-tax-calculator (round-61 audit). Re-checked all 7 defects: 0,1,2,4,5,6 closed by PR #15397 (independent engine agrees on 6,561 grid pairs) and marked fixed; defect 3 (ISA saving ignored the £20,000 subscription cap) fixed in PR #21378 with 3 tests. No sample round today, so no share-at-the-bar figure. Fix PRs: #21378. Not merged: blocked by the main-wide adversarial-gate failure (fix PR #21267 awaits an owner bypass).",
   "corrections": [],
   "redteam": null,
   "usage": {
