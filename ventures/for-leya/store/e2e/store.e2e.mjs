@@ -126,8 +126,8 @@ for (const vp of VIEWPORTS) {
       const checkpoint = (label) => assert.deepEqual(errors, [], `${label}: console/page errors`);
 
       try {
-        // 1. Home
-        await page.goto(`${base}/index.html`, { waitUntil: 'networkidle' });
+        // 1. Clothing home (the jewelry is index.html since 2026-12-02)
+        await page.goto(`${base}/clothing.html`, { waitUntil: 'networkidle' });
         await assertDisclaimer(page, 'home');
         await assertNoHScroll(page, 'home');
         if (scheme === 'dark') {

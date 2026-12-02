@@ -31,6 +31,7 @@ import { imageFor, AI_LABEL } from '../lib/images.mjs';
 import { esc, setHTML } from '../assets/layout.js';
 import * as usage from '../assets/usage.js';
 import { makePriceOf, categoryLabel, occasionLabel, formatRange, formatMoney } from './shop.js';
+import { setDisplay } from '../lib/money.mjs';
 
 export const STORAGE_KEY = 'pw.plan.v1';
 export const OCCASIONS = ['work', 'evening', 'day', 'travel', 'resort'];
@@ -635,6 +636,7 @@ export async function init(doc = document) {
     getJSON('data/images.json', null),
     getJSON('config.json', {}),
   ]);
+  setDisplay(config);
   if (!raw) {
     status.textContent = 'The catalogue could not be loaded. Please refresh the page.';
     return;

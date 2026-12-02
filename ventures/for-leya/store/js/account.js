@@ -32,6 +32,7 @@ import {
   loadPlan, savePlan, summarize, normalizeAnswers, MAX_SIZE, STORAGE_KEY as PLAN_KEY,
 } from './plan.js';
 import { formatRange } from './shop.js';
+import { setDisplay } from '../lib/money.mjs';
 
 export const ORDERS_KEY = 'pw.orders.v1';
 export const PLANS_KEY = 'pw.plans.v1';
@@ -421,6 +422,7 @@ export async function init(doc = document) {
   const $ = (sel) => doc.querySelector(sel);
   const store = storageOrNull();
   const [raw, config] = await Promise.all([getJSON('data/catalog.json', null), getJSON('config.json', {})]);
+  setDisplay(config);
   const cat = raw ? loadCatalog(raw) : null;
   const markup = typeof config.markup === 'number' ? config.markup : null;
   const depositPct = typeof config.depositPct === 'number' ? config.depositPct : DEFAULT_DEPOSIT_PCT;

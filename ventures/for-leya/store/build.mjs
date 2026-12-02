@@ -87,15 +87,14 @@ function toStoreJewelryV2(it, variants, markup, ctx) {
     description: jewelryDescription(it, variants),
     stoneCount: Number.isFinite(it.stone_count) ? it.stone_count : undefined,
     stones: Array.isArray(it.stones) ? it.stones.map((s) => ({ shape: s.shape, sizeMm: s.size_mm, color: s.color, setting: s.setting, qty: s.qty })) : [],
-    variants: variants.map((v) => ({
-      id: `${v.metal}${v.stones === false ? '-no-stones' : ''}`,
-      label: `${v.metal_name || (metals[v.metal] && metals[v.metal].name) || v.metal}${v.stones === false ? ', no stones' : ''}`,
-      metal: v.metal,
-      stones: v.stones !== false,
-      grams925: v.grams,
-      cost: v.at_cost,
-      price: v.price,
-    })),
+    // Compact variants (lib/catalog.mjs expandVariant restores id and label):
+    // 24 variants on ~700 pieces made the full form the largest part of the file.
+    variants: variants.map((v) => {
+      if (ctx.metalNames && !Object.hasOwn(ctx.metalNames, v.metal)) {
+        ctx.metalNames[v.metal] = v.metal_name || (metals[v.metal] && metals[v.metal].name) || v.metal;
+      }
+      return { m: v.metal, ...(v.stones === false ? { n: 1 } : {}), g: v.grams, c: v.at_cost, p: v.price };
+    }),
     options: [],
     madeToOrder: it.made_to_order !== false,
     costRange: costs.length ? [Math.min(...costs), Math.max(...costs)] : null,
@@ -103,7 +102,22 @@ function toStoreJewelryV2(it, variants, markup, ctx) {
     markup: Number.isFinite(ctx.markup) ? ctx.markup : markup,
     ...(set ? { set: { id: String(it.set), theme: String(set.theme || it.set) } } : {}),
     ...(image ? { image } : {}),
+    ...(typeof ctx.web3dFor === 'function' ? ctx.web3dFor(String(it.id)) : {}),
   };
+}
+
+/**
+ * The 3D model for a piece and its try-on type, from jewelry/web3d-index.json
+ * (written by jewelry/src/pack_web3d.py). A model is a byte range of a per-set
+ * pack in store/web3d/: {model: {pack, offset, length}, tryOn} or {}.
+ */
+export function web3dFor(id, index, store = STORE) {
+  const m = index && index.models && Object.hasOwn(index.models, id) ? index.models[id] : null;
+  if (!m || !/^web3d\/[\w-]+-pack\.glb$/.test(String(m.pack))) return {};
+  if (!Number.isInteger(m.offset) || !Number.isInteger(m.length) || m.offset < 0 || m.length <= 0) return {};
+  if (!existsSync(join(store, m.pack))) return {};
+  const tryOn = typeof m.type === 'string' && /^[a-z]+$/.test(m.type) ? m.type : '';
+  return { model: { pack: m.pack, offset: m.offset, length: m.length }, ...(tryOn ? { tryOn } : {}) };
 }
 
 // Spec inspiration (reference links, notes on others' trade dress) is for
@@ -167,12 +181,15 @@ export function build({ root = ROOT, out = join(STORE, 'data', 'catalog.json') }
   apparel.sort((a, b) => a.id.localeCompare(b.id));
 
   let jewelry = [];
+  const jewelryMetals = {};
   const jPath = join(root, 'jewelry', 'catalog.json');
   if (existsSync(jPath)) {
     try {
       const j = readJson(jPath);
       const items = Array.isArray(j) ? j : j.jewelry || j.items || j.pieces || [];
       const config = existsSync(join(STORE, 'config.json')) ? readJson(join(STORE, 'config.json')) : {};
+      const idxPath = join(root, 'jewelry', 'web3d-index.json');
+      const web3dIndex = existsSync(idxPath) ? readJson(idxPath) : null;
       const ctx = {
         metals: j.metals || {},
         sets: Object.fromEntries((Array.isArray(j.sets) ? j.sets : []).filter((x) => x && x.id).map((x) => [x.id, x])),
@@ -181,6 +198,8 @@ export function build({ root = ROOT, out = join(STORE, 'data', 'catalog.json') }
           const rel = `img/jewelry/pieces/${id}.webp`;
           return /^[\w-]+$/.test(id) && existsSync(join(STORE, rel)) ? rel : null;
         },
+        web3dFor: (id) => web3dFor(id, web3dIndex),
+        metalNames: jewelryMetals,
       };
       jewelry = items.filter((it) => it && it.id).map((it) => toStoreJewelry(it, config.markup ?? 0.5, ctx));
     } catch (e) {
@@ -198,6 +217,7 @@ export function build({ root = ROOT, out = join(STORE, 'data', 'catalog.json') }
     measure: readJson(join(root, 'apparel', 'measurements.json')),
     apparel,
     jewelry,
+    jewelryMetals,
   };
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, JSON.stringify(catalog) + '\n');

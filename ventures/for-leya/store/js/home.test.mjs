@@ -8,7 +8,7 @@ import * as H from './home.js';
 const raw = JSON.parse(readFileSync(new URL('../data/catalog.json', import.meta.url), 'utf8'));
 const cat = loadCatalog(raw);
 const env = cat.env;
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const html = readFileSync(new URL('../clothing.html', import.meta.url), 'utf8');
 
 test('money formatting', () => {
   assert.equal(H.money(1234.5), '$1,235');

@@ -25,8 +25,8 @@ export const PRIVACY_LINE =
   'This store is local-first: your cart, measurements and profile stay in this browser (localStorage) until you send an order.';
 
 export const NAV = [
-  { key: 'shop', label: 'Shop', href: 'index.html', also: ['', 'shop.html', 'product.html'] },
-  { key: 'jewelry', label: 'Jewelry', href: 'jewelry.html' },
+  { key: 'jewelry', label: 'Jewelry', href: 'index.html', also: ['', 'jewelry.html', 'jewel.html'] },
+  { key: 'shop', label: 'Clothing', href: 'clothing.html', also: ['shop.html', 'product.html'] },
   { key: 'wardrobe', label: 'Plan a wardrobe', href: 'plan.html', also: ['wardrobe.html'] },
   { key: 'measure', label: 'Measure', href: 'measure.html' },
   { key: 'how', label: 'How it works', href: 'how-it-works.html' },

@@ -5,12 +5,12 @@ import * as L from './layout.js';
 
 test('nav has the agreed items in order', () => {
   assert.deepEqual(L.NAV.map((n) => n.label),
-    ['Shop', 'Jewelry', 'Plan a wardrobe', 'Measure', 'How it works', 'Pricing', 'Lookbook', 'Cart']);
+    ['Jewelry', 'Clothing', 'Plan a wardrobe', 'Measure', 'How it works', 'Pricing', 'Lookbook', 'Cart']);
 });
 
 test('currentKey from path and data-page', () => {
-  assert.equal(L.currentKey('/store/'), 'shop');
-  assert.equal(L.currentKey('/store/index.html'), 'shop');
+  assert.equal(L.currentKey('/store/'), 'jewelry');
+  assert.equal(L.currentKey('/store/index.html'), 'jewelry');
   assert.equal(L.currentKey('/jewelry.html?x=1'), 'jewelry');
   assert.equal(L.currentKey('/how-it-works'), 'how');
   assert.equal(L.currentKey('/faq.html'), '');

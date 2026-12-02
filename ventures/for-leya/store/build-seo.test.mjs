@@ -40,16 +40,15 @@ test('sitemap lists public pages and every apparel piece, none of the private pa
   assert.match(xml, /<loc>https:\/\/shop\.test\/pricing\.html<\/loc>/);
   for (const f of PRIVATE_PAGES) assert.ok(!xml.includes(f), f);
   const locs = xml.match(/<loc>/g).length;
-  // Jewelry pieces are cards on jewelry.html (a public page), not URLs of their own.
-  assert.equal(locs, PUBLIC_PAGES.length + cat.apparel.length);
+  assert.equal(locs, PUBLIC_PAGES.length + cat.apparel.length + cat.jewelry.filter((p) => p.variants && p.variants.length).length);
   const first = cat.apparel[0];
   assert.ok(xml.includes(`<loc>${BASE}product.html?id=${encodeURIComponent(first.id)}</loc>`));
 });
 
-test('product paths escape ids; jewelry links to its card on jewelry.html', () => {
+test('product paths escape ids; jewelry links to its own page', () => {
   assert.equal(productPath({ id: 'a b&c', kind: 'apparel' }), 'product.html?id=a%20b%26c');
   // product.html serves apparel only: a jewelry link there showed "We couldn't find that piece".
-  assert.equal(productPath({ id: 'R1', kind: 'jewelry' }), 'jewelry.html#R1');
+  assert.equal(productPath({ id: 'R1', kind: 'jewelry' }), 'jewel.html?id=R1');
   const xml = sitemapXml({ apparel: [], jewelry: [{ id: 'R1', kind: 'jewelry' }] }, { base: BASE, pages: [] });
   assert.ok(!xml.includes('R1'));
 });
@@ -60,7 +59,7 @@ test('feed links each jewelry piece to its card and its CAD render', () => {
   const withImage = cat.jewelry.find((p) => p.image);
   assert.ok(withImage, 'the built catalogue carries jewelry renders');
   const item = xml.split('<item>').find((x) => x.includes(`<g:id>${withImage.id}</g:id>`));
-  assert.ok(item.includes(`<g:link>${BASE}jewelry.html#${withImage.id}</g:link>`));
+  assert.ok(item.includes(`<g:link>${BASE}jewel.html?id=${withImage.id}</g:link>`));
   assert.ok(item.includes(`<g:image_link>${BASE}${withImage.image}</g:image_link>`));
   assert.ok(item.includes('(made to order)'));
 });

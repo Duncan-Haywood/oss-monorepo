@@ -119,6 +119,6 @@ if __name__ == '__main__':
     cat = catalog.load_all()
     jobs = [(i + 1, s) for i, s in enumerate(cat) if not only or s in only]
     print(len(cat), 'designs;', len(jobs), 'to build', flush=True)
-    with ProcessPoolExecutor(max_workers=2) as ex:
+    with ProcessPoolExecutor(max_workers=int(os.environ.get("JW_WORKERS","2"))) as ex:
         for tag, st, dt in ex.map(build_one, jobs):
             print(f'{tag:45s} {st} {dt:.1f}s', flush=True)

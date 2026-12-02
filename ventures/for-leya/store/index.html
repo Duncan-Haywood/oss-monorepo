@@ -1,153 +1,254 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Für Leya: made-to-measure clothes and jewelry at cost-plus</title>
-<meta name="description" content="A made-to-measure wardrobe and custom jewelry, priced in the open at cost plus 40–60%. Tailor each piece, measure from your phone, see an itemised estimate.">
-<meta name="color-scheme" content="light dark">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Für Leya">
-<meta property="og:title" content="Für Leya: made-to-measure clothes and jewelry at cost-plus">
-<meta property="og:description" content="Pieces cut to your measurements and priced at what they cost to make plus 40–60%. Every estimate itemised.">
-<meta name="twitter:card" content="summary">
-<link rel="stylesheet" href="assets/theme.css">
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Organization",
-      "@id": "#organization",
-      "name": "Für Leya",
-      "description": "Made-to-measure apparel and custom jewelry, made to order and priced at cost plus 40–60%."
-    },
-    {
-      "@type": "WebSite",
-      "@id": "#website",
-      "name": "Für Leya",
-      "description": "Made-to-measure wardrobe and custom jewelry at transparent cost-plus prices.",
-      "inLanguage": "en",
-      "publisher": { "@id": "#organization" }
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Für Leya: flower, butterfly and heart jewelry, made to order</title>
+  <meta name="description" content="Flower, butterfly and heart rings, earrings, necklaces and tiaras in silver or gold, cast to order in your UK size. Turn each in 3D and try it on.">
+  <meta property="og:site_name" content="Für Leya">
+  <meta property="og:title" content="Für Leya: jewelry made to order">
+  <meta property="og:description" content="Flowers, butterflies, hearts and bows in sterling silver and gold, cast to order. Turn it in 3D, try it on with your camera.">
+  <link rel="stylesheet" href="assets/theme.css">
+  <style>
+    .jw-wrap { max-width: 880px; }
+    .jw-hero { display: grid; gap: var(--s-5); align-items: center; }
+    @media (min-width: 900px) { .jw-hero { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); } }
+    .jw-hero-art { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
+    .jw-hero-art img { width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: contain; border-radius: var(--r-lg); background: radial-gradient(circle at 50% 40%, #fffaf9, #f6e4ea); }
+    .jw-hero-art a { display: block; }
+    .jw-set-grid { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
+    .jw-set-grid a { display: block; text-decoration: none; color: var(--ink); }
+    .jw-set-grid img { width: 100%; height: auto; border-radius: var(--r-lg); background: var(--surface); aspect-ratio: 4 / 3; object-fit: contain; }
+    .jw-set-grid strong { display: block; margin-top: var(--s-2); font-family: var(--font-display); font-size: var(--fs-lg); }
+    .jw-set-grid small { color: var(--muted); }
+    .jw-filters[hidden] { display: none; }
+    .jw-filters { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; justify-content: space-between; margin-bottom: var(--s-4); }
+    .chip-row { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+    .chip { border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); border-radius: var(--r-pill); padding: 6px 14px; min-height: 36px; cursor: pointer; font: inherit; font-size: var(--fs-sm); }
+    .chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-soft-ink, var(--accent)); font-weight: 600; }
+    .jw-sort { display: inline-flex; gap: var(--s-2); align-items: center; font-size: var(--fs-sm); }
+    .jw-grid .card a.card__link { color: inherit; text-decoration: none; }
+    .jw-grid .card a.card__link::after { content: ''; position: absolute; inset: 0; }
+    .jw-grid .card { position: relative; }
+    .jw-tag { font-size: var(--fs-xs); color: var(--accent); font-weight: 600; }
+    .jw-grid { list-style: none; margin: 0 0 var(--s-5); padding: 0; }
+    .jw-grid > li { display: flex; min-width: 0; }
+    .jw-grid .card { flex: 1; }
+    .jw-cat { margin: var(--s-5) 0 var(--s-3); font-size: var(--fs-xl); }
+    .jw-desc { font-size: var(--fs-sm); color: var(--ink-soft); margin: 0; }
+    .jw-model { position: absolute; left: var(--s-2); bottom: var(--s-2); z-index: 1; font-size: var(--fs-xs);
+      background: var(--surface); color: var(--muted); padding: 2px 8px; border-radius: var(--r-pill); max-width: calc(100% - 2 * var(--s-2)); overflow-wrap: anywhere; }
+    .jw-steps { counter-reset: jw; list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-5); }
+    .jw-step { counter-increment: jw; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: var(--s-3); align-items: start; }
+    .jw-step::before {
+      content: counter(jw); display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+      background: var(--accent-soft); color: var(--accent-soft-ink, var(--accent)); border: 1px solid var(--accent);
+      font-weight: 600; font-variant-numeric: tabular-nums;
     }
-  ]
-}
-</script>
-<style>
-  .home-steps { counter-reset: none; }
-  .home-split { display: grid; gap: var(--s-6, 32px); }
-  @media (min-width: 900px) { .home-split { grid-template-columns: 1fr 1fr; align-items: start; } }
-  .home-lookbook { display: grid; gap: var(--s-4, 16px); grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
-  .home-list { padding-left: 1.2em; }
-  .home-list li { margin: 0.35em 0; }
-  .home-cta { text-align: center; }
-  .home-cta .btn-row { justify-content: center; }
-  [data-home-featured] .card__flat svg { width: 100%; height: 100%; }
-</style>
-</head>
-<body data-page="shop">
-<main id="main">
-
-  <header class="hero container">
-    <p class="eyebrow">Für Leya · Petal &amp; Wing, our first collection</p>
-    <h1>Full outfits and jewelry, <em>made for you</em></h1>
-    <span class="ornament" aria-hidden="true"></span>
-    <p class="lede">Dresses with matching shoes, coats and accessories, and jewelry to finish the look, at transparent cost-plus prices. Every piece is cut to your measurements or made to your choice of metal and stone, then priced at what it costs to make plus 40–60%. You see the cost lines, not a luxury markup.</p>
-    <div class="btn-row">
-      <a class="btn btn--primary btn--lg" href="shop.html" data-home-cta="hero_shop">Shop the collection</a>
-      <a class="btn btn--lg" href="plan.html" data-home-cta="hero_plan">Plan a wardrobe</a>
-    </div>
-    <p class="notice notice--estimate">Prices are planning estimates until a maker quotes in writing.</p>
-  </header>
-
-  <section class="section section--tint" aria-labelledby="how-title">
-    <div class="container">
-      <h2 id="how-title">How it works</h2>
-      <ol class="stepper stepper--vertical home-steps">
-        <li class="stepper__item"><span class="stepper__text">Choose your pieces<small>Browse <span data-home-count>the</span> apparel designs by category and occasion, and custom jewelry.</small></span></li>
-        <li class="stepper__item"><span class="stepper__text">Tailor each one<small>Length, sleeve, neckline, colour; for jewelry, size, metal and stone. The estimate updates as you choose.</small></span></li>
-        <li class="stepper__item"><span class="stepper__text">Measure once, from your phone<small>A guided list, one measurement at a time, saved in your browser for every piece.</small></span></li>
-        <li class="stepper__item"><span class="stepper__text">Quote, then deposit<small>Your maker sends a written quote. Nothing is paid before you accept it; then a <span data-home-deposit>30%</span> deposit starts the work.</small></span></li>
-        <li class="stepper__item"><span class="stepper__text">Fitted once, made, delivered<small>One fit block fitted on you once; every piece cut from it, sewn as one batch and shipped together. You can follow each stage.</small></span></li>
-      </ol>
-      <p><a href="how-it-works.html">More on how it works</a></p>
-    </div>
-  </section>
-
-  <section class="section" aria-labelledby="featured-title">
-    <div class="container">
-      <h2 id="featured-title">From the collection</h2>
-      <p class="muted">Prices are for one piece with standard options, cut from your fit block by a made-to-measure factory. Your fit block and the batch setup are one-time lines on the order. All are estimates.</p>
-      <div class="grid" data-home-featured>
-        <p class="muted">Loading pieces… If nothing appears, <a href="shop.html">browse the full collection</a>.</p>
-      </div>
-      <p><a class="btn" href="shop.html" data-home-cta="featured_shop">See every piece</a></p>
-    </div>
-  </section>
-
-  <section class="section section--tint" aria-labelledby="promise-title">
-    <div class="container home-split">
-      <div class="prose">
-        <h2 id="promise-title">The cost-plus promise</h2>
-        <p>We work out what a piece costs to make: fabric and trims, the maker's time, workshop overhead, its pattern generated from your fit block, and its share of freight. Then we add 40–60%, usually 50%, and show you both numbers.</p>
-        <ul class="home-list">
-          <li>You are fitted once. Your fit block (a bodice, skirt and trouser toile and one fitting) is a one-time line on your first garment order, and every later piece is cut from it with no toile of its own.</li>
-          <li>The cost lines are planning rates until a maker quotes; a written quote replaces them.</li>
-          <li>Made-to-order pieces can't be returned for change of mind. Alterations for fit are included.</li>
-        </ul>
-        <p><a href="pricing.html">How we price</a></p>
-      </div>
-      <div class="card card--panel" data-home-example>
-        <p class="muted">A worked example, computed from our pricing rates, appears here.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" aria-labelledby="story-title">
-    <div class="container prose">
-      <h2 id="story-title">Every sale goes back into the designs</h2>
-      <p>Für Leya is named for Leya. Our margin on each piece goes back into two things: new designs for the collection, and Leya's dream wardrobe. We keep the ledger in the open, next to the cost of every piece.</p>
-      <p><a class="btn btn--soft" href="story.html" data-home-cta="story">Read our story</a></p>
-    </div>
-  </section>
-
-  <section class="section" aria-labelledby="measure-title">
-    <div class="container prose">
-      <h2 id="measure-title">Measure from your phone</h2>
-      <p>No appointment needed to start. With a tape measure and a helper, follow the guide on your phone: each measurement has a short how-to, values are checked for typos, and you can switch between centimetres and inches.</p>
-      <p>Your measurements stay in this browser until you send an order. You only give the ones your chosen pieces need.</p>
-      <p><a class="btn btn--soft" href="measure.html" data-home-cta="measure">Start measuring</a></p>
-    </div>
-  </section>
-
-  <section class="section section--tint" aria-labelledby="lookbook-title">
-    <div class="container">
-      <p class="eyebrow"><span class="ai-badge">AI visualisation</span></p>
-      <h2 id="lookbook-title">The AI lookbook</h2>
-      <p class="prose">See pieces on AI-generated models before anything is cut. Each lookbook image is generated from our own flat sketch and spec for the piece, and is labelled as an AI visualisation: it shows the idea, and the made piece will differ.</p>
-      <div class="home-lookbook" data-home-lookbook hidden></div>
-      <p class="muted" data-home-lookbook-empty>The first lookbook images are still being generated. Until then, each piece shows its flat sketch.</p>
-      <p><a class="btn" href="lookbook.html" data-home-cta="lookbook">Open the lookbook</a></p>
-    </div>
-  </section>
-
-  <section class="section home-cta" aria-labelledby="cta-title">
-    <div class="container prose">
-      <h2 id="cta-title">Start with one piece, or plan the whole wardrobe</h2>
-      <p>Build a bag or a full wardrobe plan, see an itemised estimate, and send it as a quote request. You pay a deposit only after you accept the written quote.</p>
-      <div class="btn-row">
-        <a class="btn btn--primary btn--lg" href="shop.html" data-home-cta="footer_shop">Shop the collection</a>
-        <a class="btn btn--lg" href="plan.html" data-home-cta="footer_plan">Plan a wardrobe</a>
-        <a class="btn btn--ghost btn--lg" href="jewelry.html" data-home-cta="footer_jewelry">Custom jewelry</a>
-      </div>
-    </div>
-  </section>
-
-</main>
-<div class="pw-static-legal" id="pw-static-legal">
+    .jw-step h3 { margin: 4px 0 var(--s-2); font-size: var(--fs-xl); }
+    .jw-step p, .jw-step ul { margin: 0 0 var(--s-2); }
+    .jw-step ul, .jw-list { padding-left: 1.2em; }
+    .jw-step li, .jw-list li { margin-bottom: 6px; }
+    .jw-cols { display: grid; gap: var(--s-4); grid-template-columns: minmax(0, 1fr); }
+    @media (min-width: 760px) { .jw-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .jw-cols .card--panel h3 { margin-top: 0; }
+    .jw-modes { border: 0; padding: 0; margin: 0 0 var(--s-3); display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); }
+    .jw-modes input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+    .jw-modes legend { font-size: var(--fs-sm); font-weight: 500; margin-bottom: var(--s-2); padding: 0; }
+    .jw-modes label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+    .jw-sizer-row { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: end; }
+    .jw-sizer-row .field { flex: 1 1 180px; margin-bottom: 0; }
+    #jw-sizer-out { margin-top: var(--s-3); }
+    section[id] { scroll-margin-top: var(--s-4); }
+  </style>
+  <div class="pw-static-legal" id="pw-static-legal">
   <p class="pw-disclaimer"><strong>No warranty.</strong> This site and its estimates, planners and measuring guides are provided as-is, without warranty of any kind, express or implied. They are not professional tailoring, legal or financial advice. Prices and lead times are planning estimates until a maker confirms them in writing; check your measurements and any estimate before relying on it. A written quote and our custom-order terms govern any order, and nothing here limits your rights under consumer law. To the maximum extent the law allows, we accept no liability for loss arising from use of this site.</p>
 </div>
 <script type="module" src="assets/layout.js"></script>
-<script type="module" src="js/home.js"></script>
+  <script type="module" src="js/jewelry.js"></script>
+</head>
+<body data-page="jewelry">
+  <main id="main">
+    <header class="hero container jw-hero">
+      <div>
+        <p class="eyebrow">Für Leya · jewelry, cast to order</p>
+        <h1>Flowers, butterflies and hearts, <em>made for you</em></h1>
+        <span class="ornament" aria-hidden="true"></span>
+        <p class="lede">Rings, earrings, necklaces, bracelets and tiaras in sterling silver, gold vermeil
+          or solid gold, set with cubic zirconia. Every piece is cast to order in your size from its own
+          3D model: turn it round, try it on with your camera, then order. Priced at what it costs to make
+          plus 40–60%.</p>
+        <div class="btn-row">
+          <a class="btn btn--primary btn--lg" href="#jw-coll-title" data-home-cta="jw_shop">Shop the collection</a>
+          <a class="btn btn--lg" href="#jw-sets" data-home-cta="jw_sets">Browse the sets</a>
+        </div>
+        <p class="notice notice--estimate">Prices are planning estimates until a maker quotes in writing.</p>
+      </div>
+      <div class="jw-hero-art" data-jw-hero aria-hidden="true"></div>
+    </header>
+
+    <section class="section section--tint" id="jw-sets" aria-labelledby="jw-sets-title" hidden>
+      <div class="container">
+        <h2 id="jw-sets-title">Matching sets</h2>
+        <p class="muted">Each set is a ring, earrings, a necklace, bracelets and a tiara drawn as one family. Pictures are renders of the 3D models the pieces are cast from.</p>
+        <ul class="jw-set-grid" data-jw-sets></ul>
+      </div>
+    </section>
+
+    <section class="section" id="jw-saved" aria-labelledby="jw-saved-title" hidden>
+      <div class="container">
+        <h2 id="jw-saved-title">Your saved pieces</h2>
+        <ul class="grid jw-grid" data-jw-saved></ul>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="jw-coll-title">
+      <div class="container">
+        <h2 id="jw-coll-title">The collection</h2>
+        <div class="jw-filters" data-jw-filters hidden>
+          <div class="chip-row" role="group" aria-label="Show">
+            <button type="button" class="chip" data-type="" aria-pressed="true">All</button>
+            <button type="button" class="chip" data-type="ring" aria-pressed="false">Rings</button>
+            <button type="button" class="chip" data-type="earrings" aria-pressed="false">Earrings</button>
+            <button type="button" class="chip" data-type="necklace" aria-pressed="false">Necklaces</button>
+            <button type="button" class="chip" data-type="bracelet" aria-pressed="false">Bracelets</button>
+            <button type="button" class="chip" data-type="anklet" aria-pressed="false">Anklets</button>
+            <button type="button" class="chip" data-type="tiara" aria-pressed="false">Tiaras</button>
+          </div>
+          <label class="jw-sort">Sort <select class="select" data-jw-sort>
+            <option value="featured">Featured</option>
+            <option value="price-asc">Price: low to high</option>
+            <option value="price-desc">Price: high to low</option>
+            <option value="set">By set</option>
+          </select></label>
+        </div>
+        <p id="jw-status" role="status" aria-live="polite">Loading the collection…</p>
+        <div id="jw-collection" hidden>
+          <div id="jw-list"></div>
+        </div>
+        <div class="notice" id="jw-atelier-note" hidden>
+          <p><strong>The jewelry collection is in the atelier.</strong> We are still drawing the
+            first designs, so there are no pieces or prices to show yet. Below is how a custom ring
+            or bracelet will be made, and how to find your ring size now so you are ready.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--tint" id="process" aria-labelledby="process-title">
+      <div class="container jw-wrap">
+        <h2 id="process-title">How a custom piece is made</h2>
+        <ol class="jw-steps">
+          <li class="jw-step"><div>
+            <h3>Size</h3>
+            <p>For a ring, your finger size (the <a href="#ring-size">guide below</a> shows how to
+              measure at home). For a bracelet, your wrist: wrap a soft tape just below the wrist
+              bone, then add 1.5 to 2 cm for a comfortable fit.</p>
+          </div></li>
+          <li class="jw-step"><div>
+            <h3>Metal</h3>
+            <p>Sterling silver, gold plate or gold vermeil over sterling, or solid 10k, 14k or 18k gold
+              in yellow, rose or white. The metal is usually the largest part of the cost, so the
+              estimate changes with your choice.</p>
+          </div></li>
+          <li class="jw-step"><div>
+            <h3>Stones</h3>
+            <p>The stones are cubic zirconia in the colours each design shows. Most designs also come in
+              all silver, with a domed silver bead where each stone would sit.</p>
+          </div></li>
+          <li class="jw-step"><div>
+            <h3>See it in 3D</h3>
+            <p>Every piece has its own 3D model, the one it is cast from. Turn it round, switch the metal,
+              and try it on with your phone camera. Pictures and the 3D view are of the model, not
+              photographs of a made piece.</p>
+          </div></li>
+          <li class="jw-step"><div>
+            <h3>Casting</h3>
+            <p>Once you approve the preview and the written quote, the model is printed as a wax or
+              resin pattern and cast in your chosen metal.</p>
+          </div></li>
+          <li class="jw-step"><div>
+            <h3>Setting and finishing</h3>
+            <p>Stones are set, then the piece is cleaned, polished and checked against your size
+              before it ships. Lead times are planning estimates until confirmed in writing.</p>
+          </div></li>
+        </ol>
+        <div class="notice notice--estimate" style="margin-top: var(--s-5)">
+          <p>In the UK you can cancel within 14 days of delivery and return a piece unworn, unless it is
+            engraved or made to a non-standard size for you. Every piece over the legal weight is
+            hallmarked by a UK Assay Office. See the <a href="terms.html">terms</a> (a draft for
+            review).</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="ring-size" aria-labelledby="ring-size-title">
+      <div class="container jw-wrap">
+        <h2 id="ring-size-title">How to measure your ring size at home</h2>
+        <div class="jw-cols">
+          <div class="card card--panel">
+            <h3>With a string or paper strip</h3>
+            <ol class="jw-list">
+              <li>Cut a thin strip of paper or use non-stretchy string.</li>
+              <li>Wrap it around the base of the finger, snug but not tight.</li>
+              <li>Mark where it overlaps, then lay it flat and measure to the mark in millimetres.</li>
+              <li>That is the circumference. Enter it below.</li>
+            </ol>
+          </div>
+          <div class="card card--panel">
+            <h3>With a ring that fits</h3>
+            <ol class="jw-list">
+              <li>Pick a ring that fits the same finger well.</li>
+              <li>Lay it on a ruler and measure the inside edge to inside edge, across the middle.</li>
+              <li>That is the inner diameter. Enter it below.</li>
+            </ol>
+          </div>
+        </div>
+        <ul class="jw-list" style="margin-top: var(--s-4)">
+          <li>Measure at the end of the day, when fingers are a little larger, and not when cold.</li>
+          <li>If your knuckle is wide, measure there too and choose a size that slides over it.</li>
+          <li>Wide bands fit tighter: for a band wider than about 6 mm, go up half a size.</li>
+          <li>Measure two or three times. If you fall between sizes, choose the larger.</li>
+        </ul>
+
+        <form class="card card--panel" id="jw-sizer" novalidate style="margin-top: var(--s-5)">
+          <h3 style="margin-top:0">Find your size</h3>
+          <fieldset class="jw-modes">
+            <legend>What did you measure?</legend>
+            <label><input type="radio" name="mode" value="circumference" checked> Circumference (string)</label>
+            <label><input type="radio" name="mode" value="diameter"> Diameter (a ring)</label>
+          </fieldset>
+          <div class="jw-sizer-row">
+            <div class="field">
+              <label class="field__label" for="jw-mm">Measurement in mm</label>
+              <input id="jw-mm" name="mm" inputmode="decimal" autocomplete="off" placeholder="e.g. 54">
+            </div>
+            <button class="btn btn--primary" type="submit">Find size</button>
+          </div>
+          <p id="jw-sizer-out" class="notice" role="status" aria-live="polite" hidden></p>
+        </form>
+
+        <h3 style="margin-top: var(--s-6)">Size chart</h3>
+        <p class="field__hint">US sizes from the standard rule (inner diameter 11.63 mm plus 0.8128 mm per
+          size); ISO is the inner circumference in mm. Charts differ by up to half a size between
+          makers, so your maker confirms the size before casting.</p>
+        <div class="table-wrap">
+          <table class="table table--stack">
+            <thead><tr><th>US / CA</th><th>UK / AU</th><th class="num">Diameter</th><th class="num">Circumference</th><th class="num">ISO / EU</th></tr></thead>
+            <tbody id="jw-chart-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--tint" aria-labelledby="jw-more-title">
+      <div class="container prose">
+        <h2 id="jw-more-title">Clothes made to measure, too</h2>
+        <p>Dresses, coats, shoes and a whole planned wardrobe, cut to your measurements at the same
+          open cost-plus prices. <a href="clothing.html">See the clothing</a>.</p>
+        <p>Every sale goes back into new designs and into Leya's dream wardrobe. <a href="story.html">Read our story</a>.</p>
+      </div>
+    </section>
+  </main>
 </body>
 </html>

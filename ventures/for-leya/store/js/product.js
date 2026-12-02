@@ -16,6 +16,7 @@ import { productJsonLd as buildProductJsonLd, jsonLdText } from '../lib/product-
 import { neededItems, pieceExtras, loadProfile, completeness } from '../lib/measurements.mjs';
 import { esc, refreshCartCount, setHTML } from '../assets/layout.js';
 import * as usage from '../assets/usage.js';
+import { money, setDisplay } from '../lib/money.mjs';
 
 export const ESTIMATE_NOTE = 'A planning estimate until a maker confirms in writing.';
 
@@ -182,8 +183,7 @@ export function choiceDelta(piece, cfg, env, optId, choiceId, opts = {}) {
 }
 
 export function formatMoney(x) {
-  const n = Math.round(Number(x) || 0);
-  return `${n < 0 ? '−' : ''}$${Math.abs(n).toLocaleString('en-US')}`;
+  return money(x);
 }
 
 export function formatRange(r) {
@@ -419,6 +419,7 @@ export async function init(doc = document) {
     getJSON('data/images.json', null),
     getJSON('config.json', {}),
   ]);
+  setDisplay(config);
   if (!raw) {
     status.textContent = 'The catalogue could not be loaded. Please refresh the page.';
     return;
