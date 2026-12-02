@@ -15,6 +15,10 @@
 //   the part's previous operation is done (a whole batch moves between operations; no overlap).
 //   Different parts of one job run independently. This is earliest-due-date list scheduling, a
 //   standard dispatching rule, not an optimum.
+// - A machine sits idle while a part waits for its previous operation elsewhere. A later job's
+//   operation that fits whole in such an idle stretch, and is ready by then, runs there instead of
+//   queueing at the end (backfilling, as a dispatcher runs what is ready). Nothing already placed
+//   moves, so no job due earlier finishes later for it; a batch is never split across two gaps.
 // - Work done on an open job is what the shop records on its Job card: per part, how many of its
 //   operations are finished, in the estimate's order (the traveler's Op 10, 20, 30 signed off). A
 //   finished operation takes no machine time; the part's next one can start today. An operation
@@ -31,7 +35,8 @@
 // - Finishing steps and outside services carry no time in the estimate and are left out; the page
 //   says to add their days.
 // - A new quote's lead time is the date its machine work would finish if it were won today and put
-//   behind every open job (it takes no one's place).
+//   behind every open job (it takes no one's place: it may use a machine's idle stretch, never a
+//   placed job's time).
 import { type CostInputs, startsFor } from "./costing";
 
 export interface LoadMachine {
@@ -114,6 +119,11 @@ export interface MachineLoad {
   bookedUntil: string | null;
   /** Jobs with work on it. */
   jobs: number;
+  /**
+   * Machine hours left idle before `bookedUntil`: stretches where every part due on it is still
+   * waiting for an operation elsewhere and no later job's operation fits. Room for a rush job.
+   */
+  idleHours: number;
 }
 
 export interface ShopLoad {
@@ -370,11 +380,68 @@ export function onMachineNow(line: LoadLine): number | null {
  */
 type Pinned = Map<LoadLine, Map<number, number>>;
 
+/**
+ * Each machine's booked runs, [start, end) in working days from the start of the plan, in order
+ * and not overlapping. The idle stretches between them are what a later operation can fill.
+ */
+export type Timeline = Map<string, Array<[number, number]>>;
+
+/** The end of a machine's last run: when it is free for good (0 when idle). */
+export function freeAt(timeline: Timeline, machineId: string): number {
+  const runs = timeline.get(machineId);
+  return runs && runs.length > 0 ? (runs[runs.length - 1] as [number, number])[1] : 0;
+}
+
+/**
+ * The earliest start, at or after `ready`, where a run `length` long fits on the machine without
+ * overlapping a booked one: the first idle stretch long enough, else the end of the last run.
+ */
+export function earliestSlot(
+  runs: ReadonlyArray<readonly [number, number]>,
+  ready: number,
+  length: number,
+): number {
+  let t = ready;
+  for (const [s, e] of runs) {
+    if (e <= t + EPS) continue;
+    if (s >= t + length - EPS) break;
+    t = Math.max(t, e);
+  }
+  return t;
+}
+
+/** Book [start, end) on the machine, keeping its runs in order. A zero-length run books nothing. */
+export function book(timeline: Timeline, machineId: string, start: number, end: number): void {
+  if (end - start <= EPS) return;
+  const runs = timeline.get(machineId) ?? [];
+  let i = runs.length;
+  while (i > 0 && (runs[i - 1] as [number, number])[0] > start) i--;
+  runs.splice(i, 0, [start, end]);
+  timeline.set(machineId, runs);
+}
+
+/** Working days a machine stands idle between the start of the plan and the end of its last run. */
+export function idleDays(runs: ReadonlyArray<readonly [number, number]>): number {
+  let idle = 0;
+  let t = 0;
+  for (const [st, e] of runs) {
+    if (st > t + EPS) idle += st - t;
+    t = Math.max(t, e);
+  }
+  return idle;
+}
+
+function cloneTimeline(timeline: Timeline): Timeline {
+  return new Map(
+    [...timeline].map(([k, runs]) => [k, runs.map((r) => [r[0], r[1]] as [number, number])]),
+  );
+}
+
 /** Put a job's lines on the machines (mutating `free`); returns the finish in working days. */
 function place(
   lines: ReadonlyArray<LoadLine>,
   machines: Map<string, LoadMachine>,
-  free: Map<string, number>,
+  free: Timeline,
   hoursOn?: Map<string, number>,
   pinned?: Pinned,
 ): number {
@@ -392,9 +459,10 @@ function place(
       }
       const m = machines.get(op.machineId) as LoadMachine;
       const hours = (minutes ?? 0) / 60;
-      const start = Math.max(free.get(m.id) ?? 0, prev);
-      const end = start + hours / (m.hoursPerDay as number);
-      free.set(m.id, end);
+      const length = hours / (m.hoursPerDay as number);
+      const start = earliestSlot(free.get(m.id) ?? [], prev, length);
+      const end = start + length;
+      book(free, m.id, start, end);
       if (hoursOn) hoursOn.set(m.id, (hoursOn.get(m.id) ?? 0) + hours);
       prev = end;
     }
@@ -416,7 +484,7 @@ function machineMap(machines: ReadonlyArray<LoadMachine>): Map<string, LoadMachi
 interface Scheduled {
   load: ShopLoad;
   closed: ClosedDays;
-  free: Map<string, number>;
+  free: Timeline;
   machines: Map<string, LoadMachine>;
 }
 
@@ -429,16 +497,17 @@ function schedule(
 ): Scheduled {
   const startOn = firstWorkingDay(today, closed);
   const machines = machineMap(machineRows);
-  const free = new Map<string, number>();
+  const free: Timeline = new Map();
   // The hours of today already past are gone on every machine; on a day the shop is closed the
-  // plan starts at the next working day's start, so nothing is gone.
+  // plan starts at the next working day's start, so nothing is gone. They are booked as the
+  // machine's first run, so no operation is placed in them, nor counted as idle.
   const hoursGone = startOn === today && hoursGoneToday > 0 ? hoursGoneToday : 0;
   const origin = new Map<string, number>();
   for (const m of machines.values()) {
     const gone = dayGone(m, hoursGone);
     if (gone > 0) {
       origin.set(m.id, gone);
-      free.set(m.id, gone);
+      book(free, m.id, 0, gone);
     }
   }
   const hoursOn = new Map<string, number>();
@@ -459,9 +528,10 @@ function schedule(
       const left = workLeft(line)[0] as OpLeft;
       const m = machines.get(left.op.machineId) as LoadMachine;
       const hours = (left.minutes ?? 0) / 60;
-      const end = (free.get(m.id) ?? 0) + hours / (m.hoursPerDay as number);
+      const start = freeAt(free, m.id);
+      const end = start + hours / (m.hoursPerDay as number);
       if (pastHorizon(end)) continue;
-      free.set(m.id, end);
+      book(free, m.id, start, end);
       hoursOn.set(m.id, (hoursOn.get(m.id) ?? 0) + hours);
       const set = jobsOn.get(m.id) ?? new Set<string>();
       set.add(job.id);
@@ -512,13 +582,11 @@ function schedule(
       });
       continue;
     }
-    const freeBefore = new Map(free);
+    const trial = cloneTimeline(free);
     const hoursBefore = new Map(hoursOn);
-    const end = place(job.lines, machines, free, hoursOn, pinned);
+    const end = place(job.lines, machines, trial, hoursOn, pinned);
     if (pastHorizon(end)) {
       // Leave this job off the machines so one typo does not push every later job off the plan.
-      for (const [k, v] of freeBefore) free.set(k, v);
-      for (const k of free.keys()) if (!freeBefore.has(k)) free.delete(k);
       for (const [k, v] of hoursBefore) hoursOn.set(k, v);
       for (const k of hoursOn.keys()) if (!hoursBefore.has(k)) hoursOn.delete(k);
       planned.push({
@@ -535,6 +603,7 @@ function schedule(
       });
       continue;
     }
+    for (const [k, runs] of trial) free.set(k, runs);
     for (const line of job.lines)
       for (const op of remainingOps(line)) {
         const set = jobsOn.get(op.machineId) ?? new Set<string>();
@@ -558,7 +627,7 @@ function schedule(
   const machineLoads: MachineLoad[] = [...machines.values()]
     .filter((m) => m.active || (hoursOn.get(m.id) ?? 0) > 0)
     .map((m) => {
-      const end = free.get(m.id) ?? 0;
+      const end = freeAt(free, m.id);
       const booked = end - (origin.get(m.id) ?? 0);
       return {
         id: m.id,
@@ -568,6 +637,8 @@ function schedule(
         bookedDays: round2(booked),
         bookedUntil: booked > EPS ? finishDay(startOn, end, closed).day : null,
         jobs: jobsOn.get(m.id)?.size ?? 0,
+        idleHours:
+          m.hoursPerDay === null ? 0 : round2(idleDays(free.get(m.id) ?? []) * m.hoursPerDay),
       };
     });
   return {
@@ -613,7 +684,7 @@ export function leadTimes(
     const hours = round2(jobHours([line]));
     if (problems.length > 0)
       return { quantity, hours, finishOn: null, workingDays: null, problems };
-    const end = place([line], base.machines, new Map(base.free));
+    const end = place([line], base.machines, cloneTimeline(base.free));
     if (pastHorizon(end))
       return { quantity, hours, finishOn: null, workingDays: null, problems: [PAST_HORIZON] };
     const { day, workingDays } = finishDay(base.load.startOn, end, closed);
@@ -704,7 +775,7 @@ export function orderLeadTime(
     closedDays: [],
   };
   if (problems.length > 0) return { ...none, problems: [...new Set(problems)] };
-  const end = place(lines, base.machines, new Map(base.free));
+  const end = place(lines, base.machines, cloneTimeline(base.free));
   if (pastHorizon(end)) return { ...none, problems: [PAST_HORIZON] };
   const { day, workingDays } = finishDay(base.load.startOn, end, closed);
   const totalDays = workingDays + extraDays;
