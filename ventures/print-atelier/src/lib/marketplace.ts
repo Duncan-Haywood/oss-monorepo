@@ -25,8 +25,21 @@ export type PrintEconomicsInput = {
   retailPrice: number;
   fulfillmentCost: number;
   paymentFeeRate?: number;
+  paymentFeeFixed?: number;
   aiComputeCost?: number;
 };
+
+// One card-fee model for every money path: Stripe's US standard online card
+// rate, 2.9% + $0.30 per successful charge (stripe.com/pricing). Before the
+// 2026-12-02 quality fix the artist share used a flat 3% while Stripe Connect
+// and checkout used this, so a $45 order paid the artist $7.59 in one place
+// and $7.51 in another.
+export const STRIPE_CARD_RATE = 0.029;
+export const STRIPE_CARD_FIXED = 0.3;
+
+export function stripeCardFee(amount: number, rate = STRIPE_CARD_RATE, fixed = STRIPE_CARD_FIXED) {
+  return Number((amount * rate + fixed).toFixed(2));
+}
 
 export type ChannelScenarioInput = PrintEconomicsInput & {
   monthlyOrders: number;
@@ -332,10 +345,11 @@ export function roundCurrency(value: number) {
 export function calculatePrintEconomics({
   retailPrice,
   fulfillmentCost,
-  paymentFeeRate = 0.03,
+  paymentFeeRate = STRIPE_CARD_RATE,
+  paymentFeeFixed = STRIPE_CARD_FIXED,
   aiComputeCost = 0.35,
 }: PrintEconomicsInput) {
-  const paymentFee = roundCurrency(retailPrice * paymentFeeRate);
+  const paymentFee = stripeCardFee(retailPrice, paymentFeeRate, paymentFeeFixed);
   const netProfit = roundCurrency(retailPrice - paymentFee - fulfillmentCost - aiComputeCost);
   // A loss-making order pays the artist nothing rather than billing them, as
   // simulateStripeConnectPayout already does (quality re-audit 2026-12-01).
@@ -487,7 +501,7 @@ export function buildPayoutExceptionQueue(
     minimumArtistPayoutPerOrder = 8,
     targetPodAdvantagePerOrder = 0,
     maxSuggestedRetailPrice = 250,
-    paymentFeeRate = 0.03,
+    paymentFeeRate = STRIPE_CARD_RATE,
     aiComputeCost = 0.35,
   }: PayoutExceptionQueueOptions = {},
 ): PayoutExceptionQueueItem[] {
@@ -583,7 +597,7 @@ export function buildListingReleaseDecisions(
     minimumArtistPayoutPerOrder: options.minimumArtistPayoutPerOrder ?? 8,
     targetPodAdvantagePerOrder: options.targetPodAdvantagePerOrder ?? 0,
     maxSuggestedRetailPrice: options.maxSuggestedRetailPrice ?? 250,
-    paymentFeeRate: options.paymentFeeRate ?? 0.03,
+    paymentFeeRate: options.paymentFeeRate ?? STRIPE_CARD_RATE,
     aiComputeCost: options.aiComputeCost ?? 0.35,
   };
   const exceptionBySlug = new Map(

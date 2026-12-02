@@ -67,7 +67,7 @@ class MigrationRegen(unittest.TestCase):
     def run_tool(self, *extra, app="apps/a"):
         out = io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
-            code = mr.main([app, "--repo", str(self.repo), "--base", "main", "--no-fetch",
+            code = mr.main(([app] if app else []) + ["--repo", str(self.repo), "--base", "main", "--no-fetch",
                             "--generate-cmd", f"{sys.executable} {self.gen_script} {{name}}", *extra])
         return code, out.getvalue()
 
@@ -166,6 +166,48 @@ class MigrationRegen(unittest.TestCase):
         self.assertEqual(code, 1, out)
         self.assertIn("-UPDATE mine SET x = 1;", out)
         self.assertIn("add back any hand-written statements", out)
+
+    def test_auto_detects_apps(self):
+        # No app given: every folder whose new NNNN_*.sql main lacks; others are skipped.
+        site = self.repo / "sites" / "s" / "migrations"
+        site.mkdir(parents=True)
+        (site / "0001_early.sql").write_text("CREATE TABLE e;\n")
+        self.commit("site")
+        self.diverge()
+        code, out = self.run_tool(app=None)
+        self.assertEqual(code, 1, out)
+        self.assertIn("CLASH: your 0001_mine.sql", out)
+        self.assertNotIn("sites/s", out)
+
+    def test_auto_nothing_new(self):
+        sh(self.repo, "checkout", "-q", "-b", "work")
+        code, out = self.run_tool(app=None)
+        self.assertEqual(code, 0, out)
+        self.assertIn("adds no numbered migration", out)
+
+    def test_hand_written_renumbered_without_merge(self):
+        site = self.repo / "sites" / "s" / "migrations"
+        site.mkdir(parents=True)
+        (site / "0001_early.sql").write_text("CREATE TABLE e;\n")
+        self.commit("site")
+        sh(self.repo, "checkout", "-q", "-b", "work")
+        (site / "0002_mine.sql").write_text("CREATE TABLE m;\n")
+        self.commit("mine")
+        sh(self.repo, "checkout", "-q", "main")
+        (site / "0002_theirs.sql").write_text("CREATE TABLE t;\n")
+        (site / "0003_more.sql").write_text("CREATE TABLE u;\n")
+        self.commit("theirs")
+        sh(self.repo, "checkout", "-q", "work")
+        code, out = self.run_tool(app="sites/s")
+        self.assertEqual(code, 1, out)
+        self.assertIn("no merge needed", out)
+        code, out = self.run_tool("--fix", app="sites/s")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(sorted(p.name for p in site.glob("*.sql")), ["0001_early.sql", "0004_mine.sql"])
+        self.assertIn("sites/s/migrations/0004_mine.sql", sh(self.repo, "diff", "--cached", "--name-only").stdout)
+        self.commit("renumber")
+        sh(self.repo, "merge", "-q", "--no-edit", "main")
+        self.assertEqual(self.run_tool(app="sites/s")[0], 0)
 
 
 if __name__ == "__main__":
