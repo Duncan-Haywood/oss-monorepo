@@ -7412,7 +7412,7 @@ ${dueRows}
   </table></div>
   <p class="muted">From the due dates on <a href="${IRS_1040ES}">Form 1040-ES</a>: April 15, June 15, September 15 and January 15, moved to the next business day when one falls on a weekend or a Washington, DC legal holiday. The periods are uneven: the second is two months, the last is four. Every ${CALENDAR_YEAR + 1} date, as a calendar file: <a href="${href("/reseller-tax-calendar")}">reseller tax calendar</a>.</p>
   <h2>Who pays</h2>
-  <p>Generally, anyone who expects to owe $1,000 or more for the year after withholding and refundable credits. That includes most people who buy to resell and make a profit, part time or full time. If you also have a job, more withholding on your W-4 can stand in for the payments. Full rules and exceptions: <a href="${IRS_PUB_505}">IRS Publication 505</a>.</p>
+  <p>Generally, anyone who expects to owe $1,000 or more for the year after withholding and refundable credits. That includes most people who buy to resell and make a profit, part time or full time. If you also have a job, more withholding on your W-4 can stand in for the payments (how much, worked from one job: <a href="${href("/reselling-with-a-day-job")}">reselling with a day job</a>). Full rules and exceptions: <a href="${IRS_PUB_505}">IRS Publication 505</a>.</p>
   <h2>How much: the safe harbours</h2>
   <p>To avoid the underpayment penalty, by each date you generally need to have paid a quarter of the smaller of:</p>
   <ul>
@@ -7769,7 +7769,7 @@ ${mistakes.map(([a, b]) => `      <tr><th scope="row">${esc(a)}</th><td>${esc(b)
   </table></div>
   <p>Selling your own clothes or furniture for less than you paid is not a business, so there is no profit and no self-employment tax on it: see <a href="${href("/personal-items-or-business")}">personal items or a business</a>. Buying to resell is a business, part time or not, and a one-owner LLC pays it the same way: see <a href="${href("/reseller-llc")}">do I need an LLC to resell?</a></p>
   <h2>Paying it during the year</h2>
-  <p>No tax is withheld from payouts, so self-employment tax is part of the quarterly estimated payments. The <a href="${href("/quarterly-estimated-tax")}">quarterly estimated tax page</a> has the 2026 dates, the safe harbours and Form 2210's annualized method, which figures self-employment tax period by period for a seller whose profit comes late.</p>
+  <p>No tax is withheld from payouts, so self-employment tax is part of the quarterly estimated payments. The <a href="${href("/quarterly-estimated-tax")}">quarterly estimated tax page</a> has the 2026 dates, the safe harbours and Form 2210's annualized method, which figures self-employment tax period by period for a seller whose profit comes late. With a job as well, extra W-4 withholding can pay it instead: <a href="${href("/reselling-with-a-day-job")}">reselling with a day job</a>.</p>
   <h2>Self-employment tax in ${esc(SITE_NAME)}</h2>
   <p>The quarterly estimates page reads your Schedule C profit from your own books (imported sales less their fees, <a href="${href("/cost-of-goods-sold")}">cost of goods</a>, <a href="${href("/mileage-deduction")}">mileage</a> and expenses), takes the W-2 wages you type in against the wage base, and shows the self-employment tax for the year and in each period, with the half deducted before income tax. The profit it starts from is line 31 of the <a href="${href("/schedule-c-worksheet")}">Schedule C worksheet</a>. It does not fill in Schedule SE or use the optional methods; your tax preparer or tax software does that.</p>
   <h2>Questions</h2>
@@ -15776,6 +15776,197 @@ ${NOT_TAX_ADVICE}`;
   };
 }
 
+// /reselling-with-a-day-job: the search for "reselling side hustle taxes W-2" / "do I pay quarterly taxes if I
+// have a job". Every figure is the app's own: test/reselling-with-a-day-job.test.mjs runs apps/seller-books
+// src/shared/estimated-tax.ts (yearTax, estimate) on these wages, profits and withholding and checks it gives
+// these cents, so the page and the app's quarterly estimates never disagree. The rules it rests on are the ones
+// that module cites: IRC 6654(d)(1) (the 90% / 100% / 110% required payment), 6654(e)(1) (under $1,000 after
+// withholding, no estimates required) and Form 2210's rule that withholding counts as paid evenly over the four
+// dates. Form W-4's Step 4(c) "extra withholding" box is the one ventures/rsu-withholding-gap-calculator points to.
+/** A single 2026 filer with a $55,000 W-2 job whose withholding covers the job's own tax, and one resale profit. */
+export const DAY_JOB_EXAMPLE = {
+  year: 2026,
+  wages: 5500000,
+  /** Federal tax on the wages alone (yearTax with no profit): what a W-4 set for the job withholds, in this example. */
+  jobTax: 442000,
+  /** Last year's total tax, before the reselling started (Form 1040 line 24); last year's AGI $54,000. */
+  priorYearTax: 430000,
+  priorYearAgi: 5400000,
+  profit: 1500000,
+  /** yearTax on the wages plus the profit. */
+  totalTax: 787770,
+  /** What the profit adds: totalTax - jobTax. */
+  addedTax: 345770,
+  /** 90% of this year's tax (the current-year safe harbour). */
+  current90: 708993,
+};
+/** The same job at four resale profits: what each adds to the year's federal tax, and its two parts. */
+export const DAY_JOB_TABLE = [
+  { profit: 300000, added: 69153, incomeTax: 26765, seTax: 42388 },
+  { profit: 800000, added: 184410, incomeTax: 71374, seTax: 113036 },
+  { profit: 1500000, added: 345770, incomeTax: 133827, seTax: 211943 },
+  { profit: 3000000, added: 799585, incomeTax: 375698, seTax: 423887 },
+];
+/** Extra withholding per paycheck to cover `cents`, rounded up to the cent. */
+export const perPaycheck = (cents, paychecks) => Math.ceil(cents / paychecks);
+
+function resellingWithADayJob() {
+  const path = "/reselling-with-a-day-job";
+  const title = "Reselling with a day job: W-4 or quarterly taxes";
+  const description =
+    "A W-2 job and resale profit in 2026: what the profit adds to your tax, and when extra W-4 withholding replaces quarterly payments.";
+  const ex = DAY_JOB_EXAMPLE;
+  const minExtra = ex.current90 - ex.jobTax;
+  const tableRows = DAY_JOB_TABLE.map(
+    (r) =>
+      `      <tr><th scope="row">${dollars(r.profit)}</th><td>${dollars(r.seTax)}</td><td>${dollars(r.incomeTax)}</td><td>${dollars(r.added)}</td><td>${dollars(perPaycheck(r.added, 26))}</td><td>${dollars(perPaycheck(r.added, 13))}</td><td>${r.added < 100000 ? "No" : "Yes, or more withholding"}</td></tr>`,
+  ).join("\n");
+  const mistakes = [
+    [
+      "Thinking the job's withholding covers the side business",
+      "Your employer withholds for your wages as your W-4 describes them. Nothing is withheld from marketplace payouts, so the profit's tax is unpaid until you add it somewhere.",
+    ],
+    [
+      "Forgetting self-employment tax",
+      `In the table above it is more than half of what the profit adds. Your paycheck already has social security and Medicare taken out for the wages; the profit pays both halves itself on Schedule SE.`,
+    ],
+    [
+      "Waiting for a 1099-K to decide",
+      "Profit is taxable whether or not a form arrives, and the 1099-K shows gross payments, not profit. Start from your own books.",
+    ],
+    [
+      "Raising withholding by the whole sales figure",
+      "Only profit is taxed: sales less fees, cost of goods sold, mileage and other expenses. Withholding sized on sales over-withholds, and the money waits for a refund.",
+    ],
+    [
+      "Leaving it until December and making a 1040-ES payment instead",
+      "A late estimated payment counts on the day it is made, so earlier dates can still be short. Extra withholding added late counts as paid evenly through the year, so it can cover them.",
+    ],
+  ];
+  const faqs = [
+    {
+      q: "Do I have to pay quarterly taxes on my reselling if I have a W-2 job?",
+      a: `Not necessarily. Estimated payments are required when the year's tax, less withholding and refundable credits, is expected to be $1,000 or more. If your job's withholding is set for the job alone, that is roughly whether the profit adds $1,000 of tax: in the example below, a ${dollars(DAY_JOB_TABLE[0].profit)} profit adds ${dollars(DAY_JOB_TABLE[0].added)} and a ${dollars(DAY_JOB_TABLE[1].profit)} profit adds ${dollars(DAY_JOB_TABLE[1].added)}. Above that line, extra withholding from your paycheck can take the place of the quarterly payments.`,
+    },
+    {
+      q: "How much extra should I have withheld for my side business?",
+      a: `What the profit adds to your tax, divided by the paychecks left in the year. For a single filer with a $55,000 job, a ${dollars(ex.profit)} profit in 2026 adds ${dollars(ex.addedTax)}: ${dollars(perPaycheck(ex.addedTax, 26))} on each of 26 paychecks from January, or ${dollars(perPaycheck(ex.addedTax, 13))} on each of the last 13. It goes on Form W-4, Step 4(c), extra withholding.`,
+    },
+    {
+      q: "Does withholding count if I change my W-4 late in the year?",
+      a: "Yes. Unless you choose to show the actual dates, Form 2210 treats the year's withholding as paid in four equal parts on the four due dates, so withholding added in the autumn also covers April and June. A 1040-ES payment counts only from the day you make it.",
+    },
+    {
+      q: "Can I avoid the underpayment penalty without paying all of the tax during the year?",
+      a: `Yes. The penalty looks at whether you paid the smaller of 90% of this year's tax and 100% of last year's (110% if last year's AGI was over $150,000) by each date. In the first year of reselling, a job's withholding often already covers last year's tax, so there is no penalty; the rest is owed in April. In the example, withholding of ${dollars(ex.jobTax)} beats last year's ${dollars(ex.priorYearTax)}, so the ${dollars(ex.addedTax)} the reselling added is simply due with the return.`,
+    },
+    {
+      q: "Does my W-2 job lower my self-employment tax?",
+      a: `Only once the job's wages use up most of the social security wage base ($${num(SS_WAGE_BASE_2026)} for 2026). A $55,000 job leaves the whole profit under the base, so it pays the full 15.3% of 92.35%. See self-employment tax for a job near the base.`,
+    },
+  ];
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">Most resellers start on the side of a job. The job withholds tax from each paycheck; eBay, Poshmark and Mercari withhold nothing. The tax on the reselling profit is still owed, and you choose how to pay it: quarterly estimated payments, more withholding from the paycheck, or, in some years, all of it in April without a penalty.</p>
+  <h2>What the profit adds</h2>
+  <p>Reselling profit (Schedule C line 31: sales less fees, <a href="${href("/cost-of-goods-sold")}">cost of goods sold</a>, <a href="${href("/mileage-deduction")}">mileage</a> and expenses) carries two taxes. <a href="${href("/self-employment-tax")}">Self-employment tax</a> is 15.3% of 92.35% of it. Income tax is charged at the bracket the job's wages have already reached, after the half of self-employment tax you deduct and the <a href="${href("/qbi-deduction")}">QBI deduction</a>. Take a single filer in ${ex.year} with a $${num(ex.wages / 100)} job:</p>
+  <div class="table-scroll"><table>
+    <thead><tr><th scope="col">Resale profit</th><th scope="col">Self-employment tax</th><th scope="col">Added income tax</th><th scope="col">Added federal tax</th><th scope="col">Per paycheck, 26 left</th><th scope="col">Per paycheck, 13 left</th><th scope="col">Estimates required?</th></tr></thead>
+    <tbody>
+${tableRows}
+    </tbody>
+  </table></div>
+  <p class="muted">Invented figures, ${ex.year}, single, standard deduction, no credits, federal only, figured in cents by the same function as the quarterly estimates in ${esc(SITE_NAME)}. The job alone has ${dollars(ex.jobTax)} of federal income tax, and its withholding is taken to match it. "Per paycheck" is the added tax over that many biweekly paychecks, rounded up. "Estimates required?" is whether the year's tax after withholding reaches $1,000; it assumes the job's withholding covers the job.</p>
+  <h2>Three ways to pay it</h2>
+  <ul>
+    <li><strong>Quarterly estimated payments</strong> (Form 1040-ES), on April 15, June 15, September 15 and January 15. Each counts on the day it is paid. The <a href="${href("/quarterly-estimated-tax")}">quarterly estimated tax page</a> has the dates, the safe harbours and the annualized method for a year whose sales come late.</li>
+    <li><strong>More withholding from the job</strong>: an extra amount per paycheck on Form W-4, Step 4(c). Withholding counts as paid evenly over the four dates whenever it was taken, so raising it in September covers April too. It ends with the job, and it is a guess you set once: check it when your profit changes.</li>
+    <li><strong>Pay the balance in April</strong>, with no penalty, when the job's withholding already reaches the prior-year safe harbour: 100% of last year's total tax, or 110% if last year's AGI was over $150,000 ($75,000 married filing separately). Common in the first year of reselling.</li>
+  </ul>
+  <h2>A worked year</h2>
+  <p>The same seller, in the first year of reselling. Last year's return, the job only, showed ${dollars(ex.priorYearTax)} of total tax on an AGI of $${num(ex.priorYearAgi / 100)}. This year the job withholds ${dollars(ex.jobTax)}, and the reselling makes ${dollars(ex.profit)} of profit, evenly through the year.</p>
+  <div class="table-scroll"><table>
+    <tbody>
+      <tr><th scope="row">This year's federal tax, job and reselling</th><td>${dollars(ex.totalTax)}</td></tr>
+      <tr><th scope="row">Withheld by the job</th><td>${dollars(ex.jobTax)}</td></tr>
+      <tr><th scope="row">Owed with the return</th><td>${dollars(ex.totalTax - ex.jobTax)}</td></tr>
+      <tr><th scope="row">Required by the dates: smaller of 90% of this year (${dollars(ex.current90)}) and 100% of last year (${dollars(ex.priorYearTax)})</th><td>${dollars(Math.min(ex.current90, ex.priorYearTax))}</td></tr>
+      <tr><th scope="row">Underpayment penalty</th><td>$0.00: the withholding is more than that</td></tr>
+    </tbody>
+  </table></div>
+  <p>Next year the picture changes. Last year's tax is now ${dollars(ex.totalTax)}, so the job's ${dollars(ex.jobTax)} no longer meets either safe harbour. With the same job and the same profit, the year needs at least ${dollars(ex.current90)} paid by the dates (90% of ${dollars(ex.totalTax)}): ${dollars(minExtra)} on top of what the job withholds to avoid the penalty, or ${dollars(ex.addedTax)} on top of it to owe nothing in April as well. As extra withholding from January, that is ${dollars(perPaycheck(minExtra, 26))} or ${dollars(perPaycheck(ex.addedTax, 26))} a paycheck; as estimated payments, ${dollars(perPaycheck(minExtra, 4))} or ${dollars(perPaycheck(ex.addedTax, 4))} on each of the four dates. (The example keeps ${ex.year}'s brackets for the second year; next year's will be a little different.)</p>
+  <h2>Mistakes that cost money</h2>
+  <div class="table-scroll"><table>
+    <thead><tr><th scope="col">Mistake</th><th scope="col">Why it matters</th></tr></thead>
+    <tbody>
+${mistakes.map(([a, b]) => `      <tr><th scope="row">${esc(a)}</th><td>${esc(b)}</td></tr>`).join("\n")}
+    </tbody>
+  </table></div>
+  <p>Selling your own clothes or furniture for less than you paid is not profit and adds no tax: see <a href="${href("/personal-items-or-business")}">personal items or a business</a>. A state with an income tax usually has its own withholding and estimated payments; these figures are federal only. The IRS covers both ways of paying in <a href="${IRS_PUB_505}">Publication 505, Tax Withholding and Estimated Tax</a>, and the penalty on <a href="${IRS_2210}">Form 2210</a>.</p>
+  <h2>Your own numbers in ${esc(SITE_NAME)}</h2>
+  <p>The quarterly estimates page reads your profit to date from your own books (each platform's sales report, less its fees and your cost of goods), and takes your W-2 wages, the year's withholding and last year's tax and AGI as you type them in. It shows the year's tax, which safe harbour applies, what is still to pay by each date with the withholding counted evenly, and any penalty so far. Typing a higher withholding figure shows whether a W-4 change would cover the year. It does not change your W-4 or file anything.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "dayjob" })}</div>`;
+  const text = `# ${title}
+
+A W-2 job withholds tax from each paycheck; marketplace payouts have none withheld. The tax on reselling profit is paid by quarterly estimates, by more W-4 withholding, or in April without a penalty when the job's withholding already meets the prior-year safe harbour.
+
+## What the profit adds (${ex.year}, single, $${num(ex.wages / 100)} job, federal only)
+
+${mdList(DAY_JOB_TABLE.map((r) => `Profit ${dollars(r.profit)}: self-employment tax ${dollars(r.seTax)}, added income tax ${dollars(r.incomeTax)}, added tax ${dollars(r.added)}; ${dollars(perPaycheck(r.added, 26))} a paycheck over 26, ${dollars(perPaycheck(r.added, 13))} over 13; estimates required: ${r.added < 100000 ? "no (under $1,000 after withholding)" : "yes, or more withholding"}`))}
+
+## Rules
+
+${mdList([
+  "Estimated payments are required when the year's tax after withholding and refundable credits is $1,000 or more (IRC 6654(e)(1)).",
+  "By each date, pay the smaller of 90% of this year's tax and 100% of last year's (110% if last year's AGI was over $150,000, $75,000 married filing separately): IRC 6654(d)(1).",
+  "Withholding counts as paid evenly over the four dates (Form 2210), so a late W-4 change covers earlier dates; an estimated payment counts on the day it is paid.",
+  "Extra withholding goes on Form W-4, Step 4(c).",
+])}
+
+## Worked year
+
+First year: last year's tax ${dollars(ex.priorYearTax)} (AGI $${num(ex.priorYearAgi / 100)}), job withholds ${dollars(ex.jobTax)}, profit ${dollars(ex.profit)}. This year's tax ${dollars(ex.totalTax)}; owed in April ${dollars(ex.addedTax)}; no penalty (withholding exceeds 100% of last year's tax).
+Second year, same job and profit: last year's tax ${dollars(ex.totalTax)}. At least ${dollars(ex.current90)} by the dates (${dollars(minExtra)} more than the job withholds, ${dollars(perPaycheck(minExtra, 26))} a paycheck over 26); or ${dollars(ex.addedTax)} more than the job withholds (${dollars(perPaycheck(ex.addedTax, 26))} a paycheck) to owe nothing in April.
+
+## Mistakes
+
+${mdList(mistakes.map(([a, b]) => `${a}: ${b}`))}
+
+## In ${SITE_NAME}
+
+The quarterly estimates page figures the year's tax from the books' profit and the wages, withholding and last year's tax typed in, with what is still to pay by each date and any penalty so far. Sources: Publication 505 (${IRS_PUB_505}); Form 2210 (${IRS_2210}).
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "Reselling with a day job", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
 export function allPages() {
   return [
     home(),
@@ -15840,6 +16031,7 @@ export function allPages() {
     sellerLedgerAlternative(),
     quickbooksForResellers(),
     resellerTaxSoftware(),
+    resellingWithADayJob(),
     a2xAlternative(),
     linkMyBooksAlternative(),
     myResellerGenieAlternative(),
