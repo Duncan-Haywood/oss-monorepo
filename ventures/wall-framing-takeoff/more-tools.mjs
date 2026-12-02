@@ -82,6 +82,7 @@ export const GROUPS = [
     ["price-sensitivity-calculator.html", "Bid price sensitivity"],
     ["branded-bid-package-for-framers.html", "Branded bid package for framers"],
     ["how-to-bid-a-framing-job.html", "How to bid a framing job, worked"],
+    ["how-to-turn-a-takeoff-into-an-estimate.html", "Takeoff to estimate to schedule of values"],
     ["how-to-estimate-a-roofing-job.html", "How to estimate a roofing job, worked"],
     ["how-to-compare-lumber-quotes.html", "How to compare lumber quotes, worked"],
     ["takeoff-software-cost.html", "Takeoff software cost: per house vs. monthly"],
