@@ -39,6 +39,7 @@ const current: ShopSettingsDto = {
   materialPriceMaxAgeDays: 90,
   workOrderPrefix: null,
   workOrderStart: null,
+  shiftStart: null,
 };
 
 describe("matchSettingLabel", () => {
