@@ -1,0 +1,127 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01E5sJKm15PiqGqWUgwjmfco",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-02T06:10:02Z",
+  "ended": "2026-12-02T06:15:46Z",
+  "wall_minutes": 5.88,
+  "tokens_in": 2937854,
+  "tokens_out": 21173,
+  "cost_usd": 1.6419,
+  "tool_calls": 34,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21295",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/quality_audit.py",
+      "issue": "`queue --severity high --paid` returned 0 rows while the unfiltered queue had dozens of 'assumed fixed' highs; the paid filter is the default the prompt recommends, so a fix session falls back to free tools without being told why."
+    },
+    {
+      "file": "portfolio/quality/README.md",
+      "issue": "No guidance for a defect partly closed by an earlier PR and finished in yours: mark-fixed records one PR per defect, so I attributed call-recording defect 4 to the finishing PR (#21295) and said so in the post."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/quality/prompt-0.md",
+      "why": "Quality prompt asks to prefer for-profit products; the --paid high queue was empty, so I took two free-tool ventures from the unfiltered high queue.",
+      "did": "Fixed open defects in uk-vat-flat-rate-scheme-calculator and call-recording-consent-check",
+      "result": "Both subjects' audits now have every defect marked fixed_by, with regression tests"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-12-quality-audit-round-44.md (dated fix section)",
+    "docs/posts/2026-11-13-quality-audit-round-67.md (dated fix section)"
+  ],
+  "goal": null,
+  "notes": "Mode fix (seeded). Subjects: ventures/uk-vat-flat-rate-scheme-calculator (audit 2026-11-13), ventures/call-recording-consent-check (audit 2026-11-12). Both high defects had been closed by PR #15534 and PR #15000 (verified by hand recomputation and reading main); 7 still-open defects fixed in PR #21295 with tests that fail on old code; mutants (leave-limit >=, Nevada section) caught. Share meeting the bar: n/a (fix mode, no scores changed). Fix PRs: #21295.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "8e5d8911-f2ba-59dc-bd5a-1ace66d939d0",
+    "transcripts": 1,
+    "first": "2026-12-02T06:10:02Z",
+    "last": "2026-12-02T06:15:54Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 34,
+        "input": 65,
+        "output": 21173,
+        "thinking": 4763,
+        "cache_read": 2856944,
+        "cache_write_5m": 0,
+        "cache_write_1h": 80845,
+        "api_equivalent_usd": 1.6419,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 34,
+      "input": 65,
+      "output": 21173,
+      "thinking": 4763,
+      "cache_read": 2856944,
+      "cache_write_5m": 0,
+      "cache_write_1h": 80845,
+      "api_equivalent_usd": 1.6419,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.972,
+    "tool_calls": 34,
+    "tools": {
+      "Bash": 34
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.88,
+      "active_minutes": 5.88,
+      "model_minutes": 3.07,
+      "tool_minutes": 2.81,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

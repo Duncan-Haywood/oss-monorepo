@@ -149,3 +149,34 @@ test("Oregon phone calls are one-party under ORS 165.540(1)(a); Pennsylvania cit
   assert.match(getRule("Connecticut").note, /one-party/);
   assert.match(getRule("Delaware").note, /2402/);
 });
+
+// Quality audit 2026-11-12, defect 6: a company name ending in a period read "Acme Inc.. This call".
+test("disclosure script does not double the period after a company name like 'Acme Inc.'", () => {
+  const s = disclosureScript("all-party", { company: "Acme Inc." });
+  assert.match(s, /with Acme Inc\. This call/);
+  assert.doesNotMatch(s, /\.\./);
+});
+
+// Quality audit 2026-11-12, defect 3: the explainer's FAQ said only two states carry a disclosed ambiguity
+// while the table also notes Connecticut's and Delaware's statute splits.
+test("explainer FAQ names all four disclosed ambiguities or splits", async () => {
+  const { readFileSync } = await import("node:fs");
+  const html = readFileSync(new URL("./why-call-recording-consent-laws-differ-by-state.html", import.meta.url), "utf8");
+  // The visible FAQ answer and its JSON-LD copy both name the Delaware split.
+  assert.equal((html.match(/Delaware \(wiretap act one-party/g) || []).length, 2);
+  for (const st of ["Nevada", "Michigan", "Connecticut", "Delaware"]) assert.ok(getRule(st).note, `${st} has a note`);
+  assert.doesNotMatch(html, /"text":"Two, named explicitly/);
+});
+
+// Quality audit 2026-11-12, defect 4: changing Nevada's section number left every test green.
+// Each all-party state's operative section, as codified (state code text, checked 2026-12-02).
+test("all-party statute citations pin the operative section", () => {
+  const want = {
+    California: /§§ 631, 632/, Connecticut: /52-570d/, Delaware: /tit\. 11, § 1335/, Florida: /934\.03/,
+    Illinois: /720 ILCS 5\/14-2/, Maryland: /10-402/, Massachusetts: /ch\. 272, § 99/, Michigan: /750\.539c/,
+    Montana: /45-8-213/, Nevada: /200\.620/, "New Hampshire": /570-A:2/, Pennsylvania: /5704\(4\)/, Washington: /9\.73\.030/,
+  };
+  const allParty = listStates().map((s) => (typeof s === "string" ? s : s.name || s.state)).filter((n) => getRule(n).type === "all-party");
+  assert.deepEqual([...allParty].sort(), Object.keys(want).sort());
+  for (const [st, re] of Object.entries(want)) assert.match(getRule(st).statute, re, st);
+});

@@ -115,3 +115,9 @@ None of these raised a score this round; a later round re-audits.
 Rounds 42 and 43 found correct engines with sentences about them that the code did not back. This round the gap is in the tests. Three of the four subjects compute the right numbers, but their tests do not pin those numbers, so 14 of 19 seeded bugs in those three survived.
 
 The fourth subject shows a different failure: its tests pin the author's list of states, so they could never catch a state the author got wrong. A test written from the same belief as the code checks the belief, not the law.
+
+## Fix check, 2026-12-02
+
+A fix-mode session went back over the call-recording checker's eight defects, against the code on `main`. PR #15000 had closed five of them: Oregon is now one-party for calls under ORS 165.540(1)(a), the "fourteen states" count is gone, Connecticut and Delaware carry notes on their split statutes, and Pennsylvania cites § 5704(4). Three were only partly done or still open. The explainer's FAQ, in both the page text and the structured data, still said "two" states carry a disclosed ambiguity, while the table above it noted four. The spoken script still read "with Acme Inc.. This call". `llms.txt` still said "estimates from the numbers typed in", which fits a calculator, not a statute lookup.
+
+PR #21295 fixes all three. It also adds a test that pins every all-party state's operative section: changing Nevada's § 200.620 to § 200.650 now fails a test, where in the audit every test stayed green. Each defect in the audit file now names the PR that closed it. A later round re-audits the subject; its scores are not raised here.
