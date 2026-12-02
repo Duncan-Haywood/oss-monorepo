@@ -28,7 +28,7 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     "Ran `npx --prefix ventures/cmmc biome check`, which installed and ran the unrelated npm package `biome@0.3.3` instead of @biomejs/biome (no output beyond install warnings). Use `npx -y @biomejs/biome@2.6.8` or the venture's `pnpm lint`."
   ],
@@ -37,6 +37,10 @@
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "--bets reported seller-books deploy red as unclaimed and asked for a claim, but the cause (an invalid CLOUDFLARE_API_TOKEN, every Cloudflare deploy failing) was already being handled under the cmmc claim and PR #21271. When several deploys fail with the same token error, they could be grouped under one claim."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "Since PR #21211 the adversarial-gate finalize job sparse-checks out only .github and platform/ci, then pip-installs from platform/security/locks/pyyaml.txt, so the required gate is red on every PR. The fix (PR #21267) can't pass the gate it fixes, because the gate runs main's copy, so it needs an owner admin merge. No doc says what to do when a required gate is broken on main."
     }
   ],
   "deviations": [
@@ -55,7 +59,7 @@
     "ventures/cmmc/apps/cmmc-site/src/training-matrix.mjs"
   ],
   "goal": null,
-  "notes": "Security queue empty (21 claimed). Ideas inbox empty. Routed to ventures. Found every Cloudflare deploy (Portfolio Pages, cmmc, seller-books) failing since ~03:00 UTC with Invalid access token [9109] and push-notified the owner. Built the ISO 9001 7.2 training matrix template for bet #4 (cmmc-site) with a LibreOffice recalculation test. It will go live once the token is replaced.",
+  "notes": "Security queue empty (21 claimed). Ideas inbox empty. Routed to ventures. Found every Cloudflare deploy (Portfolio Pages, cmmc, seller-books) failing since ~03:00 UTC with Invalid access token [9109] and push-notified the owner. Built the ISO 9001 7.2 training matrix template for bet #4 (cmmc-site) with a LibreOffice recalculation test. It will go live once the token is replaced. Not merged: required adversarial-gate red for an infrastructure reason (see doc_friction); did not bypass it. Owner notified to admin-merge PR #21267. All other checks green (33 runs, 1 red). Local: cmmc 1890 tests, page checks and Biome pass.",
   "corrections": [],
   "redteam": null,
   "usage": {
