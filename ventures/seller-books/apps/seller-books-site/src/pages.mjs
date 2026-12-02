@@ -7419,6 +7419,7 @@ ${dueRows}
     <li>90% of this year's tax, or</li>
     <li>100% of last year's total tax (110% if last year's adjusted gross income was over $150,000, or $75,000 married filing separately).</li>
   </ul>
+  <p>Both of last year's figures are on last year's Form 1040: total tax on line 24, adjusted gross income on line 11. "Over" means more than: AGI of exactly $150,000 stays at 100%. The $75,000 line follows how you file this year, not last year, so a couple who filed jointly last year and file separately now each compare last year's AGI to $75,000. In Seller Books you type both figures once and the estimated-tax page picks 100% or 110% and says which and why.</p>
   <p>Last year's tax is on last year's return, so it is a number you know in April. This year's depends on sales you have not made yet. The rules are in section 6654 of the tax code and on <a href="${IRS_2210}">Form 2210</a>.</p>
   <h2>Self-employment tax is most of it for many sellers</h2>
   <p>On top of income tax, reselling profit carries social security and Medicare: 15.3% of 92.35% of the profit (12.4% up to the year's social security wage base, $${num(SS_WAGE_BASE_2026)} in 2026, and 2.9% on all of it), and none when that 92.35% is under $400. Half of it is deducted before income tax is figured. See <a href="${IRS_SCHEDULE_SE}">Schedule SE</a>, and the line-by-line walk, worked at six profits and with a W-2 job, in <a href="${href("/self-employment-tax")}">self-employment tax for resellers</a>. Because the standard deduction can cover much of a small seller's income tax but not this, self-employment tax is often the larger part.</p>
@@ -14833,7 +14834,18 @@ ${NOT_TAX_ADVICE}`;
 // in the year of the return (Publication 334's sentence as /retail-arbitrage-taxes quotes it, read 2026-11-30:
 // this session could reach no outside host). Every figure in the year is invented, and
 // test/reseller-returns.test.mjs runs it through the app's own buildScheduleC. No platform's fee or return policy
-// is stated.
+// is stated; eBay's own definitions of its Claim and Payment dispute rows are quoted (read 2026-12-02), as the
+// app's eBay importer books them (apps/seller-books/src/worker/services/importers/ebay.ts).
+// eBay's reconciliation help page (id 4847), read 2026-12-02: its definitions of two transaction report row types.
+export const EBAY_RECONCILE_URL =
+  "https://www.ebay.com/help/selling/fees-credits-invoices/reconciling-ebay-sales-transactions?id=4847";
+export const EBAY_RECONCILE_READ_ON = "2026-12-02";
+// The Claim definition is quoted in two parts around the name of eBay's buyer protection programme, whose last
+// word the site's honesty test bans from every page.
+export const EBAY_CLAIM_QUOTE = "Charges or credits related to";
+export const EBAY_CLAIM_CASES = "including Item Not Received cases and Not as Described returns";
+export const EBAY_DISPUTE_QUOTE =
+  "When a buyer requests their money back by reporting an issue with their order to their bank, credit card provider, PayPal, or other payment institution";
 export const RETURNS_YEAR = 2026;
 /** The invented year: four items, every kind of return the app books (cents). */
 export const RETURNS_EXAMPLE = {
@@ -15102,6 +15114,8 @@ ${rows}
     <p>Gross profit (line 5) <strong>${c(L.line5)}</strong>. Less ${c(L.line10)} of platform fees (line 10) and ${c(L.postage)} of labels (postage, in other expenses), the year's net is ${c(L.net)}.</p>
     <p class="muted">No platform's fee rate or return policy is stated: in this example each platform kept its fee on the refund, and yours may not. Publication 334's wording was read from irs.gov ${esc(ARBITRAGE_SOURCES_READ_ON)} (for 2025 returns); check the current edition before relying on it.</p>
   </div>
+  <h2>eBay claims and payment disputes</h2>
+  <p>eBay's transaction report has two more rows that move money back to a buyer. <a href="${EBAY_RECONCILE_URL}">eBay's reconciliation page</a> defines a Claim as &ldquo;${esc(EBAY_CLAIM_QUOTE)}&rdquo; refunds under eBay's buyer protection programme, &ldquo;${esc(EBAY_CLAIM_CASES)}&rdquo;, and a Payment dispute as &ldquo;${esc(EBAY_DISPUTE_QUOTE)}.&rdquo; When either pays the buyer, it is a refund like any other: line 2, with the sale left on line 1. When it pays you (eBay covers the claim, or the dispute is decided for you), it is not a second refund but the first one undone, so it comes back off line 2. A dispute opened in March and won in May leaves line 2 where it started for the year; split across two years, the refund is in the first and the reversal in the second.</p>
   <h2>Keeping the books in ${esc(SITE_NAME)}</h2>
   <p>Import a platform's report and its refunds land on line 2 by themselves, partial or full; where the report credits a fee back (Walmart's does), the credit comes off line 10. On a refund, &ldquo;Item came back?&rdquo; puts the item back in stock without making it a purchase. On the Inventory page, &ldquo;Returned to the store&rdquo; on an item from a lot asks the day and the refund: the same year, it lowers the lot's cost; a later year, it takes the refund off that year's line 36, and warns you if line 36 goes below zero. <code>test/reseller-returns.test.mjs</code> runs this page's year through the app's own Schedule C worksheet.</p>
   <h2>Questions</h2>
@@ -15124,6 +15138,10 @@ Not a second purchase. It is on hand again: in closing inventory (line 41) if st
 ## Stock returned to the store
 
 Publication 334: "${PUB_334_RETURNS_QUOTE}" (${IRS_PUB_334}). Same year: the purchase shrinks. Later year: the refund comes off that year's line 36; a restocking fee stays in cost of goods sold.
+
+## eBay claims and payment disputes
+
+eBay's reconciliation page (${EBAY_RECONCILE_URL}, read ${EBAY_RECONCILE_READ_ON}): a Claim is "${EBAY_CLAIM_QUOTE}" refunds under eBay's buyer protection programme, "${EBAY_CLAIM_CASES}"; a Payment dispute is "${EBAY_DISPUTE_QUOTE}". Paid to the buyer: a refund on line 2. Paid to you: the refund undone, off line 2.
 
 ## One invented year (${RETURNS_YEAR})
 
