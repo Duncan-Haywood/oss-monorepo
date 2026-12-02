@@ -26,17 +26,19 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 7,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "adversarial-gate red on PR #21301: main's verdict job (priv-security-gate.yml, sparse checkout since PR #21211) cannot open platform/security/locks/pyyaml.txt, so every PR fails it; merging main in does not help because the gate runs main's copy (pull_request_target). Fix is PR #21267 / #21288 / #21293, which need an admin merge past the same gate; owner already notified per PR #21293."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/roadmap_claim.py",
-      "issue": "--bets lists 25 quiet bet PRs as 'Finish first' but not why they are blocked; at least #21112, #21232 and others fail only adversarial-gate because main's gate needs platform/security/locks/pyyaml.txt, which pre-dates those branches. A one-line 'stale base: merge main' hint would save each re-lander the log dig."
+      "issue": "--bets lists quiet bet PRs as 'Finish first' without saying main is frozen: their red adversarial-gate is main's own sparse-checkout bug (PR #21211), not a stale base, so a re-land cannot go green until PR #21267 lands. A 'MAIN FROZEN' banner (any required check red on every PR since a commit) would save each run the dig."
     }
   ],
   "deviations": [
@@ -51,7 +53,7 @@
     "docs/posts/2026-11-25-quoted-vs-actual-hours-for-machine-shops.md (extended by PR #21232, landed here)"
   ],
   "goal": "bet #2 jobshop-quote toward paying shops: the wedge 'learning each shop's rates'",
-  "notes": "Security queue: 21 alerts, all claimed (exit 3). Ideas inbox empty. Merged origin/main into the PR #21232 branch cleanly; typecheck clean; unit 1350/1350, worker 449/449; catalogue export has no diff. Many other quiet bet PRs (#21112, #21247, #21244, #21252, #21250, #21207) fail the same gate for the same stale-base reason and can be re-landed the same way.",
+  "notes": "Security queue: 21 alerts, all claimed (exit 3). Ideas inbox empty. Merged origin/main into the PR #21232 branch cleanly; typecheck clean; unit 1350/1350, worker 449/449; catalogue export has no diff. Many other quiet bet PRs (#21112, #21247, #21244, #21252, #21250, #21207) fail the same gate for the same stale-base reason and can be re-landed the same way. Correction: merging main does NOT clear the gate; the verdict job's sparse checkout on main lacks platform/security/locks (PR #21267 fixes it). PR #21301 is ready and verified; once #21267 lands, re-run its gate and merge.",
   "corrections": [],
   "redteam": null,
   "usage": {
