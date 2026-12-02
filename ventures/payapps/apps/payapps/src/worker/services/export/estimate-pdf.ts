@@ -7,6 +7,7 @@ import { addDays } from "@shared/cash-report";
 import { estimateLabel } from "@shared/estimate";
 import { formatCents } from "@shared/money";
 import type { EstimateDocument } from "../payapps/estimates";
+import { contractorContact } from "./application-pdf";
 import { fitText, PdfDocument, type PdfPage, wrapText } from "./pdf";
 
 const W = 612;
@@ -51,6 +52,7 @@ export function proposalPdf(doc: EstimateDocument): Uint8Array {
   y = 90;
   page.rect(M, y - 8, width, 66, { stroke: true });
   labelValue(page, M + 8, y, "From (contractor)", contractor.name, colW - 16);
+  contractorContact(page, M + 8, y + 21, contractor, colW - 16);
   labelValue(page, M + 8 + colW, y, "To (general contractor)", e.gcName, colW - 16);
   labelValue(page, M + 8 + 2 * colW, y, "Attention", e.gcContactName ?? "", colW - 16);
   y += 30;

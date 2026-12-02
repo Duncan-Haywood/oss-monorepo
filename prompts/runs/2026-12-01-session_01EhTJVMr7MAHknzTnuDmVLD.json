@@ -46,6 +46,10 @@
     {
       "file": "platform/ci/security_next.py",
       "issue": "--claim batched #1864-#1868 but another run held #1869-#1871 and #1873; #1873 and #1874 are the same seller-books lockfile split across two runs, so one file fix is claimed by two sessions"
+    },
+    {
+      "file": "platform/ci/security_next.py",
+      "issue": "#1867 was claimed by this run (security-fix/code-scanning-1867 pushed by --claim) yet PR #21174 from another run fixed it too; the claim did not stop the duplicate, which cost two merge-conflict rounds"
     }
   ],
   "deviations": [
@@ -70,7 +74,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "ws pinned exactly by miniflare (8.21.0) and @cloudflare/vite-plugin (8.22.0); override ws ^8.23.0 (pnpm-workspace.yaml overrides / npm overrides). pnpm install --frozen-lockfile --lockfile-only passes in cmmc, jobshop-quote, seller-books. risk_review: nothing blocked. PR #21173 (another run) landed the same fix for cmmc, seller-books and payapps first; the merge of main took its version of those files, so this PR's net change is ai-first-markets, jobshop-quote and real-estate docs-site.",
+  "notes": "ws pinned exactly by miniflare (8.21.0) and @cloudflare/vite-plugin (8.22.0); override ws ^8.23.0 (pnpm-workspace.yaml overrides / npm overrides). pnpm install --frozen-lockfile --lockfile-only passes in cmmc, jobshop-quote, seller-books. risk_review: nothing blocked. PR #21173 (another run) landed the same fix for cmmc, seller-books and payapps first; the merge of main took its version of those files, and PR #21174 then landed jobshop-quote (alert #1867, which this run had also claimed), so this PR's net change is ai-first-markets and real-estate docs-site (#1864, #1872).",
   "corrections": [],
   "redteam": null,
   "usage": {
