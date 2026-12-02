@@ -36,6 +36,7 @@ export const NAV = [
 ];
 
 export const FOOTER_LINKS = [
+  { label: 'Our story', href: 'story.html' },
   { label: 'FAQ', href: 'faq.html' },
   { label: 'Terms', href: 'terms.html' },
   { label: 'Privacy', href: 'privacy.html' },

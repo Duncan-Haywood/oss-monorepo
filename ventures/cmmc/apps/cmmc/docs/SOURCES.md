@@ -292,6 +292,16 @@ the app's own guesses at the headers a shop's receiving log uses ("Date Rec'd", 
 (never from an on-time yes/no, which no one can check), and it never creates a supplier from a receiving
 row: the approved supplier list is its own record.
 
+## Suspect and counterfeit parts (`src/shared/suspect-parts.ts`)
+
+No source text is quoted. The 60-day notice and GIDEP report and holding a suspect item are FAR 52.246-26
+(b)(2) to (b)(4), whose text is checked word for word on the marketing site's counterfeit parts page
+(`apps/cmmc-site/src/counterfeit-parts.mjs`, eCFR point in time 2026-11-01, files hashed in
+`apps/cmmc-site/test/counterfeit-parts.test.mjs`); this module takes only the number 60 and the three steps
+from it. AS9100D 8.1.4 is named by number and heading (see "AS9100D" above). The fields, lists and check
+wording are the template's Suspect items sheet; the order of the checks and the save rules (no report date
+before the date aware, "used" only once shown authentic, closing needs a disposition) are ours.
+
 ## Suppliers (`src/shared/suppliers.ts`)
 
 Read on 2026-11-26. ecfr.gov and acquisition.gov refused this environment that day, so the DFARS text came

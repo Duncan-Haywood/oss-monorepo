@@ -153,6 +153,7 @@ class LostClaimMessageTest(unittest.TestCase):
         with mock.patch.object(security_next, "git", fake_git), \
                 mock.patch.object(security_next, "triaged_on_main", lambda: set()), \
                 mock.patch.object(security_next, "fetch_queue_and_main", lambda: None), \
+                mock.patch.object(security_next, "find_stale", lambda *a: {}), \
                 contextlib.redirect_stdout(buf):
             code = security_next.main(argv)
         return code, buf.getvalue()
@@ -341,6 +342,94 @@ class FixedSinceScanTest(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(claimed, [1490])
         self.assertIn("fixed since the scan, not offered: #1489", buf.getvalue())
+
+
+class StaleClaimTest(unittest.TestCase):
+    """A claim nobody is working on is offered again (2026-12-02: #1838 and #1758)."""
+
+    import datetime as dt
+    NOW = dt.datetime(2026, 12, 2, 1, 0, tzinfo=dt.timezone.utc)
+    SCAN = dt.datetime(2026, 12, 1, 19, 30, tzinfo=dt.timezone.utc)
+
+    def ago(self, hours):
+        return self.NOW - self.dt.timedelta(hours=hours)
+
+    def pr(self, number, text, open_=False, merged=None):
+        return {"number": number, "text": text, "open": open_, "merged_at": merged}
+
+    def test_named_numbers(self):
+        self.assertEqual(security_next.named_numbers(
+            "fix code-scanning alert #1864 (GHSA-x) and siblings #1865-#1868, #1872"),
+            {1864, 1865, 1866, 1867, 1868, 1872})
+
+    def test_old_claim_with_no_pr_is_stale(self):
+        out = security_next.stale_claims({1838: self.ago(15)}, [], self.SCAN, self.NOW)
+        self.assertIn("claimed 15 h ago", out[1838])
+
+    def test_fresh_or_unknown_claim_is_kept(self):
+        self.assertEqual(security_next.stale_claims(
+            {1: self.ago(2), 2: None}, [], self.SCAN, self.NOW), {})
+
+    def test_open_pr_keeps_the_claim(self):
+        prs = [self.pr(21172, "alert #1864 and siblings #1865-#1868", open_=True)]
+        self.assertEqual(security_next.stale_claims({1866: self.ago(30)}, prs, self.SCAN, self.NOW), {})
+
+    def test_fix_merged_after_the_scan_waits_for_the_next_scan(self):
+        prs = [self.pr(21173, "alert #1865", merged=self.ago(1))]
+        self.assertEqual(security_next.stale_claims({1865: self.ago(30)}, prs, self.SCAN, self.NOW), {})
+
+    def test_fix_merged_before_the_scan_did_not_hold(self):
+        prs = [self.pr(20656, "alert #1758", merged=self.ago(37))]
+        out = security_next.stale_claims({1758: self.ago(37)}, prs, self.SCAN, self.NOW)
+        self.assertIn("PR #20656 merged before the scan", out[1758])
+
+    def test_main_offers_and_takes_over_a_stale_claim(self):
+        import contextlib
+        import io
+        from unittest import mock
+        taken = []
+        ls = "\n".join(f"sha{n}\trefs/heads/{security_next.BRANCH_PREFIX}{n}" for n in (7, 65, 120, 200))
+
+        def fake_git(*args, check=True):
+            out = {"show": QUEUE, "ls-remote": ls}.get(args[0], "")
+            return subprocess.CompletedProcess(args, 0, out, "")
+
+        buf = io.StringIO()
+        with mock.patch.object(security_next, "git", fake_git), \
+                mock.patch.object(security_next, "triaged_on_main", lambda: set()), \
+                mock.patch.object(security_next, "fetch_queue_and_main", lambda: None), \
+                mock.patch.object(security_next, "gone_since_scan", lambda a, f: None), \
+                mock.patch.object(security_next, "find_stale", lambda *a: {65: "claimed 20 h ago"}), \
+                mock.patch.object(security_next, "claim",
+                                  lambda n, stale="": taken.append((n, stale)) or "abc123def4567890"), \
+                contextlib.redirect_stdout(buf):
+            code = security_next.main(["--claim", "--no-batch"])
+        self.assertEqual(code, 0)
+        self.assertEqual(taken, [(65, "sha65")])
+        self.assertIn("stale claim, offered again: #65", buf.getvalue())
+
+    def test_takeover_needs_the_old_sha(self):
+        """claim(n, stale=sha) replaces that claim, and loses if the branch moved."""
+        here = os.getcwd()
+        with tempfile.TemporaryDirectory() as tmp:
+            bare, a = Path(tmp) / "origin.git", Path(tmp) / "a"
+            run(tmp, "init", "-q", "--bare", "-b", "main", str(bare))
+            run(tmp, "clone", "-q", str(bare), str(a))
+            run(a, "-c", "user.name=t", "-c", "user.email=t@example.invalid",
+                "commit", "-q", "--allow-empty", "-m", "base")
+            run(a, "push", "-q", "origin", "HEAD:refs/heads/main")
+            run(a, "fetch", "-q", "origin")
+            try:
+                os.chdir(a)
+                old = security_next.claim(1838)
+                self.assertTrue(old)
+                self.assertIsNone(security_next.claim(1838, "0" * 40))
+                new = security_next.claim(1838, old)
+                self.assertTrue(new)
+                self.assertNotEqual(new, old)
+                self.assertIsNone(security_next.claim(1838, old))
+            finally:
+                os.chdir(here)
 
 
 if __name__ == "__main__":

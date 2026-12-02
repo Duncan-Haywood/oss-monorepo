@@ -411,7 +411,10 @@ export const FEATURES: readonly Feature[] = [
     title: "Change orders",
     status: "built",
     body: "Approved change orders add to or deduct from existing lines, or create new ones, and flow into the next pay app, counted in the period they were approved so the summary page matches the GC's records.",
-    bullets: ["The change-order log per job, with approval dates"],
+    bullets: [
+      "The change-order log per job, with approval dates",
+      "Type what the change adds to your cost next to its price: when the GC approves it, the line's job-cost budget moves by that amount (by labor, material and the rest when it came from a revised takeoff), so new scope is not reported as an overrun",
+    ],
     shot: SHOT_CHANGE_ORDER,
   },
   {
@@ -467,7 +470,7 @@ export const FEATURES: readonly Feature[] = [
       "State and local public jobs: the state's payment bond claim steps (the notices and the suit limit; in Kentucky, its lien on public funds) dated from your last day and the public body's acceptance in forty states and the District of Columbia, with the next step on the cash page and in the weekly email 45 days ahead, and your retainage checked against the state's cap on public work in thirty-one states, with the statute linked",
       "Preliminary notices printed from the job page where the statute sets the wording or the form, prefilled from the job: Arizona's preliminary twenty day notice, California's preliminary notice (private works), Florida's Notice to Owner, Michigan's and Ohio's notices of furnishing, Texas' notices of claim and Wyoming's notice of right to lien",
       "California: record each preliminary notice you give, see the 20-day deadline from the day you first furnished work, get a reminder until the owner and GC have one, print the § 8118 proof of notice declaration, and keep the mailing receipt and return receipt with each notice",
-      "Florida: the § 713.06 Notice to Owner word for word, with the 45-day last day to serve it and the 40-day last day to mail it so service counts on mailing (§ 713.18), from the day you first furnished work; record each notice and copy served (owner, contractor, the notice of commencement's designee) with how and when it went, see when each counts as served, keep its mail log, tracking record or returned envelope with it, and get a reminder on the cash page and in the weekly email until the owner has one",
+      "Florida: the § 713.06 Notice to Owner word for word, with the 45-day last day to serve it and the 40-day last day to mail it so service counts on mailing (§ 713.18), from the day you first furnished work; record each notice and copy served (owner, contractor, the notice of commencement's designee) with how and when it went, see when each counts as served, keep its mail log, tracking record or returned envelope with it, and get a reminder on the cash page and in the weekly email until the owner has one; then the § 713.08 claim of lien word for word, drafted from the job (the total value and the amount unpaid from your sent pay apps, the first and last days you furnished, and the Notice to Owner and copies you recorded), with the 90-day last day to record it",
       "Texas: the § 53.056 notice of claim for unpaid labor or materials and the § 53.057 notice of claim for unpaid retainage, word for word, with the 15th-of-the-month date for each unpaid month (rolled past weekends and Texas legal holidays), the retainage notice's 30 days and the lien affidavit dates; the months read from the job's unpaid pay apps, a log of each notice sent with its receipts, and a reminder on the cash page and in the weekly email before each month's date",
       "Not yet: counting the 20 or 21 days on the job and a log of notices served for Arizona, Michigan and Ohio (they print, but you track the date yourself), and lien deadlines in the states not listed",
       "We work out dates from what the statute says and the dates you enter; we don't tell you whether you have lien or bond rights on a job or how to file. That is a question for your attorney",
@@ -499,8 +502,20 @@ export const FEATURES: readonly Feature[] = [
       "A W-9 never keeps its number as a typed field, since that number is your EIN or SSN; its signed file is kept only if you tick that you choose to",
       '"For a prequalification form" lists every active document as text to paste into a GC\'s subcontractor prequalification form, licenses first, an expired one marked EXPIRED',
       "It reads what you typed and does not check a license with the state board or tell you which licenses a job needs: ask the board or your attorney",
-      "The OSHA 300 log itself: every job's injury and illness cases on one company log, privacy concern cases shown as \"Privacy case\", day counts capped at 180, the year's 300A totals, the dates to post (February 1 to April 30) and, at 20 or more employees in construction, to file by March 2, each rule quoted from 29 CFR part 1904. For that filing, the 300A as the CSV OSHA's Injury Tracking Application takes by file upload, checked against OSHA's data dictionary before you download it, with your EIN typed for the file and never saved. Whether a case is recordable is your call; PayApps files nothing with OSHA. Editors only",
+      "The OSHA 300 injury log, the 300A summary and the 301 incident reports are their own section: see OSHA recordkeeping below",
+    ],
+  },
+  {
+    id: "osha-log",
+    title: "OSHA recordkeeping",
+    status: "built",
+    body: "Keep the OSHA 300 injury and illness log for every job on one company log, print the 300A summary to sign and post, write each case's 301 incident report, and download the 300A as the file OSHA's Injury Tracking Application takes. Whether a case is recordable stays your call, and PayApps files nothing with OSHA. Every plan, editors only.",
+    bullets: [
+      "The OSHA 300 log: every job's injury and illness cases on one company log, privacy concern cases shown as \"Privacy case\", day counts capped at 180, the year's 300A totals, the dates to post (February 1 to April 30) and, at 20 or more employees in construction, to file by March 2, each rule quoted from 29 CFR part 1904. For that filing, the 300A as the CSV OSHA's Injury Tracking Application takes by file upload, checked against OSHA's data dictionary before you download it, with your EIN typed for the file and never saved. Whether a case is recordable is your call; PayApps files nothing with OSHA. Editors only",
       "The OSHA 301 incident report for each case: all eighteen numbered fields of OSHA's Form 301 under their own numbers, the name, case number and date taken from the log, the facility asked only when treatment was away from the worksite and the date of death only for a death, a warning when a name, phone number or Social Security number is typed where OSHA asks for none (fields 14 to 17), and a PDF in two copies: the whole report for the employee, and the case section only for an authorized employee representative (29 CFR 1904.35)",
+      "The 300A summary as a one-page PDF to sign and post: the log's totals under the 300's column letters, your establishment, industry, NAICS code, average employees and hours worked, and the executive's certification with a line to sign, marked as a draft while anything it needs is missing",
+      "Who has to keep the log (more than ten employees last year) and who files electronically (the 300A at 20 to 249 employees in construction, or 250 or more), shown from the year's facts you type, construction codes only",
+      "It keeps what you type and prints it in OSHA's layout; it does not decide whether a case is recordable or file anything with OSHA. Ask your safety consultant, insurer or OSHA's own guidance for that call",
     ],
   },
   {
@@ -534,6 +549,7 @@ export const FEATURES: readonly Feature[] = [
     bullets: [
       "Budget, cost to date and what is left on every line, with cost percent next to billed percent",
       "Each line's budget split into labor, material, equipment, subcontract and other, against the costs entered in each, so labor running over shows even when the line total looks fine",
+      "An approved change order moves the budgets of the lines it changes by the cost it states, so a $9,200 extra is not read as a $9,200 overrun; a line with no budget yet is left for you to set",
       "When a line's budget no longer holds, the project manager types a cost to complete and the estimate, percent complete and projected profit follow it",
       "Purchase orders and lower-tier subcontracts per job: put each invoice against one, see what is still open, and the estimate never drops below cost plus open commitments",
       "A subcontract whose sub's general liability or workers' compensation certificate is missing, expired or expiring says so on the job, and the cost form says it again before you enter that sub's invoice, so a payment to an uninsured sub is a choice, not an accident",

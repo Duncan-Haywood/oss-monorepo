@@ -705,7 +705,8 @@ def main(argv: list[str] | None = None) -> int:
     ra = sub.add_parser("reaudit", help="subjects with a recorded fix that no later audit has checked, highs first")
     ra.add_argument("--limit", type=int, default=15)
     ra.add_argument("--seed", default=None, help="default: today's date plus a random tail, so parallel sessions spread out")
-    ra.add_argument("--no-prs", action="store_true", help="skip the open-PR search that puts subjects in flight last")
+    ra.add_argument("--no-prs", action="store_true",
+                    help="skip the open-PR search and the claim-branch read that put subjects in flight last")
     ra.add_argument("--research", action="store_true", help=paused_help)
     ra.add_argument("--paid", action="store_true", help="only the for-profit products (transition.py's numbered rows), which the quality prompt says to prefer")
     args = ap.parse_args(argv)
