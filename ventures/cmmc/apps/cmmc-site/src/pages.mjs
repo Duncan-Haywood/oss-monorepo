@@ -19,6 +19,7 @@ import { counterfeitPage } from "./counterfeit-parts.mjs";
 import { crmPage } from "./crm-reader.mjs";
 import { dfarsClausesPage } from "./dfars-clauses.mjs";
 import { documentListPage } from "./document-master-list.mjs";
+import { enclavePage } from "./enclave.mjs";
 import { fciCuiPage } from "./fci-cui.mjs";
 import { FIPS_PATH, fipsPage } from "./fips.mjs";
 import { gaugeLogPage } from "./gauge-log.mjs";
@@ -351,7 +352,7 @@ a piece of media that may be in scope. Shops often cut the work by keeping CUI i
 for CUI jobs, a small set of workstations, and a written procedure for prints. Whether that fits your shop is a scoping
 decision under 32 CFR 170.19, worth getting right before you write the SSP; the free
 <a href="${GUIDES.url}cmmc-scoping-worksheet.html">CMMC scoping worksheet</a> sorts your
-assets into its categories.</p>
+assets into its categories, and <a href="/cmmc-enclave">CMMC enclave or whole company</a> counts one shop under both.</p>
 <h2>Two common mistakes</h2>
 <ul>
   <li><strong>Posting 110 because the policies exist.</strong> A requirement is met when it is implemented and you have
@@ -514,6 +515,7 @@ ${cta}`,
     fciCuiPage({ cite, statusBox, sourcesList, cta }),
     itarPage({ cite, statusBox, sourcesList, cta }),
     cncPage({ cite, statusBox, sourcesList, cta }),
+    enclavePage({ cite, statusBox, sourcesList, cta }),
     timelinePage({ cite, statusBox, sourcesList, cta }),
     crmPage({ cite, statusBox, sourcesList, cta, open }),
     cloudProvidersPage({ cite, statusBox, sourcesList, cta }),

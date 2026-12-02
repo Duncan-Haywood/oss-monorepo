@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "9345a729-2d66-4186-88ad-4e3643b4fc86",
+  "id": "94689d54-6dc0-40c5-9d75-71bab7bd2dce",
   "prevId": "acf488b2-3bd0-49e3-b4d1-3d7234a7b6d9",
   "tables": {
     "account": {
@@ -1573,13 +1573,6 @@
           "notNull": true,
           "autoincrement": false
         },
-        "prior_year_agi_cents": {
-          "name": "prior_year_agi_cents",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "mileage_rate": {
           "name": "mileage_rate",
           "type": "real",
@@ -1827,6 +1820,14 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
+        },
+        "rebuilt": {
+          "name": "rebuilt",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
         },
         "created_by": {
           "name": "created_by",

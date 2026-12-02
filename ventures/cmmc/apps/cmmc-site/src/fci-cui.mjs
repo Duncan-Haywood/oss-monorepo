@@ -255,7 +255,7 @@ ${EXAMPLES.map(row).join("\n")}
 </table></div>
 <p>One CUI drawing is enough to bring every system it touches into Level 2 scope: the CAM workstation, the file share,
 the email account it arrived in and the machine control it was loaded onto. Shops often keep CUI on a small, separate
-set of systems for that reason; the <a href="/what-it-does">workspace</a> records that boundary in the SSP.</p>
+set of systems for that reason (<a href="/cmmc-enclave">CMMC enclave or whole company</a>); the <a href="/what-it-does">workspace</a> records that boundary in the SSP.</p>
 <h2>How CUI is marked</h2>
 <ul>
   <li><strong>Banner.</strong> ${q("banner")} The banner ${q("sameEveryPage")} (${cite("cfr-2002-20", "32 CFR 2002.20(b), (c)")}).</li>

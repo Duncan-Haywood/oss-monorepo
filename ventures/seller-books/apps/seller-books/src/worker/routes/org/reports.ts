@@ -863,6 +863,7 @@ routes.get("/year-end.zip", validate("query", scQuery), async (c) => {
     receipts: {
       files: receiptRows.length,
       expenses: new Set(receiptRows.map((r) => r.expenseId)).size,
+      rebuilt: receiptRows.filter((r) => r.rebuilt).map(receiptZipName),
     },
     purchaseReceipts: {
       files: purchaseRows.length,

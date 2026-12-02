@@ -12,6 +12,20 @@ nothing to copy. No customers yet. Paid plans are dark
 
 ## Done (this MVP)
 
+- The company's address on the proposal and the other documents sent to the GC (2026-12-01, every
+  plan, company-address-estimate-pdfs; closes the second "Not done" of company-address-g702-sworn
+  below). The address and phone saved under Company details reached the G702 and the change order
+  request only; the proposal (the first document a GC sees from a sub), the RFI, the submittal
+  transmittal, the daily report, the T&M ticket and the close-out transmittal printed the company's
+  name alone. Each now prints the same small line under the name (`contractorContact` from
+  `application-pdf.ts`: address and "Tel." phone, the phone dropped first when the column is too
+  narrow, nothing when neither is saved), its loader reading the two columns
+  (`loadEstimateDocument`, `loadCloseoutBinder`, `loadSubmittalTransmittal`, `loadRfiDocument`,
+  `loadDailyReportDocument`, `loadTmTicketDocument`). Nothing new is stored; privacy policy version
+  2026-12-01.5 lists where the address is printed. Test: `test/worker/company-address-documents.test.ts`
+  downloads all six through their routes, before (no "Tel.") and after saving (the line, after the
+  name). Not done: the CSV summary's address row; the WIP, schedule, punch list and lookahead PDFs
+  (internal documents) keep the name alone; a phone that does not fit is dropped, not wrapped.
 - The takeoff's material list imports without its member check (2026-12-01, every plan, hand-off-estimating-takeoff-to-estimate-page): "Import from a spreadsheet" on an estimate now recognises the framing takeoff's material list by its exact header (`section,item,size,length,qty,unit,note[,cost]`) and leaves out its "Members cut from those boards" rows (the pieces the boards are cut into, already paid for in the boards) and its unpriced measurements in sq ft, ft or squares, each with a reason and one note. Before, the worked house's list came in as 34 lines, 15 of them $0 lines to "price", which would bill the lumber twice, and a $0 schedule-of-values line on winning; now 19. Any other sheet keeps every row, and a priced measurement is kept. `src/shared/estimate-import.ts`; tests: `estimate-import.test.ts` and `takeoff-handoff-parity.test.ts`, which runs the takeoff's real output (ventures/residential-takeoff) through import, estimate and `jobFromEstimate` and pins the figures its front-door page quotes.
 - The company's address on the G702, the change order request and the sworn statement (2026-12-01,
   every plan, company-address-g702-sworn; closes part of company-address-prefill's "Not done"). The
@@ -2985,6 +2999,32 @@ nothing to copy. No customers yet. Paid plans are dark
   done: the job's cost budgets moved with the change order (they move only when it is approved and
   re-budgeted by hand today), labor scaled from the material change, and the takeoff page sending its
   list straight to a job without a file.
+
+- Estimates, part 2, the takeoff plan kept on the estimate (2026-12-01, every plan; takeoff-plan-on-job,
+  the "Not done" above and bet #6's suite step 3, "the plan kept on the job itself, so the re-run
+  happens there without a file"): "Compare a revised takeoff" now offers to keep the residential
+  takeoff's plan file (the JSON its page saves with "Save plan file") on the estimate. Kept, it shows
+  its name and date and a "Re-run the takeoff from the kept plan" button: the takeoff runs in this
+  browser on the copied takeoff modules (`src/client/vendor/takeoff/`, loaded only on that click) and
+  its material list goes through the estimate import into the same comparison a chosen CSV does, so
+  the same plan gives the same lines either way (tested). When the plans change, the revised plan
+  replaces the kept one ("Replace it with a revised plan") and the re-run compares it; "Remove the
+  kept plan" drops it. The server stores the text and never runs it: one row per estimate in
+  `estimate_takeoff_plans` (migration 0125, deleted with the estimate), `GET/PUT/DELETE
+  /api/orgs/:orgId/estimates/:id/takeoff-plan` (members read, editors write; a JSON object with a
+  `walls` list, at most 512 KB). The copy is `node apps/payapps/scripts/sync-takeoff.mjs` from
+  `ventures/residential-takeoff/apps/wall-framing-takeoff/planlist.mjs` and what it imports (the deploy
+  checks out this venture alone, so it cannot import across ventures); `src/shared/takeoff-vendor-parity.test.ts`
+  fails in `payapps CI` when the copy and its source differ. (The import's skipping of the list's
+  "Members cut from those boards" and measurement rows, landed the same day by takeoff-to-estimate,
+  applies to the re-run too.)
+  Tests: `test/worker/estimate-takeoff-plan.test.ts` (keep, replace, remove; not a plan, over the size,
+  an extra key refused; viewers read and cannot write; another company's route 404; deleted with the
+  estimate), `test/unit/takeoff-plan-rerun.test.ts` (re-run equals the exported CSV's lines, a longer
+  wall moves the comparison, a refused plan says why, the file check), `test/unit/kept-takeoff-plan-ui.test.tsx`
+  (keep, re-run into the comparison, replace, remove, a CSV refused before sending). Not done: the plan kept on the won job's own
+  page (it stays on the estimate the job came from), a plan edited in the suite rather than re-chosen,
+  and the free edition of the takeoff (`ventures/wall-framing-takeoff`) has no `planlist.mjs`.
 
 - Estimates, part 2, a revised takeoff's labor scaled with its material (2026-12-01, every plan, as
   the revised takeoff is; revised-takeoff-labor-scaled): the second Not done of the entry above. A
