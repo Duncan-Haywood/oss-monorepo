@@ -3077,6 +3077,33 @@ nothing to copy. No customers yet. Paid plans are dark
   page (it stays on the estimate the job came from), a plan edited in the suite rather than re-chosen,
   and the free edition of the takeoff (`ventures/wall-framing-takeoff`) has no `planlist.mjs`.
 
+- Estimates, part 2, the kept takeoff plan edited in the suite (2026-12-02, every plan;
+  takeoff-plan-edit, the entry above's "Not done: a plan edited in the suite rather than re-chosen",
+  and bet #6's suite step 3 "the plan edited inside the suite"). Why: a change order on a house is
+  usually a wall lengthened, a window added or widened, a door moved or taken out; before this the
+  estimator had to open the takeoff page, load the plan, edit it, save the file and choose it again.
+  "Edit the plan here" (beside "Re-run the takeoff from the kept plan") opens a form of the plan's
+  walls (name, length) and each wall's windows and doors (offset from the wall's start, width,
+  height), with add and remove for openings and walls, the stud spacing and length, and "Edit the
+  plan JSON instead" for anything else. Lengths take feet and inches or inches (the takeoff's own
+  reader). Only moved values are written back, in inches; everything the form does not show (roof,
+  floor, siding, headers, stock, prices) is carried through untouched. A new opening takes the header
+  of the plan's narrowest opening at least as wide (else the widest), since the takeoff refuses an
+  opening without one unless the plan has a header table; a new wall takes the first wall's stud.
+  "Save the edited plan and re-run" runs the takeoff on the edit in the browser first and keeps it
+  (as "<name> (edited).json") only when the takeoff accepts it, so a window past its wall's end is
+  refused with the takeoff's own message and nothing is sent. The re-run goes into the comparison,
+  and a won job's pending change order description ends with the edits in words ("Plan changes: Left
+  wall 24' 0\" to 32' 0\"; Left: window \"Bed 2\" added, 3' 0\" x 4' 0\" at 8' 0\" (2x8 header)"). The
+  editor and the takeoff's length reader load only when opened. Code: `src/client/lib/plan-edit.ts`,
+  `src/client/components/takeoff-plan-editor.tsx`, `revisionDescription`'s `planChanges`.
+  Tests: `test/unit/plan-edit.test.ts` (form read, untouched plan unchanged, only moved values written,
+  header pick, removed wall, refusals by name, the edited plan re-runs to more boards),
+  `test/unit/kept-takeoff-plan-ui.test.tsx` (edit, keep as edited, re-run into the comparison; a bad
+  length and a takeoff-refused window keep nothing), `src/shared/takeoff-revision.test.ts`. Not done:
+  roof, floor and siding fields in the form (the JSON view covers them), a header sized from the span
+  rather than copied, and the editor on the won job's own page.
+
 - Estimates, part 2, a revised takeoff's labor scaled with its material (2026-12-01, every plan, as
   the revised takeoff is; revised-takeoff-labor-scaled): the second Not done of the entry above. A
   "Scale labor with each bid item's material" box on "Compare a revised takeoff" scales each bid
