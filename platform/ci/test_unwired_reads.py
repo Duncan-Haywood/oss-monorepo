@@ -50,6 +50,67 @@ class Areas(unittest.TestCase):
         git = ['2 execve("/usr/bin/git", ["git", "ls-files"], 0x7ff /* 9 vars */) = 0']
         self.assertEqual(ur.reads_from_trace(git, {"/r"}, root="/r"), {"*"})
 
+    def test_git_in_a_fixture_repository_reads_nothing_here(self):
+        lines = [
+            '1 execve("/usr/bin/python3", ["python3", "-m", "unittest"], 0x7ff /* 9 vars */) = 0',
+            '1 clone3({flags=CLONE_VM|CLONE_VFORK, exit_signal=SIGCHLD}, 88 <unfinished ...>',
+            '2 chdir("/tmp/fx")         = 0',  # strace pads short calls
+            '2 execve("/usr/bin/git", ["git", "init"], 0x7ff /* 9 vars */) = 0',
+            '2 newfstatat(AT_FDCWD, ".git", 0x7ffc, 0) = -1 ENOENT (No such file or directory)',
+            '2 openat(AT_FDCWD, ".git/HEAD", O_RDONLY) = 3',
+            '1 <... clone3 resumed>)              = 2',  # printed after the child's lines
+            '1 openat(AT_FDCWD, "docs/reports/a.md", O_RDONLY) = 3',
+        ]
+        got = ur.reads_from_trace(lines, {"/r", "/r/platform/ci"}, root="/r", start_cwd="/r/platform/ci")
+        self.assertNotIn("*", got)
+        self.assertIn("platform/ci", got)  # the parent's relative read, from its own directory
+        self.assertNotIn("docs/reports", got)
+        # The same lines with no process events (an old trace) still say everything.
+        self.assertIn("*", ur.reads_from_trace(lines, {"/r"}, root="/r"))
+
+    def test_git_on_this_repository_still_reads_everything(self):
+        lines = [
+            '1 vfork() = 2',
+            '2 execve("/usr/bin/git", ["git", "ls-files"], 0x7ff /* 9 vars */) = 0',
+            # what git 2.4x does from a subdirectory (strace, 2026-12-02): absolute
+            # probes up the tree until one finds the repository
+            '2 newfstatat(AT_FDCWD, "/r/platform/ci/.git", 0x7ffc, 0) = -1 ENOENT (No such file or directory)',
+            '2 newfstatat(AT_FDCWD, "/r/.git", {st_mode=S_IFDIR|0755}, 0) = 0',
+        ]
+        self.assertIn("*", ur.reads_from_trace(lines, {"/r"}, root="/r", start_cwd="/r/platform/ci"))
+        absolute = ['1 openat(AT_FDCWD, "/r/.git/index", O_RDONLY) = 3']
+        self.assertEqual(ur.reads_from_trace(absolute, {"/r"}, root="/r", start_cwd="/tmp"), {"*"})
+
+    def test_descriptor_relative_paths_follow_their_descriptor(self):
+        lines = [  # shutil.rmtree of a fixture, as strace shows it
+            '1 openat(AT_FDCWD, "/tmp/fx", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = 3',
+            '1 newfstatat(3, ".git", {st_mode=S_IFDIR|0755}, AT_SYMLINK_NOFOLLOW) = 0',
+            '1 openat(3, ".git", O_RDONLY|O_NONBLOCK|O_CLOEXEC) = 4',
+            '1 dup(4)                 = 5',
+            '1 openat(5, "HEAD", O_RDONLY) = 6',
+            '1 close(3)               = 0',
+            '1 newfstatat(3, ".git", 0x7ffc, 0) = -1 EBADF (Bad file descriptor)',  # closed: unknown
+        ]
+        got = ur.reads_from_trace(lines, {"/r"}, root="/r", start_cwd="/r")
+        self.assertEqual(got, {"*"})  # only the last line, which falls back to /r/.git
+        self.assertEqual(ur.reads_from_trace(lines[:-1], {"/r"}, root="/r", start_cwd="/r"), set())
+
+    def test_unknown_directories_fall_back_to_every_base(self):
+        lines = [
+            '1 clone(child_stack=NULL, flags=CLONE_FS|CLONE_VM) = 2',
+            '2 chdir("/tmp/x" <unfinished ...>',
+            '1 openat(AT_FDCWD, "/r/ventures", O_RDONLY|O_DIRECTORY) = 3',
+            '2 <... chdir resumed>) = 0',
+            '1 openat(AT_FDCWD, "a.txt", O_RDONLY) = 4',  # CLONE_FS: the parent moved too
+            '1 fchdir(5) = 0',
+            '1 openat(AT_FDCWD, "docs/posts/p.md", O_RDONLY) = 6',  # directory unknown now
+            '3 openat(AT_FDCWD, "portfolio/ledger/l.yaml", O_RDONLY) = 3',  # never seen forked
+            '1 openat(7, "docs/reports/r.md", O_RDONLY) = 8',  # relative to a descriptor
+            '1 openat(AT_FDCWD, "/r/research/q" <unfinished ...>',  # killed before it returned
+        ]
+        got = ur.reads_from_trace(lines, {"/r"}, root="/r", start_cwd="/r")
+        self.assertEqual(got, {"ventures/*", "docs/posts", "portfolio/ledger", "docs/reports", "research/q"})
+
     def test_relative_paths_resolve_against_every_base(self):
         lines = ['1 openat(AT_FDCWD, "docs/reports/a.md", O_RDONLY) = 3']
         got = ur.reads_from_trace(lines, {"/r", "/r/platform/ci"}, root="/r")

@@ -1,5 +1,5 @@
 {
- "commit": "0b48f5029",
+ "commit": "c290b345c",
  "generated_by": "python3 platform/ci/unwired_reads.py trace",
  "items": {
   "check_agent_text_on_pages.py": {
@@ -7,7 +7,6 @@
    "reads": [
     "platform",
     "platform/ci",
-    "ventures",
     "ventures/*"
    ],
    "sha256": "5ab5d4f4b867e50487c96e1fab732584bf38591e47c5d4df35fe387899dc286c"
@@ -20,6 +19,15 @@
     "ventures/*"
    ],
    "sha256": "a3eb582a251ca23a2527da9ec921ae6bb4b55f1d3410c96e8274590f7c830be5"
+  },
+  "check_billing_copies.py": {
+   "path": "platform/ci/check_billing_copies.py",
+   "reads": [
+    "platform",
+    "platform/ci",
+    "ventures/*"
+   ],
+   "sha256": "ad0d5676b4ef51d7e4f26dedc3cfff72a773cccefd86b9b95fcbb8d162881c2e"
   },
   "check_blank_defaults.py": {
    "path": "platform/ci/check_blank_defaults.py",
@@ -36,7 +44,6 @@
    "reads": [
     "platform",
     "platform/ci",
-    "ventures",
     "ventures/*"
    ],
    "sha256": "970ba8e6a399b0c025c8efaeaf61d1c0b42ca6aca380acda9dc1704289c1a0ec"
@@ -46,15 +53,17 @@
    "reads": [
     "platform",
     "platform/*",
-    "ventures",
     "ventures/*"
    ],
-   "sha256": "21a391b1595090565089e758c539550c5468829c0724f35ef5cd5f4593d6c284"
+   "sha256": "f84baf535f140e8b99730b895d4dcca5f9c87b6a5fb2933b0cfc76ade0ef8504"
   },
   "check_cli_bad_input_exit.py": {
    "path": "platform/ci/check_cli_bad_input_exit.py",
    "reads": [
-    "*"
+    "platform",
+    "platform/ci",
+    "ventures",
+    "ventures/*"
    ],
    "sha256": "887605149686216c6b6c7e99c6a0831b0a132114c9d5986e892059332c5a7e13"
   },
@@ -89,7 +98,6 @@
    "reads": [
     "platform",
     "platform/ci",
-    "ventures",
     "ventures/*"
    ],
    "sha256": "d7137acc1b85c179d019d5b672dfe6c18bd7af76a6e6d2af1dc52745a19f0d64"
@@ -124,6 +132,13 @@
    ],
    "sha256": "981a4a0025b082ae0f658e7e3066743b7ff67d53c7144088ac881c763732a023"
   },
+  "check_constant_time_compare.py": {
+   "path": "platform/ci/check_constant_time_compare.py",
+   "reads": [
+    "*"
+   ],
+   "sha256": "5196a3e2d59858341856c8b95812264118334a030f24927bc55450c9a6f2ea24"
+  },
   "check_csv_formula_guard.py": {
    "path": "platform/ci/check_csv_formula_guard.py",
    "reads": [
@@ -138,7 +153,6 @@
    "reads": [
     "platform",
     "platform/*",
-    "ventures",
     "ventures/*"
    ],
    "sha256": "cbad3930b3b36675580bc1efa19ca99cd88a535174cac3a3460f9b7d8e8aa068"
@@ -189,7 +203,6 @@
    "reads": [
     "platform",
     "platform/ci",
-    "ventures",
     "ventures/*"
    ],
    "sha256": "f24a20442609e10f73527a6320857c0203d5002595e128793c3e607de6b1ec0c"
@@ -199,7 +212,6 @@
    "reads": [
     "platform",
     "platform/ci",
-    "ventures",
     "ventures/*"
    ],
    "sha256": "f9fa5fa9d4f0b0313c18cd8da96cc339cac4e477775553475335e673c2247f43"
@@ -209,7 +221,6 @@
    "reads": [
     "platform",
     "platform/ci",
-    "ventures",
     "ventures/*"
    ],
    "sha256": "5e0935c8f2b46a3b0cb583656d2b913f748822989f9f3c955d0eaaedbd9e870d"
@@ -239,7 +250,6 @@
    "reads": [
     "platform",
     "platform/ci",
-    "ventures",
     "ventures/*"
    ],
    "sha256": "c9b6af59a513b090fd2b9397e3158dbcc289ec75ccae4d4cbf09a44e0952fa88"
@@ -249,7 +259,6 @@
    "reads": [
     "platform",
     "platform/ci",
-    "ventures",
     "ventures/*"
    ],
    "sha256": "1da9f16c3de4db18dbb8b2031c719a967b91f4ee71a0aaa6448045918508cc1b"
@@ -266,7 +275,6 @@
    "reads": [
     "platform",
     "platform/ci",
-    "ventures",
     "ventures/*"
    ],
    "sha256": "76f6cd1fc4d94c5f371cc29597037cb87047bd1665a10bfa08bb5d99b25fdb56"
@@ -283,7 +291,6 @@
    "reads": [
     "platform",
     "platform/ci",
-    "ventures",
     "ventures/*"
    ],
    "sha256": "f93384c6706a24968b197d1509a1e7e6924eb30098842af2f9cd09966d635b3f"
@@ -295,12 +302,29 @@
    ],
    "sha256": "0f9ed792a3a7b6b8fc6ffeb5ed3476a9895a334a1620798841e19ec18fc8ddfd"
   },
+  "check_ics_newline_escape.py": {
+   "path": "platform/ci/check_ics_newline_escape.py",
+   "reads": [
+    "platform",
+    "platform/*",
+    "ventures/*"
+   ],
+   "sha256": "fe86dfc5f9e2fc19bb49157cd0c16fe385c30b9bbde1f7a6bfa67d40a1c0d955"
+  },
+  "check_import_dedupe_claim.py": {
+   "path": "platform/ci/check_import_dedupe_claim.py",
+   "reads": [
+    "platform",
+    "platform/ci",
+    "ventures/*"
+   ],
+   "sha256": "01af3eeec4d211e9fd48c56a490d6689acb5c81c30f1b73fca2d79b053ad762d"
+  },
   "check_insecure_refs.py": {
    "path": "platform/ci/check_insecure_refs.py",
    "reads": [
     "platform",
     "platform/ci",
-    "ventures",
     "ventures/*"
    ],
    "sha256": "94004c9e7addbbebb7c1f0fe26c576e5c1a7725195ac5b598599d863281d6fa0"
@@ -310,10 +334,17 @@
    "reads": [
     "platform",
     "platform/ci",
-    "ventures",
     "ventures/*"
    ],
-   "sha256": "323b489f033fa3b9805bcab8ef8fe2313bf150f106272b891c188f06ed5fc020"
+   "sha256": "905f12f56a5817a076cc405b0021d4cdcd8d90a8b294a51b7acfff4fdabda818"
+  },
+  "check_irs_underpayment_rates.py": {
+   "path": "platform/ci/check_irs_underpayment_rates.py",
+   "reads": [
+    "platform",
+    "platform/ci"
+   ],
+   "sha256": "aca45e3612b29e73ec605003ab9ed65975c5f87c574cb129810f3e8e95f48563"
   },
   "check_js_dom_refs.py": {
    "path": "platform/ci/check_js_dom_refs.py",
@@ -344,7 +375,6 @@
    "reads": [
     "platform",
     "platform/ci",
-    "ventures",
     "ventures/*"
    ],
    "sha256": "636af038e66e8e192dd0d1e085db408ce1072579a8653063729527aee0926cdf"
@@ -355,7 +385,6 @@
     "platform",
     "platform/ci",
     "platform/pages",
-    "ventures",
     "ventures/*"
    ],
    "sha256": "a17aed438be1fb9e2cb975430b1b55788f49a398141b6125e04ef7f5cf0ce0b2"
@@ -375,7 +404,6 @@
    "reads": [
     "platform",
     "platform/ci",
-    "ventures",
     "ventures/*"
    ],
    "sha256": "d4e0f1ac52ecee260276ff02dc660a72ce1da16c4e6ac00cbbf2c4dd83affd7e"
@@ -391,6 +419,7 @@
    "path": "platform/ci/check_map_callback_args.py",
    "reads": [
     "platform",
+    "platform/billing",
     "platform/ci",
     "ventures",
     "ventures/*"
@@ -402,7 +431,6 @@
    "reads": [
     "platform",
     "platform/ci",
-    "ventures",
     "ventures/*"
    ],
    "sha256": "01cf081e59ff42277268866b95af68b2c57a34038baefc084fed23a34a305beb"
@@ -422,7 +450,6 @@
    "reads": [
     "platform",
     "platform/ci",
-    "ventures",
     "ventures/*"
    ],
    "sha256": "1b6282fea392b1b9458ff03c4d1ffcf3303e72f9a21510ea17ac89617dec2e24"
@@ -439,6 +466,13 @@
    ],
    "sha256": "948c70b51512c3deba4a0c172f94859042d2569668a2890150f832472269baae"
   },
+  "check_next_page_host.py": {
+   "path": "platform/ci/check_next_page_host.py",
+   "reads": [
+    "*"
+   ],
+   "sha256": "50f35e779a543a259b5751988ef214d910e426678d91ebacf2d3a33c77647d0d"
+  },
   "check_noindex_sitemap.py": {
    "path": "platform/ci/check_noindex_sitemap.py",
    "reads": [
@@ -453,27 +487,35 @@
    "reads": [
     "platform",
     "platform/ci",
-    "ventures",
     "ventures/*"
    ],
    "sha256": "5fa13cd340bffdb3a6ed2f95580f57d6d913e657a5b28be697504f9dd762fe35"
+  },
+  "check_package_entries.py": {
+   "path": "platform/ci/check_package_entries.py",
+   "reads": [
+    "package.json",
+    "platform",
+    "platform/ci",
+    "ventures",
+    "ventures/*"
+   ],
+   "sha256": "5197850de588275a35a25d38e32cd0899c02260fb89e1457f75e92f3f46a6505"
   },
   "check_page_anchors.py": {
    "path": "platform/ci/check_page_anchors.py",
    "reads": [
     "platform",
     "platform/ci",
-    "ventures",
     "ventures/*"
    ],
-   "sha256": "c7ce3ab6bcd0b7c0d1e1f04d2c85ee1585266bf35833ce17b0e378ef62bde714"
+   "sha256": "29f761942685553ab5a915468a5a0142f4b61945fde46323384e1b238f8280fa"
   },
   "check_page_lists.py": {
    "path": "platform/ci/check_page_lists.py",
    "reads": [
     "platform",
     "platform/ci",
-    "ventures",
     "ventures/*"
    ],
    "sha256": "0f57a9f7b92354e6c5a2511e48c7bdd2d36a1b2f54334fb1a4bf6ea6243c4916"
@@ -483,17 +525,24 @@
    "reads": [
     "platform",
     "platform/*",
-    "ventures",
     "ventures/*"
    ],
-   "sha256": "2f4abd8f4cba5722e9506d547f145250bf6982dd54d5e76d5b2e7f336ce8b3c5"
+   "sha256": "99732e4e74a39ca54bbbfbbb701a9eaf9d43e189aec2dd76d4200b7202aa0e43"
+  },
+  "check_pending_purge.py": {
+   "path": "platform/ci/check_pending_purge.py",
+   "reads": [
+    "platform",
+    "platform/ci",
+    "ventures/*"
+   ],
+   "sha256": "e73b389f262c59192b3dff19ed9b438c683a5b828ecc9598cbcbadae2dffce4b"
   },
   "check_plan_limits_2026.py": {
    "path": "platform/ci/check_plan_limits_2026.py",
    "reads": [
     "platform",
     "platform/ci",
-    "ventures",
     "ventures/*"
    ],
    "sha256": "2045c8c2ed77d01e378807f216b412ec22b95dd5250eb8537f9137fcf8f3a1d2"
@@ -784,8 +833,10 @@
     "ventures/ai-crawler-access-check",
     "ventures/amazon-seller-profit-analyzer",
     "ventures/artificial-turf-bid-calculator",
+    "ventures/asphalt-sealcoat-bid-calculator",
     "ventures/ats-resume-checker",
     "ventures/auth-mau-pricing-calculator",
+    "ventures/automatic-driveway-gate-bid-calculator",
     "ventures/babysitting-business-kit",
     "ventures/backup-file-exposure-check",
     "ventures/bai2-to-ofx-converter",
@@ -809,6 +860,7 @@
     "ventures/claude-code-hooks-security-check",
     "ventures/client-concentration-risk-analyzer",
     "ventures/clothing-design-studio",
+    "ventures/cmmc",
     "ventures/cnc-machining-quote-calculator",
     "ventures/concrete-maturity",
     "ventures/conjoint-analysis",
@@ -825,6 +877,7 @@
     "ventures/deal-keeper",
     "ventures/demand-charge-interval-analyzer",
     "ventures/demand-forecast-backtester",
+    "ventures/depop-fee-calculator",
     "ventures/devsec-toolkit",
     "ventures/difference-in-differences",
     "ventures/discogs-fee-calculator",
@@ -841,11 +894,13 @@
     "ventures/ebay-fee-calculator",
     "ventures/editorconfig-explainer",
     "ventures/einvoice-preflight",
+    "ventures/einvoice-pro",
     "ventures/elevator-traffic-analysis",
     "ventures/email-auth-check",
     "ventures/embroidery-shop-quote-calculator",
     "ventures/equipment-lease-buyout-calculator",
     "ventures/era-835-underpayment-finder",
+    "ventures/etsy-profit-calculator",
     "ventures/eu-bank-statement-reader",
     "ventures/eu-packaging-regulation-checker",
     "ventures/excel-model-audit",
@@ -857,7 +912,9 @@
     "ventures/fba-reimbursement-claim-finder",
     "ventures/fdr-multiple-testing",
     "ventures/floor-flatness",
+    "ventures/for-leya",
     "ventures/formwork-pressure",
+    "ventures/freelance-contract-checker",
     "ventures/freelance-editor-quote-calculator",
     "ventures/freelance-rate-increase-calculator",
     "ventures/freelancer-schedule-c-categorizer",
@@ -929,10 +986,12 @@
     "ventures/patent-maintenance-fee-planner",
     "ventures/pay-app-guides",
     "ventures/pay-application-generator",
+    "ventures/payapps",
     "ventures/persona-conversation-simulator",
     "ventures/pet-boarding-daycare-profit-calculator",
     "ventures/photo-editing",
     "ventures/photos-import-tools",
+    "ventures/portable-restroom-event-quote",
     "ventures/postgres-index-auditor",
     "ventures/price-increase-breakeven-calculator",
     "ventures/prop-firm-challenge-calculator",
@@ -950,6 +1009,7 @@
     "ventures/regression-discontinuity",
     "ventures/rental-property-schedule-e-categorizer",
     "ventures/reseller-books",
+    "ventures/residential-takeoff",
     "ventures/restaurant-delivery-commission-analyzer",
     "ventures/retail-pilot-intel",
     "ventures/retainage-cashflow-calculator",
@@ -995,6 +1055,7 @@
     "ventures/startup-exit-waterfall-calculator",
     "ventures/state-residency-day-counter",
     "ventures/stl-decomposition",
+    "ventures/stormwater-detention-sizer",
     "ventures/stripe-failed-payment-recovery-analyzer",
     "ventures/subdomain-takeover-check",
     "ventures/submittal-register",
@@ -1002,6 +1063,7 @@
     "ventures/substack-subscriber-export-analyzer",
     "ventures/sudoers-check",
     "ventures/support-desk",
+    "ventures/surety-bond-capacity-calculator",
     "ventures/survival-analysis",
     "ventures/synthetic-control",
     "ventures/systemd-unit-hardening-check",
@@ -1013,8 +1075,10 @@
     "ventures/ucr-fee-calculator",
     "ventures/uk-capital-gains-tax-calculator",
     "ventures/uk-gift-aid-higher-rate-relief-calculator",
+    "ventures/uk-holiday-pay-calculator",
     "ventures/uk-shared-parental-pay-planner",
     "ventures/uk-statutory-maternity-pay-calculator",
+    "ventures/us-freelancer-tax-set-aside-calculator",
     "ventures/vending-machine-route-margin",
     "ventures/visit-keeper",
     "ventures/voltage-drop-calculator",
@@ -1025,11 +1089,13 @@
     "ventures/water-supply-sizing",
     "ventures/whatnot-sales-report-analyzer",
     "ventures/window-design-pressure-calculator",
+    "ventures/wordpress-plugin-review-check",
     "ventures/workers-comp-premium-calculator",
+    "ventures/world-clock-widget",
     "ventures/xer-schedule-check",
     "ventures/youtube-revenue-rpm-analyzer"
    ],
-   "sha256": "257ccd097b289cea160b25bdd602673ce863f3c7fd0494ca8198bfef754bfabe"
+   "sha256": "f3ad57733338e06fd44f7a11fe5a1ab9d55e26b4e45cd95f22e540000fcd4b5b"
   },
   "check_posts.py": {
    "path": "platform/ci/check_posts.py",
@@ -1038,12 +1104,20 @@
    ],
    "sha256": "2b449dcad007adf5cffd04d3fc273382d6b3a92a63b9926baffc557a19f74a54"
   },
+  "check_purge_clock_copies.py": {
+   "path": "platform/ci/check_purge_clock_copies.py",
+   "reads": [
+    "platform",
+    "platform/ci",
+    "ventures/*"
+   ],
+   "sha256": "b38da4f5076b0aa6a8eb915e469eb1a1a1c0460f49a5e6a64f42ed79f99cf9e5"
+  },
   "check_pwa_assets.py": {
    "path": "platform/ci/check_pwa_assets.py",
    "reads": [
     "platform",
     "platform/ci",
-    "ventures",
     "ventures/*"
    ],
    "sha256": "84346d402de4ba5fcc809e090f07737e4c9f98d3409069bb42aa19886b72c381"
@@ -1053,17 +1127,23 @@
    "reads": [
     "*"
    ],
-   "sha256": "f83bbd33db1846f56674f09e3f65e93b5b6cbe266c737a73a941a085edb61bb9"
+   "sha256": "3286c58611f2e364146748bfcaef0282652dd95a9614f57f2e27023f34bd9ed5"
   },
   "check_row_spread.py": {
    "path": "platform/ci/check_row_spread.py",
    "reads": [
     "platform",
     "platform/ci",
-    "ventures",
     "ventures/*"
    ],
    "sha256": "439f882843fa321eae406d1847709542861d81397f88bdae21c4d68aedc48ccf"
+  },
+  "check_safe_integer_cents.py": {
+   "path": "platform/ci/check_safe_integer_cents.py",
+   "reads": [
+    "*"
+   ],
+   "sha256": "c9ec6ce2373028fd79c3e49ba0b72bd5d754c71485eda732c039581722a07b9f"
   },
   "check_se_tax_floor.py": {
    "path": "platform/ci/check_se_tax_floor.py",
@@ -1080,28 +1160,46 @@
    "reads": [
     "*"
    ],
-   "sha256": "1d8446f26cda990c028ce0a691ad8cb4fe524abdb526cbc221709ba3ab67bda6"
+   "sha256": "ba96eadd1f7dd718d9ddafdcfed2ceaa27a461bfc84cc5e7ad2ebff185cc4899"
   },
   "check_share_decoders.py": {
    "path": "platform/ci/check_share_decoders.py",
    "reads": [
-    "*"
+    "platform",
+    "platform/ci",
+    "ventures",
+    "ventures/*"
    ],
    "sha256": "72ebe8d68142de4abacdd37b48d41718dbc0d816c73aab48ab4dd5893693a450"
   },
   "check_share_storage_contract.py": {
    "path": "platform/ci/check_share_storage_contract.py",
    "reads": [
-    "*"
+    "platform",
+    "platform/ci",
+    "ventures",
+    "ventures/*"
    ],
    "sha256": "f8088a26af6bcfe7aceffdc6bf7774f0f06a49044e867e30ef31b4fc47090c25"
   },
   "check_share_text_encoding.py": {
    "path": "platform/ci/check_share_text_encoding.py",
    "reads": [
-    "*"
+    "platform",
+    "platform/ci",
+    "ventures",
+    "ventures/*"
    ],
    "sha256": "e2ed05483ea6dd8b833d98df7d80cab0675d164ef24550840f404f6b35123b85"
+  },
+  "check_shared_package_drift.py": {
+   "path": "platform/ci/check_shared_package_drift.py",
+   "reads": [
+    "platform",
+    "platform/ci",
+    "ventures/*"
+   ],
+   "sha256": "f8a6c7f1ecbe78162425fe63d8680b5c1e573675c4b3ef0f5831659168794f0b"
   },
   "check_signed_gain_wording.py": {
    "path": "platform/ci/check_signed_gain_wording.py",
@@ -1124,7 +1222,9 @@
   "check_smooth_scroll.py": {
    "path": "platform/ci/check_smooth_scroll.py",
    "reads": [
-    "*"
+    "platform",
+    "platform/ci",
+    "ventures/*"
    ],
    "sha256": "47a2eb4e5374a3f8c02d18ca5e3c2dcc2661edc69a1863221ad3a899a8dc91c0"
   },
@@ -1140,7 +1240,6 @@
    "reads": [
     "platform",
     "platform/ci",
-    "ventures",
     "ventures/*"
    ],
    "sha256": "f818d7162a5a2a2e6eb6a0483049eb8732eaa04e00350c54b8d42cbbba9ed8b4"
@@ -1150,7 +1249,6 @@
    "reads": [
     "platform",
     "platform/ci",
-    "ventures",
     "ventures/*"
    ],
    "sha256": "785b94a3deaf2ea415a0b901a3aeca600f5c572b36ad8c8febb98544059e967b"
@@ -1167,14 +1265,13 @@
     "ventures",
     "ventures/*"
    ],
-   "sha256": "e485c65058c344e84645c6e5fba4889ac7dccbc93c0141404c4505c62a72580c"
+   "sha256": "91cc7c9c7c7d96650771b24afe92d5341aa8cc0f5ebfecb84086b824570488af"
   },
   "check_thin_pages.py": {
    "path": "platform/ci/check_thin_pages.py",
    "reads": [
     "platform",
     "platform/ci",
-    "ventures",
     "ventures/*"
    ],
    "sha256": "3dd777a8954a91def7e0fd20ca7f8b4f3d8415444652aa1b513c167bff4ce5c2"
@@ -1184,14 +1281,13 @@
    "reads": [
     "*"
    ],
-   "sha256": "6bde7812b42228980a8479193b22b0df1e62866054d2e577e289152164a0e102"
+   "sha256": "01d27ba820ca07067006886c30537fa603d99b7ad28537a77917ddfc9f987372"
   },
   "check_thousands_split.py": {
    "path": "platform/ci/check_thousands_split.py",
    "reads": [
     "platform",
     "platform/ci",
-    "ventures",
     "ventures/*"
    ],
    "sha256": "8233c9eccc8bcb3c6dcdb35992ad580fc1e8714fc01bacc8d194b7284fb0c177"
@@ -1201,7 +1297,6 @@
    "reads": [
     "platform",
     "platform/ci",
-    "ventures",
     "ventures/*"
    ],
    "sha256": "95f4329dcd93a2a2c5fb35335718906f2d835a896b618cb2cc2d8e01c2f8245b"
@@ -1216,7 +1311,7 @@
     "ventures",
     "ventures/*"
    ],
-   "sha256": "cc62985687eb3c9a4463c19eb621ebc4a1ba1e9e4ae0c577e7e86a4662ffa7dd"
+   "sha256": "6308249af68b4e993b694473968f60f26f4b825cc518b40b428d80346248b4d5"
   },
   "check_uncollected_tests.py": {
    "path": "platform/ci/check_uncollected_tests.py",
@@ -1228,7 +1323,10 @@
   "check_unreachable_exit.py": {
    "path": "platform/ci/check_unreachable_exit.py",
    "reads": [
-    "*"
+    "platform",
+    "platform/ci",
+    "ventures",
+    "ventures/*"
    ],
    "sha256": "7a93cc3fc8f437ae552b6d732a9c1d7397ae10acfc5bd536db2ae5bc9d9da3b5"
   },
@@ -1237,10 +1335,18 @@
    "reads": [
     "platform",
     "platform/ci",
-    "ventures",
     "ventures/*"
    ],
    "sha256": "105c055d28cdeea38f3f83d3fa3a1a836e71bd62c49409f1d211fdd0a471a009"
+  },
+  "check_year_floor.py": {
+   "path": "platform/ci/check_year_floor.py",
+   "reads": [
+    "platform",
+    "platform/ci",
+    "ventures/*"
+   ],
+   "sha256": "976f83b555ba138fbcc7ac0d1126ab9d1470e2c72bd08e09933fa60957c3ddbf"
   },
   "check_zero_default.py": {
    "path": "platform/ci/check_zero_default.py",
@@ -1252,12 +1358,18 @@
    ],
    "sha256": "0a1d8e4d8c66d7863661cad6d7c6d6bf64f665212501a7ec17190a8d7be192d2"
   },
+  "doc_index.py": {
+   "path": "platform/ci/doc_index.py",
+   "reads": [
+    "*"
+   ],
+   "sha256": "67cfbcec995b232737063e374eef97b4078a07321073f7939a2c6c423d3dbfa0"
+  },
   "platform/aws/modules/static-site/functions/functions.test.mjs": {
    "path": "platform/aws/modules/static-site/functions/functions.test.mjs",
    "reads": [
     "platform",
-    "platform/aws",
-    "platform/ci"
+    "platform/aws"
    ],
    "sha256": "c1f2a7102f3dea34b9414767ec37cdf94c238f41d65aa8b8b1ff7c4a35bf6e87"
   },
@@ -1266,10 +1378,20 @@
    "reads": [
     "platform",
     "platform/aws",
-    "platform/ci",
     "platform/edge"
    ],
    "sha256": "1789d7f5ae283a5515b67e1e98b9570903dee93a182006fb2d7106e02cb3d478"
+  },
+  "platform/aws/stacks/saas-starter/runtime/test/data-copy.test.mjs": {
+   "path": "platform/aws/stacks/saas-starter/runtime/test/data-copy.test.mjs",
+   "reads": [
+    "node_modules",
+    "node_modules/pg",
+    "platform",
+    "platform/aws",
+    "platform/node_modules"
+   ],
+   "sha256": "032a72e5a44f6c5f14a354bea8f5d372036d61827272831751e95880a7af7185"
   },
   "platform/aws/stacks/saas-starter/runtime/test/e2e.test.mjs": {
    "path": "platform/aws/stacks/saas-starter/runtime/test/e2e.test.mjs",
@@ -1279,7 +1401,6 @@
     "node_modules/pg",
     "platform",
     "platform/aws",
-    "platform/ci",
     "platform/node_modules"
    ],
    "sha256": "d84ba33482d48a664b6da0b81c3e971051c39ec5dad6559903ace40c70b6dec2"
@@ -1288,8 +1409,7 @@
    "path": "platform/aws/stacks/saas-starter/runtime/test/site.test.mjs",
    "reads": [
     "platform",
-    "platform/aws",
-    "platform/ci"
+    "platform/aws"
    ],
    "sha256": "c0d26404454df432a1e594ab9fc3d6ea30765b1fc28ab8486177add5e0f394bd"
   },
@@ -1300,7 +1420,6 @@
     "node_modules/@aws-sdk",
     "platform",
     "platform/aws",
-    "platform/ci",
     "platform/node_modules"
    ],
    "sha256": "091e8de58d01f3a732f54cca92ab6f2ec6891d5fba2a1271c942cbe760bc6edc"
@@ -1320,7 +1439,6 @@
    "reads": [
     "platform",
     "platform/aws",
-    "platform/ci",
     "platform/pages"
    ],
    "sha256": "0867d64502957c50bf69e44fa21f455c4acd13b81f2555119d8a014161023a61"
@@ -1331,11 +1449,19 @@
     ".github/workflows",
     "platform",
     "platform/billing",
-    "platform/ci",
     "platform/edge",
     "ventures/*"
    ],
-   "sha256": "a8d2750d54e23cb7c232f468847ac136b16a92e13c5d56f2522eed24aa3290e4"
+   "sha256": "c9a527b8db54fcb10cc225ac5056b03e58de92c8597fd384ec2711cb2444203c"
+  },
+  "platform/billing/paddle-catalogue.test.mjs": {
+   "path": "platform/billing/paddle-catalogue.test.mjs",
+   "reads": [
+    ".github/workflows",
+    "platform",
+    "platform/billing"
+   ],
+   "sha256": "22d7a21d2931e62804890229ce08c7ee747ffb0debd2b1741473456815176f29"
   },
   "platform/ci/cloudflare_mint/mint.test.mjs": {
    "path": "platform/ci/cloudflare_mint/mint.test.mjs",
@@ -1344,6 +1470,25 @@
     "platform/ci"
    ],
    "sha256": "1e3ee0457b4bb0046b817ff5931bdd35252961e0baa815e7d755d733ff576791"
+  },
+  "platform/ci/einvoice-edition-parity.test.mjs": {
+   "path": "platform/ci/einvoice-edition-parity.test.mjs",
+   "reads": [
+    "platform",
+    "platform/ci",
+    "ventures",
+    "ventures/einvoice-preflight",
+    "ventures/einvoice-pro"
+   ],
+   "sha256": "0aad28e6da8d6ec01a4c5396e2b66a6fa56e9a9382214ff064086f3bae2c81fd"
+  },
+  "platform/ci/live_funnel_check.test.mjs": {
+   "path": "platform/ci/live_funnel_check.test.mjs",
+   "reads": [
+    "platform",
+    "platform/ci"
+   ],
+   "sha256": "a00305c12bfd87f82cdcb50d4eca2d721aff56e1b06653020a34744c54da64f1"
   },
   "platform/ci/test_accounting_negatives.mjs": {
    "path": "platform/ci/test_accounting_negatives.mjs",
@@ -1382,24 +1527,12 @@
   "platform/ci/test_check_html_injection.mjs": {
    "path": "platform/ci/test_check_html_injection.mjs",
    "reads": [
-    "SwiftShader.ini",
-    "bad",
-    "bad/*",
-    "csv",
-    "csv/*",
-    "good",
-    "good/*",
-    "linky",
-    "linky/*",
     "node_modules",
     "package.json",
     "platform",
     "platform/ci",
     "platform/node_modules",
-    "platform/package.json",
-    "self/task",
-    "ventures",
-    "ventures/*"
+    "platform/package.json"
    ],
    "sha256": "623c96d959dad2cca9fad5d99c360b4adc8856db50631dcc440a8dbc00816e35"
   },
@@ -1422,7 +1555,12 @@
   "platform/ci/test_check_thousands_input.mjs": {
    "path": "platform/ci/test_check_thousands_input.mjs",
    "reads": [
-    "*"
+    "node_modules",
+    "package.json",
+    "platform",
+    "platform/ci",
+    "platform/node_modules",
+    "platform/package.json"
    ],
    "sha256": "19ff8dc35751d66aecdc1f5b1662bef309d50833645e7adf843863cb36b2fbf4"
   },
@@ -1448,7 +1586,6 @@
    "path": "platform/devlog/devlog.test.mjs",
    "reads": [
     "platform",
-    "platform/ci",
     "platform/devlog",
     "platform/pages",
     "portfolio/research",
@@ -1463,10 +1600,16 @@
    "path": "platform/distribution/android.test.mjs",
    "reads": [
     "platform",
-    "platform/ci",
+    "platform/analytics",
     "platform/counter",
+    "platform/devlog",
     "platform/distribution",
     "platform/pages",
+    "platform/proposal",
+    "platform/theme",
+    "portfolio",
+    "portfolio/requests",
+    "ventures",
     "ventures/*"
    ],
    "sha256": "ee92bd967a6fbd5f4694e003e582ec6b9f586b31a548290722d8e4235b3986fc"
@@ -1475,10 +1618,19 @@
    "path": "platform/distribution/attribution.test.mjs",
    "reads": [
     "platform",
-    "platform/ci",
+    "platform/analytics",
     "platform/counter",
+    "platform/devlog",
     "platform/distribution",
-    "portfolio/distribution"
+    "platform/pages",
+    "platform/proposal",
+    "platform/theme",
+    "portfolio",
+    "portfolio/distribution",
+    "portfolio/requests",
+    "ventures",
+    "ventures/hearth-and-horizon",
+    "ventures/saints-by-candlelight"
    ],
    "sha256": "25e0df49dad1470772a9b0510c6a2857f819e4628ecaa7ac3e235c648b28e677"
   },
@@ -1486,10 +1638,16 @@
    "path": "platform/distribution/bluesky.test.mjs",
    "reads": [
     "platform",
-    "platform/ci",
+    "platform/analytics",
     "platform/counter",
+    "platform/devlog",
     "platform/distribution",
     "platform/pages",
+    "platform/proposal",
+    "platform/theme",
+    "portfolio",
+    "portfolio/requests",
+    "ventures",
     "ventures/*"
    ],
    "sha256": "1226edc32a14b0861fe196441e2e773628a3338727cede44f7ac38083bb7821a"
@@ -1499,7 +1657,6 @@
    "reads": [
     "CITATION.cff",
     "platform",
-    "platform/ci",
     "platform/distribution",
     "research/*"
    ],
@@ -1510,12 +1667,12 @@
    "reads": [
     "platform",
     "platform/analytics",
-    "platform/ci",
     "platform/counter",
     "platform/devlog",
     "platform/distribution",
     "platform/pages",
     "platform/proposal",
+    "platform/theme",
     "portfolio",
     "portfolio/requests",
     "ventures",
@@ -1527,13 +1684,19 @@
    "path": "platform/distribution/devto.test.mjs",
    "reads": [
     "platform",
-    "platform/ci",
+    "platform/analytics",
     "platform/counter",
+    "platform/devlog",
     "platform/distribution",
     "platform/pages",
-    "ventures/cert-chain-check",
-    "ventures/machine-shop-guides",
-    "ventures/pay-app-guides"
+    "platform/proposal",
+    "platform/theme",
+    "portfolio",
+    "portfolio/requests",
+    "ventures",
+    "ventures/for-leya",
+    "ventures/hearth-and-horizon",
+    "ventures/saints-by-candlelight"
    ],
    "sha256": "ff65ebc472b6882e2b96a5e738351f5ff05abe370a167ec95e5640c3b15e786d"
   },
@@ -1541,9 +1704,16 @@
    "path": "platform/distribution/ghaction.test.mjs",
    "reads": [
     "platform",
-    "platform/ci",
+    "platform/analytics",
     "platform/counter",
+    "platform/devlog",
     "platform/distribution",
+    "platform/pages",
+    "platform/proposal",
+    "platform/theme",
+    "portfolio",
+    "portfolio/requests",
+    "ventures",
     "ventures/*"
    ],
    "sha256": "dd59376d4dd5a7808d0d3f91cf315ce37ab21f9a8df38a6de0fc16c13d5731fb"
@@ -1552,9 +1722,18 @@
    "path": "platform/distribution/ghcr.test.mjs",
    "reads": [
     "platform",
-    "platform/ci",
+    "platform/analytics",
     "platform/counter",
-    "platform/distribution"
+    "platform/devlog",
+    "platform/distribution",
+    "platform/pages",
+    "platform/proposal",
+    "platform/theme",
+    "portfolio",
+    "portfolio/requests",
+    "ventures",
+    "ventures/hearth-and-horizon",
+    "ventures/saints-by-candlelight"
    ],
    "sha256": "6137d61f147fbb421c57d56cc1d84807ec93898003478a99dd5b95126d2f1096"
   },
@@ -1562,13 +1741,19 @@
    "path": "platform/distribution/hashnode.test.mjs",
    "reads": [
     "platform",
-    "platform/ci",
+    "platform/analytics",
     "platform/counter",
+    "platform/devlog",
     "platform/distribution",
     "platform/pages",
-    "ventures/cert-chain-check",
-    "ventures/machine-shop-guides",
-    "ventures/pay-app-guides"
+    "platform/proposal",
+    "platform/theme",
+    "portfolio",
+    "portfolio/requests",
+    "ventures",
+    "ventures/for-leya",
+    "ventures/hearth-and-horizon",
+    "ventures/saints-by-candlelight"
    ],
    "sha256": "5fa63b790abdda40ba3ee93e08ae5ce6a9ca1a4c30b17d010f3920e2575d5467"
   },
@@ -1576,16 +1761,25 @@
    "path": "platform/distribution/homebrew.test.mjs",
    "reads": [
     "platform",
-    "platform/ci",
+    "platform/analytics",
     "platform/counter",
+    "platform/devlog",
     "platform/distribution",
+    "platform/pages",
+    "platform/proposal",
+    "platform/theme",
+    "portfolio",
     "portfolio/distribution",
+    "portfolio/requests",
+    "ventures",
     "ventures/agent-instructions-drift-check",
     "ventures/agent-permission-config-check",
     "ventures/env-example-drift-check",
+    "ventures/hearth-and-horizon",
     "ventures/llm-spend-guard",
     "ventures/llms-txt-generator",
     "ventures/npm-lifecycle-script-check",
+    "ventures/saints-by-candlelight",
     "ventures/slopsquatting-check"
    ],
    "sha256": "b973d9d8263594c1976457851597e05bc6932a0bd9b34b3577756d9a0b10ad3a"
@@ -1595,11 +1789,15 @@
    "reads": [
     "docs/posts",
     "platform",
-    "platform/ci",
+    "platform/analytics",
     "platform/counter",
     "platform/devlog",
     "platform/distribution",
     "platform/pages",
+    "platform/proposal",
+    "platform/theme",
+    "portfolio",
+    "portfolio/requests",
     "research",
     "research/*",
     "ventures",
@@ -1611,10 +1809,16 @@
    "path": "platform/distribution/ios.test.mjs",
    "reads": [
     "platform",
-    "platform/ci",
+    "platform/analytics",
     "platform/counter",
+    "platform/devlog",
     "platform/distribution",
     "platform/pages",
+    "platform/proposal",
+    "platform/theme",
+    "portfolio",
+    "portfolio/requests",
+    "ventures",
     "ventures/*"
    ],
    "sha256": "71e73a6807c374fb3d314e27e745e219467751202e71011b44f0c0dd632aa364"
@@ -1623,12 +1827,21 @@
    "path": "platform/distribution/launch-kit.test.mjs",
    "reads": [
     "platform",
-    "platform/ci",
+    "platform/analytics",
     "platform/counter",
+    "platform/devlog",
     "platform/distribution",
     "platform/pages",
+    "platform/proposal",
+    "platform/theme",
+    "portfolio",
+    "portfolio/requests",
+    "ventures",
     "ventures/cert-chain-check",
+    "ventures/for-leya",
+    "ventures/hearth-and-horizon",
     "ventures/machine-shop-guides",
+    "ventures/saints-by-candlelight",
     "ventures/shift-roster-builder"
    ],
    "sha256": "dd33d6341f620c49effef7271320c168afdb2886f1ebcedd92f1c318ef01ef95"
@@ -1637,14 +1850,19 @@
    "path": "platform/distribution/mastodon.test.mjs",
    "reads": [
     "platform",
-    "platform/ci",
+    "platform/analytics",
     "platform/counter",
+    "platform/devlog",
     "platform/distribution",
     "platform/pages",
-    "ventures/cert-chain-check",
-    "ventures/machine-shop-guides",
-    "ventures/pay-app-guides",
-    "ventures/photo-nutrition-agent"
+    "platform/proposal",
+    "platform/theme",
+    "portfolio",
+    "portfolio/requests",
+    "ventures",
+    "ventures/for-leya",
+    "ventures/hearth-and-horizon",
+    "ventures/saints-by-candlelight"
    ],
    "sha256": "89f325ddeee921678507e4457e4a5b730cb2c9570683e912063bfc68d84ade5c"
   },
@@ -1653,9 +1871,16 @@
    "reads": [
     "LICENSE",
     "platform",
-    "platform/ci",
+    "platform/analytics",
     "platform/counter",
+    "platform/devlog",
     "platform/distribution",
+    "platform/pages",
+    "platform/proposal",
+    "platform/theme",
+    "portfolio",
+    "portfolio/requests",
+    "ventures",
     "ventures/*"
    ],
    "sha256": "7aaf8062254fa46af58552fdec528ccfa69a524bccff30a7d7bae3a8f97a022d"
@@ -1665,9 +1890,16 @@
    "reads": [
     "flake.nix",
     "platform",
-    "platform/ci",
+    "platform/analytics",
     "platform/counter",
+    "platform/devlog",
     "platform/distribution",
+    "platform/pages",
+    "platform/proposal",
+    "platform/theme",
+    "portfolio",
+    "portfolio/requests",
+    "ventures",
     "ventures/*"
    ],
    "sha256": "8de4f46fb52469d358f72833f867558d54213e11576561523f3ffaba89574f27"
@@ -1676,10 +1908,17 @@
    "path": "platform/distribution/npm.test.mjs",
    "reads": [
     "platform",
-    "platform/ci",
+    "platform/analytics",
     "platform/counter",
+    "platform/devlog",
     "platform/distribution",
+    "platform/pages",
+    "platform/proposal",
+    "platform/theme",
+    "portfolio",
     "portfolio/distribution",
+    "portfolio/requests",
+    "ventures",
     "ventures/*"
    ],
    "sha256": "d62bff1055f0fd0a965c9a21d518793af5b9ec7653daa0fbd5edee8161baf06c"
@@ -1689,9 +1928,16 @@
    "reads": [
     ".pre-commit-hooks.yaml",
     "platform",
-    "platform/ci",
+    "platform/analytics",
     "platform/counter",
+    "platform/devlog",
     "platform/distribution",
+    "platform/pages",
+    "platform/proposal",
+    "platform/theme",
+    "portfolio",
+    "portfolio/requests",
+    "ventures",
     "ventures/*"
    ],
    "sha256": "a4fc20786f01a78defbb5febbdb68f5eca4f0cfc56890a1827060599947afdd3"
@@ -1700,10 +1946,18 @@
    "path": "platform/distribution/published-host.test.mjs",
    "reads": [
     "platform",
-    "platform/ci",
+    "platform/analytics",
     "platform/counter",
+    "platform/devlog",
     "platform/distribution",
-    "platform/pages"
+    "platform/pages",
+    "platform/proposal",
+    "platform/theme",
+    "portfolio",
+    "portfolio/requests",
+    "ventures",
+    "ventures/hearth-and-horizon",
+    "ventures/saints-by-candlelight"
    ],
    "sha256": "c657803b7b697a69e961e627988e8bcf2855fa3f6e5f9a877f061fceaefbe4bf"
   },
@@ -1711,9 +1965,18 @@
    "path": "platform/distribution/pypi-packages.test.mjs",
    "reads": [
     "platform",
-    "platform/ci",
+    "platform/analytics",
     "platform/counter",
-    "platform/distribution"
+    "platform/devlog",
+    "platform/distribution",
+    "platform/pages",
+    "platform/proposal",
+    "platform/theme",
+    "portfolio",
+    "portfolio/requests",
+    "ventures",
+    "ventures/hearth-and-horizon",
+    "ventures/saints-by-candlelight"
    ],
    "sha256": "4c2ae7057e425f73e96d8ff062a0e75fefee68280c30113ad0edf65b09b3abd6"
   },
@@ -1721,9 +1984,18 @@
    "path": "platform/distribution/pypi.test.mjs",
    "reads": [
     "platform",
-    "platform/ci",
+    "platform/analytics",
     "platform/counter",
-    "platform/distribution"
+    "platform/devlog",
+    "platform/distribution",
+    "platform/pages",
+    "platform/proposal",
+    "platform/theme",
+    "portfolio",
+    "portfolio/requests",
+    "ventures",
+    "ventures/hearth-and-horizon",
+    "ventures/saints-by-candlelight"
    ],
    "sha256": "0607b913f1d87a1cc8ff5640103552ed7b37874f31030f4b4b9ba3f3fd33de85"
   },
@@ -1731,35 +2003,24 @@
    "path": "platform/distribution/releases.test.mjs",
    "reads": [
     "platform",
-    "platform/ci",
+    "platform/analytics",
     "platform/counter",
+    "platform/devlog",
     "platform/distribution",
     "platform/pages",
+    "platform/proposal",
+    "platform/theme",
+    "portfolio",
+    "portfolio/requests",
+    "ventures",
     "ventures/cert-chain-check",
-    "ventures/dockerignore-explainer",
-    "ventures/drawing-set-index",
-    "ventures/editorconfig-explainer",
-    "ventures/excel-model-audit",
-    "ventures/fault-current-check",
-    "ventures/floor-flatness",
-    "ventures/gitconfig-include-check",
-    "ventures/group-expense-settle-up",
+    "ventures/for-leya",
+    "ventures/hearth-and-horizon",
     "ventures/machine-shop-guides",
-    "ventures/maintenance-planner",
-    "ventures/npm-publish-contents",
     "ventures/pay-app-guides",
-    "ventures/pdf-plan-takeoff",
-    "ventures/pg-hba-check",
     "ventures/photo-nutrition-agent",
-    "ventures/pre-commit-config-check",
     "ventures/pv-row-spacing-optimizer",
-    "ventures/pyproject-metadata-check",
-    "ventures/redis-conf-check",
-    "ventures/roof-snow-load-calculator",
-    "ventures/silence-cutter",
-    "ventures/stormwater-detention-sizer",
-    "ventures/subtitle-resync",
-    "ventures/window-design-pressure-calculator"
+    "ventures/saints-by-candlelight"
    ],
    "sha256": "c8c5227a8730c40498c845a1f659d6275e6425251b2397686e435fe681e005d2"
   },
@@ -1768,7 +2029,6 @@
    "reads": [
     ".github/workflows",
     "platform",
-    "platform/ci",
     "platform/counter",
     "platform/distribution",
     "platform/pages",
@@ -1781,11 +2041,15 @@
    "reads": [
     "docs/posts",
     "platform",
-    "platform/ci",
+    "platform/analytics",
     "platform/counter",
     "platform/devlog",
     "platform/distribution",
     "platform/pages",
+    "platform/proposal",
+    "platform/theme",
+    "portfolio",
+    "portfolio/requests",
     "research",
     "research/*",
     "ventures",
@@ -1796,71 +2060,16 @@
   "platform/distribution/tool-releases.test.mjs": {
    "path": "platform/distribution/tool-releases.test.mjs",
    "reads": [
-    "LICENSE",
-    "README.md",
-    "actions-artifact-poisoning-check",
-    "actions-artifact-poisoning-check/*",
-    "actions-cache-poisoning-check",
-    "actions-cache-poisoning-check/*",
-    "actions-checkout-credentials-check",
-    "actions-checkout-credentials-check/*",
-    "actions-injection-check",
-    "actions-injection-check/*",
-    "actions-permissions-check",
-    "actions-permissions-check/*",
-    "actions-runtime-deprecation-check",
-    "actions-runtime-deprecation-check/*",
-    "actions-secret-leak-check",
-    "actions-secret-leak-check/*",
-    "actions-secrets-inherit-check",
-    "actions-secrets-inherit-check/*",
-    "actions-self-hosted-exposure-check",
-    "actions-self-hosted-exposure-check/*",
-    "actions-timeout-check",
-    "actions-timeout-check/*",
-    "agent-permission-config-check",
-    "agent-permission-config-check/*",
-    "calc.mjs",
-    "catalog.py",
-    "check.mjs",
-    "check.py",
-    "checks",
-    "checks/*",
-    "cli.mjs",
-    "dependabot-config-check",
-    "dependabot-config-check/*",
-    "dependency-confusion-check",
-    "dependency-confusion-check/*",
-    "devsec-toolkit-9.8.7",
-    "devsec-toolkit-9.8.7.tar.gz",
-    "devsec-toolkit-9.8.7/*",
-    "devsec.py",
-    "docker-base-image-eol-check",
-    "docker-base-image-eol-check/*",
-    "docker-base-image-pin-check",
-    "docker-base-image-pin-check/*",
-    "docker-build-secrets-check",
-    "docker-build-secrets-check/*",
-    "docker-compose-security-check",
-    "docker-compose-security-check/*",
-    "engine.mjs",
-    "hidden-unicode-check",
-    "hidden-unicode-check/*",
-    "jwt-verification-misuse-check",
-    "jwt-verification-misuse-check/*",
-    "k8s-pod-security-check",
-    "k8s-pod-security-check/*",
-    "node-version-drift-check",
-    "node-version-drift-check/*",
-    "pinned-actions-check",
-    "pinned-actions-check/*",
     "platform",
-    "platform/ci",
+    "platform/analytics",
     "platform/counter",
+    "platform/devlog",
     "platform/distribution",
-    "probe.mjs",
-    "regex-redos-check",
-    "regex-redos-check/*",
+    "platform/pages",
+    "platform/proposal",
+    "platform/theme",
+    "portfolio",
+    "portfolio/requests",
     "ventures",
     "ventures/actions-artifact-poisoning-check",
     "ventures/actions-cache-poisoning-check",
@@ -1880,23 +2089,52 @@
     "ventures/docker-base-image-pin-check",
     "ventures/docker-build-secrets-check",
     "ventures/docker-compose-security-check",
+    "ventures/hearth-and-horizon",
     "ventures/hidden-unicode-check",
     "ventures/jwt-verification-misuse-check",
     "ventures/k8s-pod-security-check",
     "ventures/node-version-drift-check",
     "ventures/pinned-actions-check",
-    "ventures/regex-redos-check"
+    "ventures/regex-redos-check",
+    "ventures/saints-by-candlelight"
    ],
    "sha256": "6a16f0873a0d097c3ca584fb1a4ce326c05777102c3d01baa1b50166108e8b20"
+  },
+  "platform/distribution/venture-page.test.mjs": {
+   "path": "platform/distribution/venture-page.test.mjs",
+   "reads": [
+    "platform",
+    "platform/analytics",
+    "platform/counter",
+    "platform/devlog",
+    "platform/distribution",
+    "platform/pages",
+    "platform/proposal",
+    "platform/theme",
+    "portfolio",
+    "portfolio/requests",
+    "ventures",
+    "ventures/hearth-and-horizon",
+    "ventures/saints-by-candlelight"
+   ],
+   "sha256": "44b9abe82978e354c5a0b8ddc9c120f35e47bff0b3258336171cae70b5ff4c08"
   },
   "platform/distribution/vscode.test.mjs": {
    "path": "platform/distribution/vscode.test.mjs",
    "reads": [
     "platform",
-    "platform/ci",
+    "platform/analytics",
     "platform/counter",
+    "platform/devlog",
     "platform/distribution",
-    "platform/pages"
+    "platform/pages",
+    "platform/proposal",
+    "platform/theme",
+    "portfolio",
+    "portfolio/requests",
+    "ventures",
+    "ventures/hearth-and-horizon",
+    "ventures/saints-by-candlelight"
    ],
    "sha256": "77dac813f98d28eb16969c0a85b201163da387dd8e03b0f72ab16cd7d8b689df"
   },
@@ -1904,10 +2142,18 @@
    "path": "platform/distribution/webext.test.mjs",
    "reads": [
     "platform",
-    "platform/ci",
+    "platform/analytics",
     "platform/counter",
+    "platform/devlog",
     "platform/distribution",
     "platform/pages",
+    "platform/proposal",
+    "platform/theme",
+    "portfolio",
+    "portfolio/requests",
+    "ventures",
+    "ventures/hearth-and-horizon",
+    "ventures/saints-by-candlelight",
     "ventures/shift-roster-builder"
    ],
    "sha256": "e465544c0fd24e65c59cd4149b2eaad9948639fcb31c5608fd51d7bd6e057b66"
@@ -1916,10 +2162,16 @@
    "path": "platform/distribution/wordpress.test.mjs",
    "reads": [
     "platform",
-    "platform/ci",
+    "platform/analytics",
     "platform/counter",
+    "platform/devlog",
     "platform/distribution",
     "platform/pages",
+    "platform/proposal",
+    "platform/theme",
+    "portfolio",
+    "portfolio/requests",
+    "ventures",
     "ventures/1099-k-threshold-checker",
     "ventures/1099-vendor-csv-checker",
     "ventures/1099-vendor-tracker",
@@ -2400,6 +2652,7 @@
     "ventures/flsa-regular-rate-overtime-audit",
     "ventures/food-truck-event-margin-calculator",
     "ventures/food-truck-prep-mix-optimizer",
+    "ventures/for-leya",
     "ventures/forestry-mulching-bid-calculator",
     "ventures/form-2290-hvut-calculator",
     "ventures/form-5500-late-filing-calculator",
@@ -3363,11 +3616,34 @@
    ],
    "sha256": "02efb58b1befcccb54b65e12ff4efdc82f30a8fd45188605c3c50fdecb97a39c"
   },
+  "platform/perf/module-tools.test.mjs": {
+   "path": "platform/perf/module-tools.test.mjs",
+   "reads": [
+    "platform",
+    "platform/perf"
+   ],
+   "sha256": "8aa1397058e6e87c2c0e31aeef8d01388a1531121e59761e7f7335dc39ec1d0a"
+  },
+  "platform/perf/route-closure.test.mjs": {
+   "path": "platform/perf/route-closure.test.mjs",
+   "reads": [
+    "platform",
+    "platform/perf"
+   ],
+   "sha256": "dca9d09113db456f8272525da2c94304fe1b4ae232f0f29d962d7a670184fe44"
+  },
+  "platform/perf/worker-startup.test.mjs": {
+   "path": "platform/perf/worker-startup.test.mjs",
+   "reads": [
+    "platform",
+    "platform/perf"
+   ],
+   "sha256": "860184804b164c5599efa42612a3c4c0df2e25d7c6a270da0da050ed5e9610b9"
+  },
   "platform/proposal/adopt.test.mjs": {
    "path": "platform/proposal/adopt.test.mjs",
    "reads": [
     "platform",
-    "platform/ci",
     "platform/proposal",
     "ventures",
     "ventures/appliance-repair-quote-calculator",
@@ -3469,7 +3745,6 @@
    "path": "platform/proposal/discoverability.test.mjs",
    "reads": [
     "platform",
-    "platform/ci",
     "platform/proposal",
     "ventures/*"
    ],
@@ -3479,7 +3754,6 @@
    "path": "platform/proposal/overlong-agrees.test.mjs",
    "reads": [
     "platform",
-    "platform/ci",
     "platform/proposal",
     "ventures",
     "ventures/*"
@@ -3490,7 +3764,6 @@
    "path": "platform/proposal/proposal.test.mjs",
    "reads": [
     "platform",
-    "platform/ci",
     "platform/proposal"
    ],
    "sha256": "bd9e63d75cf84d78d34b79d198a99cf9a876594e55e17eb197a6dd3a82301872"
@@ -3499,7 +3772,6 @@
    "path": "platform/proposal/sync.test.mjs",
    "reads": [
     "platform",
-    "platform/ci",
     "platform/proposal",
     "ventures/*"
    ],
@@ -3509,7 +3781,6 @@
    "path": "platform/proposal/term-ids.test.mjs",
    "reads": [
     "platform",
-    "platform/ci",
     "platform/proposal",
     "ventures/*"
    ],
@@ -3519,7 +3790,6 @@
    "path": "platform/proposal/terms.test.mjs",
    "reads": [
     "platform",
-    "platform/ci",
     "platform/proposal"
    ],
    "sha256": "a2a63329a90d762cb1b5f7ae1e2c2cc5e56eb89386850d38367fbe5d9d725842"
@@ -3527,14 +3797,14 @@
   "portfolio/ledger/test_check_direction_only.py": {
    "path": "portfolio/ledger/test_check_direction_only.py",
    "reads": [
-    "*"
+    "portfolio/ledger"
    ],
    "sha256": "58e4f32a0a3a7403b26a3433fe2ca8bb71077a504bfde48952239c61a42ae227"
   },
   "portfolio/ledger/test_check_ledger_only.py": {
    "path": "portfolio/ledger/test_check_ledger_only.py",
    "reads": [
-    "*"
+    "portfolio/ledger"
    ],
    "sha256": "fa6a4b9dd82c24f39918342ecfb2288e1575f1b4ca2d13367e99eb1d0986533c"
   },
@@ -3543,7 +3813,7 @@
    "reads": [
     "*"
    ],
-   "sha256": "02bcff38c6b065b9eec2e5ea608dd730e7acfdf319b9d0a92748f26e2938efce"
+   "sha256": "50a7285e8beade1db1c9e8c7aebd3bc166f6a229a37e7b4a449387c0ee4918ec"
   },
   "portfolio/ledger/test_no_duplicate_yaml_keys.py": {
    "path": "portfolio/ledger/test_no_duplicate_yaml_keys.py",
@@ -3552,6 +3822,13 @@
    ],
    "sha256": "bfd4d56e177ca2b74664130a88c25b38f19038b521ace21d78eb49475ef146da"
   },
+  "portfolio/ledger/test_smb_cbp_counts.py": {
+   "path": "portfolio/ledger/test_smb_cbp_counts.py",
+   "reads": [
+    "*"
+   ],
+   "sha256": "a1b03137f591c0f53e8cb2f5c96e49d12e6ea48d248e3d75c67efb5311b2b704"
+  },
   "portfolio/ledger/test_smb_cost_plus.py": {
    "path": "portfolio/ledger/test_smb_cost_plus.py",
    "reads": [
@@ -3559,36 +3836,19 @@
    ],
    "sha256": "ad48df7eef22dd117f5025e079cdb4754ab9f3352d25e0b4863954194495ca60"
   },
-  "portfolio/monetization/test_golive.py": {
-   "path": "portfolio/monetization/test_golive.py",
+  "portfolio/ledger/test_smb_dod_awards.py": {
+   "path": "portfolio/ledger/test_smb_dod_awards.py",
    "reads": [
     "*"
    ],
-   "sha256": "bf20b632f045cef29b8d37aba6457351f2c9cd0dbedec5d763c03b0bc643d0ba"
+   "sha256": "2d24c592e58a8cca8d0d490a7ded58e55c3800cc2e8b6939a9efa86e02f0d24d"
   },
-  "portfolio/monetization/test_relicense_fsl.py": {
-   "path": "portfolio/monetization/test_relicense_fsl.py",
-   "reads": [
-    "platform/ci",
-    "portfolio",
-    "portfolio/monetization",
-    "test_relicense_fsl"
-   ],
-   "sha256": "94e4246499677052fa3942004406603e96be7490a5f1fb71a340e01e6ab08ac2"
-  },
-  "portfolio/monetization/test_transition.py": {
-   "path": "portfolio/monetization/test_transition.py",
+  "portfolio/pipeline/probes/consent-change-record/test_consent_diff.py": {
+   "path": "portfolio/pipeline/probes/consent-change-record/test_consent_diff.py",
    "reads": [
     "*"
    ],
-   "sha256": "53f7d163505b68ddd1b26f12ec767ac8e6143c2b84eea38772bf50cd4436d2f5"
-  },
-  "portfolio/monetization/test_verticals.py": {
-   "path": "portfolio/monetization/test_verticals.py",
-   "reads": [
-    "*"
-   ],
-   "sha256": "2a6f307eec6f8ba9050090fd5c000af8c8d06f5dd80575c43928c6b162f4076b"
+   "sha256": "b3b5aab037cecb878a1b2529235b7a81b034494d7a3d23024516b4f5da5e62fb"
   },
   "portfolio/pipeline/test_corpus_dupes.py": {
    "path": "portfolio/pipeline/test_corpus_dupes.py",
@@ -3600,11 +3860,8 @@
   "portfolio/pipeline/test_duplicate_check.py": {
    "path": "portfolio/pipeline/test_duplicate_check.py",
    "reads": [
-    "platform/ci",
     "portfolio",
     "portfolio/pipeline",
-    "test_duplicate_check",
-    "ventures",
     "ventures/*"
    ],
    "sha256": "f93a39a7c505f05fb28dc085d19336848102fc71d9cbd18b4d1b8df735769160"
@@ -3612,27 +3869,16 @@
   "portfolio/pipeline/test_validate_doc_consistency.py": {
    "path": "portfolio/pipeline/test_validate_doc_consistency.py",
    "reads": [
-    "candidate.md",
-    "platform/ci",
     "portfolio",
-    "portfolio/pipeline",
-    "test_validate_doc_consistency"
+    "portfolio/pipeline"
    ],
    "sha256": "b5b3d047201a22cd2b4140a3bf9fe48d4ad2ff620db5697332995a014e7fd380"
   },
   "portfolio/research/artifact-channel-match/test_survey.py": {
    "path": "portfolio/research/artifact-channel-match/test_survey.py",
    "reads": [
-    "Cargo.toml",
-    "dep",
-    "node_modules",
-    "package.json",
-    "platform/ci",
     "portfolio",
-    "portfolio/research",
-    "pyproject.toml",
-    "setup.py",
-    "test_survey"
+    "portfolio/research"
    ],
    "sha256": "c20686eb6830d74d6e63a02e1a8936b72cffe6ad00b348227547d3dc34816aa1"
   },
@@ -3655,7 +3901,7 @@
    "reads": [
     "*"
    ],
-   "sha256": "a14e47418e1bdbbb1e8c60d943234d2a4fff0e475ba7006583de0e0919847244"
+   "sha256": "b33eab8114833471eefcda4a7b62d13f6f86d49b4f43039d9fd22987bbbcc5a3"
   },
   "portfolio/usage/test_flagship_usage.py": {
    "path": "portfolio/usage/test_flagship_usage.py",
@@ -3669,14 +3915,14 @@
    "reads": [
     "*"
    ],
-   "sha256": "455c9874655df1896863e843242aaae89ed6c2700bc4da577e6a1d3f44367112"
+   "sha256": "76199468e685ba23b32559df37563eeb2753ce74e3169626c8f9f53981dee5f4"
   },
   "test_browser_checks.py": {
    "path": "platform/ci/test_browser_checks.py",
    "reads": [
     "*"
    ],
-   "sha256": "c762bc79dd443340cb64ed130dece6303e5dbcfaa6ec02c2adc8116c0e3064d2"
+   "sha256": "359c8491b15b318b2d87bd8210250ed9fb7cbf38ccaacbbc1cc317ab5aa06450"
   },
   "test_browser_state.py": {
    "path": "platform/ci/test_browser_state.py",
@@ -3688,16 +3934,8 @@
   "test_build_output_skipped.py": {
    "path": "platform/ci/test_build_output_skipped.py",
    "reads": [
-    ".next",
-    "app",
-    "demo",
-    "index.html",
     "platform",
-    "platform/ci",
-    "server",
-    "site",
-    "test_build_output_skipped",
-    "ventures"
+    "platform/ci"
    ],
    "sha256": "212c48c602292a1a4c01126a5842ce2399dc2e7add6e43f364769f27c2280103"
   },
@@ -3711,25 +3949,24 @@
   "test_check_alias_priority.py": {
    "path": "platform/ci/test_check_alias_priority.py",
    "reads": [
-    "calc.mjs",
-    "calc.test.mjs",
-    "node_modules",
-    "platform/ci",
-    "test_check_alias_priority",
-    "v",
-    "x.js"
+    "platform/ci"
    ],
    "sha256": "59e76620bf66c176f4017fe14b3b0286165374d3e935f6d92366bbf9e29129a0"
+  },
+  "test_check_billing_copies.py": {
+   "path": "platform/ci/test_check_billing_copies.py",
+   "reads": [
+    "platform",
+    "platform/ci",
+    "ventures/*"
+   ],
+   "sha256": "fd0aab48b33f3b1958eb7b1d2ae69b15aa22cf3fc8a89b936936dfe5d3f8dd08"
   },
   "test_check_blank_defaults.py": {
    "path": "platform/ci/test_check_blank_defaults.py",
    "reads": [
-    "a",
-    "calc.mjs",
-    "index.html",
     "platform",
     "platform/ci",
-    "test_check_blank_defaults",
     "ventures",
     "ventures/*"
    ],
@@ -3738,13 +3975,8 @@
   "test_check_blank_targets.py": {
    "path": "platform/ci/test_check_blank_targets.py",
    "reads": [
-    "a",
-    "index.html",
-    "n.html",
-    "node_modules",
     "platform",
     "platform/ci",
-    "test_check_blank_targets",
     "ventures"
    ],
    "sha256": "b5933a2a513dbe891f55ff159f1c013d2fbd92210e720beb75f5a9086eed45c8"
@@ -3752,114 +3984,59 @@
   "test_check_calendar_dates.py": {
    "path": "platform/ci/test_check_calendar_dates.py",
    "reads": [
-    "ok.mjs",
-    "parse.mjs",
     "platform",
     "platform/*",
-    "test_check_calendar_dates",
-    "ventures",
     "ventures/*"
    ],
-   "sha256": "ceb5d6605726886d0e71d0ec058ef4b1c8003c01b9aae2381561606407188327"
+   "sha256": "c59ac4f8be3661e36e147dedd19103d464cdead900779f0ae36a8c67755ff7fb"
   },
   "test_check_cli_bad_input_exit.py": {
    "path": "platform/ci/test_check_cli_bad_input_exit.py",
    "reads": [
-    "bad",
-    "bad-0.json",
-    "bad-1.json",
-    "bad-2.json",
-    "bad-3.json",
-    "cli.mjs",
-    "good",
-    "good-0.json",
-    "good-1.json",
-    "good-2.json",
-    "good-3.json",
-    "nocompare",
-    "noheader",
     "platform",
-    "platform/ci",
-    "test_check_cli_bad_input_exit",
-    "ventures"
+    "platform/ci"
    ],
    "sha256": "89a83a79fe19b9170ad5cdfae841e0901789d0dda8b53f1eb48ae07daf30eff6"
   },
   "test_check_cli_entry.py": {
    "path": "platform/ci/test_check_cli_entry.py",
    "reads": [
-    "My Projects",
-    "a.mjs",
-    "cli.mjs",
-    "dep",
     "docs",
     "docs/*",
-    "fragile.mjs",
-    "node_modules",
     "platform",
     "platform/*",
     "portfolio",
     "portfolio/*",
     "research",
     "research/*",
-    "robust.mjs",
-    "test_check_cli_entry",
-    "v",
-    "v0",
-    "v1",
-    "v2",
-    "v3",
-    "v4",
-    "v5",
-    "v6",
-    "v9",
     "ventures",
-    "ventures/*",
-    "x.mjs"
+    "ventures/*"
    ],
-   "sha256": "70186ad6d1a4c13f37e926d1e96534c5bd18a62bce24da286d07c9291f596333"
+   "sha256": "8e19f455440abcf3b89ae424bc4f3647181ee897aeaeab204b754667c9019d53"
   },
   "test_check_cli_missing_path.py": {
    "path": "platform/ci/test_check_cli_missing_path.py",
    "reads": [
-    "a",
-    "b",
-    "check.py",
     "platform",
     "platform/ci",
-    "test_check.py",
-    "test_check_cli_missing_path",
-    "tests",
-    "tool.py",
     "ventures",
-    "ventures/*",
-    "x.py"
+    "ventures/*"
    ],
    "sha256": "25ffa38f3d38311e77a8f9da1c42dd74c081fe277ed12a1ba2a5250324b204f9"
   },
   "test_check_clipboard_guard.py": {
    "path": "platform/ci/test_check_clipboard_guard.py",
    "reads": [
-    "a.js",
-    "app.test.mjs",
-    "index.html",
     "platform",
-    "platform/ci",
-    "test_check_clipboard_guard",
-    "v"
+    "platform/ci"
    ],
    "sha256": "9e122647aee10c5a7bce3607b7084827704930c6ac543db18d2bf823388df55c"
   },
   "test_check_clock_rollover.py": {
    "path": "platform/ci/test_check_clock_rollover.py",
    "reads": [
-    "a.mjs",
-    "a.test.mjs",
-    "b.mjs",
-    "c.mjs",
     "platform",
     "platform/*",
-    "test_check_clock_rollover",
     "ventures",
     "ventures/*"
    ],
@@ -3870,7 +4047,6 @@
    "reads": [
     "platform",
     "platform/*",
-    "test_check_code_point_range",
     "ventures",
     "ventures/*"
    ],
@@ -3879,23 +4055,25 @@
   "test_check_column_shift.py": {
    "path": "platform/ci/test_check_column_shift.py",
    "reads": [
-    "calc.mjs",
-    "loud-to-journal",
     "platform",
     "platform/ci",
-    "quiet-to-journal",
-    "test_check_column_shift",
     "ventures",
     "ventures/*"
    ],
    "sha256": "da8ffd433effa8bdd329d765e569e3dc3296d673bcf9a0659dc7a0eab3e0d5b8"
+  },
+  "test_check_constant_time_compare.py": {
+   "path": "platform/ci/test_check_constant_time_compare.py",
+   "reads": [
+    "*"
+   ],
+   "sha256": "c2f48fcd16a2fc6e6280df05e3bbee76eb244b29c3999a8c720d6c081278ca6f"
   },
   "test_check_csv_formula_guard.py": {
    "path": "platform/ci/test_check_csv_formula_guard.py",
    "reads": [
     "platform",
     "platform/ci",
-    "test_check_csv_formula_guard",
     "ventures/*"
    ],
    "sha256": "3d2f6d357c3de181fea8998ad9905418555dba6b70de06cd27804b7a50de6814"
@@ -3903,15 +4081,9 @@
   "test_check_date_digit_boundary.py": {
    "path": "platform/ci/test_check_date_digit_boundary.py",
    "reads": [
-    "calc.mjs",
-    "calc.test.mjs",
-    "node_modules",
     "platform",
     "platform/*",
-    "test_check_date_digit_boundary",
-    "ventures",
-    "ventures/*",
-    "x.js"
+    "ventures/*"
    ],
    "sha256": "0261e0cccd5c5571e11b0bd663572e8d135a2d2689af11066bf1194b5b672168"
   },
@@ -3925,11 +4097,8 @@
   "test_check_decimal_comma_contract.py": {
    "path": "platform/ci/test_check_decimal_comma_contract.py",
    "reads": [
-    "calc.mjs",
     "platform",
     "platform/ci",
-    "test_check_decimal_comma_contract",
-    "v",
     "ventures",
     "ventures/*"
    ],
@@ -3938,10 +4107,8 @@
   "test_check_decimal_format.py": {
    "path": "platform/ci/test_check_decimal_format.py",
    "reads": [
-    "calc.mjs",
     "platform",
     "platform/*",
-    "test_check_decimal_format",
     "ventures",
     "ventures/*"
    ],
@@ -3964,47 +4131,20 @@
   "test_check_dockerfile_escape.py": {
    "path": "platform/ci/test_check_dockerfile_escape.py",
    "reads": [
-    "README.md",
-    "a",
-    "b",
-    "c",
-    "check.py",
-    "classify.mjs",
-    "csv.mjs",
-    "engine.mjs",
-    "engine.test.mjs",
-    "index.js",
-    "node_modules",
     "platform",
     "platform/ci",
-    "test_check.py",
-    "test_check_dockerfile_escape",
-    "ventures",
-    "ventures/*",
-    "x"
+    "ventures/*"
    ],
-   "sha256": "9b4c6319d4ee9273b71027fdc9e369c5aebaf8ea417c205bb38927b9da3c0187"
+   "sha256": "03712abddb2f745bbfe48ef379d644cb281ec69af5f4231633c9cc1eba162a5b"
   },
   "test_check_dockerfile_heredoc.py": {
    "path": "platform/ci/test_check_dockerfile_heredoc.py",
    "reads": [
-    "README.md",
-    "a",
-    "b",
-    "check.py",
-    "csv.mjs",
-    "engine.mjs",
-    "index.js",
-    "node_modules",
     "platform",
     "platform/ci",
-    "test_check.py",
-    "test_check_dockerfile_heredoc",
-    "ventures",
-    "ventures/*",
-    "x"
+    "ventures/*"
    ],
-   "sha256": "bf785d5a66795855740202187708b527505fb368a03067601f4c51f40ea1c518"
+   "sha256": "b0bd3cbc0ac86d28cf10dddac8a8ebd3f96efb2304379a6d82eda21474048f4c"
   },
   "test_check_dom_ids.py": {
    "path": "platform/ci/test_check_dom_ids.py",
@@ -4016,16 +4156,10 @@
   "test_check_dotted_dates.py": {
    "path": "platform/ci/test_check_dotted_dates.py",
    "reads": [
-    "a",
-    "calc.mjs",
-    "calc.test.mjs",
-    "node_modules",
     "platform",
     "platform/ci",
-    "test_check_dotted_dates",
     "ventures",
-    "ventures/*",
-    "x"
+    "ventures/*"
    ],
    "sha256": "2dd4c6ddc787aaba5ae36f97347b7eeb47e80c28d52f62a72258d47a91236d7f"
   },
@@ -4034,8 +4168,6 @@
    "reads": [
     "platform",
     "platform/ci",
-    "renewal.mjs",
-    "test_check_dst_day_step",
     "ventures",
     "ventures/*"
    ],
@@ -4065,13 +4197,8 @@
   "test_check_flag_words.py": {
    "path": "platform/ci/test_check_flag_words.py",
    "reads": [
-    "calc.mjs",
-    "calc.test.mjs",
     "platform",
     "platform/ci",
-    "test_check_flag_words",
-    "v",
-    "ventures",
     "ventures/*"
    ],
    "sha256": "9ea6f1da38236f1ff123fde20eee6f8787f0faa59ca37279c0a0f75184bbc8cd"
@@ -4097,20 +4224,29 @@
    ],
    "sha256": "ea5f5a93274e4a5ce72f90d9380ee20edd1494bd68f61e7cfde41433af9863a2"
   },
+  "test_check_ics_newline_escape.py": {
+   "path": "platform/ci/test_check_ics_newline_escape.py",
+   "reads": [
+    "platform",
+    "platform/*",
+    "ventures/*"
+   ],
+   "sha256": "9f4d7f267a829d99adfb49efbb4dc58927b7fcc7bc7adbd048b304c461be4939"
+  },
+  "test_check_import_dedupe_claim.py": {
+   "path": "platform/ci/test_check_import_dedupe_claim.py",
+   "reads": [
+    "platform",
+    "platform/ci",
+    "ventures/*"
+   ],
+   "sha256": "04d1df12248f087a293ee00d0234be746b21464f9c4589b3226a38cb705de6bb"
+  },
   "test_check_insecure_refs.py": {
    "path": "platform/ci/test_check_insecure_refs.py",
    "reads": [
-    "a.css",
-    "a.html",
-    "b.html",
-    "c.html",
-    "index.html",
-    "node_modules",
-    "ok.css",
     "platform",
     "platform/ci",
-    "sub",
-    "test_check_insecure_refs",
     "ventures"
    ],
    "sha256": "1252655769dc0ec99d9071a2ac7826988f9af7e5f253d7debfb2e1769787e466"
@@ -4119,10 +4255,16 @@
    "path": "platform/ci/test_check_irs_table_figures.py",
    "reads": [
     "platform",
-    "platform/ci",
-    "test_check_irs_table_figures"
+    "platform/ci"
    ],
-   "sha256": "90f578bb4f91922030b303e47db65caf81d057b173c7d624337fb9ecab8e4791"
+   "sha256": "de80b923433c5a7736269208e7485c1af7064e6faa83f3f18cdee059c60deebb"
+  },
+  "test_check_irs_underpayment_rates.py": {
+   "path": "platform/ci/test_check_irs_underpayment_rates.py",
+   "reads": [
+    "*"
+   ],
+   "sha256": "c9fa0be6b9c49547f59fe25af72cee5c75be9df595312f8842d083597e0ab4f3"
   },
   "test_check_js_dom_refs.py": {
    "path": "platform/ci/test_check_js_dom_refs.py",
@@ -4134,11 +4276,8 @@
   "test_check_js_syntax.py": {
    "path": "platform/ci/test_check_js_syntax.py",
    "reads": [
-    "f.js",
-    "f.mjs",
     "platform",
-    "platform/ci",
-    "test_check_js_syntax"
+    "platform/ci"
    ],
    "sha256": "62f92b74eae5510bc126cbee4653c0973eeb540844fc05d06ca19f4fdfd9becd"
   },
@@ -4152,50 +4291,26 @@
   "test_check_link_names.py": {
    "path": "platform/ci/test_check_link_names.py",
    "reads": [
-    "index.html",
     "platform",
-    "platform/ci",
-    "test_check_link_names",
-    "top.html",
-    "v",
-    "ventures"
+    "platform/ci"
    ],
    "sha256": "77330571571ae481bcf7a56d8fe96e8e0735f517e35db10e11e19e95c1f18557"
   },
   "test_check_llms_txt_links.py": {
    "path": "platform/ci/test_check_llms_txt_links.py",
    "reads": [
-    "README.md",
-    "foo",
-    "generated-pages.mjs",
-    "guide.html",
-    "llms.txt",
-    "make.mjs",
-    "pages",
     "platform",
-    "platform/ci",
-    "site",
-    "test_check_llms_txt_links",
-    "ventures"
+    "platform/ci"
    ],
    "sha256": "661294d60e458f95d11e3f7720b904bdf5e256c9ff6c7d06dea5fed4b04046d8"
   },
   "test_check_local_assets.py": {
    "path": "platform/ci/test_check_local_assets.py",
    "reads": [
-    "a.html",
-    "a.js",
-    "b",
-    "c.html",
-    "index.html",
-    "node_modules",
     "platform",
     "platform/ci",
-    "readme.txt",
-    "test_check_local_assets",
     "ventures",
-    "ventures/*",
-    "z.html"
+    "ventures/*"
    ],
    "sha256": "dae4302522a17f95d554d8fde9806023f84cb6210633d9bef41d51f266bddee0"
   },
@@ -4204,8 +4319,6 @@
    "reads": [
     "platform",
     "platform/ci",
-    "test_check_loose_number_pattern",
-    "ventures",
     "ventures/*"
    ],
    "sha256": "e884acf7916705ddb065433bdb4d4e87d5db7df06b7a88fa038473abca376562"
@@ -4220,40 +4333,29 @@
   "test_check_map_callback_args.py": {
    "path": "platform/ci/test_check_map_callback_args.py",
    "reads": [
-    "calc.mjs",
-    "calc.test.mjs",
-    "index.html",
-    "node_modules",
     "platform",
+    "platform/billing",
     "platform/ci",
-    "test_check_map_callback_args",
-    "v",
     "ventures",
-    "ventures/*",
-    "x.js"
+    "ventures/*"
    ],
-   "sha256": "8ea646738efcb11ca94037e9a02caeea1b6bec7a85e157721fd20bd1f49c7853"
+   "sha256": "85e0f83ac57f79ac6456a3e33198cc1c87a8077e4bb0d9fb27d413d7ac218ef0"
   },
   "test_check_money_comma.py": {
    "path": "platform/ci/test_check_money_comma.py",
    "reads": [
     "platform",
     "platform/ci",
-    "test_check_money_comma",
-    "ventures",
     "ventures/*"
    ],
-   "sha256": "925329d28eadca5778022584f5bdf136bc7a9d9f118fdd4fbeaa887d4559a30c"
+   "sha256": "250372f7c3ed471b75d1bfe89ecfe721dc3b1023c2cfaab0f2f5f6d0c2eda31d"
   },
   "test_check_money_pence.py": {
    "path": "platform/ci/test_check_money_pence.py",
    "reads": [
-    "calc.mjs",
-    "calc.test.mjs",
     "platform",
     "platform/*",
     "research/*",
-    "test_check_money_pence",
     "ventures/*"
    ],
    "sha256": "b4b36d42c660292ed1d885f67395b0bd2cdef83bbd2e06a6d78af7ae8e1d296e"
@@ -4261,11 +4363,8 @@
   "test_check_month_overflow.py": {
    "path": "platform/ci/test_check_month_overflow.py",
    "reads": [
-    "dates.mjs",
     "platform",
     "platform/ci",
-    "test_check_month_overflow",
-    "ventures",
     "ventures/*"
    ],
    "sha256": "1fe5e52c045a9117855de6f0f95615c9918816ac0c6ad706f5cca82d0a28deae"
@@ -4273,35 +4372,29 @@
   "test_check_negative_zero_money.py": {
    "path": "platform/ci/test_check_negative_zero_money.py",
    "reads": [
-    "calc.mjs",
-    "node_modules",
     "platform",
     "platform/*",
     "research",
     "research/*",
-    "test_check_negative_zero_money",
-    "v",
     "ventures",
-    "ventures/*",
-    "x.js"
+    "ventures/*"
    ],
    "sha256": "a2888fc4e3ce390dec21d7b7309d56b4c4f1307d5c2e3deab4980d16dee647db"
+  },
+  "test_check_next_page_host.py": {
+   "path": "platform/ci/test_check_next_page_host.py",
+   "reads": [
+    "*"
+   ],
+   "sha256": "7d0171f0b908d5e0259cbff24704e9112a9875660fe87ce537cbba79b3e1205f"
   },
   "test_check_noindex_sitemap.py": {
    "path": "platform/ci/test_check_noindex_sitemap.py",
    "reads": [
-    "a.html",
-    "b.html",
-    "demo",
-    "nositemap",
     "platform",
     "platform/ci",
-    "sitemap.xml",
-    "stray.txt",
-    "test_check_noindex_sitemap",
     "ventures",
-    "ventures/*",
-    "x.html"
+    "ventures/*"
    ],
    "sha256": "3d4fbde2198326d4000afe02e7c378ef340a3e89ee66d8dc7b75634c85de9e86"
   },
@@ -4310,42 +4403,30 @@
    "reads": [
     "platform",
     "platform/ci",
-    "test_check_open_range_messages",
-    "ventures",
     "ventures/*"
    ],
    "sha256": "73eaf95b162cfdb5ce54cb72edbb5c57485b29eacc107845b0484a4070f28ac8"
+  },
+  "test_check_package_entries.py": {
+   "path": "platform/ci/test_check_package_entries.py",
+   "reads": [
+    "platform",
+    "platform/ci"
+   ],
+   "sha256": "db2c7287e6a1f92ea5af171048406877828ef61552c65109043b3b10587c6bba"
   },
   "test_check_page_anchors.py": {
    "path": "platform/ci/test_check_page_anchors.py",
    "reads": [
     "*"
    ],
-   "sha256": "6b6861fd30664bad89defa014b0bf43f6a92c570d36954f089f50686d1fc6d5e"
+   "sha256": "6ea158ab35cb4c53870cdec3abca2acbecc42a6458196b372b4650485c2e6941"
   },
   "test_check_page_lists.py": {
    "path": "platform/ci/test_check_page_lists.py",
    "reads": [
-    "p0.html",
-    "p1.html",
-    "p10.html",
-    "p11.html",
-    "p12.html",
-    "p13.html",
-    "p2.html",
-    "p3.html",
-    "p4.html",
-    "p5.html",
-    "p6.html",
-    "p7.html",
-    "p8.html",
-    "p9.html",
-    "page.test.mjs",
     "platform",
-    "platform/ci",
-    "test_check_page_lists",
-    "v",
-    "ventures"
+    "platform/ci"
    ],
    "sha256": "d3a54b3b24802636b20f42930cc6cf5ea594e1159b50471c300cd8af839a2a0a"
   },
@@ -4354,11 +4435,18 @@
    "reads": [
     "platform",
     "platform/*",
-    "test_check_parse_sign",
-    "ventures",
     "ventures/*"
    ],
    "sha256": "def6eb24607dd96065d4142a16797684dbbdeb43c4850e460cedecb0ad7f509e"
+  },
+  "test_check_pending_purge.py": {
+   "path": "platform/ci/test_check_pending_purge.py",
+   "reads": [
+    "platform",
+    "platform/ci",
+    "ventures/*"
+   ],
+   "sha256": "ca513335cb344f8d4251fdd23894196985993b2de291f33b79ac1da8a218cc0a"
   },
   "test_check_plan_limits_2026.py": {
    "path": "platform/ci/test_check_plan_limits_2026.py",
@@ -4379,71 +4467,63 @@
    "reads": [
     "*"
    ],
-   "sha256": "af2de3909971c5d0f2bb4bea865f129f463e758ec764d4e09a21436716869abd"
+   "sha256": "ffb1632b92d978d6583b9e12457023748459f68f45f25bedde0a50e898ab5545"
   },
   "test_check_posts.py": {
    "path": "platform/ci/test_check_posts.py",
    "reads": [
-    "*"
+    "docs/posts",
+    "platform",
+    "platform/ci",
+    "platform/pages"
    ],
    "sha256": "dd3461e147fb56887bae7591b7f936ec56989583d4829e660d4fd0b473b3805a"
+  },
+  "test_check_purge_clock_copies.py": {
+   "path": "platform/ci/test_check_purge_clock_copies.py",
+   "reads": [
+    "platform",
+    "platform/ci",
+    "ventures/*"
+   ],
+   "sha256": "15bd58a9312420aebf57c5906df9fd7c7cab20df12a91b60b0e692630d1ee102"
   },
   "test_check_pwa_assets.py": {
    "path": "platform/ci/test_check_pwa_assets.py",
    "reads": [
-    "a",
-    "a.js",
-    "app.webmanifest",
-    "b",
-    "c",
-    "d",
-    "e",
-    "i.png",
-    "manifest.json",
-    "manifest.txt",
-    "node_modules",
-    "other.json",
     "platform",
-    "platform/ci",
-    "service-worker.js",
-    "sw.js",
-    "test_check_pwa_assets",
-    "v",
-    "x"
+    "platform/ci"
    ],
    "sha256": "43a9fc71fb7ac145de06bf5d59d9e349af749f7fae1903bbfa2f1768f4675fba"
   },
   "test_check_py311_syntax.py": {
    "path": "platform/ci/test_check_py311_syntax.py",
    "reads": [
-    "b.py",
-    "g.py",
-    "platform",
-    "platform/ci",
-    "test_check_py311_syntax",
-    "x",
-    "x.py"
+    "*"
    ],
-   "sha256": "7d5f9ac752716ec6029499d92b5e482d1afa42519e805adbda93dc6c0bd98aee"
+   "sha256": "1707a3f0b117d29a3ab47501e4b63135b4862b2ea7a3506b791429c7d1be65cb"
   },
   "test_check_row_spread.py": {
    "path": "platform/ci/test_check_row_spread.py",
    "reads": [
     "platform",
     "platform/ci",
-    "test_check_row_spread",
-    "ventures",
     "ventures/*"
    ],
    "sha256": "9bfa7a6b434459dc642722cdc5c3191e700dc66c26ef7998a2a11505c6dabaaa"
   },
+  "test_check_safe_integer_cents.py": {
+   "path": "platform/ci/test_check_safe_integer_cents.py",
+   "reads": [
+    "*"
+   ],
+   "sha256": "cf36328cb1a6c7a1df548e13d1e272a4d1ea7c20e1f5422f82768a67ecc88d62"
+  },
   "test_check_se_tax_floor.py": {
    "path": "platform/ci/test_check_se_tax_floor.py",
    "reads": [
-    "calc.mjs",
     "platform",
     "platform/ci",
-    "test_check_se_tax_floor",
     "ventures",
     "ventures/*"
    ],
@@ -4454,28 +4534,21 @@
    "reads": [
     "*"
    ],
-   "sha256": "acdeca1d37e02d76a5df9ede9e43998f5f32e5c02c84823119d635cfc254a219"
+   "sha256": "038aa2ec03fb74cd7b3a124737a63b4e8585cb0cfb0d411c098e512625f45f0d"
   },
   "test_check_share_decoders.py": {
    "path": "platform/ci/test_check_share_decoders.py",
    "reads": [
     "platform",
-    "platform/ci",
-    "test_check_share_decoders"
+    "platform/ci"
    ],
    "sha256": "955c608cf31d3a6b8514282ee21ada8374acc9929fd2a752a6452ccc1522f51b"
   },
   "test_check_share_storage_contract.py": {
    "path": "platform/ci/test_check_share_storage_contract.py",
    "reads": [
-    "a",
-    "b",
     "platform",
     "platform/ci",
-    "share.mjs",
-    "site",
-    "test_check_share_storage_contract",
-    "ventures",
     "ventures/moving-bid-calculator"
    ],
    "sha256": "78e68f77b061d1911f82a6600cb8e491fe43d72c822e9df4340c898de21bb702"
@@ -4483,24 +4556,26 @@
   "test_check_share_text_encoding.py": {
    "path": "platform/ci/test_check_share_text_encoding.py",
    "reads": [
-    "a",
-    "b",
     "platform",
     "platform/ci",
-    "share.mjs",
-    "site",
-    "test_check_share_text_encoding",
-    "ventures",
     "ventures/moving-bid-calculator"
    ],
    "sha256": "0e7d2611fe418a4945cfddc442b3ed74d3ab5bd86608ea74fcef8418a10b6ec9"
+  },
+  "test_check_shared_package_drift.py": {
+   "path": "platform/ci/test_check_shared_package_drift.py",
+   "reads": [
+    "platform",
+    "platform/ci",
+    "ventures/*"
+   ],
+   "sha256": "3ab5052cacd5d16a50de8c78ff344bb828c05f386d8d853ecea473a14aa134b2"
   },
   "test_check_signed_gain_wording.py": {
    "path": "platform/ci/test_check_signed_gain_wording.py",
    "reads": [
     "platform",
-    "platform/ci",
-    "test_check_signed_gain_wording"
+    "platform/ci"
    ],
    "sha256": "90bc4b768a32190be627196b3c11dc0798deff7d1642f74571c03a1ed36012c3"
   },
@@ -4508,8 +4583,7 @@
    "path": "platform/ci/test_check_site_fresh.py",
    "reads": [
     "platform",
-    "platform/ci",
-    "test_check_site_fresh"
+    "platform/ci"
    ],
    "sha256": "e342c9fe04f73817f6476517868484e959f47da0fec754ae367671a73792b63e"
   },
@@ -4525,7 +4599,7 @@
    "reads": [
     "*"
    ],
-   "sha256": "2517e6a363d7644b67baf5b4de5ba3047ea9e0e3989675ccaf274b8b57feda6f"
+   "sha256": "67ea7ec5722ec09d45450bf538f2f81ff0ad418fc48def0e19e9da703b381855"
   },
   "test_check_tag_balance.py": {
    "path": "platform/ci/test_check_tag_balance.py",
@@ -4537,31 +4611,22 @@
   "test_check_test_spawn_cwd.py": {
    "path": "platform/ci/test_check_test_spawn_cwd.py",
    "reads": [
-    "a.test.mjs",
-    "not-a-test.mjs",
     "platform",
     "platform/*",
     "portfolio",
     "portfolio/*",
     "research",
     "research/*",
-    "test_check_test_spawn_cwd",
     "ventures",
-    "ventures/*",
-    "x"
+    "ventures/*"
    ],
    "sha256": "308f8ee253abd9ce69a528c39e082f256d06fa583235dfbd9a6493e57c1e41ae"
   },
   "test_check_thin_pages.py": {
    "path": "platform/ci/test_check_thin_pages.py",
    "reads": [
-    "a",
-    "b",
-    "c",
-    "index.html",
     "platform",
     "platform/ci",
-    "test_check_thin_pages",
     "ventures"
    ],
    "sha256": "b128afe3012a6f2bb4952f89d7c223732c50f6b553c425efc66761ea9c7a4b58"
@@ -4569,13 +4634,8 @@
   "test_check_thousands_split.py": {
    "path": "platform/ci/test_check_thousands_split.py",
    "reads": [
-    "calc.mjs",
-    "calc.test.mjs",
-    "demo",
     "platform",
     "platform/ci",
-    "test_check_thousands_split",
-    "ventures",
     "ventures/*"
    ],
    "sha256": "c905a65c73619889ccb6129b3fc8347c680a3132991b816e8f1019340e736256"
@@ -4590,46 +4650,20 @@
   "test_check_trailing_flag_value.py": {
    "path": "platform/ci/test_check_trailing_flag_value.py",
    "reads": [
-    "baseline.txt",
-    "check.mjs",
-    "check.test.mjs",
-    "cli.js",
-    "dep",
-    "node_modules",
-    "o",
     "platform",
     "platform/*",
     "research",
     "research/*",
-    "test_check_trailing_flag_value",
     "ventures",
-    "ventures/*",
-    "x"
+    "ventures/*"
    ],
    "sha256": "5a5f3f9eeb87b6ceb184031d9807f35f1860171a7bfea0d46fa010c02c33c7e2"
   },
   "test_check_uncollected_tests.py": {
    "path": "platform/ci/test_check_uncollected_tests.py",
    "reads": [
-    "<unknown>",
-    "bare",
-    "broken",
-    "cased",
-    "d_test.py",
-    "lib",
     "platform",
-    "platform/ci",
-    "pytested",
-    "suffix",
-    "test_a.py",
-    "test_b.py",
-    "test_bad.py",
-    "test_c.py",
-    "test_check_uncollected_tests",
-    "test_d.py",
-    "test_e.py",
-    "test_g.py",
-    "tests"
+    "platform/ci"
    ],
    "sha256": "b9dad037d065a87e4c147649f000b36511eae3daa1d9a132b7ec7c64d0dfaeb0"
   },
@@ -4637,36 +4671,33 @@
    "path": "platform/ci/test_check_unreachable_exit.py",
    "reads": [
     "platform",
-    "platform/ci",
-    "test_check_unreachable_exit"
+    "platform/ci"
    ],
-   "sha256": "9f0856d03bc0b411825c2f222d9613a42405d9446b118ecd8386e7dcc3ff748a"
+   "sha256": "255d60f2007535837a3d1704f2110157607aa39d15c28a728fb363d92dad583a"
   },
   "test_check_unrendered_placeholders.py": {
    "path": "platform/ci/test_check_unrendered_placeholders.py",
    "reads": [
-    "a",
-    "b",
-    "drip-keeper",
-    "index.html",
-    "node_modules",
     "platform",
     "platform/ci",
-    "test_check_unrendered_placeholders",
-    "ventures",
-    "x"
+    "ventures"
    ],
    "sha256": "1e4170ead9e964925dad83c84df4ccfde9ffe9056b88e1211235280bb2bbb9d7"
+  },
+  "test_check_year_floor.py": {
+   "path": "platform/ci/test_check_year_floor.py",
+   "reads": [
+    "platform",
+    "platform/ci",
+    "ventures/*"
+   ],
+   "sha256": "d3cfadd17da852cd51a9a7f185a958e14ef3568f6ce99f77209a1258df1fb106"
   },
   "test_check_zero_default.py": {
    "path": "platform/ci/test_check_zero_default.py",
    "reads": [
-    "a",
-    "calc.mjs",
-    "index.html",
     "platform",
     "platform/ci",
-    "test_check_zero_default",
     "ventures",
     "ventures/*"
    ],
@@ -4675,103 +4706,59 @@
   "test_checks_refuse_empty_root.py": {
    "path": "platform/ci/test_checks_refuse_empty_root.py",
    "reads": [
-    "*"
+    "platform",
+    "platform/ci",
+    "platform/pages"
    ],
    "sha256": "4614f2d875f84cca76f1caa3c39be77811a61fb228547ff035cf65af0d377ce2"
   },
   "test_codeql_gate.py": {
    "path": "platform/ci/test_codeql_gate.py",
    "reads": [
-    "*"
+    "platform",
+    "platform/ci"
    ],
-   "sha256": "f9ff6b84308d29b317ce11dbbe444d9098b39e8b0970046a6121b03642d13f40"
+   "sha256": "0e01a88eda1071bf6ead7572068cbf7224e68ce29a0471687fcd31fc67977c22"
   },
   "test_compliance_scan.py": {
    "path": "platform/ci/test_compliance_scan.py",
    "reads": [
-    "a",
-    "a.txt",
-    "b",
-    "b.txt",
-    "demo",
-    "docs",
-    "etsy-fee-calculator",
-    "example.md",
-    "index.html",
-    "index.test.html",
-    "infra",
-    "notes.md",
-    "ok.txt",
-    "package-lock.json",
-    "pages.mjs",
-    "pages.test.mjs",
-    "pic.png",
     "platform",
-    "platform/ci",
-    "probe",
-    "probe.mjs",
-    "ref",
-    "squared-footage-calculator",
-    "test_compliance_scan",
-    "test_keys.py",
-    "ventures",
-    "vs-housecall-pro.html",
-    "vs-jobber.html"
+    "platform/ci"
    ],
    "sha256": "cc25f68dcbbd6b6686fe431fabd7a433e7af3c4304a7b86177065583fff9aa66"
   },
   "test_concurrency_tax.py": {
    "path": "platform/ci/test_concurrency_tax.py",
    "reads": [
-    "*"
+    "platform",
+    "platform/ci"
    ],
    "sha256": "4a84cbf951049bbbb3d6fb1b1da09c8dfcace256e886b494342cc4e2448f8a04"
+  },
+  "test_constant_time_compare.py": {
+   "path": "platform/ci/test_constant_time_compare.py",
+   "reads": [
+    "platform",
+    "platform/*",
+    "ventures/*"
+   ],
+   "sha256": "1cb922c74f478d19a37cb4f39870015ffa27437eca086339f4ab5e4a11bf910d"
   },
   "test_creative_due.py": {
    "path": "platform/ci/test_creative_due.py",
    "reads": [
-    "001-x.md",
-    "2026-11-01-p.md",
-    "a.md",
-    "b.md",
-    "bad.md",
-    "c.md",
-    "d.md",
-    "docs",
-    "episodes",
-    "hearth-and-horizon",
     "platform",
     "platform/ci",
-    "platform/pages",
-    "podcast",
-    "saints-by-candlelight",
-    "stories",
-    "test_creative_due",
-    "ventures"
+    "platform/pages"
    ],
    "sha256": "3fd07f53420de7743fc847cd5a1d7b97ea49e36401e6734dfea62a844ba8343d"
   },
   "test_creative_next.py": {
    "path": "platform/ci/test_creative_next.py",
    "reads": [
-    "001-x.md",
-    "2026-10-20-p.md",
-    "2026-10-21-q.md",
-    "a.md",
-    "b.md",
-    "c.md",
-    "d.md",
-    "docs",
-    "episodes",
-    "hearth-and-horizon",
     "platform",
-    "platform/ci",
-    "podcast",
-    "posts",
-    "saints-by-candlelight",
-    "stories",
-    "test_creative_next",
-    "ventures"
+    "platform/ci"
    ],
    "sha256": "68d9ac153099b62dc993e6a38ca236aa54fbd2ded95eb586b6f8c43d9e18b088"
   },
@@ -4780,7 +4767,6 @@
    "reads": [
     "platform",
     "platform/ci",
-    "test_csv_line_numbers",
     "ventures",
     "ventures/*"
    ],
@@ -4791,7 +4777,6 @@
    "reads": [
     "platform",
     "platform/ci",
-    "test_csv_quoted_newlines",
     "ventures",
     "ventures/*"
    ],
@@ -4802,11 +4787,17 @@
    "reads": [
     "platform",
     "platform/ci",
-    "test_csv_thousands_split",
-    "ventures",
     "ventures/*"
    ],
    "sha256": "e477d1db94dadd3dbc49b51c9015e84f469f42ba50ed9022db41e5e35006ffff"
+  },
+  "test_deploy_health.py": {
+   "path": "platform/ci/test_deploy_health.py",
+   "reads": [
+    "platform",
+    "platform/ci"
+   ],
+   "sha256": "38ac9d96e657d52164e829b8a4b657dd54404b1f2cb85994311e88d6a9459f4e"
   },
   "test_doc_index.py": {
    "path": "platform/ci/test_doc_index.py",
@@ -4818,16 +4809,10 @@
   "test_doctrine_review.py": {
    "path": "platform/ci/test_doctrine_review.py",
    "reads": [
-    "001-ep.md",
     "docs",
     "docs/doctrine-review",
-    "hh",
-    "lamp.md",
     "platform",
-    "platform/ci",
-    "sbc",
-    "sf.md",
-    "test_doctrine_review"
+    "platform/ci"
    ],
    "sha256": "6cb4b9a4df3473a0277f1565167b79b3ce7dcbd2cd6145a67e250e1aeee70766"
   },
@@ -4837,7 +4822,6 @@
     ".github/workflows",
     "platform",
     "platform/ci",
-    "test_dogfood_workflows",
     "ventures",
     "ventures/actions-artifact-poisoning-check",
     "ventures/actions-cache-poisoning-check",
@@ -4854,105 +4838,42 @@
   "test_duplicate_descriptions.py": {
    "path": "platform/ci/test_duplicate_descriptions.py",
    "reads": [
-    "a",
-    "a0",
-    "a1",
-    "a10",
-    "a11",
-    "a12",
-    "a13",
-    "a14",
-    "a15",
-    "a16",
-    "a17",
-    "a18",
-    "a19",
-    "a2",
-    "a20",
-    "a21",
-    "a22",
-    "a23",
-    "a24",
-    "a25",
-    "a3",
-    "a4",
-    "a5",
-    "a6",
-    "a7",
-    "a8",
-    "a9",
-    "b",
-    "b0",
-    "b1",
-    "b10",
-    "b11",
-    "b12",
-    "b13",
-    "b14",
-    "b15",
-    "b16",
-    "b17",
-    "b18",
-    "b19",
-    "b2",
-    "b20",
-    "b21",
-    "b22",
-    "b23",
-    "b24",
-    "b25",
-    "b3",
-    "b4",
-    "b5",
-    "b6",
-    "b7",
-    "b8",
-    "b9",
-    "c",
-    "index.html",
     "platform",
     "platform/ci",
-    "test_duplicate_descriptions",
-    "ventures",
-    "vs-x.html"
+    "ventures"
    ],
    "sha256": "b81e55f01f71e8dcf5b8e2d018797ea318e7b60a258317cbd9dea325f384f76a"
+  },
+  "test_edition_drift.py": {
+   "path": "platform/ci/test_edition_drift.py",
+   "reads": [
+    "platform",
+    "platform/ci"
+   ],
+   "sha256": "af881d402f7fd909bd9d4caaf14315c11dc0be7d3ab25d611b8e7a15772944f0"
   },
   "test_egress_probe.py": {
    "path": "platform/ci/test_egress_probe.py",
    "reads": [
-    "platform/ci",
-    "test_egress_probe"
+    "platform/ci"
    ],
-   "sha256": "20ddaef41f1c532d7f88903001cfe93f187735c375d2ffbbe2a45ad3bf112eb5"
+   "sha256": "fff6e5dbc8b05285eed68b27967b6efa9e89417951a89372209e13a851b1a586"
   },
   "test_fetch_ref.py": {
    "path": "platform/ci/test_fetch_ref.py",
    "reads": [
-    "*"
+    "platform",
+    "platform/ci"
    ],
    "sha256": "aa9665edb0772287a3211c7b1352835f0a9b7726dd1257c420631fc54def1073"
   },
   "test_figureless_projects.py": {
    "path": "platform/ci/test_figureless_projects.py",
    "reads": [
-    "README.md",
-    "a",
-    "b",
-    "c",
-    "d",
-    "experiments",
-    "fig.png",
-    "fig.svg",
     "platform",
     "platform/ci",
-    "plot.PNG",
     "research",
-    "research/*",
-    "results.json",
-    "results.txt",
-    "test_figureless_projects",
-    "x"
+    "research/*"
    ],
    "sha256": "4560682d18129b28ddac7cc92fbce4aa68e1c46d2ece96b2cfcd3a909b66a3b8"
   },
@@ -4961,22 +4882,23 @@
    "reads": [
     "*"
    ],
-   "sha256": "92e3809f3ced04074cf2555580520777273119ffacedcff85e7e2863600d3d42"
+   "sha256": "35bca523013cf368b37dbae91b65511f8b4d2db975c6df9dc0a2dc3c4a80e7c0"
   },
   "test_gen_llms_txt.py": {
    "path": "platform/ci/test_gen_llms_txt.py",
    "reads": [
-    "faq.html",
-    "index.html",
     "platform",
     "platform/ci",
-    "site",
-    "test_gen_llms_txt",
-    "x",
-    "y",
-    "z"
+    "portfolio/monetization"
    ],
-   "sha256": "043f6f5d2f694c6ddfab52be0b1a6ae868990b03f4e21399fb139ac7146101b6"
+   "sha256": "f0ec4ab6cb5649647ac0f8b8370a7ca1e2b843aa8b985291ed3d522b81489265"
+  },
+  "test_ics_feeds.py": {
+   "path": "platform/ci/test_ics_feeds.py",
+   "reads": [
+    "*"
+   ],
+   "sha256": "1b3a90d191b2440ce0c04c34d76249adf844c5c96d9ebc9ce43d55314f3d7a4c"
   },
   "test_indexnow_state.py": {
    "path": "platform/ci/test_indexnow_state.py",
@@ -4988,56 +4910,39 @@
   "test_inherited_keys.py": {
    "path": "platform/ci/test_inherited_keys.py",
    "reads": [
-    ".next",
-    ".vercel",
-    "1.js",
-    "app.js",
-    "build",
-    "calc.mjs",
-    "calc.test.mjs",
-    "chunks",
-    "dist",
-    "eval",
-    "index.js",
-    "node_modules",
-    "out",
     "platform",
     "platform/ci",
-    "run.mjs",
-    "server",
-    "src",
-    "test_inherited_keys",
-    "v",
-    "ventures/*",
-    "x",
-    "x.mjs",
-    "y.js",
-    "z.js"
+    "ventures/*"
    ],
-   "sha256": "52e9b517e7f49845d9eecf7eab4d360838ef343e4b56975fd7b11e437db96ce0"
+   "sha256": "b72a9424149961e1b585fa4bfa976388fb5309e52a754bd2e5794a84f11694ae"
+  },
+  "test_land_pr.py": {
+   "path": "platform/ci/test_land_pr.py",
+   "reads": [
+    "platform/ci"
+   ],
+   "sha256": "6e05521498ddb0fa6d384018b9e9f15be883be129d7e3f5d569e5d29c4dd1964"
   },
   "test_main_health.py": {
    "path": "platform/ci/test_main_health.py",
    "reads": [
     "*"
    ],
-   "sha256": "f0bf72d947256fd1c5973344554715d5bce2ec0b0785bfaa8fec5bb587986683"
+   "sha256": "9b4fac04121203afd94f60f2ca8c3e21d386fd21c5ee144baf756556b6b83067"
+  },
+  "test_migration_regen.py": {
+   "path": "platform/ci/test_migration_regen.py",
+   "reads": [
+    "platform",
+    "platform/ci"
+   ],
+   "sha256": "2879c3753c3dffae798b5974a70193b4bc9e820f524904891974f988fbfc4ef9"
   },
   "test_missing_llms_txt.py": {
    "path": "platform/ci/test_missing_llms_txt.py",
    "reads": [
-    "NOT-A-VENTURE",
-    "a",
-    "b",
-    "c",
-    "f.yaml",
-    "flagships.yaml",
-    "llms.txt",
     "platform",
     "platform/ci",
-    "portfolio",
-    "test_missing_llms_txt",
-    "tool",
     "ventures"
    ],
    "sha256": "83bbe37c0f008f344d8bd12a94293ba08b8c431c91450f3f62d4bb50b187d937"
@@ -5049,12 +4954,19 @@
    ],
    "sha256": "1323cfd0688e553b57477fca387cdb8398303a1cbe36b47d64ffc1d577f7d73e"
   },
+  "test_no_cp1252_byte_reads.py": {
+   "path": "platform/ci/test_no_cp1252_byte_reads.py",
+   "reads": [
+    "*"
+   ],
+   "sha256": "b5be68e8e7b45caf0e8787083526236df2a9c87223bd31d149355e99debcde9e"
+  },
   "test_no_dead_pages_base.py": {
    "path": "platform/ci/test_no_dead_pages_base.py",
    "reads": [
     "*"
    ],
-   "sha256": "39c17c7b7bc59847a25fba7d8a4879cace0f13fb8db1ec7034ff6eaf52e0a5e7"
+   "sha256": "0354dbb79eb9511046f8b72e6c47e0d96c14809cce2ba074fe4ec5415c957ba4"
   },
   "test_orphan_prs.py": {
    "path": "platform/ci/test_orphan_prs.py",
@@ -5062,6 +4974,13 @@
     "*"
    ],
    "sha256": "86606de3ff8fa07f1188d0f8a37e2c2d28ded225aedda1cba8c61fb8db81636e"
+  },
+  "test_outbound_links.py": {
+   "path": "platform/ci/test_outbound_links.py",
+   "reads": [
+    "platform/ci"
+   ],
+   "sha256": "fba3f526a1fdc5be7a8c1d4191c2d2b66c8ce5667300a9a68a9e359b17ce9bc8"
   },
   "test_owner_held_prs.py": {
    "path": "platform/ci/test_owner_held_prs.py",
@@ -5074,12 +4993,8 @@
    "path": "platform/ci/test_pin_actions.py",
    "reads": [
     ".github/workflows",
-    "a.yml",
-    "b.yaml",
-    "c.yml",
     "platform",
-    "platform/ci",
-    "test_pin_actions"
+    "platform/ci"
    ],
    "sha256": "0c2f066263fa12207c8a1571c75ccc5a9ffc944d5ee899951cff6616f049b7a2"
   },
@@ -5100,37 +5015,9 @@
   "test_post_rate.py": {
    "path": "platform/ci/test_post_rate.py",
    "reads": [
-    "2026-10-01-x.md",
-    "2026-10-02-x.md",
-    "2026-10-03-x.md",
-    "2026-10-04-x.md",
-    "2026-10-05-x.md",
-    "2026-10-06-x.md",
-    "2026-10-07-x.md",
-    "2026-10-08-x.md",
-    "2026-10-09-x.md",
-    "2026-10-10-x.md",
-    "2026-10-11-x.md",
-    "2026-10-12-x.md",
-    "2026-10-13-x.md",
-    "2026-10-14-x.md",
-    "2026-10-15-x.md",
-    "2026-10-16-x.md",
-    "2026-10-17-x.md",
-    "2026-10-18-x.md",
-    "2026-10-19-x.md",
-    "2026-10-20-x.md",
-    "2026-10-24-x.md",
-    "2026-10-24-y.md",
-    "2026-10-25-z.md",
     "CLAUDE.md",
-    "README.md",
-    "agent-posts",
-    "docs",
     "platform",
-    "platform/ci",
-    "posts",
-    "test_post_rate"
+    "platform/ci"
    ],
    "sha256": "6c78ab195cf5b6919b94c8d419dcecb35f44ec04390a1445d0b649bc7939fe83"
   },
@@ -5153,8 +5040,6 @@
    "reads": [
     "platform",
     "platform/ci",
-    "test_proto_key_lookup",
-    "ventures",
     "ventures/*"
    ],
    "sha256": "bb4f2ab554fa3b74fb8b593dac5bf7d0dab1a8d712c3c3a9b252e9873a0138ac"
@@ -5162,32 +5047,35 @@
   "test_pyenv.py": {
    "path": "platform/ci/test_pyenv.py",
    "reads": [
-    "*"
+    "platform",
+    "platform/ci"
    ],
-   "sha256": "37ae2bb028e0e94b81da710ce02861c92bdbc4ca0a7cf3f163de7c927300f210"
+   "sha256": "d39dfe8d1f948fe982561ac2056e600443d649f74370d23b765a5b7115fae5db"
   },
   "test_quality_audit.py": {
    "path": "platform/ci/test_quality_audit.py",
    "reads": [
     "*"
    ],
-   "sha256": "a4dbb1a7cf45ef8e653f4a13054521f361dd1c1223e286a14c074fd9037a61d8"
+   "sha256": "e2b2416e09a3fdd07ed2c04389e5bc0b41d1ac259560fef49ee7f956524b3e7d"
   },
   "test_quality_claim.py": {
    "path": "platform/ci/test_quality_claim.py",
    "reads": [
-    "*"
+    "platform",
+    "platform/ci",
+    "ventures/aaa",
+    "ventures/bbb",
+    "ventures/ccc"
    ],
-   "sha256": "6bba0b066775f974cc3fcdc50381a970284baeb8ca4c50816568cb11ba1ebc3f"
+   "sha256": "f2d19ed8a71a7a5008263d93332c2a25e3248a1f5ece2705d34e13ffcb54cda8"
   },
   "test_quality_mark_fixed.py": {
    "path": "platform/ci/test_quality_mark_fixed.py",
    "reads": [
-    "2026-11-07-x.json",
     "platform",
     "platform/ci",
-    "portfolio/quality",
-    "test_quality_mark_fixed"
+    "portfolio/quality"
    ],
    "sha256": "e471f7dde1a464938c22b485584b2ac8c2d5d7da26fb79ca13eba8ce71e5a216"
   },
@@ -5198,2056 +5086,58 @@
     "platform",
     "platform/*",
     "portfolio/flagships.yaml",
+    "portfolio/monetization",
     "portfolio/quality",
     "research",
     "research/*",
-    "test_quality_metrics",
+    "tmp1i2a12ik",
+    "tmp1i2a12ik/*",
     "ventures",
     "ventures/*"
    ],
-   "sha256": "4d6dfa326052634b6b53a364015b39ed38e76a4ab2cb53dbaf58c13fe0cf3a1b"
+   "sha256": "219ddd7260f027d8f66f4599c31d3d2b1b9f03202a18aa113ab2c14bd4e1d647"
   },
   "test_quality_mutate.py": {
    "path": "platform/ci/test_quality_mutate.py",
    "reads": [
-    "README.md",
-    "__pycache__",
-    "a",
-    "b",
-    "calc.py",
-    "calc_cases.py",
-    "helper.py",
-    "node_modules",
-    "pkg",
     "platform",
-    "platform/b",
-    "platform/ci",
-    "repo",
-    "shadow",
-    "test_calc.py",
-    "test_quality_mutate",
-    "ventures"
+    "platform/ci"
    ],
-   "sha256": "b1b130c1f021c8053646c430446fe87ac9b0f232df6aefcad71dcf04887a3185"
+   "sha256": "253dcd80b4b5c6e0a975a6070cdd269999ba8cfbf1bc232399478e76e7a2beac"
   },
   "test_recent_runs.py": {
    "path": "platform/ci/test_recent_runs.py",
    "reads": [
-    "0.json",
-    "1.json",
-    "2.json",
-    "2026-11-12-a.md",
-    "3.json",
-    "4.json",
-    "a.json",
-    "b.json",
-    "bad.json",
-    "broken.json",
-    "c.json",
-    "d.json",
-    "docs",
-    "docs/posts",
     "platform",
     "platform/ci",
-    "posts",
-    "prompts/runs",
-    "runs",
-    "test_recent_runs"
+    "prompts/runs"
    ],
    "sha256": "b44b10a645e8f9e7b0bc8870a1b9baeabe471f57c480bd48b4b79d898119afe1"
   },
   "test_repo_files.py": {
    "path": "platform/ci/test_repo_files.py",
    "reads": [
-    "*"
+    "platform",
+    "platform/ci"
    ],
    "sha256": "6e78144c67999183a805725689512bdf1e960a966be69a8013531788e5f09500"
   },
   "test_research_archive.py": {
    "path": "platform/ci/test_research_archive.py",
    "reads": [
-    "*"
+    "platform/ci"
    ],
    "sha256": "f0bcf5a75a7adef0b26588075f3818b4e0cfed6616156f2a47fd2e6fe5310420"
   },
   "test_research_homepage_publish.py": {
    "path": "platform/ci/test_research_homepage_publish.py",
    "reads": [
-    ".hidden",
-    "Inter.woff2",
-    "JetBrainsMono.woff2",
-    "Newsreader.woff2",
-    "README.md",
-    "__pycache__",
-    "_shared",
-    "a",
-    "ablation.svg",
-    "abs_delta.svg",
-    "abstention-scoring",
-    "accel",
-    "accel-cascade",
-    "accel-codesign",
-    "accel-dataflow",
-    "accel-dataflowbuf",
-    "accel-fetchprice",
-    "accel-fpga",
-    "accel-frontend",
-    "accel-frontendbfp",
-    "accel-gatedlanes",
-    "accel-gatedmux",
-    "accel-gatedprice",
-    "accel-gatedrtl",
-    "accel-horowitzcheck",
-    "accel-ihpprice",
-    "accel-kws",
-    "accel-kwssparse",
-    "accel-lut",
-    "accel-lutft",
-    "accel-lutrtl",
-    "accel-lutsize",
-    "accel-lutwide",
-    "accel-nsga",
-    "accel-nsgatune",
-    "accel-pdkperiod",
-    "accel-pdkprice",
-    "accel-plane",
-    "accel-planebatch",
-    "accel-planefpga",
-    "accel-planemux",
-    "accel-policy",
-    "accel-sparse",
-    "accel-surrogate",
-    "accel-surrogate2d",
-    "accel-surrogatelock",
-    "accel-surrogateloop",
-    "accel-sysmodel",
-    "accel-ttbig",
-    "accel-ttfit",
-    "accel-ttretrain",
-    "accel-ttsizes",
-    "accel.svg",
-    "accuracy.png",
-    "accuracy.svg",
-    "accuracy_by_method.svg",
-    "accuracy_by_split.svg",
-    "accuracy_vs_cells.svg",
-    "aclin_rounds.svg",
-    "acs_divorce_baselines.json",
-    "acs_occupation_divorce.json",
-    "acs_one_year_divorce.json",
-    "adapt_area_ridge.svg",
-    "adapt_linear.svg",
-    "add16.svg",
-    "add16_product.svg",
-    "admitted_load.svg",
-    "aerolog-scaling",
-    "agent-defects",
-    "agreement.svg",
-    "agreement_vs_mu.svg",
-    "air_drag.svg",
-    "alias-twin",
-    "aliasing-twin",
-    "align_vs_frames.svg",
-    "all_cover_k6.svg",
-    "alpha",
-    "alpha_share.svg",
-    "amax_vs_light.svg",
-    "ambient",
-    "ambient-android",
-    "ambient-asrnoise",
-    "ambient-auditbudget",
-    "ambient-bandit",
-    "ambient-capcv",
-    "ambient-cluster",
-    "ambient-confest",
-    "ambient-crossfit",
-    "ambient-dr",
-    "ambient-drablate",
-    "ambient-drclip",
-    "ambient-driftwindow",
-    "ambient-drrepeat",
-    "ambient-drvalid",
-    "ambient-dsaudit",
-    "ambient-dscorr",
-    "ambient-dshard",
-    "ambient-exploreonly",
-    "ambient-falsewake",
-    "ambient-fullinfo",
-    "ambient-gatefw",
-    "ambient-gatem4",
-    "ambient-gateroc",
-    "ambient-gatesimd",
-    "ambient-glance",
-    "ambient-goldaudit",
-    "ambient-hlrt",
-    "ambient-hlrtlevel",
-    "ambient-hlrtmis",
-    "ambient-interject",
-    "ambient-ips",
-    "ambient-labelmatch",
-    "ambient-memory",
-    "ambient-misread",
-    "ambient-multistart",
-    "ambient-noisyaudit",
-    "ambient-pipeline",
-    "ambient-preroll",
-    "ambient-rechime",
-    "ambient-semend",
-    "ambient-speculate",
-    "ambient-startcount",
-    "ambient-third",
-    "ambient-urgency",
-    "ambient-wakeburst",
-    "ambient-wearable",
-    "angle.svg",
-    "annual_degrees.png",
-    "anytime-liquidity",
-    "app",
-    "app.js",
-    "appeal-panels",
-    "area_by_width.svg",
-    "area_needed.svg",
-    "area_time.svg",
-    "areal_density.svg",
-    "arm-size.svg",
-    "arms.svg",
-    "asn_vs_rate.svg",
-    "auc_vs_labels.svg",
-    "audit-allocation",
-    "audit-dynamics",
-    "audit-staffing",
-    "audit-weighted-scoring",
-    "audit.png",
-    "audit_delay.svg",
-    "audit_power.svg",
-    "auditbudget.svg",
-    "auroc_vs_regret.svg",
-    "auroc_vs_regret_fine.svg",
-    "autocorr-twin",
-    "avoid.svg",
-    "avoidance_trap.svg",
-    "avoidance_vs_q.svg",
-    "b",
-    "ba_vs_position_error.svg",
-    "backlash-twin",
-    "balance_price.svg",
-    "balanced-routing",
-    "band_cost.svg",
-    "bangbang_vs_resale.svg",
-    "bare",
-    "barimpratio_bound_vs_mujoco.svg",
-    "base",
-    "baseline.svg",
-    "baselines.js",
-    "batch.js",
-    "battery.svg",
-    "bayes_vs_rules.svg",
-    "beam-twin",
-    "benford-repo",
-    "best_cells_depth.svg",
-    "best_design.svg",
-    "best_designs_600_scenes.svg",
-    "best_so_far.svg",
-    "beta",
-    "beyond_scatterer.svg",
-    "bfp.png",
-    "bias.svg",
-    "bias_safe.svg",
-    "bias_vs_h.svg",
-    "bias_vs_n.svg",
-    "biasloss.svg",
-    "blind_vs_spacing.svg",
-    "block_instructions.png",
-    "block_size.svg",
-    "block_tradeoff.png",
-    "blocked_push.svg",
-    "blur-twin",
-    "bom.svg",
-    "bond_vs_rounds.svg",
-    "bound.png",
-    "bound.svg",
-    "bound_vs_mujoco.svg",
-    "bracket.png",
-    "breakage.svg",
-    "breakeven.svg",
-    "breakeven_geometry.svg",
-    "breakeven_vs_error.svg",
-    "breakeven_vs_hidden.svg",
-    "breakeven_vs_rate.svg",
-    "bridging_backfire.svg",
-    "brier_vs_cell.svg",
-    "bss_report.svg",
-    "budget-twin",
-    "budget.svg",
-    "budget_curve.svg",
-    "buffer.png",
-    "build-data",
-    "buildbot",
-    "buildbot-carry",
-    "buildbot-carrycop",
-    "buildbot-carryphase",
-    "buildbot-carryramp",
-    "buildbot-cohold",
-    "buildbot-cost",
-    "buildbot-custom",
-    "buildbot-fasten",
-    "buildbot-flatsheet",
-    "buildbot-grounded",
-    "buildbot-holdheat",
-    "buildbot-holdpose",
-    "buildbot-mjsheet",
-    "buildbot-mobilebase",
-    "buildbot-nailpay",
-    "buildbot-nailseq",
-    "buildbot-payload",
-    "buildbot-recoil",
-    "buildbot-screwline",
-    "buildbot-sheathing",
-    "buildbot-shift",
-    "buildbot-skillpack",
-    "buildbot-skills",
-    "buildbot-stance",
-    "buildbot-studfind",
-    "buildbot-taskbook",
-    "buildbot-torquewall",
-    "burn.svg",
-    "burst_vs_large.svg",
-    "bushing-life.svg",
-    "bystanders.svg",
-    "bytemp.svg",
-    "c",
-    "c2st_vs_error.svg",
-    "c2st_vs_mismatch.svg",
-    "calibration-hedging",
-    "canada_gss_first_marriage.json",
-    "cant.png",
-    "capture",
-    "capture-aliaswin",
-    "capture-audiosync",
-    "capture-bystander",
-    "capture-crop",
-    "capture-detectors",
-    "capture-edit",
-    "capture-follow",
-    "capture-followplan",
-    "capture-followtrack",
-    "capture-hybrid",
-    "capture-kit",
-    "capture-kitstore",
-    "capture-learngate",
-    "capture-novelview",
-    "capture-realaudio",
-    "capture-realedit",
-    "capture-realkit",
-    "capture-residgate",
-    "capture-reverbsync",
-    "capture-rig",
-    "capture-sentinel",
-    "capture-softgate",
-    "capture-stereodepth",
-    "capture-storage",
-    "capture-sync",
-    "capture-syncbudget",
-    "capture-syncedit",
-    "capture-syncfilter",
-    "capture-syncfine",
-    "capture-syncgate",
-    "capture-syncslope",
-    "capture-trackprior",
-    "capture-trigger",
-    "capture-wake",
-    "capture-whichwrong",
-    "capture.svg",
-    "cara_report.svg",
-    "carry_time.svg",
-    "catchup.svg",
-    "categorical-scores",
-    "catholic-demography",
-    "ceiling_gain.svg",
-    "ceilings.svg",
-    "cell-fidelity",
-    "cells_by_bank.svg",
-    "cells_by_digits.svg",
-    "cells_cycles.svg",
-    "cells_vs_width.svg",
-    "certainty_equivalent_loss.svg",
-    "cfar-family-twin",
-    "cfmm-markets",
-    "challenge-window",
-    "chart.svg",
-    "cheapaware_hv.svg",
-    "check.png",
-    "checks-vs-kappa.svg",
-    "chime_mask.svg",
-    "chip",
-    "chip-abc-order",
-    "chip-abc-orderblocks",
-    "chip-abc-orderpass",
-    "chip-abc-sweep",
-    "chip-accel",
-    "chip-constmul",
-    "chip-cse-style",
-    "chip-cutheadroom",
-    "chip-digits",
-    "chip-digits-pot",
-    "chip-digits-qat",
-    "chip-exact4",
-    "chip-logic-script",
-    "chip-mac-lanes",
-    "chip-macp32cells",
-    "chip-mcm",
-    "chip-p32netlist",
-    "chip-p32passes",
-    "chip-pnr",
-    "chip-ppa-logic",
-    "chip-ppa-loop",
-    "chip-ppa-mac",
-    "chip-ppa-script",
-    "chip-ppa-sky130mac",
-    "chip-repair-baseline",
-    "chip-rtl-loop",
-    "chip-rtl-probe",
-    "chip-scaling",
-    "chip-scriptsearch",
-    "chip-sharesign",
-    "chip-systolic",
-    "chip-systolic-abcrobust",
-    "chip-systolic-batch",
-    "chip-systolic-edge",
-    "chip-systolic-fanin",
-    "chip-systolic-hidden",
-    "chip-systolic-hidewide",
-    "chip-systolic-p32",
-    "chip-systolic-small",
-    "chip-toolchain",
-    "chirp-twin",
-    "christian-belief-models",
-    "chrome",
-    "chrome.json",
-    "churn-checkpointing",
-    "ci_width_vs_accuracy.svg",
-    "circuit.svg",
-    "civ",
-    "civ-levers",
-    "civ-patterns",
-    "civ-seeding",
-    "claim.svg",
-    "claim_vs_real.svg",
-    "claimed_vs_real.svg",
-    "cliff.svg",
-    "clone_gap.svg",
-    "closedloop-twin",
-    "closure.svg",
-    "closure_by_shop.svg",
-    "closure_by_week.svg",
-    "closure_recall.svg",
-    "cloth.svg",
-    "clz16.svg",
-    "clz16_scripts.svg",
-    "codesign",
-    "codesign-aero",
-    "codesign-aero-cant",
-    "codesign-aero-cant-bound",
-    "codesign-aero-cant-kappa",
-    "codesign-aero-cant-poshold",
-    "codesign-aero-cant-propdata",
-    "codesign-aero-cant-twr",
-    "codesign-aero-cant-twrceil",
-    "codesign-aero-coupled",
-    "codesign-aero-joint",
-    "codesign-aero-mlp",
-    "codesign-aero-robust",
-    "codesign-aero-seeds",
-    "codesign-aero-skip",
-    "codesign-agri",
-    "codesign-agri-pulloff",
-    "codesign-agri-sweep",
-    "codesign-cant",
-    "codesign-ceiling",
-    "codesign-diagnose",
-    "codesign-forcefresh",
-    "codesign-gripper",
-    "codesign-headroom",
-    "codesign-logistics",
-    "codesign-power",
-    "codesign-sar",
-    "codesign-seeds",
-    "codesign-transfer",
-    "coefficient_estimates.svg",
-    "collision-elicitation",
-    "committee-sampling",
-    "compare-ui.js",
-    "compass-twin",
-    "compensation.svg",
-    "complete_vs_slots.svg",
-    "completeness_vs_views.svg",
-    "compressed-outer",
-    "compressed-sync",
-    "compute-procurement",
-    "compute-shirking",
-    "cones.svg",
-    "conformal-tolerance",
-    "contact.svg",
-    "contacts.svg",
-    "contest-precision",
-    "context_per_request.svg",
-    "contributions",
-    "control-twin",
-    "conv.svg",
-    "converge.png",
-    "convergence.svg",
-    "cooling_need_vs_shgc.svg",
-    "cop.svg",
-    "core.cpython-311.py",
-    "core.py",
-    "correlated.svg",
-    "correlation.svg",
-    "correlation_rate.svg",
-    "corridor-twin",
-    "cost.svg",
-    "cost_by_day.svg",
-    "cost_by_frost.svg",
-    "cost_closure.svg",
-    "cost_grid.svg",
-    "cost_per_good.svg",
-    "cost_per_merged.svg",
-    "cost_vs_calls.svg",
-    "cost_vs_delay.svg",
-    "cost_vs_m.svg",
-    "cost_vs_rho.svg",
-    "cost_vs_signal.svg",
-    "cost_vs_stake.svg",
-    "cost_vs_tests.svg",
-    "costperdeg.svg",
-    "couple.js",
-    "coupled.png",
-    "coupling-twin",
-    "cover_by_day.svg",
-    "coverage.svg",
-    "coverage_by_interval.svg",
-    "coverage_by_negatives.svg",
-    "coverage_vs_minfail.svg",
-    "critical_bandwidth.svg",
-    "critical_by_objection.svg",
-    "crn-twin",
-    "crop.svg",
-    "cross.svg",
-    "crowd_cost.svg",
-    "crowd_speed.svg",
-    "crowd_tipping.svg",
-    "crps-drift-scoring",
-    "csel4_order.svg",
-    "curvature.svg",
-    "curvature_ratio.svg",
-    "curves.png",
-    "cv_sweep.png",
-    "cwru-split-audit",
-    "damping_bias.svg",
-    "dashboard.js",
-    "data",
-    "data-valuation-replication",
-    "dataflow.png",
-    "dating-length.js",
-    "dating.js",
-    "dating_length.json",
-    "deadband-noise-twin",
-    "deadband-twin",
-    "deadline.svg",
-    "deadtime-twin",
-    "decentralized-verification-markets",
-    "decision-markets",
-    "decision-regret-transfer",
-    "decision-scoring",
-    "decision_evidence.json",
-    "dedicated_share.svg",
-    "deep",
-    "delay.svg",
-    "delay_vs_alpha.svg",
-    "delay_vs_dither.svg",
-    "delay_vs_p.svg",
-    "delayed-outer",
-    "delayed-routing",
-    "demo-twin",
-    "departure.svg",
-    "depth.svg",
-    "describing_function.svg",
-    "design_drift.svg",
-    "designs.png",
-    "designs.svg",
-    "detect_n.svg",
-    "detect_vs_range.svg",
-    "detection",
-    "detection.svg",
-    "diameter.svg",
-    "diameter_vs_accel.svg",
-    "dilution_cv.svg",
-    "disagreement_vs_n.svg",
-    "discouragement.svg",
-    "dispute-arity",
-    "doppler-twin",
-    "doubling_vs_budget.svg",
-    "dr_fits.svg",
-    "drag-twin",
-    "drape.svg",
-    "drclip_fits.svg",
-    "drift_vs_width.svg",
-    "dropout-twin",
-    "droprate_vs_force.svg",
-    "dsaudit.png",
-    "dscorr.png",
-    "dshard.png",
-    "ece.svg",
-    "eda",
-    "eda-adapt",
-    "eda-adaptci",
-    "eda-adaptdesign",
-    "eda-adaptfixed",
-    "eda-adaptpick",
-    "eda-adaptplaced",
-    "eda-biasdraw",
-    "eda-cheapaware",
-    "eda-checkorder",
-    "eda-clocksweep",
-    "eda-conefeat",
-    "eda-conehash",
-    "eda-deepdraw",
-    "eda-delayproxy",
-    "eda-detectprob",
-    "eda-earlystop",
-    "eda-equivinterval",
-    "eda-equivpredict",
-    "eda-equivxfer",
-    "eda-fidelity",
-    "eda-flowtune",
-    "eda-goldenfree",
-    "eda-gridorder",
-    "eda-gridxfer",
-    "eda-harness",
-    "eda-latencyhalve",
-    "eda-noisy",
-    "eda-postplace",
-    "eda-proposers",
-    "eda-rankpayoff",
-    "eda-refpoint",
-    "eda-rungview",
-    "eda-screen",
-    "eda-screenplaced",
-    "eda-screenxfer",
-    "eda-sky130rung",
-    "eda-smtbmc",
-    "eda-surrogate",
-    "eda-systolicclock",
-    "eda-verify",
-    "edge.png",
-    "edge.svg",
-    "efficiency.svg",
-    "effort",
-    "effort-contracts",
-    "effort-elicitation",
-    "effort.svg",
-    "effort_vs_alpha.svg",
-    "eiv-twin",
-    "empty",
-    "endurance_ratio.svg",
-    "energy",
-    "energy-cell",
-    "energy-cell-dfn",
-    "energy-density",
-    "energy-home",
-    "energy-lcos",
-    "energy-lcos-mc",
-    "energy-lcos-realised",
-    "energy-lcos-sourced",
-    "energy-mix",
-    "energy-mix-sourced",
-    "energy-mix-years",
-    "energy-practical",
-    "energy-price-residual",
-    "energy-store-cop",
-    "energy-store-flip",
-    "energy-store-hx",
-    "energy-store-modelprice",
-    "energy-thermal",
-    "energy-thermal-cost",
-    "energy-thermal-hourly",
-    "energy-thermal-real",
-    "energy-tou",
-    "energy-tou-lp",
-    "energy-tou-lp-forecast",
-    "energy-tou-lp-replan",
-    "energy-tou-lp-tmy",
-    "energy-volumetric",
-    "energy.png",
-    "energy.svg",
-    "energy_ratio_vs_wind.svg",
-    "enforcers_by_objection.svg",
-    "enforcers_needed.svg",
-    "engine.js",
-    "entrant_regret.svg",
-    "entry_subsidy.svg",
-    "err_by_route.svg",
-    "err_vs_B.svg",
-    "err_vs_depth.svg",
-    "err_vs_offset.svg",
-    "err_vs_yaw.svg",
-    "errgain.svg",
-    "error-feedback-sync",
-    "error.png",
-    "error_categories.svg",
-    "error_vs_cap.svg",
-    "error_vs_focal_error.svg",
-    "error_vs_mismatch.svg",
-    "error_vs_n.svg",
-    "error_vs_offset.svg",
-    "error_vs_p0.svg",
-    "error_vs_rate.svg",
-    "error_vs_ratio.svg",
-    "error_vs_skew.svg",
-    "error_vs_span.svg",
-    "errors.png",
-    "errors_by_day.svg",
-    "es_excess.svg",
-    "es_penalty.svg",
-    "escalation-bonds",
-    "ess_tail.svg",
-    "ess_vs_lag.svg",
-    "evap_by_state.svg",
-    "excess_vs_drift.svg",
-    "excess_vs_lambda.svg",
-    "expert-pooling",
-    "explanation-twin",
-    "explore_only.svg",
-    "extinction.svg",
-    "extinction_time.svg",
-    "fail_vs_forecast_error.svg",
-    "failure.svg",
-    "failure_classes.svg",
-    "failure_vs_attempts.svg",
-    "failure_vs_drr.png",
-    "failure_vs_kappa.svg",
-    "fair_pt1969.json",
-    "fair_redbook1974.json",
-    "false_alarm.svg",
-    "false_cert.svg",
-    "false_rejection.svg",
-    "false_trip.svg",
-    "falsecert_vs_optimism.svg",
-    "fano_vs_drift.svg",
-    "fano_vs_window.svg",
-    "feasible_vs_h.svg",
-    "fee_vs_loss.svg",
-    "fetchprice.png",
-    "fiat-shamir-grinding",
-    "fidelity.png",
-    "fig_degradation.png",
-    "figure.png",
-    "figure.svg",
-    "figure_fir.svg",
-    "fill_by_date.svg",
-    "filter-twin",
-    "final_designs_24_runs.svg",
-    "final_share_by_robot_share.svg",
-    "finetune-twin",
-    "fit.js",
-    "fixed_linear.svg",
-    "flagged_works.png",
-    "fleet-vs-life.svg",
-    "flex-twin",
-    "flexdamage_a.svg",
-    "flip_by_crowd.svg",
-    "flips.svg",
-    "floor-plan.svg",
-    "floor.svg",
-    "floor_spans.svg",
-    "floor_vs_h.svg",
-    "floor_vs_workers.svg",
-    "flyingpixel-twin",
-    "fob_by_wage.svg",
-    "focal-laziness",
-    "focal_spread.svg",
-    "fog-twin",
-    "fog_range.svg",
-    "fonts",
-    "footprint-twin",
-    "force.png",
-    "force_sweeps.svg",
-    "forecast-duel",
-    "forecast.svg",
-    "forgetting-audit",
-    "forgetting-law",
-    "forgetting.svg",
-    "fpga.png",
-    "framed.svg",
-    "free-buckreal",
-    "free-c2stexact",
-    "free-c2stperm",
-    "free-c2stpower",
-    "free-citeaudit",
-    "free-delaymargin",
-    "free-excitation",
-    "free-f32bounce",
-    "free-f32shadow",
-    "free-frictionnull",
-    "free-integperiod",
-    "free-intervalcov",
-    "free-jittertwin",
-    "free-keplerdrift",
-    "free-kfmismatch",
-    "free-lorenzhorizon",
-    "free-missedpd",
-    "free-modelcost",
-    "free-pendmiss",
-    "free-pgsstack",
-    "free-qmcdr",
-    "free-rdseeds",
-    "free-retunegain",
-    "free-robustcombo",
-    "free-robustpaired",
-    "free-robusttails",
-    "free-secretarymargin",
-    "free-secretarynoise",
-    "free-sprtbias",
-    "free-sprtcap",
-    "free-sprtcert",
-    "free-sprtcut",
-    "free-sprtminimax",
-    "free-sprtopt",
-    "free-tankci",
-    "free-tankfit",
-    "free-tanktwin",
-    "freivalds-float",
-    "frequency.svg",
-    "friction-twin",
-    "front.png",
-    "front.svg",
-    "front_found.svg",
-    "frontier.png",
-    "frontier.svg",
-    "frontrun_size.svg",
-    "frozen.svg",
-    "fusion-twin",
-    "gain.svg",
-    "gain_by_view.png",
-    "gain_margin.svg",
-    "gain_vs_noise.png",
-    "gain_vs_printers.svg",
-    "gain_vs_resolution.svg",
-    "gain_vs_rho.svg",
-    "games",
-    "gap.svg",
-    "gap_by_coder.svg",
-    "gap_by_cost.svg",
-    "gap_by_window.png",
-    "gap_ci.png",
-    "gap_design.svg",
-    "gap_estimates.svg",
-    "gap_spread.svg",
-    "garment",
-    "garment-assist",
-    "garment-assistloc",
-    "garment-assistpower",
-    "garment-bowdenbend",
-    "garment-comfortcost",
-    "garment-contactres",
-    "garment-costperwear",
-    "garment-cutplan",
-    "garment-flexdamage",
-    "garment-learning",
-    "garment-markercost",
-    "garment-nestcost",
-    "garment-nesting",
-    "garment-optics",
-    "garment-pattern-fit",
-    "garment-protective",
-    "garment-sizeset",
-    "garment-sizestretch",
-    "garment-smart",
-    "garment-stackcvar",
-    "garment-stacklayers",
-    "garment-stackopt",
-    "garment-stackpareto",
-    "garment-stackrobust",
-    "garment-teardown",
-    "garment-thermal",
-    "garment-thincolor",
-    "garment-twonodealign",
-    "garment-twonodecheck",
-    "garment-twonodegate",
-    "garment-twonodeheld",
-    "garment-twonodelag",
-    "garment-twonodemet",
-    "garment-twonodeopt",
-    "garment-twonodeoptics",
-    "garment-twonodepen",
-    "garment-twonodeperson",
-    "garment-twonodeprop",
-    "garment-twonodesteady",
-    "garment-twonodestep",
-    "garment-twonodeswitch",
-    "garment-twonodewide",
-    "garment-wearmix",
-    "garment-wearpair",
-    "garment-wearwrong",
-    "gate-twin",
-    "gate.svg",
-    "gate_coverage.svg",
-    "gate_tradeoff.png",
-    "gatedlanes.png",
-    "gatedmux.png",
-    "gatedprice.png",
-    "gatedrtl.png",
-    "gatevalue.svg",
-    "ghost_band.svg",
-    "ghost_free_range.svg",
-    "ghost_vs_frames.svg",
-    "glint-twin",
-    "gnss-twin",
-    "go_vs_k.svg",
-    "gold.png",
-    "gold_budget.svg",
-    "gold_rate_effort.svg",
-    "gossip-consensus",
-    "grasp-twin",
-    "gravity-twin",
-    "grid-linopf",
-    "grid-twin",
-    "groundeffect-twin",
-    "gss_panel_marriages.json",
-    "gust-twin",
-    "gyro-twin",
-    "handover-twin",
-    "hang_or_fold.svg",
-    "hanger",
-    "hanger-3d",
-    "hanger-3dradius",
-    "hanger-3dseeds",
-    "hanger-avoid",
-    "hanger-avoidpaired",
-    "hanger-cell",
-    "hanger-cellpick",
-    "hanger-codesign",
-    "hanger-fit",
-    "hanger-fold",
-    "hanger-foldrate",
-    "hanger-foldsrc",
-    "hanger-insert",
-    "hanger-kes",
-    "hanger-kindlink",
-    "hanger-knit",
-    "hanger-lookahead",
-    "hanger-misaim",
-    "hanger-pick",
-    "hanger-pickbreak",
-    "hanger-print",
-    "hanger-sharedpile",
-    "hanger-split",
-    "hanger-sweep",
-    "hanger-wrap",
-    "hanger-yieldcost",
-    "hard_iron.svg",
-    "hazard_by_age.svg",
-    "hcmst_couples.json",
-    "hcmst_dating_breakup.json",
-    "hcmst_dating_marriage.json",
-    "heading_std.svg",
-    "headline_types.svg",
-    "headroom.svg",
-    "heavy-hydraulics",
-    "heavy-market",
-    "held.png",
-    "held.svg",
-    "heldout.svg",
-    "herd.svg",
-    "hetero-pipeline",
-    "heterogeneous-steps",
-    "hidden_fraction.svg",
-    "hidden_vs_time.svg",
-    "history.png",
-    "hlrt.png",
-    "holdout-market",
-    "homebot",
-    "horizon-twin",
-    "hosting.svg",
-    "hours.svg",
-    "house",
-    "house-adufees",
-    "house-breakeven",
-    "house-climatesweep",
-    "house-coldcop",
-    "house-composite",
-    "house-continuous",
-    "house-coolsize",
-    "house-cost",
-    "house-costsens",
-    "house-dewpoint",
-    "house-diaphragm",
-    "house-energy",
-    "house-energyprices",
-    "house-escalate",
-    "house-foundation",
-    "house-framing",
-    "house-hpsize",
-    "house-hvacnpc",
-    "house-liftnails",
-    "house-market",
-    "house-nailedwall",
-    "house-offsite",
-    "house-open-design",
-    "house-orderlead",
-    "house-overhang",
-    "house-panellift",
-    "house-plan",
-    "house-schedule",
-    "house-schedule-check",
-    "house-season",
-    "house-shellvalue",
-    "house-sobol",
-    "house-solar",
-    "house-spans",
-    "house-structure",
-    "house-torsion",
-    "house-truss",
-    "house-unequal",
-    "house-vibration",
-    "house-wallsystems",
-    "humanities",
-    "hv_curves.png",
-    "impact-twin",
-    "import_mass.svg",
-    "imuarray.png",
-    "inbound.svg",
-    "index.html",
-    "index.json",
-    "individuals.js",
-    "inertia-twin",
-    "inference-substitution",
-    "inflation.svg",
-    "information.svg",
-    "infra-cement",
-    "infra-chatter",
-    "infra-dcopf",
-    "infra-grind",
-    "infra-hosting",
-    "infra-hosting-feeders",
-    "infra-hvacmpc",
-    "infra-leakpdd",
-    "infra-n1screen",
-    "infra-netting",
-    "infra-plf",
-    "infra-propulsion",
-    "infra-pumpdays",
-    "infra-pumpdemand",
-    "infra-pumpsched",
-    "infra-routing",
-    "infra-sortbound",
-    "infra-sorting",
-    "infra-sortvalue",
-    "infra-transformer",
-    "infra-waterloss",
-    "infra-yield",
-    "inner_steps.svg",
-    "input-twin",
-    "instructions.png",
-    "intent-twin",
-    "interference-twin",
-    "interleave-twin",
-    "interval-elicitation",
-    "interval-scores",
-    "interval_vs_b2.svg",
-    "inv.svg",
-    "invthrust-twin",
-    "ips_online.svg",
-    "iters_needed.svg",
-    "jaw_vs_opening.svg",
-    "jitter-twin",
-    "k_scale.svg",
-    "kappa.png",
-    "kelly-markets",
-    "kept.svg",
-    "kill_curve.png",
-    "kill_vs_time.svg",
-    "kit.svg",
-    "kit_vs_joint.svg",
-    "knithidden.svg",
-    "kploc_vs_noise.svg",
-    "kt.png",
-    "ladder-twin",
-    "ladder_rates.svg",
-    "lag-twin",
-    "landscape.png",
-    "lanes.png",
-    "latency-twin",
-    "latency.png",
-    "latency_vs_cells.svg",
-    "latency_vs_start.svg",
-    "layer-tolerance",
-    "layers.png",
-    "layout.svg",
-    "lazy_vs_honest.svg",
-    "lcos.svg",
-    "leaf.py",
-    "league_cost.svg",
-    "leak.svg",
-    "lean_safe.svg",
-    "learn_curve.svg",
-    "leaveone.svg",
-    "lens-adapters.js",
-    "lens-twin",
-    "level.png",
-    "levers.svg",
-    "lifetime_cdf.svg",
-    "liftload_bound_vs_mujoco.svg",
-    "limit_vs_threshold.svg",
-    "limited_liability.svg",
-    "linefig.py",
-    "lines.svg",
-    "lip_stiffness.svg",
-    "liquidity_trades.svg",
-    "literature-ui.js",
-    "literature.js",
-    "literature_evidence.json",
-    "llm-coding-inference",
-    "lmsr-fees",
-    "load.svg",
-    "local-sgd-bias",
-    "local_law_ratio.svg",
-    "logistic.svg",
-    "lol.svg",
-    "lookahead.svg",
-    "lookhidden.svg",
-    "loop-closure-twin",
-    "loopclosure-twin",
-    "loss.svg",
-    "loss_of_control.svg",
-    "loss_vs_budget.svg",
-    "lost_matches.svg",
-    "lowcomm-training",
-    "lumber_vs_span.svg",
-    "m1_hermes_sides.svg",
-    "makespan.png",
-    "margin_error_vs_dt.svg",
-    "marine-colregs",
-    "marine-detect",
-    "marine-dock",
-    "marine-dr",
-    "marine-fleet",
-    "marine-hull",
-    "marine-path",
-    "marine-sail",
-    "market-manipulation",
-    "market-routing",
-    "market-sandwich",
-    "market-subspace-descent",
-    "market_depth.svg",
-    "markets",
-    "markov.svg",
-    "marriage-divorce-evidence",
-    "mass_sweeps.svg",
-    "mass_vs_gauge.svg",
-    "mass_vs_wind.svg",
-    "matched_speed.svg",
-    "max_frequency.svg",
-    "max_wage.svg",
-    "mbb.png",
-    "mean_vs_cap.svg",
-    "mean_vs_median.svg",
-    "mean_vs_p.svg",
-    "median_bias.svg",
-    "memory.png",
-    "merge-law",
-    "merge_by_day.svg",
-    "merge_scale.svg",
-    "merge_within.svg",
-    "meshmargin.svg",
-    "milestone-schedules",
-    "milestones_needed.svg",
-    "mimic",
-    "mimic-anycontext-detect",
-    "mimic-anycontext-prompt",
-    "mimic-anycontext-size",
-    "mimic-batch",
-    "mimic-blackbox",
-    "mimic-codeloop",
-    "mimic-contexts",
-    "mimic-crossplay",
-    "mimic-cursor",
-    "mimic-dialogue",
-    "mimic-evade",
-    "mimic-featuretransfer",
-    "mimic-generatorholdout",
-    "mimic-genshift",
-    "mimic-loop",
-    "mimic-looptransfer",
-    "mimic-mauve",
-    "mimic-mmd",
-    "mimic-mmdmujoco",
-    "mimic-mujocotwin",
-    "mimic-recalib",
-    "mimic-retrain",
-    "mimic-stack",
-    "mimic-surface",
-    "mimic-threshold",
-    "mimic-twinc2st",
-    "mimic-twingrid",
-    "mimic-twinnoiserand",
-    "mimic-twinpower",
-    "mimic-twinrand",
-    "mimic-twinregret",
-    "mimic-twinswing",
-    "mimic-twinswinggrid",
-    "mimic-webcam",
-    "mimic-webcam-markov",
-    "mimic-webcam-persongen",
-    "mimic-webcam-semimarkov",
-    "mimic-webcam-stitch",
-    "mimic-webcam-tails",
-    "mimic-whitebox",
-    "min_stake.svg",
-    "minutes.svg",
-    "mis_set_ratio.svg",
-    "mismatch_vs_ratio.svg",
-    "misreport.svg",
-    "miss.svg",
-    "miss_curve.svg",
-    "miss_limits.svg",
-    "miss_vs_f.svg",
-    "mix-twin",
-    "mlp.png",
-    "mm1_bias.svg",
-    "mode-elicitation",
-    "model.js",
-    "models",
-    "module-entry",
-    "more-cards.json",
-    "mortality.js",
-    "mount-twin",
-    "mse_ratio.svg",
-    "mse_vs_bias.svg",
-    "mse_vs_kappa.svg",
-    "mse_vs_offset.svg",
-    "multi-observation-elicitation",
-    "multi-verifier-audit",
-    "multiclass-tangent-log",
-    "multipath-twin",
-    "multistart.png",
-    "mutants.svg",
-    "mutation_sweep.svg",
-    "mva_vs_sim.png",
-    "n_vs_rho.svg",
-    "nail_share.svg",
-    "nchs_disruption_tables.json",
-    "nees.svg",
-    "netvalue.svg",
-    "newlywed_la_couples.json",
-    "nlos-twin",
-    "nlsy79_couples.json",
-    "nlsy79_first_marriage.json",
-    "nlsy79_individuals.json",
-    "nlsy97_cohab_marriage.json",
-    "nlsy97_cohab_split.json",
-    "nlsy97_first_marriage.json",
-    "noise_rms.svg",
-    "noisy-local-sgd",
-    "noisy-referee",
-    "notes.txt",
-    "notests_by_track.svg",
-    "nsfg2002_family.json",
-    "nsfg2002_first_marriage.json",
-    "nsfg_pooled_first_marriage.json",
-    "nsfg_pooled_women.json.gz",
-    "null-vs-observed.svg",
-    "null_rate.svg",
-    "observed_rate.svg",
-    "occlusion-twin",
-    "occupancy-twin",
-    "odometry-twin",
-    "offcentre_loss.svg",
-    "offload_vs_cards.svg",
-    "onset_recall_vs_preroll.svg",
-    "opened.svg",
-    "optics.svg",
-    "optimal_arity.svg",
-    "optimisers.svg",
-    "optimism_vs_plans.svg",
-    "optimum_vs_tau.svg",
-    "oracle.svg",
-    "order-flow-liquidity",
-    "orderblocks.svg",
-    "ordering.svg",
-    "orderpass.svg",
-    "ordinal-scores",
-    "ordinal_range.svg",
-    "orientation.svg",
-    "orientation_error.svg",
-    "osrobot",
-    "osrobot-assist",
-    "osrobot-bodysearch",
-    "osrobot-deadline",
-    "osrobot-deadlineloss",
-    "osrobot-dof",
-    "osrobot-dofbom",
-    "osrobot-field",
-    "osrobot-fieldreal",
-    "osrobot-fieldtour",
-    "osrobot-lab",
-    "osrobot-labreal",
-    "osrobot-lean",
-    "osrobot-leannoise",
-    "osrobot-leanshrink",
-    "osrobot-lint",
-    "osrobot-lipsweep",
-    "osrobot-mjface",
-    "osrobot-mjfeed",
-    "osrobot-mjlayer",
-    "osrobot-mjmodulus",
-    "osrobot-mjpress",
-    "osrobot-mjsoft",
-    "osrobot-morph",
-    "osrobot-pairprice",
-    "osrobot-pipeline",
-    "osrobot-plate",
-    "osrobot-reconfig",
-    "osrobot-scoutpair",
-    "osrobot-sourcedprices",
-    "osrobot-specialise",
-    "osrobot-uav",
-    "osrobot-uavcal",
-    "osrobot-uavgust",
-    "osrobot-uavnogo",
-    "osrobot-uavretry",
-    "osrobot-uavvalue",
-    "osrobot-uavwind",
-    "osrobot-uptime",
-    "osrobot-weedpass",
-    "osrobot-weedsrc",
-    "outer-delay",
-    "outer-momentum",
-    "overhang_value.svg",
-    "overpayment.svg",
-    "overshoot.svg",
-    "pair_correlation.svg",
-    "paired.svg",
-    "pairgain.svg",
-    "pairs_needed.svg",
-    "panel.js",
-    "panel_accuracy.svg",
-    "pareto.png",
-    "pareto.svg",
-    "partial-participation",
-    "particle-twin",
-    "pass_vs_c.svg",
-    "pass_vs_gap.svg",
-    "patch_size.svg",
-    "patchsearch.svg",
-    "pay_rule.svg",
-    "payback.svg",
-    "payload.svg",
-    "payment_vs_copies.svg",
-    "pbest_vs_cutoff.svg",
-    "pdd.svg",
-    "pdkperiod.png",
-    "pdkprice.png",
-    "peak.svg",
-    "peak_force.svg",
-    "peak_vs_h.svg",
-    "peak_vs_hmin.svg",
-    "peak_vs_radius.svg",
-    "peer-noise-rent",
-    "peer-prediction-effort",
-    "penalty.svg",
-    "penalty_gain.svg",
-    "period_error.svg",
-    "person_gap.svg",
-    "persongen.svg",
-    "pfa_inflation.svg",
-    "pick_linear.svg",
-    "pick_vs_throughput.svg",
-    "pickmix.svg",
-    "pipeline-replication",
-    "pkg",
-    "placed.png",
-    "plane.png",
-    "planebatch.png",
-    "planemux.png",
-    "plate_size.svg",
-    "plate_time.svg",
     "platform",
     "platform/ci",
-    "pole_vs_wnT.svg",
-    "policies.svg",
-    "policies_vs_capacity.svg",
-    "policy_vs_fold.svg",
-    "pooling.svg",
-    "population.js",
-    "pos_error.svg",
-    "poshold.png",
-    "position-rent",
-    "power_vs_n.svg",
-    "ppa_scripts.svg",
-    "precision-scores",
-    "precision_ceiling.svg",
-    "precision_recall.svg",
-    "predictor_atlas.json",
-    "premium.svg",
-    "premium_by_growth.svg",
-    "premium_vs_quantile.svg",
-    "prevalence.svg",
-    "prewedding_harmonized.json",
-    "price_breakdown.svg",
-    "price_of_heterogeneity.svg",
-    "price_per_tonne.svg",
-    "pricebands.svg",
-    "prices.svg",
-    "print-wait.svg",
-    "private-data-market",
-    "private-markets",
-    "prob_vs_lifetime.svg",
-    "profiles.png",
-    "projects_per_day.svg",
-    "projects_per_track.svg",
-    "propdata.png",
-    "property-elicitation-verification",
-    "proxies.png",
-    "pulloff.png",
-    "punish_leader.svg",
-    "push_cost.svg",
-    "pwrong.svg",
-    "qual",
-    "qual-agent",
-    "qual-correction",
-    "qual-dialect",
-    "qual-equivalence",
-    "qual-features",
-    "qual-features-outcomes",
-    "qual-gapaudit",
-    "qual-gapneg",
-    "qual-gate",
-    "qual-highrecall",
-    "qual-hypothesis",
-    "qual-induce",
-    "qual-labelaudit",
-    "qual-lowrate",
-    "qual-manygroups",
-    "qual-negaudit",
-    "qual-negint",
-    "qual-rareerror",
-    "qual-real",
-    "qual-register",
-    "qual-regression",
-    "qual-stratified",
-    "quality.svg",
-    "quantization-twin",
-    "quantized-reports",
-    "queue-twin",
-    "queue_cap.svg",
-    "race-heterogeneity",
-    "race_coverage.json",
-    "rack.svg",
-    "radar-clutter-twin",
-    "radar-detection-twin",
-    "radius_vs_speed.svg",
-    "rain-twin",
-    "ramp.png",
-    "randomized-twin",
-    "range-twin",
-    "range_ratio.svg",
-    "rank-elicitation",
-    "rank_agreement.png",
-    "rank_corr.svg",
-    "rank_recovery.svg",
-    "ranking.png",
-    "ranking.svg",
-    "ransac-twin",
-    "rate_vs_threshold.svg",
-    "ratelimit-burst",
-    "rates.svg",
-    "ratio.png",
-    "ratio.svg",
-    "ratio_by_script.svg",
-    "ratio_vs_cell.svg",
-    "ratio_vs_mu.svg",
-    "ratio_vs_n.svg",
-    "ratio_vs_rho.svg",
-    "ratios.png",
-    "ratios.svg",
-    "react_rate.svg",
-    "real.svg",
-    "real_error.svg",
-    "recall.svg",
-    "recall_vs_shift.svg",
-    "recall_vs_wer.svg",
-    "regret.svg",
-    "regret_bound.svg",
-    "regret_fixed_vs_aware.svg",
-    "regret_vs_bound.svg",
-    "regret_vs_gap.svg",
-    "regret_vs_lambda.svg",
-    "regret_vs_sigma.svg",
-    "regret_vs_width.svg",
-    "reject-surrogates",
-    "religion-origins",
-    "rendezvous-twin",
-    "repair_share.svg",
-    "replan.svg",
-    "replay-law",
-    "replay-memory",
-    "replay_curve.svg",
-    "replicate-twin",
-    "replicated-execution",
-    "replication.svg",
-    "reply_auc.svg",
-    "report-ui.js",
-    "report.css",
-    "report.js",
-    "report_shift.svg",
-    "reproducible-refereed-training",
-    "required_vs_patches.svg",
     "research",
-    "research/*",
-    "reserve-loss.svg",
-    "reserve_gain.svg",
-    "residual_vs_fill.svg",
-    "residual_vs_lam.svg",
-    "resting_error.svg",
-    "retention.svg",
-    "retry-twin",
-    "reviews_timeline.svg",
-    "rho_c_by_eps.svg",
-    "rho_star.svg",
-    "ring_vs_speed.svg",
-    "risk-averse-scoring",
-    "rms_vs_T.svg",
-    "rms_vs_nlos.svg",
-    "rmse.svg",
-    "rmse_vs_n.svg",
-    "rmse_vs_speed.svg",
-    "robofab",
-    "robofab-armaccel",
-    "robofab-armbang",
-    "robofab-barimpratio",
-    "robofab-bootstrap",
-    "robofab-cell",
-    "robofab-cell-blocking",
-    "robofab-cell-bound",
-    "robofab-cell-ctmc",
-    "robofab-cell-cv",
-    "robofab-cell-detector",
-    "robofab-cell-fesc",
-    "robofab-cell-fescsweep",
-    "robofab-cell-held",
-    "robofab-cell-monitor",
-    "robofab-cell-mva",
-    "robofab-cell-stall",
-    "robofab-edgeconv",
-    "robofab-grasp",
-    "robofab-graspfast",
-    "robofab-graspmove",
-    "robofab-graspoffset",
-    "robofab-insert",
-    "robofab-jawcap",
-    "robofab-jointspeed",
-    "robofab-liftload",
-    "robofab-motorconv",
-    "robofab-motorcurve",
-    "robofab-mujocotorque",
-    "robofab-peakcheck",
-    "robofab-program",
-    "robofab-rampopt",
-    "robofab-reach",
-    "robofab-reachorder",
-    "robofab-scurve",
-    "robofab-scurvefine",
-    "robofab-selfparts",
-    "robofab-sequence",
-    "robofab-settle",
-    "robofab-slipcrit",
-    "robofab-slipmu",
-    "robofab-sliprate",
-    "robofab-slipthresh",
-    "robofab-solrefmap",
-    "robofab-solrefsafe",
-    "robofab-solreftimestep",
-    "robofab-tolstack",
-    "robofab-toppconv",
-    "robofab-torquebound",
-    "robofab-trapezoid",
-    "robust-aggregation",
-    "robust-outer",
-    "rollout-commons",
-    "room_temp.svg",
-    "round_time.svg",
-    "roundtrip-twin",
-    "router-impurity",
-    "routing",
-    "rtl_cost.png",
-    "rule_error.svg",
-    "run.py",
-    "run_ratio.svg",
-    "rungs.png",
-    "runlength-twin",
-    "runs_needed.svg",
-    "safe_speed.svg",
-    "safety-twin",
-    "sag-twin",
-    "sag_vs_kp.svg",
-    "sample-twin",
-    "satisfaction.js",
-    "satisfaction_by_duration.json",
-    "saturation-twin",
-    "saving.svg",
-    "saving_by_hdd.svg",
-    "saving_vs_dimension.svg",
-    "savings.svg",
-    "scale_misreport.svg",
-    "scale_regret.svg",
-    "scaling.png",
-    "scaling_wall.svg",
-    "scatter.svg",
-    "scenario-twin",
-    "scenarios-ui.js",
-    "scenarios.js",
-    "schedule.svg",
-    "score-recalibration",
-    "scoring",
-    "screen_hv.svg",
-    "screenplaced_hv.svg",
-    "screenxfer_hv.svg",
-    "sd_vs_split.svg",
-    "sd_x.svg",
-    "sdc_vs_area.svg",
-    "search.svg",
-    "search_gap.svg",
-    "season.svg",
-    "secret.py",
-    "seeds.png",
-    "selection-twin",
-    "selectors.svg",
-    "selfrep",
-    "selfrep-alufreq",
-    "selfrep-alufring",
-    "selfrep-alurod",
-    "selfrep-alusearch",
-    "selfrep-capability",
-    "selfrep-capsequence",
-    "selfrep-closure",
-    "selfrep-costpayback",
-    "selfrep-coverscale",
-    "selfrep-dpgrid",
-    "selfrep-exactdp",
-    "selfrep-extinction",
-    "selfrep-extinction-kits",
-    "selfrep-extinction-qsd",
-    "selfrep-growth",
-    "selfrep-judgement",
-    "selfrep-learnfirst",
-    "selfrep-materials",
-    "selfrep-nextmachine",
-    "selfrep-partpool",
-    "selfrep-platepack",
-    "selfrep-reconcile",
-    "selfrep-recyclers",
-    "selfrep-redesign",
-    "selfrep-reinvest",
-    "selfrep-repair",
-    "selfrep-repairlabour",
-    "selfrep-repairpay",
-    "selfrep-resalecurve",
-    "selfrep-rodbeam",
-    "selfrep-rodmodes",
-    "selfrep-satmarket",
-    "selfrep-sensitivity",
-    "selfrep-singulararc",
-    "selfrep-sparehours",
-    "selfrep-spares",
-    "selfrep-stockmass",
-    "selfrep-terminal",
-    "selfrep-terminalmarket",
-    "selfrep-wearout",
-    "semimarkov.svg",
-    "sensing",
-    "sensing-ba",
-    "sensing-bafocal",
-    "sensing-bak2",
-    "sensing-bak2wide",
-    "sensing-baoutlier",
-    "sensing-bapp",
-    "sensing-burst",
-    "sensing-burstcap",
-    "sensing-calibviews",
-    "sensing-epigate",
-    "sensing-gatecorr",
-    "sensing-gatemix",
-    "sensing-ghost",
-    "sensing-ghostalign",
-    "sensing-ghostedge",
-    "sensing-ghostring",
-    "sensing-imuarray",
-    "sensing-imutemp",
-    "sensing-kploc",
-    "sensing-matchmix",
-    "sensing-matchreal",
-    "sensing-mixgate",
-    "sensing-nees",
-    "sensing-recon",
-    "sensing-scan2cad",
-    "sensing-selfcal",
-    "sensing-superres",
-    "sensing-syncskew",
-    "sensing-thermalfuse",
-    "sensing-timesync",
-    "sensing-vio",
-    "sensing-viomarg",
-    "sequential-slashing",
-    "settling.svg",
-    "shadow_time.svg",
-    "shaper-twin",
-    "shapley-sampling",
-    "sharesign.svg",
-    "shift.svg",
-    "shot-twin",
-    "shrink_safe.svg",
-    "shutter-twin",
-    "sidelobe-twin",
-    "sim2real-inference",
-    "simdesign",
-    "simdesign-bracket",
-    "simdesign-buckle15",
-    "simdesign-bucklebound",
-    "simdesign-buckleguard",
-    "simdesign-contlength",
-    "simdesign-coverweight",
-    "simdesign-dfm",
-    "simdesign-edgescan",
-    "simdesign-fidelity",
-    "simdesign-filletfloor",
-    "simdesign-flipseeds",
-    "simdesign-fwdcheck",
-    "simdesign-gaugebasins",
-    "simdesign-gaugebudget",
-    "simdesign-gaugefine",
-    "simdesign-gaugelayers",
-    "simdesign-gaugemesh",
-    "simdesign-gaugepatch",
-    "simdesign-gaugepockets",
-    "simdesign-gaugerestart",
-    "simdesign-gaugescatter",
-    "simdesign-gradedtip",
-    "simdesign-heaviside",
-    "simdesign-holepatch",
-    "simdesign-holes",
-    "simdesign-kirsch",
-    "simdesign-lbuckle",
-    "simdesign-llm",
-    "simdesign-loadbind",
-    "simdesign-loadrobust",
-    "simdesign-meshconverge",
-    "simdesign-meshmargin",
-    "simdesign-minwall",
-    "simdesign-patchsearch",
-    "simdesign-patchstress",
-    "simdesign-pocketmesh",
-    "simdesign-pricebands",
-    "simdesign-processcover",
-    "simdesign-rank",
-    "simdesign-retry",
-    "simdesign-revgauge",
-    "simdesign-revwidth",
-    "simdesign-robust",
-    "simdesign-robustadapt",
-    "simdesign-robustmesh",
-    "simdesign-robustmove",
-    "simdesign-robustradius",
-    "simdesign-shellaspect",
-    "simdesign-shellconverge",
-    "simdesign-shellorder",
-    "simdesign-starts",
-    "simdesign-startsconverge",
-    "simdesign-stuck",
-    "simdesign-topopt",
-    "simdesign-volscale",
-    "simdesign-webbuckle",
-    "simdesign-webshell",
-    "simdesign-widerweb",
-    "sipp_first_marriage.json",
-    "sipp_prospective_couples.json",
-    "size.svg",
-    "size_vs_design_temp.svg",
-    "skill-score-normalisation",
-    "skip.png",
-    "skip_ratio.svg",
-    "sklearn_reference.json",
-    "sleeping-incentives",
-    "sleeping-ledger",
-    "sleeping_time.svg",
-    "slew-twin",
-    "slip-twin",
-    "slip_shift.svg",
-    "slope_vs_d.svg",
-    "slosh-twin",
-    "small_step_penalty.svg",
-    "smooth-twin",
-    "sobol.svg",
-    "sobol_total.svg",
-    "society",
-    "society-allies",
-    "society-allyfade",
-    "society-allyrecent",
-    "society-allywatch",
-    "society-blocs",
-    "society-cheapcue",
-    "society-commons",
-    "society-converts",
-    "society-doorcost",
-    "society-doorway",
-    "society-enforcers",
-    "society-exposure",
-    "society-fakeurgency",
-    "society-grid",
-    "society-handover",
-    "society-lanes",
-    "society-learncue",
-    "society-learnrobots",
-    "society-lineup",
-    "society-llmtown",
-    "society-milgramfit",
-    "society-peoplecost",
-    "society-plaza",
-    "society-ringmf",
-    "society-ringnoise",
-    "society-robotnorms",
-    "society-show",
-    "society-sidefit",
-    "society-stubborn",
-    "society-trust",
-    "society-twinfidelity",
-    "society-urgentdoor",
-    "softness_cost.svg",
-    "span_vs_frequency.svg",
-    "spare_ratio.svg",
-    "sparse-outer-sync",
-    "speed-race",
-    "speed.svg",
-    "speed_gain.svg",
-    "speed_vs_fade.svg",
-    "speed_vs_rate.svg",
-    "speedup.svg",
-    "spend_by_track.svg",
-    "split.svg",
-    "split_sweep.svg",
-    "spot-check-slashing",
-    "spread.png",
-    "spread.svg",
-    "src",
-    "stability_limit.svg",
-    "stability_threshold.svg",
-    "stability_vs_workers.svg",
-    "stable_gain.svg",
-    "stage_time.png",
-    "stagger.svg",
-    "stake-screening",
-    "stake_tradeoff.svg",
-    "stale-rollouts",
-    "standby.svg",
-    "start5000.svg",
-    "startcount.png",
-    "std_vs_dt.svg",
-    "steady.svg",
-    "steady_phi.svg",
-    "steps_vs_x0.svg",
-    "stereo-twin",
-    "stiction-twin",
-    "stitch.svg",
-    "stop-twin",
-    "stop_ratio.svg",
-    "stopping-scores",
-    "straggler-backup",
-    "stress.png",
-    "stress_vs_mesh.svg",
-    "stuck.png",
-    "style.css",
-    "success.svg",
-    "success_vs_range.svg",
-    "summary.js",
-    "superres_vs_n.svg",
-    "surprisingly-popular",
-    "swe",
-    "swe-allocate",
-    "swe-audit",
-    "swe-backfill",
-    "swe-bootstrap",
-    "swe-branchlife",
-    "swe-briefab",
-    "swe-cachecost",
-    "swe-callcost",
-    "swe-cleanbroken",
-    "swe-costdrift",
-    "swe-costpermerge",
-    "swe-decay",
-    "swe-deviations",
-    "swe-devkinds",
-    "swe-errfix",
-    "swe-errlabel",
-    "swe-errors",
-    "swe-fieldfill",
-    "swe-friction",
-    "swe-ledger",
-    "swe-modelmix",
-    "swe-notests",
-    "swe-nullrate",
-    "swe-orgs",
-    "swe-pickmix",
-    "swe-prflow",
-    "swe-prlifetime",
-    "swe-prompt",
-    "swe-reccover",
-    "swe-reuse",
-    "swe-reviewdup",
-    "swe-runcost",
-    "swe-schedule",
-    "swe-sharedfiles",
-    "swe-siblings",
-    "swe-spendoutput",
-    "swe-startslot",
-    "swe-value",
-    "swe-ventgap",
-    "swe-warmstart",
-    "sweep-twin",
-    "sweep.png",
-    "switch.svg",
-    "sybil-stake",
-    "sync-twin",
-    "system.png",
-    "systems",
-    "systems.svg",
-    "tables.svg",
-    "tail-elicitation",
-    "tail-risk-elicitation",
-    "tangent-log",
-    "targeted-observation-twin",
-    "terrain-twin",
-    "test_core.py",
-    "test_research_homepage_publish",
-    "test_top.py",
-    "test_x.PY",
-    "tests",
-    "theism-formal-evidence",
-    "theme-counts.svg",
-    "thermal-twin",
-    "third.png",
-    "threshold.svg",
-    "threshold_vs_delay.svg",
-    "thresholds.svg",
-    "throughput.png",
-    "thrust-twin",
-    "tilt-twin",
-    "time_to_extinction.svg",
-    "time_to_fleet.svg",
-    "timestep-twin",
-    "timestep.svg",
-    "timestep_ladder.svg",
-    "tip_mass.svg",
-    "tipped_by_handover.svg",
-    "tipped_by_robot_share.svg",
-    "tipping_by_left_bloc.svg",
-    "tipping_by_stubborn.svg",
-    "tmy.svg",
-    "toggles.svg",
-    "tolerance_cliff.svg",
-    "tolerance_ratio.svg",
-    "tolerated_eps.svg",
-    "top.py",
-    "topics",
-    "topk-routing",
-    "topk_regret.svg",
-    "torsion.svg",
-    "totaltime_vs_link.svg",
-    "tpe_vs_random.png",
-    "traces.png",
-    "tradeoff.png",
-    "train",
-    "train.css",
-    "transfer.png",
-    "transfer.svg",
-    "transfer_saving.svg",
-    "trust_by_episode.svg",
-    "twin-audit",
-    "twin-certification",
-    "twin-control-variate",
-    "twin-distillation",
-    "twin-elicitation",
-    "twin-evaluation",
-    "twin-ladder",
-    "twin-monitor",
-    "twin-multifidelity",
-    "twin-pilot",
-    "twin-recalibration",
-    "twin-screen",
-    "twin-shrinkage",
-    "twin-transfer",
-    "twin-upkeep",
-    "twin_gap.svg",
-    "twin_ratio.svg",
-    "twins",
-    "twr.png",
-    "twr_ceiling.png",
-    "type_one_error.svg",
-    "uav-energy-twin",
-    "unreachable.svg",
-    "us_mortality_wpp2024.json",
-    "usable_vs_points.svg",
-    "usd_per_ha.svg",
-    "utility.svg",
-    "valid_trace.png",
-    "validate-twin",
-    "validity_frontier.svg",
-    "value_of_verifiers.svg",
-    "value_vs_shortlist.svg",
-    "variance-elicitation",
-    "variance.svg",
-    "variance_loss.svg",
-    "variance_vs_rho.svg",
-    "ventures_by_day.svg",
-    "verifiable-training-mechanisms",
-    "verification-game",
-    "verified-dse",
-    "verifier-bribery",
-    "verifier-cascades",
-    "verifier-complements",
-    "verifier-league",
-    "vitamin_gain.svg",
-    "volumetric.svg",
-    "wagering-modular-experts",
-    "wait_vs_cue.svg",
-    "wakes_vs_threshold.svg",
-    "warmstart-twin",
-    "warmup-twin",
-    "watchdog-twin",
-    "water-leaks",
-    "weekly.svg",
-    "wide_gain.svg",
-    "width_by_design.svg",
-    "width_by_flip.svg",
-    "width_by_share.svg",
-    "width_rare_group.svg",
-    "width_sweep.svg",
-    "wind.svg",
-    "window_share.svg",
-    "window_vs_stake.svg",
-    "windows.svg",
-    "windup-twin",
-    "winshare.svg",
-    "winter_condensation.svg",
-    "within_budget.svg",
-    "workcell-twin",
-    "worker.js",
-    "worst_coverage.svg",
-    "wrong_twin.svg",
-    "years.svg",
-    "yield_curve.svg",
-    "yieldcost.svg",
-    "zeno_vs_e.svg"
+    "research/*"
    ],
-   "sha256": "8d0bd809bbc01c42f4478883949a35be7d86cc2fd40179a998a0ca852d83128f"
+   "sha256": "f1ef6c3d5b595cdc69611f4f21e95a9f91602ef5e2b7984d4dc6ff2e71d351c9"
   },
   "test_research_idea_dupe.py": {
    "path": "platform/ci/test_research_idea_dupe.py",
@@ -7262,27 +5152,17 @@
     "platform",
     "platform/ci",
     "research",
-    "research/_homepage",
-    "test_research_md_spans"
+    "research/_homepage"
    ],
    "sha256": "cdad1e26a92485ad35d31dace0b9f34d833c2d28bbb28a99368f678e4aa351d8"
   },
   "test_research_registry.py": {
    "path": "platform/ci/test_research_registry.py",
    "reads": [
-    "_homepage",
-    "beta",
-    "old",
     "platform",
     "platform/ci",
-    "project.json",
-    "projects.json",
     "research",
-    "research/_homepage",
-    "test_research_registry",
-    "x",
-    "y",
-    "zeta"
+    "research/_homepage"
    ],
    "sha256": "4f0badde7b7c3a85449368be02571e1ba16665db44a3d96645cbe073e9a73348"
   },
@@ -7292,8 +5172,7 @@
     "platform",
     "platform/ci",
     "research",
-    "research/*",
-    "test_research_summary_paragraphs"
+    "research/*"
    ],
    "sha256": "e15492dac3ac71387ff0f6edd6749b1fb5d6935d274d8c6465315fe5b8b0b86c"
   },
@@ -7302,119 +5181,107 @@
    "reads": [
     "*"
    ],
-   "sha256": "fa45b2b290cad291ef32a70a0ea7e46b46d3c41c48af87a4366407c1c82da55b"
+   "sha256": "2c57d38a07978a97b32108251381254fd7c92e6eac869f41ab32ca5d6d9e010a"
   },
   "test_run_research_tests.py": {
    "path": "platform/ci/test_run_research_tests.py",
    "reads": [
-    "base",
-    "base_mod",
-    "experiments",
-    "own",
-    "p",
-    "platform/ci",
-    "research",
-    "src",
-    "test_a.py",
-    "test_run_research_tests",
-    "tests"
+    "platform/ci"
    ],
    "sha256": "ccc74c0f3edc6bde5981b8cc9622d5d91c919b5f5d6e252a9ae9e1f91ea53537"
+  },
+  "test_runner_probe.py": {
+   "path": "platform/ci/test_runner_probe.py",
+   "reads": [
+    "platform/ci"
+   ],
+   "sha256": "31f0534308587d43b181b1fda8a2965c5bd81fa4f2233a08431589314171dd9d"
   },
   "test_security_alerts.py": {
    "path": "platform/ci/test_security_alerts.py",
    "reads": [
-    "*"
+    ".github/workflows",
+    "docs/reports",
+    "platform",
+    "platform/ci",
+    "platform/pages",
+    "platform/security",
+    "portfolio/monetization",
+    "portfolio/quality",
+    "portfolio/smb",
+    "research/cell-fidelity",
+    "research/marriage-divorce-evidence",
+    "ventures/csp-policy-check",
+    "ventures/devsec-toolkit",
+    "ventures/dxf-nesting",
+    "ventures/einvoice-preflight",
+    "ventures/janitorial-bid-calculator",
+    "ventures/machine-shop-guides",
+    "ventures/quick-pick-survey",
+    "ventures/regex-redos-check",
+    "ventures/shed-designer",
+    "ventures/shopify-to-woocommerce-converter",
+    "ventures/silence-cutter",
+    "ventures/status-keeper",
+    "ventures/tree-service-bid-calculator"
    ],
-   "sha256": "012ffdb41f14a7292782a35eafbbbeaf25d9f862b12079c5b4729d7da31ac288"
+   "sha256": "957a0eef34021b73abd32fcbffc132be4e3aa81f5325dbed2400176b078c2129"
   },
   "test_security_next.py": {
    "path": "platform/ci/test_security_next.py",
    "reads": [
-    "*"
+    "platform",
+    "platform/ci"
    ],
-   "sha256": "1b7a9e5cf007c30df51d74d0a600a97c033a0b687d43609b5755d06149cb1c6d"
+   "sha256": "0e5ed26377de1b263b829e5b70a0cf73da026f71a762b477704eb32c6957285d"
   },
   "test_seo_probe.py": {
    "path": "platform/ci/test_seo_probe.py",
    "reads": [
-    "k.pem",
-    "obs.jsonl",
-    "p.pem",
     "platform",
     "platform/ci",
     "platform/pages",
-    "platform/seo",
-    "q.json",
-    "sig",
-    "test_seo_probe"
+    "platform/seo"
    ],
    "sha256": "e4f3df3b7651edbcb0f46adfc269dc001cc0404e368dc196aa0d845962f3498a"
   },
   "test_serp_snippets.py": {
    "path": "platform/ci/test_serp_snippets.py",
    "reads": [
-    "a",
-    "a-b",
-    "bad.html",
-    "c",
-    "index.html",
-    "ok",
-    "ok.html",
-    "platform/ci",
-    "test_serp_snippets",
-    "v00",
-    "v01",
-    "v02",
-    "v03",
-    "v04",
-    "v05",
-    "v06",
-    "v07",
-    "v08",
-    "v09",
-    "v10",
-    "v11",
-    "ventures",
-    "x.html",
-    "z"
+    "platform/ci"
    ],
    "sha256": "4f3677c996a7a2035f65c73cfd9047634414f846e0cd60133bc31e72c2200fcb"
   },
   "test_shallow_repair.py": {
    "path": "platform/ci/test_shallow_repair.py",
    "reads": [
-    "*"
+    "platform",
+    "platform/ci"
    ],
    "sha256": "570d88ed593ff92aa47b11eb0a22215716e4c85fbc56fd5a45c61af9270a0e4d"
   },
   "test_shorten_descriptions.py": {
    "path": "platform/ci/test_shorten_descriptions.py",
    "reads": [
-    "demo",
-    "long.html",
     "platform",
-    "platform/ci",
-    "short.html",
-    "test_shorten_descriptions",
-    "ventures"
+    "platform/ci"
    ],
    "sha256": "a784048574ae5e3cf12c6edeae9bdd24e3920142f4f28878a471bb71ab39f216"
   },
   "test_site_probe.py": {
    "path": "platform/ci/test_site_probe.py",
    "reads": [
-    "platform/ci",
-    "test_site_probe"
+    "platform/ci"
    ],
    "sha256": "0edfed340f25ed4845dc0e5fc2b59d9d33f5c9fb8e7f2038b46bc7f40918fa98"
   },
   "test_slug_dupe.py": {
    "path": "platform/ci/test_slug_dupe.py",
    "reads": [
-    "*"
+    "platform",
+    "platform/ci"
    ],
-   "sha256": "3426787a46b216c9c0d86d7c8c1fdf107d8774241fed3c3c21c203f0f61273a9"
+   "sha256": "3a452f4051d4fa5bcee306d67a32b02a31c138ea363f492405f2e033ceb0d53f"
   },
   "test_soc2_controls.py": {
    "path": "platform/ci/test_soc2_controls.py",
@@ -7426,9 +5293,7 @@
   "test_sparse_checkout_verify.py": {
    "path": "platform/ci/test_sparse_checkout_verify.py",
    "reads": [
-    "platform/ci",
-    "test_sparse_checkout_verify",
-    "w"
+    "platform/ci"
    ],
    "sha256": "34a0c17686d4c0fedb17a119395ac1889e8383b43524ce6a90320ad35a536a97"
   },
@@ -7437,7 +5302,7 @@
    "reads": [
     "*"
    ],
-   "sha256": "592fed196b4cbd65aa71e3fb050e4a53743dc2addcede9a43a356514fb8548a2"
+   "sha256": "5d329d762ed9d5d60a3b3d99a97d4f432279780bdd10f45d705b1a90ba0addd2"
   },
   "test_stripe_zero_decimal.py": {
    "path": "platform/ci/test_stripe_zero_decimal.py",
@@ -7449,63 +5314,55 @@
   "test_suite_file_times.py": {
    "path": "platform/ci/test_suite_file_times.py",
    "reads": [
-    "a.test.mjs",
-    "c_test.py",
-    "ci-perf-2026-11-10-x.md",
-    "ci-perf-2026-11-12-y.md",
-    "ci-perf-2026-11-13-demo-split.md",
-    "ci-perf-2026-11-17-z.md",
-    "ci-perf-2026-11-18-other.md",
-    "demo",
-    "history",
-    "node_modules",
-    "notes.md",
-    "other.md",
     "platform",
     "platform/ci",
-    "test_b.py",
-    "test_suite_file_times",
-    "tests",
-    "ventures",
-    "x",
-    "z.test.mjs"
+    "ventures/*"
    ],
-   "sha256": "e0897ab2910fd3b4088e088d0d3fc9bb030cd21996561ad6f1bbac978cb3dea7"
+   "sha256": "2c4cac9993f9acd020313d8974e4ba63bab70ba3f24537c8d36ad67dbdd3a86d"
   },
   "test_tax_year_staleness.py": {
    "path": "platform/ci/test_tax_year_staleness.py",
    "reads": [
     "platform",
-    "platform/ci",
-    "test_tax_year_staleness"
+    "platform/ci"
    ],
    "sha256": "8d33e1a69f5367641eac985cf3a1372c66ecd2ace8e2715bba1929fb19fd9b9c"
+  },
+  "test_unwired_checks.py": {
+   "path": "platform/ci/test_unwired_checks.py",
+   "reads": [
+    "*"
+   ],
+   "sha256": "245d9616418fa4280a779d75c4a0dd0f71abef2830572ab845e8634b8be60107"
+  },
+  "test_unwired_reads.py": {
+   "path": "platform/ci/test_unwired_reads.py",
+   "reads": [
+    "platform",
+    "platform/ci"
+   ],
+   "sha256": "9368ad9a39acd235359daca4479d973168e16fe567feda214097d4eb6e8de0a7"
   },
   "test_usage_test_keys.py": {
    "path": "platform/ci/test_usage_test_keys.py",
    "reads": [
-    "alpha",
-    "beta",
     "platform",
     "platform/ci",
-    "test_usage_test_keys",
-    "usage.mjs",
-    "usage.test.mjs",
-    "ventures",
     "ventures/*"
    ],
    "sha256": "9b93c2f35e6a33fcaaed8e6631a1ed9a296bdf26cc4034e55ec9e2183b05bca1"
   },
+  "test_venture_lint.py": {
+   "path": "platform/ci/test_venture_lint.py",
+   "reads": [
+    "*"
+   ],
+   "sha256": "8dd0d7dda71f0e840917a1838fd06be8f4c85ef3ddacfdec85a6dd405f7e42f8"
+  },
   "test_venture_sweeps.py": {
    "path": "platform/ci/test_venture_sweeps.py",
    "reads": [
-    "index.html",
-    "no-page",
     "platform/ci",
-    "test_venture_sweeps",
-    "tool-a",
-    "tool-b",
-    "ventures",
     "ventures/no-such-venture-xyz"
    ],
    "sha256": "d0d65a756842c38ae69221479d13106f58a009409941a78cff1413fbb61668dc"
@@ -7513,13 +5370,18 @@
   "test_wait_for.py": {
    "path": "platform/ci/test_wait_for.py",
    "reads": [
-    "late.log",
-    "o.log",
-    "platform/ci",
-    "stat",
-    "test_wait_for"
+    "platform/ci"
    ],
-   "sha256": "f0e53551cf894c501d734596e1b3e206ae383b81772473cd1b0d9a002088e30a"
+   "sha256": "da5cbdfc6c1260f35928b353d88c72be48313d2300ca3b2ec8dfe3500f12dcf6"
+  },
+  "test_worker_lib_twins.py": {
+   "path": "platform/ci/test_worker_lib_twins.py",
+   "reads": [
+    "platform",
+    "platform/ci",
+    "ventures/*"
+   ],
+   "sha256": "cf13da8cd2d960d4b2505718a8e864a8841d1320168d6399af3bca9a164a3f28"
   },
   "test_xff_rightmost.py": {
    "path": "platform/ci/test_xff_rightmost.py",
@@ -7529,7 +5391,7 @@
    "sha256": "994ebd44ceaed6284e0f22befe7da5070997eeb0d0975355b2fb6ac2a7df6c25"
   }
  },
- "python": "3.12.3",
+ "python": "3.13.18",
  "red": [],
- "taken": "2026-11-26T04:25Z"
+ "taken": "2026-12-02T16:49Z"
 }
