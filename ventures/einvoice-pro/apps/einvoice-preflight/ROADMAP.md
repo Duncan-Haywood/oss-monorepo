@@ -14,6 +14,18 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   five-digit year the checker itself rejects; an expected date before year 1000 keeps four year digits. Ported
   with the red team's tests (`terms.test.mjs`, the ABA prefix and DK/LI bank-code boundaries in `bic.test.mjs`,
   an array period in `period.test.mjs`); `edition_drift.py --slug einvoice-preflight` now reports no drift.
+- Facture électronique pour les experts-comptables (2026-12-01, facture-electronique-expert-comptable): a French
+  front-door page for the bet's paying buyer, `facture-electronique-expert-comptable.html` in the free edition,
+  the counterpart of `e-rechnung-steuerberater.html`. `expert-comptable-bench.mjs` reruns the five French benches
+  (mentions-2026, micro-entrepreneur, avoir, facture-btp, facture-acompte) and keeps the 42 cases their own pages
+  call wrong: 28 rejected by the official EN 16931 + BR-FR rules, 1 flagged by the built-in check only (buyer
+  SIREN missing without the BAR note), 2 warnings only (INV-066, INV-070), 11 passing every rule (operation
+  category, VAT-on-debits option, delivery address, negative cancellation with no reference, 20 % VAT on a
+  reverse-charge site, retention as a discount, a final invoice charging the deposit again or deducting it net).
+  Those 11 are the page's review list, the case for a per-client review service; the test binds the table and
+  counts to the bench. Linked from six French pages, the sitemap and llms.txt. Not done: no new French legal
+  source was read (no outside host reachable); the page restates only what the five source pages cite, and the
+  dashboard has no "relecture" checklist per client yet (waits on demand).
 - Tax-exempt lines and INV-075 (2026-12-01, e-rechnung-steuerfrei): the free front-door page
   `ventures/einvoice-preflight/e-rechnung-steuerfrei.html` (when § 4 UStG supplies need an e-invoice, quoting § 14 Abs. 2
   UStG and UStAE 14.1 as amended on 15 Oct 2025; a mixed E + 19 % invoice changed 14 ways, `steuerfrei-bench.mjs`,
@@ -32,6 +44,18 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   and the paid explanations (en/de/fr/nl) say one date alone is allowed. Not done: legal points read from ETL's
   summary, not the BMF letter (bundesfinanzministerium.de 503 from this session); no UBL variant of the bench; no
   check that a Dauerrechnung says it is one.
+- Facture électronique pour les experts-comptables (2026-12-01, facture-electronique-expert-comptable): a French
+  front-door page for the bet's paying buyer, `facture-electronique-expert-comptable.html` in the free edition,
+  the counterpart of `e-rechnung-steuerberater.html`. `expert-comptable-bench.mjs` reruns the five French benches
+  (mentions-2026, micro-entrepreneur, avoir, facture-btp, facture-acompte) and keeps the 42 cases their own pages
+  call wrong: 28 rejected by the official EN 16931 + BR-FR rules, 1 flagged by the built-in check only (buyer
+  SIREN missing without the BAR note), 2 warnings only (INV-066, INV-070), 11 passing every rule (operation
+  category, VAT-on-debits option, delivery address, negative cancellation with no reference, 20 % VAT on a
+  reverse-charge site, retention as a discount, a final invoice charging the deposit again or deducting it net).
+  Those 11 are the page's review list, the case for a per-client review service; the test binds the table and
+  counts to the bench. Linked from six French pages, the sitemap and llms.txt. Not done: no new French legal
+  source was read (no outside host reachable); the page restates only what the five source pages cite, and the
+  dashboard has no "relecture" checklist per client yet (waits on demand).
 - Kleinbetragsrechnung und E-Rechnung (2026-12-01, e-rechnung-kleinbetragsrechnung): a German front-door page in
   the free edition, `e-rechnung-kleinbetragsrechnung.html`, for invoices up to 250 euro gross (§ 33 UStDV), which
   may stay paper or PDF. `kleinbetrag-bench.mjs` writes a complete 142.80 euro XRechnung and ZUGFeRD (CII) and leaves

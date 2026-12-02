@@ -5,6 +5,7 @@
 import type {
   EstimateInputBody,
   EstimateLinesBody,
+  EstimateTakeoffPlanBody,
   EstimateUpdateBody,
   WinEstimateBody,
 } from "@shared/api/schemas";
@@ -13,6 +14,7 @@ import type {
   EstimateLineDto,
   EstimateListDto,
   EstimateSummaryDto,
+  EstimateTakeoffPlanDto,
   ProjectDto,
 } from "@shared/api/types";
 import {
@@ -36,6 +38,7 @@ import {
   estimateAlternates,
   estimateLines,
   estimates,
+  estimateTakeoffPlans,
   jobCostCommitments,
   organization,
 } from "../../db/schema";
@@ -568,7 +571,8 @@ export async function winEstimate(
 
 /** What the proposal PDF prints. */
 export interface EstimateDocument {
-  contractor: { name: string };
+  /** The company, with the address and phone saved under Company details (null when not saved). */
+  contractor: { name: string; mailingAddress?: string | null; phone?: string | null };
   estimate: EstimateDetailDto;
   /** The proposal's date: the day it was sent, else today. */
   dated: string;
@@ -582,11 +586,85 @@ export async function loadEstimateDocument(
   const [estimate, org] = await Promise.all([
     getEstimate(ctx, orgId, estimateId),
     ctx.db
-      .select({ name: organization.name })
+      .select({
+        name: organization.name,
+        mailingAddress: organization.mailingAddress,
+        phone: organization.phone,
+      })
       .from(organization)
       .where(eq(organization.id, orgId))
       .get(),
   ]);
   if (!org) throw notFound("Organization");
-  return { contractor: { name: org.name }, estimate, dated: estimate.sentOn ?? today(ctx) };
+  return {
+    contractor: { name: org.name, mailingAddress: org.mailingAddress, phone: org.phone },
+    estimate,
+    dated: estimate.sentOn ?? today(ctx),
+  };
+}
+
+// The takeoff plan kept on an estimate (schema/estimates.ts, estimateTakeoffPlans): stored as the
+// text that was chosen, read back for the estimates page to re-run in the browser. Never parsed for
+// anything but the shape check in the request schema, never run here.
+
+const planDto = (r: typeof estimateTakeoffPlans.$inferSelect): EstimateTakeoffPlanDto => ({
+  fileName: r.fileName,
+  plan: r.plan,
+  updatedAt: r.updatedAt.toISOString(),
+});
+
+export async function getTakeoffPlan(
+  ctx: AppContext,
+  orgId: string,
+  estimateId: string,
+): Promise<EstimateTakeoffPlanDto | null> {
+  await getRow(ctx, orgId, estimateId);
+  const row = await ctx.db
+    .select()
+    .from(estimateTakeoffPlans)
+    .where(
+      and(eq(estimateTakeoffPlans.orgId, orgId), eq(estimateTakeoffPlans.estimateId, estimateId)),
+    )
+    .get();
+  return row ? planDto(row) : null;
+}
+
+export async function setTakeoffPlan(
+  ctx: AppContext,
+  tenant: Tenant,
+  estimateId: string,
+  input: EstimateTakeoffPlanBody,
+): Promise<EstimateTakeoffPlanDto> {
+  await getRow(ctx, tenant.orgId, estimateId);
+  const now = ctx.now();
+  await ctx.db
+    .insert(estimateTakeoffPlans)
+    .values({
+      estimateId,
+      orgId: tenant.orgId,
+      fileName: input.fileName,
+      plan: input.plan,
+      savedBy: tenant.userId,
+      createdAt: now,
+      updatedAt: now,
+    })
+    .onConflictDoUpdate({
+      target: estimateTakeoffPlans.estimateId,
+      set: { fileName: input.fileName, plan: input.plan, savedBy: tenant.userId, updatedAt: now },
+      // the estimate id is the key; the org check keeps a row of another org (impossible, as the
+      // estimate is checked above) from being overwritten all the same
+      setWhere: eq(estimateTakeoffPlans.orgId, tenant.orgId),
+    });
+  const kept = await getTakeoffPlan(ctx, tenant.orgId, estimateId);
+  if (!kept) throw notFound("Takeoff plan");
+  return kept;
+}
+
+export async function deleteTakeoffPlan(ctx: AppContext, orgId: string, estimateId: string) {
+  await getRow(ctx, orgId, estimateId);
+  await ctx.db
+    .delete(estimateTakeoffPlans)
+    .where(
+      and(eq(estimateTakeoffPlans.orgId, orgId), eq(estimateTakeoffPlans.estimateId, estimateId)),
+    );
 }
