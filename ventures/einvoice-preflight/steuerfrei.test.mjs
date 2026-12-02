@@ -26,7 +26,7 @@ const EXPECTED = [
   [[], [], ["BR-Z-10"]],
   [[], [], []],
   [[], ["INV-035"], ["BR-S-05"]],
-  [["buyer.vat_id", "lines", "seller.company_id", "seller.vat_id"], ["INV-076"], ["BR-O-02", "BR-O-05", "BR-O-11", "BR-O-12"]],
+  [["buyer.vat_id", "lines", "seller.company_id", "seller.vat_id"], ["INV-077"], ["BR-O-02", "BR-O-05", "BR-O-11", "BR-O-12"]],
   [[], [], []],
 ];
 const key = (list) => [...new Set(list)].sort().join(",");
@@ -43,7 +43,7 @@ const BUILTIN_CELL = {
   "INV-018,INV-038": "Fehler INV-018, INV-038 (Steuerbetrag passt nicht)",
   "INV-070 (warning)": "Warnung INV-070 (Kategorie AE erwartet)",
   "INV-075": "Fehler INV-075 (Code nicht auf der VATEX-Liste)",
-  "INV-076": "Fehler INV-076 (O neben anderen Kategorien)",
+  "INV-077": "Fehler INV-077 (O neben anderen Kategorien)",
 };
 const link = (id) => `<a href="rules/de/${id.toLowerCase()}.html">${id}</a>`;
 const officialCell = (ids) => (ids.length ? `abgewiesen: ${ids.map(link).join(", ")}` : "keine Meldung");

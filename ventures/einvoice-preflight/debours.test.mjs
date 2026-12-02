@@ -1,6 +1,6 @@
 // The French "Débours sur une facture électronique" page: every measured row on it is bound to
 // debours-bench.mjs, so a change to the creator or the checker that moves a result fails here
-// until the page is updated. Also INV-076 (category O beside other categories, or with VAT
+// until the page is updated. Also INV-077 (category O beside other categories, or with VAT
 // numbers), which the measurement led to.
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -19,19 +19,19 @@ const EXPECTED = [
   [[], [], [], []],
   [[], [], [], []],
   [[], [], [], []],
-  [["INV-076"], [], ["BR-O-11", "BR-O-12", "BR-O-02"], []],
+  [["INV-077"], [], ["BR-O-11", "BR-O-12", "BR-O-02"], []],
   [[], [], [], []],
   [[], [], [], []],
   [["INV-029"], [], ["BR-CO-16"], []],
   [[], [], [], []],
-  [["INV-076"], [], ["BR-O-02"], []],
+  [["INV-077"], [], ["BR-O-02"], []],
   [[], [], [], []],
 ];
 
 const BUILTIN_CELL = {
   "": "aucun message",
-  "INV-076@mixed": "erreur INV-076 (catégorie O mêlée à d'autres, numéros de TVA)",
-  "INV-076@alone": "erreur INV-076 (numéros de TVA sur une facture O)",
+  "INV-077@mixed": "erreur INV-077 (catégorie O mêlée à d'autres, numéros de TVA)",
+  "INV-077@alone": "erreur INV-077 (numéros de TVA sur une facture O)",
   "INV-029": "erreur INV-029 (net à payer différent du total)",
 };
 const OFFICIAL_CELL = {
@@ -92,7 +92,7 @@ test("the official rules, when installed, give what the page says", { skip: rows
 test("each table row on the page is the measured result", () => {
   rows.forEach((r, i) => {
     let b = key([...EXPECTED[i][0], ...EXPECTED[i][1]]);
-    if (b === "INV-076") b += r.categories.length > 1 ? "@mixed" : "@alone";
+    if (b === "INV-077") b += r.categories.length > 1 ? "@mixed" : "@alone";
     const builtin = BUILTIN_CELL[b];
     const official = OFFICIAL_CELL[key([...EXPECTED[i][2], ...EXPECTED[i][3]])];
     assert.ok(builtin && official, `${r.label}: no page wording`);
@@ -101,20 +101,20 @@ test("each table row on the page is the measured result", () => {
   for (const f of ["br-o-02", "br-o-11", "br-o-12", "br-co-16"]) assert.ok(fs.existsSync(new URL(`./rules/fr/${f}.html`, import.meta.url)), f);
 });
 
-test("INV-076: O beside another category, and O with VAT numbers, each once", () => {
+test("INV-077: O beside another category, and O with VAT numbers, each once", () => {
   const rules = (inv) => inspectOutOfScopeCategory(inv).map((f) => [f.rule, f.path]);
   const mixed = { supplier: { vat_id: "FR44111111118" }, customer: {}, lines: [{ tax_category: "S" }, { tax_category: "O" }], tax_breakdown: [{ tax_category: "S" }, { tax_category: "O" }] };
-  assert.deepEqual(rules(mixed), [["INV-076", "/lines/1/tax_category"], ["INV-076", "/supplier/vat_id"]]);
+  assert.deepEqual(rules(mixed), [["INV-077", "/lines/1/tax_category"], ["INV-077", "/supplier/vat_id"]]);
   assert.match(inspectOutOfScopeCategory(mixed)[0].message, /beside other VAT categories \(S\)/);
   // O alone, no VAT numbers: nothing. Buyer's number alone: one finding on the buyer.
   const alone = { supplier: { vat_id: "" }, customer: {}, lines: [{ tax_category: "o" }], tax_breakdown: [{ tax_category: "O" }] };
   assert.deepEqual(rules(alone), []);
-  assert.deepEqual(rules({ ...alone, customer: { vat_id: "FR14987654324" } }), [["INV-076", "/customer/vat_id"]]);
+  assert.deepEqual(rules({ ...alone, customer: { vat_id: "FR14987654324" } }), [["INV-077", "/customer/vat_id"]]);
   // No O at all: nothing, whatever the VAT numbers; malformed input: nothing.
   assert.deepEqual(rules({ supplier: { vat_id: "FR1" }, lines: [{ tax_category: "E" }, { tax_category: "S" }] }), []);
   for (const bad of [null, [], "x", { lines: "x" }]) assert.deepEqual(inspectOutOfScopeCategory(bad), []);
   // A charge in O beside S lines counts too.
-  assert.deepEqual(rules({ lines: [{ tax_category: "S" }], charges: [{ tax_category: "O" }] }), [["INV-076", "/charges/0/tax_category"]]);
+  assert.deepEqual(rules({ lines: [{ tax_category: "S" }], charges: [{ tax_category: "O" }] }), [["INV-077", "/charges/0/tax_category"]]);
 });
 
 test("the tax statements are summaries marked as such, and the VATEX code is on the list", async () => {

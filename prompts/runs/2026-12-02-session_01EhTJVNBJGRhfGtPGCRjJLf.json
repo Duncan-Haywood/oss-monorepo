@@ -17,7 +17,7 @@
   "tokens_out": 50382,
   "cost_usd": 4.6224,
   "tool_calls": 89,
-  "task": "bet #3 front door: d\u00e9bours sur une facture \u00e9lectronique (French search page), measured; INV-076 built-in check",
+  "task": "bet #3 front door: d\u00e9bours sur une facture \u00e9lectronique (French search page), measured; INV-077 built-in check",
   "projects": [
     "einvoice-preflight",
     "einvoice-pro"
@@ -34,7 +34,7 @@
   "outcome": "success",
   "errors": [
     "GitHub REST budget was 0 at the start (stalled_prs.py 403) and again after its reset, so the stalled-PR re-land the --bets output put first could not be assessed; built new work while waiting",
-    "first full venture run failed: two other bound pages (e-rechnung-reverse-charge-13b, e-factuur-bouw-medecontractant) now see INV-076 on their O rows; updated tests and page cells"
+    "first full venture run failed: two other bound pages (e-rechnung-reverse-charge-13b, e-factuur-bouw-medecontractant) now see INV-077 on their O rows; updated tests and page cells"
   ],
   "integrity_issues": [],
   "doc_friction": [

@@ -8,11 +8,11 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
-- Débours and INV-076 (2026-12-02, debours-facture-electronique): the free French front-door page
+- Débours and INV-077 (2026-12-02, debours-facture-electronique): the free French front-door page
   `ventures/einvoice-preflight/debours-facture-electronique.html` (disbursements such as frais de greffe beside fees at
   20 %; 11 codings, `debours-bench.mjs`, bound by `debours.test.mjs`). Category O beside S is rejected (BR-O-11, -12,
   -02), E with "Débours" and VATEX-EU-79-C passes, 20 % and Z pass every rule. The measurement closed one "Not done"
-  of the steuerfrei entry below: `tax.mjs` `inspectOutOfScopeCategory` reports INV-076 for O beside another category
+  of the steuerfrei entry below: `tax.mjs` `inspectOutOfScopeCategory` reports INV-077 for O beside another category
   and for O with the seller's or buyer's VAT number, in both editions, explained in EN/DE/FR/NL in the paid catalogue;
   `steuerfrei.test.mjs` and its page updated. Not done: CGI art. 267 II-2° is summarised, not quoted (no outside host
   from the session); the creator's France profile asks for a seller VAT number, so it cannot write the one O-only
@@ -20,6 +20,12 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   still official-only; the expert-comptable review list does not yet rerun this bench; native French read.
 
 
+- Payment terms past year 9999 ported from the free edition (2026-12-01, port-terms; free PR #21116): a
+  `payment.terms_days` so large the issue date plus it falls after 9999-12-31 (or past what a JS Date holds)
+  now returns INV-054 telling the user to correct `terms_days`, instead of "Set due_date to NaN-NaN-NaN" or a
+  five-digit year the checker itself rejects; an expected date before year 1000 keeps four year digits. Ported
+  with the red team's tests (`terms.test.mjs`, the ABA prefix and DK/LI bank-code boundaries in `bic.test.mjs`,
+  an array period in `period.test.mjs`); `edition_drift.py --slug einvoice-preflight` now reports no drift.
 - Facture électronique pour les experts-comptables (2026-12-01, facture-electronique-expert-comptable): a French
   front-door page for the bet's paying buyer, `facture-electronique-expert-comptable.html` in the free edition,
   the counterpart of `e-rechnung-steuerberater.html`. `expert-comptable-bench.mjs` reruns the five French benches
@@ -41,8 +47,6 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   EN/DE/FR/NL explanations in the paid catalogue. Not done: Z with an exemption reason (BR-Z-10) and O beside other
   categories (BR-O-02/-11/-12) are still caught only by the official rules; a VATEX code that contradicts the reason
   text (education code, medical reason) is caught by nothing; native German read of the page.
-
-
 - Rent and standing invoices (2026-12-01, e-rechnung-vermietung): German front-door page
   `ventures/einvoice-preflight/e-rechnung-vermietung.html` for landlords and property managers (exempt residential
   letting vs. commercial rent with the § 9 option, the Dauerrechnung, the lease as attachment), bound by its test to

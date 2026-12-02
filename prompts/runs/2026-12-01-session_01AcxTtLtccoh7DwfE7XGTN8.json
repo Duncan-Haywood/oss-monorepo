@@ -1,0 +1,138 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01AcxTtLtccoh7DwfE7XGTN8",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T19:07:21Z",
+  "ended": "2026-12-01T19:11:33Z",
+  "wall_minutes": 13.46,
+  "tokens_in": 3470583,
+  "tokens_out": 10743,
+  "cost_usd": 1.4963,
+  "tool_calls": 43,
+  "task": "Port the free edition's terms.mjs red-team fix (PR #21116) into the paid einvoice-preflight (bet #3), the 'Port first' item roadmap_claim --bets offered",
+  "projects": [
+    "einvoice-pro"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21145",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 4,
+  "outcome": "success",
+  "errors": [
+    {
+      "what": "git apply -3 left conflict markers in terms.test.mjs and period.test.mjs (the paid copies had earlier ported tests at the same file end)",
+      "fix": "kept both sides; 49/49 in the three files pass"
+    },
+    {
+      "what": "land_pr.py open hit the shared GitHub REST budget (0 left)",
+      "fix": "waited ~10 min with wait_for.py until reset"
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py --bets",
+      "issue": "'Start here' pointed at seller-books growth-path and 'Not done' gaps; the first gap I picked (expense receipts rebuilt mark) was already claimed with an open PR (#21129), only visible via slug_dupe. The 'Port first' line was the actually free item."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "No new customer post: a ported bug fix in the paid edition has nothing a buyer would search for",
+      "did": "ROADMAP Done entry instead",
+      "result": "recorded"
+    }
+  ],
+  "writeups": [
+    "ventures/einvoice-pro/apps/einvoice-preflight/ROADMAP.md (Done entry)"
+  ],
+  "goal": null,
+  "notes": "Security queue: 12 alerts, all claimed (exit 3). IDEAS: none. Route: ventures/1. Paid app node --test '*.test.mjs': 2561 tests, 2405 pass, 0 fail, 156 skipped. edition_drift.py --slug einvoice-preflight: 0 drift after. risk_review.py: nothing blocked.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "ec21c3b9-5141-5e5f-9bf6-175f2ef32552",
+    "transcripts": 1,
+    "first": "2026-12-01T19:07:21Z",
+    "last": "2026-12-01T19:20:49Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 42,
+        "input": 80,
+        "output": 10743,
+        "thinking": 1392,
+        "cache_read": 3395248,
+        "cache_write_5m": 0,
+        "cache_write_1h": 75255,
+        "api_equivalent_usd": 1.4963,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 42,
+      "input": 80,
+      "output": 10743,
+      "thinking": 1392,
+      "cache_read": 3395248,
+      "cache_write_5m": 0,
+      "cache_write_1h": 75255,
+      "api_equivalent_usd": 1.4963,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.978,
+    "tool_calls": 43,
+    "tools": {
+      "Bash": 43
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 13.46,
+      "active_minutes": 13.46,
+      "model_minutes": 2.65,
+      "tool_minutes": 10.81,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 1.0,
+      "basis": "read a 2-file free diff, port, resolve conflicts, run suite",
+      "rate_usd_per_hour": 100.0,
+      "usd": 100.0
+    },
+    "leverage": 66.8,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

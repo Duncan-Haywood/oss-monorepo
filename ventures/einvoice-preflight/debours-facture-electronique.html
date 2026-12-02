@@ -39,12 +39,12 @@
 <tr><td>Débours en ligne à 20 % (S), comme les honoraires</td><td>aucun message</td><td>aucun message</td></tr>
 <tr><td>Débours en ligne exonérée (E), motif « Débours » et code VATEX-EU-79-C</td><td>aucun message</td><td>aucun message</td></tr>
 <tr><td>Débours en ligne exonérée (E), motif « Débours » sans code</td><td>aucun message</td><td>aucun message</td></tr>
-<tr><td>Débours en ligne hors champ (O) à côté des honoraires</td><td>rejeté : <a href="rules/fr/br-o-02.html">BR-O-02</a>, <a href="rules/fr/br-o-11.html">BR-O-11</a>, <a href="rules/fr/br-o-12.html">BR-O-12</a></td><td>erreur INV-076 (catégorie O mêlée à d'autres, numéros de TVA)</td></tr>
+<tr><td>Débours en ligne hors champ (O) à côté des honoraires</td><td>rejeté : <a href="rules/fr/br-o-02.html">BR-O-02</a>, <a href="rules/fr/br-o-11.html">BR-O-11</a>, <a href="rules/fr/br-o-12.html">BR-O-12</a></td><td>erreur INV-077 (catégorie O mêlée à d'autres, numéros de TVA)</td></tr>
 <tr><td>Débours en ligne à 0 % (Z)</td><td>aucun message</td><td>aucun message</td></tr>
 <tr><td>Débours en frais de pied de facture (charge E, VATEX-EU-79-C)</td><td>aucun message</td><td>aucun message</td></tr>
 <tr><td>Débours ajoutés au net à payer, sans ligne</td><td>rejeté : <a href="rules/fr/br-co-16.html">BR-CO-16</a></td><td>erreur INV-029 (net à payer différent du total)</td></tr>
 <tr><td>Débours sur une facture à part, exonérée (E), code VATEX-EU-79-C</td><td>aucun message</td><td>aucun message</td></tr>
-<tr><td>Débours sur une facture à part, hors champ (O), avec les numéros de TVA</td><td>rejeté : <a href="rules/fr/br-o-02.html">BR-O-02</a></td><td>erreur INV-076 (numéros de TVA sur une facture O)</td></tr>
+<tr><td>Débours sur une facture à part, hors champ (O), avec les numéros de TVA</td><td>rejeté : <a href="rules/fr/br-o-02.html">BR-O-02</a></td><td>erreur INV-077 (numéros de TVA sur une facture O)</td></tr>
 <tr><td>Débours sur une facture à part, hors champ (O), sans numéros de TVA</td><td>aucun message</td><td>aucun message</td></tr>
 </tbody>
 </table>
@@ -53,7 +53,7 @@
 <p><strong>Ce que les règles rejettent :</strong> des débours en catégorie O à côté d'honoraires taxés (BR-O-11 et BR-O-12 : la catégorie O reste seule ; BR-O-02 : pas de numéro de TVA sur une facture qui en contient), une facture de débours en O qui garde les numéros de TVA (BR-O-02), et des débours ajoutés au net à payer sans ligne (BR-CO-16).</p>
 <p><strong>Ce qui passe, et que personne ne contrôle :</strong> des débours à 20 %, qui font payer au client une TVA qu'il ne devait pas si la somme est un vrai débours (la TVA de la facture passe de 190,00 à 199,12 euros), et des débours en Z, une catégorie qui veut dire « taxable au taux zéro ». Les règles ne savent pas ce qu'est un débours ; elles ne voient qu'une ligne bien formée.</p>
 <p><strong>Ce qui passe et décrit la situation :</strong> une ligne en catégorie E avec le motif « Débours », avec ou sans le code <code>VATEX-EU-79-C</code> (son libellé renvoie à l'article 79, point c, de la directive 2006/112/CE, qui exclut de la base les sommes remboursées au titre de dépenses engagées au nom et pour le compte du client), sur la facture des honoraires ou en frais de pied de facture.</p>
-<p><strong>Ce que la mesure a corrigé :</strong> avant cette page, les contrôles propres à l'outil laissaient passer la catégorie O mêlée à d'autres et les numéros de TVA sur une facture O, que seules les règles officielles rejetaient ; ils les signalent désormais (INV-076). Le créateur de factures, lui, refusait déjà une ligne O à côté d'autres lignes. Avec le profil France, il demande aussi un numéro de TVA au vendeur ; il ne peut donc pas écrire la facture de débours en O sans numéros de TVA, la seule forme en O qui passe.</p>
+<p><strong>Ce que la mesure a corrigé :</strong> avant cette page, les contrôles propres à l'outil laissaient passer la catégorie O mêlée à d'autres et les numéros de TVA sur une facture O, que seules les règles officielles rejetaient ; ils les signalent désormais (INV-077). Le créateur de factures, lui, refusait déjà une ligne O à côté d'autres lignes. Avec le profil France, il demande aussi un numéro de TVA au vendeur ; il ne peut donc pas écrire la facture de débours en O sans numéros de TVA, la seule forme en O qui passe.</p>
 </section>
 <section>
 <h2>Avant d'envoyer une facture avec des débours</h2>

@@ -17,6 +17,8 @@ export interface EstimateSettings {
   withholding: number;
   priorYearTax: number | null;
   priorAgiOver150k: boolean;
+  /** Last year's AGI (Form 1040 line 11), or null when not entered. Optional on input: older clients omit it. */
+  priorYearAgi?: number | null;
   mileageRate: number | null;
   /** Qualified business loss carried in (Form 8995 line 3, positive dollars); null = from the books. */
   qbiLossCarryforward: number | null;
@@ -44,6 +46,7 @@ export async function getEstimateSettings(
     withholding: toDollars(row.withholdingCents),
     priorYearTax: row.priorYearTaxCents == null ? null : toDollars(row.priorYearTaxCents),
     priorAgiOver150k: row.priorAgiOver150k,
+    priorYearAgi: row.priorYearAgiCents == null ? null : toDollars(row.priorYearAgiCents),
     mileageRate: row.mileageRate,
     qbiLossCarryforward:
       row.qbiLossCarryforwardCents == null ? null : toDollars(row.qbiLossCarryforwardCents),
@@ -70,6 +73,7 @@ export async function putEstimateSettings(
     withholdingCents: toCents(s.withholding),
     priorYearTaxCents: s.priorYearTax == null ? null : toCents(s.priorYearTax),
     priorAgiOver150k: s.priorAgiOver150k,
+    priorYearAgiCents: s.priorYearAgi == null ? null : toCents(s.priorYearAgi),
     mileageRate: s.mileageRate,
     qbiLossCarryforwardCents:
       s.qbiLossCarryforward == null ? null : toCents(Math.max(0, s.qbiLossCarryforward)),

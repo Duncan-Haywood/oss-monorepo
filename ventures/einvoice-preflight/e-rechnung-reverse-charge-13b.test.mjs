@@ -26,7 +26,7 @@ const EXPECTED = [
   [[], [], []],
   [["lines[0].tax_percent", "lines[1].tax_percent"], ["INV-018", "INV-038"], ["BR-AE-05", "BR-CO-17"]],
   [[], [], []],
-  [["buyer.vat_id", "seller.company_id", "seller.vat_id"], ["INV-076"], ["BR-O-02", "BR-O-05"]],
+  [["buyer.vat_id", "seller.company_id", "seller.vat_id"], ["INV-077"], ["BR-O-02", "BR-O-05"]],
 ];
 const key = (list) => [...new Set(list)].sort().join(",");
 
@@ -98,7 +98,7 @@ test("the official rules, when installed, give what the page says", { skip: rows
 test("each table row on the page is the measured result", () => {
   rows.forEach((r, i) => {
     const creator = CREATOR_CELL[key(EXPECTED[i][0])];
-    const builtin = i === 11 ? "Warnung INV-070 (Kategorie AE erwartet)" : i === 12 ? "Fehler INV-076 (USt-IdNr. bei O), Warnung INV-070 (Kategorie AE erwartet)" : BUILTIN_CELL[key(EXPECTED[i][1])];
+    const builtin = i === 11 ? "Warnung INV-070 (Kategorie AE erwartet)" : i === 12 ? "Fehler INV-077 (USt-IdNr. bei O), Warnung INV-070 (Kategorie AE erwartet)" : BUILTIN_CELL[key(EXPECTED[i][1])];
     const official = OFFICIAL_CELL[key(EXPECTED[i][2])];
     assert.ok(creator && builtin && official, `${r.label}: no page wording`);
     assert.ok(html.includes(`<tr><td>${r.label}</td><td>${creator}</td><td>${official}</td><td>${builtin}</td></tr>`), r.label);
