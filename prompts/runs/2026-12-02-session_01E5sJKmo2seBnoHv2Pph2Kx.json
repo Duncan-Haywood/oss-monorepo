@@ -28,10 +28,17 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "adversarial-gate red on PR #21255: 'Could not open requirements file: platform/security/locks/pyyaml.txt'. Cause: PR #21211 made the verdict job a sparse checkout of .github and platform/ci only. Fix in PR #21267 (verified locally with git sparse-checkout + pip --dry-run), but it cannot pass its own gate (pull_request_target runs main's workflow), so it needs an owner/admin merge; owner notified."
+  ],
   "integrity_issues": [],
-  "doc_friction": [],
+  "doc_friction": [
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "A change to a required pull_request_target gate cannot be fixed by a PR once it breaks, because the fix runs main's broken copy. Nothing in land-your-work.md or risk-review.md says what to do; only an admin merge recovers. Worth a pre-merge test that runs each sparse job's steps against its own sparse tree."
+    }
+  ],
   "deviations": [
     {
       "file": "portfolio/quality/README.md",
@@ -44,7 +51,7 @@
     "docs/posts/2026-11-06-how-to-check-a-3pl-invoice.md (2026-12-02 update section)"
   ],
   "goal": null,
-  "notes": "Quality mode fix (seeded draw; 89 high open). security_next: none workable (13 claimed). Ideas inbox empty. Subject ventures/3pl-invoice-audit-checker, claimed. Fixed defects #0 (high, pass-through), #1 (high, per-fee quantities), #3 (medium), #5 (low) of 2026-11-30 audit, marked fixed_by PR #21255. 8 new tests, 98/98 pass; 2 seeded mutants both caught. Seed n/a (fix mode); share meeting bar not measured this run. Remaining open: #6 (low, untested surcharge-base kitting / duplicates mutants).",
+  "notes": "Quality mode fix (seeded draw; 89 high open). security_next: none workable (13 claimed). Ideas inbox empty. Subject ventures/3pl-invoice-audit-checker, claimed. Fixed defects #0 (high, pass-through), #1 (high, per-fee quantities), #3 (medium), #5 (low) of 2026-11-30 audit, marked fixed_by PR #21255. 8 new tests, 98/98 pass; 2 seeded mutants both caught. Seed n/a (fix mode); share meeting bar not measured this run. Remaining open: #6 (low, untested surcharge-base kitting / duplicates mutants). Also opened PR #21267 (gate fix); neither PR merged this run because the required adversarial-gate is red repo-wide.",
   "corrections": [],
   "redteam": null,
   "usage": {
