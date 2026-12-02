@@ -9,13 +9,15 @@
 // down, the contractor's copy joins the reminder too.
 // Each record keeps its own files (the mail log or USPS tracking records § 713.18(2)(c) asks for, the
 // evidence of delivery, a returned envelope), and each file lands in the job history. Crew plan and
-// up, like the notice itself.
+// up, like the notice itself. Below the log, the claim of lien (§ 713.08) drafted from the job and
+// the records here (./fl-claim-of-lien.tsx).
 import type { FlNoticeLogDto } from "@shared/api/types";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { api } from "../lib/api";
 import { AttachmentsPanel } from "./attachments";
 import { ErrorText } from "./error";
+import { FlClaimOfLienDraft } from "./fl-claim-of-lien";
 
 const today = () => new Date().toISOString().slice(0, 10);
 const MAIL_ON_MAILING = new Set(["certified-mail", "registered-mail", "global-express-guaranteed"]);
@@ -386,6 +388,10 @@ export function FlNoticeLog(props: { base: string; log: FlNoticeLogDto }) {
         counts as served the day it went (§ 713.18(3)): mark it on the record and attach the
         returned envelope.
       </p>
+      <FlClaimOfLienDraft
+        base={base}
+        savedKey={`${log.sends.length}:${log.firstFurnishedOn ?? ""}`}
+      />
     </div>
   );
 }

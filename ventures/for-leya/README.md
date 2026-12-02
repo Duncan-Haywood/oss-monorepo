@@ -9,6 +9,9 @@ one person and priced in the open at cost plus 40-60%.
   apparel, configure each piece, measure from a phone, plan a 100-piece
   wardrobe and request a quote. Static HTML and ES modules; run
   `node store/build.mjs` after the catalogue changes. Brief: [GOALS.md](GOALS.md).
+- **[marketing/](marketing/README.md)**: the marketing plan. The story: our
+  margin on each sale goes back into new designs and Leya's dream wardrobe,
+  shown in an open ledger on `store/story.html` (`store/data/reinvest.json`).
 - **[apparel/](apparel/README.md)**: 189 made-to-measure piece specs with
   tech packs, graded measurements, tailoring options, costing by production
   route (atelier one-off, made-to-measure factory, bulk) and client order

@@ -6,7 +6,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   xmlEsc, normBase, resolveBase, sitemapXml, merchantFeed, robotsTxt, buildSeo,
-  fromPrice, leadWeeks, PLACEHOLDER_BASE, PRIVATE_PAGES, productPath,
+  fromPrice, leadWeeks, PLACEHOLDER_BASE, PRIVATE_PAGES, PUBLIC_PAGES, productPath,
 } from './build-seo.mjs';
 import { loadCatalog } from './lib/catalog.mjs';
 import { piecePrice } from './js/shop.js';
@@ -40,8 +40,8 @@ test('sitemap lists public pages and every apparel piece, none of the private pa
   assert.match(xml, /<loc>https:\/\/shop\.test\/pricing\.html<\/loc>/);
   for (const f of PRIVATE_PAGES) assert.ok(!xml.includes(f), f);
   const locs = xml.match(/<loc>/g).length;
-  // Jewelry pieces are cards on jewelry.html (one of the 9 pages), not URLs of their own.
-  assert.equal(locs, 9 + cat.apparel.length);
+  // Jewelry pieces are cards on jewelry.html (a public page), not URLs of their own.
+  assert.equal(locs, PUBLIC_PAGES.length + cat.apparel.length);
   const first = cat.apparel[0];
   assert.ok(xml.includes(`<loc>${BASE}product.html?id=${encodeURIComponent(first.id)}</loc>`));
 });

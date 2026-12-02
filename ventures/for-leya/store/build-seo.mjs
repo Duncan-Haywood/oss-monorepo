@@ -42,6 +42,7 @@ export const PUBLIC_PAGES = [
   ['pricing.html', '0.7', 'monthly'],
   ['measure.html', '0.6', 'monthly'],
   ['lookbook.html', '0.6', 'weekly'],
+  ['story.html', '0.5', 'monthly'],
   ['faq.html', '0.5', 'monthly'],
 ];
 export const PRIVATE_PAGES = ['account.html', 'admin.html', 'cart.html', 'maker.html', 'order-status.html', 'checkout.html'];

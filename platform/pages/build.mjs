@@ -209,7 +209,7 @@ import {
 import { servedPath } from './served-path.mjs';
 import { completeArticleJsonLd } from './article-ld.mjs';
 import { COMPANY_SUMMARY, IN_DEVELOPMENT, INDUSTRIES, LIVE_PRODUCTS, OPEN_FREE } from './company.mjs';
-import { liveIndustries, pruneDoors, renderPageDoor, renderToolDoor } from './front-doors.mjs';
+import { footerPitch, liveIndustries, pruneDoors, renderPageDoor, renderToolDoor } from './front-doors.mjs';
 import { loadFunnel, offerTable, OFFER_ATTR, renderProductOffer } from './product-offer.mjs';
 import { acquireBuildLock, waitForBuildLock } from './build-lock.mjs';
 
@@ -12591,6 +12591,8 @@ export async function addSiteChrome({ outDir, surfaces, baseUrl = DEFAULT_BASE_U
     const related = (relatedTable.get(surface.slug) ?? relatedTools(surfaces, surface.slug)).map(named);
     // The trail's tool name, the same on every page in the tool (`names` above).
     const crumbName = named(surface).title;
+    // The footer's one pitch, the same on every page in the tool.
+    const pitch = footerPitch({ slug: surface.slug, offers, live: liveDoors });
     // Read once per venture; several pages in a directory load the same script.
     const scriptCache = new Map();
     const styleCache = new Map();
@@ -12626,11 +12628,11 @@ export async function addSiteChrome({ outDir, surfaces, baseUrl = DEFAULT_BASE_U
         // electronics academy's index pages are hubs; their calculators are
         // pages inside them).
         browserTool: (names.get(surface.slug)?.browserTool ?? true) || hasOwnControls(html),
-        // One pitch per footer: a tool that already names a specific product
-        // (`product-offer.mjs`) keeps that line and gets no industry door.
-        door: offers.has(surface.slug) ? '' : renderToolDoor({ slug: surface.slug, toRoot, live: liveDoors }),
-        offer: offers.get(surface.slug) ?? null,
-        offerName: offers.has(surface.slug) ? names.get(offers.get(surface.slug).product)?.name : '',
+        // One pitch per footer (`footerPitch`): an open paid bet's door wins,
+        // else the hand-picked product offer, else a door still in development.
+        door: pitch.door ? renderToolDoor({ slug: surface.slug, toRoot, live: liveDoors }) : '',
+        offer: pitch.offer,
+        offerName: pitch.offer ? names.get(pitch.offer.product)?.name : '',
       })), toRoot);
       // After the chrome, which guarantees the canonical this repairs, and read
       // from the venture's *own* markup: a deep SEO page inside a tool has its
