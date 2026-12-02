@@ -19,7 +19,7 @@
   "baseline": "1 doc_friction report in the 3 days before 2026-12-02 (`promptctl.py measure`, slug_dupe.py); P126 and friction_rank cite earlier ones",
   "opened": "2026-12-02",
   "source": null,
-  "pr": "this",
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21374",
   "result": null,
   "history": []
 }
