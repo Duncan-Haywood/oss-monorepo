@@ -236,6 +236,13 @@ export function calculateBid(input) {
   const permitFee = number(input.permitFee ?? 0, 'Permit fee');
 
   const hourlyWage = number(input.hourlyWage ?? 0, 'Hourly wage');
+  // Hours are clock hours the crew is on the job; the wage is one hand's.
+  // Labor is hours x hands x loaded wage. Before 2026-12-02 there was no
+  // crew size, so a hand's wage priced the job as if one person paved it
+  // (quality audit 2026-11-12, defect 0). Left out (an old link, an old
+  // caller), it is 1, which reproduces the earlier arithmetic exactly.
+  const crewSize = number(input.crewSize ?? 1, 'Crew size', { min: 1 });
+  if (!Number.isInteger(crewSize)) throw new Error('Crew size must be a whole number of people');
   const burdenRate = number(input.burdenRate ?? 0, 'Payroll burden');
   const travelAndEquipment = number(input.travelAndEquipment ?? 0, 'Travel and equipment');
   const overheadRate = number(input.overheadRate ?? 0, 'Overhead');
@@ -267,7 +274,8 @@ export function calculateBid(input) {
   const hoursMethod = hoursPave + hoursMill + hoursDemo + hoursBase + hoursTack + hoursSawcut + hoursApron;
   const totalHours = hoursTrip + hoursMethod + siteHours;
   const loadedWage = hourlyWage * (1 + burdenRate / 100);
-  const laborCost = totalHours * loadedWage;
+  const crewHourlyCost = loadedWage * crewSize;
+  const laborCost = totalHours * crewHourlyCost;
 
   const mixMaterial = newMixTons * mixPerTon;
   const millDump = millTons * millDumpPerTon;
@@ -292,7 +300,7 @@ export function calculateBid(input) {
   const costShare = (amount) => (totalCost === 0 ? 0 : amount / totalCost * 100);
   const hourShare = (amount) => (totalHours === 0 ? 0 : amount / totalHours * 100);
   const extraCost = dumpCost + gravelMaterial + tackMaterial + fabricMaterial + permitMaterial
-    + (hoursMill + hoursDemo + hoursBase + hoursSawcut + hoursApron) * loadedWage;
+    + (hoursMill + hoursDemo + hoursBase + hoursSawcut + hoursApron) * crewHourlyCost;
 
   return {
     method,
@@ -314,6 +322,8 @@ export function calculateBid(input) {
     demoTons,
     baseTons,
     loadedWage,
+    crewSize,
+    crewHourlyCost,
     hoursTrip,
     hoursPave,
     hoursMill,
@@ -445,7 +455,7 @@ export function formatBidSummary(result, jobLabel = 'Asphalt driveway paving') {
     `Scope: ${jobLabel}; ${method}`,
     `Price per square foot: ${perSqFt}`,
     `Hot-mix tons: ${result.newMixTons.toFixed(1)} t`,
-    `Crew labor: ${result.totalHours.toFixed(1)} crew-hours`,
+    `Crew labor: ${result.totalHours.toFixed(1)} h on the job x ${result.crewSize} ${result.crewSize === 1 ? 'hand' : 'hands'}`,
     '',
     'SCOPE BASIS',
     `- ${result.drivewaySqFt} sq ft driveway at ${result.thicknessIn} in (${result.drivewayTons.toFixed(1)} t)`,

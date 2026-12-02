@@ -290,3 +290,37 @@ test('a blank number field is rejected, not read as zero', () => {
     assert.throws(() => calculateBid({ ...job, [key]: '   ' }), /blank/);
   }
 });
+
+// Quality audit 2026-11-12, defect 0: labor was hours x one wage with no
+// crew size, so a hand's $38 priced an 800 sq ft overlay as one person's work.
+test('labor scales with crew size; left out, the crew is one and the old arithmetic holds', () => {
+  const one = bid();
+  const four = bid({ crewSize: 4 });
+  assert.equal(one.crewSize, 1);
+  assert.equal(four.crewSize, 4);
+  assert.equal(four.totalHours, one.totalHours, 'crew size changes the cost of an hour, not the clock hours');
+  // 800 sq ft overlay, 2 in, 20 lf sawcut: 5.59 clock hours at $38 x 1.32.
+  assert.ok(Math.abs(one.laborCost - 280.39) < 0.01, `one hand: ${one.laborCost}`);
+  assert.ok(Math.abs(four.laborCost - 4 * 38 * 1.32 * one.totalHours) < 1e-9);
+  assert.ok(Math.abs(four.crewHourlyCost - 200.64) < 1e-9);
+  assert.ok(four.price > one.price);
+});
+
+test('crew-hours inside the extra-work share are costed at the whole crew', () => {
+  const job = { method: 'full-depth', ...JOB_PRESETS[2] };
+  const one = bid(job);
+  const four = bid({ ...job, crewSize: 4 });
+  const extraHours = one.hoursDemo + one.hoursBase + one.hoursSawcut + one.hoursApron;
+  assert.ok(Math.abs((four.extraCost - one.extraCost) - extraHours * 3 * one.loadedWage) < 1e-6);
+});
+
+test('crew size must be a whole number of at least one', () => {
+  assert.throws(() => bid({ crewSize: 0 }), /Crew size must be at least 1/);
+  assert.throws(() => bid({ crewSize: 2.5 }), /whole number/);
+  assert.throws(() => bid({ crewSize: '' }), /Crew size is blank/);
+  assert.equal(bid({ crewSize: '3' }).crewSize, 3);
+});
+
+test('the bid summary names the crew, not only the clock hours', () => {
+  assert.match(formatBidSummary(bid({ crewSize: 4 })), /h on the job x 4 hands/);
+});

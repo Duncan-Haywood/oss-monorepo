@@ -1,0 +1,134 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01AcxTtJ2Ch4b2R7ViJ86u17",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-02T22:07:18Z",
+  "ended": "2026-12-02T22:14:55Z",
+  "wall_minutes": 7.86,
+  "tokens_in": 4686429,
+  "tokens_out": 25435,
+  "cost_usd": 2.2605,
+  "tool_calls": 52,
+  "task": "quality fix mode: asphalt-driveway-pave-bid-calculator defect 0 (high, labor had no crew size)",
+  "projects": [
+    "ventures/asphalt-driveway-pave-bid-calculator"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21388",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": false,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 6,
+  "outcome": "partial",
+  "errors": [
+    "Two Bash heredocs (a scratch .mjs in /tmp and an append to page.test.mjs) were refused by the built-in rm safety check, though neither removed anything; rewrote them with the Write tool.",
+    "PR #21388 is blocked: the required adversarial-gate check fails with 'Could not open requirements file: platform/security/locks/pyyaml.txt'. The cause is the sparse checkout PR #21211 added to the verdict job in priv-security-gate.yml. The check runs main's copy (pull_request_target), so every PR fails it, the fix PR #21293 included. Main has had no merges since 2026-12-02 03:26 UTC. Only an admin merge of #21293 or #21267 clears it. Re-running the job reproduced the failure."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/quality/prompt-0.md",
+      "issue": "Steps 1-5 describe a sample round, but on most days `sample` prints another mode; the prompt could open by telling the reader to run `quality_audit.py mode` first."
+    },
+    {
+      "file": "platform/ci/quality_audit.py",
+      "issue": "`queue --severity high --paid` returned 0 rows, so the North-star preference for paid products could not apply to fix mode today. Took a construction-trade tool instead (construction first, goals.md)."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "The verdict job's sparse-checkout (.github, platform/ci) leaves out platform/security/locks/pyyaml.txt, which its install step reads. This has frozen main since 03:26 UTC (docs/reports/2026-12-02-main-frozen-sparse-gate.md on PR #21293's branch)."
+    }
+  ],
+  "deviations": [],
+  "writeups": [
+    "docs/posts/2026-12-02-quality-fix-asphalt-paving-crew-size.md"
+  ],
+  "goal": null,
+  "notes": "Quality mode: fix (seeded; 89 highs open). Queue seed 2026-12-02-41aa. Subject ventures/asphalt-driveway-pave-bid-calculator (claimed), audit 2026-11-12 defect 0 (high, domain-rule) closed by PR #21388, marked with fixed_by. Defects 1-4 found already closed in the code (left to the re-audit to record); defect 5 (unsourced JobNimbus founders) and defect 6 (full-depth base scope) remain open. Default examples' prices rose by 44-68% once the crew was counted. Two mutations, both caught. No score raised this round. Not merged: blocked by the frozen required gate (see errors). The PR is ready and green apart from that gate; it merges as-is once #21293 lands.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "75738e5e-aeff-5887-9d3c-c38b9d4e9475",
+    "transcripts": 1,
+    "first": "2026-12-02T22:07:18Z",
+    "last": "2026-12-02T22:15:10Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 47,
+        "input": 90,
+        "output": 25435,
+        "thinking": 4310,
+        "cache_read": 4581963,
+        "cache_write_5m": 0,
+        "cache_write_1h": 104376,
+        "api_equivalent_usd": 2.2605,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 47,
+      "input": 90,
+      "output": 25435,
+      "thinking": 4310,
+      "cache_read": 4581963,
+      "cache_write_5m": 0,
+      "cache_write_1h": 104376,
+      "api_equivalent_usd": 2.2605,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.978,
+    "tool_calls": 52,
+    "tools": {
+      "Bash": 46,
+      "Write": 6
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.86,
+      "active_minutes": 7.86,
+      "model_minutes": 5.0,
+      "tool_minutes": 2.86,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "senior estimator-developer: engine change, page field, three pages recomputed, tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 177.0,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
