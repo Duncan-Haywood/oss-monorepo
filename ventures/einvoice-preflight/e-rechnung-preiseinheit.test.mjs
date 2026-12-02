@@ -22,7 +22,7 @@ test("German page with the disclaimer, the licence line and the page's own count
   assert.match(html, /keine Rechts-, Steuer-, Finanz- oder Buchhaltungsberatung/);
   assert.match(html, /FSL-1\.1-MIT/);
   assert.match(html, new RegExp(`Wir haben ${VARIANTS.length} Schreibweisen gemessen`));
-  assert.match(html, new RegExp(`${VARIANTS.length} Schreibweisen gemessen, die offiziellen Regeln`));
+  assert.match(html, new RegExp(`${VARIANTS.length} Schreibweisen gemessen; die offiziellen Regeln`));
   for (const f of ["br-co-10", "br-s-08", "br-27", "br-cl-23", "e-rechnung-rabatt", "e-rechnung-handwerker"]) {
     const path = f.startsWith("br-") ? `rules/de/${f}.html` : `${f}.html`;
     assert.ok(fs.existsSync(new URL(`./${path}`, import.meta.url)), path);
