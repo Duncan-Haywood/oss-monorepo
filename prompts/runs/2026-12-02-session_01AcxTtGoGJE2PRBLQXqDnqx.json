@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "adversarial-gate red on PR #21274: main's verdict job (priv-security-gate.yml, sparse checkout since PR #21211) cannot open platform/security/locks/pyyaml.txt; every PR is blocked, including the fix PR #21267, because pull_request_target runs main's copy. Owner notified to admin-merge #21267."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -43,6 +45,10 @@
     {
       "file": "prompts/runs (doc_friction)",
       "issue": "One 2026-12-02 report (supplier price lists '2 merged') no longer reproduced: --bets now prints 4 merged, so part of the friction list is already fixed by the time a process run reads it."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "A required pull_request_target check that breaks on main cannot be fixed by any PR (the fix runs main's broken copy too); nothing in land-your-work.md or docs/security/risk-review.md says the only way out is an owner admin merge, so runs open duplicate fixes and wait."
     }
   ],
   "deviations": [
@@ -55,7 +61,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Critique mode (no workable agent-owned backlog row). Backlog ids: P128, P129 (new, done). Topic: roadmap_claim.py --bets, the top doc_friction file (72 reports for --bets, 890 for the file, promptctl measure 2026-12-02).",
+  "notes": "Critique mode (no workable agent-owned backlog row). Backlog ids: P128, P129 (new, done). Topic: roadmap_claim.py --bets, the top doc_friction file (72 reports for --bets, 890 for the file, promptctl measure 2026-12-02). Not merged at session end: blocked by the main-wide adversarial-gate failure (fix PR #21267 awaits an owner admin merge). The PR lands once the gate is fixed and checks re-run.",
   "corrections": [],
   "redteam": null,
   "usage": {
