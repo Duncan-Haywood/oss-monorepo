@@ -27,15 +27,25 @@ and names each number won or lost; `--claim --no-batch` takes the top one alone.
 which `batch_of` does not reach), with --claim or alone once a run holds its top alert
 (2026-11-30 friction, three runs: #1574's eight same-rule alerts were claimed from Python).
 
+Stale claims: a claim branch never expired, so an alert whose run gave up, or whose merged
+fix did not hold, stayed "claimed" for good and no run looked at it again. On 2026-12-02 the
+queue's top two alerts were like that: #1838 (critical) claimed 16 h earlier with no PR, and
+#1758 claimed 37 h earlier, its PR #20656 merged, and the scan a day later still saw it, while
+every run read "13 claimed, 0 workable" and moved on (friction_rank cluster on this file, four
+sessions 2026-11-30 to 12-01). A claim older than STALE_HOURS that no open PR names, and that
+no PR merged after the scan names (a fix still waiting for the next scan), is offered again
+(`stale_claims`), and --claim takes it over with a lease on the old claim's sha.
+
 Fixed since the scan: the queue lags main by about an hour, so an alert whose flagged line
 an earlier PR already removed is not offered (`drop_fixed`); it is listed as fixed instead.
 
-The parsing (`parse_queue`, `triaged_numbers`, `pick`, `batch_of`, `line_gone`) touches no network and is unit-tested
+The parsing (`parse_queue`, `triaged_numbers`, `pick`, `batch_of`, `line_gone`, `stale_claims`) touches no network and is unit-tested
 in test_security_next.py.
 """
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import json
 import os
 import re
@@ -56,6 +66,13 @@ RANGE = re.compile(r"#(\d+)\s*(?:–|-|to)\s*#(\d+)")
 SINGLE = re.compile(r"#(\d+)\b")
 # A triage note also lists what it did *not* check; those numbers are not triaged.
 UNCHECKED = re.compile(r"not checked|unchecked|onward|nobody has read", re.I)
+REPO = "Duncan-Haywood/oss-monorepo"
+# A security run opens its PR within minutes of claiming (CLAUDE.md, "Every session lands its
+# own work") and most finish within two hours; six hours with no open PR means it stopped.
+STALE_HOURS = 6
+# Each claim's age costs one REST call; the top of the queue is what matters, and about
+# sixteen runs an hour share one token's 15,000 calls.
+STALE_CHECK_MAX = 15
 
 
 def parse_queue(text: str) -> tuple[list[dict], str | None]:
@@ -105,14 +122,116 @@ def json_triaged(text: str) -> set[int]:
             if isinstance(e, dict) and isinstance(e.get("number"), int)}
 
 
-def claimed_numbers(ls_remote: str) -> set[int]:
-    out = set()
+def claimed_shas(ls_remote: str) -> dict[int, str]:
+    """{alert number: claim branch sha} from `git ls-remote`."""
+    out = {}
     for line in ls_remote.splitlines():
-        ref = line.split()[-1] if line.split() else ""
-        tail = ref.rsplit(BRANCH_PREFIX, 1)
+        parts = line.split()
+        tail = parts[-1].rsplit(BRANCH_PREFIX, 1) if parts else []
         if len(tail) == 2 and tail[1].isdigit():
-            out.add(int(tail[1]))
+            out[int(tail[1])] = parts[0]
     return out
+
+
+def claimed_numbers(ls_remote: str) -> set[int]:
+    return set(claimed_shas(ls_remote))
+
+
+def named_numbers(text: str) -> set[int]:
+    """Alert numbers a PR title or body names: "#1864", "#1865-#1868", "#68 to #91"."""
+    out: set[int] = set()
+    for a, b in RANGE.findall(text):
+        lo, hi = int(a), int(b)
+        if 0 < hi - lo <= 500:
+            out.update(range(lo, hi + 1))
+    out.update(int(n) for n in SINGLE.findall(RANGE.sub("", text)))
+    return out
+
+
+def stale_claims(claims: dict[int, dt.datetime | None], prs: list[dict],
+                 scanned_at: dt.datetime | None, now: dt.datetime,
+                 hours: float = STALE_HOURS) -> dict[int, str]:
+    """{alert: why its claim is stale} for claims nobody is still working on.
+
+    `claims` maps each claimed alert to its claim commit's time (None: unknown, so kept).
+    `prs` are security PRs: {"number", "text" (title and body), "open", "merged_at"}.
+    A claim stays live while an open PR names its alert, or a PR merged after the scan
+    names it (the fix is waiting for the next scan); otherwise it goes stale after `hours`.
+    """
+    out = {}
+    for n, at in claims.items():
+        if at is None or now - at < dt.timedelta(hours=hours):
+            continue
+        named = [p for p in prs if n in named_numbers(p["text"])]
+        if any(p["open"] for p in named):
+            continue
+        merged = [p for p in named if p.get("merged_at")]
+        if any(scanned_at is None or p["merged_at"] > scanned_at for p in merged):
+            continue
+        why = f"claimed {int((now - at).total_seconds() // 3600)} h ago and no open PR names it"
+        if merged:
+            nums = ", ".join(f"#{p['number']}" for p in merged)
+            why += f"; PR {nums} merged before the scan that still sees it, so that fix did not hold"
+        out[n] = why
+    return out
+
+
+def _when(s: str | None) -> dt.datetime | None:
+    try:
+        return dt.datetime.fromisoformat(s.replace("Z", "+00:00")) if s else None
+    except ValueError:
+        return None
+
+
+def gh_json(path: str):
+    """GET a REST path with `gh api`; None when gh is missing, offline or refused."""
+    try:
+        r = subprocess.run(["gh", "api", "-X", "GET", path], capture_output=True, text=True,
+                           timeout=30)
+        return json.loads(r.stdout) if r.returncode == 0 else None
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return None
+
+
+def claim_time(sha: str) -> dt.datetime | None:
+    data = gh_json(f"repos/{REPO}/commits/{sha}")
+    return _when(((data or {}).get("commit") or {}).get("committer", {}).get("date"))
+
+
+def security_prs(now: dt.datetime) -> list[dict]:
+    """PRs titled for a code-scanning alert, updated in the last two weeks (one search call)."""
+    since = (now - dt.timedelta(days=14)).strftime("%Y-%m-%d")
+    q = f'repo:{REPO} is:pr "code-scanning alert" updated:>={since}'
+    from urllib.parse import quote
+    data = gh_json(f"search/issues?per_page=100&q={quote(q)}")
+    return [{"number": i["number"], "text": f"{i.get('title', '')}\n{i.get('body') or ''}",
+             "open": i.get("state") == "open",
+             "merged_at": _when((i.get("pull_request") or {}).get("merged_at"))}
+            for i in (data or {}).get("items", [])]
+
+
+def scanned_time(queue: str) -> dt.datetime | None:
+    m = re.search(r"Scanned commit: `([0-9a-f]+)`", queue)
+    if not m:
+        return None
+    r = git("show", "-s", "--format=%cI", m[1], check=False)
+    if r.returncode == 0 and r.stdout.strip():
+        return _when(r.stdout.strip())
+    return claim_time(m[1])
+
+
+def find_stale(alerts: list[dict], shas: dict[int, str], triaged: set[int],
+               queue: str) -> dict[int, str]:
+    """stale_claims for the top claimed, untriaged queued alerts, read from GitHub."""
+    top = [a["number"] for a in alerts
+           if a["number"] in shas and a["number"] not in triaged][:STALE_CHECK_MAX]
+    if not top:
+        return {}
+    now = dt.datetime.now(dt.timezone.utc)
+    prs = security_prs(now)
+    live = {n for p in prs if p["open"] for n in named_numbers(p["text"])}
+    claims = {n: claim_time(shas[n]) for n in top if n not in live}
+    return stale_claims(claims, prs, scanned_time(queue), now)
 
 
 def pick(alerts: list[dict], claimed: set[int], triaged: set[int]) -> list[dict]:
@@ -173,8 +292,11 @@ def triaged_on_main() -> set[int]:
             | json_triaged(git("show", f"origin/main:{TRIAGE_JSON}", check=False).stdout))
 
 
-def claim(n: int) -> str | None:
+def claim(n: int, stale: str = "") -> str | None:
     """Push the claim branch, create-only; the claim commit's sha on success, else None.
+
+    With `stale` (the old claim's sha), take over that stale claim instead: the push
+    fails if anyone moved or re-claimed the branch since it was read.
 
     An empty --force-with-lease value fails if the branch exists, but only when git has
     something to push: if two runs both pushed `origin/main` itself, the loser's push of
@@ -192,7 +314,7 @@ def claim(n: int) -> str | None:
     if made.returncode != 0:
         return None
     sha = made.stdout.strip()
-    r = git("push", f"--force-with-lease={ref}:", "origin", f"{sha}:{ref}", check=False)
+    r = git("push", f"--force-with-lease={ref}:{stale}", "origin", f"{sha}:{ref}", check=False)
     return sha if r.returncode == 0 else None
 
 
@@ -275,12 +397,21 @@ def work_hint(n: int, sha: str, branch: str) -> str:
             "(the branch holds one empty claim commit, so start from it, not origin/main).")
 
 
+# Stale claims this run may take over: {alert: old claim sha}; set by main().
+_STALE: dict[int, str] = {}
+
+
+def take(n: int) -> str | None:
+    """claim(n), or take over its stale claim; the new claim sha, else None."""
+    return claim(n, _STALE[n]) if n in _STALE else claim(n)
+
+
 def claim_batch(top: dict, todo: list[dict]) -> list[int]:
     """Claim `top`'s batch; print and return the numbers won. A lost one is another run's."""
     batch = batch_of(top, todo)
     if not batch:
         return []
-    won = [a["number"] for a in batch if claim(a["number"])]
+    won = [a["number"] for a in batch if take(a["number"])]
     lost = [a["number"] for a in batch if a["number"] not in won]
     if won:
         print("Batch (same file, or same rule beside it): also claimed "
@@ -305,7 +436,7 @@ def claim_also(numbers: list[int], todo: list[dict], held: set[int]) -> list[int
             continue
         if n not in workable:
             unworkable.append(n)
-        elif claim(n):
+        elif take(n):
             won.append(n)
         else:
             lost.append(n)
@@ -344,14 +475,22 @@ def main(argv: list[str] | None = None) -> int:
         print(unavailable)
         print("Check the last CodeQL and Security alert queue runs on main (prompt.md, step 0).")
         return 2
-    claimed = claimed_numbers(git("ls-remote", "origin", f"refs/heads/{BRANCH_PREFIX}*").stdout)
+    shas = claimed_shas(git("ls-remote", "origin", f"refs/heads/{BRANCH_PREFIX}*").stdout)
     triaged = triaged_on_main()
+    stale = find_stale(alerts, shas, triaged, queue)
+    claimed = set(shas) - set(stale)
     scanned = re.search(r"Scanned commit: `([0-9a-f]+)`", queue)
     todo, fixed = drop_fixed(pick(alerts, claimed, triaged))
     listed = {a["number"] for a in alerts}
     print(f"{len(alerts)} alert(s) queued; {len(listed & claimed)} claimed, "
+          f"{len(stale)} stale claim(s) offered again, "
           f"{len((listed - claimed) & triaged)} more triaged ({TRIAGE_JSON}, {TRIAGE_GLOB}), "
           f"{len(fixed)} fixed on main since the scan; {len(todo)} workable.")
+    for a in todo:
+        if a["number"] in stale:
+            print(f"  stale claim, offered again: #{a['number']}: {stale[a['number']]}.")
+    _STALE.clear()
+    _STALE.update({n: shas[n] for n in stale})
     for a, why in fixed:
         print(f"  fixed since the scan, not offered: #{a['number']} {a['rule']} in "
               f"`{a['where']}`: {why}; the next CodeQL run on main clears it.")
@@ -372,7 +511,7 @@ def main(argv: list[str] | None = None) -> int:
         print(a["line"])
     if args.claim:
         for a in todo:
-            sha = claim(a["number"])
+            sha = take(a["number"])
             if sha:
                 print(f"Claimed: pushed {BRANCH_PREFIX}{a['number']}. "
                       f"Read `git show origin/{QUEUE_BRANCH}:alerts/{a['number']}.md`; "

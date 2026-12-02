@@ -1,4 +1,10 @@
-import { calculatePrintEconomics, roundCurrency, type PrintEconomicsInput } from "@/lib/marketplace";
+import {
+  calculatePrintEconomics,
+  roundCurrency,
+  STRIPE_CARD_FIXED,
+  STRIPE_CARD_RATE,
+  type PrintEconomicsInput,
+} from "@/lib/marketplace";
 
 export type StripeConnectPayoutInput = PrintEconomicsInput & {
   monthlyOrders: number;
@@ -43,32 +49,31 @@ export type StripeConnectPayoutSimulation = {
   };
 };
 
-const STRIPE_RATE = 0.029;
-const STRIPE_FIXED = 0.3;
-
 export function simulateStripeConnectPayout({
   retailPrice,
   fulfillmentCost,
   paymentFeeRate,
+  paymentFeeFixed,
   aiComputeCost = 0.35,
   monthlyOrders,
-  stripeFeeRate = STRIPE_RATE,
-  stripeFeeFixed = STRIPE_FIXED,
+  stripeFeeRate = paymentFeeRate ?? STRIPE_CARD_RATE,
+  stripeFeeFixed = paymentFeeFixed ?? STRIPE_CARD_FIXED,
   connectTransferDelayDays = 7,
 }: StripeConnectPayoutInput): StripeConnectPayoutSimulation {
   const safeOrders = Math.max(monthlyOrders, 0);
+  // The same economics the storefront, checkout and artist portal show, so
+  // the Connect transfer is the artist share every other page promises.
   const economics = calculatePrintEconomics({
     retailPrice,
     fulfillmentCost,
-    paymentFeeRate,
+    paymentFeeRate: stripeFeeRate,
+    paymentFeeFixed: stripeFeeFixed,
     aiComputeCost,
   });
-  const stripeProcessingFee = roundCurrency(retailPrice * stripeFeeRate + stripeFeeFixed);
-  const netProfitAfterStripe = roundCurrency(
-    retailPrice - stripeProcessingFee - fulfillmentCost - aiComputeCost,
-  );
-  const artistTransfer = roundCurrency(Math.max(netProfitAfterStripe, 0) * 0.3);
-  const platformRetained = roundCurrency(Math.max(netProfitAfterStripe, 0) * 0.7);
+  const stripeProcessingFee = economics.paymentFee;
+  const netProfitAfterStripe = economics.netProfit;
+  const artistTransfer = economics.artistShare;
+  const platformRetained = roundCurrency(Math.max(netProfitAfterStripe, 0) - artistTransfer);
 
   const perOrder: StripeConnectOrderBreakdown = {
     grossRevenue: retailPrice,

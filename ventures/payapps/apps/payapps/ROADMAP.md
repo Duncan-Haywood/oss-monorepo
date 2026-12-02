@@ -12,6 +12,37 @@ nothing to copy. No customers yet. Paid plans are dark
 
 ## Done (this MVP)
 
+- Florida's Claim of Lien drafted from the job (2026-12-01, Crew and up to print, fl-claim-of-lien;
+  closes the claim-of-lien half of the Florida Notice to Owner entry's "Not done"). A Florida sub
+  that is not paid records a claim of lien within 90 days of its last day (Fla. Stat. § 713.08(5)) and
+  serves it on the owner within 15 days of recording ((4)(c)); PayApps printed the Notice to Owner and
+  logged its service but left the claim itself to a blank form. Under "Notices served (Florida)",
+  "Draft the claim of lien" now prints § 713.08(3)'s form whole, word for word, its required warning
+  first (`packages/lien-waivers/src/fl-lien.ts`, snapshot `sources/fl-713-08.txt`, fetched from the
+  Florida Senate's 2026 Statutes), filled from the job: the company as lienor (its saved address on
+  one line), the GC as the party contracted with, the owner, the property's county, the contract sum
+  to date on the latest sent pay app as the "total value", what the sent pay apps leave unpaid plus
+  the retainage held as the amount unpaid, the first day furnished (saved for the Notice to Owner) and
+  the last (saved on the lien deadline panel), and the earliest Notice to Owner, contractor's copy and
+  subcontractor's copy in the log, each with the day it counts as served (fl-service.ts's rule: on
+  mailing within 40 days, else on delivery) and how it went with its tracking number. The legal
+  description and the notary's county are typed; blank optional lines print rules, as the statute's
+  "(if required)" clauses expect. The panel shows the 90-day record-by day (`flLienRecordBy`) and says
+  when no Notice to Owner is recorded. The package refuses an amount that is not dollars, nothing
+  unpaid, more unpaid than the total value, and a last day before the first; the notes quote §§
+  713.08(1)-(5) (each quote checked against the snapshot) and name § 713.31's fraudulent-lien rule.
+  Nothing is saved, so no privacy change. Routes `GET .../notices/fl/claim-of-lien`, `POST
+  .../notices/fl/claim-of-lien.pdf` (`services/payapps/fl-claim-of-lien.ts`; `txAppBalances` now also
+  returns the latest sent contract sum to date). Tests: `packages/lien-waivers/test/fl-lien.test.ts`
+  (the whole form against the snapshot, the warning first, the captions, every quote, the checks, the
+  90 and 15 days across a leap day and a year end), `test/worker/fl-claim-of-lien.test.ts` (prefill,
+  served days by mail and by carrier, plan gate, PDF, field errors, tenant isolation),
+  `test/unit/fl-claim-of-lien.test.tsx`; form fields pinned in `test/fixtures/form-fields.json`. The
+  marketing site, llms.txt and the Florida Notice to Owner guide say so. Why: Florida has the second
+  most specialty-trade establishments (44,445, bets.md), and the claim of lien is what the Notice to
+  Owner protects. Not done: a record of the claim as recorded (day, book and page) with the 15-day
+  service reminder on the cash page, the termination rule of § 713.08(5), Florida's contractor's
+  final payment affidavit (§ 713.06(3)(d)), and public jobs (§ 255.05 bond claims).
 - The company's address on the proposal and the other documents sent to the GC (2026-12-01, every
   plan, company-address-estimate-pdfs; closes the second "Not done" of company-address-g702-sworn
   below). The address and phone saved under Company details reached the G702 and the change order
@@ -1671,7 +1702,8 @@ nothing to copy. No customers yet. Paid plans are dark
   Florida has the second most specialty-trade establishments (44,445, bets.md), and a late Notice to
   Owner loses the lien outright. Not done: a record of each notice served (as California's log), the
   45-day reminder in the cash page and the weekly email, the combined notice to contractor on bonded
-  and public jobs (§ 255.05, § 713.23), and the notice of nonpayment and claim of lien (§ 713.08).
+  and public jobs (§ 255.05, § 713.23), and the notice of nonpayment and claim of lien (§ 713.08)
+  (the claim of lien drafted from the job done 2026-12-01, fl-claim-of-lien, entry at the top).
 
 - Notice to Owner: Florida, part 2 (2026-11-27, Crew and up;
   notice-to-owner-florida-part-2-part-1). Under the Florida notice, "Notices served (Florida)": the
