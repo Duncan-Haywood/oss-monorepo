@@ -1,0 +1,124 @@
+// @vitest-environment happy-dom
+// The Florida claim of lien draft (src/client/components/fl-claim-of-lien.tsx): it shows the prefill
+// and the record-by day, prints exactly what the form shows when Print is pressed (a typed legal
+// description included, blank fields left out), and says so when no Notice to Owner is recorded or
+// the last day furnished is not saved. Off the Crew plan it offers the upgrade instead.
+import type { FlClaimOfLienDto } from "@shared/api/types";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
+import { FlClaimOfLienDraft } from "../../src/client/components/fl-claim-of-lien";
+
+const field = (key: string, required = true, type = "text") => ({
+  key,
+  label: key,
+  type,
+  required,
+  help: `help for ${key}`,
+});
+const draft: FlClaimOfLienDto = {
+  enabled: true,
+  notice: {
+    id: "FL/claim-of-lien/statutory",
+    title: "Claim of Lien",
+    citation: "Fla. Stat. § 713.08",
+    officialUrl: null,
+    sendTo: "the clerk's office",
+    fields: [
+      field("notaryCounty", false),
+      field("propertyDescription", true, "multiline"),
+      field("amountUnpaid"),
+      field("lastFurnishedOn", true, "date"),
+      field("ntoServedBy", false),
+    ] as FlClaimOfLienDto["notice"]["fields"],
+    notes: ["A note."],
+  },
+  prefill: {
+    amountUnpaid: "$5,000.00",
+    lastFurnishedOn: "2026-09-18",
+    ntoServedBy: "Certified mail 9589",
+  },
+  location: "4100 W Kennedy Blvd, Tampa FL 33609",
+  outstandingCents: 450_000,
+  retainageHeldCents: 50_000,
+  contractSumToDateCents: 1_000_000,
+  lastFurnishedOn: "2026-09-18",
+  recordBy: "2026-12-17",
+  ownerNoticeServed: true,
+};
+
+// Unit test files share a worker and its window (isolate: false), so the download's anchor click is
+// stubbed and the URL statics spied and restored, as tx-lien-affidavit.test.tsx explains.
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+function setup(dto: FlClaimOfLienDto = draft) {
+  const fetchMock = vi.fn(async (url: string) =>
+    url.endsWith(".pdf")
+      ? new Response(new Blob(["%PDF-1.4"]), {
+          status: 200,
+          headers: { "Content-Disposition": 'attachment; filename="florida-claim-of-lien.pdf"' },
+        })
+      : new Response(JSON.stringify(dto), { status: 200 }),
+  );
+  vi.stubGlobal("fetch", fetchMock);
+  vi.spyOn(URL, "createObjectURL").mockImplementation(() => "blob:x");
+  vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <FlClaimOfLienDraft base="/api/orgs/o/projects/p" savedKey="0" />
+    </QueryClientProvider>,
+  );
+  return fetchMock;
+}
+
+it("prints what the form shows, the typed legal description included and blanks left out", async () => {
+  const fetchMock = setup();
+  expect(await screen.findByText(/record by 2026-12-17/)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: /draft the claim of lien/i }));
+  expect(screen.getByText(/the job's address on file is 4100 W Kennedy Blvd/)).toBeInTheDocument();
+  expect(screen.getByText(/recorded by 2026-12-17 \(90 calendar days/)).toBeInTheDocument();
+  expect(screen.getByLabelText(/^amountUnpaid/)).toHaveValue("$5,000.00");
+  expect(screen.getByLabelText(/^lastFurnishedOn/)).toHaveAttribute("type", "date");
+  fireEvent.change(screen.getByLabelText(/^propertyDescription/), {
+    target: { value: "Lot 4, Block 2, Bayshore Commons" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: /print the claim of lien/i }));
+  await waitFor(() =>
+    expect(fetchMock.mock.calls.some(([u]) => String(u).endsWith(".pdf"))).toBe(true),
+  );
+  const call = fetchMock.mock.calls.find(([u]) => String(u).endsWith(".pdf")) as unknown as [
+    string,
+    RequestInit,
+  ];
+  expect(call[0]).toBe("/api/orgs/o/projects/p/notices/fl/claim-of-lien.pdf");
+  expect(JSON.parse(String(call[1].body))).toEqual({
+    fields: {
+      propertyDescription: "Lot 4, Block 2, Bayshore Commons",
+      amountUnpaid: "$5,000.00",
+      lastFurnishedOn: "2026-09-18",
+      ntoServedBy: "Certified mail 9589",
+    },
+  });
+});
+
+it("says when no Notice to Owner is recorded and the last day furnished is not saved", async () => {
+  setup({ ...draft, ownerNoticeServed: false, recordBy: null, lastFurnishedOn: null });
+  fireEvent.click(await screen.findByRole("button", { name: /draft the claim of lien/i }));
+  expect(screen.getByText(/no Notice to Owner is recorded above/)).toBeInTheDocument();
+  expect(
+    screen.getByText(/Save the last day furnished on the lien deadline panel/),
+  ).toBeInTheDocument();
+  expect(screen.queryByText(/record by/)).toBeNull();
+});
+
+it("off the Crew plan, offers the plan instead of the form", async () => {
+  setup({ ...draft, enabled: false });
+  expect(
+    await screen.findByText(/comes with lien waivers and notices in the Crew plan/),
+  ).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /draft the claim of lien/i })).toBeNull();
+});

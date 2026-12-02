@@ -1,0 +1,141 @@
+// The suspect and counterfeit parts register (AS9100D 8.1.4): the D1 round trip with numbering, checks
+// and the CSV, the save rules, tenants, the plan gate and roles (only admins delete).
+import { describe, expect, it } from "vitest";
+import { addToOrg, api, createTestUser, setupTenant } from "./helpers";
+
+type Tenant = Awaited<ReturnType<typeof setupTenant>>;
+const path = (t: Tenant, p: string) => `/api/orgs/${t.orgId}${p}`;
+
+async function json<T>(res: Response | Promise<Response>, status = 200): Promise<T> {
+  const r = await res;
+  expect(r.status, await r.clone().text()).toBe(status);
+  return (await r.json()) as T;
+}
+
+const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
+
+interface Item {
+  id: string;
+  ref: string;
+  awareOn: string;
+  reportBy: string;
+  check: string;
+  checkText: string;
+  closedOn: string | null;
+}
+interface List {
+  today: string;
+  nextRef: string;
+  summary: { total: number; open: number; problems: number; byCheck: Record<string, number> };
+  items: Item[];
+}
+
+const item = (p: Record<string, unknown> = {}) => ({
+  awareOn: daysAgo(5),
+  item: "17-4 PH bar 1 in",
+  why: "Heat number does not match the mill cert",
+  quarantine: "MRB cage",
+  ...p,
+});
+const add = (t: Tenant, body: Record<string, unknown>, as = t.userId) =>
+  api(path(t, "/suspect-parts"), { method: "POST", as, json: body });
+const list = (t: Tenant, as = t.userId) => json<List>(api(path(t, "/suspect-parts"), { as }));
+
+describe("suspect and counterfeit parts register", () => {
+  it("numbers rows, works out the checks and exports the CSV", async () => {
+    const t = await setupTenant();
+    const a = await json<Item>(add(t, item()), 201);
+    expect(a.ref).toBe("CF-001");
+    await json(add(t, item({ quarantine: "", supplier: "Broker Co" })), 201);
+    await json(add(t, item({ ref: "CF-010", awareOn: daysAgo(70) })), 201);
+    const l = await list(t);
+    expect(l.nextRef).toBe("CF-011");
+    expect(l.summary).toMatchObject({ total: 3, open: 3, problems: 3 });
+    const byRef = Object.fromEntries(l.items.map((i) => [i.ref, i]));
+    expect(byRef["CF-001"]?.check).toBe("due");
+    expect(byRef["CF-002"]?.check).toBe("notHeld");
+    expect(byRef["CF-010"]?.checkText).toBe("Notice past the 60 days");
+
+    const closed = await json<Item>(
+      api(path(t, `/suspect-parts/${a.id}`), {
+        method: "PATCH",
+        as: t.userId,
+        json: {
+          notifiedOn: daysAgo(4),
+          gidepOn: daysAgo(3),
+          disposition: "destroyed",
+          closedOn: daysAgo(1),
+        },
+      }),
+    );
+    expect(closed.closedOn).toBe(daysAgo(1));
+    const after = await list(t);
+    expect(after.items.at(-1)?.ref).toBe("CF-001");
+    expect(after.items.at(-1)?.check).toBe("closed");
+    expect(after.summary.open).toBe(2);
+
+    const res = await api(path(t, "/suspect-parts/export.csv"), { as: t.userId });
+    expect(res.status).toBe(200);
+    const csv = await res.text();
+    expect(csv.split("\r\n")[0]).toContain("Report no.,Date aware,Item,Supplier");
+    expect(csv).toContain("Broker Co");
+  });
+
+  it("refuses rows the rules do not allow, and a number already in use", async () => {
+    const t = await setupTenant();
+    const bad = await add(t, item({ disposition: "used", closedOn: daysAgo(1) }));
+    expect(bad.status).toBe(400);
+    expect(await bad.text()).toContain("shown authentic");
+    expect((await add(t, item({ notifiedOn: daysAgo(9) }))).status).toBe(400);
+    expect((await add(t, item({ why: "" }))).status).toBe(400);
+    await json(add(t, item({ ref: "CF-005" })), 201);
+    expect((await add(t, item({ ref: "CF-005" }))).status).toBe(409);
+  });
+
+  it("keeps tenants apart", async () => {
+    const t = await setupTenant();
+    const other = await setupTenant("owner", "Other Shop");
+    const a = await json<Item>(add(t, item()), 201);
+    expect((await list(other)).summary.total).toBe(0);
+    // The other org's number space is its own.
+    expect((await json<Item>(add(other, item()), 201)).ref).toBe("CF-001");
+    const patch = await api(path(other, `/suspect-parts/${a.id}`), {
+      method: "PATCH",
+      as: other.userId,
+      json: { quarantine: "" },
+    });
+    expect(patch.status).toBe(404);
+    const del = await api(path(other, `/suspect-parts/${a.id}`), {
+      method: "DELETE",
+      as: other.userId,
+    });
+    expect(del.status).toBe(404);
+    expect((await list(t)).summary.total).toBe(1);
+  });
+
+  it("is readable on every plan; recording needs Level 2 + Quality; only admins delete", async () => {
+    for (const plan of [null, "level2"]) {
+      const t = await setupTenant("owner", "Shop", plan);
+      const res = await add(t, item());
+      expect(res.status).toBe(402);
+      expect(await res.text()).toContain("needs the Level 2 + Quality plan");
+      expect((await list(t)).summary.total).toBe(0);
+    }
+    const t = await setupTenant();
+    const a = await json<Item>(add(t, item()), 201);
+    const viewer = await createTestUser("Viewer");
+    await addToOrg(t.orgId, viewer.id, "viewer");
+    const editor = await createTestUser("Editor");
+    await addToOrg(t.orgId, editor.id, "editor");
+    expect((await list(t, viewer.id)).summary.total).toBe(1);
+    expect((await add(t, item(), viewer.id)).status).toBe(403);
+    await json(add(t, item(), editor.id), 201);
+    const editorDel = await api(path(t, `/suspect-parts/${a.id}`), {
+      method: "DELETE",
+      as: editor.id,
+    });
+    expect(editorDel.status).toBe(403);
+    await json(api(path(t, `/suspect-parts/${a.id}`), { method: "DELETE", as: t.userId }));
+    expect((await list(t)).summary.total).toBe(1);
+  });
+});

@@ -1549,6 +1549,25 @@ checks the pair. No customers yet.
   not in the text, so a print full of them is read as untoleranced; every size names its text line
   for the estimator to check); a scanned drawing's OCR text; ISO 2768-1 table 2 for radii and
   chamfers; the angular table.
+- Tolerance check, ISO 2768-1 table 2 for radii and chamfers on the drawing (2026-12-01, every plan,
+  claim `iso-2768-radii-chamfers-angles`; the entry above's "Not done"). Why: a large plate whose
+  lengths are all 30 mm or more, with R2 edges and 0.5 x 45° chamfers, was read at its smallest length
+  (±0.3 mm under m) while the class allows ±0.2 mm at those edges; ISO 2768-1 gives broken edges
+  (external radii and chamfer heights) their own table, looser than table 1 at the same size, so a
+  radius can be a part's tightest general tolerance only when its lengths are all large.
+  `drawingSizesFromText` now reads R and CR radii and chamfers by their height ("1 x 45°", "45° X
+  0,5") on dimension-only lines as `feature: "edge"` sizes ("R2 mm radius (text line 4)"), and
+  `iso2768AtPartSizes` reads those on `ISO2768_EDGE_MM` (0.5-3, 3-6, over 6 mm; f and m ±0.2/0.5/1,
+  c and v ±0.4/1/2): "ISO 2768-m, a 0.0157 in (0.40 mm) zone, at the drawing's 0.5 mm chamfer (text
+  line 6) (0.5-3 mm, ISO 2768-1 table 2); ±1 mm at its CR8 mm radius (text line 7)". Left out and said
+  so: SR (a spherical surface, not an edge), repeats (4X R3), C-notation (C1 reads the same as a
+  border zone reference), and the angular table (table 3 reads an angle at its shorter leg, which the
+  text does not give). The /machining-tolerances guide prints table 2, held to the reader's by
+  `test/unit/site-tolerance-example.test.ts`; catalogue re-exported. Values: ISO 2768-1 table 2 as
+  widely reproduced, not re-read against a copy this run. Tests: `src/shared/drawing-sizes.test.ts`
+  ("radii and chamfers, ISO 2768-1 table 2", `iso2768EdgePlusMinusMm`). Not done: an internal radius
+  is read on the same table (a text layer cannot tell them apart; the label names it); the angular
+  table; C-notation chamfers.
 
 - First article list, part 1 (2026-11-28, every plan, fai-form3-draft): each drawing PDF with text
   on the RFQ page has a "First article list (CSV)" link (`GET /rfqs/:id/files/:fileId/form3.csv`):
