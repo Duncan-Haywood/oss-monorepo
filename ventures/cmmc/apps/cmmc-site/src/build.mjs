@@ -41,6 +41,7 @@ import { buildPhysicalAccessWorkbook, PHYSICAL_FILE } from "./physical-access.mj
 import { publicPlans } from "./plans.mjs";
 import { buildPoamWorkbook, TEMPLATE_FILE } from "./poam-template.mjs";
 import { buildQualityObjectivesWorkbook, QO_FILE } from "./quality-objectives.mjs";
+import { POLICY_FILE, policyCsv } from "./policy-templates.mjs";
 import { buildRemoteAccessWorkbook, REMOTE_FILE } from "./remote-access.mjs";
 import { CROSSWALK_FILE, crosswalkCsv } from "./rev2-vs-rev3.mjs";
 import { buildRiskWorkbook, RISK_FILE } from "./risk-assessment.mjs";
@@ -453,6 +454,7 @@ export function build({
   files[OFFBOARDING_FILE] = buildOffboardingWorkbook();
   files[ASSET_FILE] = buildAssetInventoryWorkbook();
   files[CROSSWALK_FILE] = crosswalkCsv();
+  files[POLICY_FILE] = policyCsv();
   for (const [name, content] of Object.entries(files)) {
     const target = join(outDir, name);
     mkdirSync(dirname(target), { recursive: true });

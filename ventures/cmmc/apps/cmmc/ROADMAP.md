@@ -13,6 +13,24 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Supplier review: pass marks and periodic review (2026-12-01, as9100-additions-supplier-review, Level 2 +
+  Quality to record, readable on every plan): the receiving log's "Not done: a shop-set pass mark that flags a
+  supplier for review", and the AS9100 additions topic's supplier part. Why: AS9100D 8.4.1.1 c asks for a
+  periodic review of each supplier's conformity and on-time delivery (IAQG's clarification table, row 8.4.1.1,
+  already hashed in docs/SOURCES.md), and ISO 9001 8.4.1 for re-evaluation against criteria the shop sets; the
+  log had the figures but nothing compared them or said when a supplier was last reviewed. An admin sets the
+  shop's own on-time and accepted marks (each optional, none suggested) and an interval of 3, 6, 12 or 24
+  months; each supplier's row on the performance table flags below a mark, never reviewed, review overdue,
+  and shows the next review date (amber within 30 days); an editor records the review's date and decision.
+  The management review's supplier input gains the suppliers below the marks and the reviews due today.
+  Migration 0035 (three `org_profile` columns, two `supplier` columns), `supplierReviews` and
+  `supplierReviewFacts` in `src/shared/supplier-receipts.ts`, `PUT /supplier-receipts/settings`,
+  `POST /suppliers/:id/performance-review`; tests in `supplier-receipts.test.ts` (unit, boundary and
+  month-end cases), `test/worker/supplier-review.test.ts` (D1 round trip, plan, roles, tenants, review facts)
+  and `Receipts.test.tsx`. Not done: review dates in the calendar file, a review history (only the latest
+  review is kept; the audit log has each one), a per-supplier page, an approved-supplier status that follows
+  the decision.
+
 - Objective gaps on the dashboard (2026-12-01, objective-evidence-gaps-dashboard, every plan): the
   evidence-per-objective entry's "Not done: objective-level gaps on the dashboard (it still checks per requirement)".
   A requirement whose files are all tagged to other objectives passed the dashboard's check while its own page

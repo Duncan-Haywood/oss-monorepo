@@ -34,6 +34,7 @@ import { PATCH_LOG_FILE } from "../src/patch-antivirus-log.mjs";
 import { PHYSICAL_FILE } from "../src/physical-access.mjs";
 import { TEMPLATE_FILE } from "../src/poam-template.mjs";
 import { QO_FILE } from "../src/quality-objectives.mjs";
+import { POLICY_FILE } from "../src/policy-templates.mjs";
 import { REMOTE_FILE } from "../src/remote-access.mjs";
 import { CROSSWALK_FILE } from "../src/rev2-vs-rev3.mjs";
 import { RISK_FILE } from "../src/risk-assessment.mjs";
@@ -204,6 +205,7 @@ for (const [mode, launch] of MODES) {
       `/${IR_PLAN_FILE}`,
       `/${RISK_FILE}`,
       `/${CROSSWALK_FILE}`,
+      `/${POLICY_FILE}`,
     ]);
     if (launch.open)
       assert.ok(

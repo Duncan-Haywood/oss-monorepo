@@ -7,6 +7,20 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Last year's AGI as an amount (2026-12-01, prior-year-agi): closes the "prior-year AGI is still a checkbox"
+  gap in the quarterly-estimated-tax-mfs entry. The estimated-tax page takes last year's AGI (Form 1040 line 11);
+  `priorYearPercent` in `src/shared/estimated-tax.ts` sets the prior-year safe harbour at 110% when it is more
+  than `priorAgiLimit` ($150,000, or $75,000 when filing separately for the year being estimated: IRC
+  6654(d)(1)(C)), so exactly $150,000 stays at 100% and a loss year's negative AGI is under any line. A typed AGI
+  wins over the old checkbox, which is shown only while the box is blank (figures saved before it keep working).
+  The projection table gains a "100% / 110% of last year's tax" row saying what set the share. Saved per shop
+  and year (migration 0031, nullable `prior_year_agi_cents`; an older client's PUT without it saves null), and
+  read by the reminder email and calendar feed. The site's `/quarterly-estimated-tax` says where both figures
+  are on the 1040 and that the $75,000 line follows this year's filing status. Tests:
+  `test/unit/estimated-tax.test.ts` (over by a cent, exactly at, checkbox overridden, negative AGI, the MFS
+  line), `src/client/lib/estimate-figures.test.ts` (round trip, figures saved before the box),
+  `test/worker/estimate-settings.test.ts` (saved to the cent, older PUT, 110% joint vs separate on the route).
+  Not done: no e2e spec types the AGI box; state estimated tax.
 - Empty report pages say why (2026-12-01, first-run-empty-states): closes first-run-walkthrough's "the empty
   P&L tables show bare headers with no 'nothing imported yet' line". Both the P&L and the Schedule C worksheet
   open on the current calendar year, so from January to April, when most sellers do last year's books, they
@@ -277,6 +291,17 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   the worksheet raises no warning. Linked from every footer, llms.txt and the sitemap. Not done: no platform's
   return or fee-refund policy is stated (no outside host was reachable from the session), and no platform page
   links to it yet.
+- Filing in tax software page (2026-12-01, reseller-tax-software): the site's `/reseller-tax-software` is the
+  front door for the searches resellers make when they sit down to file ("turbotax for resellers", "how to enter
+  ebay sales in turbotax", "freetaxusa cost of goods sold"). It works from Schedule C's own lines, not any
+  program's screens: what to have ready, the form's order (Part I, Part III into line 4, Part II, Part V), and four
+  entries that go wrong, each priced on one invented 2026: payouts typed as gross receipts with the fees still
+  deducted, line 35 left at zero, stock purchases deducted as supplies, and every mile at one rate across the
+  July 1, 2026 change. The year runs through `buildScheduleC` and `priceMileage` in
+  `seller-books-site/test/reseller-tax-software.test.mjs`: 19 lines match the page, the worksheet raises no
+  warning. Linked from every footer, the Schedule C worksheet page, llms.txt and the sitemap. Not done: no
+  program's screens, editions or prices are described (none could be opened from the session), and the app has
+  no export in a tax program's import format (TXF or similar); demand first.
 
 - Walmart Marketplace import (2026-11-30, walmart-mapped-import): a fixed importer for Walmart's reconciliation
   report (`importers/walmart.ts`, report key `walmart_recon_report`). The report is long, one row per amount
