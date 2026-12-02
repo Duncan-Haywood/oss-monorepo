@@ -48,7 +48,7 @@
     "docs/posts/2026-11-25-quoted-vs-actual-hours-for-machine-shops.md (extended: 'Feed it back into the next quote and the routing')"
   ],
   "goal": null,
-  "notes": "Security queue: none to take (13 claimed). Ideas inbox empty. Routed ventures/1. Took bet #2 product gap from ROADMAP 'Not done' (clocked times into saved routings), claim clocked-to-routing; averaging (#21204) left to its PR. Verification: typecheck clean; jobshop-quote unit 1334/1334, worker 448/448; jobshop-site 302+13; biome clean; risk_review nothing blocked.",
+  "notes": "Security queue: none to take (13 claimed). Ideas inbox empty. Routed ventures/1. Took bet #2 product gap from ROADMAP 'Not done' (clocked times into saved routings), claim clocked-to-routing; averaging (#21204) left to its PR. Verification: typecheck clean; jobshop-quote unit 1334/1334, worker 448/448; jobshop-site 302+13; biome clean; risk_review nothing blocked. CI starved: after ~45 min only risk-review had run; security-scan and adversarial-rules stayed queued. The first merge attempt hit conflicts with main (ROADMAP Done entries, an import in shop-load.ts); I merged main in, then re-ran typecheck and tests on the merged tree: unit 1342/1342, worker 449/449, site 302/302. run_workflow_locally --for-changes: every runnable step ok, page checks 1906 pass; codeql and security-gate reached no verdict locally (exit 5, they need GitHub context). venture-preflight jobshop-quote: clean.",
   "corrections": [],
   "redteam": null,
   "usage": {

@@ -24,6 +24,7 @@ type LoadDto = ShopLoad & {
   openWonDays: number;
   closedDays: ClosedDayDto[];
   maxClosedDays: number;
+  shiftStart: string | null;
 };
 interface LeadDto {
   today: string;
@@ -74,6 +75,64 @@ function HoursCell({
       </Button>
       {save.error && <ErrorText error={save.error} />}
     </div>
+  );
+}
+
+/**
+ * When the first shift starts: with it saved, the hours of today already past come off each
+ * machine's day, so a job planned at 2 pm does not get the morning back. Admins set it.
+ */
+function ShiftStartCard({
+  orgId,
+  value,
+  hoursGone,
+  admin,
+}: {
+  orgId: string;
+  value: string | null;
+  hoursGone: number;
+  admin: boolean;
+}) {
+  const [text, setText] = useState(value ?? "");
+  const save = useMutation({
+    mutationFn: (shiftStart: string | null) =>
+      api(orgApi(orgId, "/shop-load/shift-start"), { method: "PUT", body: { shiftStart } }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["shop-load", orgId] }),
+  });
+  return (
+    <Card title="Shift start">
+      <div className="flex flex-col gap-2 text-sm">
+        <p className="text-stone-600">
+          {value === null
+            ? "Not set: the plan counts today in full, as if it were the start of the shift."
+            : hoursGone > 0
+              ? `The first shift starts at ${value} (the shop's time zone): ${hrs(hoursGone)} of today are past and come off each machine's day before anything is planned.`
+              : `The first shift starts at ${value} (the shop's time zone): today counts in full until then.`}
+        </p>
+        {admin && (
+          <form
+            className="flex flex-wrap items-center gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              save.mutate(text.trim() === "" ? null : text.trim());
+            }}
+          >
+            <Input
+              className="w-24"
+              aria-label="Shift start"
+              placeholder="07:00"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+            />
+            <Button variant="secondary" type="submit" disabled={save.isPending}>
+              Save
+            </Button>
+            <span className="text-stone-500">24-hour clock; empty clears it.</span>
+            {save.error && <ErrorText error={save.error} />}
+          </form>
+        )}
+      </div>
+    </Card>
   );
 }
 
@@ -221,9 +280,19 @@ export function ShopLoadPage() {
           counts nothing left and is flagged, since the machine is still on it. An operation with a
           clock running now (the part's next one, every one before it marked done) goes on its
           machine first, ahead of jobs due earlier, since the floor finishes what is in the machine
-          before the next setup. Mark a job shipped there too.
+          before the next setup. With the shift start saved, the hours of today already past come
+          off each machine's day first. Mark a job shipped there too.
         </p>
       </Card>
+      {r && (
+        <ShiftStartCard
+          key={r.shiftStart ?? ""}
+          orgId={orgId}
+          value={r.shiftStart}
+          hoursGone={r.hoursGone}
+          admin={canAdmin(role)}
+        />
+      )}
       {r && (
         <ClosedDaysCard
           orgId={orgId}
