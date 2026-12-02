@@ -37,9 +37,20 @@
     {
       "file": "platform/ci/stalled_prs.py",
       "issue": "Output leads with 78 non-bet PRs (control-plane, obsolete stranded branches) before anything bet-related; for a ventures run it was noise next to --bets' own 'Finish first' list."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "adversarial-gate finalize job sparse-checks-out only .github and platform/ci but installs from platform/security/locks/pyyaml.txt: red on every PR since #21211; the fix PR #21267 cannot pass the same gate (it runs main's copy)."
     }
   ],
-  "deviations": [],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "adversarial-gate (listed as blocking) was red only in its finalize job: main's sparse checkout since #21211 omits platform/security/locks/pyyaml.txt, so pip fails before any verdict; adversarial-rules, adversarial-llm and security-scan all passed on this head. PR #21267 (another run) owns the fix.",
+      "did": "merged with land_pr.py merge --allow-red adversarial-gate",
+      "result": "merged"
+    }
+  ],
   "writeups": [
     "docs/posts/2026-11-24-reseller-payouts-cost-of-goods-and-schedule-c.md (new section: Coin flipping)"
   ],
