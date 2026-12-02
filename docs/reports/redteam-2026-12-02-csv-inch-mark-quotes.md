@@ -43,4 +43,4 @@ delete the file's baseline line. `unwired_checks.py` runs the check on every PR.
 directly; `sov-import.test.ts` imports through `index.ts`, so its CSV tests never ran against csv.ts
 mutants. Tests for a file belong in a sibling `<name>.test.ts` importing it by path.
 
-Catch rate on the three files: 62% (15 of 24) before, 94% after; 6 of the 9 escapes were equivalent.
+Catch rate on the three files: 15 of 24 caught raw. 6 of the 9 escapes were equivalent, so `redteam.py tally` gives 83% before and 100% after.
