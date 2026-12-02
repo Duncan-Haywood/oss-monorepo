@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01EhTJVKtnXsXcrisNQgbNVD",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [],
+  "started": null,
+  "ended": "2026-12-02T05:01:20Z",
+  "wall_minutes": null,
+  "tokens_in": null,
+  "tokens_out": null,
+  "cost_usd": null,
+  "tool_calls": null,
+  "task": "payapps (bet #1): warn on a QuickBooks bill import line from a sub with an insurance gap [qbo-bill-sub-insurance]",
+  "projects": [
+    "payapps"
+  ],
+  "pr": null,
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 3,
+  "outcome": "success",
+  "errors": [
+    {
+      "what": "GitHub REST budget spent (0 of hourly) when the run reached stalled_prs.py and PR opening; waited for the 05:20 UTC reset",
+      "impact": "about 20 min idle before the PR could open"
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets named 'subcontractor compliance documents' as least-worked topic while open PR #21194 already covers subs' W-9s and licenses; only slug_dupe.py revealed it"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/goals.md",
+      "why": "No new blog post: a small feature slice of an existing product; the ROADMAP, docs/QUICKBOOKS.md and the marketing features/llms.txt were updated instead (owner prefers consolidated posts over one per PR)",
+      "did": "product docs and marketing copy only",
+      "result": "feature documented where buyers and agents read it"
+    }
+  ],
+  "writeups": [
+    "ventures/payapps/apps/payapps/ROADMAP.md (Subcontractors' insurance, part 6)",
+    "ventures/payapps/apps/payapps/docs/QUICKBOOKS.md"
+  ],
+  "goal": null,
+  "notes": "Security queue: 21 alerts all claimed (exit 3). IDEAS empty. Routed ventures. Picked part 5's Not done since sub W-9s/licenses were in PR #21194. Full payapps suite green locally.",
+  "corrections": [],
+  "redteam": null
+}
