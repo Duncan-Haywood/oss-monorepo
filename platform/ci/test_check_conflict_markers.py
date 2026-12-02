@@ -9,6 +9,7 @@ switched off within a week).
 
 import contextlib
 import io
+import os
 import unittest
 from unittest import mock
 from pathlib import Path
@@ -74,7 +75,12 @@ class MarkersIn(unittest.TestCase):
 
 class Repository(unittest.TestCase):
     def test_the_repository_itself_is_clean(self):
-        self.assertEqual(guard.main(), 0)
+        # The pull request job has only platform/ci in its tree, so there it
+        # checks what the job checks: the files changed since the base it
+        # names (CONFLICT_MARKERS_BASE). The push run on `main` checks the
+        # whole tree.
+        base = os.environ.get("CONFLICT_MARKERS_BASE")
+        self.assertEqual(guard.main(["--changed", base] if base else []), 0)
 
     def test_a_committed_conflict_fails_the_check(self):
         with TemporaryDirectory() as root:
@@ -83,7 +89,7 @@ class Repository(unittest.TestCase):
             with mock.patch.object(guard, "tracked_files", return_value=[bad]), \
                     mock.patch.object(guard, "REPO_ROOT", Path(root)), \
                     contextlib.redirect_stdout(io.StringIO()) as out:
-                self.assertEqual(guard.main(), 1)
+                self.assertEqual(guard.main([]), 1)
             self.assertIn("ledger.yaml:1", out.getvalue())
 
     def test_a_text_file_missing_from_a_sparse_checkout_fails_the_check(self):
@@ -94,7 +100,7 @@ class Repository(unittest.TestCase):
             with mock.patch.object(guard, "tracked_files", return_value=[gone]), \
                     mock.patch.object(guard, "REPO_ROOT", Path(root)), \
                     contextlib.redirect_stdout(io.StringIO()) as out:
-                self.assertEqual(guard.main(), 1)
+                self.assertEqual(guard.main([]), 1)
             self.assertIn("ventures/x/VENTURE.yaml", out.getvalue())
 
     def test_a_binary_format_may_be_left_out_of_the_checkout(self):
@@ -103,7 +109,65 @@ class Repository(unittest.TestCase):
             with mock.patch.object(guard, "tracked_files", return_value=[audio]), \
                     mock.patch.object(guard, "REPO_ROOT", Path(root)), \
                     contextlib.redirect_stdout(io.StringIO()):
-                self.assertEqual(guard.main(), 0)
+                self.assertEqual(guard.main([]), 0)
+
+
+class ChangedSince(unittest.TestCase):
+    """`--changed <base>`: the pull request mode, which reads only the files
+    that differ from the base, from git objects, with no working tree."""
+
+    def git(self, *args: str) -> str:
+        return guard.git(*args, root=self.root).decode().strip()
+
+    def commit(self, files: dict[str, str | None], message: str) -> str:
+        for name, text in files.items():
+            path = self.root / name
+            if text is None:
+                self.git("rm", "-q", name)
+                continue
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+            self.git("add", name)
+        self.git("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-qm", message)
+        return self.git("rev-parse", "HEAD")
+
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.git("init", "-q")
+        # A marker already on the base is the base's problem (its own push
+        # run reports it); the PR mode must not blame the PR for it.
+        self.base = self.commit(
+            {"old.md": f"{OPEN} ours\nx\n{SPLIT}\ny\n{CLOSE} theirs\n", "keep.yaml": "a: 1\n", "gone.yaml": "b: 2\n"},
+            "base",
+        )
+
+    def test_a_marker_in_a_changed_file_is_found(self):
+        self.commit({"ventures/x/VENTURE.yaml": f"name: x\n{OPEN} HEAD\nslug: a\n{SPLIT}\nslug: b\n{CLOSE} main\n"}, "pr")
+        found = guard.changed_findings(self.base, root=self.root)
+        self.assertEqual({path for path, _, _ in found}, {"ventures/x/VENTURE.yaml"})
+        self.assertEqual(len(found), 3)
+
+    def test_unchanged_and_deleted_files_are_not_read(self):
+        self.commit({"keep.yaml": "a: 2\n", "gone.yaml": None}, "pr")
+        self.assertEqual(guard.changed_findings(self.base, root=self.root), [])
+
+    def test_a_binary_change_is_skipped(self):
+        (self.root / "img.bin").write_bytes(b"\xff\xfe\x00" + OPEN.encode())
+        self.git("add", "img.bin")
+        self.git("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-qm", "bin")
+        self.assertEqual(guard.changed_findings(self.base, root=self.root), [])
+
+    def test_an_unknown_base_fails_closed(self):
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            code = guard.main(["--changed", "0" * 40])
+        self.assertEqual(code, 1)
+        self.assertIn("could not list or read", out.getvalue())
+
+    def test_the_mode_needs_exactly_one_base(self):
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(guard.main(["--changed"]), 2)
 
 
 if __name__ == "__main__":
