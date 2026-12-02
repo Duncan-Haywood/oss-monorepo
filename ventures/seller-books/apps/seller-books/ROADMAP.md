@@ -7,6 +7,16 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Reselling with your spouse front door (2026-12-02, reseller-spouse-business): `/reseller-spouse-business` on
+  the site, for the search a married couple makes once they flip together ("husband and wife reselling business
+  taxes", "qualified joint venture"). Nine sentences quoted word for word from the IRS page "Election for married
+  couples unincorporated businesses" (read 2026-12-02): partnership by default, the three qualified joint venture
+  tests, the split by ownership, no LLC, no EIN needed. One invented $30,000 profit worked both ways through the
+  app's own `selfEmploymentTax` (one Schedule C $4,238.87, two 50/50 Schedule Cs $2,119.43 each), so the page
+  shows the total barely moves and the gain is Social Security credit for both. Linked from the footer and the
+  LLC page's two-owner section. Not done: the app keeps one Schedule C per business, so a qualified joint
+  venture splits the year-end file by hand (an ownership-share setting that prints two Schedule Cs is the
+  product follow-up, if couples ask for it).
 - Other expenses on line 27b (2026-12-02, line-27b-other-expenses): the worksheet, the year-end expense list,
   the expense form's help, the docs and every site page put Part V's total (postage, subscriptions, small
   equipment) on line 27a. That was the 2024 form's numbering. The 2025 and 2026 forms (irs.gov `f1040sc.pdf`
