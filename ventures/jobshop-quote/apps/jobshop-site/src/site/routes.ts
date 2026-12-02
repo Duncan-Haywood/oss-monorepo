@@ -225,7 +225,7 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
     {
       path: "/how-to-quote-bead-blasting",
       label: "How to quote bead blasting",
-      title: `How to quote bead blasting: masking vs per square inch · ${SITE_NAME}`,
+      title: `How to quote bead blasting, masking included · ${SITE_NAME}`,
       description:
         "Quote glass bead blasting: nozzle minutes from the area, handling per part, masking bores and threads, lot charges and per-square-inch price lists.",
       changefreq: "monthly",
