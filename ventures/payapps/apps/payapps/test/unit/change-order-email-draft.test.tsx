@@ -21,6 +21,8 @@ const co = (over: Partial<ChangeOrderDto> = {}): ChangeOrderDto => ({
   lastEmailedOn: null,
   createdOn: "2026-11-01",
   totalCents: 250_000,
+  budgetCents: null,
+  budgetMovedCents: null,
   items: [],
   ...over,
 });

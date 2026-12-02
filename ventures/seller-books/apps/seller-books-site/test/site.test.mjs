@@ -624,11 +624,11 @@ describe("the quarterly estimated tax page", () => {
     assert.equal(e.projected.se.tax, r.seTax);
     assert.equal(e.projected.incomeTax, r.incomeTax);
     assert.equal(e.projected.total, r.total);
-    assert.deepEqual(e.safeHarbor, {
-      current90: r.current90,
-      prior: r.prior,
-      required: r.required,
-    });
+    const { current90, prior, required, priorPercent } = e.safeHarbor;
+    assert.deepEqual(
+      { current90, prior, required, priorPercent },
+      { current90: r.current90, prior: r.prior, required: r.required, priorPercent: 100 },
+    );
     assert.deepEqual(
       e.rows.map((x) => x.regularInstallment),
       r.regular,

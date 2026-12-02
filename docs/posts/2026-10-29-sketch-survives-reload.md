@@ -3,6 +3,7 @@ title: "The wall-framing plan sketch now survives a page reload"
 date: 2026-10-29
 description: "wall-framing-takeoff's click-drawn plan sketch used to vanish on reload. It now saves on your device only, and the browser test reloads to prove it."
 tags: [wall-framing-takeoff, construction, local-first]
+folded_into: writing/draw-or-trace-a-floor-plan-for-a-framing-takeoff/
 ---
 
 # A drawing you don't lose

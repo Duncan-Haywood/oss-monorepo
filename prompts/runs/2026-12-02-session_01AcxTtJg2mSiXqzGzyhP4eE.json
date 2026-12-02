@@ -32,7 +32,8 @@
   "tests_added": 4,
   "outcome": "success",
   "errors": [
-    "Two site honesty checks failed on the first full run: a $600.00 example amount hit the blanket '$600' ban, and the blanket '$5,000' ban blocked the section 195 cap. Fixed by changing the amount and scoping the $5,000 rule like the existing $2,500 one."
+    "Two site honesty checks failed on the first full run: a $600.00 example amount hit the blanket '$600' ban, and the blanket '$5,000' ban blocked the section 195 cap. Fixed by changing the amount and scoping the $5,000 rule like the existing $2,500 one.",
+    "PR merge returned 405 because of conflicts: main took migration 0031 and a ROADMAP entry. Merged main in, kept both ROADMAP entries, and ran migration_regen.py --fix, which renumbered the migration to 0032. Worker tests 245 pass, unit tests 686 pass."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -57,7 +58,7 @@
     "ventures/seller-books/apps/seller-books-site /reseller-startup-costs (customer post: an SEO page aimed at new resellers); ROADMAP Done entry with a Not done list"
   ],
   "goal": null,
-  "notes": "Security queue: none workable (13 claimed). Ideas inbox empty. Route: ventures/1. Took bet #5, which had the fewest front-door PRs, and the slug reseller-startup-costs (an earlier claim had been released without a PR). Verification: site node --test 370/370 pass; app vitest unit 681 pass (66 files), worker 244 pass (52 files); tsc clean; biome 0 errors. IRS sources fetched through the proxy on 2026-12-02: i1040sc, i4562, p334, p583, Tax Tip 2021-166.",
+  "notes": "Security queue: none workable (13 claimed). Ideas inbox empty. Route: ventures/1. Took bet #5, which had the fewest front-door PRs, and the slug reseller-startup-costs (an earlier claim had been released without a PR). Verification: site node --test 370/370 pass; app vitest unit 681 pass (66 files), worker 244 pass (52 files); tsc clean; biome 0 errors. IRS sources fetched through the proxy on 2026-12-02: i1040sc, i4562, p334, p583, Tax Tip 2021-166. Required gates security-scan and adversarial-rules sat queued about 35 minutes before getting runners; all 35 checks went green before the merge conflict.",
   "corrections": [],
   "redteam": null,
   "usage": {

@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "96ee3723-0f11-4a20-ba83-82d4ba459bd8",
+  "id": "ceec4883-b085-4b33-bd9d-7fbcc1c1781f",
   "prevId": "94689d54-6dc0-40c5-9d75-71bab7bd2dce",
   "tables": {
     "account": {
@@ -1571,6 +1571,13 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": true,
+          "autoincrement": false
+        },
+        "prior_year_agi_cents": {
+          "name": "prior_year_agi_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
           "autoincrement": false
         },
         "mileage_rate": {
@@ -3572,66 +3579,6 @@
           "tableTo": "sale",
           "columnsFrom": [
             "sale_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "startup_costs": {
-      "name": "startup_costs",
-      "columns": {
-        "org_id": {
-          "name": "org_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "total_cents": {
-          "name": "total_cents",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "began": {
-          "name": "began",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "startup_costs_org_idx": {
-          "name": "startup_costs_org_idx",
-          "columns": [
-            "org_id"
-          ],
-          "isUnique": true
-        }
-      },
-      "foreignKeys": {
-        "startup_costs_org_id_organization_id_fk": {
-          "name": "startup_costs_org_id_organization_id_fk",
-          "tableFrom": "startup_costs",
-          "tableTo": "organization",
-          "columnsFrom": [
-            "org_id"
           ],
           "columnsTo": [
             "id"
