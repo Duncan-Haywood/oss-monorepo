@@ -12,6 +12,19 @@ nothing to copy. No customers yet. Paid plans are dark
 
 ## Done (this MVP)
 
+- The revised takeoff on the won job's own page (2026-12-02, every plan, takeoff-plan-on-won-job;
+  closes the "on the won job's own page" half of takeoff-plan-on-job's "still to do"). A job won from
+  an estimate now says so under its change orders ("Won from EST-0007", a link back to the bid) and
+  carries that bid's "Compare a revised takeoff": the plan kept on the estimate re-runs in the browser
+  (or a revised list is chosen or pasted) and the priced difference posts as a pending change order
+  on this job, the same one the won estimate's page posts, so a project manager on the job no longer
+  has to find the bid first (`src/client/components/job-takeoff-revision.tsx`). The job stores no
+  estimate id: the estimates list already carries each won bid's `projectId`, so nothing new is stored
+  or migrated. A job with no won estimate, or a member the list is refused to, sees nothing. Test:
+  `test/unit/job-takeoff-revision-ui.test.tsx` (link, re-priced rows to CO-2 at +$92.40 on the job's
+  line, nothing shown for another job's bid or a refused list). Not done: the plan edited inside the
+  suite rather than re-chosen as a file; the job page fetches the whole estimates list to find its
+  bid (fine at tens of bids; an `estimateId` on the job DTO is the fix if a company has hundreds).
 - The company's address on the proposal and the other documents sent to the GC (2026-12-01, every
   plan, company-address-estimate-pdfs; closes the second "Not done" of company-address-g702-sworn
   below). The address and phone saved under Company details reached the G702 and the change order

@@ -28,6 +28,7 @@ import { GcpaySov } from "../components/gcpay-sov";
 import { HistoryPanel } from "../components/history";
 import { JobInsuranceRequirements } from "../components/insurance-requirements";
 import { JobSchedule } from "../components/job-schedule";
+import { JobTakeoffRevision } from "../components/job-takeoff-revision";
 import { LateInterestSetting } from "../components/late-interest";
 import { meQuery } from "../components/layout";
 import { LienNoticesPanel } from "../components/lien-notices";
@@ -1042,6 +1043,7 @@ export function ProjectPage() {
           </button>
         </form>
         <ErrorText error={addCo.error} />
+        <JobTakeoffRevision orgId={orgId} job={p} onSaved={setData} />
       </section>
 
       {/* Each module's own section carries its anchor (#rfis, #schedule, #punch-list, #closeout);
