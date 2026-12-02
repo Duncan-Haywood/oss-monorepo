@@ -40,7 +40,7 @@ function roofingNails(squares, g, ridgeFeet = 0, eaveFeet = 0) {
   return { nails, nailLb, nailBoxes: Math.ceil(nailLb / g.nailBoxLb - 1e-9), ...(capNails || starterNails ? { capNails, starterNails } : {}) };
 }
 
-/** @typedef {{ id?: string, shape?: "gable" | "hip", hip?: string, wing?: Wing, wing2?: Wing, plateWidth?: number, maxNotchFraction?: number, width: number, length: number, pitch: number, overhang?: number, gableOverhang?: number, rafter?: string, spacing?: number, ridge?: string | null, ceilingJoist?: string, ceilingBearing?: number, collarTies?: boolean, valleyBacking?: boolean, collarDrop?: number, rakeFraming?: { method?: "auto" | "ladder" | "lookouts" | "none", spacing?: number, size?: string }, trusses?: { spacing?: number, price?: number }, sheet?: { length?: number, width?: number, price?: number, kerf?: number, edgeNailSpacing?: number, fieldNailSpacing?: number, clips?: boolean, clipPrice?: number, nailBox?: number }, roofing?: { capNailsPerFoot?: number, starterNailsPerFoot?: number, waste?: number, bundlesPerSquare?: number, underlaymentRoll?: number, ridgeBundleFeet?: number, starterBundleFeet?: number, dripEdgePiece?: number, dripEdgeLap?: number, nailsPerSquare?: number, nailsPerLb?: number, nailBoxLb?: number, iceShield?: number, iceShieldRoll?: number, iceShieldWaste?: number, iceShieldWidth?: number, iceShieldLap?: number, valleyFeet?: number, valleyRollFeet?: number, valleyWaste?: number, underlaymentNailsPerSquare?: number, underlaymentNailBox?: number, dripEdgeNailSpacing?: number, dripEdgeNailBox?: number } }} Roof */
+/** @typedef {{ id?: string, shape?: "gable" | "hip", hip?: string, wing?: Wing, wing2?: Wing, plateWidth?: number, maxNotchFraction?: number, width: number, length: number, pitch: number, overhang?: number, gableOverhang?: number, rafter?: string, spacing?: number, ridge?: string | null, ceilingJoist?: string, ceilingBearing?: number, collarTies?: boolean, valleyBacking?: boolean, collarDrop?: number, rakeFraming?: { method?: "auto" | "ladder" | "lookouts" | "none", spacing?: number, size?: string, backSpan?: number }, trusses?: { spacing?: number, price?: number }, sheet?: { length?: number, width?: number, price?: number, kerf?: number, edgeNailSpacing?: number, fieldNailSpacing?: number, clips?: boolean, clipPrice?: number, nailBox?: number }, roofing?: { capNailsPerFoot?: number, starterNailsPerFoot?: number, waste?: number, bundlesPerSquare?: number, underlaymentRoll?: number, ridgeBundleFeet?: number, starterBundleFeet?: number, dripEdgePiece?: number, dripEdgeLap?: number, nailsPerSquare?: number, nailsPerLb?: number, nailBoxLb?: number, iceShield?: number, iceShieldRoll?: number, iceShieldWaste?: number, iceShieldWidth?: number, iceShieldLap?: number, valleyFeet?: number, valleyRollFeet?: number, valleyWaste?: number, underlaymentNailsPerSquare?: number, underlaymentNailBox?: number, dripEdgeNailSpacing?: number, dripEdgeNailBox?: number } }} Roof */
 
 export function sampleRoof() {
   return { id: "Main roof", width: 336, length: 480, pitch: 4, overhang: 12, gableOverhang: 12, rafter: "2x8", spacing: 16, ridge: "2x10", ceilingJoist: "2x6", collarTies: true };
@@ -127,6 +127,7 @@ export function validateRoof(r, plan) {
     if (rf.spacing != null && !(typeof rf.spacing === "number" && rf.spacing >= 12 && rf.spacing <= 48)) errors.push("Rake framing spacing (rakeFraming.spacing) must be a number from 12 to 48 inches.");
     if (rf.size != null && !(typeof rf.size === "string" && Object.hasOwn(DEPTH, rf.size))) errors.push(`Unknown rake lookout size ${String(rf.size)}.`);
     else if (rf.size != null && !(Array.isArray(plan?.stock) && plan.stock.some((s) => s?.size === rf.size))) errors.push(`No ${rf.size} boards listed in the stock for the rake lookouts.`);
+    if (rf.backSpan != null && !(typeof rf.backSpan === "number" && rf.backSpan >= 1 && rf.backSpan <= 4)) errors.push("Rake lookout back span (rakeFraming.backSpan, inside length per inch of cantilever) must be a number from 1 to 4.");
   }
   if (r.wing2 && !r.wing) errors.push("`wing2` is the second cross wing; set `wing` first.");
   for (const w of [r.wing, r.wing2]) if (w) {
@@ -423,7 +424,10 @@ function upliftCheck(l, r) {
  * 12 in rake, lookouts past it, a common rule of thumb, not a code check):
  * - "ladder": blocks of the rafter's size between the barge and the end rafter, rake - 1-1/2 in long;
  * - "lookouts": flat `size` boards (default 2x4) from the barge, across the gable wall, back to the face of the
- *   first rafter whose face is at least the rake in from the wall (back span at least the overhang);
+ *   first rafter whose face is at least `backSpan` (default 2) times the lookout's cantilever (the rake less the
+ *   barge, rake - 1-1/2 in) in from the wall: the common "two inside for one outside" rule of thumb, not a span
+ *   check (quality re-audit 2026-12-01: reaching only the rake back left a 24 in rake at 22-1/2 in out on 31-1/4 in
+ *   back, about 1.4 : 1);
  * - "none": nothing counted (the note says so).
  * Blocks or lookouts stand every `spacing` (default 24 in) along the slope, one at each end of the barge:
  * floor(barge / spacing) + 1 per barge.
@@ -442,29 +446,31 @@ function rakeFramingRows(r, plan, g) {
   const longest = (sz) => Math.max(0, ...plan.stock.filter((s) => s.size === sz).map((s) => s.length));
   const barges = [], blocks = [];
   for (let i = 0; i < 2 * g.ends; i++) barges.push({ size: g.size, length: g.barge, kind: "barge rafter" });
-  let backTo = null, backToFar = null;
+  let backTo = null, backToFar = null, backSpan = null;
   if (method === "ladder") {
     const len = Math.round((g.rake - THICK) * 16) / 16;
     for (let i = 0; i < 2 * g.ends * perBarge; i++) blocks.push({ size: g.size, length: len, kind: "rake ladder block" });
   } else {
     const size = o.size ?? "2x4";
+    const ratio = o.backSpan ?? 2, need = ratio * (g.rake - THICK);
     // each gable end reaches back to its own rafter: the far end's centres are measured from the far wall, and its
     // last bay is short whenever the length is not a whole number of spacings (red team 2026-12-01: the far end's
     // lookouts were cut to the near end's length, 6 in short of any rafter on a 39 ft 2 in roof at 16 in)
     const sides = g.ends === 2 ? [g.centres, g.far ?? g.centres] : [g.centres];
     const reach = [];
     for (const cs of sides) {
-      const j = cs.findIndex((c, i) => i > 0 && c - THICK / 2 >= g.rake - EPS);
-      if (j < 0) return { barges: [], blocks: [], counted: null, error: `The ${formatInches(g.rake)} rake overhang needs lookouts reaching back at least as far, past the last rafter${g.label}; use a ladder (rakeFraming.method) or a smaller rake.` };
+      const j = cs.findIndex((c, i) => i > 0 && c - THICK / 2 >= need - EPS);
+      if (j < 0) return { barges: [], blocks: [], counted: null, error: `The ${formatInches(g.rake)} rake overhang needs lookouts reaching ${formatInches(need)} back (${ratio} x its ${formatInches(g.rake - THICK)} cantilever), past the last rafter${g.label}; use a ladder (rakeFraming.method), a smaller rake or a smaller rakeFraming.backSpan.` };
       const to = cs[j] - THICK / 2, len = Math.round((g.rake - THICK + to) * 16) / 16;
-      if (len > longest(size) + EPS) return { barges: [], blocks: [], counted: null, error: `A ${formatInches(len)} ${size} rake lookout is longer than the longest ${size} listed (${formatLength(longest(size))})${g.label}.` };
+      if (len > longest(size) + EPS) return { barges: [], blocks: [], counted: null, error: `A ${formatInches(len)} ${size} rake lookout (reaching ${ratio} x its cantilever back) is longer than the longest ${size} listed (${formatLength(longest(size))})${g.label}; list longer ${size}s, use a ladder (rakeFraming.method) or a smaller rakeFraming.backSpan.` };
       reach.push(to);
       for (let i = 0; i < 2 * perBarge; i++) blocks.push({ size, length: len, kind: "rake lookout" });
     }
     backTo = reach[0];
+    backSpan = ratio;
     if (reach.length > 1 && Math.abs(reach[1] - reach[0]) > EPS) backToFar = reach[1];
   }
-  return { barges, blocks, counted: { method, typed: asked !== "auto", spacing: sp, perBarge, backTo, ...(backToFar != null ? { backToFar } : {}) } };
+  return { barges, blocks, counted: { method, typed: asked !== "auto", spacing: sp, perBarge, backTo, ...(backSpan != null ? { backSpan } : {}), ...(backToFar != null ? { backToFar } : {}) } };
 }
 
 /** The note that says how the rake was framed. @param {number} rake @param {any} rk */
@@ -472,7 +478,7 @@ function rakeNote(rake, rk) {
   const c = rk.counted, b = rk.blocks[0];
   const how = c.method === "ladder"
     ? `a ladder: ${b.size} blocks of ${formatInches(b.length)} between the barge and the end rafter`
-    : `${b.size} lookouts laid flat, ${formatInches(b.length)} long, from the barge across the gable wall to the face of the rafter ${formatInches(c.backTo)} in from it${c.backToFar != null ? ` (at the far gable, whose last bay is short, ${formatInches(c.backToFar)} in, so those lookouts are ${formatInches(rk.blocks[rk.blocks.length - 1].length)})` : ""} (the end rafters stay in the count; notching them or dropping the gable wall for the lookouts is the framer's call)`;
+    : `${b.size} lookouts laid flat, ${formatInches(b.length)} long, from the barge across the gable wall to the face of the rafter ${formatInches(c.backTo)} in from it${c.backToFar != null ? ` (at the far gable, whose last bay is short, ${formatInches(c.backToFar)} in, so those lookouts are ${formatInches(rk.blocks[rk.blocks.length - 1].length)})` : ""}, the first rafter at least ${c.backSpan} x the ${formatInches(rake - THICK)} cantilever in (rakeFraming.backSpan; ${c.backSpan === 2 ? "two inside for one outside is a rule of thumb, not a span check" : "the figure you typed"}) (the end rafters stay in the count; notching them or dropping the gable wall for the lookouts is the framer's call)`;
   return `Rake overhang (${formatInches(rake)}): a barge (fly) rafter on each plane at each gable end, framed with ${how}, every ${formatInches(c.spacing)} along the slope (${c.perBarge} per main-roof barge). ${c.method === "ladder" ? "A ladder" : "Lookouts"} ${c.method === "ladder" ? "is" : "are"} the ${c.typed ? "method you typed" : "default for this rake (a ladder up to 12 in, lookouts past it; set rakeFraming.method)"}; neither is checked against your code or the engineer, and their nails and hangers are not counted.`;
 }
 

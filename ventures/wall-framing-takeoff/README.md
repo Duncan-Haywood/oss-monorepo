@@ -465,7 +465,7 @@ step against the layout and the paid engine against the free one.
 overhang framing `roof.mjs` adds since 2026-12-01 (barge rafters, ladder blocks or lookouts) on 12 gable roofs
 (24 to 36 ft wide, 40 ft long, 4:12 to 8:12, 2x8 or 2x10 on 16 in) and what it adds to the roof's order over 8 to
 24 ft boards priced by the foot: a 12 in ladder 3.1 to 4.8% (only the 4 barges new boards on 8 of 12; the blocks
-come out of rafter offcuts), a 24 in ladder 3.3 to 6.8%, 24 in lookouts 8.9 to 10.8%. `gable-overhang-framing.html`
+come out of rafter offcuts), a 24 in ladder 3.3 to 6.8%, 24 in lookouts 9.9 to 12.9% (8.9 to 10.8% before 2026-12-02, when lookouts reached back only the rake's width; they now reach twice their cantilever). `gable-overhang-framing.html`
 shows the tables; `gable-overhang-bench.test.mjs` pins them and checks the counts by hand and the paid engine
 against the free one.
 `subfloor-bench.mjs` (2026-11-30) counts subfloor sheets course by course on eight generated floors (34 x 25
