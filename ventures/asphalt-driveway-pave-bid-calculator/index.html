@@ -190,14 +190,15 @@
           <label>Tack / sq ft <input id="tackPerSqFt" type="number" min="0" step="0.01" value="0.08"></label>
           <label>Fabric / sq ft <input id="fabricPerSqFt" type="number" min="0" step="0.05" value="0.55"></label>
           <label>Permit fee <input id="permitFee" type="number" min="0" step="5" value="125"></label>
-          <label>Crew hourly wage (every hand on the crew added together) <input id="hourlyWage" type="number" min="0" step="0.25" value="38"></label>
+          <label>Hourly wage per hand <input id="hourlyWage" type="number" min="0" step="0.25" value="38"></label>
+          <label>Crew size (people on the job) <input id="crewSize" type="number" min="1" step="1" value="4"></label>
           <label>Payroll burden (%) <input id="burdenRate" type="number" min="0" step="0.5" value="32"></label>
           <label>Travel, paver, roller move-in <input id="travelAndEquipment" type="number" min="0" step="5" value="425"></label>
           <label>Overhead on direct cost (%) <input id="overheadRate" type="number" min="0" step="0.5" value="16"></label>
           <label>Target net margin (%) <input id="targetMargin" type="number" min="0" max="99.9" step="0.5" value="28"></label>
           <label>Price you&rsquo;re considering (optional) <input id="proposedPrice" type="number" min="0" step="10" placeholder="e.g. 4500"></label>
         </div>
-        <p class="hint" style="margin-top:14px;margin-bottom:0">A $38/h hand loaded at 32% is $50.16. Quoting the raw wage on a published $3.50-a-square-foot special is how a 1,000-square-foot full-depth that looked fine turns into a two-day loss after the first sawcut.</p>
+        <p class="hint" style="margin-top:14px;margin-bottom:0">Hours above are clock hours on the job; labor is hours &times; crew size &times; the loaded wage. A $38/h hand loaded at 32% is $50.16, so a four-person crew costs $200.64 for every hour on site. Quoting the raw wage on a published $3.50-a-square-foot special is how a 1,000-square-foot full-depth that looked fine turns into a two-day loss after the first sawcut.</p>
       </section>
     </div>
 
@@ -209,7 +210,7 @@
         <dt>Method and area</dt><dd id="scope"></dd>
         <dt>Thickness and extras</dt><dd id="surfaceBits"></dd>
         <dt>Hot-mix tons</dt><dd id="tons"></dd>
-        <dt>Crew hours</dt><dd id="hours"></dd>
+        <dt>Hours on the job &times; crew</dt><dd id="hours"></dd>
         <dt>Loaded labor</dt><dd id="labor"></dd>
         <dt>Mix, dump, gravel, tack, fees</dt><dd id="materials"></dd>
         <dt>Travel + equipment</dt><dd id="soft"></dd>
@@ -362,7 +363,7 @@
       'hoursTrip','hoursPerSqFtPave','hoursPerSqFtMill','hoursPerSqFtDemo','hoursPerSqFtBase',
       'hoursPerSqFtTack','hoursPerLfSawcut','hoursPerSqFtApronExtra','siteHours',
       'mixPerTon','millDumpPerTon','demoDumpPerTon','gravelPerTon','tackPerSqFt','fabricPerSqFt','permitFee',
-      'hourlyWage','burdenRate','travelAndEquipment','overheadRate','targetMargin',
+      'hourlyWage','crewSize','burdenRate','travelAndEquipment','overheadRate','targetMargin',
       'proposedPrice',
     ];
     const FLAG_IDS = ['fabric'];
@@ -466,7 +467,7 @@
       ].filter(Boolean);
       el('surfaceBits').textContent = extraBits.join(', ');
       el('tons').textContent = `${result.newMixTons.toFixed(1)} t`;
-      el('hours').textContent = `${result.totalHours.toFixed(1)} h`;
+      el('hours').textContent = `${result.totalHours.toFixed(1)} h × ${result.crewSize} = ${(result.totalHours * result.crewSize).toFixed(1)} labor-hours`;
       el('labor').textContent = money(result.laborCost);
       el('materials').textContent = money(result.materialCost);
       el('soft').textContent = money(result.softCost);
@@ -643,6 +644,10 @@
       search: location.hash,
       storage: (() => { try { return localStorage; } catch { return null; } })(),
     });
+    // A bid saved before the crew-size field (2026-12-02) priced labor as
+    // hours x one wage. Reopen it at a crew of one so its price is unchanged,
+    // rather than silently multiplying it by the new default crew.
+    if (restored.source !== 'none' && !('crewSize' in restored.values)) restored.values.crewSize = 1;
     applyValues(restored.values);
 
     if (restored.source !== 'none') {
