@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "adversarial-gate red on PR #21305: main's priv-security-gate.yml verdict job (sparse checkout since PR #21211) installs platform/security/locks/pyyaml.txt, which the checkout leaves out. Fix PRs #21267/#21288/#21293 run the same broken gate, so they cannot pass it either; this needs the owner's admin merge. Owner notified."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -51,7 +53,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Security queue: 0 workable (all 21 claimed). Ideas inbox empty. Routed ventures/1. roadmap_claim --bets: no free item on any bet, and 25 stalled bet PRs. PR #21270's only failing check was adversarial-gate, where pip could not find platform/security/locks/pyyaml.txt (main has it now). Merged its branch onto main cleanly. Verified: 27/27 targeted tests, full payapps unit suite (235 files, 2379 passed, 4 skipped), tsc 0 errors, risk_review nothing blocked.",
+  "notes": "Security queue: 0 workable (all 21 claimed). Ideas inbox empty. Routed ventures/1. roadmap_claim --bets: no free item on any bet, and 25 stalled bet PRs. PR #21270's only failing check was adversarial-gate, where pip could not find platform/security/locks/pyyaml.txt (main has it now). Merged its branch onto main cleanly. Verified: 27/27 targeted tests, full payapps unit suite (235 files, 2379 passed, 4 skipped), tsc 0 errors, risk_review nothing blocked. Not merged: blocked by main's broken required gate (since 03:26 UTC). The PR is ready and its tests pass; any later run can merge it once PR #21267 lands.",
   "corrections": [],
   "redteam": null,
   "usage": {
