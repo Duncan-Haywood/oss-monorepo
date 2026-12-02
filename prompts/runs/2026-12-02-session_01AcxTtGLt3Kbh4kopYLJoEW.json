@@ -28,13 +28,19 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "adversarial-gate red on PR #21354: main's priv-security-gate.yml (since #21211) sparse-checks out .github and platform/ci but installs from platform/security/locks/pyyaml.txt; every PR is red, main frozen since 03:26 UTC"
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "ventures/saints-by-candlelight/episodes.test.mjs",
       "issue": "Episode numbers must run 1..n with no gaps, so two concurrent runs (PR #21286 and this one) both take 191 and whichever merges second must renumber; the list's 'claim one by writing it' step does not reserve a number."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "A required gate that runs main's copy cannot be fixed by a PR when main's copy is broken; fix PRs #21267/#21288/#21293 are themselves red. Needs an owner admin merge; no documented break-glass path for agents."
     }
   ],
   "deviations": [
@@ -47,7 +53,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Project: Saints by Candlelight. Piece: episode 191, job-and-the-seven-days-of-silence (Job 2:11-13), 6706 words, text only (audio 581 MB over 400 MB cap). Security queue: none workable (82 claimed). Ideas inbox empty. First choice (Jeremiah's call) was already taken by PR #21286.",
+  "notes": "Project: Saints by Candlelight. Piece: episode 191, job-and-the-seven-days-of-silence (Job 2:11-13), 6706 words, text only (audio 581 MB over 400 MB cap). Security queue: none workable (82 claimed). Ideas inbox empty. First choice (Jeremiah's call) was already taken by PR #21286. PR left open, green except adversarial-gate (infrastructure deadlock); owner notified to admin-merge #21267.",
   "corrections": [],
   "redteam": null,
   "usage": {
