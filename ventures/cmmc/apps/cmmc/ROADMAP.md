@@ -1237,6 +1237,16 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   on the open build, linked from every footer, the pricing page and the site's privacy notice, and listed in
   the sitemap and llms.txt. `apps/cmmc-site/test/legal.test.mjs` checks every heading, list item, table cell
   and paragraph of each document reaches its page. Not done: Seller Books' site (its own open PR #20977).
+- Training matrix template (2026-12-02, claim `training-matrix-template`, marketing site): `/training-matrix-template`
+  and a free `training-matrix-template.xlsx` for ISO 9001 7.2 (competence), the record this app's own 7.2 checklist
+  prompt names ("a training matrix") and no page offered. Skills sheet (up to 40, the Matrix's headings), Required by
+  job (the level 1-4 each job title needs per skill), Matrix (100 people, a level per skill; worked out: skills done
+  alone at level 3+, and how many of the job's skills each person is below), Training log with an effectiveness check
+  date per entry, and a Summary (people below their job, skills only one person covers, training not yet checked,
+  what an auditor asks first). Linked from home and what it does; the page says plainly that the workspace does not
+  import it (attach it to the 7.2 checklist row as evidence). `apps/cmmc-site/test/training-matrix.test.mjs`
+  recalculates it in LibreOffice. Not done: a skills matrix in the app itself (People tab skills and levels, gaps on
+  the dashboard), if shops ask.
 
 ## Must do before a public launch
 
