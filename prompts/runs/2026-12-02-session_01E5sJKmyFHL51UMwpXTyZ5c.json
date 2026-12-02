@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "PR #21381 could not merge: required adversarial-gate is red in main's own copy (sparse checkout omits platform/security/locks/pyyaml.txt, from PR #21211); fix PR #21267 awaits the owner's admin merge (see PR #21380). Every other check left to finish."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -39,6 +41,10 @@
     {
       "file": "prompts/redteam/prompt-0.md",
       "issue": "No triage value for a mutant that 'escaped' only because the tool chose too narrow a suite; recorded these as gap with a note, and rerun settles them."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "'Every session lands its own work' cannot be met while a pull_request_target gate is broken on main; nothing in CLAUDE.md said to check main's gate health before starting (PR #21380 adds it)."
     }
   ],
   "deviations": [
