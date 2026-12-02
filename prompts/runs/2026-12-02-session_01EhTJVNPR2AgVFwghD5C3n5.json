@@ -28,13 +28,19 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "PR #21379 could not merge: the required adversarial-gate check fails on every PR since PR #21211 (its sparse checkout leaves out platform/security/locks/pyyaml.txt). Fix PRs #21267, #21288 and #21293 are blocked by the same check; owner notified to admin-merge #21267."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "prompts/redteam/prompt-0.md",
       "issue": "campaign with no --target (--under ventures/payapps --fresh) drew packages/billing/src/provider.ts, which has 0 mutable sites, and the shared/legal.ts target also gave 0 mutants; the draw could skip files with no mutation sites"
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "adversarial-gate job's sparse checkout (.github, platform/ci) omits platform/security/locks, which its next step installs from; main has had no merge since 2026-12-02 03:26 UTC and the fix PRs can't pass the check they fix"
     }
   ],
   "deviations": [
