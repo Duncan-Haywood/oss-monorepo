@@ -40,6 +40,18 @@ describe("describeJobEvent: job terms", () => {
   });
 });
 
+// Red-team 2026-12-02: a $0 change order must not read as a credit in parentheses.
+describe("describeJobEvent: change order amounts", () => {
+  it("shows a credit in parentheses and $0 and an add without them", () => {
+    const text = (amountCents: number) =>
+      describeJobEvent("change_order_deleted", { changeOrderNumber: "3", amountCents });
+    expect(text(0)).not.toContain("(");
+    expect(text(0)).toContain("$0.00");
+    expect(text(-1250)).toContain("($12.50)");
+    expect(text(1250)).not.toContain("(");
+  });
+});
+
 describe("describeJobEvent: schedule of values", () => {
   it("names one added line by number, several by count", () => {
     expect(

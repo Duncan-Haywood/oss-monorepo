@@ -441,6 +441,15 @@ export function purchaseOrdersFromEstimate(
     string,
     Omit<PurchaseOrderFromEstimate, "description"> & { parts: string[] }
   >();
+  // Each job line's material bought, before any credit line nets it down: the tax is shared out
+  // against this, so the orders' shares never add up to more than the item's tax.
+  const bought = new Map<number, number>();
+  lines.forEach((l, i) => {
+    const line = jobLine.get(bidItemKey(l.bidItem));
+    const cost = result.lineCostCents[i] ?? 0;
+    if (l.category === "material" && line !== undefined && cost > 0)
+      bought.set(line, (bought.get(line) ?? 0) + cost);
+  });
   lines.forEach((l, i) => {
     if (l.category !== "material" && l.category !== "equipment") return;
     const typed = lineVendor(l);
@@ -462,7 +471,7 @@ export function purchaseOrdersFromEstimate(
     .filter((po) => po.amountCents > 0)
     .map(({ parts, ...po }) => {
       const b = item.get(po.jobLine);
-      const material = b?.costByCategory.material ?? 0;
+      const material = Math.max(b?.costByCategory.material ?? 0, bought.get(po.jobLine) ?? 0);
       // Exact integer share, rounded down (BigInt: cents × cents can pass 2^53).
       const tax =
         po.category === "material" && b && b.taxCents > 0 && material > 0
