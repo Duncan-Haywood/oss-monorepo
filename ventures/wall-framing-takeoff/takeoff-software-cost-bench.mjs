@@ -9,6 +9,8 @@
 //
 //   node takeoff-software-cost-bench.mjs   # prints the tables
 
+import { pathToFileURL } from "node:url";
+
 /** $29 a house: the Job report (plans.mjs). */
 export const REPORT_USD = 29;
 
@@ -84,7 +86,7 @@ export function volumeRows(max = 12) {
   return rows;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   for (const r of breakEvenRows()) console.log(r);
   for (const r of volumeRows()) console.log(r);
 }
