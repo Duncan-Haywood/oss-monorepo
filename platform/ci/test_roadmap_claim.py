@@ -320,8 +320,14 @@ class ClaimRaceTest(unittest.TestCase):
         # which this setting does not reach (2026-11-30, docs/history/ci-perf-2026-11-30-unwired-hermetic-probes.md).
         self.no_probe = mock.patch.dict(os.environ, {"ROADMAP_CLAIM_PROBE": "off"})
         self.no_probe.start()
+        # No live portfolio/work/tasks.yaml: --bets parsed the real 56 kB file with PyYAML on
+        # every listing (0.12 s each, about 4 s of the suite), and its open tasks leaked into the
+        # output. The test that wants unblockers points TASKS_YAML at its own file.
+        self.tasks = mock.patch.object(rc, "TASKS_YAML", t / "no-tasks.yaml")
+        self.tasks.start()
 
     def tearDown(self):
+        self.tasks.stop()
         self.no_probe.stop()
         self.public.stop()
         self.tmp.cleanup()
@@ -410,7 +416,7 @@ class ClaimRaceTest(unittest.TestCase):
         self.assertNotIn("--2", ls)  # no second generation pushed over the live claim
         # A lock that clears while the command waits: the retry reads the claim as taken.
         with mock.patch.object(rc, "FETCH_WAITS", (0.01,)), \
-                mock.patch.object(rc.time, "sleep", lambda _s: lock.unlink()), \
+                mock.patch.object(rc.time, "sleep", lambda _s: lock.unlink(missing_ok=True)), \
                 contextlib.redirect_stderr(io.StringIO()) as err:
             code, out = self.main(self.b, "--claim", "2")
         self.assertEqual(code, 4, out)
