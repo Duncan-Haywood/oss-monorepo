@@ -26,12 +26,17 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 3,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    {
+      "what": "adversarial-gate red on PR #21339: main's priv-security-gate.yml verdict job sparse-checks .github and platform/ci but installs platform/security/locks/pyyaml.txt (since #21211). Fix is PR #21267, which touches a CODEOWNERS path and waits for the owner. Merging with --allow-red was refused (would bypass the security gate), so the PR is left open and ready.",
+      "fixed": false
+    }
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -49,7 +54,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Security queue was empty (82 claimed). There were no ideas or requests, and the backlog has no agent-owned item, so this was a critique run. main_health: 367/368 pass (1 skipped, pytest missing). stalled_prs.py: owner_held_prs.get retries transient errors (timeouts, connection drops, 5xx), and a PR that still can't be read goes to an 'unread' bucket rather than aborting the run. A rate limit still aborts. Live run: 108 PRs, 42 s. Verify later: count 'stalled_prs' timeout reports in doc_friction over the next 7 days (baseline: 2 in 2026-12-01..02). No backlog ids touched.",
+  "notes": "Security queue was empty (82 claimed). There were no ideas or requests, and the backlog has no agent-owned item, so this was a critique run. main_health: 367/368 pass (1 skipped, pytest missing). stalled_prs.py: owner_held_prs.get retries transient errors (timeouts, connection drops, 5xx), and a PR that still can't be read goes to an 'unread' bucket rather than aborting the run. A rate limit still aborts. Live run: 108 PRs, 42 s. Verify later: count 'stalled_prs' timeout reports in doc_friction over the next 7 days (baseline: 2 in 2026-12-01..02). No backlog ids touched. Not merged: blocked by the main-wide adversarial-gate fault (PR #21267, owner).",
   "corrections": [],
   "redteam": null,
   "usage": {
