@@ -265,6 +265,36 @@ decisions:
     Cloudflare is the registrar. The cloudflare-mail-and-ruleset row's
     Email Routing part becomes moot once SES receives mail; its ruleset
     part does not.
+- id: cloudflare-token-scope
+  asks: []
+  prs: [21329]
+  gates: deployment
+  exposure: credential
+  opened: "2026-12-02"
+  action: >-
+    Restore what the repository's `CLOUDFLARE_API_TOKEN` can do. Since about
+    03:13 UTC on 2026-12-02 it still passes `/tokens/verify`, but Cloudflare
+    refuses every Workers call and the marisstella.app zone lookup
+    ("Authentication error" 10000, "Invalid access token" 9109). In the
+    Cloudflare dashboard, check that token for edited permissions, a client-IP
+    filter or a changed account. It needs Account: Workers Scripts, D1 and R2
+    Edit, and Zone: Zone Read, DNS Edit and Workers Routes Edit on
+    marisstella.app. Then re-run `priv-portfolio-pages.yml`. If you cut it
+    off on purpose for the AWS turnover, say so and this row goes.
+  unlocks:
+    - >-
+      Publishing again: nothing merged since 03:13 UTC is live, not the
+      catalogue site (priv-portfolio-pages run 46797790978 and every one
+      since) nor bets #4 cmmc and #5 seller-books (their deploys stop at the
+      workers.dev lookup).
+  blocked_by: []
+  note: >-
+    Added 2026-12-02 by the cloudflare-scope-diagnosis run, which also made
+    the five Worker deploy workflows name a refused token instead of telling
+    you to open Workers & Pages. Remove once a priv-portfolio-pages run on
+    main succeeds. Agents: do not claim a red Cloudflare deploy whose log
+    shows code 10000 or 9109; it waits on this row.
+
 - id: paid-app-deploy-settings
   asks: []
   prs: [19682]

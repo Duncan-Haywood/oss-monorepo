@@ -156,9 +156,16 @@ jobs:
           if [[ -n "$domain" ]]; then
             url="https://$domain"
           else
-            sub="$(curl -sS "${auth[@]}" "$api/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" | jq -r '.result.subdomain // empty' 2>/dev/null || true)"
+            sub_json="$(curl -sS "${auth[@]}" "$api/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" || true)"
+            sub="$(jq -r '.result.subdomain // empty' <<<"$sub_json" 2>/dev/null || true)"
             if [[ -z "$sub" ]]; then
-              echo "::error title=No workers.dev subdomain::Open Workers & Pages once in the Cloudflare dashboard (or set SELLER_BOOKS_DOMAIN), then re-run. Nothing was deployed."
+              # A refusal (success false) means the token lost Workers access; an empty subdomain means none was ever made.
+              why="$(jq -r 'select(.success == false) | [.errors[]? | "\(.code) \(.message)"] | join("; ")' <<<"$sub_json" 2>/dev/null || true)"
+              if [[ -n "$why" ]]; then
+                echo "::error title=Cloudflare refused the token::The workers.dev lookup was refused ($why). CLOUDFLARE_API_TOKEN still verifies but lacks Workers access on this account: check its permissions, client-IP filter and account in the Cloudflare dashboard. Nothing was deployed."
+              else
+                echo "::error title=No workers.dev subdomain::Open Workers & Pages once in the Cloudflare dashboard (or set SELLER_BOOKS_DOMAIN), then re-run. Nothing was deployed."
+              fi
               exit 1
             fi
             url="https://seller-books.$sub.workers.dev"
