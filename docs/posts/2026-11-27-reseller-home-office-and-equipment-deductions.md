@@ -59,8 +59,8 @@ is depreciated, or expensed by election, on
 
 | Invented purchase | Where the worksheet puts it |
 |---|---|
-| Camera for listing photos, $899.00 | Line 27a, its own row |
-| Thermal label printer, $189.99 | Line 27a, its own row |
+| Camera for listing photos, $899.00 | Line 27b, its own row |
+| Thermal label printer, $189.99 | Line 27b, its own row |
 | Laptop, $2,799.00 | Form 4562, then line 13 |
 
 Stock you buy to resell never goes on this line. It is inventory, and it goes through cost of
@@ -104,7 +104,7 @@ second. Those are the 7-year half-year rates, rounded so that every year adds up
 You save the storage space once for the year: its square feet, the whole home's square feet, and
 the months you used it. The worksheet then works out line 30 and holds it to line 29, and says so
 when the limit applies. The quarterly estimates take line 30 month by month to each period's end.
-Equipment has its own expense category. Purchases at or under the limit land on line 27a with a
+Equipment has its own expense category. Purchases at or under the limit land on line 27b with a
 reminder about the election statement. Anything over it gets a row in the worksheet's Form 4562
 section. There you choose bonus, section 179 or no bonus, the 5- or 7-year class and the
 business-use share. Line 13 is worked out from those choices, carried into later years and
