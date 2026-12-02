@@ -28,7 +28,7 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     {
       "what": "First risk-free heredoc for cforeman.test.mjs was refused by the rm-safety check (no rm in it; likely the '-1' strings in a heredoc after sed)",
@@ -45,6 +45,10 @@
     {
       "what": "nav label containing 'G702' made every page fail the AIA-disclaimer test; title 63 chars and description 166 chars failed length checks",
       "fix": "relabelled, shortened"
+    },
+    {
+      "what": "Required adversarial-gate red on PR #21298: main's priv-security-gate.yml (since #21211) sparse-checks out .github and platform/ci but installs platform/security/locks/pyyaml.txt, so every PR fails, the fix PRs (#21267, #21288, #21293) included",
+      "fix": "cannot be fixed from a PR (pull_request_target runs main's copy); needs an admin merge of #21267. Auto-merge set on #21298; owner notified"
     }
   ],
   "integrity_issues": [],
@@ -56,6 +60,10 @@
     {
       "file": "platform/ci/roadmap_claim.py (--bets)",
       "issue": "'Start here' names bet #1 as least-worked front door, but its 21 trade pages and 6 competitor pages leave few obvious searches; it would help to list which competitors in bets.md lack an alternatives page."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "No step for 'a required check runs main's copy and main's copy is broken': a run only learns main is frozen after waiting for its own checks. land_pr.py checks could detect the same red job on every open PR and say so up front."
     }
   ],
   "deviations": [
@@ -71,7 +79,7 @@
     "ventures/pay-app-guides/README.md (page row)"
   ],
   "goal": "$10k MRR: search front door for PayApps (bet #1), per roadmap_claim --bets 'Start here' (no bet has a free ungated Next item)",
-  "notes": "Contractor Foreman pricing read from vendor page 2026-12-02; comparison check marks parsed per plan column from the HTML (G702/G703 on Pro and Unlimited only). Page, picker module and tests, nav/sitemap/llms/industry page links. pay-app-guides 619 tests + site page checks pass; Playwright check at 390px clean.",
+  "notes": "Contractor Foreman pricing read from vendor page 2026-12-02; comparison check marks parsed per plan column from the HTML (G702/G703 on Pro and Unlimited only). Page, picker module and tests, nav/sitemap/llms/industry page links. pay-app-guides 619 tests + site page checks pass; Playwright check at 390px clean. Not merged: main frozen by the adversarial-gate sparse-checkout bug; auto-merge enabled on #21298.",
   "corrections": [],
   "redteam": null,
   "usage": {
