@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "PR #21389 could not merge: required adversarial-gate fails on every PR since PR #21211 (main's priv-security-gate.yml sparse-checks out .github and platform/ci but installs platform/security/locks/pyyaml.txt). Main has had no merge since 2026-12-02T03:26Z; fixes PR #21293 / #21303 are blocked by the same gate and need an admin merge."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -53,7 +55,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Targets chosen from bet #1 (payapps), files never mutated before. Real defect: $0 cost-type reallocation in a change order was silently dropped on approval; fixed in shared planner and worker early-out, with unit and worker tests (worker test red before fix).",
+  "notes": "Targets chosen from bet #1 (payapps), files never mutated before. Real defect: $0 cost-type reallocation in a change order was silently dropped on approval; fixed in shared planner and worker early-out, with unit and worker tests (worker test red before fix). All other checks were left to finish; the PR stays open, ready, for a later run or the owner to merge once main is unfrozen.",
   "corrections": [],
   "redteam": {
     "campaigns": [
