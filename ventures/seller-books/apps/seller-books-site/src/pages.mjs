@@ -13262,7 +13262,7 @@ function crosslistingTaxes() {
     },
     {
       q: "The double sale was on December 30 and the refund on January 2. Which year?",
-      a: `Each in its own year, on the cash method most resellers use: the order is income in the year the buyer paid, on that year's line 1, and the refund comes off the next year's sales on line 2. The 1099-K for the first year counts the payment as well. The two years do not cancel each other on one return, so the first year shows the sale with no cost against it; ${SITE_NAME} reads the later refund to see that nothing sold, so it does not ask you to link an item to it. If your books use another method, or the amounts are large, ask your preparer which year the refund belongs to.`,
+      a: `Each in its own year, on the cash method most resellers use: the order is income in the year the buyer paid, on that year's line 1, and the refund comes off the next year's sales on line 2. The 1099-K for the first year counts the payment as well. The two years do not cancel each other on one return, so the first year shows the sale with no cost against it; ${SITE_NAME} reads the later refund to see that nothing sold, so it does not ask you to link an item to it. It can only read a refund that is in your books: once the year is over, a platform with December orders and no rows after December 31 is named on the Schedule C worksheet with a reminder to import its January report before you file. If your books use another method, or the amounts are large, ask your preparer which year the refund belongs to.`,
     },
     {
       q: "Is a crosslisting tool's subscription deductible?",

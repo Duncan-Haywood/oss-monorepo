@@ -183,6 +183,18 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   own "30-day money-back guarantee" heading. Not done: CMMC's marketing site has the same gap (`/cmmc/refunds` 404 on
   2026-12-01).
 
+- "Import January's report before you file" (2026-12-02, year-end-refund-gap): the cross-year-refund entry's
+  "Not done". Once a year is over, the Schedule C worksheet (page, CSV, PDF and year-end ZIP all share its
+  warnings) names each imported platform that has orders in December but no row of any kind dated after
+  December 31, and asks for that platform's January report: an order cancelled and refunded in January still reads
+  as a sale with no item linked until the refund is in the books. It says the totals do not change (cash method:
+  the refund is next year's line 2). Direct sales are left out (typed in, no report), and nothing is said while the
+  year is running. `services/books/year-end-refunds.ts` (pure), `platformYearEnd` in `services/books/service.ts`
+  (two grouped queries, run only after the year ends). Tests: `test/unit/year-end-refunds.test.ts` (running year,
+  later rows, no December orders, direct, singular, order) and `test/worker/year-end-refunds.test.ts` (a December
+  2025 eBay order: the warning and the missing-item flag; the January refund imported: both gone). No outside
+  source. Not done: a partial refund across the year end is unchanged (nothing to flag); a platform the seller
+  stopped selling on keeps the note for that year (it says to import January's report, which will be empty).
 - An order cancelled across December 31 (2026-12-01, cross-year-refund): closes the first "not done" of the
   crosslisting-taxes entry below. `fullyRefundedOrderIds` now also takes the refunds dated after the period on
   the period's order ids (`loadLaterRefunds` in `services/books/service.ts`, read only for the match, never
@@ -195,7 +207,7 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   `test/worker/unlinked-sales.test.ts` importing the order and its January refund, checking both years'
   worksheets, the P&L and the ledger CSV. `/crosslisting-taxes` gained the cross-year paragraph and a FAQ.
   Not done: a refund dated in the next year before that year's report is imported is still unseen (import the
-  January report before filing); a partial refund across the year end is unchanged (nothing to flag).
+  January report before filing; done 2026-12-02, year-end-refund-gap, above: the worksheet now asks for it); a partial refund across the year end is unchanged (nothing to flag).
 - Rebuilt records labelled (2026-12-01, rebuilt-receipt-label): the "Not done" of the "No receipts?" entry below.
   A purchase receipt can be marked as a rebuilt record (a statement line, a listing, photos or a dated note put
   together after the purchase, not the seller's receipt): a "Rebuilt record" box when attaching a file, and

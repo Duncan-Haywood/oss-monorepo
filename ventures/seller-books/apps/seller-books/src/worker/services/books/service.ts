@@ -48,6 +48,7 @@ import {
 import { buildStockReport, type StockSaleInput } from "./stock";
 import { splitCents } from "./units";
 import { buildPartIV, type VehicleInput } from "./vehicle";
+import { type PlatformYearEnd, yearEndRefundWarnings } from "./year-end-refunds";
 
 /**
  * The sum of a sale row's itemised fees, as a correlated subquery for a select from `sale`. The columns are
@@ -557,16 +558,23 @@ export async function scheduleCWorksheet(
   orgId: string,
   year: number,
   mileageRateCents: number | null,
-  /** False below admin: the Form 8995 figures leave out the saved wages and typed carry-ins. */
-  { savedFigures = true }: { savedFigures?: boolean } = {},
+  /**
+   * False below admin: the Form 8995 figures leave out the saved wages and typed carry-ins. `today`
+   * (YYYY-MM-DD, default the current UTC date) decides whether the year is over, for the January-report check.
+   */
+  {
+    savedFigures = true,
+    today = new Date().toISOString().slice(0, 10),
+  }: { savedFigures?: boolean; today?: string } = {},
 ) {
-  const [input, miles, home, vehicle, priorForm8829, settings] = await Promise.all([
+  const [input, miles, home, vehicle, priorForm8829, settings, yearEnd] = await Promise.all([
     loadScheduleCInput(ctx, orgId, year, mileageRateCents),
     businessMiles(ctx, orgId, `${year}-01-01`, `${year}-12-31`),
     getHomeOffice(ctx, orgId, year),
     getVehicle(ctx, orgId, year),
     priorForm8829Carryover(ctx, orgId, year),
     savedFigures ? getEstimateSettings(ctx, orgId, year) : null,
+    today > `${year}-12-31` ? platformYearEnd(ctx, orgId, year) : [],
   ]);
   const ws = buildScheduleC({
     ...input,
@@ -603,7 +611,12 @@ export async function scheduleCWorksheet(
   });
   return {
     ...ws,
-    warnings: [...ws.warnings, ...carryWarnings, ...partIV.warnings],
+    warnings: [
+      ...ws.warnings,
+      ...carryWarnings,
+      ...partIV.warnings,
+      ...yearEndRefundWarnings(year, yearEnd, today),
+    ],
     form8995,
     mileageRateCents,
     businessMiles: miles.miles,
@@ -613,6 +626,49 @@ export async function scheduleCWorksheet(
     vehicle,
     partIV,
   };
+}
+
+/**
+ * For each platform with orders in December of `year`: how many, and the latest date of any of its sale rows
+ * (year-end-refunds.ts says what the worksheet does with them).
+ */
+async function platformYearEnd(
+  ctx: AppContext,
+  orgId: string,
+  year: number,
+): Promise<PlatformYearEnd[]> {
+  const december = await ctx.db
+    .select({ platform: sale.platform, n: sql<number>`count(*)` })
+    .from(sale)
+    .where(
+      and(
+        eq(sale.orgId, orgId),
+        eq(sale.kind, "order"),
+        gte(sale.date, `${year}-12-01`),
+        lte(sale.date, `${year}-12-31`),
+      ),
+    )
+    .groupBy(sale.platform);
+  if (december.length === 0) return [];
+  const last = await ctx.db
+    .select({ platform: sale.platform, lastDate: sql<string>`max(${sale.date})` })
+    .from(sale)
+    .where(
+      and(
+        eq(sale.orgId, orgId),
+        inArray(
+          sale.platform,
+          december.map((d) => d.platform),
+        ),
+      ),
+    )
+    .groupBy(sale.platform);
+  const lastBy = new Map(last.map((l) => [l.platform, l.lastDate]));
+  return december.map((d) => ({
+    platform: d.platform,
+    decemberOrders: Number(d.n),
+    lastDate: lastBy.get(d.platform) ?? `${year}-12-31`,
+  }));
 }
 
 /**
