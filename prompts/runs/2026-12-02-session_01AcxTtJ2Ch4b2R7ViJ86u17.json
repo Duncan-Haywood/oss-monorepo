@@ -26,13 +26,14 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 6,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "Two Bash heredocs (a scratch .mjs in /tmp and an append to page.test.mjs) were refused by the built-in rm safety check, though neither removed anything; rewrote them with the Write tool."
+    "Two Bash heredocs (a scratch .mjs in /tmp and an append to page.test.mjs) were refused by the built-in rm safety check, though neither removed anything; rewrote them with the Write tool.",
+    "PR #21388 is blocked: the required adversarial-gate check fails with 'Could not open requirements file: platform/security/locks/pyyaml.txt'. The cause is the sparse checkout PR #21211 added to the verdict job in priv-security-gate.yml. The check runs main's copy (pull_request_target), so every PR fails it, the fix PR #21293 included. Main has had no merges since 2026-12-02 03:26 UTC. Only an admin merge of #21293 or #21267 clears it. Re-running the job reproduced the failure."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -43,6 +44,10 @@
     {
       "file": "platform/ci/quality_audit.py",
       "issue": "`queue --severity high --paid` returned 0 rows, so the North-star preference for paid products could not apply to fix mode today. Took a construction-trade tool instead (construction first, goals.md)."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "The verdict job's sparse-checkout (.github, platform/ci) leaves out platform/security/locks/pyyaml.txt, which its install step reads. This has frozen main since 03:26 UTC (docs/reports/2026-12-02-main-frozen-sparse-gate.md on PR #21293's branch)."
     }
   ],
   "deviations": [],
@@ -50,7 +55,7 @@
     "docs/posts/2026-12-02-quality-fix-asphalt-paving-crew-size.md"
   ],
   "goal": null,
-  "notes": "Quality mode: fix (seeded; 89 highs open). Queue seed 2026-12-02-41aa. Subject ventures/asphalt-driveway-pave-bid-calculator (claimed), audit 2026-11-12 defect 0 (high, domain-rule) closed by PR #21388, marked with fixed_by. Defects 1-4 found already closed in the code (left to the re-audit to record); defect 5 (unsourced JobNimbus founders) and defect 6 (full-depth base scope) remain open. Default examples' prices rose by 44-68% once the crew was counted. Two mutations, both caught. No score raised this round.",
+  "notes": "Quality mode: fix (seeded; 89 highs open). Queue seed 2026-12-02-41aa. Subject ventures/asphalt-driveway-pave-bid-calculator (claimed), audit 2026-11-12 defect 0 (high, domain-rule) closed by PR #21388, marked with fixed_by. Defects 1-4 found already closed in the code (left to the re-audit to record); defect 5 (unsourced JobNimbus founders) and defect 6 (full-depth base scope) remain open. Default examples' prices rose by 44-68% once the crew was counted. Two mutations, both caught. No score raised this round. Not merged: blocked by the frozen required gate (see errors). The PR is ready and green apart from that gate; it merges as-is once #21293 lands.",
   "corrections": [],
   "redteam": null,
   "usage": {
