@@ -1465,6 +1465,20 @@ export const opTimeClockSchema = z
   .strict();
 export type OpTimeClockInput = z.infer<typeof opTimeClockSchema>;
 
+/**
+ * POST /quotes/:id/job/routing-clocked: save a won job's clocked cycle times into a routing the line
+ * was built from (shared/routing-clocked.ts). `ifUpdatedAt` is the routing's updatedAt the card
+ * showed, so a routing edited since is refused rather than overwritten.
+ */
+export const routingClockedSchema = z
+  .object({
+    lineId: z.string().min(1).max(64),
+    routingId: z.string().min(1).max(64),
+    ifUpdatedAt: z.iso.datetime(),
+  })
+  .strict();
+export type RoutingClockedInput = z.infer<typeof routingClockedSchema>;
+
 /** PUT /shop-load/machines/:machineId: hours a day the machine runs, Monday to Friday; null clears. */
 export const machineHoursSchema = z
   .object({ hoursPerDay: z.number().min(0.5).max(24).nullable() })

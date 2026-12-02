@@ -2,7 +2,7 @@
 title: "Quoted vs actual hours: your finished jobs already know how far off your quotes are"
 seo_title: "Estimated vs actual hours for machine shops: free quote calibration"
 date: 2026-11-25
-updated: 2026-12-01
+updated: 2026-12-02
 tags: [for-customers, jobshop-quote, machine-shop-guides, cnc, quoting, job-costing]
 description: "Paste your job history and see, per machine, how far quoted setup hours and cycle times ran from actuals, what that cost, and the factor for the next quote."
 ---
@@ -102,7 +102,15 @@ The page above needs an "actual" column, and many small shops do not have one: t
 
 On the won quote, a "Time on the floor" card lists every operation with the time the quote planned for it (setup plus cycle time multiplied by parts started, the same figure the shop load books) beside the time clocked, and the percent over or under. Take an invented bracket, 10 parts: Op 10 quoted at 60 minutes of setup plus 8 a part is 140 minutes; clocked at 90 and then 80 minutes, it took 170, 21% over. Op 20 quoted at 60 minutes and clocked at 45 is 25% under. The job's total counts only operations that were both quoted and clocked, 215 against 200 minutes, so 8% over, and an operation nobody timed cannot make the quote look better than it was. A clock left running for more than 12 hours is flagged, and the office can delete a wrong stretch.
 
-It is on every plan, including the free Early access plan. What it does not do yet: feed the clocked times back into the next quote of the same part by itself, or run payroll. Until it does, the per-operation figures are the "actual" column this page reads.
+It is on every plan, including the free Early access plan. It does not run payroll.
+
+## Feed it back into the next quote and the routing (added 2026-12-02)
+
+A clocked time only helps if the next quote uses it. Two buttons now carry it forward. On the next quote of the same part, "Use clocked cycle times" in the part's history copies the won line with each finished operation's cycle time as the floor ran it: the clocked minutes less the quoted setup, divided by the parts started. In the invented bracket above, 170 minutes clocked on Op 10 for 10 parts, less the 60-minute setup, is 11 minutes a part where the quote said 8.
+
+Most shops start a new part from a saved routing (the "6061 brackets" list of operations), not from the last quote, so a wrong cycle time in the routing comes back on every new part number. A won job built from a routing now gets an "Update the saved routings" card under "Time on the floor". It lists each operation of the routing with its cycle time today beside the clocked one, or says why it keeps its own: the job dropped that operation, nobody clocked it, a clock is still running, or it was not marked done. "Save" writes only the cycle times. Setups stay as they are, because one job's clock cannot tell a long setup from slow cycles. If the job added or removed operations, each routing operation is still matched to the job's operation on the same machine with the same label, in order. If someone edited the routing after the card loaded, the save is refused rather than overwriting their change.
+
+One job is one data point. Save from a job that ran normally, not the one where the fixture broke. The free page above is still the place to see the spread across many jobs before you trust a single one.
 
 ## Where this is going
 
