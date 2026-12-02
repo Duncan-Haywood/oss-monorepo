@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>E-invoice validation errors explained: XRechnung, EN 16931, Peppol</title>
-<meta name="description" content="What 215 XRechnung (BR-DE), EN 16931 (BR-CO, BR-S) and Peppol (PEPPOL-EN16931) e-invoice errors mean and how to fix them, with corrected XML.">
+<meta name="description" content="What 218 XRechnung (BR-DE), EN 16931 (BR-CO, BR-S) and Peppol (PEPPOL-EN16931) e-invoice errors mean and how to fix them, with corrected XML.">
 <link rel="canonical" href="https://example.invalid/einvoice-preflight/rules/en/">
 <link rel="alternate" hreflang="en" href="https://example.invalid/einvoice-preflight/rules/en/">
 <link rel="alternate" hreflang="de" href="https://example.invalid/einvoice-preflight/rules/de/">
@@ -11,14 +11,14 @@
 <link rel="alternate" hreflang="nl" href="https://example.invalid/einvoice-preflight/rules/nl/">
 <link rel="alternate" hreflang="x-default" href="https://example.invalid/einvoice-preflight/rules/en/">
 <meta property="og:title" content="E-invoice validation errors explained: XRechnung, EN 16931, Peppol">
-<meta property="og:description" content="What 215 XRechnung (BR-DE), EN 16931 (BR-CO, BR-S) and Peppol (PEPPOL-EN16931) e-invoice errors mean and how to fix them, with corrected XML.">
+<meta property="og:description" content="What 218 XRechnung (BR-DE), EN 16931 (BR-CO, BR-S) and Peppol (PEPPOL-EN16931) e-invoice errors mean and how to fix them, with corrected XML.">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Where do these rule ids come from?","acceptedAnswer":{"@type":"Answer","text":"From the official validation artefacts: the KoSIT XRechnung Schematron for BR-DE rules, the CEN/TC 434 EN 16931 validation artefacts for BR- rules, and OpenPeppol's BIS Billing 3 rules for PEPPOL- rules. Each page names the release and links it."}},{"@type":"Question","name":"Is a warning a rejection?","acceptedAnswer":{"@type":"Answer","text":"No. A rule with severity warning or information does not reject the invoice on its own in the official rule sets, but a receiving platform may be stricter. An error (fatal) rejects it."}}]}</script>
 <style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{margin:0}main{max-width:860px;margin:auto;padding:1.5rem 16px}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem;margin:0}h1{font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.12;margin:.3rem 0 .6rem}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1rem 1.2rem;margin:1rem 0}h2{margin:.2rem 0 .6rem;font-size:1.2rem}blockquote{margin:.4rem 0;padding:.5rem .8rem;border-left:4px solid #0b5f8a;background:#f5f8fb}dl{display:grid;grid-template-columns:max-content 1fr;gap:.3rem 1rem;margin:.6rem 0 0}dt{font-weight:600}dd{margin:0}pre{background:#15202b;color:#f1f5f9;padding:.8rem;border-radius:10px;overflow-x:auto;font-size:.85rem}pre .ln{display:block;padding-left:calc((var(--i) + 2) * 1ch);text-indent:calc((var(--i) + 2) * -1ch)}@media (max-width:700px){pre{white-space:pre-wrap;overflow-wrap:anywhere}}.note,footer{color:#3d4f5f;font-size:.88rem}.cta{background:#fffaf0;border-color:#e2c48a}.button{display:inline-block;background:#0b5f8a;color:#fff;padding:.5rem .9rem;border-radius:8px;text-decoration:none;font-weight:600}.state{display:inline-block;font-size:.78rem;font-weight:700;background:#fde7b0;color:#5b3d00;border-radius:999px;padding:.1rem .6rem}nav.langs a{margin-right:.8rem}ul.rules{columns:2 260px;padding-left:1.1rem}ul.rules li{margin:.2rem 0;break-inside:avoid}</style>
 </head><body><main>
 <header>
 <p class="eyebrow">E-invoice Preflight</p>
 <h1>E-invoice validation errors, explained</h1>
-<p>215 validation rules that reject or flag e-invoices, each with what it means, the usual causes, how to fix it and a corrected XML snippet. Rule ids and messages come from the official rule sets cited on each page.</p>
+<p>218 validation rules that reject or flag e-invoices, each with what it means, the usual causes, how to fix it and a corrected XML snippet. Rule ids and messages come from the official rule sets cited on each page.</p>
 <nav class="langs" aria-label="Other languages"><a href="../de/index.html" hreflang="de" lang="de">Deutsch</a><a href="../fr/index.html" hreflang="fr" lang="fr">Français</a><a href="../nl/index.html" hreflang="nl" lang="nl">Nederlands</a></nav>
 </header>
 <section>
@@ -87,6 +87,8 @@
 <li><a href="br-cl-16.html"><strong>BR-CL-16</strong></a>: Payment means code is not a UNTDID 4461 code</li>
 <li><a href="br-cl-17.html"><strong>BR-CL-17</strong></a>: VAT category code is not one of the EN 16931 codes</li>
 <li><a href="br-cl-18.html"><strong>BR-CL-18</strong></a>: VAT category code is not one of the EN 16931 codes</li>
+<li><a href="br-cl-19.html"><strong>BR-CL-19</strong></a>: Allowance reason code is not a UNCL 5189 code</li>
+<li><a href="br-cl-20.html"><strong>BR-CL-20</strong></a>: Charge reason code is not a UNCL 7161 code</li>
 <li><a href="br-cl-22.html"><strong>BR-CL-22</strong></a>: VAT exemption reason code is not a VATEX code</li>
 <li><a href="br-cl-23.html"><strong>BR-CL-23</strong></a>: Unit of measure is not a UN/ECE Recommendation 20/21 code</li>
 <li><a href="br-cl-24.html"><strong>BR-CL-24</strong></a>: Attachment type is not one of the six allowed MIME codes</li>
@@ -104,6 +106,7 @@
 <li><a href="br-co-17.html"><strong>BR-CO-17</strong></a>: VAT amount in the breakdown does not match base times rate</li>
 <li><a href="br-co-18.html"><strong>BR-CO-18</strong></a>: The invoice has no VAT breakdown</li>
 <li><a href="br-co-19.html"><strong>BR-CO-19</strong></a>: An invoicing period without a start or end date</li>
+<li><a href="br-co-20.html"><strong>BR-CO-20</strong></a>: An invoice line period has no start or end date</li>
 <li><a href="br-co-26.html"><strong>BR-CO-26</strong></a>: Seller has no identifier, registration number or VAT ID</li>
 <li><a href="br-dec-23.html"><strong>BR-DEC-23</strong></a>: Line net amount has more than two decimals</li>
 <li><a href="br-e-01.html"><strong>BR-E-01</strong></a>: Exempt lines need exactly one exempt VAT breakdown</li>

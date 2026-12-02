@@ -5,9 +5,10 @@
 //
 // One entry per official rule id: `source` (en16931, peppol, xrechnung, brfr) and [title, action]
 // per language the public page exists in (en and fr always; de for all but the French BR-FR rules;
-// nl for the EN 16931 and Peppol rules).
+// nl for the EN 16931 and Peppol rules). `page`, when set, is the rule whose page explains this one
+// (the same test: TWINS in the build script).
 
-/** @type {Record<string, { source: string, en: [string, string], de?: [string, string], fr: [string, string], nl?: [string, string] }>} */
+/** @type {Record<string, { source: string, page?: string, en: [string, string], de?: [string, string], fr: [string, string], nl?: [string, string] }>} */
 export const OFFICIAL_TEMPLATES = {
  "BR-01": {
   "source": "en16931",
@@ -1187,6 +1188,44 @@ export const OFFICIAL_TEMPLATES = {
    "Schrijf de letter van de categorie in cbc:ID inside cac:ClassifiedTaxCategory (UBL) or ram:CategoryCode inside ram:ApplicableTradeTax (CII). Geef elk normaal of verlaagd tarief als S met het percentage in het tariefveld, en gebruik Z, E, AE, K, G of O alleen voor die gevallen. Welke categorie op een levering van toepassing is, is een btw-vraag voor de verkoper of zijn adviseur; deze regel controleert alleen dat de code een van de tien is."
   ]
  },
+ "BR-CL-19": {
+  "source": "en16931",
+  "en": [
+   "Allowance reason code is not a UNCL 5189 code.",
+   "Put a UNCL 5189 code in cbc:AllowanceChargeReasonCode (UBL) or ram:ReasonCode (CII), for example 95 for a discount. Put the words in the reason text instead: cbc:AllowanceChargeReason (UBL) or ram:Reason (CII). The text alone is enough; the code is optional when the text is there. If the amount is really added to the invoice (freight, packing), it is a charge: set the charge indicator to true and use a charge code (BR-CL-20)."
+  ],
+  "de": [
+   "Grundcode eines Nachlasses ist kein UNCL-5189-Code.",
+   "Tragen Sie einen UNCL-5189-Code in cbc:AllowanceChargeReasonCode (UBL) oder ram:ReasonCode (CII) ein, zum Beispiel 95 für einen Rabatt. Schreiben Sie die Worte stattdessen in den Grundtext: cbc:AllowanceChargeReason (UBL) oder ram:Reason (CII). Der Text allein genügt; der Code ist freiwillig, wenn der Text da ist. Wird der Betrag tatsächlich auf die Rechnung aufgeschlagen (Fracht, Verpackung), ist es ein Zuschlag: Setzen Sie den Indikator auf true und verwenden Sie einen Zuschlagscode (BR-CL-20)."
+  ],
+  "fr": [
+   "Code motif de remise non conforme à l'UNCL 5189.",
+   "Saisissez un code UNCL 5189 dans cbc:AllowanceChargeReasonCode (UBL) ou ram:ReasonCode (CII), par exemple 95 pour une remise. Mettez plutôt les mots dans le texte du motif : cbc:AllowanceChargeReason (UBL) ou ram:Reason (CII). Le texte seul suffit ; le code est facultatif quand le texte est présent. Si le montant s'ajoute réellement à la facture (transport, emballage), c'est un frais : passez l'indicateur à true et utilisez un code de frais (BR-CL-20)."
+  ],
+  "nl": [
+   "Redencode van een korting is geen UNCL 5189-code.",
+   "Zet een UNCL 5189-code in cbc:AllowanceChargeReasonCode (UBL) of ram:ReasonCode (CII), bijvoorbeeld 95 voor een korting. Zet de woorden in de redentekst: cbc:AllowanceChargeReason (UBL) of ram:Reason (CII). De tekst alleen volstaat; de code is optioneel als de tekst er staat. Wordt het bedrag echt bij de factuur opgeteld (vracht, verpakking), dan is het een toeslag: zet de indicator op true en gebruik een toeslagcode (BR-CL-20)."
+  ]
+ },
+ "BR-CL-20": {
+  "source": "en16931",
+  "en": [
+   "Charge reason code is not a UNCL 7161 code.",
+   "Put a UNCL 7161 code in cbc:AllowanceChargeReasonCode (UBL) or ram:ReasonCode (CII), in capitals, for example FC for freight. Put the words in the reason text instead: cbc:AllowanceChargeReason (UBL) or ram:Reason (CII). The text alone is enough; the code is optional when the text is there. If the amount is really taken off the invoice (a discount), it is an allowance: set the charge indicator to false and use an allowance code (BR-CL-19)."
+  ],
+  "de": [
+   "Grundcode eines Zuschlags ist kein UNCL-7161-Code.",
+   "Tragen Sie einen UNCL-7161-Code in Großbuchstaben in cbc:AllowanceChargeReasonCode (UBL) oder ram:ReasonCode (CII) ein, zum Beispiel FC für Fracht. Schreiben Sie die Worte stattdessen in den Grundtext: cbc:AllowanceChargeReason (UBL) oder ram:Reason (CII). Der Text allein genügt; der Code ist freiwillig, wenn der Text da ist. Wird der Betrag tatsächlich von der Rechnung abgezogen (ein Rabatt), ist es ein Nachlass: Setzen Sie den Indikator auf false und verwenden Sie einen Nachlasscode (BR-CL-19)."
+  ],
+  "fr": [
+   "Code motif de frais non conforme à l'UNCL 7161.",
+   "Saisissez un code UNCL 7161 en majuscules dans cbc:AllowanceChargeReasonCode (UBL) ou ram:ReasonCode (CII), par exemple FC pour le transport. Mettez plutôt les mots dans le texte du motif : cbc:AllowanceChargeReason (UBL) ou ram:Reason (CII). Le texte seul suffit ; le code est facultatif quand le texte est présent. Si le montant est réellement déduit de la facture (une remise), c'est une remise : passez l'indicateur à false et utilisez un code de remise (BR-CL-19)."
+  ],
+  "nl": [
+   "Redencode van een toeslag is geen UNCL 7161-code.",
+   "Zet een UNCL 7161-code in hoofdletters in cbc:AllowanceChargeReasonCode (UBL) of ram:ReasonCode (CII), bijvoorbeeld FC voor vracht. Zet de woorden in de redentekst: cbc:AllowanceChargeReason (UBL) of ram:Reason (CII). De tekst alleen volstaat; de code is optioneel als de tekst er staat. Wordt het bedrag echt van de factuur afgetrokken (een korting), dan is het een korting: zet de indicator op false en gebruik een kortingscode (BR-CL-19)."
+  ]
+ },
  "BR-CL-22": {
   "source": "en16931",
   "en": [
@@ -1508,6 +1547,105 @@ export const OFFICIAL_TEMPLATES = {
   "nl": [
    "Een factuurperiode zonder begin- of einddatum.",
    "Vul begin en einde van de dienstperiode in: cac:InvoicePeriod/cbc:StartDate en cbc:EndDate in UBL; ram:BillingSpecifiedPeriod/ram:StartDateTime en ram:EndDateTime in CII. Heeft de factuur geen periode, verwijder dan de lege groep. Zorg dat de einddatum niet vóór de begindatum ligt; dat controleert BR-29."
+  ]
+ },
+ "BR-CO-20": {
+  "source": "en16931",
+  "en": [
+   "An invoice line period has no start or end date.",
+   "Fill cbc:StartDate and/or cbc:EndDate inside the line's cac:InvoicePeriod (UBL), or ram:StartDateTime and/or ram:EndDateTime inside ram:BillingSpecifiedPeriod (CII). If the line has no period, leave the element out entirely rather than sending it empty. When both dates are given, the end must not be before the start (BR-30)."
+  ],
+  "de": [
+   "Ein Abrechnungszeitraum auf Positionsebene hat weder Beginn noch Ende.",
+   "Füllen Sie cbc:StartDate und/oder cbc:EndDate in cac:InvoicePeriod der Position (UBL) oder ram:StartDateTime und/oder ram:EndDateTime in ram:BillingSpecifiedPeriod (CII). Hat die Position keinen Zeitraum, lassen Sie das Element ganz weg, statt es leer zu senden. Sind beide Daten angegeben, darf das Ende nicht vor dem Beginn liegen (BR-30)."
+  ],
+  "fr": [
+   "Une période de facturation de ligne n'a ni date de début ni date de fin.",
+   "Renseignez cbc:StartDate et/ou cbc:EndDate dans le cac:InvoicePeriod de la ligne (UBL), ou ram:StartDateTime et/ou ram:EndDateTime dans ram:BillingSpecifiedPeriod (CII). Si la ligne n'a pas de période, omettez l'élément plutôt que de l'envoyer vide. Quand les deux dates sont données, la fin ne doit pas précéder le début (BR-30)."
+  ],
+  "nl": [
+   "Een factuurregelperiode heeft geen begin- of einddatum.",
+   "Vul cbc:StartDate en/of cbc:EndDate in de cac:InvoicePeriod van de regel (UBL), of ram:StartDateTime en/of ram:EndDateTime in ram:BillingSpecifiedPeriod (CII). Heeft de regel geen periode, laat het element dan helemaal weg in plaats van het leeg te sturen. Staan beide datums er, dan mag het einde niet vóór het begin liggen (BR-30)."
+  ]
+ },
+ "BR-CO-21": {
+  "source": "en16931",
+  "page": "BR-33",
+  "en": [
+   "A document-level allowance has no reason.",
+   "Add cbc:AllowanceChargeReason with a short text, cbc:AllowanceChargeReasonCode with a UNCL 5189 code, or both (UBL); in CII ram:Reason and ram:ReasonCode. When you give both, use a code and text that say the same thing (95 with \"Discount\"). Write a real reason rather than an empty element: an empty one passes this rule but tells the buyer nothing."
+  ],
+  "de": [
+   "Ein Nachlass auf Belegebene hat keinen Grund.",
+   "Ergänzen Sie cbc:AllowanceChargeReason mit einem kurzen Text, cbc:AllowanceChargeReasonCode mit einem Code aus UNCL 5189 oder beides (UBL); in CII ram:Reason und ram:ReasonCode. Wenn Sie beides angeben, sollen Code und Text dasselbe sagen (95 mit \"Rabatt\"). Schreiben Sie einen echten Grund statt eines leeren Elements: Ein leeres besteht diese Regel, sagt dem Käufer aber nichts."
+  ],
+  "fr": [
+   "Une remise au niveau du document n'a pas de motif.",
+   "Ajoutez cbc:AllowanceChargeReason avec un court texte, cbc:AllowanceChargeReasonCode avec un code UNCL 5189, ou les deux (UBL) ; en CII ram:Reason et ram:ReasonCode. Si vous donnez les deux, utilisez un code et un texte qui disent la même chose (95 avec « Remise »). Écrivez un vrai motif plutôt qu'un élément vide : un élément vide passe cette règle mais n'apprend rien à l'acheteur."
+  ],
+  "nl": [
+   "Een korting op documentniveau heeft geen reden.",
+   "Voeg cbc:AllowanceChargeReason met een korte tekst toe, cbc:AllowanceChargeReasonCode met een code uit UNCL 5189, of beide (UBL); in CII ram:Reason en ram:ReasonCode. Geeft u beide, gebruik dan een code en tekst die hetzelfde zeggen (95 met \"Korting\"). Schrijf een echte reden in plaats van een leeg element: een leeg element doorstaat deze regel maar zegt de koper niets."
+  ]
+ },
+ "BR-CO-22": {
+  "source": "en16931",
+  "page": "BR-38",
+  "en": [
+   "A document-level charge has no reason.",
+   "Add cbc:AllowanceChargeReason with a short text, cbc:AllowanceChargeReasonCode with a UNCL 7161 code, or both (UBL); in CII ram:Reason and ram:ReasonCode. When you give both, make them say the same thing (FC with \"Freight\"). Keep allowance codes (UNCL 5189) for allowances and charge codes (UNCL 7161) for charges."
+  ],
+  "de": [
+   "Ein Zuschlag auf Belegebene hat keinen Grund.",
+   "Ergänzen Sie cbc:AllowanceChargeReason mit einem kurzen Text, cbc:AllowanceChargeReasonCode mit einem Code aus UNCL 7161 oder beides (UBL); in CII ram:Reason und ram:ReasonCode. Wenn Sie beides angeben, sollen beide dasselbe sagen (FC mit \"Fracht\"). Verwenden Sie Nachlasscodes (UNCL 5189) für Nachlässe und Zuschlagscodes (UNCL 7161) für Zuschläge."
+  ],
+  "fr": [
+   "Des frais au niveau du document n'ont pas de motif.",
+   "Ajoutez cbc:AllowanceChargeReason avec un court texte, cbc:AllowanceChargeReasonCode avec un code UNCL 7161, ou les deux (UBL) ; en CII ram:Reason et ram:ReasonCode. Si vous donnez les deux, faites-leur dire la même chose (FC avec « Transport »). Gardez les codes de remise (UNCL 5189) pour les remises et les codes de frais (UNCL 7161) pour les frais."
+  ],
+  "nl": [
+   "Een toeslag op documentniveau heeft geen reden.",
+   "Voeg cbc:AllowanceChargeReason met een korte tekst toe, cbc:AllowanceChargeReasonCode met een code uit UNCL 7161, of beide (UBL); in CII ram:Reason en ram:ReasonCode. Geeft u beide, laat ze dan hetzelfde zeggen (FC met \"Vracht\"). Gebruik kortingscodes (UNCL 5189) voor kortingen en toeslagcodes (UNCL 7161) voor toeslagen."
+  ]
+ },
+ "BR-CO-23": {
+  "source": "en16931",
+  "page": "BR-42",
+  "en": [
+   "A line allowance has no reason.",
+   "Add cbc:AllowanceChargeReason, cbc:AllowanceChargeReasonCode or both inside the line's cac:AllowanceCharge (UBL), or ram:Reason and ram:ReasonCode (CII). Use an allowance code (95 discount, for example) and a text that says the same thing. Write a real reason, not an empty element."
+  ],
+  "de": [
+   "Ein Nachlass auf Positionsebene hat keinen Grund.",
+   "Ergänzen Sie cbc:AllowanceChargeReason, cbc:AllowanceChargeReasonCode oder beides im cac:AllowanceCharge der Position (UBL) oder ram:Reason und ram:ReasonCode (CII). Verwenden Sie einen Nachlasscode (etwa 95 Rabatt) und einen Text, der dasselbe sagt. Schreiben Sie einen echten Grund, kein leeres Element."
+  ],
+  "fr": [
+   "Une remise de ligne n'a pas de motif.",
+   "Ajoutez cbc:AllowanceChargeReason, cbc:AllowanceChargeReasonCode ou les deux dans le cac:AllowanceCharge de la ligne (UBL), ou ram:Reason et ram:ReasonCode (CII). Utilisez un code de remise (95 remise, par exemple) et un texte qui dit la même chose. Écrivez un vrai motif, pas un élément vide."
+  ],
+  "nl": [
+   "Een regelkorting heeft geen reden.",
+   "Voeg cbc:AllowanceChargeReason, cbc:AllowanceChargeReasonCode of beide toe in de cac:AllowanceCharge van de regel (UBL), of ram:Reason en ram:ReasonCode (CII). Gebruik een kortingscode (bijvoorbeeld 95 korting) en een tekst die hetzelfde zegt. Schrijf een echte reden, geen leeg element."
+  ]
+ },
+ "BR-CO-24": {
+  "source": "en16931",
+  "page": "BR-44",
+  "en": [
+   "A line charge has no reason.",
+   "Add cbc:AllowanceChargeReason, cbc:AllowanceChargeReasonCode or both inside the line's cac:AllowanceCharge (UBL), or ram:Reason and ram:ReasonCode (CII). Use a charge code from UNCL 7161 (ABL packaging, FC freight) and a text that says the same thing. Write a real reason, not an empty element."
+  ],
+  "de": [
+   "Ein Zuschlag auf Positionsebene hat keinen Grund.",
+   "Ergänzen Sie cbc:AllowanceChargeReason, cbc:AllowanceChargeReasonCode oder beides im cac:AllowanceCharge der Position (UBL) oder ram:Reason und ram:ReasonCode (CII). Verwenden Sie einen Zuschlagscode aus UNCL 7161 (ABL Verpackung, FC Fracht) und einen Text, der dasselbe sagt. Schreiben Sie einen echten Grund, kein leeres Element."
+  ],
+  "fr": [
+   "Des frais de ligne n'ont pas de motif.",
+   "Ajoutez cbc:AllowanceChargeReason, cbc:AllowanceChargeReasonCode ou les deux dans le cac:AllowanceCharge de la ligne (UBL), ou ram:Reason et ram:ReasonCode (CII). Utilisez un code de frais de l'UNCL 7161 (ABL emballage, FC transport) et un texte qui dit la même chose. Écrivez un vrai motif, pas un élément vide."
+  ],
+  "nl": [
+   "Een regeltoeslag heeft geen reden.",
+   "Voeg cbc:AllowanceChargeReason, cbc:AllowanceChargeReasonCode of beide toe in de cac:AllowanceCharge van de regel (UBL), of ram:Reason en ram:ReasonCode (CII). Gebruik een toeslagcode uit UNCL 7161 (ABL verpakking, FC vracht) en een tekst die hetzelfde zegt. Schrijf een echte reden, geen leeg element."
   ]
  },
  "BR-CO-26": {

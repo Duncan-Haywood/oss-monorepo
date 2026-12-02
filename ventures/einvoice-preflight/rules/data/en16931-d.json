@@ -339,7 +339,7 @@
     ],
     "en": {
       "title": "A document-level allowance has no reason",
-      "meaning": "Every document-level allowance (BG-20) must say why it is given: a reason in words (BT-97), a reason code (BT-98), or both. BR-CO-21 runs the same test, so the two always fire together and one fix clears both. The rule only checks that one of the two elements is there: an empty reason element passes it. Allowance reason codes come from UNCL 5189 (95 discount, 100 special agreement, 102 fixed long term), checked by BR-CL-19. BR-CO-05, which asks that code and text mean the same thing, is not tested automatically in the official rules (its test is always true).",
+      "meaning": "Every document-level allowance (BG-20) must say why it is given: a reason in words (BT-97), a reason code (BT-98), or both. BR-CO-21 runs the same test, so the two always fire together and one fix clears both. The rule only checks that one of the two elements is there: an empty reason element passes it. Allowance reason codes come from UNCL 5189 (95 discount, 64 special agreement, 100 special rebate), checked by BR-CL-19. BR-CO-05, which asks that code and text mean the same thing, is not tested automatically in the official rules (its test is always true).",
       "causes": [
         "The discount is written with its amount and VAT category but no reason, because the PDF only says \"Discount\" in a label the export does not carry over.",
         "A charge reason code from UNCL 7161 (such as FC for freight) was put on an allowance, or the other way round.",
@@ -353,7 +353,7 @@
     },
     "de": {
       "title": "Ein Nachlass auf Belegebene hat keinen Grund",
-      "meaning": "Jeder Nachlass auf Belegebene (BG-20) muss angeben, warum er gewährt wird: mit einem Grund in Worten (BT-97), einem Grundcode (BT-98) oder beidem. BR-CO-21 führt dieselbe Prüfung aus, die beiden schlagen also immer zusammen an, und eine Korrektur behebt beide. Die Regel prüft nur, ob eines der beiden Elemente vorhanden ist: Ein leeres Grund-Element besteht sie. Die Grundcodes für Nachlässe stammen aus UNCL 5189 (95 Rabatt, 100 Sondervereinbarung, 102 langfristig fest), geprüft von BR-CL-19. BR-CO-05, wonach Code und Text dasselbe bedeuten sollen, wird in den offiziellen Regeln nicht automatisch geprüft (der Test ist immer wahr).",
+      "meaning": "Jeder Nachlass auf Belegebene (BG-20) muss angeben, warum er gewährt wird: mit einem Grund in Worten (BT-97), einem Grundcode (BT-98) oder beidem. BR-CO-21 führt dieselbe Prüfung aus, die beiden schlagen also immer zusammen an, und eine Korrektur behebt beide. Die Regel prüft nur, ob eines der beiden Elemente vorhanden ist: Ein leeres Grund-Element besteht sie. Die Grundcodes für Nachlässe stammen aus UNCL 5189 (95 Rabatt, 64 Sondervereinbarung, 100 Sonderrabatt), geprüft von BR-CL-19. BR-CO-05, wonach Code und Text dasselbe bedeuten sollen, wird in den offiziellen Regeln nicht automatisch geprüft (der Test ist immer wahr).",
       "causes": [
         "Der Rabatt wird mit Betrag und Umsatzsteuerkategorie, aber ohne Grund geschrieben, weil die PDF \"Rabatt\" nur als Beschriftung zeigt, die der Export nicht übernimmt.",
         "Ein Zuschlagscode aus UNCL 7161 (etwa FC für Fracht) wurde auf einen Nachlass gesetzt oder umgekehrt.",
@@ -367,7 +367,7 @@
     },
     "fr": {
       "title": "Une remise au niveau du document n'a pas de motif",
-      "meaning": "Toute remise au niveau du document (BG-20) doit dire pourquoi elle est accordée : un motif en clair (BT-97), un code motif (BT-98), ou les deux. BR-CO-21 fait le même test : les deux se déclenchent toujours ensemble et une seule correction lève les deux. La règle vérifie seulement que l'un des deux éléments est présent : un élément motif vide la satisfait. Les codes motifs de remise viennent de l'UNCL 5189 (95 remise, 100 accord spécial, 102 fixe à long terme), contrôlés par BR-CL-19. BR-CO-05, qui demande que code et texte disent la même chose, n'est pas testée automatiquement dans les règles officielles (son test est toujours vrai).",
+      "meaning": "Toute remise au niveau du document (BG-20) doit dire pourquoi elle est accordée : un motif en clair (BT-97), un code motif (BT-98), ou les deux. BR-CO-21 fait le même test : les deux se déclenchent toujours ensemble et une seule correction lève les deux. La règle vérifie seulement que l'un des deux éléments est présent : un élément motif vide la satisfait. Les codes motifs de remise viennent de l'UNCL 5189 (95 remise, 64 accord spécial, 100 rabais spécial), contrôlés par BR-CL-19. BR-CO-05, qui demande que code et texte disent la même chose, n'est pas testée automatiquement dans les règles officielles (son test est toujours vrai).",
       "causes": [
         "La remise est écrite avec son montant et sa catégorie de TVA mais sans motif, parce que le PDF n'affiche « Remise » que dans un libellé que l'export ne reprend pas.",
         "Un code motif de frais de l'UNCL 7161 (comme FC pour le transport) a été mis sur une remise, ou l'inverse.",
@@ -381,7 +381,7 @@
     },
     "nl": {
       "title": "Een korting op documentniveau heeft geen reden",
-      "meaning": "Elke korting op documentniveau (BG-20) moet zeggen waarom ze gegeven wordt: met een reden in woorden (BT-97), een redencode (BT-98) of beide. BR-CO-21 voert dezelfde test uit, dus de twee gaan altijd samen af en één correctie lost beide op. De regel controleert alleen of een van de twee elementen er is: een leeg reden-element doorstaat haar. De redencodes voor kortingen komen uit UNCL 5189 (95 korting, 100 speciale afspraak, 102 vast op lange termijn), gecontroleerd door BR-CL-19. BR-CO-05, dat vraagt dat code en tekst hetzelfde betekenen, wordt in de officiële regels niet automatisch getest (de test is altijd waar).",
+      "meaning": "Elke korting op documentniveau (BG-20) moet zeggen waarom ze gegeven wordt: met een reden in woorden (BT-97), een redencode (BT-98) of beide. BR-CO-21 voert dezelfde test uit, dus de twee gaan altijd samen af en één correctie lost beide op. De regel controleert alleen of een van de twee elementen er is: een leeg reden-element doorstaat haar. De redencodes voor kortingen komen uit UNCL 5189 (95 korting, 64 speciale afspraak, 100 speciale rabat), gecontroleerd door BR-CL-19. BR-CO-05, dat vraagt dat code en tekst hetzelfde betekenen, wordt in de officiële regels niet automatisch getest (de test is altijd waar).",
       "causes": [
         "De korting wordt met bedrag en btw-categorie geschreven maar zonder reden, omdat de pdf \"Korting\" alleen als label toont dat de export niet overneemt.",
         "Een toeslagcode uit UNCL 7161 (zoals FC voor vracht) is op een korting gezet, of omgekeerd.",
@@ -1254,5 +1254,72 @@
     },
     "ubl": "<cac:Item>\n  <cbc:Name>Consulting</cbc:Name>\n  <cac:CommodityClassification>\n    <cbc:ItemClassificationCode listID=\"STI\">72224000</cbc:ItemClassificationCode>\n  </cac:CommodityClassification>\n  <!-- VAT category ... -->\n</cac:Item>",
     "cii": "<ram:SpecifiedTradeProduct>\n  <ram:Name>Consulting</ram:Name>\n  <ram:DesignatedProductClassification>\n    <ram:ClassCode listID=\"STI\">72224000</ram:ClassCode>\n  </ram:DesignatedProductClassification>\n</ram:SpecifiedTradeProduct>"
+  },
+  {
+    "id": "BR-CO-20",
+    "source": "en16931",
+    "terms": [
+      "BG-26",
+      "BT-134",
+      "BT-135"
+    ],
+    "en": {
+      "title": "An invoice line period has no start or end date",
+      "meaning": "When a line carries an invoice line period (BG-26), for example the month a subscription or rental line covers, the period must have a start date (BT-134), an end date (BT-135), or both. An empty period element, or one holding only a description code, fails. A line without a period at all passes.",
+      "causes": [
+        "The software always writes the period element and leaves it empty when the line has no dates.",
+        "The period was given only as text or a code (in UBL, cbc:DescriptionCode, which EN 16931 does not allow on a line) instead of dates.",
+        "The dates were written into the line note or the item description instead of the period."
+      ],
+      "fix": [
+        "Fill cbc:StartDate and/or cbc:EndDate inside the line's cac:InvoicePeriod (UBL), or ram:StartDateTime and/or ram:EndDateTime inside ram:BillingSpecifiedPeriod (CII).",
+        "If the line has no period, leave the element out entirely rather than sending it empty.",
+        "When both dates are given, the end must not be before the start (BR-30)."
+      ]
+    },
+    "de": {
+      "title": "Ein Abrechnungszeitraum auf Positionsebene hat weder Beginn noch Ende",
+      "meaning": "Trägt eine Position einen Abrechnungszeitraum (BG-26), etwa den Monat, den eine Abo- oder Mietposition abdeckt, muss der Zeitraum ein Anfangsdatum (BT-134), ein Enddatum (BT-135) oder beides haben. Ein leeres Zeitraum-Element oder eines nur mit Beschreibungscode fällt durch. Eine Position ganz ohne Zeitraum besteht.",
+      "causes": [
+        "Die Software schreibt das Zeitraum-Element immer und lässt es leer, wenn die Position keine Daten hat.",
+        "Der Zeitraum wurde nur als Text oder Code angegeben (in UBL cbc:DescriptionCode, den die EN 16931 auf Positionsebene nicht zulässt) statt mit Daten.",
+        "Die Daten stehen in der Positionsnotiz oder der Artikelbeschreibung statt im Zeitraum."
+      ],
+      "fix": [
+        "Füllen Sie cbc:StartDate und/oder cbc:EndDate in cac:InvoicePeriod der Position (UBL) oder ram:StartDateTime und/oder ram:EndDateTime in ram:BillingSpecifiedPeriod (CII).",
+        "Hat die Position keinen Zeitraum, lassen Sie das Element ganz weg, statt es leer zu senden.",
+        "Sind beide Daten angegeben, darf das Ende nicht vor dem Beginn liegen (BR-30)."
+      ]
+    },
+    "fr": {
+      "title": "Une période de facturation de ligne n'a ni date de début ni date de fin",
+      "meaning": "Lorsqu'une ligne porte une période de facturation (BG-26), par exemple le mois couvert par une ligne d'abonnement ou de location, la période doit avoir une date de début (BT-134), une date de fin (BT-135), ou les deux. Un élément de période vide, ou ne contenant qu'un code de description, est refusé. Une ligne sans aucune période passe.",
+      "causes": [
+        "Le logiciel écrit toujours l'élément de période et le laisse vide quand la ligne n'a pas de dates.",
+        "La période a été donnée seulement en texte ou par un code (en UBL, cbc:DescriptionCode, que l'EN 16931 n'admet pas sur une ligne) au lieu de dates.",
+        "Les dates ont été écrites dans la note de ligne ou la description de l'article au lieu de la période."
+      ],
+      "fix": [
+        "Renseignez cbc:StartDate et/ou cbc:EndDate dans le cac:InvoicePeriod de la ligne (UBL), ou ram:StartDateTime et/ou ram:EndDateTime dans ram:BillingSpecifiedPeriod (CII).",
+        "Si la ligne n'a pas de période, omettez l'élément plutôt que de l'envoyer vide.",
+        "Quand les deux dates sont données, la fin ne doit pas précéder le début (BR-30)."
+      ]
+    },
+    "nl": {
+      "title": "Een factuurregelperiode heeft geen begin- of einddatum",
+      "meaning": "Als een regel een factuurregelperiode (BG-26) heeft, bijvoorbeeld de maand die een abonnements- of huurregel dekt, moet de periode een begindatum (BT-134), een einddatum (BT-135) of beide hebben. Een leeg periode-element, of een met alleen een omschrijvingscode, wordt geweigerd. Een regel zonder periode slaagt.",
+      "causes": [
+        "De software schrijft het periode-element altijd en laat het leeg als de regel geen datums heeft.",
+        "De periode is alleen als tekst of code opgegeven (in UBL cbc:DescriptionCode, dat EN 16931 op regelniveau niet toestaat) in plaats van met datums.",
+        "De datums staan in de regelnotitie of de artikelomschrijving in plaats van in de periode."
+      ],
+      "fix": [
+        "Vul cbc:StartDate en/of cbc:EndDate in de cac:InvoicePeriod van de regel (UBL), of ram:StartDateTime en/of ram:EndDateTime in ram:BillingSpecifiedPeriod (CII).",
+        "Heeft de regel geen periode, laat het element dan helemaal weg in plaats van het leeg te sturen.",
+        "Staan beide datums er, dan mag het einde niet vóór het begin liggen (BR-30)."
+      ]
+    },
+    "ubl": "<cac:InvoicePeriod>\n  <cbc:StartDate>2026-08-01</cbc:StartDate>\n  <cbc:EndDate>2026-08-31</cbc:EndDate>\n</cac:InvoicePeriod>",
+    "cii": "<ram:BillingSpecifiedPeriod>\n  <ram:StartDateTime><udt:DateTimeString format=\"102\">20260801</udt:DateTimeString></ram:StartDateTime>\n  <ram:EndDateTime><udt:DateTimeString format=\"102\">20260831</udt:DateTimeString></ram:EndDateTime>\n</ram:BillingSpecifiedPeriod>"
   }
 ]

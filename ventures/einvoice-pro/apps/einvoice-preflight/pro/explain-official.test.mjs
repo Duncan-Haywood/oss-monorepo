@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { test } from "node:test";
-import { DATA_DIR, buildCatalog, renderModule } from "./build-official-catalog.mjs";
+import { DATA_DIR, TWINS, buildCatalog, renderModule } from "./build-official-catalog.mjs";
 import { TEMPLATES } from "./explain-catalog.mjs";
 import { OFFICIAL_TEMPLATES } from "./explain-catalog-official.mjs";
 import { CHECKER_NOTICE, CHECKER_NOTICE_ORIGINAL, ENGLISH_ONLY_NOTICE, OFFICIAL_NOTICE, explainFindings } from "./explain.mjs";
@@ -50,6 +50,33 @@ test("BR-CO-15 in German: the rule page's text, no model, linked to the German p
   assert.equal(f.explanation.notice, OFFICIAL_NOTICE.de);
   assert.equal(f.explanation.url, "https://marisstella.app/einvoice-preflight/rules/de/br-co-15");
   assert.equal(f.message, coFinding.message, "the checker's own message is kept beside it");
+});
+
+// BR-CO-21..24 repeat BR-33/38/42/44's test on the same context, so a file that fails one fails
+// both. Checked here against the official rule sets the checker runs, not taken on trust.
+test("each twin has its page rule's context and test in the official UBL and CII rule sets", () => {
+  for (const set of ["en16931-ubl", "en16931-cii", "en16931-1.3.8-ubl"]) {
+    const plain = JSON.parse(readFileSync(new URL(`../plain/${set}.json`, import.meta.url), "utf8"));
+    /** @type {Map<string, string>} */
+    const where = new Map();
+    for (const p of plain.patterns) for (const r of p.rules) for (const c of r.checks) where.set(c.id, `${r.context} :: ${c.test}`);
+    for (const [twin, page] of Object.entries(TWINS)) {
+      assert.ok(where.get(twin), `${twin} in ${set}`);
+      assert.equal(where.get(twin), where.get(page), `${twin} and ${page} in ${set}`);
+    }
+  }
+});
+
+test("BR-CO-21 gets BR-33's text and links BR-33's page, which names it", async () => {
+  const [f] = await explainFindings([{ rule: "BR-CO-21", message: "[BR-CO-21]-Each Document level allowance (BG-20) shall contain a Document level allowance reason (BT-97) or a Document level allowance reason code (BT-98), or both.", fix: "" }], { lang: "fr", llm: null });
+  assert.equal(f.explanation.source, "template");
+  assert.deepEqual([f.explanation.title, f.explanation.action], OFFICIAL_TEMPLATES["BR-33"].fr);
+  assert.equal(f.explanation.url, "https://marisstella.app/einvoice-preflight/rules/fr/br-33");
+  const page = JSON.parse(readFileSync(new URL("../../../../einvoice-preflight/rules/data/en16931-d.json", import.meta.url), "utf8"));
+  for (const [twin, id] of Object.entries(TWINS)) {
+    const e = page.find((/** @type {any} */ x) => x.id === id);
+    for (const lang of ["en", "de", "fr", "nl"]) assert.match(e[lang].meaning, new RegExp(twin), `${id} ${lang} names ${twin}`);
+  }
 });
 
 test("Dutch gets Dutch for EN 16931 rules and English, marked, for the German-only BR-DE rules", async () => {
