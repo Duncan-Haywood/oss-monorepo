@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01EhTJVKxHP8WkJnDQUT9rLJ",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [],
+  "started": null,
+  "ended": "2026-12-02T00:00:24Z",
+  "wall_minutes": null,
+  "tokens_in": null,
+  "tokens_out": null,
+  "cost_usd": null,
+  "tool_calls": null,
+  "task": "re-land stalled bet #4 PR #21164 (cmmc receiving log import) [reland-21164]",
+  "projects": [
+    "cmmc"
+  ],
+  "pr": null,
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "GitHub REST budget spent at run start (0 left, reset 00:20 UTC): stalled_prs.py and PR reads waited ~25 min"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--slug reland-21164 was refused as NEAR the original PR's own claim (receiving-log-import); a reland is always the same work as the PR it relands, so it needed --distinct. The reland claim recommended by CLAUDE.md/ventures/CLAUDE.md should pass without it."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No new post: the work is re-landing another run's finished feature, whose PR already extends the 2026-11-28 management review post.",
+      "did": "re-landed only",
+      "result": "feature reaches main"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-28-iso-9001-management-review-for-small-shops.md (extended by the relanded PR)"
+  ],
+  "goal": null,
+  "notes": "Security queue: 13 alerts all claimed (exit 3). IDEAS empty. Routed ventures/1. --bets 'Finish first' listed 3 stalled bet PRs; took #21164. Merged origin/main into it: resolved ROADMAP.md (kept both Done entries) and cmmc-site pages.mjs (main's ISO 9001 li with the audit grid wording, plus the PR's receiving-log li). Local verification: cmmc typecheck pass, unit 1009/1009, worker 294/294; cmmc-site node --test 348/348. risk_review: nothing blocked; sensitive worker route reviewed (tenant orgId scoping, editor role, Level 2+Quality plan gate on apply, csv size cap, receipts cap).",
+  "corrections": [],
+  "redteam": null
+}
