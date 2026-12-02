@@ -28,10 +28,17 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "PR #21286 could not merge: required adversarial-gate fails on main's copy (sparse checkout omits platform/security/locks/pyyaml.txt, since PR #21211). The fix (PR #21267, carried by PR #21288) is blocked by the same gate; ruleset has no bypass actors. Main frozen since 2026-12-02 03:26 UTC."
+  ],
   "integrity_issues": [],
-  "doc_friction": [],
+  "doc_friction": [
+    {
+      "file": "CLAUDE.md",
+      "issue": "'Every session lands its own work' assumes required checks can go green; a broken required check that runs main's copy (pull_request_target) deadlocks every PR including its own fix, and no doc says what a run should do then (waited ~1 h, left PR ready and open)."
+    }
+  ],
   "deviations": [
     {
       "file": "prompts/goals.md",
@@ -44,7 +51,7 @@
     "ventures/saints-by-candlelight/episodes/191-jeremiah-and-the-branch-of-almond.md"
   ],
   "goal": null,
-  "notes": "Creative track, shelf saints-by-candlelight (creative_due draw). Piece: episode 191, jeremiah-and-the-branch-of-almond, text only (audio 581 MB of 400 MB cap). Security queue: 21 alerts all claimed, exit 3. Ideas inbox empty.",
+  "notes": "Creative track, shelf saints-by-candlelight (creative_due draw). Piece: episode 191, jeremiah-and-the-branch-of-almond, text only (audio 581 MB of 400 MB cap). Security queue: 21 alerts all claimed, exit 3. Ideas inbox empty. PR left open and ready, all checks green except adversarial-gate; merge it after #21288 or #21267 lands (merge main in first).",
   "corrections": [],
   "redteam": null,
   "usage": {
