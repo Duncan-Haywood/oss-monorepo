@@ -419,6 +419,8 @@ before writing the first scene.
 
 **Hearth & Horizon**
 
+- *Twenty millimetres under the F* *(Drafting, 2026-12-02.)* (proposed 2026-12-02): the load line and the dock-water allowance. A wind-assisted co-op coaster loads rye malt at an invented quay on the Gulf of Gdańsk in May 2061. A cadet's bucket sample off the surface, fresh from the spring Vistula plume, reads 1.001; the ship's stowage agent asks whether the bucket is the water the hull sits in. The bosun's corked bottle at half draught reads 1.006. Summer displacement 3,200 t, TPC 9.6 t/cm: FWA = 3200 / (4 x 9.6) = 83.3 mm; DWA = FWA x (1025 - rho) / 25 is 80.0 mm at 1.001 and 63.3 mm at 1.006, so the water may stand 20 mm under the top of the F line, not 3; the 16.7 mm difference is about 15.7 t at 9.42 t/cm, sixteen of a small maltster's forty bags. The crew pump out 16 t of their 40 t of fresh water and ration showers to carry all forty.
+
 **For Other Minds**
 
 **Little Lamps** (check each feast day against the General Roman Calendar and
