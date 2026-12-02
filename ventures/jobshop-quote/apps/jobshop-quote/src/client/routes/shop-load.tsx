@@ -14,6 +14,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { OpTimeCard } from "../components/op-time";
+import { RoutingClockedCard } from "../components/routing-clocked";
 import { Badge, Button, Card, ErrorText, Field, Input, Select } from "../components/ui";
 import { api, orgApi, queryClient } from "../lib/api";
 import { canAdmin, canEstimate, useOrg, useOrgId } from "./layout";
@@ -506,6 +507,7 @@ export function JobCard({ quote }: { quote: QuoteDetailDto }) {
         editable={canEstimate(role)}
       />
       <OpTimeCard orgId={orgId} quote={quote} editable={canEstimate(role)} />
+      <RoutingClockedCard orgId={orgId} quoteId={quote.id} editable={canEstimate(role)} />
     </>
   );
 }

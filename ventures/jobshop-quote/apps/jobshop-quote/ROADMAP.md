@@ -16,6 +16,30 @@ checks the pair. No customers yet.
 
 ## Done (v0.1, this core)
 
+- Clocked cycle times into the saved routing (2026-12-02, every plan, claim `clocked-to-routing`; the
+  clocked cycle times entry's "Not done: the clocked times do not yet update the shop's saved
+  routings"; bets.md wedge "learning each shop's rates"). Why: "Use clocked cycle times" corrected
+  the next quote of the *same* part, but a routing starts every other part of the family, so its
+  first guesses kept starting new quotes. A won job whose lines were built from saved routings now
+  shows an "Update the saved routings" card under "Time on the floor": per line and routing, each
+  routing operation with its cycle time today and the job's clocked one ("8 min → 7.8 min a part
+  (clocked as job Op 10)"), or why it keeps its own (not on this job, the clock gap's own words, or
+  already the same), and "Save N clocked cycle times to <routing>" (estimators). Matching survives an
+  edited line: each routing operation pairs, in order, with the next job operation on the same
+  machine with the same label (trimmed, case and spaces ignored), never one before the previous
+  match. Only cycle times change; setups, labels, machines and order stay. The save sends the
+  routing's `updatedAt` the card showed, so a routing edited since is refused (409), as the Routings
+  page's own editor does. `GET /quotes/:id/job/routing-clocked` (any member; empty unless won),
+  `POST` `{ lineId, routingId, ifUpdatedAt }` (estimators): 400 for a line not on the quote or not
+  recording that routing, or an extra field; 409 not won, nothing to change, or edited since; 403
+  viewers; 404 other shops. A routing deleted since is left out. No migration. Logic
+  `src/shared/routing-clocked.ts`; service `services/quotes/routing-clocked.ts`; card
+  `src/client/components/routing-clocked.tsx`. Tests: `src/shared/routing-clocked.test.ts` (in-order
+  matching around an added op, a dropped op and two ops on one machine, gaps, a blank routing cycle,
+  no mutation), `test/worker/routing-clocked.test.ts` (hand-worked 7.8 and 2.8 min, every refusal,
+  viewer, deleted routing, another shop). The site's repeat parts page says it. Not done: averaging
+  several won jobs before saving (PR #21204 averages them for the part history; this takes one job),
+  and no e2e spec for the card yet.
 - Customers page (2026-12-01, every plan, claim `customers-page`; the customer address entry's "Not
   done: a customer list page to edit addresses without opening a quote"). Why: the app knew every
   company a shop had quoted only as text on separate quotes, so "how much open work does Beta have
@@ -65,7 +89,7 @@ checks the pair. No customers yet.
   `test/worker/clocked-cycle-times.test.ts` (won and clocked, running, not done, both copies,
   viewer 403, unknown mode 400, another shop 404, an open quote carries none). The site's repeat
   parts and traveler module pages say it. Not done: the clocked times do not yet update the shop's
-  saved routings, and several won jobs of the part are not averaged (the button takes one job).
+  saved routings (done 2026-12-02, `clocked-to-routing`, above), and several won jobs of the part are not averaged (the button takes one job).
 - An operation in the machine now goes on it first (2026-12-01, every plan, claim
   `shop-load-running-clock-first`; the shop load entry's "Not done: ... a clock running now is not
   placed"). Why: the plan put jobs on each machine in due-date order from the start of today, so a
