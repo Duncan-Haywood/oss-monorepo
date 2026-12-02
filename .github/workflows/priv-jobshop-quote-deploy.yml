@@ -125,7 +125,10 @@ jobs:
           token="$CF_SECRET"
           account="$CF_ACCOUNT"
           api=https://api.cloudflare.com/client/v4
-          ok() { jq -e '.success == true' >/dev/null 2>&1; }
+          # A verify call answers success:true for an expired or disabled token too
+          # (result.status "expired"): on 2026-12-02 that let an expired token
+          # through, and the deploy died later on "No workers.dev subdomain".
+          ok() { jq -e '.success == true and .result.status == "active"' >/dev/null 2>&1; }
           # Three tries, 10 s and 30 s apart: one failed verify call (a Cloudflare
           # blip) turned a merge's deploy red on 2026-11-30 (seller-books run
           # 46438547793) while the same token deployed payapps four minutes later.
@@ -140,7 +143,9 @@ jobs:
             echo "::warning title=Cloudflare token check::verify failed after a ${wait}s wait"
           done
           if [[ -z "$verified" ]]; then
-            echo "::error title=Cloudflare token rejected::CLOUDFLARE_API_TOKEN is not an active API token for account CLOUDFLARE_ACCOUNT_ID (checked three times over 40 s)."
+            # Status and expiry only (never the token): "expired at ..." says rotate the secret.
+            why="$(curl -sS -H "Authorization: Bearer $token" "$api/user/tokens/verify" | jq -r '[.result.status // empty, (.result.expires_on // empty | "expires_on " + .), (.errors[]?.message)] | join("; ")' 2>/dev/null || true)"
+            echo "::error title=Cloudflare token rejected::CLOUDFLARE_API_TOKEN is not an active API token for account CLOUDFLARE_ACCOUNT_ID (checked three times over 40 s). Cloudflare says: ${why:-no answer}. Put a fresh token in the secret."
             exit 1
           fi
           { echo "CLOUDFLARE_API_TOKEN=$token"; echo "CLOUDFLARE_ACCOUNT_ID=$account"; } >>"$GITHUB_ENV"
