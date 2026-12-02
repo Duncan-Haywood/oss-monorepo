@@ -28,8 +28,11 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "PR #21352 not merged: required adversarial-gate red on every PR since #21211 (sparse verdict job omits platform/security/locks/pyyaml.txt); fix is in owner-tier PRs #21267/#21288/#21293. Owner notified.",
+    "changed-ventures red via check_site_fresh: live site 11.9 h stale because priv-portfolio-pages 'Deploy the shard Worker' fails with Cloudflare 'Authentication error [code: 10000]' since 03:26 UTC. Owner notified."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -49,7 +52,7 @@
     "docs/history/quality-touched-perf-2026-12-02.md"
   ],
   "goal": null,
-  "notes": "metric: test_run_workflow_locally wall time (Portfolio validate's heaviest step, 12 s CI median) 13.5/13.8/13.9 s -> 9.9/9.9/10.0 s ('Ran ... in', 3 runs each, git stash for before, same container); one quality_metrics.touched call on real audits 224 ms -> 4.9 ms (mean of 10). Found by cProfile: quality_touched_note 6.1 s of 18.7 s. Output identical on 4,392 old-vs-new cases. Security queue: 82 alerts all claimed (exit 3). Other top CI rows already in open PRs #21282, #21307, #21314.",
+  "notes": "metric: test_run_workflow_locally wall time (Portfolio validate's heaviest step, 12 s CI median) 13.5/13.8/13.9 s -> 9.9/9.9/10.0 s ('Ran ... in', 3 runs each, git stash for before, same container); one quality_metrics.touched call on real audits 224 ms -> 4.9 ms (mean of 10). Found by cProfile: quality_touched_note 6.1 s of 18.7 s. Output identical on 4,392 old-vs-new cases. Security queue: 82 alerts all claimed (exit 3). Other top CI rows already in open PRs #21282, #21307, #21314. Not merged: main frozen by two owner-only failures (above); PR left ready for a later run to merge once #21267 lands and the Cloudflare token is fixed.",
   "corrections": [],
   "redteam": null,
   "usage": {
