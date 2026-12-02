@@ -26,13 +26,14 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
-  "ci_failures_before_green": 0,
+  "merged": false,
+  "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 2,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "run_venture_tests.py --changed failed once: gable-overhang-framing.html must be byte-identical in both editions (ventures/wall-framing-takeoff and residential-takeoff); copied it across and worded the new sentence as the paid takeoff's field. Re-run: both editions ok (1549 and 1802 tests)."
+    "run_venture_tests.py --changed failed once: gable-overhang-framing.html must be byte-identical in both editions (ventures/wall-framing-takeoff and residential-takeoff); copied it across and worded the new sentence as the paid takeoff's field. Re-run: both editions ok (1549 and 1802 tests).",
+    "adversarial-gate red on PR #21279 and every other PR since #21211 (02:17 UTC): its sparse verdict job checks out .github and platform/ci only, then pip-installs platform/security/locks/pyyaml.txt -> 'No such file'. Fix is PR #21267 (+1 sparse path), itself blocked by the same gate (pull_request_target runs main's copy). Not bypassed: overriding a required security gate is the owner's call."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -43,6 +44,10 @@
     {
       "file": "platform/ci/run_venture_tests.py",
       "issue": "--changed on a branch touching only wall-framing-takeoff also ran payapps' full pnpm suite (several minutes); unclear why payapps counts as changed."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "A gate that runs main's copy cannot be fixed by a PR when main's copy is broken; there is no documented break-glass path short of an owner admin merge (PR #21267 has waited since 03:20 UTC)."
     }
   ],
   "deviations": [
