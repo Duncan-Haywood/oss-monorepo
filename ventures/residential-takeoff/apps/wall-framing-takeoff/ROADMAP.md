@@ -135,8 +135,10 @@ in order:
    CLI's `--material-list` for a plan JSON as one pure function (CSV equal to the CLI's on seven plans
    covering every listed section, `planlist.test.mjs`; the CLI now imports `normalise` from it), and
    payapps keeps a plan on an estimate and re-runs it in the browser on a copy of these modules
-   (`apps/payapps/scripts/sync-takeoff.mjs`, held to this source by its parity test). Still to do: the
-   plan edited inside the suite instead of re-chosen as a file, and on the won job's own page.
+   (`apps/payapps/scripts/sync-takeoff.mjs`, held to this source by its parity test). The plan edited inside the
+   suite, **done 2026-12-02** (takeoff-plan-edit): walls, windows and doors, stud spacing and length in a
+   form on the estimate, or the JSON, checked by a re-run before it is kept (payapps ROADMAP). Still to do:
+   the plan on the won job's own page.
 4. **Tenant rules.** Every stored plan, export and price list is per org
    (`c.var.tenant.orgId`, R2 keys under `orgs/{orgId}/`), with a cross-tenant test, as
    apps/grants does.

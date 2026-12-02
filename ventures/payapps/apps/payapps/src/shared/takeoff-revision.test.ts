@@ -351,5 +351,9 @@ describe("changeOrderItemsFromRevision", () => {
     expect(revisionDescription(rev, "EST-0007")).toBe(
       "Revised takeoff against EST-0007: Framing +$120.00; Deck +$50.00",
     );
+    // a plan edited in the suite says what changed on the house
+    expect(revisionDescription(rev, "EST-0007", ["Left wall 24' 0\" to 32' 0\""])).toBe(
+      "Revised takeoff against EST-0007: Framing +$120.00; Deck +$50.00. Plan changes: Left wall 24' 0\" to 32' 0\"",
+    );
   });
 });

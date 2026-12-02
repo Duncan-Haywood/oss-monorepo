@@ -69,6 +69,7 @@ export function TakeoffRevisionPanel(props: {
   const [number, setNumber] = useState<string | null>(null);
   const [applied, setApplied] = useState(false);
   const [takeoffNotes, setTakeoffNotes] = useState<string[]>([]);
+  const [planChanges, setPlanChanges] = useState<string[]>([]);
 
   if (!open)
     return (
@@ -81,9 +82,10 @@ export function TakeoffRevisionPanel(props: {
     defaultBidItem: bidItem.trim() || "Base bid",
     defaultCategory: "material" as const,
   };
-  const show = (r: EstimateImportResult, notes: string[] = []) => {
+  const show = (r: EstimateImportResult, notes: string[] = [], changes: string[] = []) => {
     setRead(r);
     setTakeoffNotes(notes);
+    setPlanChanges(changes);
     setApplied(false);
   };
   const onFile = async (file: File | undefined) => {
@@ -304,7 +306,7 @@ export function TakeoffRevisionPanel(props: {
                 onClick={() =>
                   won.onChangeOrder({
                     number: coNumber.trim(),
-                    description: revisionDescription(rev, props.label),
+                    description: revisionDescription(rev, props.label, planChanges),
                     items: coItems,
                   })
                 }

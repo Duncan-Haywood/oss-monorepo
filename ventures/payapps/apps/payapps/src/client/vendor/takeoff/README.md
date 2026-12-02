@@ -7,3 +7,9 @@ differ. Same owner and licence as this app (all rights reserved).
 
 Used by `src/client/lib/takeoff-plan.ts`, loaded only when someone re-runs a plan kept on an
 estimate ("Compare a revised takeoff" on the estimates page).
+
+No `.d.mts` beside a module another one imports: TypeScript then reads the declaration instead of the
+JavaScript, and the `@ts-check` modules that import it lose its other exports (`platform/pages/typecheck.mjs`
+in `ventures-tests.yml` fails; the app's own `tsc` does not see it). Type what you need at the import, as
+`src/client/lib/plan-edit.ts` does for `engine.mjs`. `planlist.d.mts` is safe only because no module imports
+`planlist.mjs`.

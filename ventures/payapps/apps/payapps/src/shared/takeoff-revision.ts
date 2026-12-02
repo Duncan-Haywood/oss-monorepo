@@ -486,13 +486,19 @@ export function changeOrderItemsFromRevision(
 }
 
 /** A change order description naming what moved ("Revised takeoff: Framing +$1,204.00; ..."). */
-export function revisionDescription(rev: Pick<TakeoffRevision, "items">, label: string): string {
+export function revisionDescription(
+  rev: Pick<TakeoffRevision, "items">,
+  label: string,
+  /** The plan's edits in words, when the kept plan was edited in the suite (plan-edit.ts). */
+  planChanges: string[] = [],
+): string {
   const parts = rev.items
     .filter((i) => i.inJob && i.priceDeltaCents !== 0)
     .map(
       (i) =>
         `${i.bidItem} ${i.priceDeltaCents > 0 ? "+" : "-"}$${(Math.abs(i.priceDeltaCents) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
     );
-  const text = `Revised takeoff against ${label}: ${parts.join("; ")}`;
+  const why = planChanges.length ? `. Plan changes: ${planChanges.join("; ")}` : "";
+  const text = `Revised takeoff against ${label}: ${parts.join("; ")}${why}`;
   return text.length > 500 ? `${text.slice(0, 497)}...` : text;
 }

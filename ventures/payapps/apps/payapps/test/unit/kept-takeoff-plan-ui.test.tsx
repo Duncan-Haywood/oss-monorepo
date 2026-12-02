@@ -103,3 +103,35 @@ it("refuses a file that is not a plan before sending it", async () => {
   expect(await screen.findByText(/not a plan JSON file/)).toBeTruthy();
   await waitFor(() => expect(calls.map((c) => c.method)).toEqual(["GET"]));
 });
+
+it("edits the kept plan here, keeps it as edited, and re-runs it into the comparison", async () => {
+  const calls = server(PLAN);
+  panel();
+  fireEvent.click(await screen.findByText("Edit the plan here"));
+  const length = await screen.findByLabelText("Left length");
+  expect((length as HTMLInputElement).value).toBe("24' 0\"");
+  fireEvent.change(length, { target: { value: "32'" } });
+  fireEvent.click(screen.getByText("Save the edited plan and re-run"));
+  expect(await screen.findByText("framing-plan (edited).json")).toBeTruthy();
+  expect(await screen.findByText(/lines? moved/)).toBeTruthy();
+  const put = calls.find((c) => c.method === "PUT")?.body as { fileName: string; plan: string };
+  expect(put.fileName).toBe("framing-plan (edited).json");
+  expect(JSON.parse(put.plan).walls[0].length).toBe(384);
+  expect(screen.queryByTestId("plan-editor")).toBeNull();
+});
+
+it("refuses an edit that does not read, or that the takeoff refuses, and keeps nothing", async () => {
+  const calls = server(PLAN);
+  panel();
+  fireEvent.click(await screen.findByText("Edit the plan here"));
+  fireEvent.change(await screen.findByLabelText("Left length"), { target: { value: "forty" } });
+  fireEvent.click(screen.getByText("Save the edited plan and re-run"));
+  expect(await screen.findByText('Left, length: "forty" is not a length.')).toBeTruthy();
+  // a window past the wall's end reads as lengths, but the takeoff refuses it
+  fireEvent.change(screen.getByLabelText("Left length"), { target: { value: "24'" } });
+  fireEvent.click(screen.getByText("Add a window"));
+  fireEvent.change(screen.getByLabelText("Left window 1 offset"), { target: { value: "30'" } });
+  fireEvent.click(screen.getByText("Save the edited plan and re-run"));
+  expect(await screen.findByText(/The takeoff refused the kept plan/)).toBeTruthy();
+  expect(calls.map((c) => c.method)).toEqual(["GET"]);
+});
