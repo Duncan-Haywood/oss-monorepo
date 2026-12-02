@@ -28,13 +28,19 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "Merge blocked: required adversarial-gate fails on every PR since #21211 (sparse checkout omits platform/security/locks/pyyaml.txt); the fix PR #21267 is blocked by the same gate (runs main's copy). Owner asked to admin-merge #21267."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": ".github/workflows/priv-cmmc-deploy.yml",
       "issue": "The credentials step tested tokens/verify .success, which is true for an expired token; the deploy then failed on a misleading 'No workers.dev subdomain' error that points at the dashboard instead of the secret."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "No procedure for when a required gate that runs main's copy is itself broken on main: a fix PR cannot pass it, so only an owner admin-merge unblocks the fleet."
     }
   ],
   "deviations": [
