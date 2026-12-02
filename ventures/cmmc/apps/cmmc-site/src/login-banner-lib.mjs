@@ -108,6 +108,59 @@ export const GPO_TEXT_SETTING = "Interactive logon: Message text for users attem
 export const SSH_BANNER_FILE = "/etc/issue.net";
 export const SSH_CONFIG_LINE = `Banner ${SSH_BANNER_FILE}`;
 
+/**
+ * macOS. The login window shows a policy banner when PolicyBanner.rtf or .rtfd is in /Library/Security,
+ * and Remote Login (SSH) reads its banner from /etc/banner: both from NIST's macOS Security Compliance
+ * Project rules, quoted on the page. The script is ours, after that project's own fix.
+ */
+export const MAC_BANNER_DIR = "/Library/Security/PolicyBanner.rtfd";
+export const MAC_SSH_BANNER_FILE = "/etc/banner";
+export const MAC_SSH_CONFIG_FILE = "/etc/ssh/sshd_config.d/01-banner.conf";
+export const MAC_SSH_CONFIG_LINE = `Banner ${MAC_SSH_BANNER_FILE}`;
+/** Heredoc delimiter. Quoted in the script, so nothing in the text is expanded by the shell. */
+export const MAC_HEREDOC = "BANNER_TEXT_END";
+
+/**
+ * The options with MAC_HEREDOC lower-cased inside the typed fields, so no line of either heredoc body
+ * can equal the delimiter, however the SSH text wraps (a heredoc delimiter matches case-sensitively).
+ */
+export function macSafe(opts = {}) {
+  const defuse = (v) => cleanField(v).replaceAll(MAC_HEREDOC, MAC_HEREDOC.toLowerCase());
+  return { ...opts, company: defuse(opts.company), contact: defuse(opts.contact) };
+}
+
+/**
+ * The banner for the Mac login window: title, then paragraphs, blank lines between and no hard wraps
+ * (the window wraps them).
+ */
+export function macText(opts = {}) {
+  return [BANNER_TITLE.toUpperCase(), ...bannerParagraphs(macSafe(opts))].join("\n\n");
+}
+
+/** Terminal commands that write the login window banner and the SSH banner on one Mac (run as an admin). */
+export function macScript(opts = {}) {
+  const o = macSafe(opts);
+  const text = macText(o);
+  return [
+    "# Login window banner",
+    `sudo /bin/mkdir -p ${MAC_BANNER_DIR}`,
+    `sudo /usr/bin/textutil -convert rtf -output ${MAC_BANNER_DIR}/TXT.rtf -stdin <<'${MAC_HEREDOC}'`,
+    text,
+    MAC_HEREDOC,
+    "",
+    "# Remote Login (SSH) banner, only if Remote Login is on",
+    `sudo /usr/bin/tee ${MAC_SSH_BANNER_FILE} >/dev/null <<'${MAC_HEREDOC}'`,
+    plainText(o).trimEnd(),
+    MAC_HEREDOC,
+    `echo '${MAC_SSH_CONFIG_LINE}' | sudo /usr/bin/tee ${MAC_SSH_CONFIG_FILE} >/dev/null`,
+    "",
+    "# Check: prints 1 if the login window banner is there, then the SSH banner line",
+    "/bin/ls -ld /Library/Security/PolicyBanner.rtf* | /usr/bin/wc -l",
+    "sudo /usr/sbin/sshd -G | /usr/bin/grep -i '^banner'",
+    "",
+  ].join("\n");
+}
+
 /** Everything the page shows for one set of options. */
 export function buildBanner(opts = {}) {
   return {
@@ -115,5 +168,6 @@ export function buildBanner(opts = {}) {
     windows: windowsText(opts),
     plain: plainText(opts),
     sshConfig: SSH_CONFIG_LINE,
+    mac: macScript(opts),
   };
 }
