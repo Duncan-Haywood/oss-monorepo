@@ -220,6 +220,12 @@ import {
   EXAMPLE as ROUTER_EXAMPLE,
 } from "./router-example";
 import { compareRush, type LineBreak, RUSH, rushLine } from "./rush-example";
+import {
+  flatCoversUpTo,
+  priceSawCuttingExample,
+  EXAMPLE as SAW_EXAMPLE,
+  type SawBreak as SawBreakRow,
+} from "./saw-cutting-example";
 import { flatBlank, priceSheetExample, EXAMPLE as SHEET_EXAMPLE } from "./sheet-metal-example";
 import {
   EMPLOYER_FICA,
@@ -2764,6 +2770,195 @@ export function deburringGuidePage(ctx: RenderContext): Html {
   </div>
 </section>
 ${ctaBand(ctx, "Quote your next machined part this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
+ * A guide aimed at the searches shops make about cutting bar to length ("how to quote saw cutting",
+ * "saw cutting price per cut", "bandsaw cutting time", "cut to length charge"). Method plus one made-up
+ * job: 1018 round bar sawn into spacer blanks, the cut time from the cross-section area and a cutting
+ * rate, the index per cut and a share of each bar's load, the kerf and facing on every piece, priced in
+ * ./saw-cutting-example to the cent the app's costing engine gives
+ * (apps/jobshop-quote/test/unit/site-saw-cutting-example.test.ts), then the same saw at other
+ * diameters set against a flat price per cut. No industry figures.
+ */
+export function sawCuttingGuidePage(ctx: RenderContext): Html {
+  const e = SAW_EXAMPLE;
+  const r = priceSawCuttingExample(e);
+  const covers = flatCoversUpTo(e);
+  const [small, mid, large] = r.breaks;
+  const big = r.diameters[r.diameters.length - 1];
+  if (!small || !mid || !large || !big || covers === null)
+    throw new Error(
+      "the saw cutting guide example quotes three quantities and the flat charge covers a row",
+    );
+  const pctBps = (bps: number) => `${bps / 100}%`;
+  const s = e.saw;
+  const t = r.time;
+  const perPieceRunCents = Math.round((t.minutes / 60) * s.hourlyRateCents);
+  const setupCents = Math.round((s.setupMinutes / 60) * s.hourlyRateCents);
+  const lostOnBig = -big.flatMinusCostCents;
+  const lines: [string, (b: SawBreakRow) => string][] = [
+    ["Material (bar by the foot)", (b) => usdCents(b.materialCents)],
+    ["Setup", (b) => usdCents(b.setupCents)],
+    ["Saw time", (b) => usdCents(b.runCents)],
+    ["Cost", (b) => usdCents(b.costCents)],
+    ["Markup", (b) => usdCents(b.markupCents)],
+    ["Line minimum adjustment", (b) => usdCents(b.minimumAdjustmentCents)],
+    ["Price each", (b) => usdCents(b.unitPriceCents)],
+    ["Line total", (b) => usdCents(b.totalCents)],
+  ];
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote saw cutting</h1>
+    <p class="lead">Almost every turned part, and many milled ones, starts as a piece sawn off a bar, and
+    some shops sell cut-to-length blanks on their own. The saw time is often a guess and the price a flat
+    charge per cut. Here is how to time a cut from the bar's cross-section, a worked example at
+    ${small.quantity}, ${mid.quantity.toLocaleString("en-US")} and ${large.quantity.toLocaleString("en-US")}
+    pieces, and what a flat price per cut does to large bar.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in six steps</h2>
+    <ol>
+      <li><strong>Read the order for the length and its tolerance.</strong> A sawn length is good to a
+      tolerance your saw holds; a tighter one, a square or a finish on the ends means facing after the
+      saw, and the facing stock goes on every piece's length. Note the material and its condition: hard,
+      tough or work-hardening alloys cut slower and wear blades faster.</li>
+      <li><strong>Add the cut allowance to each piece.</strong> Piece length + the saw's kerf + any facing
+      stock is what each piece takes off the bar. Pieces a bar = (bar length − the end the vise cannot
+      hold) ÷ that length, rounded down.</li>
+      <li><strong>Time each cut from the cross-section.</strong> A bandsaw's cutting rate is usually
+      measured in square inches of section a minute, so a cut's minutes = section area ÷ your rate. A round
+      bar's area is π × (diameter ÷ 2)²; a tube is the ring of metal, not the circle; a beam or angle is its
+      section area from the mill's table. Time your own saw on your own materials: the rate depends on the
+      blade, the material, the feed and the saw.</li>
+      <li><strong>Add the handling.</strong> Each cut: index the bar to the stop, clamp, take the piece
+      off. Each bar: load it and square its end, shared over the pieces it yields. Once per job: set the
+      stop, cut and measure the first piece.</li>
+      <li><strong>Price the material by the foot with the allowance on.</strong> The cut allowance on every
+      piece, a scrap share for bar ends, and your supplier's minimum, or the whole bars the job uses if the
+      offcut is not worth keeping.</li>
+      <li><strong>Price every quantity, with a line minimum.</strong> A short order pays for the setup and
+      the paperwork whatever its saw time; a long one is mostly material and minutes a piece.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>${e.quantities.map((q) => q.toLocaleString("en-US")).join(", ")} ${e.partName}s, ${e.blankLengthIn} in
+    long, sawn from ${e.materialName}, ${e.barDiameterIn} in across, on a
+    ${s.name.toLowerCase()}. <strong>Every number here is made up to show the arithmetic</strong>; they
+    are not typical cutting rates, times, prices or shop rates for any saw, material or region. Use your
+    own.</p>
+    <ul>
+      <li><strong>Each piece takes</strong> ${e.blankLengthIn} in + ${e.cutAllowanceIn} in for kerf and
+      facing = ${r.cutLengthIn} in of bar. A ${e.barLengthIn} in bar less a ${e.barRemnantIn} in end the vise
+      cannot hold is ${e.barLengthIn - e.barRemnantIn} in ÷ ${r.cutLengthIn} in = ${t.piecesPerBar} pieces a
+      bar.</li>
+      <li><strong>The material:</strong> ${usdCents(e.pricePerFootCents)} a foot on the length used plus
+      ${pctBps(e.scrapBps)} for bar ends, minimum ${usdCents(e.materialMinimumCents)}.</li>
+      <li><strong>The cut:</strong> π × (${e.barDiameterIn} ÷ 2)² = ${t.areaSqIn.toFixed(3)} sq in ÷
+      ${s.sqInPerMinute} sq in a minute = ${t.cutMinutes.toFixed(3)} min, plus ${s.indexMinutesPerCut} min
+      to index, clamp and take the piece off, plus ${s.barLoadMinutes} min to load and square each bar ÷
+      ${t.piecesPerBar} pieces = ${t.barLoadShareMinutes} min: ${t.minutes.toFixed(2)} min a piece, rounded
+      up, at ${usdCents(s.hourlyRateCents)} an hour, or ${usdCents(perPieceRunCents)} a piece.</li>
+      <li><strong>The setup:</strong> ${s.setupMinutes} min to set the stop and cut and measure the first
+      piece, ${usdCents(setupCents)} once per quantity break.</li>
+      <li><strong>Markup:</strong> ${pctBps(e.materialMarkupBps)} on material, none on labor (the shop rate
+      is taken to hold the margin already); a ${usdCents(e.minimumLineCents)} minimum per line.</li>
+    </ul>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">Each component is rounded to the cent, then summed; the price each is rounded up to the cent.</caption>
+        <thead><tr><th scope="col">Line</th>${r.breaks.map((b) => html`<th scope="col">${b.quantity.toLocaleString("en-US")} pieces</th>`)}</tr></thead>
+        <tbody>
+          ${lines.map(
+            ([label, cell]) =>
+              html`<tr><th scope="row">${label}</th>${r.breaks.map((b) => html`<td>${cell(b)}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>
+    <p>What the table shows:</p>
+    <ul>
+      <li><strong>The short order is the line minimum.</strong> ${small.quantity} pieces cost
+      ${usdCents(small.costCents)} with the material at its ${usdCents(e.materialMinimumCents)} minimum, and
+      the ${usdCents(e.minimumLineCents)} line minimum adds ${usdCents(small.minimumAdjustmentCents)}:
+      ${usdCents(small.unitPriceCents)} each.</li>
+      <li><strong>The long order is material and minutes.</strong> At
+      ${large.quantity.toLocaleString("en-US")} pieces the material is ${usdCents(large.materialCents)} and
+      the saw ${usdCents(large.runCents)} of a ${usdCents(large.totalCents)} line; the setup is
+      ${usdCents(large.setupCents)}. ${usdCents(mid.unitPriceCents)} each at
+      ${mid.quantity.toLocaleString("en-US")}, ${usdCents(large.unitPriceCents)} at
+      ${large.quantity.toLocaleString("en-US")}.</li>
+      <li><strong>The kerf is material you buy.</strong> ${e.cutAllowanceIn} in on a ${e.blankLengthIn} in
+      piece is ${((e.cutAllowanceIn / e.blankLengthIn) * 100).toFixed(1)}% more bar than the pieces
+      themselves; leave it off and every piece's material is short-charged by that much.</li>
+    </ul>
+
+    <h2>The same saw on other bar, against a flat price per cut</h2>
+    <p>A flat charge per cut is easy to quote and to explain. But the cut time follows the section area,
+    which grows with the square of the diameter. The table times one cut (the cut and the index, without
+    the share of the bar's load, which depends on the piece length) on the same saw, at the same made-up
+    rate, against a made-up flat ${usdCents(e.flatPerCutCents)} a cut. Real cutting rates change with the
+    section too; time your own.</p>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">Minutes a cut rounded up to the hundredth; cost a cut at ${usdCents(s.hourlyRateCents)} an hour, rounded to the cent.</caption>
+        <thead><tr><th scope="col">Round bar</th><th scope="col">Section</th><th scope="col">Minutes a cut</th><th scope="col">Cost a cut</th><th scope="col">Flat ${usdCents(e.flatPerCutCents)} less cost</th></tr></thead>
+        <tbody>
+          ${r.diameters.map(
+            (d) =>
+              html`<tr><th scope="row">${d.diameterIn} in</th><td>${d.areaSqIn.toFixed(2)} sq in</td><td>${d.minutesPerCut.toFixed(2)}</td><td>${usdCents(d.costPerCutCents)}</td><td>${d.flatMinusCostCents >= 0 ? usdCents(d.flatMinusCostCents) : `−${usdCents(-d.flatMinusCostCents)}`}</td></tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>
+    <p>Here the flat charge covers the saw up to ${covers} in bar and loses money above it: on
+    ${big.diameterIn} in bar each cut takes ${big.minutesPerCut.toFixed(2)} min and costs
+    ${usdCents(big.costPerCutCents)}, ${usdCents(lostOnBig)} more than the flat charge, on every cut. On
+    small bar the same list overcharges, which is where a competitor who times the cut wins the work.
+    If you publish a cut charge, make it a table by size and material, not one number.</p>
+
+    <h2>Mistakes that lose money on jobs you win</h2>
+    <ul>
+      <li><strong>One price per cut for every size.</strong> The minutes follow the section area.</li>
+      <li><strong>Leaving the kerf and facing off the length.</strong> Every piece takes more bar than its
+      finished length.</li>
+      <li><strong>Forgetting the bar end.</strong> The last few inches of every bar are too short to clamp;
+      on short orders from long bars, decide whether the offcut is stock or scrap, and charge for it if it
+      is scrap.</li>
+      <li><strong>Pricing tube and structural shapes as solid.</strong> A tube cuts much faster than a bar
+      of the same diameter; a heavy beam much slower than its depth suggests.</li>
+      <li><strong>Leaving out the blade.</strong> A blade is a consumable; on hard or abrasive materials it
+      belongs in the rate or as a charge per job.</li>
+      <li><strong>Ignoring bundle cutting.</strong> Strapping several bars and cutting them together shares
+      each cut's index and handling over the bundle; on a long run of small bar it can change the time a
+      piece. Time a bundle on your saw before you quote it.</li>
+    </ul>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>${SITE_NAME} does not time saw cuts: you work out the minutes above and type them in. Each quote
+    line then carries the bar from your rate card by the foot, with its cut allowance added to every
+    piece, a scrap share or the whole bars charged, and your supplier's minimum, one operation on the saw
+    at its rate with the setup charged once per quantity break, and your markups and line minimum. Every
+    quantity break then follows, every figure showing the rate it came from, and a line missing a time or
+    a material is blocked rather than priced as if it were free. The table above is priced to the cent
+    the app gives for the same inputs, checked by a test in its code. You can
+    <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a>.</p>
+    <p>Buying the bar: <a class="link" href="${href(ctx, "/machining-material-cost")}">machining material
+    cost</a> (by the foot, by the whole bar, by weight); the part after the saw:
+    <a class="link" href="${href(ctx, "/how-to-quote-cnc-turning")}">how to quote CNC turning</a> and
+    <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to quote a CNC machining
+    job</a>; your saw's hourly rate: <a class="link" href="${href(ctx, "/machine-shop-hourly-rate")}">how to
+    work out a machine shop hourly rate</a>; the smallest order worth taking:
+    <a class="link" href="${href(ctx, "/machine-shop-minimum-charge")}">machine shop minimum charge</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
+    engineering or financial advice, and the cutting rates, times, prices and rates in it are made up.
+    Check every quote before you send it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote your next sawn blank this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
 }
 
 /**
@@ -8853,7 +9048,9 @@ export function turningGuidePage(ctx: RenderContext): Html {
     a long hole down the center:
     <a class="link" href="${href(ctx, "/how-to-quote-gun-drilling")}">how to quote gun drilling</a>;
     stainless parts passivated in house:
-    <a class="link" href="${href(ctx, "/how-to-quote-passivation")}">how to quote passivation</a>.</p>
+    <a class="link" href="${href(ctx, "/how-to-quote-passivation")}">how to quote passivation</a>;
+    blanks sawn off the bar before the lathe:
+    <a class="link" href="${href(ctx, "/how-to-quote-saw-cutting")}">how to quote saw cutting</a>.</p>
     <p>For milled parts, see <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to
     quote a CNC machining job</a> and <a class="link" href="${href(ctx, "/how-to-estimate-cnc-machining-time")}">how
     to estimate CNC machining time</a>; for your shop rate,
@@ -10025,7 +10222,8 @@ export function materialCostGuidePage(ctx: RenderContext): Html {
     <p>For the rest of the price (setups, cycle time, outside processes and quantity breaks), see
     <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to quote a CNC machining job</a>
     and <a class="link" href="${href(ctx, "/how-to-estimate-cnc-machining-time")}">how to estimate CNC
-    machining time</a>.</p>
+    machining time</a>; the saw time for cutting bar to length:
+    <a class="link" href="${href(ctx, "/how-to-quote-saw-cutting")}">how to quote saw cutting</a>.</p>
     <p class="fineprint">This page explains a common estimating method. It is not engineering, accounting
     or financial advice, it does not quote metal prices, and the figures in it are made up. Check every
     quote before you send it.</p>
@@ -11563,6 +11761,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/how-to-quote-sheet-metal": sheetMetalGuidePage,
   "/how-to-quote-welding": weldingGuidePage,
   "/how-to-quote-deburring": deburringGuidePage,
+  "/how-to-quote-saw-cutting": sawCuttingGuidePage,
   "/how-to-quote-powder-coating": powderCoatingGuidePage,
   "/how-to-quote-heat-treating": heatTreatingGuidePage,
   "/how-to-quote-anodizing": anodizingGuidePage,

@@ -5022,6 +5022,168 @@ The Early access plan is free and needs no card.
 
 Start free
 
+## How to quote saw cutting
+
+Source: https://marisstella.app/jobshop/how-to-quote-saw-cutting
+
+Guide
+
+## How to quote saw cutting
+
+Almost every turned part, and many milled ones, starts as a piece sawn off a bar, and
+some shops sell cut-to-length blanks on their own. The saw time is often a guess and the price a flat
+charge per cut. Here is how to time a cut from the bar's cross-section, a worked example at
+10, 100 and 1,000
+pieces, and what a flat price per cut does to large bar.
+
+### The method in six steps
+
+- Read the order for the length and its tolerance. A sawn length is good to a
+tolerance your saw holds; a tighter one, a square or a finish on the ends means facing after the
+saw, and the facing stock goes on every piece's length. Note the material and its condition: hard,
+tough or work-hardening alloys cut slower and wear blades faster.
+
+- Add the cut allowance to each piece. Piece length + the saw's kerf + any facing
+stock is what each piece takes off the bar. Pieces a bar = (bar length − the end the vise cannot
+hold) ÷ that length, rounded down.
+
+- Time each cut from the cross-section. A bandsaw's cutting rate is usually
+measured in square inches of section a minute, so a cut's minutes = section area ÷ your rate. A round
+bar's area is π × (diameter ÷ 2)²; a tube is the ring of metal, not the circle; a beam or angle is its
+section area from the mill's table. Time your own saw on your own materials: the rate depends on the
+blade, the material, the feed and the saw.
+
+- Add the handling. Each cut: index the bar to the stop, clamp, take the piece
+off. Each bar: load it and square its end, shared over the pieces it yields. Once per job: set the
+stop, cut and measure the first piece.
+
+- Price the material by the foot with the allowance on. The cut allowance on every
+piece, a scrap share for bar ends, and your supplier's minimum, or the whole bars the job uses if the
+offcut is not worth keeping.
+
+- Price every quantity, with a line minimum. A short order pays for the setup and
+the paperwork whatever its saw time; a long one is mostly material and minutes a piece.
+
+### A worked example
+
+10, 100, 1,000 spacer blanks, 2.75 in
+long, sawn from 1018 cold-finished round bar, 1.5 in across, on a
+horizontal bandsaw. Every number here is made up to show the arithmetic; they
+are not typical cutting rates, times, prices or shop rates for any saw, material or region. Use your
+own.
+
+- Each piece takes 2.75 in + 0.125 in for kerf and
+facing = 2.875 in of bar. A 144 in bar less a 4 in end the vise
+cannot hold is 140 in ÷ 2.875 in = 48 pieces a
+bar.
+
+- The material: $9.20 a foot on the length used plus
+3% for bar ends, minimum $25.00.
+
+- The cut: π × (1.5 ÷ 2)² = 1.767 sq in ÷
+2 sq in a minute = 0.884 min, plus 0.25 min
+to index, clamp and take the piece off, plus 3 min to load and square each bar ÷
+48 pieces = 0.0625 min: 1.20 min a piece, rounded
+up, at $65.00 an hour, or $1.30 a piece.
+
+- The setup: 10 min to set the stop and cut and measure the first
+piece, $10.83 once per quantity break.
+
+- Markup: 20% on material, none on labor (the shop rate
+is taken to hold the margin already); a $75.00 minimum per line.
+
+Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line10 pieces100 pieces1,000 pieces
+
+Material (bar by the foot)$25.00$227.03$2,270.29Setup$10.83$10.83$10.83Saw time$13.00$130.00$1,300.00Cost$48.83$367.86$3,581.12Markup$5.00$45.41$454.06Line minimum adjustment$21.17$0.00$0.00Price each$7.50$4.14$4.04Line total$75.00$414.00$4,040.00
+
+What the table shows:
+
+- The short order is the line minimum. 10 pieces cost
+$48.83 with the material at its $25.00 minimum, and
+the $75.00 line minimum adds $21.17:
+$7.50 each.
+
+- The long order is material and minutes. At
+1,000 pieces the material is $2,270.29 and
+the saw $1,300.00 of a $4,040.00 line; the setup is
+$10.83. $4.14 each at
+100, $4.04 at
+1,000.
+
+- The kerf is material you buy. 0.125 in on a 2.75 in
+piece is 4.5% more bar than the pieces
+themselves; leave it off and every piece's material is short-charged by that much.
+
+### The same saw on other bar, against a flat price per cut
+
+A flat charge per cut is easy to quote and to explain. But the cut time follows the section area,
+which grows with the square of the diameter. The table times one cut (the cut and the index, without
+the share of the bar's load, which depends on the piece length) on the same saw, at the same made-up
+rate, against a made-up flat $3.00 a cut. Real cutting rates change with the
+section too; time your own.
+
+Minutes a cut rounded up to the hundredth; cost a cut at $65.00 an hour, rounded to the cent.
+Round barSectionMinutes a cutCost a cutFlat $3.00 less cost
+
+1 in0.79 sq in0.65$0.70$2.301.5 in1.77 sq in1.14$1.24$1.762 in3.14 sq in1.83$1.98$1.024 in12.57 sq in6.54$7.09−$4.096 in28.27 sq in14.39$15.59−$12.598 in50.27 sq in25.39$27.51−$24.51
+
+Here the flat charge covers the saw up to 2 in bar and loses money above it: on
+8 in bar each cut takes 25.39 min and costs
+$27.51, $24.51 more than the flat charge, on every cut. On
+small bar the same list overcharges, which is where a competitor who times the cut wins the work.
+If you publish a cut charge, make it a table by size and material, not one number.
+
+### Mistakes that lose money on jobs you win
+
+- One price per cut for every size. The minutes follow the section area.
+
+- Leaving the kerf and facing off the length. Every piece takes more bar than its
+finished length.
+
+- Forgetting the bar end. The last few inches of every bar are too short to clamp;
+on short orders from long bars, decide whether the offcut is stock or scrap, and charge for it if it
+is scrap.
+
+- Pricing tube and structural shapes as solid. A tube cuts much faster than a bar
+of the same diameter; a heavy beam much slower than its depth suggests.
+
+- Leaving out the blade. A blade is a consumable; on hard or abrasive materials it
+belongs in the rate or as a charge per job.
+
+- Ignoring bundle cutting. Strapping several bars and cutting them together shares
+each cut's index and handling over the bundle; on a long run of small bar it can change the time a
+piece. Time a bundle on your saw before you quote it.
+
+### Doing it in Job Shop Quote
+
+Job Shop Quote does not time saw cuts: you work out the minutes above and type them in. Each quote
+line then carries the bar from your rate card by the foot, with its cut allowance added to every
+piece, a scrap share or the whole bars charged, and your supplier's minimum, one operation on the saw
+at its rate with the setup charged once per quantity break, and your markups and line minimum. Every
+quantity break then follows, every figure showing the rate it came from, and a line missing a time or
+a material is blocked rather than priced as if it were free. The table above is priced to the cent
+the app gives for the same inputs, checked by a test in its code. You can
+see how a quote is built.
+
+Buying the bar: machining material
+cost (by the foot, by the whole bar, by weight); the part after the saw:
+how to quote CNC turning and
+how to quote a CNC machining
+job; your saw's hourly rate: how to
+work out a machine shop hourly rate; the smallest order worth taking:
+machine shop minimum charge.
+
+This page explains a common costing method. It is not accounting, tax,
+engineering or financial advice, and the cutting rates, times, prices and rates in it are made up.
+Check every quote before you send it.
+
+### Quote your next sawn blank this way
+
+The Early access plan is free and needs no card.
+
+Start free
+
 ## How to quote gear hobbing
 
 Source: https://marisstella.app/jobshop/how-to-quote-gear-hobbing
@@ -7157,7 +7319,9 @@ how to quote honing;
 a long hole down the center:
 how to quote gun drilling;
 stainless parts passivated in house:
-how to quote passivation.
+how to quote passivation;
+blanks sawn off the bar before the lathe:
+how to quote saw cutting.
 
 For milled parts, see how to
 quote a CNC machining job and how
@@ -8222,7 +8386,8 @@ charges in the table are the ones the app gives for the same inputs, checked by 
 For the rest of the price (setups, cycle time, outside processes and quantity breaks), see
 how to quote a CNC machining job
 and how to estimate CNC
-machining time.
+machining time; the saw time for cutting bar to length:
+how to quote saw cutting.
 
 This page explains a common estimating method. It is not engineering, accounting
 or financial advice, it does not quote metal prices, and the figures in it are made up. Check every
@@ -9449,6 +9614,7 @@ Reading RFQ emails and PDF drawings with AI is built but not switched on in the 
 - How to quote black oxide
 - How to quote cylindrical grinding
 - How to quote deburring
+- How to quote saw cutting
 - How to quote gear hobbing
 - How to quote thread rolling
 - How to quote laser marking
