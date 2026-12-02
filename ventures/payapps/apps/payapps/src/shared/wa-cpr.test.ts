@@ -212,6 +212,52 @@ describe("Washington L&I certified payroll XML", () => {
     expect(msgs).toContain("The step's end hours are before its begin hours");
   });
 
+  it("limits at their edges: a 50-letter name, the largest Intent ID and a 1-cent rate pass", () => {
+    const long = "A".repeat(50);
+    const p = payroll();
+    const w0 = p.workers[0];
+    if (!w0) throw new Error("fixture");
+    w0.firstName = long;
+    const firstRow = w0.rows[0];
+    if (firstRow) firstRow.stRateCents = 1;
+    const r = buildWaCpr(p, { ...job, intentId: "4294967295" }, workers, ids);
+    const msgs = r.issues.filter((i) => i.level === "error").map((i) => i.message);
+    expect(msgs.filter((m) => /first name|Intent ID|above zero/.test(m))).toEqual([]);
+    expect(r.xml).toContain(`<firstName>${long}</firstName>`);
+    // One past each limit is an error.
+    w0.firstName = `${long}A`;
+    if (firstRow) firstRow.stRateCents = 0;
+    const bad = buildWaCpr(p, { ...job, intentId: "4294967296" }, workers, ids);
+    const badMsgs = bad.issues.filter((i) => i.level === "error").map((i) => i.message);
+    expect(badMsgs.some((m) => m.includes("50 characters for the first name"))).toBe(true);
+    expect(badMsgs.some((m) => m.includes("Intent ID"))).toBe(true);
+    expect(badMsgs.some((m) => m.includes("above zero"))).toBe(true);
+  });
+
+  it("an apprentice step needs both its begin and its end hours", () => {
+    for (const hours of [
+      { stepBeginHours: 2000, stepEndHours: null },
+      { stepBeginHours: null, stepEndHours: 3000 },
+    ]) {
+      const w2 = { ...workers[1], rows: [{ ...workers[1]?.rows?.[0], ...hours }] };
+      const r = buildWaCpr(payroll(), job, [workers[0] ?? {}, w2], ids);
+      expect(r.xml).toBeNull();
+      expect(r.issues.map((i) => i.message)).toContain(
+        "Enter the step's begin and end hours (whole numbers, from L&I's lookup)",
+      );
+    }
+  });
+
+  it("a row marked double time with no overtime hours files no double-time hours", () => {
+    const w2 = { ...workers[1], rows: [{ ...workers[1]?.rows?.[0], doubleTime: true }] };
+    const r = buildWaCpr(payroll(), job, [workers[0] ?? {}, w2], ids);
+    const t = r.employees[1]?.trades[0];
+    expect(t?.doubletime).toBeNull();
+    expect(t?.doubletimeRateCents).toBeNull();
+    const tom = (r.xml ?? "").slice((r.xml ?? "").indexOf("<firstName>Tom"));
+    expect(tom).not.toMatch(/doubletime/);
+  });
+
   it("a row's own county wins over the job's; a bad county is named", () => {
     const w = {
       ...workers[0],
