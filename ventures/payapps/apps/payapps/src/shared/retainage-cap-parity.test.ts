@@ -42,12 +42,28 @@ const percents = (s: string) =>
   new Set([...s.matchAll(/(\d+(?:\.\d+)?)%/g)].map((m) => Math.round(Number(m[1]) * 100)));
 
 // States whose statute, as the page words it, holds the prime to the same limit toward its subs.
-const FLOWS_DOWN = ["CA", "IA", "ID", "KS", "MD", "MO", "NY", "OH", "SC", "TX", "UT", "VA", "WA"];
+const FLOWS_DOWN = [
+  "CA",
+  "IA",
+  "ID",
+  "KS",
+  "MD",
+  "MO",
+  "MT",
+  "NE",
+  "NY",
+  "OH",
+  "SC",
+  "TX",
+  "UT",
+  "VA",
+  "WA",
+];
 
 describe.skipIf(!present)("retainage caps agree with the free guide's table", () => {
   const rows = present ? pageRows() : new Map();
 
-  it("lists the same 31 states", () => {
+  it("lists the same 33 states", () => {
     expect([...rows.keys()].sort()).toEqual(
       Object.values(RETAINAGE_CAPS)
         .map((r) => r.name)

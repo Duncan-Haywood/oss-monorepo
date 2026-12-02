@@ -3945,6 +3945,14 @@
       "status": "frozen"
     },
     {
+      "venture": "for-leya",
+      "vertical": "other",
+      "rule": "fallback",
+      "site_category": "made-to-order",
+      "front_door_for": null,
+      "status": "frozen"
+    },
+    {
       "venture": "forestry-mulching-bid-calculator",
       "vertical": "construction",
       "rule": "category:trades",
@@ -7087,14 +7095,6 @@
       "vertical": "local-services",
       "rule": "slug",
       "site_category": "services",
-      "front_door_for": null,
-      "status": "frozen"
-    },
-    {
-      "venture": "for-leya",
-      "vertical": "other",
-      "rule": "fallback",
-      "site_category": "made-to-order",
       "front_door_for": null,
       "status": "frozen"
     },

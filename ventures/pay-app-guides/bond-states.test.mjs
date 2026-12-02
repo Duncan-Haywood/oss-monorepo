@@ -49,7 +49,7 @@ test("the rules modules make no network calls", () => {
 
 // A sub on a public job asks the bond question and the retainage question together, so each state
 // page with a row in RETAINAGE_CAPS carries that row's cap and statute and links its anchor in the
-// 31-state table; a state with no row gets no retainage section (no guessed cap).
+// 33-state table; a state with no row gets no retainage section (no guessed cap).
 test("each state page with a retainage cap row shows it and links the table row, which exists", async () => {
   const m = await import(`./${RULES_JS}`);
   const table = page("retainage-explained.html");
