@@ -11,6 +11,7 @@ import {
   weatherText,
 } from "@shared/daily-reports";
 import type { DailyReportDocument } from "../payapps/daily-reports";
+import { contractorContact } from "./application-pdf";
 import { csvCell } from "./csv";
 import { SAMPLE_DAILY_REPORT_MARK } from "./model";
 import { fitText, PdfDocument, type PdfPage, wrapText } from "./pdf";
@@ -113,6 +114,7 @@ export function dailyReportPdf(doc: DailyReportDocument): Uint8Array {
       colW - 16,
     );
     labelValue(page, M + 8 + colW, y, "Contractor", contractor.name, colW - 16);
+    contractorContact(page, M + 8 + colW, y + 21, contractor, colW - 16);
     labelValue(page, M + 8 + 2 * colW, y, "General contractor", project.gcName, colW - 16);
     y += 30;
     labelValue(page, M + 8, y, "Location", project.location ?? "", colW - 16);

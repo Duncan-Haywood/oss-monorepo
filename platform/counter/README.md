@@ -56,6 +56,7 @@ Never write them up as visitors or users without that qualifier.
 |---|---|
 | `counter.mjs` | The server. `POST /hit` `{"p":"<slug>"}` adds one count. `GET /counts?since=YYYY-MM-DD` returns the aggregates. `GET /healthz` is a health check. |
 | `pull.mjs` | Copies `/counts` into `portfolio/usage/site-visits.json`. It merges by keeping the larger count per day and slug, so restoring an older backup never shrinks the record. |
+| `bet-traffic.mjs` | Page views per paid bet over the last N days: loads on the free tools `portfolio/monetization/verticals.json` marks as each bet's front door (beacon), views of its marketing pages and its app subdomain (Web Analytics), and the whole site's search referrals by half-window. `node platform/counter/bet-traffic.mjs [--days 14] [--json]`. |
 | `funnel-report.mjs` | Summarises the `fn:` funnel events in `site-visits.json` per industry, page and product ([`FUNNEL.md`](FUNNEL.md)). |
 | `site.json` | The counter's public origin. **Empty means off**: the built site then carries no beacon, and its privacy copy says the tally never leaves the browser. |
 | `../pages/build.mjs` | When `site.json` (or `--counter-url=`/`PAGES_COUNTER_URL`) names an origin, the shared `pf-site.js` adds one `sendBeacon` after every opt-out check. The About page, the hub's privacy note and `llms.txt` then describe the ping. The beacon and the copy switch on together, so they cannot disagree. |
