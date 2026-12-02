@@ -55,7 +55,7 @@ def floor_args(text):
 def strip_comments_and_strings(expr):
     # A `/` inside a string or a regex literal is not a division; the arguments this check
     # cares about are arithmetic, so dropping quoted text is enough.
-    return re.sub(r"(['\"`])(?:\\.|(?!\1).)*\1", "''", expr)
+    return re.sub(r"'(?:[^'\\\n]|\\.)*'|\"(?:[^\"\\\n]|\\.)*\"|`(?:[^`\\]|\\.)*`", "''", expr)
 
 
 def divides_then_scales(arg):
