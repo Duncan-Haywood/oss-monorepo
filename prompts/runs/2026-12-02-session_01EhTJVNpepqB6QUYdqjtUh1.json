@@ -28,13 +28,19 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "PR #21359 green except required adversarial-gate, which fails on every PR since #21211 (main's pull_request_target copy sparse-checks-out without platform/security/locks/pyyaml.txt). Not mergeable until an admin lands PR #21267/#21288/#21293."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "prompts/redteam.py",
       "issue": "Campaign on payapps sov-import/schedule.ts listed only 3 suites; the sov-import tests import from \".\" and were invisible to vitest_guards. Escapes looked like gaps until I noticed an existing test already covered one (fixed in this PR)."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "'Every session lands its own work' cannot be met while main is frozen by its own required gate (adversarial-gate, since 03:26 UTC 2026-12-02); three fix PRs exist and the owner was already notified, so this run left its PR open rather than piling on a fourth fix or a duplicate notification."
     }
   ],
   "deviations": [
