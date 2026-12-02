@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "PR #21337 not merged: required check adversarial-gate red on every PR since #21211 (missing platform/security/locks/pyyaml.txt checkout; fix is PR #21267, awaiting admin merge) and changed-ventures red on check_site_fresh (site 9.4 h stale because main is frozen). Both unrelated to this diff; a merge past them was refused and left for the owner."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -39,6 +41,10 @@
     {
       "file": "platform/ci/test_roadmap_claim.py",
       "issue": "`python3 -m unittest platform.ci.test_roadmap_claim` from the repo root errors (argparse reads unittest's argv); it must be run from platform/ci as `python3 -m unittest test_roadmap_claim`."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "Main has been frozen since 03:26 UTC by a required check that fails on every PR (fix PR #21267 needs an admin merge); nothing in the routing output says so, so this run built, verified and opened a PR before finding out."
     }
   ],
   "deviations": [
