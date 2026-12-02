@@ -23,6 +23,8 @@ import {
 import { launchState } from "../src/launch.mjs";
 import { excelDate } from "../src/poam-template.mjs";
 
+const THIS_YEAR = new Date().getUTCFullYear();
+
 test("every column but the check has a field; headers are unique", () => {
   const headers = COLUMNS.map((c) => c.header);
   assert.equal(new Set(headers).size, headers.length);
@@ -122,7 +124,13 @@ const DOCS = [
     addMonths(iso(-100), 24),
   ],
   [doc("D-11", { status: "Obsolete", withdrawn: excelDate(iso(-5)) }), CHECK_TEXT.obsolete, ""],
-  [doc("D-12", { approvedOn: excelDate("2024-01-31"), every: "36" }), CHECK_TEXT.ok, "2027-01-31"],
+  // A 31 January release on a 36-month cycle, taken from last year so the review stays over a year away
+  // whatever day the test runs (a fixed 2024-01-31 fell due within 60 days on 2026-12-02).
+  [
+    doc("D-12", { approvedOn: excelDate(`${THIS_YEAR - 1}-01-31`), every: "36" }),
+    CHECK_TEXT.ok,
+    `${THIS_YEAR + 2}-01-31`,
+  ],
 ];
 
 const soffice = spawnSync("soffice", ["--version"], { encoding: "utf8" }).status === 0;
