@@ -55,6 +55,10 @@ checks the pair. No customers yet.
   `test/e2e/32-customers-page.spec.ts`. The site's win/loss and CoC module pages and llms.txt say it.
   Not done: renaming or merging two customers spelled differently ("Beta Inc" vs "Beta Machining");
   customer notes, payment terms or a default contact kept per customer; several ship-to addresses.
+  Follow-up (2026-12-02, claim `customer-list-addresses`, from superseded PR #21180): an "Only the N
+  with no address" box narrows the list to customers with no bill-to saved (their quote PDF prints a
+  bare company name), with the search or alone (`filterCustomers(..., noAddressOnly)`; test
+  `src/shared/customers.test.ts`).
 - ProShop alternative page (2026-12-01, front door, claim `proshop-alternative`; the JobBOSS² page's
   "Not done: ProShop and QuotedPart pages"): https://marisstella.app/jobshop/proshop-alternative. Why:
   ProShop sells to the same aerospace, defense and medical machine shops this app quotes for, and a shop
