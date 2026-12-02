@@ -1029,6 +1029,24 @@ accepted:
     reason: "libssl3 3.5.9-r0 (OpenSSL QUIC stream memory-leak DoS) in node:22-alpine@sha256:1314fb30. trivy-image scans only the FROM ref, and on 2026-12-01 no node:22-alpine or alpine:3.24 tag shipped the fix; the Dockerfile runs apk upgrade --no-cache before USER, which installs Alpine 3.24's fixed 3.5.9-r2 into the built image (self-host/test/dockerfile.test.mjs checks the step). The fingerprint ties the entry to this digest. Fixed in PR #21084; code-scanning alert #1862."
     added: 2026-12-01
   - tool: trivy-image
+    rule: CVE-2026-107494
+    path: ventures/photo-nutrition-agent/self-host/Dockerfile
+    fingerprint: 0695e66c07cd6571
+    reason: "libcrypto3 3.5.9-r0 (OpenSSL QUIC frame-queueing DoS) in node:22-alpine@sha256:1314fb30. trivy-image scans only the FROM ref, and on 2026-12-02 Docker Hub still served that digest for node:22-alpine; Alpine 3.24 main has carried 3.5.10-r0 since before the scan, and the Dockerfile's apk upgrade line now also asks for libcrypto3 and libssl3 at 3.5.10-r0 or newer, so the build fails rather than ship the old package (self-host/test/dockerfile.test.mjs checks the floor). The fingerprint ties the entry to this digest. Code-scanning alert #1887."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-107494
+    path: ventures/photo-nutrition-agent/self-host/Dockerfile
+    fingerprint: 0923904952bec245
+    reason: "libssl3 3.5.9-r0 (OpenSSL QUIC frame-queueing DoS) in node:22-alpine@sha256:1314fb30. trivy-image scans only the FROM ref, and on 2026-12-02 Docker Hub still served that digest for node:22-alpine; Alpine 3.24 main has carried 3.5.10-r0 since before the scan, and the Dockerfile's apk upgrade line now also asks for libcrypto3 and libssl3 at 3.5.10-r0 or newer, so the build fails rather than ship the old package (self-host/test/dockerfile.test.mjs checks the floor). The fingerprint ties the entry to this digest. Code-scanning alert #1888."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-140252
+    path: ventures/photo-nutrition-agent/self-host/Dockerfile
+    fingerprint: afce6c1e8a750989
+    reason: "tar 7.5.22 inside npm's own bundled dependencies in node:22-alpine@sha256:1314fb30 (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the Dockerfile deletes npm, npx, corepack and yarn before USER, so the shipped image does not contain it, and the server imports only Node built-ins and never unpacks archives (self-host/test/dockerfile.test.mjs checks both). The fingerprint ties the entry to this digest. Code-scanning alert #1889."
+    added: 2026-12-02
+  - tool: trivy-image
     rule: CVE-2026-124709
     path: platform/counter/deploy/Dockerfile.caddy
     fingerprint: d5ee9f537f4bd411
