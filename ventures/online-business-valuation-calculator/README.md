@@ -11,7 +11,9 @@ concentration, churn) adds the most sale price**, which used to mean a broker ca
 
 ## Model
 
-- Base multiples (rules of thumb): SaaS 3.3x SDE / 2.4x ARR, e-commerce 2.6x, content 3.0x, agency 2.0x.
+- Base multiples default to uncited rules of thumb: SaaS 3.3x SDE / 2.4x ARR, e-commerce 2.6x, content 3.0x,
+  agency 2.0x. A seller can enter their own base SDE and ARR multiples (0.5x to 20x, from a broker or
+  comparable sales); the adjustments then apply on top, and the result says which base was used.
 - Adjustments to the multiple: growth, monthly churn (SaaS), largest-source concentration, owner hours, age.
   Floor 0.8x. SaaS with SDE and MRR averages the two methods.
 - Range: midpoint +/-22% (SaaS, e-commerce) or +/-25% (content, agency). Net = midpoint less the fee entered.
@@ -25,11 +27,14 @@ unaudited heuristics, not calibrated against sales data.
 From the quality audit of 2026-11-13
 ([`portfolio/quality/audits/2026-11-13-online-business-valuation-calculator.json`](../../portfolio/quality/audits/2026-11-13-online-business-valuation-calculator.json)):
 
-- The base multiples and band adjustments cite no public source. They need a sourced table
-  (broker reports or a published multiples dataset) or should be presented as user-set inputs.
+- The default base multiples and the band adjustments still cite no public source. Since 2026-12-02
+  the base is a user-set input and the page calls the defaults uncited; a sourced table is still open.
 - Averaging the SDE and ARR values 50/50 is not broker practice; it prices the sample at 5.3x SDE.
-- No check that MRR x 12 is consistent with trailing revenue; a blank SaaS churn field reads as 0%.
-- Fixed in the same PR: lever values now equal the change in the midpoint (floor and blend included).
+- Fixed in PR #15534: lever values now equal the change in the midpoint (floor and blend included).
+- Fixed 2026-12-02: a blank SaaS churn field is an error (it read as 0% and earned the best band);
+  negative churn or age and growth below -100% are refused; MRR x 12 above three times trailing revenue
+  is refused; churn of exactly 5% now raises the churn finding its band already priced; dead outputs
+  removed; tests pin hand-worked midpoints and every band edge.
 
 ## Run
 
