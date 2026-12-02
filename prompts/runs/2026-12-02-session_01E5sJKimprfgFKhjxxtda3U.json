@@ -28,9 +28,11 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "Added codeql-triage.json entries for the Trivy CVE alerts; platform/ci/test_security_alerts.py allows only CodeQL/semgrep rule ids there, so changed-ventures went red. Removed them; baseline.yaml alone is the route for trivy-image alerts."
+    "Added codeql-triage.json entries for the Trivy CVE alerts; platform/ci/test_security_alerts.py allows only CodeQL/semgrep rule ids there, so changed-ventures went red. Removed them; baseline.yaml alone is the route for trivy-image alerts.",
+    "adversarial-gate (required) failed: PR #21211 made its verdict job a sparse checkout without platform/security/locks, so the pyyaml lock install fails on every PR. Fix PR #21267 cannot pass its own gate (pull_request_target runs main's copy). Main stuck since 03:26 UTC; owner notified to admin-merge #21267. This PR is left ready, unmerged.",
+    "GitHub REST quota (15000/h) ran out at 04:08 UTC while polling PR #21267 every 30 s; a slower poll would have avoided it."
   ],
   "integrity_issues": [],
   "doc_friction": [
