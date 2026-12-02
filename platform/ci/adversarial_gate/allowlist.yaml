@@ -588,3 +588,18 @@ allow:
     contains: "https://monorepo-projects-site.duncan-andrew-haywood.workers.dev/"
     reason: deploy-cloudflare verifies the site Worker on its own workers.dev address (already named in platform/pages/cloudflare/router.mjs and platform/edge/wrangler.toml) once CloudFront serves the apex; read-only GETs, no credentials sent
     added: 2026-12-02
+  - rule: workflow-escalation
+    path: .github/workflows/priv-site-usage-pull.yml
+    contains: pull/id-token:write
+    reason: the daily usage pull assumes site-usage-read by GitHub OIDC (no stored AWS key); that role trusts only the usage environment and may only read CloudWatch metrics and query the site's CloudFront access log (platform/aws/stacks/site, "Usage measurement after the switch"); the step is off until AWS_USAGE_ROLE_ARN is set
+    added: 2026-12-02
+  - rule: workflow-escalation
+    path: .github/workflows/priv-site-usage-pull.yml
+    contains: lets the job mint cloud credentials
+    reason: the file-level form of the pull/id-token finding above, same job and the same environment-scoped read-only role; schedule and workflow_dispatch triggers only, no pull_request
+    added: 2026-12-02
+  - rule: aws-guardrail-weakened
+    path: platform/aws/modules/static-site/tests/static_site.tftest.hcl
+    contains: 'subject           = "repo:Duncan-Haywood/oss-monorepo:*"'
+    reason: negative tests (expect_failures) proving the publisher and usage_reader variables reject a wildcard OIDC subject; the plan fails, nothing is granted
+    added: 2026-12-02
