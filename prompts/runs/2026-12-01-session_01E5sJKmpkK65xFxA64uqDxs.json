@@ -29,7 +29,9 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "CI: jobshop-quote llm-guards rate limiter test failed once on the merge commit (timing; passes locally, unrelated). GitHub REST budget ran out three times while waiting on checks."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -49,6 +51,12 @@
       "why": "No new post: this is a narrow product feature; the customer-facing description went into the site's QuickBooks module page and docs/QUICKBOOKS.md instead.",
       "did": "Updated module page + catalogue export, no blog post.",
       "result": "n/a"
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "After merging main, payapps CI was red from main itself: a merged residential-takeoff change to roof.mjs had not been re-synced into payapps' vendor/takeoff.",
+      "did": "Ran node apps/payapps/scripts/sync-takeoff.mjs in this PR (1 module) rather than waiting on another run.",
+      "result": "takeoff-vendor-parity test passes locally."
     }
   ],
   "writeups": [
