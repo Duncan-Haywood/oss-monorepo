@@ -28,13 +28,19 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "PR #21353 cannot merge: required adversarial-gate is red on every PR since #21211 (finalize job's sparse checkout omits platform/security/locks/pyyaml.txt); fix PR #21267 cannot pass the gate it fixes (main's copy runs). Owner notified to admin-merge #21267."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "prompts/redteam/prompt-0.md",
       "issue": "A pnpm venture's vitest suite needs `-c vitest.unit.config.ts`; plain `npx vitest run` picks the workers pool and fails on a missing Cloudflare token, which cost a retry."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "A required check that runs main's copy can lock main when it breaks: its own fix cannot pass it. Main frozen 03:26 to at least 15:10 UTC 2026-12-02."
     }
   ],
   "deviations": [
@@ -47,7 +53,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Guard added: tests over one-side and bare-zero deviations in both tolerance.ts and fai-characteristics.ts, the class of form the two readers shared. shop-load.ts caught 8/8.",
+  "notes": "Guard added: tests over one-side and bare-zero deviations in both tolerance.ts and fai-characteristics.ts, the class of form the two readers shared. shop-load.ts caught 8/8. First commit failed biome format on an import line; fixed.",
   "corrections": [],
   "redteam": {
     "campaigns": [
@@ -86,7 +92,7 @@
             "seconds": 0.6,
             "triage": "gap",
             "caught_after_fix": true,
-            "note": "Full tie (same \u00b1 and same size) picked the later size; test now pins the first-listed one."
+            "note": "Full tie (same ± and same size) picked the later size; test now pins the first-listed one."
           },
           {
             "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/tolerance.ts",
@@ -301,7 +307,7 @@
     "real_defects": [
       {
         "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/tolerance.ts",
-        "issue": "Limits on one side of nominal (\u00d820 +0.021/+0.000 mm, an H7 bore as deviations; -0.02/-0.05 mm) were skipped (s1 === s2), so a tight 0.021 mm zone went unflagged on the RFQ tolerance check.",
+        "issue": "Limits on one side of nominal (Ø20 +0.021/+0.000 mm, an H7 bore as deviations; -0.02/-0.05 mm) were skipped (s1 === s2), so a tight 0.021 mm zone went unflagged on the RFQ tolerance check.",
         "patched": true,
         "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21353"
       },
@@ -313,7 +319,7 @@
       },
       {
         "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/fai-characteristics.ts",
-        "issue": "Same two forms (\u00d820 +0.021/+0.000, \u00d820 +0.05/0) left the characteristic out of the AS9102 Form 3 draft entirely.",
+        "issue": "Same two forms (Ø20 +0.021/+0.000, Ø20 +0.05/0) left the characteristic out of the AS9102 Form 3 draft entirely.",
         "patched": true,
         "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21353"
       }
