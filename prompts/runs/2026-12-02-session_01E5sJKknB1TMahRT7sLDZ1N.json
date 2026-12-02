@@ -28,8 +28,12 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    {
+      "what": "PR #21289 not merged: required adversarial-gate fails on main's copy since #21211 (sparse checkout lacks platform/security/locks/pyyaml.txt); fix PR #21288/#21267 cannot pass its own gate (no bypass actors). Owner notified."
+    }
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -60,7 +64,7 @@
     "docs/posts/2026-10-30-babysitting-taxes.md"
   ],
   "goal": null,
-  "notes": "Security queue empty (21 claimed). Routed ventures/1. Took the ROADMAP 'Not done' gap from bet #5's line-27b fix: eight free tools printed Schedule C line 27a (2024 numbering) for other expenses; now year-aware (27a <=2024, 27b after), with tests.",
+  "notes": "Security queue empty (21 claimed). Routed ventures/1. Took the ROADMAP 'Not done' gap from bet #5's line-27b fix: eight free tools printed Schedule C line 27a (2024 numbering) for other expenses; now year-aware (27a <=2024, 27b after), with tests. Blocked at merge by the repo-wide adversarial-gate deadlock; waited ~35 min for #21288, then notified the owner.",
   "corrections": [],
   "redteam": null,
   "usage": {
