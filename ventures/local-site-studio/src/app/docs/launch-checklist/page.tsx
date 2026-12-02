@@ -156,7 +156,11 @@ export default function LaunchChecklistDocPage() {
           amber open-dashboard banner via{" "}
           <code>assessOperatorAuthEnvReadiness</code> — <code>proxy.ts</code> +{" "}
           <code>requireOperatorAuth</code> stay in open demo mode
-          (world-reachable CRM mutations). Do not import real contacts or flip
+          (world-reachable CRM mutations) only outside production. Under{" "}
+          <code>NODE_ENV=production</code> an unset password fails closed:{" "}
+          <code>proxy.ts</code> answers 503 for every <code>/dashboard</code>{" "}
+          path and <code>requireOperatorAuth</code> refuses every server action
+          until the password is set. Do not import real contacts or flip
           stages to <code>outreach_sent</code> without it. Distinct from Stripe
           / Resend / Anthropic / digest banners.
         </li>
@@ -237,7 +241,10 @@ export default function LaunchChecklistDocPage() {
           <code>assessCompanyAddressEnvReadiness</code> — missing / whitespace /
           bracket-stub values leave every outreach footer on{" "}
           <code>[Registered business address — Colorado, USA]</code> via{" "}
-          <code>brand.postalAddress</code>. Until <code>ANTHROPIC_API_KEY</code>{" "}
+          <code>brand.postalAddress</code>; with a live <code>RESEND_API_KEY</code>,{" "}
+          <code>sendEmail</code> refuses every commercial send (outreach,
+          recovery, upsell) until the address is real, while transactional
+          sends (receipts, billing, sold-pack delivery) still go out. Until <code>ANTHROPIC_API_KEY</code>{" "}
           is a non-placeholder secret, the same dashboards show a teal
           AI-packs-on-stub banner via <code>assessAnthropicEnvReadiness</code> —
           Growth/Complete <strong>Generate pack</strong> / Complete{" "}

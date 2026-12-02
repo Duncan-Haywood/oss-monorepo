@@ -1,4 +1,5 @@
 import { isEmailSuppressed } from "../db";
+import { isCompanyAddressConfigured } from "../brand/company-address-env-readiness";
 import { brand } from "../brand";
 import { formatResendFromHeader } from "./email-from-env-readiness";
 import { signUnsubscribeToken } from "./unsubscribe-token";
@@ -172,6 +173,27 @@ Content Preview: ${html.substring(0, 150)}...
 CAN-SPAM Footer: Applied (${brand.postalAddress})
 Unsubscribe URL: ${unsubscribeUrl}`);
     return { success: true as const, mock: true };
+  }
+
+  // CAN-SPAM 15 U.S.C. 7704(a)(5)(A)(iii): a commercial message carries a
+  // valid physical postal address. The unset-env fallback is a bracketed
+  // placeholder (as is any bracketed stub: isCompanyAddressConfigured, the
+  // same rule as the dashboard banner), so a live commercial send (outreach, recovery, upsell: the
+  // sends that leave skipSuppression unset) without NEXT_PUBLIC_COMPANY_ADDRESS
+  // fails closed here instead of relying on the dashboard banner (quality
+  // audit 2026-12-01-local-site-studio.json, defect 2). Transactional sends
+  // (receipts, billing, sold-pack delivery) still go out; mock mode above
+  // still works for local demos.
+  if (!skipSuppression && !isCompanyAddressConfigured(process.env.NEXT_PUBLIC_COMPANY_ADDRESS)) {
+    console.error(
+      "[Email Refused] NEXT_PUBLIC_COMPANY_ADDRESS is unset; live commercial email needs a real postal address (CAN-SPAM).",
+    );
+    return {
+      success: false as const,
+      reason: "postal_address_unset",
+      error:
+        "NEXT_PUBLIC_COMPANY_ADDRESS is unset: set the registered postal address before sending live commercial email (CAN-SPAM).",
+    };
   }
 
   // 3. Make HTTP request to Resend
