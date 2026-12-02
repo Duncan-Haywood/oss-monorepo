@@ -25,11 +25,12 @@ test("calculatePrintEconomics splits net profit 30/70 after fulfillment, payment
     aiComputeCost: 1,
   });
 
-  assert.equal(economics.paymentFee, 3);
-  assert.equal(economics.netProfit, 66);
-  assert.equal(economics.artistShare, 19.8);
-  assert.equal(economics.platformShare, 46.2);
-  assert.equal(economics.marginPercent, 66);
+  // 3% + Stripe's $0.30 fixed fee: 3.30; 100 - 3.30 - 30 - 1 = 65.70.
+  assert.equal(economics.paymentFee, 3.3);
+  assert.equal(economics.netProfit, 65.7);
+  assert.equal(economics.artistShare, 19.71);
+  assert.equal(economics.platformShare, 45.99);
+  assert.equal(economics.marginPercent, 65.7);
 });
 
 test("calculateCatalogSummary aggregates sellable catalog health from shared artworks", () => {
@@ -69,15 +70,16 @@ test("calculateChannelScenario models CAC payback from lifetime platform gross",
     purchasesPerCustomer: 1.8,
   });
 
-  assert.equal(scenario.platformGrossPerOrder, 37.87);
-  assert.equal(scenario.artistPayoutPerOrder, 16.23);
-  assert.equal(scenario.lifetimePlatformGross, 68.17);
-  assert.equal(scenario.profitAfterCAC, 34.17);
+  // Card fee 85 x 2.9% + 0.30 = 2.77; net 85 - 2.77 - 28 - 0.35 = 53.88.
+  assert.equal(scenario.platformGrossPerOrder, 37.72);
+  assert.equal(scenario.artistPayoutPerOrder, 16.16);
+  assert.equal(scenario.lifetimePlatformGross, 67.9);
+  assert.equal(scenario.profitAfterCAC, 33.9);
   assert.equal(scenario.paybackOrders, 1);
   assert.equal(scenario.ltvToCacRatio, 2);
   assert.equal(scenario.monthlyMarketingSpend, 9444.44);
-  assert.equal(scenario.monthlyContributionAfterCAC, 9490.56);
-  assert.equal(scenario.monthlyArtistPayout, 8115);
+  assert.equal(scenario.monthlyContributionAfterCAC, 9415.56);
+  assert.equal(scenario.monthlyArtistPayout, 8080);
 });
 
 test("calculateChannelScenario flags channels that need repeat purchases to break even", () => {
@@ -89,12 +91,12 @@ test("calculateChannelScenario flags channels that need repeat purchases to brea
     purchasesPerCustomer: 1.2,
   });
 
-  assert.equal(scenario.platformGrossPerOrder, 31.29);
-  assert.equal(scenario.lifetimePlatformGross, 37.55);
-  assert.equal(scenario.profitAfterCAC, -52.45);
+  assert.equal(scenario.platformGrossPerOrder, 31.12);
+  assert.equal(scenario.lifetimePlatformGross, 37.34);
+  assert.equal(scenario.profitAfterCAC, -52.66);
   assert.equal(scenario.paybackOrders, 3);
-  assert.equal(scenario.ltvToCacRatio, 0.42);
-  assert.equal(scenario.monthlyContributionAfterCAC, -13113);
+  assert.equal(scenario.ltvToCacRatio, 0.41);
+  assert.equal(scenario.monthlyContributionAfterCAC, -13164);
 });
 
 test("calculateCreativeReadiness rewards proofed listings with SEO copy and room mockups", () => {
@@ -138,7 +140,7 @@ test("generateAdCreativeConcepts creates distinct demand concepts from catalog t
     concepts.map((concept) => concept.format),
     ["Room mockup carousel", "Artist payout proof", "Search-intent static"],
   );
-  assert.match(concepts[1].message, /\$21\.10 artist payout/);
+  assert.match(concepts[1].message, /\$21\.05 artist payout/);
   assert.match(concepts[2].message, /urban geometry monochrome wall art/);
 });
 
@@ -160,8 +162,8 @@ test("calculateRoomPreviewExperiment converts preview lift into lower effective 
   assert.equal(experiment.incrementalOrders, 30);
   assert.equal(experiment.blendedConversionRate, 2.3);
   assert.equal(experiment.adjustedCAC, 59.13);
-  assert.equal(experiment.channelScenario.profitAfterCAC, 1.46);
-  assert.equal(experiment.monthlyIncrementalArtistPayout, 486.9);
+  assert.equal(experiment.channelScenario.profitAfterCAC, 1.22);
+  assert.equal(experiment.monthlyIncrementalArtistPayout, 484.8);
 });
 
 test("calculateRoomPreviewExperiment blocks uplift when mockups are missing", () => {
@@ -278,12 +280,12 @@ test("compareArtistPayoutModels shows Print Atelier payout advantage against POD
   const society6 = comparison.models.find((model) => model.id === "society6-wall-art");
   const redbubbleStandard = comparison.models.find((model) => model.id === "redbubble-standard");
 
-  assert.equal(comparison.printAtelier.artistPayoutPerOrder, 19.8);
-  assert.equal(comparison.printAtelier.monthlyArtistPayout, 495);
+  assert.equal(comparison.printAtelier.artistPayoutPerOrder, 19.71);
+  assert.equal(comparison.printAtelier.monthlyArtistPayout, 492.75);
   assert.equal(society6?.artistPayoutPerOrder, 10);
   assert.equal(redbubbleStandard?.artistPayoutPerOrder, 10);
   assert.equal(comparison.bestPodAlternative?.id, "redbubble-premium");
-  assert.equal(comparison.podAdvantagePerOrder, 3.8);
+  assert.equal(comparison.podAdvantagePerOrder, 3.71);
   assert.equal(comparison.recommendation, "Lead with transparent payout proof");
 });
 
@@ -295,9 +297,9 @@ test("compareArtistPayoutModels flags weak Print Atelier economics before artist
     aiComputeCost: 1.35,
   });
 
-  assert.equal(comparison.printAtelier.artistPayoutPerOrder, 3.6);
+  assert.equal(comparison.printAtelier.artistPayoutPerOrder, 3.52);
   assert.equal(comparison.bestPodAlternative?.id, "redbubble-premium");
-  assert.equal(comparison.podAdvantagePerOrder, -5.2);
+  assert.equal(comparison.podAdvantagePerOrder, -5.28);
   assert.deepEqual(comparison.blockers, ["Raise price or reduce POD cost before promising payout advantage"]);
   assert.equal(comparison.recommendation, "Fix economics before outreach");
 });
@@ -312,11 +314,11 @@ test("buildPayoutExceptionQueue prioritizes listings where POD cost breaks the p
   assert.equal(queue.length, 1);
   assert.equal(queue[0].artwork.slug, "abstract-no-4");
   assert.equal(queue[0].severity, "critical");
-  assert.equal(queue[0].currentArtistPayoutPerOrder, 3.9);
-  assert.equal(queue[0].podAdvantagePerOrder, -4.9);
+  assert.equal(queue[0].currentArtistPayoutPerOrder, 3.82);
+  assert.equal(queue[0].podAdvantagePerOrder, -4.98);
   assert.equal(queue[0].suggestedRetailPrice, 93);
   assert.deepEqual(queue[0].blockers, [
-    "Trails Redbubble Premium by $4.90/order",
+    "Trails Redbubble Premium by $4.98/order",
     "Artist payout below $8.00/order floor",
     "Proof is not approved",
     "Room mockups missing",
@@ -335,8 +337,8 @@ test("buildPayoutExceptionQueue creates review items when payout advantage is po
 
   assert.ok(springBloom);
   assert.equal(springBloom.severity, "review");
-  assert.equal(springBloom.podAdvantagePerOrder, 3.01);
-  assert.equal(springBloom.suggestedRetailPrice, 73);
+  assert.equal(springBloom.podAdvantagePerOrder, 2.94);
+  assert.equal(springBloom.suggestedRetailPrice, 74);
   assert.match(
     springBloom.holdMessage,
     /Hold Spring Bloom until payout advantage reaches \$4\.00\/order target/,
@@ -358,8 +360,8 @@ test("buildListingReleaseDecisions marks safe listings as ready with artist-faci
   assert.equal(midnightCoast.releaseStatus, "release-ready");
   assert.equal(midnightCoast.owner, "Growth");
   assert.equal(midnightCoast.canUsePayoutPromise, true);
-  assert.match(midnightCoast.artistFacingCopy, /\$16\.23\/print/);
-  assert.match(midnightCoast.artistFacingCopy, /beats Redbubble Premium by \$2\.63\/print/);
+  assert.match(midnightCoast.artistFacingCopy, /\$16\.16\/print/);
+  assert.match(midnightCoast.artistFacingCopy, /beats Redbubble Premium by \$2\.56\/print/);
 });
 
 test("buildListingReleaseDecisions keeps unsafe listings on hold without leaking payout-promise copy", () => {
@@ -393,7 +395,7 @@ test("buildListingReleaseDecisions separates finance override review from operat
   assert.equal(springBloom.releaseStatus, "override-review");
   assert.equal(springBloom.owner, "Finance");
   assert.equal(springBloom.canUsePayoutPromise, false);
-  assert.equal(springBloom.suggestedRetailPrice, 73);
+  assert.equal(springBloom.suggestedRetailPrice, 74);
   assert.deepEqual(springBloom.overrideReasons, [
     "Finance may approve lower POD advantage for strategic artist or cohort test",
   ]);
@@ -440,10 +442,11 @@ test("buildListingConsentGate blocks release channels until license, ads, AI roo
 // Quality re-audit 2026-12-01: a loss-making order gave the artist -$0.28.
 test("calculatePrintEconomics never gives the artist a negative share", () => {
   const loss = calculatePrintEconomics({ retailPrice: 20, fulfillmentCost: 20 });
-  assert.equal(loss.netProfit, -0.95);
+  // Card fee 20 x 2.9% + 0.30 = 0.88; 20 - 0.88 - 20 - 0.35 = -1.23.
+  assert.equal(loss.netProfit, -1.23);
   assert.equal(loss.artistShare, 0);
-  assert.equal(loss.platformShare, -0.95);
+  assert.equal(loss.platformShare, -1.23);
   const profit = calculatePrintEconomics({ retailPrice: 45, fulfillmentCost: 18 });
-  assert.equal(profit.artistShare, 7.59);
-  assert.equal(profit.platformShare, 17.71);
+  assert.equal(profit.artistShare, 7.51);
+  assert.equal(profit.platformShare, 17.53);
 });

@@ -277,7 +277,7 @@ export const ENTRY_OVERRIDES = {
   'ai-engineering-academy': 'tools',
   // Custom-order storefront; apparel/ and jewelry/ beside it hold maker
   // specs and CAD, which are not published.
-  'petal-and-wing': 'store',
+  'for-leya': 'store',
 };
 
 // Pages a venture writes from its own engine at build time: generated-pages.mjs.
@@ -4234,7 +4234,7 @@ const CATEGORY_RULES = [
     accent: '#7a3b5e',
     card: 'Clothes and jewelry made for one person, configured in the browser and priced in the open at cost plus a stated markup.',
     blurb: 'Clothes and jewelry made for one person: pick a piece, tailor it, measure from your phone and see an itemised estimate, priced in the open at cost plus a stated markup.',
-    test: (slug) => ['petal-and-wing'].includes(slug),
+    test: (slug) => ['for-leya'].includes(slug),
   },
 ];
 
