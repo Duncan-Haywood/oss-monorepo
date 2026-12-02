@@ -28,13 +28,17 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "ventures/jobshop-quote/biome.json",
       "issue": "biome organizeImports requires imports sorted; adding a new import above an existing one fails `biome check` until `--write` runs. The site README doesn't mention running biome before pushing."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "PR #21211 made the adversarial-gate verdict job a sparse checkout (.github, platform/ci), but the job installs platform/security/locks/pyyaml.txt, so every PR fails it. The job runs on pull_request_target (main's copy), so the one-line fix (PR #21267) fails the same gate: a deadlock that needs an admin bypass merge."
     }
   ],
   "deviations": [
@@ -50,7 +54,7 @@
     "ventures/jobshop-quote/apps/jobshop-quote/ROADMAP.md (Done entry)"
   ],
   "goal": null,
-  "notes": "Security queue: 13 alerts, all claimed (exit 3). IDEAS empty. Routed ventures/1 by draw. roadmap_claim --bets pointed at bet #2 (fewest front-door PRs). Claimed fulcrum-alternative; e2-shop-system-alternative was already claimed by another run. Fulcrum facts are from fulcrumpro.com (faq, quoting, integrations, implementation and archie pages), fetched 2026-12-01. Local checks: typecheck clean, vitest unit 304/304, biome clean.",
+  "notes": "Security queue: 13 alerts, all claimed (exit 3). IDEAS empty. Routed ventures/1 by draw. roadmap_claim --bets pointed at bet #2 (fewest front-door PRs). Claimed fulcrum-alternative; e2-shop-system-alternative was already claimed by another run. Fulcrum facts are from fulcrumpro.com (faq, quoting, integrations, implementation and archie pages), fetched 2026-12-01. Local checks: typecheck clean, vitest unit 304/304, biome clean. Merged main three times because every run prepends to the ROADMAP Done list and the catalogue footer (another run's E2 page landed in the same spots). All checks green except adversarial-gate, which is red repo-wide from the #21211 regression; auto-merge is enabled on #21207.",
   "corrections": [],
   "redteam": null,
   "usage": {
