@@ -27,11 +27,11 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": 1,
   "review_findings": null,
   "tests_added": 12,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     {
       "what": "pnpm deps were not installed in the container, so the first vitest run tried npx vitest@latest and failed",
@@ -44,6 +44,10 @@
     {
       "what": "changed-ventures went red: my engine.d.mts shadowed engine.mjs for the @ts-check vendor modules (40 TS2305 errors). The payapps tsc that I ran locally does not check those files",
       "fix": "removed the .d.mts, typed the two functions at the import; node platform/pages/typecheck.mjs payapps residential-takeoff gives 0 diagnostics"
+    },
+    {
+      "what": "adversarial-gate red with 'No such file: platform/security/locks/pyyaml.txt', from main's workflow, not this diff",
+      "fix": "none possible from a session: fix PR #21267 needs an owner merge"
     }
   ],
   "integrity_issues": [],
@@ -74,7 +78,7 @@
     "ventures/payapps/apps/payapps/ROADMAP.md (Done entry)"
   ],
   "goal": "bet #1 contractor suite: estimating module depth (change orders from plan edits)",
-  "notes": "Security queue had nothing to claim (21 claimed). The ideas inbox was empty. Route: ventures/1. The reland of #21202 was already claimed, so I took the suite step 3 still-to-do as slug takeoff-plan-edit. Full payapps unit suite: 2,379 passed.",
+  "notes": "Security queue had nothing to claim (21 claimed). The ideas inbox was empty. Route: ventures/1. The reland of #21202 was already claimed, so I took the suite step 3 still-to-do as slug takeoff-plan-edit. Full payapps unit suite: 2,379 passed. Not merged: the required adversarial-gate is red on every PR since #21211. Main's priv-security-gate.yml finalize job sparse-checks-out .github and platform/ci, then installs platform/security/locks/pyyaml.txt. The one-line fix, PR #21267, is blocked by the same check and touches a CODEOWNERS file, so it needs the owner. All other checks on #21270 are green or pending at the last look.",
   "corrections": [],
   "redteam": null,
   "usage": {
