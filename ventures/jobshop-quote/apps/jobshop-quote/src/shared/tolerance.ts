@@ -9,6 +9,8 @@
 // Read forms:
 //   bilateral   ±.005, +/- 0.005, +- .01", ± 0,02 mm, ±5 µm            zone = 2 × value
 //   unequal     +.002/-.000, +0.1/-0.05 mm, -0.000 +0.002              zone = upper + lower
+//               +0.021/+0.000, -0.02/-0.05 mm (one side of nominal)    zone = the difference
+//               +0.05/0, 0/-0.05 (a bare zero limit)                   zone = the other limit
 //   general     ISO 2768-f / -m / -c / -v (with or without the K/H/L geometry class): the class's
 //               linear value (ISO 2768-1, table 1) at the size written with it (Ø40 ISO 2768-m,
 //               "120 mm per ISO 2768-f", "ISO 2768-m at 40"); with no size written, at the sizes the
@@ -341,14 +343,37 @@ export function readTolerances(
   );
   for (const m of src.matchAll(unequal)) {
     const [whole, s1, n1, u1, s2, n2, u2] = m;
-    if (s1 === s2) continue;
     const at = m.index ?? 0;
     // "+/-" or "+-" followed by a number is bilateral, not "+<nothing>/-n".
     if (!n1 || !n2) continue;
+    // Both limits on one side of the nominal (+0.021/+0.000, -0.02/-0.05) only when the first sign
+    // stands on its own, so a date or part number ("2024-12-02", "PN 4-12-02") is not read as one.
+    if (s1 === s2 && at > 0 && /[\p{L}\p{N}.,_]/u.test(src[at - 1] ?? "")) continue;
     const unitA = unitOf(u1 ?? u2, fallback);
     const unitB = unitOf(u2 ?? u1, fallback);
     if (unitA === "angle" || unitB === "angle") continue;
-    const zone = toInches(toNumber(n1), unitA) + toInches(toNumber(n2), unitB);
+    const a = toInches(toNumber(n1), unitA);
+    const b = toInches(toNumber(n2), unitB);
+    const zone = s1 === s2 ? Math.abs(a - b) : a + b;
+    if (!(zone > 0)) continue;
+    taken.push([at, at + whole.length]);
+    found.push({ at, read: read(whole, "unequal", zone, false) });
+  }
+
+  // One limit written as a bare zero (+0.05/0, 0/-0.05, common on metric drawings): the zone is the
+  // other limit. Only with the slash, and a zero no digit is glued to ("10/-0.05" is not one).
+  const zeroLimit = new RegExp(
+    String.raw`([+-])\s*${NUM}${UNIT}\s*/\s*(?<![\d.,])(?:0(?:[.,]0+)?|[.,]0+)(?![\d.,])|(?<![\w.,+\-±/])(?:0(?:[.,]0+)?|[.,]0+)\s*/\s*([+-])\s*${NUM}${UNIT}`,
+    "giu",
+  );
+  for (const m of src.matchAll(zeroLimit)) {
+    const [whole, , nA, uA, , nB, uB] = m;
+    const at = m.index ?? 0;
+    const n = nA ?? nB;
+    if (!n || !free(at, at + whole.length)) continue;
+    const unit = unitOf(uA ?? uB, fallback);
+    if (unit === "angle") continue;
+    const zone = toInches(toNumber(n), unit);
     if (!(zone > 0)) continue;
     taken.push([at, at + whole.length]);
     found.push({ at, read: read(whole, "unequal", zone, false) });

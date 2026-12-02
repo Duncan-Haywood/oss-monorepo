@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { draftCharacteristics, drawingUnit, FORM3_COLUMNS, form3Csv } from "./fai-characteristics";
+import { draftCharacteristics, drawingUnit, FORM3_COLUMNS, form3Csv, readLine } from "./fai-characteristics";
 
 // An invented bracket drawing's text layer, the way a CAD export's PDF reads: title block, notes,
 // and dimension text in no particular order.
@@ -60,6 +60,17 @@ describe("draftCharacteristics", () => {
     });
     expect(byReq("1.0005")[0]).toMatchObject({ lower: 1, upper: 1.0005 });
     expect(byReq("45°")[0]).toMatchObject({ lower: 44, upper: 46, unit: "°" });
+  });
+
+  it("reads deviations on one side of nominal and a bare zero deviation (redteam 2026-12-02)", () => {
+    const one = (line: string) => readLine(line, "mm");
+    // An H7 bore written as deviations was left out of the draft entirely.
+    expect(one("Ø20 +0.021/+0.000")).toMatchObject([{ lower: 20, upper: 20.021 }]);
+    expect(one("12 -0.02/-0.05")).toMatchObject([{ lower: 11.95, upper: 11.98 }]);
+    expect(one("Ø20 +0.05/0")).toMatchObject([{ lower: 20, upper: 20.05 }]);
+    expect(one("Ø20 0/-0.05")).toMatchObject([{ lower: 19.95, upper: 20 }]);
+    // A date is still not a dimension.
+    expect(one("DATE 2024-12-02")).toEqual([]);
   });
 
   it("reads geometric tolerances from 0 to the tolerance, threads and finishes", () => {
