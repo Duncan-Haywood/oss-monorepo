@@ -1,6 +1,6 @@
 # Turn any marketplace or payment export into a Xero or QuickBooks journal
 
-> Free sales export to journal converter for Airbnb, Amazon, eBay, Etsy, Gumroad, DistroKid, YouTube AdSense, Amazon KDP, PayPal, Shopify, Square and Stripe: drop the CSV, the page detects the platform, proves the rows add up to the payout, and downloads month-split journals for Xero or QuickBooks.
+> Free sales export to journal converter for Airbnb, Amazon, eBay, Etsy, Gumroad, DistroKid, YouTube AdSense, Amazon KDP, PayPal, Shopify, Square and Stripe: drop the CSV, the page detects the platform, proves the rows add up to the payout, and downloads month-split journals for Xero or QuickBooks. For Shopify, add the orders export and sales tax goes to a liability account and shipping to shipping income, out of sales.
 
 Free to use and source visible (all rights reserved). Results are estimates from the numbers typed in, not legal, tax, financial or professional advice.
 
