@@ -61,6 +61,16 @@ import {
 import { DOCX_MIME, markdownToDocx } from "@shared/docx";
 import { MEMBER_ROLES, OBJECTIVE_RESULTS, POAM_STATUSES, SCOPE_DISCLAIMER } from "@shared/enums";
 import {
+  FAI_APPROVALS,
+  FAI_KINDS,
+  FAI_MAX_CHARACTERISTICS,
+  FAI_REASONS,
+  FAI_REF_MAX,
+  FAI_RESULTS,
+  FAI_SHORT_MAX,
+  FAI_TEXT_MAX,
+} from "@shared/first-articles";
+import {
   defaultExternalAuthorities,
   EMPTY_PLAN,
   IR_PHASE_KEYS,
@@ -284,6 +294,7 @@ import {
   unlinkControlEvidence,
   uploadEvidence,
 } from "../../services/evidence";
+import { createFai, deleteFai, faiCsvFor, faiList, updateFai } from "../../services/first-articles";
 import { gettingStartedFor } from "../../services/getting-started";
 import {
   gettingStartedEmailSettings,
@@ -1332,6 +1343,64 @@ routes.patch(
 routes.delete("/suspect-parts/:id", requireRole("admin"), async (c) => {
   const t = c.var.tenant;
   await deleteSuspect(c.var.ctx, t.orgId, t.userId, c.req.param("id"));
+  return c.json({ ok: true });
+});
+
+// ---- First article inspection log (AS9100D 8.5.1.3) ----
+// Every member reads on every plan; editors record on the Level 2 + Quality plan
+// (services/first-articles); only admins delete, since a deleted row is a record gone.
+const faiCount = z.number().int().min(0).max(FAI_MAX_CHARACTERISTICS);
+const faiBody = z.object({
+  ref: text(FAI_REF_MAX).optional(),
+  partNumber: z.string().min(1).max(FAI_SHORT_MAX),
+  partName: text(FAI_SHORT_MAX).optional(),
+  revision: z.string().min(1).max(FAI_REF_MAX),
+  serial: text(FAI_SHORT_MAX).optional(),
+  customer: text(FAI_SHORT_MAX).optional(),
+  jobRef: text(FAI_REF_MAX).optional(),
+  kind: z.enum(FAI_KINDS).optional(),
+  reason: z.enum(FAI_REASONS).optional(),
+  basedOn: text(FAI_REF_MAX).optional(),
+  startedOn: date,
+  completedOn: isoDay,
+  characteristics: faiCount.nullable().optional(),
+  rejectedCount: faiCount.optional(),
+  result: z.enum(FAI_RESULTS).optional(),
+  ncrRef: text(FAI_REF_MAX).optional(),
+  approval: z.enum(FAI_APPROVALS).optional(),
+  approvedOn: isoDay,
+  inspector: text(FAI_SHORT_MAX).optional(),
+  notes: text(FAI_TEXT_MAX).optional(),
+});
+routes.get("/first-articles", async (c) => c.json(await faiList(c.var.ctx, c.var.tenant.orgId)));
+routes.get("/first-articles/export.csv", async (c) => {
+  const csv = await faiCsvFor(c.var.ctx, c.var.tenant.orgId);
+  return new Response(csv, {
+    headers: {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": 'attachment; filename="first-article-log.csv"',
+      "Cache-Control": "private, no-store",
+    },
+  });
+});
+routes.post("/first-articles", requireRole("editor"), validate("json", faiBody), async (c) => {
+  const t = c.var.tenant;
+  return c.json(await createFai(c.var.ctx, t.orgId, t.userId, c.req.valid("json")), 201);
+});
+routes.patch(
+  "/first-articles/:id",
+  requireRole("editor"),
+  validate("json", faiBody.partial()),
+  async (c) => {
+    const t = c.var.tenant;
+    return c.json(
+      await updateFai(c.var.ctx, t.orgId, t.userId, c.req.param("id"), c.req.valid("json")),
+    );
+  },
+);
+routes.delete("/first-articles/:id", requireRole("admin"), async (c) => {
+  const t = c.var.tenant;
+  await deleteFai(c.var.ctx, t.orgId, t.userId, c.req.param("id"));
   return c.json({ ok: true });
 });
 

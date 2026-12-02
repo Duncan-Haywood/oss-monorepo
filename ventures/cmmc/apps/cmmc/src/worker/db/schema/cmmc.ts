@@ -19,6 +19,7 @@ import type {
 } from "@shared/controls";
 import type { DocEventKind, DocKind, DocOrigin, DocStatus } from "@shared/document-control";
 import type { ObjectiveResult, PoamStatus } from "@shared/enums";
+import type { FaiApproval, FaiKind, FaiReason, FaiResult } from "@shared/first-articles";
 import type { IrAction, IrContact, IrPhase, IrTestKind } from "@shared/incident-response";
 import type { Affects, ClauseAnswer, IncidentRole, TimelineEntry, Tri } from "@shared/incidents";
 import type { AuditStatus, CaSource, FindingKind } from "@shared/internal-audits";
@@ -1032,5 +1033,45 @@ export const nonconformingReport = sqliteTable(
   (t) => [
     uniqueIndex("nonconforming_report_org_ref_uq").on(t.orgId, t.ref),
     index("nonconforming_report_org_found_idx").on(t.orgId, t.foundOn),
+  ],
+);
+
+/**
+ * The first article inspection log (AS9100D 8.5.1.3; @shared/first-articles): one first article the
+ * shop ran, by part number and drawing revision, why it was run, full or partial, the result and the
+ * customer's answer. The report itself stays where the shop makes it (migration 0037).
+ */
+export const firstArticle = sqliteTable(
+  "first_article",
+  {
+    id: text("id").primaryKey(),
+    orgId: orgRef(),
+    ref: text("ref").notNull(),
+    partNumber: text("part_number").notNull(),
+    partName: text("part_name").notNull().default(""),
+    revision: text("revision").notNull(),
+    serial: text("serial").notNull().default(""),
+    customer: text("customer").notNull().default(""),
+    jobRef: text("job_ref").notNull().default(""),
+    kind: text("kind").$type<FaiKind>().notNull().default("full"),
+    reason: text("reason").$type<FaiReason>().notNull().default("new_part"),
+    basedOn: text("based_on").notNull().default(""),
+    startedOn: text("started_on").notNull(),
+    completedOn: text("completed_on"),
+    characteristics: integer("characteristics"),
+    rejectedCount: integer("rejected_count").notNull().default(0),
+    result: text("result").$type<FaiResult>().notNull().default("open"),
+    ncrRef: text("ncr_ref").notNull().default(""),
+    approval: text("approval").$type<FaiApproval>().notNull().default("not_required"),
+    approvedOn: text("approved_on"),
+    inspector: text("inspector").notNull().default(""),
+    notes: text("notes").notNull().default(""),
+    createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index("first_article_org_part_idx").on(t.orgId, t.partNumber, t.revision),
+    uniqueIndex("first_article_org_ref_idx").on(t.orgId, t.ref),
   ],
 );
