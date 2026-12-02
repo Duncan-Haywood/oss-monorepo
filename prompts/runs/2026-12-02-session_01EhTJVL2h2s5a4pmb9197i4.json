@@ -28,12 +28,19 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "pytest not installed in the container; ran test_scan with unittest from platform/security instead (35 tests OK)."
+    "pytest not installed in the container; ran test_scan with unittest from platform/security instead (35 tests OK).",
+    "PR #21383 cannot merge: required adversarial-gate fails on main's own copy (sparse checkout omits platform/security/locks/pyyaml.txt); fix PRs #21267/#21288/#21293/#21303 blocked on CODEOWNERS owner approval since ~03:26 UTC.",
+    "Site deploy (priv-portfolio-pages deploy-cloudflare) fails on main since ~02:48 UTC with Cloudflare Authentication error 10000; token needs owner rotation. Owner notified."
   ],
   "integrity_issues": [],
-  "doc_friction": [],
+  "doc_friction": [
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "No path for when a required check is broken in main's own copy and the fix touches a CODEOWNERS file: four sessions each opened a fix PR (#21267, #21288, #21293, #21303) instead of one escalation to the owner."
+    }
+  ],
   "deviations": [
     {
       "file": "prompt.md",
