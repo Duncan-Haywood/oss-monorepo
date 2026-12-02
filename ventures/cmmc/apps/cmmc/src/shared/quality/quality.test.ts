@@ -126,6 +126,16 @@ describe("qualityReadiness", () => {
     expect(qualityReadiness(states).percentInPlace).toBe(98);
   });
 
+  it("floors the exact share, not a floating-point one just under it", () => {
+    // 4 in place and 21 partial of 25 is (4 + 10.5) / 25 = 58% exactly; (14.5 / 25) * 100 is
+    // 57.99999999999999 in floating point, which floored to 57.
+    const clauses = ISO9001_CLAUSES.slice(0, 25);
+    const states = new Map<string, ClauseState>(
+      clauses.map((c, i) => [c.id, st(i < 4 ? "in_place" : "partial", 1)]),
+    );
+    expect(qualityReadiness(states, clauses).percentInPlace).toBe(58);
+  });
+
   it("lists open items nobody owns, and leaves owned and closed ones out", () => {
     const clauses = ISO9001_CLAUSES.filter((c) =>
       ["7.2", "7.5.3", "8.4.1", "9.2", "10.2"].includes(c.number),

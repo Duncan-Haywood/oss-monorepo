@@ -1,0 +1,407 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01XpHqycqaWDMDtdMZLa4m6Z",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "follow the instructions in ./prompt.md",
+  "input_sha256": "a95acf6830a32a2c29069de8f58ac9e91b9d15222370af23d20d85212df760f1",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T23:39:01Z",
+  "ended": "2026-12-01T23:41:11Z",
+  "wall_minutes": 7.15,
+  "tokens_in": 4682240,
+  "tokens_out": 23237,
+  "cost_usd": 2.0785,
+  "tool_calls": 56,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21217",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "targets --fresh under ventures/payapps lists 100+ files; picking one meant cross-checking claim branches by hand (sub-certificates was already done today). A --fresh that also skipped files named by open claim/redteam/* slugs would save the lookup."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No new blog post: a float-rounding fix across display percents has no customer-facing story worth a post, and posts are being consolidated.",
+      "did": "Wrote it up in the commit, PR body and this record's notes.",
+      "result": "none needed"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Targets: PayApps (bet #1) shared/schedule.ts (10 mutants, 8 caught) and shared/ma-notice-of-contract.ts (6/6). Hunt on schedule.ts found the floored-percent float bug; grep found the same shape in closeout and punch-list (PayApps) and CMMC ISO 9001 readiness. Guard added: platform/ci/check_floor_percent.py (+ test_check_floor_percent.py), picked up by unwired_checks.py on every PR; on its first run it found 3 more copies (petal-and-wing, xer-schedule-check, dog-wash calculator), all fixed so it starts green. Verification: payapps vitest unit schedule/closeout/punch-list 75/75; cmmc vitest unit src/shared/quality 44/44 (new test failed 57 vs 58 before fix); run_venture_tests petal-and-wing, xer-schedule-check, dog-wash ok; unwired tree checks 92/92.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/schedule.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/schedule.test.ts src/shared/calendar-rollover.test.ts src/shared/daily-reports.test.ts src/shared/federal-holidays.test.ts src/shared/schedule-holidays.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 119056533,
+        "commit": "71e304d9e",
+        "sites": 159,
+        "baseline_seconds": 0.9,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/schedule.ts",
+            "line": 122,
+            "col": 55,
+            "operator": "const-plus-one",
+            "before": "if (Number.isNaN(start) || Number.isNaN(end)) return 0;",
+            "after": "if (Number.isNaN(start) || Number.isNaN(end)) return 1;",
+            "line_text": "  if (Number.isNaN(start) || Number.isNaN(end)) return 0;",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "workdaysBetween on an unparseable date returned 0 by this guard (and would throw RangeError from toISOString without it); no test passed one. Added two cases to schedule.test.ts \"knows weekends\"."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/schedule.ts",
+            "line": 138,
+            "col": 41,
+            "operator": "ge-to-gt",
+            "before": "for (const h of holidays.keys()) if (h >= from && h <= to && isWorkday(h)) count--;",
+            "after": "for (const h of holidays.keys()) if (h > from && h <= to && isWorkday(h)) count--;",
+            "line_text": "  for (const h of holidays.keys()) if (h >= from && h <= to && isWorkday(h)) count--;",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/schedule.ts",
+            "line": 184,
+            "col": 18,
+            "operator": "const-plus-one",
+            "before": "if (a.lagDays < 0 || a.lagDays > MAX_LAG_WORKDAYS) {",
+            "after": "if (a.lagDays < 1 || a.lagDays > MAX_LAG_WORKDAYS) {",
+            "line_text": "  if (a.lagDays < 0 || a.lagDays > MAX_LAG_WORKDAYS) {",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/schedule.ts",
+            "line": 219,
+            "col": 28,
+            "operator": "lt-to-le",
+            "before": "if (earliest && a.startOn < earliest) {",
+            "after": "if (earliest && a.startOn <= earliest) {",
+            "line_text": "  if (earliest && a.startOn < earliest) {",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/schedule.ts",
+            "line": 309,
+            "col": 23,
+            "operator": "le-to-lt",
+            "before": "for (let d = from; d <= to; d = addDays(d, 1)) {",
+            "after": "for (let d = from; d < to; d = addDays(d, 1)) {",
+            "line_text": "  for (let d = from; d <= to; d = addDays(d, 1)) {",
+            "caught": false,
+            "seconds": 0.7,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "lookaheadWindow: to = mondayOf(today) + 7w - 1 is always the Sunday closing the window, and a Sunday is pushed to neither days nor holidays, so dropping the last pass changes nothing. Both callers pass today from ctx.now().toISOString(), never an unparseable date (the one input where the loop body would run once on the raw string)."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/schedule.ts",
+            "line": 321,
+            "col": 24,
+            "operator": "ge-to-gt",
+            "before": "if (a.percentComplete >= 100) return false;",
+            "after": "if (a.percentComplete > 100) return false;",
+            "line_text": "  if (a.percentComplete >= 100) return false;",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/schedule.ts",
+            "line": 372,
+            "col": 20,
+            "operator": "or-to-and",
+            "before": "if (!s.finishOn || a.finishOn > s.finishOn) s.finishOn = a.finishOn;",
+            "after": "if (!s.finishOn && a.finishOn > s.finishOn) s.finishOn = a.finishOn;",
+            "line_text": "    if (!s.finishOn || a.finishOn > s.finishOn) s.finishOn = a.finishOn;",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/schedule.ts",
+            "line": 376,
+            "col": 46,
+            "operator": "const-plus-one",
+            "before": "doneWeight += (w * Math.min(100, Math.max(0, a.percentComplete))) / 100;",
+            "after": "doneWeight += (w * Math.min(100, Math.max(1, a.percentComplete))) / 100;",
+            "line_text": "    doneWeight += (w * Math.min(100, Math.max(0, a.percentComplete))) / 100;",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/schedule.ts",
+            "line": 481,
+            "col": 15,
+            "operator": "eq-flip",
+            "before": "if (g.crew === null) continue;",
+            "after": "if (g.crew !== null) continue;",
+            "line_text": "    if (g.crew === null) continue;",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/schedule.ts",
+            "line": 490,
+            "col": 30,
+            "operator": "eq-flip",
+            "before": ".sort(([ka], [kb]) => (ka === \"\" ? 1 : kb === \"\" ? -1 : ka.localeCompare(kb)))",
+            "after": ".sort(([ka], [kb]) => (ka !== \"\" ? 1 : kb === \"\" ? -1 : ka.localeCompare(kb)))",
+            "line_text": "    .sort(([ka], [kb]) => (ka === \"\" ? 1 : kb === \"\" ? -1 : ka.localeCompare(kb)))",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/ma-notice-of-contract.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/ma-notice-of-contract.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 218813208,
+        "commit": "71e304d9e",
+        "sites": 8,
+        "baseline_seconds": 0.5,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/ma-notice-of-contract.ts",
+            "line": 27,
+            "col": 21,
+            "operator": "or-to-and",
+            "before": "if (state !== \"MA\" || kind !== \"conditional-progress\" || noticeOfContract === null) return null;",
+            "after": "if (state !== \"MA\" && kind !== \"conditional-progress\" || noticeOfContract === null) return null;",
+            "line_text": "  if (state !== \"MA\" || kind !== \"conditional-progress\" || noticeOfContract === null) return null;",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/ma-notice-of-contract.ts",
+            "line": 27,
+            "col": 29,
+            "operator": "neq-flip",
+            "before": "if (state !== \"MA\" || kind !== \"conditional-progress\" || noticeOfContract === null) return null;",
+            "after": "if (state !== \"MA\" || kind === \"conditional-progress\" || noticeOfContract === null) return null;",
+            "line_text": "  if (state !== \"MA\" || kind !== \"conditional-progress\" || noticeOfContract === null) return null;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/ma-notice-of-contract.ts",
+            "line": 27,
+            "col": 56,
+            "operator": "or-to-and",
+            "before": "if (state !== \"MA\" || kind !== \"conditional-progress\" || noticeOfContract === null) return null;",
+            "after": "if (state !== \"MA\" || kind !== \"conditional-progress\" && noticeOfContract === null) return null;",
+            "line_text": "  if (state !== \"MA\" || kind !== \"conditional-progress\" || noticeOfContract === null) return null;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/ma-notice-of-contract.ts",
+            "line": 27,
+            "col": 76,
+            "operator": "eq-flip",
+            "before": "if (state !== \"MA\" || kind !== \"conditional-progress\" || noticeOfContract === null) return null;",
+            "after": "if (state !== \"MA\" || kind !== \"conditional-progress\" || noticeOfContract !== null) return null;",
+            "line_text": "  if (state !== \"MA\" || kind !== \"conditional-progress\" || noticeOfContract === null) return null;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/ma-notice-of-contract.ts",
+            "line": 51,
+            "col": 15,
+            "operator": "eq-flip",
+            "before": "return state === \"MA\" && kind === \"conditional-progress\";",
+            "after": "return state !== \"MA\" && kind === \"conditional-progress\";",
+            "line_text": "  return state === \"MA\" && kind === \"conditional-progress\";",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/ma-notice-of-contract.ts",
+            "line": 51,
+            "col": 32,
+            "operator": "eq-flip",
+            "before": "return state === \"MA\" && kind === \"conditional-progress\";",
+            "after": "return state === \"MA\" && kind !== \"conditional-progress\";",
+            "line_text": "  return state === \"MA\" && kind === \"conditional-progress\";",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/payapps/apps/payapps/src/shared/schedule.ts",
+        "issue": "summarizeSchedule floored (doneWeight/weight)*100 after dividing each activity's percent by 100: a one-activity schedule at 29% read 28% (0.29*100 = 28.999999999999996); 57% and 58% read one low too. Fixed by keeping percent-workdays in whole numbers.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21217"
+      },
+      {
+        "file": "ventures/payapps/apps/payapps/src/shared/closeout.ts",
+        "issue": "summarizeCloseout deliveredPct = Math.floor((delivered/counted)*100): 29 of 50 closeout items delivered read 57%. Fixed by multiplying first.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21217"
+      },
+      {
+        "file": "ventures/payapps/apps/payapps/src/shared/punch-list.ts",
+        "issue": "summarizePunchList acceptedPct = Math.floor((accepted/counted)*100): 57 of 100 punch items accepted read 56%. Fixed by multiplying first.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21217"
+      },
+      {
+        "file": "ventures/cmmc/apps/cmmc/src/shared/quality/readiness.ts",
+        "issue": "ISO 9001 readiness percentInPlace floored ((inPlace + partial/2)/applicable)*100: 4 in place and 21 partial of 25 applicable clauses (58% exactly) read 57%; 11 such cases at 47 clauses or fewer. Fixed with whole-number arithmetic.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21217"
+      },
+      {
+        "file": "ventures/petal-and-wing/store/lib/measurements.mjs, ventures/xer-schedule-check/msproject.mjs, ventures/self-serve-dog-wash-profit-calculator/calc.mjs",
+        "issue": "Same divide-then-floor pattern (measurement form pct, MS Project percent complete, washes per tub to 2 decimals); found by the new check_floor_percent.py. Fixed by multiplying first.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21217"
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "1bf86314-737a-589e-921a-0a20bf837a83",
+    "transcripts": 1,
+    "first": "2026-12-01T23:39:01Z",
+    "last": "2026-12-01T23:46:10Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 53,
+        "input": 104,
+        "output": 23237,
+        "thinking": 5483,
+        "cache_read": 4595346,
+        "cache_write_5m": 0,
+        "cache_write_1h": 86790,
+        "api_equivalent_usd": 2.0785,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 53,
+      "input": 104,
+      "output": 23237,
+      "thinking": 5483,
+      "cache_read": 4595346,
+      "cache_write_5m": 0,
+      "cache_write_1h": 86790,
+      "api_equivalent_usd": 2.0785,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.981,
+    "tool_calls": 56,
+    "tools": {
+      "Bash": 54,
+      "Write": 2
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.15,
+      "active_minutes": 7.15,
+      "model_minutes": 3.57,
+      "tool_minutes": 3.58,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "senior engineer: find a float-floor bug, sweep 7 copies, write tests and a lint",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 144.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
