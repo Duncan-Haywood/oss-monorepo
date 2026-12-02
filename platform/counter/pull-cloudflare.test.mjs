@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { clientClass, isPagePath, zoneDays, classifyDay, workerDays, rumDay, rumSource, mergeDays, summarise, window, ADAPTIVE_LIMIT, RUM_LIMIT } from './pull-cloudflare.mjs';
+import { clientClass, isPagePath, zoneDays, classifyDay, workerDays, rumDay, rumSource, mergeDays, summarise, window, ADAPTIVE_LIMIT, RUM_LIMIT, tokenCandidates, verifyToken, pickToken } from './pull-cloudflare.mjs';
 
 const CHROME = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0 Safari/537.36';
 const YANDEX = 'Mozilla/5.0 (compatible; YandexBot/3.0; +http://yandex.com/bots)';
@@ -131,4 +131,52 @@ test('a re-pull with fewer Web Analytics page views does not shrink the day', ()
   const old = { '2026-11-20': { rum: { page_views: 40, visits: 20, hosts: {} } } };
   assert.equal(mergeDays(old, { '2026-11-20': { rum: { page_views: 3, visits: 1, hosts: {} } } })['2026-11-20'].rum.page_views, 40);
   assert.equal(mergeDays(old, { '2026-11-20': { rum: { page_views: 41, visits: 21, hosts: {} } } })['2026-11-20'].rum.page_views, 41);
+});
+
+// A fake fetch: `live` lists the token values Cloudflare calls active, and on which endpoint.
+const fakeVerify = (live, { down = false } = {}) => async (url, opts) => {
+  if (down) throw new Error('offline');
+  const token = opts.headers.authorization.slice('Bearer '.length);
+  const where = url.includes('/accounts/') ? 'account' : 'user';
+  const ok = live[token] === where;
+  return { ok, status: ok ? 200 : 401, json: async () => (ok ? { result: { status: 'active' } } : { success: false }) };
+};
+
+test('token candidates: analytics first, deploy second, a shared value once, empties dropped', () => {
+  assert.deepEqual(tokenCandidates({ CLOUDFLARE_ANALYTICS_TOKEN: 'a', CLOUDFLARE_API_TOKEN: 'd' }).map((c) => c.name),
+    ['CLOUDFLARE_ANALYTICS_TOKEN', 'CLOUDFLARE_API_TOKEN']);
+  assert.deepEqual(tokenCandidates({ CLOUDFLARE_ANALYTICS_TOKEN: 'a', CLOUDFLARE_API_TOKEN: 'a' }).map((c) => c.name), ['CLOUDFLARE_ANALYTICS_TOKEN']);
+  assert.deepEqual(tokenCandidates({ CLOUDFLARE_ANALYTICS_TOKEN: '', CLOUDFLARE_API_TOKEN: 'd' }).map((c) => c.name), ['CLOUDFLARE_API_TOKEN']);
+});
+
+test('verifyToken asks the user endpoint, then the account one, and tells refused from unreachable', async () => {
+  assert.equal((await verifyToken('u', 'acc', { fetch: fakeVerify({ u: 'user' }) })).state, 'active');
+  assert.equal((await verifyToken('t', 'acc', { fetch: fakeVerify({ t: 'account' }) })).state, 'active');
+  const dead = await verifyToken('x', 'acc', { fetch: fakeVerify({}) });
+  assert.equal(dead.state, 'inactive');
+  assert.deepEqual(dead.answers, ['user 401', 'account 401']);
+  assert.equal((await verifyToken('x', 'acc', { fetch: fakeVerify({}, { down: true }) })).state, 'unknown');
+});
+
+test('an expired analytics token falls back to the deploy token, with a note naming it and no value', async () => {
+  const env = { CLOUDFLARE_ANALYTICS_TOKEN: 'old-secret', CLOUDFLARE_API_TOKEN: 'deploy-secret', CLOUDFLARE_ACCOUNT_ID: 'acc' };
+  const p = await pickToken(env, { fetch: fakeVerify({ 'deploy-secret': 'account' }) });
+  assert.equal(p.name, 'CLOUDFLARE_API_TOKEN');
+  assert.equal(p.value, 'deploy-secret');
+  assert.equal(p.notes.length, 1);
+  assert.match(p.notes[0], /CLOUDFLARE_ANALYTICS_TOKEN is not active \(user 401, account 401\)/);
+  assert.ok(!p.notes[0].includes('old-secret'));
+  // A live analytics token is used as before, with no note.
+  const q = await pickToken(env, { fetch: fakeVerify({ 'old-secret': 'user', 'deploy-secret': 'account' }) });
+  assert.deepEqual([q.name, q.notes], ['CLOUDFLARE_ANALYTICS_TOKEN', []]);
+});
+
+test('with no live token the first is still used, so the dataset errors say what failed; offline checks change nothing', async () => {
+  const env = { CLOUDFLARE_ANALYTICS_TOKEN: 'a', CLOUDFLARE_API_TOKEN: 'd' };
+  const none = await pickToken(env, { fetch: fakeVerify({}) });
+  assert.equal(none.name, 'CLOUDFLARE_ANALYTICS_TOKEN');
+  assert.equal(none.notes.length, 2);
+  const offline = await pickToken(env, { fetch: fakeVerify({}, { down: true }) });
+  assert.equal(offline.name, 'CLOUDFLARE_ANALYTICS_TOKEN');
+  assert.deepEqual((await pickToken({}, { fetch: fakeVerify({}) })).name, null);
 });

@@ -42,7 +42,9 @@
 //
 // The token needs Account Analytics: Read (workers and rum), Zone Analytics: Read and Zone: Read
 // (to find the zone by name; set CLOUDFLARE_ZONE_ID to skip that). The deploy
-// token may have none of them, so CLOUDFLARE_ANALYTICS_TOKEN is tried first.
+// token may have none of them, so CLOUDFLARE_ANALYTICS_TOKEN is tried first;
+// one Cloudflare's verify endpoints call expired or revoked is skipped for the
+// deploy token (`pickToken`), and `last_pull.token` names the one used.
 // A dataset the token cannot read is recorded under `last_pull.errors` and the
 // script exits 0, so the daily job stays green and the gap stays visible.
 
@@ -264,6 +266,69 @@ async function graphql(token, query, variables) {
   return body.data;
 }
 
+/**
+ * The tokens this run may use, in order: the analytics token, then the deploy token. Values never
+ * leave this function's caller; only the env names are written to the file.
+ */
+export function tokenCandidates(env) {
+  const seen = new Set();
+  const out = [];
+  for (const name of ['CLOUDFLARE_ANALYTICS_TOKEN', 'CLOUDFLARE_API_TOKEN']) {
+    const value = env[name];
+    if (!value || seen.has(value)) continue;
+    seen.add(value);
+    out.push({ name, value });
+  }
+  return out;
+}
+
+/**
+ * Asks Cloudflare whether a token is live. A user token answers at /user/tokens/verify, an
+ * account-owned one at /accounts/<id>/tokens/verify, so both are asked. Returns `active`,
+ * `inactive` (both endpoints answered and neither said active: expired, revoked or mistyped) or
+ * `unknown` (the check itself could not run, e.g. no network), with what each endpoint answered.
+ */
+export async function verifyToken(token, account, { fetch: f = fetch } = {}) {
+  const urls = [`${API}/user/tokens/verify`];
+  if (account) urls.push(`${API}/accounts/${encodeURIComponent(account)}/tokens/verify`);
+  const answers = [];
+  let reached = 0;
+  for (const url of urls) {
+    try {
+      const res = await f(url, { headers: { authorization: `Bearer ${token}` } });
+      reached += 1;
+      const body = await res.json().catch(() => ({}));
+      const status = body?.result?.status;
+      if (res.ok && status === 'active') return { state: 'active', answers: [...answers, `${url.includes('/accounts/') ? 'account' : 'user'} ${res.status} active`] };
+      answers.push(`${url.includes('/accounts/') ? 'account' : 'user'} ${res.status}${status ? ` ${status}` : ''}`);
+    } catch (e) {
+      answers.push(`${url.includes('/accounts/') ? 'account' : 'user'} unreachable`);
+    }
+  }
+  return { state: reached === urls.length ? 'inactive' : 'unknown', answers };
+}
+
+/**
+ * Picks the first token Cloudflare calls active. A token both verify endpoints refuse is skipped
+ * with a note, so an expired analytics token falls back to the deploy token instead of turning
+ * every dataset into a 401 (2026-12-02: the pull went from 14 days to 0 overnight, every dataset
+ * answering "Authentication error"). If no token is active, the first one whose check could not
+ * run is used, else the first one, so the errors below still say what failed.
+ */
+export async function pickToken(env, { fetch: f = fetch } = {}) {
+  const candidates = tokenCandidates(env);
+  const notes = [];
+  let unknown = null;
+  for (const c of candidates) {
+    const v = await verifyToken(c.value, env.CLOUDFLARE_ACCOUNT_ID, { fetch: f });
+    if (v.state === 'active') return { ...c, notes };
+    if (v.state === 'unknown') unknown ||= c;
+    notes.push(`token: ${c.name} is not active (${v.answers.join(', ')}); it needs replacing in the usage environment's secrets`);
+  }
+  const chosen = unknown || candidates[0] || null;
+  return chosen ? { ...chosen, notes } : { name: null, value: null, notes };
+}
+
 async function zoneId(token, name) {
   const res = await fetch(`${API}/zones?name=${encodeURIComponent(name)}`, { headers: { authorization: `Bearer ${token}` } });
   const body = await res.json().catch(() => ({}));
@@ -274,13 +339,15 @@ async function zoneId(token, name) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const env = process.env;
-  const token = env.CLOUDFLARE_ANALYTICS_TOKEN || env.CLOUDFLARE_API_TOKEN;
   const account = env.CLOUDFLARE_ACCOUNT_ID;
   const zoneName = env.CLOUDFLARE_ZONE_NAME || 'marisstella.app';
+  const picked = await pickToken(env);
+  const token = picked.value;
   if (!token) {
     console.log('No CLOUDFLARE_ANALYTICS_TOKEN or CLOUDFLARE_API_TOKEN; nothing to pull.');
     process.exit(0);
   }
+  console.log(`Using ${picked.name}.`);
   let doc = {};
   try {
     doc = JSON.parse(fs.readFileSync(OUT, 'utf8'));
@@ -289,7 +356,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const today = new Date().toISOString().slice(0, 10);
   const { since, until } = window(days, today, Number(env.CF_BACKFILL_DAYS) || 14);
   const pulled = {};
-  const errors = [];
+  const errors = [...picked.notes];
   const put = (day, name, value) => { (pulled[day] ||= {})[name] = value; };
 
   let zone = env.CLOUDFLARE_ZONE_ID || '';
@@ -345,7 +412,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     unit: UNIT,
     source: SOURCE,
     zone: zoneName,
-    last_pull: { on: today, window: [since, until], days_pulled: Object.keys(pulled).length, errors },
+    last_pull: { on: today, window: [since, until], days_pulled: Object.keys(pulled).length, token: picked.name, errors },
     days: merged,
   };
   fs.writeFileSync(OUT, JSON.stringify(out, null, 1) + '\n');
