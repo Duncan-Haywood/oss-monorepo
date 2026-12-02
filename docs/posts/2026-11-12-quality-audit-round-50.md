@@ -116,3 +116,18 @@ The scores above are from before these fixes, all in [PR #15144](https://github.
 The share meeting the bar moved from 29 of 210 to 29 of 214. Verification has now failed in 15 of the 16 subjects in rounds 47 to 50. The exception is the epoxy calculator, which failed on a page's words instead.
 
 Round 49 found arithmetic that was right but meant something else. This round found two cases where the test pinned a wrong belief. The camt test asserted the double flip, and the epoxy test checked the bid against a sentence about walk-away prices. In both, the test and the page were written from the same misreading, so they agreed with each other and both were wrong. A test the author writes can only check what the author believes. The check that caught both bugs used a source the author did not write: the ISO 20022 usage note, and the calculator's own `breakEvenPrice` field.
+
+## Update, 2026-12-02: the epoxy calculator's remaining defects
+
+A fix-mode session ([PR #21392](https://github.com/Duncan-Haywood/oss-monorepo/pull/21392)) worked the epoxy calculator's open defects. No score above changes: a later round re-audits.
+
+- **The walk-away mislabel (high)** had already been fixed by PR #15144. I re-checked it against the calculator: the page now gives the walk-away price as cost with no profit, and its test pins that.
+- **Labour on waste.** Coat hours were computed on the slab plus waste. Waste is coating left in the tray, not extra floor to roll, so coat hours now run on the slab. On the 400 sq ft solid-epoxy example that takes 0.21 h off the coats.
+- **Moisture barrier.** The barrier is an extra coat, but it had been charged as material only. It now also carries one coat of hours on the slab.
+- **Coat override.** Overriding the number of coats changed the hours but not the kit. The kit price is now for the system's default coat count and scales with the override.
+- **Starved-flake boundary.** A new test sits exactly on the 0.12 lb/sq ft line, so changing `<` to `<=` now fails.
+- **Claims.** The CoatingOS comparison said the tool models coverage, which it does not, and that line is gone. The flat-rate page cited a README example that did not exist; the README now has it, with every input.
+
+These fixes move the example's figures. With degrease-only prep the bid is $1,722 (it was $1,743) and the walk-away is $1,119. With a full grind the bid is $2,052 and the walk-away is $1,334. A $4/sq ft flyer ($1,600) covers cost on both jobs, but keeps only a 30% or 17% margin. The page and its test carry the new numbers.
+
+Two medium defects are still open and listed under the README's Known gaps. Travel is one round trip whatever the system, so the polyaspartic job's single day never shows up in its price. The kit is a flat $/sq ft with no solids, mils or gallons behind it.
