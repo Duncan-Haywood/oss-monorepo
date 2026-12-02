@@ -57,6 +57,7 @@ import {
   priceDeburringExample,
   vibratoryFrom,
 } from "./deburring-example";
+import { E2_FACTS, E2_MFG_FEATURES, E2_READ, E2_SOURCES } from "./e2-alternative";
 import { EXAMPLE as FAI_EXAMPLE, type FaiVariant, priceFaiExample } from "./fai-example";
 import {
   crossoverQuantity,
@@ -1126,6 +1127,8 @@ export function comparePage(ctx: RenderContext): Html {
     <p>Weighing ProShop? <a class="link" href="${href(ctx, "/proshop-alternative")}">ProShop and
     ${SITE_NAME} side by side</a>, from ProShop's own pages, and when its ERP and quality system is the
     better buy.</p>
+    <p>Still on E2? <a class="link" href="${href(ctx, "/e2-shop-system-alternative")}">Where E2 stands, from
+    ECI's own pages</a>, and what to weigh before moving to JobBOSS\u00b2 or anything else.</p>
     <p class="fineprint">Product names belong to their owners. ${PUBLISHER} is not affiliated with any of them.
     Descriptions are from each product's public listings and may be out of date; tell us at
     <a class="link" href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> if one is wrong and we will fix it.</p>
@@ -1437,6 +1440,123 @@ export function proshopAlternativePage(ctx: RenderContext): Html {
   </div>
 </section>
 ${ctaBand(ctx, "Quote last month's RFQs and compare", open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
+ * /e2-shop-system-alternative: for an E2 shop (E2 Shop System, E2 SHOP, E2 MFG) deciding what comes next.
+ * Every statement about E2 and JobBOSS\u00b2 is from ECI's own pages (./e2-alternative, with the date read);
+ * the page never says E2 is discontinued, because ECI does not say so, and it says plainly when staying
+ * on E2 or moving to JobBOSS\u00b2 or another ERP is the better choice.
+ */
+export function e2AlternativePage(ctx: RenderContext): Html {
+  const { open, paidPlans } = ctx.launch;
+  const from = formatUsd(Math.min(...PLANS.map((p) => p.monthlyPrice)));
+  const freeRfqs = EARLY_ACCESS_PLAN.rfqsPerMonth;
+  const features = E2_MFG_FEATURES;
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Compare</p>
+    <h1>An E2 Shop System alternative: what to do while ECI moves shops to JobBOSS\u00b2</h1>
+    <p class="lead">E2 is a job-shop ERP: quoting, scheduling, purchasing, shipping and accounting in one.
+    Since ECI bought Shoptech in 2020, its own pages call JobBOSS\u00b2 the go-forward ERP for job
+    shops and list E2 MFG as for existing customers. If your E2 contract is coming up, here is where E2
+    stands, from ECI's own pages, the three ways shops go from here, and where ${SITE_NAME}, a quoting
+    tool rather than an ERP, fits.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>Where E2 stands, from ECI's own pages</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">Each row is from the ECI page it names, read ${E2_READ}. ECI's pages
+        do not say E2 will stop being supported, and neither do we; ask ECI for the dates that apply to
+        your contract.</caption>
+        <thead>
+          <tr><th scope="col">When</th><th scope="col">What ECI's page says</th></tr>
+        </thead>
+        <tbody>
+          ${E2_FACTS.map(
+            (f) => html`<tr>
+            <th scope="row">${f.when}</th>
+            <td>${f.fact}<br><span class="fineprint">(<a class="link" href="${E2_SOURCES[f.source].url}" rel="nofollow">${E2_SOURCES[f.source].label}</a>, read ${E2_READ})</span></td>
+          </tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Three ways E2 shops go from here</h2>
+    <ol>
+      <li><strong>Stay on E2.</strong> ECI's E2 MFG page still offers customer support, and
+      <a class="link" href="${E2_SOURCES.events.url}" rel="nofollow">${E2_SOURCES.events.label}</a> list E2
+      MFG next to JobBOSS\u00b2. If E2 runs your shop well, nothing on ECI's pages says you
+      must move this year. Ask ECI in writing how long your edition will get updates and support.</li>
+      <li><strong>Move to JobBOSS\u00b2.</strong> ECI calls it its go-forward ERP for job shops, combining
+      JobBOSS and E2 SHOP, and ECI runs migration webinars for it. It is a full ERP with its own price and
+      implementation; <a class="link" href="${href(ctx, "/jobboss-alternative")}">JobBOSS\u00b2 and
+      ${SITE_NAME} side by side</a>, from ECI's pages, covers that.</li>
+      <li><strong>Move to another ERP, or split quoting off first.</strong> Other shop ERPs, such as
+      <a class="link" href="${href(ctx, "/proshop-alternative")}">ProShop</a>, sell to the same shops. Some
+      shops take the change as the moment to fix the slowest step, quoting, with a smaller tool, and pick
+      the ERP afterwards without a backlog of RFQs waiting on it.</li>
+    </ol>
+
+    <h2>What E2 does that ${SITE_NAME} does not</h2>
+    <p>ECI's E2 MFG page says it includes ${features.slice(0, -1).join(", ")} and ${features[features.length - 1]},
+    with advanced scheduling, data analysis and multi-level bills of materials
+    (<a class="link" href="${E2_SOURCES.mfg.url}" rel="nofollow">${E2_SOURCES.mfg.label}</a>, read ${E2_READ}).
+    ${SITE_NAME} is not an ERP. It has no accounting, purchasing, inventory, scheduling board or
+    multi-level bills of materials, and it does not replace E2 for running the shop. It is not for CUI or
+    export-controlled drawings.</p>
+
+    <h2>Where ${SITE_NAME} fits</h2>
+    <ul>
+      <li><strong>Quotes priced from your own rates.</strong> Machine and labor rates, set-up and cycle
+      times, quantity breaks, outside services, material, minimums and markups, every price shown line by
+      line. Your <a class="link" href="${href(ctx, "/machine-shop-rate-spreadsheet")}">rate
+      spreadsheet</a> imports from Excel or CSV with a preview of every row, so if you can get your rates out
+      of E2 into a spreadsheet, you can quote from them the day you sign up.</li>
+      <li><strong>The paperwork after the win.</strong> A won quote gets a work order number, a
+      <a class="link" href="${href(ctx, "/job-traveler-software")}">job traveler</a>, the shop's
+      <a class="link" href="${href(ctx, "/machine-shop-lead-time")}">load and lead times</a>, a packing slip,
+      a <a class="link" href="${href(ctx, "/certificate-of-conformance-software")}">certificate of
+      conformance</a> and a <a class="link" href="${href(ctx, "/quickbooks-invoices-from-quotes")}">QuickBooks
+      invoice file</a>, enough for a small shop that keeps its books in QuickBooks.</li>
+      <li><strong>Follow-up and win rates.</strong>
+      <a class="link" href="${href(ctx, "/quote-follow-up-software")}">Follow-up reminders</a> and a
+      <a class="link" href="${href(ctx, "/quote-win-rate-tracking")}">win/loss page</a>.</li>
+      <li><strong>A published price.</strong> Free for up to ${freeRfqs} RFQs a month with no card; paid
+      plans from ${from} a month${paidPlans ? "" : " (not on sale yet)"}, sized by RFQs quoted, not by users.
+      See the <a class="link" href="${href(ctx, "/pricing")}">pricing page</a>.</li>
+      <li><strong>Alongside E2, if you stay.</strong> Price in ${SITE_NAME} and key the won job into E2.
+      There is no E2 connection, so that step is by hand; count it before you decide.</li>
+    </ul>
+
+    <h2>Before you sign anything, get these from ECI or any vendor</h2>
+    <ol>
+      <li>How long will our E2 edition get updates and support, in writing?</li>
+      <li>What does moving to JobBOSS\u00b2 cost for our users: licence, migration, training and the
+      yearly fee after the first year?</li>
+      <li>Which of our E2 records move across (customers, parts, routings, rates, open jobs, quote history),
+      and which we re-key?</li>
+      <li>Can we export everything to plain files, now and if we leave later?</li>
+      <li>Who on our side does the work during the migration, and how long are we running two systems?</li>
+    </ol>
+    <p>Other options, a spreadsheet, Paperless Parts, QuotedPart, JobBOSS\u00b2 and ProShop among them,
+    with their published prices: <a class="link" href="${href(ctx, "/compare")}">machine shop quoting
+    software compared</a>. Before any tool quotes well it needs your real rates:
+    <a class="link" href="${href(ctx, "/machine-shop-hourly-rate")}">how to work out a machine shop hourly
+    rate</a>.</p>
+    <p class="fineprint">E2, E2 Shop System, E2 SHOP, E2 MFG, JobBOSS\u00b2 and Shoptech are trademarks of
+    their owners. ${PUBLISHER} is not affiliated with ECI Software Solutions, and this page is not endorsed
+    by it. Its statements about E2 and JobBOSS\u00b2 quote or summarise ECI's public pages on the date
+    given and may be out of date; tell us at
+    <a class="link" href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> if anything is wrong and we will
+    fix it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote last month's RFQs from your E2 rates", open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
 }
 
 /**
@@ -11151,6 +11271,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/paperless-parts-alternative": paperlessAlternativePage,
   "/jobboss-alternative": jobbossAlternativePage,
   "/proshop-alternative": proshopAlternativePage,
+  "/e2-shop-system-alternative": e2AlternativePage,
   "/machine-shop-hourly-rate": shopRatePage,
   "/machine-shop-markup": markupGuidePage,
   "/how-to-quote-cnc-machining": quoteGuidePage,
