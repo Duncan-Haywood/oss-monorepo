@@ -1052,3 +1052,23 @@ accepted:
     fingerprint: 1bab8db5d7702452
     reason: "libssl3 3.5.9-r0 in the golang 1.27.4-alpine3.24 build stage pinned by digest (not yet rebuilt upstream on 2026-12-01). The build stage only downloads verified Go modules and compiles a static CGO_ENABLED=0 binary; nothing from it but /out/caddy is copied into the shipped image, so the package never ships, and the QUIC flaw needs an OpenSSL QUIC server or client, which the build does not run. Code-scanning alert #1856."
     added: 2026-12-01
+  - tool: trivy-image
+    rule: CVE-2026-32882
+    path: ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile
+    reason: "libheif1 1.15.1-1+deb12u1 in the node:22-bookworm base image (denial of service and information disclosure); trivy-image scans only the FROM ref, but the Dockerfile runs apt-get upgrade (and the Ansible build passes --pull), which installs Debian's fixed 1.15.1-1+deb12u2 before anything runs; tests/test_agent_runner.py keeps that step. The image runs as an unprivileged user, is off by default (use_docker_sandbox: false), runs no network service and decodes no HEIF/AVIF images. Same accepted pattern as PR #20616. Code-scanning alert #1890."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-84384
+    path: ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile
+    reason: "libheif1 1.15.1-1+deb12u1 in the node:22-bookworm base image (unbounded memory on crafted files); trivy-image scans only the FROM ref, but the Dockerfile runs apt-get upgrade (and the Ansible build passes --pull), which installs Debian's fixed 1.15.1-1+deb12u2 before anything runs; tests/test_agent_runner.py keeps that step. The image runs as an unprivileged user, is off by default (use_docker_sandbox: false), runs no network service and decodes no HEIF/AVIF images. Same accepted pattern as PR #20616. Code-scanning alert #1891."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-84447
+    path: ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile
+    reason: "libheif1 1.15.1-1+deb12u1 in the node:22-bookworm base image (denial of service on crafted files); trivy-image scans only the FROM ref, but the Dockerfile runs apt-get upgrade (and the Ansible build passes --pull), which installs Debian's fixed 1.15.1-1+deb12u2 before anything runs; tests/test_agent_runner.py keeps that step. The image runs as an unprivileged user, is off by default (use_docker_sandbox: false), runs no network service and decodes no HEIF/AVIF images. Same accepted pattern as PR #20616. Code-scanning alert #1892."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-140252
+    path: ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile
+    reason: "tar 7.5.22 inside npm's own bundled dependencies in the node:22-bookworm base (usr/local/lib/node_modules/npm; npm 11 declares tar ^7.5.22, and the three agent CLIs the Dockerfile installs declare no tar dependency); the Dockerfile uses npm only to install the agent CLIs and then deletes npm, npx and corepack (tests/test_agent_runner.py keeps that step), so the image that runs does not contain it. Same accepted pattern as PR #20616. Code-scanning alert #1893."
+    added: 2026-12-02
