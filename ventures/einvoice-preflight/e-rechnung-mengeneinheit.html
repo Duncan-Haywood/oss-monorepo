@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e551b'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EE%3C/text%3E%3C/svg%3E"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mengeneinheit in der E-Rechnung: Stück, Karton, Palette als Code</title>
+<meta name="description" content="Welche Mengeneinheit gehört in die XRechnung: C62 oder H87, XCT für Karton, XPX für Palette. 14 Varianten gemessen; PAL ist Pascal, nicht Palette.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/e-rechnung-mengeneinheit.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Mengeneinheit in der E-Rechnung: Stück, Karton, Palette als Code">
+<meta property="og:description" content="Welche Mengeneinheit gehört in die XRechnung: C62 oder H87, XCT für Karton, XPX für Palette. 14 Varianten gemessen; PAL ist Pascal, nicht Palette.">
+<meta property="og:url" content="https://example.invalid/einvoice-preflight/e-rechnung-mengeneinheit.html">
+<meta property="og:locale" content="de_DE">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "C62 oder H87: welcher Code ist „Stück“?", "acceptedAnswer": {"@type": "Answer", "text": "Beide stehen auf der Liste der Norm und bestanden in unserer Messung jede Prüfung, ebenso EA. In der UN/ECE-Liste heißt C62 „one“ (eins) und H87 „piece“ (Stück); der Ersteller dieses Werkzeugs schreibt für „Stück“ C62. Wichtig ist, dass Sie bei einem Code bleiben, den der Kunde lesen kann; nicht gültig sind „Stk“, „ST“ oder „PCE“."}}, {"@type": "Question", "name": "Welcher Code steht für Karton, Palette oder Rolle?", "acceptedAnswer": {"@type": "Answer", "text": "Verpackungen haben Codes aus der UN/ECE-Empfehlung 21 mit vorangestelltem X: XCT für Karton, XPX für Palette, XRO für Rolle, XPK für Packung, XBO für Flasche, XBG für Beutel. Die zweistelligen Codes CT und RO wurden in unserer Messung abgewiesen (BR-CL-23), weil sie nicht auf der Liste der Norm stehen."}}, {"@type": "Question", "name": "Warum wird „Stk“ abgewiesen?", "acceptedAnswer": {"@type": "Answer", "text": "Die offiziellen Regeln (BR-CL-23) nehmen nur Codes der UN/ECE-Empfehlungen 20 und 21, so wie sie geschrieben sind. „Stk“, „ltr“ in Kleinbuchstaben, PCE und eine leere Einheit wurden alle abgewiesen; dieses Werkzeug meldete sie ebenfalls (INV-069) und nennt den richtigen Code, wenn es die Abkürzung kennt."}}, {"@type": "Question", "name": "Ist PAL der Code für Palette?", "acceptedAnswer": {"@type": "Answer", "text": "Nein. PAL ist in der UN/ECE-Liste der Code für Pascal, die Einheit des Drucks; Palette ist XPX. Weil PAL ein gültiger Code ist, bestand eine Rechnung über eine Palette mit PAL in unserer Messung jede offizielle Prüfung. Dasselbe gilt für KTN (Kilotonne, nicht Karton), FL („flake ton“, nicht Flasche) und STK („stick, cigarette“, nicht Stück). Dieses Werkzeug warnt seit 2. Dezember 2026 bei allen vier (INV-080)."}}, {"@type": "Question", "name": "Welche Einheit nehme ich für Stunden, Quadratmeter oder eine Pauschale?", "acceptedAnswer": {"@type": "Answer", "text": "HUR für Stunde, MTK für Quadratmeter, MTR für Meter, LS für pauschal, DAY für Tag. Wie Handwerksbetriebe ihre Papier-Abkürzungen („Std“, „qm“, „psch“) umsetzen, steht in E-Rechnung für Handwerker."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{max-width:900px;margin:auto;padding:1.5rem}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem}header{margin:1rem 0}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.05;margin:.3rem 0;max-width:26ch}.lede{font-size:1.05rem;max-width:64ch;color:#3d4f5f}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1.1rem 1.3rem;box-shadow:0 8px 24px #15202b10;margin:1rem 0}h2{margin-top:0}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.92rem}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #d3dbe4;vertical-align:top}th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:#3d4f5f}.fine,.note{font-size:.88rem;color:#3d4f5f}footer{color:#3d4f5f;font-size:.86rem}footer p{margin:.6rem 0}.cta{display:inline-block;background:#0b5f8a;color:#fff;padding:.6rem 1rem;border-radius:10px;text-decoration:none;font-weight:600;margin:.2rem .4rem .2rem 0}.cta.alt{background:#fff;color:#0b5f8a;border:1px solid #0b5f8a}code{overflow-wrap:anywhere}</style>
+</head>
+<body>
+<main>
+<p class="eyebrow"><a href="./" hreflang="en">E-invoice Preflight</a> · <a href="e-rechnung-pruefen.html">E-Rechnung prüfen</a> · <a href="e-rechnung-handwerker.html">E-Rechnung für Handwerker</a> · <a href="e-rechnung-mehrere-steuersaetze.html">7 % und 19 %</a> · <a href="xrechnung-fehler.html">XRechnung-Fehler</a></p>
+<header>
+<h1>Mengeneinheit in der E-Rechnung: Stück, Karton und Palette als Code</h1>
+<p class="lede">Auf der Papierrechnung steht „Stk“, „Krt.“ oder „Pal.“. In der E-Rechnung muss jede Position ihre Mengeneinheit als Code aus einer festen Liste tragen, sonst weisen die offiziellen Regeln die Datei ab. Wir haben die Rechnung eines Großhändlers 14-mal mit anderen Einheiten geprüft: Sieben Varianten werden abgewiesen, und drei bestehen jede offizielle Prüfung, obwohl ihr Code eine ganz andere Einheit meint, etwa PAL, den Code für Pascal statt Palette.</p>
+<p><a class="cta" href="./?profil=xrechnung#drop">Rechnung auf Einheiten prüfen</a> <a class="cta alt" href="xrechnung-erstellen.html">XRechnung erstellen</a></p>
+</header>
+<section>
+<h2>Was in die Datei gehört</h2>
+<p><strong>Menge und Einheit je Position.</strong> Jede Rechnungsposition hat eine Menge (BT-129) und eine Mengeneinheit (BT-130); gibt der Preis eine Basismenge an, etwa je 100 Stück, hat auch sie eine Einheit (BT-150). In UBL ist das das Attribut <code>unitCode</code> an <code>InvoicedQuantity</code>, in CII an <code>BilledQuantity</code>.</p>
+<p><strong>Nur Codes der Liste.</strong> Die Regel <a href="rules/de/br-cl-23.html">BR-CL-23</a> der EN 16931 nimmt nur Codes der UN/ECE-Empfehlung 20 (Maßeinheiten) und der Empfehlung 21 (Verpackungen, mit vorangestelltem X), genau so geschrieben, wie sie auf der Liste stehen, also in Großbuchstaben. Die Liste, die dieses Werkzeug prüft, hat 2.162 Codes und ist aus den offiziellen Regeln erzeugt.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">auf Papier</th><th scope="col">Code (Name in der UN/ECE-Liste)</th><th scope="col">Achtung</th></tr></thead>
+<tbody>
+<tr><td>Stück</td><td>C62 (one) oder H87 (piece)</td><td>beide gültig; nicht Stk, ST oder PCE</td></tr>
+<tr><td>Karton</td><td>XCT (Carton)</td><td>nicht CT und nicht KTN (Kilotonne)</td></tr>
+<tr><td>Paar</td><td>PR (pair)</td><td>nicht PA</td></tr>
+<tr><td>Rolle</td><td>XRO (Roll)</td><td>nicht RO</td></tr>
+<tr><td>Packung</td><td>XPK (Package)</td><td></td></tr>
+<tr><td>Palette</td><td>XPX (Pallet)</td><td>nicht PAL (Pascal)</td></tr>
+<tr><td>Flasche</td><td>XBO (Bottle, non-protected, cylindrical)</td><td>nicht FL („flake ton“)</td></tr>
+<tr><td>Dose</td><td>XCX (Can, cylindrical)</td><td></td></tr>
+<tr><td>Beutel / Sack</td><td>XBG (Bag) / XSA (Sack)</td><td></td></tr>
+<tr><td>Eimer / Kiste</td><td>XBJ (Bucket) / XCR (Crate)</td><td></td></tr>
+<tr><td>Liter / Kilogramm / Gramm</td><td>LTR / KGM / GRM</td><td>in Großbuchstaben: „ltr“ wird abgewiesen</td></tr>
+<tr><td>Meter / Dutzend / Satz</td><td>MTR / DZN / SET</td><td></td></tr>
+</tbody>
+</table>
+</div>
+<p class="fine">Die Namen stammen aus den Listen der UN/ECE-Empfehlungen 20 und 21, wie sie das MIT-lizenzierte npm-Paket <code>un-ece-recommendation</code> 0.1.1 enthält (REC_20_3, REC_21_3); ob ein Code gültig ist, entscheidet die Liste von BR-CL-23. Für Stunden, Quadratmeter und Pauschalen siehe <a href="e-rechnung-handwerker.html">E-Rechnung für Handwerker</a>.</p>
+</section>
+<section>
+<h2>Gemessen: welche Einheiten die Prüfung findet</h2>
+<p>Ausgangspunkt ist eine Rechnung, die der Ersteller dieses Werkzeugs als XRechnung in UBL erzeugt: ein Großhändler für Reinigungsbedarf aus Dortmund an eine Gebäudereinigung in Essen, sechs Positionen in Stück, Karton, Paar, Rolle, Liter und Palette, zusammen 1.100,70 Euro netto und 209,13 Euro Umsatzsteuer. Eingegeben wurden die Einheiten als Wörter („Stück“, „Karton“, „Paar“); der Ersteller schrieb C62, XCT, PR, XRO, LTR und XPX. In jede Variante kam genau eine Änderung: der Einheiten-Code einer Position, so wie ihn ein Warenwirtschaftssystem oder eine Handbearbeitung schreibt. Jede Datei lief durch beide Prüfungen: die offiziellen Regeln (EN-16931-Schematron und die XRechnung-Regeln der KoSIT) und die zusätzlichen Prüfungen dieses Werkzeugs.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Datei</th><th scope="col">Ersteller</th><th scope="col">offizielle Regeln</th><th scope="col">dieses Werkzeug</th></tr></thead>
+<tbody>
+<tr><td>richtig: Stück C62, Karton XCT, Paar PR, Rolle XRO, Liter LTR, Palette XPX</td><td>erstellt</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Stück als H87 statt C62</td><td>geändert (im XML)</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Stück als EA (each)</td><td>geändert (im XML)</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Stück als „Stk“ wie auf Papier</td><td>geändert (im XML)</td><td>abgewiesen: <a href="rules/de/br-cl-23.html">BR-CL-23</a></td><td>Fehler INV-069 (kein Einheiten-Code)</td></tr>
+<tr><td>Stück als STK</td><td>geändert (im XML)</td><td>keine Meldung</td><td>Warnung INV-080 (Code meint eine andere Einheit)</td></tr>
+<tr><td>Stück als PCE</td><td>geändert (im XML)</td><td>abgewiesen: <a href="rules/de/br-cl-23.html">BR-CL-23</a></td><td>Fehler INV-069 (kein Einheiten-Code)</td></tr>
+<tr><td>Karton als CT</td><td>geändert (im XML)</td><td>abgewiesen: <a href="rules/de/br-cl-23.html">BR-CL-23</a></td><td>Fehler INV-069 (kein Einheiten-Code)</td></tr>
+<tr><td>Karton als KTN</td><td>geändert (im XML)</td><td>keine Meldung</td><td>Warnung INV-080 (Code meint eine andere Einheit)</td></tr>
+<tr><td>Paar als PA</td><td>geändert (im XML)</td><td>abgewiesen: <a href="rules/de/br-cl-23.html">BR-CL-23</a></td><td>Fehler INV-069 (kein Einheiten-Code)</td></tr>
+<tr><td>Rolle als RO</td><td>geändert (im XML)</td><td>abgewiesen: <a href="rules/de/br-cl-23.html">BR-CL-23</a></td><td>Fehler INV-069 (kein Einheiten-Code)</td></tr>
+<tr><td>Liter klein geschrieben: ltr</td><td>geändert (im XML)</td><td>abgewiesen: <a href="rules/de/br-cl-23.html">BR-CL-23</a></td><td>Fehler INV-069 (kein Einheiten-Code)</td></tr>
+<tr><td>Palette als PAL</td><td>geändert (im XML)</td><td>keine Meldung</td><td>Warnung INV-080 (Code meint eine andere Einheit)</td></tr>
+<tr><td>Palette im Ersteller als „Pal“ eingegeben</td><td>nicht erstellt: fragt nach XPX oder PAL</td><td>–</td><td>–</td></tr>
+<tr><td>Einheit leer</td><td>geändert (im XML)</td><td>abgewiesen: <a href="rules/de/br-cl-23.html">BR-CL-23</a></td><td>Fehler INV-069 (kein Einheiten-Code)</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">Gemessen am 2. Dezember 2026 mit <code>mengeneinheit-bench.mjs</code> im Quellcode dieses Werkzeugs; die Tabelle ist an das Ergebnis des Skripts gebunden. „Keine Meldung“ heißt: Die Datei besteht die Prüfung, nicht, dass die Einheit stimmt.</p>
+<p><strong>Was abgewiesen wird:</strong> alles, was nicht auf der Liste steht. Die Papier-Abkürzung „Stk“, die Codes PCE, CT, PA und RO, „ltr“ in Kleinbuchstaben und eine leere Einheit verletzen <a href="rules/de/br-cl-23.html">BR-CL-23</a>. Die Prüfungen dieses Werkzeugs melden dieselben Dateien (INV-069) und nennen den richtigen Code, wenn sie die Abkürzung kennen, etwa LTR für „ltr“.</p>
+<p><strong>Was durchrutscht:</strong> ein gültiger Code für die falsche Einheit. PAL ist in der UN/ECE-Liste Pascal, KTN Kilotonne und STK „stick, cigarette“. Wer „Pal.“ für Palette, „Ktn.“ für Karton oder „STK“ für Stück in Großbuchstaben in die Datei schreibt, besteht jede offizielle Regel, und das System des Kunden liest eine Palette als ein Pascal. Bis zu dieser Messung meldete auch dieses Werkzeug nichts; seit 2. Dezember 2026 warnt es bei PAL, KTN, FL und STK (INV-080). Eine Warnung, kein Fehler, denn wer Tabakwaren verkauft, kann STK wirklich meinen.</p>
+<p><strong>Was sich am Ersteller geändert hat:</strong> Vor dieser Messung lehnte der Ersteller „Karton“, „Paar“, „Rolle“, „Liter“ und „Palette“ als unbekannt ab und übernahm „Pal“, „Ktn“ und „Fl“ ohne Rückfrage als PAL, KTN und FL. Jetzt kennt er die üblichen deutschen Wörter für Waren und Verpackungen und fragt bei „Pal“, „Ktn“ und „Fl“ nach, welcher Code gemeint ist.</p>
+</section>
+<section>
+<h2>Woran Sie vor dem Versand denken sollten</h2>
+<ul>
+<li><strong>Einheiten-Tabelle im Warenwirtschaftssystem:</strong> Prüfen Sie einmal, welchen Code Ihr System für jede Einheit exportiert. Eine Abkürzung wie „Stk“ oder „Krt“ fällt bei jeder Rechnung auf; ein falscher gültiger Code wie PAL fällt nie auf.</li>
+<li><strong>Verpackungen mit X:</strong> Karton XCT, Palette XPX, Rolle XRO, Packung XPK. Die zweistelligen Codes CT und RO werden abgewiesen.</li>
+<li><strong>Großbuchstaben:</strong> LTR, nicht „ltr“; die Liste unterscheidet die Schreibweise.</li>
+<li><strong>Eine Einheit, die der Kunde versteht:</strong> Bestellt der Kunde in Karton, rechnen Sie in Karton ab (XCT) und nennen Sie den Inhalt in der Beschreibung („250 Stück je Karton“), damit die Menge zur Bestellung passt.</li>
+</ul>
+</section>
+<section>
+<h2>Für Großhändler, Händler, Steuerberater und Rechnungsteams</h2>
+<p>Ein kostenpflichtiger Dienst, der jede verletzte Regel verständlich auf Deutsch erklärt, eine korrigierte Datei vorschlägt und die Rechnungen vieler Mandanten auf einmal prüft, ist in Entwicklung. Noch ist nichts zu kaufen: <a href="https://marisstella.app/industries/eu-e-invoicing/">Frühzugang und Fristen</a>.</p>
+</section>
+<section id="faq">
+<h2>Häufige Fragen</h2>
+<h3>C62 oder H87: welcher Code ist „Stück“?</h3>
+<p>Beide stehen auf der Liste der Norm und bestanden in unserer Messung jede Prüfung, ebenso EA. In der UN/ECE-Liste heißt C62 „one“ (eins) und H87 „piece“ (Stück); der Ersteller dieses Werkzeugs schreibt für „Stück“ C62. Wichtig ist, dass Sie bei einem Code bleiben, den der Kunde lesen kann; nicht gültig sind „Stk“, „ST“ oder „PCE“.</p>
+<h3>Welcher Code steht für Karton, Palette oder Rolle?</h3>
+<p>Verpackungen haben Codes aus der UN/ECE-Empfehlung 21 mit vorangestelltem X: XCT für Karton, XPX für Palette, XRO für Rolle, XPK für Packung, XBO für Flasche, XBG für Beutel. Die zweistelligen Codes CT und RO wurden in unserer Messung abgewiesen (BR-CL-23), weil sie nicht auf der Liste der Norm stehen.</p>
+<h3>Warum wird „Stk“ abgewiesen?</h3>
+<p>Die offiziellen Regeln (BR-CL-23) nehmen nur Codes der UN/ECE-Empfehlungen 20 und 21, so wie sie geschrieben sind. „Stk“, „ltr“ in Kleinbuchstaben, PCE und eine leere Einheit wurden alle abgewiesen; dieses Werkzeug meldete sie ebenfalls (INV-069) und nennt den richtigen Code, wenn es die Abkürzung kennt.</p>
+<h3>Ist PAL der Code für Palette?</h3>
+<p>Nein. PAL ist in der UN/ECE-Liste der Code für Pascal, die Einheit des Drucks; Palette ist XPX. Weil PAL ein gültiger Code ist, bestand eine Rechnung über eine Palette mit PAL in unserer Messung jede offizielle Prüfung. Dasselbe gilt für KTN (Kilotonne, nicht Karton), FL („flake ton“, nicht Flasche) und STK („stick, cigarette“, nicht Stück). Dieses Werkzeug warnt seit 2. Dezember 2026 bei allen vier (INV-080).</p>
+<h3>Welche Einheit nehme ich für Stunden, Quadratmeter oder eine Pauschale?</h3>
+<p>HUR für Stunde, MTK für Quadratmeter, MTR für Meter, LS für pauschal, DAY für Tag. Wie Handwerksbetriebe ihre Papier-Abkürzungen („Std“, „qm“, „psch“) umsetzen, steht in E-Rechnung für Handwerker.</p>
+</section>
+<footer>
+<p><strong>Ohne Gewähr (no warranty).</strong> Dieses Werkzeug ist kostenlos und wird ohne jede ausdrückliche oder stillschweigende Gewährleistung bereitgestellt. Es ist keine Rechts-, Steuer-, Finanz- oder Buchhaltungsberatung und ersetzt keine fachkundige Person (not legal, tax, financial, or accounting advice). <strong>Prüfen Sie das Ergebnis selbst, bevor Sie sich darauf verlassen.</strong> Soweit gesetzlich zulässig, haften die Autoren nicht für Schäden aus der Nutzung.</p>
+<p><strong>Nichts verlässt Ihren Browser.</strong> Alle Prüfungen laufen lokal. Diese Seite selbst lädt kein Skript und zählt nichts; der Prüfer zählt nur anonym und nur auf Ihrem Gerät, dass geprüft wurde, nie den Inhalt einer Rechnung. Maßgeblich sind das Umsatzsteuergesetz, die UStDV und die aktuellen Regeln der KoSIT.</p>
+<p class="support">Free to use and source available. Kostenlos und quelloffen: der <a href="LICENSE" rel="noopener">Code steht unter der FSL-1.1-MIT-Lizenz</a>; <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> ist freiwillig und ändert nichts an dem, was das Werkzeug tut.</p>
+</footer>
+</main>
+</body></html>

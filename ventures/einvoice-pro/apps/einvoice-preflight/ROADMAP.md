@@ -14,6 +14,17 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   five-digit year the checker itself rejects; an expected date before year 1000 keeps four year digits. Ported
   with the red team's tests (`terms.test.mjs`, the ABA prefix and DK/LI bank-code boundaries in `bic.test.mjs`,
   an array period in `period.test.mjs`); `edition_drift.py --slug einvoice-preflight` now reports no drift.
+- Units of measure for goods and packages and INV-080 (2026-12-02, e-rechnung-mengeneinheit): the free German
+  front-door page `ventures/einvoice-preflight/e-rechnung-mengeneinheit.html` (which UN/ECE code goes on a line in
+  pieces, cartons, pairs, rolls, litres or pallets; a wholesaler's invoice changed 14 ways, `mengeneinheit-bench.mjs`,
+  bound by `mengeneinheit.test.mjs`): 7 variants rejected by BR-CL-23 (Stk, PCE, CT, PA, RO, ltr, empty), and PAL,
+  KTN and STK passing every official rule while naming pascal, kilotonne and cigarette sticks. `units.mjs`
+  `inspectLookalikeUnitCodes` warns (INV-080) on PAL, KTN, FL and STK, in both editions, explained in EN/DE/FR/NL in
+  the paid catalogue. The creator now takes German goods and package words (Karton XCT, Paar PR, Rolle XRO, Palette
+  XPX, Liter LTR and more) and asks on "Pal", "Ktn" and "Fl" instead of writing PAL, KTN and FL. Not done: the
+  French and Dutch package words (carton, doos) are not aliases yet; no real ERP export's unit table
+  compared; native German read of the page.
+
 - Mixed 7 % and 19 % rates and INV-078 (2026-12-02, e-rechnung-mehrere-steuersaetze): the free German front-door
   page `ventures/einvoice-preflight/e-rechnung-mehrere-steuersaetze.html` (one VAT breakdown row per rate; a discount
   or shipping charge on the whole invoice split between the rates; a bookshop invoice changed 14 ways,

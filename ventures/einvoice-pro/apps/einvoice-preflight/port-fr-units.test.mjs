@@ -21,8 +21,8 @@ test("INV-069: the unit list is BR-CL-23's in both syntaxes, and a paper abbrevi
   for (const [raw, code] of [["Std", "HUR"], ["m²", "MTK"], ["qm", "MTK"], ["lfm", "MTR"], ["psch", "LS"], ["Pauschale", "LS"], ["m³", "MTQ"], ["Stk", "C62"], ["hur", "HUR"], ["forfait", "LS"]]) {
     assert.equal(suggestUnitCode(raw), code, raw);
   }
-  assert.equal(suggestUnitCode("Eimer"), "");
-  const f = inspectUnitCodes({ lines: [{ unit_code: "HUR" }, { unit_code: "Std" }, { unit_code: " MTK " }, { unit_code: "Eimer", base_quantity_unit: "qm" }, {}, null] });
+  assert.equal(suggestUnitCode("Klecks"), "");
+  const f = inspectUnitCodes({ lines: [{ unit_code: "HUR" }, { unit_code: "Std" }, { unit_code: " MTK " }, { unit_code: "Klecks", base_quantity_unit: "qm" }, {}, null] });
   assert.deepEqual(f.map((x) => x.path), ["/lines/1/unit_code", "/lines/3/unit_code", "/lines/3/base_quantity_unit"]);
   assert.match(f[0].fix, /HUR/);
   assert.match(f[1].fix, /UN\/ECE code/);
