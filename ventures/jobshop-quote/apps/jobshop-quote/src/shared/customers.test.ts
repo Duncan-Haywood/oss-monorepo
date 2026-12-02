@@ -139,4 +139,11 @@ describe("filterCustomers", () => {
     expect(filterCustomers(rows, "AERO dayton").map((c) => c.company)).toEqual(["Sample Aero Inc"]);
     expect(filterCustomers(rows, "robotics dayton")).toEqual([]);
   });
+  it("narrows to customers with no bill-to saved, with or without words", () => {
+    expect(filterCustomers(rows, "", true).map((c) => c.company)).toEqual(["Example Robotics LLC"]);
+    expect(filterCustomers(rows, "pat", true).map((c) => c.company)).toEqual([
+      "Example Robotics LLC",
+    ]);
+    expect(filterCustomers(rows, "aero", true)).toEqual([]);
+  });
 });

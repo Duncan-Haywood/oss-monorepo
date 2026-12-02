@@ -8,6 +8,12 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- Payment terms past year 9999 ported from the free edition (2026-12-01, port-terms; free PR #21116): a
+  `payment.terms_days` so large the issue date plus it falls after 9999-12-31 (or past what a JS Date holds)
+  now returns INV-054 telling the user to correct `terms_days`, instead of "Set due_date to NaN-NaN-NaN" or a
+  five-digit year the checker itself rejects; an expected date before year 1000 keeps four year digits. Ported
+  with the red team's tests (`terms.test.mjs`, the ABA prefix and DK/LI bank-code boundaries in `bic.test.mjs`,
+  an array period in `period.test.mjs`); `edition_drift.py --slug einvoice-preflight` now reports no drift.
 - Facture électronique pour les experts-comptables (2026-12-01, facture-electronique-expert-comptable): a French
   front-door page for the bet's paying buyer, `facture-electronique-expert-comptable.html` in the free edition,
   the counterpart of `e-rechnung-steuerberater.html`. `expert-comptable-bench.mjs` reruns the five French benches
@@ -29,8 +35,6 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   EN/DE/FR/NL explanations in the paid catalogue. Not done: Z with an exemption reason (BR-Z-10) and O beside other
   categories (BR-O-02/-11/-12) are still caught only by the official rules; a VATEX code that contradicts the reason
   text (education code, medical reason) is caught by nothing; native German read of the page.
-
-
 - Rent and standing invoices (2026-12-01, e-rechnung-vermietung): German front-door page
   `ventures/einvoice-preflight/e-rechnung-vermietung.html` for landlords and property managers (exempt residential
   letting vs. commercial rent with the § 9 option, the Dauerrechnung, the lease as attachment), bound by its test to

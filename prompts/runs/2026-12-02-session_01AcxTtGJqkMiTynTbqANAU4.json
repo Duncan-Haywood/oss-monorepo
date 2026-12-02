@@ -1,0 +1,127 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01AcxTtGJqkMiTynTbqANAU4",
+  "track": "process",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-02T01:07:36Z",
+  "ended": "2026-12-02T01:12:17Z",
+  "wall_minutes": 4.88,
+  "tokens_in": 2347607,
+  "tokens_out": 11593,
+  "cost_usd": 1.2444,
+  "tool_calls": 30,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21235",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "New ReauditMarksClaimsTest fixture first lacked status 'audited', so reaudit_due listed nothing; fixed before commit."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/security/risk_review.py",
+      "issue": "Flags a unit-test fixture URL (https://github.com/o/r/pull/1) as a new outbound host, and the subject name 'platform/email' as personal data; both false positives cost a written answer."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No post or agent doc written: a small process-tool fix whose reason sits in the code comment, the README row and the PR; a post would be thin.",
+      "did": "Recorded evidence in the PR body and this record only.",
+      "result": "none yet"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Security queue: 13 alerts, all claimed (exit 3). IDEAS empty. Routed process/1 by draw; backlog had no agent-owned workable item, so Critique mode from friction_rank --live --ungated --days 3, cluster 16 (quality_audit.py reaudit did not mark claimed subjects) plus a related report that reaudit had no claim step. Claimed process slug quality-reaudit-claims. Fix: reaudit reads claim/quality-fix/* and claim/quality/*-reaudit live claims, sinks and marks them, and prints the claim command; README reaudit row updated. Tests: platform/ci test_quality_claim + test_quality_metrics + test_quality_audit 94 OK; promptctl validate OK; prompts unittest 200 OK. Live reaudit --paid ran in 15 s; all claims were stale (>6 h), so none were marked. No backlog id touched.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "1e967047-90f0-5552-89cb-22d72585199e",
+    "transcripts": 1,
+    "first": "2026-12-02T01:07:36Z",
+    "last": "2026-12-02T01:12:28Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 29,
+        "input": 55,
+        "output": 11593,
+        "thinking": 1800,
+        "cache_read": 2277957,
+        "cache_write_5m": 0,
+        "cache_write_1h": 69595,
+        "api_equivalent_usd": 1.2444,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 29,
+      "input": 55,
+      "output": 11593,
+      "thinking": 1800,
+      "cache_read": 2277957,
+      "cache_write_5m": 0,
+      "cache_write_1h": 69595,
+      "api_equivalent_usd": 1.2444,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.97,
+    "tool_calls": 30,
+    "tools": {
+      "Bash": 30
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 4.88,
+      "active_minutes": 4.88,
+      "model_minutes": 2.45,
+      "tool_minutes": 2.43,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 1.5,
+      "basis": "engineer reading the tool, adding a claim read with tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 150.0
+    },
+    "leverage": 120.5,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
