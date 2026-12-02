@@ -204,6 +204,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/how-to-quote-black-oxide",
+      label: "How to quote black oxide",
+      title: `How to quote black oxide: per part vs per pound · ${SITE_NAME}`,
+      description:
+        "Quote hot black oxide on steel parts: parts per basket by weight, each part's share of a trip, pickling scaled parts, lot charges and per-pound price lists.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
       path: "/how-to-quote-plating",
       label: "How to quote plating",
       title: `How to quote plating jobs · ${SITE_NAME}`,
