@@ -15,6 +15,7 @@ import { TIMELINE_PATH, timelinePage } from "./cmmc-timeline.mjs";
 import { cncPage } from "./cnc-machines.mjs";
 import { COMPARE_PATH, comparePage } from "./compare.mjs";
 import { CM_PATH, configManagementPage } from "./config-management.mjs";
+import { CONTRACT_REVIEW_PATH, contractReviewPage } from "./contract-review.mjs";
 import { counterfeitPage } from "./counterfeit-parts.mjs";
 import { crmPage } from "./crm-reader.mjs";
 import { cuiEmailPage } from "./cui-email.mjs";
@@ -283,7 +284,7 @@ ${open ? shotsSection() : ""}
     (${cite("cfr-170-21", "32 CFR 170.21")} lists the ones that can't).</p></li>
     <li><h3>SPRS score</h3><p>Your score under the ${cite("dod-methodology", "DoD Assessment Methodology")}, recalculated as you
     close items, with the point value of each open requirement so you fix the expensive ones first.</p></li>
-    <li><h3>ISO 9001 / AS9100 records</h3><p>Document control (start from the free <a href="/document-master-list-template">document master list template</a>), internal audits (start from the free <a href="/internal-audit-schedule-template">internal audit schedule template</a>), corrective actions, the log of nonconforming parts (NCRs) with their disposition and re-inspection (start from the free <a href="/ncr-log-template">NCR log template</a>), the gauge calibration list (start from the free <a href="/gauge-calibration-log-template">gauge calibration log</a>), the approved supplier list (start from the free <a href="/approved-supplier-list-template">approved supplier list template</a>), suspect counterfeit parts and the 60-day report (see <a href="/counterfeit-parts-prevention">counterfeit parts prevention</a>), quality objectives with a result per month (start from the free <a href="/iso-9001-quality-objectives-template">quality objectives template</a>), and the
+    <li><h3>ISO 9001 / AS9100 records</h3><p>Document control (start from the free <a href="/document-master-list-template">document master list template</a>), internal audits (start from the free <a href="/internal-audit-schedule-template">internal audit schedule template</a>), corrective actions, the log of nonconforming parts (NCRs) with their disposition and re-inspection (start from the free <a href="/ncr-log-template">NCR log template</a>), the gauge calibration list (start from the free <a href="/gauge-calibration-log-template">gauge calibration log</a>), the approved supplier list (start from the free <a href="/approved-supplier-list-template">approved supplier list template</a>), the review of each purchase order before you accept it (start from the free <a href="${CONTRACT_REVIEW_PATH}">contract review checklist</a>), suspect counterfeit parts and the 60-day report (see <a href="/counterfeit-parts-prevention">counterfeit parts prevention</a>), quality objectives with a result per month (start from the free <a href="/iso-9001-quality-objectives-template">quality objectives template</a>), and the
     management review (start from the free <a href="/iso-9001-management-review-template">management review template</a>), its figures filled in from those records and its next date and open actions in your own calendar, next to the security work, because the same people do both in a small shop.</p></li>
   </ul>
 </section>
@@ -536,6 +537,7 @@ ${cta}`,
     sspTemplatePage({ cite, statusBox, sourcesList, cta, paidOn: launch.paidOn }),
     gaugeLogPage({ cite, statusBox, sourcesList, cta, paidOn: launch.paidOn }),
     ncrLogPage({ cite, sourcesList, cta, paidOn: launch.paidOn }),
+    contractReviewPage({ cite, sourcesList, cta }),
     auditSchedulePage({ cite, sourcesList, cta, paidOn: launch.paidOn }),
     managementReviewPage({ cite, sourcesList, cta, paidOn: launch.paidOn }),
     qualityObjectivesPage({ cite, sourcesList, cta, paidOn: launch.paidOn }),

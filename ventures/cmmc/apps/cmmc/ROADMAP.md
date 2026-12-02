@@ -13,6 +13,18 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Contract review checklist (2026-12-02, contract-review, marketing site, bet #4 front door): a free
+  `contract-review-log.xlsx` at `/contract-review-checklist` (`apps/cmmc-site/src/contract-review.mjs`), for the
+  search "contract review checklist" / "ISO 9001 order review form" job shops make. Why: ISO 9001 8.2.3 and
+  8.2.4 are on the workspace's clause checklist with no free template behind them, and order review is where a
+  shop first meets a CUI or ITAR drawing, so the page ties the quality buyer to the CMMC product. One row per
+  PO or PO revision: seven checks (quote, drawing, material, capability, outside processes, quality clauses,
+  date) answered Yes/No/N/A/Asked customer, CUI or FCI, ITAR/EAR, questions, decision with who and when, and
+  for a revised PO the date the job paperwork was updated. A worked-out status (awaiting review, waiting on
+  customer, decision not signed, changes not written down, accepted with checks open, change not passed to the
+  floor, accepted, declined, on hold), days to review, and a Summary; `test/contract-review.test.mjs`
+  recalculates eleven orders in LibreOffice. Not done: the workspace does not import the log or keep order
+  reviews itself (the page says so); no AS9100 8.2.x additions (SAE text not in the repository).
 - Suspect and counterfeit parts register (2026-12-01, suspect-parts-register, Level 2 + Quality to record, readable
   on every plan): the in-app side of the AS9100D 8.1.4 row, which until now pointed at the Suppliers tab with nothing
   there for it, and the app home for the free counterfeit parts register on the marketing site (counterfeit-parts-
