@@ -81,7 +81,8 @@ payapps there. On 2026-11-25 this worked first time:
    private PRs 106-108 built one item within 20 minutes (backlog P079).
    The claim does not reserve a migration number, and renaming the file breaks
    drizzle's journal and snapshot chain: before merging, run
-   `python3 platform/ci/migration_regen.py apps/<app>` (exit 1 on a clash), then
+   `python3 platform/ci/migration_regen.py --repo /home/user/private-monorepo apps/<app>`
+   (exit 1 on a clash; in this repo's `ventures/`, no arguments), then
    merge main and rerun it with `--fix`, which takes main's `migrations/`,
    regenerates yours as the next number and diffs out any hand-written SQL to add back
    (about twenty run records, 2026-11-25..26, did this by hand). The same

@@ -94,3 +94,27 @@ export function knownTimeZones(): string[] {
     return [];
   }
 }
+
+const clockFormatters = new Map<string, Intl.DateTimeFormat>();
+
+/**
+ * Minutes since midnight on the shop's wall clock for the instant `ms` (0 to 1439): 9:30 am in
+ * Chicago is 570 whatever the UTC hour. The shop load reads it against the shift start.
+ */
+export function zonedMinutesOfDay(ms: number, timeZone: string | null | undefined): number {
+  const zone = effectiveTimeZone(timeZone);
+  let f = clockFormatters.get(zone);
+  if (!f) {
+    f = new Intl.DateTimeFormat("en-US", {
+      timeZone: zone,
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    });
+    clockFormatters.set(zone, f);
+  }
+  const parts = f.formatToParts(new Date(ms));
+  const get = (type: Intl.DateTimeFormatPartTypes) =>
+    Number(parts.find((p) => p.type === type)?.value ?? "0");
+  return (get("hour") % 24) * 60 + get("minute");
+}
