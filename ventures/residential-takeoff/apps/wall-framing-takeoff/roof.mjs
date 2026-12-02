@@ -445,7 +445,7 @@ function layoutHip(r, plan) {
   else notes.push("Starting hip ends with the triangles cut off other courses' hip ends would save no sheet here, so every course is cut to its bottom length (the longest piece, cut diagonally at both ends).");
   notes.push("The hip offcuts not placed and the length offcuts are not reused, so the sheet count is an upper bound; end joints are not placed over rafters.");
   if (r.pitch < 4) notes.push("Under 4:12 most shingle makers need a low-slope underlayment and special installation; check the product's rules.");
-  notes.push("Common, jack and hip sizes, spacing, the ridge, collar ties and ceiling joists are your inputs and are not checked against a span table or code; the hip's backing and side bevels, birdsmouth depth, hurricane ties and bracing are not in the takeoff. Jacks are measured to the hip's face (half its thickness off the run).");
+  notes.push("Common, jack and hip sizes, spacing, the ridge, collar ties and ceiling joists are your inputs and are not checked against a span table or code; the hip's backing and side bevels, birdsmouth depth and bracing are not in the takeoff; hurricane (rafter) ties are counted in the fasteners with rafterTies on (one per rafter and jack bearing, the hips left out). Jacks are measured to the hip's face (half its thickness off the run).");
   notes.push("Shingle, felt, ridge and hip-cap quantities use the coverage in `roofing` (15% waste for a hip roof) and ignore vents and flashing; roofing nails use the typed rate in `roofing` (320 a square unless you set `nailsPerSquare`), not your shingle maker's nailing schedule.");
   return {
     ok: true, shape: "hip", id, width: W, length: L, pitch: r.pitch, overhang, gableOverhang: 0, spacing, rafterSize: size, hipSize,
@@ -727,7 +727,7 @@ function layoutRoofCore(r, plan) {
   if (rest > EPS) notes.push(`The top course of each plane is ${formatInches(rest)} wide, ripped from ${ripped} sheet${ripped === 1 ? "" : "s"}; its offcut is not carried to the other plane.`);
   if (r.pitch < 4) notes.push("Under 4:12 most shingle makers need a low-slope underlayment and special installation; check the product's rules.");
   if (truss) notes.push(`${trusses.count} trusses of ${formatLength(r.width)} span at ${sp} o.c. are a purchased line from the truss maker's drawings; the rake overhang, the truss design and the bracing are theirs and the engineer's.`);
-  else notes.push("Rafter size, spacing, the ridge, collar ties and ceiling joists are your inputs and are not checked against a span table or code; hurricane ties and bracing are not in the takeoff.");
+  else notes.push("Rafter size, spacing, the ridge, collar ties and ceiling joists are your inputs and are not checked against a span table or code; bracing is left out of the takeoff, and hurricane (rafter) ties are counted in the fasteners with rafterTies on.");
   if (!truss && rk.note) notes.push(rk.note);
   else if (!truss && rk.counted) notes.push(rakeNote(rake, rk));
   else if (!truss && rake > EPS) notes.push(`The ${formatInches(rake)} rake overhang is in the sheathing, shingles and ridge, but its framing (barge or fly rafters, lookouts or a ladder) is not in the takeoff (rakeFraming.method is "none"); add it to the order.`);

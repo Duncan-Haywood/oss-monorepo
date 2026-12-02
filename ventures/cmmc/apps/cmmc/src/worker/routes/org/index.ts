@@ -164,6 +164,8 @@ import {
   RECEIPT_QTY_MAX,
   RECEIPT_REF_MAX,
   RECEIPT_SHORT_MAX,
+  REVIEW_MONTH_CHOICES,
+  REVIEW_NOTE_MAX,
 } from "@shared/supplier-receipts";
 import {
   INFO_FLOWED,
@@ -263,7 +265,7 @@ import {
   deleteEvidence,
   deleteKeptArtifact,
   downloadEvidence,
-  evidenceCountsByControl,
+  evidenceBackingByControl,
   linkControlEvidence,
   listEvidence,
   listKeptArtifacts,
@@ -415,6 +417,8 @@ import {
   deleteReceipt,
   receiptList,
   receiptsCsvFor,
+  recordSupplierReview,
+  setReviewPolicy,
   updateReceipt,
 } from "../../services/suppliers/receipts";
 import type { AppEnv } from "../../types";
@@ -1201,6 +1205,57 @@ routes.patch(
     );
   },
 );
+// Supplier review (AS9100D 8.4.1.1 c): the shop's own pass marks and review interval (an admin
+// setting), and each supplier's periodic review date and decision (editors). Both need Level 2 + Quality.
+const markPct = z.number().min(0).max(100).nullable();
+routes.put(
+  "/supplier-receipts/settings",
+  requireRole("admin"),
+  validate(
+    "json",
+    z.object({
+      onTimeMin: markPct,
+      acceptedMin: markPct,
+      reviewEveryMonths: z
+        .number()
+        .int()
+        .refine((n) => (REVIEW_MONTH_CHOICES as readonly number[]).includes(n), {
+          message: `Choose ${REVIEW_MONTH_CHOICES.join(", ")} months.`,
+        }),
+    }),
+  ),
+  async (c) => {
+    const t = c.var.tenant;
+    await setReviewPolicy(c.var.ctx, t.orgId, t.userId, c.req.valid("json"));
+    return c.json(await receiptList(c.var.ctx, t.orgId));
+  },
+);
+routes.post(
+  "/suppliers/:id/performance-review",
+  requireRole("editor"),
+  validate(
+    "json",
+    z.object({
+      reviewedOn: z
+        .string()
+        .regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD")
+        .refine(isCalendarDate, "Not a calendar date: use YYYY-MM-DD"),
+      note: text(REVIEW_NOTE_MAX).optional(),
+    }),
+  ),
+  async (c) => {
+    const t = c.var.tenant;
+    return c.json(
+      await recordSupplierReview(
+        c.var.ctx,
+        t.orgId,
+        t.userId,
+        c.req.param("id"),
+        c.req.valid("json"),
+      ),
+    );
+  },
+);
 routes.delete("/supplier-receipts/:id", requireRole("editor"), async (c) => {
   const t = c.var.tenant;
   await deleteReceipt(c.var.ctx, t.orgId, t.userId, c.req.param("id"));
@@ -1682,12 +1737,13 @@ routes.put(
 routes.get("/score", validate("query", levelQuery), async (c) => {
   const level = await levelOf(c, c.req.valid("query").level);
   const orgId = c.var.tenant.orgId;
-  const [rows, counts] = await Promise.all([
+  const [rows, backing] = await Promise.all([
     recordsFor(c.var.ctx, orgId),
-    evidenceCountsByControl(c.var.ctx, orgId),
+    evidenceBackingByControl(c.var.ctx, orgId),
   ]);
   const states = statesFrom(rows);
-  const coverage = evidenceCoverage(level, states, counts);
+  const counts = new Map([...backing].map(([id, b]) => [id, b.count]));
+  const coverage = evidenceCoverage(level, states, counts, backing);
   if (level === 1)
     return c.json({ level, level1: scoreLevel1(states), evidenceCoverage: coverage });
   return c.json({
