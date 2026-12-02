@@ -3,17 +3,20 @@ import {
   DIRECT,
   FEE_KIND_LABELS,
   type FeeKind,
+  type MemberRole,
   PLATFORM_LABELS,
   type Platform,
+  ROLE_RANK,
 } from "@shared/enums";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { MappedImport } from "../components/mapped-import";
 import { PayoutCheck } from "../components/payout-check";
 import { ApiError, api, dollarsToCents, orgPath, today, usd } from "../lib/api";
 import { count } from "../lib/count";
 import { useOrgId } from "./org";
-import { ErrorText } from "./public";
+import { ErrorText, useMe } from "./public";
 
 interface ReportDef {
   key: string;
@@ -551,6 +554,8 @@ function RefundReturn({ orgId, refundId }: { orgId: string; refundId: string }) 
 export function SalesPage() {
   const orgId = useOrgId();
   const qc = useQueryClient();
+  const role = useMe().data?.memberships.find((m) => m.orgId === orgId)?.role;
+  const canEdit = role != null && (ROLE_RANK[role as MemberRole] ?? 0) >= ROLE_RANK.editor;
   const [unlinked, setUnlinked] = useState(false);
   const sales = useQuery({
     queryKey: ["sales", orgId, unlinked],
@@ -680,6 +685,28 @@ export function SalesPage() {
             ))}
           </tbody>
         </table>
+        {sales.data?.items.length === 0 && (
+          <p className="mt-2 text-sm text-stone-600" data-testid="sales-empty">
+            {unlinked ? (
+              "Every order is linked to an inventory item."
+            ) : canEdit ? (
+              <>
+                No sales yet. They come in from your marketplace reports:{" "}
+                <Link
+                  to="/o/$orgId/imports"
+                  params={{ orgId }}
+                  className="text-brand-700 underline"
+                >
+                  import a report
+                </Link>{" "}
+                (eBay, Etsy, Poshmark, Mercari, Depop, Whatnot and more), or type a cash or local
+                sale in above.
+              </>
+            ) : (
+              "No sales yet. They appear once an owner, admin or editor of this shop imports a marketplace report."
+            )}
+          </p>
+        )}
       </div>
     </div>
   );

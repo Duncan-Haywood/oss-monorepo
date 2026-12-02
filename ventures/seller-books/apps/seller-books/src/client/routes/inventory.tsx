@@ -1,4 +1,5 @@
 // Inventory: lots (bulk buys, cost spread over items) and single items.
+import { nearestYearWithRows, yearChoices, yearsOf } from "@shared/books-span";
 import { type MemberRole, ROLE_RANK } from "@shared/enums";
 import { parseLotLines, receiptDifference, receiptLines } from "@shared/lot-lines";
 import { centsToField } from "@shared/receipt-read";
@@ -82,8 +83,20 @@ interface Proof {
  * How much of the year's stock purchases has a receipt behind it (a lot's receipt covers its items), and
  * the costliest items with none, so the seller knows which receipts to find or photograph.
  */
-function PurchaseProof({ orgId }: { orgId: string }) {
+function PurchaseProof({
+  orgId,
+  stockYears,
+}: {
+  orgId: string;
+  /** Years with stock bought in them (refund copies left out, as the proof leaves them out). */
+  stockYears: number[];
+}) {
   const [year, setYear] = useState(() => new Date().getFullYear());
+  // In tax season the year on screen is the new one, with nothing bought yet: offer the year that has stock.
+  const other = nearestYearWithRows(
+    stockYears.filter((y) => y !== year),
+    year,
+  );
   const proof = useQuery({
     queryKey: ["items", orgId, "proof", year],
     queryFn: () => api<Proof>(orgPath(orgId, `/inventory/receipts/proof?year=${year}`)),
@@ -101,14 +114,11 @@ function PurchaseProof({ orgId }: { orgId: string }) {
           value={year}
           onChange={(e) => setYear(Number(e.target.value))}
         >
-          {[0, 1, 2].map((n) => {
-            const y = new Date().getFullYear() - n;
-            return (
-              <option key={y} value={y}>
-                {y}
-              </option>
-            );
-          })}
+          {yearChoices(new Date().getFullYear(), stockYears).map((y) => (
+            <option key={y} value={y}>
+              {y}
+            </option>
+          ))}
         </select>
       </div>
       <p className="text-sm text-stone-600">
@@ -118,7 +128,17 @@ function PurchaseProof({ orgId }: { orgId: string }) {
         covers every item in it, or to an item bought on its own.
       </p>
       {p && p.items === 0 && (
-        <p className="text-sm text-stone-600">No stock bought in {p.year} is in the books.</p>
+        <div className="text-sm text-stone-600" data-testid="proof-empty">
+          <p>
+            No stock bought in {p.year} is in the books.
+            {other != null && ` Your stock was bought in ${stockYears.join(", ")}.`}
+          </p>
+          {other != null && (
+            <button type="button" className="btn-secondary mt-2" onClick={() => setYear(other)}>
+              Show {other}
+            </button>
+          )}
+        </div>
       )}
       {p && p.items > 0 && (
         <>
@@ -435,7 +455,12 @@ export function InventoryPage() {
       <h1 className="text-2xl font-semibold">Inventory &amp; cost of goods</h1>
       <SheetImport orgId={orgId} />
       <StockCount orgId={orgId} />
-      <PurchaseProof orgId={orgId} />
+      <PurchaseProof
+        orgId={orgId}
+        stockYears={yearsOf(
+          items.data?.items.filter((i) => i.returnSaleId == null).map((i) => i.acquiredDate) ?? [],
+        )}
+      />
       <div className="grid gap-4 lg:grid-cols-2">
         <form
           className="card space-y-2"
@@ -698,6 +723,15 @@ export function InventoryPage() {
             ))}
           </tbody>
         </table>
+        {lots.data?.items.length === 0 && (
+          <p className="text-sm text-stone-600" data-testid="lots-empty">
+            No lots yet. A lot is one purchase of many things (a bin, a pallet, an estate-sale
+            haul):
+            {canEdit
+              ? " add one above, and its cost is spread over its items."
+              : " an editor adds them."}
+          </p>
+        )}
       </section>
 
       <section className="card overflow-x-auto">
@@ -912,6 +946,14 @@ export function InventoryPage() {
             ))}
           </tbody>
         </table>
+        {items.data?.items.length === 0 && (
+          <p className="text-sm text-stone-600" data-testid="items-empty">
+            No items yet.{" "}
+            {canEdit
+              ? "Add a lot or a single item above, or import your inventory spreadsheet at the top of the page. Each item's cost becomes cost of goods sold when it sells."
+              : "They appear once an owner, admin or editor of this shop adds them."}
+          </p>
+        )}
       </section>
     </div>
   );
