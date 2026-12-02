@@ -151,10 +151,16 @@ export function customerList(
 }
 
 /** Rows whose company, contact or email contains every word of `query` (case ignored). */
-export function filterCustomers(customers: readonly CustomerDto[], query: string): CustomerDto[] {
+export function filterCustomers(
+  customers: readonly CustomerDto[],
+  query: string,
+  /** Only customers with no bill-to saved: the ones whose quote PDF prints a bare company name. */
+  noAddressOnly = false,
+): CustomerDto[] {
   const words = collapseSpaces(query).toLowerCase().split(" ").filter(Boolean);
-  if (words.length === 0) return [...customers];
-  return customers.filter((c) => {
+  const pool = noAddressOnly ? customers.filter((c) => c.billTo.length === 0) : customers;
+  if (words.length === 0) return [...pool];
+  return pool.filter((c) => {
     const hay = [c.company, c.contact ?? "", c.email ?? "", ...c.billTo, ...c.shipTo]
       .join(" ")
       .toLowerCase();
