@@ -1,0 +1,145 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01E5sJKnBN3N1md1ZYC4xae9",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-02T08:18:34Z",
+  "ended": "2026-12-02T08:30:05Z",
+  "wall_minutes": 11.89,
+  "tokens_in": 9956404,
+  "tokens_out": 46724,
+  "cost_usd": 4.1853,
+  "tool_calls": 80,
+  "task": "bet #3 einvoice-pro: rule pages for BR-CL-19, BR-CL-20, BR-CO-20 and model-free explanations for BR-CO-21..24 via their identical-test twins [br-co-allowance-reason-pages]",
+  "projects": [
+    "einvoice-preflight",
+    "einvoice-pro"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21317",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 3,
+  "outcome": "partial",
+  "errors": [
+    "Main is frozen (since 03:26 UTC): the required adversarial-gate job runs main's copy with a sparse checkout that omits platform/security/locks/pyyaml.txt, so every PR fails it, this one included. Fix PRs #21267/#21288/#21293/#21303 exist and need an admin merge; this run could not merge."
+  ],
+  "integrity_issues": [
+    "The existing BR-33 rule page (four languages) said UNCL 5189 code 100 means 'special agreement'; OpenPeppol's UNCL5189.xml says 100 is 'Special rebate' and 64 'Special agreement'. Corrected in this PR."
+  ],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets prints 'DEPLOY RED' and 'Finish first: 24 open bet PRs' but not that main itself is frozen by a failing required check; I learned it only by reading four red PRs' job logs. A 'main frozen' banner (no merge since X, required check failing on every PR) would save every run that time."
+    },
+    {
+      "file": "rules/data/SCHEMA.md",
+      "issue": "No source for the UNCL code names is pinned in the repository; the BR-33 page cited code meanings from memory and got one wrong. raw.githubusercontent.com (OpenPeppol codelists) is reachable from cloud sessions and could be pinned."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "'Every session lands its own work': merging is impossible while main is frozen by the adversarial-gate bug; bypassing a required security gate is not something a run should do.",
+      "did": "Opened PR #21317 ready, left it for the merge once the gate fix lands, and notified the owner.",
+      "result": "PR open, unmerged."
+    },
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "--bets suggested front-door pages for bet #6, which already has 9 open and red PRs stuck behind the freeze; adding more conflict debt there seemed worse than a self-contained product item on bet #3 (least live claims).",
+      "did": "Took a 'Not done' gap from bet #3's ROADMAP (BR-CL-19/-20 had no page) and widened it to the BR-CO tail.",
+      "result": "7 more official rule ids explained without a model."
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-29-cross-border-e-invoice-rejections-explained.md (update section 2026-12-02)",
+    "ventures/einvoice-pro/apps/einvoice-preflight/ROADMAP.md Done entry"
+  ],
+  "goal": null,
+  "notes": "Security queue: 21 alerts all claimed. Ideas inbox empty. Route: ventures/1. Verified every page claim with the official Schematron engine (fontoxpath) before writing it. Code names sourced from OpenPeppol peppol-bis-invoice-3 master structure/codelist/UNCL5189.xml (sha256 2701a9e4...) and UNCL7161.xml (sha256 25239552...). Local: run_venture_tests.py einvoice-preflight einvoice-pro all ok (3211 + 3398 tests, plus site page checks, ts-check, unwired checks).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "12ab1a72-dbc5-5b79-baf3-a99ff79f9092",
+    "transcripts": 1,
+    "first": "2026-12-02T08:18:34Z",
+    "last": "2026-12-02T08:30:28Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 78,
+        "input": 149,
+        "output": 46724,
+        "thinking": 7685,
+        "cache_read": 9794842,
+        "cache_write_5m": 0,
+        "cache_write_1h": 161413,
+        "api_equivalent_usd": 4.1853,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 78,
+      "input": 149,
+      "output": 46724,
+      "thinking": 7685,
+      "cache_read": 9794842,
+      "cache_write_5m": 0,
+      "cache_write_1h": 161413,
+      "api_equivalent_usd": 4.1853,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.984,
+    "tool_calls": 80,
+    "tools": {
+      "Bash": 80
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 11.89,
+      "active_minutes": 11.89,
+      "model_minutes": 6.47,
+      "tool_minutes": 5.42,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "writing and verifying 3 rule pages in four languages plus catalog twin mapping and tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 95.6,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
