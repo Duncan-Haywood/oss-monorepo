@@ -2099,3 +2099,28 @@ A test in Job Shop Quote's code prices both routes with the app's costing
 engine, checks every figure to the cent and checks the crossover either side.
 The app does not time a hone or choose the stock, so that arithmetic is the
 estimator's, and the guide says so.
+
+## Update, 1 December 2026: deep holes, and why pecking is mostly not cutting
+
+A long hole is priced by how its chips get out. A new guide, [how to quote
+gun drilling](https://marisstella.app/jobshop/how-to-quote-gun-drilling),
+works a made-up 4140 shaft (1.25 in across, 8 in long, a 0.375 in hole
+through it, 21 diameters deep) at 10, 100 and 500, two ways: peck drilled on
+the CNC lathe with an extra-long drill, or gun drilled in one pass.
+
+- **Pecking is mostly travel.** With a full retract the drill goes back to
+  the top after each of the 32 pecks and rapids down to where it stopped: 256
+  in of rapid travel for an 8 in hole. Cutting is 2.22 of the 4.14 minutes;
+  the rest is rapids and dwells. Twice the depth at the same peck is 1,024 in,
+  about four times.
+- **The gun drill wins a part and loses a lot.** It is about $1.60 cheaper a
+  shaft before markup, but its 60-minute setup costs $86.25 more a lot than
+  the long drill's. At 10 shafts pecking is $39.30 each against $46.17; from
+  50 shafts the gun drill is cheaper ($1,583.50 against $1,585.00), and at 500
+  it is $28.41 each against $29.99.
+
+Every speed, feed, peck, penetration rate, tool life and rate in it is made
+up. A test in Job Shop Quote's code prices both routes with the app's costing
+engine, checks every figure to the cent and checks the crossover either side.
+The app does not time drilling cycles, so that arithmetic is the estimator's,
+and the guide says so.

@@ -19,6 +19,7 @@ import {
   readReceipt,
   receiptCounts,
   receiptUsage,
+  setReceiptRebuilt,
 } from "../../services/books/receipts";
 import { DE_MINIMIS_LIMIT_CENTS } from "../../services/books/schedule-c";
 import { ImportFormatError } from "../../services/importers/parse";
@@ -379,7 +380,14 @@ routes.get("/:id/receipts", async (c) => {
 routes.post(
   "/:id/receipts",
   requireRole("editor"),
-  validate("query", z.object({ name: z.string().trim().min(1).max(255) })),
+  validate(
+    "query",
+    z.object({
+      name: z.string().trim().min(1).max(255),
+      // A record put together after the fact (expense-receipt-rebuilt), not the vendor's own receipt.
+      rebuilt: z.enum(["0", "1"]).optional(),
+    }),
+  ),
   async (c) => {
     const declared = Number(c.req.header("Content-Length") ?? "0");
     if (declared > MAX_RECEIPT_BYTES) {
@@ -390,6 +398,7 @@ routes.post(
       fileName: c.req.valid("query").name,
       bytes: body,
       userId: c.var.tenant.userId,
+      rebuilt: c.req.valid("query").rebuilt === "1",
     });
     return c.json(row, 201);
   },
@@ -412,6 +421,22 @@ routes.get("/:id/receipts/:receiptId", async (c) => {
     },
   });
 });
+
+routes.patch(
+  "/:id/receipts/:receiptId",
+  requireRole("editor"),
+  validate("json", z.object({ rebuilt: z.boolean() }).strict()),
+  async (c) => {
+    const row = await setReceiptRebuilt(
+      c.var.ctx,
+      c.var.tenant.orgId,
+      c.req.param("id"),
+      c.req.param("receiptId"),
+      c.req.valid("json").rebuilt,
+    );
+    return c.json(row);
+  },
+);
 
 routes.delete("/:id/receipts/:receiptId", requireRole("editor"), async (c) => {
   await deleteReceipt(c.var.ctx, c.var.tenant.orgId, c.req.param("id"), c.req.param("receiptId"));
