@@ -28,13 +28,20 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "GitHub returned 503 during PR open/ready; refs/pull/21269/head was never created, so risk-review failed to fetch it until a main merge was pushed",
+    "adversarial-gate red on every PR since #21211: the verdict job's sparse checkout (.github, platform/ci) omits platform/security/locks/pyyaml.txt; fix is open as PR #21267 but the gate runs main's copy, so it cannot go green itself"
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "--bets took 64 s cold (39 s warm) on 2026-12-02; cProfile showed 27 s were repeated fetches (main fetched once per bet, one fetch per re-land claim). Fixed in this PR. The friction clusters on --bets (top 4 in friction_rank, 9x each) are about saturated suggestions, which this PR does not address."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "#21211 made the adversarial-gate job's checkout sparse without the PyYAML lock path, so every PR's required gate fails at pip install; nothing caught it before merge because the gate runs main's copy, not the PR's."
     }
   ],
   "deviations": [
@@ -47,7 +54,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Critique mode (no agent-owned backlog item was open). The lens was the cost of a command every venture run reads. security_next: none to take (exit 3); ideas inbox empty. Backlog ids touched: none (no item existed; the claim slug is bets-fetch-once).",
+  "notes": "Critique mode (no agent-owned backlog item was open). The lens was the cost of a command every venture run reads. security_next: none to take (exit 3); ideas inbox empty. Backlog ids touched: none (no item existed; the claim slug is bets-fetch-once). Not merged: the required adversarial-gate is red repo-wide (PR #21267 has the fix and needs an owner merge, since the gate cannot pass its own fix). All other checks on #21269 are green.",
   "corrections": [],
   "redteam": null,
   "usage": {
