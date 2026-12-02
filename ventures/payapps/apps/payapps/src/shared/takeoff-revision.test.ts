@@ -1,6 +1,7 @@
 // A revised takeoff against the bid, worked by hand: 5% tax on material, 10% markup on material
 // (tax included), none on labor.
 import { describe, expect, it } from "vitest";
+import { changeOrderSchema } from "./api/schemas";
 import { computeEstimate, type EstimateLineInput, type EstimateRates } from "./estimate";
 import { readEstimatePaste } from "./estimate-import";
 import {
@@ -111,6 +112,35 @@ describe("compareTakeoff", () => {
     expect(c?.costDeltaCents).toBe(13500 - 9000);
     expect(c?.flags[0]).toContain("average, $4.50");
     expect(rev.lines).toHaveLength(1);
+  });
+
+  it("gives a removed line priced at two unit costs no single unit cost", () => {
+    const twice = [
+      line("Framing", "material", "Stud", 10, "pcs", 4),
+      line("Framing", "material", "Stud", 10, "pcs", 5),
+    ];
+    const rev = compareTakeoff(twice, [line("Framing", "material", "Nail", 1, "box", 9)], rates);
+    const removed = rev.changes.find((c) => c.kind === "removed");
+    expect(removed).toMatchObject({
+      description: "Stud",
+      unitCostMicros: 0,
+      costDeltaCents: -9000,
+    });
+  });
+
+  it("adds no left-as-bid note when the file covers every category in the bid", () => {
+    const materialOnly = bid.filter((l) => l.category === "material");
+    const rev = compareTakeoff(materialOnly, [...materialOnly], rates);
+    expect(rev.notes).toEqual([]);
+  });
+
+  it("warns only when the revised estimate goes over the line limit", () => {
+    const many = (n: number) =>
+      Array.from({ length: n }, (_, i) => line("Framing", "material", `Part ${i}`, 1, "ea", 1));
+    const at = compareTakeoff(many(1000), many(1000), rates);
+    expect(at.notes.join(" ")).not.toContain("over the 1000");
+    const over = compareTakeoff(many(1000), many(1001), rates);
+    expect(over.notes.join(" ")).toContain("1001 lines, over the 1000 an estimate takes");
   });
 
   it("flags a new line with no price and makes a new bid item", () => {
@@ -351,5 +381,81 @@ describe("changeOrderItemsFromRevision", () => {
     expect(revisionDescription(rev, "EST-0007")).toBe(
       "Revised takeoff against EST-0007: Framing +$120.00; Deck +$50.00",
     );
+  });
+  it("keeps the change order description inside the 500 characters the API takes", () => {
+    const item = (name: string) => ({
+      bidItem: name,
+      isNew: false,
+      inJob: true,
+      costDeltaCents: 0,
+      taxDeltaCents: 0,
+      markupDeltaCents: 0,
+      priceDeltaCents: 100,
+      budgetDeltaCents: 0,
+      budgetDeltaByCategory: null,
+    });
+    // "Revised takeoff against L: " is 27 characters and " +$1.00" is 7.
+    const exact = revisionDescription({ items: [item("x".repeat(500 - 34))] }, "L");
+    expect(exact).toHaveLength(500);
+    expect(exact.endsWith("+$1.00")).toBe(true);
+    const over = revisionDescription({ items: [item("x".repeat(501 - 34))] }, "L");
+    expect(over).toHaveLength(500);
+    expect(over.endsWith("...")).toBe(true);
+  });
+
+  it("keeps every item's price and budget when a revision moves more than 100 bid items", () => {
+    const item = (n: number) => ({
+      bidItem: `Item ${n}`,
+      isNew: true,
+      inJob: true,
+      costDeltaCents: 0,
+      taxDeltaCents: 0,
+      markupDeltaCents: 0,
+      priceDeltaCents: 100 + n,
+      budgetDeltaCents: 80 + n,
+      budgetDeltaByCategory: { material: 80 + n },
+    });
+    const rev = { items: Array.from({ length: 103 }, (_, i) => item(i + 1)) };
+    const out = changeOrderItemsFromRevision(rev, []);
+    // The change order API takes 100 items; none of the 103 price changes may fall off.
+    expect(out).toHaveLength(100);
+    const sum = (f: (i: (typeof out)[number]) => number) => out.reduce((s, i) => s + f(i), 0);
+    const priceTotal = rev.items.reduce((s, i) => s + i.priceDeltaCents, 0);
+    const budgetTotal = rev.items.reduce((s, i) => s + i.budgetDeltaCents, 0);
+    expect(sum((i) => i.amountCents)).toBe(priceTotal);
+    expect(sum((i) => i.budgetCents ?? 0)).toBe(budgetTotal);
+    // What the page sends is what the change order API accepts.
+    expect(
+      changeOrderSchema.safeParse({ number: "CO-1", description: "d", items: out }).success,
+    ).toBe(true);
+    expect(out[99]).toEqual({
+      newLine: {
+        itemNumber: "100",
+        description: "Other revised bid items (4): Item 100, Item 101, Item 102, Item 103",
+      },
+      amountCents: 200 + 201 + 202 + 203,
+      budgetCents: 180 + 181 + 182 + 183,
+      budgetSplit: { material: 180 + 181 + 182 + 183 },
+    });
+  });
+
+  it("leaves the combined line unsplit when any item in it has no split", () => {
+    const item = (n: number) => ({
+      bidItem: `Item ${n}`,
+      isNew: false,
+      inJob: true,
+      costDeltaCents: 0,
+      taxDeltaCents: 0,
+      markupDeltaCents: 0,
+      priceDeltaCents: 10,
+      budgetDeltaCents: 5,
+      budgetDeltaByCategory: n === 101 ? null : { labor: 5 },
+    });
+    const rev = { items: Array.from({ length: 101 }, (_, i) => item(i + 1)) };
+    const sov = [{ id: "sov_1", itemNumber: "1", description: "Item 1" }];
+    const out = changeOrderItemsFromRevision(rev, sov);
+    expect(out).toHaveLength(100);
+    expect(out[0]).toMatchObject({ sovLineId: "sov_1" });
+    expect(out[99]).toMatchObject({ amountCents: 20, budgetCents: 10, budgetSplit: null });
   });
 });
