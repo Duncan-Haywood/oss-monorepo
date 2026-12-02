@@ -1,0 +1,138 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01EhTJVKiUfrfGYA5wyYZW8t",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T19:55:46Z",
+  "ended": "2026-12-01T20:04:37Z",
+  "wall_minutes": 9.12,
+  "tokens_in": 9000225,
+  "tokens_out": 32447,
+  "cost_usd": 3.5174,
+  "tool_calls": 81,
+  "task": "jobshop-quote shop load: shift start so the plan starts from now [shop-load-shift-start]",
+  "projects": [
+    "jobshop-quote"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21156",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 9,
+  "outcome": "success",
+  "errors": [
+    {
+      "what": "my own unit test assumed 7.9 h gone left room for a 1 h job; fixed the test (the model was right)"
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "ventures/payapps/apps/payapps/ROADMAP.md",
+      "issue": "The 'Not done: the waiver and notice panels' own Job's state boxes are still two-letter inputs' note (new-job-state-picker-address entry) is stale: PR #20878 built it, but the note was never closed. A run claimed it twice (waiver-notice-state-picker, then --2) before the code was checked."
+    },
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "issue": "Following roadmap_claim --bets 'Start here' cost about 15 min across four bets: bet #6 front doors have about 70 claims, and the gaps I checked were built (payapps), claimed (use-clocked-cycle-time, PR #21075) or deliberately left (cmmc policy text). Grepping the Not done list for gaps with no matching claim branch would have found this one faster."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "Wrote no blog post: the change is one setting on an existing module, and the marketing module page plus llms-full.txt carry it. A post about one setting would be the thin kind the 2026-11-24 consolidation direction avoids.",
+      "did": "Updated the site module page's 'does' list and re-exported the catalogue (llms-full.txt).",
+      "result": "Site tests are green."
+    }
+  ],
+  "writeups": [
+    "ventures/jobshop-quote/apps/jobshop-site/src/site/module-data.ts (shop load module page line)",
+    "ventures/jobshop-quote/apps/jobshop-quote/ROADMAP.md entry"
+  ],
+  "goal": "bet #2 jobshop-quote: lead times a shop can promise",
+  "notes": "The security queue was empty (exit 3) and the ideas inbox had nothing pending. Local checks: jobshop-quote unit 1316/1316 and worker 437/437 pass, tsc clean, biome clean; jobshop-site 294 + 13 pass after `pnpm export:catalogue`. risk_review: nothing blocked. Released a stale payapps claim (waiver-notice-state-picker--2) after finding the work already built.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "0f94a095-fc59-5c0e-a21e-3757e5e442bb",
+    "transcripts": 1,
+    "first": "2026-12-01T19:55:46Z",
+    "last": "2026-12-01T20:04:53Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 77,
+        "input": 146,
+        "output": 32447,
+        "thinking": 6219,
+        "cache_read": 8863172,
+        "cache_write_5m": 0,
+        "cache_write_1h": 136907,
+        "api_equivalent_usd": 3.5174,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 77,
+      "input": 146,
+      "output": 32447,
+      "thinking": 6219,
+      "cache_read": 8863172,
+      "cache_write_5m": 0,
+      "cache_write_1h": 136907,
+      "api_equivalent_usd": 3.5174,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.985,
+    "tool_calls": 81,
+    "tools": {
+      "Bash": 81
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 9.12,
+      "active_minutes": 9.12,
+      "model_minutes": 5.85,
+      "tool_minutes": 3.27,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 5.0,
+      "basis": "model change, migration, endpoint, UI card and 9 tests for a mid-level full-stack engineer",
+      "rate_usd_per_hour": 100.0,
+      "usd": 500.0
+    },
+    "leverage": 142.2,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
