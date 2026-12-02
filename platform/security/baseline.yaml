@@ -1052,3 +1052,21 @@ accepted:
     fingerprint: 1bab8db5d7702452
     reason: "libssl3 3.5.9-r0 in the golang 1.27.4-alpine3.24 build stage pinned by digest (not yet rebuilt upstream on 2026-12-01). The build stage only downloads verified Go modules and compiles a static CGO_ENABLED=0 binary; nothing from it but /out/caddy is copied into the shipped image, so the package never ships, and the QUIC flaw needs an OpenSSL QUIC server or client, which the build does not run. Code-scanning alert #1856."
     added: 2026-12-01
+  - tool: trivy-image
+    rule: CVE-2026-107494
+    path: ventures/trial-converter/Dockerfile
+    fingerprint: 83736b3e6a300f96
+    reason: "libcrypto3 3.5.9-r0 (OpenSSL unbounded QUIC frame queueing DoS) in the node:22-alpine base. trivy-image scans only the FROM ref; the Dockerfile's first RUN is apk upgrade --no-cache, and Alpine 3.24 main served libcrypto3 3.5.10-r0 (the fixed version) on 2026-12-02 (APKINDEX checked), so the built image carries the fix (dockerfile.test.mjs keeps the step first). server.mjs serves over node:http only and opens no QUIC endpoint. The fingerprint ties the entry to the 3.5.9-r0 package, so a base still shipping a different vulnerable build is re-reported. Code-scanning alert #1884."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-107494
+    path: ventures/trial-converter/Dockerfile
+    fingerprint: 024b043d038da3c5
+    reason: "libssl3 3.5.9-r0 (OpenSSL unbounded QUIC frame queueing DoS) in the node:22-alpine base. trivy-image scans only the FROM ref; the Dockerfile's first RUN is apk upgrade --no-cache, and Alpine 3.24 main served libssl3 3.5.10-r0 (the fixed version) on 2026-12-02 (APKINDEX checked), so the built image carries the fix (dockerfile.test.mjs keeps the step first). server.mjs serves over node:http only and opens no QUIC endpoint. The fingerprint ties the entry to the 3.5.9-r0 package. Code-scanning alert #1885."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-140252
+    path: ventures/trial-converter/Dockerfile
+    fingerprint: 4b0ae20f80e21f21
+    reason: "tar 7.5.22 (node-tar UnpackSync hang) inside the package managers node:22-alpine bundles under /usr/local/lib/node_modules. trivy-image scans only the FROM ref; the Dockerfile's second RUN deletes npm, npx, corepack and yarn with their node_modules, so the shipped image does not contain it, and every copied module imports only node: built-ins (dockerfile.test.mjs checks both). The server never unpacks tar archives. Code-scanning alert #1886."
+    added: 2026-12-02
