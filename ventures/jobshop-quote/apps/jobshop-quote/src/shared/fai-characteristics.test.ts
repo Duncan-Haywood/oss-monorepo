@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { draftCharacteristics, drawingUnit, FORM3_COLUMNS, form3Csv, readLine } from "./fai-characteristics";
+import {
+  draftCharacteristics,
+  drawingUnit,
+  FORM3_COLUMNS,
+  form3Csv,
+  readLine,
+} from "./fai-characteristics";
 
 // An invented bracket drawing's text layer, the way a CAD export's PDF reads: title block, notes,
 // and dimension text in no particular order.
