@@ -28,13 +28,19 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "PR #21344 cannot merge: required adversarial-gate fails on every PR since #21211 (sparse checkout omits platform/security/locks); main frozen since 2026-12-02 03:26 UTC"
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/stalled_prs.py",
       "issue": "Lists bet #6 PRs #21112, #21214, #21238, #21247 as 'red' without saying all four fail the same way (adversarial-gate can't find platform/security/locks/pyyaml.txt because their base predates it); a 'stale base, merge main' class would save each run reading a job log."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets says 'Finish first: land quiet bet PRs' but does not warn that main is frozen by a broken required check, so a run spends its time re-landing work that cannot merge."
     }
   ],
   "deviations": [
@@ -55,7 +61,7 @@
     "ventures/residential-takeoff/apps/wall-framing-takeoff/takeoff-software-cost.html"
   ],
   "goal": null,
-  "notes": "Security queue: 82 alerts, all claimed (exit 3). Ideas inbox empty. Three more bet #6 PRs (#21112, #21238, #21247) are red for the same stale-base reason and can be re-landed the same way.",
+  "notes": "Security queue: 82 alerts, all claimed (exit 3). Ideas inbox empty. Three more bet #6 PRs (#21112, #21238, #21247) are red for the same stale-base reason and can be re-landed the same way. Main frozen: fix is PR #21267 (one line), which itself cannot pass the broken gate; owner notified to admin-merge it. #21344 left open, ready, to merge after.",
   "corrections": [],
   "redteam": null,
   "usage": {
