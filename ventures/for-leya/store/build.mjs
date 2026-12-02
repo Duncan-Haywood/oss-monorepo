@@ -24,14 +24,30 @@ function jewelryDescription(it, variants) {
   const base = typeof it.description === 'string' ? it.description.trim() : '';
   const lead = base ? base[0].toUpperCase() + base.slice(1).replace(/\.?$/, '.') : '';
   const metal = (Array.isArray(it.options) ? it.options : []).find((o) => o && o.id === 'metal');
-  const metalText = metal && Array.isArray(metal.values) && metal.values.length ? metal.values.join(' or ') : 'Sterling silver 925';
-  const allSilver = variants.some((v) => v && v.id === 'silver-only');
+  let metalText = metal && Array.isArray(metal.values) && metal.values.length ? metal.values.join(' or ') : 'Sterling silver 925';
+  // Catalogue v2 lists one variant per metal: name the gold finishes too.
+  const v2Metals = new Set(variants.map((v) => v && v.metal).filter(Boolean));
+  if (!metal && [...v2Metals].some((m) => m !== 'silver')) metalText = 'Sterling silver 925, or gold plate or gold vermeil over sterling';
+  const allSilver = variants.some((v) => v && (v.id === 'silver-only' || v.stones === false));
   const stones = Number(it.stone_count) > 0 ? `, set with cubic zirconia (CZ) stones${allSilver ? '; also available in all silver' : ''}` : '';
   return `${lead} ${metalText}${stones}. Made to order.`.trim();
 }
 
-export function toStoreJewelry(it, markup = 0.5) {
+/**
+ * Catalogue v2 (jewelry/catalog.json `schema: 2`, from make_store_catalog.py)
+ * gives one variant per metal and stone choice, each with a making cost
+ * (`at_cost`) and a price at the catalogue's markup (`price`). v1 gave a
+ * `cost_estimate_usd` range per variant. Both are read here: a v2 file read
+ * as v1 left every piece with no price and empty variants (2026-12-01).
+ */
+function isV2Variant(v) {
+  return !!v && typeof v === 'object' && typeof v.metal === 'string' && Number.isFinite(v.price);
+}
+
+export function toStoreJewelry(it, markup = 0.5, ctx = {}) {
   const variants = Array.isArray(it.variants) ? it.variants : [];
+  const v2 = variants.filter(isV2Variant);
+  if (v2.length) return toStoreJewelryV2(it, v2, markup, ctx);
   const costs = variants.map((v) => v && v.cost_estimate_usd).filter((c) => Array.isArray(c) && c.length === 2 && c.every(Number.isFinite));
   const costRange = costs.length ? [Math.min(...costs.map((c) => c[0])), Math.max(...costs.map((c) => c[1]))] : null;
   const type = typeof it.type === 'string' ? it.type : 'jewelry';
@@ -51,6 +67,42 @@ export function toStoreJewelry(it, markup = 0.5) {
     costRange,
     priceRange: costRange ? [round(costRange[0] * (1 + markup)), round(costRange[1] * (1 + markup))] : null,
     markup,
+  };
+}
+
+function toStoreJewelryV2(it, variants, markup, ctx) {
+  const type = typeof it.type === 'string' ? it.type : 'jewelry';
+  const metals = ctx.metals || {};
+  const costs = variants.map((v) => v.at_cost).filter((c) => Number.isFinite(c) && c > 0);
+  const prices = variants.map((v) => v.price).filter((c) => Number.isFinite(c) && c > 0);
+  const set = it.set && ctx.sets ? ctx.sets[it.set] : null;
+  // The render is a picture of the CAD model (render_all.py, make_web_assets.py),
+  // not a photograph and not AI: the page labels it "CAD render".
+  const image = typeof ctx.imageFor === 'function' ? ctx.imageFor(String(it.id)) : null;
+  return {
+    id: String(it.id),
+    name: String(it.name || it.id),
+    category: type,
+    type,
+    description: jewelryDescription(it, variants),
+    stoneCount: Number.isFinite(it.stone_count) ? it.stone_count : undefined,
+    stones: Array.isArray(it.stones) ? it.stones.map((s) => ({ shape: s.shape, sizeMm: s.size_mm, color: s.color, setting: s.setting, qty: s.qty })) : [],
+    variants: variants.map((v) => ({
+      id: `${v.metal}${v.stones === false ? '-no-stones' : ''}`,
+      label: `${v.metal_name || (metals[v.metal] && metals[v.metal].name) || v.metal}${v.stones === false ? ', no stones' : ''}`,
+      metal: v.metal,
+      stones: v.stones !== false,
+      grams925: v.grams,
+      cost: v.at_cost,
+      price: v.price,
+    })),
+    options: [],
+    madeToOrder: it.made_to_order !== false,
+    costRange: costs.length ? [Math.min(...costs), Math.max(...costs)] : null,
+    priceRange: prices.length ? [Math.min(...prices), Math.max(...prices)] : null,
+    markup: Number.isFinite(ctx.markup) ? ctx.markup : markup,
+    ...(set ? { set: { id: String(it.set), theme: String(set.theme || it.set) } } : {}),
+    ...(image ? { image } : {}),
   };
 }
 
@@ -121,7 +173,16 @@ export function build({ root = ROOT, out = join(STORE, 'data', 'catalog.json') }
       const j = readJson(jPath);
       const items = Array.isArray(j) ? j : j.jewelry || j.items || j.pieces || [];
       const config = existsSync(join(STORE, 'config.json')) ? readJson(join(STORE, 'config.json')) : {};
-      jewelry = items.filter((it) => it && it.id).map((it) => toStoreJewelry(it, config.markup ?? 0.5));
+      const ctx = {
+        metals: j.metals || {},
+        sets: Object.fromEntries((Array.isArray(j.sets) ? j.sets : []).filter((x) => x && x.id).map((x) => [x.id, x])),
+        markup: Number.isFinite(j.markup_pct) ? j.markup_pct : undefined,
+        imageFor: (id) => {
+          const rel = `img/jewelry/pieces/${id}.webp`;
+          return /^[\w-]+$/.test(id) && existsSync(join(STORE, rel)) ? rel : null;
+        },
+      };
+      jewelry = items.filter((it) => it && it.id).map((it) => toStoreJewelry(it, config.markup ?? 0.5, ctx));
     } catch (e) {
       problems.push(`jewelry/catalog.json: ${e.message}`);
     }

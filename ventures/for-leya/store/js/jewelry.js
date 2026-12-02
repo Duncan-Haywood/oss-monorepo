@@ -52,11 +52,19 @@ export function choices(piece) {
   };
 }
 
-/** Media for a card: an AI image, else a sanitised CAD preview SVG, else null. */
+/** A same-site CAD render path from build.mjs (img/jewelry/...webp), or ''. */
+export function renderSrc(piece) {
+  const src = piece && typeof piece.image === 'string' ? piece.image : '';
+  return /^img\/jewelry\/[\w/-]+\.(webp|png|jpe?g)$/.test(src) ? src : '';
+}
+
+/** Media for a card: an AI image, else a CAD render, else a sanitised CAD preview SVG, else null. */
 export function mediaFor(piece, images) {
   const img = imageFor(piece, 'product', images);
   if (img.ai) return img;
   const p = piece || {};
+  const src = renderSrc(p);
+  if (src) return { src, alt: `Render of ${p.name || p.id || 'piece'} from its CAD model`, ai: false, render: true };
   const raw = [p.preview, p.previewSvg, p.svg, p.cad && p.cad.preview]
     .find((s) => typeof s === 'string' && s.trim().startsWith('<svg'));
   const svg = raw ? sanitizeSvg(raw) : '';
@@ -72,6 +80,8 @@ export function cardHTML(piece, images = null) {
   if (m && m.ai) {
     const by = m.model ? `<span class="jw-model">Made with image model ${esc(m.model)}</span>` : '';
     media = `<img src="${esc(m.src)}" alt="${esc(m.alt)}" loading="lazy" decoding="async"><span class="ai-badge">${esc(AI_LABEL)}</span>${by}`;
+  } else if (m && m.render) {
+    media = `<img src="${esc(m.src)}" alt="${esc(m.alt)}" loading="lazy" decoding="async" width="600" height="600"><span class="flat-label">CAD render</span>`;
   } else if (m) {
     media = `<div class="card__flat" role="img" aria-label="${esc(m.alt)}">${m.svg}</div><span class="flat-label">CAD preview</span>`;
   } else {
@@ -82,12 +92,17 @@ export function cardHTML(piece, images = null) {
   const meta = [categoryLabel(piece.category)];
   if (metals.length) meta.push(metals.join(', '));
   if (stones.length) meta.push(stones.join(', '));
+  if (piece.set && piece.set.theme) meta.push(`${piece.set.theme} set`);
   const range = jewelryRange(piece);
+  // Catalogue v2 prices one variant per metal, from silver to solid gold, so
+  // a full range reads oddly ("$110–$1,955"): show the starting price.
+  const from = Array.isArray(piece.variants) && piece.variants.some((v) => v && Number.isFinite(v.price));
+  const priceText = range ? (from ? `From ${formatRange([range[0], range[0]])}` : formatRange(range)) : '';
   const priceHTML = range
-    ? `<span class="price"><span class="price__amount">${esc(formatRange(range))}</span></span>
+    ? `<span class="price"><span class="price__amount">${esc(priceText)}</span></span>
       <span class="badge badge--estimate" title="A planning estimate until a maker quotes in writing">Estimate</span>`
     : '<span class="price"><span class="price__amount">Quoted per piece</span></span>';
-  return `<li><article class="card" data-id="${esc(piece.id)}">
+  return `<li><article class="card" id="${esc(piece.id)}" data-id="${esc(piece.id)}">
   ${media ? `<div class="card__media">${media}</div>` : '<p class="jw-soon">CAD preview coming</p>'}
   <div class="card__body">
     <h3 class="card__title">${esc(piece.name)}</h3>
@@ -98,10 +113,14 @@ export function cardHTML(piece, images = null) {
 </article></li>`;
 }
 
+/** Category order on the page: rings lead (most of the collection). */
+export const JEWELRY_ORDER = ['ring', 'necklace', 'earrings', 'bracelet', 'anklet', 'tiara'];
+
 /** The whole collection, grouped by category. '' when there are no pieces. */
 export function collectionHTML(cat, images = null) {
   const groups = byCategory(cat, 'jewelry');
-  const keys = Object.keys(groups).filter((k) => groups[k].length);
+  const rank = (k) => { const i = JEWELRY_ORDER.indexOf(k); return i < 0 ? JEWELRY_ORDER.length : i; };
+  const keys = Object.keys(groups).filter((k) => groups[k].length).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
   if (!keys.length) return '';
   const showHeads = keys.length > 1;
   return keys.map((k) => `${showHeads ? `<h3 class="jw-cat">${esc(categoryLabel(k))}</h3>` : ''}
@@ -240,6 +259,11 @@ export async function init(doc = document) {
     atelier.hidden = true;
     const n = cat.jewelry.length;
     status.textContent = `${n} ${n === 1 ? 'piece' : 'pieces'}`;
+    // Feed and search links point at jewelry.html#<id>; the cards arrive after
+    // load, so the browser's own jump to the anchor has already missed.
+    const id = decodeURIComponent((doc.defaultView && doc.defaultView.location.hash || '').slice(1));
+    const target = id && doc.getElementById(id);
+    if (target && target.classList.contains('card')) target.scrollIntoView({ block: 'start' });
     coll.addEventListener('click', (ev) => {
       if (ev.target.closest('a.card')) usage.count('jewelry:open_piece');
     });

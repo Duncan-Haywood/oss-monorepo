@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { loadCatalog } from '../lib/catalog.mjs';
 import {
-  jewelryRange, choices, mediaFor, cardHTML, collectionHTML,
+  jewelryRange, choices, mediaFor, cardHTML, collectionHTML, renderSrc,
   usToDiameter, sizeRow, sizeChart, parseMM, sizeFrom, resultText, chartRowsHTML,
 } from './jewelry.js';
 
@@ -79,4 +79,34 @@ test('parseMM accepts mm and cm', () => {
   assert.equal(parseMM('5.4cm'), 54);
   assert.ok(Number.isNaN(parseMM('abc')));
   assert.ok(Number.isNaN(parseMM('')));
+});
+
+test('a catalogue v2 piece shows its CAD render, a from-price, its set and an anchor', () => {
+  const piece = {
+    id: 's01-ring-trio', name: 'Trio Ring', category: 'ring', image: 'img/jewelry/pieces/s01-ring-trio.webp',
+    set: { id: 's01', theme: 'Butterfly Garden' },
+    variants: [{ id: 'silver', price: 96 }, { id: 'gold_18k', price: 1200 }], priceRange: [96, 1200],
+  };
+  const html = cardHTML(piece, null);
+  assert.match(html, /<img src="img\/jewelry\/pieces\/s01-ring-trio\.webp" alt="Render of Trio Ring from its CAD model"/);
+  assert.match(html, /CAD render/);
+  assert.doesNotMatch(html, /AI visualisation|CAD preview coming/);
+  assert.match(html, /From \$96/);
+  assert.match(html, /Butterfly Garden set/);
+  assert.match(html, /id="s01-ring-trio"/);
+});
+
+test('renderSrc only accepts same-site jewelry image paths', () => {
+  assert.equal(renderSrc({ image: 'img/jewelry/pieces/a-b.webp' }), 'img/jewelry/pieces/a-b.webp');
+  for (const bad of ['https://evil.example/x.webp', '//evil.example/x.webp', 'img/jewelry/../../x.webp', 'javascript:alert(1)', 'img/other/x.webp']) {
+    assert.equal(renderSrc({ image: bad }), '', bad);
+  }
+});
+
+test('rings lead the collection', () => {
+  const cat = loadCatalog({ apparel: [], jewelry: [
+    { id: 'a1', name: 'A', category: 'anklet' }, { id: 'r1', name: 'R', category: 'ring' },
+  ] });
+  const html = collectionHTML(cat, null);
+  assert.ok(html.indexOf('Ring') < html.indexOf('Anklet'));
 });

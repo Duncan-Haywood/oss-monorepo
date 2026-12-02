@@ -78,8 +78,12 @@ export function resolveBase({ argv = [], env = {}, config = {} } = {}) {
   return raw ? { base: normBase(raw), placeholder: false } : { base: PLACEHOLDER_BASE, placeholder: true };
 }
 
-export const productPath = (p) =>
-  `product.html?id=${encodeURIComponent(p.id)}${p.kind === 'jewelry' ? '&kind=jewelry' : ''}`;
+// product.html serves apparel only; a jewelry piece is a card on jewelry.html
+// (its id is the card's anchor). Linking jewelry to product.html sent every
+// sitemap and feed visitor to "We couldn't find that piece".
+export const productPath = (p) => (p.kind === 'jewelry'
+  ? `jewelry.html#${encodeURIComponent(p.id)}`
+  : `product.html?id=${encodeURIComponent(p.id)}`);
 
 const isoDate = (d) => d.toISOString().slice(0, 10);
 
@@ -89,7 +93,8 @@ export function sitemapXml(cat, { base, pages = PUBLIC_PAGES, lastmod } = {}) {
   for (const [file, pri, freq] of pages) {
     urls.push({ loc: file === 'index.html' ? base : new URL(file, base).href, pri, freq });
   }
-  for (const p of [...cat.apparel, ...cat.jewelry]) {
+  // Jewelry pieces share jewelry.html (listed above): an #anchor is not a URL of its own.
+  for (const p of cat.apparel) {
     urls.push({ loc: new URL(productPath(p), base).href, pri: '0.6', freq: 'monthly' });
   }
   const body = urls.map((u) => [
@@ -148,13 +153,14 @@ export function merchantFeed(cat, { base, markup = null, images = null, now = ne
     const img = imageFor(p, 'product', images);
     // Only real image URLs (AI images from images.json, labelled in their alt);
     // flats are inline SVG, which Merchant Center does not accept.
-    const imgUrl = img && img.src ? new URL(img.src, base).href : null;
+    const render = p.kind === 'jewelry' && typeof p.image === 'string' && /^img\/jewelry\/[\w/-]+\.webp$/.test(p.image) ? p.image : null;
+    const imgUrl = img && img.src ? new URL(img.src, base).href : render ? new URL(render, base).href : null;
     const desc = truncate(`${p.description} ${ESTIMATE_NOTE}${img && img.ai ? ' Images are AI visualisations.' : ''}`, 5000);
     const type = [p.kind === 'jewelry' ? 'Jewelry' : 'Apparel', p.category ? categoryLabel(p.category) : null].filter(Boolean).join(' > ');
     const lines = [
       '    <item>',
       `      <g:id>${xmlEsc(p.id)}</g:id>`,
-      `      <g:title>${xmlEsc(truncate(`${p.name} (made to measure)`, 150))}</g:title>`,
+      `      <g:title>${xmlEsc(truncate(`${p.name} (${p.kind === 'jewelry' ? 'made to order' : 'made to measure'})`, 150))}</g:title>`,
       `      <g:description>${xmlEsc(desc)}</g:description>`,
       `      <g:link>${xmlEsc(new URL(productPath(p), base).href)}</g:link>`,
       imgUrl ? `      <g:image_link>${xmlEsc(imgUrl)}</g:image_link>` : null,
