@@ -92,6 +92,13 @@ class SuiteForTest(unittest.TestCase):
             (app / "lone.mjs").write_text("export const z = 0;\n")
             argv, _ = redteam.suite_for(app / "lone.mjs", repo)
             self.assertEqual(argv, ["node", "--test", "ventures/v/**/*.test.mjs"])
+            # One listing's shared index (list_targets, 2026-12-02) answers every file
+            # as a fresh read does, whichever file it is first asked about.
+            names = ("lone.mjs", "wrap.mjs", "calc.mjs", "other.mjs")
+            fresh = {n: redteam.suite_for(app / n, repo) for n in names}
+            index = {}
+            self.assertEqual({n: redteam.suite_for(app / n, repo, index) for n in names}, fresh)
+            self.assertEqual(list(index), [("venture", repo / "ventures" / "v")])
 
 
 
@@ -197,6 +204,14 @@ class CampaignTest(unittest.TestCase):
         (unit / "b.test.ts").write_text('import { b } from "@src/b";\n')
         self.assertEqual(redteam.suite_for(app / "src" / "b.ts", self.repo)[0][-1:],
                          ["test/unit/b.test.ts"])
+        # A listing's shared index (uninstalled_apps, 2026-12-02) gives every file the
+        # same guards as a fresh read, the sibling first and the rest in the same order.
+        index = {}
+        for name in ("a.ts", "b.ts", "a.test.ts", "c.test.ts"):
+            path = app / "src" / name
+            self.assertEqual(redteam.vitest_guards(path, app, index),
+                             redteam.vitest_guards(path, app), name)
+        self.assertEqual(list(index), [("vitest", app)])  # read once for the four files
 
     def test_typescript_declarations_are_not_mutated(self):
         ts = "export type N = Array<1>;\ninterface P { n: 1 }\nexport const g = (a: number) => a > 2;\n"
@@ -241,7 +256,10 @@ class CampaignTest(unittest.TestCase):
         paths = [redteam.REPO / "a.py", redteam.REPO / "b.py"]
         times = iter([(True, 1.5)])
         out = io.StringIO()
+        # uninstalled_apps is mocked too: unmocked it scanned the real tree's vitest apps
+        # (23 s of this suite's 30 s before 2026-12-02, under 1 s since; never this test's subject).
         with mock.patch.object(redteam, "list_targets", return_value=paths), \
+                mock.patch.object(redteam, "uninstalled_apps", return_value={}), \
                 mock.patch.object(redteam, "suite_for", return_value=(["x"], Path("."))), \
                 mock.patch.object(redteam, "run_suite", side_effect=lambda *a: next(times)), \
                 contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):

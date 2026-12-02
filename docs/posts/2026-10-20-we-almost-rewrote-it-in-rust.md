@@ -443,6 +443,22 @@ A new test fails if the code starts looking for a file the checkout leaves
 out, so the shortcut cannot quietly skip a tool. Notes:
 [`docs/history/ci-perf-2026-12-01-sibling-links-sparse.md`](/docs/history/ci-perf-2026-12-01-sibling-links-sparse.md).
 
+## 2026-12-02: the same question, asked 30,000 times
+
+Our red-team tool plants small bugs in the code to see whether the tests
+catch them. Before it starts, it lists every file it could test, and for each
+file it works out which tests reach it. Over the whole repository, that listing ran for 54 minutes before we stopped it; for one product it took up to 89 seconds. A
+profile showed why: for every one of 30,867 files, the tool re-read that
+file's whole product and searched every file in it again, 2.5 million
+regex searches in all. The answer only depends on the files on disk, which
+do not change during a listing. Now each product is read once per listing,
+and each file is split into words once, so a lookup replaces a search. The
+listing takes 15 s. For every file name in all 1,453 products, the lookup
+finds the same files the regex did. A test that had been running this
+listing by accident is now isolated from it, which also took 25 s off a CI
+test suite. Notes:
+[`docs/history/redteam-targets-guard-index-perf-2026-12-02.md`](/docs/history/redteam-targets-guard-index-perf-2026-12-02.md).
+
 ## The general lesson
 
 "Rewrite it in Rust" assumes the time goes into your own code, running
