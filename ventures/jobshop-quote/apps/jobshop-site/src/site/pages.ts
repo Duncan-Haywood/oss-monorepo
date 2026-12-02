@@ -245,6 +245,8 @@ import {
   type ThreadBreak,
 } from "./thread-rolling-example";
 import {
+  ISO2768_EDGE_RANGES,
+  ISO2768_EDGE_ROWS,
   ISO2768_RANGES,
   ISO2768_ROWS,
   IT_ROWS,
@@ -10461,6 +10463,22 @@ export function toleranceGuidePage(ctx: RenderContext): Html {
     means over 6 up to 30 mm. A general class rarely sets the price on its own: "fine" on a 20 mm dimension
     is ±0.1 mm, about ±.004 in, a close tolerance most CNC work holds. The dimensions toleranced on their
     own are the ones to look for.</p>
+    <p>Radii and chamfers have their own, looser table in ISO 2768-1 (table 2, broken edges: external
+    radii and chamfer heights). Fine and medium share a row, as do coarse and very coarse:</p>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">ISO 2768-1 general tolerances for external radii and chamfer heights, ± mm, by nominal size in mm.</caption>
+        <thead><tr><th scope="col">Classes</th>${ISO2768_EDGE_RANGES.map((r) => html`<th scope="col">${r}</th>`)}</tr></thead>
+        <tbody>
+          ${ISO2768_EDGE_ROWS.map(
+            (r) =>
+              html`<tr><th scope="row">${r.classes}</th>${r.plusMinusMm.map((v) => html`<td>±${v}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>
+    <p>So an R2 under ISO 2768-m is ±0.2 mm where a 2 mm length is ±0.1 mm. Angles have a third table,
+    read at the length of the angle's shorter leg.</p>
 
     <h2>Fits: H7, g6 and the rest</h2>
     <p>A letter and number on a bore or a pin (H7, h6, H7/g6) is an ISO 286 fit. The letter places the
@@ -10519,7 +10537,9 @@ export function toleranceGuidePage(ctx: RenderContext): Html {
     and skips angles. It never changes a price: the minutes, operations and fallout above are yours to
     add, and the quote is priced from your rate card. A fit with its size written before it (Ø40 H7, 20H7)
     is read at that size from the table above, and so is an ISO 2768 class written with a size (Ø80 ISO
-    2768-f, "ISO 2768-m at 40"); a fit or a class with no size is read at a typical size, and the note
+    2768-f, "ISO 2768-m at 40"). A class with no size is read at each untoleranced dimension in a metric
+    drawing PDF's text, radii and chamfers (R2, 1 x 45°) on the broken-edge table, else at the part's
+    sizes from its CAD file; a fit or a class with none of these is read at a typical size, and the note
     says which. Limit dimensions written as two sizes (.4995/.5000,
     12.000-12.010) are read as the zone between them. The same note shows on the quote line, beside the
     operations where you set the cycle times. The

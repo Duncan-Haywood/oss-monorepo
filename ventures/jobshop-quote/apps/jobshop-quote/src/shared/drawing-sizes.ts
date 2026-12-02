@@ -13,12 +13,17 @@
 // tolerance, are taken out), so a title block, a note, a date, a scale or a part number is never a
 // size. Left out, and said so rather than guessed:
 //   - inch drawings (ISO 2768 is a metric standard; a class on an inch print is not read here);
-//   - radii and chamfers (R5, SR10): ISO 2768-1 gives them their own table (table 2), not table 1;
-//   - angles (30°), reference dimensions in brackets ((40)), repeats (4X 10) and lines with words;
+//   - spherical radii (SR10) and angles (30°): ISO 2768-1 table 3 reads an angle at the length of its
+//     shorter leg, which the text does not give;
+//   - reference dimensions in brackets ((40)), repeats (4X 10) and lines with words;
 //   - a border's zone numbers (three or more small whole numbers counting up or down by one);
 //   - bare whole numbers below 3 (sheet and item numbers), and 1900-2100 (years), and over 4000 mm;
 //   - basic dimensions, whose box a text layer cannot show: a print full of them overstates the
 //     count, so every size is named with its text line for the estimator to check.
+// Radii (R5, CR2) and chamfers written by their height ("1 x 45°", "45° x 1") are read too, as
+// `feature: "edge"` sizes: ISO 2768-1 gives broken edges their own table (table 2, shared/tolerance.ts
+// `iso2768EdgePlusMinusMm`), which allows more than table 1 at the same size. A text layer cannot
+// tell an external radius from an internal one, so the label names the radius for the estimator.
 import { normalize } from "./extraction";
 import {
   drawingUnit,
@@ -36,6 +41,10 @@ const MAX_TEXT = 200_000;
 
 /** Words a dimension-only line may still carry. */
 const ALLOWED_WORDS = /\b(?:THRU|TYP\.?|MM)\b/gi;
+
+/** A chamfer by its height and 45°: "1 x 45°", "0,5X45°", "45° x 1.5". */
+const CHAMFER =
+  /(?<![\w.,/:#+\-±(])(?:(\d+(?:[.,]\d+)?)\s*(?:mm\s*)?[xX×]\s*45\s*°|45\s*°\s*[xX×]\s*(\d+(?:[.,]\d+)?)(?:\s*mm\b)?)(?![\w.,°%)\-±])/g;
 
 const TOKEN =
   /(?<![\w.,/:#+\-±(])((?:[Øø⌀]|SR|CR|R|DIA\.?)\s*)?(\d+(?:[.,]\d+)?)(?:\s*mm\b)?(?![\w.,/:°%)\-±]|\s*[xX×]\s*\d|\s*°)/g;
@@ -81,8 +90,10 @@ export function drawingSizesFromText(text: string | null | undefined): PartSize[
     for (const f of readLine(line, "mm").sort((a, b) => b.at - a.at)) {
       rest = `${rest.slice(0, f.at)} ${rest.slice(f.end)}`;
     }
+    const chamfers = [...rest.matchAll(CHAMFER)].map((m) => m[1] ?? m[2] ?? "");
+    rest = rest.replace(CHAMFER, " ");
     const tokens = [...rest.matchAll(TOKEN)];
-    if (tokens.length === 0) continue;
+    if (tokens.length === 0 && chamfers.length === 0) continue;
     // Nothing but dimensions, separators and a few words may be left on the line.
     const leftover = rest.replace(TOKEN, " ").replace(ALLOWED_WORDS, " ");
     if (!/^[\s,;|]*$/.test(leftover)) continue;
@@ -92,8 +103,26 @@ export function drawingSizesFromText(text: string | null | undefined): PartSize[
       value: Number((m[2] ?? "").replace(",", ".")),
     }));
     if (isZoneRow(nums)) continue;
+    const addEdge = (rawMm: string, what: string) => {
+      const mm = Number(rawMm.replace(",", "."));
+      // Table 2 starts at 0.5 mm; a larger "radius" than a broken edge is not plausible past 4000.
+      if (!(mm >= 0.5) || mm > 4000) return;
+      const key = `edge:${fmt(mm)}`;
+      if (byMm.has(key)) return;
+      byMm.set(key, {
+        label: `${what.replace("#", fmt(mm))} (text line ${i + 1})`,
+        mm,
+        from: "drawing",
+        feature: "edge",
+      });
+    };
+    for (const c of chamfers) addEdge(c, "# mm chamfer");
     for (const n of nums) {
-      if (/^(?:SR|CR|R)$/i.test(n.prefix)) continue;
+      if (/^SR$/i.test(n.prefix)) continue;
+      if (/^C?R$/i.test(n.prefix)) {
+        addEdge(n.raw, `${n.prefix.toUpperCase()}# mm radius`);
+        continue;
+      }
       const whole = /^\d+$/.test(n.raw);
       if (!(n.value > 0.5) || n.value > 4000) continue;
       if (!n.prefix && whole && (n.value < 3 || (n.value >= 1900 && n.value <= 2100))) continue;
