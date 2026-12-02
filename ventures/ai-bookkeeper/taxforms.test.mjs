@@ -28,7 +28,7 @@ test("the profit and loss lands on Schedule C lines, with meals cut to half", ()
   assert.equal(by["22"], 3333);
   assert.equal(by["24b"], 4000);
   assert.deepEqual(sc.meals, { booked: 8000, deductible: 4000, pct: 50 });
-  assert.equal(by["27a"], 6000, "software is itemised under other expenses");
+  assert.equal(by["27b"], 6000, "software is itemised under other expenses");
   assert.equal(sc.grossIncome, 600000);
   assert.equal(sc.totalExpenses, 20000 + 12000 + 3333 + 4000 + 6000);
   assert.equal(sc.netProfit, sc.grossIncome - sc.totalExpenses);
@@ -40,10 +40,10 @@ test("the meals percentage and the line map can be changed", () => {
   assert.equal(scheduleC(books, { mealsPct: 100 }).meals.deductible, 8000);
   const moved = scheduleC(books, { map: { "6060": "18" } });
   assert.equal(moved.lines.find((l) => l.line === "18").cents, 6000);
-  assert.equal(moved.lines.find((l) => l.line === "27a"), undefined);
+  assert.equal(moved.lines.find((l) => l.line === "27b"), undefined);
 });
 
-test("an account the map does not know goes to 27a and is flagged; the suspense account is left off", () => {
+test("an account the map does not know goes to 27b (other expenses) and is flagged; the suspense account is left off", () => {
   const books = filed();
   books.accounts.push({ code: "6200", name: "Pet grooming", type: "expense" });
   const t = books.transactions.find((x) => x.desc.includes("WEIRD"));
@@ -239,4 +239,25 @@ test("the $400 Schedule SE threshold is inclusive: net earnings of exactly $400 
   const under = selfEmployment(43312, { year: 2026 });
   assert.equal(under.netEarnings, 39999);
   assert.equal(under.tax, 0);
+});
+
+import { otherExpensesLine } from "./taxforms.mjs";
+test("other expenses print on line 27b from the 2025 form on, 27a for 2024 and earlier", () => {
+  assert.equal(otherExpensesLine(2024), "27a");
+  assert.equal(otherExpensesLine(2025), "27b");
+  assert.equal(otherExpensesLine(2026), "27b");
+  assert.equal(otherExpensesLine(null), "27b");
+  const books = filed();
+  const old = scheduleC(books, { from: "2024-01-01", to: "2024-12-31" });
+  const now = scheduleC(books, { from: "2026-01-01", to: "2026-12-31" });
+  // Whatever falls in the period, the line name follows the form year.
+  assert.equal(old.otherExpensesLine, "27a");
+  assert.equal(now.otherExpensesLine, "27b");
+  const all = scheduleC(books);
+  assert.ok(all.lines.some((l) => l.line === "27b"));
+  assert.equal(all.lines.find((l) => l.line === "27a"), undefined);
+  // A map written with the old name still routes to other expenses.
+  const mapped = scheduleC(books, { map: { "6100": "27a" } });
+  assert.equal(mapped.lines.find((l) => l.line === "27b").cents, 6000 + 3333);
+  assert.equal(mapped.lines.find((l) => l.line === "22"), undefined);
 });

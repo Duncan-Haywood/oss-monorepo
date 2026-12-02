@@ -17,7 +17,7 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   on and 27a for 2024 and earlier, in the worksheet (with a note on the line) and the year-end CSV's line
   column; `test/unit/other-expenses-line.test.ts` checks 2024, 2025 and 2026. Site pages and the two reseller
   posts say 27b (their examples are 2026); `/reseller-tax-software` and the eBay fee calculator's Schedule C
-  page say why. Not done: the other free tools that still say 27a are listed in
+  page say why. Not done (closed 2026-12-02, line-27b-free-tools: the eight free tools now print the year's line): the other free tools that still said 27a were listed in
   `docs/reports/2026-12-02-schedule-c-line-27b.md` (not this bet's code).
 
 

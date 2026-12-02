@@ -14,28 +14,33 @@ import { nextBusinessDay } from "./salestaxreturn.mjs";
 import { accountMap, profitAndLoss } from "./ledger.mjs";
 import { estimatedDueDates, fileAndPayDeadline } from "./irsdates.mjs";
 
-// Line labels are the form's own wording, shortened. "27a" is "Other expenses",
-// itemised on Part V, so every account sent there keeps its own row.
+// Line labels are the form's own wording, shortened. "27b" is "Other expenses",
+// itemised on Part V, so every account sent there keeps its own row. The 2025
+// form moved other expenses from line 27a to 27b (27a is now the Form 7205
+// energy efficient commercial buildings deduction; Schedule C instructions
+// 2025, "What's New"), so a worksheet for 2024 or earlier prints 27a instead.
+export const otherExpensesLine = (year) => (year && Number(year) <= 2024 ? "27a" : "27b");
 export const LINES = {
   "1": "Gross receipts or sales", "6": "Other income", "4": "Cost of goods sold",
   "8": "Advertising", "9": "Car and truck expenses", "10": "Commissions and fees", "11": "Contract labor", "13": "Depreciation and section 179",
   "15": "Insurance (other than health)", "16b": "Interest (other)", "17": "Legal and professional services",
   "18": "Office expense", "20b": "Rent (other business property)", "21": "Repairs and maintenance",
   "22": "Supplies", "23": "Taxes and licenses", "24a": "Travel", "24b": "Deductible meals",
-  "25": "Utilities", "26": "Wages", "27a": "Other expenses", "30": "Expenses for business use of your home",
+  "25": "Utilities", "26": "Wages", "27b": "Other expenses", "30": "Expenses for business use of your home",
 };
 
 // Chart code -> Schedule C line. Codes the chart does not name, and any expense
-// code added by the user, fall to 27a and are listed as `unmapped` so a person
-// decides. Pass `map` to override or extend (`{ "6065": "18" }`).
+// code added by the user, fall to 27b and are listed as `unmapped` so a person
+// decides. Pass `map` to override or extend (`{ "6065": "18" }`); "27a" in a map
+// is read as other expenses, the line's name before 2025.
 export const SCHEDULE_C_MAP = {
   "4000": "1", "4100": "6", "4200": "6", "5000": "4",
-  "6000": "8", "6010": "27a", "6020": "11", "6030": "15", "6040": "16b", "6050": "17", "6060": "27a",
+  "6000": "8", "6010": "27b", "6020": "11", "6030": "15", "6040": "16b", "6050": "17", "6060": "27b",
   "6070": "18", "6080": "20b", "6090": "21", "6100": "22", "6110": "23", "6120": "24a", "6130": "24b",
-  "6140": "25", "6150": "26", "6160": "9", "6170": "27a", "6180": "27a", "6900": "27a", "6950": "13",
+  "6140": "25", "6150": "26", "6160": "9", "6170": "27b", "6180": "27b", "6900": "27b", "6950": "13",
 };
 
-const EXPENSE_ORDER = ["8", "9", "10", "11", "13", "15", "16b", "17", "18", "20b", "21", "22", "23", "24a", "24b", "25", "26", "27a"];
+const EXPENSE_ORDER = ["8", "9", "10", "11", "13", "15", "16b", "17", "18", "20b", "21", "22", "23", "24a", "24b", "25", "26", "27b"];
 
 // scheduleC(books, { from, to, mealsPct = 50, map }) ->
 //   { period, lines: [{ line, label, cents, accounts: [{ code, name, cents }] }],
@@ -52,9 +57,12 @@ export function scheduleC(books, { from = null, to = null, mealsPct = 50, map = 
   const accts = accountMap(books.accounts);
   const entries = journal(books);
   const pl = profitAndLoss(entries, books.accounts, { from, to });
-  const route = { ...SCHEDULE_C_MAP, ...map };
+  const route = { ...SCHEDULE_C_MAP };
+  for (const [code, line] of Object.entries(map)) route[code] = line === "27a" ? "27b" : line;
   const byLine = new Map();
   const unmapped = [], warnings = [];
+  // The form year: `year`, else the period's start or end.
+  const otherLine = otherExpensesLine(year ?? (from ?? to)?.slice(0, 4));
   const put = (line, code, cents) => {
     if (!byLine.has(line)) byLine.set(line, []);
     byLine.get(line).push({ code, name: accts.get(code)?.name ?? code, cents });
@@ -63,7 +71,7 @@ export function scheduleC(books, { from = null, to = null, mealsPct = 50, map = 
   for (const side of [pl.income, pl.expense]) for (const l of side) {
     if (accts.get(l.code)?.suspense) { warnings.push(`${fmt(l.total)} sits in ${l.name} (${l.code}). File those lines first; they are left off this worksheet.`); continue; }
     let line = route[l.code];
-    if (!line) { line = side === pl.income ? "6" : "27a"; unmapped.push({ code: l.code, name: l.name, cents: l.total }); }
+    if (!line) { line = side === pl.income ? "6" : "27b"; unmapped.push({ code: l.code, name: l.name, cents: l.total }); }
     let cents = l.total;
     if (line === "24b") { mealsBooked += cents; cents = Math.round((cents * mealsPct) / 100); }
     put(line, l.code, cents);
@@ -95,12 +103,13 @@ export function scheduleC(books, { from = null, to = null, mealsPct = 50, map = 
   }
   const pending = (books.transactions ?? []).filter((t) => t.status === "review").length;
   if (pending) warnings.push(`${pending} bank line${pending === 1 ? " is" : "s are"} still waiting for an account and ${pending === 1 ? "is" : "are"} not in these totals.`);
-  if (unmapped.length) warnings.push(`${unmapped.map((u) => `${u.name} (${u.code})`).join(", ")} ${unmapped.length === 1 ? "has" : "have"} no Schedule C line of its own and went to ${unmapped.some((u) => accts.get(u.code)?.type === "income") ? "line 6 or " : ""}27a. Pass a map to move ${unmapped.length === 1 ? "it" : "them"}.`);
+  if (unmapped.length) warnings.push(`${unmapped.map((u) => `${u.name} (${u.code})`).join(", ")} ${unmapped.length === 1 ? "has" : "have"} no Schedule C line of its own and went to ${unmapped.some((u) => accts.get(u.code)?.type === "income") ? "line 6 or " : ""}${otherLine}. Pass a map to move ${unmapped.length === 1 ? "it" : "them"}.`);
   if (!lines.length) warnings.push("No income or expense in this period.");
+  for (const l of lines) if (l.line === "27b") l.line = otherLine;
   return {
     period: { from, to }, lines, grossReceipts, grossIncome, totalExpenses, tentativeProfit, homeOffice: homeCents, netProfit: tentativeProfit - homeCents, mileage, home,
     meals: { booked: mealsBooked, deductible: sum("24b"), pct: mealsPct },
-    otherExpenses: byLine.get("27a") ?? [], unmapped, warnings,
+    otherExpenses: byLine.get("27b") ?? [], otherExpensesLine: otherLine, unmapped, warnings,
   };
 }
 

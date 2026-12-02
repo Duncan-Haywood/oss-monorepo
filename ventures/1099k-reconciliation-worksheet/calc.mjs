@@ -178,7 +178,8 @@ const CSV_HEADERS = [
  * receipts, returns and allowances go on line 2, cost of goods sold is
  * worked out in Part III (line 42) and carried to line 4, commissions and
  * fees go on line 10, and expenses with no line of their own are listed in
- * Part V and carried to line 27a. Marketplace-remitted sales tax has no
+ * Part V and carried to line 27b (27a on the 2024 and earlier forms; the
+ * 2025 form swapped them, instructions "What's New"). Marketplace-remitted sales tax has no
  * line of its own: it is inside line 1 because box 1a includes it, and how
  * it comes back out is a preparer's call, so the CSV names it and says so
  * rather than picking a line. Business rows only: personal items sold at a
@@ -191,7 +192,7 @@ export function scheduleCLines(totals) {
     ["Marketplace-remitted sales tax inside line 1 (no line of its own; ask your preparer how to back it out)", totals.salesTax],
     ["Line 4 Cost of goods sold (from Part III line 42; Part III also needs inventory figures)", totals.cogs],
     ["Line 10 Commissions and fees (platform fees)", totals.fees],
-    ["Part V Other expenses, to line 27a (shipping you paid)", totals.shipping],
+    ["Part V Other expenses, to line 27b (shipping you paid; 27a on 2024 and earlier forms)", totals.shipping],
   ];
 }
 

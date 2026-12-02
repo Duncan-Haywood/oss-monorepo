@@ -966,9 +966,10 @@ on Rev. Proc. 2025-32's figures is what it is expected to show. Not tax advice.
 --to D] [--meals PCT] [--csv|--json]`) regroups the profit and loss onto the lines
 of Form 1040 Schedule C: gross receipts (1), cost of goods (4), other income (6),
 each expense line, meals cut to 50% on 24b, and gross income (7), total expenses
-(28) and net profit (31). Software, bank fees, education and shipping go to 27a
-(other expenses) with their own rows for Part V. A chart code the map does not know
-goes to 27a and is flagged; the uncategorized account and lines still in review are
+(28) and net profit (31). Software, bank fees, education and shipping go to 27b
+(other expenses) with their own rows for Part V; a period in 2024 or earlier prints
+27a, the line's number before the 2025 form swapped 27a and 27b. A chart code the map
+does not know goes to other expenses and is flagged; the uncategorized account and lines still in review are
 left out and flagged. Pass `map` (`{ "6060": "18" }`) to move an account. It is a
 worksheet to copy from, not a filing: no depreciation, home office, mileage,
 health insurance or self-employment tax, and the meals rule has exceptions. The line
