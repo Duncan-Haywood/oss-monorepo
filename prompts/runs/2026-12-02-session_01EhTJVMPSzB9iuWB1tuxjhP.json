@@ -1,0 +1,126 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01EhTJVMPSzB9iuWB1tuxjhP",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-02T02:56:05Z",
+  "ended": "2026-12-02T03:04:08Z",
+  "wall_minutes": 8.2,
+  "tokens_in": 3382347,
+  "tokens_out": 22512,
+  "cost_usd": 1.9167,
+  "tool_calls": 37,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21261",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/security_next.py",
+      "issue": "Offered stale claim #1758, then reported it claimed by another run on the same call; harmless, cost one call."
+    },
+    {
+      "file": "prompts/quality/prompt-0.md",
+      "issue": "North star says prefer for-profit subjects, but `queue --severity high --paid` returned 0 rows, so fix mode fell back to a free tool; the prompt could say what to do when the paid queue is empty."
+    }
+  ],
+  "deviations": [],
+  "writeups": [
+    "docs/posts/2026-11-30-quality-audit-round-121.md (dated 2026-12-02 fix section appended; the subject's existing quality post)"
+  ],
+  "goal": null,
+  "notes": "Quality mode: fix (seeded). Queue seed 2026-12-02-d5c2. Subject ventures/final-paycheck-deadline-calculator, audit 2026-11-30 defect 0 (high, domain-rule) closed by modelling OR, CT, HI, DC, UT, VT, NH; marked fixed_by PR #21261. Not a sample round, so no share-at-bar figure. Statutes checked via WebSearch (BOLI, DC DOES, NH RSA text, VT statute text, HRS text, Nolo/Paycor). Remaining open defects for the subject: 4 (penalties), 5-8 (low).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "5cd59645-2f08-5c81-83df-a051089aabb9",
+    "transcripts": 1,
+    "first": "2026-12-02T02:56:05Z",
+    "last": "2026-12-02T03:04:17Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 34,
+        "input": 68,
+        "output": 22512,
+        "thinking": 3661,
+        "cache_read": 3281029,
+        "cache_write_5m": 0,
+        "cache_write_1h": 101250,
+        "api_equivalent_usd": 1.9167,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 34,
+      "input": 68,
+      "output": 22512,
+      "thinking": 3661,
+      "cache_read": 3281029,
+      "cache_write_5m": 0,
+      "cache_write_1h": 101250,
+      "api_equivalent_usd": 1.9167,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.97,
+    "tool_calls": 37,
+    "tools": {
+      "Bash": 32,
+      "WebSearch": 4,
+      "ToolSearch": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 8.2,
+      "active_minutes": 8.2,
+      "model_minutes": 3.69,
+      "tool_minutes": 4.51,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "statute research for 7 jurisdictions, engine+UI change, tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 156.5,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
