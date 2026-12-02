@@ -1,0 +1,142 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01EhTJVQ1jMMzvdm3L9QpdYp",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-02T05:56:31Z",
+  "ended": "2026-12-02T06:04:00Z",
+  "wall_minutes": 7.69,
+  "tokens_in": 3574390,
+  "tokens_out": 19134,
+  "cost_usd": 1.8128,
+  "tool_calls": 39,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21292",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "Sloppy first draft of the survivor page test (referenced an out-of-scope variable, dead regex expression); caught by the suite and rewritten before commit.",
+    "PR #21292 could not merge: required adversarial-gate fails on every PR since PR #21211 (main's finalize job sparse-checks out .github + platform/ci but installs platform/security/locks/pyyaml.txt). Fix PRs #21288/#21293 fail the same main-copy gate; main frozen since 03:26 UTC. Owner notified.",
+    "A wait loop read a GitHub rate-limit error body as merged_at and reported a false 'merged'; caught before acting."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/quality/prompt-0.md",
+      "issue": "Steps 1-5 describe a sample round, but the mode draw sent this run to fix mode; the README's Five modes table is the real instruction. Two files to read before knowing what to do."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "A required check that runs main's copy cannot be fixed by a PR: a bug in it deadlocks every merge, including its own fix. Needs an owner bypass path or a self-test of the gate on the PR's copy before it ships."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "portfolio/quality/README.md",
+      "why": "Fix mode: took two subjects instead of one, since the first's three highs had already been closed by PR #15464 and only needed verification plus a low fix.",
+      "did": "Verified and marked survivor-calculator defects 0-5 fixed by #15464, fixed defect 6; then fixed the Cloudflare estimator's still-open high and three others.",
+      "result": "Two subjects' queues cleared except one medium scope gap."
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "No new standalone post: CLAUDE.md asks for consolidated posts, and the README says fix sessions extend the subject's existing quality post.",
+      "did": "Added dated fix-pass sections to the round 58 and round 63 posts.",
+      "result": "posts extended"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-13-quality-audit-round-58.md (fix pass section)",
+    "docs/posts/2026-11-13-quality-audit-round-63.md (fix pass section)"
+  ],
+  "goal": null,
+  "notes": "Quality mode: fix (seed for queue 2026-12-02-4921). Subjects: ventures/social-security-survivor-spousal-benefit-calculator (defects 0-5 re-verified closed by #15464 with hand recomputation and 4 caught mutations; defect 6 fixed), ventures/cloudflare-bill-estimator (defects 0,2,3 closed by #15362; 1 high, 5, 6, 7 fixed here; 4 scope gap open). Share meeting the bar: n/a (fix mode, no scoring). Fix PRs: #21292. developers.cloudflare.com was proxy-blocked, so price source URLs added without moving the as-of date.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "3d4f3cca-5bca-5476-81c8-801d5ac76fbb",
+    "transcripts": 1,
+    "first": "2026-12-02T05:56:31Z",
+    "last": "2026-12-02T06:04:13Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 39,
+        "input": 76,
+        "output": 19134,
+        "thinking": 3614,
+        "cache_read": 3482654,
+        "cache_write_5m": 0,
+        "cache_write_1h": 91660,
+        "api_equivalent_usd": 1.8128,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 39,
+      "input": 76,
+      "output": 19134,
+      "thinking": 3614,
+      "cache_read": 3482654,
+      "cache_write_5m": 0,
+      "cache_write_1h": 91660,
+      "api_equivalent_usd": 1.8128,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.974,
+    "tool_calls": 39,
+    "tools": {
+      "Bash": 39
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.69,
+      "active_minutes": 7.69,
+      "model_minutes": 3.71,
+      "tool_minutes": 3.98,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "re-verify two audits by hand recomputation, fix a pricing lever, tests, page change, posts",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 220.7,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
