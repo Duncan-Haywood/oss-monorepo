@@ -1,0 +1,139 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01E5sJKnrGdLTRmZJ5g84F7y",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-02T13:10:52Z",
+  "ended": "2026-12-02T13:15:39Z",
+  "wall_minutes": 4.9,
+  "tokens_in": 1567548,
+  "tokens_out": 7275,
+  "cost_usd": 0.878,
+  "tool_calls": 25,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21344",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "PR #21344 cannot merge: required adversarial-gate fails on every PR since #21211 (sparse checkout omits platform/security/locks); main frozen since 2026-12-02 03:26 UTC"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/stalled_prs.py",
+      "issue": "Lists bet #6 PRs #21112, #21214, #21238, #21247 as 'red' without saying all four fail the same way (adversarial-gate can't find platform/security/locks/pyyaml.txt because their base predates it); a 'stale base, merge main' class would save each run reading a job log."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets says 'Finish first: land quiet bet PRs' but does not warn that main is frozen by a broken required check, so a run spends its time re-landing work that cannot merge."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "Took a re-land of a finished bet #6 front-door PR (--bets 'Finish first') instead of a new item; finished work stuck on a stale base is the cheapest thing to ship.",
+      "did": "Merged #21214 onto main from this branch, re-ran the app's 215 test files.",
+      "result": "clean merge, 1804 tests pass"
+    },
+    {
+      "file": "prompt.md",
+      "why": "No new post: a re-land of an existing customer page, which is itself the write-up.",
+      "did": "listed the page under writeups",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "ventures/residential-takeoff/apps/wall-framing-takeoff/takeoff-software-cost.html"
+  ],
+  "goal": null,
+  "notes": "Security queue: 82 alerts, all claimed (exit 3). Ideas inbox empty. Three more bet #6 PRs (#21112, #21238, #21247) are red for the same stale-base reason and can be re-landed the same way. Main frozen: fix is PR #21267 (one line), which itself cannot pass the broken gate; owner notified to admin-merge it. #21344 left open, ready, to merge after.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "32fa75c7-b154-551c-8d83-c7badfaaa026",
+    "transcripts": 1,
+    "first": "2026-12-02T13:10:52Z",
+    "last": "2026-12-02T13:15:46Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 23,
+        "input": 45,
+        "output": 7275,
+        "thinking": 1106,
+        "cache_read": 1513811,
+        "cache_write_5m": 0,
+        "cache_write_1h": 53692,
+        "api_equivalent_usd": 0.878,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 23,
+      "input": 45,
+      "output": 7275,
+      "thinking": 1106,
+      "cache_read": 1513811,
+      "cache_write_5m": 0,
+      "cache_write_1h": 53692,
+      "api_equivalent_usd": 0.878,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.966,
+    "tool_calls": 25,
+    "tools": {
+      "Bash": 25
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 4.9,
+      "active_minutes": 4.9,
+      "model_minutes": 1.14,
+      "tool_minutes": 3.76,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 0.5,
+      "basis": "merge main into a finished PR, run its tests, write PR body",
+      "rate_usd_per_hour": 100.0,
+      "usd": 50.0
+    },
+    "leverage": 56.9,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
