@@ -13,6 +13,18 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Login banner on a Mac (2026-12-02, login-banner-macos, marketing site): closes the login banner front door's
+  "Not done: macOS steps". Apple's support guides still answered 429, so the steps come from NIST's macOS Security
+  Compliance Project (written with Apple; its `os_policy_banner_loginwindow_enforce` and
+  `os_policy_banner_ssh_enforce` rules map to AC.L2-3.1.9), the two rule files kept byte for byte in
+  `apps/cmmc-site/fixtures/banner/` (commit cc1cc8c8, CC BY 4.0) with hashes pinned. `/cmmc-login-banner` gains a
+  "Setting it on a Mac" section quoting four lines of those rules, a Mac row in the where-and-evidence table, a FAQ,
+  and a macOS block in the free builder: `textutil` writes `/Library/Security/PolicyBanner.rtfd/TXT.rtf`, the SSH
+  text goes to `/etc/banner` with `Banner /etc/banner` in its own `sshd_config.d` file, and the rules' own checks
+  (`ls ... | wc -l`, `sshd -G | grep`). Heredocs are quoted and a typed field cannot carry the delimiter (lower-cased),
+  tested with a field built to wrap it onto its own line. `test/login-banner.test.mjs` checks the paths and checks
+  against the rule files. Not done: a banner field in the app's SSP for 3.1.9, if shops ask; not tried on a Mac
+  from this session (no macOS here), so the page says to lock the screen and look.
 - Supplier review: pass marks and periodic review (2026-12-01, as9100-additions-supplier-review, Level 2 +
   Quality to record, readable on every plan): the receiving log's "Not done: a shop-set pass mark that flags a
   supplier for review", and the AS9100 additions topic's supplier part. Why: AS9100D 8.4.1.1 c asks for a
@@ -1180,7 +1192,7 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   (humans-only, secondary notices, posters in lieu of a banner, counsel approves the wording), Microsoft's two
   "Interactive logon: Message title/text" settings and their Group Policy location, OpenSSH's `Banner`, and a free
   in-browser builder for the text (company, optional contact, CUI and export-controlled lines). Linked from the
-  AC.L2-3.1.9 page (a home link was dropped: that paragraph conflicted with three parallel runs). Not done: macOS steps (Apple's support pages were rate limited from the session), a
+  AC.L2-3.1.9 page (a home link was dropped: that paragraph conflicted with three parallel runs). Not done: macOS steps (Apple's support pages were rate limited from the session; done 2026-12-02, login-banner-macos, above), a
   banner field in the app's SSP for 3.1.9, if shops ask.
 - Terms, Privacy Policy, Refund Policy and Acceptable Use on the marketing site (2026-12-01, claim
   `cmmc-site-legal`; jobshop-quote's `jobshop-site-legal` entry left "CMMC's marketing site has the same gap").

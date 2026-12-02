@@ -5,7 +5,8 @@
 // Every quotation is in QUOTES and test/login-banner.test.mjs finds it word for word in
 // fixtures/banner/ (the 3.1.9 discussion from the NIST SP 800-171 Rev. 2 PDF; Microsoft Learn's page on
 // the "Interactive logon: Message text" policy; OpenBSD's sshd_config(5) Banner entry; all read
-// 1 Dec 2026, hashes pinned, fixtures/banner/README.md). Requirement text, objectives and points
+// 1 Dec 2026; and NIST's macOS Security Compliance Project rules for the Mac login window and SSH
+// banners, read 2 Dec 2026 at commit cc1cc8c8; hashes pinned, fixtures/banner/README.md). Requirement text, objectives and points
 // come from the same data as the SPRS calculator (sprs.mjs, official-text.json). The banner wording
 // and the steps around the quoted settings are ours, and the page says so. It is not legal advice and
 // never calls a text approved: both NIST and Microsoft say counsel should approve banner content.
@@ -17,6 +18,10 @@ import {
   GPO_LOCATION,
   GPO_TEXT_SETTING,
   GPO_TITLE_SETTING,
+  MAC_BANNER_DIR,
+  MAC_SSH_BANNER_FILE,
+  MAC_SSH_CONFIG_FILE,
+  MAC_SSH_CONFIG_LINE,
   MAX_FIELD,
   SSH_BANNER_FILE,
   SSH_CONFIG_LINE,
@@ -29,8 +34,9 @@ export const BANNER_PATH = "/cmmc-login-banner";
 /** cnc-machines.mjs's CNC_PATH, written out: importing it would close a cycle through requirement-pages.mjs (the test checks they match). */
 export const CNC_LINK = "/cmmc-cnc-machines";
 
-/** The date the texts in fixtures/banner/ were read. */
+/** The date the texts in fixtures/banner/ were read (the macOS rules a day later, MAC_READ). */
 export const BANNER_READ = "2026-12-01";
+export const MAC_READ = "2026-12-02";
 
 /** The requirement this page is about. */
 export const BANNER_ID = "3.1.9";
@@ -88,6 +94,22 @@ export const QUOTES = {
     file: "banner/openbsd-sshd-config-banner.txt",
     text: "The contents of the specified file are sent to the remote user before authentication is allowed. If the argument is none then no banner is displayed. By default, no banner is displayed.",
   },
+  macPolicyBanner: {
+    file: "banner/mscp-os_policy_banner_loginwindow_enforce.yaml.txt",
+    text: 'The policy banner will show if a "PolicyBanner.rtf" or "PolicyBanner.rtfd" exists in the "/Library/Security" folder.',
+  },
+  macHint: {
+    file: "banner/mscp-os_policy_banner_loginwindow_enforce.yaml.txt",
+    text: "Text to be displayed before a user logs in. Avoid special characters and complex formatting for best results.",
+  },
+  macSsh: {
+    file: "banner/mscp-os_policy_banner_ssh_enforce.yaml.txt",
+    text: "SSH _MUST_ be configured to display a policy banner.",
+  },
+  macSshReset: {
+    file: "banner/mscp-os_policy_banner_ssh_enforce.yaml.txt",
+    text: "NOTE: /etc/ssh/sshd_config will be automatically modified to its original state following any update or major upgrade to the operating system.",
+  },
 };
 
 /**
@@ -100,6 +122,12 @@ export const PLACES = [
     how: `Group Policy, or each machine's local security policy: "${GPO_TITLE_SETTING}" and "${GPO_TEXT_SETTING}".`,
     evidence:
       "A photo or screenshot of the sign-in screen showing the notice, and the policy report (or a screenshot of the two settings) with the date.",
+  },
+  {
+    place: "Macs in scope (design, office or a laptop that opens CUI drawings)",
+    how: `A policy banner file in ${MAC_BANNER_DIR}, which the login window shows; with Remote Login on, the text in ${MAC_SSH_BANNER_FILE} and "${MAC_SSH_CONFIG_LINE}" in ${MAC_SSH_CONFIG_FILE}.`,
+    evidence:
+      "A photo of the login window showing the notice, and the output of the two check commands with the date.",
   },
   {
     place: "Linux servers and network devices reached over SSH",
@@ -169,7 +197,9 @@ function renderBuilder() {
 <h3>SSH banner file (${SSH_BANNER_FILE}) and printed notice</h3>
 <pre id="banner-out-plain">${esc(b.plain)}</pre>
 <h3>sshd_config</h3>
-<pre id="banner-out-ssh">${esc(b.sshConfig)}</pre>`;
+<pre id="banner-out-ssh">${esc(b.sshConfig)}</pre>
+<h3>macOS: Terminal commands for the login window and Remote Login</h3>
+<pre id="banner-out-mac">${esc(b.mac)}</pre>`;
 }
 
 export function loginBannerPage({ cite, statusBox, sourcesList, cta }) {
@@ -202,6 +232,10 @@ export function loginBannerPage({ cite, statusBox, sourcesList, cta }) {
       a: "Not on screen when they have no sign-in: NIST's discussion says notices are not required where no human logon interface exists. NIST also allows posters or printed materials instead of an automated banner where needed, so a printed notice at a station where people handle CUI drawings is a cheap way to show the objective is met.",
     },
     {
+      q: "How do I add a CMMC login banner on a Mac?",
+      a: `Put the text in a policy banner file in ${MAC_BANNER_DIR}; the login window shows it before anyone signs in. The builder on this page writes the Terminal commands, after NIST's macOS Security Compliance Project, and a check that prints 1 when the file is there.`,
+    },
+    {
       q: "Does CMMC Level 1 require a login banner?",
       a: "No. 3.1.9 is a Level 2 requirement for CUI; the 15 Level 1 requirements from FAR 52.204-21 do not include it.",
     },
@@ -213,16 +247,17 @@ export function loginBannerPage({ cite, statusBox, sourcesList, cta }) {
     kind: "faq",
     title: "CMMC login banner (AC.L2-3.1.9): free text and setup",
     description:
-      "CMMC 3.1.9 login banner: free builder for the system use notice, where to set it in Windows Group Policy and SSH, the evidence to keep, from NIST's text.",
+      "CMMC 3.1.9 login banner: free builder for the system use notice, where to set it in Windows Group Policy, macOS and SSH, and the evidence to keep.",
     changefreq: "monthly",
     priority: 0.7,
     faq,
     body: `<h1>CMMC login banner: requirement 3.1.9 (AC.L2-3.1.9) and a free banner builder</h1>
 <p class="lead">Requirement ${esc(r.code)} asks for a notice before people sign in to the systems that hold CUI. It is
 ${points} point in the SPRS score and one of the quicker ones to close: write the text once, push it to every Windows machine
-with one policy, add one line to each SSH server, and print it for the machines that have no sign-in. Build the text below.
-NIST's, Microsoft's and OpenBSD's words are quoted as read on ${humanDateShort(BANNER_READ)}; the banner wording, the
-place-by-place list and the steps around the quoted settings are ours.</p>
+with one policy, paste one block into Terminal on each Mac, add one line to each SSH server, and print it for the machines
+that have no sign-in. Build the text below. NIST's, Microsoft's and OpenBSD's words are quoted as read on
+${humanDateShort(BANNER_READ)} (the macOS rules on ${humanDateShort(MAC_READ)}); the banner wording, the
+place-by-place list and the steps around the quoted settings are ours, and so are the macOS commands.</p>
 ${statusBox()}
 <h2>What 3.1.9 asks</h2>
 <p>${cite("nist-800-171r2", "NIST SP 800-171 Rev. 2")}: <q>${esc(r.text)}</q> Its two assessment objectives in
@@ -256,8 +291,20 @@ ${q("msDialog")}</p>
 So save the banner file text above as <code>${SSH_BANNER_FILE}</code>, add <code>${esc(SSH_CONFIG_LINE)}</code> to
 <code>sshd_config</code>, and reload the SSH service. Network switches and firewalls have their own login banner
 setting; set the same text there.</p>
-<p>macOS is not covered here: we could not read Apple's documentation from this session, and would rather send you to it
-than paraphrase it from memory.</p>
+<h2>Setting it on a Mac</h2>
+<p>We read the Mac steps from NIST's ${cite("nist-mscp-banner", "macOS Security Compliance Project")} (written with
+Apple; its two banner rules map to ${esc(r.code)}) on ${humanDateShort(MAC_READ)}. Its login window rule:
+${q("macPolicyBanner")} On the text: ${q("macHint")} The builder's macOS block above does what that project's own
+fix does: it makes <code>${MAC_BANNER_DIR}</code> and has macOS's <code>textutil</code> turn your text into the
+<code>TXT.rtf</code> inside it. Paste it into Terminal as an administrator, then lock the screen or sign out to see
+the notice. The text sits between quoted <code>&lt;&lt;'…'</code> markers, so the shell copies it as typed.</p>
+<p>If an older <code>PolicyBanner.rtf</code> is already there, the check prints 2: remove the one you do not use.
+Take the evidence photo at the screen your people actually sign in at.</p>
+<p>For Remote Login (SSH), the project says ${q("macSsh")} The block saves the banner as
+<code>${MAC_SSH_BANNER_FILE}</code> and puts <code>${esc(MAC_SSH_CONFIG_LINE)}</code> in its own file under
+<code>/etc/ssh/sshd_config.d/</code>, as the project's fix does, rather than editing <code>sshd_config</code>, about
+which it warns: ${q("macSshReset")} The <code>sshd -G</code> check prints the banner line the server will use; run
+it again after a macOS update. Skip the SSH part on Macs with Remote Login off.</p>
 <h2>Where it goes in a small shop, and what to keep</h2>
 <div class="table-wrap"><table>
   <caption>${n.places} places people sign in, and the evidence for 3.1.9 (our list)</caption>
@@ -276,7 +323,7 @@ ${faq.map((f) => `<details><summary>${f.q}</summary><p>${f.a}</p></details>`).jo
   follow. "${esc(BANNER_TITLE)}" is only our draft title; the workspace keeps whatever your counsel approved. See
   <a href="/what-it-does">what it does</a>.</p>
 </section>
-${sourcesList(["nist-800-171r2", "nist-800-171a", "ms-logon-message", "openbsd-sshd-config"])}
+${sourcesList(["nist-800-171r2", "nist-800-171a", "ms-logon-message", "openbsd-sshd-config", "nist-mscp-banner"])}
 ${cta}`,
   };
 }
