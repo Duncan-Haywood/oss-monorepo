@@ -11,14 +11,22 @@ output "function_arn" {
   value       = aws_lambda_function.edge.arn
 }
 
+# The function URL host is not a credential (requests without the origin
+# secret get a 403), but this repository's Actions logs are public and tofu
+# prints outputs after every apply. Anyone with the host could skip the
+# site's WAF and spend the function's 10 reserved executions on 403s, starving
+# the real traffic. Sensitive keeps it out of the logs; `tofu output -json`
+# (the site wiring, site README "Wiring edge_origin in CI") still returns it.
 output "function_url" {
   description = "Function URL, https://<id>.lambda-url.<region>.on.aws/."
   value       = aws_lambda_function_url.edge.function_url
+  sensitive   = true
 }
 
 output "origin_domain_name" {
   description = "CloudFront origin domain_name for the site distribution (the function URL host)."
   value       = trimsuffix(trimprefix(aws_lambda_function_url.edge.function_url, "https://"), "/")
+  sensitive   = true
 }
 
 output "origin_path_pattern" {

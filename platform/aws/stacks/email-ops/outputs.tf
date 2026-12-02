@@ -41,6 +41,9 @@ output "inbound_mx_record" {
 output "inboxes_api_url" {
   description = "The agent inboxes' API (MAIL_API_URL for platform/email/cli.mjs). Every route answers 404 without a token."
   value       = trimsuffix(aws_lambda_function_url.inboxes.function_url, "/")
+  # Kept out of the public apply logs: the host bypasses no auth, but it is no
+  # one else's business and invites probing (same reasoning as edge-api's outputs).
+  sensitive = true
 }
 
 output "inboxes_secret_arn" {
