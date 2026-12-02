@@ -28,13 +28,13 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/roadmap_claim.py",
-      "issue": "--bets lists 47 'Finish first' bet PRs and stalled_prs.py lists 53 red ones, but neither says that a whole group share one cause: heads cut before platform/security/locks/pyyaml.txt existed fail adversarial-gate at pip install. Naming that cause would save every run from opening job logs to find it."
+      "issue": "--bets says 'land a stalled bet PR' while main has been frozen since 03:26 UTC: the required adversarial-gate verdict job (main's copy, since #21211) leaves platform/security/locks out of its sparse checkout, so every PR fails. --bets should warn when main is frozen. I misread the error as stale heads and re-landed four PRs that cannot merge until the owner merges fix PR #21267."
     },
     {
       "file": "ventures/pay-app-guides/nav.mjs",
@@ -53,7 +53,7 @@
     "docs/posts/2026-11-24-pay-applications-the-monthly-paperwork-subcontractors-pay-to-escape.md (solar and elevator lines, from the re-landed PRs)"
   ],
   "goal": null,
-  "notes": "Security queue: 83 alerts, all claimed (exit 3). Ideas inbox empty. Deploy red (cmmc, seller-books) is being driven by PR #21384 (updated within minutes), so I left it alone. Re-landed four bet #1 front-door PRs that adversarial-gate blocked only because their heads predate the pyyaml lock file.",
+  "notes": "Security queue: 83 alerts, all claimed (exit 3). Ideas inbox empty. Deploy red (cmmc, seller-books) is being driven by PR #21384 (updated within minutes), so I left it alone. Re-landed four bet #1 front-door PRs that adversarial-gate blocked only because their heads predate the pyyaml lock file. Correction: re-landing did not help. Main's gate itself is broken (sparse checkout omits platform/security/locks), and the fix PR #21267 can't pass the gate it fixes. I notified the owner to admin-merge #21267, and auto-merge is set on #21391.",
   "corrections": [],
   "redteam": null,
   "usage": {
