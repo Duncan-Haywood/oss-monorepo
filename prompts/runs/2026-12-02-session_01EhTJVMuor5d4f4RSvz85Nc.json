@@ -28,13 +28,15 @@
   "lines_added": null,
   "lines_removed": null,
   "merged": true,
-  "ci_failures_before_green": null,
+  "ci_failures_before_green": 1,
   "review_findings": null,
   "tests_added": 5,
   "outcome": "success",
   "errors": [
     "First local site-page run failed description-length (166 chars on the new page); shortened to 152 and re-ran the seven page checks green.",
-    "Typecheck flagged roofing-nails-bench.mjs passing the 3-tab shingle to shingle-bench's literal-typed coursePieces; cast with a comment."
+    "Typecheck flagged roofing-nails-bench.mjs passing the 3-tab shingle to shingle-bench's literal-typed coursePieces; cast with a comment.",
+    "adversarial-gate red on main's copy for every PR since #21211 (02:17 UTC): its verdict job's sparse checkout (.github, platform/ci) omits platform/security/locks/pyyaml.txt, which the next step installs from. Another run's PR #21267 fixes it; this PR was held with auto-merge on until it landed.",
+    "Required security gates sat queued about 40 min for a runner before starting; a container restart killed one wait."
   ],
   "integrity_issues": [],
   "doc_friction": [
