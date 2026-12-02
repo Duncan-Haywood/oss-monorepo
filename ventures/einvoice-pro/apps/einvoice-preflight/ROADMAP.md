@@ -575,8 +575,10 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   "The OpenAPI document"). Field-by-field response schemas done 2026-12-01
   (openapi-response-schemas): plans, account, usage statement, keys, clients, runs, dashboard, the
   PDF converter's draft and the build result, checked against real answers by a strict validator
-  in `pro/openapi-schemas.test.mjs`; the site's API paragraph says so in EN/DE/FR/NL. Not done:
-  the batch's `jobs` and `/v1/legal` schemas; native reads of the DE/FR/NL paragraph.
+  in `pro/openapi-schemas.test.mjs`; the site's API paragraph says so in EN/DE/FR/NL. The batch's `jobs`
+  and `/v1/legal` done 2026-12-02 (metered-validation-api-openapi-jobs-legal: `BatchResult`, `Job`,
+  `JobInvoice`, `JobFinding`, `LegalDocuments`, checked against a batch reaching PRO-JOB-001, -004
+  and -006 and against the live legal answer). Not done: native reads of the DE/FR/NL paragraph.
 - Metered validation API, part 2a (2026-11-27, metered-validation-api-part-2-explain-off): `explain=0`
   on checks, batches and converter builds: the same verdict and findings with the checker's own
   English text, no fixes, `explained: false`, billed as a validation unit even when the file fails;
