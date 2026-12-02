@@ -1052,3 +1052,83 @@ accepted:
     fingerprint: 1bab8db5d7702452
     reason: "libssl3 3.5.9-r0 in the golang 1.27.4-alpine3.24 build stage pinned by digest (not yet rebuilt upstream on 2026-12-01). The build stage only downloads verified Go modules and compiles a static CGO_ENABLED=0 binary; nothing from it but /out/caddy is copied into the shipped image, so the package never ships, and the QUIC flaw needs an OpenSSL QUIC server or client, which the build does not run. Code-scanning alert #1856."
     added: 2026-12-01
+  - tool: trivy-image
+    rule: CVE-2026-140234
+    path: ventures/trial-converter/Dockerfile
+    reason: "node-tar 7.5.22 (fixed in 8.0.0) inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the Dockerfile's RUN step deletes npm, npx, corepack and yarn, so the shipped image does not contain it, and the server imports only Node built-ins and never extracts tar archives (dockerfile.test.mjs checks both). Code-scanning alert #1907."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-140235
+    path: ventures/trial-converter/Dockerfile
+    reason: "node-tar 7.5.22 (fixed in 8.0.0) inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the Dockerfile's RUN step deletes npm, npx, corepack and yarn, so the shipped image does not contain it, and the server imports only Node built-ins and never extracts tar archives (dockerfile.test.mjs checks both). Code-scanning alert #1908."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-140236
+    path: ventures/trial-converter/Dockerfile
+    reason: "node-tar 7.5.22 (fixed in 8.0.0) inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the Dockerfile's RUN step deletes npm, npx, corepack and yarn, so the shipped image does not contain it, and the server imports only Node built-ins and never extracts tar archives (dockerfile.test.mjs checks both). Code-scanning alert #1909."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-140238
+    path: ventures/trial-converter/Dockerfile
+    reason: "node-tar 7.5.22 (fixed in 8.0.0) inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the Dockerfile's RUN step deletes npm, npx, corepack and yarn, so the shipped image does not contain it, and the server imports only Node built-ins and never extracts tar archives (dockerfile.test.mjs checks both). Code-scanning alert #1910."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-140239
+    path: ventures/trial-converter/Dockerfile
+    reason: "node-tar 7.5.22 (fixed in 8.0.0) inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the Dockerfile's RUN step deletes npm, npx, corepack and yarn, so the shipped image does not contain it, and the server imports only Node built-ins and never extracts tar archives (dockerfile.test.mjs checks both). Code-scanning alert #1911."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-140240
+    path: ventures/trial-converter/Dockerfile
+    reason: "node-tar 7.5.22 (fixed in 8.0.2) inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the Dockerfile's RUN step deletes npm, npx, corepack and yarn, so the shipped image does not contain it, and the server imports only Node built-ins and never extracts tar archives (dockerfile.test.mjs checks both). Code-scanning alert #1912."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-140241
+    path: ventures/trial-converter/Dockerfile
+    reason: "node-tar 7.5.22 (fixed in 8.0.0) inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the Dockerfile's RUN step deletes npm, npx, corepack and yarn, so the shipped image does not contain it, and the server imports only Node built-ins and never extracts tar archives (dockerfile.test.mjs checks both). Code-scanning alert #1913."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-140242
+    path: ventures/trial-converter/Dockerfile
+    reason: "node-tar 7.5.22 (fixed in 7.5.24) inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the Dockerfile's RUN step deletes npm, npx, corepack and yarn, so the shipped image does not contain it, and the server imports only Node built-ins and never extracts tar archives (dockerfile.test.mjs checks both). Code-scanning alert #1914."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-140244
+    path: ventures/trial-converter/Dockerfile
+    reason: "node-tar 7.5.22 (fixed in 8.0.0) inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the Dockerfile's RUN step deletes npm, npx, corepack and yarn, so the shipped image does not contain it, and the server imports only Node built-ins and never extracts tar archives (dockerfile.test.mjs checks both). Code-scanning alert #1915."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-140245
+    path: ventures/trial-converter/Dockerfile
+    reason: "node-tar 7.5.22 (fixed in 8.0.0) inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the Dockerfile's RUN step deletes npm, npx, corepack and yarn, so the shipped image does not contain it, and the server imports only Node built-ins and never extracts tar archives (dockerfile.test.mjs checks both). Code-scanning alert #1916."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-140246
+    path: ventures/trial-converter/Dockerfile
+    reason: "node-tar 7.5.22 (fixed in 8.0.0) inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the Dockerfile's RUN step deletes npm, npx, corepack and yarn, so the shipped image does not contain it, and the server imports only Node built-ins and never extracts tar archives (dockerfile.test.mjs checks both). Code-scanning alert #1917."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-140247
+    path: ventures/trial-converter/Dockerfile
+    reason: "node-tar 7.5.22 (fixed in 8.0.0) inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the Dockerfile's RUN step deletes npm, npx, corepack and yarn, so the shipped image does not contain it, and the server imports only Node built-ins and never extracts tar archives (dockerfile.test.mjs checks both). Code-scanning alert #1918."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-140248
+    path: ventures/trial-converter/Dockerfile
+    reason: "node-tar 7.5.22 (fixed in 8.0.0) inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the Dockerfile's RUN step deletes npm, npx, corepack and yarn, so the shipped image does not contain it, and the server imports only Node built-ins and never extracts tar archives (dockerfile.test.mjs checks both). Code-scanning alert #1919."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-140249
+    path: ventures/trial-converter/Dockerfile
+    reason: "node-tar 7.5.22 (fixed in 8.0.0) inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the Dockerfile's RUN step deletes npm, npx, corepack and yarn, so the shipped image does not contain it, and the server imports only Node built-ins and never extracts tar archives (dockerfile.test.mjs checks both). Code-scanning alert #1920."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-140250
+    path: ventures/trial-converter/Dockerfile
+    reason: "node-tar 7.5.22 (fixed in 8.0.0) inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the Dockerfile's RUN step deletes npm, npx, corepack and yarn, so the shipped image does not contain it, and the server imports only Node built-ins and never extracts tar archives (dockerfile.test.mjs checks both). Code-scanning alert #1921."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-140251
+    path: ventures/trial-converter/Dockerfile
+    reason: "node-tar 7.5.22 (fixed in 8.0.0) inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the Dockerfile's RUN step deletes npm, npx, corepack and yarn, so the shipped image does not contain it, and the server imports only Node built-ins and never extracts tar archives (dockerfile.test.mjs checks both). Code-scanning alert #1922."
+    added: 2026-12-02
