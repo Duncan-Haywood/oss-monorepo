@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "PR #21367 could not merge: the required adversarial-gate check fails on every PR since #21211 (finalize job sparse checkout omits platform/security/locks/pyyaml.txt). Fix PR #21267 is blocked by the same gate; owner notified to admin-merge it."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -39,9 +41,20 @@
     {
       "file": "(network)",
       "issue": "legis.la.gov is not reachable from the cloud session; the Louisiana statute was confirmed through search snippets of its text and the 2003 La. Supreme Court opinion."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "finalize job sparse-checks-out .github and platform/ci but installs from platform/security/locks; every PR's adversarial-gate has been red since 03:26 2026-12-02, and the fix cannot pass main's own copy of the gate."
     }
   ],
-  "deviations": [],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "'merge it yourself': not possible, because GitHub requires adversarial-gate and it is red for an unrelated reason on main.",
+      "did": "Left PR #21367 open and ready, and notified the owner to admin-merge #21267 first.",
+      "result": "PR open, not merged at session end."
+    }
+  ],
   "writeups": [
     "docs/posts/2026-11-30-quality-audit-round-121.md (extended with a dated 'Fix, 2026-12-02' section, per the README's fix-mode rule to extend the subject's existing post)"
   ],
