@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e1b26'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EW%3C/text%3E%3C/svg%3E">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>How to turn a takeoff into an estimate (and a schedule of values)</title>
+  <meta name="description" content="Takeoff vs. estimate on one house: a priced framing material list imported as cost lines, labor, tax and markup added, then won into a schedule of values.">
+  <meta property="og:title" content="How to turn a takeoff into an estimate">
+  <meta property="og:description" content="One house: $5,051.80 of material from the takeoff, $4,689.00 of labor, a $12,275.38 estimate and the three schedule-of-values lines it bills against.">
+  <link rel="canonical" href="./how-to-turn-a-takeoff-into-an-estimate.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "HowTo", "name": "Turn a framing takeoff into an estimate and a schedule of values", "step": [{"@type": "HowToStep", "text": "Download the takeoff's supplier material list, priced with your yard's prices."}, {"@type": "HowToStep", "text": "Import the file into an estimate: the boards and sheets become cost lines under their sections, and the member check and measurements are left out."}, {"@type": "HowToStep", "text": "Add your labor lines at your crew's rates."}, {"@type": "HowToStep", "text": "Set the sales tax on materials and the markup per cost category."}, {"@type": "HowToStep", "text": "Win the estimate: each bid item becomes a schedule-of-values line at its price, and its cost becomes that line's job-cost budget."}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is the difference between a takeoff and an estimate?", "acceptedAnswer": {"@type": "Answer", "text": "A takeoff is the quantities: how many boards of each size and length, how many sheets, how many feet of wall. An estimate puts a cost on each of those quantities, adds the labor, sales tax and markup, and rolls the lines up into bid items. The bid items become the proposal, and when the job is won they become the schedule of values you bill against."}}, {"@type": "Question", "name": "Should the member list from a takeoff go into the estimate?", "acceptedAnswer": {"@type": "Answer", "text": "No. A framing takeoff that optimises the board order lists the studs, plates and headers the boards are cut into as a check on the order. Those pieces are already paid for in the boards. On the worked house that is 15 member rows; importing them as cost lines invites pricing the lumber twice, so PayApps leaves them out and says so."}}, {"@type": "Question", "name": "How does a takeoff become a schedule of values?", "acceptedAnswer": {"@type": "Answer", "text": "Each bid item on the won estimate becomes one schedule-of-values line at its price, and the contract sum is the total of those lines. On the worked house, a priced material list plus three labor lines and 21% markup gives three lines: Framing lumber $5,091.03, Subfloor $1,510.66 and Framing labor $5,673.69, $12,275.38 in all. Name the bid items the way you want to bill before you win the estimate."}}]}</script>
+  <style>
+    :root { font: 17px system-ui, sans-serif; color: #1f2328; background: #f3f1ec; }
+    body { max-width: 760px; margin: auto; padding: 24px 16px; }
+    a { color: #1d5c7a; }
+    h1 { font-size: clamp(1.6rem, 4.4vw, 2.3rem); line-height: 1.15; color: #33302a; }
+    h2 { font-size: 1.15rem; margin-top: 28px; color: #33302a; }
+    h3 { font-size: 1rem; margin: 18px 0 2px; color: #33302a; }
+    p, li { line-height: 1.6; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { text-align: left; padding: 5px 6px; border-bottom: 1px solid #e3dfd3; }
+    td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+    .cta { display: inline-block; background: #1d5c7a; color: #fff; padding: 10px 14px; border-radius: 8px; font-weight: 700; text-decoration: none; }
+    footer { margin-top: 28px; border-top: 1px solid #dcd7cb; padding-top: 14px; font-size: .86rem; color: #555044; }
+    .scroll-note { font-size: .86rem; color: #555044; margin-top: 4px; }
+    table { display: block; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <h1>How to turn a takeoff into an estimate (and a schedule of values)</h1>
+  <p>A <strong>takeoff</strong> counts what the job needs. An <strong>estimate</strong> prices it, adds labor, tax and markup, and groups the lines into bid items. When the bid is won, those bid items become the <strong>schedule of values</strong> you bill against every month. This page carries one house through all three with the code that does it: the free takeoff's material list, imported into an estimate in <a href="https://payapps.marisstella.app/?signup&amp;from=wall-framing-takeoff%2Fhow-to-turn-a-takeoff-into-an-estimate">PayApps</a>, the contractor billing app the takeoff is becoming the estimating module of. A test in PayApps re-runs every figure here from the takeoff's own output (<code>takeoff-handoff-parity.test.ts</code>; measured 2026-12-01).</p>
+  <p><strong>Every price, labor rate, tax rate and markup below is an example input chosen for round numbers, not a market price, a quote or a survey figure.</strong> They are the same example inputs as the <a href="how-to-bid-a-framing-job.html">framing bid guide</a>.</p>
+  <p><a class="cta" href="index.html">Run your own takeoff</a></p>
+
+  <h2>1. The takeoff: what to buy</h2>
+  <p>The house is <strong>Open House Plans 1</strong>, the generated CC0 plan the <a href="how-to-do-a-framing-takeoff.html">framing takeoff guide</a> works: 220 ft of 2x4 wall with 18 openings on a 34 x 26 ft floor platform of 2x10 joists at 16 in. The takeoff's supplier material list, priced with the example yard, has three kinds of rows:</p>
+  <table>
+    <thead><tr><th>Rows</th><th class="n">Count</th><th class="n">Cost</th></tr></thead>
+    <tbody>
+      <tr><td>Framing lumber: boards by size and length, and precut studs</td><td class="n">16</td><td class="n">$3,895.80</td></tr>
+      <tr><td>Subfloor: sheets, adhesive tubes, fastener boxes</td><td class="n">3</td><td class="n">$1,156.00</td></tr>
+      <tr><td>Members cut from those boards (studs, kings, jacks, plates, headers, joists...)</td><td class="n">15</td><td class="n">none</td></tr>
+      <tr><td>Total material cost (the file's last row)</td><td class="n"></td><td class="n">$5,051.80</td></tr>
+    </tbody>
+  </table>
+  <p>The member rows are a check, not a purchase: the 130 studs and 54 joists are cut from the boards above, which are already priced. A takeoff that also lists measurements (roof area in squares, eave and ridge lengths in feet) has a fourth kind of row that is not bought either.</p>
+
+  <h2>2. The estimate: import the list as cost lines</h2>
+  <p>"Import from a spreadsheet" on a PayApps estimate reads the CSV in the browser (the file is not uploaded). Each section becomes a bid item, and item, size and length become the description. A row's cost divided by its quantity gives the unit cost, so a 16 ft 2x10 at $30.40 comes in as 20 pieces at $30.40. On this file it reads <strong>19 lines</strong> under two bid items, Framing lumber and Subfloor, and leaves out the closing total row and the <strong>15 member rows</strong>, saying why for each.</p>
+  <p>That last part is new. Until 2026-12-01 the member rows came in as 15 lines at $0 under a bid item of their own, with a note to price them before sending the proposal: the step that bills the same lumber twice. A file that is not the takeoff's list keeps every row, and a measurement row that does carry a price (underlayment by the square, say) is kept.</p>
+
+  <h2>3. Add the labor</h2>
+  <p>The takeoff already has the quantities labor is priced on. Three labor lines under a "Framing labor" bid item, at the example rates:</p>
+  <table>
+    <thead><tr><th>Line</th><th class="n">Qty</th><th class="n">Rate</th><th class="n">Amount</th></tr></thead>
+    <tbody>
+      <tr><td>Wall framing</td><td class="n">220 ft</td><td class="n">$9.00</td><td class="n">$1,980.00</td></tr>
+      <tr><td>Floor framing and subfloor</td><td class="n">884 sq ft</td><td class="n">$2.25</td><td class="n">$1,989.00</td></tr>
+      <tr><td>Door and window setting</td><td class="n">18</td><td class="n">$40.00</td><td class="n">$720.00</td></tr>
+      <tr><td>Labor</td><td class="n"></td><td class="n"></td><td class="n">$4,689.00</td></tr>
+    </tbody>
+  </table>
+
+  <h2>4. Tax and markup</h2>
+  <p>Sales tax at 8% goes on the materials, $404.14, before their markup. Markup is set per cost category; here 21% on both material and labor, which is the bid guide's 10% overhead then 10% profit as one figure.</p>
+  <table>
+    <thead><tr><th>Step</th><th class="n">Amount</th></tr></thead>
+    <tbody>
+      <tr><td>Material</td><td class="n">$5,051.80</td></tr>
+      <tr><td>Labor</td><td class="n">$4,689.00</td></tr>
+      <tr><td>Cost</td><td class="n">$9,740.80</td></tr>
+      <tr><td>Sales tax on material, 8%</td><td class="n">$404.14</td></tr>
+      <tr><td>Markup, 21% of cost plus tax</td><td class="n">$2,130.44</td></tr>
+      <tr><td><strong>Estimate price</strong></td><td class="n"><strong>$12,275.38</strong></td></tr>
+    </tbody>
+  </table>
+  <p>The markup is 17.36% of the price, the margin, not 21%. The bid guide's price for the same house is $13,331.46 because it also carries a 5% contingency on materials and $600 of allowances (delivery and a dumpster); add those as lines if you carry them.</p>
+
+  <h2>5. Won: the schedule of values</h2>
+  <p>"Won: start the job" turns each bid item into one schedule-of-values line at its price, and the contract sum is their total. Each item's cost with tax becomes that line's job-cost budget, so the job starts with what it was bid at and what it should cost:</p>
+  <table>
+    <thead><tr><th>#</th><th>Schedule of values line</th><th class="n">Scheduled value</th><th class="n">Cost budget</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Framing lumber</td><td class="n">$5,091.03</td><td class="n">$4,207.46</td></tr>
+      <tr><td>2</td><td>Subfloor</td><td class="n">$1,510.66</td><td class="n">$1,248.48</td></tr>
+      <tr><td>3</td><td>Framing labor</td><td class="n">$5,673.69</td><td class="n">$4,689.00</td></tr>
+      <tr><td></td><td><strong>Contract sum</strong></td><td class="n"><strong>$12,275.38</strong></td><td class="n">$10,144.94</td></tr>
+    </tbody>
+  </table>
+  <p>Bid items are the lines you will bill against, so name them the way the work gets done and checked before you win the estimate. Each month the GC approves a percent complete per line, which is easier to judge for work in place ("Walls", "Floor") than for a cost type ("Framing lumber", "Framing labor"); moving the labor lines under those bid items gives two lines that each carry their own material and labor. Before the import fix, this job would have started with a fourth, $0 line named "Members cut from those boards".</p>
+
+  <h2>Doing it without retyping</h2>
+  <p>The free <a href="index.html">framing takeoff</a> writes the material list from the walls you type, sketch or import, priced with your yard's price list. <a href="https://payapps.marisstella.app/?signup&amp;from=wall-framing-takeoff%2Fhow-to-turn-a-takeoff-into-an-estimate">PayApps</a> takes it from there: the estimate, the proposal PDF, the schedule of values, the pay applications and lien waivers that bill against it. The <a href="../residential-takeoff/">paid takeoff edition</a> adds roofs and a branded bid package; it is in early access and nothing is for sale yet.</p>
+
+  <h2>Common questions</h2>
+  <h3>What is the difference between a takeoff and an estimate?</h3>
+  <p>A takeoff is the quantities: how many boards of each size and length, how many sheets, how many feet of wall. An estimate puts a cost on each of those quantities, adds the labor, sales tax and markup, and rolls the lines up into bid items. The bid items become the proposal, and when the job is won they become the schedule of values you bill against.</p>
+  <h3>Should the member list from a takeoff go into the estimate?</h3>
+  <p>No. A framing takeoff that optimises the board order lists the studs, plates and headers the boards are cut into as a check on the order. Those pieces are already paid for in the boards. On the worked house that is 15 member rows; importing them as cost lines invites pricing the lumber twice, so PayApps leaves them out and says so.</p>
+  <h3>How does a takeoff become a schedule of values?</h3>
+  <p>Each bid item on the won estimate becomes one schedule-of-values line at its price, and the contract sum is the total of those lines. On the worked house, a priced material list plus three labor lines and 21% markup gives three lines: Framing lumber $5,091.03, Subfloor $1,510.66 and Framing labor $5,673.69, $12,275.38 in all. Name the bid items the way you want to bill before you win the estimate.</p>
+
+  <p><a class="cta" href="index.html">Run your own takeoff</a></p>
+  <p>Related: <a href="how-to-bid-a-framing-job.html">how to bid a framing job</a>, <a href="how-to-do-a-framing-takeoff.html">how to do a framing takeoff</a>, <a href="how-to-compare-lumber-quotes.html">how to compare lumber quotes</a>.</p>
+  <nav class="more-tools" aria-label="More building calculators"><h2>More free building calculators</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:0 28px"><div><h3 style="font-size:1rem;margin:16px 0 4px">Walls and framing</h3><ul style="margin:0;padding-left:1.1em"><li><a href="index.html">Wall framing takeoff</a></li><li><a href="how-many-studs-for-a-wall.html">How many studs for a wall</a></li><li><a href="how-to-do-a-framing-takeoff.html">How to do a framing takeoff</a></li><li><a href="how-much-lumber-to-frame-a-house.html">How much lumber to frame a house</a></li><li><a href="framing-takeoff-template.html">Framing takeoff template (Excel)</a></li><li><a href="header-calculator.html">Header size checker</a></li><li><a href="opening-schedule-calculator.html">Door and window schedule</a></li><li><a href="sheathing-calculator.html">Wall sheathing calculator</a></li><li><a href="brace-calculator.html">Wall brace calculator</a></li><li><a href="panel-calculator.html">Wall panel calculator</a></li><li><a href="fireblock-calculator.html">Fireblocking calculator</a></li><li><a href="nail-calculator.html">Framing nail calculator</a></li><li><a href="stud-drilling-checker.html">Can I drill this hole in a stud?</a></li><li><a href="board-foot-calculator.html">Board foot calculator</a></li></ul></div><div><h3 style="font-size:1rem;margin:16px 0 4px">Floors, stairs and roofs</h3><ul style="margin:0;padding-left:1.1em"><li><a href="floor-calculator.html">Floor joist and subfloor calculator</a></li><li><a href="stair-stringer-calculator.html">Stair stringer calculator</a></li><li><a href="roof-calculator.html">Roof calculator</a></li><li><a href="dormer-calculator.html">Dormer framing calculator</a></li><li><a href="deck-lumber-calculator.html">Deck lumber calculator</a></li></ul></div><div><h3 style="font-size:1rem;margin:16px 0 4px">Foundation and concrete</h3><ul style="margin:0;padding-left:1.1em"><li><a href="foundation-calculator.html">Foundation calculator</a></li><li><a href="concrete-calculator.html">Concrete calculator</a></li><li><a href="cmu-calculator.html">Concrete block (CMU) wall calculator</a></li></ul></div><div><h3 style="font-size:1rem;margin:16px 0 4px">Exterior and envelope</h3><ul style="margin:0;padding-left:1.1em"><li><a href="siding-calculator.html">Siding calculator</a></li><li><a href="stucco-calculator.html">Stucco calculator</a></li><li><a href="soffit-fascia-calculator.html">Soffit and fascia calculator</a></li><li><a href="gutter-calculator.html">Gutter calculator</a></li><li><a href="ventilation-calculator.html">Attic ventilation calculator</a></li><li><a href="insulation-calculator.html">Insulation calculator</a></li></ul></div><div><h3 style="font-size:1rem;margin:16px 0 4px">Interior finishes</h3><ul style="margin:0;padding-left:1.1em"><li><a href="drywall-calculator.html">Drywall calculator</a></li><li><a href="how-many-sheets-of-drywall.html">Drywall sheets, counted</a></li><li><a href="paint-calculator.html">Paint calculator</a></li><li><a href="trim-calculator.html">Baseboard and casing calculator</a></li><li><a href="flooring-calculator.html">Flooring calculator</a></li><li><a href="walltile-calculator.html">Shower and wall tile calculator</a></li></ul></div><div><h3 style="font-size:1rem;margin:16px 0 4px">Plumbing, electrical and HVAC</h3><ul style="margin:0;padding-left:1.1em"><li><a href="plumbing-calculator.html">Plumbing rough-in calculator</a></li><li><a href="water-supply-sizing-calculator.html">Water supply pipe sizing</a></li><li><a href="electrical-calculator.html">Electrical rough-in calculator</a></li><li><a href="hvac-calculator.html">HVAC duct rough-in calculator</a></li></ul></div><div><h3 style="font-size:1rem;margin:16px 0 4px">Site and landscape</h3><ul style="margin:0;padding-left:1.1em"><li><a href="fence-calculator.html">Fence calculator</a></li><li><a href="retaining-wall-calculator.html">Retaining wall block calculator</a></li><li><a href="paver-calculator.html">Paver patio calculator</a></li><li><a href="mulch-topsoil-gravel-calculator.html">Mulch, topsoil and gravel calculator</a></li></ul></div><div><h3 style="font-size:1rem;margin:16px 0 4px">Schedule, bids and costs</h3><ul style="margin:0;padding-left:1.1em"><li><a href="schedule-calculator.html">Construction schedule (critical path)</a></li><li><a href="order-by-date-calculator.html">Order-by date calculator</a></li><li><a href="bid-leveling-calculator.html">Bid leveling calculator</a></li><li><a href="change-order-calculator.html">Change order calculator</a></li><li><a href="price-sensitivity-calculator.html">Bid price sensitivity</a></li><li><a href="branded-bid-package-for-framers.html">Branded bid package for framers</a></li><li><a href="how-to-bid-a-framing-job.html">How to bid a framing job, worked</a></li><li><a href="how-to-estimate-a-roofing-job.html">How to estimate a roofing job, worked</a></li><li><a href="how-to-compare-lumber-quotes.html">How to compare lumber quotes, worked</a></li></ul></div><div><h3 style="font-size:1rem;margin:16px 0 4px">Measured against the alternatives</h3><ul style="margin:0;padding-left:1.1em"><li><a href="vs-stud-per-foot-rule.html">Takeoff vs. the stud-per-foot rule</a></li><li><a href="vs-ordering-lumber-by-hand.html">Takeoff vs. ordering lumber by hand</a></li><li><a href="construction-waste-factors.html">Waste factors by material, measured</a></li><li><a href="lumber-waste-factor.html">Framing lumber waste factor, measured</a></li><li><a href="roof-sheathing-sheets.html">Roof sheathing sheets, counted</a></li><li><a href="wall-sheathing-sheets.html">Wall sheathing sheets, counted</a></li><li><a href="subfloor-sheets.html">Subfloor sheets, counted</a></li><li><a href="how-many-floor-joists.html">Floor joists and boards, counted</a></li><li><a href="roof-sheathing-waste-factor.html">Roof sheathing waste factor, hip vs. gable</a></li><li><a href="how-many-rafters.html">Gable rafters: count and length chart</a></li><li><a href="how-many-hurricane-ties.html">Hurricane ties, gable vs. hip vs. trusses</a></li><li><a href="how-many-trusses.html">Roof trusses: count rule and trusses vs. rafters</a></li><li><a href="hip-roof-rafters.html">Hip and jack rafters, paired</a></li><li><a href="rake-wall-studs.html">Rake wall (gable end) studs, ordered</a></li><li><a href="gable-overhang-framing.html">Gable overhang framing (barge rafters), counted</a></li><li><a href="how-many-bundles-of-shingles.html">Shingle bundles and waste, hip vs. gable</a></li><li><a href="how-many-roofing-nails.html">Roofing nails per square, counted</a></li><li><a href="how-much-siding.html">Siding boards and waste, counted</a></li><li><a href="how-much-house-wrap.html">House wrap rolls, counted</a></li><li><a href="how-many-rolls-of-underlayment.html">Underlayment and ice shield rolls, counted</a></li><li><a href="how-much-step-flashing.html">Step flashing pieces, counted</a></li><li><a href="how-much-soffit-and-fascia.html">Soffit panels and fascia boards, counted</a></li><li><a href="how-much-drip-edge-starter-and-ridge-cap.html">Drip edge, starter and ridge cap, counted</a></li><li><a href="how-much-j-channel.html">J-channel round openings and rakes, counted</a></li><li><a href="how-many-roof-vents.html">Roof vents (ridge, soffit, box), hip vs. gable</a></li><li><a href="how-many-nails-to-frame-a-house.html">Framing nails for a whole house, counted</a></li></ul></div></div></nav>
+
+  <footer>
+    <p><strong>No warranty.</strong> This page and the tool it links to are provided free and as-is, without warranty of any kind, express or implied. They are not engineering, construction, building-code, legal or financial advice, and do not replace a qualified professional, your plans or your building department. Every price, labor rate, tax rate and markup on this page is an example input chosen for round arithmetic, not a market price, a quote or a survey figure; joist sizes and stud spacing are inputs and are not checked against any span table or code. <strong>You are responsible for reviewing and verifying the output before relying on it.</strong> To the maximum extent permitted by law, the authors accept no liability for any loss or damage arising from its use.</p>
+    <p><strong>Independent.</strong> Not affiliated with any lumberyard, builder, code body or software company. Not tax, accounting or legal advice on how to price or contract a job. Open House Plans 1 is a generated CC0 plan, not a real permit set.</p>
+    <p><strong>Best-effort hosting, no SLA.</strong> These tools are free, experimental, and may be slow, broken, moved, or taken offline without notice.</p>
+    <p>Free to use and source visible under an <a href="LICENSE" rel="noopener">all-rights-reserved notice</a>. <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">Support</a> is optional and never changes what the tool does.</p>
+  </footer>
+</body>
+</html>

@@ -1064,6 +1064,7 @@ export function EstimatePage() {
                 onChangeOrder: (co) => revisionCo.mutate(co),
                 pending: revisionCo.isPending,
                 created: revisionCo.isSuccess,
+                budgets: e.budgetsOnWin,
               }}
             />
             <ErrorText error={revisionCo.error} />

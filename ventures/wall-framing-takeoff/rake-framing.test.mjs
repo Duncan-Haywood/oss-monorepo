@@ -25,12 +25,19 @@ test("a 12 in rake is framed as a ladder: 4 barges and 8 blocks on each, 10-1/2 
   assert.ok(!l.notes.some((n) => /is not in the takeoff/.test(n)));
 });
 
-test("a 24 in rake takes lookouts back to the first rafter at least 24 in in from the wall", () => {
-  // rafters at 16 in: the first inside rafter's face is 16 - 0.75 = 15-1/4 in in (short of 24), the next 31-1/4 in
+test("a 24 in rake takes lookouts back to the first rafter at least twice the cantilever in from the wall", () => {
+  // the lookout cantilevers 24 - 1-1/2 = 22-1/2 in past the wall, so it needs 45 in back. Rafters at 16 in: faces at
+  // 15-1/4, 31-1/4 (the old stop, about 1.4 : 1) and 47-1/4 in, the first at 45 or more (quality re-audit 2026-12-01)
   const l = layoutRoof({ ...sampleRoof(), gableOverhang: 24 }, plan());
   assert.equal(l.rakeFraming.method, "lookouts");
-  assert.equal(l.rakeFraming.backTo, 31.25);
-  assert.deepEqual(rows(l, "rake lookout").map((r) => [r.size, r.length, r.qty]), [["2x4", 24 - 1.5 + 31.25, 32]]);
+  assert.equal(l.rakeFraming.backTo, 47.25);
+  assert.equal(l.rakeFraming.backSpan, 2);
+  assert.deepEqual(rows(l, "rake lookout").map((r) => [r.size, r.length, r.qty]), [["2x4", 24 - 1.5 + 47.25, 32]]);
+  assert.ok(l.notes.some((n) => /the first rafter at least 2 x the 22-1\/2" cantilever in/.test(n)), l.notes.join("\n"));
+  // a typed ratio of 1 stops at the first rafter at least the cantilever in: 31-1/4 in
+  const one = layoutRoof({ ...sampleRoof(), gableOverhang: 24, rakeFraming: { backSpan: 1 } }, plan());
+  assert.equal(one.rakeFraming.backTo, 31.25);
+  assert.ok(one.notes.some((n) => /the figure you typed/.test(n)));
   assert.equal(qty(l, "rake ladder block"), 0);
   const typed = layoutRoof({ ...sampleRoof(), gableOverhang: 24, rakeFraming: { method: "ladder", spacing: 16 } }, plan());
   // floor(188.9375 / 16) + 1 = 12 per barge
@@ -38,9 +45,10 @@ test("a 24 in rake takes lookouts back to the first rafter at least 24 in in fro
   assert.ok(typed.notes.some((n) => /method you typed/.test(n)));
 });
 
-test("lookouts on 24 in rafters reach the first rafter, and their size is typed", () => {
+test("lookouts on 24 in rafters reach the second rafter for a 16 in rake, and their size is typed", () => {
+  // cantilever 14-1/2 in, so 29 in back: faces at 23-1/4 (short) and 47-1/4 in
   const l = layoutRoof({ ...sampleRoof(), spacing: 24, gableOverhang: 16, rakeFraming: { size: "2x6" } }, plan());
-  assert.deepEqual(rows(l, "rake lookout").map((r) => [r.size, r.length, r.qty]), [["2x6", 16 - 1.5 + 23.25, 32]]);
+  assert.deepEqual(rows(l, "rake lookout").map((r) => [r.size, r.length, r.qty]), [["2x6", 16 - 1.5 + 47.25, 32]]);
 });
 
 test("no framing for trusses, a flush rake, method none or a rake under 3 in, and each says why", () => {
@@ -83,19 +91,20 @@ test("rakeFraming settings are checked", () => {
   assert.ok(validateRoof({ ...sampleRoof(), rakeFraming: { spacing: 6 } }, p).some((e) => /rakeFraming.spacing/.test(e)));
   assert.ok(validateRoof({ ...sampleRoof(), rakeFraming: { size: "3x7" } }, p).some((e) => /Unknown rake lookout size/.test(e)));
   assert.ok(validateRoof({ ...sampleRoof(), rakeFraming: [] }, p).some((e) => /are an object/.test(e)));
+  for (const bad of [0.5, 5, "2"]) assert.ok(validateRoof({ ...sampleRoof(), rakeFraming: { backSpan: bad } }, p).some((e) => /rakeFraming.backSpan/.test(e)), String(bad));
   assert.deepEqual(validateRoof({ ...sampleRoof(), rakeFraming: { method: "lookouts", spacing: 24, size: "2x4" } }, p), []);
 });
 
 test("each gable end's lookouts reach its own rafter: a short last bay makes the far end's longer", () => {
-  // red team 2026-12-01: 470 in long at 16 in, rafters at 0.75, 16 ... 464 and 469.25. Near end: face 15-1/4 in in
-  // (short of 24), next 31-1/4 in. Far end: faces 470 - 464.75 = 5-1/4, 470 - 448.75 = 21-1/4 (both short of 24),
-  // then 470 - 432.75 = 37-1/4 in. Before the fix the far end's 16 lookouts were cut 53-3/4 in, 6 in short of that rafter.
+  // red team 2026-12-01: 470 in long at 16 in, rafters at 0.75, 16 ... 464 and 469.25. A 24 in rake needs 45 in back.
+  // Near end: faces 15-1/4, 31-1/4 (short of 45), next 47-1/4 in. Far end: faces 470 - 464.75 = 5-1/4, 21-1/4, 37-1/4
+  // (all short of 45), then 470 - 416.75 = 53-1/4 in. Before the red-team fix the far end's lookouts were cut to the near end's length.
   const l = layoutRoof({ ...sampleRoof(), length: 470, gableOverhang: 24 }, plan());
   assert.equal(l.ok, true);
-  assert.equal(l.rakeFraming.backTo, 31.25);
-  assert.equal(l.rakeFraming.backToFar, 37.25);
-  assert.deepEqual(rows(l, "rake lookout").map((r) => [r.length, r.qty]).sort((a, b) => a[0] - b[0]), [[22.5 + 31.25, 16], [22.5 + 37.25, 16]]);
-  assert.ok(l.notes.some((n) => /at the far gable, whose last bay is short, 37-1\/4"/.test(n)), l.notes.join("\n"));
+  assert.equal(l.rakeFraming.backTo, 47.25);
+  assert.equal(l.rakeFraming.backToFar, 53.25);
+  assert.deepEqual(rows(l, "rake lookout").map((r) => [r.length, r.qty]).sort((a, b) => a[0] - b[0]), [[22.5 + 47.25, 16], [22.5 + 53.25, 16]]);
+  assert.ok(l.notes.some((n) => /at the far gable, whose last bay is short, 53-1\/4"/.test(n)), l.notes.join("\n"));
   // a length on the spacing keeps one length and no far-end figure
   const even = layoutRoof({ ...sampleRoof(), gableOverhang: 24 }, plan());
   assert.equal(even.rakeFraming.backToFar, undefined);
@@ -112,7 +121,7 @@ test("a rake at the tolerance is flush: no framing and no 'not in the takeoff' n
   assert.ok(!l.notes.some((n) => /is not in the takeoff/.test(n)));
 });
 
-test("sweep: at both gable ends every lookout ends on the face of a rafter at least the rake in from that wall", () => {
+test("sweep: at both gable ends every lookout ends on the face of the first rafter at least twice its cantilever in from that wall", () => {
   // the class behind the 2026-12-01 far-end defect: a figure worked out at the first gable and assumed at the second
   let checked = 0;
   for (const spacing of [12, 16, 19.2, 24]) for (let length = 288; length <= 600; length += 7) for (const rake of [14, 18, 24]) {
@@ -125,10 +134,21 @@ test("sweep: at both gable ends every lookout ends on the face of a rafter at le
       const far = i >= half;
       const hit = faces.some((x) => Math.abs((far ? length - (x + 1.5) : x) - back) < 1 / 16);
       assert.ok(hit, `length ${length} at ${spacing}, rake ${rake}: ${far ? "far" : "near"} lookout reaches ${back} in, on no rafter face`);
-      const inner = faces.map((x) => (far ? length - (x + 1.5) : x)).filter((d) => d >= rake - 1e-9);
+      const inner = faces.map((x) => (far ? length - (x + 1.5) : x)).filter((d) => d >= 2 * (rake - 1.5) - 1e-9);
+      assert.ok(back >= 2 * (b.length - back) - 1e-9, `length ${length}: back span ${back} under twice the cantilever ${b.length - back}`);
       assert.ok(Math.abs(Math.min(...inner) - back) < 1 / 16, `length ${length}: lookout passes a nearer rafter`);
     });
     checked++;
   }
   assert.ok(checked > 400, `${checked} roofs checked`);
+});
+
+test("a barge that is a whole number of spacings long still takes a block at each end", () => {
+  // quality re-audit 2026-12-01: a mutant counting ceil(barge / spacing) in place of floor(barge / spacing) + 1
+  // passed every rake test, since no test roof had a barge that divides evenly. 188-15/16 in / 23.6171875 in = 8
+  // exactly, so blocks stand at 0, 1 ... 8 spacings: 9 per barge, 36 on the four barges (8 per barge is one end bare).
+  const l = layoutRoof({ ...sampleRoof(), rakeFraming: { method: "ladder", spacing: 188.9375 / 8 } }, plan());
+  assert.equal(l.rafterLength, 188.9375);
+  assert.equal(l.rakeFraming.perBarge, 9);
+  assert.equal(qty(l, "rake ladder block"), 36);
 });
