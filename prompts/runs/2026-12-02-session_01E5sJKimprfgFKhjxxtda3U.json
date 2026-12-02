@@ -1,0 +1,124 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01E5sJKimprfgFKhjxxtda3U",
+  "track": "security",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-02T03:09:25Z",
+  "ended": "2026-12-02T03:11:41Z",
+  "wall_minutes": 2.4,
+  "tokens_in": 1268139,
+  "tokens_out": 8766,
+  "cost_usd": 0.7821,
+  "tool_calls": 19,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21266",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/security/prompt-0.md",
+      "issue": "Trivy-image alerts on the agent-runner Dockerfile keep coming back (PR #20616, now #1890-#1893) because trivy-image scans only the FROM ref and ignores the apt-get upgrade and npm removal steps. Each new Debian/npm CVE costs a session to baseline. A rule for this class (base-image finding that a tested upgrade or removal step clears) would save runs."
+    },
+    {
+      "file": ".github/prompts/cloud-session.md",
+      "issue": "deb.debian.org is blocked by the session proxy, so a run cannot confirm a Debian security fix version and has to rely on Trivy's fixed-in field."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/security/prompt-0.md",
+      "why": "No new test: no code changed, and tests/test_agent_runner.py already checks the apt-get upgrade and npm removal steps the acceptance relies on. No post either, because a security baseline entry has nothing for customers to read.",
+      "did": "Added baseline and triage entries only, then ran the existing tests (124 passed).",
+      "result": "success"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Claimed alerts #1890-#1893 (libheif1 deb12u1 x3, npm-bundled tar 7.5.22) on the node:22-bookworm FROM ref. The Dockerfile was unchanged since the scanned commit. Accepted in baseline.yaml following PR #20616.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "43f655e7-f66b-5191-bc20-2802ef1cd5ee",
+    "transcripts": 1,
+    "first": "2026-12-02T03:09:25Z",
+    "last": "2026-12-02T03:11:49Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 19,
+        "input": 36,
+        "output": 8766,
+        "thinking": 1947,
+        "cache_read": 1222843,
+        "cache_write_5m": 0,
+        "cache_write_1h": 45260,
+        "api_equivalent_usd": 0.7821,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 19,
+      "input": 36,
+      "output": 8766,
+      "thinking": 1947,
+      "cache_read": 1222843,
+      "cache_write_5m": 0,
+      "cache_write_1h": 45260,
+      "api_equivalent_usd": 0.7821,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.964,
+    "tool_calls": 19,
+    "tools": {
+      "Bash": 19
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 2.4,
+      "active_minutes": 2.4,
+      "model_minutes": 1.32,
+      "tool_minutes": 1.08,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
