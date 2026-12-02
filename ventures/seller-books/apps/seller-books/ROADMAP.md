@@ -7,6 +7,22 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Empty Sales, Quarterly estimates and receipts pages say why (2026-12-02, empty-range-other-pages): closes
+  first-run-empty-states' "Not done: the Sales, Inventory and Estimated tax pages still open on the current year
+  with no such hint". Sales (not year-bound: the latest 500 rows) showed a new shop a table of bare headers; it
+  now shows a "No sales yet" card pointing an editor at Imports (`NoBooksCard`, split out of
+  `components/empty-range.tsx`; viewers are told an editor imports), hidden while "Only orders without an item"
+  is ticked. Quarterly estimates opens on the current year, so in tax season a shop whose books are all last
+  year's read $0 profit to date: it now carries the same `EmptyRangeHint` as the P&L, from the books' span
+  (sales, charges, expenses, trips), and "Show 2026" switches the Tax year the way typing it does (unsaved
+  keystrokes stay with their year). Inventory's "Receipts for what you paid" panel opens on the current year
+  too: `GET /inventory/receipts/proof` now returns `yearsWithStock` (years with an item bought and not returned
+  to the store, this shop only), and an empty year offers the nearest one (`nearestYearWithRows`), added to the
+  year list when it is older than the three listed. Tests: the `yearsWithStock` case in
+  `test/worker/purchase-receipts.test.ts` (none, two years, another shop's), `test/e2e/26-empty-range-more-pages.spec.ts`.
+  Built without a seller asking (every Next item waits on demand). Not done: the Expenses and Mileage pages
+  were not checked for the same gap.
+
 - Other expenses on line 27b (2026-12-02, line-27b-other-expenses): the worksheet, the year-end expense list,
   the expense form's help, the docs and every site page put Part V's total (postage, subscriptions, small
   equipment) on line 27a. That was the 2024 form's numbering. The 2025 and 2026 forms (irs.gov `f1040sc.pdf`

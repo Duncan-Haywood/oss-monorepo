@@ -3,17 +3,20 @@ import {
   DIRECT,
   FEE_KIND_LABELS,
   type FeeKind,
+  type MemberRole,
   PLATFORM_LABELS,
   type Platform,
+  ROLE_RANK,
 } from "@shared/enums";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { NoBooksCard } from "../components/empty-range";
 import { MappedImport } from "../components/mapped-import";
 import { PayoutCheck } from "../components/payout-check";
 import { ApiError, api, dollarsToCents, orgPath, today, usd } from "../lib/api";
 import { count } from "../lib/count";
 import { useOrgId } from "./org";
-import { ErrorText } from "./public";
+import { ErrorText, useMe } from "./public";
 
 interface ReportDef {
   key: string;
@@ -551,6 +554,8 @@ function RefundReturn({ orgId, refundId }: { orgId: string; refundId: string }) 
 export function SalesPage() {
   const orgId = useOrgId();
   const qc = useQueryClient();
+  const role = useMe().data?.memberships.find((m) => m.orgId === orgId)?.role;
+  const canEdit = role != null && (ROLE_RANK[role as MemberRole] ?? 0) >= ROLE_RANK.editor;
   const [unlinked, setUnlinked] = useState(false);
   const sales = useQuery({
     queryKey: ["sales", orgId, unlinked],
@@ -590,6 +595,10 @@ export function SalesPage() {
       </div>
       <DirectSaleForm orgId={orgId} stock={stock.data?.items ?? []} />
       <ErrorText error={link.error ?? remove.error} />
+      {/* A new shop's Sales page was a table of bare headers, which reads as a failed import. */}
+      {sales.data && sales.data.items.length === 0 && !unlinked && (
+        <NoBooksCard orgId={orgId} canEdit={canEdit} title="No sales yet" />
+      )}
       <div className="card overflow-x-auto">
         <table className="table table-stack">
           <thead>
