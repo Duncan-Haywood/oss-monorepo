@@ -11,6 +11,7 @@ import { fileURLToPath } from "node:url";
 import { build, fileFor } from "../build.mjs";
 import { BASE_PATH } from "../src/content.mjs";
 import {
+  EBAY_CLAIM_CASES,
   EBAY_CLAIM_QUOTE,
   EBAY_DISPUTE_QUOTE,
   EBAY_RECONCILE_URL,
@@ -93,14 +94,14 @@ describe("the returns and refunds page", () => {
   test("eBay claims and disputes: quoted from eBay, as the app's importer cites it", () => {
     const h = html();
     assert.ok(h.includes(`href="${EBAY_RECONCILE_URL}"`));
-    for (const q of [EBAY_CLAIM_QUOTE, EBAY_DISPUTE_QUOTE])
+    for (const q of [EBAY_CLAIM_QUOTE, EBAY_CLAIM_CASES, EBAY_DISPUTE_QUOTE])
       assert.ok(page().text.includes(q), q.slice(0, 40));
     // The importer's own behaviour (a dispute paid to the buyer, then won: line 2 back to zero) is tested in
     // apps/seller-books/test/unit/importers.test.ts; its parse.ts does not load under Node's type stripping.
     // Here: the importer cites the same eBay definition the page quotes.
     const importer = readFileSync(new URL("worker/services/importers/ebay.ts", appSrc), "utf8");
     assert.ok(importer.includes("help id 4847"));
-    assert.ok(importer.includes(`"${EBAY_CLAIM_QUOTE.slice(0, 29)}`));
+    assert.ok(importer.includes(`"${EBAY_CLAIM_QUOTE}`));
   });
 
   test("linked from every footer, llms.txt and the sitemap", () => {
