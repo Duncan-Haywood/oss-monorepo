@@ -909,6 +909,22 @@ export interface FlClaimOfLienDto {
   ownerNoticeServed: boolean;
 }
 
+/** GET /projects/:id/notices/fl/final-affidavit: Florida's contractor's final payment affidavit, drafted. */
+export interface FlFinalAffidavitDto {
+  /** Whether the org's plan includes lien waivers and notices (Crew and up). */
+  enabled: boolean;
+  notice: NoticeFormDto;
+  prefill: Record<string, string>;
+  /** What the job's sent pay apps leave unpaid, cents (retainage not included). */
+  outstandingCents: number;
+  /** The retainage held on the latest sent pay app, cents; added to the final payment. */
+  retainageHeldCents: number;
+  /** Whether the owner came from the job's owner (false: the party billed, or nothing). */
+  ownerFromJob: boolean;
+  /** The vendors on the job's subcontracts and purchase orders, each once. */
+  vendors: string[];
+}
+
 export interface TxRetainageDto {
   contractEndedOn: string | null;
   originalEndedOn: string | null;

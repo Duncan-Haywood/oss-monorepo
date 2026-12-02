@@ -18,6 +18,7 @@ import { api } from "../lib/api";
 import { AttachmentsPanel } from "./attachments";
 import { ErrorText } from "./error";
 import { FlClaimOfLienDraft } from "./fl-claim-of-lien";
+import { FlFinalAffidavitDraft } from "./fl-final-affidavit";
 
 const today = () => new Date().toISOString().slice(0, 10);
 const MAIL_ON_MAILING = new Set(["certified-mail", "registered-mail", "global-express-guaranteed"]);
@@ -392,6 +393,7 @@ export function FlNoticeLog(props: { base: string; log: FlNoticeLogDto }) {
         base={base}
         savedKey={`${log.sends.length}:${log.firstFurnishedOn ?? ""}`}
       />
+      <FlFinalAffidavitDraft base={base} savedKey={String(log.sends.length)} />
     </div>
   );
 }
