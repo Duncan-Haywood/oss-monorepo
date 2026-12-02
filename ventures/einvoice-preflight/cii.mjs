@@ -390,7 +390,7 @@ export function parseCiiInvoice(source) {
   const lines = descendants(transaction || { name: "", children: [] }, "IncludedSupplyChainTradeLineItem")
     .map((line) => {
       const mapped = parseLine(line);
-      // BG-26, the line period, for BR-30/BR-CO-20 (INV-043, INV-042) and INV-075 (2026-12-01).
+      // BG-26, the line period, for BR-30/BR-CO-20 (INV-043, INV-042) and INV-076 (2026-12-01).
       const linePeriod = firstChild(firstChild(line, "SpecifiedLineTradeSettlement"), "BillingSpecifiedPeriod");
       if (linePeriod) {
         const start = nestedText(linePeriod, "StartDateTime", "DateTimeString");

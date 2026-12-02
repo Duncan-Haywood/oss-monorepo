@@ -48,7 +48,5 @@ law, the authors accept no liability for any loss or damage arising from its use
 From the first quality audit, 2026-12-01 ([audit file](../../portfolio/quality/audits/2026-12-01-sales-export-to-journal.json)):
 
 - **Sales tax in Shopify and Stripe payouts.** Their payout exports carry no tax or shipping amount, so the gross charge is booked to Sales and tax the seller must remit sits in revenue. The page now says so; a tax-liability split needs the order export as a second input.
-- **Stripe Balance "all transactions" export** (Title Case columns with a Transfer column) is detected as Gumroad in an 80/80/80 tie shown only as "close"; forced to Stripe it does not use Transfer as the payout id (`calc.mjs`, detection).
-- **Etsy "Fees & Taxes" rows** go to Fees whatever the row type, so Etsy Ads and shipping labels are booked as fees (`../etsy-statement-to-journal/calc.mjs`, copied into `engines/etsy.mjs`).
-- **The hub's detection scoring is weakly tested:** raising the confidence threshold to 0.99 or dropping the error penalty leaves every test green.
+- Fixed in PR #21206 (re-audit 2026-12-01, [file](../../portfolio/quality/audits/2026-12-01-sales-export-to-journal-reaudit.json)): the Stripe Balance "all transactions" export is detected as Stripe, grouped by its Transfer payout and proved by its payout row, with chargeback adjustments booked as disputes; Etsy amounts in "Fees & Taxes" follow the row's type (ads, labels, tax, uncategorised) instead of all landing in Fees; Amazon "Cost of Advertising" rows go to advertising; the hub's scoring, confidence threshold and every sample's reconciliation are tested directly.
 - The Xero manual-journal export writes account names in `*AccountCode`, which Xero matches by code.

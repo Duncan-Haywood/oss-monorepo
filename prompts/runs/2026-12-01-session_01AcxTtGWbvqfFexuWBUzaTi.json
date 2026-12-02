@@ -30,7 +30,7 @@
   "tests_added": null,
   "outcome": "success",
   "errors": [
-    "First einvoice-pro test run failed: 'every rule the checker can emit is documented on the reference page' (the paid copy of what-does-this-e-invoice-error-code-mean.html lacked INV-075); fixed by porting the row."
+    "First einvoice-pro test run failed: 'every rule the checker can emit is documented on the reference page' (the paid copy of what-does-this-e-invoice-error-code-mean.html lacked INV-076); fixed by porting the row."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -40,7 +40,7 @@
     },
     {
       "file": "ventures/einvoice-pro/apps/einvoice-preflight",
-      "issue": "engine files (period/cii/ubl/checks.mjs) are copied between free and paid editions with no test saying so; only the paid reference-page test caught the missing INV-075 row. A shared-file parity list would save the next run a failed suite."
+      "issue": "engine files (period/cii/ubl/checks.mjs) are copied between free and paid editions with no test saying so; only the paid reference-page test caught the missing INV-076 row. A shared-file parity list would save the next run a failed suite."
     }
   ],
   "deviations": [
@@ -48,14 +48,14 @@
       "file": "prompts/explore/prompt-0.md",
       "why": "explore slot spent on a ranked bet's front door rather than a new idea: roadmap_claim --bets showed every bet's Next list waiting on demand and bet #3 with the fewest front-door PRs",
       "did": "Leistungsdatum page with a measured bench; the bench exposed three checker gaps, fixed in free and paid editions",
-      "result": "page + INV-075 + line-period checks merged with green suites"
+      "result": "page + INV-076 + line-period checks merged with green suites"
     }
   ],
   "writeups": [
     "extended docs/posts/2026-11-29-cross-border-e-invoice-rejections-explained.md (Update 2026-12-01: the date of supply); ventures/einvoice-preflight/README.md entry"
   ],
   "goal": null,
-  "notes": "Idea: Leistungsdatum (BT-72/BG-14/BG-26) front-door page for bet #3, bound to leistungsdatum-bench.mjs. Built-in checker missed BR-30, BR-CO-19 (ZUGFeRD) and CII-DT-097 on BT-72; now INV-043/INV-042/INV-075 in CII and UBL, ported to einvoice-pro with en/de/fr/nl explanations. Verification: run_venture_tests.py einvoice-preflight ok (3357 tests, incl. Python), einvoice-pro ok (3201 tests). Official Schematron rows run locally with slimdom/fontoxpath --no-save. Statute text (\u00a7 14 Abs. 4 Nr. 6 UStG, \u00a7 31 Abs. 4 UStDV) fetched from gesetze-im-internet.de 2026-12-01.",
+  "notes": "Idea: Leistungsdatum (BT-72/BG-14/BG-26) front-door page for bet #3, bound to leistungsdatum-bench.mjs. Built-in checker missed BR-30, BR-CO-19 (ZUGFeRD) and CII-DT-097 on BT-72; now INV-043/INV-042/INV-076 in CII and UBL, ported to einvoice-pro with en/de/fr/nl explanations. Verification: run_venture_tests.py einvoice-preflight ok (3357 tests, incl. Python), einvoice-pro ok (3201 tests). Official Schematron rows run locally with slimdom/fontoxpath --no-save. Statute text (\u00a7 14 Abs. 4 Nr. 6 UStG, \u00a7 31 Abs. 4 UStDV) fetched from gesetze-im-internet.de 2026-12-01.",
   "corrections": [],
   "redteam": null,
   "usage": {

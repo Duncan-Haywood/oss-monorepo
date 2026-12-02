@@ -1,7 +1,7 @@
 // The German "Leistungsdatum in der E-Rechnung" page: every measured row on it is bound to
 // leistungsdatum-bench.mjs, so a change to the creator or the checker that moves a result fails
 // here until the page is updated. Also the built-in checks added with it (2026-12-01): INV-043
-// on a reversed line period, INV-042 on an empty period, INV-075 on a malformed delivery date.
+// on a reversed line period, INV-042 on an empty period, INV-076 on a malformed delivery date.
 import assert from "node:assert/strict";
 import test from "node:test";
 import fs from "node:fs";
@@ -21,8 +21,8 @@ test("German page with the disclaimer and the licence line", () => {
 });
 
 test("the built-in check gives the ids the page names", () => {
-  const xr = [[], [], [], [], [], [], ["INV-043"], ["INV-042"], ["INV-043"], ["INV-075"], []];
-  const zf = [[], [], [], [], [], [], ["INV-043"], ["INV-042"], ["INV-043"], ["INV-075"], []];
+  const xr = [[], [], [], [], [], [], ["INV-043"], ["INV-042"], ["INV-043"], ["INV-076"], []];
+  const zf = [[], [], [], [], [], [], ["INV-043"], ["INV-042"], ["INV-043"], ["INV-076"], []];
   assert.equal(rows.length, VARIANTS.length);
   assert.equal(rows.length, 11);
   rows.forEach((r, i) => {
@@ -32,7 +32,7 @@ test("the built-in check gives the ids the page names", () => {
   // No date at all: a warning as XRechnung (XR-014), nothing as ZUGFeRD.
   assert.deepEqual(rows[3].xrechnung.builtin.other, ["XR-014 (warning)"]);
   assert.deepEqual(rows[3].zugferd.builtin.other, []);
-  for (const id of ["XR-014", "INV-043", "INV-042", "INV-075"]) assert.ok(html.includes(`(${id})`), id);
+  for (const id of ["XR-014", "INV-043", "INV-042", "INV-076"]) assert.ok(html.includes(`(${id})`), id);
 });
 
 test("the official rules, when installed, give the ids the page names", { skip: rows[0].xrechnung.official === null && "slimdom/fontoxpath not installed" }, () => {
@@ -95,10 +95,10 @@ test("linked from the German pages, the error-code table, the sitemap and llms.t
 // The new built-in checks, on JSON and on UBL as well as the CII the bench writes.
 const base = () => ({ delivery_date: "2026-10-14", lines: [{ description: "x", quantity: 1, unit_price: 1, tax_percent: 19 }] });
 
-test("inspectSupplyDates: malformed delivery date is INV-075, a good one is silent", () => {
+test("inspectSupplyDates: malformed delivery date is INV-076, a good one is silent", () => {
   assert.deepEqual(inspectSupplyDates(base()), []);
-  assert.deepEqual(inspectSupplyDates({ ...base(), delivery_date: "14.10.2026" }).map((f) => [f.rule, f.path]), [["INV-075", "/delivery_date"]]);
-  assert.deepEqual(inspectSupplyDates({ ...base(), delivery_date: "2026-02-30" }).map((f) => f.rule), ["INV-075"]);
+  assert.deepEqual(inspectSupplyDates({ ...base(), delivery_date: "14.10.2026" }).map((f) => [f.rule, f.path]), [["INV-076", "/delivery_date"]]);
+  assert.deepEqual(inspectSupplyDates({ ...base(), delivery_date: "2026-02-30" }).map((f) => f.rule), ["INV-076"]);
   assert.deepEqual(inspectSupplyDates(null), []);
 });
 
@@ -108,7 +108,7 @@ test("inspectSupplyDates: line periods (BR-30, BR-CO-20)", () => {
   assert.deepEqual(inspectSupplyDates(withPeriod({ start: "2026-10-01" })), []);
   assert.deepEqual(inspectSupplyDates(withPeriod({ start: "2026-10-31", end: "2026-10-01" })).map((f) => [f.rule, f.path]), [["INV-043", "/lines/1/period/end"]]);
   assert.deepEqual(inspectSupplyDates(withPeriod({})).map((f) => [f.rule, f.path]), [["INV-042", "/lines/1/period"]]);
-  assert.deepEqual(inspectSupplyDates(withPeriod({ end: "31.10.2026" })).map((f) => [f.rule, f.path]), [["INV-075", "/lines/1/period/end"]]);
+  assert.deepEqual(inspectSupplyDates(withPeriod({ end: "31.10.2026" })).map((f) => [f.rule, f.path]), [["INV-076", "/lines/1/period/end"]]);
   // Findings never repeat the dates.
   for (const f of inspectSupplyDates(withPeriod({ start: "2026-10-31", end: "2026-10-01" }))) assert.doesNotMatch(f.message, /2026/);
 });
@@ -127,7 +127,7 @@ ${extra}
 
 async function ublRules(xml) {
   const report = (await preflightDocuments([{ name: "x.xml", source: xml }], { profile: "" })).reports[0];
-  return report.errors.filter((f) => ["INV-042", "INV-043", "INV-075"].includes(f.rule)).map((f) => `${f.rule} ${f.path}`);
+  return report.errors.filter((f) => ["INV-042", "INV-043", "INV-076"].includes(f.rule)).map((f) => `${f.rule} ${f.path}`);
 }
 
 test("UBL: the reader keeps line periods and empty periods for the same checks", async () => {
@@ -136,5 +136,5 @@ test("UBL: the reader keeps line periods and empty periods for the same checks",
   // BG-14 with only the VAT point date code (BT-8) stays allowed.
   assert.deepEqual(await ublRules(UBL("<cac:InvoicePeriod><cbc:DescriptionCode>35</cbc:DescriptionCode></cac:InvoicePeriod>")), []);
   assert.deepEqual(await ublRules(UBL("", "<cac:InvoicePeriod><cbc:StartDate>2026-10-31</cbc:StartDate><cbc:EndDate>2026-10-01</cbc:EndDate></cac:InvoicePeriod>")), ["INV-043 /lines/0/period/end"]);
-  assert.deepEqual(await ublRules(UBL("<cac:Delivery><cbc:ActualDeliveryDate>14.10.2026</cbc:ActualDeliveryDate></cac:Delivery>")), ["INV-075 /delivery_date"]);
+  assert.deepEqual(await ublRules(UBL("<cac:Delivery><cbc:ActualDeliveryDate>14.10.2026</cbc:ActualDeliveryDate></cac:Delivery>")), ["INV-076 /delivery_date"]);
 });

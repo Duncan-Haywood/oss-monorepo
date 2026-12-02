@@ -793,7 +793,7 @@ function commercialReferences(root) {
   return extras;
 }
 
-// BG-26, the line period, for BR-30/BR-CO-20 (INV-043, INV-042) and INV-075 (2026-12-01).
+// BG-26, the line period, for BR-30/BR-CO-20 (INV-043, INV-042) and INV-076 (2026-12-01).
 function linePeriod(line) {
   const node = line.children.find((child) => child.name === "InvoicePeriod");
   if (!node) return {};

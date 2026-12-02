@@ -113,7 +113,7 @@ export function inspectSupplyDates(invoice) {
   const delivery = invoice.delivery_date;
   if (!blank(delivery) && parseIsoDate(delivery) === null) {
     findings.push(finding(
-      "INV-075",
+      "INV-076",
       "Delivery date (BT-72) is not a real date in the form the syntax asks for.",
       "Write it as YYYY-MM-DD in JSON, YYYYMMDD with format=\"102\" in CII, or YYYY-MM-DD in UBL.",
       "/delivery_date",
@@ -139,7 +139,7 @@ export function inspectSupplyDates(invoice) {
     for (const [key, raw, parsed] of [["start", period.start, start], ["end", period.end, end]]) {
       if (!blank(raw) && parsed === null) {
         findings.push(finding(
-          "INV-075",
+          "INV-076",
           `Line ${index + 1} period ${key} is not a real date in the form the syntax asks for.`,
           "Write it as YYYY-MM-DD in JSON, YYYYMMDD with format=\"102\" in CII, or YYYY-MM-DD in UBL.",
           `${path}/${key}`,
