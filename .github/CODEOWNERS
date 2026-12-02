@@ -47,6 +47,8 @@
 /platform/ci/test_control_plane_guard.py @Duncan-Haywood
 /platform/ci/ci_policy_check.py          @Duncan-Haywood
 /platform/ci/test_ci_policy_check.py     @Duncan-Haywood
+/platform/ci/sparse_paths_lint.py         @Duncan-Haywood
+/platform/ci/test_sparse_paths_lint.py    @Duncan-Haywood
 # AWS infrastructure: priv-aws-apply.yml applies it to the owner's accounts
 # with a near-admin role on every push to main, so it is production.
 /platform/aws/                    @Duncan-Haywood
