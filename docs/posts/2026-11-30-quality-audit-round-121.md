@@ -165,3 +165,30 @@ The pattern of rounds 119 and 120 held again. The arithmetic was right in all th
 - prose that a change to something else made untrue.
 
 The licence sentence is the clearest case: one commit changed the licence name in a sentence written for MIT and left its promise in place. Each fix in this round adds a test that reads the page or feeds the engine the input it missed.
+
+## 2026-12-02 fix: seven stricter jurisdictions are now computed, not warned about
+
+The open high-severity defect in the final-paycheck calculator was the fallback. An employee fired in Oregon on Friday 2026-11-20 was shown a deadline of the 2026-12-04 payday. ORS 652.140(1) makes it Monday 2026-11-23. PR #20586 had added a warning that names the stricter states. It did not change the date, so the audit's first defect stayed open.
+
+The tool now models all seven, each checked against the statute text where it could be found plus a state agency page or two payroll-compliance tables:
+
+| jurisdiction | fired or laid off | quit |
+|---|---|---|
+| Oregon (ORS 652.140) | end of the first business day after | last day worked with 48 hours' notice; otherwise 5 business days or the next payday, whichever is first |
+| Connecticut (CGS 31-71c) | next business day | next payday |
+| Hawaii (HRS 388-3) | at discharge (next working day if that is not possible) | next payday, or at quitting with one pay period's notice |
+| District of Columbia (D.C. Code 32-1303) | the working day after | next payday or 7 days, whichever is earlier |
+| Utah (Utah Code 34-28-5) | within 24 hours | next payday |
+| Vermont (21 V.S.A. 342) | within 72 hours | next payday (the following Friday if there is none) |
+| New Hampshire (RSA 275:44) | within 72 hours | next payday, or 72 hours with one pay period's notice |
+
+California's notice question used to be hard-coded. It is now asked for any state whose rule turns on notice, with that state's own threshold in the wording. Fourteen tests check hand-counted dates: one for each discharge, plus the quit branches for Oregon, DC, Hawaii, New Hampshire, Connecticut, Utah and Vermont.
+
+What is still short of the bar:
+
+- **Holidays.** Business days skip weekends but not public holidays. The page and README say so: a business-day deadline that crosses a holiday shows one day early.
+- **DC vacation pay.** The tool does not model whether DC requires accrued vacation to be paid out. It says so and does not guess.
+- **Penalties.** Waiting-time penalties are still named for California only.
+- **Other states.** About 30 states remain on the flagged next-payday fallback.
+
+The fix is not scored here; a later re-audit will score it.
