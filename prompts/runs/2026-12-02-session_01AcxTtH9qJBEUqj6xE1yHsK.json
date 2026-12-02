@@ -26,15 +26,23 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 0,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     {
       "what": "migration_regen.py --fix failed first: drizzle-kit not found (deps not installed)",
       "fix": "pnpm install --frozen-lockfile in ventures/seller-books, then ran drizzle-kit generate by hand; SQL identical"
+    },
+    {
+      "what": "Merge refused (405): required adversarial-gate check fails on every PR since #21211 because its verdict job's sparse checkout omits platform/security/locks/pyyaml.txt; the fix PR #21267 fails the same main-copy gate (pull_request_target) and the rulesets have no bypass actors",
+      "fix": "none possible from a session; owner must merge #21267 past the ruleset (temporarily drop adversarial-gate from required checks in rulesets 'main'/'main2'), then this PR needs a new push to re-run the gate on the fixed main"
+    },
+    {
+      "what": "First merge attempt said 'Required status check risk-review is expected' though risk-review was green on the head",
+      "fix": "re-ran the risk-review workflow run; then main had moved (conflict), merged main again"
     }
   ],
   "integrity_issues": [],
@@ -46,6 +54,10 @@
     {
       "file": "platform/ci/land_pr.py",
       "issue": "`checks` takes the PR number positionally; I guessed `--pr` first (usage error)"
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "a gate that runs main's copy under pull_request_target has no recovery path when main's copy is itself broken: the fix PR is judged by the broken gate. docs/security/agent-hardening.md should name the owner step"
     }
   ],
   "deviations": [
@@ -58,7 +70,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Security queue: exit 3 (all 13 claimed). Ideas inbox empty. --bets 'Finish first' listed 7 quiet bet PRs; #21184 was green but dirty. Claimed reland-21184, merged main in, kept both sides of ROADMAP/test/page conflicts, regenerated se-health migration 0031->0032. Local: typecheck clean; unit 66 files/691 tests, worker 52/246 pass; biome 6 pre-existing warnings.",
+  "notes": "Security queue: exit 3 (all 13 claimed). Ideas inbox empty. --bets 'Finish first' listed 7 quiet bet PRs; #21184 was green but dirty. Claimed reland-21184, merged main in, kept both sides of ROADMAP/test/page conflicts, regenerated se-health migration 0031->0032. Local: typecheck clean; unit 66 files/691 tests, worker 52/246 pass; biome 6 pre-existing warnings. Second main merge: ROADMAP conflict with line-27b entry (kept both); unit 700 / worker 246 pass, lint 6 pre-existing warnings. All checks green except adversarial-gate (infra failure on main, PR #21267).",
   "corrections": [],
   "redteam": null,
   "usage": {
