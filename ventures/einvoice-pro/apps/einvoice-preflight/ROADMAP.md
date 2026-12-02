@@ -8,6 +8,13 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- Terms past year 9999 (2026-12-02, port-terms): ported the free edition's 2026-12-01 red-team fix (PR #21116)
+  into the paid `terms.mjs`. A `payment.terms_days` large enough to push the expected due date past 9999-12-31
+  made INV-054's fix read "Set due_date to NaN-NaN-NaN" (or a five-digit year the checker itself rejects); it now
+  says to correct `terms_days`. Years under 1000 print with four digits. The free edition's new tests in
+  `terms.test.mjs`, `period.test.mjs` (array period) and `bic.test.mjs` (two-slice IBAN countries, ABA prefix
+  boundaries, DK/LI bank codes) come with it; `edition_drift.py --slug einvoice-preflight` reports 0 files.
+
 - Facture électronique pour les experts-comptables (2026-12-01, facture-electronique-expert-comptable): a French
   front-door page for the bet's paying buyer, `facture-electronique-expert-comptable.html` in the free edition,
   the counterpart of `e-rechnung-steuerberater.html`. `expert-comptable-bench.mjs` reruns the five French benches

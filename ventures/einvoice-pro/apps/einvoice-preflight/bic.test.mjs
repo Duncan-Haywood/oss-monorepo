@@ -120,6 +120,20 @@ test("a clearing code is checked against the bank code inside the IBAN (INV-027)
     ["IT60X0542811101000000123456", "0542811101", []], // ABI + CAB
     ["FR1420041010050500013M02606", "2004101005", []], // code banque + guichet
     ["NL91ABNA0417164300", "123456", []], // no domestic clearing code in a Dutch IBAN: not compared
+    // Both slices of every two-slice country (bank alone, then bank + branch). Before the
+    // 2026-11-26 red-team run only FR and IT were covered, so a wrong offset in MC's
+    // bank + branch slice shipped unnoticed: a correct Monaco code then failed INV-027.
+    ["ES9121000418450200051332", "2100", []],
+    ["ES9121000418450200051332", "21000418", []],
+    ["HU42117730161111101800000000", "117", []],
+    ["HU42117730161111101800000000", "1177301", []],
+    ["MC5811222000010123456789030", "11222", []],
+    ["MC5811222000010123456789030", "1122200001", []],
+    ["MC5811222000010123456789030", "1122200002", ["INV-027"]],
+    ["PT50000201231234567890154", "0002", []],
+    ["PT50000201231234567890154", "00020123", []],
+    ["SM86U0322509800000000270100", "03225", []],
+    ["SM86U0322509800000000270100", "0322509800", []],
   ];
   for (const [iban, bic, rules] of cases) {
     const findings = inspectPaymentBic({ payment: { iban, bic } });
@@ -131,4 +145,36 @@ test("a clearing code is checked against the bank code inside the IBAN (INV-027)
 test("a clearing code mismatch fails checkInvoice", () => {
   const rules = checkInvoice(invoice({ iban: "DE89370400440532013000", bic: "10010010" })).map((f) => f.rule);
   assert.ok(rules.includes("INV-027"), rules.join(" "));
+});
+
+// Red team 2026-12-01: every boundary of the ABA district prefixes (01-12, 21-32,
+// 61-72, 80). Nine digits with a failed check digit read as a bad US routing
+// number only inside them; outside, they stay a plain clearing code.
+test("ABA district prefix boundaries decide bad-routing versus clearing", () => {
+  const withBadCheck = (prefix) => {
+    for (let d = 0; d <= 9; d += 1) {
+      const digits = `${prefix}000000${d}`;
+      if (!abaChecksumOk(digits)) return digits;
+    }
+    throw new Error(prefix);
+  };
+  for (const prefix of ["12", "21", "32", "61", "72", "80"]) {
+    assert.equal(classifyProviderId(withBadCheck(prefix)), "bad-routing", prefix);
+  }
+  for (const prefix of ["13", "20", "33", "60", "73", "79", "81"]) {
+    assert.equal(classifyProviderId(withBadCheck(prefix)), "clearing", prefix);
+  }
+});
+
+// Red team 2026-12-01: the bank-code slice for each IBAN country, on the
+// published example IBANs; a slice one digit off flags the right code as a mismatch.
+test("clearing code matches the bank code slice of a DK and an LI IBAN", () => {
+  const cases = [
+    ["DK5000400440116243", "0040", "00404"],
+    ["LI21088100002324013AA", "08810", "88100"],
+  ];
+  for (const [iban, good, bad] of cases) {
+    assert.deepEqual(inspectPaymentBic({ payment: { iban, bic: good } }), [], `${iban} ${good}`);
+    assert.deepEqual(inspectPaymentBic({ payment: { iban, bic: bad } }).map((f) => f.rule), ["INV-027"], `${iban} ${bad}`);
+  }
 });
