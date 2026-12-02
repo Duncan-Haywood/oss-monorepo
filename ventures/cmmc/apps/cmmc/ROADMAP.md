@@ -45,6 +45,25 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   and `Receipts.test.tsx`. Not done: review dates in the calendar file, a review history (only the latest
   review is kept; the audit log has each one), a per-supplier page, an approved-supplier status that follows
   the decision.
+- Answers for a prime's supplier questionnaire (2026-12-01, supplier-questionnaire-answers, every plan; Level 2
+  rows once the workspace or its latest affirmation is Level 2): every year a prime, or its supply-chain portal,
+  asks each sub the same questions, and the answers were spread over five tabs. A card on the Affirmations tab
+  answers them from the records alone (`customerAnswers`, `src/shared/customer-answers.ts`): legal name and CAGE;
+  level, status and CMMC Status Date (flagged when the latest affirmation is another level than the workspace's, or
+  Conditional); the latest affirmation and official; the SPRS score beside the workspace's score today (flagged
+  when they differ or the workspace cannot score); due dates from `affirmationSchedule` (flagged when overdue);
+  open POA&M items, late ones and the 180-day closeout date; 3.12.4; cloud services holding CUI and their FedRAMP
+  basis; the incident plan's DIBNet filer and certificate state; and flow-down from `checkSuppliers`. Each answer
+  names the tab it came from, and an empty record says "not recorded" with what to add, never a guess. Downloads:
+  Word for the prime (question and answer, escaped so a shop's text cannot forge a cell) and CSV with basis,
+  source, state and to-do (formula-guarded). `GET /customer-answers`, `.csv`, `.docx`; reads only, every member,
+  404 across orgs. No migration. Tests: `src/shared/customer-answers.test.ts` (complete Level 2, empty workspace,
+  score mismatch, Conditional with late POA&M items, overdue affirmation, CUI cloud with no basis and expired
+  certificate, supplier gap, Level 1), `test/worker/customer-answers.test.ts` (records from five tabs, both
+  downloads, viewer, cross-tenant), `src/client/views/CustomerAnswers.test.tsx`. Why: a prime's questionnaire is
+  where a sub's CMMC work meets the customer who pays it; answering it in minutes from records that are already
+  kept is the visible payoff of keeping them. Not done: the prime's own spreadsheet layout (each portal differs),
+  and a shareable read-only link for the prime.
 
 - Objective gaps on the dashboard (2026-12-01, objective-evidence-gaps-dashboard, every plan): the
   evidence-per-objective entry's "Not done: objective-level gaps on the dashboard (it still checks per requirement)".
