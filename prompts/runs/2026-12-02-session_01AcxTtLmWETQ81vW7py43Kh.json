@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "PR #21294 cannot merge: required adversarial-gate fails on main's own workflow copy (sparse checkout omits platform/security/locks/pyyaml.txt, since #21211); every PR blocked since 03:26 UTC, fixes #21267/#21288/#21293 wait on the owner (ruleset has no bypass)"
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -39,6 +41,10 @@
     {
       "file": "prompt.md",
       "issue": "step 0: 21 queued, 21 claimed, exit 3, as usual (~30 s)."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "verdict job's sparse checkout (.github, platform/ci) drops platform/security/locks/pyyaml.txt it installs from; required check, pull_request_target, so the fix cannot land itself"
     }
   ],
   "deviations": [
@@ -51,7 +57,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Critique mode (no agent-owned backlog row). Backlog P130 (done). 43/348 records 2026-12-01..02 report --bets 'Start here' sent them to a saturated front door; now Not-done gaps lead when the least-worked bet has >= CROWDED front-door PRs.",
+  "notes": "Critique mode (no agent-owned backlog row). Backlog P130 (done). 43/348 records 2026-12-01..02 report --bets 'Start here' sent them to a saturated front door; now Not-done gaps lead when the least-worked bet has >= CROWDED front-door PRs. Left ready and green except adversarial-gate; land once the owner merges the gate fix.",
   "corrections": [],
   "redteam": null,
   "usage": {
