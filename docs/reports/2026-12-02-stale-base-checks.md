@@ -1,3 +1,11 @@
+---
+kind: brief
+date: 2026-12-02
+subjects: [ci, adversarial-gate]
+title: After the gate freeze, 81 PRs that a re-run will not fix
+description: PR #21211 broke the required adversarial-gate; once the fix merges, pull_request_target re-runs reuse the old base, so stale_base_checks.py lists the PRs that need main merged in.
+---
+
 # After the gate freeze: 81 PRs that a re-run will not fix (2026-12-02)
 
 **What happened.** PR #21211 (merged 02:17 UTC) made the `adversarial-gate`
