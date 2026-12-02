@@ -443,6 +443,25 @@ A new test fails if the code starts looking for a file the checkout leaves
 out, so the shortcut cannot quietly skip a tool. Notes:
 [`docs/history/ci-perf-2026-12-01-sibling-links-sparse.md`](/docs/history/ci-perf-2026-12-01-sibling-links-sparse.md).
 
+## 2026-12-02: the same question, asked 300 times per rule
+
+The e-invoice checker runs the official rules for each country, written in
+XPath, through a JavaScript engine. Timing each rule showed two kinds of
+wasted work. First, our runner looked for a rule's target "anywhere in the
+file" by asking the rule's question once for every element in the file.
+Some Peppol and German rules start at the top of the document, so they gave
+the same answer from every element, about 300 times on a small invoice.
+Those rules are now asked once. Second, Portugal's rules check field
+lengths with regular expressions such as `.{1,200}`. The engine compiles
+that into a 200-state machine, which took up to 77 ms for each field. The
+same check is now a plain length comparison. Checks of Portuguese invoices
+went from 608 ms to 275 ms, and Peppol checks from 347 ms to 183 ms. The
+findings were identical on all 89 sample invoices. The test suite's total
+time did not change, because it spends its time on something else: each
+test file compiles the rules again from scratch. That is next on the list.
+Notes:
+[`docs/history/einvoice-plain-engine-perf-2026-12-02.md`](/docs/history/einvoice-plain-engine-perf-2026-12-02.md).
+
 ## The general lesson
 
 "Rewrite it in Rust" assumes the time goes into your own code, running
