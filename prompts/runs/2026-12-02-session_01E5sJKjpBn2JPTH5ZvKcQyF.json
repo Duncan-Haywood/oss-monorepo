@@ -28,15 +28,20 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "gh search hit GitHub's secondary rate limit once early in the run; retried after other work"
+    "gh search hit GitHub's secondary rate limit once early in the run; retried after other work",
+    "PR #21370 cannot merge: the required adversarial-gate check runs main's priv-security-gate.yml, whose sparse checkout (since PR #21211) omits platform/security/locks, so every PR fails 'No such file ... pyyaml.txt'. Fix PRs #21267/#21288/#21293 fail the same gate (it runs main's copy), so main has been frozen since about 03:26 UTC; needs an owner admin merge of #21267. Owner notified."
   ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "ventures/hearth-and-horizon/BIBLE.md",
       "issue": "For Other Minds 'Next up' was empty and subjects.txt has only 4 unused candidates left for the shelf; each run now has to write and claim its own proposal first."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "A required gate that runs main's copy cannot be fixed by an ordinary PR when main's copy is broken; no documented break-glass path for agents, so several runs opened duplicate fix PRs."
     }
   ],
   "deviations": [
