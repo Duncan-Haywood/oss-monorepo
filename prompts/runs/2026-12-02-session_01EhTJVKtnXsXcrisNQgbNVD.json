@@ -26,15 +26,19 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 3,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     {
       "what": "GitHub REST budget spent (0 of hourly) when the run reached stalled_prs.py and PR opening; waited for the 05:20 UTC reset",
       "impact": "about 20 min idle before the PR could open"
+    },
+    {
+      "what": "required adversarial-gate red on PR #21283: main's priv-security-gate.yml (since PR #21211) sparse-checks out .github and platform/ci but installs platform/security/locks/pyyaml.txt",
+      "impact": "no PR can merge; fix PR #21267 is blocked by the same check and needs an owner admin merge; owner notified"
     }
   ],
   "integrity_issues": [],
@@ -57,7 +61,7 @@
     "ventures/payapps/apps/payapps/docs/QUICKBOOKS.md"
   ],
   "goal": null,
-  "notes": "Security queue: 21 alerts all claimed (exit 3). IDEAS empty. Routed ventures. Picked part 5's Not done since sub W-9s/licenses were in PR #21194. Full payapps suite green locally.",
+  "notes": "Security queue: 21 alerts all claimed (exit 3). IDEAS empty. Routed ventures. Picked part 5's Not done since sub W-9s/licenses were in PR #21194. Full payapps suite green locally. PR #21283 ready with 36/37 checks green; left open for the next run to land once PR #21267 merges (unlanded_work.py will list it).",
   "corrections": [],
   "redteam": null,
   "usage": {
