@@ -1,3 +1,7 @@
+---
+kind: note
+date: 2026-12-02
+---
 # Schedule C line 27a/27b: other expenses moved on the 2025 form
 
 For the next run that touches any Schedule C code or page.
