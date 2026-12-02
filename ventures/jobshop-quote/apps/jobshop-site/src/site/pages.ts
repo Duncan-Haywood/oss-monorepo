@@ -163,6 +163,14 @@ import {
   SPACER,
 } from "./minimum-charge-example";
 import { MODULES } from "./module-data";
+import {
+  MRP_EXAMPLE_USERS,
+  MRP_PLANS,
+  MRP_READ,
+  MRP_ROWS,
+  MRP_SOURCES,
+  mrpMonthly,
+} from "./mrpeasy-alternative";
 import { EXAMPLE as OUTSIDE_EXAMPLE, priceOutsideExample } from "./outside-processing-example";
 import { PP_READ, PP_ROWS, PP_SOURCES } from "./paperless-alternative";
 import {
@@ -1138,6 +1146,8 @@ export function comparePage(ctx: RenderContext): Html {
     better buy.</p>
     <p>Still on E2? <a class="link" href="${href(ctx, "/e2-shop-system-alternative")}">Where E2 stands, from
     ECI's own pages</a>, and what to weigh before moving to JobBOSS\u00b2 or anything else.</p>
+    <p>Looking at MRPeasy? <a class="link" href="${href(ctx, "/mrpeasy-alternative")}">MRPeasy and
+    ${SITE_NAME} side by side</a>, from MRPeasy's own pages, with what its per-user plans cost a small shop.</p>
     <p class="fineprint">Product names belong to their owners. ${PUBLISHER} is not affiliated with any of them.
     Descriptions are from each product's public listings and may be out of date; tell us at
     <a class="link" href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> if one is wrong and we will fix it.</p>
@@ -1443,6 +1453,132 @@ export function proshopAlternativePage(ctx: RenderContext): Html {
     rate</a>.</p>
     <p class="fineprint">ProShop is a trademark of its owner. ${PUBLISHER} is not affiliated with ProShop,
     and this page is not endorsed by it. Its column quotes or summarises ProShop's public pages on the date
+    given and may be out of date; tell us at
+    <a class="link" href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> if anything is wrong and we will
+    fix it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote last month's RFQs and compare", open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
+ * /mrpeasy-alternative: for a job shop owner or estimator weighing MRPeasy who mainly needs quotes for
+ * one-off drawings. Every statement about MRPeasy is from its own pages (./mrpeasy-alternative, with the
+ * date read); the page says plainly that MRPeasy is the better buy for a shop that needs MRP, inventory
+ * and purchasing, or that makes the same products again and again.
+ */
+export function mrpeasyAlternativePage(ctx: RenderContext): Html {
+  const { open, aiReading, paidPlans } = ctx.launch;
+  const from = formatUsd(Math.min(...PLANS.map((p) => p.monthlyPrice)));
+  const freeRfqs = EARLY_ACCESS_PLAN.rfqsPerMonth;
+  const n = MRP_EXAMPLE_USERS;
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Compare</p>
+    <h1>An MRPeasy alternative for job shops quoting one-off drawings</h1>
+    <p class="lead">MRPeasy is MRP and inventory software for small manufacturers, priced per user and
+    published on its site. It prices an order from the item's bill of materials, routing and purchase
+    terms, which suits shops that make the same products again and again. ${SITE_NAME} prices a new
+    drawing from your machines' rates with nothing set up first, and carries a won quote onto the floor.
+    Here is how they differ, from each product's own pages.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>Side by side</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">MRPeasy's column is from its public pages, read ${MRP_READ}; each row
+        names the page. Vendors change what they offer, so check with them before you decide.</caption>
+        <thead>
+          <tr><th scope="col"></th><th scope="col">MRPeasy</th><th scope="col">${SITE_NAME}</th></tr>
+        </thead>
+        <tbody>
+          ${MRP_ROWS.map(
+            (r) => html`<tr>
+            <th scope="row">${r.topic}</th>
+            <td>${r.mrpeasy}<br><span class="fineprint">(<a class="link" href="${MRP_SOURCES[r.source].url}" rel="nofollow">${MRP_SOURCES[r.source].label}</a>, read ${MRP_READ})</span></td>
+            <td>${r.ours({ aiReading, paidPlans, from, freeRfqs })}</td>
+          </tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>
+
+    <h2>What ${n} users cost on MRPeasy</h2>
+    <p>MRPeasy charges per user. For a shop where ${n} people log in (say the owner, an estimator and a lead
+    on the floor), the published prices, billed monthly, come to:</p>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">${n} users × the per-user price on MRPeasy's
+        <a class="link" href="${MRP_SOURCES.pricing.url}" rel="nofollow">pricing page</a>, read ${MRP_READ},
+        before tax. Annual billing takes off one month.</caption>
+        <thead><tr><th scope="col">Plan</th><th scope="col">Per user</th><th scope="col">${n} users a month</th></tr></thead>
+        <tbody>
+          ${MRP_PLANS.map(
+            (p) =>
+              html`<tr><th scope="row">${p.name}</th><td>${formatUsd(p.perUser)}</td><td>${formatUsd(mrpMonthly(p, n))}</td></tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>
+    <p>That buys a whole MRP system, not just quotes, so it is not a like-for-like price. ${SITE_NAME}'s plans
+    are on the <a class="link" href="${href(ctx, "/pricing")}">pricing page</a>, sized by RFQs rather than
+    users${paidPlans ? "" : "; paid plans are not on sale yet"}.</p>
+
+    <h2>When MRPeasy is the better choice</h2>
+    <ul>
+      <li><strong>You make the same products again and again.</strong> Once an item has a BOM and a routing,
+      MRPeasy prices a repeat order and its lead time from them, books stock and raises the manufacturing and
+      purchase orders. ${SITE_NAME} has no inventory or purchasing.</li>
+      <li><strong>You need MRP, stock and accounting in one place.</strong> Production planning, lot
+      traceability, procurement and finances are MRPeasy's job. ${SITE_NAME} has none of those.</li>
+      <li><strong>You sell online as well.</strong> MRPeasy lists Shopify, WooCommerce, Amazon and other
+      store connections. ${SITE_NAME} has none.</li>
+      <li><strong>You want a vendor with years of customers behind it.</strong> MRPeasy's home page says more
+      than 2,400 manufacturers use it. ${SITE_NAME} is new, and we won't pretend otherwise.</li>
+    </ul>
+
+    <h2>When ${SITE_NAME} may fit better</h2>
+    <ul>
+      <li><strong>Most RFQs are new drawings.</strong> A job shop that quotes parts it has never made would
+      have to create an item, a BOM and a routing before MRPeasy can estimate it, even for a quote it may
+      not win. ${SITE_NAME} prices the part from material, set-up, cycle time and your rates, with nothing
+      to set up first.</li>
+      <li><strong>Quoting is the bottleneck, and the rest works.</strong> If jobs run fine on paper
+      travelers and QuickBooks but RFQs wait days for a price, a quoting tool fixes the slow part.</li>
+      <li><strong>You want to start this week.</strong> Your
+      <a class="link" href="${href(ctx, "/machine-shop-rate-spreadsheet")}">rate spreadsheet</a> imports from
+      Excel or CSV with a preview of every row, and the free plan takes ${freeRfqs} RFQs a month with no card
+      and no trial clock.</li>
+      <li><strong>You still want the paperwork after the win.</strong> A won quote gets a work order
+      number, a <a class="link" href="${href(ctx, "/job-traveler-software")}">job traveler</a>, the shop's
+      <a class="link" href="${href(ctx, "/machine-shop-lead-time")}">load and lead times</a>, a packing slip,
+      a <a class="link" href="${href(ctx, "/certificate-of-conformance-software")}">certificate of
+      conformance</a>, a <a class="link" href="${href(ctx, "/first-article-inspection-software")}">first
+      article draft</a> and a <a class="link" href="${href(ctx, "/quickbooks-invoices-from-quotes")}">QuickBooks
+      invoice file</a>.</li>
+      <li><strong>You run MRPeasy already and only want faster quotes.</strong> Price in ${SITE_NAME} and
+      enter the won job in MRPeasy. There is no MRPeasy connection, so that step is by hand; say so before
+      you count on it.</li>
+    </ul>
+
+    <h2>Questions to ask before buying MRP software for a job shop</h2>
+    <ol>
+      <li>How do we quote a drawing we have never made: what has to exist in the system before it gives a
+      price?</li>
+      <li>How many people need a login, and what does that cost once the shop grows?</li>
+      <li>Which of our problems does it fix in the first month: quoting, scheduling or stock?</li>
+      <li>Can we export our items, routings, rates and quote history if we leave?</li>
+      <li>If quoting is the main pain, is there a smaller tool that fixes that first?</li>
+    </ol>
+    <p>Other options, a spreadsheet, Paperless Parts, QuotedPart, JobBOSS² and ProShop among them, with
+    their published prices: <a class="link" href="${href(ctx, "/compare")}">machine shop quoting software
+    compared</a>. Before any tool can quote well it needs your real rates:
+    <a class="link" href="${href(ctx, "/machine-shop-hourly-rate")}">how to work out a machine shop hourly
+    rate</a>.</p>
+    <p class="fineprint">MRPeasy is a trademark of its owner. ${PUBLISHER} is not affiliated with MRPeasy,
+    and this page is not endorsed by it. Its column quotes or summarises MRPeasy's public pages on the date
     given and may be out of date; tell us at
     <a class="link" href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> if anything is wrong and we will
     fix it.</p>
@@ -11557,6 +11693,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/jobboss-alternative": jobbossAlternativePage,
   "/proshop-alternative": proshopAlternativePage,
   "/e2-shop-system-alternative": e2AlternativePage,
+  "/mrpeasy-alternative": mrpeasyAlternativePage,
   "/machine-shop-hourly-rate": shopRatePage,
   "/machine-shop-markup": markupGuidePage,
   "/how-to-quote-cnc-machining": quoteGuidePage,
