@@ -96,7 +96,11 @@ describe("compareTakeoff", () => {
     );
     const by = new Map(rev.changes.map((c) => [c.description, c]));
     // Two unit costs on the bid: no single price to show.
-    expect(by.get("Stud")).toMatchObject({ kind: "removed", beforeMilli: 20000, unitCostMicros: 0 });
+    expect(by.get("Stud")).toMatchObject({
+      kind: "removed",
+      beforeMilli: 20000,
+      unitCostMicros: 0,
+    });
     expect(by.get("OSB 7/16")).toMatchObject({ kind: "removed", unitCostMicros: 15_000_000 });
     expect(by.get("Header")).toMatchObject({ kind: "added", beforeMilli: 0, afterMilli: 2000 });
     expect(by.get("Joist")).toMatchObject({ kind: "added", beforeMilli: 0, afterMilli: 3000 });
