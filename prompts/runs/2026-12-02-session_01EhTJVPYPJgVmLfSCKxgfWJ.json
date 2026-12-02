@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "PR #21373 could not merge: required adversarial-gate fails on every PR since #21211 (sparse checkout omits platform/security/locks/pyyaml.txt). Fix PR #21267 is deadlocked on the same main-copy gate; owner notified to admin-merge it."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -39,6 +41,10 @@
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "--bets 'Start here' pointed at another front-door page for bet #5, but its site already has ~90 search pages. A product gap left in a ROADMAP 'Not done' note was the more useful pick."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "A required gate that runs main's copy cannot be fixed by a PR when main's copy is broken; CLAUDE.md's 'allowlist entry merged in a separate PR first' path also fails. Needs an owner bypass, which no doc names."
     }
   ],
   "deviations": [
