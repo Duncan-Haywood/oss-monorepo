@@ -16,6 +16,16 @@
 
 accepted:
   - tool: trivy-image
+    rule: CVE-2026-140044
+    path: platform/counter/deploy/Dockerfile.caddy
+    reason: "busybox, busybox-binsh and ssl_client 1.37.0-r31 in the digest-pinned base; Alpine 3.24 shipped the fix as 1.37.0-r32 (aports 3.24-stable main/busybox APKBUILD, checked 2026-12-02), but Docker Hub has not rebuilt the tags (alpine:3.24 and golang:1.27-alpine3.24 still resolve to the pinned digests on 2026-12-02). trivy-image scans only the FROM ref; the shipped stage runs apk upgrade --no-cache right after FROM, which installs r32 before anything runs, and platform/security/test_baseline_apk_upgrade.py keeps that step in every Dockerfile an apk-upgrade entry names. The flaw is in BusyBox httpd, which neither image starts. The golang build stage is not shipped: only the static Caddy binary is copied out of it. Alerts #1895-#1900."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-140044
+    path: ventures/photo-nutrition-agent/self-host/Dockerfile
+    reason: "busybox, busybox-binsh and ssl_client 1.37.0-r31 in the digest-pinned base; Alpine 3.24 shipped the fix as 1.37.0-r32 (aports 3.24-stable main/busybox APKBUILD, checked 2026-12-02), but Docker Hub has not rebuilt the tags (alpine:3.24 and golang:1.27-alpine3.24 still resolve to the pinned digests on 2026-12-02). trivy-image scans only the FROM ref; the shipped stage runs apk upgrade --no-cache right after FROM, which installs r32 before anything runs, and platform/security/test_baseline_apk_upgrade.py keeps that step in every Dockerfile an apk-upgrade entry names. The flaw is in BusyBox httpd, which neither image starts. Alerts #1923-#1925."
+    added: 2026-12-02
+  - tool: trivy-image
     rule: CVE-2026-124709
     path: ventures/*/Dockerfile
     reason: "libssl3 and libcrypto3 3.5.9-r1 in the digest-pinned nginx:1.30-alpine-slim base every static venture builds from (upstream has not rebuilt the tag; the registry still serves the same digest on 2026-12-01). trivy-image scans only the FROM ref, but each of these Dockerfiles runs apk upgrade --no-cache right after FROM, which installs Alpine's fixed 3.5.9-r2 before anything runs; platform/deploy/test_scaffold_static_deploy.py keeps the step in every nginx Dockerfile and in the scaffold. The images serve static files only and nginx has no QUIC listener configured. Alerts #1857, #1858."
