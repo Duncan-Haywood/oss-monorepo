@@ -1,3 +1,7 @@
+---
+kind: note
+date: 2026-12-02
+---
 # 2026-12-02: the adversarial-gate outage, and a check that would have caught it
 
 ## What happened
