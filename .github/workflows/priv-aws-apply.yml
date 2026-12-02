@@ -76,11 +76,10 @@ jobs:
       # email-ops leaves MX alone (receive_mail defaults to false).
       # spend comes after them: in single-account mode its freeze names the roles
       # that exist when it is applied (stacks/spend/freeze.tf).
-      # site (phase 1: S3 + CloudFront on its *.cloudfront.net address, no custom domain,
-      # no DNS change) runs last so a first-apply problem there cannot hold back the rest.
-      # Like edge-api it applies through the member-account role in shared-infra until the
-      # job moves to its own gha-oss-monorepo-site-apply role (stacks/github-oidc).
-      STACKS: org baseline llm email app-identity cutover-access ci-runners github-oidc edge-api email-ops spend site
+      # site is not here: it applies in shared-infra with its own state there and its own
+      # gha-oss-monorepo-site-apply role (stacks/github-oidc, site README); its first apply
+      # was run by hand on 2026-12-02 (docs/history/2026-12-02-aws-site-first-apply.md).
+      STACKS: org baseline llm email app-identity cutover-access ci-runners github-oidc edge-api email-ops spend
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -123,16 +122,6 @@ jobs:
           set -euo pipefail
           for stack in ${STACKS}; do
             dir="platform/aws/stacks/${stack}"
-            if [ "${stack}" = site ]; then
-              # Account IDs are not secret; they come from org's state, applied above.
-              si=$(tofu -chdir=platform/aws/stacks/org output -json account_ids | python3 -c 'import json,sys; print(json.load(sys.stdin)["shared-infra"])')
-              if [ "${AWS_ACCOUNT_MODE}" = single ]; then
-                echo "::error::site needs its own apply role in single-account mode; not wired yet"; exit 1
-              fi
-              export TF_VAR_deploy_role_arn="arn:aws:iam::${si}:role/OrganizationAccountAccessRole"
-              export TF_VAR_allowed_account_ids="[\"${si}\"]"
-              export TF_VAR_permissions_boundary_arn="arn:aws:iam::${si}:policy/workload-boundary"
-            fi
             echo "::group::${stack}"
             tofu -chdir="$dir" init -input=false -lockfile=readonly \
               -backend-config="bucket=${TF_VAR_state_bucket}" \
