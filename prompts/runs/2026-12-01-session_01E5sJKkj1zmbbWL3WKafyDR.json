@@ -28,9 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "CI validate red on check_money_sign.py: the money() formatter signed a negative inside the $; fixed in a follow-up commit"
+    "CI validate red on check_money_sign.py: the money() formatter signed a negative inside the $; fixed in a follow-up commit",
+    "PR #21214 blocked: required adversarial-gate fails on every PR whose run started after #21211 (merged 02:17Z 2026-12-02): its sparse verdict job checks out .github + platform/ci only, then pip installs -r platform/security/locks/pyyaml.txt (not checked out). Fix PR #21267 is judged by the same broken gate, so it cannot merge without the owner bypassing branch protection. Also re-synced payapps' vendored takeoff roof.mjs (main red since #21125, same change as PR #21223)."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -41,6 +42,10 @@
     {
       "file": "platform/ci/fix_money_sign.mjs",
       "issue": "check_money_sign.py flagged a one-expression arrow money() (template literal over toLocaleString); the fixer it recommends rewrote 0 definitions, so it had to be fixed by hand. Running check_money_sign.py locally before pushing would have caught it; it is not in the venture tests."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "A gate change is judged by main's gate (CLAUDE.md, 'Ship without review ceremony'), so a gate that breaks itself (#21211's sparse verdict job) blocks its own fix (#21267) and every other PR; there is no agent-side recovery path. A pre-merge dry run of the gate's own workflow against a sample PR would have caught it."
     }
   ],
   "deviations": [
