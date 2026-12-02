@@ -27,7 +27,7 @@
   "lines_added": null,
   "lines_removed": null,
   "merged": null,
-  "ci_failures_before_green": null,
+  "ci_failures_before_green": 1,
   "review_findings": null,
   "tests_added": 1,
   "outcome": "success",
@@ -45,7 +45,7 @@
   "doc_friction": [
     {
       "file": "ventures/cmmc/apps/cmmc-site/test/document-master-list.test.mjs",
-      "issue": "a fixed date (D-12 due 2027-01-31) turned the full site suite red on 2026-12-02; fixed here by making it relative to the current year. Other date-fixed fixtures may do the same"
+      "issue": "a fixed date (D-12 due 2027-01-31) turned the full site suite red on 2026-12-02; this run and PR #21224 fixed it in parallel, and main's version was kept at merge. Other date-fixed fixtures may do the same"
     }
   ],
   "deviations": [
@@ -61,7 +61,7 @@
     "ventures/cmmc/apps/cmmc/ROADMAP.md Done entry"
   ],
   "goal": null,
-  "notes": "Apple support guides answered 429 again, so the source was NIST's usnistgov/macos_security (anonymous git clone, commit cc1cc8c8, CC BY 4.0). cmmc-site suite: 367 tests, 366 passing before the D-12 fix, which is the one failure and now passes. venture_lint ok. venture-preflight cmmc was started in the background; see the PR checks.",
+  "notes": "Apple support guides answered 429 again, so the source was NIST's usnistgov/macos_security (anonymous git clone, commit cc1cc8c8, CC BY 4.0). cmmc-site suite: 367 tests, 366 pass (the one failure was D-12, fixed on main by PR #21224). venture_lint ok; venture-preflight cmmc clean. Runners were starved (225 queued) for about 30 min. The first adversarial-gate run failed on a missing platform/security/locks/pyyaml.txt on the runner, not caused by this diff. main was merged in twice (ROADMAP and D-12 conflicts).",
   "corrections": [],
   "redteam": null,
   "usage": {
