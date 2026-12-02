@@ -291,6 +291,15 @@ describe("mulDivRound", () => {
 });
 
 describe("parseCostPaste", () => {
+  it("keeps an inch mark in a description as text", () => {
+    // A mid-cell quote used to open a quoted cell to the end of the line: the mark vanished and the
+    // commas after it were read as part of one cell.
+    const r = parseCostPaste('2026-10-01,120,material,3,2" PVC, 10 ft sticks');
+    expect(r.errors).toEqual([]);
+    expect(r.rows[0]?.description).toBe('2" PVC, 10 ft sticks');
+    const q = parseCostPaste('2026-10-01,120,material,3,"Return, 3"" wire"');
+    expect(q.rows[0]?.description).toBe('Return, 3" wire');
+  });
   it("reads tab or comma rows, skips a header and reports rows it cannot read", () => {
     const r = parseCostPaste(
       [

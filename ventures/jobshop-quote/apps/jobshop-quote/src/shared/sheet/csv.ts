@@ -14,10 +14,19 @@ function delimiter(lines: string[]): string {
   const seen = new Map<string, number>(order.map((d) => [d, 0]));
   for (const line of lines) {
     const found = new Set<string>();
+    // A quote opens a quoted cell only at the start of a cell (an inch mark in `1/2" bar` is text).
     let q = false;
-    for (const c of line) {
-      if (c === '"') q = !q;
-      else if (!q && seen.has(c)) found.add(c);
+    let blank = true;
+    for (let i = 0; i < line.length; i++) {
+      const c = line[i] ?? "";
+      if (q) {
+        if (c === '"' && line[i + 1] === '"') i++;
+        else if (c === '"') q = false;
+      } else if (c === '"' && blank) q = true;
+      else if (seen.has(c)) {
+        found.add(c);
+        blank = true;
+      } else if (c.trim() !== "") blank = false;
     }
     for (const d of found) seen.set(d, (seen.get(d) ?? 0) + 1);
   }
@@ -53,7 +62,9 @@ export function parseCsv(text: string): Grid {
         i++;
       } else if (c === '"') q = false;
       else field += c;
-    } else if (c === '"') q = true;
+    } else if (c === '"' && field.trim() === "") q = true;
+    // A quote anywhere else in a cell is text, as in `1/2" 6061 bar` or `3/8" holes`; reading it as the
+    // start of a quoted cell swallowed every line up to the next quote into one line.
     else if (c === delim) {
       row.push(field);
       field = "";
