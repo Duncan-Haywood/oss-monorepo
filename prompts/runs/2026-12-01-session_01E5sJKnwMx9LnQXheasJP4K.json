@@ -32,7 +32,9 @@
   "tests_added": 4,
   "outcome": "success",
   "errors": [
-    "The first full site test run failed 1 of 359 tests: site.test.mjs compares the raw title against the HTML-escaped <title>, so an apostrophe in the title broke it. I took the apostrophe out of the title."
+    "The first full site test run failed 1 of 359 tests: site.test.mjs compares the raw title against the HTML-escaped <title>, so an apostrophe in the title broke it. I took the apostrophe out of the title.",
+    "PR #21209 hit three merge conflicts with main in a row, all at the top of the Seller Books ROADMAP's Done list (plus the site README once). Each time I merged main in, kept both sides and moved my entry to the end of the list. Main also renumbered Schedule C other expenses from line 27a to 27b (PR #21241's line-27b-other-expenses), so I moved the page's shipping label to 27b.",
+    "The required adversarial-gate check failed on every PR, this one included, with 'Could not open requirements file: platform/security/locks/pyyaml.txt'. PR #21211 made the verdict job a sparse checkout of .github and platform/ci, which leaves that path out. Another run opened the fix, PR #21267, but it is judged by main's broken copy (pull_request_target) and fails the same check. It needs an admin merge; I notified the owner."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -43,6 +45,14 @@
     {
       "file": "ventures/seller-books/apps/seller-books-site/test/site.test.mjs",
       "issue": "The title check compares the raw string with the escaped HTML, so any title with an apostrophe fails with a confusing diff."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "A sparse checkout added for speed (PR #21211) dropped a path a later step reads. Because the gate runs main's copy on pull_request_target, its own fix cannot pass it: one bad gate change blocks every merge until an admin bypass. A test that checks each step's file paths against the job's sparse-checkout list would have caught it before merge."
+    },
+    {
+      "file": "ventures/seller-books/apps/seller-books/ROADMAP.md",
+      "issue": "Every run adds its Done entry at the top of the list, so parallel PRs on one app conflict on every merge from main. Here it took three merges of main to get one PR through. An entry per file, or a generated list, would avoid this."
     }
   ],
   "deviations": [
@@ -58,7 +68,7 @@
     "ventures/seller-books/apps/seller-books/ROADMAP.md Done entry"
   ],
   "goal": null,
-  "notes": "Security queue: none to take (13 claimed). Ideas inbox empty. The route drew ventures/1. Egress probe: irs.gov refused, so the page quotes only IRS text the site already had, with the dates it was read. The consignee side is left to a preparer rather than citing from memory. Tests: the new test passed 4 of 4. The full site suite passed 359 and failed 1 (the title apostrophe). After the fix, site plus new tests passed 112 of 112. venture_lint is clean.",
+  "notes": "Security queue: none to take (13 claimed). Ideas inbox empty. The route drew ventures/1. Egress probe: irs.gov refused, so the page quotes only IRS text the site already had, with the dates it was read. The consignee side is left to a preparer rather than citing from memory. Tests: the new test passed 4 of 4. The full site suite passed 359 and failed 1 (the title apostrophe). After the fix, site plus new tests passed 112 of 112. venture_lint is clean. Landing: CI went green twice and the PR then conflicted twice with main. The third time the shared adversarial-gate breakage blocked the merge (PR #21267 is the fix and needs an admin merge; the owner was notified). A wait for the merge is running.",
   "corrections": [],
   "redteam": null,
   "usage": {
