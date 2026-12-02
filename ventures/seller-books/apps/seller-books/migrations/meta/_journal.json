@@ -225,6 +225,13 @@
       "when": 1796170876006,
       "tag": "0031_estimate_prior_year_agi",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "6",
+      "when": 1796177425782,
+      "tag": "0032_se_health_insurance_retirement",
+      "breakpoints": true
     }
   ]
 }
