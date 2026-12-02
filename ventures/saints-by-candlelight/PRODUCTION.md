@@ -245,13 +245,15 @@ sequels your episode leaves as new lines, so the list never runs down to one:
 - Benaiah son of Jehoiada and the lion in the pit on a snowy day, the captain of the bodyguard, told lightly and without the fighting in detail (Second Samuel 23:20-23, with First Kings 1:32-40; left by episode 188).
 - Dagon fallen on his face and the ark passed from Ashdod to Gath to Ekron, the two milk cows who took the road to Beth-shemesh lowing as they went, told lightly and without the plague in detail (First Samuel 5 to 6:16; left by episode 189).
 - Samuel's sons at Beersheba and the elders at Ramah who asked for a king, 'they have not rejected you, but me', and the ways of the king read out (First Samuel 8; left by episode 189).
+- Jehoiakim's winter house and the scroll cut column by column into the brazier, and Baruch who wrote it all again, told as an episode about words that cannot be burned (Jeremiah 36; left by episode 191).
+- Ebed-melech the Cushite and the old rags let down into the cistern, the foreigner who pulled a prophet out of the mud, and the promise that his life would be his prize (Jeremiah 38:1-13 and 39:15-18; left by episode 191).
+- Jeremiah's letter to the exiles in Babylon, build houses, plant gardens, seek the welfare of the city, and plans for a future and a hope (Jeremiah 29:1-14; left by episode 191).
 - Nahum of Elkosh and the fall of Nineveh, 'the Lord is good, a stronghold in the day of trouble', and the feet on the mountains of one who brings good news, told without the battle in detail (Nahum 1:7 and 1:15, with 3:7; left by episode 190).
-- Jeremiah's call in the thirteenth year of Josiah, 'I am only a boy', the branch of almond and the watching word, told as a quiet episode about being young and sent (Jeremiah 1:1-12; left by episode 190).
 
 ## Audio status
 
 <!-- audio-status: written by node generate.mjs from episodes/ and audio/manifest.json -->
-Audio: 29 of 190 episodes, numbers 1 to 29 (27 to 53 minutes each). Text only: episodes 30 to 190.
+Audio: 29 of 191 episodes, numbers 1 to 29 (27 to 53 minutes each). Text only: episodes 30 to 191.
 <!-- /audio-status -->
 
 Whether to add audio is the creative prompt's call, not this file's: `prompts/creative/prompt-0.md`, "Audio size", says text only while the `du` it names is over 400 MB (577 MB on 2026-11-18), and the higher layer wins. The case that the cap is stale (audio has been served from jsDelivr, outside the deploy artifact, since 2026-10-24, so the cost left is git history) is in [`docs/reports/2026-11-13-audio-cap-is-stale.md`](../../docs/reports/2026-11-13-audio-cap-is-stale.md); changing the rule is a `prompts/` edit, which waits on the owner's approval. This paragraph used to recommend voicing the backlog against the prompt, and five run records from 2026-11-16 to 2026-11-18 reported the two guides disagreeing. When the rule allows audio, voice the backlog in episode order, about 60 MB a run (episodes 20 to 24 took 7 to 11 minutes each on 4 cores, 2026-11-15). Read the episode for names first and add any the voice would trip on to `SAY` in `render_audio.py`. The line above is regenerated with the pages, so a new episode or render needs no edit here. If Hugging Face is blocked in a cloud session, the Kokoro model files are also on GitHub: `https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/` (`kokoro-v1.0.onnx`, `voices-v1.0.bin`) into `~/.cache/kokoro`. Use `/usr/bin/python3` if `python3` lacks numpy. A render takes about 8 to 15 minutes.
