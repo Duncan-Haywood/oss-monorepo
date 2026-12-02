@@ -29,7 +29,7 @@
   "merged": null,
   "ci_failures_before_green": null,
   "review_findings": null,
-  "tests_added": null,
+  "tests_added": 0,
   "outcome": "success",
   "errors": [
     "GitHub REST budget spent at run start (0 left, reset 00:20 UTC): stalled_prs.py and PR reads waited ~25 min"
@@ -53,7 +53,7 @@
     "docs/posts/2026-11-28-iso-9001-management-review-for-small-shops.md (extended by the relanded PR)"
   ],
   "goal": null,
-  "notes": "Security queue: 13 alerts all claimed (exit 3). IDEAS empty. Routed ventures/1. --bets 'Finish first' listed 3 stalled bet PRs; took #21164. Merged origin/main into it: resolved ROADMAP.md (kept both Done entries) and cmmc-site pages.mjs (main's ISO 9001 li with the audit grid wording, plus the PR's receiving-log li). Local verification: cmmc typecheck pass, unit 1009/1009, worker 294/294; cmmc-site node --test 348/348. risk_review: nothing blocked; sensitive worker route reviewed (tenant orgId scoping, editor role, Level 2+Quality plan gate on apply, csv size cap, receipts cap).",
+  "notes": "Security queue: 13 alerts all claimed (exit 3). IDEAS empty. Routed ventures/1. --bets 'Finish first' listed 3 stalled bet PRs; took #21164. Merged origin/main into it: resolved ROADMAP.md (kept both Done entries) and cmmc-site pages.mjs (main's ISO 9001 li with the audit grid wording, plus the PR's receiving-log li). Local verification: cmmc typecheck pass, unit 1009/1009, worker 294/294; cmmc-site node --test 348/348. risk_review: nothing blocked; sensitive worker route reviewed (tenant orgId scoping, editor role, Level 2+Quality plan gate on apply, csv size cap, receipts cap). Second main merge (after the required adversarial-gate sat queued ~60 min with 133 runs queued repo-wide): README Receiving log row conflicted with main's supplier review (kept main's row plus the import sentence), ROADMAP kept both Done entries; re-verified cmmc typecheck, unit 1019/1019, worker 297/297. cmmc-site: document-master-list's LibreOffice test pinned D-12 (next review 2027-01-31) to OK and failed from 2026-12-02 (within 60 days); the expected check and the Summary's overdue/due-soon counts now follow today's date (366/366 pass; the test skips where soffice is absent, so CI likely never saw it).",
   "corrections": [],
   "redteam": null,
   "usage": {
