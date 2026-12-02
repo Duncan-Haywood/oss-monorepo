@@ -122,7 +122,13 @@ const DOCS = [
     addMonths(iso(-100), 24),
   ],
   [doc("D-11", { status: "Obsolete", withdrawn: excelDate(iso(-5)) }), CHECK_TEXT.obsolete, ""],
-  [doc("D-12", { approvedOn: excelDate("2024-01-31"), every: "36" }), CHECK_TEXT.ok, "2027-01-31"],
+  // Three-yearly review, dated from today so the row never drifts into "due soon" (a fixed
+  // 2024-01-31 approval did on 2026-12-02, 60 days before its 2027-01-31 review).
+  [
+    doc("D-12", { approvedOn: excelDate(iso(-100)), every: "36" }),
+    CHECK_TEXT.ok,
+    addMonths(iso(-100), 36),
+  ],
 ];
 
 const soffice = spawnSync("soffice", ["--version"], { encoding: "utf8" }).status === 0;
