@@ -1,5 +1,6 @@
-// What an empty P&L or Schedule C worksheet says instead of rows of $0.00 (src/shared/books-span.ts):
-// no books yet (point at the first import), or books in another year (a button to show that year).
+// What an empty P&L, Schedule C worksheet, Sales or Estimated tax page says instead of rows of $0.00
+// (src/shared/books-span.ts): no books yet (point at the first import), or books in another year (a
+// button to show that year).
 import { type BooksSpan, emptyHint } from "@shared/books-span";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -11,6 +12,39 @@ export function useBooksSpan(orgId: string) {
     queryFn: () => api<BooksSpan>(orgPath(orgId, "/getting-started/years")),
     staleTime: 60_000,
   });
+}
+
+/**
+ * A shop with nothing imported: point an editor at the first import, tell a viewer who can. `title` lets
+ * a page name what it lacks ("No sales yet" on Sales); the default is the whole-books wording.
+ */
+export function NoBooksCard({
+  orgId,
+  canEdit,
+  title = "Nothing imported yet",
+}: {
+  orgId: string;
+  canEdit: boolean;
+  title?: string;
+}) {
+  return (
+    <section className="card" data-testid="empty-range" data-kind="no-books">
+      <h2 className="font-medium">{title}</h2>
+      <p className="mt-1 text-sm text-stone-600">
+        {canEdit ? (
+          <>
+            The figures fill in from your marketplace reports.{" "}
+            <Link to="/o/$orgId/imports" params={{ orgId }} className="text-brand-700 underline">
+              Import your first report
+            </Link>{" "}
+            (eBay, Etsy, Poshmark, Mercari, Depop, Whatnot and more), uploaded as you downloaded it.
+          </>
+        ) : (
+          "The figures fill in once an owner, admin or editor of this shop imports a marketplace report."
+        )}
+      </p>
+    </section>
+  );
 }
 
 export function EmptyRangeHint({
@@ -35,27 +69,7 @@ export function EmptyRangeHint({
   const span = useBooksSpan(orgId);
   const hint = rangeHasRows === undefined ? null : emptyHint(span.data, from, to, rangeHasRows);
   if (!hint) return null;
-  if (hint.kind === "no-books") {
-    return (
-      <section className="card" data-testid="empty-range" data-kind="no-books">
-        <h2 className="font-medium">Nothing imported yet</h2>
-        <p className="mt-1 text-sm text-stone-600">
-          {canEdit ? (
-            <>
-              The figures fill in from your marketplace reports.{" "}
-              <Link to="/o/$orgId/imports" params={{ orgId }} className="text-brand-700 underline">
-                Import your first report
-              </Link>{" "}
-              (eBay, Etsy, Poshmark, Mercari, Depop, Whatnot and more), uploaded as you downloaded
-              it.
-            </>
-          ) : (
-            "The figures fill in once an owner, admin or editor of this shop imports a marketplace report."
-          )}
-        </p>
-      </section>
-    );
-  }
+  if (hint.kind === "no-books") return <NoBooksCard orgId={orgId} canEdit={canEdit} />;
   const single = from.slice(0, 4) === to.slice(0, 4) ? from.slice(0, 4) : null;
   return (
     <section className="card" data-testid="empty-range" data-kind="elsewhere">
