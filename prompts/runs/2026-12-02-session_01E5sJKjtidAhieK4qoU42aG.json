@@ -28,9 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "My first A4 boundary test assumed 1240 px = 150 DPI at A4; it is 149.98 (210/25.4*150 = 1240.2). Test corrected; the edge is now pinned and explained on the guide page."
+    "My first A4 boundary test assumed 1240 px = 150 DPI at A4; it is 149.98 (210/25.4*150 = 1240.2). Test corrected; the edge is now pinned and explained on the guide page.",
+    "PR #21299 cannot merge: required adversarial-gate fails on every PR (main's priv-security-gate.yml sparse checkout omits platform/security/locks, regression from #21211; main frozen since 03:26 UTC). Fix PRs #21267/#21288/#21293 exist and need the owner (no ruleset bypass); owner already notified by another session, so this run did not duplicate the fix or the ping."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -44,7 +45,7 @@
     "docs/posts/2026-12-01-quality-census-paid-flagships.md (new dated section: TIFF masters and the missing print sizes)"
   ],
   "goal": null,
-  "notes": "Quality fix mode (mode draw 2026-12-02). Security queue: 21 alerts all claimed, none workable. Ideas inbox empty. queue --severity high --paid empty; took paid medium row ventures/print-atelier re-audit defect 3 (TIFF refused, sizes missing), claimed via quality_audit.py claim. Fixed in both TS source and static port; TIFF reader checked against ImageMagick identify on 3 files; 3/3 seeded mutants caught; Playwright run of static page clean. mark-fixed defect 3 with PR #21299. Share meeting bar: n/a (fix mode, no scoring). Fix PRs: #21299.",
+  "notes": "Quality fix mode (mode draw 2026-12-02). Security queue: 21 alerts all claimed, none workable. Ideas inbox empty. queue --severity high --paid empty; took paid medium row ventures/print-atelier re-audit defect 3 (TIFF refused, sizes missing), claimed via quality_audit.py claim. Fixed in both TS source and static port; TIFF reader checked against ImageMagick identify on 3 files; 3/3 seeded mutants caught; Playwright run of static page clean. mark-fixed defect 3 with PR #21299. Share meeting bar: n/a (fix mode, no scoring). Fix PRs: #21299. Left #21299 ready (risk review clean; only adversarial-gate red, for the main-wide reason). It merges once the owner lands the gate fix.",
   "corrections": [],
   "redteam": null,
   "usage": {
