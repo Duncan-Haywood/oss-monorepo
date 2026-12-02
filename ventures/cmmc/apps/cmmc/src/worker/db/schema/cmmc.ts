@@ -73,6 +73,11 @@ export const orgProfile = sqliteTable("org_profile", {
   networkDiagramEvidenceId: text("network_diagram_evidence_id"),
   /** Months between refresher trainings (People tab); the org's own choice, NIST sets none. */
   trainingRefreshMonths: integer("training_refresh_months").notNull().default(12),
+  /** The shop's own supplier pass marks (Receiving log; @shared/supplier-receipts), in %; null = none. */
+  supplierOnTimeMin: integer("supplier_on_time_min"),
+  supplierAcceptedMin: integer("supplier_accepted_min"),
+  /** Months between each supplier's performance review (AS9100D 8.4.1.1 c); the shop's choice. */
+  supplierReviewMonths: integer("supplier_review_months").notNull().default(12),
   updatedAt: updatedAt(),
 });
 
@@ -442,6 +447,9 @@ export const supplier = sqliteTable(
     /** Where the SPRS screenshot or the supplier's statement is kept. */
     evidenceRef: text("evidence_ref").notNull().default(""),
     notes: text("notes").notNull().default(""),
+    /** The last periodic review of its delivery performance (AS9100D 8.4.1.1 c), and what was decided. */
+    performanceReviewedOn: text("performance_reviewed_on"),
+    performanceReviewNote: text("performance_review_note").notNull().default(""),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
