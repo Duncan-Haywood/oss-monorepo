@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "adversarial-gate red on PR #21321 for every PR: main's priv-security-gate.yml verdict job sparse-checks-out .github and platform/ci but installs platform/security/locks/pyyaml.txt (since PR #21211). Fix is in PR #21267 / PR #21293, which need an admin merge; this PR stays open until then."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -53,7 +55,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Claimed #1907-#1922 (node-tar 7.5.22 in npm bundled in node:22-alpine) on trial-converter; npm already deleted at build, so accepted 16 exact-rule baseline entries following PR #21022.",
+  "notes": "Claimed #1907-#1922 (node-tar 7.5.22 in npm bundled in node:22-alpine) on trial-converter; npm already deleted at build, so accepted 16 exact-rule baseline entries following PR #21022. Not merged: main frozen by the adversarial-gate sparse-checkout bug; PR is ready and green otherwise, merge after PR #21267 or PR #21293 lands.",
   "corrections": [],
   "redteam": null,
   "usage": {
