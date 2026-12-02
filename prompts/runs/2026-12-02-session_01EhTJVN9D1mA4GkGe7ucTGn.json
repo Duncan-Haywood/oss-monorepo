@@ -28,8 +28,12 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    {
+      "what": "Required adversarial-gate check red on every PR: priv-security-gate.yml's sparse verdict job (since PR #21211) omits platform/security/locks/pyyaml.txt. Fix open as PR #21267; it fails its own check (the gate runs main's copy), so it needs an owner admin merge. Owner notified; PR #21338 is otherwise green and waits for the fix."
+    }
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
