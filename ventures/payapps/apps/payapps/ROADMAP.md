@@ -12,6 +12,20 @@ nothing to copy. No customers yet. Paid plans are dark
 
 ## Done (this MVP)
 
+- The company's address on the proposal and the other documents sent to the GC (2026-12-01, every
+  plan, company-address-estimate-pdfs; closes the second "Not done" of company-address-g702-sworn
+  below). The address and phone saved under Company details reached the G702 and the change order
+  request only; the proposal (the first document a GC sees from a sub), the RFI, the submittal
+  transmittal, the daily report, the T&M ticket and the close-out transmittal printed the company's
+  name alone. Each now prints the same small line under the name (`contractorContact` from
+  `application-pdf.ts`: address and "Tel." phone, the phone dropped first when the column is too
+  narrow, nothing when neither is saved), its loader reading the two columns
+  (`loadEstimateDocument`, `loadCloseoutBinder`, `loadSubmittalTransmittal`, `loadRfiDocument`,
+  `loadDailyReportDocument`, `loadTmTicketDocument`). Nothing new is stored; privacy policy version
+  2026-12-01.5 lists where the address is printed. Test: `test/worker/company-address-documents.test.ts`
+  downloads all six through their routes, before (no "Tel.") and after saving (the line, after the
+  name). Not done: the CSV summary's address row; the WIP, schedule, punch list and lookahead PDFs
+  (internal documents) keep the name alone; a phone that does not fit is dropped, not wrapped.
 - The takeoff's material list imports without its member check (2026-12-01, every plan, hand-off-estimating-takeoff-to-estimate-page): "Import from a spreadsheet" on an estimate now recognises the framing takeoff's material list by its exact header (`section,item,size,length,qty,unit,note[,cost]`) and leaves out its "Members cut from those boards" rows (the pieces the boards are cut into, already paid for in the boards) and its unpriced measurements in sq ft, ft or squares, each with a reason and one note. Before, the worked house's list came in as 34 lines, 15 of them $0 lines to "price", which would bill the lumber twice, and a $0 schedule-of-values line on winning; now 19. Any other sheet keeps every row, and a priced measurement is kept. `src/shared/estimate-import.ts`; tests: `estimate-import.test.ts` and `takeoff-handoff-parity.test.ts`, which runs the takeoff's real output (ventures/residential-takeoff) through import, estimate and `jobFromEstimate` and pins the figures its front-door page quotes.
 - The company's address on the G702, the change order request and the sworn statement (2026-12-01,
   every plan, company-address-g702-sworn; closes part of company-address-prefill's "Not done"). The
