@@ -356,6 +356,30 @@ measures what happens when such an invoice goes out as an e-invoice anyway.
 The relief in § 33 is about what a paper or PDF invoice must say; an
 e-invoice has to meet EN 16931 whatever its amount.
 
+## Update, 2026-12-01: the date of supply (Leistungsdatum)
+
+German law asks every invoice over 250 euro for the date of supply
+(§ 14 Abs. 4 Satz 1 Nr. 6 UStG; the calendar month is enough, § 31 Abs. 4
+UStDV). A German page,
+[Leistungsdatum in der E-Rechnung](https://duncan-haywood.github.io/oss-monorepo/einvoice-preflight/e-rechnung-leistungsdatum.html),
+measures what the official rules make of it. `leistungsdatum-bench.mjs`
+writes a 450 euro monthly maintenance invoice as XRechnung and ZUGFeRD
+(EN 16931, CII) eleven ways:
+
+- **No date at all passes.** As XRechnung there is an information message
+  (`BR-DE-TMP-32`), as ZUGFeRD nothing. A note saying "Leistungsdatum
+  entspricht Rechnungsdatum" gets the same information message.
+- **A date six weeks after the invoice passes**, and so does a period with
+  a start and no end.
+- **Refused:** a period ending before it starts (`BR-29`), an empty period
+  (`BR-CO-19`), a line period ending before it starts (`BR-30`) and a
+  delivery date written `14.10.2026` where CII wants `20261014`
+  (`CII-DT-097`).
+
+The checker's own rules caught only the first of those four. They now catch
+all of them, in CII and UBL: `INV-043` for a reversed line period, `INV-042`
+for an empty period and the new `INV-076` for a date that is not a date.
+
 ## Update, 2026-12-01: the code lists (BR-CL)
 
 A `BR-CL` rule fires when a field's value is not on the official list it

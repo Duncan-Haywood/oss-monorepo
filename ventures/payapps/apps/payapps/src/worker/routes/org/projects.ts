@@ -478,7 +478,14 @@ routes.post(
     const projectId = c.req.param("projectId");
     const coId = c.req.param("coId");
     const { approvedOn } = c.req.valid("json");
-    await approveChangeOrder(c.var.ctx, c.var.tenant.orgId, projectId, coId, approvedOn);
+    await approveChangeOrder(
+      c.var.ctx,
+      c.var.tenant.orgId,
+      projectId,
+      coId,
+      approvedOn,
+      c.var.tenant.userId,
+    );
     const p = await detail(c, projectId);
     const co = findCo(p, coId);
     if (co) {
