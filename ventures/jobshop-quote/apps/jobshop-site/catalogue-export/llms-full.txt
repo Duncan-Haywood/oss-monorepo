@@ -482,6 +482,9 @@ better buy.
 Still on E2? Where E2 stands, from
 ECI's own pages, and what to weigh before moving to JobBOSS² or anything else.
 
+Looking at MRPeasy? MRPeasy and
+Job Shop Quote side by side, from MRPeasy's own pages, with what its per-user plans cost a small shop.
+
 Product names belong to their owners. Maris Stella Labs LLC is not affiliated with any of them.
 Descriptions are from each product's public listings and may be out of date; tell us at
 hello@marisstella.app if one is wrong and we will fix it.
@@ -956,6 +959,144 @@ hello@marisstella.app if anything is wrong and we will
 fix it.
 
 ### Quote last month's RFQs from your E2 rates
+
+The Early access plan is free and needs no card.
+
+Start free
+
+## MRPeasy alternative
+
+Source: https://marisstella.app/jobshop/mrpeasy-alternative
+
+Compare
+
+## An MRPeasy alternative for job shops quoting one-off drawings
+
+MRPeasy is MRP and inventory software for small manufacturers, priced per user and
+published on its site. It prices an order from the item's bill of materials, routing and purchase
+terms, which suits shops that make the same products again and again. Job Shop Quote prices a new
+drawing from your machines' rates with nothing set up first, and carries a won quote onto the floor.
+Here is how they differ, from each product's own pages.
+
+### Side by side
+
+MRPeasy's column is from its public pages, read 2026-12-02; each row
+names the page. Vendors change what they offer, so check with them before you decide.
+
+MRPeasyJob Shop Quote
+
+What it is
+“AI-powered MRP software for small manufacturers”, “ideal for companies with 10–200 employees”: production planning, inventory, sales, workforce, procurement and finances in one system.(MRPeasy's home page, read 2026-12-02)
+Quoting software for job shops that carries a won quote onto the floor: a work order number, a job traveler, the shop's load and quoted lead times, a packing slip, a certificate of conformance and an AS9102 Form 3 draft. No inventory, MRP, purchasing or accounting.
+
+Price
+Published, per user per month, billed monthly: Starter $49, Professional $69, Enterprise $99, Unlimited $149 (at least 2 users); from the 11th user, $79 per 10 users. Annual billing gives one month free. “No contracts. No module-based pricing.”(its pricing page, read 2026-12-02)
+Published: free for up to 40 RFQs a month with no card; paid plans from $199 a month (not on sale yet), sized by RFQs quoted, not by users.
+
+Trying it
+A free trial of “15 + 15 days”, no obligation and no credit card required.(its pricing page, read 2026-12-02)
+A free plan with no time limit for up to 40 RFQs a month. Load your rates from a spreadsheet, or start from a sample rate card, and quote the same day.
+
+How a price is worked out
+Inside a customer order, “Estimate costs and dates” simulates the manufacturing orders and purchases for each item and adds your markup. It needs the item's BOM, routing and purchase terms: when they are missing, the manual says, “the costs or dates cannot be calculated”.(its user manual, Customer Order Details, read 2026-12-02)
+From the part itself: material, set-up and cycle time on your machines' rates, outside services, quantity breaks, minimums and markups, every line shown. A one-off drawing does not need an item, BOM or routing set up first.
+
+Quotes and orders
+Estimate production costs and lead times, send quotes, and track customer orders “from quotation to delivery”; markups, discounts and price lists per customer; pre-filled PDF quotes and invoices.(its manufacturing CRM page, read 2026-12-02)
+A quote PDF priced line by line from your rate card, follow-up reminders and a win/loss page. A won quote gets a work order number and a traveler.
+
+AI
+Mr. Peasy, an AI assistant “trained to provide instant answers to any MRPeasy-related question”, free on MRPeasy.com.(its pricing page, read 2026-12-02)
+AI reading is not switched on yet. Fixed rules read labelled lines and parts tables, each value shown with the line it came from; you enter the rest. Measures STEP, IGES and STL solids and DXF flat patterns.
+
+Connections
+18 listed on the page, among them QuickBooks Online, Shopify, Xero, Zapier.(its technology partners page, read 2026-12-02)
+QuickBooks: a won quote as an Online import CSV or a Desktop IIF file today; a direct QuickBooks Online connection is built and switches on once Intuit approves it. No MRP or ERP connection.
+
+### What 3 users cost on MRPeasy
+
+MRPeasy charges per user. For a shop where 3 people log in (say the owner, an estimator and a lead
+on the floor), the published prices, billed monthly, come to:
+
+3 users × the per-user price on MRPeasy's
+pricing page, read 2026-12-02,
+before tax. Annual billing takes off one month.
+PlanPer user3 users a month
+
+Starter$49$147Professional$69$207Enterprise$99$297Unlimited$149$447
+
+That buys a whole MRP system, not just quotes, so it is not a like-for-like price. Job Shop Quote's plans
+are on the pricing page, sized by RFQs rather than
+users; paid plans are not on sale yet.
+
+### When MRPeasy is the better choice
+
+- You make the same products again and again. Once an item has a BOM and a routing,
+MRPeasy prices a repeat order and its lead time from them, books stock and raises the manufacturing and
+purchase orders. Job Shop Quote has no inventory or purchasing.
+
+- You need MRP, stock and accounting in one place. Production planning, lot
+traceability, procurement and finances are MRPeasy's job. Job Shop Quote has none of those.
+
+- You sell online as well. MRPeasy lists Shopify, WooCommerce, Amazon and other
+store connections. Job Shop Quote has none.
+
+- You want a vendor with years of customers behind it. MRPeasy's home page says more
+than 2,400 manufacturers use it. Job Shop Quote is new, and we won't pretend otherwise.
+
+### When Job Shop Quote may fit better
+
+- Most RFQs are new drawings. A job shop that quotes parts it has never made would
+have to create an item, a BOM and a routing before MRPeasy can estimate it, even for a quote it may
+not win. Job Shop Quote prices the part from material, set-up, cycle time and your rates, with nothing
+to set up first.
+
+- Quoting is the bottleneck, and the rest works. If jobs run fine on paper
+travelers and QuickBooks but RFQs wait days for a price, a quoting tool fixes the slow part.
+
+- You want to start this week. Your
+rate spreadsheet imports from
+Excel or CSV with a preview of every row, and the free plan takes 40 RFQs a month with no card
+and no trial clock.
+
+- You still want the paperwork after the win. A won quote gets a work order
+number, a job traveler, the shop's
+load and lead times, a packing slip,
+a certificate of
+conformance, a first
+article draft and a QuickBooks
+invoice file.
+
+- You run MRPeasy already and only want faster quotes. Price in Job Shop Quote and
+enter the won job in MRPeasy. There is no MRPeasy connection, so that step is by hand; say so before
+you count on it.
+
+### Questions to ask before buying MRP software for a job shop
+
+- How do we quote a drawing we have never made: what has to exist in the system before it gives a
+price?
+
+- How many people need a login, and what does that cost once the shop grows?
+
+- Which of our problems does it fix in the first month: quoting, scheduling or stock?
+
+- Can we export our items, routings, rates and quote history if we leave?
+
+- If quoting is the main pain, is there a smaller tool that fixes that first?
+
+Other options, a spreadsheet, Paperless Parts, QuotedPart, JobBOSS² and ProShop among them, with
+their published prices: machine shop quoting software
+compared. Before any tool can quote well it needs your real rates:
+how to work out a machine shop hourly
+rate.
+
+MRPeasy is a trademark of its owner. Maris Stella Labs LLC is not affiliated with MRPeasy,
+and this page is not endorsed by it. Its column quotes or summarises MRPeasy's public pages on the date
+given and may be out of date; tell us at
+hello@marisstella.app if anything is wrong and we will
+fix it.
+
+### Quote last month's RFQs and compare
 
 The Early access plan is free and needs no card.
 
