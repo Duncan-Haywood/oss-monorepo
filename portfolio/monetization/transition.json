@@ -222,12 +222,14 @@
     },
     {
       "venture": "for-leya",
-      "source_lines": 31455,
+      "source_lines": 41313,
       "track": "proprietary",
       "why": "over 5000 lines of product code, more than a single-page tool",
       "model": "one-off",
       "model_why": "runs in the user's browser or machine; no per-user cost to serve",
-      "third_party_licences": [],
+      "third_party_licences": [
+        "ventures/for-leya/store/vendor/three/LICENSE"
+      ],
       "moved": null,
       "move_order": 18
     },
