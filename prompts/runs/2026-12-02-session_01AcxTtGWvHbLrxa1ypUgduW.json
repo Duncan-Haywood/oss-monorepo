@@ -31,8 +31,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 12,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "Merge blocked: required adversarial-gate fails at setup on main since PR #21211 (sparse checkout of .github and platform/ci, then pip -r platform/security/locks/pyyaml.txt). The fix, PR #21267, is blocked by the same gate because the gate runs main's copy. Needs an owner admin merge; owner notified 2026-12-02."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -42,6 +44,10 @@
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "The rake-lookout re-audit gap in the residential-takeoff ROADMAP's Known gaps was already an open PR (#21227), but --bets did not list it as claimed next to that gap, so I read it before slug_dupe showed the claim."
+    },
+    {
+      "file": "docs/security/agent-hardening.md",
+      "issue": "No documented recovery when a main-copy gate is itself broken: a gate fix is judged by the broken gate, so every PR, including the fix, deadlocks until an admin merges."
     }
   ],
   "deviations": [
@@ -56,7 +62,7 @@
     "ventures/residential-takeoff/apps/wall-framing-takeoff/how-many-joist-hangers.html (and the free edition copy)"
   ],
   "goal": null,
-  "notes": "Security queue: none to take (13 claimed). IDEAS empty. Routed ventures/1. Verification: node --test joist-hanger-bench/floor-joist-bench/more-tools 16 pass in each edition; run_venture_tests.py wall-framing-takeoff residential-takeoff: 1554 and 1807 tests ok, 0 failed; site page checks and unwired checks ok. risk_review: nothing blocked, no check triggered. Engine quirk found and logged in ROADMAP Known gaps: an opening typed with both edges on layout marks frames 1-1/2 in under its typed width.",
+  "notes": "Security queue: none to take (13 claimed). IDEAS empty. Routed ventures/1. Verification: node --test joist-hanger-bench/floor-joist-bench/more-tools 16 pass in each edition; run_venture_tests.py wall-framing-takeoff residential-takeoff: 1554 and 1807 tests ok, 0 failed; site page checks and unwired checks ok. risk_review: nothing blocked, no check triggered. Engine quirk found and logged in ROADMAP Known gaps: an opening typed with both edges on layout marks frames 1-1/2 in under its typed width. Also synced payapps' vendored takeoff roof.mjs (vendor-parity red on main; same bytes as PR #21223). Merged main once (more-tools nav and ROADMAP conflicts). Every other check was green on 44c810214.",
   "corrections": [],
   "redteam": null,
   "usage": {
