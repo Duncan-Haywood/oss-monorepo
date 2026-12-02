@@ -28,13 +28,19 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "adversarial-gate red on PR #21392: main's copy sparse-checks out .github and platform/ci only, then installs from platform/security/locks/pyyaml.txt (missing). Frozen since #21211; fix PR #21267 needs an admin merge. PR left open and ready; owner notified."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "prompts/quality/prompt-0.md",
       "issue": "Steps 1-5 describe a sample round; on a fix day `sample` redirects to the README's Five modes table, so most of the track prompt does not apply. Pointing at the mode first would save a read."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "'merge it yourself' cannot be followed while a required gate is broken in main's own copy; no documented path except an owner admin merge (PR #21380 proposes one)."
     }
   ],
   "deviations": [
