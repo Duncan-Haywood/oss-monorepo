@@ -1,6 +1,6 @@
 # Job Shop Quote: full text
 
-Job Shop Quote is a hosted web app for CNC machine shops and metal fabrication job shops, open for sign-up at https://jobshop-quote.marisstella.app/sign-up. A shop sets up its rate card (machine and setup rates, material priced by weight, piece or length, outside processing, markups, minimums and quantity breaks), adds an RFQ's parts and files, and gets each line priced only from those rates, with setup and cycle times from its routings and from STEP and DXF measurements that the estimator can correct. It builds the quote PDF, emails it when the estimator sends it, gives the customer a link to accept or decline, reminds about follow-ups and expiring quotes, prints job travelers and keeps a won/lost log. An estimator at the shop reviews and sends every quote; the product never sends quotes itself. A new shop can open a sample RFQ (an invented customer asking for two parts, already read into lines) and a sample rate card (made-up rates, marked as such until the shop sets its own), whose quote starts with made-up blanks and cycle times so it prices with nothing typed, to see the path before using a real one. The Early access plan is free (up to 40 RFQs a month, 3 people, no card). Built but not switched on in the hosted app yet: reading RFQ emails and PDF drawings with AI, RFQs forwarded by email, paid plans, the QuickBooks Online connection. It has no customers yet. It is not set up for CUI or export-controlled (ITAR/EAR) drawings.
+Job Shop Quote is a hosted web app for CNC machine shops and metal fabrication job shops, open for sign-up at https://jobshop-quote.marisstella.app/sign-up. A shop sets up its rate card (machine and setup rates, material priced by weight, piece or length, outside processing, markups, minimums and quantity breaks), adds an RFQ's parts and files, and gets each line priced only from those rates, with setup and cycle times from its routings and from STEP and DXF measurements that the estimator can correct. It builds the quote PDF, emails it when the estimator sends it, gives the customer a link to accept or decline, reminds about follow-ups and expiring quotes, prints job travelers and keeps a won/lost log and a customer list. An estimator at the shop reviews and sends every quote; the product never sends quotes itself. A new shop can open a sample RFQ (an invented customer asking for two parts, already read into lines) and a sample rate card (made-up rates, marked as such until the shop sets its own), whose quote starts with made-up blanks and cycle times so it prices with nothing typed, to see the path before using a real one. The Early access plan is free (up to 40 RFQs a month, 3 people, no card). Built but not switched on in the hosted app yet: reading RFQ emails and PDF drawings with AI, RFQs forwarded by email, paid plans, the QuickBooks Online connection. It has no customers yet. It is not set up for CUI or export-controlled (ITAR/EAR) drawings.
 
 ## Home
 
@@ -9408,6 +9408,7 @@ Start free
 - Win rate by how many follow-ups were logged before the decision, and the median days from sending to a win and to a loss
 - "What price did we win at": each part's won and lost quotes with every quantity break's unit price
 - A CSV download of the report
+- A Customers page: every company you have quoted on one list, with its quotes, open and won value, win rate, newest contact and saved address, searchable, editable in place and downloadable as CSV
 
 ### What it does not do yet
 
@@ -9550,7 +9551,7 @@ Start free
 ### What it does
 
 - A packing slip: your shop's name and address, the customer, PO, quote and ship date, the ship-to address, and per part the quantity ordered and shipped, with partial shipments marked
-- Each customer's bill-to and ship-to address saved once on any quote to them: the slip ships to the saved ship-to (or the bill-to) unless you type another, and the bill-to prints under the customer on the quote PDF
+- Each customer's bill-to and ship-to address saved once on any quote to them, or on the Customers page: the slip ships to the saved ship-to (or the bill-to) unless you type another, and the bill-to prints under the customer on the quote PDF
 - A certificate of conformance: per part the revision, quantity shipped, material (or customer-supplied), outside processing by name and the heat or lot number you enter
 - A conformance statement to the PO, drawings and revisions over a blank signature line, with the signer's name and title if you type them
 - Quantities from the job's saved PO quantities, the break the customer accepted online, or the line's only break; a partial shipment is typed per part, and a multi-break line with none of these is refused, never guessed

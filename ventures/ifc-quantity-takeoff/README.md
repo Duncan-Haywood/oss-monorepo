@@ -267,6 +267,12 @@ this tool says which they are
   (512 members). Where a steel exporter stores a weight, that figure agrees
   with it for 230 of 233
   ([eval/member-length-weight-2026-11-22.md](eval/member-length-weight-2026-11-22.md)).
+  Known gap (quality re-audit 2026-12-01): the extent is taken normal to the
+  profile plane, so a member extruded obliquely (a raking column whose
+  profile lies flat and whose extrusion leans) reads its vertical rise, not
+  its length along the member: 8 ft for a 10 ft member leaning at 0.8, and
+  its cross-section is the flat profile, not the cut square to the member.
+  Volume and steel weight are right; a per-metre rate is low by the lean.
 - **Why NetVolumes miss (2026-11-21).** Unexplained NetVolumes fell from 233
   to 83 of 6,405: 120 Tekla steel parts store volume (and weight) from the
   section without its root fillets or with round tubes as 8- or 16-sided

@@ -56,7 +56,8 @@ jobs:
           # holds the app's lien clock to the free tool it was ported from; pay-app-guides for
           # src/shared/late-interest-parity.test.ts (the prompt-payment presets and formula) and
           # src/shared/retainage-cap-parity.test.ts (the guide's retainage table); the framing takeoff
-          # for src/shared/takeoff-handoff-parity.test.ts (its material list into an estimate).
+          # for src/shared/takeoff-handoff-parity.test.ts (its material list into an estimate) and
+          # src/shared/takeoff-vendor-parity.test.ts (src/client/vendor/takeoff/ is a copy).
           sparse-checkout: |
             .github
             ventures/payapps

@@ -24,7 +24,8 @@ class ShortLists(unittest.TestCase):
         self.assertEqual(list(c.short_lists('["eur", "jpy", "krw", "usd"]')), [])
 
     def test_the_tree_is_clean(self):
-        self.assertEqual(c.findings(), [])
+        # main() as the unwired check runs it, so unwired_checks.COVERED_BY_TREE_TEST skips that second scan.
+        self.assertEqual(c.main(), 0)
 
 
 if __name__ == "__main__":

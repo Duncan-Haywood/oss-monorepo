@@ -254,3 +254,39 @@ describe("planGaugeImport duplicates (red team 2026-11-29)", () => {
     expect(p.issues.some((i) => /same gauge id/.test(i.message))).toBe(false);
   });
 });
+
+describe("red team 2026-12-01", () => {
+  it("reads 52 and 104 weeks as a year and two, and other week counts by their days", () => {
+    expect(parseIntervalMonths("52 weeks")?.months).toBe(12);
+    expect(parseIntervalMonths("52", "weeks")?.months).toBe(12);
+    expect(parseIntervalMonths("104 wks")?.months).toBe(24);
+    expect(parseIntervalMonths("13 weeks")?.months).toBe(3);
+    expect(parseIntervalMonths("26 w")?.months).toBe(6);
+    expect(parseIntervalMonths("12 weeks")).toBeNull();
+  });
+  it("refuses an interval it cannot read, or one outside 1 to 60 months", () => {
+    const csv = [
+      "Gage #,Description,Interval (months),Status",
+      "A-1,Caliper,whenever,Active",
+      "A-2,Mic,0 months,Active",
+      "A-3,Pin gauge,61,Active",
+      "A-4,Height gage,60,Active",
+    ].join("\n");
+    const p = planGaugeImport(csv, TODAY);
+    // An active gauge with no interval is left out, so only A-4 comes in.
+    expect(p.rows.map((r) => [r.tag, r.intervalMonths])).toEqual([["A-4", 60]]);
+    const msgs = p.issues.map((i) => i.message);
+    expect(msgs.some((m) => m.includes('"whenever" is not an interval'))).toBe(true);
+    expect(msgs.some((m) => m.includes('"0 months" is not an interval'))).toBe(true);
+    expect(msgs.some((m) => m.includes('"61" is not an interval'))).toBe(true);
+  });
+  it("skips a row of spaces without a word, but names a row with data and no id", () => {
+    const csv = ["Gage #,Description,Status", "A-1,Caliper,Active", " , , ", ",Mic,Active"].join(
+      "\n",
+    );
+    const msgs = planGaugeImport(csv, TODAY).issues.map((i) => `${i.line}: ${i.message}`);
+    expect(msgs.filter((m) => m.includes("no gauge id"))).toEqual([
+      "4: The row has no gauge id, so it is left out.",
+    ]);
+  });
+});

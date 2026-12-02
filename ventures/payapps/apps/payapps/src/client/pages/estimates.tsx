@@ -1009,6 +1009,7 @@ export function EstimatePage() {
               rates={rates}
               alternates={liveAlts}
               onApply={(lines) => setRows(lines.map(lineFormOf))}
+              planPath={`${path}/takeoff-plan`}
             />
           </div>
         )}
@@ -1019,6 +1020,7 @@ export function EstimatePage() {
               bidLines={e.lines}
               rates={rates}
               alternates={e.alternates}
+              planPath={`${path}/takeoff-plan`}
               won={{
                 accepted: e.acceptedAlternates,
                 sov: wonJob.data.sovLines,
