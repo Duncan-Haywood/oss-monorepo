@@ -93,7 +93,7 @@ export function openApiDocument(limits) {
     paths: {
       "/healthz": { get: { tags: ["public"], ...PUBLIC, operationId: "health", summary: "Liveness.", responses: { 200: ok("Up.", { type: "object", properties: { ok: { type: "boolean" } } }) } } },
       "/v1/openapi.json": { get: { tags: ["public"], ...PUBLIC, operationId: "openapi", summary: "This document.", responses: { 200: ok("OpenAPI 3.1 document.", { type: "object" }) } } },
-      "/v1/legal": { get: { tags: ["public"], ...PUBLIC, operationId: "legal", summary: "Current Terms, Privacy Policy, DPA and Impressum: titles, versions and URLs.", responses: { 200: ok("Legal documents.", { type: "object" }) } } },
+      "/v1/legal": { get: { tags: ["public"], ...PUBLIC, operationId: "legal", summary: "Current Terms, Privacy Policy, DPA and Impressum: titles, versions and URLs.", responses: { 200: ok("Legal documents.", ref("LegalDocuments")) } } },
       "/v1/signup": {
         post: {
           tags: ["public"], ...PUBLIC, operationId: "signup", summary: "Start a trial; returns the first API key (shown once).",
@@ -231,7 +231,7 @@ export function openApiDocument(limits) {
             type: "object", required: ["documents"],
             properties: { documents: { type: "array", minItems: 1, maxItems: MAX_BATCH, items: { type: "object", required: ["content"], properties: { name: { type: "string" }, content: { type: "string" }, encoding: { type: "string", enum: ["utf8", "base64"] } } } } },
           }),
-          responses: { 201: { ...ok("The run and each file's result.", { type: "object", properties: { run: ref("Run"), results: { type: "array", items: ref("CheckResult") }, jobs: { type: "array", items: { type: "object", description: "Construction jobs: a final invoice against the progress invoices it settles (pro/progress.mjs)." } } } }), headers: USAGE_HEADERS }, 400: err("Error"), 404: err("Error"), 413: err("Error"), 429: err("Error") },
+          responses: { 201: { ...ok("The run and each file's result.", ref("BatchResult")), headers: USAGE_HEADERS }, 400: err("Error"), 404: err("Error"), 413: err("Error"), 429: err("Error") },
         },
       },
       "/v1/clients/{clientId}/history": {
@@ -337,6 +337,63 @@ export function openApiDocument(limits) {
           type: "object", required: ["file", "status"],
           description: "A construction final invoice (876, 877) against the progress invoices it settles.",
           properties: { file: { type: "string" }, status: { type: "string", enum: ["ok", "check", "incomplete"] }, rules: { type: "array", items: { type: "string" } }, settles: { type: "array", items: { type: "string" } }, missing: { type: "integer" } },
+        },
+        JobInvoice: {
+          type: "object", required: ["file", "number", "code", "net", "gross", "due"],
+          description: "One invoice of a construction job. Amounts in cents; null when the file does not state them.",
+          properties: {
+            file: { type: "string" }, number: { type: "string", description: "BT-1." }, code: { type: "string", description: "BT-3: 875 or 326 for a progress invoice, 876 or 877 for a final one." },
+            net: { type: ["integer", "null"], description: "BT-109." }, gross: { type: ["integer", "null"], description: "BT-112." }, due: { type: ["integer", "null"], description: "BT-115." },
+          },
+        },
+        JobFinding: {
+          type: "object", required: ["rule", "severity", "message"],
+          properties: { rule: { type: "string", description: "PRO-JOB-001 to PRO-JOB-006." }, severity: { type: "string", enum: ["warning", "information"] }, message: { type: "string", description: "In the batch's language." } },
+        },
+        Job: {
+          type: "object", required: ["final", "settles", "missing", "expected", "expectedNet", "deducted", "status", "findings"],
+          description: "A construction final invoice (876, 877) checked against the progress invoices in the same batch that it settles (pro/progress.mjs). Amounts in cents.",
+          properties: {
+            final: {
+              allOf: [ref("JobInvoice"), { type: "object", required: ["prepaid", "minusLines"], properties: { prepaid: { type: "integer", description: "BT-113 as stated, 0 when absent." }, minusLines: { type: "integer", description: "The sum of the final invoice's negative line nets, as a positive amount." } } }],
+            },
+            settles: { type: "array", items: ref("JobInvoice"), description: "The progress invoices counted, in the final invoice's currency." },
+            missing: { type: "array", items: { type: "string" }, description: "Invoice numbers the final invoice references (BT-25) that are not in the batch." },
+            expected: { type: ["integer", "null"], description: "What the progress invoices asked for (their BT-115, else BT-112), summed; null when one does not say." },
+            expectedNet: { type: ["integer", "null"], description: "Their net totals summed; null when one does not say." },
+            deducted: { type: "integer", description: "What the final invoice deducts as prepaid (BT-113), 0 when nothing." },
+            status: { type: "string", enum: ["ok", "check", "incomplete"] },
+            findings: { type: "array", items: ref("JobFinding") },
+          },
+        },
+        BatchResult: {
+          type: "object", required: ["run", "results"],
+          properties: {
+            run: ref("Run"), results: { type: "array", items: ref("CheckResult") },
+            jobs: { type: "array", items: ref("Job"), description: "Only when the batch holds a final invoice (876, 877)." },
+          },
+        },
+        LegalDocument: {
+          type: "object", required: ["title", "version", "url", "translations"],
+          properties: {
+            title: { type: "string" }, version: { type: "string", description: "Recorded with the account when the Terms are accepted at sign-up." }, url: { type: "string", description: "The English text, which governs." },
+            translations: { type: "object", description: "Convenience translations by language code (de, fr); only those at the English version are listed.", additionalProperties: { type: "object", required: ["title", "url"], properties: { title: { type: "string" }, url: { type: "string" } } } },
+          },
+        },
+        LegalDocuments: {
+          type: "object", required: ["terms", "privacy", "dpa", "impressum"],
+          properties: {
+            terms: ref("LegalDocument"), privacy: ref("LegalDocument"), dpa: { ...ref("LegalDocument"), description: "The data processing agreement (GDPR Art. 28), part of the Terms." },
+            impressum: {
+              type: "object", required: ["url", "translations", "complete", "missing"],
+              properties: {
+                url: { type: "string" },
+                translations: { type: "object", additionalProperties: { type: "object", required: ["url"], properties: { url: { type: "string" } } } },
+                complete: { type: "boolean", description: "false until the provider's details are filled in; sign-up is closed in production until then." },
+                missing: { type: "array", items: { type: "string" } },
+              },
+            },
+          },
         },
         Run: {
           type: "object", required: ["id", "clientId", "createdAt", "totals", "files"],

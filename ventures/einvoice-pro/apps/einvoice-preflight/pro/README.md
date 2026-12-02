@@ -147,8 +147,17 @@ plan and a trial account, a batch with fixes, history and a run, a dashboard wit
 and a `never` client, five test PDFs converted (German and French, with discounts) and built as
 Factur-X, CII and UBL, a draft that cannot be built, and `examples/draft-invoice.json` against
 `Draft`. Removing a declared field fails it (checked by hand: `overageCents`, `mandateInDays`).
-Not done: the batch's `jobs` (the full construction job, `pro/progress.mjs`) and `/v1/legal` stay
-plain objects.
+The batch's answer (`BatchResult`, 2026-12-02, metered-validation-api-openapi-jobs-legal) with
+each construction job in full (`Job`, `JobInvoice`, `JobFinding`: the final invoice with its
+prepaid amount and minus lines, the progress invoices it settles, the references not in the
+batch, the expected and deducted amounts in cents, the `PRO-JOB-*` findings), and `/v1/legal`
+(`LegalDocuments`, `LegalDocument`: titles, versions, URLs, the translations served and the
+Impressum's `complete` and `missing`). The test sends a batch of two progress invoices and two
+final invoices that reach `PRO-JOB-001`, `-004` and `-006`, a batch with no final invoice (no
+`jobs` key), and the stored run's short `RunJob`s; the validator now also checks a map's values
+against `additionalProperties`. Removing `minusLines` or retyping the Impressum's `missing`
+fails it (checked by hand). No customer response in the document is a bare object any more
+where the test reaches.
 
 ## The metered API plan (2026-11-27)
 

@@ -5,8 +5,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
+import { generateInvoice } from "../generate.mjs";
 import { after, before, test } from "node:test";
 import { FAKE_SIGNATURE_HEADER, signCheckoutToken, signFakeWebhook } from "../../../packages/billing/src/index.ts";
+import { LEGAL_LANGS } from "./legal.mjs";
 import { createProHandler } from "./server.mjs";
 import { MemoryStore } from "./store.mjs";
 
@@ -80,10 +82,12 @@ function validate(schema, value, path = "$", out = []) {
   if (value && typeof value === "object" && !Array.isArray(value)) {
     for (const k of schema.required ?? []) if (!(k in value)) out.push(`${path}: missing ${k}`);
     const props = schema.properties;
-    if (props) {
+    const extra = schema.additionalProperties;
+    if (props || (extra && typeof extra === "object")) {
       for (const [k, v] of Object.entries(value)) {
-        if (k in props) validate(props[k], v, `${path}.${k}`, out);
-        else if (schema.additionalProperties !== true) out.push(`${path}.${k}: not declared`);
+        if (props && k in props) validate(props[k], v, `${path}.${k}`, out);
+        else if (extra && typeof extra === "object") validate(extra, v, `${path}.${k}`, out);
+        else if (extra !== true) out.push(`${path}.${k}: not declared`);
       }
     }
   }
@@ -121,6 +125,10 @@ test("the validator itself refuses an undeclared key, a wrong type and a missing
   assert.equal(validate(schema, { a: 1, c: 2 }).length, 1);
   assert.equal(validate(schema, { a: 1.5 }).length, 1);
   assert.equal(validate(schema, { b: "x" }).length, 1);
+  const map = { type: "object", additionalProperties: { type: "object", required: ["url"], properties: { url: { type: "string" } } } };
+  assert.deepEqual(validate(map, { de: { url: "/de" } }), []);
+  assert.equal(validate(map, { de: { url: 1 } }).length, 1, "a map's values are checked against additionalProperties");
+  assert.equal(validate(map, { de: { url: "/de", x: 1 } }).length, 1);
 });
 
 test("plans, account, usage statement and keys match their schemas on the metered api plan", async () => {
@@ -151,7 +159,7 @@ test("clients, batches, history and the dashboard match their schemas", async ()
   await call("POST", "/v1/clients", { key, body: { name: "Client B" } });
   const batch = await call("POST", `/v1/clients/${client.json.id}/batches?fix=1`, { key, body: { documents: [{ name: "a.xml", content: UBL }, { name: "b.xml", content: DEFECTS }] } });
   assert.equal(batch.status, 201);
-  assert.deepEqual(validate(responseSchema("/v1/clients/{clientId}/batches", "post", 201).properties.run, batch.json.run), []);
+  assertFits("/v1/clients/{clientId}/batches", "post", 201, batch.json);
   assertFits("/v1/clients", "get", 200, (await call("GET", "/v1/clients", { key })).json);
   const history = (await call("GET", `/v1/clients/${client.json.id}/history`, { key })).json;
   assert.ok(history.items.length);
@@ -187,8 +195,65 @@ test("the documented Draft describes the repository's example draft", () => {
   assert.deepEqual(validate(draft, DRAFT_EXAMPLE), []);
 });
 
+// A construction job as progress.test.mjs builds it: two progress invoices (875) and the final
+// invoice (877) that names them, written by the creator and given their type codes and BT-25.
+const party = {
+  seller: { name: "Elektro Muster GmbH", street: "Hauptstrasse 1", postal_code: "10115", city: "Berlin", country: "DE", vat_id: "DE136695976", endpoint: { scheme: "EM", id: "rechnung@elektro-muster.example" } },
+  buyer: { name: "Bau Beispiel GmbH", street: "Marktplatz 2", postal_code: "20095", city: "Hamburg", country: "DE", vat_id: "DE123456788", endpoint: { scheme: "EM", id: "eingang@bau-beispiel.example" } },
+};
+function jobInvoice({ number, date, net, code, prepaid = 0, refs = [] }) {
+  const r = generateInvoice({
+    number, issue_date: date, due_date: "2026-12-31", currency: "EUR", buyer_reference: "BV Hafenstrasse 12", ...party, payment: { iban: "DE02120300000000202051" },
+    lines: [{ description: "Elektroinstallation BV Hafenstrasse 12", quantity: 1, unit: "pieces", unit_price: net, tax_percent: 19 }],
+    prepaid,
+  }, { format: "ubl" });
+  assert.ok(r.ok, JSON.stringify(r.errors));
+  const billing = refs.map((n) => `<cac:BillingReference><cac:InvoiceDocumentReference><cbc:ID>${n}</cbc:ID></cac:InvoiceDocumentReference></cac:BillingReference>`).join("");
+  const content = r.xml.replace(/<cbc:InvoiceTypeCode>380</, `<cbc:InvoiceTypeCode>${code}<`).replace(/(\s*<cac:AccountingSupplierParty>)/, `${billing}$1`);
+  return { name: `${number}.xml`, content };
+}
+
+test("a batch with construction jobs matches BatchResult, each job field by field", async () => {
+  const c = await call("POST", "/v1/admin/accounts", { key: ADMIN, body: { name: "Kanzlei Bau" } });
+  const key = c.json.apiKey;
+  const client = (await call("POST", "/v1/clients", { key, body: { name: "Elektro Muster", country: "DE" } })).json;
+  const ar1 = jobInvoice({ number: "AR-2026-009", date: "2026-09-30", net: 20000, code: "875" });
+  const ar2 = jobInvoice({ number: "AR-2026-011", date: "2026-10-30", net: 15000, code: "875" });
+  const documents = [
+    ar1, ar2,
+    // Deducts nothing: PRO-JOB-001, status "check".
+    jobInvoice({ number: "SR-2026-014", date: "2026-11-20", net: 50000, code: "877", refs: ["AR-2026-009", "AR-2026-011"] }),
+    // Deducts both gross: PRO-JOB-006, and names one invoice not in the batch: PRO-JOB-004.
+    jobInvoice({ number: "SR-2026-015", date: "2026-11-21", net: 50000, code: "877", prepaid: 41650, refs: ["AR-2026-009", "AR-2026-011", "AR-2026-003"] }),
+  ];
+  const r = await call("POST", `/v1/clients/${client.id}/batches?lang=de`, { key, body: { documents } });
+  assert.equal(r.status, 201);
+  assert.equal(r.json.jobs.length, 2);
+  const rules = r.json.jobs.flatMap((j) => j.findings.map((f) => f.rule));
+  for (const rule of ["PRO-JOB-001", "PRO-JOB-004", "PRO-JOB-006"]) assert.ok(rules.includes(rule), `${rule} reached`);
+  assert.ok(r.json.jobs.some((j) => j.missing.length && j.expected !== null), "a job with a missing reference and an expected amount");
+  assertFits("/v1/clients/{clientId}/batches", "post", 201, r.json);
+  // The stored run's jobs are the short form (RunJob), not the batch's.
+  const run = (await call("GET", `/v1/clients/${client.id}/runs/${r.json.run.id}`, { key })).json;
+  assert.equal(run.jobs.length, 2);
+  assertFits("/v1/clients/{clientId}/runs/{runId}", "get", 200, run);
+  // Without a final invoice there is no jobs key, and the answer still fits.
+  const plain = await call("POST", `/v1/clients/${client.id}/batches`, { key, body: { documents: [ar1, ar2] } });
+  assert.equal(plain.json.jobs, undefined);
+  assertFits("/v1/clients/{clientId}/batches", "post", 201, plain.json);
+});
+
+test("GET /v1/legal matches LegalDocuments, translations and the Impressum's gaps included", async () => {
+  const legal = (await call("GET", "/v1/legal")).json;
+  assertFits("/v1/legal", "get", 200, legal);
+  for (const k of ["terms", "privacy", "dpa"]) for (const lang of Object.keys(legal[k].translations)) assert.ok(LEGAL_LANGS.includes(lang), `${k}: ${lang}`);
+  assert.equal(typeof legal.impressum.complete, "boolean");
+  // A wrong type or an undeclared key under a translation fails, so the map is really checked.
+  assert.notDeepEqual(validate(responseSchema("/v1/legal", "get", 200), { ...legal, terms: { ...legal.terms, translations: { de: { title: 1, url: "/app/de/terms" } } } }), []);
+});
+
 test("no response schema is left as a bare object where this test reaches", () => {
-  for (const [path, method, status] of [["/v1/billing/plans", "get", 200], ["/v1/account", "get", 200], ["/v1/billing/usage", "get", 200], ["/v1/dashboard", "get", 200], ["/v1/convert", "post", 200], ["/v1/convert/build", "post", 200]]) {
+  for (const [path, method, status] of [["/v1/clients/{clientId}/batches", "post", 201], ["/v1/legal", "get", 200], ["/v1/billing/plans", "get", 200], ["/v1/account", "get", 200], ["/v1/billing/usage", "get", 200], ["/v1/dashboard", "get", 200], ["/v1/convert", "post", 200], ["/v1/convert/build", "post", 200]]) {
     const s = responseSchema(path, method, status);
     assert.ok(s.$ref || s.allOf, `${method} ${path} should name a component schema`);
   }
