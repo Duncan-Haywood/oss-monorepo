@@ -16,11 +16,36 @@ test("index page carries the disclaimer, privacy line, and sponsor link", () => 
   assert.match(html, /no robot has been built yet/i);
 });
 
+// The design was closed on 2026-12-02: all rights reserved, no open-licence
+// or build-and-sell invitations anywhere a visitor or an assistant reads.
+test("every user-facing surface says the design is closed, not open", () => {
+  const surfaces = ["index.html", "README.md", "llms.txt", "VENTURE.yaml", "pyproject.toml"];
+  for (const f of surfaces) {
+    // VENTURE.yaml keeps historical owner quotes in comments; the README keeps
+    // one true sentence about earlier versions' licence.
+    const text = page(f).split("\n").filter((l) => f !== "VENTURE.yaml" || !l.trimStart().startsWith("#")).join("\n")
+      .replace(/Earlier versions published under the MIT licence or\s+FSL-1\.1-MIT stay under that licence at those commits\./, "");
+    assert.doesNotMatch(text, /open[- ]source|free to build|your own brand|sell it under|\bDIY\b|Open Robot Mower|\bFSL\b|\bMIT\b/i, f);
+  }
+  const html = page("index.html");
+  assert.match(html, /all rights are reserved/i);
+  assert.match(html, /needs a written licence/);
+  assert.match(html, /<h1>Robot Mower:/);
+  assert.match(html, /href="mailto:hello@marisstella\.app\?subject=Licensing%3A%20Robot%20Mower"/);
+  assert.match(html, /href="mailto:hello@marisstella\.app\?subject=Early%20access%3A%20Robot%20Mower"/);
+  assert.match(page("README.md"), /^# Robot Mower:/);
+  assert.match(page("llms.txt"), /^# Robot Mower:/);
+  assert.match(page("pyproject.toml"), /license = \{text = "LicenseRef-AllRightsReserved"\}/);
+});
+
 test("JSON-LD parses and the FAQ matches the visible questions", () => {
   const html = page("index.html");
   const blocks = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map((m) => JSON.parse(m[1]));
   assert.equal(blocks[0]["@type"], "SoftwareApplication");
-  assert.equal(blocks[0].offers.price, "0");
+  assert.equal(blocks[0].name, "Robot Mower");
+  // Closed design (2026-12-02): no free offer for the design, licence is the repo notice.
+  assert.equal(blocks[0].offers, undefined);
+  assert.equal(blocks[0].license, "https://github.com/duncan-haywood/oss-monorepo/blob/main/ventures/open-robot-mower/LICENSE");
   assert.equal(blocks[1]["@type"], "FAQPage");
   assert.ok(blocks[1].mainEntity.length >= 6);
   for (const q of blocks[1].mainEntity) {
@@ -31,7 +56,7 @@ test("JSON-LD parses and the FAQ matches the visible questions", () => {
 
 test("SEO basics", () => {
   const html = page("index.html");
-  assert.match(html, /<title>Open Robot Mower — DIY robot lawn mower/);
+  assert.match(html, /<title>Robot Mower — [^<]*robot lawn mower/);
   assert.match(html, /<meta name="description" content="[^"]{80,}/);
   assert.match(html, /<link rel="canonical" href="\.\/index\.html">/);
   assert.match(html, /<meta property="og:title"/);

@@ -1,6 +1,6 @@
 # Parametric CAD and manufacturing packages
 
-Code-CAD for Open Tennis Robots, built on [build123d](https://github.com/gumyr/build123d)
+Code-CAD for Tennis Robots (all rights reserved; see [`../LICENSE`](../LICENSE)), built on [build123d](https://github.com/gumyr/build123d)
 (OpenCascade). One command turns the parameters into everything a fabricator
 needs:
 

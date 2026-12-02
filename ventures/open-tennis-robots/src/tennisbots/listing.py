@@ -1,4 +1,8 @@
-"""Sell what you build: an Amazon listing from one seller config file, on the seller's own account.
+"""Listing tool for the licence holder: an Amazon listing from one seller config file, on the seller's own account.
+
+The Tennis Robots design is proprietary (all rights reserved; see LICENSE). This tool is
+this project's own tooling for when we, or a manufacturer we license, sell the product.
+It is not an offer to the public to make or sell builds.
 
     tennisbots listing build   seller.json      # listing JSON + readiness report, offline
     tennisbots listing types   seller.json      # look up Amazon's product type (live, read-only)
@@ -46,9 +50,9 @@ PRODUCTS = {
             "Caught balls roll back into the hopper and are fed again, so you pick up fewer balls",
             "Emergency stop, wheel guards and a watchdog that stops all motors if the controller goes quiet",
         ],
-        "description": ("A ball machine that feeds drills and catches your returns. Built from the open-source "
-                        "Open Tennis Robots design (all-rights-reserved notice): hardware drawings, firmware and planning software "
-                        "are public, so it can be repaired and modified."),
+        "description": ("A ball machine that feeds drills and catches your returns. Made under licence from the "
+                        "Tennis Robots design: a two-wheel launcher, stereo ball tracking and a sliding catch net, "
+                        "with firmware and planning software that can be updated."),
     },
     "collector": {
         "title": "{brand} {model} Robotic Tennis Ball Collector, Autonomous Ball Pickup Robot for Practice Sessions",
@@ -59,9 +63,9 @@ PRODUCTS = {
             "Bumper skirt, emergency stop, and a watchdog that stops it if the controller goes quiet",
             "Rod-cage pickup drum holds about 100 balls and empties through a side hatch",
         ],
-        "description": ("A robot that collects tennis balls during practice. Built from the open-source Open Tennis "
-                        "Robots design (all-rights-reserved notice): hardware drawings, firmware and planning software are public, "
-                        "so it can be repaired and modified."),
+        "description": ("A robot that collects tennis balls during practice. Made under licence from the Tennis "
+                        "Robots design: camera ball finding, route planning and keep-out zones, with firmware and "
+                        "planning software that can be updated."),
     },
 }
 
