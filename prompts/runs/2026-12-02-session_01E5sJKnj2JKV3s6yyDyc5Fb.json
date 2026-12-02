@@ -28,10 +28,17 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "adversarial-gate red on PR #21275: main's priv-security-gate.yml (since #21211) sparse-checks-out without platform/security/locks, so the PyYAML install fails on every PR. Fix is PR #21267, which cannot pass its own pull_request_target gate; owner admin merge needed. Owner notified."
+  ],
   "integrity_issues": [],
-  "doc_friction": [],
+  "doc_friction": [
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "A gate change that breaks the gate cannot be fixed by a PR (pull_request_target runs main's copy, no bypass actors), so the whole repo waits for the owner; nothing in land-your-work.md says what to do in this case."
+    }
+  ],
   "deviations": [
     {
       "file": "prompts/goals.md",
