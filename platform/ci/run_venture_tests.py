@@ -335,9 +335,10 @@ def run_js(slug, timeout):
             outs[-1] = outs[-1].replace("\n", f"{STEP_FAILED}\n", 1)
             return False, "\n".join(outs), set(), "the install failed"
     ok, ran = True, set()
-    for argv, cwd, env, wf, pair in steps:
+    for k, (argv, cwd, env, wf, pair) in enumerate(steps, 1):
         if PROGRESS:
-            print(f"...  {slug}: {step_label(argv, cwd, slug, wf)} started", flush=True)
+            print(f"...  {slug}: own-workflow step {k}/{len(steps)} started at "
+                  f"{time.monotonic() - start:.0f}s: {step_label(argv, cwd, slug, wf)}", flush=True)
         left = max(1, timeout - (time.monotonic() - start))
         one_ok, out = run_one(argv, cwd, left, env)
         head = f"$ {argv[-1]} (in {Path(cwd).relative_to(ROOT)}, from .github/workflows/{wf})"
@@ -741,6 +742,21 @@ def run_one(argv, cwd, timeout, env=None):
 PROGRESS = False
 
 
+def plan_line(slug, n_suites):
+    """'...  <slug>: N suite step(s), then M from its own workflows (...)' or None.
+
+    2026-12-01 (two records): a named cmmc run's first line said 'step 1/1 ... node --test in .'
+    and nothing more while vitest and typecheck were still to come, so it read as the wrong
+    suite running. Naming the own-workflow steps up front says what the run will do.
+    """
+    own = [(w, c) for w, c in js_run_elsewhere(slug) if not JS_LOCAL_SKIP.search(c)]
+    if not own:
+        return None
+    wfs = sorted({w for w, _ in own})
+    return (f"...  {slug}: {n_suites} node/python suite step(s), then {len(own)} step(s) from its "
+            f"own workflow(s) ({', '.join(wfs)}): {'; '.join(c for _, c in own)[:200]}")
+
+
 def step_label(argv, cwd, slug, wf):
     if wf:
         return f"{argv[-1]} (from .github/workflows/{wf})"
@@ -779,6 +795,10 @@ def run(slug, elsewhere=False, js=False):
     if cmds:
         cmds = fetch_command(slug) + cmds
     ok, outs = True, []
+    if PROGRESS and js:
+        plan = plan_line(slug, len(cmds))
+        if plan:
+            print(plan, flush=True)
     for i, (argv, cwd, env, wf) in enumerate(cmds, 1):
         left = max(1, SUITE_TIMEOUT - (time.monotonic() - start))
         if PROGRESS:

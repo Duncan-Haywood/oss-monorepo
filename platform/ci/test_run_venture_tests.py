@@ -97,6 +97,18 @@ class FakeVentures(unittest.TestCase):
             rvt.run("p")
         self.assertEqual(buf.getvalue(), "")
 
+    def test_a_named_run_names_its_own_workflow_steps_first(self):
+        # A cmmc run's first line said only 'node --test in .' while vitest and typecheck were
+        # still to come, and read as the wrong suite running (doc friction 2026-12-01).
+        own = [("q-ci.yml", "pnpm test"), ("q-ci.yml", "pnpm typecheck"), ("q-ci.yml", "pnpm e2e")]
+        with mock.patch.object(rvt, "js_run_elsewhere", return_value=own):
+            line = rvt.plan_line("q", 1)
+        self.assertIn("q: 1 node/python suite step(s), then 2 step(s) from its own workflow(s) "
+                      "(q-ci.yml): pnpm test; pnpm typecheck", line)
+        self.assertNotIn("e2e", line)  # JS_LOCAL_SKIP: not run here, so not announced
+        with mock.patch.object(rvt, "js_run_elsewhere", return_value=[]):
+            self.assertIsNone(rvt.plan_line("q", 1))
+
     def test_a_failing_suite_fails_the_run(self):
         self.venture("b", {"sub/y.test.mjs": "import test from 'node:test'; test('t', () => { throw new Error('no'); });"})
         self.assertTrue(rvt.has_tests("b"))
