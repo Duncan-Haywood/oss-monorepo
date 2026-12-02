@@ -10,6 +10,7 @@ export const RATES = {
   startingRateBand: 5000,
   psaBasic: 1000,
   psaHigher: 500,
+  isaAllowance: 20000,
   rates: { basic: 0.2, higher: 0.4, additional: 0.45 },
 };
 
@@ -78,6 +79,27 @@ export function taxFreeInterest(other) {
   return Math.floor(lo);
 }
 
+// What moving savings into a cash ISA this tax year would save. Only the part of
+// the pot above the tax-free pot is worth moving, and one tax year's ISA
+// subscriptions are capped at RATES.isaAllowance (GOV.UK, "Individual Savings
+// Accounts"), so a large pot cannot all move at once. Needs the pot and rate:
+// without them the tool cannot say how much interest a move would take out.
+export function isaPlan(other, interest, pot, rate, potFree, tax) {
+  if (tax <= 0) return { move: 0, saving: 0, leftTaxable: 0, text: "No tax to save: an ISA would not change this year's bill." };
+  if (!(pot > 0) || !(rate > 0)) {
+    return { move: null, saving: null, leftTaxable: null,
+      text: `A cash ISA takes up to ${fmt(RATES.isaAllowance)} a tax year. Enter your savings total and rate to see how much to move and what it saves.` };
+  }
+  const taxable = Math.max(0, pot - (potFree ?? 0));
+  const move = r2(Math.min(RATES.isaAllowance, taxable));
+  const moved = Math.min(interest, move * rate);
+  const saving = r2(tax - savingsTax(other, interest - moved).tax);
+  const leftTaxable = r2(taxable - move);
+  const text = `Moving ${fmt(move)} into a cash ISA this tax year would save about ${fmt(saving)} a year in tax`
+    + (leftTaxable > 0 ? ` (the ISA limit is ${fmt(RATES.isaAllowance)} a year, so about ${fmt(leftTaxable)} stays taxable until next year's allowance).` : ".");
+  return { move, saving, leftTaxable, text };
+}
+
 export function compute(input) {
   const errors = [];
   const other = num(input.otherIncome), interest = num(input.interest);
@@ -94,11 +116,13 @@ export function compute(input) {
   const effective = interest > 0 ? t.tax / interest : 0;
   const rate = aer / 100;
   const potFree = rate > 0 ? r2(free / rate) : null;
-  const isaSaving = t.tax;
+  const isa = isaPlan(other, interest, pot, rate, potFree, t.tax);
+  const isaSaving = isa.saving;
   const marginal = interest > 0 ? r2(savingsTax(other, interest + 100).tax - t.tax) : 0;
   const findings = [];
   if (t.tax <= 0) findings.push({ severity: "info", title: `No tax on this interest. You could earn about ${fmt(free)} in total before any is due.` });
-  else findings.push({ severity: "high", title: `About ${fmt(t.tax)} of tax on ${fmt(interest)} interest (${(effective * 100).toFixed(1)}% of it). The same money in a cash ISA (up to the £20,000 yearly ISA allowance) would be tax-free.` });
+  else findings.push({ severity: "high", title: `About ${fmt(t.tax)} of tax on ${fmt(interest)} interest (${(effective * 100).toFixed(1)}% of it).` });
+  if (t.tax > 0) findings.push({ severity: "medium", title: isa.text });
   if (t.band === "additional") findings.push({ severity: "medium", title: "You are an additional-rate taxpayer: no Personal Savings Allowance, and interest is taxed at 45%." });
   if (t.startingUsed > 0) findings.push({ severity: "info", title: `The 0% starting rate for savings covers ${fmt(t.startingUsed)} because your other income is low.` });
   if (marginal >= 40) findings.push({ severity: "medium", title: `Each extra £100 of interest costs about ${fmt(marginal)} in tax at the margin.` });
@@ -110,7 +134,7 @@ export function compute(input) {
     { title: "Check the starting rate", why: "If your other income is under about £17,570, up to £5,000 of interest can be free before the Personal Savings Allowance starts." },
     { title: "Joint accounts", why: "Interest is normally split 50/50 for tax, so each person has their own allowances." },
   ];
-  return { errors: [], input: { other, interest, pot, aer }, ...t, free, netInterest, effective, potFree, isaSaving, marginal, findings, obligations, rates: RATES };
+  return { errors: [], input: { other, interest, pot, aer }, ...t, free, netInterest, effective, potFree, isaSaving, isaMove: isa.move, isaLeftTaxable: isa.leftTaxable, marginal, findings, obligations, rates: RATES };
 }
 
 export function fmt(n) {
@@ -130,6 +154,7 @@ export function summaryText(r) {
     ...(r.taperTax > 0 ? [`Of which extra tax on other income (the interest reduces your personal allowance): ${fmt(r.taperTax)}`] : []),
     `Interest after tax: ${fmt(r.netInterest)}`,
     `Interest you can earn tax-free: ${fmt(r.free)}`,
+    ...(r.isaSaving > 0 ? [`Cash ISA: move ${fmt(r.isaMove)} this tax year to save about ${fmt(r.isaSaving)} a year`] : []),
     "Not tax advice.",
   ].join("\n");
 }
