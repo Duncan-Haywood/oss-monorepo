@@ -7,6 +7,15 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Coin flipping taxes page (2026-12-02, coin-flipping-taxes): the site's `/coin-flipping-taxes` answers the
+  searches coin and bullion flippers make: dealer or collector (IRS Topic 409's 28% collectibles cap vs Schedule
+  C inventory), when a coin shop files a Form 1099-B (the 1099-B instructions' precious-metals exception, quoted),
+  a grading fee added to one coin's cost (line 39), spot moves and lower of cost or market (the Schedule C
+  instructions, quoted; the app keeps cost), and Form 8300 for cash over $10,000. An invented year of six buys
+  is worked to Part III and Schedule C, and `test/coin-flipping-taxes.test.mjs` runs it through the app's own
+  `buildScheduleC`. Not done: which coin and bar forms and quantities CFTC contracts cover is not stated (the
+  page tells the reader to ask the shop); no state's coin sales-tax exemption is described.
+
 - Other expenses on line 27b (2026-12-02, line-27b-other-expenses): the worksheet, the year-end expense list,
   the expense form's help, the docs and every site page put Part V's total (postage, subscriptions, small
   equipment) on line 27a. That was the 2024 form's numbering. The 2025 and 2026 forms (irs.gov `f1040sc.pdf`
