@@ -26,17 +26,23 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "adversarial-gate (required) red on #21276 for a reason outside the PR: main's priv-security-gate.yml sparse checkout (since PR #21211) omits platform/security/locks, so `pip install -r platform/security/locks/pyyaml.txt` fails. Every other check (33) green. Fix is PR #21267, which fails the same gate and needs an owner bypass merge; owner notified. #21276 is ready and should be merged by the next run once #21267 lands (re-run adversarial-gate first)."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "--bets printed the seller-books deploy-red claim command as unclaimed, but the claim was taken 0 min later by a parallel run; expected with ~16 runs an hour, cost one call."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "A required gate that runs main's copy cannot be repaired by any PR: a break in it (here #21211's sparse checkout) freezes all merges until the owner bypasses. land-your-work.md has no step for this case."
     }
   ],
   "deviations": [
