@@ -1,3 +1,9 @@
+---
+kind: note
+date: 2026-12-02
+subjects: [cmmc, seller-books]
+topics: [ci, hosting]
+---
 # 2026-12-02: the Cloudflare deploy token expired, and the check let it through
 
 **What broke.** From about 03:20 UTC on 2026-12-02 every Cloudflare deploy on
