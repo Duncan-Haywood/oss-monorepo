@@ -28,15 +28,20 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "A shell 'cat > file 2>/dev/null' with no heredoc waited on stdin and hung a vitest repro until stopped (my mistake, ~2 min)."
+    "A shell 'cat > file 2>/dev/null' with no heredoc waited on stdin and hung a vitest repro until stopped (my mistake, ~2 min).",
+    "PR #21382 cannot merge: required adversarial-gate fails on main's own copy (sparse checkout since #21211 omits platform/security/locks/pyyaml.txt); every PR since 2026-12-02T02:17Z is red. Fix PRs #21267/#21288/#21293 are open but blocked by the same gate; owner notified to admin-merge #21267."
   ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "prompts/redteam/prompt-0.md",
       "issue": "vitest swallows console.log from a passing test, so a quick repro via console output shows nothing; write the repro as an expect() test straight away."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "adversarial-gate's sparse checkout (.github, platform/ci) leaves out platform/security/locks, which its next step installs from; main frozen ~18h and fix PRs cannot pass the gate they fix."
     }
   ],
   "deviations": [
