@@ -583,3 +583,8 @@ allow:
     contains: '"key": "cloudflare/terraform.tfstate"'
     reason: the Cloudflare stack's backend line was rewritten only to add an optional AWS profile for member-account runs; the optional kms_key_id is unchanged from main (the bucket's default encryption applies without it)
     added: 2026-12-02
+  - rule: new-outbound-host
+    path: .github/workflows/priv-portfolio-pages.yml
+    contains: "https://monorepo-projects-site.duncan-andrew-haywood.workers.dev/"
+    reason: deploy-cloudflare verifies the site Worker on its own workers.dev address (already named in platform/pages/cloudflare/router.mjs and platform/edge/wrangler.toml) once CloudFront serves the apex; read-only GETs, no credentials sent
+    added: 2026-12-02
