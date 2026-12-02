@@ -7,7 +7,16 @@
 // The form holds what the person typed ("44'", "44' 6\"", "534"); `applyPlanForm` writes inches
 // only where a value moved, so an untouched "12' 6\"" string in the file stays as it was, and lists
 // each change in words for the change order's description.
-import { formatLength, parseLength } from "../vendor/takeoff/engine.mjs";
+// @ts-expect-error TS7016: engine.mjs is plain JavaScript; an engine.d.mts beside it would hide its
+// other exports from the copied modules that import it under @ts-check (venture typecheck, 2026-12-02).
+import * as engine from "../vendor/takeoff/engine.mjs";
+
+const { formatLength, parseLength } = engine as {
+  /** "12' 6\"", "150", "3.2 m" to inches; NaN when it is not a length. */
+  parseLength: (text: string | number) => number;
+  /** Inches as feet-inches to the nearest 1/16: 150.5 -> 12' 6-1/2". */
+  formatLength: (inches: number) => string;
+};
 
 export interface FormOpening {
   /** Index in the source wall's openings; undefined for an opening added here. */
