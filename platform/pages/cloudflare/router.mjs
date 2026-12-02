@@ -45,6 +45,24 @@ export function appBinding(pathname) {
   return null;
 }
 
+/** Top-level directories renamed after launch, old name to new. Requests
+ *  under the old name get a 301 to the same path under the new one, so links
+ *  and search results already pointing there keep working. wrangler.toml's
+ *  run_worker_first lists the old names (split.test.mjs checks), because the
+ *  old paths have no static files left to serve. For Leya's store moved from
+ *  /petal-and-wing/ on 2026-12-02 (owner: "change path to for-leya"). */
+export const MOVED_DIRS = Object.freeze({ 'petal-and-wing': 'for-leya' });
+
+/** The new path for a request under one of MOVED_DIRS, or null. */
+export function movedPath(pathname) {
+  for (const [from, to] of Object.entries(MOVED_DIRS)) {
+    if (pathname === `/${from}` || pathname.startsWith(`/${from}/`)) {
+      return `/${to}${pathname.slice(from.length + 1) || '/'}`;
+    }
+  }
+  return null;
+}
+
 export function inShard(pathname) {
   return SHARD_DIRS.some((d) => pathname === `/${d}` || pathname.startsWith(`/${d}/`));
 }
@@ -55,6 +73,8 @@ export default {
     if (url.hostname === WORKERS_DEV_HOST) {
       return Response.redirect(`${SITE_ORIGIN}${url.pathname}${url.search}`, 301);
     }
+    const moved = movedPath(url.pathname);
+    if (moved) return Response.redirect(`${SITE_ORIGIN}${moved}${url.search}`, 301);
     const app = appBinding(url.pathname);
     if (app && env[app]) return env[app].fetch(request);
     if (inShard(url.pathname)) return env.SHARD.fetch(request);

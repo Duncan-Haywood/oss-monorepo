@@ -10,7 +10,15 @@ import { after, before, describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { build, fileFor } from "../build.mjs";
 import { BASE_PATH } from "../src/content.mjs";
-import { RETURNS_EXAMPLE, returnsInput, returnsLines } from "../src/pages.mjs";
+import {
+  EBAY_CLAIM_CASES,
+  EBAY_CLAIM_QUOTE,
+  EBAY_DISPUTE_QUOTE,
+  EBAY_RECONCILE_URL,
+  RETURNS_EXAMPLE,
+  returnsInput,
+  returnsLines,
+} from "../src/pages.mjs";
 
 const appSrc = new URL("../../seller-books/src/", import.meta.url);
 registerHooks({
@@ -81,6 +89,19 @@ describe("the returns and refunds page", () => {
     assert.ok(!/\d+(\.\d+)?\s?%/.test(page().text), "no percentage");
     const hosts = [...h.matchAll(/href="(https?:[^"]+)"/g)].map((m) => new URL(m[1]).hostname);
     assert.ok(hosts.some((host) => host === "www.irs.gov"));
+  });
+
+  test("eBay claims and disputes: quoted from eBay, as the app's importer cites it", () => {
+    const h = html();
+    assert.ok(h.includes(`href="${EBAY_RECONCILE_URL}"`));
+    for (const q of [EBAY_CLAIM_QUOTE, EBAY_CLAIM_CASES, EBAY_DISPUTE_QUOTE])
+      assert.ok(page().text.includes(q), q.slice(0, 40));
+    // The importer's own behaviour (a dispute paid to the buyer, then won: line 2 back to zero) is tested in
+    // apps/seller-books/test/unit/importers.test.ts; its parse.ts does not load under Node's type stripping.
+    // Here: the importer cites the same eBay definition the page quotes.
+    const importer = readFileSync(new URL("worker/services/importers/ebay.ts", appSrc), "utf8");
+    assert.ok(importer.includes("help id 4847"));
+    assert.ok(importer.includes(`"${EBAY_CLAIM_QUOTE}`));
   });
 
   test("linked from every footer, llms.txt and the sitemap", () => {

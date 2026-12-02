@@ -1,6 +1,7 @@
 // The SEO/AEO contract (same checks as apps/grants' scripts/check-seo.mjs) plus the copy rules.
 import { AI_CRAWLERS, buildSite, fileFor, mainText, resolveBuildOptions } from "@site/build";
 import { CMMC_SITE_URL, LAUNCH, type Launch } from "@site/config";
+import { E2_FACTS, E2_MFG_FEATURES, E2_READ, E2_SOURCES } from "@site/e2-alternative";
 import { esc } from "@site/html";
 import { JB_INTEGRATIONS, JB_READ, JB_ROWS, JB_SOURCES } from "@site/jobboss-alternative";
 import { statusLine } from "@site/layout";
@@ -387,6 +388,39 @@ describe("/proshop-alternative", () => {
     expect(page).toContain("Not for CUI or export-controlled drawings");
     expect(page).toContain("not affiliated with");
     expect(page).toContain("AI reading is not switched on yet");
+    expect(page).toContain("not on sale yet");
+  });
+});
+
+describe("/e2-shop-system-alternative", () => {
+  const page = pages.find((p) => p.route.path === "/e2-shop-system-alternative")?.html ?? "";
+  it("is built, linked from /compare and the footer, and in the sitemap", () => {
+    expect(page).toContain("An E2 Shop System alternative");
+    expect(files.get("sitemap.xml")).toContain(`${SITE}/e2-shop-system-alternative`);
+    const compare = pages.find((p) => p.route.path === "/compare")?.html ?? "";
+    expect(compare).toContain('href="/jobshop/e2-shop-system-alternative"');
+    expect(pages.find((p) => p.route.path === "/")?.html).toContain(
+      'href="/jobshop/e2-shop-system-alternative"',
+    );
+  });
+  it("cites ECI's own page and the read date on every fact", () => {
+    expect(E2_READ).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    for (const f of E2_FACTS) {
+      const src = E2_SOURCES[f.source];
+      expect(src.url).toMatch(/^https:\/\/www\.(ecisolutions|shoptech)\.com\//);
+      expect(page).toContain(esc(src.url));
+    }
+    expect(page).toContain(`read ${E2_READ}`);
+    expect(page).toContain(E2_MFG_FEATURES[0]);
+  });
+  it("never claims E2 is discontinued, and quotes no price for ECI", () => {
+    expect(page).not.toMatch(/end[- ]of[- ]life|discontinued|sunset/i);
+    for (const f of E2_FACTS) expect(f.fact, f.when).not.toMatch(/\$\d/);
+  });
+  it("says what this app does not do and that there is no E2 connection", () => {
+    expect(page).toContain("is not an ERP");
+    expect(page).toContain("There is no E2 connection");
+    expect(page).toContain("not affiliated with ECI");
     expect(page).toContain("not on sale yet");
   });
 });

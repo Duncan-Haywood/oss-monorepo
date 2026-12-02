@@ -523,7 +523,7 @@ export const SCHEDULE_C_LINES = [
   },
   { line: "22", label: "Supplies", from: "Mailers, tape, labels and other shipping supplies" },
   {
-    line: "27a (Part V)",
+    line: "27b (Part V)",
     label: "Other expenses",
     from: "For example shipping labels, advertising, and subscriptions, each listed by name",
   },

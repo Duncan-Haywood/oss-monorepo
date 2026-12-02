@@ -22,6 +22,15 @@ import {
 } from "./anodizing-example";
 import { EXAMPLE as ASM_EXAMPLE, priceAssemblyExample } from "./assembly-example";
 import {
+  EXAMPLE as BO_EXAMPLE,
+  type BoBreak,
+  type BoLoadCheck,
+  type BoPoundCheck,
+  type BoVariantResult,
+  largestQuantityInLoads as largestQuantityInBoLoads,
+  priceBlackOxideExample,
+} from "./black-oxide-example";
+import {
   averageMonthsHeld,
   BLANKET,
   breakEvenCarryingBps,
@@ -57,6 +66,7 @@ import {
   priceDeburringExample,
   vibratoryFrom,
 } from "./deburring-example";
+import { E2_FACTS, E2_MFG_FEATURES, E2_READ, E2_SOURCES } from "./e2-alternative";
 import { EXAMPLE as FAI_EXAMPLE, type FaiVariant, priceFaiExample } from "./fai-example";
 import {
   crossoverQuantity,
@@ -245,6 +255,8 @@ import {
   type ThreadBreak,
 } from "./thread-rolling-example";
 import {
+  ISO2768_EDGE_RANGES,
+  ISO2768_EDGE_ROWS,
   ISO2768_RANGES,
   ISO2768_ROWS,
   IT_ROWS,
@@ -1124,6 +1136,8 @@ export function comparePage(ctx: RenderContext): Html {
     <p>Weighing ProShop? <a class="link" href="${href(ctx, "/proshop-alternative")}">ProShop and
     ${SITE_NAME} side by side</a>, from ProShop's own pages, and when its ERP and quality system is the
     better buy.</p>
+    <p>Still on E2? <a class="link" href="${href(ctx, "/e2-shop-system-alternative")}">Where E2 stands, from
+    ECI's own pages</a>, and what to weigh before moving to JobBOSS\u00b2 or anything else.</p>
     <p class="fineprint">Product names belong to their owners. ${PUBLISHER} is not affiliated with any of them.
     Descriptions are from each product's public listings and may be out of date; tell us at
     <a class="link" href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> if one is wrong and we will fix it.</p>
@@ -1435,6 +1449,123 @@ export function proshopAlternativePage(ctx: RenderContext): Html {
   </div>
 </section>
 ${ctaBand(ctx, "Quote last month's RFQs and compare", open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
+ * /e2-shop-system-alternative: for an E2 shop (E2 Shop System, E2 SHOP, E2 MFG) deciding what comes next.
+ * Every statement about E2 and JobBOSS\u00b2 is from ECI's own pages (./e2-alternative, with the date read);
+ * the page never says E2 is discontinued, because ECI does not say so, and it says plainly when staying
+ * on E2 or moving to JobBOSS\u00b2 or another ERP is the better choice.
+ */
+export function e2AlternativePage(ctx: RenderContext): Html {
+  const { open, paidPlans } = ctx.launch;
+  const from = formatUsd(Math.min(...PLANS.map((p) => p.monthlyPrice)));
+  const freeRfqs = EARLY_ACCESS_PLAN.rfqsPerMonth;
+  const features = E2_MFG_FEATURES;
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Compare</p>
+    <h1>An E2 Shop System alternative: what to do while ECI moves shops to JobBOSS\u00b2</h1>
+    <p class="lead">E2 is a job-shop ERP: quoting, scheduling, purchasing, shipping and accounting in one.
+    Since ECI bought Shoptech in 2020, its own pages call JobBOSS\u00b2 the go-forward ERP for job
+    shops and list E2 MFG as for existing customers. If your E2 contract is coming up, here is where E2
+    stands, from ECI's own pages, the three ways shops go from here, and where ${SITE_NAME}, a quoting
+    tool rather than an ERP, fits.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>Where E2 stands, from ECI's own pages</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">Each row is from the ECI page it names, read ${E2_READ}. ECI's pages
+        do not say E2 will stop being supported, and neither do we; ask ECI for the dates that apply to
+        your contract.</caption>
+        <thead>
+          <tr><th scope="col">When</th><th scope="col">What ECI's page says</th></tr>
+        </thead>
+        <tbody>
+          ${E2_FACTS.map(
+            (f) => html`<tr>
+            <th scope="row">${f.when}</th>
+            <td>${f.fact}<br><span class="fineprint">(<a class="link" href="${E2_SOURCES[f.source].url}" rel="nofollow">${E2_SOURCES[f.source].label}</a>, read ${E2_READ})</span></td>
+          </tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Three ways E2 shops go from here</h2>
+    <ol>
+      <li><strong>Stay on E2.</strong> ECI's E2 MFG page still offers customer support, and
+      <a class="link" href="${E2_SOURCES.events.url}" rel="nofollow">${E2_SOURCES.events.label}</a> list E2
+      MFG next to JobBOSS\u00b2. If E2 runs your shop well, nothing on ECI's pages says you
+      must move this year. Ask ECI in writing how long your edition will get updates and support.</li>
+      <li><strong>Move to JobBOSS\u00b2.</strong> ECI calls it its go-forward ERP for job shops, combining
+      JobBOSS and E2 SHOP, and ECI runs migration webinars for it. It is a full ERP with its own price and
+      implementation; <a class="link" href="${href(ctx, "/jobboss-alternative")}">JobBOSS\u00b2 and
+      ${SITE_NAME} side by side</a>, from ECI's pages, covers that.</li>
+      <li><strong>Move to another ERP, or split quoting off first.</strong> Other shop ERPs, such as
+      <a class="link" href="${href(ctx, "/proshop-alternative")}">ProShop</a>, sell to the same shops. Some
+      shops take the change as the moment to fix the slowest step, quoting, with a smaller tool, and pick
+      the ERP afterwards without a backlog of RFQs waiting on it.</li>
+    </ol>
+
+    <h2>What E2 does that ${SITE_NAME} does not</h2>
+    <p>ECI's E2 MFG page says it includes ${features.slice(0, -1).join(", ")} and ${features[features.length - 1]},
+    with advanced scheduling, data analysis and multi-level bills of materials
+    (<a class="link" href="${E2_SOURCES.mfg.url}" rel="nofollow">${E2_SOURCES.mfg.label}</a>, read ${E2_READ}).
+    ${SITE_NAME} is not an ERP. It has no accounting, purchasing, inventory, scheduling board or
+    multi-level bills of materials, and it does not replace E2 for running the shop. It is not for CUI or
+    export-controlled drawings.</p>
+
+    <h2>Where ${SITE_NAME} fits</h2>
+    <ul>
+      <li><strong>Quotes priced from your own rates.</strong> Machine and labor rates, set-up and cycle
+      times, quantity breaks, outside services, material, minimums and markups, every price shown line by
+      line. Your <a class="link" href="${href(ctx, "/machine-shop-rate-spreadsheet")}">rate
+      spreadsheet</a> imports from Excel or CSV with a preview of every row, so if you can get your rates out
+      of E2 into a spreadsheet, you can quote from them the day you sign up.</li>
+      <li><strong>The paperwork after the win.</strong> A won quote gets a work order number, a
+      <a class="link" href="${href(ctx, "/job-traveler-software")}">job traveler</a>, the shop's
+      <a class="link" href="${href(ctx, "/machine-shop-lead-time")}">load and lead times</a>, a packing slip,
+      a <a class="link" href="${href(ctx, "/certificate-of-conformance-software")}">certificate of
+      conformance</a> and a <a class="link" href="${href(ctx, "/quickbooks-invoices-from-quotes")}">QuickBooks
+      invoice file</a>, enough for a small shop that keeps its books in QuickBooks.</li>
+      <li><strong>Follow-up and win rates.</strong>
+      <a class="link" href="${href(ctx, "/quote-follow-up-software")}">Follow-up reminders</a> and a
+      <a class="link" href="${href(ctx, "/quote-win-rate-tracking")}">win/loss page</a>.</li>
+      <li><strong>A published price.</strong> Free for up to ${freeRfqs} RFQs a month with no card; paid
+      plans from ${from} a month${paidPlans ? "" : " (not on sale yet)"}, sized by RFQs quoted, not by users.
+      See the <a class="link" href="${href(ctx, "/pricing")}">pricing page</a>.</li>
+      <li><strong>Alongside E2, if you stay.</strong> Price in ${SITE_NAME} and key the won job into E2.
+      There is no E2 connection, so that step is by hand; count it before you decide.</li>
+    </ul>
+
+    <h2>Before you sign anything, get these from ECI or any vendor</h2>
+    <ol>
+      <li>How long will our E2 edition get updates and support, in writing?</li>
+      <li>What does moving to JobBOSS\u00b2 cost for our users: licence, migration, training and the
+      yearly fee after the first year?</li>
+      <li>Which of our E2 records move across (customers, parts, routings, rates, open jobs, quote history),
+      and which we re-key?</li>
+      <li>Can we export everything to plain files, now and if we leave later?</li>
+      <li>Who on our side does the work during the migration, and how long are we running two systems?</li>
+    </ol>
+    <p>Other options, a spreadsheet, Paperless Parts, QuotedPart, JobBOSS\u00b2 and ProShop among them,
+    with their published prices: <a class="link" href="${href(ctx, "/compare")}">machine shop quoting
+    software compared</a>. Before any tool quotes well it needs your real rates:
+    <a class="link" href="${href(ctx, "/machine-shop-hourly-rate")}">how to work out a machine shop hourly
+    rate</a>.</p>
+    <p class="fineprint">E2, E2 Shop System, E2 SHOP, E2 MFG, JobBOSS\u00b2 and Shoptech are trademarks of
+    their owners. ${PUBLISHER} is not affiliated with ECI Software Solutions, and this page is not endorsed
+    by it. Its statements about E2 and JobBOSS\u00b2 quote or summarise ECI's public pages on the date
+    given and may be out of date; tell us at
+    <a class="link" href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> if anything is wrong and we will
+    fix it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote last month's RFQs from your E2 rates", open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
 }
 
 /**
@@ -3535,7 +3666,8 @@ export function platingGuidePage(ctx: RenderContext): Html {
     processing</a>; for aluminum parts on your own anodize line,
     <a class="link" href="${href(ctx, "/how-to-quote-anodizing")}">how to quote anodizing</a>; for
     hardening before plating, <a class="link" href="${href(ctx, "/how-to-quote-heat-treating")}">how to
-    quote heat treating</a>; for lot charges in general,
+    quote heat treating</a>; for steel parts blackened in bulk baskets instead,
+    <a class="link" href="${href(ctx, "/how-to-quote-black-oxide")}">how to quote black oxide</a>; for lot charges in general,
     <a class="link" href="${href(ctx, "/machine-shop-minimum-charge")}">machine shop minimum charges</a>;
     for your rates, <a class="link" href="${href(ctx, "/machine-shop-hourly-rate")}">how to work out a
     shop hourly rate</a>.</p>
@@ -3772,7 +3904,8 @@ export function passivationGuidePage(ctx: RenderContext): Html {
     <a class="link" href="${href(ctx, "/how-to-quote-cnc-turning")}">how to quote CNC turning</a> and
     <a class="link" href="${href(ctx, "/how-to-quote-swiss-machining")}">how to quote Swiss machining</a>;
     for small steel parts plated in a barrel, <a class="link" href="${href(ctx, "/how-to-quote-plating")}">how
-    to quote plating</a>; for lot charges in general,
+    to quote plating</a>; for steel parts blackened in bulk,
+    <a class="link" href="${href(ctx, "/how-to-quote-black-oxide")}">how to quote black oxide</a>; for lot charges in general,
     <a class="link" href="${href(ctx, "/machine-shop-minimum-charge")}">machine shop minimum charges</a>;
     for your rates, <a class="link" href="${href(ctx, "/machine-shop-hourly-rate")}">how to work out a
     shop hourly rate</a>.</p>
@@ -3783,6 +3916,278 @@ export function passivationGuidePage(ctx: RenderContext): Html {
   </div>
 </section>
 ${ctaBand(ctx, "Quote your next passivation job this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
+ * A guide aimed at the searches black oxide shops and machine shops with their own line make ("how to
+ * quote black oxide", "black oxide cost per pound", "black oxide price per part", "black oxide lot
+ * charge"). Method plus one made-up job of turned 1018 steel spacers: the area and weight, parts per bulk
+ * basket from its weight limit, each part's share of a trip down the line, the bath check and first
+ * colour check as setups, chemistry and oil per part, the certificate per lot, priced in
+ * ./black-oxide-example clean from machining and scaled from heat treat (a pickle added to every trip)
+ * to the cent the app's costing engine gives (apps/jobshop-quote/test/unit/site-black-oxide-example.test.ts),
+ * then checked against the whole trips the starts need and a flat per-pound price list. No industry
+ * figures, specification values, bath recipes or finishers' prices are quoted.
+ */
+export function blackOxideGuidePage(ctx: RenderContext): Html {
+  const e = BO_EXAMPLE;
+  const r = priceBlackOxideExample(e);
+  const [clean, scaled] = r.variants;
+  if (!clean || !scaled) throw new Error("the black oxide guide prices two variants");
+  const [small, mid, large] = clean.breaks;
+  const [sSmall, sMid, sLarge] = scaled.breaks;
+  const [lSmall, lMid, lLarge] = clean.loads;
+  const [pSmall, pMid, pLarge] = clean.pounds;
+  const [spSmall, spMid, spLarge] = scaled.pounds;
+  if (
+    !small ||
+    !mid ||
+    !large ||
+    !sSmall ||
+    !sMid ||
+    !sLarge ||
+    !lSmall ||
+    !lMid ||
+    !lLarge ||
+    !pSmall ||
+    !pMid ||
+    !pLarge ||
+    !spSmall ||
+    !spMid ||
+    !spLarge
+  )
+    throw new Error("the black oxide guide example quotes three quantities");
+  const v0 = e.variants[0];
+  const v1 = e.variants[1];
+  if (!v0 || !v1) throw new Error("the black oxide guide prices two variants");
+  const n = (q: number) => q.toLocaleString("en-US");
+  const pctBps = (bps: number) => `${bps / 100}%`;
+  const rateOf = (i: number) => usdCents(e.machines[i]?.hourlyRateCents ?? 0);
+  const machineName = (i: number) => e.machines[i]?.name ?? "";
+  const mills = (m: number) => `$${(m / 1000).toFixed(3)}`;
+  const each = (b: BoBreak) =>
+    b.unitPriceMills != null ? mills(b.unitPriceMills) : usdCents(b.unitPriceCents);
+  const lineRoundingPct = ((clean.lineMinutes / clean.lineMinutesExact - 1) * 100).toFixed(1);
+  const wholeTrips = lLarge.loads - 1;
+  const fitsTrips = largestQuantityInBoLoads(wholeTrips, r.partsPerLoad, e.falloutBps);
+  const fitsStarts = startsFor(fitsTrips, e.falloutBps);
+  const flat = e.flatList;
+  const lines: [string, (b: BoBreak) => string][] = [
+    ["Parts started", (b) => n(b.starts)],
+    ["Setup (bath check, first colour check)", (b) => usdCents(b.setupCents)],
+    ["Run time", (b) => usdCents(b.runCents)],
+    ["Chemistry, oil and certificate", (b) => usdCents(b.extrasCents)],
+    ["Cost", (b) => usdCents(b.costCents)],
+    ["Markup", (b) => usdCents(b.markupCents)],
+    ["Lot charge (line minimum)", (b) => usdCents(b.minimumAdjustmentCents)],
+    ["Price each", each],
+    ["Line total", (b) => usdCents(b.totalCents)],
+  ];
+  const table = (res: BoVariantResult, caption: string) => html`<div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">${caption}</caption>
+        <thead><tr><th scope="col">Line</th>${res.breaks.map((b) => html`<th scope="col">${n(b.quantity)} ${e.partName}s</th>`)}</tr></thead>
+        <tbody>
+          ${lines.map(
+            ([label, cell]) =>
+              html`<tr><th scope="row">${label}</th>${res.breaks.map((b) => html`<td>${cell(b)}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>`;
+  const loadRow = (l: BoLoadCheck) =>
+    html`<tr><th scope="row">${n(l.quantity)}</th><td>${n(l.starts)}</td><td>${l.loads} (last ${l.lastLoadParts})</td><td>${n(l.minutesRun)}</td><td>${n(l.chargedMinutes)}</td><td>${usdCents(l.shortCents)}</td></tr>`;
+  const loadTable = (res: BoVariantResult, caption: string) => html`<div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">${caption}</caption>
+        <thead><tr><th scope="col">Spacers</th><th scope="col">Started</th><th scope="col">Trips</th><th scope="col">Minutes run</th><th scope="col">Minutes charged</th><th scope="col">Not recovered</th></tr></thead>
+        <tbody>${res.loads.map(loadRow)}</tbody>
+      </table>
+    </div>`;
+  const poundRows = clean.pounds.map((p, i) => {
+    const s = scaled.pounds[i] as BoPoundCheck;
+    return html`<tr><th scope="row">${n(p.quantity)}</th><td>${p.pounds.toFixed(2)}</td><td>${usdCents(p.flatCents)}</td><td>${usdCents(p.quotedCentsPerLb)} (${usdCents(p.flatShortCents)} more)</td><td>${usdCents(s.quotedCentsPerLb)} (${usdCents(s.flatShortCents)} more)</td></tr>`;
+  });
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote black oxide</h1>
+    <p class="lead">Small steel parts go down a black oxide line by the basketful, so a price per pound
+    looks like the natural way to quote them, and many price lists are written that way. It works only
+    while the pound tracks what the line spends: the trips, the steps in each trip, and the bath check,
+    colour check and certificate that cost the same for ${n(small.quantity)} parts as for
+    ${n(large.quantity)}. Here is the method, a worked example at ${n(small.quantity)}, ${n(mid.quantity)}
+    and ${n(large.quantity)} steel spacers arriving clean and arriving scaled from heat treat, and what a
+    flat per-pound list would have charged for the same work.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in seven steps</h2>
+    <ol>
+      <li><strong>Read the purchase order for what changes the price.</strong> The steel and its
+      condition (machined clean, or heat treated with scale, or rusty from storage), the specification
+      and class it names, the finish over the black (oil, wax or a dry film), any test it asks for, a
+      certificate of conformance, packaging, and whether parts must be kept apart or may tumble together
+      in bulk. A missing specification or finish is a question to the customer, not a guess.</li>
+      <li><strong>Work out a part's area and weight.</strong> Every face the solution touches counts:
+      the outside, bores and both ends. The area drives chemistry and oil; the weight fills the
+      basket.</li>
+      <li><strong>Find the parts per basket.</strong> Small parts that may touch go in bulk, so a
+      basket takes its weight limit ÷ a part's weight. Parts that must not touch, or that nest or trap
+      solution, are racked or spaced instead, and then count, not weight, fills the basket. The trip
+      holds the basket's parts × the baskets the tanks take together.</li>
+      <li><strong>Time the trip and share it.</strong> The cleaner, rinses, any acid pickle, the
+      blackening tank, the final rinse and the oil dip are one cycle for the whole trip. The cycle ÷ the
+      parts in a trip is each part's share of the line, rounded up to the time you type. A pickle for
+      scaled parts adds to every trip.</li>
+      <li><strong>Charge the once-per-job work once.</strong> The bath check before the job and the
+      first colour check are setups; the certificate is written once per lot.</li>
+      <li><strong>Add an allowance for parts that come back.</strong> Parts with uneven colour, red rust
+      or bare spots are stripped and run again, so plan the parts started, not just the parts
+      shipped.</li>
+      <li><strong>Add a lot charge, quote every quantity and check the result per pound.</strong> Repeat
+      the sum at each break, count the trips the starts take, and set the price per pound it comes to
+      beside your price list before you send it.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>Customer-supplied turned 1018 steel ${e.partName}s, ${e.part.diameterIn} in across with a
+    ${e.part.boreIn} in through bore, ${e.part.lengthIn} in long, hot black oxided with an oil finish,
+    quoted two ways: arriving clean from machining, and arriving scaled from heat treat, which needs an
+    acid pickle in every trip. <strong>Every number here is made up to show the arithmetic</strong>;
+    they are not typical tank times, temperatures, basket sizes, chemistry costs, finishers' prices,
+    rates or allowances for any steel, specification, line, region or trade, and nothing here says which
+    process or finish a part needs. Use your own. The only physics is a cylinder's area and volume and
+    steel's density.</p>
+    <ul>
+      <li><strong>Area and weight:</strong> the outside π × ${e.part.diameterIn} × ${e.part.lengthIn}, the
+      bore π × ${e.part.boreIn} × ${e.part.lengthIn} and the two ring-shaped ends come to
+      ${r.areaIn2PerPart.toFixed(2)} sq in, ${r.areaFt2PerPart.toFixed(4)} sq ft. The ring × the length is
+      the metal's volume; × ${STEEL_LB_PER_IN3} lb per cubic inch it weighs
+      ${r.weightLbPerPart.toFixed(3)} lb.</li>
+      <li><strong>Parts per basket:</strong> the spacers may touch, so they go in bulk: the
+      ${e.basketMaxLb} lb limit ÷ ${r.weightLbPerPart.toFixed(3)} lb is ${r.partsPerBasket} ${e.partName}s.
+      The tanks take ${e.basketsPerLoad} baskets, so a trip is ${r.partsPerLoad} parts.</li>
+      <li><strong>Weigh the parts into the baskets</strong> at the ${machineName(e.load.machine)} at
+      ${rateOf(e.load.machine)} an hour: ${e.load.minutesPerPart} min a part, counted by the scale.</li>
+      <li><strong>The line</strong>, ${machineName(e.line.machine).toLowerCase()} at
+      ${rateOf(e.line.machine)} an hour: ${e.line.otherStepsMinutes} min of cleaning, rinses and the oil
+      dip plus ${e.line.blackenMinutes} min in the blackening tank is a ${clean.cycleMinutes} min trip,
+      ${clean.lineMinutesExact.toFixed(4)} min a part, typed as ${clean.lineMinutes}. Scaled parts add
+      ${v1.pickleMinutes} min of pickle and rinse: a ${scaled.cycleMinutes} min trip,
+      ${scaled.lineMinutesExact.toFixed(4)} min a part, typed as ${scaled.lineMinutes}. The bath check is
+      ${e.line.bathCheckMinutes} min once per job.</li>
+      <li><strong>Dry, check the colour and bag by weight</strong> at the ${machineName(e.finish.machine)}:
+      ${e.finish.minutesPerPart} min a part, and ${e.finish.colourCheckMinutes} min for the first colour
+      check once per job.</li>
+      <li><strong>Chemistry, oil and certificate:</strong> ${usdCents(v0.chemistryCentsPerFt2)} a sq ft for
+      clean parts is ${usdCents(clean.chemistryCents)} a part; ${usdCents(v1.chemistryCentsPerFt2)} with the
+      pickle is ${usdCents(scaled.chemistryCents)}. The certificate of conformance is
+      ${usdCents(e.certLotCents)} a lot. Both are marked up ${pctBps(e.materialMarkupBps)}.</li>
+      <li><strong>Parts that come back:</strong> ${pctBps(e.falloutBps)} of the parts started, so
+      ${n(small.quantity)}, ${n(mid.quantity)} and ${n(large.quantity)} are priced on ${n(small.starts)},
+      ${n(mid.starts)} and ${n(large.starts)} started.</li>
+      <li><strong>Markup and lot charge:</strong> none on labor (the shop rates are taken to hold the margin
+      already); a ${usdCents(e.minimumLineCents)} minimum per line as the lot charge.</li>
+    </ul>
+    ${table(clean, `${clean.label}, at three quantities. Each component is rounded to the cent, then summed; under a dollar a part the price each is rounded up to the tenth of a cent, otherwise to the cent.`)}
+    ${table(scaled, `${scaled.label}: the same ${e.partName}s, a longer trip and dearer chemistry.`)}
+    <p>Then count the trips the starts need, against the line minutes the per-part share charges:</p>
+    ${loadTable(clean, `The line, clean parts: trips of ${r.partsPerLoad} parts, ${clean.cycleMinutes} min each, at ${rateOf(e.line.machine)} an hour.`)}
+    <p>And set each quote beside a flat price list of ${usdCents(flat.centsPerLb)} a pound with a
+    ${usdCents(flat.lotMinimumCents)} lot minimum (made up too), the kind of list that is quoted from the
+    weight alone:</p>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">Pounds shipped (${e.partName}s × ${r.weightLbPerPart.toFixed(3)} lb), the flat list's charge, and each quote per pound with how much more it is than the list.</caption>
+        <thead><tr><th scope="col">Spacers</th><th scope="col">Pounds</th><th scope="col">Flat list</th><th scope="col">Clean, a pound</th><th scope="col">Scaled, a pound</th></tr></thead>
+        <tbody>${poundRows}</tbody>
+      </table>
+    </div>
+    <p>What the tables show:</p>
+    <ul>
+      <li><strong>The small lot is all fixed cost.</strong> ${n(small.quantity)} ${e.partName}s start
+      ${lSmall.starts}, a trip well under half full of the ${r.partsPerLoad} it holds: the line runs
+      ${lSmall.minutesRun} min while the shares charge ${lSmall.chargedMinutes},
+      ${usdCents(lSmall.shortCents)} not recovered. The ${usdCents(e.minimumLineCents)} minimum adds
+      ${usdCents(small.minimumAdjustmentCents)} clean and ${usdCents(sSmall.minimumAdjustmentCents)}
+      scaled, so both orders are ${usdCents(small.totalCents)}, ${each(small)} a part and
+      ${usdCents(pSmall.quotedCentsPerLb)} a pound. A per-pound list needs its lot minimum for exactly this
+      order.</li>
+      <li><strong>A flat per-pound list undercharges the big orders here.</strong> At
+      ${n(large.quantity)} clean ${e.partName}s the list's ${usdCents(pLarge.flatCents)} is
+      ${usdCents(pLarge.flatShortCents)} under the quote and below the ${usdCents(large.costCents)} cost
+      itself: ${usdCents(flat.centsPerLb)} a pound against ${usdCents(pLarge.quotedCentsPerLb)}. The made-up
+      list is simply set too low for this line; the point is to work out your own cost per pound from the
+      trip before you publish one.</li>
+      <li><strong>Scale costs the same steel more.</strong> The pickle adds ${v1.pickleMinutes} min to every
+      trip, so ${n(sLarge.quantity)} scaled ${e.partName}s come to ${usdCents(sLarge.totalCents)} against
+      ${usdCents(large.totalCents)} clean, ${usdCents(spLarge.quotedCentsPerLb)} a pound against
+      ${usdCents(pLarge.quotedCentsPerLb)}. A list that charges by weight alone charges both the same
+      ${usdCents(spLarge.flatCents)}, ${usdCents(spLarge.flatShortCents)} short on the scaled order. Ask
+      how the parts arrive, or price scaled and rusty work at its own rate.</li>
+      <li><strong>The last trip.</strong> ${n(large.quantity)} parts start ${n(lLarge.starts)}:
+      ${lLarge.loads} trips, the last with ${lLarge.lastLoadParts} parts in it. ${n(fitsTrips)} parts start
+      ${n(fitsStarts)} and fit in ${wholeTrips} full trips; when the customer's count is near a trip size,
+      offer that quantity too.</li>
+      <li><strong>Rounding the share up pays for part-full trips.</strong> The clean share of
+      ${clean.lineMinutesExact.toFixed(4)} min typed as ${clean.lineMinutes} charges ${lineRoundingPct}% more
+      line time than full trips run, which is why the ${n(mid.quantity)} and ${n(large.quantity)} rows
+      charge a little more than the line runs (a negative "not recovered") even with a part-full last
+      trip.</li>
+      <li><strong>Chemistry is pennies; the trip is the cost.</strong> Chemistry and oil are
+      ${usdCents(clean.chemistryCents)} to ${usdCents(scaled.chemistryCents)} a part, against
+      ${usdCents(Math.round(large.runCents / large.starts))} of station time a part at ${n(large.quantity)}
+      clean.</li>
+    </ul>
+
+    <h2>Mistakes that lose money on jobs you win</h2>
+    <ul>
+      <li><strong>One per-pound price for every part.</strong> Weight fills a bulk basket, but it does not
+      know about scale, blind holes, racking or a part too light to fill the basket's weight before it is
+      full by volume. Check the list against the trip.</li>
+      <li><strong>Not asking how the parts arrive.</strong> Heat-treat scale, rust or heavy cutting oil
+      needs a pickle or a longer clean in every trip; quote it as its own step.</li>
+      <li><strong>Leaving the paperwork off.</strong> A certificate costs the same on a small lot as a big
+      one; price it per lot.</li>
+      <li><strong>No lot charge.</strong> A trip with a handful of parts runs the same cycle as a full
+      one.</li>
+      <li><strong>Racked parts priced as bulk.</strong> Parts that must not touch take the line's time by
+      count, not by weight; quote them per part, as in
+      <a class="link" href="${href(ctx, "/how-to-quote-passivation")}">how to quote passivation</a>.</li>
+    </ul>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>${SITE_NAME} does not measure surface area, fill baskets, count trips or keep a per-pound price
+    list: you work out the area and weight, the parts per trip and each station's share, and type them
+    in. Each quote line then carries the customer's parts as customer-supplied material (no material
+    charge), one operation per station at that station's rate (bench and black oxide line), the bath check
+    and the first colour check as setups charged once per quantity break, chemistry and oil as an extra
+    per part and the certificate as an extra per lot, the allowance for parts that come back as fallout,
+    so the station shares are priced on the parts started, and the line minimum as the lot charge. Under a
+    dollar a part the app prices each to the tenth of a cent, so rounding up does not add to a big order.
+    Both tables are priced to the cent the app gives for the same inputs, checked by a test in its code.
+    The trip count and the per-pound check are yours. You can
+    <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a>.</p>
+    <p>For black oxide sent out to a finisher with a lot minimum rather than done in house, see
+    <a class="link" href="${href(ctx, "/how-to-quote-outside-processing")}">how to quote outside
+    processing</a>; for small steel parts zinc plated in a barrel,
+    <a class="link" href="${href(ctx, "/how-to-quote-plating")}">how to quote plating</a>; for the heat
+    treat that leaves the scale, <a class="link" href="${href(ctx, "/how-to-quote-heat-treating")}">how to
+    quote heat treating</a>; for the turned parts before they are blackened,
+    <a class="link" href="${href(ctx, "/how-to-quote-cnc-turning")}">how to quote CNC turning</a>; for lot
+    charges in general, <a class="link" href="${href(ctx, "/machine-shop-minimum-charge")}">machine shop
+    minimum charges</a>; for your rates,
+    <a class="link" href="${href(ctx, "/machine-shop-hourly-rate")}">how to work out a shop hourly
+    rate</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
+    engineering or financial advice, does not say what a black oxide specification requires or which
+    process or finish a part needs, and the tank times, basket sizes, chemistry costs, prices and rates in
+    it are made up. Check every quote before you send it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote your next black oxide job this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
 }
 
 /**
@@ -8900,7 +9305,9 @@ export function outsideProcessingGuidePage(ctx: RenderContext): Html {
     plating in your own barrel line, or as a plater:
     <a class="link" href="${href(ctx, "/how-to-quote-plating")}">how to quote plating</a>; for stainless
     passivation on your own line, or as a passivator:
-    <a class="link" href="${href(ctx, "/how-to-quote-passivation")}">how to quote passivation</a>; for what goes on the quote you send, the
+    <a class="link" href="${href(ctx, "/how-to-quote-passivation")}">how to quote passivation</a>; for black
+    oxide in bulk baskets, on your own line or as a finisher:
+    <a class="link" href="${href(ctx, "/how-to-quote-black-oxide")}">how to quote black oxide</a>; for what goes on the quote you send, the
     <a class="link" href="${href(ctx, "/machine-shop-quote-template")}">machine shop quote template</a>.</p>
     <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
     engineering or financial advice, and the prices, minimums, times and rates in it are made up.
@@ -10461,6 +10868,22 @@ export function toleranceGuidePage(ctx: RenderContext): Html {
     means over 6 up to 30 mm. A general class rarely sets the price on its own: "fine" on a 20 mm dimension
     is ±0.1 mm, about ±.004 in, a close tolerance most CNC work holds. The dimensions toleranced on their
     own are the ones to look for.</p>
+    <p>Radii and chamfers have their own, looser table in ISO 2768-1 (table 2, broken edges: external
+    radii and chamfer heights). Fine and medium share a row, as do coarse and very coarse:</p>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">ISO 2768-1 general tolerances for external radii and chamfer heights, ± mm, by nominal size in mm.</caption>
+        <thead><tr><th scope="col">Classes</th>${ISO2768_EDGE_RANGES.map((r) => html`<th scope="col">${r}</th>`)}</tr></thead>
+        <tbody>
+          ${ISO2768_EDGE_ROWS.map(
+            (r) =>
+              html`<tr><th scope="row">${r.classes}</th>${r.plusMinusMm.map((v) => html`<td>±${v}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>
+    <p>So an R2 under ISO 2768-m is ±0.2 mm where a 2 mm length is ±0.1 mm. Angles have a third table,
+    read at the length of the angle's shorter leg.</p>
 
     <h2>Fits: H7, g6 and the rest</h2>
     <p>A letter and number on a bore or a pin (H7, h6, H7/g6) is an ISO 286 fit. The letter places the
@@ -10519,7 +10942,9 @@ export function toleranceGuidePage(ctx: RenderContext): Html {
     and skips angles. It never changes a price: the minutes, operations and fallout above are yours to
     add, and the quote is priced from your rate card. A fit with its size written before it (Ø40 H7, 20H7)
     is read at that size from the table above, and so is an ISO 2768 class written with a size (Ø80 ISO
-    2768-f, "ISO 2768-m at 40"); a fit or a class with no size is read at a typical size, and the note
+    2768-f, "ISO 2768-m at 40"). A class with no size is read at each untoleranced dimension in a metric
+    drawing PDF's text, radii and chamfers (R2, 1 x 45°) on the broken-edge table, else at the part's
+    sizes from its CAD file; a fit or a class with none of these is read at a typical size, and the note
     says which. Limit dimensions written as two sizes (.4995/.5000,
     12.000-12.010) are read as the zone between them. The same note shows on the quote line, beside the
     operations where you set the cycle times. The
@@ -11131,6 +11556,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/paperless-parts-alternative": paperlessAlternativePage,
   "/jobboss-alternative": jobbossAlternativePage,
   "/proshop-alternative": proshopAlternativePage,
+  "/e2-shop-system-alternative": e2AlternativePage,
   "/machine-shop-hourly-rate": shopRatePage,
   "/machine-shop-markup": markupGuidePage,
   "/how-to-quote-cnc-machining": quoteGuidePage,
@@ -11142,6 +11568,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/how-to-quote-anodizing": anodizingGuidePage,
   "/how-to-quote-plating": platingGuidePage,
   "/how-to-quote-passivation": passivationGuidePage,
+  "/how-to-quote-black-oxide": blackOxideGuidePage,
   "/how-to-quote-metal-stamping": stampingGuidePage,
   "/how-to-quote-tube-bending": tubeBendingGuidePage,
   "/how-to-quote-plate-rolling": plateRollingGuidePage,
