@@ -88,6 +88,16 @@ in order:
    without it: a 12 in ladder adds 3.1 to 4.8% of the roof framing bought (only the barges new boards on 8 of 12),
    24 in lookouts 8.9 to 10.8% (`gable-overhang-bench.mjs`, pinned by its test). The rake's nails and hangers:
    done 2026-12-01 (rake-overhang-fasteners, barge-fascia-nails). Not done: a real roof's rake order compared.
+   Roofing nails: **front door 2026-12-02** (how-many-roofing-nails). `how-many-roofing-nails.html` (both
+   editions, byte-identical, bench and test in both): every field shingle on shingle-bench's 16 roofs laid and
+   nailed, laminated (39-3/8 in at 5-5/8 in, 65 a square) and 3-tab (36 in at 5 in, 80 a square) at 4 and 6
+   nails a shingle, a cut end piece taking its share by length rounded up, at least 2 (`roofing-nails-bench.mjs`,
+   pinned by its test, which also holds roof.mjs's default nail order to the bench's on all 32 roofs). The
+   takeoff's 320 a square is 3-tab x 4: with its waste it ordered 5.9 to 9.7% over that case, 27.5 to 34.3% over
+   laminated at 4, and was short on every roof at 6 nails (9.0 to 13.6% laminated, 25.8 to 28.6% 3-tab); shingles
+   a square x nails a shingle plus the default waste covered the laid count on all 64. Not done: the default stays
+   320 (changing it moves pinned totals and the payapps vendor copy); a `nailsPerShingle` with the shingle's size,
+   or a page field for `nailsPerSquare`, would let a roofer type it without the plan JSON.
    Hurricane (rafter) ties: **front door 2026-12-01** (hurricane-ties). `how-many-hurricane-ties.html` (both
    editions): the takeoff's `fasteners.rafterTies` count (one per rafter and jack heel, two per truss) on four
    houses as 16 in gables, 24 in truss gables and 16 in hips at 6:12: 2 x (length / spacing + 1) is the gable and

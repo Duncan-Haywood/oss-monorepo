@@ -102,6 +102,7 @@ export const GROUPS = [
     ["rake-wall-studs.html", "Rake wall (gable end) studs, ordered"],
     ["gable-overhang-framing.html", "Gable overhang framing (barge rafters), counted"],
     ["how-many-bundles-of-shingles.html", "Shingle bundles and waste, hip vs. gable"],
+    ["how-many-roofing-nails.html", "Roofing nails per square, counted"],
     ["how-much-siding.html", "Siding boards and waste, counted"],
     ["how-much-house-wrap.html", "House wrap rolls, counted"],
     ["how-many-rolls-of-underlayment.html", "Underlayment and ice shield rolls, counted"],
