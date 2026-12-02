@@ -378,7 +378,7 @@ writes a 450 euro monthly maintenance invoice as XRechnung and ZUGFeRD
 
 The checker's own rules caught only the first of those four. They now catch
 all of them, in CII and UBL: `INV-043` for a reversed line period, `INV-042`
-for an empty period and the new `INV-076` for a date that is not a date.
+for an empty period and the new `INV-077` for a date that is not a date.
 
 ## Update, 2026-12-01: the code lists (BR-CL)
 
@@ -522,3 +522,36 @@ EN 16931 and XRechnung rules
 Not done: the checker's own rules still say nothing about `Z` with a reason
 or `O` beside other categories. The official rules, which run beside them,
 catch both.
+
+## Update, 2026-12-02: disbursements (débours) and category O (BR-O)
+
+Notaries' and lawyers' offices, customs brokers and company-formation firms
+often pay a fee in the customer's name (a court registry fee, a stamp duty)
+and pass it on at cost, without VAT, on the same invoice as their own fees.
+In France these are *débours*. On an e-invoice every line needs a VAT
+category, and the obvious one, `O` (not subject to VAT), is the one the
+rules refuse. We took a French invoice from the free creator (950.00 euro of
+fees at 20 % plus 45.59 euro of registry fees), coded the disbursement
+eleven ways and ran each file through the official EN 16931 and French
+BR-FR rules
+([page, in French](https://duncan-haywood.github.io/oss-monorepo/einvoice-preflight/debours-facture-electronique.html);
+`debours-bench.mjs`):
+
+- **`O` beside taxed lines is rejected three times over.** `BR-O-11` and
+  `BR-O-12` allow `O` only on an invoice of its own, and `BR-O-02` forbids
+  the seller's and buyer's VAT numbers on it. Until this measurement the
+  checker's own rules said nothing; they now report both problems as
+  `INV-077`, which also closes the "not done" above. The paid edition
+  explains it in four languages.
+- **`E` with the reason "Débours" passes,** with or without the code
+  `VATEX-EU-79-C`, which points to Article 79(c) of the EU VAT Directive,
+  the article on amounts repaid for expenses paid in the customer's name.
+  It passed as a line and as a document-level charge.
+- **No rule knows what a disbursement is.** The same line at 20 % passed,
+  adding 9.12 euro of VAT the customer may not owe, and so did `Z`.
+  Whether an amount qualifies is the seller's and their accountant's call.
+- **Leaving the line out fails.** Adding the 45.59 euro to the amount due
+  with no line broke `BR-CO-16` (and the checker's `INV-029`).
+- **A separate invoice in `O` works only without VAT numbers,** and the
+  creator's France profile asks for the seller's, so it cannot write that
+  one yet.

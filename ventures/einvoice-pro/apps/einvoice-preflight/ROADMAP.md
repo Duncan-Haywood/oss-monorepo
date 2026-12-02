@@ -8,6 +8,18 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- Débours and INV-077 (2026-12-02, debours-facture-electronique): the free French front-door page
+  `ventures/einvoice-preflight/debours-facture-electronique.html` (disbursements such as frais de greffe beside fees at
+  20 %; 11 codings, `debours-bench.mjs`, bound by `debours.test.mjs`). Category O beside S is rejected (BR-O-11, -12,
+  -02), E with "Débours" and VATEX-EU-79-C passes, 20 % and Z pass every rule. The measurement closed one "Not done"
+  of the steuerfrei entry below: `tax.mjs` `inspectOutOfScopeCategory` reports INV-077 for O beside another category
+  and for O with the seller's or buyer's VAT number, in both editions, explained in EN/DE/FR/NL in the paid catalogue;
+  `steuerfrei.test.mjs` and its page updated. Not done: CGI art. 267 II-2° is summarised, not quoted (no outside host
+  from the session); the creator's France profile asks for a seller VAT number, so it cannot write the one O-only
+  invoice that passes; whether plateformes agréées accept VATEX-EU-79-C is unmeasured; Z with a reason (BR-Z-10)
+  still official-only; the expert-comptable review list does not yet rerun this bench; native French read.
+
+
 - Payment terms past year 9999 ported from the free edition (2026-12-01, port-terms; free PR #21116): a
   `payment.terms_days` so large the issue date plus it falls after 9999-12-31 (or past what a JS Date holds)
   now returns INV-054 telling the user to correct `terms_days`, instead of "Set due_date to NaN-NaN-NaN" or a
