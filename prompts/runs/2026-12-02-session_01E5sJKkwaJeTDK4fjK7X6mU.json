@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "PR #21361 could not merge: required adversarial-gate is red on every PR since 03:26 UTC (sparse checkout omits platform/security/locks/pyyaml.txt; fix in #21267 needs an admin merge). changed-ventures red only on check_site_fresh (Cloudflare deploy token rejected, code 10000, site 14 h stale). Owner notified of both."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -39,6 +41,10 @@
     {
       "file": "docs/reports/README.md",
       "issue": "promptctl validate rejected a new report for missing front matter; the process prompt's 'Write a report under reports/' does not mention the kind/date header."
+    },
+    {
+      "file": "platform/ci/run_workflow_locally.py",
+      "issue": "The --for-changes sweep rewrote ventures/shed-designer/gallery-data.mjs in the checkout, which then silently blocked a later `git merge origin/main`; a stop hook asked to commit the generated file."
     }
   ],
   "deviations": [
@@ -53,6 +59,12 @@
       "why": "No new blog post: this is an internal CI tool change with no customer-facing angle.",
       "did": "Wrote docs/reports/2026-12-02-edition-drift-test-cases.md for the next port run.",
       "result": "n/a"
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "why": "Did not merge past the red required adversarial-gate: it is a security gate and the failure is main-wide, not mine to override.",
+      "did": "Left the PR open with a comment naming the blocker (#21267) and notified the owner.",
+      "result": "PR waits on the owner's admin merge of #21267."
     }
   ],
   "writeups": [
