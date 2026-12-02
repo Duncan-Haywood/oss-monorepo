@@ -28,9 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "pyenv.py: called as `pyenv.py -- python -m pytest` and as `pyenv.py -m pytest` first; the right form is `pyenv.py pytest ... -- -m pytest ...`"
+    "pyenv.py: called as `pyenv.py -- python -m pytest` and as `pyenv.py -m pytest` first; the right form is `pyenv.py pytest ... -- -m pytest ...`",
+    "PR #21324 cannot merge: required adversarial-gate fails on every PR since #21211 (sparse checkout omits platform/security/locks/pyyaml.txt); the fix (#21267/#21288/#21293) needs the owner, ruleset has no bypass. changed-ventures also red on check_site_fresh (Cloudflare token invalid, code 9109, known in #21271)."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -55,7 +56,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Claimed #1942 with batch #1943-#1957 (all node-tar 7.5.22 in node:22-bookworm). Checked npm view: claude-code, codex, opencode-ai have no tar dependency; npm@12.2.3 depends on tar ^7.5.22.",
+  "notes": "Claimed #1942 with batch #1943-#1957 (all node-tar 7.5.22 in node:22-bookworm). Checked npm view: claude-code, codex, opencode-ai have no tar dependency; npm@12.2.3 depends on tar ^7.5.22. Left #21324 open and ready; all checks except those two main-wide failures are green. No new owner notification: earlier runs already notified (#21288 body).",
   "corrections": [],
   "redteam": null,
   "usage": {
