@@ -338,6 +338,7 @@ node platform/counter/usage-data.mjs show site-visits.json   # one file, from th
 node platform/counter/usage-data.mjs sync                    # copy into portfolio/usage/, then commit in a PR
 node platform/counter/usage-data.mjs top --tools --days 14   # tool pages ranked by page loads, branch merged with main
 node platform/counter/usage-data.mjs top --bots              # pages ranked by crawler beacons instead
+node platform/counter/bet-traffic.mjs --days 14              # views per paid bet: free front doors, marketing site, app
 ```
 
 `top` is the quick answer to "which pages do people load?": page keys are
