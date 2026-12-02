@@ -46,7 +46,14 @@
       "issue": "Its 'not changed' list rated Playwright's GitCommitInfo probe at 3 s from the log's timeout message; the message is printed after the command finishes, and the real cost was 25-28 s per PR run. Annotated in place."
     }
   ],
-  "deviations": [],
+  "deviations": [
+    {
+      "file": "ventures/jobshop-quote/apps/jobshop-site/catalogue-export/",
+      "why": "main's jobshop-site catalogue export was stale (PR #21208 and PR #21234 merged in parallel, each missing the other's cross-link), failing jobshop-site CI that this PR triggers; regenerated with `pnpm export:catalogue` (2 lines) to fix forward rather than wait",
+      "did": "committed the regenerated export in this perf PR",
+      "result": "catalogue-export test passes locally"
+    }
+  ],
   "writeups": [
     "docs/history/playwright-git-diff-perf-2026-12-02.md",
     "docs/posts/2026-10-20-we-almost-rewrote-it-in-rust.md (new 2026-12-02 section)"
