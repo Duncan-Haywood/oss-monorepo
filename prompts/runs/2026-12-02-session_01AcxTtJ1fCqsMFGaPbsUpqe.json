@@ -1,0 +1,127 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01AcxTtJ1fCqsMFGaPbsUpqe",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-02T08:07:17Z",
+  "ended": "2026-12-02T08:13:16Z",
+  "wall_minutes": 6.13,
+  "tokens_in": 1889365,
+  "tokens_out": 7582,
+  "cost_usd": 0.9306,
+  "tool_calls": 28,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21315",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "first combined `pnpm lint && ...` ran in apps/jobshop-site, where no lint script exists (it lives at the ventures/jobshop-quote workspace root)"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets 'Finish first' lists bet PRs quiet 2+ h, but stalled_prs.py does not list several of them (e.g. #21207, #21256, #21194: mergeable_state 'blocked' by red checks), so I had to read check runs by hand to find the cause"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "no new post: this run re-lands an existing front-door page (PR #21207); the page is itself the customer-facing writing",
+      "did": "re-land only",
+      "result": "page verified and shipped without duplicate writing"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Security queue: 21 alerts, all claimed (exit 3). Ideas inbox empty. Routed ventures/1. --bets: no free items; took 'Finish first' re-land of PR #21207 (jobshop-site Fulcrum alternative, bet #2, least-worked front door). Fixed stale catalogue export; spot-checked 3 Fulcrum FAQ quotes against the live page.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "af5a32b7-0ede-53c5-bdca-a7685c0a9c8d",
+    "transcripts": 1,
+    "first": "2026-12-02T08:07:17Z",
+    "last": "2026-12-02T08:13:26Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 28,
+        "input": 53,
+        "output": 7582,
+        "thinking": 660,
+        "cache_read": 1837920,
+        "cache_write_5m": 0,
+        "cache_write_1h": 51392,
+        "api_equivalent_usd": 0.9306,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 28,
+      "input": 53,
+      "output": 7582,
+      "thinking": 660,
+      "cache_read": 1837920,
+      "cache_write_5m": 0,
+      "cache_write_1h": 51392,
+      "api_equivalent_usd": 0.9306,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.973,
+    "tool_calls": 28,
+    "tools": {
+      "Bash": 28
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 6.13,
+      "active_minutes": 6.13,
+      "model_minutes": 1.83,
+      "tool_minutes": 4.3,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 1.0,
+      "basis": "re-land: merge main, re-export, verify, spot-check sources",
+      "rate_usd_per_hour": 100.0,
+      "usd": 100.0
+    },
+    "leverage": 107.5,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
