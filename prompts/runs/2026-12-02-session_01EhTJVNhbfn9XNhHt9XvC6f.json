@@ -28,11 +28,11 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 0,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     {
       "what": "PreToolUse hook blocked `pkill -f` and `npx biome`; switched to bracketed pkill pattern and `pnpm exec biome` after installing deps",
@@ -44,6 +44,10 @@
     {
       "file": "docs/history/bet-e2e-d1-migrations-perf-2026-11-30.md",
       "issue": "Its 'not changed' list rated Playwright's GitCommitInfo probe at 3 s from the log's timeout message; the message is printed after the command finishes, and the real cost was 25-28 s per PR run. Annotated in place."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "adversarial-gate verdict job's sparse checkout (PR #21211) omits platform/security/locks, so every PR fails 'No such file' on the PyYAML install; main frozen since 03:26 UTC. Fix is PR #21267 (owner-tier priv-* file). This run's PR #21314 is green on every other check and waits on it; owner notified."
     }
   ],
   "deviations": [
@@ -59,7 +63,7 @@
     "docs/posts/2026-10-20-we-almost-rewrote-it-in-rust.md (new 2026-12-02 section)"
   ],
   "goal": null,
-  "notes": "Metric: time from `pnpm test:e2e` step start to Playwright's 'Running N tests' in payapps (browser e2e). Before (CI job logs): PR 37.1 s (job 143293725675) vs main push 12.4/12.5 s; step 82-95 s on PRs vs 59-60 s on main. Cause: Playwright 1.63 gitCommitInfoPlugin runs `git cat-file -e <PR base>^{commit}` on a depth-1 blob:none checkout, which lazily fetches the base commit + history (28.4 s reproduced on a fresh blobless clone). Fix: captureGitInfo: { diff: false } in three bets' configs. Local measurement of Playwright set-up on a fresh blobless depth-1 sparse clone with a fake pull_request event: before 31.4 s and 39.3 s, after 1.22 s and 1.19 s. payapps e2e 10/10 passing locally (52.9 s). Expected CI saving ~25 s per payapps PR e2e job. Security queue: none to take (21 claimed). Ideas inbox empty.",
+  "notes": "Metric: time from `pnpm test:e2e` step start to Playwright's 'Running N tests' in payapps (browser e2e). Before (CI job logs): PR 37.1 s (job 143293725675) vs main push 12.4/12.5 s; step 82-95 s on PRs vs 59-60 s on main. Cause: Playwright 1.63 gitCommitInfoPlugin runs `git cat-file -e <PR base>^{commit}` on a depth-1 blob:none checkout, which lazily fetches the base commit + history (28.4 s reproduced on a fresh blobless clone). Fix: captureGitInfo: { diff: false } in three bets' configs. Local measurement of Playwright set-up on a fresh blobless depth-1 sparse clone with a fake pull_request event: before 31.4 s and 39.3 s, after 1.22 s and 1.19 s. payapps e2e 10/10 passing locally (52.9 s). Expected CI saving ~25 s per payapps PR e2e job. Security queue: none to take (21 claimed). Ideas inbox empty. Not merged: required adversarial-gate red for infra reasons on every PR (see doc_friction); rerun its failed job after PR #21267 lands, then `land_pr.py merge`.",
   "corrections": [],
   "redteam": null,
   "usage": {
