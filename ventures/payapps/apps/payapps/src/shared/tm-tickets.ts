@@ -227,6 +227,25 @@ export function tmTicketProblem(t: TmTicketFacts, latest: string): string | null
 const norm = (s: string | null) => (s ?? "").trim().toLowerCase();
 
 /**
+ * Rates by name live in plain records keyed by whatever a user typed, so every read and write goes
+ * through these: an ordinary `{}` answers "constructor" or "toString" from Object.prototype, and
+ * assigning "__proto__" is silently dropped.
+ */
+const rateRecord = (): Record<string, number> => Object.create(null);
+const ownRate = (rates: Record<string, number>, key: string) =>
+  Object.hasOwn(rates, key) ? rates[key] : undefined;
+const setRate = (rates: Record<string, number>, key: string, cents: number) => {
+  if (key && !Object.hasOwn(rates, key)) {
+    Object.defineProperty(rates, key, {
+      value: cents,
+      enumerable: true,
+      writable: true,
+      configurable: true,
+    });
+  }
+};
+
+/**
  * The facts the GC's signature covers: the date, the work and every quantity (not rates or
  * markups). Two tickets with the same key read the same to the person who signed.
  */
@@ -248,21 +267,16 @@ export function signedFactsKey(
  * trade, material and equipment (matched without case or spaces at the ends). `tickets` newest first.
  */
 export function ratesFromTickets(tickets: readonly (TmLines & { workDate: string })[]) {
-  const labor: Record<string, number> = {};
-  const material: Record<string, number> = {};
-  const equipment: Record<string, number> = {};
+  const labor = rateRecord();
+  const material = rateRecord();
+  const equipment = rateRecord();
   for (const t of tickets) {
-    for (const l of t.labor) {
-      const k = norm(l.trade);
-      if (l.rateCents !== null && k && !(k in labor)) labor[k] = l.rateCents;
-    }
+    for (const l of t.labor) if (l.rateCents !== null) setRate(labor, norm(l.trade), l.rateCents);
     for (const l of t.material) {
-      const k = norm(l.description);
-      if (l.unitCostCents !== null && k && !(k in material)) material[k] = l.unitCostCents;
+      if (l.unitCostCents !== null) setRate(material, norm(l.description), l.unitCostCents);
     }
     for (const l of t.equipment) {
-      const k = norm(l.description);
-      if (l.rateCents !== null && k && !(k in equipment)) equipment[k] = l.rateCents;
+      if (l.rateCents !== null) setRate(equipment, norm(l.description), l.rateCents);
     }
   }
   return { labor, material, equipment };
@@ -271,7 +285,8 @@ export function ratesFromTickets(tickets: readonly (TmLines & { workDate: string
 export type TmRates = ReturnType<typeof ratesFromTickets>;
 
 /** The rate on file for a line's name, or null. */
-export const rateFor = (rates: Record<string, number>, name: string) => rates[norm(name)] ?? null;
+export const rateFor = (rates: Record<string, number>, name: string) =>
+  ownRate(rates, norm(name)) ?? null;
 
 /** Where a ticket stands, from what it holds (nothing about it is stored as a status). */
 export type TmTicketStage = "unsigned" | "signed" | "on-change-order" | "approved" | "rejected";
@@ -536,11 +551,8 @@ export function rateSheetProblem(s: TmRateSheet): string | null {
 /** The sheet's rates by name (case and edge spaces ignored), in the shape tickets use. */
 export function ratesFromSheet(s: Pick<TmRateSheet, "labor" | "material" | "equipment">): TmRates {
   const map = (list: TmRateLine[]) => {
-    const out: Record<string, number> = {};
-    for (const l of list) {
-      const k = norm(l.name);
-      if (k && !(k in out)) out[k] = l.rateCents;
-    }
+    const out = rateRecord();
+    for (const l of list) setRate(out, norm(l.name), l.rateCents);
     return out;
   };
   return { labor: map(s.labor), material: map(s.material), equipment: map(s.equipment) };
@@ -551,9 +563,9 @@ export function jobRates(sheet: TmRateSheet | null, fromTickets: TmRates): TmRat
   if (!sheet) return fromTickets;
   const s = ratesFromSheet(sheet);
   return {
-    labor: { ...fromTickets.labor, ...s.labor },
-    material: { ...fromTickets.material, ...s.material },
-    equipment: { ...fromTickets.equipment, ...s.equipment },
+    labor: Object.assign(rateRecord(), fromTickets.labor, s.labor),
+    material: Object.assign(rateRecord(), fromTickets.material, s.material),
+    equipment: Object.assign(rateRecord(), fromTickets.equipment, s.equipment),
   };
 }
 
@@ -652,12 +664,24 @@ export function rateSheetDifferences(
     });
   };
   for (const l of t.labor)
-    check("Labor", l.trade, l.rateCents, s.labor[norm(l.trade)], "a man-hour");
+    check("Labor", l.trade, l.rateCents, ownRate(s.labor, norm(l.trade)), "a man-hour");
   for (const l of t.material) {
-    check("Material", l.description, l.unitCostCents, s.material[norm(l.description)], "a unit");
+    check(
+      "Material",
+      l.description,
+      l.unitCostCents,
+      ownRate(s.material, norm(l.description)),
+      "a unit",
+    );
   }
   for (const l of t.equipment) {
-    check("Equipment", l.description, l.rateCents, s.equipment[norm(l.description)], "an hour");
+    check(
+      "Equipment",
+      l.description,
+      l.rateCents,
+      ownRate(s.equipment, norm(l.description)),
+      "an hour",
+    );
   }
   for (const [label, have, want] of [
     ["Labor markup", t.laborMarkupBps, sheet.laborMarkupBps],

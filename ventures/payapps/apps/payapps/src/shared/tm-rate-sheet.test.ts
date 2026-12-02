@@ -148,6 +148,29 @@ describe("rateSheetDifferences", () => {
     ]);
     expect(rateSheetDifferences(t, null)).toEqual([]);
   });
+
+  it("treats a name that is also a built-in object key as just a name", () => {
+    const odd = {
+      ...t,
+      labor: [{ trade: "Constructor", workers: 1, hoursEach: 1, rateCents: 9000 }],
+    };
+    const s = sheet({ labor: [{ name: "constructor", rateCents: 9500, unit: null }] });
+    expect(rateSheetDifferences(odd, s).map((d) => d.text)).toEqual([
+      "Labor: Constructor $90.00 a man-hour; the rate sheet says $95.00.",
+      "Labor markup: 10%; the rate sheet says 15%.",
+    ]);
+    // Not on the sheet: no difference, rather than a comparison with Object.prototype.toString.
+    const other = {
+      ...t,
+      labor: [{ trade: "toString", workers: 1, hoursEach: 1, rateCents: 9000 }],
+    };
+    expect(rateSheetDifferences(other, sheet()).map((d) => d.text)).toEqual([
+      "Labor markup: 10%; the rate sheet says 15%.",
+    ]);
+    expect(jobRates(s, { labor: {}, material: {}, equipment: {} }).labor).toEqual({
+      constructor: 9500,
+    });
+  });
 });
 
 describe("ticketsToBill", () => {
