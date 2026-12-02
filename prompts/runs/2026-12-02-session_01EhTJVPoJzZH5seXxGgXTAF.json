@@ -28,13 +28,19 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "adversarial-gate red on PR #21341: main's gate (pull_request_target) sparse-checks out without platform/security/locks since PR #21211, so every PR fails; nothing has merged to main since 2026-12-02 03:26 UTC. Fix PRs #21267/#21288/#21293 are blocked by the same gate; needs an owner merge (admin) of #21267."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/stalled_prs.py",
       "issue": "PR #21275 (a red production deploy fix) was listed only in the long 'Finish first' list; its sole red check was adversarial-gate failing on a missing file that exists on main (stale branch), which a 'stale branch: merge main in' hint would have surfaced in one line."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "A pull_request_target required check that runs main's copy cannot be fixed by any PR when main's copy itself is broken; there is no documented recovery path short of the owner, and three runs opened duplicate fix PRs."
     }
   ],
   "deviations": [
@@ -51,7 +57,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Security queue: none to take (82 claimed). Ideas inbox empty. Routed ventures/1. Re-landed #21275 (seller-books deploy red since 03:21 UTC; transient empty Cloudflare lookups in Resolve URL).",
+  "notes": "Security queue: none to take (82 claimed). Ideas inbox empty. Routed ventures/1. Re-landed #21275 (seller-books deploy red since 03:21 UTC; transient empty Cloudflare lookups in Resolve URL). Not merged: required adversarial-gate is broken on main for every PR (see errors). Owner notified.",
   "corrections": [],
   "redteam": null,
   "usage": {
