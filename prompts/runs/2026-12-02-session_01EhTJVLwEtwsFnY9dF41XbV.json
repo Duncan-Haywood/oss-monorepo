@@ -28,15 +28,20 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "land_pr.py open returned HTTP 422 because the branch was not pushed yet; it worked after a push"
+    "land_pr.py open returned HTTP 422 because the branch was not pushed yet; it worked after a push",
+    "adversarial-gate red on PR #21318: main's verdict job (since PR #21211) sparse-checks out .github and platform/ci but installs platform/security/locks/pyyaml.txt, so every PR fails; the fix PRs (#21267, #21288, #21293) are blocked by the same check. Main has had no merges since 03:26 UTC"
   ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/land_pr.py",
       "issue": "`open` does not push the branch first and fails with a bare 'Validation Failed (HTTP 422)' when the head branch is missing on origin; it could push or name the cause"
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "A required gate that runs main's copy cannot be fixed through a PR when main's copy is broken. Nothing in the docs says how to get out of that without an admin merge, so four sessions opened duplicate fix PRs"
     }
   ],
   "deviations": [
@@ -55,7 +60,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Alert #1869 was a stale claim: PR #21172 and #21173 fixed GHSA-37g9-w4hg-h9qr in sibling lockfiles but missed ventures/local-site-studio, where convex pins ws 8.21.0 exactly. Added a ws ^8.23.0 npm override, and the lock now resolves 8.23.1. A scan of all tracked package-lock.json files finds no other ws 8.x below 8.23.",
+  "notes": "Alert #1869 was a stale claim: PR #21172 and #21173 fixed GHSA-37g9-w4hg-h9qr in sibling lockfiles but missed ventures/local-site-studio, where convex pins ws 8.21.0 exactly. Added a ws ^8.23.0 npm override, and the lock now resolves 8.23.1. A scan of all tracked package-lock.json files finds no other ws 8.x below 8.23. PR #21318 is green except adversarial-gate (infrastructure; see errors). Left open for a later run to merge once PR #21267 lands; the owner was notified.",
   "corrections": [],
   "redteam": null,
   "usage": {
