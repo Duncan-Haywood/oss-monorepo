@@ -138,6 +138,10 @@ class Verdicts(unittest.TestCase):
             # A reason that quotes the flagged literal raises the alert again on
             # this file (an insecure-websocket URL: code-scanning #1804).
             self.assertNotIn("ws:/" + "/", str(e.get("reason", "")), e)
+        # Nor may the scanner's own config quote it: a comment in tools.yaml
+        # explaining which rules match text files did, and became #1958.
+        for name in ("tools.yaml", "baseline.yaml"):
+            self.assertNotIn("ws:/" + "/", (HERE / name).read_text(encoding="utf-8"), name)
 
 
 class BaselineDuplicateKeys(unittest.TestCase):
