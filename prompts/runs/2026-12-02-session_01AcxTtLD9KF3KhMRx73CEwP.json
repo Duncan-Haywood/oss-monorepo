@@ -28,13 +28,19 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "PR #21280 cannot merge: required adversarial-gate fails on every PR since #21211 (verdict job's sparse checkout omits platform/security/locks/pyyaml.txt). Fix is PR #21267, which the same broken gate blocks; owner notified to admin-merge it."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "--bets 'Finish first' listed three quiet bet PRs as landable; all three were red only on adversarial-gate failing to find platform/security/locks/pyyaml.txt (present on main), which --bets and stalled_prs.py did not name as an infra cause, so each had to be diagnosed from the job log."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "#21211 sparse-checked-out the verdict job (.github, platform/ci) but the job installs platform/security/locks/pyyaml.txt; since the gate runs main's copy via pull_request_target, the fix (PR #21267) cannot pass it either, and agent-hardening.md documents no break-glass path for a broken gate."
     }
   ],
   "deviations": [
@@ -47,7 +53,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Security queue empty (21 claimed). Ideas inbox empty. Routed ventures/1. Took the --bets 'Finish first' item: re-landed PR #21160 (jobshop-quote shop-load backfilling) by merging main into its head; 52 shop-load unit tests pass, tsc clean. PR #21254 and #21112 have the same infra red and remain for other runs.",
+  "notes": "Security queue empty (21 claimed). Ideas inbox empty. Routed ventures/1. Took the --bets 'Finish first' item: re-landed PR #21160 (jobshop-quote shop-load backfilling) by merging main into its head; 52 shop-load unit tests pass, tsc clean. PR #21254 and #21112 have the same infra red and remain for other runs. Merge blocked fleet-wide by the gate; PR left ready for the next run to merge once PR #21267 lands.",
   "corrections": [],
   "redteam": null,
   "usage": {
