@@ -21,7 +21,7 @@ test("parseNumber and parseDate read common bank formats", () => {
 });
 
 test("the Schedule C line numbers are the ones printed on the form", () => {
-  const want = { receipts: "1", other_income: "6", advertising: "8", car_truck: "9", fees: "10", contract_labor: "11", insurance: "15", interest: "16b", legal_professional: "17", office: "18", rent_equipment: "20a", rent_property: "20b", repairs: "21", supplies: "22", taxes_licenses: "23", travel: "24a", meals: "24b", utilities: "25", wages: "26", other: "27a" };
+  const want = { receipts: "1", other_income: "6", advertising: "8", car_truck: "9", fees: "10", contract_labor: "11", insurance: "15", interest: "16b", legal_professional: "17", office: "18", rent_equipment: "20a", rent_property: "20b", repairs: "21", supplies: "22", taxes_licenses: "23", travel: "24a", meals: "24b", utilities: "25", wages: "26", other: "27b" };
   for (const [k, line] of Object.entries(want)) assert.equal(CATEGORIES[k].line, line, k);
   for (const k of ["equipment", "estimated_tax", "schedule_1", "loan", "transfer", "owner"]) assert.equal(CATEGORIES[k].line, null, k);
 });
@@ -156,4 +156,18 @@ test("the sample data reads, categorises and reconciles", () => {
   assert.ok(a.findings.some((f) => /payment platforms/.test(f.title)));
   assert.ok(a.findings.some((f) => /differ from your reported/.test(f.title)));
   assert.match(summaryText(a), /Not tax advice/);
+});
+
+test("other expenses go on line 27b from the 2025 form on and 27a for 2024 and earlier", () => {
+  const lineOf = (a) => a.categoryTotals.find((c) => c.key === "other").line;
+  const csvLine = (a) => reportCsv(a).split("\n").find((l) => /ADOBE/.test(l));
+  const old = run(H + "01/02/2024,ADOBE CREATIVE CLOUD,-60\n01/03/2024,ZELLE FROM X INVOICE,500", { year: 2024 });
+  const now = run(H + "01/02/2026,ADOBE CREATIVE CLOUD,-60\n01/03/2026,ZELLE FROM X INVOICE,500");
+  assert.equal(lineOf(old), "27a");
+  assert.equal(lineOf(now), "27b");
+  assert.match(csvLine(old), /,27a,/);
+  assert.match(csvLine(now), /,27b,/);
+  assert.match(summaryText(now), /Line 27b/);
+  // A rule written with the old line name still means other expenses.
+  assert.equal(parseRules("adobe => line 27a").rules[0].key, "other");
 });
