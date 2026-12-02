@@ -1,5 +1,10 @@
 # payapps browser e2e: two setup costs removed (2026-12-02)
 
+**Result:** `pnpm test:e2e` on CI went from 90/96/94 s to **48 s**, and the time to the first
+test went from 49/47/50 s to **8.9 s**. Most of that is Playwright's git probe, which held each run
+for about 35 s. Its log line said "timeout of 3000ms", but the timeout does not stop git's lazy
+fetch. The same 10 specs pass.
+
 Perf track. Target: the `payapps (browser e2e)` job in `payapps-ci.yml` (bet #1). In the
 `ci_profile.py --runs 600` reading of 2026-12-02 (22:01 to 22:54 UTC), payapps CI was the third
 largest pool consumer an agent may change (46 jobs, 48.4 job-minutes). Its heaviest step was
@@ -43,7 +48,11 @@ and `.github/`, base five commits behind `main`):
 | `git fetch origin <base> --depth=1 ...` | 0.63 s |
 | `git diff --stat <base> HEAD` | 1.2 s |
 
-So every PR run waits at least 3 s, plus about 2 s for the fetch and the diff, before Vite starts.
+Each run looked like it waited about 3 s. It waited much longer: in all three logs the
+`GitCommitInfo` line appears 33 to 36 s after `Run pnpm test:e2e`, and the first test starts
+10 to 13 s after that (the web server). In a partial clone, `git cat-file -e` hands the missing
+object to a child `git fetch`. Killing the parent at 3 s does not end that child, so the call returns
+only when the fetch is done. That matches the 25.8 s measured above.
 That buys git metadata and a diff in an HTML report that is uploaded only when the job fails.
 
 ## The change
@@ -61,19 +70,28 @@ the same config.
 
 - Local, `CI=1 pnpm test:e2e` with the new config: 10 of 10 passed, 79.4 s wall.
 - Local, headless shell only (above): passes.
-- After numbers: this PR's own `payapps (browser e2e)` job. Read them from its log:
-  `Downloading Chrome for Testing` should be gone, as should the `GitCommitInfo` line.
+- CI, this PR's `payapps (browser e2e)` job 143864312105 (read from its log, as for the before
+  numbers): only `Chrome Headless Shell` is downloaded, there is no `GitCommitInfo` line, and 10
+  of 10 pass.
 
-Expected saving: about 3.4 s of download and about 5 s of git per PR e2e job, roughly 8 s of a
-job whose median is about 2.5 min. A small win, on a job that runs on most payapps PRs.
+| | before (590005 / 342616 / 550698) | after (143864312105) |
+|---|---:|---:|
+| `Run pnpm test:e2e` to `Running 10 tests` | 49 / 47 / 50 s | **8.9 s** |
+| `pnpm test:e2e` step | 90 / 96 / 94 s | **48 s** |
+| Playwright's own total | 1.5m / 1.6m / 1.5m | 46.7 s |
+| browser download | full Chrome + headless shell | headless shell only (2.7 s) |
+| whole job | 134 / 151 / 137 s | 120 s |
+
+The whole job fell less than the test step because apt took 29 s in the after run, against
+about 12 s before. That is mirror variance: the same packages and the same `--with-deps`. So about
+40 s of wall time goes from every payapps PR e2e job.
 
 ## Not changed, ranked for the next run
 
-1. **About 33 to 36 s between `Run pnpm test:e2e` and the git probe** in all three logs, before
-   any plugin runs. In 1.63 that window is the in-process test load (`createLoadTask`, which
-   transforms the specs and their imports). The web server, migrations included (warm D1, about
-   2 s), comes after it. Locally the whole suite is 79 s, so this is CI-specific or cold-cache.
-   Profile it with `DEBUG=pw:*` or phase timestamps on a runner before changing anything.
+1. **Other Playwright jobs on blob-less checkouts.** Any workflow that runs `playwright test` on a
+   PR with `filter: blob:none` pays the same ~35 s. Grep for `playwright test` in jobs whose
+   checkout uses `filter: blob:none`, and set `captureGitInfo` off in their configs (jobshop-quote
+   and seller-books e2e, if and when they run in CI).
 2. **apt in `--with-deps`, about 12 s.** All shared libraries are already on the runner image (only
    fonts are newly installed; the rest are upgrades). Dropping it needs proof that the
    phone-width specs give the same result without those fonts.
