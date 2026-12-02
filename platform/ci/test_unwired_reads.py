@@ -97,6 +97,13 @@ class Selector(unittest.TestCase):
         self.assertFalse(ur.is_code("ventures/x/calc.mjs"))  # read by items, so in the map
         self.assertTrue(ur.is_code("portfolio/work/workctl.py"))
 
+    def test_staleness_names_the_added_and_the_edited(self):
+        (Path(self.root) / "platform/ci/check_posts.py").write_text("x = 2\n")
+        missing, changed = ur.staleness(["check_reports.py", "check_posts.py", "check_new.py"],
+                                        data=self.data, root=self.root)
+        self.assertEqual(missing, ["check_new.py"])
+        self.assertEqual(changed, ["check_posts.py"])
+
     def test_no_map_runs_everything(self):
         self.assertIsNone(ur.selector(["docs/reports/a.md"], data={}, root=self.root))
 

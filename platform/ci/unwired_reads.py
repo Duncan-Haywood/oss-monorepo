@@ -35,6 +35,9 @@ narrow; `main` pushes that change code still run everything.
 
     python3 platform/ci/unwired_reads.py trace     # regenerate (needs strace; ~10 min)
     python3 platform/ci/unwired_reads.py show docs/reports/x.md prompts/runs/y.yaml
+    python3 platform/ci/unwired_reads.py stale     # items the map no longer covers
+
+Re-trace when `stale` lists many: each listed item runs on every pull request.
 """
 import argparse
 import datetime
@@ -123,6 +126,33 @@ def selector(changed, data=None, root=ROOT):
         reads = set(entry.get("reads") or ["*"])
         return any(touches(reads, p) for p in changed)
     return needed
+
+
+def pool_names():
+    """The result name of every item the unwired pool runs, in no set order."""
+    import main_health
+    import unwired_checks
+    work = [(unwired_checks.run_node_suite, p) for p in unwired_checks.unwired_node_suites()]
+    work += [(unwired_checks.run_suite, p) for p in unwired_checks.unwired_tests()]
+    work += [(unwired_checks.run_suite, p) for p in unwired_checks.unwired_portfolio_tests()]
+    work += [(main_health.run, p) for p in unwired_checks.unwired()]
+    work += [(main_health.run, p[0] if isinstance(p, tuple) else p) for p in unwired_checks.unwired_extra()]
+    return sorted({unwired_checks.item_name(runner, p) for runner, p in work})
+
+
+def staleness(names, data=None, root=ROOT):
+    """(missing, changed): the names among `names` the map has no entry for, and
+    those whose source file no longer matches its traced sha256. Both always
+    run, so a map that has drifted skips little: on 2026-12-02, six days after
+    the last trace, 97 of 344 items were one or the other and a change with no
+    code in it still ran a median 92% of the work
+    (docs/history/ci-perf-2026-12-02-unwired-reads-retrace.md)."""
+    data = load() if data is None else data
+    items = (data or {}).get("items") or {}
+    missing = sorted(n for n in names if n not in items)
+    changed = sorted(n for n in names if n in items
+                     and sha(Path(root) / items[n].get("path", "")) != items[n].get("sha256"))
+    return missing, changed
 
 
 # ---- regenerating the map -------------------------------------------------
@@ -228,6 +258,7 @@ def main(argv=None):
     t.add_argument("--jobs", type=int, default=4)
     s = sub.add_parser("show", help="which items a change of these paths would run")
     s.add_argument("paths", nargs="+")
+    sub.add_parser("stale", help="items missing from the map or changed since the trace")
     args = ap.parse_args(argv)
     if args.cmd == "trace":
         data = trace(jobs=args.jobs)
@@ -235,13 +266,27 @@ def main(argv=None):
         print(f"{len(data['items'])} items traced at {data['commit']}, {always} read everything; "
               f"{len(data['red'])} red during the trace: {' '.join(data['red']) or 'none'}")
         return 0
+    if args.cmd == "stale":
+        names = pool_names()
+        missing, changed = staleness(names)
+        data = load() or {}
+        print(f"{len(missing) + len(changed)} of {len(names)} items run on every pull request "
+              f"because the map (traced {data.get('taken')}) does not cover them: "
+              f"{len(missing)} added since, {len(changed)} edited since")
+        for label, group in (("added", missing), ("edited", changed)):
+            for n in group:
+                print(f"  {label}: {n}")
+        return 0
     needed = selector(args.paths)
     data = load() or {"items": {}}
     if needed is None:
         print("everything runs (a code path changed, or no map)")
         return 0
-    run = [n for n in data["items"] if needed(n)]
-    print(f"{len(run)} of {len(data['items'])} mapped items run:")
+    # Every item the pool runs, not just the mapped ones: an unmapped item always
+    # runs, and counting only the map hid 49 of them on 2026-12-02.
+    names = pool_names()
+    run = [n for n in names if needed(n)]
+    print(f"{len(run)} of {len(names)} items run ({len(data['items'])} in the map):")
     for n in run:
         print(f"  {n}")
     return 0
