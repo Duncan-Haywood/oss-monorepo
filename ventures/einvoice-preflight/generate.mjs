@@ -128,6 +128,8 @@ function unitCode(raw) {
   if (!t) return "C62";
   // A word first ("m" is a metre, "t" a tonne), then any code BR-CL-23 accepts.
   if (Object.hasOwn(UNIT_ALIASES, t.toLowerCase())) return UNIT_ALIASES[t.toLowerCase()];
+  // "Pal" is a pallet to whoever typed it and pascal (PAL) to the code list: ask, do not guess.
+  if (Object.hasOwn(AMBIGUOUS_UNITS, t.toLowerCase())) return "";
   return UNIT_CODES.has(t.toUpperCase()) ? t.toUpperCase() : "";
 }
 

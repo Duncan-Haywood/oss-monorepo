@@ -522,3 +522,36 @@ EN 16931 and XRechnung rules
 Not done: the checker's own rules still say nothing about `Z` with a reason
 or `O` beside other categories. The official rules, which run beside them,
 catch both.
+
+## Update, 2026-12-02: units of measure for goods and packages (BR-CL-23)
+
+Every invoice line carries its quantity's unit as a code (BT-130), and
+`BR-CL-23` accepts only the codes of UN/ECE Recommendations 20 and 21,
+exactly as written. Trades already had a page for hours, square metres and
+lump sums. Wholesalers and shops count in pieces, cartons, pairs, rolls,
+litres and pallets, so we took a cleaning-supplies wholesaler's invoice with
+one line in each, changed one line's unit fourteen ways and ran every file
+through the official EN 16931 and XRechnung rules
+([page, in German](https://duncan-haywood.github.io/oss-monorepo/einvoice-preflight/e-rechnung-mengeneinheit.html);
+`mengeneinheit-bench.mjs`):
+
+- **Seven were rejected.** `Stk` as on paper, `PCE`, `CT` for a carton, `PA`
+  for a pair, `RO` for a roll, `ltr` in lower case and an empty unit all
+  failed `BR-CL-23`. Packages take the Recommendation 21 code with an X in
+  front: `XCT` carton, `XRO` roll, `XPX` pallet.
+- **Three passed while meaning something else.** `PAL` is the code for
+  pascal, `KTN` for kilotonne and `STK` for "stick, cigarette". A pallet
+  written as `PAL` passed every official rule, and the buyer's system reads
+  it as one pascal. The checker said nothing either until this measurement.
+  It now warns on `PAL`, `KTN`, `FL` and `STK` (`INV-080`). It is a warning,
+  not an error, because a tobacco wholesaler may really mean `STK`.
+- **The creator had the same blind spot.** It refused "Karton", "Paar",
+  "Rolle", "Liter" and "Palette" as unknown units, and it wrote "Pal", "Ktn"
+  and "Fl" as `PAL`, `KTN` and `FL` without asking. It now knows the German
+  words for goods and packages, and for those three it asks which code is
+  meant.
+
+`C62` ("one") and `H87` ("piece") both passed for a piece, and so did `EA`.
+The code names come from the two UN/ECE lists as the MIT npm package
+`un-ece-recommendation` 0.1.1 ships them. Not done: no real ERP export's
+unit table has been compared yet.
