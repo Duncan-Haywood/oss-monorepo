@@ -167,3 +167,16 @@ test("explainer FAQ names all four disclosed ambiguities or splits", async () =>
   for (const st of ["Nevada", "Michigan", "Connecticut", "Delaware"]) assert.ok(getRule(st).note, `${st} has a note`);
   assert.doesNotMatch(html, /"text":"Two, named explicitly/);
 });
+
+// Quality audit 2026-11-12, defect 4: changing Nevada's section number left every test green.
+// Each all-party state's operative section, as codified (state code text, checked 2026-12-02).
+test("all-party statute citations pin the operative section", () => {
+  const want = {
+    California: /§§ 631, 632/, Connecticut: /52-570d/, Delaware: /tit\. 11, § 1335/, Florida: /934\.03/,
+    Illinois: /720 ILCS 5\/14-2/, Maryland: /10-402/, Massachusetts: /ch\. 272, § 99/, Michigan: /750\.539c/,
+    Montana: /45-8-213/, Nevada: /200\.620/, "New Hampshire": /570-A:2/, Pennsylvania: /5704\(4\)/, Washington: /9\.73\.030/,
+  };
+  const allParty = listStates().map((s) => (typeof s === "string" ? s : s.name || s.state)).filter((n) => getRule(n).type === "all-party");
+  assert.deepEqual([...allParty].sort(), Object.keys(want).sort());
+  for (const [st, re] of Object.entries(want)) assert.match(getRule(st).statute, re, st);
+});
