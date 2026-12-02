@@ -219,7 +219,7 @@ export function renderHardwarePage({ baseUrl, footerHtml = '', chromeScript = ''
   const toRoot = '../';
   const url = `${baseUrl}${HARDWARE_PATH}`;
   const title = 'Hardware designs for businesses';
-  const description = 'Robot designs for tennis clubs, cleaners and grounds crews, to license or make ourselves, plus open house plans. CAD and simulation only: nothing built or sold yet.';
+  const description = 'Robot designs for tennis clubs, cleaners and grounds crews, to license or make ourselves, plus open house plans. CAD and simulation only: nothing built yet.';
   const generalInterest = `${toRoot}${FEEDBACK_PATH}?type=idea&tool=hardware`;
   return `<!doctype html>
 <html lang="en">
