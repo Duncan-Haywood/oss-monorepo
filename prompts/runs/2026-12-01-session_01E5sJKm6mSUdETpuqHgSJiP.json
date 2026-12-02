@@ -39,6 +39,10 @@
     {
       "file": "ventures/payapps/apps/payapps/ROADMAP.md",
       "issue": "Past entries say 'catalogue re-exported' without naming the command; it is `pnpm export:catalogue` in apps/payapps-site, found by reading package.json."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "On a hot app (payapps) the required gates' queue time exceeds the interval between main merges touching the same generated files and migration numbers; land_pr.py merge loops end in conflicts. Enabling auto_merge right after the last merge-from-main was the only thing that helped; worth saying up front."
     }
   ],
   "deviations": [],
@@ -46,7 +50,7 @@
     "docs/posts/2026-11-26-subcontractor-estimate-to-schedule-of-values.md (extended: change order budgets)"
   ],
   "goal": null,
-  "notes": "Bet #1 payapps: change-order-budget-move closes the revised-takeoff Not done. pnpm test: unit 2297 passed, worker 788 passed; payapps-site unit 58 passed; typecheck clean. Security queue: 12 alerts all claimed (exit 3). Ideas inbox empty. venture-preflight.mjs payapps: clean (EXIT 0).",
+  "notes": "Bet #1 payapps: change-order-budget-move closes the revised-takeoff Not done. pnpm test: unit 2297 passed, worker 788 passed; payapps-site unit 58 passed; typecheck clean. Security queue: 12 alerts all claimed (exit 3). Ideas inbox empty. venture-preflight.mjs payapps: clean (EXIT 0). Landing: main moved three times while required gates sat queued (runners starved ~40-60 min each round, plus the shared REST token's hourly budget ran out twice), so the migration was renumbered 0124 -> 0125 -> 0126 per ventures/CLAUDE.md and catalogue-export regenerated each time; auto-merge enabled on the last round. Also re-synced the vendored takeoff roof.mjs (takeoff-vendor-parity was red on main after a residential-takeoff change). Final local: unit 2362 passed, worker 798 passed.",
   "corrections": [],
   "redteam": null,
   "usage": {
