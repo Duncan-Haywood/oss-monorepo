@@ -184,14 +184,18 @@ def _has_pytest() -> bool:
     return importlib.util.find_spec("pytest") is not None
 
 
-def suite_for(path: Path, repo: Path = REPO) -> tuple[list[str], Path] | None:
-    """(argv, cwd) for the suite that guards `path`, or None if none does."""
+def suite_for(path: Path, repo: Path = REPO, index: dict | None = None) -> tuple[list[str], Path] | None:
+    """(argv, cwd) for the suite that guards `path`, or None if none does.
+
+    `index` is a dict one listing (list_targets) passes to every call, so each
+    venture's and each vitest app's files are read and searched once per listing
+    instead of once per file (`_cached`)."""
     rel = path.relative_to(repo).as_posix()
     if rel.startswith(EXCLUDED_PREFIXES) or path.name.startswith("test_") \
             or ".test." in path.name or "/tests/" in f"/{rel}":
         return None
     if path.suffix == ".ts":
-        return _ts_suite(path, repo)
+        return _ts_suite(path, repo, index)
     lang = lang_of(path)
     parts = rel.split("/")
     if lang == "js":
@@ -210,7 +214,7 @@ def suite_for(path: Path, repo: Path = REPO) -> tuple[list[str], Path] | None:
                     chain = " && ".join(shlex.join(c) for c in (
                         cmd, ["node", "platform/ci/usage_contract.mjs", "ventures"]))
                     return ["sh", "-c", chain], repo
-                guards = venture_guards(path, vdir, repo)
+                guards = venture_guards(path, vdir, repo, index)
                 if guards:
                     return ["node", "--test", *guards], repo
                 return cmd, repo
@@ -250,7 +254,23 @@ def suite_for(path: Path, repo: Path = REPO) -> tuple[list[str], Path] | None:
 VENTURE_SCAN = (".mjs", ".js", ".cjs", ".ts", ".html")
 
 
-def venture_guards(path: Path, vdir: Path, repo: Path = REPO) -> list[str]:
+def _cached(index: dict | None, key, build):
+    """build(), kept in `index` under `key` when the caller passed an index.
+
+    Without one every call reads the tree afresh, which a campaign needs: it
+    edits a file and asks again. With one (a listing that only reads), a venture's
+    files and an app's tests are read once: `targets --under ventures/payapps`
+    asked venture_guards 28 times and vitest_guards over a thousand, each reading
+    the whole tree again (2026-12-02,
+    docs/history/redteam-targets-guard-index-perf-2026-12-02.md)."""
+    if index is None:
+        return build()
+    if key not in index:
+        index[key] = build()
+    return index[key]
+
+
+def venture_guards(path: Path, vdir: Path, repo: Path = REPO, index: dict | None = None) -> list[str]:
     """The venture's *.test.mjs files that reach `path`, directly or through other files.
 
     The whole-venture glob made every file of a large plain-JS venture read as ">20s (too
@@ -261,16 +281,16 @@ def venture_guards(path: Path, vdir: Path, repo: Path = REPO) -> list[str]:
     imports, readFileSync, script tags), which over-includes rather than misses; an empty
     result, or one that is every suite anyway, falls back to the glob.
     """
-    files = [f for f in vdir.rglob("*") if f.suffix in VENTURE_SCAN and f.is_file()
-             and "node_modules" not in f.parts]
-    texts = {f: f.read_text(encoding="utf-8", errors="replace") for f in files}
-    tests = {f for f in files if f.name.endswith(".test.mjs")}
+    texts, tests, refs = _cached(index, ("venture", vdir), lambda: _venture_texts(vdir))
     reached, frontier, hit = {path}, [path], set()
     while frontier:
         name = frontier.pop().name
-        ref = re.compile(r"""["'`/]""" + re.escape(name) + r"""["'`?#]""")
-        for f, text in texts.items():
-            if f in reached or not ref.search(text):
+        if name not in refs:  # only a name with a delimiter in it is not a token
+            ref = re.compile(r"""["'`/]""" + re.escape(name) + r"""["'`?#]""")
+            refs[name] = [f for f, text in texts.items() if ref.search(text)] \
+                if REF_DELIMS.search(name) else []
+        for f in refs[name]:
+            if f in reached:
                 continue
             reached.add(f)
             if f in tests:
@@ -282,12 +302,37 @@ def venture_guards(path: Path, vdir: Path, repo: Path = REPO) -> list[str]:
     return sorted(t.relative_to(repo).as_posix() for t in hit)
 
 
+# venture_guards' reference is a name between one of `"'`/` and one of `"'`?#`. A
+# name with none of those characters in it is then exactly a REF_TOKEN: a maximal
+# run of other characters with an opening one before it and a closing one after.
+REF_DELIMS = re.compile(r"""["'`/?#]""")
+REF_TOKEN = re.compile(r"""(?<=["'`/])[^"'`/?#]+(?=["'`?#])""")
+
+
+def _venture_texts(vdir: Path) -> tuple[dict[Path, str], set[Path], dict[str, list[Path]]]:
+    """({file: text} for the venture's scanned files, its *.test.mjs files, and
+    {token: the files it appears in, in `texts` order}).
+
+    The token map replaces one regex search of every file per name looked up:
+    2.56 million searches, 114 s of a 141 s `targets` over the repository
+    (2026-12-02). venture_guards adds the few names with a delimiter in them,
+    found the old way."""
+    files = [f for f in vdir.rglob("*") if f.suffix in VENTURE_SCAN and f.is_file()
+             and "node_modules" not in f.parts]
+    texts = {f: f.read_text(encoding="utf-8", errors="replace") for f in files}
+    refs: dict[str, list[Path]] = {}
+    for f, text in texts.items():
+        for token in set(REF_TOKEN.findall(text)):
+            refs.setdefault(token, []).append(f)
+    return texts, {f for f in files if f.name.endswith(".test.mjs")}, refs
+
+
 NODE_TS_TEST = re.compile(
     r'node(?:\s+--[\w-]+(?:=[\w-]+)?)*\s+--test(?:\s+--[\w-]+(?:=[\w-]+)?)*'
     r'(?:\s+"?[\w./*{},-]+\.ts"?)+')
 
 
-def _ts_suite(path: Path, repo: Path) -> tuple[list[str], Path] | None:
+def _ts_suite(path: Path, repo: Path, index: dict | None = None) -> tuple[list[str], Path] | None:
     """The nearest package.json's `test` script, when it is a plain `node --test`
     over .ts files (Node 22.18+ strips types, so it needs no install).
 
@@ -311,7 +356,7 @@ def _ts_suite(path: Path, repo: Path) -> tuple[list[str], Path] | None:
             # shell: a package.json in the tree must not be able to run anything else.
             if isinstance(script, str) and NODE_TS_TEST.fullmatch(script.strip()):
                 return shlex.split(script), d
-            return _vitest_suite(path, d)
+            return _vitest_suite(path, d, index)
         d = d.parent
     return None
 
@@ -319,7 +364,7 @@ def _ts_suite(path: Path, repo: Path) -> tuple[list[str], Path] | None:
 VITEST_UNIT_CONFIG = "vitest.unit.config.ts"
 
 
-def _vitest_suite(path: Path, app: Path) -> tuple[list[str], Path] | None:
+def _vitest_suite(path: Path, app: Path, index: dict | None = None) -> tuple[list[str], Path] | None:
     """The unit suites that import `path` under the app's unit vitest config, once its
     dependencies are installed (`node_modules/.bin/vitest` exists).
 
@@ -332,7 +377,7 @@ def _vitest_suite(path: Path, app: Path) -> tuple[list[str], Path] | None:
     vitest = app / "node_modules" / ".bin" / "vitest"
     if not (vitest.is_file() and (app / VITEST_UNIT_CONFIG).is_file()):
         return None
-    guards = vitest_guards(path, app)
+    guards = vitest_guards(path, app, index)
     if not guards:
         return None
     return ([str(vitest), "run", "--config", VITEST_UNIT_CONFIG,
@@ -347,7 +392,7 @@ SPECIFIER = re.compile(r"""["']((?:\.{1,2}/|@)[^"'\s]+)["']""")
 TS_EXT = re.compile(r"\.(?:[cm]?[jt]sx?)$")
 
 
-def vitest_guards(path: Path, app: Path) -> list[Path]:
+def vitest_guards(path: Path, app: Path, index: dict | None = None) -> list[Path]:
     """Unit test files (the sibling first) that import `path`, by relative path or alias.
 
     Running only the sibling `<name>.test.ts` read caught mutants as escaped twice:
@@ -356,40 +401,55 @@ def vitest_guards(path: Path, app: Path) -> list[Path]:
     src/shared/plans.ts through `@shared/plans`: a campaign on plans.ts ran 4 of its
     tests and scored 0 of 8 (red team 2026-11-29, later). So every file in the unit
     config's usual include (src/**, test/unit/**) whose specifiers resolve to `path`
-    runs, whatever directory it sits in."""
+    runs, whatever directory it sits in.
+
+    `index` (a dict the caller keeps for one listing, `_cached`) holds each app's
+    tests and what they import, so a listing reads and resolves them once per app
+    rather than once per file: `uninstalled_apps` asked about 1,087 files and took
+    22 s (2026-12-02)."""
+    tests = _cached(index, ("vitest", app), lambda: _guard_index(app))
+    want = TS_EXT.sub("", path.resolve().as_posix())
+    sibling = path.with_name(path.stem + ".test.ts")
+    found = [t for t, keys in tests if t != sibling and want in keys]
+    return ([sibling] if sibling.is_file() else []) + found
+
+
+def _guard_index(app: Path) -> list[tuple[Path, frozenset[str]]]:
+    """[(unit test file, the paths its specifiers resolve to)] for `app`, in the
+    order vitest_guards lists them. Each resolved path is kept with and without
+    its TS extension, so `want in keys` is the old `stripped == want or got == want`."""
     aliases: dict[str, Path] = {}
     try:
         text = (app / "aliases.ts").read_text(encoding="utf-8", errors="replace")
         aliases = {name: (app / rel).resolve() for name, rel in ALIAS_DIR.findall(text)}
     except OSError:
         pass
-    want = TS_EXT.sub("", path.resolve().as_posix())
 
-    def resolves(test: Path, spec: str) -> bool:
+    def resolved(test: Path, spec: str) -> str | None:
         if spec.startswith("."):
-            base = (test.parent / spec).resolve()
-        else:
-            name, _, rest = spec.partition("/")
-            if name not in aliases or not rest:
-                return False
-            base = (aliases[name] / rest).resolve()
-        got = base.as_posix()
-        return TS_EXT.sub("", got) == want or got == want
+            return (test.parent / spec).resolve().as_posix()
+        name, _, rest = spec.partition("/")
+        if name not in aliases or not rest:
+            return None
+        return (aliases[name] / rest).resolve().as_posix()
 
-    sibling = path.with_name(path.stem + ".test.ts")
-    found: list[Path] = []
+    out: list[tuple[Path, frozenset[str]]] = []
     for root in ("src", "test/unit"):
         for t in sorted((app / root).rglob("*.test.ts*")):
-            if t == sibling or t.suffix not in (".ts", ".tsx") or t.name.endswith(".worker.test.ts") \
+            if t.suffix not in (".ts", ".tsx") or t.name.endswith(".worker.test.ts") \
                     or "node_modules" in t.parts:
                 continue
             body = t.read_text(encoding="utf-8", errors="replace")
-            if any(resolves(t, s) for s in SPECIFIER.findall(body)):
-                found.append(t)
-    return ([sibling] if sibling.is_file() else []) + found
+            keys: set[str] = set()
+            for spec in set(SPECIFIER.findall(body)):
+                got = resolved(t, spec)
+                if got is not None:
+                    keys.update((got, TS_EXT.sub("", got)))
+            out.append((t, frozenset(keys)))
+    return out
 
 
-def vitest_gap(path: Path, repo: Path = REPO) -> Path | None:
+def vitest_gap(path: Path, repo: Path = REPO, index: dict | None = None) -> Path | None:
     """The app directory when `path` would be a vitest target but the app's
     dependencies are not installed, so `targets` can say why it lists nothing
     there (doc_friction 2026-11-28: `targets --under ventures/payapps/apps/payapps/src/shared`
@@ -401,7 +461,7 @@ def vitest_gap(path: Path, repo: Path = REPO) -> Path | None:
         if (d / "package.json").is_file():
             if (d / VITEST_UNIT_CONFIG).is_file() and \
                     not (d / "node_modules" / ".bin" / "vitest").is_file() and \
-                    vitest_guards(path, d):
+                    vitest_guards(path, d, index):
                 return d
             return None
         d = d.parent
@@ -421,9 +481,10 @@ def _tracked_under(repo: Path, under: str | None) -> list[str]:
 def uninstalled_apps(repo: Path = REPO, under: str | None = None) -> dict[Path, int]:
     """{app dir: files out of reach} for vitest apps under `under` with no node_modules."""
     gaps: dict[Path, int] = {}
+    index: dict = {}  # one listing reads each app's tests once (_cached)
     for rel in _tracked_under(repo, under):
         path = repo / rel
-        if path.is_file() and (app := vitest_gap(path, repo)) is not None:
+        if path.is_file() and (app := vitest_gap(path, repo, index)) is not None:
             gaps[app] = gaps.get(app, 0) + 1
     return gaps
 
@@ -434,9 +495,10 @@ def list_targets(repo: Path = REPO, under: str | None = None) -> list[Path]:
     A path that is neither is read as a name prefix, so `ventures/x/salestax` lists
     salestax-rules.mjs and salestaxreturn.mjs (three doc_friction reports, 2026-11-25/26)."""
     out = []
+    index: dict = {}  # one listing reads each venture and app once (_cached)
     for rel in _tracked_under(repo, under):
         path = repo / rel
-        if path.is_file() and suite_for(path, repo) is not None:
+        if path.is_file() and suite_for(path, repo, index) is not None:
             out.append(path)
     return out
 
