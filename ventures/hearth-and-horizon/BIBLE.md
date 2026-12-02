@@ -421,6 +421,8 @@ before writing the first scene.
 
 **For Other Minds**
 
+- **The tenth is not the first** *(Drafting, 2026-12-02.)* Wright's law: a Saskatchewan modular-classroom maker's estimating agent prices six classrooms at the average of the nine it has built and loses the tender by 7%; the production lead's board of hours per unit falls about a fifth with each doubling. Its overcorrection cuts the whole price by the labour ratio, and timber does not learn.
+
 **Little Lamps** (check each feast day against the General Roman Calendar and
 the sources, and mark legend as legend)
 
