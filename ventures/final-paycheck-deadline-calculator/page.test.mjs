@@ -35,17 +35,22 @@ test("the calculator inputs are present", () => {
 
 test("every input and select carries a visible <label> for accessibility", () => {
   const html = page("index.html");
-  for (const id of ["state", "separation-type", "separation-date", "next-payday", "accrued-hours", "hourly-rate", "ca-notice", "mn-demand", "mn-demand-date"]) {
+  for (const id of ["state", "separation-type", "separation-date", "next-payday", "accrued-hours", "hourly-rate", "notice", "mn-demand", "mn-demand-date"]) {
     assert.match(html, new RegExp(`<label for="${id}">`), `missing <label for="${id}">`);
   }
 });
 
-test("the page names all eleven modeled states plus the general default", () => {
+test("the page offers all eighteen modeled jurisdictions in the state picker plus the general default", async () => {
   const html = page("index.html");
-  for (const state of ["California", "Colorado", "Massachusetts", "Montana", "Illinois", "Minnesota", "Arizona", "Texas", "New York", "Washington", "Nevada"]) {
+  const { STATE_RULES } = await import("./calc.mjs");
+  for (const key of Object.keys(STATE_RULES)) {
+    assert.match(html, new RegExp(`<option value="${key}">${STATE_RULES[key].name} —`), `missing option ${key}`);
+  }
+  for (const state of ["California", "Colorado", "Massachusetts", "Montana", "Illinois", "Minnesota", "Arizona", "Texas", "New York", "Washington", "Nevada", "Oregon", "Connecticut", "Hawaii", "District of Columbia", "Utah", "Vermont", "New Hampshire"]) {
     assert.match(html, new RegExp(state), `missing state ${state}`);
   }
   assert.match(html, /general next-payday default/);
+  assert.doesNotMatch(html, /eleven/i);
 });
 
 test("the page explicitly states California's 72-hour notice carve-out and Minnesota's 24-hour demand rule", () => {
@@ -101,5 +106,5 @@ test("the worked example in the page script matches calc.mjs's own arithmetic", 
 test("FAQ no longer tells unlisted-state readers that no statute exists", () => {
   const html = page("index.html");
   assert.doesNotMatch(html, /no state-specific final-paycheck-timing statute was found/);
-  assert.match(html, /Oregon \(end of the first business day after a discharge\)/);
+  assert.match(html, /Oregon \(end of the first business day after a discharge\)[^<]*are modelled/);
 });
