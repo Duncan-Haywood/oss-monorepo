@@ -7,6 +7,20 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Last year's AGI as an amount (2026-12-01, prior-year-agi): closes the "prior-year AGI is still a checkbox"
+  gap in the quarterly-estimated-tax-mfs entry. The estimated-tax page takes last year's AGI (Form 1040 line 11);
+  `priorYearPercent` in `src/shared/estimated-tax.ts` sets the prior-year safe harbour at 110% when it is more
+  than `priorAgiLimit` ($150,000, or $75,000 when filing separately for the year being estimated: IRC
+  6654(d)(1)(C)), so exactly $150,000 stays at 100% and a loss year's negative AGI is under any line. A typed AGI
+  wins over the old checkbox, which is shown only while the box is blank (figures saved before it keep working).
+  The projection table gains a "100% / 110% of last year's tax" row saying what set the share. Saved per shop
+  and year (migration 0031, nullable `prior_year_agi_cents`; an older client's PUT without it saves null), and
+  read by the reminder email and calendar feed. The site's `/quarterly-estimated-tax` says where both figures
+  are on the 1040 and that the $75,000 line follows this year's filing status. Tests:
+  `test/unit/estimated-tax.test.ts` (over by a cent, exactly at, checkbox overridden, negative AGI, the MFS
+  line), `src/client/lib/estimate-figures.test.ts` (round trip, figures saved before the box),
+  `test/worker/estimate-settings.test.ts` (saved to the cent, older PUT, 110% joint vs separate on the route).
+  Not done: no e2e spec types the AGI box; state estimated tax.
 - Empty report pages say why (2026-12-01, first-run-empty-states): closes first-run-walkthrough's "the empty
   P&L tables show bare headers with no 'nothing imported yet' line". Both the P&L and the Schedule C worksheet
   open on the current calendar year, so from January to April, when most sellers do last year's books, they
