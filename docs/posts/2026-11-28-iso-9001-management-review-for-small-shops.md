@@ -137,6 +137,22 @@ The results download as a CSV (objective, measure, target, owner, month, result,
 registrar or your own spreadsheet. Text cells that start like a formula are quoted, so the file opens
 safely in Excel.
 
+### A free template for the objectives (added 2026-12-01)
+
+If the objectives live on a whiteboard today, the [free ISO 9001 quality objectives
+template](https://marisstella.app/cmmc/iso-9001-quality-objectives-template) is the spreadsheet
+version of the same register. An Objectives sheet holds each objective's measure, unit, at-least or
+at-most target, owner, first month and retired date. A Results sheet takes one row per objective per
+month, and its first eight columns are the workspace's CSV export columns, in the same order. The
+sheet counts the months the way the workspace does. A month is met when the result is at or past the
+target. An ended month with no figure is listed as missing, never as met or missed. The current month
+counts only once it has a result, and a retired objective stops being expected after its retired
+date. When the latest month and the one before it both missed, the Check column says to open a
+corrective action. The Summary's "Ready for the management review?" names the first thing still to
+do. Its tests recalculate it in LibreOffice against the same cases (a run of misses, a gap, a retired
+objective, a month typed twice, a month not yet started), and they read the app's source, so the
+limits, messages and example measures cannot drift from the workspace's.
+
 ### When an objective keeps missing (added 2026-11-30)
 
 A month short of target is a figure. Two in a row is a pattern, and an auditor reading the minutes will
