@@ -522,3 +522,27 @@ EN 16931 and XRechnung rules
 Not done: the checker's own rules still say nothing about `Z` with a reason
 or `O` beside other categories. The official rules, which run beside them,
 catch both.
+
+## Update, 2026-12-02: a price per 100 pieces (base quantity, BT-149)
+
+Wholesale and trade invoices often price screws per 100, paper per 1,000
+sheets or gravel per tonne. In an e-invoice that is the price base quantity
+(BT-149, with its unit BT-150), and the line net is quantity times price
+divided by it. A German page,
+[Preiseinheit in der E-Rechnung](https://duncan-haywood.github.io/oss-monorepo/einvoice-preflight/e-rechnung-preiseinheit.html),
+measures nine ways of writing 400 screws at 12.50 euro per 100, in UBL and
+CII (`preiseinheit-bench.mjs`):
+
+- **No official XRechnung rule recomputes a line net.** A price of 12.50
+  with the base quantity left out (which reads as 5,000 euro, stated as 50),
+  a base quantity of 0 and one of -100 all passed the KoSIT rules. The
+  checker's own line check (`INV-012`) refuses all three. Peppol BIS does
+  have rules here (`PEPPOL-EN16931-R121`, base above zero; `R130`, same unit
+  as the quantity), and so does PINT for the UAE (`ibr-147-ae`).
+- **Passed everything, the checker included:** a base quantity of 100 on a
+  price that was already per piece, and a base quantity in kilograms on a
+  quantity in pieces. Both now get a warning (`INV-081`) that names both
+  readings of the line.
+- **A forgotten base quantity in the net** (400 × 12.50 = 5,000) fails the
+  official rules only in the sums (`BR-CO-10`, `BR-S-08`), with no word about
+  the line that caused it.
