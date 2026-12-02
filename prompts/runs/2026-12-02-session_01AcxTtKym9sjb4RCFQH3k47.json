@@ -28,9 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "docker build failed: no Docker daemon in the cloud container, so the shipped image could not be inspected directly"
+    "docker build failed: no Docker daemon in the cloud container, so the shipped image could not be inspected directly",
+    "adversarial-gate red on PR #21323: the gate job's sparse checkout (PR #21211) omits platform/security/locks/pyyaml.txt, so every PR fails it since 2026-12-02 03:26 UTC; the fix (PR #21267) is blocked by the same gate, since pull_request_target runs main's copy. Needs an owner admin merge."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -55,7 +56,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Claimed #1926 plus batch #1927-#1941 (#1939 held by another run). All node-tar 7.5.22 inside npm in the node:22-alpine base; the Dockerfile already removes npm before USER. Added 15 trivy-image entries to platform/security/baseline.yaml.",
+  "notes": "Claimed #1926 plus batch #1927-#1941 (#1939 held by another run). All node-tar 7.5.22 inside npm in the node:22-alpine base; the Dockerfile already removes npm before USER. Added 15 trivy-image entries to platform/security/baseline.yaml. Not merged: main frozen by the adversarial-gate deadlock; owner notified to admin-merge PR #21267, after which this PR can merge as is.",
   "corrections": [],
   "redteam": null,
   "usage": {
