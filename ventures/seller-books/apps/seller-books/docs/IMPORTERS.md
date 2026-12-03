@@ -671,6 +671,32 @@ this environment); the orders export's exact header text was not seen. So `disco
   the real import with the suggested mapping; the site's `/discogs-taxes` page works that month to Schedule C,
   and `seller-books-site/test/discogs-taxes.test.mjs` checks the page against the fixture.
 
+### Bonanza (added 2026-12-03, column-mapped)
+
+Bonanza is a fixed-price marketplace where each seller runs a "booth". No page we could reach gives its sales
+export's header text, so `bonanza` is a column-mapped platform: the seller matches a sheet's columns once.
+bonanza.zendesk.com returns 403 to this environment, so its articles were read through search-engine excerpts on
+2026-12-03 and nothing is quoted from them.
+
+- **Sales tax, the mixed case:** Bonanza's sales tax help article (bonanza.zendesk.com, article 360029034131) and
+  its blog post "Sales Tax Changes for Bonanza" say it is a marketplace facilitator that calculates, collects and
+  remits the tax for buyers in the states with those laws, whatever the seller's location; tax rules a seller made
+  for those states are overridden at checkout; the item and shipping money goes to the seller and the tax portion
+  to Bonanza (remitted through TaxCloud); and Bonanza does not monitor a seller's nexus. Tax rules a seller sets for
+  the other states still charge buyers, and that tax is the seller's. A matched file may hold either, so
+  `taxCollector("bonanza") === "seller"` with `SELLER_TAX_CAVEATS.bonanza`, exactly like Discogs. Which states
+  Bonanza collects in was not read.
+- **Column suggester:** a tax header that says who collected it ("Tax Collected by Bonanza", "Sales tax remitted
+  by marketplace") is now treated as the marketplace's and never suggested as the seller's sales tax, unless it
+  names the seller ("Tax collected by seller", "... by you"). This applies to every platform.
+- **Fees:** Bonanza's fee is charged on the "final offer value" (item price plus the part of shipping above a set
+  amount; article 360000605292). The excerpts disagreed on the current rate (a May 2025 fee table against an older
+  "Economy" rate), so no rate is stated in the app or the site; the fee is the column the seller marks.
+- **Test:** `test/unit/mapped-import.test.ts`, "the /bonanza-taxes worked month": `test/fixtures/bonanza-sales-sheet.csv`
+  (invented, with both a Bonanza-collected and a seller's tax column) through the real import with the suggested
+  mapping; "a tax column that says who collected it" covers the suggester rule. The site's `/bonanza-taxes` page
+  works that month to Schedule C, and `seller-books-site/test/bonanza-taxes.test.mjs` checks the page against it.
+
 ### OfferUp (added 2026-11-29, column-mapped)
 
 OfferUp is a local marketplace with nationwide shipping. Its help centre documents no sales export that we could
