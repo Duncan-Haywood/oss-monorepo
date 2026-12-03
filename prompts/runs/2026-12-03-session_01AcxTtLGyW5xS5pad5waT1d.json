@@ -1,0 +1,142 @@
+{
+  "date": "2026-12-03",
+  "session": "https://claude.ai/code/session_01AcxTtLGyW5xS5pad5waT1d",
+  "track": "creative",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-03T02:06:56Z",
+  "ended": "2026-12-03T02:15:51Z",
+  "wall_minutes": 9.11,
+  "tokens_in": 2651842,
+  "tokens_out": 37484,
+  "cost_usd": 2.0216,
+  "tool_calls": 31,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21411",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "Merge of PR #21411 returned 405: required check risk-review never reported. Every Risk review and Security gate run (pull_request_target) has ended in startup_failure since about 2026-12-02 23:15 UTC, repo-wide. Main's workflow files are unchanged since 2026-12-01; the Actions settings API is refused by the proxy. Owner notified."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/creative/prompt-0.md",
+      "issue": "Hearth & Horizon 'Next up' was empty, so the run had to write its own proposal; overlap.mjs --unused reports only 4 of 66 subjects left. subjects.txt needs a refill run."
+    },
+    {
+      "file": "platform/security/risk_review.py",
+      "issue": "Marketing-claims check fires on fiction ('rated' for a bearing, 'number one' for blower one); answered as a false positive in the PR body."
+    },
+    {
+      "file": "platform/ci/ci_starvation.py",
+      "issue": "Says startup_failure is 'usually an invalid workflow file'. Here the files were unchanged and only the pull_request_target workflows failed, which points to a repo or account setting. Sessions can't read Actions settings through the proxy, so the only option is to escalate."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No new blog post: the owner asked for consolidated posts, not one per PR, and a single story does not warrant one.",
+      "did": "Story, BIBLE timeline row and regenerated pages only.",
+      "result": "Tests pass; no thin post added."
+    },
+    {
+      "file": "prompts/creative/prompt-0.md",
+      "why": "Audio cap exceeded (581 MB of 400 MB).",
+      "did": "Landed text and pages without audio, as the prompt directs.",
+      "result": "Story publishes text-only."
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Hearth & Horizon: leave-the-old-ones-running (Shackleton Ridge Works, 2098). Infant-mortality failures and lot correlation in a lunar storm shelter's blowers; age-based replacement raises risk. Every date and figure computed in code before writing; self re-read caught 5 slips (removal hours 19,976 -> 19,902, beam age, blower 1-2 hours, 1-in-360 -> 1-in-350, a loose claim about a named Romanian mine) before commit.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "3753a812-5bdd-5247-8657-6ce3181ba920",
+    "transcripts": 1,
+    "first": "2026-12-03T02:06:56Z",
+    "last": "2026-12-03T02:16:02Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 31,
+        "input": 59,
+        "output": 37484,
+        "thinking": 19324,
+        "cache_read": 2556747,
+        "cache_write_5m": 0,
+        "cache_write_1h": 95036,
+        "api_equivalent_usd": 2.0216,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 31,
+      "input": 59,
+      "output": 37484,
+      "thinking": 19324,
+      "cache_read": 2556747,
+      "cache_write_5m": 0,
+      "cache_write_1h": 95036,
+      "api_equivalent_usd": 2.0216,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.964,
+    "tool_calls": 31,
+    "tools": {
+      "Bash": 30,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 9.11,
+      "active_minutes": 9.11,
+      "model_minutes": 7.87,
+      "tool_minutes": 1.25,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "a professional writer drafting and fact-checking a 5,000-word technical short story",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 296.8,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
