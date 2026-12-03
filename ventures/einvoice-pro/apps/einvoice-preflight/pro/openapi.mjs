@@ -93,7 +93,7 @@ export function openApiDocument(limits) {
     paths: {
       "/healthz": { get: { tags: ["public"], ...PUBLIC, operationId: "health", summary: "Liveness.", responses: { 200: ok("Up.", { type: "object", properties: { ok: { type: "boolean" } } }) } } },
       "/v1/openapi.json": { get: { tags: ["public"], ...PUBLIC, operationId: "openapi", summary: "This document.", responses: { 200: ok("OpenAPI 3.1 document.", { type: "object" }) } } },
-      "/v1/legal": { get: { tags: ["public"], ...PUBLIC, operationId: "legal", summary: "Current Terms, Privacy Policy, DPA and Impressum: titles, versions and URLs.", responses: { 200: ok("Legal documents.", { type: "object" }) } } },
+      "/v1/legal": { get: { tags: ["public"], ...PUBLIC, operationId: "legal", summary: "Current Terms, Privacy Policy, DPA and Impressum: titles, versions and URLs.", responses: { 200: ok("Legal documents.", ref("Legal")) } } },
       "/v1/signup": {
         post: {
           tags: ["public"], ...PUBLIC, operationId: "signup", summary: "Start a trial; returns the first API key (shown once).",
@@ -231,7 +231,7 @@ export function openApiDocument(limits) {
             type: "object", required: ["documents"],
             properties: { documents: { type: "array", minItems: 1, maxItems: MAX_BATCH, items: { type: "object", required: ["content"], properties: { name: { type: "string" }, content: { type: "string" }, encoding: { type: "string", enum: ["utf8", "base64"] } } } } },
           }),
-          responses: { 201: { ...ok("The run and each file's result.", { type: "object", properties: { run: ref("Run"), results: { type: "array", items: ref("CheckResult") }, jobs: { type: "array", items: { type: "object", description: "Construction jobs: a final invoice against the progress invoices it settles (pro/progress.mjs)." } } } }), headers: USAGE_HEADERS }, 400: err("Error"), 404: err("Error"), 413: err("Error"), 429: err("Error") },
+          responses: { 201: { ...ok("The run and each file's result.", { type: "object", properties: { run: ref("Run"), results: { type: "array", items: ref("CheckResult") }, jobs: { type: "array", description: "Present only when the batch holds a final invoice (876, 877).", items: ref("Job") } } }), headers: USAGE_HEADERS }, 400: err("Error"), 404: err("Error"), 413: err("Error"), 429: err("Error") },
         },
       },
       "/v1/clients/{clientId}/history": {
@@ -331,6 +331,54 @@ export function openApiDocument(limits) {
             fixesApplied: { type: "array", items: { type: "string" } }, fixedSha256: { type: ["string", "null"] }, fixedStatus: { type: ["string", "null"], enum: ["pass", "fail", null] },
             origin: { type: "string", enum: ["convert"], description: "Set when the file was built by POST /v1/convert/build." },
             format: { type: "string", enum: ["facturx", "cii", "ubl"] }, xmlSha256: { type: "string", description: "Converted files: the SHA-256 of the XML, the metering key." },
+          },
+        },
+        JobInvoice: {
+          type: "object", required: ["file", "number", "code", "net", "gross", "due"],
+          description: "One invoice of a construction job. Amounts in cents of the invoice's currency; null when the file has none.",
+          properties: {
+            file: { type: "string" }, number: { type: "string", description: "BT-1." }, code: { type: "string", description: "BT-3 type code: 875 or 326 for progress invoices, 876 or 877 for final invoices." },
+            net: { type: ["integer", "null"], description: "BT-109." }, gross: { type: ["integer", "null"], description: "BT-112." }, due: { type: ["integer", "null"], description: "BT-115." },
+          },
+        },
+        JobFinding: {
+          type: "object", required: ["rule", "severity", "message"],
+          properties: { rule: { type: "string", description: "PRO-JOB-001 to PRO-JOB-006 (pro/progress.mjs)." }, severity: { type: "string", enum: ["warning", "information"], description: "Never blocking: each file's own verdict is the checker's." }, message: { type: "string", description: "In the request's `lang`." } },
+        },
+        Job: {
+          type: "object", required: ["final", "settles", "missing", "expected", "expectedNet", "deducted", "status", "findings"],
+          description: "A final invoice (876, 877) read against the progress invoices in the same batch that it settles. Amounts in cents.",
+          properties: {
+            final: { allOf: [ref("JobInvoice"), { type: "object", required: ["prepaid", "minusLines"], properties: { prepaid: { type: "integer", description: "BT-113." }, minusLines: { type: "integer", description: "The sum of its negative line net amounts, as a positive number." } } }] },
+            settles: { type: "array", items: ref("JobInvoice"), description: "The progress invoices counted." },
+            missing: { type: "array", items: { type: "string" }, description: "Invoice numbers it names in BT-25 that are not in the batch." },
+            expected: { type: ["integer", "null"], description: "What the settled invoices asked for (sum of BT-115)." },
+            expectedNet: { type: ["integer", "null"] },
+            deducted: { type: "integer", description: "BT-113 when above zero, else 0." },
+            status: { type: "string", enum: ["ok", "check", "incomplete"] },
+            findings: { type: "array", items: ref("JobFinding") },
+          },
+        },
+        LegalDoc: {
+          type: "object", required: ["title", "version", "url", "translations"],
+          properties: {
+            title: { type: "string" }, version: { type: "string", description: "Send as `termsVersion` at sign-up." }, url: { type: "string", description: "The governing English text." },
+            translations: { type: "object", description: "Convenience translations by language code; the English text governs.", additionalProperties: { type: "object", required: ["title", "url"], properties: { title: { type: "string" }, url: { type: "string" } } } },
+          },
+        },
+        Legal: {
+          type: "object", required: ["terms", "privacy", "dpa", "impressum"],
+          properties: {
+            terms: ref("LegalDoc"), privacy: ref("LegalDoc"), dpa: ref("LegalDoc"),
+            impressum: {
+              type: "object", required: ["url", "translations", "complete", "missing"],
+              properties: {
+                url: { type: "string" },
+                translations: { type: "object", additionalProperties: { type: "object", required: ["url"], properties: { url: { type: "string" } } } },
+                complete: { type: "boolean", description: "False until the provider identification is filled in; sign-ups stay closed in production until then." },
+                missing: { type: "array", items: { type: "string" }, description: "The provider fields still blank." },
+              },
+            },
           },
         },
         RunJob: {
