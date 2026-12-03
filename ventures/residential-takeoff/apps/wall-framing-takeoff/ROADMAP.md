@@ -97,6 +97,15 @@ in order:
    "not in the takeoff" though `rafterTies` has counted them since it landed, and the takeoff's option is now
    labelled "Rafter (hurricane) ties", the word buyers search. Not done: hip rafters' corner connectors and
    gable-end truss clips (both left to the engineer, listed beside the count).
+   Subfloor adhesive tubes: **front door 2026-12-03** (how-many-tubes-of-subfloor-adhesive).
+   `how-many-tubes-of-subfloor-adhesive.html` (both editions): the floor engine's `adhesive` count on the eight
+   subfloor-sheets floors at 16 and 24 in, 28 and 10 oz tubes, 3/8 and 1/4 in beads: 22 to 46 tubes of 28 oz at
+   16 in (one per 38.6 to 41.7 sq ft, 1.3 sheets per tube), 0.68 to 0.71 times that at 24 in, a stairwell the
+   same or one fewer (`subfloor-adhesive-bench.mjs`, pinned by its test). Also fixed in `floor.mjs` (both
+   editions and the payapps vendor copy): the count glued both plies of every doubled trimmer, joist doubled under
+   a wall and stair header, against its own "doubled joists get one bead" rule, so a stairwell added 1 or 2 tubes.
+   Not done: an adhesive field in the floor calculator's form (it takes `"adhesive": true` in the JSON) and a
+   maker's coverage figure (no outside host reachable from the session).
    Subfloor sheets without a saw kerf: **done 2026-11-30** (subfloor-sheets). `floor.mjs` (both editions)
    charged the subfloor the lumber's 1/8 in kerf, so each staggered course's two 48 in half sheets took a
    sheet each and a 24 in rip strip took a whole sheet: 1 to 6 sheets over on the bench's 16 floors (33 for
