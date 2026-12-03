@@ -4435,6 +4435,10 @@ nothing to copy. No customers yet. Paid plans are dark
 
 ## Next (suite, by promise)
 
+- Stormwater (SWPPP) inspections, if a site or grading contractor asks (screened 2026-12-03 in
+  portfolio/monetization/bets.md, swppp-screen): a rain day on the daily report starting the inspection
+  clock, the routine inspections on the job's calendar and the corrective-action log. Waits on a source:
+  the 2022 EPA CGP's Part 4 and the first states' permits read in full (epa.gov was refused 2026-12-03)
 - Late-payment interest, part 3c (part 3b, the interest as its own QuickBooks invoice, done
   2026-11-28; the weekly email's totals of interest accrued and earned, done 2026-11-28,
   late-interest-weekly-email): adding it as a line on the next pay application instead, if

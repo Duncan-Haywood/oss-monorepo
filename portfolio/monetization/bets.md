@@ -380,6 +380,55 @@ marked "(built: <where>)", which the run that finds a topic shipped adds.
     building on a calendar, NFPA 25 and 72 report forms, deficiencies that
     become a change order or quote, and a filing export. Start only after
     #1 has paying customers, or if a fire-protection sub asks.
+- **Screened 2026-12-03, not ranked (score 16):** *Construction stormwater
+  (SWPPP) inspection records for small site, grading and building
+  contractors*: the routine inspections a construction general permit
+  requires, the rain-triggered ones, corrective actions and the logs kept
+  with the SWPPP. WTP 2, Size 4, Dist 3, Margin 4, Time 3. Explore run;
+  this session's proxy refused epa.gov, waterboards.ca.gov and the
+  vendors' own pages, so every figure below comes from search-result
+  summaries and aggregator listings, not pages read in full.
+  - **Why it repeats:** search summaries of EPA's 2022 CGP inspection
+    report template and the 2017 CGP page give a standard schedule of an
+    inspection at least every 7 calendar days, or every 14 days plus one
+    within 24 hours of a storm of 0.25 inch or more
+    ([EPA template](https://www.epa.gov/system/files/documents/2022-01/site-inspection-report-template.docx),
+    [2017 CGP snapshot](https://19january2025snapshot.epa.gov/npdes/2017-construction-general-permit-cgp/index.html)).
+    The permit's own Part 4 has not been read: the exact rule waits on
+    [the 2022 CGP as modified](https://www.epa.gov/system/files/documents/2025-04/2022-cgp-permit-as-modified.pdf),
+    and EPA has posted a [proposed 2027 CGP](https://www.epa.gov/npdes/proposed-2027-construction-general-permit-cgp-and-related-documents),
+    so the rule is about to change. Most states run their own permit
+    with their own schedule (California's requires National Weather
+    Service forecasts for its rain event action plans,
+    [2022 CA CGP QPE material](https://waterboards.ca.gov/water_issues/programs/stormwater/construction/docs/2022-cgp-qpe.pdf)).
+  - **Size:** a TCEQ stakeholder presentation for the 2028 renewal lists
+    25,630 active notices of intent under Texas's TXR150000 alone
+    ([TCEQ](https://www.tceq.texas.gov/downloads/permitting/stormwater/general/ms4/construction-general-permit-2028-renewal-stakeholder-meeting-presentation.pdf));
+    a January 2022 TCEQ memo said about 24,285
+    ([TCEQ](https://www.tceq.texas.gov/downloads/agency/decisions/agendas/backup/2021/2021-1159-mis.pdf)).
+    Those are sites, not companies, and no national count was found.
+  - **Prices anchor low:** aggregator listings put ComplianceGO at about
+    $25/user/mo ([Capterra](https://www.capterra.com/p/206627/complianceGO/pricing/)),
+    CloudCompli from $59/user/mo ([SourceForge](https://www.sourceforge.net/software/product/CloudCompli)),
+    and list InspectNTrack at $84/mo and SW2 at $299/mo
+    ([SourceForge category](https://sourceforge.net/software/stormwater-compliance));
+    re-check on vendor pages.
+  - **The obvious wedge is taken:** ComplianceGO's help centre describes
+    weather-triggered inspections from precipitation at the site's own
+    coordinates, after the event and from the forecast, with thresholds
+    from 0.1 to 1 inch
+    ([how weather alerts work](https://intercom.help/compliancego/en/articles/16696891-how-weather-alerts-work),
+    [setting one up](https://intercom.help/compliancego/en/articles/16697054-setting-up-a-weather-triggered-inspection)).
+    Automatic rain triggers are table stakes, not a gap.
+  - **Why not a separate bet:** the buyer is the site, grading or
+    building contractor #1 already serves, and PayApps' daily reports
+    already record each day's weather and hours lost to it
+    (`ventures/payapps/apps/payapps/src/shared/daily-reports.ts`). The
+    same records could flag a rain day that starts a 24-hour inspection
+    clock. Build it as a #1 module only once a session can read the
+    permit text (EPA's Part 4 and the first states' permits) and a
+    contractor on #1 asks; it would not justify its own product at
+    about $25 a user.
 
 ## Hardware (long term, not a ranked bet)
 
