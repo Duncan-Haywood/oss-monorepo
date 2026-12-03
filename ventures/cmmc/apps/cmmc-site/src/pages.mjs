@@ -37,6 +37,7 @@ import { MAINTENANCE_PATH, maintenanceLogPage } from "./maintenance-log.mjs";
 import { managementReviewPage } from "./management-review.mjs";
 import { MEDIA_LOG_PATH, mediaLogPage } from "./media-protection.mjs";
 import { SANITIZATION_PATH, sanitizationPage } from "./media-sanitization.mjs";
+import { mfaPage } from "./mfa.mjs";
 import { MOBILE_PATH, mobileDevicePage } from "./mobile-devices.mjs";
 import { ncrLogPage } from "./ncr-log.mjs";
 import { OFFBOARDING_PATH, offboardingPage } from "./offboarding-checklist.mjs";
@@ -527,6 +528,7 @@ ${cta}`,
     cloudProvidersPage({ cite, statusBox, sourcesList, cta }),
     fipsPage({ cite, statusBox, sourcesList, cta }),
     cuiEmailPage({ cite, statusBox, sourcesList, cta }),
+    mfaPage({ cite, statusBox, sourcesList, cta }),
     loginBannerPage({ cite, statusBox, sourcesList, cta }),
     sprsSubmitPage({ cite, statusBox, sourcesList, cta }),
     hashPage({ cite, statusBox, sourcesList, cta, open }),
