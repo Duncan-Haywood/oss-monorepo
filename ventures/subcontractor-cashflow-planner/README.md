@@ -64,9 +64,11 @@ not a scheduling, invoice collection, lending, or payment product.
 
 Everything runs in your browser. Drafts are saved only in local storage on the
 device where you choose to save them. The optional usage counter records only
-the event name (`scenario_planned` or `csv_exported`) in local storage, never
-your inputs, output, identity, IP address, or content. It is visible,
-off-switchable, and disabled automatically only by the checkbox you control.
+the event name (`scenario_planned`, `csv_exported`, `share_link_copied` or
+`shared_scenario_opened`) in local storage, never your inputs, output,
+identity, IP address, or content. It is visible and off-switchable with the
+checkbox, and it is off automatically when your browser sends Do Not Track or
+Global Privacy Control.
 There are no cookies, accounts, analytics vendors, or uploads.
 
 ## Limits and disclaimer
@@ -95,6 +97,21 @@ survive, export your inputs and run it yourself.
 
 Optional support: [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).
 Refusing to sponsor does not change the calculator.
+
+## Known gaps
+
+From the [2026-12-03 quality audit](../../portfolio/quality/audits/2026-12-03-subcontractor-cashflow-planner.json):
+
+- **Payment terms run from day 0** (`calc.mjs:102`), the same day materials
+  are bought and weekly costs start. There is no job length or invoice date,
+  so a job billed at completion is understated: a 42-day job on net 30 plus a
+  14-day buffer shows a $1,900 gap where the real one is $6,100. Needed: a
+  job-duration or invoice-day field that starts the terms clock.
+- Because both clocks start on day 0, "net-45 supplier terms remove the
+  materials gap" holds only when supplier and client terms start together.
+- Weekly costs accrue daily rather than as weekly payroll steps, so the day
+  cash runs short can be up to 6 days off; interest also counts the day the
+  money lands.
 
 ## Test
 
