@@ -34,7 +34,8 @@
   "outcome": "partial",
   "errors": [
     "Merge blocked: every pull_request_target run (Risk review, Security gate) has ended startup_failure since 2026-12-02 23:15 UTC, so the required risk-review, security-scan and adversarial-gate checks never report; nothing has merged to main since 2026-12-02 03:26 UTC (PR #21421 diagnosis, PR #21402 second fault).",
-    "First commit carried another session's Claude-Session trailer copied from the paving commit; amended before push."
+    "First commit carried another session's Claude-Session trailer copied from the paving commit; amended before push.",
+    "PR check changed-ventures red only on check_site_fresh.py: live site 30.5 h stale because every priv-portfolio-pages deploy since 2026-12-02 03:26 UTC fails with Cloudflare 'Invalid access token [code: 9109]' (owner token rotation already asked in PR #21434/#21440); unrelated to this diff."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -60,7 +61,7 @@
     "docs/posts/2026-11-24-pay-applications-the-monthly-paperwork-subcontractors-pay-to-escape.md (By trade list extended)"
   ],
   "goal": "bet #1 PayApps demand: a search page for scaffolding subs that links into sign-up",
-  "notes": "Security queue: none to take (exit 3; 89 alerts all claimed). Ideas inbox empty. Route: ventures/1 (draw). --bets: DEPLOY RED for cmmc and seller-books, whose fix PR #21447 is green on its own checks but blocked; found that every pull_request_target run fails at startup since 2026-12-02 23:15 UTC (already diagnosed in PR #21421; owner notified there ~04:12 UTC). Sent one consolidated owner notification at ~09:00 UTC with both unblock steps (allow pull_request_target via Actions event policy; admin-merge PR #21402). Then built the bet #1 front-door page for scaffolding subs (millwork already covered by finish-carpentry; solar was claimed under claim/pay-app-guides/). Tests: pay-app-guides node --test 611/611, llms-answers and industry-* tests pass. venture-preflight.mjs pay-app-guides: clean (exit 0).",
+  "notes": "Security queue: none to take (exit 3; 89 alerts all claimed). Ideas inbox empty. Route: ventures/1 (draw). --bets: DEPLOY RED for cmmc and seller-books, whose fix PR #21447 is green on its own checks but blocked; found that every pull_request_target run fails at startup since 2026-12-02 23:15 UTC (already diagnosed in PR #21421; owner notified there ~04:12 UTC). Sent one consolidated owner notification at ~09:00 UTC with both unblock steps (allow pull_request_target via Actions event policy; admin-merge PR #21402). Then built the bet #1 front-door page for scaffolding subs (millwork already covered by finish-carpentry; solar was claimed under claim/pay-app-guides/). Tests: pay-app-guides node --test 611/611, llms-answers and industry-* tests pass. venture-preflight.mjs pay-app-guides: clean (exit 0). Root cause of all red deploys (site, cmmc, seller-books) is CI's CLOUDFLARE_API_TOKEN rejected (9109), not transient empty lookups, so PR #21447's retry will not turn them green; sent the owner a one-line correction.",
   "corrections": [],
   "redteam": null,
   "usage": {
