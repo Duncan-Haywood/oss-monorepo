@@ -125,6 +125,17 @@ server's.
 No public server's live chain was checked when this was built; the real
 certificates tested are the roots above.
 
+## Known gaps
+
+From the [2026-12-03 quality audit](../../portfolio/quality/audits/2026-12-03-cert-chain-check.json):
+
+- The verdict reads "OK" when the worst finding is medium, which includes a self-signed server certificate and a chain that skips a middle intermediate (`openssl verify` fails both).
+- A chain that ends at a CA which is not self-signed gets only a note; the tool has no list of public roots to say a middle certificate is missing.
+- A whole CA bundle is read as one chain, so its certificates are reported as unrelated to each other.
+- Without Web Crypto (the page over plain http on a non-localhost host) fingerprints are empty and later certificates are counted as duplicates.
+- A P-521 server certificate passes, though Chrome does not offer that curve for TLS.
+- `--host name:443` is read as an IP address rather than rejected as a name with a port.
+
 ## Files
 
 - `x509.mjs`: DER, X.509 and PEM reading.
