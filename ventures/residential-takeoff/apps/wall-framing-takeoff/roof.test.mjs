@@ -197,6 +197,12 @@ test("cross wing: cut rows pool the valleys and jacks; bad wings are refused", (
   assert.match(roofText(l).join("\n"), /Cross wing/);
   assert.equal(layoutRoof(wingRoof({ width: 336 }), plan()).ok, false);
   assert.equal(layoutRoof(wingRoof({ at: 40 }), plan()).ok, false);
+  // Red team 2026-12-03: a 192 in wing centred 80 in from the first gable wall hangs 16 in past it;
+  // at 40 every edge check fails, so a check that used a third of the width passed this test.
+  const past = layoutRoof(wingRoof({ at: 80 }), plan());
+  assert.equal(past.ok, false);
+  assert.ok(past.errors.some((e) => e.includes("inside the main roof's length")), JSON.stringify(past.errors));
+  assert.equal(layoutRoof(wingRoof({ at: 96 }), plan()).ok, true);
   assert.equal(layoutRoof({ ...wingRoof(), trusses: { spacing: 24 } }, plan()).ok, false);
   const t = takeoff(samplePlan(), rows);
   assert.ok(t.ok, JSON.stringify(t.errors));
@@ -540,6 +546,12 @@ test("uplift: one connector when it holds, trusses count both ends, no figures a
   const none = layoutRoof({ ...sampleRoof(), uplift: { pressure: 5, deadLoad: 9, capacity: 100 } }, plan());
   assert.equal(none.uplift.demand, 0);
   assert.equal(none.uplift.perEnd, 1);
+  // Red team 2026-12-03: a typed figure out of range is refused, not just a missing or non-number one.
+  for (const bad of [{ pressure: 600, capacity: 100 }, { pressure: 10, capacity: 0 }, { pressure: 10, capacity: 100, deadLoad: -1 }]) {
+    const out = layoutRoof({ ...sampleRoof(), uplift: bad }, plan());
+    assert.equal(out.ok, false, JSON.stringify(bad));
+    assert.ok(out.errors.some((e) => /uplift\.\w+\) must be a number from/.test(e)), JSON.stringify(out.errors));
+  }
   assert.equal(layoutRoof(sampleRoof(), plan()).uplift, undefined);
 });
 
