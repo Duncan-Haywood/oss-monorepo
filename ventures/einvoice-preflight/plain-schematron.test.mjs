@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createRequire } from "node:module";
 import { runPlain, plainAvailable } from "./plain-node.mjs";
-import { createPlainRunner, specNormalizeSpace, xmlWhitespaceRewrite } from "./plain-schematron.mjs";
+import { absoluteContext, createPlainRunner, specNormalizeSpace, xmlWhitespaceRewrite } from "./plain-schematron.mjs";
 import { runSchematron, schematronAvailable } from "./schematron.mjs";
 import { hasSpecificFix } from "./schematron-fixes.mjs";
 
@@ -221,4 +221,57 @@ test("the page route: manifest, bundled fontoxpath and rule files fetched by URL
   assert.ok(r.findings.some((f) => f.rule === "BR-DE-2" && f.source === "xrechnung-schematron"));
   assert.deepEqual(fetched.filter((u) => u.endsWith(".json")).map((u) => u.replace(/^.*plain\//, "")), ["manifest.json", "en16931-cii.json", "xrechnung-cii.json"], "only the sets this invoice needs are downloaded");
   assert.equal((await run("<nope/>")).status, "unavailable");
+});
+
+// A rule context that selects the same nodes from every node is evaluated once, not as
+// `//(context)` from every node of the document (docs/history/einvoice-plain-absolute-contexts-perf-2026-12-03.md).
+test("absoluteContext: only contexts that select the same nodes from any node", () => {
+  for (const c of [
+    "/ubl:Invoice",
+    "(/ubl:Invoice | /cn:CreditNote)/cac:BillingReference",
+    "(/ubl:Invoice|/cn:CreditNote)/cac:BillingReference",
+    "(/a[x = 'a | b'] | /b)[c]/d",
+    "((/a | /b)/c | /d)/e",
+    "/a | /b",
+  ]) assert.ok(absoluteContext(c), c);
+  for (const c of [
+    "cac:InvoiceLine",
+    "(cac:InvoiceLine|cac:CreditNoteLine)/cac:Item",
+    "(ubl:Invoice/cac:InvoiceLine|cn:CreditNote/cac:CreditNoteLine)/cac:BillingReference",
+    "(/a | b)/c",
+    "/a | b",
+    "(/a)x",
+    "(/a) union b",
+    "/a except b",
+    "(/a",
+  ]) assert.ok(!absoluteContext(c), c);
+});
+
+test("every bracketed absolute context in the shipped rule sets selects what //(context) selects", { skip }, () => {
+  const require = createRequire(import.meta.url);
+  const fontoxpath = require("fontoxpath");
+  const { parseXmlDocument } = require("slimdom");
+  // UBL invoices and credit notes these contexts are written for: XRechnung, Peppol, German Peppol (DE-R-*).
+  const docs = ["ubl-invoice.xml", "peppol-credit-note.xml", "ubl-credit-note-with-defects.xml", "peppol-nl-credit-note-with-defects.xml"].map((f) => [f, parseXmlDocument(read(f))]);
+  const dir = new URL("./plain/", import.meta.url);
+  let checked = 0;
+  let selected = 0;
+  for (const file of readdirSync(dir).filter((f) => f.endsWith(".json"))) {
+    const rules = JSON.parse(readFileSync(new URL(file, dir), "utf8"));
+    if (!rules.patterns) continue;
+    const xpath = { namespaceResolver: (p) => rules.ns[p] ?? null };
+    for (const rule of rules.patterns.flatMap((p) => p.rules)) {
+      const context = xmlWhitespaceRewrite(rule.context);
+      if (context.startsWith("/") || !absoluteContext(context)) continue;
+      checked++;
+      for (const [name, doc] of docs) {
+        const once = fontoxpath.evaluateXPathToNodes(context, doc, null, null, xpath);
+        const everywhere = fontoxpath.evaluateXPathToNodes(`//(${context})`, doc, null, null, xpath);
+        assert.ok(once.length === everywhere.length && once.every((n, i) => n === everywhere[i]), `${file} ${name}: ${context.slice(0, 80)}`);
+        selected += once.length;
+      }
+    }
+  }
+  assert.ok(selected > 0, "the examples exercise at least one of these contexts");
+  assert.ok(checked >= 28, `${checked} bracketed absolute contexts (Peppol 11, Peppol next 11, XRechnung 4, Extended-CTC-FR 2 on 2026-12-03)`);
 });
