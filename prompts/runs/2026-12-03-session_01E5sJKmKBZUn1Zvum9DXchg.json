@@ -1,0 +1,663 @@
+{
+  "date": "2026-12-03",
+  "session": "https://claude.ai/code/session_01E5sJKmKBZUn1Zvum9DXchg",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-03T03:09:06Z",
+  "ended": "2026-12-03T03:09:48Z",
+  "wall_minutes": 5.27,
+  "tokens_in": 3218789,
+  "tokens_out": 13890,
+  "cost_usd": 1.4621,
+  "tool_calls": 43,
+  "task": "redteam: payapps lien-waivers (fl-lien, states, ca, fields) and the shared billing package entry",
+  "projects": [
+    "ventures/payapps",
+    "ventures/jobshop-quote",
+    "ventures/cmmc",
+    "ventures/seller-books",
+    "ventures/einvoice-pro"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21417",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": false,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 2,
+  "outcome": "partial",
+  "errors": [
+    {
+      "what": "merge refused (HTTP 405): required check risk-review missing",
+      "why": "Every pull_request_target workflow (Risk review, Security gate) has ended startup_failure on every PR since about 22:30 UTC 2026-12-02; no check runs are created, so the required checks never report. No .github change on main since; the cause is outside the tree (Actions settings are not readable through the proxy). Owner notified."
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "`redteam.py targets --under ventures/payapps --fresh` listed 39 files but the payapps app's 165 vitest-guarded files need a pnpm install first; the lien-waivers files it did list had been mutated 32 times already and all four campaigns there scored 100%, so the fresh draw mostly lands on well-guarded code."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "`checks --ready --wait` printed 'green: 42 check run(s)' while the required gates had failed to start (startup_failure makes no check run); the merge then returned 405 with no hint why. Fixed in this PR: `checks` now reads the head's workflow runs and reports startup_failure as red."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/goals.md",
+      "why": "No blog post: the change is an internal test guard on billing code with no customer-facing angle; a post would be thin (owner 2026-11-24: consolidated posts, not one per PR).",
+      "did": "Wrote the finding into the test's header comment and this record instead.",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Seeded 33 mutants over 5 campaigns (lien-waivers fl-lien.ts 8/8, states.ts 1/1, ca.ts 8/8, fields.ts 8/8; billing/src/index.ts 0/8). Every billing-barrel mutant (export * -> syntax error) escaped: no test in any of the five billing copies loaded src/index.ts, the @billing entry the paid apps import (their vitest suites do, but those need pnpm install and are not the package suite). Guard added: src/index.test.ts in all five copies loads the barrel and checks every re-exported module's names come through unambiguously (export * silently drops a name two modules share). check_billing_copies.py already requires shared test files to exist byte-identical in every copy, so a sixth copy inherits the guard: that is the class-level guard (4b). Hunted real bugs in lien-waivers words.ts, iso-days.ts, tx-dates.ts (holiday list checked against sources/tx-gv-662.txt), validate.ts and billing period.ts, grace.ts, checkout-token.ts: none found. Catch rate 76% before, 100% after (rerun). Real defect (found via this PR's CI): jobshop-site's catalogue export was stale on main after two parallel page PRs; regenerated, unit suite 311/311. Guard added (4b): land_pr.py `checks` turns startup_failure workflow runs into RED lines (test_land_pr.py case); on this PR it named both Risk review and Security gate. The PR is left open and green on every check that runs; it lands once the owner restores pull_request_target workflows.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/payapps/packages/lien-waivers/src/fl-lien.ts",
+        "test": "node --test test/**/*.test.ts  (in ventures/payapps/packages/lien-waivers)",
+        "seed": 945581750,
+        "commit": "6aa46378f",
+        "sites": 34,
+        "baseline_seconds": 1.9,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/fl-lien.ts",
+            "line": 42,
+            "col": 83,
+            "operator": "const-plus-one",
+            "before": "return new Date(Date.parse(`${iso}T00:00:00Z`) + n * DAY_MS).toISOString().slice(0, 10);",
+            "after": "return new Date(Date.parse(`${iso}T00:00:00Z`) + n * DAY_MS).toISOString().slice(1, 10);",
+            "line_text": "  return new Date(Date.parse(`${iso}T00:00:00Z`) + n * DAY_MS).toISOString().slice(0, 10);",
+            "caught": true,
+            "seconds": 1.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/fl-lien.ts",
+            "line": 96,
+            "col": 4,
+            "operator": "true-to-false",
+            "before": "true,",
+            "after": "false,",
+            "line_text": "    true,",
+            "caught": true,
+            "seconds": 2.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/fl-lien.ts",
+            "line": 110,
+            "col": 4,
+            "operator": "true-to-false",
+            "before": "true,",
+            "after": "false,",
+            "line_text": "    true,",
+            "caught": true,
+            "seconds": 2.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/fl-lien.ts",
+            "line": 131,
+            "col": 4,
+            "operator": "true-to-false",
+            "before": "true,",
+            "after": "false,",
+            "line_text": "    true,",
+            "caught": true,
+            "seconds": 1.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/fl-lien.ts",
+            "line": 145,
+            "col": 4,
+            "operator": "true-to-false",
+            "before": "true,",
+            "after": "false,",
+            "line_text": "    true,",
+            "caught": true,
+            "seconds": 1.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/fl-lien.ts",
+            "line": 152,
+            "col": 4,
+            "operator": "true-to-false",
+            "before": "true,",
+            "after": "false,",
+            "line_text": "    true,",
+            "caught": true,
+            "seconds": 2.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/fl-lien.ts",
+            "line": 252,
+            "col": 33,
+            "operator": "gt-to-ge",
+            "before": "if (dollars(data.amountUnpaid) > dollars(data.totalValue)) {",
+            "after": "if (dollars(data.amountUnpaid) >= dollars(data.totalValue)) {",
+            "line_text": "  if (dollars(data.amountUnpaid) > dollars(data.totalValue)) {",
+            "caught": true,
+            "seconds": 2.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/fl-lien.ts",
+            "line": 261,
+            "col": 23,
+            "operator": "and-to-or",
+            "before": "if (isIsoDate(first) && isIsoDate(last) && last < first) {",
+            "after": "if (isIsoDate(first) || isIsoDate(last) && last < first) {",
+            "line_text": "  if (isIsoDate(first) && isIsoDate(last) && last < first) {",
+            "caught": true,
+            "seconds": 2.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/packages/lien-waivers/src/states.ts",
+        "test": "node --test test/**/*.test.ts  (in ventures/payapps/packages/lien-waivers)",
+        "seed": 613266198,
+        "commit": "6aa46378f",
+        "sites": 1,
+        "baseline_seconds": 2.0,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/states.ts",
+            "line": 59,
+            "col": 40,
+            "operator": "eq-flip",
+            "before": "const found = US_STATES.find((s) => s === code);",
+            "after": "const found = US_STATES.find((s) => s !== code);",
+            "line_text": "  const found = US_STATES.find((s) => s === code);",
+            "caught": true,
+            "seconds": 2.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/packages/lien-waivers/src/ca.ts",
+        "test": "node --test test/**/*.test.ts  (in ventures/payapps/packages/lien-waivers)",
+        "seed": 864597615,
+        "commit": "6aa46378f",
+        "sites": 20,
+        "baseline_seconds": 1.9,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/ca.ts",
+            "line": 36,
+            "col": 48,
+            "operator": "true-to-false",
+            "before": "f(\"claimantName\", \"Name of Claimant\", \"text\", true),",
+            "after": "f(\"claimantName\", \"Name of Claimant\", \"text\", false),",
+            "line_text": "  f(\"claimantName\", \"Name of Claimant\", \"text\", true),",
+            "caught": true,
+            "seconds": 2.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/ca.ts",
+            "line": 44,
+            "col": 48,
+            "operator": "true-to-false",
+            "before": "f(\"jobLocation\", \"Job Location\", \"multiline\", true),",
+            "after": "f(\"jobLocation\", \"Job Location\", \"multiline\", false),",
+            "line_text": "  f(\"jobLocation\", \"Job Location\", \"multiline\", true),",
+            "caught": true,
+            "seconds": 1.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/ca.ts",
+            "line": 56,
+            "col": 44,
+            "operator": "true-to-false",
+            "before": "f(\"checkMaker\", \"Maker of Check\", \"text\", true),",
+            "after": "f(\"checkMaker\", \"Maker of Check\", \"text\", false),",
+            "line_text": "  f(\"checkMaker\", \"Maker of Check\", \"text\", true),",
+            "caught": true,
+            "seconds": 1.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/ca.ts",
+            "line": 82,
+            "col": 2,
+            "operator": "false-to-true",
+            "before": "false,",
+            "after": "true,",
+            "line_text": "  false,",
+            "caught": true,
+            "seconds": 1.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/ca.ts",
+            "line": 91,
+            "col": 63,
+            "operator": "true-to-false",
+            "before": "f(\"amountPaidCents\", \"Progress payment received\", \"money\", true),",
+            "after": "f(\"amountPaidCents\", \"Progress payment received\", \"money\", false),",
+            "line_text": "    f(\"amountPaidCents\", \"Progress payment received\", \"money\", true),",
+            "caught": true,
+            "seconds": 2.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/ca.ts",
+            "line": 172,
+            "col": 47,
+            "operator": "const-plus-one",
+            "before": "{ type: \"paragraph\", text: CONTRACT_RIGHTS(4) },",
+            "after": "{ type: \"paragraph\", text: CONTRACT_RIGHTS(5) },",
+            "line_text": "    { type: \"paragraph\", text: CONTRACT_RIGHTS(4) },",
+            "caught": true,
+            "seconds": 2.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/ca.ts",
+            "line": 178,
+            "col": 19,
+            "operator": "true-to-false",
+            "before": "...identifying(true),",
+            "after": "...identifying(false),",
+            "line_text": "    ...identifying(true),",
+            "caught": true,
+            "seconds": 1.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/ca.ts",
+            "line": 188,
+            "col": 47,
+            "operator": "const-plus-one",
+            "before": "{ type: \"paragraph\", text: CONTRACT_RIGHTS(3) },",
+            "after": "{ type: \"paragraph\", text: CONTRACT_RIGHTS(4) },",
+            "line_text": "    { type: \"paragraph\", text: CONTRACT_RIGHTS(3) },",
+            "caught": true,
+            "seconds": 1.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/packages/lien-waivers/src/fields.ts",
+        "test": "node --test test/**/*.test.ts  (in ventures/payapps/packages/lien-waivers)",
+        "seed": 832481179,
+        "commit": "6aa46378f",
+        "sites": 12,
+        "baseline_seconds": 1.9,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/fields.ts",
+            "line": 10,
+            "col": 14,
+            "operator": "true-to-false",
+            "before": "required: true,",
+            "after": "required: false,",
+            "line_text": "    required: true,",
+            "caught": true,
+            "seconds": 1.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/fields.ts",
+            "line": 13,
+            "col": 62,
+            "operator": "false-to-true",
+            "before": "{ key: \"ownerName\", label: \"Owner\", type: \"text\", required: false },",
+            "after": "{ key: \"ownerName\", label: \"Owner\", type: \"text\", required: true },",
+            "line_text": "  { key: \"ownerName\", label: \"Owner\", type: \"text\", required: false },",
+            "caught": true,
+            "seconds": 1.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/fields.ts",
+            "line": 14,
+            "col": 76,
+            "operator": "true-to-false",
+            "before": "{ key: \"jobLocation\", label: \"Job Location\", type: \"multiline\", required: true },",
+            "after": "{ key: \"jobLocation\", label: \"Job Location\", type: \"multiline\", required: false },",
+            "line_text": "  { key: \"jobLocation\", label: \"Job Location\", type: \"multiline\", required: true },",
+            "caught": true,
+            "seconds": 2.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/fields.ts",
+            "line": 21,
+            "col": 71,
+            "operator": "true-to-false",
+            "before": "{ key: \"throughDate\", label: \"Through Date\", type: \"date\", required: true },",
+            "after": "{ key: \"throughDate\", label: \"Through Date\", type: \"date\", required: false },",
+            "line_text": "  { key: \"throughDate\", label: \"Through Date\", type: \"date\", required: true },",
+            "caught": true,
+            "seconds": 1.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/fields.ts",
+            "line": 36,
+            "col": 14,
+            "operator": "false-to-true",
+            "before": "required: false,",
+            "after": "required: true,",
+            "line_text": "    required: false,",
+            "caught": true,
+            "seconds": 1.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/fields.ts",
+            "line": 41,
+            "col": 72,
+            "operator": "true-to-false",
+            "before": "{ key: \"checkMaker\", label: \"Maker of Check\", type: \"text\", required: true },",
+            "after": "{ key: \"checkMaker\", label: \"Maker of Check\", type: \"text\", required: false },",
+            "line_text": "  { key: \"checkMaker\", label: \"Maker of Check\", type: \"text\", required: true },",
+            "caught": true,
+            "seconds": 1.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/fields.ts",
+            "line": 43,
+            "col": 74,
+            "operator": "true-to-false",
+            "before": "{ key: \"checkPayee\", label: \"Check Payable to\", type: \"text\", required: true },",
+            "after": "{ key: \"checkPayee\", label: \"Check Payable to\", type: \"text\", required: false },",
+            "line_text": "  { key: \"checkPayee\", label: \"Check Payable to\", type: \"text\", required: true },",
+            "caught": true,
+            "seconds": 2.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/fields.ts",
+            "line": 47,
+            "col": 75,
+            "operator": "true-to-false",
+            "before": "{ key: \"amountPaidCents\", label: \"Amount Paid\", type: \"money\", required: true },",
+            "after": "{ key: \"amountPaidCents\", label: \"Amount Paid\", type: \"money\", required: false },",
+            "line_text": "  { key: \"amountPaidCents\", label: \"Amount Paid\", type: \"money\", required: true },",
+            "caught": true,
+            "seconds": 2.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/packages/billing/src/index.ts",
+        "test": "node --test src/**/*.test.ts  (in ventures/payapps/packages/billing)",
+        "seed": 296238150,
+        "commit": "6aa46378f",
+        "sites": 17,
+        "baseline_seconds": 1.6,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/packages/billing/src/index.ts",
+            "line": 3,
+            "col": 7,
+            "operator": "times-to-div",
+            "before": "export * from \"./cost-model.ts\";",
+            "after": "export / from \"./cost-model.ts\";",
+            "line_text": "export * from \"./cost-model.ts\";",
+            "caught": false,
+            "seconds": 1.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "No test loaded src/index.ts (the @billing entry every app imports). Guard: src/index.test.ts, byte-identical in all five billing copies."
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/index.ts",
+            "line": 5,
+            "col": 7,
+            "operator": "times-to-div",
+            "before": "export * from \"./entitlement.ts\";",
+            "after": "export / from \"./entitlement.ts\";",
+            "line_text": "export * from \"./entitlement.ts\";",
+            "caught": false,
+            "seconds": 1.7,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "No test loaded src/index.ts (the @billing entry every app imports). Guard: src/index.test.ts, byte-identical in all five billing copies."
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/index.ts",
+            "line": 6,
+            "col": 7,
+            "operator": "times-to-div",
+            "before": "export * from \"./factory.ts\";",
+            "after": "export / from \"./factory.ts\";",
+            "line_text": "export * from \"./factory.ts\";",
+            "caught": false,
+            "seconds": 1.9,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "No test loaded src/index.ts (the @billing entry every app imports). Guard: src/index.test.ts, byte-identical in all five billing copies."
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/index.ts",
+            "line": 8,
+            "col": 7,
+            "operator": "times-to-div",
+            "before": "export * from \"./grace.ts\";",
+            "after": "export / from \"./grace.ts\";",
+            "line_text": "export * from \"./grace.ts\";",
+            "caught": false,
+            "seconds": 1.8,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "No test loaded src/index.ts (the @billing entry every app imports). Guard: src/index.test.ts, byte-identical in all five billing copies."
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/index.ts",
+            "line": 9,
+            "col": 7,
+            "operator": "times-to-div",
+            "before": "export * from \"./paddle.ts\";",
+            "after": "export / from \"./paddle.ts\";",
+            "line_text": "export * from \"./paddle.ts\";",
+            "caught": false,
+            "seconds": 1.7,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "No test loaded src/index.ts (the @billing entry every app imports). Guard: src/index.test.ts, byte-identical in all five billing copies."
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/index.ts",
+            "line": 14,
+            "col": 7,
+            "operator": "times-to-div",
+            "before": "export * from \"./period.ts\";",
+            "after": "export / from \"./period.ts\";",
+            "line_text": "export * from \"./period.ts\";",
+            "caught": false,
+            "seconds": 1.7,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "No test loaded src/index.ts (the @billing entry every app imports). Guard: src/index.test.ts, byte-identical in all five billing copies."
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/index.ts",
+            "line": 15,
+            "col": 7,
+            "operator": "times-to-div",
+            "before": "export * from \"./price-keys.ts\";",
+            "after": "export / from \"./price-keys.ts\";",
+            "line_text": "export * from \"./price-keys.ts\";",
+            "caught": false,
+            "seconds": 1.8,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "No test loaded src/index.ts (the @billing entry every app imports). Guard: src/index.test.ts, byte-identical in all five billing copies."
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/index.ts",
+            "line": 16,
+            "col": 7,
+            "operator": "times-to-div",
+            "before": "export * from \"./pricing.ts\";",
+            "after": "export / from \"./pricing.ts\";",
+            "line_text": "export * from \"./pricing.ts\";",
+            "caught": false,
+            "seconds": 1.8,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "No test loaded src/index.ts (the @billing entry every app imports). Guard: src/index.test.ts, byte-identical in all five billing copies."
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/jobshop-quote/apps/jobshop-site/catalogue-export/",
+        "issue": "Red on main: test/unit/catalogue-export.test.ts failed because PRs #21208 (E2 Shop System alternative) and #21234 (how to quote black oxide) merged in parallel, each adding a related-page link the other's exported HTML lacked. Reproduced with `pnpm test:unit` (1 failed / 311); fixed by `pnpm export:catalogue`.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21417"
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "fe06afbb-db46-5b2b-9e08-2d3da1bca91d",
+    "transcripts": 1,
+    "first": "2026-12-03T03:09:06Z",
+    "last": "2026-12-03T03:14:22Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 43,
+        "input": 83,
+        "output": 13890,
+        "thinking": 3999,
+        "cache_read": 3149445,
+        "cache_write_5m": 0,
+        "cache_write_1h": 69261,
+        "api_equivalent_usd": 1.4621,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 43,
+      "input": 83,
+      "output": 13890,
+      "thinking": 3999,
+      "cache_read": 3149445,
+      "cache_write_5m": 0,
+      "cache_write_1h": 69261,
+      "api_equivalent_usd": 1.4621,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.978,
+    "tool_calls": 43,
+    "tools": {
+      "Bash": 43
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.27,
+      "active_minutes": 5.27,
+      "model_minutes": 2.32,
+      "tool_minutes": 2.96,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

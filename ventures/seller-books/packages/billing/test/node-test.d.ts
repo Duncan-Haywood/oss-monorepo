@@ -33,6 +33,10 @@ declare module "node:child_process" {
     options: { encoding: "utf8"; env?: Record<string, string>; timeout?: number },
   ): { status: number | null; stdout: string; stderr: string };
 }
+// For src/index.test.ts, which reads the barrel to list its modules.
+declare module "node:fs" {
+  export function readFileSync(path: URL, encoding: "utf8"): string;
+}
 declare module "node:path" {
   export function dirname(p: string): string;
   export function join(...parts: string[]): string;
