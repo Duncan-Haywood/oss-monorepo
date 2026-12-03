@@ -39,7 +39,7 @@ export function applyBps(amountCents: number, bps: number): number {
     let q = n / BigInt(BPS_DENOMINATOR);
     if ((n % BigInt(BPS_DENOMINATOR)) * 2n >= BigInt(BPS_DENOMINATOR)) q += 1n;
     const r = Number(q);
-    return r === 0 ? 0 : (amountCents < 0) !== (bps < 0) ? -r : r;
+    return r === 0 ? 0 : amountCents < 0 !== bps < 0 ? -r : r;
   }
   const raw = product / BPS_DENOMINATOR;
   const rounded = Math.round(Math.abs(raw));

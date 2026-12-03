@@ -2,7 +2,7 @@
 // half away from zero and stays exact past 2**53. A hand-rolled `Math.round((cents * bps) / 10_000)`
 // rounds a negative half toward zero and can be a cent off on large figures; three copies were
 // found and replaced (tm-tickets markup, payroll-report and timesheets burden).
-import { readFileSync, readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
