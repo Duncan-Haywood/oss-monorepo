@@ -711,3 +711,4 @@ calculation. `node bible_done.mjs` moves new Done entries here.
   story as what Faustina wrote in her diary, a private revelation, never as
   something a character saw. Feast 5 October (optional memorial in the General
   Roman Calendar since 2020).
+- *(Done: Aidan and the Horse He Gave Away, Lindisfarne and Northumbria, 635 to 651.)* **Aidan and the horse he gave away**  Bede, *Ecclesiastical History* III.3, 5 and 14: the Irish monk who walked everywhere, King Oswald interpreting his sermons, and King Oswine's royal horse given to a poor man at the roadside ("Is that foal of a mare more dear to you than that son of God?"). Stop at the king kneeling and the supper; leave Oswine's death to the grown-ups' note. Feast 31 August (England, Ireland; not the General Roman Calendar).

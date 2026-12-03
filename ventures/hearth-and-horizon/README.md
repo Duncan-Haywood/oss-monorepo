@@ -519,8 +519,9 @@ Every story, by collection and newest first, with its reading time and whether i
 - [The Last Message in the Window](stories/the-last-message-in-the-window.md) (2026-10-21; 13 min read, 18 min audio)
 - [NOTES.md](stories/notes-dot-md.md) (2026-10-20; 13 min read, 20 min audio)
 
-### Little Lamps (115 stories)
+### Little Lamps (116 stories)
 
+- [Aidan and the Horse He Gave Away](stories/aidan-and-the-horse-he-gave-away.md) (2026-12-03; 11 min read, text only)
 - [Sabbas and the Lion in the Cave](stories/sabbas-and-the-lion-in-the-cave.md) (2026-12-01; 11 min read, text only)
 - [Bridget and the Shell from Santiago](stories/bridget-and-the-shell-from-santiago.md) (2026-11-30; 9 min read, text only)
 - [Germaine and the Flowers in Her Apron](stories/germaine-and-the-flowers-in-her-apron.md) (2026-11-30; 9 min read, text only)
