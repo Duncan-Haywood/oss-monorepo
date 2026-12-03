@@ -27,13 +27,14 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 8,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "My first read of index.html cut lines at 400 chars and I filed an unclosed-<p> defect that was not real; removed before commit after re-reading the line."
+    "My first read of index.html cut lines at 400 chars and I filed an unclosed-<p> defect that was not real; removed before commit after re-reading the line.",
+    "Merge refused (HTTP 405): required check risk-review never reports. Both pull_request_target workflows (Risk review, Security gate) end in startup_failure on every PR's head; 100 of the last 100 Risk review runs repo-wide are startup_failure, last success 2026-12-02T22:33Z. main has had no merge since 2026-12-02T03:26Z. Actions permissions are 403 through the session proxy, so the cause (likely a repo/org Actions policy or billing change, since main's workflow file is unchanged) cannot be seen or fixed from here; owner notified."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -54,7 +55,7 @@
     "docs/posts/2026-12-03-quality-audit-round-134.md"
   ],
   "goal": null,
-  "notes": "seed 2026-12-03-g-7877, round 134; subjects ventures/sms-segment-cost-calculator (venture, never audited) and ventures/mini-split-bid-calculator (venture, never audited); no flagship (all audited within 7 days), no platform (all within 90 days). Share meeting the bar: 0 of 2 (cumulative sampled 43 of 470, Wilson 7%-12%). Mini-split audited by a subagent; I re-ran its default-bid recomputation by hand (3,043.82 cost, 3,902.33 price) and confirmed the 64.1%-of-total-not-direct finding from calc.mjs:190. Fix PR: #21481 (SMS: boundary packing of escape/surrogate pairs, trim hint 160/70, carrier fee 0.004; mini-split: FAQ wording, ServiceTitan unbacked line, installer-hours label, integer heads, deposit-law note, multi-head tests, README). Surviving mutants before: SMS 1/4, mini-split 2/4; all now caught. Open: mini-split pooled line-set and no refrigerant line (README Limitations).",
+  "notes": "seed 2026-12-03-g-7877, round 134; subjects ventures/sms-segment-cost-calculator (venture, never audited) and ventures/mini-split-bid-calculator (venture, never audited); no flagship (all audited within 7 days), no platform (all within 90 days). Share meeting the bar: 0 of 2 (cumulative sampled 43 of 470, Wilson 7%-12%). Mini-split audited by a subagent; I re-ran its default-bid recomputation by hand (3,043.82 cost, 3,902.33 price) and confirmed the 64.1%-of-total-not-direct finding from calc.mjs:190. Fix PR: #21481 (SMS: boundary packing of escape/surrogate pairs, trim hint 160/70, carrier fee 0.004; mini-split: FAQ wording, ServiceTitan unbacked line, installer-hours label, integer heads, deposit-law note, multi-head tests, README). Surviving mutants before: SMS 1/4, mini-split 2/4; all now caught. Open: mini-split pooled line-set and no refrigerant line (README Limitations). PR #21481 green on all 29 pull_request checks but unmerged: required risk-review/security-scan gates cannot start (startup_failure, repo-wide).",
   "corrections": [],
   "redteam": null,
   "usage": {
