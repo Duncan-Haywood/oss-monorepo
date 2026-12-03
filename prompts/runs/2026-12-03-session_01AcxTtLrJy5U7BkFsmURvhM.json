@@ -1,0 +1,147 @@
+{
+  "date": "2026-12-03",
+  "session": "https://claude.ai/code/session_01AcxTtLrJy5U7BkFsmURvhM",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-03T07:07:42Z",
+  "ended": "2026-12-03T07:18:48Z",
+  "wall_minutes": 11.41,
+  "tokens_in": 8841319,
+  "tokens_out": 38702,
+  "cost_usd": 3.4719,
+  "tool_calls": 94,
+  "task": "payapps (bet #1): year-end 1099-NEC list of subs paid per calendar year from job costs, threshold by year, CSV [year-end-1099-subs]",
+  "projects": [
+    "payapps"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21444",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": false,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 2,
+  "outcome": "partial",
+  "errors": [
+    "Merge blocked: every pull_request_target run (risk-review, security-gate) ends startup_failure since 2026-12-02T22:35Z, so the required risk-review/security-scan/adversarial-gate checks never report; main has not moved since 2026-12-02 03:26 UTC (diagnosed in PR #21421, owner ask allow-pull-request-target)."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets led with DEPLOY RED and 'Finish first: 52 stalled PRs' and told me to land them, but the real cause (required pull_request_target gates not starting) only showed up after I checked one green PR's mergeable_state=blocked and its check runs by hand. PR #21419 (GATES DOWN banner) fixes this once it can merge."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "'Every session lands its own work' can't be met while the gates are down. Nothing says what a run should ship while main is frozen, so I opened the PR and stopped at the merge step."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "Landing (merge it yourself) is impossible while the required pull_request_target checks fail to start.",
+      "did": "Built and verified the feature, opened PR #21444 ready, and left the merge for when the gates start again. I did not send another owner notification, because the run behind PR #21421 had already sent one about the same blocker.",
+      "result": "PR open, green locally, waiting on the gates."
+    },
+    {
+      "file": "prompts/goals.md",
+      "why": "No blog post: the feature is a product slice, and the marketing job-cost bullet and llms.txt already describe it; a post can follow once it is live.",
+      "did": "Updated the marketing bullet and llms.txt.",
+      "result": "Pending merge."
+    }
+  ],
+  "writeups": [
+    "ventures/payapps/apps/payapps/ROADMAP.md (Year-end 1099 list Done entry)"
+  ],
+  "goal": "Move bet #1 toward paying customers with a feature small GCs and subs need every January.",
+  "notes": "Security queue: none workable (89 claimed). IDEAS empty. Route: ventures/1. --bets: no free item. Picked the 1099-NEC worksheet (timely: due 2027-02-01; threshold rises to $2,000 for 2026 payments under OBBBA section 70433, checked by web search). Unit suite 2376 passed, worker suite 802 passed, tsc and biome clean, site unit tests 58 passed.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "110613dc-0a31-5943-a82a-2d2bdfd6b7a0",
+    "transcripts": 1,
+    "first": "2026-12-03T07:07:42Z",
+    "last": "2026-12-03T07:19:07Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 86,
+        "input": 165,
+        "output": 38702,
+        "thinking": 5943,
+        "cache_read": 8722051,
+        "cache_write_5m": 0,
+        "cache_write_1h": 119103,
+        "api_equivalent_usd": 3.4719,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 86,
+      "input": 165,
+      "output": 38702,
+      "thinking": 5943,
+      "cache_read": 8722051,
+      "cache_write_5m": 0,
+      "cache_write_1h": 119103,
+      "api_equivalent_usd": 3.4719,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.987,
+    "tool_calls": 94,
+    "tools": {
+      "Bash": 78,
+      "Edit": 6,
+      "Write": 5,
+      "Read": 2,
+      "ToolSearch": 1,
+      "WebSearch": 1,
+      "Grep": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 11.41,
+      "active_minutes": 11.41,
+      "model_minutes": 7.8,
+      "tool_minutes": 3.61,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 5.0,
+      "basis": "feature + tests + copy, a mid-level full-stack engineer",
+      "rate_usd_per_hour": 100.0,
+      "usd": 500.0
+    },
+    "leverage": 144.0,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

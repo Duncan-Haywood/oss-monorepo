@@ -35,6 +35,7 @@ import type {
   WaiverStatus,
 } from "../enums";
 import type { Alternates, BidItemTotal, EstimateStatus, EstimateTotals } from "../estimate";
+import type { Form1099Sheet } from "../form-1099";
 import type { GaWaiverClock } from "../ga-waiver-clock";
 import type { ProcoreSsovPlacement } from "../gc-export/procore-placement";
 import type { CertificateHolder, InsuranceKind, InsuranceStatus } from "../insurance";
@@ -2162,6 +2163,14 @@ export interface VendorDirectoryDto {
   duplicates: number;
   /** Merging is in the Crew plan and up (with job costing); every member reads. */
   canEdit: boolean;
+}
+
+/** GET /api/orgs/:orgId/vendors/1099?year=YYYY: the year-end 1099-NEC worksheet. */
+export interface Form1099Dto extends Form1099Sheet {
+  /** The years the worksheet is offered for, newest first. */
+  years: number[];
+  /** YYYY-MM-DD, the server's date (UTC). */
+  today: string;
 }
 
 /** POST /api/orgs/:orgId/vendors/merge: what was rewritten. */
