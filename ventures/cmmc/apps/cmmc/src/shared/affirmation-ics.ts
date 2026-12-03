@@ -40,6 +40,7 @@ import type { IncidentDueDate } from "./incidents";
 import type { QualityDueDate, QualityDueKind } from "./internal-audits";
 import type { ReviewDueDate, ReviewDueKind } from "./management-review";
 import { TRAINING_INFO, type TrainingDueDate } from "./personnel";
+import type { SupplierReviewDueDate } from "./supplier-receipts";
 import type { SupplierDueDate } from "./suppliers";
 
 /** Days before each due date a calendar alarm fires: the dashboard's amber window, then a week. */
@@ -112,6 +113,9 @@ const TRAINING_NOTE =
 const SUPPLIER_NOTE =
   'The last day a supplier\'s record stays "current" as DFARS 252.204-7021(a) defines it, computed from the CMMC Status Dates and affirmation dates on the Suppliers tab: 180 days for a Conditional status, 1 year for Final Level 1 (Self), 3 years for Final Level 2 or 3, and 1 year for each affirmation of continuous compliance. The Suppliers tab lists which suppliers. The clause and your prime contract govern.';
 
+const SUPPLIER_REVIEW_NOTE =
+  "The next performance review date for suppliers on the Receiving log, computed from each supplier's last recorded review and your organization's review interval (ISO 9001 clause 8.4.1 asks you to re-evaluate external providers; AS9100D 8.4.1.1 c asks for a periodic review of their performance). Record each review's date and decision on the Suppliers tab, which lists which suppliers and any never reviewed. Neither standard sets the interval: it is your organization's choice.";
+
 const SUPPLIER_PART_LABEL: Record<SupplierDueDate["part"], string> = {
   status: "CMMC status",
   affirmation: "affirmation",
@@ -178,6 +182,8 @@ export interface CalendarInput {
   trainingDue?: readonly TrainingDueDate[];
   /** Suppliers' "current through" dates, grouped (suppliers.supplierDueDates); omitted adds none. */
   supplierDue?: readonly SupplierDueDate[];
+  /** Suppliers' next performance review dates, grouped (supplier-receipts.supplierReviewDueDates). */
+  supplierReviewDue?: readonly SupplierReviewDueDate[];
   /** Controlled documents' review dates, grouped (document-control.documentReviewDates). */
   documentReviews?: readonly DocumentReviewDate[];
   /** Planned audits and corrective-action dates, grouped (internal-audits.qualityDueDates). */
@@ -201,6 +207,7 @@ export function renderAffirmationCalendar({
   policyReviews = [],
   trainingDue = [],
   supplierDue = [],
+  supplierReviewDue = [],
   documentReviews = [],
   qualityDue = [],
   incidentHolds = [],
@@ -277,6 +284,15 @@ export function renderAffirmationCalendar({
       d.through,
       `Last day current, supplier ${SUPPLIER_PART_LABEL[d.part]}: ${d.suppliers} ${d.suppliers === 1 ? "supplier" : "suppliers"}`,
       SUPPLIER_NOTE,
+    );
+  }
+  for (const d of supplierReviewDue) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d.due) || d.suppliers < 1) continue;
+    event(
+      `cmmc-${uidPart(orgId)}-supplier-review-${icsDate(d.due)}`,
+      d.due,
+      `Supplier performance review due: ${d.suppliers} ${d.suppliers === 1 ? "supplier" : "suppliers"}`,
+      SUPPLIER_REVIEW_NOTE,
     );
   }
   for (const d of documentReviews) {

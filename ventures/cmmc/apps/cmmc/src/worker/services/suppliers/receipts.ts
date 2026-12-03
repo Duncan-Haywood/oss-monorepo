@@ -12,7 +12,9 @@ import {
   type ReceiptFields,
   type ReviewPolicy,
   receiptsCsv,
+  type SupplierReviewDueDate,
   supplierPerformance,
+  supplierReviewDueDates,
   supplierReviewFacts,
   supplierReviews,
   validateReceipt,
@@ -209,6 +211,23 @@ export async function supplierReviewFactsFor(ctx: AppContext, orgId: string): Pr
     (s) => ({ ...s, name: names.get(s.supplierId) ?? "?" }),
   );
   return supplierReviewFacts(statuses, policy);
+}
+
+/** The days supplier performance reviews fall due, as counts per date (the calendar file and link). */
+export async function supplierReviewDueDatesFor(
+  ctx: AppContext,
+  orgId: string,
+): Promise<SupplierReviewDueDate[]> {
+  const on = today(ctx);
+  const from = addDays(on, -(PERFORMANCE_WINDOW_DAYS - 1));
+  const [rows, policy, reviewed] = await Promise.all([
+    listReceiptRows(ctx, orgId),
+    getReviewPolicy(ctx, orgId),
+    reviewedSuppliers(ctx, orgId),
+  ]);
+  return supplierReviewDueDates(
+    supplierReviews(supplierPerformance(rows, from, on), reviewed, policy, on),
+  );
 }
 
 export async function receiptsCsvFor(ctx: AppContext, orgId: string) {
