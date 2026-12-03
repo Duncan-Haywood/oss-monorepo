@@ -68,6 +68,17 @@ describe("payAppDocumentWarnings", () => {
     expect(w[0]?.message).toContain("Contractor's license (CA) expired 2027-03-01");
     expect(w[1]?.message).toContain("19 days after");
   });
+  it("orders expiring documents by date, whatever order they were entered in", () => {
+    const w = payAppDocumentWarnings(
+      [
+        doc({ id: "late", expiresOn: "2027-03-25" }),
+        doc({ id: "soon", expiresOn: "2027-03-05" }),
+        doc({ id: "mid", expiresOn: "2027-03-15" }),
+      ],
+      "2027-03-01",
+    );
+    expect(w.map((x) => x.id)).toEqual(["soon", "mid", "late"]);
+  });
   it("lists the ones to renew today, soonest first", () => {
     expect(documentsNeedingRenewal(docs, "2027-02-25").map((d) => d.id)).toEqual(["a", "b"]);
   });
