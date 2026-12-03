@@ -28,13 +28,19 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "PR #21454 green on 29 check runs but merge refused (HTTP 405): required checks risk-review and security-gate never report because every pull_request_target run since 2026-12-02T22:33Z ends in startup_failure with 0 jobs (100 of the last 100). main unchanged since 2026-12-02 03:26, so likely an Actions setting outside the repo; run error page not readable through the session proxy. Owner notified."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/check_posts.py",
       "issue": "Description cap (160) found only after writing; the sample command prints the cap, but I wrote 181 chars anyway. Minor."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "No guidance for required pull_request_target gates ending in startup_failure repo-wide; land_pr.py checks reports 'green' while the required gate runs never started, and only merge's 405 reveals it."
     }
   ],
   "deviations": [],
