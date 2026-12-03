@@ -113,6 +113,55 @@ export const slackTest = (test) => {
 
 const safely = (fn) => { try { return fn(); } catch { return false; } };
 
+// The top-level parts of `a | b | c`, outside brackets and strings.
+function splitUnion(expr) {
+  let depth = 0;
+  let quote = "";
+  const parts = [];
+  let start = 0;
+  for (let i = 0; i < expr.length; i++) {
+    const c = expr[i];
+    if (quote) { if (c === quote) quote = ""; continue; }
+    if (c === "'" || c === '"') { quote = c; continue; }
+    if ("([".includes(c)) depth++;
+    else if (")]".includes(c)) depth--;
+    else if (depth === 0 && c === "|" && expr[i + 1] !== "|") { parts.push(expr.slice(start, i)); start = i + 1; }
+  }
+  parts.push(expr.slice(start));
+  return parts.map((p) => p.trim());
+}
+
+// True when a rule context selects the same nodes from any context node: every top-level
+// branch of its union is a path from the root (`/a/b`), or a bracketed union of such paths
+// followed by more steps or predicates (`(/ubl:Invoice | /cn:CreditNote)/cac:Item[...]`).
+// Such a context is evaluated once; `//(context)` would evaluate it again from every node of
+// the document and return the same nodes. Peppol BIS (11 contexts, and 11 in its next release),
+// XRechnung (4) and Extended-CTC-FR (2) are written this way: the XRechnung four cost 26 of 118 ms per run on
+// the shipped example (docs/history/einvoice-plain-absolute-contexts-perf-2026-12-03.md).
+// Conservative: a branch with whitespace outside brackets and strings (an operator such as
+// `union`, `except` or `intersect`) is not called absolute.
+export function absoluteContext(context) {
+  const branches = splitUnion(context.trim());
+  return branches.every((b) => {
+    let depth = 0;
+    let quote = "";
+    let close = -1;
+    for (let i = 0; i < b.length; i++) {
+      const c = b[i];
+      if (quote) { if (c === quote) quote = ""; continue; }
+      if (c === "'" || c === '"') { quote = c; continue; }
+      if ("([".includes(c)) depth++;
+      else if (")]".includes(c)) { depth--; if (depth === 0 && c === ")" && close < 0 && b[0] === "(") close = i; }
+      else if (depth === 0 && /\s/.test(c)) return false;
+    }
+    if (depth !== 0 || quote) return false;
+    if (b.startsWith("/")) return true;
+    if (!b.startsWith("(") || close < 0) return false;
+    const rest = b.slice(close + 1);
+    return (rest === "" || rest.startsWith("/") || rest.startsWith("[")) && absoluteContext(b.slice(1, close));
+  });
+}
+
 // XPath's whitespace is #x20, #x9, #xD and #xA only (XML 1.0 S; F&O 3.1 normalize-space,
 // and XSD regex \s). fontoxpath 3.34 implements normalize-space, and \s in replace() and
 // tokenize() patterns, with JavaScript's \s, which also takes U+00A0, U+2003, U+FEFF and
@@ -294,7 +343,7 @@ export function createPlainRunner({ fontoxpath, parseXml, xmlWhitespace = true }
       const seen = new Set(); // within a pattern, the first rule that matches a node owns it
       for (const rule of pattern.rules) {
         const context = ws(rule.context);
-        const select = context.startsWith("/") ? context : `//(${context})`;
+        const select = context.startsWith("/") || absoluteContext(context) ? context : `//(${context})`;
         let nodes;
         try {
           nodes = evaluateXPathToNodes(select, doc, null, null, xpath);
