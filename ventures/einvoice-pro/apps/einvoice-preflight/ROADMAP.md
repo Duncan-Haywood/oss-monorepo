@@ -76,6 +76,17 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   sitemap, llms.txt/llms-answers.txt; the customer rules post gained a section. Not done: the built-in rules miss a
   ZUGFeRD file with no VAT ID and no tax number (only the official BR-CO-26/BR-S-02 catch it); the statute and BMF
   FAQ were not re-read on 2026-12-01 (both refused the session), so the page cites the 2026-11-28 reading.
+- Bestellnummer in der E-Rechnung (2026-12-03, e-rechnung-bestellnummer): a German front-door page in the free
+  edition, `e-rechnung-bestellnummer.html`, for the buyer's purchase order number (BT-13), the seller's order number
+  (BT-14) and the per-line order reference (BT-132). `bestellnummer-bench.mjs` takes the creator's example (Leitweg-ID
+  plus PO-77) and changes one thing at a time, in UBL and CII (13 variants, one UBL-only): no official rule refuses
+  any of them; only an empty order number is flagged, by INV-048. Fix found by the bench: the CII reader (both
+  editions' `cii.mjs`) dropped an empty `IssuerAssignedID`, so INV-048 fired for UBL but not CII; it now keeps "".
+  The page's test binds every row; the paid edition has `cii-empty-order.test.mjs`. Linked from the German checker and
+  the Leitweg-ID page (which named BT-13 "Auftragsreferenz"; now "Bestellreferenz"), sitemap, llms.txt and
+  llms-answers.txt. Not done: two BT-13s, a UBL OrderReference without cbc:ID and an out-of-sequence OrderReference
+  pass the built-in and KoSIT Schematron rules; the KoSIT XSD stage was not run here, and the readers silently take
+  the first order number (a built-in cardinality/sequence check for UBL/CII headers would catch all three).
 - Rabatt in der E-Rechnung (2026-12-01, e-rechnung-rabatt): a German front-door page in the free edition,
   `e-rechnung-rabatt.html`, for a discount or charge on the whole invoice (BG-20/BG-21). `rabatt-bench.mjs` takes the
   creator's example with a 20.00 EUR allowance at 19 % and changes one thing at a time, in UBL and CII (14 variants):
