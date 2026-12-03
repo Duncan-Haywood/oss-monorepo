@@ -121,7 +121,7 @@ test("helpers", () => {
 
 // Every phrase in curly quotes on the page or in the module is the statute's own words.
 test("every quoted phrase is in the § 713.08 snapshot", () => {
-  const text = (PAGE + MOD).replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/\s+/g, " ");
+  const text = (PAGE + MOD).replace(/&amp;/g, "&").replace(/\s+/g, " ");
   const quotes = [...text.matchAll(/“([^”]+)”/g)].map((m) => m[1].replace(/[.,]$/, "")).filter((q) => q.length > 12);
   assert.ok(quotes.length >= 8, `found ${quotes.length} quotes`);
   for (const q of quotes) assert.ok(flatS.toLowerCase().includes(q.replace(/…/g, "").toLowerCase()), `not in the snapshot: ${q}`);
