@@ -215,7 +215,7 @@ export function rfiBackup(
 
 /** "co-7-riverside-clinic.pdf": the change order number and the job number or name. */
 export function changeOrderFileName(data: ChangeOrderRequestData): string {
-  const base = `co-${data.changeOrder.number}-${data.project.number ?? data.project.name}`
+  const base = `co-${data.changeOrder.number}-${data.project.number?.trim() || data.project.name}`
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
