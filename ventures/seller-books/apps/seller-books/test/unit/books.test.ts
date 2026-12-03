@@ -559,4 +559,28 @@ describe("homeOfficeThrough (line 30 months counted by a date)", () => {
   it("leaves the area alone", () => {
     expect(homeOfficeThrough(ho, "2026-05-31")).toMatchObject({ officeSqft: 100, homeSqft: null });
   });
+  it("takes Form 8829's share by the months of business use, not calendar months", () => {
+    // Business use began in July: the year's figures cover July to December, so a period ending before
+    // July claims none of them, and the year to September 30 claims three of the six months.
+    const regular = {
+      itemizes: false,
+      mortgageInterestCents: 0,
+      realEstateTaxesCents: 0,
+      insuranceCents: 0,
+      rentCents: 0,
+      repairsCents: 0,
+      utilitiesCents: 120_000,
+      otherCents: 0,
+      directRepairsCents: 0,
+      carryoverOperatingCents: 0,
+      carryoverDepreciationCents: 0,
+      depreciation: null,
+    };
+    const late = { officeSqft: 100, homeSqft: 1000, months: [7, 8, 9, 10, 11, 12], regular };
+    expect(homeOfficeThrough(late, "2026-03-31").regular?.utilitiesCents).toBe(0);
+    expect(homeOfficeThrough(late, "2026-09-30").regular?.utilitiesCents).toBe(60_000);
+    expect(homeOfficeThrough(late, "2026-12-31").regular?.utilitiesCents).toBe(120_000);
+    const all = { ...late, months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] };
+    expect(homeOfficeThrough(all, "2026-03-31").regular?.utilitiesCents).toBe(30_000);
+  });
 });

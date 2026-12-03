@@ -962,16 +962,17 @@ export function homeOfficeThrough(ho: HomeOfficeInput, through: string): HomeOff
   const month = Number(through.slice(5, 7));
   const day = Number(through.slice(8, 10));
   const counts = (m: number) => m < month || (m === month && day >= 15);
+  const months = ho.months.filter(counts);
+  const used = new Set(ho.months).size;
   return {
     ...ho,
-    months: ho.months.filter(counts),
-    // Form 8829's figures are the year's: a period takes its share of the months by the same 15th-day rule.
+    months,
+    // Form 8829's figures cover the months of business use (all twelve for a full year): a period takes the
+    // share of those months that count by the same 15th-day rule, so one ending before business use began
+    // claims none of them. (Calendar months would spread a July start's costs into January to June.)
     ...(ho.regular
       ? {
-          regular: form8829Through(
-            ho.regular,
-            Array.from({ length: 12 }, (_, i) => i + 1).filter(counts).length,
-          ),
+          regular: form8829Through(ho.regular, used > 0 ? (12 * new Set(months).size) / used : 0),
         }
       : {}),
   };
