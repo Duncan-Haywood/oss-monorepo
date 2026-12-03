@@ -28,13 +28,19 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "Merge refused (HTTP 405, required check risk-review expected): every pull_request_target run of priv-risk-review.yml and priv-security-gate.yml has ended startup_failure with zero jobs since about 2026-12-02 22:33 UTC (last success). Main has merged nothing since 2026-12-02 03:26 UTC; 318 PRs open. The workflow file is unchanged on main since 2026-12-02 02:17, so the cause looks external (repo or org Actions settings, or GitHub). Not fixable from a session; PR #21466 is left ready and green on its other 28 checks."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "ventures/hearth-and-horizon/overlap.mjs",
       "issue": "`--unused` printed the first candidate list only through a grep for 'little'; its header line plus indented items made shelf filtering awkward (needed --shelf, not obvious from the README line)."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "`checks --wait` reported 'green: 28 check run(s)' while the required risk-review and security-gate runs had startup_failure on pull_request_target; those runs do not attach to the PR head's check runs, so the merge only failed at the 405."
     }
   ],
   "deviations": [
