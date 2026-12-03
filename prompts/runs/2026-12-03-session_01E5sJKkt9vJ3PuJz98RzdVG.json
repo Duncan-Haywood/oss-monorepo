@@ -28,9 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "land_pr.py open returned HTTP 422 before the branch was pushed; pushing first fixed it"
+    "land_pr.py open returned HTTP 422 before the branch was pushed; pushing first fixed it",
+    "land_pr.py merge: HTTP 405, required checks risk-review, security-scan and adversarial-gate never reported: every pull_request_target run of Risk review and Security gate ends in startup_failure since 2026-12-02 23:15 UTC, and adversarial-gate is red on every PR since PR #21211 (fix in PR #21402, needs admin merge). main has not moved since 2026-12-02 03:26 UTC"
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -41,6 +42,14 @@
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "--bets lists two DEPLOY RED items pointing at a chain of re-land PRs (#21350 -> #21384 -> #21397) for one fix; the newest was being driven by another session, so the red-deploy line cost reading time without being actionable"
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets and route did not say main was frozen (no merge for ~21 h); I learned it only at merge time. PR #21396 adds that warning but cannot land either"
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "PR #21401 duplicates this PR under another slug (hand-off-estimating-cut-lengths vs import-cut-lengths), opened 7 min later; slug-based claims do not catch the same Not-done item claimed under two names"
     }
   ],
   "deviations": [
@@ -61,7 +70,7 @@
     "ventures/residential-takeoff/apps/wall-framing-takeoff/how-to-turn-a-takeoff-into-an-estimate.html (extended)"
   ],
   "goal": null,
-  "notes": "Security queue: 83 alerts, all claimed. Ideas inbox empty. Routed to ventures; deploy-red items for cmmc and seller-books were already being driven by PR #21397 (updated 5 min earlier), so I took bet #6's hand-off 'Not done': dormer cut-length rows now import into a PayApps estimate as flagged special orders, tested end to end on the takeoff's own output.",
+  "notes": "Security queue: 83 alerts, all claimed. Ideas inbox empty. Routed to ventures; deploy-red items for cmmc and seller-books were already being driven by PR #21397 (updated 5 min earlier), so I took bet #6's hand-off 'Not done': dormer cut-length rows now import into a PayApps estimate as flagged special orders, tested end to end on the takeoff's own output. Ready and green on its own 32 check runs, but unmergeable while the required gates are broken; owner notified.",
   "corrections": [],
   "redteam": null,
   "usage": {
