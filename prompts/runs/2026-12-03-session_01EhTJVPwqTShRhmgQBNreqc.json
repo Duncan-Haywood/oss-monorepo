@@ -28,8 +28,11 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "Not merged: the required risk-review and security-scan/adversarial-gate checks never started. priv-risk-review.yml and priv-security-gate.yml (pull_request_target) fail at startup on every PR since about 22:35 UTC 2026-12-02, with main's workflow files unchanged since they last passed. Likely an Actions setting or billing change outside the repo; the proxy blocks reading actions/permissions. Owner notified.",
+    "Unrelated: changed-ventures is red only on check_site_fresh (the live site is 24 h stale). Every priv-portfolio-pages deploy since 2026-12-02 09:49 UTC fails in deploy-cloudflare with Cloudflare auth error 10000, which points to an expired or revoked API token. Owner notified."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -39,6 +42,10 @@
     {
       "file": "platform/ci/security_next.py",
       "issue": "The first --claim said sibling alerts #1961-1964 (same CVEs) were workable. Seconds later, --also for them reported all claimed by another run, so one batch got split between two runs."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "No guidance for required checks that never start (pull_request_target startup_failure repo-wide). The 405 'required status check is expected' looks like a pending check, and the cause is only visible by listing that workflow's runs."
     }
   ],
   "deviations": [
