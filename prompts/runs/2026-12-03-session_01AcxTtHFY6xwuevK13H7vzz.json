@@ -1,0 +1,158 @@
+{
+  "date": "2026-12-03",
+  "session": "https://claude.ai/code/session_01AcxTtHFY6xwuevK13H7vzz",
+  "track": "perf",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-03T23:07:02Z",
+  "ended": "2026-12-03T23:21:36Z",
+  "wall_minutes": 15.51,
+  "tokens_in": 4088370,
+  "tokens_out": 20466,
+  "cost_usd": 1.7675,
+  "tool_calls": 56,
+  "task": "perf: sparse checkout for proposal module CI",
+  "projects": [
+    "platform/proposal",
+    ".github/workflows/proposal-module-ci.yml"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21518",
+  "repo": "duncan-haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": false,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 0,
+  "outcome": "partial",
+  "errors": [
+    {
+      "what": "local `git clone --filter=blob:none` from the shallow session clone to verify the sparse pattern lazy-fetched blobs one process at a time (2,000+ git processes) and tripped the container memory limit",
+      "fix": "killed it and verified by copying the 14,076 matched tracked files into an empty dir instead"
+    },
+    {
+      "what": "ci_profile.py --runs 600 died on one HTTP 502 from the jobs API instead of skipping that run",
+      "fix": "reran with --runs 400"
+    },
+    {
+      "what": "land_pr.py merge returned HTTP 405: required check risk-review is expected. priv-risk-review.yml and priv-security-gate.yml (pull_request_target) end in startup_failure on every PR since ~2026-12-02 22:33Z; nothing has merged to main since 2026-12-02 03:26Z",
+      "fix": "owner notified (repo/org Actions setting, outside agent reach); auto-merge enabled on PR #21518"
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/perf/prompt-0.md",
+      "issue": "Item 2's 'largest consumer nobody is working on' is hard to find: slug_dupe showed the first two targets I picked (payapps playwright --with-deps, the red-team targets listing) already had open PRs (PR #21407; PR #21282, PR #21365, PR #21471, three PRs for one fix, none merged). A step that lists open perf PRs before the profile would have saved ~15 minutes."
+    },
+    {
+      "file": "platform/ci/ci_profile.py",
+      "issue": "One HTTP 502 from GET actions/runs/<id>/jobs aborts the whole 600-run read; it should skip or retry that run."
+    },
+    {
+      "file": "prompts/redteam.py",
+      "issue": "Three open perf PRs fix the same uninstalled_apps scan (20 s of the 36 s Prompts suite) and none has landed; the duplicate-claim gate let them pile up under different slugs (redteam-guard-index, redteam-targets-guard-index, redteam-vitest-index)."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "Has no entry for required pull_request_target gates in startup_failure repo-wide. land_pr.py merge reports only 'risk-review is expected', and it took several API calls to see that every PR is stuck the same way."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/perf/prompt-0.md",
+      "why": "No post in docs/posts/: a 36 s CI saving from a sparse checkout repeats the P048 pattern and wouldn't interest a reader; the history doc carries the data.",
+      "did": "history doc only",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "docs/history/proposal-ci-sparse-perf-2026-12-03.md"
+  ],
+  "goal": "CI runner pool: free concurrent-job capacity so product PRs' checks wait less",
+  "notes": "Metric: proposal module CI job time. Before: median job 54 s (44-76), checkout 45 s (39-67), node --test 3 s, over 12 recent successful runs, step times from the jobs API. After: job 18 s, checkout 10 s, node --test 3 s (116/116 pass, 0 skipped), PR #21518's own run 47226578886, same method (one sample). Change: non-cone sparse checkout + filter blob:none of /platform/proposal/, /ventures/*/index.html, /ventures/*/*.mjs (14,076 files, 165 MB vs 2.4 GB). Safety: strace of node --test opens nothing else under the repo; local run on a tree of only those files gives identical ok lines at every level.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "5ebef68e-1a1a-57a6-bec7-f525c64e6968",
+    "transcripts": 1,
+    "first": "2026-12-03T23:07:02Z",
+    "last": "2026-12-03T23:22:33Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 53,
+        "input": 99,
+        "output": 20466,
+        "thinking": 4579,
+        "cache_read": 4019018,
+        "cache_write_5m": 0,
+        "cache_write_1h": 69253,
+        "api_equivalent_usd": 1.7675,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 53,
+      "input": 99,
+      "output": 20466,
+      "thinking": 4579,
+      "cache_read": 4019018,
+      "cache_write_5m": 0,
+      "cache_write_1h": 69253,
+      "api_equivalent_usd": 1.7675,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.983,
+    "tool_calls": 56,
+    "tools": {
+      "Bash": 52,
+      "Edit": 2,
+      "TaskStop": 1,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 15.51,
+      "active_minutes": 15.51,
+      "model_minutes": 4.47,
+      "tool_minutes": 11.04,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 1.5,
+      "basis": "profile CI, trace file reads, sparse-checkout change and verification by a CI engineer",
+      "rate_usd_per_hour": 100.0,
+      "usd": 150.0
+    },
+    "leverage": 84.9,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
