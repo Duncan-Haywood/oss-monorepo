@@ -157,6 +157,22 @@ checks the pair. No customers yet.
   file; what Desktop does with a terms name its list lacks is unchecked (the field says to use one
   the list has).
 
+- Books check on the batch card (2026-12-03, every plan, claim `batch-books-customer-check`; closes
+  the "Not done: the same suggestions on the quote log's batch card" of the picker entry). Why: a
+  shop that batches its won quotes into one Online import file still added "Alpha Fixtures" beside
+  the books' "Alpha Fixtures, LLC", because only the single-quote send card checked names against
+  the connected company. With QuickBooks Online connected, the batch card's **Customer names in
+  your QuickBooks** rows (estimators and up) now suggest the company's customers and say under each
+  row whether the name is in the books, close to one (one-click "Use"), a missing job, or new; the
+  heading counts them and opens itself when one needs a look, then stays open while names are fixed
+  (picking the last flagged name used to fold it shut, as fixing a long name did). Shared pieces:
+  `useBooksCustomers`, `BooksMatchNote` in `src/client/routes/quickbooks.tsx`; `countBooksMatches`
+  in `src/shared/qbo-customer.ts`. docs/QUICKBOOKS.md, "Customer names as your books spell them".
+  Tests: `src/shared/qbo-customer.test.ts`, `test/e2e/33-quickbooks-batch-books-check.spec.ts`
+  (passes locally, 3 s; 30 and 31 still pass). Not done: a Desktop company's names (no connection
+  to read them from); the hosted app's QuickBooks connection is still off until the owner sets the
+  Intuit keys.
+
 - Pick the customer from the connected QuickBooks (2026-12-01, every plan, claim
   `qbo-customer-picker`; closes the "Not done: picking from the connected company's customer list;
   a browser test" notes of the two entries below). Why: the remembered name only helps after
@@ -171,7 +187,7 @@ checks the pair. No customers yet.
   `fake.test.ts` (paging, jobs as Customer:Job, inactive left out), `src/shared/qbo-customer.test.ts`,
   `test/worker/quickbooks.test.ts` ("the company's customer list for the send card"),
   `test/e2e/31-quickbooks-customer-picker.spec.ts` (passes locally, 13 s). Not done: the same
-  suggestions on the quote log's batch card, which has no connection to read from today.
+  suggestions on the quote log's batch card (landed: `batch-books-customer-check`, below).
 
 - Shop follow-up template (2026-12-01, every plan, claim `quote-follow-up-template`; Next 14, part 3,
   bets.md growth path "quote follow-up"). Why: the follow-up email form drafted the same built-in
@@ -228,7 +244,7 @@ checks the pair. No customers yet.
   `fake.test.ts` (paging, jobs as Customer:Job, inactive left out), `src/shared/qbo-customer.test.ts`,
   `test/worker/quickbooks.test.ts` ("the company's customer list for the send card"),
   `test/e2e/31-quickbooks-customer-picker.spec.ts` (passes locally, 13 s). Not done: the same
-  suggestions on the quote log's batch card, which has no connection to read from today.
+  suggestions on the quote log's batch card (landed: `batch-books-customer-check`, below).
 
 - QuickBooks send by the books' customer name (2026-12-01, every plan, claim
   `qbo-send-saved-customer`; the "Customer names" entry's "Not done: the connection's one-click send

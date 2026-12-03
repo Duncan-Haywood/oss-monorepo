@@ -273,6 +273,15 @@ file at all. So the name is typed once and remembered per customer (`qbo_custome
   most three, customers before jobs). Nothing is picked without the estimator, and reading the
   list writes nothing. The list is cached five minutes per shop in the browser; names never reach
   the logs (the count does).
+- The same check on the batch card (2026-12-03, claim `batch-books-customer-check`): with
+  QuickBooks Online connected, an estimator's **Customer names in your QuickBooks** list offers the
+  company's customers as each row's suggestions and says under each row whether the name the file
+  will carry is in the books, close to a books name (with its "Use" buttons), a job the books lack,
+  or new (the Online import adds it). The section's heading counts them ("2 already there, 1 new",
+  "1 to check against your books") and opens by itself when a name is close or a missing job, then
+  stays as the user leaves it. It reads the same cached list as the send card and nothing more:
+  members below estimator, shops without a connection, and an empty batch see the card as before.
+  The check is against the Online company, so it says nothing about a Desktop company's names.
 
 Tests: `test/worker/quickbooks-customers.test.ts` (remembered across quotes and into the batch, a
 long name typed on the batch card, blank forgets, a refused download saves nothing, per shop);
@@ -282,7 +291,9 @@ back to the company, `Customer:Job` only to a job that exists). The customer lis
 card" (customers and jobs by full name, estimators only, per shop, a send to a picked job);
 `src/shared/qbo-customer.test.ts` (the close-name rules); `test/e2e/31-quickbooks-customer-picker.spec.ts`
 (the card's "not in your QuickBooks yet", the one-click books spelling, a missing job, one
-customer in the books after two sends).
+customer in the books after two sends). The batch card's check: `countBooksMatches` in
+`src/shared/qbo-customer.test.ts`; `test/e2e/33-quickbooks-batch-books-check.spec.ts` (a close
+name flagged and counted, a new one, the one-click books spelling, the section staying open).
 
 ## Turning it on (owner)
 
