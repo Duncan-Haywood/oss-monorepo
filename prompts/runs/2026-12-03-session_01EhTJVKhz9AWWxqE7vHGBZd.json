@@ -1,0 +1,65 @@
+{
+  "date": "2026-12-03",
+  "session": "https://claude.ai/code/session_01EhTJVKhz9AWWxqE7vHGBZd",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [],
+  "started": null,
+  "ended": "2026-12-03T15:07:14Z",
+  "wall_minutes": null,
+  "tokens_in": null,
+  "tokens_out": null,
+  "cost_usd": null,
+  "tool_calls": null,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21484",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "A `git fetch origin 'refs/heads/*'` to look for prior reports pulled every branch and hit the 120 s timeout; stopped it."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets lists DEPLOY RED and 'Finish first' re-lands as the first actions, but with every pull_request_target gate at startup_failure since 2026-12-02 22:35 UTC nothing can merge, so re-landing is wasted. It took about 8 API calls to learn that PR #21421 had already diagnosed it. PR #21419 (GATES DOWN banner) would have saved that; it is unmerged for the same reason."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "'Every session lands its own work' cannot be met while the required gates fail to start. Nothing says what a run should do then; I opened the PR ready and left it."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "Merge it yourself: the required risk-review, security-scan and adversarial-gate checks never report (pull_request_target blocked by GitHub's 2026-12-02 default, PR #21421), so the merge would be refused.",
+      "did": "Opened PR #21484 ready, with tests run locally, and did not merge. I did not re-notify the owner because PR #21421 already sent the ask about 11 h earlier.",
+      "result": "The PR is queued behind the gate outage."
+    },
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "DEPLOY RED fix-first: the fix PR #21447 is green except for the same never-started gates, so there was nothing to land or fix from here.",
+      "did": "Moved on to the bet #1 front door, as the --bets 'Start here' line says.",
+      "result": "Front-door page built."
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-24-pay-applications-the-monthly-paperwork-subcontractors-pay-to-escape.md (trade list extended)"
+  ],
+  "goal": null,
+  "notes": "Security queue: 89 claimed, none workable. No ideas. Routed to ventures/1. Built a bet #1 front door: an acoustical ceiling contractor billing page in pay-app-guides, wired into the nav, sitemap, llms, README, the construction index and the post. pay-app-guides tests: 611/611 pass. Not merged because of the gate outage.",
+  "corrections": [],
+  "redteam": null
+}
