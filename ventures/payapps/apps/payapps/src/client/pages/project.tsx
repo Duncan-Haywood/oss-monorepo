@@ -1,7 +1,8 @@
 // One project: schedule of values, change orders and pay applications.
 import type { PayAppDetailDto, ProjectDetailDto, RfiDto, SovLineDto } from "@shared/api/types";
-import { changeOrderBudgetNote } from "@shared/change-order-budget";
+import { changeOrderBudgetNote, parseBudgetEntry } from "@shared/change-order-budget";
 import { lastEmailedText } from "@shared/change-order-email";
+import { COST_CATEGORIES, COST_CATEGORY_LABELS, type CostCategory } from "@shared/job-cost";
 import { formatBps, formatCents, parseDollarsToCents } from "@shared/money";
 import { changeOrderDraftFromRfi, rfiLabel } from "@shared/rfi";
 import {
@@ -53,6 +54,16 @@ const LienDeadlinePanel = lazy(() =>
 );
 
 const today = () => new Date().toISOString().slice(0, 10);
+
+/** The line under the split boxes: what the types add up to, or why they cannot be read yet. */
+function splitSumText(total: string, split: Partial<Record<CostCategory, string>>): string {
+  const typed = COST_CATEGORIES.some((c) => (split[c] ?? "").trim() !== "");
+  if (!typed)
+    return "The types you fill in are the change; leave the total blank to use their sum.";
+  const r = parseBudgetEntry({ total, split });
+  if (!r.ok) return r.error;
+  return `Adds up to ${formatCents(r.budgetCents ?? 0)}.`;
+}
 
 function addDays(iso: string, days: number) {
   const d = new Date(`${iso}T00:00:00Z`);
@@ -129,6 +140,9 @@ export function ProjectPage() {
     sent: "",
     days: "",
   });
+  // The cost budget change by type (optional): typed types are the split, their sum the change.
+  const [coSplit, setCoSplit] = useState<Partial<Record<CostCategory, string>>>({});
+  const [coSplitOpen, setCoSplitOpen] = useState(false);
   // Set by "Start a change order" on an answered RFI: the change order saved next is linked to it.
   const [coRfi, setCoRfi] = useState<{ id: string; number: number } | null>(null);
   const coForm = useRef<HTMLFormElement>(null);
@@ -148,20 +162,19 @@ export function ProjectPage() {
         throw new Error("Enter the contract time requested in whole calendar days (0 for none)");
       // The cost budget change (optional): approving the change order moves the line's job-cost
       // budget by it (src/shared/change-order-budget.ts).
-      const budgetText = co.budget.trim();
-      const budgetCents = budgetText === "" ? null : parseDollarsToCents(budgetText);
-      if (budgetText !== "" && budgetCents === null)
-        throw new Error(
-          "Enter the cost budget change in dollars (negative for a deduction), or leave it blank",
-        );
+      // Split by cost type when types are typed, so approval moves a split line type by type.
+      const budget = parseBudgetEntry({ total: co.budget, split: coSplitOpen ? coSplit : {} });
+      if (!budget.ok) throw new Error(budget.error);
+      const { budgetCents, budgetSplit } = budget;
       const item =
         co.target === "new"
           ? {
               newLine: { itemNumber: co.newItem, description: co.description },
               amountCents: cents,
               budgetCents,
+              budgetSplit,
             }
-          : { sovLineId: co.target, amountCents: cents, budgetCents };
+          : { sovLineId: co.target, amountCents: cents, budgetCents, budgetSplit };
       return api<ProjectDetailDto>(path("/change-orders"), {
         method: "POST",
         body: {
@@ -194,6 +207,8 @@ export function ProjectPage() {
         sent: "",
         days: "",
       });
+      setCoSplit({});
+      setCoSplitOpen(false);
     },
   });
   const coAction = useMutation({
@@ -1073,7 +1088,34 @@ export function ProjectPage() {
               value={co.budget}
               onChange={(e) => setCo({ ...co, budget: e.target.value })}
             />
+            <button
+              type="button"
+              className="underline"
+              aria-expanded={coSplitOpen}
+              title="Type the change by cost type to move a line whose budget is split by type, type by type. The types add up to the change; leave the total blank to use their sum."
+              onClick={() => setCoSplitOpen((o) => !o)}
+            >
+              {coSplitOpen ? "No split" : "Split by cost type"}
+            </button>
           </label>
+          {coSplitOpen && (
+            <fieldset className="col-span-2 flex flex-wrap items-center gap-2 text-xs text-slate-500 sm:col-span-6">
+              <legend className="sr-only">Cost budget change by cost type</legend>
+              {COST_CATEGORIES.map((c) => (
+                <label key={c} className="flex items-center gap-1">
+                  <span>{COST_CATEGORY_LABELS[c]}</span>
+                  <input
+                    className="input w-24 text-right"
+                    inputMode="decimal"
+                    aria-label={`${COST_CATEGORY_LABELS[c]} part of the cost budget change in dollars`}
+                    value={coSplit[c] ?? ""}
+                    onChange={(e) => setCoSplit({ ...coSplit, [c]: e.target.value })}
+                  />
+                </label>
+              ))}
+              <span>{splitSumText(co.budget, coSplit)}</span>
+            </fieldset>
+          )}
         </form>
         <ErrorText error={addCo.error} />
       </section>
