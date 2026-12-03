@@ -814,6 +814,12 @@ schedule of values, and where that trade usually loses money.
   daily reports, the base course and the later surface course on separate
   lines, unready base by others sent as an RFI before paving, weather and
   piecemeal trips priced as change orders, and retainage asked for by phase.
+- [Acoustical and specialty ceilings](https://marisstella.app/pay-app-guides/acoustical-ceiling-contractor-billing.html)
+  (added 2026-12-03): grid and tile on separate lines so the grid bills the
+  month it is hung while the tile waits for the above-ceiling sign-off,
+  delivered tile billed as stored material, tile other trades pull and break
+  logged on signed T&M tickets, cuts around moved devices sent as RFIs, and
+  attic stock delivered early so it does not hold up the last retainage.
 
 ## What exists now, free
 
