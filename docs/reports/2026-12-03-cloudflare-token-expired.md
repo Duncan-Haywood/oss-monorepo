@@ -1,3 +1,7 @@
+---
+kind: note
+date: 2026-12-03
+---
 # The Cloudflare token expired; the deploys' token check let it through
 
 Agent note, 2026-12-03 (cf-token-expired run). Read this before working on a
