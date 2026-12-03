@@ -83,9 +83,10 @@ describe("equipment and the de minimis safe harbor", () => {
     expect(l13?.note).toMatch(
       /1 equipment purchase over \$2500\.00, \$2899\.00 of cost, go on Form 4562/,
     );
-    // Line 13 sits after line 10 and before line 15, as on the form.
+    // Line 13 sits after lines 10 and 11 and before line 15, as on the form.
     const order = ws.lines.map((x) => x.line);
-    expect(order.indexOf("13")).toBe(order.indexOf("10") + 1);
+    expect(order.indexOf("13")).toBe(order.indexOf("11") + 1);
+    expect(order.indexOf("11")).toBe(order.indexOf("10") + 1);
     expect(line(ws, "28")?.amountCents).toBe(4_000);
     expect(line(ws, "31")?.amountCents).toBe(1_000_000 - 4_000);
     expect(ws.otherExpenses.find((l) => /de minimis/.test(l.label))).toBeUndefined();

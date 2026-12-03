@@ -265,7 +265,10 @@ export function ExpensesPage() {
         />
         <input
           className="input"
-          placeholder="Vendor"
+          placeholder={
+            x.category === "contract_labor" ? "Who you paid (for Form 1099-NEC)" : "Vendor"
+          }
+          required={x.category === "contract_labor"}
           value={x.vendor}
           onChange={(e) => setX({ ...x, vendor: e.target.value })}
         />

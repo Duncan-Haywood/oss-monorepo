@@ -121,6 +121,7 @@ export type ChargeKind = (typeof CHARGE_KINDS)[number];
 export const EXPENSE_CATEGORIES = [
   "advertising",
   "commissions_fees",
+  "contract_labor",
   "insurance",
   "legal_professional",
   "office",
