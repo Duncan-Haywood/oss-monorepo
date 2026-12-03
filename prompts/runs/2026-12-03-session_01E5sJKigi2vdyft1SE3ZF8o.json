@@ -1,0 +1,141 @@
+{
+  "date": "2026-12-03",
+  "session": "https://claude.ai/code/session_01E5sJKigi2vdyft1SE3ZF8o",
+  "track": "explore",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-03T21:18:19Z",
+  "ended": "2026-12-03T21:29:30Z",
+  "wall_minutes": 11.32,
+  "tokens_in": 5790274,
+  "tokens_out": 38801,
+  "cost_usd": 2.9741,
+  "tool_calls": 52,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21509",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "First pay-app-guides test run failed 3 checks: Number( without a regex guard, no stacked table on the page, a FAQ edit on florida-notice-to-owner.html that made its JSON-LD diverge; all fixed before commit.",
+    "CodeQL flagged a regex tag strip in flclaim.test.mjs (js/incomplete-multi-character-sanitization); removed, CodeQL clean.",
+    "PR #21509 could not merge: required check risk-review (and the Security gate) end in startup_failure with no jobs on every PR since at least 2026-12-03 12:00 UTC (last risk-review success 2026-12-02 22:33); main has had no merge since 2026-12-02 03:26 UTC. Repo Actions settings are not readable through the proxy, so the cause is unknown. Owner notified.",
+    "changed-ventures red only from check_site_fresh: marisstella.app 43 h stale, priv-portfolio-pages deploy-cloudflare fails with Cloudflare Authentication error [code: 10000] since 2026-12-02 02:13 UTC. Owner notified."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "ventures/pay-app-guides/page.test.mjs",
+      "issue": "Every guide page must contain a stacked <table>; nav.mjs's 'Add a page' header does not say so, so a prose-and-form page fails until a table is added."
+    },
+    {
+      "file": ".github/prompts/cloud-session.md",
+      "issue": "ilga.gov, law.justia.com, law.cornell.edu and census.gov were all refused by the proxy this run, so a new state's lien statute could not be sourced; only statutes already snapshotted under sources/ are buildable."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "No guidance for a required pull_request_target check (risk-review) that ends in startup_failure on every PR; land_pr.py merge only reports 'Required status check \"risk-review\" is expected' (HTTP 405)."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No new post in docs/posts: the deliverable is itself a customer-facing SEO page, and goals.md asks for consolidated posts, not one per PR.",
+      "did": "Shipped the guide page, README row and llms.txt entries instead of a blog post.",
+      "result": "Page live on merge; no post written."
+    }
+  ],
+  "writeups": [
+    "ventures/pay-app-guides/florida-claim-of-lien.html (customer page)"
+  ],
+  "goal": null,
+  "notes": "Explore idea: Florida claim of lien front-door page for bet #1 (payapps), built on the § 713.08 snapshot the app already had because new statutes could not be fetched. Security queue empty (89 claimed); ideas inbox empty.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "56330a3a-5dbe-59bb-8fac-ce8ae35280ca",
+    "transcripts": 1,
+    "first": "2026-12-03T21:18:19Z",
+    "last": "2026-12-03T21:29:38Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 51,
+        "input": 97,
+        "output": 38801,
+        "thinking": 8272,
+        "cache_read": 5656884,
+        "cache_write_5m": 0,
+        "cache_write_1h": 133293,
+        "api_equivalent_usd": 2.9741,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 51,
+      "input": 97,
+      "output": 38801,
+      "thinking": 8272,
+      "cache_read": 5656884,
+      "cache_write_5m": 0,
+      "cache_write_1h": 133293,
+      "api_equivalent_usd": 2.9741,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.977,
+    "tool_calls": 52,
+    "tools": {
+      "Bash": 50,
+      "Write": 2
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 11.32,
+      "active_minutes": 11.32,
+      "model_minutes": 5.37,
+      "tool_minutes": 5.95,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 5.0,
+      "basis": "a paralegal-informed developer: statute reading, page, calculator, form and tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 500.0
+    },
+    "leverage": 168.1,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
