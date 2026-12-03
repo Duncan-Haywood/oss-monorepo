@@ -227,21 +227,24 @@
    "what": "FAQ tells users with an early-payoff discount to enter the discounted payback as the total repaid, but there is no payoff field; doing so reprices the full-term schedule, not the early settlement.",
    "where": "ventures/merchant-cash-advance-true-cost-calculator/index.html:139",
    "category": "overclaim",
-   "origin": "claims"
+   "origin": "claims",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21439"
   },
   {
    "severity": "low",
    "what": "Seeded mutants in the bank-loan month count (round->ceil) and the factor/payment disagreement threshold (1%->5%) leave all 36 tests green.",
    "where": "ventures/merchant-cash-advance-true-cost-calculator/calc.mjs:132",
    "category": "untested-core",
-   "origin": "tests"
+   "origin": "tests",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21439"
   },
   {
    "severity": "low",
    "what": "'high' findings get the 'medium' pill class, so a triple-digit APR alarm is styled the same as a fee note.",
    "where": "ventures/merchant-cash-advance-true-cost-calculator/index.html:193",
    "category": "code-craft",
-   "origin": "implementation"
+   "origin": "implementation",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21439"
   },
   {
    "severity": "low",
@@ -258,6 +261,6 @@
    "origin": "implementation"
   }
  ],
- "fix_prs": [],
+ "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21439"],
  "verdict": "A small, correct MCA and factoring cost calculator. Seven outputs recomputed independently (annuity-identity IRR, amortisation, hand factoring arithmetic) match to the last digit, fees are netted from the funded amount, early payoff and term sensitivity behave as a lending advisor expects, the page works in Chromium with commas, blanks and zeros handled, and the disclaimer and local usage counting are present. Gaps a commercial finance analyst would hit: the holdback % of sales that defines a true MCA is not modelled (the user must supply the payment count), and the 252 business-day annualisation runs 1.3-4.7 pp below a Reg Z Appendix J calendar-day solve, so it will not reproduce a CA/NY estimated-APR disclosure. 5 of 7 seeded mutants were caught. Scores: correctness 3, completeness 3, verification 3, craft 2, claims 3, fitness 3, domain 2."
 }
