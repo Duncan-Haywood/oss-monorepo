@@ -29,7 +29,9 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "changed-ventures red on check_site_fresh.py: the live site is 44 h stale because every priv-portfolio-pages.yml deploy since 2026-12-02 03:13 UTC fails in deploy-cloudflare with 'Invalid access token [code: 9109]' (the CI Cloudflare token). Unrelated to this diff; owner notified (secret only they hold). Merged over it."
+  ],
   "integrity_issues": [],
   "doc_friction": [],
   "deviations": [
@@ -38,6 +40,12 @@
       "why": "No blog post: the change is 30 front-door links plus a generator; a post about adding links would be a thin post the owner asked not to write (2026-11-24). The platform/proposal README section is the agent doc.",
       "did": "README section instead of a post",
       "result": "no post"
+    },
+    {
+      "file": ".github/prompts/verify-and-merge.md",
+      "why": "Merged with changed-ventures red: its only failure is check_site_fresh (live-site staleness from an invalid CI Cloudflare token), which no diff can fix; the 30 changed ventures' tests pass in that same job (46 suites, 0 failed).",
+      "did": "merged over an environmental red",
+      "result": "merged"
     }
   ],
   "writeups": [
