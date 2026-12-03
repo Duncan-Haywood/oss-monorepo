@@ -11,8 +11,9 @@
 //   ridge vent 18 sq in of NFA per foot, 4 ft pieces, stopped 12 in short of each end of the
 //              ridge (ventilation.mjs's placeholders, in the usual range, not one maker's)
 //   soffit     16 in rectangular soffit vents of 56 sq in NFA each (placeholder, same)
-//   box vent   50 sq in NFA each (a placeholder typed here; ventilation.mjs does not count
-//              box vents): the high half at 1/300 or 1/150 cut into box vents instead of ridge
+//   box vent   50 sq in NFA each (a placeholder, ventilation.mjs's default): the high half at
+//              1/300 or 1/150 in box vents instead of ridge, counted by ventilation.mjs's
+//              `boxVents` option since 2026-12-03 (bench arithmetic before; same figures)
 //
 // Set against two habits:
 //   full ridge   ridge vent the whole ridge, the usual install: how much NFA it puts high
@@ -54,9 +55,9 @@ export function roofOf(shape, L, W, pitch = PITCH) {
   return /** @type {any} */ (roof);
 }
 
-/** @param {any} roof @param {150 | 300} ratio */
-function vents(roof, ratio) {
-  const v = /** @type {any} */ (layoutVentilation({ ratio, ridgeNfaPerFt: RIDGE_NFA, soffitUnitNfa: SOFFIT_NFA, ridgeEndGap: RIDGE_GAP }, roof));
+/** @param {any} roof @param {150 | 300} ratio @param {boolean} [box] box vents high in place of the ridge vent */
+function vents(roof, ratio, box = false) {
+  const v = /** @type {any} */ (layoutVentilation({ ratio, ridgeNfaPerFt: RIDGE_NFA, soffitUnitNfa: SOFFIT_NFA, ridgeEndGap: RIDGE_GAP, ...(box ? { boxVents: true, boxVentNfa: BOX_NFA } : {}) }, roof));
   if (!v.ok) throw new Error(v.errors[0]);
   return v;
 }
@@ -73,7 +74,7 @@ export function house(shape, L, W) {
     req150: a.requiredSqIn, req300: b.requiredSqIn, ridgeAvail: a.ridgeVentFeet,
     ridge150: a.ridgePieces, soffit150: a.soffitUnits, high150: a.upperShare,
     ridge300: b.ridgePieces, soffit300: b.soffitUnits, high300: b.upperShare, ok300: b.upperShare >= 0.4 - EPS,
-    box150: up((a.requiredSqIn / 2) / BOX_NFA), box300: up((b.requiredSqIn / 2) / BOX_NFA),
+    box150: vents(roof, 150, true).boxVents, box300: vents(roof, 300, true).boxVents,
     fullPieces: up((a.ridgeVentFeet * 12) / 48), fullSqIn, fullOver150: fullSqIn / (a.requiredSqIn / 2), fullOver300: fullSqIn / (b.requiredSqIn / 2),
     fullSoffit150: fullSoffit(a.requiredSqIn), fullSoffit300: fullSoffit(b.requiredSqIn),
     fits150: a.soffitFits, maxSoffit: a.maxSoffitUnits,
