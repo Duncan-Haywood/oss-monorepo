@@ -56,20 +56,35 @@ test('the guide page carries valid FAQPage JSON-LD matching its visible text', (
 // rather than merely go stale.
 test('the worked example matches what the shipped calculator computes, both ways', async () => {
   const { calculateBid, defaultInputs } = await import('./calc.mjs');
-  const base = defaultInputs();
+  const base = { ...defaultInputs(), chargerAmps: 40 };
 
   const hardwired = calculateBid({ ...base, installType: 'hardwired' });
   const nema = calculateBid({ ...base, installType: 'nema_14_50' });
 
   assert.equal(hardwired.laborHours, 5.65);
   assert.ok(Math.abs(nema.laborHours - 6.05) < 1e-9);
-  assert.equal(hardwired.price.toFixed(2), '1263.36');
-  assert.equal(nema.price.toFixed(2), '1374.04');
+  assert.equal(hardwired.price.toFixed(2), '1184.69');
+  assert.equal(nema.price.toFixed(2), '1429.10');
 
   const diff = (nema.price - hardwired.price).toFixed(2);
-  assert.equal(diff, '110.67');
+  assert.equal(diff, '244.41');
 
-  for (const value of ['5.65', '6.05', '$1,263.36', '$1,374.04', '$110.67']) {
+  for (const value of ['5.65', '6.05', '$1,184.69', '$1,429.10', '$244.41']) {
     assert.ok(html.includes(value), `worked-example figure missing from the page: ${value}`);
   }
+});
+
+// Quality audit 2026-12-03 (round 139): a 48 A charger on a 14-50 put a 50 A
+// receptacle on a 60 A breaker, which NEC 210.21(B)(3) does not allow, and
+// this page used exactly that as its worked example.
+test('a NEMA 14-50 is refused above a 50 A circuit and carries a GFCI breaker', async () => {
+  const { calculateBid, defaultInputs } = await import('./calc.mjs');
+  for (const chargerAmps of [48, 80]) {
+    assert.throws(() => calculateBid({ ...defaultInputs(), chargerAmps, installType: 'nema_14_50' }), /210\.21/);
+  }
+  const ok = calculateBid({ ...defaultInputs(), chargerAmps: 40, installType: 'nema_14_50' });
+  assert.equal(ok.breakerAmps, 50);
+  assert.ok(ok.materials.gfci > 0);
+  assert.equal(calculateBid({ ...defaultInputs(), chargerAmps: 40 }).materials.gfci, 0);
+  assert.doesNotMatch(html, /48 A charger, same/);
 });
