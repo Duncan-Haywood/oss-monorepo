@@ -27,17 +27,23 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 7,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "Merge refused (HTTP 405): required check risk-review never ran. Every pull_request_target run (Risk review 56, Security gate 44) has ended in startup_failure since about 2026-12-02T22:35Z, and the last success was 22:33. main last moved 2026-12-02 03:26. Owner notified; the Actions settings return 403 through the proxy."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "portfolio/quality/README.md",
       "issue": "Walking a page with Playwright: ElementHandle.fill on a textarea with a 400 KB lockfile timed out and dumped the whole value into the error (~20 KB of output); setting .value via page.evaluate works. Worth one line next to the page.route hint."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "No guidance for a required pull_request_target check that ends in startup_failure on every PR (no jobs, no log). land_pr.py checks reports 'green' because the check run never exists, and only merge reveals the 405."
     }
   ],
   "deviations": [
@@ -52,7 +58,7 @@
     "docs/posts/2026-12-03-quality-audit-round-138.md"
   ],
   "goal": null,
-  "notes": "seed 2026-12-03-k-d4c9, round 138. Subjects: ventures/npm-lockfile-duplicates-check (2/3/2/2/2/3/2, no), ventures/commissary-kitchen-cost-split-calculator (3/3/2/3/2/2/2, no). Share meeting the bar this round 0 of 2; all sampled 43 of 470 (Wilson 7%-12%). Fix PR: #21506 (same PR): npm prerelease order, 0.x caret key, CLI threshold exit 2, 'nested under' wording, llms.txt disclaimer; commissary guide share claim, 3 tests killing surviving mutants, README Known gaps. Security queue: 89 alerts, all claimed (exit 3).",
+  "notes": "seed 2026-12-03-k-d4c9, round 138. Subjects: ventures/npm-lockfile-duplicates-check (2/3/2/2/2/3/2, no), ventures/commissary-kitchen-cost-split-calculator (3/3/2/3/2/2/2, no). Share meeting the bar this round 0 of 2; all sampled 43 of 470 (Wilson 7%-12%). Fix PR: #21506 (same PR): npm prerelease order, 0.x caret key, CLI threshold exit 2, 'nested under' wording, llms.txt disclaimer; commissary guide share claim, 3 tests killing surviving mutants, README Known gaps. Security queue: 89 alerts, all claimed (exit 3). PR left open and ready, unmerged: risk-review startup_failure is repo-wide (see errors).",
   "corrections": [],
   "redteam": null,
   "usage": {
