@@ -1,3 +1,7 @@
+---
+kind: note
+date: 2026-12-03
+---
 # Required gates fail to start: nothing can merge (2026-12-03)
 
 **State at 02:20 UTC, 2026-12-03.** Nothing has merged to `main` since
