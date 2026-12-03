@@ -1312,6 +1312,31 @@ class ClaimRaceTest(unittest.TestCase):
         with mock.patch.object(rc, "open_bet_prs", lambda r: None):
             self.assertIsNone(rc.open_pr_titles(Path(".")))
 
+    def test_stalled_bet_prs_skip_relands_whose_original_merged(self):
+        # 2026-12-01: #21090 was listed 30 min after its original #21000 merged.
+        rows = rc.parse_pr_rows(
+            "21090\t2026-12-01T15:00:00Z\tfalse\tjobshop-quote (bet #2): picker [qbo-customer-picker] (re-land of PR #21000)\n"
+            "21091\t2026-12-01T15:00:00Z\tfalse\tpayapps (bet #1): lien page [lien-page-reland]\n"
+            "21092\t2026-12-01T15:00:00Z\tfalse\tcmmc (bet #4): banner [login-banner]\n")
+        self.assertEqual(rc.landed_elsewhere(rows[0], set(), {21000}), "#21000 merged")
+        self.assertEqual(rc.landed_elsewhere(rows[1], {"lien-page"}, set()), "[lien-page] merged")
+        self.assertIsNone(rc.landed_elsewhere(rows[2], {"lien-page"}, {21000, 21092}))
+        now = rc.calendar.timegm((2026, 12, 1, 18, 0, 0, 0, 0, 0))
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            n = rc.print_stalled_bet_prs(Path("."), now, rows=rows, claimed=set(),
+                                         landed=({"lien-page"}, {21000}))
+        self.assertEqual(n, 1)
+        out = buf.getvalue()
+        self.assertIn("Already on main, not listed: #21090 (#21000 merged), #21091 ([lien-page] merged)", out)
+        self.assertIn("  - #21092 ", out)
+        self.assertNotIn("  - #21090", out)
+        log = ("cmmc (bet #4): x [login-banner] (#21002)\nmerge stuff\n"
+               "jobshop-quote (bet #2): picker [qbo-customer-picker] (re-land of #21000) (#21089)\n")
+        with mock.patch.object(rc, "git", lambda *a, **k: mock.Mock(returncode=0, stdout=log)):
+            self.assertEqual(rc.landed_on_main(Path(".")),
+                             ({"login-banner", "qbo-customer-picker"}, {21002, 21089}))
+
     def test_stalled_bet_prs_skip_ones_a_newer_pr_relanded(self):
         # 2026-11-29: #20159 and #20161 were listed after #20358 and #20356 re-landed them.
         rows = rc.parse_pr_rows(

@@ -1744,8 +1744,38 @@ def stalled_bet_prs(rows: list[dict] | None, now: float, relands: list[dict] = (
                   key=lambda r: r["updated"])
 
 
+MERGED_NUM = re.compile(r"\(#(\d+)\)\s*$")
+
+
+def landed_on_main(repo: Path, days: int = 14) -> tuple[set[str], set[int]]:
+    """([slug]s and PR numbers) the merge subjects on origin/main carry; empty when unreadable."""
+    for ref in ("origin/main", "main"):
+        log = git(str(repo), "log", ref, f"--since={days} days ago", "--format=%s")
+        if log.returncode == 0:
+            lines = log.stdout.splitlines()
+            return (set(_BRACKET_SLUG.findall(log.stdout)),
+                    {int(m.group(1)) for m in map(MERGED_NUM.search, lines) if m})
+    return set(), set()
+
+
+def landed_elsewhere(row: dict, slugs: set[str], nums: set[int]) -> str | None:
+    """Why `row`'s work is already on main ("#N merged", "[slug] merged"), else None.
+
+    2026-12-01: "Finish first" listed #21090 ("... [qbo-customer-picker] (re-land of PR
+    #21000)") 30 minutes after #21000 itself merged; the run that took it found only a
+    duplicate ROADMAP entry left to land, and the re-land's own session lost about 2 h.
+    `superseded` looks only for a newer PR re-landing the row, not for the row's original.
+    """
+    for n in map(int, re.findall(r"#(\d+)\b", row["title"])):
+        if n != row["number"] and n in nums:
+            return f"#{n} merged"
+    slug = title_slug(row["title"])
+    return f"[{slug}] merged" if slug and slug in slugs else None
+
+
 def print_stalled_bet_prs(repo: Path, now: float, rows=None, show: int = 8, relands=(),
-                          claimed: set[int] | None = None) -> int:
+                          claimed: set[int] | None = None,
+                          landed: tuple[set[str], set[int]] | None = None) -> int:
     """Lead with finished bet work that sits unmerged; returns how many were listed.
 
     On 2026-11-29 ten bet PRs (front-door pages and payapps features, #20101 to #20293) sat
@@ -1761,6 +1791,13 @@ def print_stalled_bet_prs(repo: Path, now: float, rows=None, show: int = 8, rela
         relands = relanded_prs(repo) if stalled_bet_prs(rows, now) else []
     stalled = stalled_bet_prs(rows, now, relands, max_age=STALE_S)
     old = len(stalled_bet_prs(rows, now, relands)) - len(stalled)
+    if landed is None:
+        landed = landed_on_main(repo) if stalled and live else (set(), set())
+    done = [(r, why) for r in stalled if (why := landed_elsewhere(r, *landed))]
+    if done:
+        print(f"(Already on main, not listed: "
+              f"{', '.join('#%d (%s)' % (r['number'], why) for r, why in done)}; close them.)")
+        stalled = [r for r in stalled if not any(r is d for d, _ in done)]
     if claimed is None:
         claimed = reland_claims(repo, now) if stalled and live else set()
     taken = [r for r in stalled if r["number"] in claimed]
