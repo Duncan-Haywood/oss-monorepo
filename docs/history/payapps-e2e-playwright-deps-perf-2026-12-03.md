@@ -92,3 +92,22 @@ every check that did run was green. Both touched the same install line. The re-l
 browsers directory holding only `chromium_headless_shell-1243`: the probe finds
 `chrome-headless-shell` and reports no missing library, so the shell-only install keeps the
 probe's no-apt path. The re-land PR's own `payapps (browser e2e)` job is the end-to-end check.
+
+### After, on the re-land PR's own run (job 144477457323's sibling `payapps (browser e2e)`, head c87d9e8ba)
+
+Step times from the job's `steps[]` (GitHub API):
+
+| step | before (main, run 46793114291) | after (PR #21501) |
+|---|---:|---:|
+| Chromium install | 18 s (apt 6 s, full Chrome + shell + ffmpeg 12 s) | 18 s (no apt; shell 17 s, ffmpeg 0.5 s) |
+| `pnpm test:e2e` | 77 s median over 15 runs | 62 s, 10 passed |
+
+The probe printed "Every library the browser links is already on the runner", and no apt step ran.
+The install step did not shrink on this run because the CDN served the 110 MB headless shell in
+17 s. #21394's logs had 3-4 s for the same file. Download speed is now the step's variable cost.
+
+**Next lever (not changed here):** cache `~/.cache/ms-playwright` keyed on the lockfile's
+`@playwright/test` version. Restore it on every run and save it from `main` only, the same pattern
+as the e2e D1 cache, so a pull request never writes what `main` reads. That would turn a 3-17 s
+CDN download into a ~2 s cache restore. It needs a save step on `main`, which widens the workflow
+change, so it is left for its own PR.

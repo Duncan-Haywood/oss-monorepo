@@ -28,7 +28,7 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [],
   "integrity_issues": [],
   "doc_friction": [
@@ -39,6 +39,10 @@
     {
       "file": "prompts/perf/prompt-0.md",
       "issue": "The perf sweep picked payapps' playwright install step as the top target. Two open PRs (#21394, #21407) already covered it, and only a scan of open PR titles found them. slug_dupe.py missed both because my slug differed from theirs."
+    },
+    {
+      "file": "docs/reports/2026-12-03-pull-request-target-blocked-by-default.md",
+      "issue": "Says not to re-land during the outage. I found it only after re-landing, because land_pr.py merge's 405 names the missing check but not the outage note. The re-land is still useful: it resolves the conflict between #21394 and #21407, which both edited the same line."
     }
   ],
   "deviations": [
@@ -53,6 +57,12 @@
       "why": "No new post. This is a CI-setup perf change with no reader-facing finding beyond the history docs, which already hold it.",
       "did": "Extended docs/history/payapps-e2e-playwright-deps-perf-2026-12-03.md with a re-land section",
       "result": "n/a"
+    },
+    {
+      "file": "docs/reports/2026-12-03-pull-request-target-blocked-by-default.md",
+      "why": "The two originals conflicted with each other, so one combined PR saves the post-outage landing a manual merge",
+      "did": "Re-landed both as #21501 during the outage",
+      "result": "open, waiting on the gate fix like every PR"
     }
   ],
   "writeups": [
@@ -60,7 +70,7 @@
     "docs/history/payapps-e2e-setup-perf-2026-12-02.md (from #21394)"
   ],
   "goal": null,
-  "notes": "Metric: payapps CI e2e job setup and test time. Before (ci_profile.py --runs 600, 2026-12-03 17:47Z): playwright install --with-deps 11.8 job-min and pnpm test:e2e 15.6 job-min over 15 runs (median 22 s and 77 s). #21394 measured pnpm test:e2e at 90-96 s -> 48 s on CI with git probe off and --only-shell. #21407 measured apt at 13-48 s/job normally, with 714/761 s outliers. After: this PR's own e2e job; I took no after number before merge beyond its CI run.",
+  "notes": "Metric: payapps CI browser-e2e job. Before (ci_profile.py --runs 600, 2026-12-03 17:47Z): playwright install --with-deps 11.8 job-min and pnpm test:e2e 15.6 job-min over 15 runs (median 22 s and 77 s). After (PR #21501's own e2e job, steps[] timestamps): install step 18 s with no apt (headless-shell CDN download alone took 17 s; 3-4 s in #21394's logs), pnpm test:e2e 62 s, 10/10 passed, probe found no missing library. PR is open and can't merge: every pull_request_target gate has ended startup_failure since 2026-12-02 22:35Z (PR #21421 owner ask, already notified), and changed-ventures is red from check_site_fresh (Cloudflare token, PR #21491). Close #21394/#21407 as superseded once #21501 merges.",
   "corrections": [],
   "redteam": null,
   "usage": {
