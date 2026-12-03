@@ -191,6 +191,8 @@ function ReviewCell({
   const [open, setOpen] = useState(false);
   const [on, setOn] = useState(today);
   const [note, setNote] = useState("");
+  const [showHistory, setShowHistory] = useState(false);
+  const qc = useQueryClient();
   const save = useMutation({
     mutationFn: () =>
       api(`/api/orgs/${orgId}/suppliers/${status?.supplierId}/performance-review`, {
@@ -200,6 +202,7 @@ function ReviewCell({
     onSuccess: () => {
       setOpen(false);
       setNote("");
+      qc.invalidateQueries({ queryKey: ["supplier-reviews", orgId, status?.supplierId] });
       onSaved();
     },
   });
@@ -217,6 +220,17 @@ function ReviewCell({
           Next {status.nextReviewOn}
         </span>
       )}
+      {status.reviewedOn && (
+        <button
+          type="button"
+          className="block underline"
+          aria-expanded={showHistory}
+          onClick={() => setShowHistory((v) => !v)}
+        >
+          {showHistory ? "Hide reviews" : "All reviews"}
+        </button>
+      )}
+      {showHistory && <ReviewHistoryList orgId={orgId} supplierId={status.supplierId} />}
       {canEdit && !open && (
         <button type="button" className="underline" onClick={() => setOpen(true)}>
           Record review
@@ -260,6 +274,34 @@ function ReviewCell({
         </form>
       )}
     </div>
+  );
+}
+
+interface ReviewHistory {
+  supplierId: string;
+  supplierName: string;
+  items: { id: string; reviewedOn: string; note: string }[];
+}
+
+/** Every review recorded for one supplier, newest first (ISO 9001 8.4.1 retained evaluations). */
+export function ReviewHistoryList({ orgId, supplierId }: { orgId: string; supplierId: string }) {
+  const q = useQuery({
+    queryKey: ["supplier-reviews", orgId, supplierId],
+    queryFn: () =>
+      api<ReviewHistory>(`/api/orgs/${orgId}/suppliers/${supplierId}/performance-reviews`),
+  });
+  if (q.isPending) return <span className="block text-stone-500">Loading reviews…</span>;
+  if (q.error) return <ErrorText error={q.error} />;
+  if (!q.data.items.length) return <span className="block text-stone-500">No reviews yet.</span>;
+  return (
+    <ol className="mt-1 space-y-1" aria-label={`Reviews of ${q.data.supplierName}`}>
+      {q.data.items.map((r) => (
+        <li key={r.id}>
+          <span className="font-medium">{r.reviewedOn}</span>
+          {r.note ? ` ${r.note}` : " (no decision written)"}
+        </li>
+      ))}
+    </ol>
   );
 }
 
