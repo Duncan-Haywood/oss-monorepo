@@ -421,6 +421,14 @@ before writing the first scene.
 
 **For Other Minds**
 
+- **Closed Three Times** *(Drafting, 2026-12-03.)* Campbell's law in a Cornish
+  house-builder's aftercare: a bonus for closing defects within five working
+  days takes the fast-close share from 41% to 93%, and the 30-day reopen rate
+  from 4.1% to 20.8%. The office agent that proposed the target counts how
+  much of the gain is real (fixed first time within five days, 39% to 74%),
+  and the lead technician's reasonable no: making a leak safe tonight is right,
+  it just is not the same as fixing it.
+
 **Little Lamps** (check each feast day against the General Roman Calendar and
 the sources, and mark legend as legend)
 
