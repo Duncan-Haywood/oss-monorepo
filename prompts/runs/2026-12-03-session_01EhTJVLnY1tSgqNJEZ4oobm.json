@@ -28,15 +28,20 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "changed-ventures red on check_site_fresh (site stale 24 h, Cloudflare token refused in deploy-cloudflare); unrelated to this PR"
+    "changed-ventures red on check_site_fresh (site stale 24 h, Cloudflare token refused in deploy-cloudflare); unrelated to this PR",
+    "required gates fail to start (startup_failure) repo-wide; PR #21415 cannot merge until the owner fixes the Actions setting"
   ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "prompt.md",
       "issue": "The alert file says a false positive goes in baseline.yaml 'in a PR of its own'; with a batch claim the PR is already its own, so no friction beyond noting that open PR #21324 (sibling CVEs on the same file, blocked since 2026-12-02) will need the same two entries merged or will conflict at the same anchor."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "checks printed '1 red' (an advisory check) and did not mention that the required risk-review, security-scan and adversarial-gate had no check runs at all; only the merge's 405 revealed it. PR #21413 fixes this but cannot merge either."
     }
   ],
   "deviations": [
@@ -56,7 +61,7 @@
       "file": ".github/prompts/land-your-work.md",
       "why": "changed-ventures went red only on check_site_fresh.py: live site built 24.4 h ago because every priv-portfolio-pages deploy since 2026-12-02 03:26 fails with a Cloudflare Authentication error [code: 10000] (owner-held token; PR #21329 drafts the ask). Unrelated to a baseline.yaml edit, and not a required check.",
       "did": "Merged with land_pr.py merge --allow-red changed-ventures.",
-      "result": "see pr"
+      "result": "Merge refused (HTTP 405): required risk-review never reported. Every pull_request_target run (Risk review, Security gate) ends startup_failure since 2026-12-02 ~22:35 UTC (runs 47024837896, 47024839942 on this head); diagnosed in PR #21413, owner-only. PR left open, not re-landed, per that diagnosis."
     }
   ],
   "writeups": [],
