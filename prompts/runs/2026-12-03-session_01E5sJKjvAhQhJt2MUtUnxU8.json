@@ -26,12 +26,14 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "land_pr.py merge: HTTP 405, 3 of 6 required status checks expected (pull_request_target startup_failure since 2026-12-02 22:35 UTC)"
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -41,6 +43,10 @@
     {
       "file": "portfolio/smb/cbp_counts.py",
       "issue": "Census API host is refused by this session's proxy, so a new trade page could not be sized by establishment count the way earlier trade pages were."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets warned about red product deploys but not that no PR can merge at all (pull_request_target blocked, PR #21421); I found that only at the merge step after ~30 min of checks. A 'MERGE BLOCKED' line there would let runs decide up front."
     }
   ],
   "deviations": [
@@ -60,7 +66,7 @@
       "file": ".github/prompts/verify-and-merge.md",
       "why": "changed-ventures was red only because check_site_fresh.py found the live site 29.8 h stale (Cloudflare token expired 2026-12-02 03:00 UTC, PR #21440, owner already asked); every test the page touches passed (611 pay-app-guides, 390 platform/pages locally; changed-ventures log: 3 suites run, 0 failed).",
       "did": "land_pr.py merge --allow-red changed-ventures",
-      "result": "merged; the page goes live once the token is rotated"
+      "result": "merge refused (HTTP 405): required risk-review, security-scan and adversarial-gate never report because pull_request_target is blocked (PR #21421, owner ask allow-pull-request-target); PR #21453 left open, green apart from the stale-site probe"
     }
   ],
   "writeups": [
