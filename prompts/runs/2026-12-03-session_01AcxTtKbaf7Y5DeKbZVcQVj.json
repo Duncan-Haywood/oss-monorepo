@@ -28,10 +28,20 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    {
+      "what": "land_pr.py merge returned 405: the required risk-review, security-scan and adversarial-gate checks never reported",
+      "why": "Every pull_request_target run has ended startup_failure since 2026-12-02 22:35 UTC (very likely GitHub's 2026-12-02 default block on that event; owner ask allow-pull-request-target, PR #21421). Separately, adversarial-gate has failed on every PR since #21211, because its sparse checkout omits platform/security/locks/pyyaml.txt (fix in PR #21402, needs admin merge). Nothing has merged to main since 2026-12-02 03:26. PR #21449 is ready and green on every check that runs."
+    }
+  ],
   "integrity_issues": [],
-  "doc_friction": [],
+  "doc_friction": [
+    {
+      "file": "CLAUDE.md",
+      "issue": "The landing steps assume the required gates can report. With pull_request_target blocked, a run only learns this at merge time (405). land_pr.py checks --wait reported 'green: 28 check runs' and did not mention the 3 required checks that were missing (PR #21413 addresses this)."
+    }
+  ],
   "deviations": [
     {
       "file": "prompt.md",
