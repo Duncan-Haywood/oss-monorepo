@@ -28,13 +28,19 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "Merge refused (HTTP 405): required check risk-review never reported. Every pull_request_target workflow (Risk review, Security gate, Branch cleanup) has ended in startup_failure since about 2026-12-02T23:15Z, on every PR. main has not moved since 2026-12-02T03:26Z and is unchanged since before the failures began, so the cause is outside the tree (Actions settings or GitHub). The actions/permissions API is 403 through the session proxy, so it could not be diagnosed further. 297 PRs are open."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/quality_mutate.py",
       "issue": "--old 'Math.round(termYears * 12)' matched twice; the error message helpfully named --occurrence, cost one retry"
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "The 'run checks locally when runners are starved' fallback cannot satisfy required pull_request_target checks that fail at startup; no documented path when the required gates themselves cannot start."
     }
   ],
   "deviations": [],
