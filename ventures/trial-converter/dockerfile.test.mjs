@@ -1,6 +1,7 @@
 // The image ships without npm/corepack/yarn: the server needs only Node
 // built-ins and the files the Dockerfile copies, and npm's bundled
-// dependencies carry the node:22-alpine CVEs (code-scanning #1749-#1757).
+// dependencies carry the node:22-alpine CVEs (code-scanning #1749-#1757;
+// tar 7.5.22, #1959-#1960).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
