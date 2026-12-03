@@ -239,6 +239,13 @@ const TOTAL_SUFFIXES = [
 const TAKEOFF_HEADER = "section,item,size,length,qty,unit,note";
 const TAKEOFF_MEMBERS = "members cut from those boards";
 const TAKEOFF_MEASURE_UNITS = new Set(["sq ft", "ft", "squares"]);
+// A third kind is something to buy that the list could not count as boards: a dormer piece longer
+// than every board in the plan's stock list, written with a note starting "cut length:" and no cost.
+// It stays a line (the piece is still needed) but is flagged as a special order, so the $0 is read
+// as "find a longer board or an engineered member", not as a price someone forgot.
+const TAKEOFF_CUT_LENGTH = /^cut length:/i;
+const TAKEOFF_SPECIAL_ORDER =
+  "special order: no board in the takeoff's stock list is this long; price a longer board or an engineered member";
 function isTakeoffList(header: string[]): boolean {
   const h = header.map((c) => normalizeHeader(clean(c))).filter(Boolean);
   const base = h.slice(0, 7).join(",");
@@ -528,6 +535,10 @@ export function readEstimateGrid(
   const takeoff = isTakeoffList(grid[layout.headerRow] ?? []);
   let takeoffChecks = 0;
   let takeoffMeasures = 0;
+  let takeoffSpecial = 0;
+  const takeoffNoteCol = takeoff
+    ? (grid[layout.headerRow] ?? []).findIndex((c) => normalizeHeader(clean(c)) === "note")
+    : -1;
 
   for (let r = layout.headerRow + 1; r < grid.length; r++) {
     const row = grid[r] ?? [];
@@ -649,7 +660,14 @@ export function readEstimateGrid(
         flags.push(`unit "${unit.slice(0, 30)}" shortened`);
         unit = unit.slice(0, MAX_UNIT_LENGTH);
       }
-      if (cost.unitCostMicros === 0) unpriced += 1;
+      if (
+        cost.unitCostMicros === 0 &&
+        takeoffNoteCol >= 0 &&
+        TAKEOFF_CUT_LENGTH.test(clean(row[takeoffNoteCol] ?? ""))
+      ) {
+        flags.push(TAKEOFF_SPECIAL_ORDER);
+        takeoffSpecial += 1;
+      } else if (cost.unitCostMicros === 0) unpriced += 1;
       lines.push({
         bidItem,
         category,
@@ -682,6 +700,10 @@ export function readEstimateGrid(
       ]
         .filter(Boolean)
         .join(" and ")} left out.`,
+    );
+  if (takeoffSpecial > 0)
+    notes.push(
+      `${takeoffSpecial} dormer piece${takeoffSpecial === 1 ? " is" : "s are"} longer than every board in the takeoff's stock list and come${takeoffSpecial === 1 ? "s" : ""} in at $0 as ${takeoffSpecial === 1 ? "a special order" : "special orders"}: price a longer board or an engineered member before sending the proposal.`,
     );
   if (over > 0)
     notes.push(

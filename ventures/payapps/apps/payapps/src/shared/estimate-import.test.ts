@@ -240,6 +240,45 @@ describe("the takeoff's material list", () => {
     expect(other.lines).toHaveLength(2);
   });
 
+  it("keeps a dormer piece with no board long enough, flagged as a special order", () => {
+    // materiallist.mjs writes this row when no board in the plan's stock list is long enough.
+    const cut = ok(
+      readEstimatePaste(
+        `${csv}\nDormer,2x8 ridge board,2x8,"22' 6""",1,pcs,"cut length: no 2x8 board in the stock list is long enough, so no board is counted",`,
+      ),
+    );
+    expect(cut.lines).toHaveLength(3);
+    const l = cut.lines[2];
+    expect([l?.bidItem, l?.description, l?.quantityMilli, l?.unitCostMicros]).toEqual([
+      "Dormer",
+      "2x8 ridge board 2x8 22' 6\"",
+      1_000,
+      0,
+    ]);
+    expect(l?.flags).toContain(
+      "special order: no board in the takeoff's stock list is this long; price a longer board or an engineered member",
+    );
+    expect(cut.notes).toContain(
+      "1 dormer piece is longer than every board in the takeoff's stock list and comes in at $0 as a special order: price a longer board or an engineered member before sending the proposal.",
+    );
+    // Counted once, as a special order, not again in the generic "no unit cost" note.
+    expect(cut.notes.some((n) => /no unit cost/.test(n))).toBe(false);
+  });
+
+  it("does not flag a priced cut-length row, or a cut-length note in a sheet that is not the takeoff's", () => {
+    const priced = ok(
+      readEstimatePaste(
+        `${csv.split("\n")[0]}\nDormer,2x8 ridge board,2x8,"22' 6""",1,pcs,"cut length: no board",61.20`,
+      ),
+    );
+    expect(priced.lines[0]?.flags.some((f) => /special order/.test(f))).toBe(false);
+    const other = ok(
+      readEstimatePaste("Item,Qty,Unit,Note\nridge board,1,pcs,cut length: no board"),
+    );
+    expect(other.lines[0]?.flags.some((f) => /special order/.test(f))).toBe(false);
+    expect(other.notes.some((n) => /no unit cost/.test(n))).toBe(true);
+  });
+
   it("carries the warning into the notes and leaves it off the lines", () => {
     expect(r.notes[0]).toBe(
       "The file warns: 1 wall not on this list: 1: walls: W3: opening wider than wall",
