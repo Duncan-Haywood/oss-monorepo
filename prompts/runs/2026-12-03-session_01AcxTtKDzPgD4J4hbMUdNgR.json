@@ -1,0 +1,140 @@
+{
+  "date": "2026-12-03",
+  "session": "https://claude.ai/code/session_01AcxTtKDzPgD4J4hbMUdNgR",
+  "track": "perf",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-03T15:07:13Z",
+  "ended": "2026-12-03T15:26:24Z",
+  "wall_minutes": 20.47,
+  "tokens_in": 9756955,
+  "tokens_out": 31334,
+  "cost_usd": 3.4998,
+  "tool_calls": 88,
+  "task": "perf: refresh the week-stale unwired_reads.json and make staleness visible in the ventures-tests summary line",
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21485",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 2,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/unwired_reads.py",
+      "issue": "Nothing reported that 97 of 344 items had fallen out of the read map; earlier perf passes said their edits would make items run on every diff 'until the next trace', and no one re-traced. The CI summary line now prints the count."
+    },
+    {
+      "file": ".github/prompts/cloud-session.md",
+      "issue": "pyenv.py hands back python3.13 while CI runs 3.12, and python3.12 here has no pytest (PEP 668 blocks pip --user). The trace was taken on 3.13; the read sets do not depend on the minor version, but the doc could say which interpreter to use for a trace."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No new post in docs/posts: a stale CI skip map is internal plumbing with no reader interest (goals.md 'Write about the work' allows a reason).",
+      "did": "Wrote docs/history/ci-perf-2026-12-03-unwired-reads-refresh.md only.",
+      "result": "The write-up lives in the history doc."
+    },
+    {
+      "file": "platform/ci/unwired_reads.json",
+      "why": "After the trace I fixed a race in test_unwired_checks.py, which made that item's sha stale. Re-tracing for one item reading '*' would have cost 6 minutes.",
+      "did": "Updated only that entry's sha256 by hand; its reads stay ['*'].",
+      "result": "Behaviour is identical (it runs on every PR either way), and the staleness counter starts at 0."
+    }
+  ],
+  "writeups": [
+    "docs/history/ci-perf-2026-12-03-unwired-reads-refresh.md"
+  ],
+  "goal": null,
+  "notes": "Metric: wall clock of the unwired pool (unwired_checks.run_everything) for a docs-only change, plus items run. Before: 58.7/58.5 s, 168 items (old map, 2026-11-26, 97 items stale). After: 8 runs, 38.4-41.7 s (mean 40.2 s), 107 items. Same container, interleaved, the committed old map loaded in place of the new one. A venture change runs 264 -> 241 items. On the runner the pool took about 150 s per ventures-tests job across 8 logs, so expect about 45 s saved per docs-only PR job; check with ci_profile.py. Also fixed a pool-only flake in test_unwired_checks.py (red 2 of 8 runs; a mock keyed on call order rather than name). Found on the way: the Cloudflare API token is invalid (code 9109) and no main deploy has succeeded since 2026-12-02 02:13Z. Owner notified; filed as cloudflare-token-invalid in portfolio/ledger/asks.yaml.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "81855936-0b1d-5068-b89c-5633a4740ed4",
+    "transcripts": 1,
+    "first": "2026-12-03T15:07:13Z",
+    "last": "2026-12-03T15:27:42Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 90,
+        "input": 175,
+        "output": 31334,
+        "thinking": 6842,
+        "cache_read": 9638701,
+        "cache_write_5m": 0,
+        "cache_write_1h": 118079,
+        "api_equivalent_usd": 3.4998,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 90,
+      "input": 175,
+      "output": 31334,
+      "thinking": 6842,
+      "cache_read": 9638701,
+      "cache_write_5m": 0,
+      "cache_write_1h": 118079,
+      "api_equivalent_usd": 3.4998,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.988,
+    "tool_calls": 88,
+    "tools": {
+      "Bash": 85,
+      "ToolSearch": 1,
+      "PushNotification": 1,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 20.47,
+      "active_minutes": 14.85,
+      "model_minutes": 7.62,
+      "tool_minutes": 7.24,
+      "waiting_on_human_minutes": 5.62,
+      "human_prompts": 4,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "an engineer reading CI logs, tracing the map, timing and fixing a flake",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 85.7,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

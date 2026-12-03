@@ -8199,7 +8199,7 @@
    "reads": [
     "*"
    ],
-   "sha256": "245d9616418fa4280a779d75c4a0dd0f71abef2830572ab845e8634b8be60107"
+   "sha256": "45b12640c616711c4547a2593f740ad028aa2044eca3538238507f7fa61ff85d"
   },
   "test_unwired_reads.py": {
    "path": "platform/ci/test_unwired_reads.py",
