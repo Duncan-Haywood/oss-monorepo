@@ -209,6 +209,40 @@ describe("buildNjCpr", () => {
     expect(contradict.values).toBeNull();
   });
 
+  it("gives 4(c) rows only to workers with fringe credits, and labels mixed deductions Other", () => {
+    const base = payroll();
+    const [rivera, chen] = base.workers;
+    if (!rivera || !chen) throw new Error("the fixture has two workers");
+    const noFringe = {
+      ...chen,
+      lastName: "Okafor",
+      fringeCreditsCents: [0, 0],
+      otherCents: 1_000,
+      otherNote: "Uniforms",
+    };
+    // A one-cent pension credit still names its plan administrator.
+    const cent = { ...chen, fringeCreditsCents: [2_100, 1] };
+    const r = buildNjCpr(
+      payroll({ workers: [rivera, cent, noFringe] }),
+      job,
+      [...workers, workers[1]],
+      "2026-08-07",
+    );
+    expect(r.issues.filter((i) => i.level === "error").map((i) => i.message)).toEqual([]);
+    const v = r.values as Record<string, string | boolean>;
+    const P = MW562.plans;
+    // Two different "other" deductions share one label column, so it reads "Other".
+    expect(v[MW562.header.otherLabel1]).toBe("Other");
+    // No plan of the "other" kind: its type and amount stay blank.
+    expect(v[P[0].otherType]).toBe("");
+    expect(v[P[0].otherAmount]).toBe("");
+    expect(v[P[1].pension]).toBe("0.01");
+    expect(v[P[1].administrator]).toBe("IBEW Local 102 Health Fund; IBEW Local 102 Pension");
+    // The worker with no fringe credits gets no 4(c) row.
+    expect(v[P[2].program]).toBe("");
+    expect(v[P[2].administrator]).toBe("");
+  });
+
   it("checks the form's length limits", () => {
     const long = buildNjCpr(payroll({ projectName: "x".repeat(46) }), job, workers, "2026-08-07");
     expect(long.issues.some((i) => /45 characters/.test(i.message))).toBe(true);
