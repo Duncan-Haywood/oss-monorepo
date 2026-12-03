@@ -1,0 +1,391 @@
+{
+  "date": "2026-12-03",
+  "session": "https://claude.ai/code/session_01EhTJVQAHJjvo3Jpux8Zkkd",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-03T15:56:03Z",
+  "ended": "2026-12-03T15:56:50Z",
+  "wall_minutes": 13.02,
+  "tokens_in": 4805310,
+  "tokens_out": 26126,
+  "cost_usd": 2.211,
+  "tool_calls": 56,
+  "task": "redteam: payapps vendored takeoff roof.mjs, then its source in residential-takeoff",
+  "projects": [
+    "payapps",
+    "residential-takeoff",
+    "prompts"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21493",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 4,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "Nothing warned that a JS file in a pnpm app (payapps vendor/, app scripts) is measured by the venture's top-level *.test.mjs glob, which never reaches it; the first campaign read 0/8 and took a detour to show CI's parity test catches all 8. Fixed in redteam.py rather than the prompt."
+    },
+    {
+      "file": "prompts/redteam.py",
+      "issue": "rerun resets caught_after_fix to null on a campaign whose target is no longer a target (the vendored copy), so a hand-measured value has to be set again after rerun."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "why": "Step 3 says a `gap` gets a test in the target's suite; the 8 vendored escapes were a gap in the measuring tool, not in payapps' tests (CI's parity test catches every byte change).",
+      "did": "Triaged them `gap` with the tool fix as the guard and set caught_after_fix true from a by-hand run of the parity assertion (sync-takeoff.mjs stale()) per mutant, recorded in each note; then ran a campaign on the source file the copy mirrors.",
+      "result": "The source campaign found two real test gaps, now covered."
+    }
+  ],
+  "writeups": [
+    "docs/reports/redteam-2026-12-03-vendored-copy-mismeasured.md"
+  ],
+  "goal": null,
+  "notes": "Guard added (4b): redteam.py suite_for no longer measures vendor/ copies or vitest-app scripts with an unrelated node glob; 34 mis-targeted files removed from or re-routed in the draw. No blog post: tooling fix and two test gaps, nothing for customers; the agent note carries it.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/payapps/apps/payapps/src/client/vendor/takeoff/roof.mjs",
+        "test": "node --test ventures/payapps/**/*.test.mjs  (in .)",
+        "seed": 210003308,
+        "commit": "6aa46378f",
+        "sites": 1517,
+        "baseline_seconds": 0.2,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/client/vendor/takeoff/roof.mjs",
+            "line": 68,
+            "col": 144,
+            "operator": "plus-to-minus",
+            "before": "return { size, pitch, bearing, plumb, notch, fraction: notch / d, maxFraction, maxBearing, remaining: d - notch, ok: notch <= maxFraction * d + EPS };",
+            "after": "return { size, pitch, bearing, plumb, notch, fraction: notch / d, maxFraction, maxBearing, remaining: d - notch, ok: notch <= maxFraction * d - EPS };",
+            "line_text": "  return { size, pitch, bearing, plumb, notch, fraction: notch / d, maxFraction, maxBearing, remaining: d - notch, ok: notch <= maxFraction * d + EPS };",
+            "caught": false,
+            "seconds": 0.3,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Mismeasured: redteam.py ran the venture glob (two scripts/*.test.mjs that never reach this file). In CI, src/shared/takeoff-vendor-parity.test.ts fails on any byte change to the copy; checked by hand by applying this mutant and running sync-takeoff.mjs stale() (the parity test's assertion): non-empty, so caught. The gap was the tool's suite choice; suite_for now skips vendor/ copies and names the source to mutate. [rerun: target or suite gone]"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/client/vendor/takeoff/roof.mjs",
+            "line": 227,
+            "col": 39,
+            "operator": "plus-to-minus",
+            "before": "const jackLen = (d) => Math.round((d + overhang - THICK / 2 * Math.SQRT2) * k * 16) / 16;",
+            "after": "const jackLen = (d) => Math.round((d - overhang - THICK / 2 * Math.SQRT2) * k * 16) / 16;",
+            "line_text": "  const jackLen = (d) => Math.round((d + overhang - THICK / 2 * Math.SQRT2) * k * 16) / 16;",
+            "caught": false,
+            "seconds": 0.2,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Mismeasured: redteam.py ran the venture glob (two scripts/*.test.mjs that never reach this file). In CI, src/shared/takeoff-vendor-parity.test.ts fails on any byte change to the copy; checked by hand by applying this mutant and running sync-takeoff.mjs stale() (the parity test's assertion): non-empty, so caught. The gap was the tool's suite choice; suite_for now skips vendor/ copies and names the source to mutate. [rerun: target or suite gone]"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/client/vendor/takeoff/roof.mjs",
+            "line": 243,
+            "col": 38,
+            "operator": "div-to-times",
+            "before": "for (let c = spacing; c < L - THICK / 2 - THICK - 3; c += spacing) jc.push(c);",
+            "after": "for (let c = spacing; c < L - THICK * 2 - THICK - 3; c += spacing) jc.push(c);",
+            "line_text": "  for (let c = spacing; c < L - THICK / 2 - THICK - 3; c += spacing) jc.push(c);",
+            "caught": false,
+            "seconds": 0.2,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Mismeasured: redteam.py ran the venture glob (two scripts/*.test.mjs that never reach this file). In CI, src/shared/takeoff-vendor-parity.test.ts fails on any byte change to the copy; checked by hand by applying this mutant and running sync-takeoff.mjs stale() (the parity test's assertion): non-empty, so caught. The gap was the tool's suite choice; suite_for now skips vendor/ copies and names the source to mutate. [rerun: target or suite gone]"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/client/vendor/takeoff/roof.mjs",
+            "line": 287,
+            "col": 63,
+            "operator": "plus-to-minus",
+            "before": "const room = (d) => d.bottom - d.band * (1 + Number(d.fillL) + Number(d.fillR)) > 1e-6;",
+            "after": "const room = (d) => d.bottom - d.band * (1 + Number(d.fillL) - Number(d.fillR)) > 1e-6;",
+            "line_text": "  const room = (d) => d.bottom - d.band * (1 + Number(d.fillL) + Number(d.fillR)) > 1e-6;",
+            "caught": false,
+            "seconds": 0.2,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Mismeasured: redteam.py ran the venture glob (two scripts/*.test.mjs that never reach this file). In CI, src/shared/takeoff-vendor-parity.test.ts fails on any byte change to the copy; checked by hand by applying this mutant and running sync-takeoff.mjs stale() (the parity test's assertion): non-empty, so caught. The gap was the tool's suite choice; suite_for now skips vendor/ copies and names the source to mutate. [rerun: target or suite gone]"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/client/vendor/takeoff/roof.mjs",
+            "line": 428,
+            "col": 49,
+            "operator": "div-to-times",
+            "before": "const sheetArea = (sheet.width * sheet.length) / 144;",
+            "after": "const sheetArea = (sheet.width * sheet.length) * 144;",
+            "line_text": "  const sheetArea = (sheet.width * sheet.length) / 144;",
+            "caught": false,
+            "seconds": 0.3,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Mismeasured: redteam.py ran the venture glob (two scripts/*.test.mjs that never reach this file). In CI, src/shared/takeoff-vendor-parity.test.ts fails on any byte change to the copy; checked by hand by applying this mutant and running sync-takeoff.mjs stale() (the parity test's assertion): non-empty, so caught. The gap was the tool's suite choice; suite_for now skips vendor/ copies and names the source to mutate. [rerun: target or suite gone]"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/client/vendor/takeoff/roof.mjs",
+            "line": 439,
+            "col": 39,
+            "operator": "div-to-times",
+            "before": "starterBundles: Math.ceil(eaveFeet / g.starterBundleFeet - 1e-9),",
+            "after": "starterBundles: Math.ceil(eaveFeet * g.starterBundleFeet - 1e-9),",
+            "line_text": "    starterBundles: Math.ceil(eaveFeet / g.starterBundleFeet - 1e-9),",
+            "caught": false,
+            "seconds": 0.3,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Mismeasured: redteam.py ran the venture glob (two scripts/*.test.mjs that never reach this file). In CI, src/shared/takeoff-vendor-parity.test.ts fails on any byte change to the copy; checked by hand by applying this mutant and running sync-takeoff.mjs stale() (the parity test's assertion): non-empty, so caught. The gap was the tool's suite choice; suite_for now skips vendor/ copies and names the source to mutate. [rerun: target or suite gone]"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/client/vendor/takeoff/roof.mjs",
+            "line": 473,
+            "col": 55,
+            "operator": "const-plus-one",
+            "before": "const lines = Math.max(0, Math.ceil(W / sp - 1e-9) - 1);",
+            "after": "const lines = Math.max(0, Math.ceil(W / sp - 1e-9) - 2);",
+            "line_text": "  const lines = Math.max(0, Math.ceil(W / sp - 1e-9) - 1);",
+            "caught": false,
+            "seconds": 0.2,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Mismeasured: redteam.py ran the venture glob (two scripts/*.test.mjs that never reach this file). In CI, src/shared/takeoff-vendor-parity.test.ts fails on any byte change to the copy; checked by hand by applying this mutant and running sync-takeoff.mjs stale() (the parity test's assertion): non-empty, so caught. The gap was the tool's suite choice; suite_for now skips vendor/ copies and names the source to mutate. [rerun: target or suite gone]"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/client/vendor/takeoff/roof.mjs",
+            "line": 591,
+            "col": 48,
+            "operator": "const-plus-one",
+            "before": "const perBarge = Math.floor(g.barge / sp + 1e-9) + 1;",
+            "after": "const perBarge = Math.floor(g.barge / sp + 1e-10) + 1;",
+            "line_text": "  const perBarge = Math.floor(g.barge / sp + 1e-9) + 1;",
+            "caught": false,
+            "seconds": 0.3,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Mismeasured: redteam.py ran the venture glob (two scripts/*.test.mjs that never reach this file). In CI, src/shared/takeoff-vendor-parity.test.ts fails on any byte change to the copy; checked by hand by applying this mutant and running sync-takeoff.mjs stale() (the parity test's assertion): non-empty, so caught. The gap was the tool's suite choice; suite_for now skips vendor/ copies and names the source to mutate. [rerun: target or suite gone]"
+          }
+        ]
+      },
+      {
+        "target": "ventures/residential-takeoff/apps/wall-framing-takeoff/roof.mjs",
+        "test": "node --test ventures/residential-takeoff/apps/wall-framing-takeoff/advanced-framing-guide-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/angled-offcut-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/bid-guide-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/bidlevel.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/bidpackage.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/braces-page.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/budget.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/cli-flags.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/cli-fuzz.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/cli-plan-shape.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/cli-sweep.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/cli.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/compare.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/construction-waste-factors.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/drywall-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/drywall.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/eaves-fuzz.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/eaves-gutters-fuzz.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/eaves.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/engine.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/floor-joist-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/framing-takeoff-template.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/gable-overhang-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/gable-vent-area.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/ganged.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/gutters-fuzz.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/gutters.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/headers.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/hip-rafter-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/hipframe-angled.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/hipframe.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/hiproof.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/hostile-nested-lists.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/hostile-roof-floor.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/house-wrap-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/how-many-nails-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/how-many-rafters-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/how-many-trusses-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/hurricane-ties-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/insulation-fuzz.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/insulation.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/jchannel-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/landscape-guide.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/materiallist-prices.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/materiallist.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/more-tools.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/opening-by-hand.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/outlinesheathing-angled.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/outlinesheathing.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/page.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/pdf.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/planKeys.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/planlist.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/platform-gable.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/pricelist.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/rake-fasteners.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/rake-framing.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/rake-wall-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roof-edge-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roof-estimate-guide-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roof-fuzz.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roof-sheathing-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roof-vents-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roof-waste-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roof.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roofdxf.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roofoutline.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roofplan.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/sample-pack.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/schedule.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/sensitivity.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/sheet-settings.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/shingle-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/siding-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/skeleton.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/soffit-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/stackfloors.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/step-flashing-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/stucco-page.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/subfloor-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/takeoff-example.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/text-numbers.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/underlayment-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/validators-shape.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/ventilation-fuzz.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/ventilation.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/wall-sheathing-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/waste-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/whole-house-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/yard-quotes-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/yards.test.mjs  (in .)",
+        "seed": 642327801,
+        "commit": "6aa46378f",
+        "sites": 1517,
+        "baseline_seconds": 32.5,
+        "baseline_skipped": 1,
+        "mutants": [
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/roof.mjs",
+            "line": 28,
+            "col": 20,
+            "operator": "lt-to-le",
+            "before": "for (let i = 0; i < iceShieldCourses; i++) inches += Math.max(0, eaveFeet * 12 - hipEnds * (i * (width - lap)) / k) + hipEnds * 6;",
+            "after": "for (let i = 0; i <= iceShieldCourses; i++) inches += Math.max(0, eaveFeet * 12 - hipEnds * (i * (width - lap)) / k) + hipEnds * 6;",
+            "line_text": "  for (let i = 0; i < iceShieldCourses; i++) inches += Math.max(0, eaveFeet * 12 - hipEnds * (i * (width - lap)) / k) + hipEnds * 6;",
+            "caught": true,
+            "seconds": 39.2,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/roof.mjs",
+            "line": 139,
+            "col": 21,
+            "operator": "and-to-or",
+            "before": "else if (wp >= 1 && wp <= 24 && w.width / 2 * wp / r.pitch > r.width / 2 - 12) errors.push(\"At this pitch the wing ridge would reach the main ridge (its rise at the main wall must stay a foot of run below it): narrow the wing or lower its pitch.\");",
+            "after": "else if (wp >= 1 || wp <= 24 && w.width / 2 * wp / r.pitch > r.width / 2 - 12) errors.push(\"At this pitch the wing ridge would reach the main ridge (its rise at the main wall must stay a foot of run below it): narrow the wing or lower its pitch.\");",
+            "line_text": "    else if (wp >= 1 && wp <= 24 && w.width / 2 * wp / r.pitch > r.width / 2 - 12) errors.push(\"At this pitch the wing ridge would reach the main ridge (its rise at the main wall must stay a foot of run below it): narrow the wing or lower its pitch.\");",
+            "caught": true,
+            "seconds": 32.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/roof.mjs",
+            "line": 142,
+            "col": 25,
+            "operator": "const-plus-one",
+            "before": "if (!(at - w.width / 2 >= 0 && at + w.width / 2 <= r.length)) errors.push(\"The wing must sit inside the main roof's length: `at` (its centre, from the first gable wall) +- half its width.\");",
+            "after": "if (!(at - w.width / 3 >= 0 && at + w.width / 2 <= r.length)) errors.push(\"The wing must sit inside the main roof's length: `at` (its centre, from the first gable wall) +- half its width.\");",
+            "line_text": "    if (!(at - w.width / 2 >= 0 && at + w.width / 2 <= r.length)) errors.push(\"The wing must sit inside the main roof's length: `at` (its centre, from the first gable wall) +- half its width.\");",
+            "caught": false,
+            "seconds": 27.8,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "roof.test.mjs: a 192 in wing at 80 in (hangs 16 in past the first gable wall); the old at: 40 case failed both edge checks."
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/roof.mjs",
+            "line": 532,
+            "col": 32,
+            "operator": "and-to-or",
+            "before": "if (!(typeof v === \"number\" && Number.isFinite(v) && v >= lo && v <= hi)) e.push(`${what} (uplift.${k}) must be a number from ${lo} to ${hi}.`);",
+            "after": "if (!(typeof v === \"number\" || Number.isFinite(v) && v >= lo && v <= hi)) e.push(`${what} (uplift.${k}) must be a number from ${lo} to ${hi}.`);",
+            "line_text": "    if (!(typeof v === \"number\" && Number.isFinite(v) && v >= lo && v <= hi)) e.push(`${what} (uplift.${k}) must be a number from ${lo} to ${hi}.`);",
+            "caught": false,
+            "seconds": 27.1,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "roof.test.mjs: out-of-range uplift pressure 600, capacity 0, deadLoad -1 are refused; before, only missing figures were tested."
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/roof.mjs",
+            "line": 617,
+            "col": 21,
+            "operator": "gt-to-ge",
+            "before": "if (reach.length > 1 && Math.abs(reach[1] - reach[0]) > EPS) backToFar = reach[1];",
+            "after": "if (reach.length >= 1 && Math.abs(reach[1] - reach[0]) > EPS) backToFar = reach[1];",
+            "line_text": "    if (reach.length > 1 && Math.abs(reach[1] - reach[0]) > EPS) backToFar = reach[1];",
+            "caught": false,
+            "seconds": 26.5,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "With reach.length 1, reach[1] is undefined, Math.abs(NaN) > EPS is false, so backToFar stays unset exactly as with > 1."
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/roof.mjs",
+            "line": 697,
+            "col": 28,
+            "operator": "minus-to-plus",
+            "before": "at = cuts[cuts.length - 1];",
+            "after": "at = cuts[cuts.length + 1];",
+            "line_text": "      at = cuts[cuts.length - 1];",
+            "caught": true,
+            "seconds": 24.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/roof.mjs",
+            "line": 777,
+            "col": 57,
+            "operator": "div-to-times",
+            "before": "const e = hw * s, yEnd = Math.min(reach, hw + overhang / s);",
+            "after": "const e = hw * s, yEnd = Math.min(reach, hw + overhang * s);",
+            "line_text": "  const e = hw * s, yEnd = Math.min(reach, hw + overhang / s);",
+            "caught": true,
+            "seconds": 28.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/roof.mjs",
+            "line": 779,
+            "col": 54,
+            "operator": "times-to-div",
+            "before": "const valleyLen = Math.round(yEnd * Math.sqrt(1 + s * s + (wp / 12) ** 2) * 16) / 16;",
+            "after": "const valleyLen = Math.round(yEnd * Math.sqrt(1 + s / s + (wp / 12) ** 2) * 16) / 16;",
+            "line_text": "  const valleyLen = Math.round(yEnd * Math.sqrt(1 + s * s + (wp / 12) ** 2) * 16) / 16;",
+            "caught": true,
+            "seconds": 28.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "prompts/redteam.py",
+        "issue": "suite_for measured JS files inside the paid bets' pnpm/vitest apps with the venture's top-level `node --test ventures/<v>/**/*.test.mjs` glob when no .test.mjs reached them: 23 vendored takeoff copies in payapps plus 11 app scripts (payapps, jobshop-quote, seller-books, cmmc) were targets whose mutants could never be caught, so a campaign on payapps' vendor/takeoff/roof.mjs read 0 of 8 caught (CI's parity test catches all 8). Reproduced: `node --test 'ventures/payapps/**/*.test.mjs'` runs 10 tests from two scripts/ files, none importing roof.mjs.",
+        "patched": true
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "ff5619f8-8dc1-54e1-97dd-a2b3f1bbe241",
+    "transcripts": 1,
+    "first": "2026-12-03T15:56:03Z",
+    "last": "2026-12-03T16:09:05Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 54,
+        "input": 103,
+        "output": 26126,
+        "thinking": 7830,
+        "cache_read": 4712004,
+        "cache_write_5m": 0,
+        "cache_write_1h": 93203,
+        "api_equivalent_usd": 2.211,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 54,
+      "input": 103,
+      "output": 26126,
+      "thinking": 7830,
+      "cache_read": 4712004,
+      "cache_write_5m": 0,
+      "cache_write_1h": 93203,
+      "api_equivalent_usd": 2.211,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.981,
+    "tool_calls": 56,
+    "tools": {
+      "Bash": 56
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 13.02,
+      "active_minutes": 13.02,
+      "model_minutes": 4.24,
+      "tool_minutes": 8.78,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "diagnose a mismeasured mutation run, patch tool with tests, triage and write 2 test gaps",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 135.7,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
