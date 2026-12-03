@@ -33,7 +33,9 @@
   "review_findings": null,
   "tests_added": 8,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "First CI push: payapps lint refused a non-null assertion (a.paidOn!) in sample-job.test.ts; fixed in a follow-up commit. Local vitest had passed, but local biome was not run before pushing."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -51,11 +53,17 @@
       "why": "Step 3 asks most PRs to carry a post. A red-team run's findings are test and parser fixes with no customer story worth a page, and CLAUDE.md asks for consolidated posts, not one per PR.",
       "did": "No post. The PR body and this record hold the write-up.",
       "result": "The fix and guard shipped. No thin post added."
+    },
+    {
+      "file": ".github/prompts/verify-and-merge.md",
+      "why": "changed-ventures was red only on platform/ci/check_site_fresh.py: the live site is 22.9 h stale because every priv-portfolio-pages.yml deploy since 2026-12-02T02:13Z fails with a Cloudflare 'Authentication error [code: 10000]'. That is an owner-held token, not this diff. The 5 venture suites in the same job passed.",
+      "did": "Merged with land_pr.py merge --allow-red changed-ventures and sent the owner a push notification about the token.",
+      "result": "Merged. The site stays stale until the owner rotates the Cloudflare token."
     }
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Guard added: platform/ci/check_thousands_regex.py (+ test) flags an anchored `^\\d{1,3}(?:,\\d{3})+` in hosted-app source; on main it caught the 3 lines this PR fixes (payapps money.ts, cmmc nonconforming.ts, cmmc ncr-import.ts). Free tools under ventures/<slug>/*.mjs carry the same pattern (embroidery-shop-quote-calculator, texas-electricity-plan-checker, floor-flatness, mushroom-fruiting-room-planner, gtin-list-check) but are out of scope (demoted, not paid).",
+  "notes": "Guard added: platform/ci/check_thousands_regex.py (+ test) flags an anchored `^\\d{1,3}(?:,\\d{3})+` in hosted-app source; on main it caught the 3 lines this PR fixes (payapps money.ts, cmmc nonconforming.ts, cmmc ncr-import.ts). Free tools under ventures/<slug>/*.mjs carry the same pattern (embroidery-shop-quote-calculator, texas-electricity-plan-checker, floor-flatness, mushroom-fruiting-room-planner, gtin-list-check) but are out of scope (demoted, not paid). Found in passing: the site deploy (priv-portfolio-pages.yml deploy-cloudflare) has failed on Cloudflare auth since 2026-12-02T02:13Z, and the owner was notified.",
   "corrections": [],
   "redteam": {
     "campaigns": [
