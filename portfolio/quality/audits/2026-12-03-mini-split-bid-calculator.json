@@ -195,21 +195,24 @@
    "what": "Labor is total hours x one installer's loaded wage, but the customer summary labels the hours 'crew-hours' and there is no crew-size input. A contractor who enters crew hours for a two-person crew (the usual single-zone setup) underprices labor by half; the default 8 h for a single-zone reads as a crew day.",
    "where": "ventures/mini-split-bid-calculator/calc.mjs:265",
    "category": "domain-rule",
-   "origin": "spec"
+   "origin": "spec",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21481"
   },
   {
    "severity": "medium",
    "what": "Multi-head paths are untested: making the included line-set allowance not scale with head count (calc.mjs:169) and making commissioning hours not scale with head count (calc.mjs:172) both leave all 130 tests green.",
    "where": "ventures/mini-split-bid-calculator/calc.test.mjs:60",
    "category": "untested-core",
-   "origin": "tests"
+   "origin": "tests",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21481"
   },
   {
    "severity": "medium",
    "what": "The printed, signable customer proposal defaults to a 30% deposit with no note that some states cap home-improvement deposits (e.g. California B&P Code 7159.5: 10% or $1,000, whichever is less) or that an in-home sale may need a three-day cancellation notice (FTC Cooling-Off Rule).",
    "where": "ventures/mini-split-bid-calculator/index.html:193",
    "category": "scope-gap",
-   "origin": "spec"
+   "origin": "spec",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21481"
   },
   {
    "severity": "low",
@@ -230,30 +233,34 @@
    "what": "FAQ (page and JSON-LD) says equipment is '64.1% of direct cost against 14.4% for the eight hours of labor'; those are shares of total cost incl. overhead. Of direct cost they are 73.7% and 16.5%.",
    "where": "ventures/mini-split-bid-calculator/index.html:260",
    "category": "overclaim",
-   "origin": "claims"
+   "origin": "claims",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21481"
   },
   {
    "severity": "low",
    "what": "Unbacked assertion about the comparator's market: 'an HVAC shop of any size will likely end up touching both eventually'.",
    "where": "ventures/mini-split-bid-calculator/vs-servicetitan.html:82",
    "category": "overclaim",
-   "origin": "claims"
+   "origin": "claims",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21481"
   },
   {
    "severity": "low",
    "what": "Fractional head count accepted: 1.5 heads prices $6,625.36 in the page; no integer check.",
    "where": "ventures/mini-split-bid-calculator/calc.mjs:133",
    "category": "input-handling",
-   "origin": "implementation"
+   "origin": "implementation",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21481"
   },
   {
    "severity": "low",
    "what": "README omits the customer proposal, share link and saved-bid features and lists 8 usage events while the page counts 11 (link_copied, proposal_printed, company_forgotten missing).",
    "where": "ventures/mini-split-bid-calculator/README.md:91",
    "category": "stale-docs",
-   "origin": "maintenance"
+   "origin": "maintenance",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21481"
   }
  ],
- "fix_prs": [],
+ "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21481"],
  "verdict": "The arithmetic is right: three hand-recomputed bids, the margin-vs-markup FAQ, the proposal deposit split and every figure on the flat-$2,800 comparison page reproduce exactly, in Node and in the shipped page in headless Chrome, and the ServiceTitan page's facts match Wikipedia with no invented price. Disclaimers are everywhere and nothing claims a paid tier. It misses the bar on verification: 130 tests pass, but 2 of 4 seeded bugs survived, both on multi-head paths (line-set allowance and commissioning not scaling with heads). Domain scores 2 because a senior mini-split estimator would not sign the labor model as shipped (hours priced at one installer's wage but labelled crew-hours, pooled line-set allowance, no refrigerant-charge line) and the signable proposal's 30% deposit default has no state-law caution. Finished (completeness 3), not at the bar."
 }

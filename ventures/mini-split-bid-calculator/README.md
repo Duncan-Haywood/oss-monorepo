@@ -101,6 +101,12 @@ deposit cap and cancellation-notice rules before you set the deposit.
 
 ## Limitations
 
+- Line-set length is one pooled total: included feet are summed over heads,
+  so a short run lends its spare feet to a long one (50/5/5 ft with 15 ft
+  kits prices 15 extra feet, not 35). There is no per-zone run, no added
+  refrigerant charge line and no maximum-length or vertical-rise check; put
+  extra refrigerant in the per-foot material rate. Found in the
+  [2026-12-03 quality audit](../../portfolio/quality/audits/2026-12-03-mini-split-bid-calculator.json).
 - Single currency and no tax or rebate handling. Utility rebates and sales
   tax are the customer's or the accountant's — this prices the install.
 - One outdoor unit as a single job. Multiple outdoors can be run as separate
