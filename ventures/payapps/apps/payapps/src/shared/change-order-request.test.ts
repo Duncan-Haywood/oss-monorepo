@@ -166,6 +166,9 @@ describe("rfiBackup, changeOrderFileName and scheduleText", () => {
       base({ project: { ...base().project, number: null } }),
     );
     expect(changeOrderFileName(noNumber)).toBe("co-co2-riverside-clinic.pdf");
+    // The API trims a blank job number to "": that is no number, so the name is used.
+    const blank = buildChangeOrderRequest(base({ project: { ...base().project, number: "" } }));
+    expect(changeOrderFileName(blank)).toBe("co-co2-riverside-clinic.pdf");
   });
 
   it("states the contract time asked for", () => {
