@@ -28,15 +28,15 @@ export const SELLER_TYPES = [
 export const VERIFY = "Council Directive (EU) 2021/514 (DAC7) amending 2011/16/EU, Annex V, and your Member State's transposition law and tax-authority guidance";
 
 const PER_ACTIVITY = {
-  goods: "Number of items sold, total consideration, and platform fees or commissions, split by quarter.",
+  goods: "Number of sales (relevant activities), total consideration, and platform fees or commissions, split by quarter.",
   services: "Number of services, total consideration, and platform fees or commissions, split by quarter.",
-  property: "Address of each listing, days rented, type of property and consideration, split by quarter.",
-  transport: "Number of days rented, type of transport and consideration, split by quarter.",
+  property: "For each listing: its address, land registration number if available, number of rentals, consideration and platform fees or commissions, split by quarter, and days rented and type of property where available.",
+  transport: "Number of rentals, total consideration, and platform fees or commissions, split by quarter.",
 };
 
 function whole(v, name, errors) {
-  if (v === "" || v === null || v === undefined) { errors.push(`Enter ${name}.`); return null; }
-  const n = Number(v);
+  if (v === null || v === undefined || String(v).trim() === "") { errors.push(`Enter ${name}.`); return null; }
+  const n = typeof v === "number" ? v : /^\s*\d+(\.\d+)?\s*$/.test(String(v)) ? Number(v) : NaN;
   if (!Number.isFinite(n) || n < 0) { errors.push(`${name[0].toUpperCase()}${name.slice(1)} must be a number, zero or more.`); return null; }
   return n;
 }
@@ -74,7 +74,7 @@ export function compute(input) {
     reason = `Selling goods: fewer than ${GOODS_MAX_SALES} sales and no more than EUR ${GOODS_MAX_CONSIDERATION.toLocaleString("en-GB")} in the year, on this platform, is below the de minimis line.`;
     headroom = {
       sales: GOODS_MAX_SALES - 1 - p.transactions,
-      amount: GOODS_MAX_CONSIDERATION - p.consideration,
+      amount: Math.round((GOODS_MAX_CONSIDERATION - p.consideration) * 100) / 100,
     };
   } else if (act.exempt) {
     reportable = true;
@@ -112,7 +112,7 @@ export function summaryText(r) {
     "DAC7 seller reporting check (first read, not legal or tax advice)",
     `Likely reported by the platform: ${r.reportable ? "yes" : "no"}`,
     r.reason,
-    r.headroom && r.headroom.sales >= 0 ? `Headroom: ${r.headroom.sales} more sales / EUR ${r.headroom.amount} more` : "",
+    r.headroom && r.headroom.sales >= 0 ? `Headroom: ${r.headroom.sales} more sales / EUR ${r.headroom.amount.toLocaleString("en-GB")} more` : "",
     `Platform reports by ${REPORT_DEADLINE} following the year.`,
     `Verify against: ${VERIFY}`,
     "",

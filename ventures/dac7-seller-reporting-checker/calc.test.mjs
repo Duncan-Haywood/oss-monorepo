@@ -75,3 +75,17 @@ test("summary says reported or not, names the source and the not-advice line", (
   assert.ok(s.includes(VERIFY));
   assert.match(s, /not legal or tax advice/);
 });
+
+test("quality audit 2026-12-03: deadline, cent-rounded headroom, blank input, rental fields", () => {
+  assert.match(summaryText(run({})), /31 January/);
+  const r = run({ transactions: 29, consideration: 1999.99 });
+  assert.equal(r.headroom.amount, 0.01);
+  assert.match(summaryText(r), /EUR 0\.01 more/);
+  assert.ok(run({ transactions: "  " }).errors.length > 0);
+  assert.ok(run({ transactions: "0x10" }).errors.length > 0);
+  assert.equal(run({ transactions: "12", consideration: "900.50" }).reportable, false);
+  const t = run({ activity: "transport", transactions: 3, consideration: 400 });
+  const sent = t.findings.find((f) => /What the platform sends/.test(f.title)).title;
+  assert.doesNotMatch(sent, /days rented/);
+  assert.match(sent, /fees/);
+});
