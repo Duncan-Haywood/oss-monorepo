@@ -1238,6 +1238,16 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   the sitemap and llms.txt. `apps/cmmc-site/test/legal.test.mjs` checks every heading, list item, table cell
   and paragraph of each document reaches its page. Not done: Seller Books' site (its own open PR #20977).
 
+- Word for every document (2026-12-03, docx-every-document): the internal audit report, management review minutes, ISO
+  9001 self-check, the policy manual and each policy version, the incident response plan, each incident record and each
+  incident response test record download as Word beside their Markdown, at the same path ending `.docx` (one helper,
+  `docFile` in `src/worker/routes/org/index.ts`, picks the format from the path and runs the SSP's writer,
+  `src/shared/docx.ts`). Each tab's button now offers "(Word)" first and "Markdown" beside it. Before this only the SSP
+  and the supplier answers had a Word file, and a shop handing minutes or an audit report to a registrar had a .md file
+  most of them cannot open. Tests: each route's worker test reads the .docx back (`test/worker/docx-download.ts`). Not
+  done: the POA&M as .docx (it is a CSV/table export today) and opening each new file in Word itself (the writer was
+  checked in LibreOffice when the SSP shipped, 2026-11-30).
+
 ## Must do before a public launch
 
 - Done 2026-11-27: `cmmc-deploy` ran by hand twice (46022366507, 46040310064; [docs/DEPLOY.md](docs/DEPLOY.md)),

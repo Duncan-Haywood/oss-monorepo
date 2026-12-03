@@ -449,6 +449,39 @@ const levelQuery = z.object({ level: z.enum(["1", "2"]).optional() });
 
 const routes = new Hono<AppEnv>();
 
+/**
+ * Every document the workspace writes downloads as Markdown or, at the same path ending ".docx", as a
+ * Word file (src/shared/docx.ts, as the SSP does): the format primes, assessors and registrars open.
+ * `base` is the file name without its extension.
+ */
+const docFile = (
+  c: { req: { path: string }; var: AppEnv["Variables"] },
+  md: string,
+  base: string,
+): Response => {
+  const headers = { "Cache-Control": "private, no-store" };
+  if (!c.req.path.endsWith(".docx"))
+    return new Response(md, {
+      headers: {
+        ...headers,
+        "Content-Type": "text/markdown; charset=utf-8",
+        "Content-Disposition": `attachment; filename="${base}.md"`,
+      },
+    });
+  const title = /^# (.+)$/m.exec(md)?.[1]?.replace(/\\(.)/g, "$1").trim() || base;
+  const docx = markdownToDocx(md, {
+    title,
+    footerNote: `Generated ${c.var.ctx.now().toISOString().slice(0, 10)}`,
+  });
+  return new Response(docx as BodyInit, {
+    headers: {
+      ...headers,
+      "Content-Type": DOCX_MIME,
+      "Content-Disposition": `attachment; filename="${base}.docx"`,
+    },
+  });
+};
+
 const levelOf = async (c: { var: AppEnv["Variables"] }, q?: string): Promise<CmmcLevel> => {
   if (q === "1" || q === "2") return Number(q) as CmmcLevel;
   const { profile } = await getOrg(c.var.ctx, c.var.tenant.orgId);
@@ -1392,20 +1425,14 @@ routes.get("/incidents/export.csv", async (c) => {
     },
   });
 });
-routes.get("/incidents/:id/record.md", async (c) => {
+routes.on("GET", ["/incidents/:id/record.md", "/incidents/:id/record.docx"], async (c) => {
   const { ctx, tenant } = c.var;
   const [row, { org }] = await Promise.all([
     getIncident(ctx, tenant.orgId, c.req.param("id")),
     getOrg(ctx, tenant.orgId),
   ]);
   const md = incidentRecordMarkdown(row, { orgName: org.name, now: ctx.now() });
-  return new Response(md, {
-    headers: {
-      "Content-Type": "text/markdown; charset=utf-8",
-      "Content-Disposition": 'attachment; filename="cyber-incident-record.md"',
-      "Cache-Control": "private, no-store",
-    },
-  });
+  return docFile(c, md, "cyber-incident-record");
 });
 routes.post("/incidents", requireRole("editor"), validate("json", incidentBody), async (c) => {
   const t = c.var.tenant;
@@ -1483,15 +1510,6 @@ const irTestBody = z.object({
     .max(MAX_IR_ACTIONS)
     .optional(),
 });
-const mdResponse = (body: string, filename: string) =>
-  new Response(body, {
-    headers: {
-      "Content-Type": "text/markdown; charset=utf-8",
-      "Content-Disposition": `attachment; filename="${filename}"`,
-      "Cache-Control": "private, no-store",
-    },
-  });
-
 routes.get("/incident-response", async (c) =>
   c.json({
     ...(await irOverview(c.var.ctx, c.var.tenant.orgId)),
@@ -1525,7 +1543,7 @@ routes.post(
     return c.json(await approvePlan(c.var.ctx, t.orgId, t.userId, c.req.valid("json").approvedBy));
   },
 );
-routes.get("/incident-response/plan.md", async (c) => {
+routes.on("GET", ["/incident-response/plan.md", "/incident-response/plan.docx"], async (c) => {
   const { ctx, tenant } = c.var;
   const [plan, tests, { org }] = await Promise.all([
     getIrPlan(ctx, tenant.orgId),
@@ -1537,16 +1555,20 @@ routes.get("/incident-response/plan.md", async (c) => {
     tests,
     today: ctx.now().toISOString().slice(0, 10),
   });
-  return mdResponse(md, "incident-response-plan.md");
+  return docFile(c, md, "incident-response-plan");
 });
-routes.get("/incident-response/tests/:id/record.md", async (c) => {
-  const { ctx, tenant } = c.var;
-  const [row, { org }] = await Promise.all([
-    getIrTest(ctx, tenant.orgId, c.req.param("id")),
-    getOrg(ctx, tenant.orgId),
-  ]);
-  return mdResponse(irTestMarkdown(row, { orgName: org.name }), "incident-response-test.md");
-});
+routes.on(
+  "GET",
+  ["/incident-response/tests/:id/record.md", "/incident-response/tests/:id/record.docx"],
+  async (c) => {
+    const { ctx, tenant } = c.var;
+    const [row, { org }] = await Promise.all([
+      getIrTest(ctx, tenant.orgId, c.req.param("id")),
+      getOrg(ctx, tenant.orgId),
+    ]);
+    return docFile(c, irTestMarkdown(row, { orgName: org.name }), "incident-response-test");
+  },
+);
 routes.post(
   "/incident-response/tests",
   requireRole("editor"),
@@ -1698,34 +1720,26 @@ routes.delete("/people/:id", requireRole("editor"), async (c) => {
 // ---- Written security policies, one per NIST SP 800-171 family ----
 // Every member reads them and downloads them on every plan; writing and approving need the Level 2
 // plan (as the other Level 2 records do); approving, reviewing and deleting are for admins.
-const markdownFile = (md: string, name: string) =>
-  new Response(md, {
-    headers: {
-      "Content-Type": "text/markdown; charset=utf-8",
-      "Content-Disposition": `attachment; filename="${name}"`,
-      "Cache-Control": "private, no-store",
-    },
-  });
-
 routes.get("/policies", async (c) => c.json(await listPolicies(c.var.ctx, c.var.tenant.orgId)));
-routes.get("/policies/export.md", async (c) => {
+routes.on("GET", ["/policies/export.md", "/policies/export.docx"], async (c) => {
   const { orgName, generatedOn, docs } = await allPolicyDocuments(c.var.ctx, c.var.tenant.orgId);
-  return markdownFile(renderPolicyManual(orgName, generatedOn, docs), "security-policies.md");
+  return docFile(c, renderPolicyManual(orgName, generatedOn, docs), "security-policies");
 });
 routes.get("/policies/:family", async (c) =>
   c.json(await getPolicy(c.var.ctx, c.var.tenant.orgId, requireFamily(c.req.param("family")))),
 );
-routes.get(
-  "/policies/:family/download",
-  validate("query", z.object({ version: z.coerce.number().int().min(1).max(10_000).optional() })),
-  async (c) => {
-    const family = requireFamily(c.req.param("family"));
-    const { version } = c.req.valid("query");
-    const doc = await policyDocument(c.var.ctx, c.var.tenant.orgId, family, version);
-    const name = `policy-${family.toLowerCase()}-v${doc.version}${doc.status === "draft" ? "-draft" : ""}.md`;
-    return markdownFile(renderPolicyDocument(doc), name);
-  },
-);
+for (const p of ["/policies/:family/download", "/policies/:family/download.docx"] as const)
+  routes.get(
+    p,
+    validate("query", z.object({ version: z.coerce.number().int().min(1).max(10_000).optional() })),
+    async (c) => {
+      const family = requireFamily(c.req.param("family"));
+      const { version } = c.req.valid("query");
+      const doc = await policyDocument(c.var.ctx, c.var.tenant.orgId, family, version);
+      const name = `policy-${family.toLowerCase()}-v${doc.version}${doc.status === "draft" ? "-draft" : ""}`;
+      return docFile(c, renderPolicyDocument(doc), name);
+    },
+  );
 routes.put(
   "/policies/:family",
   requireRole("editor"),
@@ -2010,7 +2024,7 @@ routes.delete("/affirmations/:id", requireRole("admin"), async (c) => {
 // ---- ISO 9001 clause checklist: every member reads; recording needs the quality plan ----
 routes.get("/quality", async (c) => c.json(await qualityChecklist(c.var.ctx, c.var.tenant.orgId)));
 
-routes.get("/quality/report", async (c) => {
+routes.on("GET", ["/quality/report", "/quality/report.docx"], async (c) => {
   const t = c.var.tenant;
   const [{ org }, data, members] = await Promise.all([
     getOrg(c.var.ctx, t.orgId),
@@ -2023,13 +2037,7 @@ routes.get("/quality/report", async (c) => {
     c.var.ctx.now().toISOString().slice(0, 10),
     new Map(members.map((m) => [m.userId, m.name])),
   );
-  return new Response(md, {
-    headers: {
-      "Content-Type": "text/markdown; charset=utf-8",
-      "Content-Disposition": 'attachment; filename="iso-9001-self-check.md"',
-      "Cache-Control": "private, no-store",
-    },
-  });
+  return docFile(c, md, "iso-9001-self-check");
 });
 
 routes.patch(
@@ -2377,7 +2385,7 @@ routes.post(
     );
   },
 );
-routes.get("/audits/:id/report.md", async (c) => {
+routes.on("GET", ["/audits/:id/report.md", "/audits/:id/report.docx"], async (c) => {
   const { ctx, tenant } = c.var;
   const [{ org }, members] = await Promise.all([
     getOrg(ctx, tenant.orgId),
@@ -2398,13 +2406,7 @@ routes.get("/audits/:id/report.md", async (c) => {
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-+|-+$/g, "")
       .slice(0, 60) || "audit";
-  return new Response(report.markdown, {
-    headers: {
-      "Content-Type": "text/markdown; charset=utf-8",
-      "Content-Disposition": `attachment; filename="internal-audit-${slug}.md"`,
-      "Cache-Control": "private, no-store",
-    },
-  });
+  return docFile(c, report.markdown, `internal-audit-${slug}`);
 });
 routes.get("/audits/export.csv", async (c) => {
   const { ctx, tenant } = c.var;
@@ -2743,15 +2745,9 @@ routes.get("/reviews", async (c) =>
 routes.get("/reviews/summary", async (c) =>
   c.json(await reviewSummary(c.var.ctx, c.var.tenant.orgId)),
 );
-routes.get("/reviews/:id/minutes.md", async (c) => {
+routes.on("GET", ["/reviews/:id/minutes.md", "/reviews/:id/minutes.docx"], async (c) => {
   const md = await reviewMinutes(c.var.ctx, c.var.tenant.orgId, c.req.param("id"));
-  return new Response(md, {
-    headers: {
-      "Content-Type": "text/markdown; charset=utf-8",
-      "Content-Disposition": 'attachment; filename="management-review-minutes.md"',
-      "Cache-Control": "private, no-store",
-    },
-  });
+  return docFile(c, md, "management-review-minutes");
 });
 routes.post("/reviews", requireRole("editor"), validate("json", reviewBody), async (c) => {
   const t = c.var.tenant;

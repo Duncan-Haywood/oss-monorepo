@@ -2,6 +2,7 @@
 // the list, validation, every plan, roles (admins alone delete), audit, the CSV and Markdown record,
 // the calendar's image-hold date, and tenants.
 import { describe, expect, it } from "vitest";
+import { expectDocx } from "./docx-download";
 import { addToOrg, api, createTestUser, setupTenant } from "./helpers";
 
 type Tenant = Awaited<ReturnType<typeof setupTenant>>;
@@ -121,6 +122,11 @@ describe("incidents", () => {
     expect(text).toContain("# Cyber incident record:");
     expect(text).toContain("Acme Machining");
     expect(text).toContain("72-hour report due");
+    await expectDocx(
+      await api(path(t, `/incidents/${inc.id}/record.docx`), { as: t.userId }),
+      "cyber-incident-record.docx",
+      ["Cyber incident record:", "Acme Machining", "72-hour report due"],
+    );
   });
 
   it("viewers read; editors record but cannot delete; admins delete; writes are audited", async () => {

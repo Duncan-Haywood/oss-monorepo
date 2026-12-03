@@ -2,6 +2,7 @@
 // finalising, the frozen minutes, the next review reading the last one's actions, the plan gate,
 // roles and tenants.
 import { describe, expect, it } from "vitest";
+import { expectDocx } from "./docx-download";
 import { addToOrg, api, createTestUser, setupTenant } from "./helpers";
 
 type Tenant = Awaited<ReturnType<typeof setupTenant>>;
@@ -131,6 +132,11 @@ describe("management review", () => {
     const text = await minutes.text();
     expect(text).toContain("# Management review minutes");
     expect(text).toContain("Add a bore gauge check at op 30");
+    await expectDocx(
+      await api(path(t, `/reviews/${r.id}/minutes.docx`), { as: t.userId }),
+      "management-review-minutes.docx",
+      ["Management review minutes", "Add a bore gauge check at op 30"],
+    );
     expect(text).toContain("(9.3.2 c 1)");
   });
 
