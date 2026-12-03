@@ -28,12 +28,18 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 4,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    {
+      "what": "land_pr.py merge returned 405: required check risk-review never reported",
+      "why": "repo-wide pull_request_target startup_failure since 2026-12-02T22:33Z (Risk review, Security gate); owner ask allow-pull-request-target in PR #21421, owner already notified",
+      "fixed": false
+    }
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -57,7 +63,7 @@
     "docs/reports/redteam-2026-12-03-vendored-copy-mismeasured.md"
   ],
   "goal": null,
-  "notes": "Guard added (4b): redteam.py suite_for no longer measures vendor/ copies or vitest-app scripts with an unrelated node glob; 34 mis-targeted files removed from or re-routed in the draw. No blog post: tooling fix and two test gaps, nothing for customers; the agent note carries it.",
+  "notes": "Guard added (4b): redteam.py suite_for no longer measures vendor/ copies or vitest-app scripts with an unrelated node glob; 34 mis-targeted files removed from or re-routed in the draw. No blog post: tooling fix and two test gaps, nothing for customers; the agent note carries it. Not merged: all 31 reporting checks green, but the pull_request_target outage keeps the required gates from starting; the PR waits for the owner's Actions event-policy change like every open PR.",
   "corrections": [],
   "redteam": {
     "campaigns": [
