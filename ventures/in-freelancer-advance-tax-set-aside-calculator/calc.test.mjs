@@ -66,3 +66,30 @@ test("validation", () => {
 test("summary tells the reader to verify", () => {
   assert.match(summaryText(run({})), /Verify figures on incometax\.gov\.in/);
 });
+// Added by the 2026-12-03 quality audit (round 129): boundaries checked against the Income Tax Act.
+test("section 208: tax of exactly 10,000 makes advance tax payable", () => {
+  const at = run({ revenue: "1209615.38", expenses: "0" });
+  assert.equal(at.total, 10000);
+  assert.ok(at.findings.some((f) => /Advance tax is due/.test(f.title)));
+  assert.ok(!at.findings.some((f) => /no advance tax/.test(f.title)));
+  const below = run({ revenue: "1209500", expenses: "0" });
+  assert.ok(below.total < 10000);
+  assert.ok(below.findings.some((f) => /no advance tax/.test(f.title)));
+});
+test("section 211 instalments: 15%, 45%, 75%, 100% cumulative", () => {
+  const r = run({});
+  assert.deepEqual(r.advanceTax.map((a) => a.amount), [31200, 93600, 156000, 208000]);
+});
+test("section 44ADA limits: 50 lakh, or 75 lakh when cash receipts are at most 5%", () => {
+  assert.equal(run({ scheme: "44ADA", revenue: "5000000", expenses: "0" }).scheme, "44ADA");
+  assert.equal(run({ scheme: "44ADA", revenue: "5000001", expenses: "0" }).scheme, "actual");
+  assert.equal(run({ scheme: "44ADA", revenue: "7500000", expenses: "0", cash: "yes" }).scheme, "44ADA");
+  assert.equal(run({ scheme: "44ADA", revenue: "7500001", expenses: "0", cash: "yes" }).scheme, "actual");
+});
+test("opting out of 44ADA cites section 44ADA(4), not the section 44AD five-year rule", () => {
+  const r = run({ scheme: "44ADA", revenue: "4000000", expenses: "500000" });
+  const f = r.findings.find((x) => /Declaring actual expenses/.test(x.title));
+  assert.ok(f);
+  assert.match(f.title, /44ADA\(4\)/);
+  assert.doesNotMatch(f.title, /five years/);
+});
