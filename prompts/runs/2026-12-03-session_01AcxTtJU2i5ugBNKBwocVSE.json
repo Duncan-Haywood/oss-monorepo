@@ -28,16 +28,29 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "Merge refused (HTTP 405, required status check 'risk-review' is expected): every pull_request_target run has ended startup_failure since 2026-12-02T22:35Z (GitHub's pull_request_target block-by-default; owner ask allow-pull-request-target, PR #21421). PR #21492 is open, ready, and green on all 29 checks that ran."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "prompts/quality/prompt-0.md",
       "issue": "My auditor brief (written from memory) said the DAC7 de minimis covers personal services too; the auditor correctly flagged that Annex V's 30/EUR 2,000 exclusion applies to goods only. A brief that states domain rules can mislead the auditor; better to point at the source and let the auditor read it."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "`checks --wait` printed 'green: 29 check run(s), 0 red, 0 pending' although the three required gates never started; the merge then 405'd. PR #21413 (open) fixes this."
     }
   ],
-  "deviations": [],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "'merge it yourself' is impossible while the required pull_request_target gates fail to start; the owner has already been asked (PR #21421) and notified by an earlier run",
+      "did": "left PR #21492 open and ready, did not re-notify the owner or open another outage PR (22 duplicates exist, PR #21491)",
+      "result": "work lands when the owner allows the event"
+    }
+  ],
   "writeups": [
     "docs/posts/2026-12-03-quality-audit-round-136.md"
   ],
