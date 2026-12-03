@@ -58,7 +58,7 @@ count either way.
 
 ## Not changed (ranked, for the next run)
 
-1. **Prefetch the P&L after sign-in.** A signed-in user's first page now waits one round trip for
+1. **Prefetch the P&L after sign-in.** Done 2026-12-03 (`seller-books-pnl-prefetch-perf-2026-12-03.md`: click to P&L 218 → 64 ms). A signed-in user's first page now waits one round trip for
    `org-*.js` (6 kB gz) plus its page chunk. `defaultPreload: "intent"` on the router, or importing
    `./routes/org` once `/api/me` answers with a user, would hide it; measure a signed-in first click
    first, since intent preloading also runs route loaders.
