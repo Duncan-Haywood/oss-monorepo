@@ -5,7 +5,7 @@
   "drawn_by": "sample",
   "auditor": "agent session (Claude), quality round 138, see run record",
   "status": "audited",
-  "fix_prs": [],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21506"],
   "subject": "ventures/npm-lockfile-duplicates-check",
   "professional": "a senior Node.js build/release engineer who owns dependency hygiene for a monorepo; first checks: are the duplicate counts right on a real lockfile, does 'same-major' really mean npm dedupe can merge it (caret ranges, 0.x), is the overrides suggestion a sane version, and does the CI gate fail when it should",
   "scores": {
@@ -168,28 +168,32 @@
       "what": "prerelease versions sort above their release, so the overrides hint can tell a user to pin 2.0.0-rc.1 over 2.0.0",
       "where": "ventures/npm-lockfile-duplicates-check/dupes.mjs:18",
       "category": "logic-error",
-      "origin": "implementation"
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21506"
     },
     {
       "severity": "medium",
       "what": "0.x minors (0.1.0 vs 0.2.0) and 0.0.x patches are labelled same-major, i.e. 'npm dedupe can usually remove', though caret ranges keep them apart",
       "where": "ventures/npm-lockfile-duplicates-check/dupes.mjs:27",
       "category": "domain-rule",
-      "origin": "spec"
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21506"
     },
     {
       "severity": "medium",
       "what": "the CI gate passes silently when --max / --max-same-major has no value or a non-number (compares against NaN, exit 0)",
       "where": "ventures/npm-lockfile-duplicates-check/dupes-check.mjs:29",
       "category": "input-handling",
-      "origin": "implementation"
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21506"
     },
     {
       "severity": "medium",
       "what": "README, page, VENTURE.yaml and llms.txt claim the report shows who requires each copy; it shows the nesting directory, and every hoisted copy reads '(root)' whichever packages use it",
       "where": "ventures/npm-lockfile-duplicates-check/index.html:45",
       "category": "overclaim",
-      "origin": "claims"
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21506"
     },
     {
       "severity": "low",
@@ -210,14 +214,16 @@
       "what": "llms.txt carries a calculator disclaimer ('estimates from the numbers typed in ... tax, financial') that does not describe a lockfile reader",
       "where": "ventures/npm-lockfile-duplicates-check/llms.txt:5",
       "category": "stale-docs",
-      "origin": "maintenance"
+      "origin": "maintenance",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21506"
     },
     {
       "severity": "low",
       "what": "the CLI threshold boundary had no test (mutant > -> >= survived)",
       "where": "ventures/npm-lockfile-duplicates-check/page.test.mjs:1",
       "category": "untested-core",
-      "origin": "tests"
+      "origin": "tests",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21506"
     }
   ],
   "verdict": "Counts are right: three real lockfiles matched an independent recount exactly, and real npm dedupe removed 2 of 3 rows it called same-major. It misses the bar on correctness, verification and claims: prereleases sorted above releases (wrong overrides hint), 0.x minors called dedupable, a CI gate that passes on a typo with no test on the CLI, and 'who requires each copy' that is really 'where it is nested'. Finished (completeness 3), not senior-grade. This round's PR fixes the first four and adds the tests that fail on the old code; the scores are before the fix."

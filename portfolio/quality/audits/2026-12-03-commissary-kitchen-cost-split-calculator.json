@@ -5,7 +5,7 @@
   "drawn_by": "sample",
   "auditor": "agent session (Claude), quality round 138, see run record",
   "status": "audited",
-  "fix_prs": [],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21506"],
   "subject": "ventures/commissary-kitchen-cost-split-calculator",
   "professional": "a commissary / shared-kitchen operator who bills food-truck tenants monthly, with a bookkeeper's eye; first checks: do the bills add to the month's costs to the cent, are the shares the usage says, what happens when fixed fees exceed costs, and does the model match how commissaries actually charge (hourly rate plus storage fees)",
   "scores": {
@@ -150,14 +150,16 @@
       "what": "guide says the lightest default tenant uses 'roughly a third of the kitchen's booked hours'; it books 15 of 80 (18.75%)",
       "where": "ventures/commissary-kitchen-cost-split-calculator/how-to-split-shared-kitchen-costs-fairly.html:91",
       "category": "overclaim",
-      "origin": "claims"
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21506"
     },
     {
       "severity": "medium",
       "what": "three core rules untested: largest-remainder order, blend-weight normalisation (UI sends two independent percentages), all-zero fallback to equal; seeded bugs in each survived",
       "where": "ventures/commissary-kitchen-cost-split-calculator/calc.test.mjs:1",
       "category": "untested-core",
-      "origin": "tests"
+      "origin": "tests",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21506"
     },
     {
       "severity": "medium",

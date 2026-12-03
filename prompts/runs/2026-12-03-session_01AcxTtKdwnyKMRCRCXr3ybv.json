@@ -1,0 +1,130 @@
+{
+  "date": "2026-12-03",
+  "session": "https://claude.ai/code/session_01AcxTtKdwnyKMRCRCXr3ybv",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-03T20:07:16Z",
+  "ended": "2026-12-03T20:15:18Z",
+  "wall_minutes": 8.32,
+  "tokens_in": 4686474,
+  "tokens_out": 37698,
+  "cost_usd": 2.5851,
+  "tool_calls": 49,
+  "task": "quality round 138 (sample mode)",
+  "projects": [
+    "ventures/npm-lockfile-duplicates-check",
+    "ventures/commissary-kitchen-cost-split-calculator"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21506",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 7,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "portfolio/quality/README.md",
+      "issue": "Walking a page with Playwright: ElementHandle.fill on a textarea with a 400 KB lockfile timed out and dumped the whole value into the error (~20 KB of output); setting .value via page.evaluate works. Worth one line next to the page.route hint."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/quality/prompt-0.md",
+      "why": "Step 2 suggests one auditor agent per subject; both subjects were small (under 300 lines of logic each), so I audited them myself in one context instead of briefing two agents.",
+      "did": "audited both directly, every score backed by commands I ran",
+      "result": "two complete audits, validate 0 problems; no spot-check of a sub-agent needed"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-12-03-quality-audit-round-138.md"
+  ],
+  "goal": null,
+  "notes": "seed 2026-12-03-k-d4c9, round 138. Subjects: ventures/npm-lockfile-duplicates-check (2/3/2/2/2/3/2, no), ventures/commissary-kitchen-cost-split-calculator (3/3/2/3/2/2/2, no). Share meeting the bar this round 0 of 2; all sampled 43 of 470 (Wilson 7%-12%). Fix PR: #21506 (same PR): npm prerelease order, 0.x caret key, CLI threshold exit 2, 'nested under' wording, llms.txt disclaimer; commissary guide share claim, 3 tests killing surviving mutants, README Known gaps. Security queue: 89 alerts, all claimed (exit 3).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "b825a8f7-eb91-5cdf-be85-d4ffd993db12",
+    "transcripts": 1,
+    "first": "2026-12-03T20:07:16Z",
+    "last": "2026-12-03T20:15:35Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 48,
+        "input": 92,
+        "output": 37698,
+        "thinking": 7724,
+        "cache_read": 4571825,
+        "cache_write_5m": 0,
+        "cache_write_1h": 114557,
+        "api_equivalent_usd": 2.5851,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 48,
+      "input": 92,
+      "output": 37698,
+      "thinking": 7724,
+      "cache_read": 4571825,
+      "cache_write_5m": 0,
+      "cache_write_1h": 114557,
+      "api_equivalent_usd": 2.5851,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.976,
+    "tool_calls": 49,
+    "tools": {
+      "Bash": 49
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 8.32,
+      "active_minutes": 8.32,
+      "model_minutes": 6.96,
+      "tool_minutes": 1.36,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "senior engineer: two tool audits with recomputes and mutations (~2h each), fixes with tests (~1.5h), post (~0.5h)",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 232.1,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
