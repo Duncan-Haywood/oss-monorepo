@@ -1062,6 +1062,18 @@ _QUOTED = frozenset('"\u201c\'`')
 _CITED = re.compile(r"(?<!part of )\b(?:the )?(?:(first|second|third|fourth|both|all) )?[\"\u201c]Not done[\"\u201d]"
                     r"(?: notes?)? of ([a-z0-9]+(?:-[a-z0-9]+)+)\b")
 _ORDINAL = {"first": 0, "second": 1, "third": 2, "fourth": 3}
+# The commonest citation names the entry by position, not slug: 'the entry above's "Not done"',
+# 'the first Not done of the entry above', 'the "Not done" of the "No receipts?" entry below'.
+# Fifteen such citations sat in the bets' ROADMAPs on 2026-12-03, and --bets still offered the
+# notes they closed: jobshop's "dimension text on a PDF drawing" (closed by iso-2768-drawing-dims,
+# 'the entry above's "Not done"') was its top gap two days after a run reported it stale.
+_ORD = r"(?:(first|second|third|fourth|both|all) )?"
+_CITED_BY_PLACE = re.compile(
+    r"\bthe entry (above|below)['\u2019]s " + _ORD + r"[\"\u201c]?Not done(?![^\"\u201d]{0,3}:)"
+    r"|\b(?:the )?" + _ORD + r"(?:[\"\u201c]([^\"\u201d]{3,90})[\"\u201d] )?[\"\u201c]?Not done[\"\u201d]?(?: notes?)?"
+    r" of the (?:([^.();]{1,60}?) )?entry (above|below)\b")
+# "closes part of", "narrows": the citing entry did not close the whole note.
+_PARTIAL = re.compile(r"(?:part of|narrows?|narrowing|toward|towards)\s+(?:the\s+)?\S*\s*$", re.I)
 
 
 # "(done below)", "(since done, ...)", "(landed next entry)": a later run closed it and said so in place.
@@ -1163,6 +1175,36 @@ def _claimed_by_note(item: str, claim: set[str], topic: set[str]) -> bool:
                                                      or shared >= STRONG_MATCH)
 
 
+def _entry_title(text: str) -> str:
+    """An entry's title: up to its "(" or ":", after a leading date ("2026-12-01: an outline roof ...")."""
+    text = re.sub(r"^20\d\d-\d\d-\d\d:\s*", "", text)
+    return re.split(r"\s\(|:", text, maxsplit=1)[0]
+
+
+def _place_keys(text: str) -> set[str]:
+    """`_note_keys` keeping numbers, so "the OSHA 300 log entry" does not find the OSHA 301 one."""
+    return {w if w.isdigit() else w[:5] for w in re.findall(r"[a-z0-9]+", text.lower().replace("-", " "))
+            if w not in _NOTE_STOP and (len(w) > 2 or w.isdigit())}
+
+
+def _placed_closes(item: str, rules: list[tuple[str, object]]) -> bool:
+    """True when a positional citation's quoted words or citing title name this item.
+
+    A quote closes the item holding two thirds of its words; a title closes the item it shares
+    two words with, half of the item's own (parentheses left out: they explain the item), or
+    any two with an ordinal ("the entry above's first "Not done"") to back it.
+    """
+    keys = _note_keys(re.sub(r"\([^()]*\)?", " ", item))
+    for kind, words in rules:
+        if kind == "quote" and len(keys & words) * 3 >= 2 * len(words):
+            return True
+        if kind == "title" and len(keys & words) >= 2 and 2 * len(keys & words) >= len(keys):
+            return True
+        if kind == "title2" and len(keys & words) >= 2:
+            return True
+    return False
+
+
 def not_done_notes(roadmap: str, claimed: tuple[str, ...] | list[str] = (),
                    live: tuple[tuple[str, str], ...] | list[tuple[str, str]] = ()) -> list[tuple[int, str, str]]:
     """(line, entry lead, note) for each "Not done: ..." a Done entry records, newest entry first.
@@ -1209,6 +1251,40 @@ def not_done_notes(roadmap: str, claimed: tuple[str, ...] | list[str] = (),
             pos = _ORDINAL.get(m.group(1) or "")
             have = cited.get(m.group(2), set())
             cited[m.group(2)] = None if pos is None or have is None else have | {pos}
+    # entry line -> how adjacent entries closed its items: an ordinal position, the words of a
+    # quoted item, or (unqualified) the words of the citing entry's title. An unqualified 'the
+    # entry above's "Not done"' often closes one item of several: jobshop's radii-and-chamfers
+    # entry cited it so and left basic dimensions, OCR and the angular table open (2026-12-01).
+    placed: dict[int, list[tuple[str, object]]] = {}
+    bullets = [(n, parts) for n, parts in entries if parts]
+    for i, (_, parts) in enumerate(bullets):
+        text = " ".join(parts)
+        for m in _CITED_BY_PLACE.finditer(text):
+            if _PARTIAL.search(text[max(0, m.start() - 40):m.start()]):
+                continue
+            if m.group(1):
+                way, word, quoted, name = m.group(1), m.group(2), "", ""
+            else:
+                way, word, quoted, name = m.group(6), m.group(3), m.group(4) or "", m.group(5) or ""
+            name_keys = _place_keys(name)
+            step = -1 if way == "above" else 1
+            j = i + step
+            while name_keys and 0 <= j < len(bullets):  # 'the OSHA 300 log entry below': the nearest that title fits
+                if name_keys <= _place_keys(_entry_title(" ".join(bullets[j][1]))):
+                    break
+                j += step
+            if not 0 <= j < len(bullets):
+                continue
+            after = re.match(r"\s*\([\"\u201c]([^\"\u201d]{3,90})", text[m.end():])
+            quoted = quoted or (after.group(1) if after else "")
+            title = _note_keys(_entry_title(text))
+            if word in ("both", "all"):
+                rule = ("all", None)
+            elif _note_keys(quoted):
+                rule = ("quote", _note_keys(quoted))
+            else:  # an ordinal counts loosely: 2 of 4 named the wrong item on 2026-12-03
+                rule = ("title2" if word else "title", title)
+            placed.setdefault(bullets[j][0], []).append(rule)
     quotes = []  # (line, words) of each quoted note: the item holding all its words is closed
     for n, parts in entries:
         text = " ".join(parts)
@@ -1229,7 +1305,8 @@ def not_done_notes(roadmap: str, claimed: tuple[str, ...] | list[str] = (),
         later = [k for d, ln, k in heads if ln != n and day and d >= day] + claims
         topic = _note_keys(re.split(r"\s\(|:", text, maxsplit=1)[0])
         own = set(re.findall(r"[a-z0-9]+(?:-[a-z0-9]+)+", text.split(")", 1)[0]))
-        closed: set[int] | None = set()
+        rules = placed.get(n, [])
+        closed: set[int] | None = None if any(k == "all" for k, _ in rules) else set()
         for slug in own & cited.keys():
             closed = None if closed is None or cited[slug] is None else closed | cited[slug]
         if closed is None:
@@ -1241,7 +1318,8 @@ def not_done_notes(roadmap: str, claimed: tuple[str, ...] | list[str] = (),
             listed = []
             for i in _note_items(m.group(1).strip()):
                 position += 1
-                if position not in closed and not any(ln != n and q <= _note_keys(i) for ln, q in quotes):
+                if position not in closed and not any(ln != n and q <= _note_keys(i) for ln, q in quotes) \
+                        and not _placed_closes(i, rules):
                     listed.append(i)
             items = [i for i in listed
                      if not _CLOSED_IN_PLACE.search(i) and not _covered(i, later, topic)
