@@ -71,6 +71,14 @@ in order:
    12 to 20 soffit vents to stay balanced; sizing on sloped roof area ran 21 to 63% over (`roof-vents-bench.mjs`,
    pinned by its test). Not done: box vents are bench arithmetic only (ventilation.mjs does not count them), no
    gable or power vents, no outline (L or T) roofs.
+   Box vents: **done 2026-12-03** (box-vents). `ventilation.mjs` counts box (static) vents as the high vent
+   in place of a ridge vent (`boxVents: true`, `boxVentNfa` off the label, default 50 sq in placeholder,
+   `boxPrice`), rounded up to whole vents, the same on a hip as a gable footprint; a note when the box vents'
+   area exceeds the soffit's. Both editions: engine, CLI (`--ventilation`), budget line `boxVent`, and a
+   third choice on `ventilation-calculator.html`; `roof-vents-bench.mjs` now reads its box counts from the
+   engine (same 9 to 21 / 5 to 11). Also fixed: the budget's ridge vent line printed 48 in pieces as
+   "48 ft pieces". Not done: a ridge vent and box vents mixed, box vent placement and spacing, gable and
+   power vents.
    Hip and jack rafters: **front door 2026-11-30** (hip-jack-rafters). `hip-roof-rafters.html` (both editions):
    hip and valley factor and jack common difference by pitch, a 28 x 40 ft hip roof's rafters from the layout,
    and the jacks of 16 hip roofs ordered one board per jack (13.1 to 30.4% over) against paired by

@@ -4,7 +4,7 @@
   <meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e1b26'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EW%3C/text%3E%3C/svg%3E">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Attic ventilation calculator: ridge and soffit vents, 1/150 rule</title>
-  <meta name="description" content="Free attic ventilation calculator: attic size and 1/150 or 1/300 rule in; net free area, feet of ridge vent and soffit vent count out.">
+  <meta name="description" content="Free attic ventilation calculator: attic size and 1/150 or 1/300 rule in; net free area, feet of ridge vent or box vents, and soffit vent count out.">
   <meta property="og:title" content="Attic ventilation calculator">
   <meta property="og:description" content="Attic size in, required net free area, ridge vent and soffit vents out. Private, free, in your browser.">
   <link rel="canonical" href="./ventilation-calculator.html">
@@ -29,14 +29,15 @@
 </head>
 <body>
   <h1>Attic ventilation calculator</h1>
-  <p>Type the attic and the ratings printed on the vents you will buy. You get the net free area the 1/150 rule asks for and how much of it goes in a ridge vent and in soffit vents, from the same engine as the whole-house takeoff. Nothing leaves your browser.</p>
+  <p>Type the attic and the ratings printed on the vents you will buy. You get the net free area the 1/150 rule asks for and how much of it goes in a ridge vent (or in box vents, where the roof has no ridge vent) and in soffit vents, from the same engine as the whole-house takeoff. Nothing leaves your browser.</p>
   <form id="f" onsubmit="return false">
     <div class="grid">
       <div><label for="len">Attic length (ft, or 40' 0")</label><input id="len" value="40"></div>
       <div><label for="wid">Attic width (ft)</label><input id="wid" value="24"></div>
       <div><label for="ratio">Rule</label><select id="ratio"><option value="150">1/150</option><option value="300">1/300 (balanced or vapor retarder)</option></select></div>
-      <div><label for="ridge">Ridge vent</label><select id="ridge"><option value="1">Yes, along the ridge</option><option value="0">No, soffit only</option></select></div>
+      <div><label for="ridge">Ridge vent</label><select id="ridge"><option value="1">Yes, along the ridge</option><option value="box">No, box vents near the ridge</option><option value="0">No, soffit only</option></select></div>
       <div><label for="rnfa">Ridge vent NFA (sq in per ft)</label><input id="rnfa" type="number" min="1" max="60" step="any" value="18"></div>
+      <div><label for="bnfa">Box vent NFA (sq in per vent)</label><input id="bnfa" type="number" min="1" max="400" step="any" value="50"></div>
       <div><label for="snfa">Soffit vent NFA (sq in per unit)</label><input id="snfa" type="number" min="1" max="200" step="any" value="56"></div>
       <div><label for="swid">Soffit vent width (in)</label><input id="swid" type="number" min="4" max="96" step="any" value="16"></div>
     </div>
@@ -79,7 +80,7 @@
       const L = ft($("len").value), W = ft($("wid").value);
       if (!(L >= 48 && W >= 48 && L <= 1200 && W <= 1200)) { $("out").textContent = "Check the numbers: attic sides of at least 4 ft and at most 100 ft."; return; }
       const roof = { ok: true, shape: "gable", width: W, length: L, spacing: 16 };
-      const s = layoutVentilation({ ratio: +$("ratio").value, ridgeVent: $("ridge").value === "1", ridgeNfaPerFt: +$("rnfa").value, soffitUnitNfa: +$("snfa").value, soffitUnitWidth: +$("swid").value }, roof);
+      const s = layoutVentilation({ ratio: +$("ratio").value, ridgeVent: $("ridge").value === "1", boxVents: $("ridge").value === "box", boxVentNfa: +$("bnfa").value, ridgeNfaPerFt: +$("rnfa").value, soffitUnitNfa: +$("snfa").value, soffitUnitWidth: +$("swid").value }, roof);
       $("out").textContent = s.ok === false ? s.errors.join("\n") : ventilationText(s).join("\n");
     };
     $("f").addEventListener("input", run);

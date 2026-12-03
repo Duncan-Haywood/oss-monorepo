@@ -104,3 +104,58 @@ test("a square hip roof has no ridge to vent even with no end gap; baffles are o
   assert.equal(b.baffles, Math.ceil((g.roofing.eaveFeet * 12) / g.spacing - 1e-9)); // 84 ft x 12 / 16 = 63
   assert.equal(b.baffles, 63);
 });
+
+test("box vents in place of a ridge vent (2026-12-03): half the 1/150 area in whole vents, the same on a hip as on a gable", () => {
+  // 28 x 40 ft attic: 1075.2 sq in; half = 537.6 / 50 = 10.75 -> 11 box vents (550 sq in); the low half 537.6 / 56 -> 10 soffit vents
+  const v = layoutVentilation({ boxVents: true }, gable());
+  assert.ok(v.ok, JSON.stringify(v.errors));
+  assert.equal(v.highVent, "box");
+  assert.equal(v.boxVents, 11);
+  assert.equal(v.boxSqIn, 550);
+  assert.equal(v.ridgePieces, 0);
+  assert.equal(v.ridgeSqIn, 0);
+  assert.equal(v.soffitUnits, 10);
+  assert.equal(v.upperShare, 0.5);
+  assert.ok(Math.abs(v.providedSqIn - (550 + 560)) < 1e-9);
+  assert.ok(v.providedSqIn >= v.requiredSqIn);
+  const text = ventilationText(v).join("\n");
+  assert.match(text, /Box vents: 11 at 50 sq in = 550 sq in high/);
+  assert.doesNotMatch(text, /Ridge vent:/);
+  // the hip roof whose 8 ft ridge fell short above takes the same box vents as its footprint's gable
+  const hip = layoutRoof({ ...sampleRoof(), shape: "hip", hip: "2x8", width: 240, length: 360 }, plan());
+  const gb = layoutRoof({ ...sampleRoof(), width: 240, length: 360 }, plan());
+  const h = layoutVentilation({ boxVents: true }, hip), g = layoutVentilation({ boxVents: true }, gb);
+  assert.equal(h.boxVents, g.boxVents); // 600 sq ft: 576 sq in, 288 / 50 -> 6
+  assert.equal(h.boxVents, 6);
+  assert.equal(h.soffitUnits, g.soffitUnits);
+  assert.ok(!h.notes.some((n) => /short of/.test(n)));
+  assert.ok(h.notes.some((n) => /hip roof they do not depend on the short ridge/.test(n)));
+});
+
+test("box vents: 1/300, a typed label area, prices, and the exhaust-over-intake note", () => {
+  const a = layoutVentilation({ boxVents: true, ratio: 300, boxVentNfa: 61, boxPrice: 14, soffitPrice: 3 }, gable());
+  // 537.6 sq in; half 268.8 / 61 = 4.41 -> 5 box vents; 268.8 / 56 = 4.8 -> 5 soffit vents
+  assert.equal(a.boxVents, 5);
+  assert.equal(a.soffitUnits, 5);
+  assert.equal(a.cost, 5 * 14 + 5 * 3);
+  assert.ok(!a.notes.some((n) => /1\/300 balanced option puts/.test(n)));
+  // a big box vent over small soffit vents: 2 x 300 = 600 sq in high against 10 x 56 = 560 low
+  const b = layoutVentilation({ boxVents: true, boxVentNfa: 300 }, gable());
+  assert.equal(b.boxVents, 2);
+  assert.ok(b.notes.some((n) => /more exhaust than intake/.test(n)));
+  // an upper share outside 40-50% at 1/300 is flagged for box vents as for a ridge vent
+  const c = layoutVentilation({ boxVents: true, ratio: 300, upperShare: 0.3 }, gable());
+  assert.ok(c.notes.some((n) => /40% to 50%/.test(n)));
+});
+
+test("box vents: validation, and the default stays a ridge vent", () => {
+  assert.deepEqual(validateVentilation({ boxVents: true }), []);
+  assert.ok(validateVentilation({ boxVents: "yes" }).some((e) => /boxVents must be true or false/.test(e)));
+  assert.ok(validateVentilation({ boxVents: true, ridgeVent: true }).some((e) => /not both/.test(e)));
+  assert.ok(validateVentilation({ boxVentNfa: 0 }).some((e) => /Box vent net free area/.test(e)));
+  assert.ok(validateVentilation({ boxVentNfa: 401 }).some((e) => /Box vent net free area/.test(e)));
+  const v = layoutVentilation({}, gable());
+  assert.equal(v.highVent, "ridge");
+  assert.equal(v.boxVents, 0);
+  assert.equal(layoutVentilation({ ridgeVent: false }, gable()).highVent, "none");
+});
