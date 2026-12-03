@@ -103,6 +103,9 @@ describe("values", () => {
     expect(parseHours("7,5")).toBeNull();
     expect(parseHours("40,00")).toBeNull();
     expect(parseHours("1,5,0")).toBeNull();
+    // Red-team 2026-12-03: "0,500" (half an hour, comma-decimal) was read as 500 hours.
+    expect(parseHours("0,500")).toBeNull();
+    expect(parseHours("0,750")).toBeNull();
   });
 });
 

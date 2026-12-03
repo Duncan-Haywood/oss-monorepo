@@ -43,6 +43,14 @@ describe("money", () => {
     expect(parseDollarsToCents("$ 12,345")).toBe(1_234_500);
     expect(parseDollarsToCents("(1,000)")).toBe(-100_000);
     expect(parseDollarsToCents("-1,000.5")).toBe(-100_050);
+    // Red-team 2026-12-03: a leading zero group is never a thousands separator. "0,500" (half a
+    // dollar from a three-decimal European export) was read as $500.00.
+    expect(parseDollarsToCents("0,500")).toBeNull();
+    expect(parseDollarsToCents("-0,250")).toBeNull();
+    expect(parseDollarsToCents("00,500")).toBeNull();
+    expect(parseDollarsToCents("012,345")).toBeNull();
+    expect(parseDollarsToCents("10,500")).toBe(1_050_000);
+    expect(parseDollarsToCents("100,000.00")).toBe(10_000_000);
   });
 
   it("formats and parses percentages as basis points", () => {

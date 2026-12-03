@@ -42,6 +42,8 @@ describe("cell readers", () => {
     expect(parseQuantity("6")).toBe(6);
     expect(parseQuantity("6 pcs")).toBe(6);
     expect(parseQuantity("1,200")).toBe(1200);
+    // Red-team 2026-12-03: "0,500" is not five hundred pieces.
+    expect(parseQuantity("0,500")).toBeNull();
     expect(parseQuantity("40.0")).toBe(40);
     expect(parseQuantity("2.5")).toBeNull();
     expect(parseQuantity("some")).toBeNull();
