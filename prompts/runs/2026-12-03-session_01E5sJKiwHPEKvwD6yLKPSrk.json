@@ -28,8 +28,11 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "Not merged: the required gates priv-risk-review.yml and priv-security-gate.yml end in startup_failure on every PR since about 2026-12-02T22:33Z (merge returns 405: 3 of 6 required checks expected). Main last moved 2026-12-02T03:26Z.",
+    "changed-ventures red on check_site_fresh.py: the live site is 33.8 h stale; every priv-portfolio-pages.yml deploy-cloudflare job since 2026-12-02T02:13Z fails with Cloudflare 'Authentication error [code: 10000]' (expired token, already raised in open PRs #21440 and #21434). Owner notified by push."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
