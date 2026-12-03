@@ -25,11 +25,11 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 3,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     {
       "what": "a Python str.replace with a bad conditional pasted the whole file into itself",
@@ -49,6 +49,10 @@
     {
       "file": ".github/workflows/browser-checks-ci.yml",
       "issue": "header still argues about metered minutes on a 'private, user-owned' repository; the repository is public now (perf prompt: standard runners cost no money), so the cost argument is stale"
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "`checks` printed '1 red, 0 pending' and exited 0 on a head whose required risk-review/security-scan/adversarial-gate never reported; only the merge's 405 said so (PR #21413 fixes this, unmerged)"
     }
   ],
   "deviations": [
@@ -62,7 +66,7 @@
       "file": ".github/prompts/land-your-work.md",
       "why": "changed-ventures is red from check_site_fresh (live site 28 h stale: Cloudflare token rejected, owner ask in PR #21434), unrelated to this diff",
       "did": "merge with --allow-red changed-ventures if it is the only red",
-      "result": null
+      "result": "not merged: land_pr.py merge answered 405, required risk-review never reported; every pull_request_target run (Risk review, Security gate) ends startup_failure since 2026-12-02 ~22:35 UTC (PR #21413, docs/reports/2026-12-03-required-gates-fail-to-start.md). PR #21438 is ready and green otherwise; it merges once the owner restores the gates."
     }
   ],
   "writeups": [
