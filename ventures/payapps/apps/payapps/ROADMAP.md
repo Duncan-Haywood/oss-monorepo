@@ -3127,8 +3127,23 @@ nothing to copy. No customers yet. Paid plans are dark
   re-exported). Why: the price side of a change order moved the contract while the cost side
   stayed at the bid, so every approved extra read as an overrun on the job-cost report and the WIP
   schedule until someone re-budgeted the line by hand. Not done: a cost to complete the PM typed is
-  not moved (it is a forecast dated when typed); the budget box takes one figure, not a split, on a
-  hand-typed change order.
+  not moved (it is a forecast dated when typed); ~~the budget box takes one figure, not a split, on a
+  hand-typed change order~~ (split since 2026-12-03, below).
+
+- Change order form, the cost budget change by cost type (2026-12-03, change-order-budget-split-form):
+  the second Not done above. "Split by cost type" under the job page's change order form opens a box per
+  type (labor, material, equipment, subcontract, other); the types typed are the item's `budgetSplit`
+  and their sum its `budgetCents`, so approving moves a split line type by type, as a revised-takeoff
+  change order already did. The total may be left blank; a total that disagrees with the types is
+  refused before it is sent, naming both sums, and the line under the boxes shows the sum as it is
+  typed. A type typed as $0 is left out; a split of only $0 is no split. Pure `parseBudgetEntry` in
+  `src/shared/change-order-budget.ts`. Tests: `src/shared/change-order-budget.test.ts` (total alone,
+  a split with the total blank, a deduct, a disagreeing total, an unreadable type, $0 types, and 200
+  random splits whose sum is the change and whose approval on a split line moves each type by its
+  part), `test/e2e/04-second-month.spec.ts` (CO 1 typed as $4,000 labor and $2,250.50 material: the
+  sum shown and "cost budget +$6,250.50 when approved"). The change order page of the marketing site
+  says so (catalogue re-exported). Why: a hand-typed extra on a line budgeted by type moved only the
+  line's total, leaving the difference "not split" for someone to re-type on the job-cost page.
 
 - Job-cost page, a typed vendor matched to the company's own spelling (2026-12-01, Crew and up, as job
   costing is, commitment-vendor-match): the first half of the estimate-vendor-match-known Not done

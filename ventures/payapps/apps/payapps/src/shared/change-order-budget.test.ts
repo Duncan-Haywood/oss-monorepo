@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   changeOrderBudgetNote,
   changeOrderBudgetTotal,
+  parseBudgetEntry,
   planBudgetMoves,
   splitDelta,
 } from "./change-order-budget";
@@ -226,6 +227,79 @@ describe("a revised takeoff's change order moves the budget a re-won bid would h
           expect(clean).toEqual(target?.budgetByCategory);
         }
       });
+    }
+  });
+});
+
+describe("parseBudgetEntry (the hand-typed change order's budget boxes)", () => {
+  const entry = (total: string, split: Record<string, string> = {}) =>
+    parseBudgetEntry({ total, split });
+
+  it("reads the total alone as before, blank as none stated", () => {
+    expect(entry("")).toEqual({ ok: true, budgetCents: null, budgetSplit: null });
+    expect(entry("1,250.50")).toEqual({ ok: true, budgetCents: 125_050, budgetSplit: null });
+    expect(entry("-400")).toEqual({ ok: true, budgetCents: -40_000, budgetSplit: null });
+    expect(entry("abc").ok).toBe(false);
+  });
+
+  it("takes the typed types as the split and their sum as the change", () => {
+    expect(entry("", { labor: "3,000", material: "1,250.25", equipment: "" })).toEqual({
+      ok: true,
+      budgetCents: 425_025,
+      budgetSplit: { labor: 300_000, material: 125_025 },
+    });
+    // A deduct by type, and a total typed that agrees.
+    expect(entry("-500", { labor: "-200", subcontract: "(300)" })).toEqual({
+      ok: true,
+      budgetCents: -50_000,
+      budgetSplit: { labor: -20_000, subcontract: -30_000 },
+    });
+  });
+
+  it("refuses a total that disagrees with the types, or a type it cannot read", () => {
+    const r = entry("1,000", { labor: "600", material: "300" });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.error).toContain("+$900.00, not the +$1,000.00");
+    const bad = entry("", { other: "12.345" });
+    expect(bad.ok).toBe(false);
+    if (!bad.ok) expect(bad.error).toContain("other part");
+  });
+
+  it("leaves $0 types out, and a split of only $0 is no split", () => {
+    expect(entry("", { labor: "0", material: "75" })).toEqual({
+      ok: true,
+      budgetCents: 7_500,
+      budgetSplit: { material: 7_500 },
+    });
+    expect(entry("", { labor: "0" })).toEqual({ ok: true, budgetCents: 0, budgetSplit: null });
+  });
+
+  it("gives a split the API accepts and approval moves type by type (200 random entries)", () => {
+    let seed = 7;
+    const rnd = (n: number) => {
+      seed = (seed * 1_103_515_245 + 12_345) % 2_147_483_648;
+      return seed % n;
+    };
+    for (let k = 0; k < 200; k++) {
+      const split: Record<string, string> = {};
+      for (const c of ["labor", "material", "equipment", "subcontract", "other"])
+        if (rnd(2)) split[c] = ((rnd(2_000_001) - 500_000) / 100).toFixed(2);
+      const r = entry("", split);
+      expect(r.ok).toBe(true);
+      if (!r.ok) continue;
+      const sum = Object.values(r.budgetSplit ?? {}).reduce((s, v) => s + (v ?? 0), 0);
+      expect(r.budgetCents ?? 0).toBe(sum);
+      // On a line budgeted well above any change, approval moves each type by its part.
+      const before = { labor: 1e9, material: 1e9, equipment: 1e9, subcontract: 1e9, other: 1e9 };
+      const plan = planBudgetMoves(
+        [{ sovLineId: "a", budgetCents: r.budgetCents, budgetSplit: r.budgetSplit }],
+        [{ sovLineId: "a", budgetCents: 5e9, split: before }],
+      );
+      if (r.budgetCents === 0 || r.budgetCents === null) continue;
+      expect(plan.skipped).toEqual([]);
+      expect(plan.moves[0]?.afterCents).toBe(5e9 + sum);
+      for (const [c, v] of Object.entries(r.budgetSplit ?? {}))
+        expect(plan.moves[0]?.split?.[c as keyof typeof before]).toBe(1e9 + (v ?? 0));
     }
   });
 });
