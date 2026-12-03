@@ -8,6 +8,22 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- Document subtotals checked without the official rules (2026-12-03, line-total-sums): INV-080 compares
+  BT-106 with the stated line nets summed (BR-CO-10), and BT-107 / BT-108 with the header allowance /
+  charge rows summed (BR-CO-11/12); on a UBL or CII file a header allowance (UBL: or charge) with no
+  total is reported. Closes the "missing allowance total (BR-CO-11)" and "compare BT-106 with the lines
+  (BR-CO-10)" Not-done notes of the Skonto/allowance and NL entries below, for this edition. `ubl.mjs`
+  and `cii.mjs` now read BT-106/107/108 into `totals.line_total` / `allowance_total` / `charge_total`;
+  the check is `doctotals.mjs`, wired into `checkInvoice`, explained in EN/DE/FR (`pro/explain-catalog.mjs`)
+  and NL, and listed on the rule reference page. `doctotals.test.mjs` (12 tests) holds every clean UBL/CII
+  example to no INV-080 and mutates a UBL and a CII example's BT-106 to one. `adjustment.test.mjs`'s
+  UBL fixture gained the BT-107 the official rule asks for. Not done: the free edition
+  (`ventures/einvoice-preflight`): the same patch applies, but five measured German pages
+  (`e-rechnung-rabatt`, `-rundungsdifferenz`, `-empfangen`, `-steuerberater`, `skonto-e-rechnung`) bind
+  their "dieses Werkzeug" column to the checker and need their rows and prose re-measured; a missing CII
+  charge total is not judged (a ZUGFeRD Extended logistics charge may or may not count in BT-108); the
+  Python CLI does not report INV-080; native reads of the DE/FR/NL text.
+
 - Payment terms past year 9999 ported from the free edition (2026-12-01, port-terms; free PR #21116): a
   `payment.terms_days` so large the issue date plus it falls after 9999-12-31 (or past what a JS Date holds)
   now returns INV-054 telling the user to correct `terms_days`, instead of "Set due_date to NaN-NaN-NaN" or a

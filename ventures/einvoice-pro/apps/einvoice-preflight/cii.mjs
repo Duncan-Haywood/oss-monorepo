@@ -341,6 +341,10 @@ function totalsFrom(settlement) {
     prepaid: textOf(summation, "TotalPrepaidAmount"),
     payable: textOf(summation, "DuePayableAmount"),
     rounding: textOf(summation, "RoundingAmount"),
+    // BT-106, BT-107 and BT-108 for INV-080 (BR-CO-10/11/12).
+    line_total: textOf(summation, "LineTotalAmount"),
+    allowance_total: textOf(summation, "AllowanceTotalAmount"),
+    charge_total: textOf(summation, "ChargeTotalAmount"),
   };
 }
 
@@ -541,6 +545,11 @@ export function parseCiiInvoice(source) {
     ...logisticsCharges(settlement),
   ];
   if (headerAdjustments.length) invoice.adjustments = headerAdjustments;
+  if (totals.line_total !== "") invoice.totals.line_total = totals.line_total;
+  if (totals.allowance_total !== "") invoice.totals.allowance_total = totals.allowance_total;
+  // A logistics service charge (ZUGFeRD Extended) may or may not be counted in BT-108,
+  // so the charge total is not judged beside one.
+  if (totals.charge_total !== "" && !logisticsCharges(settlement).length) invoice.totals.charge_total = totals.charge_total;
 
   const payment = paymentFrom(settlement);
   if (payment) invoice.payment = payment;
