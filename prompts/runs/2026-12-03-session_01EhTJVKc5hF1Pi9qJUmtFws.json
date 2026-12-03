@@ -28,12 +28,18 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "changed-ventures red on check_site_fresh.py: the live site is 44 h stale because every priv-portfolio-pages.yml deploy since 2026-12-02 03:13 UTC fails in deploy-cloudflare with 'Invalid access token [code: 9109]' (the CI Cloudflare token). Unrelated to this diff; owner notified (secret only they hold). Merged over it."
+    "changed-ventures red on check_site_fresh.py: the live site is 44 h stale because every priv-portfolio-pages.yml deploy since 2026-12-02 03:13 UTC fails in deploy-cloudflare with 'Invalid access token [code: 9109]' (the CI Cloudflare token). Unrelated to this diff; owner notified (secret only they hold). Merged over it.",
+    "Not merged: required risk-review and security-scan end startup_failure on every pull_request_target run since 2026-12-02 22:35 UTC (the merge outage in PR #21491); land_pr.py merge returned 405 'Required status check risk-review is expected'. PR #21517 left ready for the first run after the gates return."
   ],
   "integrity_issues": [],
-  "doc_friction": [],
+  "doc_friction": [
+    {
+      "file": "prompt.md",
+      "issue": "Nothing at session start says main is frozen; this run built and waited ~40 min on CI before finding the merge outage (PR #21491) and re-notified the owner about the Cloudflare token they already had. A one-line outage check (last merge to main older than N hours) in step 0 would save that."
+    }
+  ],
   "deviations": [
     {
       "file": "prompts/goals.md",
@@ -45,7 +51,7 @@
       "file": ".github/prompts/verify-and-merge.md",
       "why": "Merged with changed-ventures red: its only failure is check_site_fresh (live-site staleness from an invalid CI Cloudflare token), which no diff can fix; the 30 changed ventures' tests pass in that same job (46 suites, 0 failed).",
       "did": "merged over an environmental red",
-      "result": "merged"
+      "result": "not merged: required gates down repo-wide"
     }
   ],
   "writeups": [
