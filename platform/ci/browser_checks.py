@@ -575,6 +575,15 @@ def _record_reading(names, only, base_url, dist, commit=None) -> None:
     # the moment of writing -- see `_built_at`. If they differ, the run is
     # still honest about what it checked; it just does not get credit for
     # whatever landed underneath it.
+    # One shard of `contrast` (CONTRAST_SHARD=k/n, the nightly's split) read
+    # a slice of the pages, so its pass is not the whole-site reading a full
+    # record claims. Drop it rather than let a slice stand for the catalogue.
+    if "contrast" in names and os.environ.get("CONTRAST_SHARD", "").strip():
+        names = [n for n in names if n != "contrast"]
+        print("not recorded for contrast: CONTRAST_SHARD ran one slice of the "
+              "pages, not the whole site.", file=sys.stderr)
+        if not names:
+            return
     if commit and commit != browser_state.head_commit():
         print(f"note: HEAD moved during this run; recording the commit the "
               f"artifact was built from ({commit[:8]}).", file=sys.stderr)
