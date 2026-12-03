@@ -28,9 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "First draft gave the baby three ages that did not fit the calendar (3 days on 7 Oct, 17 days on 25 Nov, 22 on 4 Dec), a wrong 'ten times the reserve' figure (35 years more; the model gives 38.7) and a wrong twelve-year comparison in the note (quoted years 37-48 as 25-36); all caught on the re-read against the model and fixed before commit."
+    "First draft gave the baby three ages that did not fit the calendar (3 days on 7 Oct, 17 days on 25 Nov, 22 on 4 Dec), a wrong 'ten times the reserve' figure (35 years more; the model gives 38.7) and a wrong twelve-year comparison in the note (quoted years 37-48 as 25-36); all caught on the re-read against the model and fixed before commit.",
+    "Merge refused (HTTP 405): required check risk-review never created; every pull_request_target run (Risk review, Security gate) has ended in startup_failure since about 2026-12-02 22:33 UTC, repo-wide; no PR has merged since 2026-12-02 03:26. Owner notified; PR #21478 left ready and otherwise green. Report: docs/reports/pull-request-target-startup-failure-2026-12-03.md"
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -41,6 +42,10 @@
     {
       "file": "prompts/creative/prompt-0.md",
       "issue": "Audio has been over the 400 MB cap for many runs (581 MB today), so every creative run is text only; the move of enclosures off Pages that the prompt names as the remedy needs an owner account, so the cap is effectively permanent until the owner acts."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "`checks --wait` reported 'green: 28 check run(s), 0 red, 0 pending' while a required check (risk-review) had no check run at all because its workflow hit startup_failure; the missing required check only surfaced as a 405 on merge. checks should list required checks that have no run."
     }
   ],
   "deviations": [
@@ -58,7 +63,8 @@
     }
   ],
   "writeups": [
-    "ventures/hearth-and-horizon/stories/three-hundred-and-twenty-years.md"
+    "ventures/hearth-and-horizon/stories/three-hundred-and-twenty-years.md",
+    "docs/reports/pull-request-target-startup-failure-2026-12-03.md"
   ],
   "goal": null,
   "notes": "Hearth & Horizon, three-hundred-and-twenty-years: Cabeus Ridge, lunar south pole, 2134; exponential growth against a fixed ice reserve (320 years static, 51.6 at 6%, +11.5 for a doubled reserve) and a fixed-fraction draw rule. Text only (audio 581 MB of 400 MB cap). Security queue: none workable (89 claimed). Ideas inbox empty.",
