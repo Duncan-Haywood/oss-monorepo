@@ -28,13 +28,19 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "land_pr.py merge returned 405: required risk-review check never reported. Every pull_request_target run since 2026-12-02T22:35Z ends startup_failure (GitHub blocks the event by default since 2026-12-02); owner ask already filed in PR #21421. PR #21431 left open and green (35 checks) for merge once the event is allowed."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "prompts/redteam/prompt-0.md",
       "issue": "Mirroring a test block into a sibling copy with `tail -N` grabbed the previous test's closing brace twice (off by one on the trailing newline); a note to copy by sed line range, or a helper, would save a step."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "'Every session lands its own work' cannot be met while pull_request_target is blocked; land_pr.py checks reported 'green' with the required risk-review check missing, and only merge revealed it (PR #21413 addresses this)."
     }
   ],
   "deviations": [
