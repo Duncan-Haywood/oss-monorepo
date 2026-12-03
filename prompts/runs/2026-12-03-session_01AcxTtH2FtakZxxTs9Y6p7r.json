@@ -39,6 +39,10 @@
     {
       "file": "prompts/process/prompt-2.md",
       "issue": "`python3 -m unittest discover -s prompts` is the named check, but the tool fixed here has its tests in platform/ci and only runs from that directory (`python3 -m unittest platform.ci.test_roadmap_claim` fails because the stdlib `platform` module shadows it)."
+    },
+    {
+      "file": "platform/ci/check_site_fresh.py",
+      "issue": "Runs inside every PR's changed-ventures job, so a deploy outage the owner must fix (expired Cloudflare token) turns every PR red, and each run has to diagnose it and pass --allow-red."
     }
   ],
   "deviations": [
@@ -47,6 +51,12 @@
       "why": "No new blog post: this is a small internal tool fix. The backlog item and PR body record the before/after data.",
       "did": "Wrote backlog P131 with evidence instead",
       "result": "n/a"
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "why": "Merged with --allow-red changed-ventures: its only failure was check_site_fresh (the live site was built 30.7 h ago, after every priv-portfolio-pages run since 2026-12-02 failed on a rejected Cloudflare token, PRs #21434/#21440). It is unrelated to a platform/ci tool change.",
+      "did": "--allow-red changed-ventures after the codeql gate finished",
+      "result": "merged"
     }
   ],
   "writeups": [
