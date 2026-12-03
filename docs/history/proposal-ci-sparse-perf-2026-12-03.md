@@ -62,8 +62,17 @@ the cheaper equivalent.
 
 ## After
 
-Taken from this PR's own `proposal module CI` run (the PR touches the
-workflow, so it triggers): see the run record's `notes` for the number.
+This PR's own `proposal module CI` run (47226578886; the PR touches the
+workflow, so it triggers), timed the same way from the jobs API:
+
+| | before (median of 12) | after |
+|---|---:|---:|
+| job | 54 s | 18 s |
+| `actions/checkout` | 45 s | 10 s |
+| `node --test` | 3 s | 3 s (116 tests, 116 pass, 0 skipped in the log) |
+
+One run, so a single sample; the next `ci_profile.py` reading will show the
+spread. About 36 s saved per job.
 
 ## Not changed, ranked for the next run
 
