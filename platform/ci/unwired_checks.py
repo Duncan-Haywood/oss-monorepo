@@ -514,7 +514,7 @@ COVERED_BY_TREE_TEST = {
 }
 
 
-def run_everything(checks_only=False, jobs=6, changed=None, not_run=None):
+def run_everything(checks_only=False, jobs=6, changed=None, not_run=None, stale=None):
     """Checks, then (unless checks_only) suites and EXTRA: one sorted result list.
 
     One pool for all four kinds (2026-11-14). Four pools in a row each waited
@@ -531,7 +531,8 @@ def run_everything(checks_only=False, jobs=6, changed=None, not_run=None):
     `changed` (repo-relative paths) drops the items unwired_reads.json shows
     reading none of them, unless a changed path is code (2026-11-26,
     docs/history/ci-perf-2026-11-26-unwired-reads-map.md); their names go in
-    `not_run` when a list is passed."""
+    `not_run` when a list is passed, and `stale` gets the items kept only
+    because the map cannot answer for them (missing, or edited since)."""
     import unwired_reads
     needed = unwired_reads.selector(changed)
     groups = []
@@ -553,6 +554,9 @@ def run_everything(checks_only=False, jobs=6, changed=None, not_run=None):
                               + [main_health.label(c) for c in deferred if not needed(main_health.label(c))])
         deferred = [c for c in deferred if needed(main_health.label(c))]
         work = [w for w in work if w not in dropped]
+        if stale is not None:
+            stale += sorted(n for n in [item_name(r, a[0]) for r, a in work]
+                            + [main_health.label(c) for c in deferred] if needed.stale(n))
     results = run_mixed(work, jobs=jobs)
     return sorted(results + covered_or_run(deferred, results, jobs))
 
