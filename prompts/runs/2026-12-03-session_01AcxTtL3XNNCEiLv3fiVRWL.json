@@ -28,12 +28,18 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "page.test.mjs: first version of the new test referenced a non-top-level `html`; fixed before commit"
+    "page.test.mjs: first version of the new test referenced a non-top-level `html`; fixed before commit",
+    "Merge blocked (HTTP 405, 'Required status check risk-review is expected'): every pull_request_target workflow (Risk review, Security gate) has ended in startup_failure with 0 jobs on every PR since about 2026-12-02 22:33 UTC; Actions settings API is refused through the proxy, so the cause could not be read. Owner notified."
   ],
   "integrity_issues": [],
-  "doc_friction": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "`checks --wait` reported 'green: 29 check run(s), 0 red' while the required risk-review check had never started (startup_failure creates no check run), so the merge then failed with 405; it should treat missing required checks as not green."
+    }
+  ],
   "deviations": [],
   "writeups": [
     "docs/posts/2026-12-03-quality-audit-round-133.md"
