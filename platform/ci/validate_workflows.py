@@ -113,6 +113,12 @@ about, one paragraph above where it is described):
     token fetch in the priv-aws-*/priv-cutover workflows). Fetch into a
     variable or file first, then parse or verify it in a second command.
 
+11. No step reads a repository file that its job's `sparse-checkout` leaves
+    out. PR #21211 (2026-12-02) narrowed the required `adversarial-gate` job
+    to `.github` and `platform/ci` while its next step installed from
+    `platform/security/locks/pyyaml.txt`; the gate failed on every PR,
+    including the PR that fixed it, and nothing merged for 20+ hours.
+
 Usage: python3 platform/ci/validate_workflows.py
 """
 import re
@@ -273,6 +279,77 @@ def check(path, errors):
             "one. Guard it: `if [ \"$(git rev-parse --is-shallow-repository)\" = "
             "true ]; then git fetch --depth=1 ...; else git fetch ...; fi`"
         )
+
+    for job, step, path in sparse_checkout_misses(data):
+        err(
+            f"job `{job}` step `{step}` reads `{path}`, which the job's "
+            "`sparse-checkout` leaves out: the step fails with \"No such file\" "
+            "on the runner (PR #21211 froze every merge this way on 2026-12-02). "
+            "Add the path's directory to the checkout's `sparse-checkout` list."
+        )
+
+
+# A repository path a `run:` step names: a top-level tree directory, then at
+# least one more segment. Expressions and shell variables are not paths.
+_REPO_PATH = re.compile(
+    r"(?<![\w/$.{-])((?:\.github|platform|ventures|portfolio|prompts|research|docs)/[\w.@+-]+(?:/[\w.@+-]+)*)"
+)
+
+
+def sparse_checkout_misses(data, repo_root=None):
+    """Every `(job, step, path)` where a step reads a file its job's sparse
+    checkout leaves out.
+
+    Measured 2026-12-02: PR #21211 made the `adversarial-gate` verdict job in
+    `priv-security-gate.yml` sparse-check out only `.github` and `platform/ci`,
+    to save a minute per PR. Its next step installs from
+    `platform/security/locks/pyyaml.txt`, outside that checkout, so the job
+    failed with "Could not open requirements file" on every pull request.
+    The job is a required check that runs main's copy under
+    `pull_request_target`, so the fix PR could not pass it either: nothing
+    merged for 20+ hours until an admin merge.
+
+    Only paths that exist in the repository are checked (a step may name a
+    file it is about to write), and a job that checks out more than once, or
+    changes its checkout from a `run:` step, is skipped: the validator cannot
+    tell which tree a step reads then.
+    """
+    root = Path(repo_root) if repo_root else REPO_ROOT
+    found = []
+    jobs = data.get("jobs")
+    if not isinstance(jobs, dict):
+        return found
+    for job_name, body in jobs.items():
+        if not isinstance(body, dict) or not isinstance(body.get("steps"), list):
+            continue
+        steps = [s for s in body["steps"] if isinstance(s, dict)]
+        checkouts = [i for i, s in enumerate(steps)
+                     if str(s.get("uses", "")).startswith("actions/checkout@")]
+        if len(checkouts) != 1:
+            continue
+        with_ = steps[checkouts[0]].get("with") or {}
+        sparse = with_.get("sparse-checkout")
+        if not isinstance(sparse, str) or not sparse.strip() or with_.get("path"):
+            continue
+        if str(with_.get("sparse-checkout-cone-mode", "true")).lower() == "false":
+            continue
+        dirs = [line.strip().strip("/") for line in sparse.splitlines() if line.strip()]
+        runs = [s.get("run") for s in steps[checkouts[0] + 1:]]
+        if any(isinstance(r, str) and re.search(r"sparse-checkout|git\s+(checkout|switch|worktree)\b", r)
+               for r in runs):
+            continue
+        for index, step in enumerate(steps[checkouts[0] + 1:], start=checkouts[0] + 2):
+            run = step.get("run")
+            if not isinstance(run, str):
+                continue
+            for path in sorted(set(_REPO_PATH.findall(run))):
+                path = path.rstrip(".")
+                if not (root / path).exists():
+                    continue
+                if any(path == d or path.startswith(d + "/") for d in dirs):
+                    continue
+                found.append((job_name, step.get("name") or f"#{index}", path))
+    return found
 
 
 def _triggers(data):

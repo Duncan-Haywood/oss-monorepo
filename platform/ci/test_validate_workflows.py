@@ -846,5 +846,69 @@ class CurlPipedToInterpreterTest(unittest.TestCase):
                 offenders += [(rel, *hit) for hit in curl_piped_to_interpreter(data)]
         self.assertEqual(offenders, [])
 
+
+
+class SparseCheckoutMissesTest(unittest.TestCase):
+    """sparse_checkout_misses(): a step must not read outside its sparse checkout."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        for rel in ("platform/ci/gate.py", "platform/security/locks/pyyaml.txt"):
+            (self.root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / rel).write_text("x\n")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def job(self, sparse, runs, extra_checkout=False, path=None):
+        with_ = {"sparse-checkout": sparse}
+        if path:
+            with_["path"] = path
+        steps = [{"uses": "actions/checkout@0123", "with": with_}]
+        if extra_checkout:
+            steps.append({"uses": "actions/checkout@0123"})
+        steps += [{"name": f"s{i}", "run": r} for i, r in enumerate(runs)]
+        return {"jobs": {"j": {"steps": steps}}}
+
+    def misses(self, data):
+        from validate_workflows import sparse_checkout_misses
+        return sparse_checkout_misses(data, repo_root=self.root)
+
+    def test_flags_the_2026_12_02_gate_shape(self):
+        data = self.job(".github\nplatform/ci\n", [
+            "pip install --require-hashes -r platform/security/locks/pyyaml.txt",
+            "python3 -I platform/ci/gate.py finalize",
+        ])
+        self.assertEqual(self.misses(data), [("j", "s0", "platform/security/locks/pyyaml.txt")])
+
+    def test_covered_paths_pass(self):
+        data = self.job(".github\nplatform/ci\nplatform/security/locks\n", [
+            "pip install -r platform/security/locks/pyyaml.txt",
+            "python3 platform/ci/gate.py",
+        ])
+        self.assertEqual(self.misses(data), [])
+
+    def test_paths_not_in_the_repo_are_ignored(self):
+        # A step may name a file it is about to write.
+        data = self.job("platform/ci\n", ["echo hi > platform/security/out.json"])
+        self.assertEqual(self.misses(data), [])
+
+    def test_ambiguous_jobs_are_skipped(self):
+        run = ["cat platform/security/locks/pyyaml.txt"]
+        self.assertEqual(self.misses(self.job("platform/ci\n", run, extra_checkout=True)), [])
+        self.assertEqual(self.misses(self.job("platform/ci\n", run, path="main")), [])
+        self.assertEqual(self.misses(self.job(
+            "platform/ci\n", ["git sparse-checkout add platform/security"] + run)), [])
+
+    def test_full_checkout_is_not_checked(self):
+        data = {"jobs": {"j": {"steps": [
+            {"uses": "actions/checkout@0123"},
+            {"run": "cat platform/security/locks/pyyaml.txt"},
+        ]}}}
+        self.assertEqual(self.misses(data), [])
+
+
+
 if __name__ == "__main__":
     unittest.main()
