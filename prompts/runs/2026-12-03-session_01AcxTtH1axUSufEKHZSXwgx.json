@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "land_pr.py merge: HTTP 405, required checks risk-review / security-scan / adversarial-gate 'expected'. Every pull_request_target run of priv-risk-review.yml and priv-security-gate.yml ends in startup_failure with 0 jobs (500 most recent pull_request_target runs, back to at least 2026-12-03T07:19Z). Nothing has merged to main since 6aa46378f (2026-12-02T03:26Z). The Actions settings API is refused by the session proxy (403), so the cause cannot be read from here. Owner notified. PR #21508 left open, ready, all 28 running checks green."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -39,6 +41,10 @@
     {
       "file": "prompts/perf/prompt-0.md",
       "issue": "A Playwright script under the scratchpad cannot `import 'playwright'` (ERR_MODULE_NOT_FOUND). It needs createRequire plus NODE_PATH=$(npm root -g). Worth one line next to page-bench."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "Says nothing about a required pull_request_target gate that never starts (startup_failure, 0 jobs). land_pr.py checks reported 'green: 28, 0 pending' while 3 required checks had never run; merge then returned 405 'expected'. land_pr.py checks could flag required checks with no run."
     }
   ],
   "deviations": [
