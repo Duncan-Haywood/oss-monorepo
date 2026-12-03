@@ -419,8 +419,6 @@ before writing the first scene.
 
 **Hearth & Horizon**
 
-- *The last hundred kilos* *(Drafting, 2026-12-03.)* (the rocket equation and a fuel dump; proposed 2026-12-03): Advent 2104. A far-side radio observatory in Daedalus crater asks the chaplain at the lunar south pole for a Christmas Mass, and the pole's hydrolox hopper (ve about 4.4 km/s) is about 460 m/s short of the 2,544 km hop. A strap-on tank that would carry enough cannot lift off within the engine-out rule; filled only as far as the engines allow it is 300 m/s short, because the last hundred kilos of propellant buy about half what the first hundred do. The fix is staging by refuelling: an old road-train driver hauls six tonnes by rover to a dump halfway, and spends Christmas there alone. Work every figure in code (minimum-energy ballistic hop on a sphere, Tsiolkovsky, thrust-to-weight) before drafting. 'rocket equation', 'Tsiolkovsky', 'propellant' and 'Daedalus' are unused in `overlap.mjs`.
-
 **For Other Minds**
 
 **Little Lamps** (check each feast day against the General Roman Calendar and
