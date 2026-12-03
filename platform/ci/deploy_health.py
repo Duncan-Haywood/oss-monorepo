@@ -16,7 +16,10 @@ A deploy workflow here is `.github/workflows/priv-*deploy*.yml` triggered by `pu
 venture is the `ventures/<name>/**` its push paths name (None for platform deploys). Results
 come from the Actions API (api.github.com, GH_TOKEN or GITHUB_TOKEN if set, else anonymous,
 which public-repository reads allow). Best effort: an unreadable API prints a note, exit 3.
-Exit codes: 0 all green, 1 at least one red, 3 unreadable.
+It also prints GATES DOWN when the required PR gates (Risk review, Security gate) have
+ended `startup_failure` on every recent `pull_request_target` run, since then no PR can merge
+(`gates_down()`; `roadmap_claim.py --bets` leads with it too).
+Exit codes: 0 all green, 1 at least one red deploy or the gates down, 3 unreadable.
 """
 from __future__ import annotations
 
@@ -98,6 +101,53 @@ def red_ventures(root: Path = ROOT, fetch=fetch_runs) -> dict[str, tuple[str, in
     return {v: (wf, n, since) for wf, v, _, n, since in rows if v and n}
 
 
+GATES = ("priv-risk-review.yml", "priv-security-gate.yml")
+GATE_API = ("https://api.github.com/repos/{repo}/actions/workflows/{wf}/runs"
+            "?event=pull_request_target&per_page={n}")
+GATES_DOWN_MIN = 5  # startup failures in a row, across PRs, before the gates count as down
+
+
+def fetch_gate_runs(wf: str, n: int = 100, repo: str = REPO, timeout: float = 8,
+                    opener=urllib.request.urlopen) -> list[dict]:
+    req = urllib.request.Request(GATE_API.format(repo=repo, wf=wf, n=n),
+                                 headers={"Accept": "application/vnd.github+json"})
+    token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    if token:
+        req.add_header("Authorization", f"Bearer {token}")
+    with opener(req, timeout=timeout) as resp:
+        return json.load(resp).get("workflow_runs", [])
+
+
+def gates_down(fetch=fetch_gate_runs, gates=GATES, least: int = GATES_DOWN_MIN) -> tuple[int, str] | None:
+    """(startup failures in a row, since when) when the required PR gates fail to start; else None.
+
+    From 2026-12-02 ~22:35 UTC every `pull_request_target` run of Risk review and Security
+    gate ended `startup_failure` with main's workflow files unchanged: no check run, so the
+    required risk-review, security-scan and adversarial-gate never reported and no PR could
+    merge. `roadmap_claim.py --bets` meanwhile led each run with "Finish first", and four
+    sessions re-landed one deploy fix (PR #21341 to #21397) that could not merge either.
+    Read per gate workflow; the gates are down only when every one of them is on a streak of
+    at least `least` startup failures (a streak only of `startup_failure`; queued and running
+    runs are skipped). Best effort: any read error returns None.
+    """
+    streaks = []
+    try:
+        for wf in gates:
+            runs = [r for r in fetch(wf) if r.get("status") == "completed"
+                    and r.get("conclusion") not in ("cancelled", "skipped")]
+            n, since = 0, ""
+            for r in runs:
+                if r.get("conclusion") != "startup_failure":
+                    break
+                n, since = n + 1, r.get("created_at", "")
+            streaks.append((n, since))
+    except Exception:
+        return None
+    if not streaks or min(n for n, _ in streaks) < least:
+        return None
+    return min(n for n, _ in streaks), max(s for _, s in streaks)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     ap.add_argument("--red", action="store_true", help="print only red deploys")
@@ -114,10 +164,15 @@ def main(argv: list[str] | None = None) -> int:
             continue
         state = f"RED {n} run(s) in a row since {since}" if n else concl
         print(f"{wf:<40} {venture or '(platform)':<22} {state}")
+    down = gates_down()
+    if down:
+        print(f"GATES DOWN: Risk review and Security gate ended startup_failure on the last {down[0]} "
+              f"PR run(s) each, since {down[1]}: required checks never report, so no PR can merge "
+              f"until the owner fixes the Actions setting (docs/reports/2026-12-03-merge-gates-down.md).")
     if red:
         print("A red deploy means nothing merged since it went red is live: fix it before adding "
               "features (`ci_starvation.py --run <id>` first; a starved run is not a failure).")
-    return 1 if red else 0
+    return 1 if red or down else 0
 
 
 if __name__ == "__main__":
