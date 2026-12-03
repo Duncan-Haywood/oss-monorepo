@@ -100,8 +100,13 @@ every PR either way), and the staleness count starts at 0.
 36.6 h ago. Every production deploy on `main` has failed since 2026-12-02
 about 03:13Z at "Deploy the shard Worker", with Cloudflare "Invalid access
 token [code: 9109]". The last success was 2026-12-02 02:13Z. Only the owner
-can rotate that secret. It is filed as `cloudflare-token-invalid` in
-`portfolio/ledger/asks.yaml`, and the owner was notified.
+can rotate that secret. Open PRs #21434 and #21440 already file it as an
+owner ask, so this PR does not add a third.
+
+Separately, no PR has merged since 2026-12-02 03:26Z. GitHub now blocks
+`pull_request_target` by default, so the required `risk-review` and
+`security-gate` workflows end in `startup_failure` (PR #21421 has the owner
+ask). This PR waits on that like every other.
 
 ## Not changed, ranked for the next run
 
