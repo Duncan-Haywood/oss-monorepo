@@ -1,4 +1,4 @@
-# Contrast check perf, 2026-12-03: from never finishing to six shards
+# Contrast check perf, 2026-12-03: from never finishing to eight shards
 
 ## The reading
 
@@ -44,8 +44,8 @@ a time on a four-core runner.
    a browser page of its own viewport and scheme; findings go into a slot by
    index and are flattened in the serial order, so the report is unchanged.
 2. **`CONTRAST_SHARD=k/n`** reads every nth page from the (k-1)th. The
-   nightly's `plan` job expands `contrast` into six matrix jobs
-   (`browser-checks (contrast 1/6)` ...). A scoped (`only`) dispatch stays
+   nightly's `plan` job expands `contrast` into eight matrix jobs
+   (`browser-checks (contrast 1/8)` ...). A scoped (`only`) dispatch stays
    one job.
 3. **`browser_checks.py` never records a shard's pass as a whole-site
    reading** (`_record_reading` drops `contrast` when `CONTRAST_SHARD` is
@@ -69,16 +69,37 @@ and 33 pages and their findings, as a multiset, equal the unsharded run's 22.
 `CONTRAST_SHARD=4/3` exits 2.
 
 Projected whole site at 4 workers: 59,840 x 0.155 s = ~155 min on one
-runner, so ~26 min of measuring per shard at six shards plus ~3 min of build
-each, inside the 45-minute check timeout with headroom. The cost moves from
-~48 job-minutes a night that bought nothing to roughly 6 x 32 = ~190
-job-minutes for the first whole-site WCAG verdict; the nightly's wall time
-drops from 48 min (contrast was the long pole) to about the length of one
-shard. A `workflow_dispatch` of `checks=contrast` on this branch is the
-CI after-number (see the PR).
+runner.
+
+**CI after-number** (`workflow_dispatch` run 47051512374 on this branch,
+`checks=contrast`, six shards, GitHub-hosted `ubuntu-latest`):
+
+| shard | build | check | verdict |
+|---|---:|---:|---|
+| 1/6 | 3.3 min | 40.2 min | 642 violations, 171 pages |
+| 2/6 | 2.8 min | 33.0 min | 590 violations, 169 pages |
+| 3/6 | 2.3 min | 26.4 min | 526 violations, 174 pages |
+| 4/6 | 3.3 min | 39.6 min | 580 violations, 165 pages |
+| 5/6 | 2.4 min | 26.2 min | 490 violations, 154 pages |
+| 6/6 | 2.3 min | 27.2 min | 581 violations, 171 pages |
+
+Every shard returned a verdict: **3,409 WCAG A/AA violations on 1,004
+pages**, the first whole-site reading since the check was split out on
+2026-10-30. Whole site: 193 min of checking on CI, slower than the local
+projection, and two shards came within 5 min of the 45-minute cut. So the
+nightly runs **eight** shards (~24 min each at the same rate, ~29 at the
+slowest shard's). Job-minutes move from ~48 a night that bought nothing to
+about 8 x 28 = ~225 for a verdict; the nightly's wall time drops from
+48 min (contrast was the long pole) to about one shard.
 
 ## Not changed, ranked for the next run
 
+0. **The verdict's detail is cut off.** `browser_checks.py` prints only the
+   last 25 lines of a check, so a shard's log shows its total and one or two
+   rule families (`label`, 116 nodes; `aria-allowed-attr`, 24) and not the
+   rest. Writing `JSON_OUT` per shard and uploading it as an artifact would
+   make the 3,409 findings workable; that is a fix for the accessibility
+   work, not for speed.
 1. **axe injected by `addInitScript` once per page object**: 85 to 96 ms
    to an axe-ready page against 131 to 133 ms for `addScriptTag`, ~12% of a
    pass. Not taken: axe would then exist before the page's own scripts run

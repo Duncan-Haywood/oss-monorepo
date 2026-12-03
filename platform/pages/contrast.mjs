@@ -170,9 +170,9 @@ requireNonEmpty(pages, only, 'built pages');
 
 // CONTRAST_SHARD=k/n measures the k-th of n interleaved slices of the page
 // list (every nth page from the (k-1)th), so n jobs together read every page
-// exactly once. The nightly runs the whole site as six shards: at about 0.15 s
-// per page and viewport with four workers, 14,960 pages x 4 runs is ~2.6 h on
-// one runner, and the harness stops a check at 45 minutes
+// exactly once. The nightly runs the whole site as eight shards: six measured
+// 26 to 40 minutes each on GitHub's runners (193 min in all), and the harness
+// stops a check at 45 minutes
 // (docs/history/contrast-check-perf-2026-12-03.md). One shard's pass is not a
 // whole-site pass, so browser_checks.py does not record it as one.
 const shardSpec = (process.env.CONTRAST_SHARD || '').trim();

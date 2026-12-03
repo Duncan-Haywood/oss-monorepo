@@ -57,13 +57,19 @@
       "why": "no new post in docs/posts: a CI-only speed-up of a nightly check is agent-facing, and the owner asked for consolidated posts, not one per PR",
       "did": "wrote docs/history/contrast-check-perf-2026-12-03.md only",
       "result": "history doc carries the reading, profile, verification and ranked not-changed list"
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "why": "changed-ventures is red from check_site_fresh (live site 28 h stale: Cloudflare token rejected, owner ask in PR #21434), unrelated to this diff",
+      "did": "merge with --allow-red changed-ventures if it is the only red",
+      "result": null
     }
   ],
   "writeups": [
     "docs/history/contrast-check-perf-2026-12-03.md"
   ],
   "goal": null,
-  "notes": "Metric: contrast.mjs wall time and nightly verdict. Before: 142.7 s for a 400-pass sample (SAMPLE_EVERY=150, local build of 14,960 pages, 4 cores, serial); nightly contrast job 46-52 min and 'timed out after 2700s' on 33/33 runs 2026-10-30..12-03 (Actions job history). After: 61.9 s / 61.5 s same sample with 4 workers, JSON cmp-identical and stdout identical; CONCURRENCY 2 80.7 s, 8 57.4 s. Profile per page: axe.run 220 ms (color-contrast 165), addScriptTag 80, goto 46. Full site projected 155 min on one runner, so the nightly runs 6 shards (~26 min each). CI after-number: workflow_dispatch run 47051512374 on the branch (checks=contrast).",
+  "notes": "Metric: contrast.mjs wall time and nightly verdict. Before: 142.7 s for a 400-pass sample (SAMPLE_EVERY=150, local build of 14,960 pages, 4 cores, serial); nightly contrast job 46-52 min and 'timed out after 2700s' on 33/33 runs 2026-10-30..12-03 (Actions job history). After: 61.9 s / 61.5 s same sample with 4 workers, JSON cmp-identical and stdout identical; CONCURRENCY 2 80.7 s, 8 57.4 s. Profile per page: axe.run 220 ms (color-contrast 165), addScriptTag 80, goto 46. Full site projected 155 min on one runner, so CI after-number: workflow_dispatch run 47051512374 on the branch (checks=contrast, 6 shards): every shard returned a verdict, check 26.2-40.2 min per shard (193 min total), 3,409 WCAG A/AA violations on 1,004 pages, the first whole-site reading since 2026-10-30. Two shards came within 5 min of the 45-min cut, so the nightly ships with 8 shards.",
   "corrections": [],
   "redteam": null
 }

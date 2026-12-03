@@ -145,15 +145,17 @@ jobs:
       # viewport/scheme runs each is about 2.6 hours on one runner even with
       # the four page workers contrast.mjs now uses -- so it spent ~48
       # job-minutes a night and never once returned a verdict
-      # (docs/history/contrast-check-perf-2026-12-03.md). Each shard reads
-      # every sixth page; together they read every page once. A scoped
+      # (docs/history/contrast-check-perf-2026-12-03.md). Six shards were
+      # measured on this branch first: 26 to 40 minutes of checking each, too
+      # close to the 45-minute cut, so eight (~20 to 30 each). Each shard reads
+      # every eighth page; together they read every page once. A scoped
       # (`only`) run is a handful of pages and stays one job: a shard could
       # be left empty and exit 2.
       - id: split
         env:
           CHECKS: ${{ inputs.checks || 'sideways,presets,roundtrip,highlight,contrast,optout,framerate,sweep,journey' }}
           ONLY: ${{ inputs.only || '' }}
-          CONTRAST_SHARDS: "6"
+          CONTRAST_SHARDS: "8"
         run: |
           python3 - >> "$GITHUB_OUTPUT" <<'PY'
           import json, os
