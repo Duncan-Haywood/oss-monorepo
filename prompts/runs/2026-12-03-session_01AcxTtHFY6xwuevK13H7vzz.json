@@ -27,11 +27,11 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 0,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     {
       "what": "local `git clone --filter=blob:none` from the shallow session clone to verify the sparse pattern lazy-fetched blobs one process at a time (2,000+ git processes) and tripped the container memory limit",
@@ -40,6 +40,10 @@
     {
       "what": "ci_profile.py --runs 600 died on one HTTP 502 from the jobs API instead of skipping that run",
       "fix": "reran with --runs 400"
+    },
+    {
+      "what": "land_pr.py merge returned HTTP 405: required check risk-review is expected. priv-risk-review.yml and priv-security-gate.yml (pull_request_target) end in startup_failure on every PR since ~2026-12-02 22:33Z; nothing has merged to main since 2026-12-02 03:26Z",
+      "fix": "owner notified (repo/org Actions setting, outside agent reach); auto-merge enabled on PR #21518"
     }
   ],
   "integrity_issues": [],
@@ -55,6 +59,10 @@
     {
       "file": "prompts/redteam.py",
       "issue": "Three open perf PRs fix the same uninstalled_apps scan (20 s of the 36 s Prompts suite) and none has landed; the duplicate-claim gate let them pile up under different slugs (redteam-guard-index, redteam-targets-guard-index, redteam-vitest-index)."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "Has no entry for required pull_request_target gates in startup_failure repo-wide. land_pr.py merge reports only 'risk-review is expected', and it took several API calls to see that every PR is stuck the same way."
     }
   ],
   "deviations": [
