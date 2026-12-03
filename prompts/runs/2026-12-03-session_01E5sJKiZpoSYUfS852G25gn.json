@@ -28,9 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "land_pr.py open returned 'Validation Failed (HTTP 422)' before the branch was pushed; pushing first fixed it"
+    "land_pr.py open returned 'Validation Failed (HTTP 422)' before the branch was pushed; pushing first fixed it",
+    "Not merged: required risk-review and security-scan never ran (pull_request_target 'Risk review' and 'Security gate' end in startup_failure fleet-wide since 2026-12-02 ~23:15 UTC, reported in PR #21402); main has had no merge since 2026-12-02 03:26 UTC (adversarial-gate broken in main's copy, PR #21267 awaits an owner admin merge). changed-ventures red only on check_site_fresh: live site 22.6 h stale, deploy-cloudflare fails with Cloudflare 'Authentication error [code: 10000]' (run 47009201308)."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -49,7 +50,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Critique mode (no agent-owned backlog row). Fixed roadmap_claim _NOT_DONE cutting notes at citation abbreviations ('Code Civ'), verified on all 170 bet ROADMAP notes (only the 2 truncated ones change), plus app-argument help text. Considered the 'Fewest front-door PRs' contradiction report: by design (near_least spreads near-tied bets), not changed. No backlog ids touched.",
+  "notes": "Critique mode (no agent-owned backlog row). Fixed roadmap_claim _NOT_DONE cutting notes at citation abbreviations ('Code Civ'), verified on all 170 bet ROADMAP notes (only the 2 truncated ones change), plus app-argument help text. Considered the 'Fewest front-door PRs' contradiction report: by design (near_least spreads near-tied bets), not changed. No backlog ids touched. PR #21403 is ready with every other check green; it lands once the gates are fixed.",
   "corrections": [],
   "redteam": null,
   "usage": {
