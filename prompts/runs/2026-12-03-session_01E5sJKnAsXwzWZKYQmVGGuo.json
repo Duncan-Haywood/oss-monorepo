@@ -29,7 +29,12 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    {
+      "what": "first push failed payapps CI lint: imports in job-cost-qbo.test.ts were not sorted (biome)",
+      "fix": "npx biome check --write on the touched files; should have run biome before pushing"
+    }
+  ],
   "integrity_issues": [],
   "doc_friction": [],
   "deviations": [

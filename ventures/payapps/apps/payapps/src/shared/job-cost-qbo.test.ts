@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   commitmentForPo,
-  linkLabel,
-  MAX_QBO_COST_WINDOW_DAYS,
   commitmentKindFor,
   daysBetween,
+  linkLabel,
+  MAX_QBO_COST_WINDOW_DAYS,
   qboCostSource,
   qboPoSource,
   qboTxnLabel,
