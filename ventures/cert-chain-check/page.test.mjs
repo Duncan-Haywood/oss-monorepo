@@ -113,3 +113,28 @@ test("CLI: usage errors exit 1, risk exits 2 with --fail-on-risk, --fix prints P
   const fixed = run([path.join(here, "tests/fixtures/chains/wrong-order.pem"), "--fix", "--at", "2026-11-24"]).out;
   assert.equal(fixed, read("tests/fixtures/certs/leaf.pem") + read("tests/fixtures/certs/int.pem"));
 });
+
+// Quality audit 2026-12-03 (round 137): the CLI dropped a DER intermediate given next to a PEM leaf,
+// and process.exit() cut piped output at 64 KiB.
+test("CLI: a PEM leaf plus a DER intermediate reads as one chain", () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "ccc-der-"));
+  const pemToDer = (pem) => Buffer.from(pem.replace(/-----[^-]+-----/g, "").replace(/\s+/g, ""), "base64");
+  writeFileSync(path.join(dir, "int.der"), pemToDer(read("tests/fixtures/certs/int.pem")));
+  writeFileSync(path.join(dir, "leaf.der"), pemToDer(read("tests/fixtures/certs/leaf.pem")));
+  const run = (files) => JSON.parse(execFileSync(process.execPath, [path.join(here, "check.mjs"), ...files, "--at", "2026-11-24", "--format", "json"], { encoding: "utf8", cwd: dir }));
+  const mixed = run([path.join(here, "tests/fixtures/certs/leaf.pem"), "int.der"]);
+  assert.equal(mixed.certificates.length, 2);
+  assert.ok(!mixed.findings.some((f) => /missing/i.test(f.type)), JSON.stringify(mixed.findings.map((f) => f.type)));
+  const twoDer = run(["leaf.der", "int.der"]);
+  assert.equal(twoDer.certificates.length, 2);
+});
+
+const systemBundle = "/etc/ssl/certs/ca-certificates.crt";
+let haveBundle = false;
+try { readFileSync(systemBundle); haveBundle = true; } catch { /* skipped below */ }
+test("CLI: piped JSON output larger than 64 KiB is not cut off", { skip: !haveBundle && `no ${systemBundle}` }, () => {
+  // execFileSync reads through a pipe, the case that was truncated at 65,536 bytes.
+  const out = execFileSync(process.execPath, [path.join(here, "check.mjs"), systemBundle, "--format", "json"], { encoding: "utf8", maxBuffer: 1 << 26 });
+  assert.ok(out.length > 65536, `only ${out.length} bytes`);
+  assert.ok(JSON.parse(out).certificates.length > 50);
+});

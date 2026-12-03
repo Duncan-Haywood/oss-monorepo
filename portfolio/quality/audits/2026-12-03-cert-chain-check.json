@@ -1,0 +1,299 @@
+{
+ "date": "2026-12-03",
+ "subject": "ventures/cert-chain-check",
+ "stratum": "venture",
+ "seed": "2026-12-03-j-4c3a",
+ "round": 137,
+ "drawn_by": "sample",
+ "auditor": "agent session (Claude), quality round 137 subagent, see run record",
+ "status": "audited",
+ "professional": "a senior PKI / TLS operations engineer who runs certificate rollouts to load balancers, Kubernetes secrets and appliances; they check first that the chain the tool builds and its verdict agree with openssl verify -purpose sslserver on real chains (missing, re-keyed and extra intermediates, order, pathlen, expiry), that hostname matching follows RFC 6125 as browsers apply it, that the CA/Browser Forum validity cap is computed the BR way (inclusive, +1 s), and that the --fix output actually verifies",
+ "scores": {
+  "correctness": 3,
+  "completeness": 3,
+  "verification": 3,
+  "craft": 3,
+  "claims": 3,
+  "fitness": 3,
+  "domain": 3
+ },
+ "evidence": {
+  "correctness": "Recomputed against OpenSSL 3.0.13 on a fresh local PKI the author did not make (/tmp/claude-0/audit-ccc: RSA root, pathlen:0 policy CA, issuing CA, leaves, a re-keyed same-name intermediate, a self-signed leaf). Field parity: serial, notAfter, SHA-256 fingerprint, SKI/AKI, pathlen and SAN of 3 generated certs equal `openssl x509` output; serial/expiry/fingerprint of ISRG Root X1, DigiCert Global Root G2 and GTS Root R4 from Ubuntu's bundle equal too. Faults: pathlen (openssl 25) -> error path-length-exceeded; leaf only (20) -> high missing-intermediate; re-keyed intermediate (20) -> high key-id-mismatch; --at past notAfter (10) and before notBefore (9) -> error expired / not-yet-valid; intermediate expired at +45 d (10) -> error expired. Departures: a self-signed leaf (openssl 18) gets verdict 'ok' with a medium finding, and leaf+issuing CA with the middle policy CA left out (openssl 20 at depth 1) gets verdict 'ok' with a note. 10 hostnames vs `openssl x509 -checkhost/-checkip`: 9 agree, the trailing-dot one differs in the browser direction. BR 6.3.2 boundary: `-days 199` not flagged, `-days 200` flagged (200 d + 1 s exceeds 200 d per BR 1.6.1), as the BR counts it. A P-521 leaf passes 'OK' although Chrome does not offer ecdsa_secp521r1_sha512.",
+  "completeness": "Claimed features walked: chain ordering, re-keyed intermediate, wrong order, strays, duplicates, included root, signatures (RSA, EC via fixtures; local RSA chains), pathlen, expiry/not-yet-valid/expires-soon/chain-expires-first, hostname and IP, validity cap, --fix (output passes `openssl verify -CAfile root.pem -untrusted`), --at, --format json, --fail-on-risk (exit 2 on self-signed). One DER file works; two DER files on the CLI give 'NO CERTIFICATES FOUND' (exit 0) and PEM+DER silently drops the DER intermediate and reports a false missing-intermediate (check.mjs:55). A pasted CA bundle is read as a chain (119 medium unrelated-certificate, a SHA-1 root flagged high). No TODOs, no dead links in the two pages.",
+  "verification": "`node --test` in the subject root: 37 tests, 37 pass, 3.1 s (parity against recorded OpenSSL output for 37 certs and 30 chains, the 120 live bundle roots, behaviour, page and CLI). Seeded 6 mutants with quality_mutate.py: caught 4 (one-day expiry grace, AKI/SKI check removed from issuedBy, wildcard matching any depth, keyUsage bit shift); survived 2 (expires-soon high threshold 7 d -> 1 d at scan.mjs:385; counting self-issued certs in pathLenBelow at scan.mjs:369). The parity design (generated fixtures + recorded openssl verify codes + live bundle) is better than most tools of this kind.",
+  "craft": "Read x509.mjs (502 lines), scan.mjs (498), check.mjs (89), usage.mjs, index.html, the explainer and the four test files. Small, readable, zero-dependency modules; DER reader rejects indefinite lengths; unknown algorithms come back signature-unchecked, never passing. Defects: check.mjs calls process.exit right after console.log, so piped output is cut at 65,536 bytes (bundle JSON 153,603 bytes to a file, 65,536 through a pipe); CLI input join treats every non-single-DER input as latin1 text; sha256Hex returns null without Web Crypto, so on a non-secure http origin every certificate after #1 is 'duplicate-certificate' (seen in Playwright at http://ccc.test: '1 certificate read' for a 3-cert paste and for the page's own example); stale exit-code comment at check.mjs:8.",
+  "claims": "Checked against files: 37 certs / 30 chains (tests/fixtures/certs 37 files, chains 30 files, parity.test.mjs asserts both), 120 roots (`grep -c BEGIN /etc/ssl/certs/ca-certificates.crt` = 120, roots.test.mjs passes), OpenSSL 3.0.13 (parity test asserts it), SC-081v3 dates (scan.mjs:26-32 match the ballot schedule), 'nothing uploaded / no network calls' (Playwright: only the page's own origin requested), the explainer's worked example (re-run, identical), the CN/wildcard FAQ answers (agree with openssl and the RFC 6125 rule). Disclaimer: footer 'No warranty ... not a security audit' on both pages; limits (trust stores, revocation, SNI, ciphers) stated on page, README and llms.txt. Usage tracking: usage.mjs local counters (check_run, example_loaded, fix_copied), opt-out button verified (counter removed, opt-out flag set), DNT/GPC honoured; counts never leave the browser, so usage is unmeasured. Partly backed: 'paste a CA bundle' (README:6, index.html:64) works only in the sense of being read.",
+  "fitness": "Job walked in Playwright (Chromium, 390 px viewport, page served via page.route on localhost): pasted an intermediate-first chain plus its root with host a.svc.audit.test -> 'Some clients will refuse this chain', 3 certificates, chain #2 -> #1 -> #3, wildcard match named, high wrong-order, info root-included, chain-expires-first; the fixed chain (2 blocks) verifies with openssl; no console errors, no horizontal scroll. An ops engineer can diagnose the common incidents (leaf-only, wrong order, re-keyed intermediate, expired intermediate, wildcard misuse) and gate a CI deploy with --fail-on-risk. Gaps they would hit: a missing middle tier passes, self-signed passes as 'ok', multi-file DER on the CLI. It is a free tool with no paid product attached (VENTURE.yaml stage prototype, mrr null).",
+  "domain": "Compared against RFC 5280 6.1 (path validation: basicConstraints, keyCertSign, pathLen excluding self-issued), RFC 6125 6.4.3 as browsers apply it, CA/B Forum BR 6.3.2 with SC-081v3 and BR 1.6.1 day counting, BR 6.1.7 (no direct root issuance), RFC 5246 7.4.2 order, Chrome's SHA-1/CN removal. All match. Departures: verdict 'ok' for a self-signed server certificate and for any set of medium findings; no notion of which issuers are public roots, so a chain stopping at a non-root intermediate passes (documented as a limit, but the headline promise is finding missing intermediates); P-521 treated as acceptable for browsers."
+ },
+ "checks": [
+  {
+   "dimension": "correctness",
+   "what": "Field parity on 3 freshly generated certs (leaf, issuing CA, pathlen:0 CA)",
+   "method": "openssl x509 -serial -enddate -fingerprint -sha256 -ext SKI,AKI,basicConstraints,SAN",
+   "command": "node check.mjs c_3tier.pem --format json; openssl x509 -in {leaf,int2,int1}.pem -noout -serial -enddate -fingerprint -sha256 -ext ...",
+   "expected": "serial 4A2D8AD9..., notAfter 2027-03-03 19:59:05, fp 8C:C0:58:3C..., SKI A41B67A5..., AKI 6211DD67...; int1 pathlen 0",
+   "observed": "identical for all three certificates, IPv6 SAN canonicalised",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "Real roots: ISRG Root X1, DigiCert Global Root G2, GTS Root R4",
+   "method": "openssl x509 on the Ubuntu bundle certificates",
+   "command": "node check.mjs rootNNN.crt --format json; openssl x509 -in rootNNN.crt -noout -serial -enddate -fingerprint -sha256",
+   "expected": "ISRG 8210CFB0D240E3594463E0BB63828B00, 2035-06-04 11:04:38, 96:BC:EC:06...",
+   "observed": "serial, notAfter, key (RSA 4096 / RSA 2048 / EC P-384) and fingerprint equal for all three",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "Chain faults vs openssl verify -purpose sslserver on 7 local chains",
+   "method": "openssl verify -CAfile root.pem -untrusted ..., -attime",
+   "command": "node check.mjs c_3tier.pem|c_leafonly.pem|c_rekeyed.pem|c_good.pem --at ...",
+   "expected": "25 pathlen, 20 x2, 10, 9, 10 at depth 1, 18 self-signed",
+   "observed": "path-length-exceeded error, missing-intermediate high, key-id-mismatch high, expired error, not-yet-valid error, expired error; self-signed leaf only medium with verdict ok",
+   "result": "partial"
+  },
+  {
+   "dimension": "correctness",
+   "what": "Missing middle intermediate (leaf + issuing CA, policy CA left out)",
+   "method": "openssl verify -CAfile root.pem -untrusted int2.pem leaf.pem",
+   "command": "node check.mjs c_missing_mid.pem --host www.audit.test",
+   "expected": "openssl: error 20 at 1 depth lookup: unable to get local issuer certificate",
+   "observed": "verdict ok, no findings, one note saying it is normal if the issuer is a root",
+   "result": "fail"
+  },
+  {
+   "dimension": "correctness",
+   "what": "10 hostnames and IPs vs openssl x509 -checkhost/-checkip",
+   "method": "OpenSSL X509_check_host / RFC 6125 6.4.3",
+   "command": "node check.mjs c_good.pem --host H --format json; openssl x509 -in leafg.pem -noout -checkhost H",
+   "expected": "www yes, audit.test no, a.svc yes, svc no, a.b.svc no, 10.0.0.1 yes, 2001:db8:0:0::1 yes, 2001:DB8::1 yes, 10.0.0.2 no",
+   "observed": "all 9 agree; WWW.Audit.Test. (trailing dot) tool yes, openssl no (browser behaviour)",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "CA/B Forum BR 6.3.2 200-day cap (issued after 2026-03-15), counted per BR 1.6.1",
+   "method": "BR text: validity = notAfter - notBefore + 1 s; over 86,400 s counts a further day",
+   "command": "openssl x509 -req ... -days 199|200; cat v.pem intg.pem | node check.mjs - --format json",
+   "expected": "199 not flagged; 200 (200 d + 1 s) flagged",
+   "observed": "199 not flagged; 200 flagged validity-too-long",
+   "result": "pass"
+  },
+  {
+   "dimension": "completeness",
+   "what": "--fix output on a wrong-order chain with a root",
+   "method": "openssl verify of the fixed file",
+   "command": "node check.mjs c_wrongorder.pem root.pem --fix > fixed.pem; openssl verify -CAfile root.pem -untrusted <int> <leaf>",
+   "expected": "2 blocks, leaf first, verifies OK",
+   "observed": "2 blocks, OK; re-check gives verdict ok with only expiry findings",
+   "result": "pass"
+  },
+  {
+   "dimension": "completeness",
+   "what": "CLI with DER files",
+   "method": "run",
+   "command": "node check.mjs leafg.der intg.der; node check.mjs leafg.pem intg.der",
+   "expected": "2 certificates read, chain #1 -> #2",
+   "observed": "two DER: 'NO CERTIFICATES FOUND' exit 0; PEM+DER: DER silently dropped, false high missing-intermediate",
+   "result": "fail"
+  },
+  {
+   "dimension": "craft",
+   "what": "Large output through a pipe",
+   "method": "byte count, file vs pipe",
+   "command": "node check.mjs /etc/ssl/certs/ca-certificates.crt --format json | wc -c",
+   "expected": "153603 (same as redirect to a file)",
+   "observed": "65536: process.exit after console.log truncates piped stdout (text output too: 80100 vs 65536)",
+   "result": "fail"
+  },
+  {
+   "dimension": "verification",
+   "what": "Test suite",
+   "method": "node --test",
+   "command": "cd ventures/cert-chain-check && node --test",
+   "expected": "all pass",
+   "observed": "37 tests, 37 pass, 0 skipped, 3.1 s",
+   "result": "pass"
+  },
+  {
+   "dimension": "claims",
+   "what": "Parity counts 37 certs / 30 chains / 120 roots / OpenSSL 3.0.13 on page, README, llms.txt",
+   "method": "ls fixtures; grep -c BEGIN bundle; parity.test.mjs",
+   "command": "ls tests/fixtures/certs | wc -l; ls tests/fixtures/chains | wc -l; grep -c BEGIN /etc/ssl/certs/ca-certificates.crt",
+   "expected": "37, 30, 120",
+   "observed": "37, 30, 120; page.test.mjs ties the page numbers to the recorded run",
+   "result": "pass"
+  },
+  {
+   "dimension": "claims",
+   "what": "Explainer's worked example is real CLI output",
+   "method": "re-run the stated command",
+   "command": "node check.mjs tests/fixtures/certs/leaf.pem --host example.test --at 2026-11-24T12:00:00Z",
+   "expected": "text printed in certificate-chain-errors-explained.html",
+   "observed": "identical (RISKY, missing-intermediate high, no-embedded-sct info, same fingerprint)",
+   "result": "pass"
+  },
+  {
+   "dimension": "claims",
+   "what": "Disclaimer, no network calls, usage tracking with opt-out",
+   "method": "Playwright on index.html; read footer and usage.mjs",
+   "command": "node pw.cjs (Chromium, page.route on localhost)",
+   "expected": "no-warranty footer, only own-origin requests, counters in localStorage, opt-out clears them",
+   "observed": "footer present on both pages; hosts requested: localhost only; usage {check_run:2, example_loaded:1}; after opt-out counter null, flag '1'",
+   "result": "pass"
+  },
+  {
+   "dimension": "claims",
+   "what": "'Paste a fullchain.pem, a CA bundle ...' (README:6, index.html:64)",
+   "method": "run the Ubuntu bundle",
+   "command": "node check.mjs /etc/ssl/certs/ca-certificates.crt > b.json",
+   "expected": "a sensible reading of a bundle",
+   "observed": "read as a chain: first root becomes the 'server certificate' (no-san, self-signed-leaf, SHA-1 weak-signature-hash high despite the root rule), 119 medium unrelated-certificate, verdict risky",
+   "result": "partial"
+  },
+  {
+   "dimension": "fitness",
+   "what": "Paste a wrong-order chain with root in the browser and take the fix",
+   "method": "Playwright, 390 px, then openssl verify on the fixed text",
+   "command": "node pw.cjs; openssl verify -CAfile root.pem -untrusted int leaf (from #fixed)",
+   "expected": "wrong order named, chain built, fixed chain verifies",
+   "observed": "'Some clients will refuse this chain', chain #2 -> #1 -> #3, wildcard match named, fixed chain OK, no console errors, scrollWidth 390",
+   "result": "pass"
+  },
+  {
+   "dimension": "craft",
+   "what": "Page on a non-secure http origin (no crypto.subtle)",
+   "method": "Playwright at http://ccc.test",
+   "command": "node pw.cjs (first run)",
+   "expected": "3 certificates, signatures reported unchecked",
+   "observed": "'1 certificate read', the other two reported duplicate-certificate (null fingerprints compare equal); the page's own example also collapses to 1",
+   "result": "fail"
+  },
+  {
+   "dimension": "domain",
+   "what": "P-521 server certificate",
+   "method": "Chrome's TLS signature_algorithms omit ecdsa_secp521r1_sha512",
+   "command": "node check.mjs tests/fixtures/chains/good-p521.pem --at 2026-11-24T12:00:00Z",
+   "expected": "a finding that Chrome will not accept a P-521 leaf key",
+   "observed": "OK: no problem found",
+   "result": "partial"
+  }
+ ],
+ "mutations": [
+  {
+   "where": "scan.mjs:384",
+   "change": "if (now > c.notAfter) -> expiry only after one extra day",
+   "caught": true,
+   "test_cmd": "node --test"
+  },
+  {
+   "where": "scan.mjs:369",
+   "change": ".filter((c) => !c.selfIssued).length -> .length (self-issued intermediates counted against pathLen)",
+   "caught": false,
+   "test_cmd": "node --test"
+  },
+  {
+   "where": "scan.mjs:260",
+   "change": "AKI/SKI mismatch check removed from issuedBy",
+   "caught": true,
+   "test_cmd": "node --test"
+  },
+  {
+   "where": "scan.mjs:385",
+   "change": "expires-soon high threshold days <= 7 -> days <= 1",
+   "caught": false,
+   "test_cmd": "node --test"
+  },
+  {
+   "where": "scan.mjs:238",
+   "change": "wildcard: h.slice(dot + 1) === rest -> h.endsWith('.' + rest) (matches any depth)",
+   "caught": true,
+   "test_cmd": "node --test"
+  },
+  {
+   "where": "x509.mjs:341",
+   "change": "keyUsage bit mask 0x80 >> (i & 7) -> 0x80 >> ((i + 1) & 7)",
+   "caught": true,
+   "test_cmd": "node --test"
+  }
+ ],
+ "defects": [
+  {
+   "severity": "medium",
+   "what": "Verdict is 'ok' ('No problem found in what was checked' / CLI 'OK: no problem found') whenever only medium or lower findings exist, including a self-signed server certificate (openssl verify error 18; every public client refuses it) and a wrong-order chain with the leaf first; the headline contradicts the findings listed under it",
+   "where": "ventures/cert-chain-check/scan.mjs:468",
+   "category": "domain-rule",
+   "origin": "spec"
+  },
+  {
+   "severity": "medium",
+   "what": "A chain missing a middle intermediate (leaf + issuing CA, policy CA absent; openssl error 20 at depth 1) gets verdict ok and only a note; the tool has no list of public roots, so it cannot tell a last intermediate whose issuer is a root from one whose issuer is missing, although the headline promise is finding missing intermediates",
+   "where": "ventures/cert-chain-check/scan.mjs:362",
+   "category": "scope-gap",
+   "origin": "spec"
+  },
+  {
+   "severity": "medium",
+   "what": "CLI joins every input except a single DER file as latin1 text: two DER files give 'NO CERTIFICATES FOUND' (exit 0), and cert.pem + intermediate.der silently drops the intermediate and reports a false high missing-intermediate",
+   "where": "ventures/cert-chain-check/check.mjs:55",
+   "category": "input-handling",
+   "origin": "implementation",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21505"
+  },
+  {
+   "severity": "medium",
+   "what": "process.exit() right after console.log truncates piped stdout at 65,536 bytes: --format json for the Ubuntu bundle is 153,603 bytes to a file but 65,536 through a pipe (invalid JSON for jq or a CI step); text output is cut the same way",
+   "where": "ventures/cert-chain-check/check.mjs:66",
+   "category": "logic-error",
+   "origin": "implementation",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21505"
+  },
+  {
+   "severity": "low",
+   "what": "Without Web Crypto (page opened over plain http on a non-localhost host) sha256Hex returns null, so every certificate after the first is deduplicated as 'duplicate-certificate'; the page's own example reads as 1 certificate. It should fall back to comparing DER bytes",
+   "where": "ventures/cert-chain-check/scan.mjs:278",
+   "category": "logic-error",
+   "origin": "implementation"
+  },
+  {
+   "severity": "low",
+   "what": "A P-521 server certificate passes as OK; Chrome does not offer ecdsa_secp521r1_sha512, and Mozilla's root policy allows only P-256/P-384, so browsers can refuse it. The finding text itself says 'some' P-521",
+   "where": "ventures/cert-chain-check/scan.mjs:387",
+   "category": "domain-rule",
+   "origin": "spec"
+  },
+  {
+   "severity": "low",
+   "what": "'Paste a CA bundle' is claimed but a bundle is read as one chain: the first root becomes the server certificate (no-san, self-signed-leaf, and a high weak-signature-hash for its SHA-1 self-signature, contrary to the root rule), plus 119 medium unrelated-certificate findings and verdict risky",
+   "where": "ventures/cert-chain-check/README.md:6",
+   "category": "overclaim",
+   "origin": "claims"
+  },
+  {
+   "severity": "low",
+   "what": "Two seeded mutants survive: the expires-soon high threshold (7 d) and the exclusion of self-issued certificates from pathLenConstraint (RFC 5280 6.1.4 (l)) have no test",
+   "where": "ventures/cert-chain-check/scan.mjs:369",
+   "category": "untested-core",
+   "origin": "tests"
+  },
+  {
+   "severity": "low",
+   "what": "Exit-code comment says exit 0 means 'no error or high finding' while --fail-on-risk also exits 2 on medium; no-certificates exits 0 without --fail-on-risk",
+   "where": "ventures/cert-chain-check/check.mjs:8",
+   "category": "stale-docs",
+   "origin": "maintenance",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21505"
+  },
+  {
+   "severity": "low",
+   "what": "--host www.example.com:443 is classed as an IP (isIp tests for ':') and reported as a plain mismatch without saying a port is not part of the name",
+   "where": "ventures/cert-chain-check/scan.mjs:197",
+   "category": "input-handling",
+   "origin": "implementation"
+  }
+ ],
+ "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21505"],
+ "verdict": "A careful, honest, zero-dependency chain checker whose parsing and path checks agree with OpenSSL 3.0.13 on every field and fault I recomputed on a PKI the author did not make (3 generated certs and 3 real roots field for field; pathlen, missing leaf issuer, re-keyed intermediate, expiry and not-yet-valid matched to openssl verify codes; 9 of 10 hostnames matched -checkhost, the tenth in the browser direction; the BR 200-day cap counted the BR way), with 37 passing tests and 4 of 6 seeded mutants caught. It meets the senior-ops bar for the incidents it targets. What a PKI engineer would hit: the verdict says 'no problem found' for a self-signed server certificate or any medium-only result, a chain missing a middle tier passes, the CLI mishandles more than one DER file and truncates piped output above 64 KiB, and the page collapses every certificate into duplicates when Web Crypto is absent. Disclaimer and local usage counting with opt-out are present; usage is unmeasured. It is a free tool attached to no paid product."
+}
