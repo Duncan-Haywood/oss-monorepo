@@ -1,0 +1,263 @@
+{
+ "date": "2026-12-03",
+ "subject": "ventures/merchant-cash-advance-true-cost-calculator",
+ "stratum": "venture",
+ "seed": "2026-12-03-c-c6ec",
+ "round": 130,
+ "drawn_by": "sample",
+ "auditor": "agent session (Claude), independent quality auditor subagent, sample round 130",
+ "status": "audited",
+ "professional": "a commercial finance analyst / small-business lending advisor who reviews MCA and factoring offers and knows the state commercial-financing disclosure regimes (California SB 1235 / 10 CCR, New York CFDL / 23 NYCRR 600) that require an estimated APR computed per Reg Z Appendix J; first they check factor rate x advance = total payback, that origination fees are netted from the funded amount, that the APR is an actuarial IRR on the remittance schedule (not the factor minus one), the business-day vs calendar-day convention, how the term is estimated from a holdback % of sales, and what early payoff does",
+ "scores": {
+  "correctness": 3,
+  "completeness": 3,
+  "verification": 3,
+  "craft": 2,
+  "claims": 3,
+  "fitness": 3,
+  "domain": 2
+ },
+ "evidence": {
+  "correctness": "Ran calc.mjs through node (scratch probe.mjs) and recomputed independently in Python (scratch indep.py) with a closed-form annuity solve and a Reg Z Appendix J general-equation solve on a real calendar. Sample (advance 50,000, fees 1,500, factor 1.38, 168 daily): funded 48,500, payback 69,000, payment 410.71; annuity-identity IRR x 252 = 112.2865% APR, EAR 206.599%; tool 112.2865% / 206.599% (exact). Weekly 100,000 / factor 1.3 / 40 weeks: 70.0361% vs tool 70.0361%. Payment-driven 20,000 / fees 600 / 150 x 180: factor 1.35, 97.86% vs tool 97.86%. Early payoff at payment 84 with no discount: 145.918% vs tool 145.918%. Alt loan 48,500 at 14%/12 over 8 months: 6,385.09/month, cost 2,580.70, tool identical. Factoring 20,000 at 90%, 3%/30 days, 45 days, $50 other: fees 1,250, rebate 750, APR 1250/18000 x 365/45 = 56.33%, tool identical. Against Reg Z App J with a daily unit period (365/yr) on actual business days from Mon 2027-01-04 with 2027 Fed holidays: 113.63% vs tool 112.29% (1.3 pp low); ignoring holidays 117.00% (4.7 pp low). The arithmetic is right; the 252-period convention departs modestly from the disclosure method.",
+  "completeness": "Walked every feature the README and page claim in Playwright (index.html served via page.route): MCA from factor, MCA from payment, fees netted, daily/weekly, early-payoff table, term-sensitivity table, revenue strain finding, bank-loan comparison, factoring mode, CSV download, usage opt-out button. All worked end to end; no stubs, TODOs or dead links (footer links ../business-loan-offer-comparator/, ../invoice-factoring-cost-calculator/, ../cash-runway-planner/, ../invoice-payment-terms-calculator/ all exist as ventures).",
+  "verification": "cd ventures/merchant-cash-advance-true-cost-calculator && node --test: 36 tests, 36 pass, 0 fail (~150 ms). Seven mutants via quality_mutate.py: funded ignoring fees (caught), daily 252->260 (caught), early-payoff lump off by one payment (caught), factoring ceil removed (caught), revenue strain /12->/13 (caught), alt-loan months round->ceil (survived), factor/payment disagreement threshold 1%->5% (survived). Core APR/payback logic is well covered; secondary paths are not.",
+  "craft": "Read calc.mjs (231 lines), index.html script, usage.mjs. Pure, small, input-validated, CSV formula-injection guard, storage access guarded. Defects: simpleApr computed and returned but never used (calc.mjs:109,113); fractional payment count silently rounded (calc.mjs:57); blank advance also triggers the fee error (calc.mjs:63); 'high' findings render with the 'medium' pill class so a 112% APR alarm looks like a fee note (index.html:193); dense one-line money/money2 formatters; IRR bisection re-implemented in business-loan-offer-comparator/calc.mjs rather than shared.",
+  "claims": "Disclaimer present on page footer (index.html:154) and README; usage tracking present (usage.mjs, local-only counts, DNT/GPC honoured, opt-out button) and described accurately. og 'a 1.38 factor rate can be over 100% a year' backed (sample 112.3%). 'Nothing uploaded' backed (no fetch in script). State disclosure rules correctly listed as not modelled; no false legal statement. Weak: FAQ says this is 'the same internal-rate-of-return method behind a loan APR' (index.html:137) while using 252 business-day periods, not the Reg Z calendar convention; FAQ advises entering a discounted early payoff 'as the total you will repay' (index.html:139) though there is no early-payoff field, so that reprices the full-term schedule instead. llms.txt host is rewritten at deploy (served-copy.mjs: no placeholder origin left).",
+  "fitness": "Walked the owner's job in Chromium: default quote -> 112.3% simple / 206.6% compounded, $48,500 received, early-payoff and term tables, bank-loan comparison; '$50,000' and '1,500' parse; blank fees -> 0; factor 0, n 0, blank advance, blank factoring days each give a clear error and hide the report; no console errors; no horizontal scroll at 375 px; CSV downloads. An owner with a fixed-ACH quote (payment and payback known) finishes the job. An owner with a true split/holdback advance cannot: there is no holdback % or expected sales input to estimate the term.",
+  "domain": "Compared with Reg Z Appendix J (actuarial method; daily unit period = 365 per year) that California and New York estimated-APR disclosures reference: the tool's IRR is the right actuarial approach and fees are correctly netted from the funded amount, but it annualises business-day periods by 252 instead of calendar-day spacing, giving 1.3-4.7 pp lower APR on the sample than an App J calendar solve, so it will not reproduce a funder's mandated disclosure. The defining MCA mechanic, a holdback % of daily receipts that sets the estimated term (the 'historical' or 'opt-in' estimated-term methods in the state rules), is not modelled; the user must supply the payment count. Factoring model (started periods billed in full, fee over advance) matches common practice."
+ },
+ "checks": [
+  {
+   "dimension": "correctness",
+   "what": "Sample MCA: estimated APR and EAR",
+   "method": "closed-form annuity identity funded = p(1-(1+i)^-n)/i solved by bisection in Python, APR = 252 i, EAR = (1+i)^252-1",
+   "command": "node <scratch>/probe.mjs '[{\"frequency\":\"daily\",\"advance\":\"50000\",\"fees\":\"1500\",\"factor\":\"1.38\",\"n\":\"168\"}]'; python3 <scratch>/indep.py",
+   "expected": "funded 48,500, payback 69,000, payment 410.714, APR 112.2865%, EAR 206.599%",
+   "observed": "funded 48500, payback 69000, payment 410.714, apr 1.1228646, ear 2.0659897",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "Weekly MCA 100,000 factor 1.3 over 40 weeks",
+   "method": "annuity identity, 52 unit periods (Reg Z App J weekly unit period)",
+   "command": "node <scratch>/probe.mjs (weekly case); python3 <scratch>/indep.py",
+   "expected": "payment 3,250, APR 70.0361%, EAR 100.508%",
+   "observed": "payment 3250, apr 0.7003606, ear 1.0050844",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "Payment-driven MCA 20,000, fees 600, 150 x 180 daily: back-solved factor and APR",
+   "method": "by hand payback 27,000 / 20,000 = 1.35; annuity identity on funded 19,400",
+   "command": "node <scratch>/probe.mjs (payment case); python3 <scratch>/indep.py",
+   "expected": "factor 1.35, APR 97.860%",
+   "observed": "factor 1.35, apr 0.9786003",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "Sample MCA vs Reg Z Appendix J calendar-day estimated APR (the CA/NY disclosure basis)",
+   "method": "12 CFR 1026 App J general equation, daily unit period, 365 per year, payments on 2027 business days excluding Fed holidays, funded Mon 2027-01-04",
+   "command": "python3 <scratch>/indep.py",
+   "expected": "113.63% (117.00% if holidays ignored)",
+   "observed": "112.29% (252-period convention)",
+   "result": "partial"
+  },
+  {
+   "dimension": "correctness",
+   "what": "Early payoff at payment 84, no discount",
+   "method": "IRR of 83 payments then lump of 69,000 - 83 x 410.71, solved independently in Python",
+   "command": "python3 <scratch>/indep.py",
+   "expected": "145.918%",
+   "observed": "1.4591831",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "Bank-loan comparison: 48,500 at 14% over 8 months",
+   "method": "standard amortisation payment P i / (1-(1+i)^-n)",
+   "command": "python3 <scratch>/indep.py",
+   "expected": "6,385.09 per month, cost 2,580.70",
+   "observed": "monthly 6385.0877, cost 2580.7017",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "Factoring sample: fees, rebate, annualised cost",
+   "method": "by hand: 20,000 x 3% x ceil(45/30)=2 + 50; reserve 2,000; APR = fees/advance x 365/45",
+   "command": "node <scratch>/probe.mjs (factoring case)",
+   "expected": "fees 1,250, rebate 750, APR 56.33%",
+   "observed": "fees 1250, rebate 750, apr 0.5632716",
+   "result": "pass"
+  },
+  {
+   "dimension": "verification",
+   "what": "Test suite",
+   "method": "run it",
+   "command": "cd ventures/merchant-cash-advance-true-cost-calculator && node --test",
+   "expected": "all pass",
+   "observed": "36 tests, 36 pass, 0 fail",
+   "result": "pass"
+  },
+  {
+   "dimension": "fitness",
+   "what": "Browser walk of the main job and input handling",
+   "method": "Playwright chromium, files served via page.route",
+   "command": "node <scratch>/walk.mjs",
+   "expected": "report renders; commas parse; blanks/zeros give clear errors; no console errors",
+   "observed": "112.3% / 206.6% default; '$50,000' and '1,500' parse; factor 0, n 0, blank advance, blank days give errors; no console errors; scrollWidth 375 at 375 px; CSV downloaded",
+   "result": "pass"
+  },
+  {
+   "dimension": "claims",
+   "what": "Disclaimer and usage tracking on the page",
+   "method": "read index.html footer and usage.mjs; clicked opt-out in Playwright",
+   "command": "grep -n 'No warranty\\|doNotTrack' index.html usage.mjs",
+   "expected": "disclaimer and local usage counting with opt-out",
+   "observed": "index.html:154 disclaimer; usage.mjs:34 DNT/GPC; opt-out button index.html:158",
+   "result": "pass"
+  },
+  {
+   "dimension": "claims",
+   "what": "FAQ: 'same internal-rate-of-return method behind a loan APR'",
+   "method": "compared with Reg Z App J calendar-day solve above",
+   "command": "python3 <scratch>/indep.py",
+   "expected": "matches a Reg Z APR",
+   "observed": "same actuarial method but 252 business-day convention; 1.3 pp below the calendar solve",
+   "result": "partial"
+  },
+  {
+   "dimension": "claims",
+   "what": "FAQ: enter a discounted early payoff 'as the total you will repay'",
+   "method": "read index.html:139 against the form fields and analyzeMca",
+   "command": "grep -n 'discounted payback' index.html",
+   "expected": "a way to price a discounted early payoff",
+   "observed": "no payoff field; entering a lower payback reprices the whole full-term schedule",
+   "result": "fail"
+  },
+  {
+   "dimension": "claims",
+   "what": "llms.txt and canonical host as served",
+   "method": "platform/pages/served-copy.mjs",
+   "command": "node platform/pages/served-copy.mjs merchant-cash-advance-true-cost-calculator",
+   "expected": "no placeholder origin",
+   "observed": "no placeholder or retired origin left",
+   "result": "pass"
+  },
+  {
+   "dimension": "domain",
+   "what": "Holdback % of sales -> estimated term",
+   "method": "compare with the state rules' estimated-term methods for sales-based financing",
+   "command": "grep -n holdback calc.mjs index.html",
+   "expected": "holdback % and projected sales input estimating the term",
+   "observed": "not modelled (only listed under 'Not modelled'); user must enter payment count",
+   "result": "fail"
+  },
+  {
+   "dimension": "completeness",
+   "what": "Footer cross-links",
+   "method": "ls each linked venture",
+   "command": "ls -d ventures/{business-loan-offer-comparator,invoice-factoring-cost-calculator,cash-runway-planner,invoice-payment-terms-calculator}",
+   "expected": "all exist",
+   "observed": "all exist",
+   "result": "pass"
+  }
+ ],
+ "mutations": [
+  {
+   "where": "calc.mjs:104",
+   "change": "const funded = m.advance - m.fees; -> const funded = m.advance;",
+   "caught": true,
+   "test_cmd": "node --test"
+  },
+  {
+   "where": "calc.mjs:15",
+   "change": "daily: 252 -> daily: 260",
+   "caught": true,
+   "test_cmd": "node --test"
+  },
+  {
+   "where": "calc.mjs:82",
+   "change": "cf.push(-(payback - payment * (payoffAt - 1))); -> cf.push(-(payback - payment * payoffAt));",
+   "caught": true,
+   "test_cmd": "node --test"
+  },
+  {
+   "where": "calc.mjs:191",
+   "change": "Math.ceil(f.days / f.feeDays) -> (f.days / f.feeDays)",
+   "caught": true,
+   "test_cmd": "node --test"
+  },
+  {
+   "where": "calc.mjs:126",
+   "change": "const monthlyPay = (payment * m.ppy) / 12; -> const monthlyPay = (payment * m.ppy) / 13;",
+   "caught": true,
+   "test_cmd": "node --test"
+  },
+  {
+   "where": "calc.mjs:132",
+   "change": "Math.max(1, Math.round(termYears * 12)) -> Math.max(1, Math.ceil(termYears * 12))",
+   "caught": false,
+   "test_cmd": "node --test"
+  },
+  {
+   "where": "calc.mjs:96",
+   "change": "Math.abs(m.advance * m.factor - payback) / payback > 0.01 -> ... > 0.05",
+   "caught": false,
+   "test_cmd": "node --test"
+  }
+ ],
+ "defects": [
+  {
+   "severity": "medium",
+   "what": "The holdback % of daily sales, the defining MCA term, is not modelled: no holdback or projected-sales input estimates the term, so an owner with a true split/holdback advance cannot get an APR without guessing the payment count.",
+   "where": "ventures/merchant-cash-advance-true-cost-calculator/calc.mjs:57",
+   "category": "scope-gap",
+   "origin": "spec"
+  },
+  {
+   "severity": "low",
+   "what": "Annualisation uses 252 business-day periods rather than Reg Z Appendix J calendar-day spacing x 365 (the basis of CA SB 1235 / NY CFDL estimated-APR disclosures): 112.3% vs 113.6% (117.0% without holidays) on the sample, so results will not match a funder's mandated disclosure, and the FAQ calls it the same method behind a loan APR without that caveat.",
+   "where": "ventures/merchant-cash-advance-true-cost-calculator/calc.mjs:15",
+   "category": "domain-rule",
+   "origin": "spec"
+  },
+  {
+   "severity": "low",
+   "what": "FAQ tells users with an early-payoff discount to enter the discounted payback as the total repaid, but there is no payoff field; doing so reprices the full-term schedule, not the early settlement.",
+   "where": "ventures/merchant-cash-advance-true-cost-calculator/index.html:139",
+   "category": "overclaim",
+   "origin": "claims"
+  },
+  {
+   "severity": "low",
+   "what": "Seeded mutants in the bank-loan month count (round->ceil) and the factor/payment disagreement threshold (1%->5%) leave all 36 tests green.",
+   "where": "ventures/merchant-cash-advance-true-cost-calculator/calc.mjs:132",
+   "category": "untested-core",
+   "origin": "tests"
+  },
+  {
+   "severity": "low",
+   "what": "'high' findings get the 'medium' pill class, so a triple-digit APR alarm is styled the same as a fee note.",
+   "where": "ventures/merchant-cash-advance-true-cost-calculator/index.html:193",
+   "category": "code-craft",
+   "origin": "implementation"
+  },
+  {
+   "severity": "low",
+   "what": "simpleApr ((factor-1)/term) is computed and returned but never shown or exported: dead output.",
+   "where": "ventures/merchant-cash-advance-true-cost-calculator/calc.mjs:109",
+   "category": "code-craft",
+   "origin": "implementation"
+  },
+  {
+   "severity": "low",
+   "what": "A fractional payment count (e.g. 168.6) is silently rounded, and a blank advance also raises the unrelated 'fees must be less than the advance' error.",
+   "where": "ventures/merchant-cash-advance-true-cost-calculator/calc.mjs:57",
+   "category": "input-handling",
+   "origin": "implementation"
+  }
+ ],
+ "fix_prs": [],
+ "verdict": "A small, correct MCA and factoring cost calculator. Seven outputs recomputed independently (annuity-identity IRR, amortisation, hand factoring arithmetic) match to the last digit, fees are netted from the funded amount, early payoff and term sensitivity behave as a lending advisor expects, the page works in Chromium with commas, blanks and zeros handled, and the disclaimer and local usage counting are present. Gaps a commercial finance analyst would hit: the holdback % of sales that defines a true MCA is not modelled (the user must supply the payment count), and the 252 business-day annualisation runs 1.3-4.7 pp below a Reg Z Appendix J calendar-day solve, so it will not reproduce a CA/NY estimated-APR disclosure. 5 of 7 seeded mutants were caught. Scores: correctness 3, completeness 3, verification 3, craft 2, claims 3, fitness 3, domain 2."
+}
