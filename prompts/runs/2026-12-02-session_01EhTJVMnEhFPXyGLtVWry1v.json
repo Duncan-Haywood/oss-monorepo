@@ -28,15 +28,20 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "Cloudflare API via the session proxy returned 'Invalid access token' (code 9109), so the fix could not be checked live"
+    "Cloudflare API via the session proxy returned 'Invalid access token' (code 9109), so the fix could not be checked live",
+    "land_pr.py merge returned 405: required check risk-review never ran; every pull_request_target workflow (Risk review, Security gate) ends startup_failure with 0 jobs since about 2026-12-02 23:18 UTC (last success 22:33), on main's unchanged workflow files. Main has had no merge since 2026-12-02 03:26 UTC. Actions settings and the run page are 403 through the session proxy, so the cause (likely a repo/org Actions setting) could not be read; owner notified."
   ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "--bets names PR #21384 for the red deploys but not that its only red check was adversarial-gate on a stale pull_request_target base; reading the job log took a few calls to learn a re-land (merge main) is all it needs"
+    },
+    {
+      "file": "platform/ci/ci_starvation.py",
+      "issue": "for startup_failure it says 'read the run page's annotation', but a cloud session cannot: github.com run pages and /actions/permissions are 403 through the proxy, and the check suite has no check runs or annotations"
     }
   ],
   "deviations": [
@@ -49,7 +54,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Security queue: 83 alerts, all claimed. Ideas and requests empty. --bets led with DEPLOY RED for cmmc and seller-books; re-landed PR #21384 onto current main (gate failed on a base missing pyyaml.txt).",
+  "notes": "Security queue: 83 alerts, all claimed. Ideas and requests empty. --bets led with DEPLOY RED for cmmc and seller-books; re-landed PR #21384 onto current main (gate failed on a base missing pyyaml.txt). PR #21397 green on 20 check runs but unmergeable: pull_request_target gates fail at startup repo-wide.",
   "corrections": [],
   "redteam": null,
   "usage": {
