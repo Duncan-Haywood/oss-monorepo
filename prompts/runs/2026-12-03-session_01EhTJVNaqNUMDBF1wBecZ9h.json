@@ -45,11 +45,17 @@
       "why": "security fixes rarely carry a post; this one is a baseline entry with no product change",
       "did": "no post or agent doc",
       "result": "n/a"
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "why": "changed-ventures was red only on check_site_fresh.py (live site 24.4 h stale), not on this baseline-only diff",
+      "did": "merged with --allow-red changed-ventures",
+      "result": "merged"
     }
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Claimed #1961 with #1962 batched (node-tar 7.5.22 in npm bundled in node:22-alpine, photo-nutrition-agent self-host). Dockerfile already removes npm and an existing test pins that; added two scoped baseline entries. #1959/#1960 (trial-converter, same CVEs) were claimed by another run.",
+  "notes": "Claimed #1961 with #1962 batched (node-tar 7.5.22 in npm bundled in node:22-alpine, photo-nutrition-agent self-host). Dockerfile already removes npm and an existing test pins that; added two scoped baseline entries. #1959/#1960 (trial-converter, same CVEs) were claimed by another run. Found the cause of the stale site: the Cloudflare API token expired 2026-12-02 03:00 UTC (the session credential's verify says expired; deploy-cloudflare fails with auth error 10000 since 03:21). Owner notified by push; needs a new token in the CLOUDFLARE_API_TOKEN secret.",
   "corrections": [],
   "redteam": null,
   "usage": {
