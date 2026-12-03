@@ -225,28 +225,32 @@
       "what": "Target-payoff overpayment ignores the one-off lump sum: GBP 200k/4.5%/25y with a GBP 20k lump and a 15-year target shows 'overpay about GBP 419 a month'; the correct figure is GBP 266. Fix: give extraForTarget a lump parameter passed to simulate, and call it with v.lump.",
       "where": "ventures/uk-mortgage-overpayment-calculator/calc.mjs:105",
       "category": "logic-error",
-      "origin": "implementation"
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21398"
     },
     {
       "severity": "medium",
       "what": "Blank required inputs silently become 0: a blank interest rate computes a 0% mortgage ('saves GBP 0.00'), a blank allowance % raises a false HIGH ERC warning ('exceed 0% of the balance (GBP 0)'), a blank savings rate compares against 0%.",
       "where": "ventures/uk-mortgage-overpayment-calculator/calc.mjs:65",
       "category": "input-handling",
-      "origin": "implementation"
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21398"
     },
     {
       "severity": "medium",
       "what": "No test covers lump+target, blank fields or the ERC boundary; seeded mutations widening the ERC test by 20% and raising the 'overpaying beats saving' threshold to GBP 50,000 both survived.",
       "where": "ventures/uk-mortgage-overpayment-calculator/calc.test.mjs:42",
       "category": "untested-core",
-      "origin": "tests"
+      "origin": "tests",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21398"
     },
     {
       "severity": "low",
       "what": "Verification pointers are copied from the tax tools: 'Verify the rates on GOV.UK before you act' and 'a qualified accountant or GOV.UK'; for a mortgage the user should check the mortgage offer/ESIS or ask the lender or a mortgage adviser.",
       "where": "ventures/uk-mortgage-overpayment-calculator/index.html:156",
       "category": "overclaim",
-      "origin": "claims"
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21398"
     },
     {
       "severity": "low",
@@ -267,9 +271,10 @@
       "what": "The savings field is labelled 'after tax' but the 'overpaying beats saving' finding says '(before any tax on savings interest)', contradicting it.",
       "where": "ventures/uk-mortgage-overpayment-calculator/calc.mjs:109",
       "category": "other",
-      "origin": "implementation"
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21398"
     }
   ],
-  "fix_prs": [],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21398"],
   "verdict": "Core amortisation is right: payment, interest saved, payoff month and the overpay-vs-save comparison match an independent amortiser to the penny on four cases (cd ventures/uk-mortgage-overpayment-calculator && node --test: 26 pass). It misses the bar on correctness and verification: the target-payoff answer ignores the lump sum (GBP 419 shown, GBP 266 correct for GBP 200k/4.5%/25y, GBP 20k lump, 15y), blank rate/allowance/savings fields silently become 0% (a false HIGH ERC warning, a 0% mortgage), and two of six seeded mutations survived. Claims are backed and a disclaimer is present, but the verify-with-GOV.UK pointer is wrong for a mortgage and the interest/AER basis is unstated. Finished (completeness 3), not at bar."
 }
