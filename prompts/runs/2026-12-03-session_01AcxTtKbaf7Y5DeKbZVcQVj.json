@@ -1,0 +1,372 @@
+{
+  "date": "2026-12-03",
+  "session": "https://claude.ai/code/session_01AcxTtKbaf7Y5DeKbZVcQVj",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-03T08:07:27Z",
+  "ended": "2026-12-03T08:08:22Z",
+  "wall_minutes": 4.49,
+  "tokens_in": 2189035,
+  "tokens_out": 13529,
+  "cost_usd": 1.1429,
+  "tool_calls": 33,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21449",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No new blog post: a two-line input fix in a payroll form gives a post nothing to say, and CLAUDE.md asks for consolidated posts, not one per PR. The defect and guard are written up in the PR body and the run record.",
+      "did": "no post",
+      "result": "record and PR body carry the write-up"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Guard added: hours-cell.test.tsx scans every payapps client .tsx and fails when an onChange parses hours straight back into its own value (the snap-back pattern). On main's old il-ctp-section.tsx it matched all 3 inputs; after the fix, none. Also closed two hours.ts test gaps.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/lower-tier-waivers.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/lower-tier-waivers.test.ts src/shared/cash-digest.test.ts test/unit/lower-tier-waivers-ui.test.tsx  (in ventures/payapps/apps/payapps)",
+        "seed": 823507173,
+        "commit": "6aa46378f",
+        "sites": 76,
+        "baseline_seconds": 1.0,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/lower-tier-waivers.ts",
+            "line": 118,
+            "col": 10,
+            "operator": "eq-flip",
+            "before": "if (s === \"received\") {",
+            "after": "if (s !== \"received\") {",
+            "line_text": "    if (s === \"received\") {",
+            "caught": true,
+            "seconds": 4.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/lower-tier-waivers.ts",
+            "line": 135,
+            "col": 42,
+            "operator": "eq-flip",
+            "before": "complete: rows.length > 0 && received === rows.length,",
+            "after": "complete: rows.length > 0 && received !== rows.length,",
+            "line_text": "    complete: rows.length > 0 && received === rows.length,",
+            "caught": true,
+            "seconds": 1.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/lower-tier-waivers.ts",
+            "line": 140,
+            "col": 41,
+            "operator": "const-plus-one",
+            "before": "export const MAX_LOWER_TIER_EMAIL_ROWS = 2000;",
+            "after": "export const MAX_LOWER_TIER_EMAIL_ROWS = 2001;",
+            "line_text": "export const MAX_LOWER_TIER_EMAIL_ROWS = 2000;",
+            "caught": false,
+            "seconds": 1.0,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "Capacity tuning constant for the address-book query (.limit in the worker service). 2000 vs 2001 changes only which address a company with over 2,000 lower-tier rows loses first; the number is not a user-facing contract, and a test would only restate it."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/lower-tier-waivers.ts",
+            "line": 269,
+            "col": 25,
+            "operator": "neq-flip",
+            "before": "(input.amountCents !== null ? ` for ${formatCents(input.amountCents)}` : \"\") +",
+            "after": "(input.amountCents === null ? ` for ${formatCents(input.amountCents)}` : \"\") +",
+            "line_text": "      (input.amountCents !== null ? ` for ${formatCents(input.amountCents)}` : \"\") +",
+            "caught": true,
+            "seconds": 1.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/lower-tier-waivers.ts",
+            "line": 371,
+            "col": 32,
+            "operator": "minus-to-plus",
+            "before": "const rest = p.parties.length - named.length;",
+            "after": "const rest = p.parties.length + named.length;",
+            "line_text": "  const rest = p.parties.length - named.length;",
+            "caught": true,
+            "seconds": 0.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/lower-tier-waivers.ts",
+            "line": 373,
+            "col": 11,
+            "operator": "const-plus-one",
+            "before": "rest > 0",
+            "after": "rest > 1",
+            "line_text": "    rest > 0",
+            "caught": true,
+            "seconds": 1.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/lower-tier-waivers.ts",
+            "line": 375,
+            "col": 24,
+            "operator": "const-plus-one",
+            "before": ": named.length <= 1",
+            "after": ": named.length <= 2",
+            "line_text": "      : named.length <= 1",
+            "caught": true,
+            "seconds": 1.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/lower-tier-waivers.ts",
+            "line": 393,
+            "col": 23,
+            "operator": "eq-flip",
+            "before": ": p.notRequested === p.outstanding",
+            "after": ": p.notRequested !== p.outstanding",
+            "line_text": "      : p.notRequested === p.outstanding",
+            "caught": true,
+            "seconds": 1.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/hours.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/hours.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 279022626,
+        "commit": "6aa46378f",
+        "sites": 19,
+        "baseline_seconds": 0.4,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/hours.ts",
+            "line": 8,
+            "col": 40,
+            "operator": "div-to-times",
+            "before": "return Math.round((hundredths * rate) / 100);",
+            "after": "return Math.round((hundredths * rate) * 100);",
+            "line_text": "  return Math.round((hundredths * rate) / 100);",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/hours.ts",
+            "line": 8,
+            "col": 42,
+            "operator": "const-plus-one",
+            "before": "return Math.round((hundredths * rate) / 100);",
+            "after": "return Math.round((hundredths * rate) / 101);",
+            "line_text": "  return Math.round((hundredths * rate) / 100);",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/hours.ts",
+            "line": 13,
+            "col": 26,
+            "operator": "const-plus-one",
+            "before": "const s = (hundredths / 100).toFixed(2);",
+            "after": "const s = (hundredths / 101).toFixed(2);",
+            "line_text": "  const s = (hundredths / 100).toFixed(2);",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/hours.ts",
+            "line": 13,
+            "col": 39,
+            "operator": "const-plus-one",
+            "before": "const s = (hundredths / 100).toFixed(2);",
+            "after": "const s = (hundredths / 100).toFixed(3);",
+            "line_text": "  const s = (hundredths / 100).toFixed(2);",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "formatHours had no test with a non-whole-hundredths input; toFixed(3) prints 8.333 on a form. Added formatHours(2500/3) === \"8.33\" and formatHours(850.4) === \"8.5\" to hours.test.ts."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/hours.ts",
+            "line": 20,
+            "col": 23,
+            "operator": "const-plus-one",
+            "before": "if (s === \"\") return 0;",
+            "after": "if (s === \"\") return 1;",
+            "line_text": "  if (s === \"\") return 0;",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/hours.ts",
+            "line": 21,
+            "col": 20,
+            "operator": "const-plus-one",
+            "before": "const m = /^(\\d{1,2})(?:\\.(\\d{0,2}))?$/.exec(s);",
+            "after": "const m = /^(\\d{1,3})(?:\\.(\\d{0,2}))?$/.exec(s);",
+            "line_text": "  const m = /^(\\d{1,2})(?:\\.(\\d{0,2}))?$/.exec(s);",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/hours.ts",
+            "line": 21,
+            "col": 32,
+            "operator": "const-plus-one",
+            "before": "const m = /^(\\d{1,2})(?:\\.(\\d{0,2}))?$/.exec(s);",
+            "after": "const m = /^(\\d{1,2})(?:\\.(\\d{1,2}))?$/.exec(s);",
+            "line_text": "  const m = /^(\\d{1,2})(?:\\.(\\d{0,2}))?$/.exec(s);",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "parseHours(\"8.\") (mid-typing 8.5) was untested; \\d{1,2} rejects it and HoursCell marks the cell red. Added parseHours(\"8.\") === 800 to hours.test.ts."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/hours.ts",
+            "line": 23,
+            "col": 18,
+            "operator": "const-plus-one",
+            "before": "return Number(m[1]) * 100 + Number((m[2] ?? \"\").padEnd(2, \"0\"));",
+            "after": "return Number(m[2]) * 100 + Number((m[2] ?? \"\").padEnd(2, \"0\"));",
+            "line_text": "  return Number(m[1]) * 100 + Number((m[2] ?? \"\").padEnd(2, \"0\"));",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/payapps/apps/payapps/src/client/components/il-ctp-section.tsx",
+        "issue": "The Illinois Certified Transcript of Payroll section rendered its three hours inputs (double-time hours, hours on other projects per day, other-project overtime) as value={formatHours(parseHours(typed))}. Typing \"8.\" snapped back to \"8\", so decimal hours (8.5) could not be typed, and two of them used inputMode=numeric (no decimal key on phones). Reproduced by checking the old regex against main: 3 inputs matched. Fixed by using HoursCell (keeps typed text; new max prop so weekly fields accept over 24 h) and guarded by hours-cell.test.tsx, including a scan that fails any client .tsx whose onChange parses hours straight back into its own value.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21449"
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "67567fce-bdaf-5786-af83-0045179fd034",
+    "transcripts": 1,
+    "first": "2026-12-03T08:07:27Z",
+    "last": "2026-12-03T08:11:57Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 32,
+        "input": 63,
+        "output": 13529,
+        "thinking": 3473,
+        "cache_read": 2133290,
+        "cache_write_5m": 0,
+        "cache_write_1h": 55682,
+        "api_equivalent_usd": 1.1429,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 32,
+      "input": 63,
+      "output": 13529,
+      "thinking": 3473,
+      "cache_read": 2133290,
+      "cache_write_5m": 0,
+      "cache_write_1h": 55682,
+      "api_equivalent_usd": 1.1429,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.975,
+    "tool_calls": 33,
+    "tools": {
+      "Bash": 33
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 4.49,
+      "active_minutes": 4.49,
+      "model_minutes": 2.89,
+      "tool_minutes": 1.6,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
