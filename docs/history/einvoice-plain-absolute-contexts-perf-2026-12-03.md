@@ -94,7 +94,17 @@ check is about 40 % less compute for the person waiting on it.
 The rules tests: 44.5 s as one file; `node --test rules/*.test.mjs` 22.6 s
 wall after.
 
-SUITE_NUMBERS
+The whole venture suite, `node --test` in `ventures/einvoice-preflight` with
+slimdom and fontoxpath installed (the `browser-test` job's command), 4 cores,
+a clean worktree at main (before) alternated with this branch (after):
+
+| run | before s | after s |
+|---|---:|---:|
+| 1 | 110.4 | 89.0 |
+| 2 | 103.4 | 84.0 |
+
+About 20 s (19 %) off each run; 2,919 tests before, 2,921 after (the two
+new ones), 0 failures either side.
 
 ## Not changed (ranked, for the next run)
 
