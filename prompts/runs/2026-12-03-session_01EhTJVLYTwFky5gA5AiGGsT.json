@@ -1,0 +1,142 @@
+{
+  "date": "2026-12-03",
+  "session": "https://claude.ai/code/session_01EhTJVLYTwFky5gA5AiGGsT",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-03T15:56:12Z",
+  "ended": "2026-12-03T16:03:04Z",
+  "wall_minutes": 7.19,
+  "tokens_in": 4028834,
+  "tokens_out": 21406,
+  "cost_usd": 1.9316,
+  "tool_calls": 49,
+  "task": "bet #1 front door: fence contractor billing page [fencing-contractor-billing]",
+  "projects": [
+    "pay-app-guides"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21490",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": false,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 0,
+  "outcome": "partial",
+  "errors": [
+    "PR cannot merge: every pull_request_target run (Risk review, Security gate) ends startup_failure since 2026-12-02 22:35 UTC, so required checks never report; main has not moved since 2026-12-02 03:26 UTC"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "CLAUDE.md",
+      "issue": "'Every session lands its own work' cannot be met while the pull_request_target outage lasts; nothing on main (CLAUDE.md, roadmap_claim --bets) says so because the diagnosis (PR #21421) is itself unmerged. --bets still leads with 'Finish first: re-land' and DEPLOY RED items that cannot land either."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets 'Start here' points at bet #1 trade pages, but 7+ open PRs already add trade pages and each one rewrites the nav block in ~150 files, so they will all conflict with each other once gates return."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "Did not re-land the stalled deploy-fix PR #21447 although --bets said fix DEPLOY RED first: it is green and blocked only by the gate outage, so a re-land would also stall (the note in PR #21421 says not to re-land)",
+      "did": "Sent the owner one consolidated notification naming both owner-only blockers (pull_request_target policy, expired Cloudflare token), then built a self-contained front-door page",
+      "result": "PR #21490 open and ready, waiting on the gates like every other PR"
+    },
+    {
+      "file": "prompts/goals.md",
+      "why": "No new post: the page is a front-door page and was added to the existing consolidated customer post's By trade list instead (owner 2026-11-24: consolidated posts, not a post per PR)",
+      "did": "extended docs/posts/2026-11-24-pay-applications-the-monthly-paperwork-subcontractors-pay-to-escape.md",
+      "result": "one post updated"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-24-pay-applications-the-monthly-paperwork-subcontractors-pay-to-escape.md (By trade list extended)"
+  ],
+  "goal": null,
+  "notes": "Security queue: 89 alerts, all claimed (exit 3). Ideas inbox empty. Routed ventures/1. Found the fleet-wide merge outage (pull_request_target startup_failure since 2026-12-02 22:35 UTC; ~80 PRs waiting) and the red cmmc/seller-books deploys (Cloudflare token); owner notified once with both fixes. Built fencing-contractor-billing.html for bet #1 (PayApps). venture-preflight.mjs pay-app-guides: 'preflight clean', exit 0. node --test in pay-app-guides: 611/611 pass.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "208916c9-3084-5e0e-a46d-9662d153d1a6",
+    "transcripts": 1,
+    "first": "2026-12-03T15:56:12Z",
+    "last": "2026-12-03T16:03:23Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 47,
+        "input": 89,
+        "output": 21406,
+        "thinking": 4922,
+        "cache_read": 3939332,
+        "cache_write_5m": 0,
+        "cache_write_1h": 89413,
+        "api_equivalent_usd": 1.9316,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 47,
+      "input": 89,
+      "output": 21406,
+      "thinking": 4922,
+      "cache_read": 3939332,
+      "cache_write_5m": 0,
+      "cache_write_1h": 89413,
+      "api_equivalent_usd": 1.9316,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.978,
+    "tool_calls": 49,
+    "tools": {
+      "Bash": 48,
+      "PushNotification": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.19,
+      "active_minutes": 7.19,
+      "model_minutes": 3.48,
+      "tool_minutes": 3.71,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "a construction billing writer drafting one trade page with SOV and FAQ, plus wiring",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 155.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
