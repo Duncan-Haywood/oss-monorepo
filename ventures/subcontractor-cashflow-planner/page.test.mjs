@@ -75,6 +75,21 @@ test('the payment-terms page answers the search question with a worked table', (
   assert.match(docs, /\$7,900/);
 });
 
+test('the payment-terms prose agrees with planCashflow (quality audit 2026-12-03)', async () => {
+  const { planCashflow } = await import('./calc.mjs');
+  const docs = docsPage('how-much-cash-do-i-need-for-net-30-payment-terms.html');
+  const base = { invoice: 10000, materials: 2500, weeklyBurn: 700, terms: 30, retention: 10, delay: 14, retentionRelease: 60, startingCash: 5000, deposit: 0, supplierTerms: 0, apr: 12 };
+  const at = (terms) => planCashflow({ ...base, terms });
+  const n30 = at(30), n60 = at(60), n90 = at(90);
+  const extraDays = n60.expectedCashDay - n30.expectedCashDay;
+  // Both the visible answer and its FAQ markup state the day difference.
+  assert.equal((docs.match(new RegExp(`an extra ${extraDays} days`, 'g')) || []).length, 2);
+  assert.doesNotMatch(docs, /nearly double/);
+  const rise = Math.round((n90.cashNeeded / n60.cashNeeded - 1) * 100);
+  assert.equal(rise, 30);
+  assert.equal((docs.match(/about 30% more than at net 60/g) || []).length, 2);
+});
+
 test('robots and sitemap let crawlers find the new page', () => {
   const robots = docsPage('robots.txt');
   const sitemap = docsPage('sitemap.xml');
