@@ -11,12 +11,17 @@ import * as barrel from "./index.ts";
 // it gets a link-time failure (or `undefined` through a namespace import).
 const source = readFileSync(new URL("./index.ts", import.meta.url), "utf8");
 const starLines = source.split("\n").filter((l) => l.startsWith("export "));
-const modules = [...source.matchAll(/^export \* from "(\.\/[\w.-]+\.ts)";$/gm)].map((m) => m[1] as string);
+const modules = [...source.matchAll(/^export \* from "(\.\/[\w.-]+\.ts)";$/gm)].map(
+  (m) => m[1] as string,
+);
 
 describe("src/index.ts (the package entry every app imports)", () => {
   it("loads and re-exports only whole modules", () => {
     assert.ok(modules.length > 0, "no `export * from` lines found");
-    assert.deepEqual(starLines, modules.map((m) => `export * from "${m}";`));
+    assert.deepEqual(
+      starLines,
+      modules.map((m) => `export * from "${m}";`),
+    );
   });
 
   it("hands every name of every re-exported module through, unambiguously", async () => {
@@ -25,7 +30,11 @@ describe("src/index.ts (the package entry every app imports)", () => {
       const mod = (await import(m)) as Record<string, unknown>;
       for (const [name, value] of Object.entries(mod)) {
         const prior = owner.get(name);
-        assert.equal(prior, undefined, `${name} is exported by both ${prior} and ${m}; export * drops it`);
+        assert.equal(
+          prior,
+          undefined,
+          `${name} is exported by both ${prior} and ${m}; export * drops it`,
+        );
         owner.set(name, m);
         assert.ok(name in barrel, `${name} from ${m} is missing from the barrel`);
         assert.equal((barrel as Record<string, unknown>)[name], value, `${name} from ${m}`);

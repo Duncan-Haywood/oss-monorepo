@@ -53,7 +53,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Seeded 33 mutants over 5 campaigns (lien-waivers fl-lien.ts 8/8, states.ts 1/1, ca.ts 8/8, fields.ts 8/8; billing/src/index.ts 0/8). Every billing-barrel mutant (export * -> syntax error) escaped: no test in any of the five billing copies loaded src/index.ts, the @billing entry the paid apps import (their vitest suites do, but those need pnpm install and are not the package suite). Guard added: src/index.test.ts in all five copies loads the barrel and checks every re-exported module's names come through unambiguously (export * silently drops a name two modules share). check_billing_copies.py already requires shared test files to exist byte-identical in every copy, so a sixth copy inherits the guard: that is the class-level guard (4b). Hunted real bugs in lien-waivers words.ts, iso-days.ts, tx-dates.ts (holiday list checked against sources/tx-gv-662.txt), validate.ts and billing period.ts, grace.ts, checkout-token.ts: none found. Catch rate 76% before, 100% after (rerun).",
+  "notes": "Seeded 33 mutants over 5 campaigns (lien-waivers fl-lien.ts 8/8, states.ts 1/1, ca.ts 8/8, fields.ts 8/8; billing/src/index.ts 0/8). Every billing-barrel mutant (export * -> syntax error) escaped: no test in any of the five billing copies loaded src/index.ts, the @billing entry the paid apps import (their vitest suites do, but those need pnpm install and are not the package suite). Guard added: src/index.test.ts in all five copies loads the barrel and checks every re-exported module's names come through unambiguously (export * silently drops a name two modules share). check_billing_copies.py already requires shared test files to exist byte-identical in every copy, so a sixth copy inherits the guard: that is the class-level guard (4b). Hunted real bugs in lien-waivers words.ts, iso-days.ts, tx-dates.ts (holiday list checked against sources/tx-gv-662.txt), validate.ts and billing period.ts, grace.ts, checkout-token.ts: none found. Catch rate 76% before, 100% after (rerun). Real defect (found via this PR's CI): jobshop-site's catalogue export was stale on main after two parallel page PRs; regenerated, unit suite 311/311.",
   "corrections": [],
   "redteam": {
     "campaigns": [
@@ -575,7 +575,14 @@
         ]
       }
     ],
-    "real_defects": []
+    "real_defects": [
+      {
+        "file": "ventures/jobshop-quote/apps/jobshop-site/catalogue-export/",
+        "issue": "Red on main: test/unit/catalogue-export.test.ts failed because PRs #21208 (E2 Shop System alternative) and #21234 (how to quote black oxide) merged in parallel, each adding a related-page link the other's exported HTML lacked. Reproduced with `pnpm test:unit` (1 failed / 311); fixed by `pnpm export:catalogue`.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21417"
+      }
+    ]
   },
   "usage": {
     "measured_by": "prompts/runcost.py v1",
