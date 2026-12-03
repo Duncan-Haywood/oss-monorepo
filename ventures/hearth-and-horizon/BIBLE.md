@@ -419,6 +419,8 @@ before writing the first scene.
 
 **Hearth & Horizon**
 
+- *Three hundred and twenty years* *(Drafting, 2026-12-03.)* (proposed 2026-12-03): exponential growth against a fixed reserve (Albert Bartlett's lectures on the exponential function; the rule of 72). A 2134 lunar settlement on a ridge by Cabeus crater mines the ice in the crater floor (LCROSS, 2009, found water in the plume; check Colaprete et al., *Science* 330, 2010, before quoting a figure). Its survey says 2.4 million tonnes of minable ice, which is 320 years at today's 7,500 t a year, and the prospectus prints "320 years". A propellant buyer offers a forty-year contract whose tonnage grows 6% a year. At steady 6% growth the crater lasts ln(1 + 0.06 x 320) / 0.06 = about 50 years, not 320; doubling time 72/6 = 12 (exactly 11.6); the forty-year contract alone takes 1.16 Mt (half the crater) and ends at 77,000 t a year, which leaves about 16 years even if growth stops dead. The failed first try is a resurvey that doubles the reserve to 4.8 Mt and buys about 11 years (one doubling time). The reasonable no is the council chair: no market grows 6% for fifty years, so the sum is a scare; the answer is that the contract's clause binds the growth. The fix is a capped contract and a cost (revenue, a ward put off). An old Polish ice-drill foreman, Saint Barbara's chapel, Barbórka on Saturday 4 December 2134. 'Bartlett', 'exponential growth', 'doubling time' and 'years of supply' are unused in `overlap.mjs`; keep clear of *The Roof Fund That Fell Behind* (a sinking fund) and *As It Was* (a slow real-price drift).
+
 **For Other Minds**
 
 **Little Lamps** (check each feast day against the General Roman Calendar and
