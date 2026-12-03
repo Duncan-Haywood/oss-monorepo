@@ -41,12 +41,13 @@ work takes 10-40 s; when the mirror is slow, the job waits on it.
 `payapps-ci.yml`, e2e job: `playwright install chromium` without `--with-deps`, then `ldd` every
 executable `chrome*` or `headless_shell` file under the browsers path. If any line says
 `not found`, the step prints the missing libraries and runs `playwright install-deps chromium`
-(the old behaviour). A different runner image (or `vars.CI_RUNNER` pointing elsewhere) that lacks a
+(the old behaviour). It also falls back to `install-deps` if it finds no browser binary at all, so
+an empty or moved browsers path cannot pass the probe by accident. A different runner image (or `vars.CI_RUNNER` pointing elsewhere) that lacks a
 library therefore still gets it; only the redundant apt work is gone.
 
-Probe checked both ways in a cloud session: against Playwright 1.63's browsers in
+Probe checked in a cloud session, three cases: against Playwright 1.63's browsers in
 `/opt/pw-browsers` it reports nothing missing; against a test binary linked to a deleted
-`libpwfake.so` it reports `libpwfake.so => not found` and takes the install branch.
+`libpwfake.so` it reports `libpwfake.so => not found` and takes the install branch; against a path that does not exist it also takes the install branch.
 
 ## Verification
 
@@ -56,7 +57,21 @@ screenshots; `03-phone-width` and `09-job-cost-phone` measure overflow, so they 
 would show a font change. The proof is this PR's own `payapps (browser e2e)` run: same 10 specs,
 same assertions, same browser build.
 
-AFTER_PLACEHOLDER
+**After** (this PR's first push, job 143928731888, same runner image):
+
+| | before | after |
+|---|---:|---:|
+| install step | median 22 s (13-48 s, tails 714 and 761 s) | 7 s |
+| `pnpm test:e2e` | 88-119 s (2026-11-30 write-up) | 85 s |
+| specs | 10 | 10 passed, no retry |
+
+The probe found the browsers in `/home/runner/.cache/ms-playwright` and printed "Every library the
+browser links is already on the runner.", so no apt step ran. The step now downloads Chromium,
+the headless shell and FFmpeg, and nothing else. It no longer depends on the Ubuntu mirror, which is
+where the 12-minute tails came from.
+
+Expected saving: about 15 s per e2e job on a normal day, and up to 12 min on a slow-mirror day.
+Measured over the 37 jobs above, the step would have taken about 260 s (37 x 7 s) instead of 2298 s.
 
 ## Not changed, ranked for the next run
 

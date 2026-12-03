@@ -128,8 +128,9 @@ jobs:
       - name: Chromium for Playwright (system packages only if a library is missing)
         run: |
           pnpm exec playwright install chromium
-          missing=$(find -L "${PLAYWRIGHT_BROWSERS_PATH:-$HOME/.cache/ms-playwright}" -type f -perm -u+x \( -name 'chrome*' -o -name headless_shell \) -exec ldd {} + 2>/dev/null | grep 'not found' | sort -u || true)
-          if [ -n "$missing" ]; then
+          bins=$(find -L "${PLAYWRIGHT_BROWSERS_PATH:-$HOME/.cache/ms-playwright}" -type f -perm -u+x \( -name 'chrome*' -o -name headless_shell \) 2>/dev/null || true)
+          missing=$(printf '%s\n' "$bins" | xargs -r -d '\n' ldd 2>/dev/null | grep 'not found' | sort -u || true)
+          if [ -z "$bins" ] || [ -n "$missing" ]; then
             echo "Missing system libraries, installing Playwright's dependencies:"
             echo "$missing"
             pnpm exec playwright install-deps chromium
