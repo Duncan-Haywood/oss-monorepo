@@ -92,6 +92,13 @@ class SuiteForTest(unittest.TestCase):
             (app / "lone.mjs").write_text("export const z = 0;\n")
             argv, _ = redteam.suite_for(app / "lone.mjs", repo)
             self.assertEqual(argv, ["node", "--test", "ventures/v/**/*.test.mjs"])
+            # One ScanCache shared across the venture's files (how list_targets scans,
+            # perf 2026-12-03) answers exactly as a fresh read per file does.
+            cache = redteam.ScanCache()
+            for name in ("lone.mjs", "calc.mjs", "wrap.mjs", "other.mjs", "calc.mjs"):
+                self.assertEqual(redteam.suite_for(app / name, repo, cache),
+                                 redteam.suite_for(app / name, repo), name)
+            self.assertEqual(list(cache.venture_texts), [repo / "ventures" / "v"])
 
 
 
@@ -197,6 +204,14 @@ class CampaignTest(unittest.TestCase):
         (unit / "b.test.ts").write_text('import { b } from "@src/b";\n')
         self.assertEqual(redteam.suite_for(app / "src" / "b.ts", self.repo)[0][-1:],
                          ["test/unit/b.test.ts"])
+        # One index of the app's tests shared across files (how `targets` scans,
+        # perf 2026-12-03) answers exactly as a fresh read per file does.
+        index: dict = {}
+        for name in ("a.ts", "b.ts", "ab.ts", "other.ts"):
+            src = app / "src" / name
+            self.assertEqual(redteam.vitest_guards(src, app, index),
+                             redteam.vitest_guards(src, app), name)
+        self.assertEqual(list(index), [app])
 
     def test_typescript_declarations_are_not_mutated(self):
         ts = "export type N = Array<1>;\ninterface P { n: 1 }\nexport const g = (a: number) => a > 2;\n"
