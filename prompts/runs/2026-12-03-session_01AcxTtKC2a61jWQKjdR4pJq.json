@@ -32,7 +32,8 @@
   "errors": [
     "ilga.gov (Illinois statutes): the TLS chain lacked its Sectigo intermediate (worked around by adding the AIA-published intermediate to a local CA bundle, verification kept on), then HTTP 403 Access Denied to curl and 503 to WebFetch; Illinois was dropped and its claim released",
     "cga.ct.gov also omits its GoDaddy intermediate; same bundle fix",
-    "docs.legis.wisconsin.gov reset the connection; gencourt.state.nh.us empty reply"
+    "docs.legis.wisconsin.gov reset the connection; gencourt.state.nh.us empty reply",
+    "changed-ventures red only on check_site_fresh: live site 24.7 h stale because every priv-portfolio-pages.yml main run since 2026-12-02 03:26 UTC fails at deploy-cloudflare with 'Invalid access token [code: 9109]' (CLOUDFLARE_API_TOKEN secret invalid; owner-only fix, owner notified)"
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -47,6 +48,12 @@
       "why": "Free-choice slot spent on routine bet #1 depth (a new state's bond claim rules + its front-door page) rather than a novel idea, because it moves the top-ranked paid bet's coverage and SEO directly and could be finished, tested and merged in one run",
       "did": "Connecticut bond claims in PayApps and pay-app-guides",
       "result": "landed in PR #21418 with local tests green"
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "Merged with --allow-red changed-ventures: its only failure is check_site_fresh (the live site's age, an owner-held Cloudflare token problem on main), not this diff; every venture test in that job passed (5 suites, 0 failed)",
+      "did": "land_pr.py merge --allow-red changed-ventures",
+      "result": "see PR #21418"
     }
   ],
   "writeups": [
