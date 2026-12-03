@@ -147,8 +147,12 @@ plan and a trial account, a batch with fixes, history and a run, a dashboard wit
 and a `never` client, five test PDFs converted (German and French, with discounts) and built as
 Factur-X, CII and UBL, a draft that cannot be built, and `examples/draft-invoice.json` against
 `Draft`. Removing a declared field fails it (checked by hand: `overageCents`, `mandateInDays`).
-Not done: the batch's `jobs` (the full construction job, `pro/progress.mjs`) and `/v1/legal` stay
-plain objects.
+The batch's construction `jobs` (2026-12-03, openapi-jobs-legal-schemas) are `Job` with its
+`JobInvoice`s and `JobFinding`s (amounts in cents; the PRO-JOB rules are warnings or information,
+never blocking), and `/v1/legal` is `Legal` (`LegalDoc` for the Terms, Privacy Policy and DPA, and
+the Impressum's `complete` and `missing`), checked on batches whose final invoice deducts nothing,
+deducts the right amount, and names a progress invoice outside the batch. The validator also checks
+the values of an `additionalProperties` map, so a stray key in a legal translation fails.
 
 ## The metered API plan (2026-11-27)
 
