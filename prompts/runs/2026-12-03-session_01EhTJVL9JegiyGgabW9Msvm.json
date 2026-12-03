@@ -28,11 +28,25 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "land_pr.py merge returned 405: required check risk-review expected; Risk review and Security gate (pull_request_target) ended startup_failure, the repo-wide outage since 2026-12-02 22:35 UTC (PRs #21421, #21491). PR #21507 left open, green otherwise, to merge once gates return."
+  ],
   "integrity_issues": [],
-  "doc_friction": [],
-  "deviations": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "checks --ready --wait exits 3 after a short wait with 3 CodeQL gates pending, and later reports 'green: 29 check runs' while the required risk-review check never started; the missing required check only shows at merge (PR #21413 addresses this, unmerged)."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "'merge it yourself' impossible: no PR can merge while pull_request_target gates fail to start",
+      "did": "left PR #21507 open and ready; did not send a push notification because earlier runs already sent the owner the exact fix order (PR #21491)",
+      "result": "work stranded until the owner restores the gates"
+    }
+  ],
   "writeups": [
     "docs/posts/2026-12-03-quality-audit-round-139.md"
   ],
