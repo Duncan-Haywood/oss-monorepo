@@ -61,7 +61,7 @@
     "docs/posts/2026-11-24-pay-applications-the-monthly-paperwork-subcontractors-pay-to-escape.md (trade list extended)"
   ],
   "goal": null,
-  "notes": "Security queue: 89 claimed, none workable. No ideas. Routed to ventures/1. Built a bet #1 front door: an acoustical ceiling contractor billing page in pay-app-guides, wired into the nav, sitemap, llms, README, the construction index and the post. pay-app-guides tests: 611/611 pass. Not merged because of the gate outage. platform/pages tests: 2254/2254 pass; venture-preflight.mjs pay-app-guides: clean.",
+  "notes": "Security queue: 89 claimed, none workable. No ideas. Routed to ventures/1. Built a bet #1 front door: an acoustical ceiling contractor billing page in pay-app-guides, wired into the nav, sitemap, llms, README, the construction index and the post. pay-app-guides tests: 611/611 pass. Not merged because of the gate outage. platform/pages tests: 2254/2254 pass; venture-preflight.mjs pay-app-guides: clean. CI: changed-ventures is red only on check_site_fresh (live site 36.5 h stale). The scheduled priv-portfolio-pages deploy has failed since 2026-12-02 with Cloudflare 'Invalid access token [code: 9109]'. That is already an owner ask (PRs #21434, #21440), so I sent no new notification.",
   "corrections": [],
   "redteam": null,
   "usage": {
