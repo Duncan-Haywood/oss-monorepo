@@ -173,6 +173,20 @@ checks the pair. No customers yet.
   `test/e2e/31-quickbooks-customer-picker.spec.ts` (passes locally, 13 s). Not done: the same
   suggestions on the quote log's batch card, which has no connection to read from today.
 
+- Later follow-ups template (2026-12-03, every plan, claim `quote-follow-up-second-template`; the
+  "Not done" of the shop follow-up template below, bets.md growth path "quote follow-up"). Why: a shop
+  that saved "Checking in on quote {quote}" got the same words on the second and third chase, which
+  reads like a form letter to the buyer; the built-in draft already said "checking in again". The rate
+  card adds **Later follow-ups template** (admins; `shop_settings.follow_up_template_later`, migration
+  0064, same placeholders, typos refused with the name). The follow-up form starts from it once a
+  follow-up email has gone for the quote, and from the first template otherwise or when it is blank
+  (`pickFollowUpTemplate` in `src/shared/follow-up-template.ts`); the form says which one it used
+  (`templateKind`). "Save as the shop's template" on the form writes the later one when the quote
+  already has a follow-up email. Tests: `src/shared/follow-up-template.test.ts` ("pickFollowUpTemplate"),
+  `test/worker/follow-up-email.test.ts` (first, later after a send, typo refused, cleared). Not done:
+  follow-ups logged by phone do not count toward "later" (only emails sent from the app do), both
+  templates are still missing from the settings spreadsheet import/export, and no e2e spec for either
+  save button.
 - Shop follow-up template (2026-12-01, every plan, claim `quote-follow-up-template`; Next 14, part 3,
   bets.md growth path "quote follow-up"). Why: the follow-up email form drafted the same built-in
   message for every shop, so an estimator with their own way of chasing a quote retyped it on every

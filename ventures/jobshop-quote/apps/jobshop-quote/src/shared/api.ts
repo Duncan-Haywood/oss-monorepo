@@ -23,6 +23,7 @@ import { MAX_FOLLOW_UP_DAYS, MAX_FOLLOW_UP_NOTE } from "./follow-up";
 import {
   cleanFollowUpTemplate,
   type FollowUpTemplateFacts,
+  type FollowUpTemplateKind,
   followUpTemplateError,
   MAX_FOLLOW_UP_TEMPLATE,
 } from "./follow-up-template";
@@ -63,6 +64,16 @@ export const shopSettingsPatchSchema = z
     emailSignature: z.string().max(1000).nullable(),
     /** The follow-up email form's starting message, with {contact}-style placeholders; null is the built-in draft. */
     followUpTemplate: z
+      .string()
+      .max(MAX_FOLLOW_UP_TEMPLATE)
+      .superRefine((v, zctx) => {
+        const error = followUpTemplateError(v);
+        if (error) zctx.addIssue({ code: "custom", message: error });
+      })
+      .transform((v) => cleanFollowUpTemplate(v))
+      .nullable(),
+    /** The starting message once a follow-up email has gone for the quote; null reuses followUpTemplate. */
+    followUpTemplateLater: z
       .string()
       .max(MAX_FOLLOW_UP_TEMPLATE)
       .superRefine((v, zctx) => {
@@ -645,6 +656,8 @@ export interface ShopSettingsDto {
   emailSignature: string | null;
   /** The follow-up email form starts from this (placeholders filled, shared/follow-up-template.ts); null is the built-in draft. */
   followUpTemplate: string | null;
+  /** The form starts from this for the second and later follow-ups; null reuses followUpTemplate. */
+  followUpTemplateLater: string | null;
   /** A new quote from an RFQ pre-fills lines from the last won quote of the same part and revision. */
   prefillRepeatParts: boolean;
   /** Fallout every new quote line starts with, basis points (300 = 3%); null is none. */
@@ -1131,6 +1144,8 @@ export interface FollowUpEmailFormDto {
   followUpEmails: number;
   /** True when defaultMessage came from the shop's follow-up template rather than the built-in draft. */
   fromTemplate: boolean;
+  /** Which shop template it came from: "later" once a follow-up email has gone for the quote; null for the draft. */
+  templateKind: FollowUpTemplateKind | null;
   /** This quote's facts, so the form can turn an edited message back into a template. */
   templateFacts: FollowUpTemplateFacts;
   /** The signed-in member may save the shop's template (admins; PATCH /settings). */

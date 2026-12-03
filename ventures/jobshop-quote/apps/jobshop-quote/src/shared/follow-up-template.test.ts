@@ -5,7 +5,9 @@ import {
   cleanFollowUpTemplate,
   type FollowUpTemplateFacts,
   followUpTemplateError,
+  pickFollowUpTemplate,
   renderFollowUpTemplate,
+  templateFieldFor,
   toFollowUpTemplate,
 } from "./follow-up-template";
 
@@ -114,5 +116,33 @@ describe("toFollowUpTemplate", () => {
       customerName: null,
     });
     expect(t).toBe("Hello there, about {quote}.");
+  });
+});
+
+describe("pickFollowUpTemplate", () => {
+  it("uses the later template only once a follow-up has gone", () => {
+    expect(pickFollowUpTemplate("First {quote}", "Again {quote}", 0)).toEqual({
+      template: "First {quote}",
+      kind: "first",
+    });
+    expect(pickFollowUpTemplate("First {quote}", "Again {quote}", 1)).toEqual({
+      template: "Again {quote}",
+      kind: "later",
+    });
+    expect(pickFollowUpTemplate("First", "Again", 4)?.kind).toBe("later");
+  });
+
+  it("falls back to the first template, then to the draft", () => {
+    expect(pickFollowUpTemplate("First", null, 2)).toEqual({ template: "First", kind: "first" });
+    expect(pickFollowUpTemplate("First", "  \n ", 2)?.kind).toBe("first");
+    // A later template alone leaves the first follow-up on the built-in draft.
+    expect(pickFollowUpTemplate(null, "Again", 0)).toBeNull();
+    expect(pickFollowUpTemplate(null, "Again", 1)).toEqual({ template: "Again", kind: "later" });
+    expect(pickFollowUpTemplate(null, null, 3)).toBeNull();
+  });
+
+  it("names the field a form's save writes", () => {
+    expect(templateFieldFor(0)).toBe("followUpTemplate");
+    expect(templateFieldFor(1)).toBe("followUpTemplateLater");
   });
 });

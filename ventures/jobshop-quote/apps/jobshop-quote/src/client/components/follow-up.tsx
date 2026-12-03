@@ -17,7 +17,11 @@ import {
   NEXT_FOLLOW_UP_PRESETS,
   nextFollowUpError,
 } from "@shared/follow-up";
-import { followUpTemplateError, toFollowUpTemplate } from "@shared/follow-up-template";
+import {
+  followUpTemplateError,
+  templateFieldFor,
+  toFollowUpTemplate,
+} from "@shared/follow-up-template";
 import { MAX_QUOTE_EMAIL_MESSAGE, parseRecipients } from "@shared/quote-email";
 import { quoteLabel } from "@shared/quote-label";
 import { addDays } from "@shared/time-zone";
@@ -191,9 +195,15 @@ export function FollowUpEmailForm({
   // so the next follow-up on any quote starts from it (admins; PATCH /settings).
   const template = d ? toFollowUpTemplate(messageValue, d.templateFacts) : "";
   const templateError = template ? followUpTemplateError(template) : null;
+  // Once a follow-up has gone for this quote, the message is a later follow-up's, so it is saved as
+  // the shop's later template and the first follow-up on every quote keeps its own wording.
+  const later = (d?.followUpEmails ?? 0) > 0;
   const saveTemplate = useMutation({
     mutationFn: () =>
-      api(orgApi(orgId, "/settings"), { method: "PATCH", body: { followUpTemplate: template } }),
+      api(orgApi(orgId, "/settings"), {
+        method: "PATCH",
+        body: { [templateFieldFor(d?.followUpEmails ?? 0)]: template },
+      }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["rate-card", orgId] });
       void queryClient.invalidateQueries({ queryKey: followUpEmailKey(orgId, quoteId) });
@@ -219,7 +229,11 @@ export function FollowUpEmailForm({
         />
       </Field>
       <p className="text-xs text-stone-500">
-        {d.fromTemplate ? "Started from the shop's follow-up template (rate card). " : ""}
+        {d.templateKind === "later"
+          ? "Started from the shop's later follow-ups template (rate card). "
+          : d.fromTemplate
+            ? "Started from the shop's follow-up template (rate card). "
+            : ""}
         {d.signature ? "The shop signature goes under the message." : ""}
       </p>
       {d.canSaveTemplate && (
@@ -230,12 +244,16 @@ export function FollowUpEmailForm({
             disabled={saveTemplate.isPending || !template.trim() || Boolean(templateError)}
             title={template ? `Saved as:\n${template}` : undefined}
           >
-            {saveTemplate.isPending ? "Saving…" : "Save as the shop's follow-up template"}
+            {saveTemplate.isPending
+              ? "Saving…"
+              : later
+                ? "Save as the shop's later follow-ups template"
+                : "Save as the shop's follow-up template"}
           </Button>
           {saveTemplate.isSuccess && !saveTemplate.isPending && (
             <span>
-              Saved: follow-ups on every quote now start from it, with this quote's contact, number,
-              sent day and your name as placeholders.
+              Saved: {later ? "second and later follow-ups" : "follow-ups"} on every quote now start
+              from it, with this quote's contact, number, sent day and your name as placeholders.
             </span>
           )}
           {templateError && <span className="text-amber-800">{templateError}</span>}
