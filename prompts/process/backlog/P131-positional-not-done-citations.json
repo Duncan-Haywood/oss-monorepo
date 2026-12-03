@@ -20,7 +20,7 @@
   "baseline": "2026-12-01..02 records: at least 5 such reports (roadmap_claim.py --bets, 'closed by later entries'); not all were positional citations",
   "opened": "2026-12-03",
   "source": "friction_rank.py / measure 'Doc friction by file' (roadmap_claim.py --bets, 72 reports)",
-  "pr": "this",
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21456",
   "result": null,
   "history": []
 }
