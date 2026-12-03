@@ -117,6 +117,34 @@ describe("supplier review", () => {
     );
   });
 
+  it("puts the next review dates in the calendar file as counts, never names", async () => {
+    const t = await setupTenant();
+    const ids = await Promise.all(
+      ["Acme Anodizing", "Hot Spot Heat Treat", "Never Reviewed Inc"].map((n) => addSupplier(t, n)),
+    );
+    for (const s of ids)
+      await log(t, { supplierId: s.id, dueOn: daysAgo(3), receivedOn: daysAgo(3), quantity: 1 });
+    // Two reviewed the same day share one date; the third, never reviewed, has no date yet.
+    for (const s of ids.slice(0, 2)) await json(review(t, s.id, { reviewedOn: daysAgo(1) }));
+    const ics = async (tenant: Tenant) => {
+      const r = await api(path(tenant, "/affirmations/calendar.ics"), { as: tenant.userId });
+      expect(r.status).toBe(200);
+      return (await r.text()).replace(/\r\n[ \t]/g, "");
+    };
+    const mine = await ics(t);
+    const uids = mine.match(/UID:cmmc-[^\r\n]*-supplier-review-\d{8}@cmmc-workspace/g) ?? [];
+    expect(uids).toHaveLength(1);
+    expect(mine).toContain("SUMMARY:Supplier performance review due: 2 suppliers");
+    expect(mine).not.toContain("Acme Anodizing");
+    expect(mine).not.toContain("Never Reviewed");
+    // The next date is a year after the review (the default 12-month interval).
+    const next = uids[0]?.match(/(\d{8})@/)?.[1];
+    const year = Number(daysAgo(1).slice(0, 4)) + 1;
+    expect(next?.slice(0, 4)).toBe(String(year));
+    // Another organization's file has none of them.
+    expect(await ics(await setupTenant())).not.toContain("supplier-review");
+  });
+
   it("refuses bad marks, future reviews and another org's supplier", async () => {
     const t = await setupTenant();
     const s = await addSupplier(t, "Acme");
