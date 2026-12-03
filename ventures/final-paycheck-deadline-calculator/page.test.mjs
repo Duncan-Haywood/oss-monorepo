@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { STATE_RULES } from "./calc.mjs";
 
 const page = (name) => readFileSync(new URL(`./${name}`, import.meta.url), "utf8");
 
@@ -40,9 +41,12 @@ test("every input and select carries a visible <label> for accessibility", () =>
   }
 });
 
-test("the page names all eleven modeled states plus the general default", () => {
+test("the page offers every modeled jurisdiction plus the general default", () => {
   const html = page("index.html");
-  for (const state of ["California", "Colorado", "Massachusetts", "Montana", "Illinois", "Minnesota", "Arizona", "Texas", "New York", "Washington", "Nevada"]) {
+  for (const key of Object.keys(STATE_RULES)) {
+    assert.match(html, new RegExp(`<option value="${key}">`), `missing option ${key}`);
+  }
+  for (const state of ["California", "Colorado", "Massachusetts", "Montana", "Illinois", "Minnesota", "Arizona", "Texas", "New York", "Washington", "Nevada", "Oregon", "Connecticut", "Hawaii", "District of Columbia", "Utah", "Vermont", "New Hampshire"]) {
     assert.match(html, new RegExp(state), `missing state ${state}`);
   }
   assert.match(html, /general next-payday default/);

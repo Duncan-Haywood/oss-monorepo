@@ -165,3 +165,32 @@ The pattern of rounds 119 and 120 held again. The arithmetic was right in all th
 - prose that a change to something else made untrue.
 
 The licence sentence is the clearest case: one commit changed the licence name in a sentence written for MIT and left its promise in place. Each fix in this round adds a test that reads the page or feeds the engine the input it missed.
+
+## Update 2026-12-02: the seven stricter jurisdictions are now computed
+
+Round 121 left the calculator's worst defect half-fixed. The fallback for an unlisted state said plainly that it was not the law, but an Oregon firing on 2026-11-20 still came out due 2026-12-04. A fix-mode session has now encoded the seven jurisdictions whose discharge deadline is earlier than the next payday. Each rule was checked against the statute text or the state labor agency's own page:
+
+| jurisdiction | discharge | quit |
+|---|---|---|
+| Oregon (ORS 652.140) | end of the first business day after | with 48h notice: the last day worked; otherwise the earlier of 5 business days or the next payday |
+| Connecticut (CGS 31-71c) | next business day | next payday |
+| Hawaii (HRS 388-3) | at discharge, at the latest the next working day | next payday |
+| District of Columbia (D.C. Code 32-1303) | next working day | the earlier of the next payday or 7 days |
+| Utah (Utah Code 34-28-5) | within 24 hours | next payday |
+| Vermont (21 V.S.A. 342(c)) | within 72 hours | next payday |
+| New Hampshire (RSA 275:44) | within 72 hours | next payday |
+
+That Oregon firing now comes out due Monday 2026-11-23, which matches the auditor's hand calculation. A firing in Connecticut, Hawaii or DC on the same Friday is also due 11-23, a Utah one 11-21, and Vermont and New Hampshire 11-23. The tests now pin each of those dates. A seeded change of Utah's 24 hours to 48 failed them.
+
+Two of the low-severity input defects are fixed as well:
+
+- **Payday before separation:** the tool used to take a "next payday" earlier than the separation date as the deadline. It now ignores that payday and says why.
+- **Impossible dates:** an impossible date such as 30 February is now reported as invalid instead of as missing.
+
+**Still open:**
+
+- Business days skip weekends but not public holidays.
+- New Hampshire's and Hawaii's quit-with-notice variants are shown as notes but not computed.
+- Waiting-time penalties are named for California only.
+
+A later round re-audits the subject. This update does not change its scores.
