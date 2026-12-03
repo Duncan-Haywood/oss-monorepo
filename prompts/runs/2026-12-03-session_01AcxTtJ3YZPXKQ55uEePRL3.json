@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "land_pr.py merge returned HTTP 405: required check risk-review never ran. Every pull_request_target run of 'Risk review' and 'Security gate' ends in startup_failure since about 2026-12-02 23:15 UTC (repo-wide, 70 runs), and adversarial-gate has been red since PR #21211; no PR has merged since 2026-12-02 03:26 UTC. Fix-only PR #21402 awaits an owner admin merge; the startup_failure cause looks like a repo/Actions setting this session's REST access cannot read (403 on actions/permissions)."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -46,7 +48,7 @@
     "docs/posts/2026-12-03-quality-audit-round-128.md"
   ],
   "goal": null,
-  "notes": "Security queue: 83 alerts, all claimed (exit 3). Ideas inbox empty. Quality mode sample, seed 2026-12-03-a49c, round 128. Subjects: ventures/chant-forge (flagship, meets bar: 3/3/3/2/3/2/2), ventures/skill-manifest-check (2/3/2/2/2/2/2, no), ventures/uk-mortgage-overpayment-calculator (2/3/2/2/3/3/3, no). Sampled share meeting bar: 0 of 2 this round; 43 of 470 overall (Wilson 7-12%). Fix PR: #21398 (same PR) fixes mortgage target-payoff-with-lump (high: 419 vs 266), blank rates read as 0%, GOV.UK wording; skill linter now checks Anthropic's four published name/description field limits (high), claims scoped, opt-in wording, overflow. Spot-checks rerun by the session: mortgage 419 vs hand-worked 266; linter 0 findings on three spec-invalid manifests; chant-forge loudness -8.0 LUFS agreed with ffmpeg ebur128. Chant-forge introit off-final defect logged in its ROADMAP (needs parser change).",
+  "notes": "Security queue: 83 alerts, all claimed (exit 3). Ideas inbox empty. Quality mode sample, seed 2026-12-03-a49c, round 128. Subjects: ventures/chant-forge (flagship, meets bar: 3/3/3/2/3/2/2), ventures/skill-manifest-check (2/3/2/2/2/2/2, no), ventures/uk-mortgage-overpayment-calculator (2/3/2/2/3/3/3, no). Sampled share meeting bar: 0 of 2 this round; 43 of 470 overall (Wilson 7-12%). Fix PR: #21398 (same PR) fixes mortgage target-payoff-with-lump (high: 419 vs 266), blank rates read as 0%, GOV.UK wording; skill linter now checks Anthropic's four published name/description field limits (high), claims scoped, opt-in wording, overflow. Spot-checks rerun by the session: mortgage 419 vs hand-worked 266; linter 0 findings on three spec-invalid manifests; chant-forge loudness -8.0 LUFS agreed with ffmpeg ebur128. Chant-forge introit off-final defect logged in its ROADMAP (needs parser change). PR #21398 is green on all 29 check runs that ran and stays open until the gates are restored; it is not merged.",
   "corrections": [],
   "redteam": null,
   "usage": {
