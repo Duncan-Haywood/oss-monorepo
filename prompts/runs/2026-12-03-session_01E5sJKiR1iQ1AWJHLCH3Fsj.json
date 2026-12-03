@@ -28,9 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "roadmap_claim.py --bets exceeded the 120 s foreground timeout; re-ran it in the background"
+    "roadmap_claim.py --bets exceeded the 120 s foreground timeout; re-ran it in the background",
+    "land_pr.py merge: HTTP 405, required status check risk-review expected. Every pull_request_target run (Risk review, Security gate) has ended in startup_failure since about 2026-12-02T23:15Z, on every PR; main has not moved since 2026-12-02T03:26Z. The Actions settings API is refused through the proxy, so the cause could not be seen; the owner was notified."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -51,7 +52,7 @@
     "No new post: the change extends the existing /reseller-tax-deductions customer page (CLAUDE.md asks for consolidated pages over one post per PR); ROADMAP Done entry for the next run."
   ],
   "goal": null,
-  "notes": "Security queue: none workable (89 claimed). Ideas inbox empty. Route: ventures/1.",
+  "notes": "Security queue: none workable (89 claimed). Ideas inbox empty. Route: ventures/1. PR #21504 is green on 28 check runs but unmerged: the required pull_request_target checks fail at startup repo-wide.",
   "corrections": [],
   "redteam": null,
   "usage": {
