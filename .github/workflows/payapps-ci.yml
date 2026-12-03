@@ -120,7 +120,22 @@ jobs:
           cache: pnpm
           cache-dependency-path: ventures/payapps/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium
+      # No --with-deps: the runner image already carries every library Chromium links, so that
+      # flag only re-ran apt for extra fonts and mesa upgrades the specs never use (13-48 s a job,
+      # and 714 s and 761 s on 2026-12-03 when the Azure mirror served 35 MB at 48 kB/s).
+      # ldd decides instead: install-deps runs only if a browser binary links a library the
+      # image lacks (docs/history/payapps-e2e-playwright-deps-perf-2026-12-03.md).
+      - name: Chromium for Playwright (system packages only if a library is missing)
+        run: |
+          pnpm exec playwright install chromium
+          missing=$(find -L "${PLAYWRIGHT_BROWSERS_PATH:-$HOME/.cache/ms-playwright}" -type f -perm -u+x \( -name 'chrome*' -o -name headless_shell \) -exec ldd {} + 2>/dev/null | grep 'not found' | sort -u || true)
+          if [ -n "$missing" ]; then
+            echo "Missing system libraries, installing Playwright's dependencies:"
+            echo "$missing"
+            pnpm exec playwright install-deps chromium
+          else
+            echo "Every library the browser links is already on the runner."
+          fi
       # The migrated local D1 that scripts/e2e-server.sh builds (113 migrations, ~45 s of the
       # job) and copies in when its key matches; wrangler still checks the copy. Read on every
       # run, saved from main only, so a pull request never writes what main reads
