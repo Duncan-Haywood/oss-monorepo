@@ -259,7 +259,7 @@ export function parseMoney(cell: string): number | null {
     .replace(/^(?:[$€£¥]|usd|eur|gbp|cad|aud)\s*/i, "")
     .replace(/\s*(?:[$€£¥]|usd|eur|gbp|cad|aud)$/i, "")
     .trim();
-  const m = /^(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?$/.exec(t);
+  const m = /^([1-9]\d{0,2}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?$/.exec(t);
   if (!m) return null;
   const whole = Number((m[1] ?? "").replace(/,/g, ""));
   const cents = Math.round(whole * 100 + Number((m[2] ?? "").padEnd(2, "0") || 0));

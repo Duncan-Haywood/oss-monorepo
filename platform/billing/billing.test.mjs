@@ -478,3 +478,28 @@ test("red-team 2026-11-28 (server.mjs): every h1 character is compared, the tran
   }
   assert.equal(store.claims.size + store.subs.size, 0);
 });
+
+test("red-team 2026-12-03 (server.mjs): the claim answers 200 the page accepts, routes match method and path, sub ids at the bound", async () => {
+  // A 201 on /billing/claim, `&&` turned to `||` on the renew route, and a
+  // tighter subscription-id bound each passed the suite before these lines.
+  const store = memStore();
+  const o = { store, catalogue: CAT, nowSec: NOW };
+  const claim = newClaim();
+  await handleBilling(hook(JSON.stringify({ event_type: "transaction.completed", data: oneOffTx(claim) })), ENV, o);
+  // The browser's own poller (client.mjs fetchKey) only takes a 200: any other 2xx is a lost sale.
+  const fetchVia = async (url, init) => handleBilling(new Request(url, init), ENV, o);
+  const key = await fetchKey(claim, { edge: "https://edge.test/", fetch: fetchVia, tries: 1, waitMs: 0 });
+  assert.equal((await verifyLicence(key, { product: "shed-designer", publicKey: PUB })).valid, true);
+
+  // The renew route needs both POST and its own path.
+  const body = JSON.stringify({ key: "nonsense" });
+  assert.equal((await handleBilling(new Request("https://edge.test/billing/renew"), ENV, o)).status, 404, "GET /billing/renew");
+  assert.equal((await handleBilling(new Request("https://edge.test/billing/other", { method: "POST", body }), ENV, o)).status, 404, "POST to another path");
+
+  // Paddle ids are sub_ plus 10 to 40 lowercase characters; the bound itself is accepted.
+  const at = (id) => licenceForTransaction({ ...subTx(newClaim(), "2027-02-15T00:00:00Z"), subscription_id: id }, CAT, NOW);
+  assert.equal(at("sub_0123456789").subscription, "sub_0123456789");
+  assert.match(at("sub_012345678").skip, /without a subscription/);
+  assert.equal(at("sub_" + "a".repeat(40)).subscription, "sub_" + "a".repeat(40));
+  assert.match(at("sub_" + "a".repeat(41)).skip, /without a subscription/);
+});
