@@ -51,3 +51,17 @@ test("countByImpact and formatImpact tally and render impact buckets", () => {
   assert.equal(formatImpact(counts), "2 critical, 1 minor, 1 unknown");
   assert.equal(formatImpact({ critical: 0, serious: 0, moderate: 0, minor: 0, unknown: 0 }), "none");
 });
+
+test("quality audit 2026-12-03: an @axe-core/cli array is read, not reported as clean", () => {
+  const one = { url: "https://x.gov", violations: [{ id: "image-alt", impact: "critical", tags: ["wcag2a"], nodes: [{}] }] };
+  const r = buildReport([one]);
+  assert.equal(r.counts.violations, 1);
+  assert.equal(r.counts.requiredViolations, 1);
+  assert.throws(() => buildReport([one, one]), /several pages/);
+  assert.throws(() => buildReport([]), /several pages/);
+});
+
+test("quality audit 2026-12-03: a WCAG 2.1 AA-only rule counts as required by Title II", () => {
+  const r = buildReport({ violations: [{ id: "autocomplete-valid", impact: "serious", tags: ["wcag21aa"], nodes: [{}] }] });
+  assert.equal(r.counts.requiredViolations, 1);
+});

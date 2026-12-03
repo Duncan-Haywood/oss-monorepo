@@ -2,7 +2,7 @@
 
 > Turn a government website's axe-core JSON scan into a dated WCAG 2.1 AA evidence record for ADA Title II, split into required findings and best-practice extras. Runs locally in your browser.
 
-Free to use and source available (FSL-1.1-MIT). Results are estimates from the numbers typed in, not legal, tax, financial or professional advice.
+Free to use and source available (FSL-1.1-MIT). It formats an axe-core scan you supply and looks up a published deadline; it is not legal advice and does not determine compliance.
 
 ## Pages
 

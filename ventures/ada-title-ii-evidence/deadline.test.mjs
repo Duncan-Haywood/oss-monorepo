@@ -34,3 +34,9 @@ test("deadlineAsText names the date, the standard, the source, and the not-legal
   assert.match(text, /federalregister\.gov/);
   assert.match(text, /not legal advice/);
 });
+
+test("quality audit 2026-12-03: a school district is not a special district (28 CFR 35.104)", () => {
+  assert.equal(resolveDeadline({ entityType: "government", population: 60000 }).date, "2027-04-26");
+  assert.doesNotMatch(resolveDeadline({ entityType: "special-district" }).reason, /\(school/);
+  assert.match(deadlineAsText({ entityType: "government", population: 60000 }, new Date("2027-04-26T12:00:00Z")), /\(0 days away\)/);
+});
