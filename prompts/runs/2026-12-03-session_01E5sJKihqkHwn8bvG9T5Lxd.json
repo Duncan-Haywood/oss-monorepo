@@ -1,0 +1,140 @@
+{
+  "date": "2026-12-03",
+  "session": "https://claude.ai/code/session_01E5sJKihqkHwn8bvG9T5Lxd",
+  "track": "perf",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-03T01:18:07Z",
+  "ended": "2026-12-03T01:22:55Z",
+  "wall_minutes": 7.61,
+  "tokens_in": 3753741,
+  "tokens_out": 21118,
+  "cost_usd": 1.775,
+  "tool_calls": 47,
+  "task": "perf: payapps e2e job's Playwright install without --with-deps; ldd probe falls back to install-deps",
+  "projects": [
+    "payapps"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21407",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": false,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 0,
+  "outcome": "partial",
+  "errors": [
+    {
+      "what": "Merge returned 405: required check risk-review missing. Every pull_request_target run (Risk review x51, Security gate x38) has ended in startup_failure with zero jobs since 2026-12-02T23:15Z; the last success was 22:33Z (PR #21392). No workflow change on main near the onset; actions/permissions is 403 through the proxy, and re-running is refused (403 'cannot be retried'). Owner notified; auto-merge requested on PR #21407.",
+      "blocked_by": "repo Actions settings or GitHub, outside the tree"
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "The claim listed a fresh perf claim (payapps-e2e-setup-perf, PR #21394) on the same workflow line only after I had chosen the target; slug_dupe.py found nothing because the slugs differ. A grep of open PRs' changed files for the target file would have surfaced it before I chose."
+    },
+    {
+      "file": "docs/history/bet-e2e-d1-migrations-perf-2026-11-30.md",
+      "issue": "Its 'not changed' list estimated the --with-deps cost at 17-68 s; the actual long tail (714 and 761 s on a slow apt mirror) only shows in per-job step durations, not in medians, so ci_profile's median column hid the problem."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "goals.md (Write about the work)",
+      "why": "No docs/posts entry: a one-step CI change is too thin for a reader-facing post, and the owner asked for consolidated posts rather than one per PR (CLAUDE.md, 2026-11-24).",
+      "did": "Wrote docs/history/payapps-e2e-playwright-deps-perf-2026-12-03.md only, with a ranked not-changed list.",
+      "result": "Write-up in the PR; no post."
+    }
+  ],
+  "writeups": [
+    "docs/history/payapps-e2e-playwright-deps-perf-2026-12-03.md"
+  ],
+  "goal": null,
+  "notes": "Metric: wall time of the payapps (browser e2e) job's Playwright install step. Before: per-job step durations via the REST jobs API over the last 40 payapps-ci.yml runs, 37 jobs: total 2298 s, median 22 s, range 13-48 s plus two slow-apt-mirror tails of 714 s and 761 s (64% of the total). ci_profile --runs 600 showed 26.1 job-min in 6 jobs in a 2 h window. After: this PR's e2e job 143928731888, the same step took 7 s and ldd reported every library present, so no apt step ran; pnpm test:e2e 85 s, 10 of 10 specs passed, no retry. The probe falls back to playwright install-deps if a library is missing or no binary is found (tested locally in 3 cases). PR #21394, open, also edits this line (--only-shell); whichever lands second keeps both. All 24 PR checks green; the second e2e run's install step took 6 s. Not merged: the required risk-review check fails at startup repo-wide (see errors).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "13d044b2-8421-58c9-b6b5-a39882007433",
+    "transcripts": 1,
+    "first": "2026-12-03T01:18:07Z",
+    "last": "2026-12-03T01:25:43Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 46,
+        "input": 86,
+        "output": 21118,
+        "thinking": 5852,
+        "cache_read": 3676525,
+        "cache_write_5m": 0,
+        "cache_write_1h": 77130,
+        "api_equivalent_usd": 1.775,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 46,
+      "input": 86,
+      "output": 21118,
+      "thinking": 5852,
+      "cache_read": 3676525,
+      "cache_write_5m": 0,
+      "cache_write_1h": 77130,
+      "api_equivalent_usd": 1.775,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.979,
+    "tool_calls": 47,
+    "tools": {
+      "Bash": 44,
+      "Edit": 2,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.61,
+      "active_minutes": 7.61,
+      "model_minutes": 3.26,
+      "tool_minutes": 4.35,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 2.0,
+      "basis": "senior CI engineer: read logs, write and test probe, verify, write up",
+      "rate_usd_per_hour": 100.0,
+      "usd": 200.0
+    },
+    "leverage": 112.7,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
