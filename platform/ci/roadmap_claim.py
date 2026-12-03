@@ -49,6 +49,8 @@ When three unrelated canary hosts are all blocked too, a NO OUTSIDE HOSTS line s
 session reaches no outside source at all, which an item that names no host cannot show.
 A bet whose production deploy on main is red (deploy_health.py, the Actions API) is printed
 first as DEPLOY RED, since nothing merged behind a red deploy is live (--no-probe skips it).
+When the required PR gates fail to start on every recent PR (deploy_health.gates_down), a
+GATES DOWN line follows and "Finish first" is left out, since no re-land could merge.
 """
 from __future__ import annotations
 
@@ -1953,6 +1955,33 @@ def print_red_deploys(bets: list[tuple[int, str, str]], repo: str, red=None,
     return ranks
 
 
+def print_gates_down(down=None) -> bool:
+    """Lead with the required PR gates failing to start; True when they are (best effort).
+
+    2026-12-02 22:35 to 2026-12-03 04:00+ UTC: every `pull_request_target` run of Risk review
+    and Security gate ended `startup_failure`, so no PR could merge, while "Finish first"
+    sent each run to re-land a stalled PR (one deploy fix was re-landed four times, PR #21341
+    to #21397, none mergeable). With the gates down a re-land cannot merge any more than the
+    original, so the caller drops "Finish first" and this line says what still helps.
+    """
+    if down is None:
+        try:
+            import deploy_health
+            down = deploy_health.gates_down()
+        except Exception:
+            return False
+    if not down:
+        return False
+    n, since = down
+    print(f"GATES DOWN: Risk review and Security gate ended startup_failure on their last {n}+ PR "
+          f"run(s), since {since}. Their required checks never report, so no PR can merge until "
+          f"the owner fixes it (an Actions setting: main's workflow files did not change). Do not "
+          f"re-land, rerun or push again to retry: \"Finish first\" is left out while this lasts. "
+          f"Build one item below, open its PR ready, record the run, and leave it to merge after "
+          f"the fix (docs/reports/2026-12-03-merge-gates-down.md).")
+    return True
+
+
 def print_edition_drift(bets: list[tuple[int, str, str]], growth: dict | None = None,
                         now: float = 0.0, stale_s: float = 0.0, tag: str | None = None) -> None:
     """Name the bets whose paid edition lacks changes its frozen free edition got.
@@ -2025,7 +2054,8 @@ def bets_overview(repo: str, bets_md: Path, stale_s: float, tag: str | None, pro
         if closed:
             print(closed)
         print_red_deploys(bets, repo, tag=tag)
-        print_stalled_bet_prs(PUBLIC_ROOT, now)
+        if not print_gates_down():
+            print_stalled_bet_prs(PUBLIC_ROOT, now)
     start = None
     launch_start = None
     landed: set[str] | None = None

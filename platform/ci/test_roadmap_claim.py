@@ -406,7 +406,8 @@ class ClaimRaceTest(unittest.TestCase):
         # Hermetic: --bets would read the live Actions API (deploy_health.py) for red deploys.
         deploys = mock.patch.object(rc, "print_red_deploys", lambda *a, **k: [])
         stalled = mock.patch.object(rc, "print_stalled_bet_prs", lambda *a, **k: 0)
-        with patch, env, deploys, stalled, contextlib.redirect_stdout(buf):
+        gates = mock.patch.object(rc, "print_gates_down", lambda *a, **k: False)
+        with patch, env, deploys, stalled, gates, contextlib.redirect_stdout(buf):
             code = rc.main([*([app] if app else []), "--repo", str(repo), *argv])
         return code, buf.getvalue()
 
@@ -1443,6 +1444,21 @@ class ClaimRaceTest(unittest.TestCase):
 
 
 class RedDeployTest(unittest.TestCase):
+    def test_gates_down_line_says_no_pr_can_merge(self):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            self.assertTrue(rc.print_gates_down(down=(12, "2026-12-02T22:35:00Z")))
+        out = buf.getvalue()
+        self.assertIn("GATES DOWN", out)
+        self.assertIn("last 12+ PR run(s), since 2026-12-02T22:35:00Z", out)
+        self.assertIn("Do not re-land", out)
+
+    def test_gates_up_prints_nothing(self):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            self.assertFalse(rc.print_gates_down(down=()))
+        self.assertEqual(buf.getvalue(), "")
+
     def test_a_bet_with_a_red_deploy_leads_the_listing(self):
         bets = [(1, "Pay apps", "payapps"), (2, "Quotes", "jobshop-quote")]
         buf = io.StringIO()
