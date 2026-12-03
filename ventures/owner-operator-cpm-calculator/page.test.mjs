@@ -224,3 +224,17 @@ test('index links one hop to the medical-courier-route-margin sibling', () => {
     'index must link ../medical-courier-route-margin/ so crawlers reach the medical courier route margin calculator in one hop',
   );
 });
+
+// Quality audit 2026-12-03 (round 131): breakEvenLoadedRate is weekly cost
+// over loaded miles and does not move with factoring, but the page said it
+// was "after any factoring percent you set". Pin both the model and the words.
+test('break-even loaded rate is before factoring, and the page says so', async () => {
+  const { calculateWeek } = await import('./calc.mjs');
+  const week = { loadedMiles: 1800, emptyMiles: 450, mpg: 6.2, dieselPrice: 4.2, truckPayment: 5550 };
+  const none = calculateWeek({ ...week, factoringRate: 0 }).breakEvenLoadedRate;
+  const ten = calculateWeek({ ...week, factoringRate: 10 }).breakEvenLoadedRate;
+  assert.equal(ten, none, 'if break-even starts including factoring, update the page wording');
+  assert.doesNotMatch(markup, /after any factoring percent/);
+  assert.doesNotMatch(markup, /break-even loaded rate after deadhead and factoring/);
+  assert.match(markup, /after deadhead, before factoring/);
+});

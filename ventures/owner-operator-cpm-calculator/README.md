@@ -51,7 +51,10 @@ truck and has to decide whether to take the load.
    which understates the note by about 8%.
 5. **All-in CPM.** Weekly cost ÷ total miles.
 6. **Break-even loaded rate.** Weekly cost ÷ loaded miles. That is the number
-   that belongs next to a broker's quote.
+   It is before factoring: compare it to an offer's effective rate (after
+   factoring), or divide it by (1 − factoring %) before comparing it to a
+   posted rate. At the starting figures, $2.00 before factoring is $2.06
+   posted at 3%.
 7. **Optional offer.** Posted loaded rate minus factoring, scored against the
    same cost base. The result also shows how many loaded miles that offer
    must pay to cover this week's cost; it uses the settled rate after
