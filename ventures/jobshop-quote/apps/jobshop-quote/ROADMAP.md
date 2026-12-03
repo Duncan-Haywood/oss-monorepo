@@ -16,6 +16,27 @@ checks the pair. No customers yet.
 
 ## Done (v0.1, this core)
 
+- Several ship-to addresses per customer (2026-12-03, every plan, claim `ship-to-addresses`; the
+  customer address entry's "Not done: ... several ship-to addresses per customer"). Why: a shop's
+  customer often takes parts at more than one door (a second plant, a receiving warehouse, the
+  plater the shop drop-ships to), and with one saved ship-to every other delivery was retyped on
+  the slip, where a typo ships to the wrong dock. The Ship to box on the quote's address card and
+  on the Customers page now takes up to 10 addresses, a blank line between them (one holding only
+  spaces counts); the first is the default. The packing slip card shows a **Deliver to** list
+  when more than one is saved, and the PDF link carries `addr=<n>` (from 1); a typed ship-to still
+  wins. A number past the saved list (the customer's addresses edited since the page loaded) is
+  a 409, never another dock. No migration: the `ship_to` column holds the addresses joined by an
+  empty line, so a row saved before reads as one address. Customers CSV joins them with "; ";
+  the list's search reads every one. `parseShipTos`, `formatShipTos`, `readShipTos`,
+  `deliveryLines(address, index)`, `shipToLabel` in `src/shared/customer-address.ts`; `addr` in
+  `parseShipmentQuery`. Tests: `src/shared/customer-address.test.ts` (splitting, round trip, an
+  old row, 11 refused, which address is too long), `src/shared/shipment.test.ts`,
+  `src/shared/customers.test.ts` (search finds a second ship-to), `test/worker/customer-address.test.ts`
+  (saved, default printed, `addr=2` printed under the company, typed wins, `addr=4` 409,
+  `addr=0` 400, 11 refused), `test/worker/customers.test.ts` (list, CSV). The site's certificate
+  of conformance module page says it. Not done: a ship-to picked on a quote's QuickBooks
+  invoice (`ShipAddr`); a name per address beyond its first line; a browser test of the picker.
+
 - E2 Shop System alternative page (2026-12-01, front door, claim `e2-shop-system-alternative`):
   https://marisstella.app/jobshop/e2-shop-system-alternative. Why: E2's owner, ECI, now lists E2 MFG
   "for existing customers" and calls JobBOSS² its go-forward ERP for job shops, and shoptech.com opens the
@@ -142,7 +163,8 @@ checks the pair. No customers yet.
   `test/worker/customer-address.test.ts` (saved and read back across quotes, PDF and slip use, typed
   ship-to wins, sent PDF frozen, bad input, viewer, other shop). Not done: the bill-to on the
   QuickBooks invoices (Online `BillAddr`, the CSV and the Desktop IIF `BADDR` columns); a customer
-  list page to edit addresses without opening a quote; several ship-to addresses per customer.
+  list page to edit addresses without opening a quote; several ship-to addresses per customer (done:
+  `ship-to-addresses`, above).
 - Payment terms on the QuickBooks Desktop invoice (2026-12-01, every plan, claim
   `qbd-iif-terms-address`; the Desktop IIF entry's "Not done: terms ... are not written"). Why: an
   imported invoice with no terms shows a blank Terms box on the bookkeeper's invoice and statements

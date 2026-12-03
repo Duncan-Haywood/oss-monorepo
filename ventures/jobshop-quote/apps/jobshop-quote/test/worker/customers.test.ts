@@ -91,10 +91,11 @@ describe("customers", () => {
       saveAddress(t, {
         company: "EXAMPLE ROBOTICS  LLC",
         billTo: "100 Main St\nSpringfield, OH 45501",
-        shipTo: "Dock 3",
+        shipTo: "Dock 3\n\nPlant 2\n400 River Rd",
       }),
     );
     expect(saved).toMatchObject({ company: "Example Robotics LLC", shipTo: ["Dock 3"] });
+    expect(saved.shipTos).toEqual([["Dock 3"], ["Plant 2", "400 River Rd"]]);
     const card = await json<CustomerAddressDto>(
       api(t.path(`/quotes/${q.id}/customer-address`), { as: t.userId }),
     );
@@ -102,6 +103,7 @@ describe("customers", () => {
     const [c] = (await list(t)).customers;
     expect(c?.billTo).toEqual(["100 Main St", "Springfield, OH 45501"]);
     expect(c?.shipTo).toEqual(["Dock 3"]);
+    expect(c?.shipTos).toEqual([["Dock 3"], ["Plant 2", "400 River Rd"]]);
 
     // Too long is refused, never cut; a company never quoted is a 404.
     expect(
@@ -135,7 +137,11 @@ describe("customers", () => {
     await newQuote(t, "=HYPERLINK(1) Inc");
     await newQuote(t, "Example Robotics LLC");
     await json(
-      saveAddress(t, { company: "Example Robotics LLC", billTo: "100 Main St\nSpringfield, OH" }),
+      saveAddress(t, {
+        company: "Example Robotics LLC",
+        billTo: "100 Main St\nSpringfield, OH",
+        shipTo: "Dock 3\n\nPlant 2\nDayton, OH",
+      }),
     );
     const res = await api(t.path("/customers/customers.csv"), { as: t.userId });
     expect(res.status).toBe(200);
@@ -149,5 +155,7 @@ describe("customers", () => {
     expect(lines).toHaveLength(3);
     expect(csv).toContain("'=HYPERLINK(1) Inc");
     expect(csv).toContain('"100 Main St, Springfield, OH"');
+    // Several ship-tos share the one column, "; " between them.
+    expect(csv).toContain('"Dock 3; Plant 2, Dayton, OH"');
   });
 });

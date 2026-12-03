@@ -9,17 +9,25 @@
 // - At most 5 lines of 70 characters each, the packing slip's limits; control and bidi characters
 //   become spaces and blank lines are dropped. Too many or too long is refused, never cut.
 // - Ship-to blank means "same as bill-to".
+// - Several ship-to addresses (a second plant, a plater's dock, a receiving warehouse) are typed in
+//   the one field with a blank line between them, at most MAX_SHIP_TOS; the first is the default the
+//   packing slip uses, and the slip can pick another. Stored in the same `ship_to` column, addresses
+//   joined by an empty line, so a row saved before holds one address and reads the same.
 import { cleanText, MAX_SHIP_TO_LINE_LENGTH, MAX_SHIP_TO_LINES } from "./shipment";
 
 export const MAX_ADDRESS_LINES = MAX_SHIP_TO_LINES;
 export const MAX_ADDRESS_LINE_LENGTH = MAX_SHIP_TO_LINE_LENGTH;
+/** Saved delivery addresses per customer. */
+export const MAX_SHIP_TOS = 10;
 
 export interface CustomerAddressDto {
   /** The quote's customer company the address is saved under. */
   company: string;
   billTo: string[];
-  /** Empty when deliveries go to the bill-to address. */
+  /** The default delivery address (the first of `shipTos`); empty when deliveries go to the bill-to. */
   shipTo: string[];
+  /** Every saved delivery address, the default first; empty when deliveries go to the bill-to. */
+  shipTos: string[][];
   /** ISO time of the last save; null when none is saved. */
   updatedAt: string | null;
 }
@@ -36,9 +44,48 @@ export function parseAddressLines(text: string, label: string): string[] {
   return lines;
 }
 
-/** Where the parts go: the ship-to when one is saved, else the bill-to. */
-export function deliveryLines(address: Pick<CustomerAddressDto, "billTo" | "shipTo">): string[] {
-  return address.shipTo.length > 0 ? address.shipTo : address.billTo;
+/**
+ * Ship-to text as addresses: a blank line starts the next one. Each address follows
+ * `parseAddressLines`; more than MAX_SHIP_TOS is refused, never cut.
+ */
+export function parseShipTos(text: string): string[][] {
+  const blocks = text.split(/\r?\n[ \t\u00a0]*\r?\n/).filter((b) => b.trim() !== "");
+  if (blocks.length > MAX_SHIP_TOS)
+    throw new AddressError(`At most ${MAX_SHIP_TOS} ship-to addresses per customer`);
+  return blocks
+    .map((b, i) => parseAddressLines(b, blocks.length > 1 ? `ship-to ${i + 1}` : "ship-to"))
+    .filter((lines) => lines.length > 0);
+}
+
+/** The stored form: lines joined by a newline, addresses by an empty line. */
+export function formatShipTos(addresses: readonly (readonly string[])[]): string {
+  return addresses.map((lines) => lines.join("\n")).join("\n\n");
+}
+
+/** The stored ship-to column back as addresses (a row saved before 2026-12-03 is one address). */
+export function readShipTos(stored: string): string[][] {
+  if (stored === "") return [];
+  return stored
+    .split("\n\n")
+    .map((block) => block.split("\n").filter(Boolean))
+    .filter((lines) => lines.length > 0);
+}
+
+/**
+ * Where the parts go: saved ship-to `index` (0, the default, when not given), else the bill-to.
+ * An index past the saved addresses is null, so a stale link never ships to the wrong dock.
+ */
+export function deliveryLines(
+  address: Pick<CustomerAddressDto, "billTo" | "shipTos">,
+  index = 0,
+): string[] | null {
+  if (index === 0) return address.shipTos[0] ?? address.billTo;
+  return address.shipTos[index] ?? null;
+}
+
+/** A short name for a saved ship-to in a picker: its first two lines. */
+export function shipToLabel(lines: readonly string[]): string {
+  return lines.slice(0, 2).join(", ");
 }
 
 /** The packing slip's ship-to block: the company, "Attn:" the contact, then the address lines. */

@@ -38,6 +38,7 @@ describe("parseShipmentQuery", () => {
       lots: { a: "H-1" },
       signer: "Pat Lee, QA",
       shipTo: ["Acme", "Dock 3"],
+      savedShipTo: 0,
       certificate: false,
     });
   });
@@ -50,6 +51,9 @@ describe("parseShipmentQuery", () => {
       { "lot.a": "x".repeat(61) },
       { to: "1\n2\n3\n4\n5\n6" },
       { coc: "no" },
+      { addr: "0" },
+      { addr: "1.5" },
+      { addr: "two" },
     ];
     for (const bad of bads) {
       expect(() => parseShipmentQuery(bad)).toThrow(ShipmentQueryError);
@@ -58,8 +62,11 @@ describe("parseShipmentQuery", () => {
       quantities: {},
       lots: {},
       shipTo: [],
+      savedShipTo: 0,
       certificate: true,
     });
+    expect(parseShipmentQuery({ addr: "3" }).savedShipTo).toBe(2);
+    expect(parseShipmentQuery({ addr: "" }).savedShipTo).toBe(0);
   });
 
   it("cleanText collapses whitespace", () => {

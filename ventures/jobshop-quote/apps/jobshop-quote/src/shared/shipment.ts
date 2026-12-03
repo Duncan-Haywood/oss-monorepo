@@ -34,6 +34,8 @@ export interface ShipmentQuery {
   signer?: string;
   /** Ship-to address lines; the customer's company name when empty. */
   shipTo: string[];
+  /** Which saved ship-to address (0 = the default) when none is typed; from `addr`, 1-based. */
+  savedShipTo: number;
   /** False prints the packing slip alone. */
   certificate: boolean;
 }
@@ -160,11 +162,17 @@ export function isCalendarDay(v: string): boolean {
 export class ShipmentQueryError extends Error {}
 
 /**
- * Read `ship`, `qty.<lineId>`, `lot.<lineId>`, `signer`, `to` (newline-separated) and `coc=0` from a
- * query string. A bad value is an error, never a default.
+ * Read `ship`, `qty.<lineId>`, `lot.<lineId>`, `signer`, `to` (newline-separated), `addr` (which saved
+ * ship-to, from 1) and `coc=0` from a query string. A bad value is an error, never a default.
  */
 export function parseShipmentQuery(query: Readonly<Record<string, string>>): ShipmentQuery {
-  const out: ShipmentQuery = { quantities: {}, lots: {}, shipTo: [], certificate: true };
+  const out: ShipmentQuery = {
+    quantities: {},
+    lots: {},
+    shipTo: [],
+    savedShipTo: 0,
+    certificate: true,
+  };
   for (const [k, raw] of Object.entries(query)) {
     if (k === "ship") {
       if (raw === "") continue;
@@ -201,6 +209,11 @@ export function parseShipmentQuery(query: Readonly<Record<string, string>>): Shi
           `Each ship-to line is at most ${MAX_SHIP_TO_LINE_LENGTH} characters`,
         );
       out.shipTo = lines;
+    } else if (k === "addr") {
+      if (raw === "") continue;
+      if (!/^[1-9]\d?$/.test(raw))
+        throw new ShipmentQueryError("addr is the saved ship-to's number, from 1");
+      out.savedShipTo = Number(raw) - 1;
     } else if (k === "coc") {
       if (raw !== "0" && raw !== "1") throw new ShipmentQueryError("coc is 0 or 1");
       out.certificate = raw === "1";
