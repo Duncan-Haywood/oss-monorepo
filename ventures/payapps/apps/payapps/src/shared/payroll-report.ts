@@ -22,6 +22,7 @@
 
 import { parseCostDate } from "./job-cost";
 import { parseDollarsToCents, withoutThousandsCommas } from "./money";
+import { applyBps } from "./payapp-math";
 
 export const PAYROLL_FIELDS = [
   "date",
@@ -458,7 +459,7 @@ export function payrollCosts(
 
   const costs: PayrollCost[] = [...groups.values()]
     .map(({ employeeSet, ...g }) => {
-      const burdenCents = Math.round((g.wagesCents * burdenBps) / 10_000);
+      const burdenCents = applyBps(g.wagesCents, burdenBps);
       const amountCents =
         g.wagesCents + g.employerTaxesCents + g.employerBenefitsCents + burdenCents;
       const employees = employeeSet.size;

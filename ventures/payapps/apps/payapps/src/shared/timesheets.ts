@@ -12,6 +12,7 @@
 // hours and labor cost for the jobs, and the hand-off to payroll.
 
 import { formatHours, payFor } from "./hours";
+import { applyBps } from "./payapp-math";
 
 export const OVERTIME_AFTER_HUNDREDTHS = 4000;
 /** Hours one worker can log on one day, across every row. */
@@ -260,7 +261,7 @@ export function laborCosts(week: WeekResult, burdenBps: number): LaborCost[] {
     by.set(key, c);
   }
   return [...by.values()].map(({ ids, ...c }) => {
-    const burdenCents = Math.round((c.wagesCents * burdenBps) / 10_000);
+    const burdenCents = applyBps(c.wagesCents, burdenBps);
     return {
       ...c,
       workers: ids.size,
