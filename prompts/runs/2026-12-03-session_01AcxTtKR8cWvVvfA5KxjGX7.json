@@ -47,11 +47,17 @@
       "why": "No new blog post: a process-tool fix with no customer-facing angle.",
       "did": "Explained the change in the PR body and the docstring instead.",
       "result": "n/a"
+    },
+    {
+      "file": ".github/prompts/verify-and-merge.md",
+      "why": "changed-ventures was red only on check_site_fresh.py (live site 25.6 h stale). That is caused by an invalid CLOUDFLARE_API_TOKEN (wrangler code 9109; every main deploy has failed since 2026-12-02 03:26 UTC), not by this diff, which touches only roadmap_claim.py and its test.",
+      "did": "Merged with land_pr.py --allow-red changed-ventures and sent the owner a push notification asking them to rotate the token.",
+      "result": "merged"
     }
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Critique mode (no agent-owned backlog item). Fixed live friction cluster #6 (roadmap_claim --bets Finish first listing a re-land whose original had merged). Clusters #4 and #5 were already fixed by PR #21087. Observation: 49 bet PRs sat stalled 2-48 h at run time, a big unlanded backlog.",
+  "notes": "Critique mode (no agent-owned backlog item). Fixed live friction cluster #6 (roadmap_claim --bets Finish first listing a re-land whose original had merged). Clusters #4 and #5 were already fixed by PR #21087. Observation: 49 bet PRs sat stalled 2-48 h at run time, a big unlanded backlog. Found: the main deploy has been broken since 2026-12-02 03:26 UTC by an invalid Cloudflare token (owner notified; open PRs #21271 and #21329 already diagnose it).",
   "corrections": [],
   "redteam": null,
   "usage": {
