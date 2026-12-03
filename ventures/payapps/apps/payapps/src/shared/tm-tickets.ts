@@ -8,6 +8,7 @@
 // rates and markups can still be set; changing a quantity means taking the signature off first.
 
 import { formatCents } from "./money";
+import { applyBps } from "./payapp-math";
 
 /** Labor: a trade, how many workers, the hours each, and the rate per man-hour (null: priced later). */
 export interface TmLaborLine {
@@ -110,7 +111,7 @@ export const materialCents = (l: TmMaterialLine) =>
 export const equipmentCents = (l: TmEquipmentLine) =>
   l.rateCents === null ? null : Math.round(l.hours * l.rateCents);
 
-export const markupCents = (subtotal: number, bps: number) => Math.round((subtotal * bps) / 10_000);
+export const markupCents = (subtotal: number, bps: number) => applyBps(subtotal, bps);
 
 export interface TmSection {
   /** Sum of the priced lines. */

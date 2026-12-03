@@ -26,7 +26,22 @@ export const BPS_DENOMINATOR = 10_000;
 
 /** amount × bps / 10 000, rounded half away from zero to whole cents. */
 export function applyBps(amountCents: number, bps: number): number {
-  const raw = (amountCents * bps) / BPS_DENOMINATOR;
+  const product = amountCents * bps;
+  if (
+    !Number.isSafeInteger(product) &&
+    Number.isSafeInteger(amountCents) &&
+    Number.isSafeInteger(bps)
+  ) {
+    // Past 2**53 the double product is inexact and can round the wrong way by a cent
+    // (5,360,371,744,489 at 85.91% came out one cent off; red team, 2026-12-03). The qbo-sync
+    // copy (applyRateBps) was fixed the same way on 2026-11-28.
+    const n = BigInt(Math.abs(amountCents)) * BigInt(Math.abs(bps));
+    let q = n / BigInt(BPS_DENOMINATOR);
+    if ((n % BigInt(BPS_DENOMINATOR)) * 2n >= BigInt(BPS_DENOMINATOR)) q += 1n;
+    const r = Number(q);
+    return r === 0 ? 0 : (amountCents < 0) !== (bps < 0) ? -r : r;
+  }
+  const raw = product / BPS_DENOMINATOR;
   const rounded = Math.round(Math.abs(raw));
   return raw < 0 ? -rounded : rounded;
 }
