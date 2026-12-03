@@ -1,4 +1,4 @@
-// An empty P&L or Schedule C worksheet says why (components/empty-range.tsx, shared/books-span.ts):
+// An empty P&L, Schedule C worksheet, Quarterly estimates or Sales page says why (components/empty-range.tsx, shared/books-span.ts):
 // a new shop is pointed at its first import, and a shop whose books are all in last year (tax season,
 // when both pages still open on the current year) gets a one-click switch to that year.
 import { expect, test } from "@playwright/test";
@@ -17,6 +17,14 @@ test("empty report pages point at the first import, then at last year's books", 
   await expect(hint).toContainText("Nothing imported yet");
   await expect(hint.getByRole("link", { name: "Import your first report" })).toBeVisible();
 
+  // The Sales page lists every sale, not a year: an empty one points at Imports instead of bare headers.
+  await nav(page, "Sales");
+  const noSales = page.getByTestId("no-sales");
+  await expect(noSales).toContainText("No sales in the books yet");
+  await noSales.getByRole("link", { name: "Import a report" }).click();
+  await expect(page.getByRole("heading", { name: "Imports", exact: true })).toBeVisible();
+  await nav(page, "Profit & loss");
+
   const added = await page.request.post(`/api/orgs/${orgId}/expenses`, {
     headers: { Origin: baseURL ?? "" },
     data: { date: `${last}-06-15`, category: "supplies", amountCents: 1299, vendor: "Uline" },
@@ -34,6 +42,12 @@ test("empty report pages point at the first import, then at last year's books", 
   await expect(page.getByRole("heading", { name: "By platform" })).toBeVisible();
 
   await nav(page, "Schedule C worksheet");
+  await expect(hint).toContainText(`No sales, charges, expenses or trips in ${year}.`);
+  await hint.getByRole("button", { name: `Show ${last}` }).click();
+  await expect(labelled(page, "Tax year")).toHaveValue(String(last));
+  await expect(hint).toHaveCount(0);
+
+  await nav(page, "Quarterly estimates");
   await expect(hint).toContainText(`No sales, charges, expenses or trips in ${year}.`);
   await hint.getByRole("button", { name: `Show ${last}` }).click();
   await expect(labelled(page, "Tax year")).toHaveValue(String(last));

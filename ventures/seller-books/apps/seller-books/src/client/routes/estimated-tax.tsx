@@ -4,10 +4,13 @@
 // (`/reports/estimated-tax/settings/:year`), so every device shows the same ones; an editor or viewer,
 // who may not be the taxpayer, keeps them in this browser only. Figures typed before saving existed move
 // from the browser to the shop the first time an owner or admin opens that year.
+
+import { type MemberRole, ROLE_RANK } from "@shared/enums";
 import type { CalendarFeedStatus } from "@shared/estimate-ics";
 import { FILING_LABELS, FILINGS } from "@shared/estimated-tax";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
+import { EmptyRangeHint, useBooksSpan } from "../components/empty-range";
 import { api, orgPath, usd } from "../lib/api";
 import {
   carryIn,
@@ -119,6 +122,8 @@ export function EstimatedTaxPage() {
   const role = me.data?.memberships.find((m) => m.orgId === orgId)?.role;
   // Wages and last year's tax are the taxpayer's own: the shop keeps them for its owner and admins.
   const savesToShop = role === "owner" || role === "admin";
+  const canEdit = role != null && (ROLE_RANK[role as MemberRole] ?? 0) >= ROLE_RANK.editor;
+  const span = useBooksSpan(orgId);
   const [year, setYear] = useState(new Date().getFullYear());
   const [inputs, setInputs] = useState<Inputs>(() => load(orgId, year));
   /** True once the seller has typed since the year's figures were loaded: only then is anything saved. */
@@ -269,6 +274,18 @@ export function EstimatedTaxPage() {
           />
         </label>
       </div>
+      <EmptyRangeHint
+        orgId={orgId}
+        from={`${year}-01-01`}
+        to={`${year}-12-31`}
+        rangeHasRows={span.data ? span.data.years.includes(year) : undefined}
+        canEdit={canEdit}
+        what="sales, charges, expenses or trips"
+        onShowYear={(y) => {
+          setDirty(false);
+          setYear(y);
+        }}
+      />
       <p className="rounded-md border border-accent-100 bg-accent-100/50 p-3 text-sm text-accent-700">
         {e?.disclaimer ?? "Estimate only: not tax advice and not a filing."} Federal only; your
         state may want its own payments.{" "}
