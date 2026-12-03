@@ -1,0 +1,142 @@
+{
+  "date": "2026-12-03",
+  "session": "https://claude.ai/code/session_01E5sJKnewFDNLwmtxeWZLi4",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-03T05:09:50Z",
+  "ended": "2026-12-03T05:17:54Z",
+  "wall_minutes": 8.29,
+  "tokens_in": 5313387,
+  "tokens_out": 22578,
+  "cost_usd": 2.2206,
+  "tool_calls": 65,
+  "task": "jobshop-quote (bet #2): later follow-ups template [quote-follow-up-second-template]",
+  "projects": [
+    "jobshop-quote"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21428",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": false,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 4,
+  "outcome": "partial",
+  "errors": [
+    "PR cannot merge: required gates risk-review, security-scan and adversarial-gate never start (pull_request_target runs end startup_failure since 2026-12-02T22:35Z; PR #21421 diagnoses it, owner ask allow-pull-request-target)."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets led with DEPLOY RED and 'Finish first' re-lands, but every PR is blocked by the gate outage; PR #21419 (GATES DOWN banner) would have saved ~10 minutes of diagnosing it again."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "`checks 21397` printed 'green: 20 check run(s)' while three required checks had never reported, so a PR looked mergeable when it was blocked (PR #21413 fixes this, unmerged)."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "'Every session lands its own work' cannot be met: no PR can merge while pull_request_target is blocked. Did not re-land or push repeatedly to restart gates (per the PR #21421 note); did not re-notify the owner, who was notified about the outage ~1 h earlier by another run.",
+      "did": "Opened PR #21428 ready, verified locally (2,541 venture tests, typecheck, biome), left it to land when gates return.",
+      "result": "PR open, unmerged."
+    },
+    {
+      "file": "goals.md (Write about the work)",
+      "why": "No new post: one ROADMAP/EMAIL.md entry plus a module-page line; a standalone post for a settings field would be the thin per-PR post the owner asked to stop.",
+      "did": "Updated the follow-up module page copy and llms-full.txt instead.",
+      "result": "marketing copy current"
+    }
+  ],
+  "writeups": [
+    "ventures/jobshop-quote/apps/jobshop-quote/ROADMAP.md (Later follow-ups template)",
+    "ventures/jobshop-quote/apps/jobshop-quote/docs/EMAIL.md"
+  ],
+  "goal": null,
+  "notes": "Security queue: 89 alerts all claimed, exit 3. Ideas inbox empty. Routed ventures/1. Repo-wide: nothing merged to main since 2026-12-02 03:26 UTC; Risk review and Security gate (pull_request_target) runs all startup_failure since 22:35 UTC; cmmc and seller-books deploys red since 03:2x UTC with fix PRs #21397/#21384/#21350 stuck behind the same gates.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "7bdbb3ac-4b1e-5eb6-b8a8-9268cd9351ff",
+    "transcripts": 1,
+    "first": "2026-12-03T05:09:50Z",
+    "last": "2026-12-03T05:18:08Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 62,
+        "input": 118,
+        "output": 22578,
+        "thinking": 2794,
+        "cache_read": 5222764,
+        "cache_write_5m": 0,
+        "cache_write_1h": 90505,
+        "api_equivalent_usd": 2.2206,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 62,
+      "input": 118,
+      "output": 22578,
+      "thinking": 2794,
+      "cache_read": 5222764,
+      "cache_write_5m": 0,
+      "cache_write_1h": 90505,
+      "api_equivalent_usd": 2.2206,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.983,
+    "tool_calls": 65,
+    "tools": {
+      "Bash": 65
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 8.29,
+      "active_minutes": 8.29,
+      "model_minutes": 3.48,
+      "tool_minutes": 4.81,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "senior full-stack dev: migration, API, two UI surfaces, tests, docs",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 180.1,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
