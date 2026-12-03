@@ -238,5 +238,52 @@ class Friction(unittest.TestCase):
         self.assertIn("No doc friction", ohp.render_friction([], 3))
 
 
+class Retry(unittest.TestCase):
+    """get() retries a dropped read (stalled_prs.py doc_friction, 2026-12-01 and 12-02)."""
+
+    def opener(self, *outcomes):
+        import io
+        calls = []
+
+        def open_(req, timeout):
+            calls.append(req.full_url)
+            out = outcomes[len(calls) - 1]
+            if isinstance(out, Exception):
+                raise out
+            return io.BytesIO(out)
+        return open_, calls
+
+    def http(self, code):
+        import urllib.error
+        return urllib.error.HTTPError("u", code, "x", {}, None)
+
+    def test_timeout_then_success(self):
+        naps = []
+        open_, calls = self.opener(TimeoutError("read timed out"), b'{"ok": 1}')
+        self.assertEqual(ohp.get("/x", opener=open_, nap=naps.append), {"ok": 1})
+        self.assertEqual((len(calls), naps), (2, [2]))
+
+    def test_server_error_retried_until_attempts_run_out(self):
+        naps = []
+        open_, calls = self.opener(self.http(502), self.http(503), self.http(500))
+        with self.assertRaises(Exception) as cm:
+            ohp.get("/x", opener=open_, nap=naps.append)
+        self.assertEqual((cm.exception.code, len(calls), naps), (500, 3, [2, 6]))
+
+    def test_rate_limit_is_not_retried(self):
+        naps = []
+        open_, calls = self.opener(self.http(403))
+        with self.assertRaises(Exception):
+            ohp.get("/x", opener=open_, nap=naps.append)
+        self.assertEqual((len(calls), naps), (1, []))
+
+    def test_transient(self):
+        import urllib.error
+        self.assertTrue(ohp.transient(urllib.error.URLError("reset")))
+        self.assertTrue(ohp.transient(ConnectionResetError()))
+        self.assertFalse(ohp.transient(self.http(404)))
+        self.assertFalse(ohp.transient(ValueError("bad json")))
+
+
 if __name__ == "__main__":
     unittest.main()
