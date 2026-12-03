@@ -75,3 +75,38 @@ test("titles and descriptions fit a search result (the catalogue check allows 16
     assert.ok(t.length <= 75, `${t} is ${t.length}`);
   }
 });
+
+// 2026-12-03: the user access list, visitor log and POA&M templates covered 3.1.1, 3.1.2, 3.5.1,
+// 3.5.2, 3.10.3-3.10.5 and 3.12.2, and the policy-templates registry said so, but those eight
+// requirement pages linked none of them; runs looking for uncovered requirements grepped by hand.
+test("each requirement page links every template the registry names for it", async () => {
+  const { templatesFor } = await import("../src/policy-templates.mjs");
+  for (const r of requirementEntries()) {
+    const body = byPath.get(r.path).body;
+    for (const t of templatesFor(r.nistId))
+      assert.ok(
+        body.includes(`href="${t.path}"`),
+        `${r.code} should link the ${t.name} template (${t.path})`,
+      );
+  }
+});
+
+test("the requirements with no template are pinned, so the list only shrinks", async () => {
+  const { templateCoverage } = await import("../scripts/template-coverage.mjs");
+  const { uncovered } = templateCoverage(pages);
+  // A new template that covers one of these: drop it here (scripts/template-coverage.mjs lists them).
+  assert.deepEqual(
+    uncovered.map((r) => r.code),
+    [
+      "AC.L2-3.1.3",
+      "AC.L2-3.1.8",
+      "AC.L2-3.1.10",
+      "AC.L2-3.1.11",
+      "AC.L2-3.1.21",
+      "PE.L2-3.10.6",
+      "SI.L2-3.14.3",
+      "SI.L2-3.14.6",
+      "SI.L2-3.14.7",
+    ],
+  );
+});

@@ -98,6 +98,7 @@ non-grants apps it has no `package.json` and no dependencies; the root biome con
 node src/build.mjs                       # build dist/ (env SITE_URL, BASE_PATH to override)
 node --test test/*.test.mjs              # build/SEO/claims tests + Worker tests (node:sqlite fake D1)
 pnpm exec biome check --write .          # lint/format (from the repo root: apps/cmmc-site)
+node scripts/template-coverage.mjs      # requirement pages with no free template linked (front-door gaps)
 ```
 
 Local run (wrangler from grants' install):
