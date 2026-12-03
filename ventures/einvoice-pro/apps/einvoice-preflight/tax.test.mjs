@@ -169,6 +169,30 @@ test("INV-070 stays silent on negated reverse-charge wording", async () => {
   }
 });
 
+// Red team 2026-12-03: the negation after the phrase had to follow it directly, so
+// a copula ("reverse charge is not applicable", "Reverse-Charge ist nicht anwendbar",
+// "l'autoliquidation ne s'applique pas") read as an affirmation and told the seller
+// of an exempt (E) line to recode it as AE.
+test("INV-070 stays silent when a copula sits between the phrase and its negation", async () => {
+  const { inspectReverseChargeCategory } = await import("./tax.mjs");
+  const row = (reason) => ({ lines: [{ tax_category: "E", tax_percent: 0, tax_reason: reason }] });
+  for (const reason of [
+    "Exempt under Art. 132; reverse charge is not applicable",
+    "Reverse charge is N/A",
+    "Reverse-Charge ist nicht anwendbar",
+    "Reverse-Charge findet keine Anwendung",
+    "Reverse-Charge entfällt",
+    "L'autoliquidation ne s'applique pas",
+    "Autoliquidation n'est pas applicable",
+    "Btw verlegd is niet van toepassing",
+    "Inversión del sujeto pasivo no aplica",
+  ]) assert.deepEqual(inspectReverseChargeCategory(row(reason)), [], reason);
+  // A negation that belongs to another noun in the next clause does not cancel the mention.
+  for (const reason of ["Reverse charge: VAT not applicable", "Reverse charge, VAT is not applicable", "Reverse charge applies; VAT n/a"]) {
+    assert.equal(inspectReverseChargeCategory(row(reason))[0]?.rule, "INV-070", reason);
+  }
+});
+
 test("INV-070 trusts an explicit non-AE VATEX code over loose reverse-charge wording", async () => {
   const { inspectReverseChargeCategory } = await import("./tax.mjs");
   const k = (reason, code) => ({

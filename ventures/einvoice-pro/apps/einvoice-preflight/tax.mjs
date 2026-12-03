@@ -141,7 +141,10 @@ const REVERSE_CHARGE_WORDS = /autoliquidation|auto-liquidation|reverse[\s-]*char
 // counts only when at least one match is not negated within its own clause.
 const RC_ALL = new RegExp(REVERSE_CHARGE_WORDS.source, "gi");
 const NEGATION_BEFORE = /(?<![\w-])(no|not|non|kein(?:e|en|er)?|nicht|pas|sans|sin|geen|niet|nie|brak|ingen|ikke|inte)(?![\w-])[^.;,:!?\n()]{0,25}$/i;
-const NEGATION_AFTER = /^\s*[:\-–]?\s*(not applicable|n\/a|does not apply|nicht anwendbar|non applicable|non applicabile)/i;
+// Red team 2026-12-03: a copula may sit between the phrase and its negation ("reverse charge
+// is not applicable", "Reverse-Charge ist nicht anwendbar"); only copulas, so "Reverse charge:
+// VAT not applicable" (the negation belongs to VAT) still counts as a mention.
+const NEGATION_AFTER = /^\s*[:\-–]?\s*(?:(?:is|are|ist|sind|est|es|is\s+hier|is\s+here)\s+)?(not applicable|n\/a\b|does not apply|doesn't apply|nicht anwendbar|findet keine anwendung|entf[äa]llt|non applicable|non applicabile|ne s'applique pas|n'est pas applicable|niet van toepassing|no aplica|no es aplicable)/i;
 function affirmsReverseCharge(text) {
   for (const m of text.matchAll(RC_ALL)) {
     const before = text.slice(0, m.index).split(/[.;,:!?\n()]/).pop();
