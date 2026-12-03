@@ -1,3 +1,8 @@
+---
+kind: note
+date: 2026-12-03
+topics: [ci]
+---
 # Every `pull_request_target` gate fails at startup (2026-12-03)
 
 Found by the perf run that opened PR #21497.
