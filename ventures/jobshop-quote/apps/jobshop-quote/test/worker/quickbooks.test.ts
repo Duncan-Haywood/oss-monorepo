@@ -823,3 +823,85 @@ describe("Won quote as a QuickBooks Desktop IIF file", () => {
     expect(res.status).toBe(400);
   });
 });
+
+describe('a partial shipment\'s invoice (docs/QUICKBOOKS.md, "Billing a partial shipment")', () => {
+  const file = (t: Tenant, quoteId: string, kind: "csv" | "iif", body: unknown) =>
+    api(t.path(`/quotes/${quoteId}/quickbooks.${kind}`), {
+      method: "POST",
+      as: t.userId,
+      json: body,
+    });
+
+  it("bills the pieces shipped at the ordered price, numbered by shipment, in both files", async () => {
+    const { t, one } = await setup();
+    const q = await quoteWith(t, [{ partNumber: "SPC-220", inputs: one([10, 100]) }]);
+    const spc = q.lines[0];
+    const b100 = spc?.breaks?.find((b) => b.quantity === 100);
+    if (!spc || !b100) throw new Error("line not priced");
+    await win(t, q.id);
+    const choices = [{ lineId: spc.id, quantity: 100, shipped: 60 }];
+
+    // A partial shipment needs its number, so two shipments never share an invoice.
+    const unnumbered = await file(t, q.id, "csv", { choices, dueDays: 30 });
+    expect(unnumbered.status).toBe(400);
+    expect(await unnumbered.text()).toContain("Number this shipment");
+    expect((await file(t, q.id, "csv", { choices, dueDays: 30, shipment: 0 })).status).toBe(400);
+    const over = await file(t, q.id, "csv", {
+      choices: [{ lineId: spc.id, quantity: 100, shipped: 120 }],
+      dueDays: 30,
+      shipment: 1,
+    });
+    expect(over.status).toBe(400);
+    expect(await over.text()).toContain("more than the 100 ordered");
+
+    const res = await file(t, q.id, "csv", { choices, dueDays: 30, shipment: 1 });
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Content-Disposition")).toContain(
+      `invoice-Q${q.quoteNumber}-S1-quickbooks.csv`,
+    );
+    const row =
+      (await res.text())
+        .replace(/^\uFEFF/, "")
+        .trim()
+        .split("\r\n")[1] ?? "";
+    const dollars = (c: number) => (c / 100).toFixed(2);
+    expect(row.startsWith(`Q${q.quoteNumber}-S1,`)).toBe(true);
+    expect(row).toContain("(60 of 100 ordered)");
+    expect(row).toContain(
+      `,60,${dollars(b100.unitPriceCents)},${dollars(b100.unitPriceCents * 60)},`,
+    );
+    expect(row).toContain("Shipment 1.");
+
+    // The rest ships: its own number, the same price each.
+    const rest = await file(t, q.id, "iif", {
+      choices: [{ lineId: spc.id, quantity: 100, shipped: 40 }],
+      dueDays: 30,
+      shipment: 2,
+    });
+    expect(rest.status).toBe(200);
+    expect(rest.headers.get("Content-Disposition")).toContain(`invoice-Q${q.quoteNumber}-S2-`);
+    const iif = new TextDecoder("windows-1252").decode(await rest.arrayBuffer());
+    expect(iif).toContain(`Q${q.quoteNumber}-S2`);
+    expect(iif).toContain("(40 of 100 ordered)");
+    expect(iif).toContain(dollars(b100.unitPriceCents * 40));
+  });
+
+  it("is refused by the connected send, which bills the whole order once", async () => {
+    const { t, one } = await setup();
+    await connect(t);
+    const q = await quoteWith(t, [{ partNumber: "BRK-1001", inputs: one([50]) }]);
+    const brk = q.lines[0];
+    if (!brk) throw new Error("line missing");
+    await win(t, q.id);
+    const partial = await send(t, q.id, [{ lineId: brk.id, quantity: 50, shipped: 20 }]);
+    expect(partial.status).toBe(409);
+    expect(await partial.text()).toContain("import file");
+    const info = await json<QuoteQuickBooksDto>(
+      api(t.path(`/quotes/${q.id}/quickbooks`), { as: t.userId }),
+    );
+    expect(info.invoice).toBeNull();
+    // Every piece shipping is the whole order: the send goes through.
+    const whole = await send(t, q.id, [{ lineId: brk.id, quantity: 50, shipped: 50 }]);
+    expect(whole.status).toBe(200);
+  });
+});

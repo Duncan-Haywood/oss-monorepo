@@ -16,6 +16,18 @@ checks the pair. No customers yet.
 
 ## Done (v0.1, this core)
 
+- Invoice a partial shipment (2026-12-03, every plan, claim `quickbooks-invoicing-partial-shipment`;
+  bets.md growth path "QuickBooks invoicing"). Why: a shop that ships 60 of 100 bills the 60 now at
+  the PO's price, but the card only billed a quoted break, so 60 was refused and the bookkeeper
+  typed the invoice. Now each line takes "Shipped on this invoice": pieces × the ordered break's
+  unit price, exact (refused, never rounded, when a tenth-of-a-cent price would give a fraction of
+  a cent; more than ordered refused), "(60 of 100 ordered)" on the line, the invoice numbered
+  `Q1001-S1`, `-S2` with "Shipment N." in its message, in the Online CSV and the Desktop IIF. The
+  connected send refuses a partial (409, one invoice per quote there). docs/QUICKBOOKS.md, "Billing
+  a partial shipment"; the site's QuickBooks module page lists it. Tests: `src/shared/qbo-invoice.test.ts`,
+  `test/worker/quickbooks.test.ts`. Not done: partial invoices through the connected send (needs
+  more than one `qbo_quote_invoices` row per quote); shipped totals kept against the order (from
+  saved packing slips) so the pieces and shipment number fill themselves; batch files of partials.
 - E2 Shop System alternative page (2026-12-01, front door, claim `e2-shop-system-alternative`):
   https://marisstella.app/jobshop/e2-shop-system-alternative. Why: E2's owner, ECI, now lists E2 MFG
   "for existing customers" and calls JobBOSS² its go-forward ERP for job shops, and shoptech.com opens the

@@ -201,6 +201,39 @@ Tests: `src/shared/qbo-invoice.test.ts` and `src/shared/qbd-iif.test.ts` ("sever
 `test/worker/quickbooks-batch.test.ts` (the list and its reasons, both files in the order chosen,
 the refusals, a sent quote flagged, another shop's quote).
 
+## Billing a partial shipment
+
+A shop that ships 60 of a 100-piece order bills the 60 now and the 40 later, both at the price on
+the customer's PO: the 100-piece break's. The smaller break (the 50-piece price, higher each) is
+not what the customer agreed to, and a quantity of 60 was never quoted, so before this the card
+refused the invoice and the bookkeeper typed it by hand.
+
+On the quote's QuickBooks card each line has "Shipped on this invoice" beside the quantity ordered
+(blank bills all of it). Fewer than ordered makes the invoice a partial shipment's:
+
+- Each partial line bills the pieces shipped at the ordered break's unit price, exactly (a price to
+  the tenth of a cent keeps its rate), and its description ends "(60 of 100 ordered)" so the
+  customer's accounts payable can match it to the PO line. Lines shipped in full are unchanged.
+- The invoice is numbered by shipment: `Q1001-S1`, then `Q1001-S2` (`Q1001-R2-S1` for a revision),
+  and "Shipment 1." is printed in the message after the PO and work order. The number is typed on
+  the card (1 by default) and required by the API for a partial invoice (`shipment` on
+  `POST /quotes/:id/quickbooks.csv` and `.iif`, 1 to 99), because two shipments under one number
+  would merge into one invoice on a QuickBooks Online import.
+- Refused, never rounded or guessed: more pieces than ordered (bill the order, or revise the quote
+  for an overrun), fewer than 1, and a count whose amount would be a fraction of a cent at a price
+  to the tenth of a cent; the error names the step that works (for $0.153 each, multiples of 10).
+- The connected send (`POST /quotes/:id/quickbooks`) refuses a partial invoice with a 409 and says
+  to use a file: it keeps one invoice per quote (`qbo_quote_invoices`), so a first shipment sent
+  there would block the rest. Every piece shipping is a whole-order invoice and sends as before.
+- The quote's file record (below) keeps the last download only, so after S1 and S2 it names S2.
+  The app does not total what has shipped against the order: each shipment's pieces and number are
+  typed. Batch files bill whole orders only.
+
+`planQuoteInvoice` (`shipped` per choice, `ordered` and `partial` on the plan), `wholeCentStep`,
+`qboDocNumber(..., shipment)` and `invoiceMemo` in `src/shared/qbo-invoice.ts`. Tests:
+`src/shared/qbo-invoice.test.ts` ("a partial shipment's invoice"), `test/worker/quickbooks.test.ts`
+(both files numbered S1 and S2, the refusals, the send's 409).
+
 ## Which quotes went into a file
 
 Without the connection, nothing told the bookkeeper which wins were already in last week's file,
