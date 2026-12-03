@@ -3,17 +3,20 @@ import {
   DIRECT,
   FEE_KIND_LABELS,
   type FeeKind,
+  type MemberRole,
   PLATFORM_LABELS,
   type Platform,
+  ROLE_RANK,
 } from "@shared/enums";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { MappedImport } from "../components/mapped-import";
 import { PayoutCheck } from "../components/payout-check";
 import { ApiError, api, dollarsToCents, orgPath, today, usd } from "../lib/api";
 import { count } from "../lib/count";
 import { useOrgId } from "./org";
-import { ErrorText } from "./public";
+import { ErrorText, useMe } from "./public";
 
 interface ReportDef {
   key: string;
@@ -552,6 +555,8 @@ export function SalesPage() {
   const orgId = useOrgId();
   const qc = useQueryClient();
   const [unlinked, setUnlinked] = useState(false);
+  const role = useMe().data?.memberships.find((m) => m.orgId === orgId)?.role;
+  const canEdit = role != null && (ROLE_RANK[role as MemberRole] ?? 0) >= ROLE_RANK.editor;
   const sales = useQuery({
     queryKey: ["sales", orgId, unlinked],
     queryFn: () =>
@@ -590,6 +595,35 @@ export function SalesPage() {
       </div>
       <DirectSaleForm orgId={orgId} stock={stock.data?.items ?? []} />
       <ErrorText error={link.error ?? remove.error} />
+      {sales.data && sales.data.items.length === 0 && (
+        <section className="card" data-testid="no-sales">
+          {unlinked ? (
+            <p className="text-sm">Every order in the books is linked to an inventory item.</p>
+          ) : (
+            <>
+              <h2 className="font-medium">No sales in the books yet</h2>
+              <p className="mt-1 text-sm text-stone-600">
+                {canEdit ? (
+                  <>
+                    Sales come in from your marketplace reports.{" "}
+                    <Link
+                      to="/o/$orgId/imports"
+                      params={{ orgId }}
+                      className="text-brand-700 underline"
+                    >
+                      Import a report
+                    </Link>{" "}
+                    (eBay, Etsy, Poshmark, Mercari, Depop, Whatnot and more). A sale with no report,
+                    like cash at a market, goes in with "Add a direct sale" above.
+                  </>
+                ) : (
+                  "Sales show here once an owner, admin or editor of this shop imports a marketplace report."
+                )}
+              </p>
+            </>
+          )}
+        </section>
+      )}
       <div className="card overflow-x-auto">
         <table className="table table-stack">
           <thead>

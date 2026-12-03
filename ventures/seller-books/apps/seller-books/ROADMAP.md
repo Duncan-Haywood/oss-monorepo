@@ -7,6 +7,20 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Empty Quarterly estimates and Sales pages say why (2026-12-03, empty-year-hint-sales-inventory): the "Not
+  done" of first-run-empty-states below. Quarterly estimates opens on the current year like the worksheet, so
+  from January a shop whose books are all in last year saw a page of $0 estimates; it now shows the same card
+  as the P&L and the worksheet ("No sales, charges, expenses or trips in 2027. Your books run from ... to ...",
+  a "Show 2026" button that also drops unsaved keystrokes for the year left, as the Tax year box does), and
+  "Nothing imported yet" with a link to Imports on a new shop. The Sales page lists every sale, not a year, so
+  it gets its own empty card instead of bare table headers: "No sales in the books yet", a link to Imports for
+  editors (a line saying who imports for viewers) and a pointer to "Add a direct sale"; with "Only orders
+  without an item" ticked, an empty list says every order is linked. Tests: `test/e2e/25-empty-range.spec.ts`
+  (Sales card and its link, the Quarterly estimates hint and its button), with 12, 13 and 15 re-run. Built
+  without a seller asking (every Next item waits on demand). Not done: Inventory's "Receipts for what you
+  paid" still opens on the current year and offers only three years; the books span does not count stock
+  purchases, so the hint there needs its own span.
+
 - Other expenses on line 27b (2026-12-02, line-27b-other-expenses): the worksheet, the year-end expense list,
   the expense form's help, the docs and every site page put Part V's total (postage, subscriptions, small
   equipment) on line 27a. That was the 2024 form's numbering. The 2025 and 2026 forms (irs.gov `f1040sc.pdf`
@@ -50,7 +64,7 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   `test/worker/getting-started.test.ts` (empty, after an import and a 2019 trip, another shop's span,
   non-member 404), `test/e2e/25-empty-range.spec.ts`. Built without a seller asking (every Next item waits
   on demand). Not done: the Sales, Inventory and Estimated tax pages still open on the current year with no
-  such hint.
+  such hint (Sales and Quarterly estimates since empty-year-hint-sales-inventory, above).
 
 - The QBI loss on the Schedule C worksheet, and kept from viewers (2026-12-01, qbi-loss-on-worksheet), closing
   the entry below's "Not done: the QBI loss is not shown on the Schedule C page or the worksheet PDF". The
