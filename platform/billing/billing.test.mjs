@@ -478,3 +478,37 @@ test("red-team 2026-11-28 (server.mjs): every h1 character is compared, the tran
   }
   assert.equal(store.claims.size + store.subs.size, 0);
 });
+
+test("red-team 2026-12-03 (server.mjs): the route table is exact, the default clock is live, skips answer ok, the renew body cap is 2000", async () => {
+  const store = memStore();
+  // worker.mjs passes no nowSec: a webhook signed now must mint, through the route.
+  const claim = newClaim();
+  const body = JSON.stringify({ event_type: "transaction.completed", data: oneOffTx(claim) });
+  const nowS = Math.floor(Date.now() / 1000);
+  const live = `ts=${nowS};h1=${createHmac("sha256", SECRET).update(`${nowS}:${body}`).digest("hex")}`;
+  const minted = await handleBilling(hook(body, live), ENV, { store, catalogue: CAT });
+  assert.equal(minted.status, 200, "a fresh signature passes on the default clock");
+  assert.equal(store.claims.size, 1);
+
+  const o = { store, catalogue: CAT, nowSec: NOW };
+  // A paid transaction we do not act on is acknowledged as ok, so Paddle stops retrying it.
+  const noPrice = JSON.stringify({ event_type: "transaction.completed", data: oneOffTx(newClaim(), { items: [{ price_id: "pri_01notours00000000" }] }) });
+  const skipped = await handleBilling(hook(noPrice), ENV, o);
+  assert.equal(skipped.status, 200);
+  assert.deepEqual(await skipped.json(), { ok: true, skipped: "no catalogue price in this transaction" });
+
+  // Each route answers one method on one path; anything else is a plain 404.
+  const notFound = { error: "not found" };
+  for (const [method, p] of [["GET", "/billing/paddle"], ["GET", "/billing/renew"], ["POST", "/billing/claim?c=" + claim], ["PUT", "/billing/claim?c=" + claim], ["GET", "/billing/other"]]) {
+    const r = await handleBilling(new Request("https://edge.test" + p, { method }), ENV, o);
+    assert.equal(r.status, 404, method + " " + p);
+    assert.deepEqual(await r.json(), notFound, method + " " + p);
+  }
+
+  // The renew route parses at most 2000 characters: a body one past the cap is refused as a body.
+  const renew = (raw) => handleBilling(new Request("https://edge.test/billing/renew", { method: "POST", body: raw }), ENV, o);
+  const padded = (n) => { const head = '{"key":"nonsense","pad":"'; return head + "x".repeat(n - head.length - 2) + '"}'; };
+  assert.equal(padded(2000).length, 2000);
+  assert.deepEqual(await (await renew(padded(2000))).json(), { error: "key" }, "2000 characters parse");
+  assert.deepEqual(await (await renew(padded(2001))).json(), { error: "body" }, "2001 characters do not");
+});
