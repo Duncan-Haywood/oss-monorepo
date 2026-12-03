@@ -1,0 +1,439 @@
+{
+  "date": "2026-12-03",
+  "session": "https://claude.ai/code/session_01EhTJVNuayxMj48ANmkAdSa",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-03T05:56:17Z",
+  "ended": "2026-12-03T05:57:30Z",
+  "wall_minutes": 4.76,
+  "tokens_in": 2556681,
+  "tokens_out": 12665,
+  "cost_usd": 1.2236,
+  "tool_calls": 35,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21433",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    {
+      "what": "First Miller-notice hypothesis (crossCheck comparing invalid dates) did not reproduce: renderNotice skips crossCheck when field validation fails. Reverted before commit.",
+      "cost_minutes": 3
+    },
+    {
+      "what": "Pushed a test without running payapps' biome formatter; the packages CI job failed on formatting. Ran pinned biome 2.6.8 locally and re-pushed.",
+      "cost_minutes": 5
+    },
+    {
+      "what": "PR #21433 green on all 28 check runs that start, but merge returns 405 'Required status check risk-review is expected': every pull_request_target workflow (priv-risk-review, priv-security-gate) has ended startup_failure on every PR since ~2026-12-02T22:34Z, with no jobs or annotations visible over REST. main has had no merge since 2026-12-02T03:26Z; 315 PRs open. The main ruleset also carries require_extra_approval_for_unattributed_changes: true. Repository Actions settings are not readable through the session proxy (403). Owner notified.",
+      "cost_minutes": 15
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "redteam.py campaign accepted ventures/payapps/packages/billing/src/provider.ts (a types/interface file) as a target and seeded 0 mutants; `targets` could skip files with no mutable lines."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "No guidance for a required pull_request_target check that ends startup_failure on every PR (a repo/org Actions setting, not the diff); ci_starvation.py only says 'read the run page annotation', which REST cannot show."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "why": "Step 4b asks for an automated guard; the defect was one early return in one cross-check (grep found no sibling with the same pattern), so a lint would catch nothing else.",
+      "did": "Added a targeted regression test instead of a class check.",
+      "result": "Test fails on main, passes with fix; mutant caught after fix."
+    },
+    {
+      "file": "prompt.md",
+      "why": "No post written: a one-line validation fix is too thin for a post, and the owner asked for consolidated posts rather than one per PR (2026-11-24).",
+      "did": "Summary in PR body only.",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/payapps/packages/lien-waivers/src/ca.ts",
+        "test": "node --test test/**/*.test.ts  (in ventures/payapps/packages/lien-waivers)",
+        "seed": 475741759,
+        "commit": "6aa46378f",
+        "sites": 20,
+        "baseline_seconds": 2.0,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/ca.ts",
+            "line": 41,
+            "col": 4,
+            "operator": "true-to-false",
+            "before": "true,",
+            "after": "false,",
+            "line_text": "    true,",
+            "caught": true,
+            "seconds": 2.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/ca.ts",
+            "line": 45,
+            "col": 34,
+            "operator": "false-to-true",
+            "before": "f(\"ownerName\", \"Owner\", \"text\", false),",
+            "after": "f(\"ownerName\", \"Owner\", \"text\", true),",
+            "line_text": "  f(\"ownerName\", \"Owner\", \"text\", false),",
+            "caught": true,
+            "seconds": 2.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/ca.ts",
+            "line": 53,
+            "col": 57,
+            "operator": "true-to-false",
+            "before": "const THROUGH = f(\"throughDate\", \"Through Date\", \"date\", true);",
+            "after": "const THROUGH = f(\"throughDate\", \"Through Date\", \"date\", false);",
+            "line_text": "const THROUGH = f(\"throughDate\", \"Through Date\", \"date\", true);",
+            "caught": true,
+            "seconds": 1.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/ca.ts",
+            "line": 56,
+            "col": 44,
+            "operator": "true-to-false",
+            "before": "f(\"checkMaker\", \"Maker of Check\", \"text\", true),",
+            "after": "f(\"checkMaker\", \"Maker of Check\", \"text\", false),",
+            "line_text": "  f(\"checkMaker\", \"Maker of Check\", \"text\", true),",
+            "caught": true,
+            "seconds": 2.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/ca.ts",
+            "line": 73,
+            "col": 4,
+            "operator": "false-to-true",
+            "before": "false,",
+            "after": "true,",
+            "line_text": "    false,",
+            "caught": true,
+            "seconds": 2.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/ca.ts",
+            "line": 91,
+            "col": 63,
+            "operator": "true-to-false",
+            "before": "f(\"amountPaidCents\", \"Progress payment received\", \"money\", true),",
+            "after": "f(\"amountPaidCents\", \"Progress payment received\", \"money\", false),",
+            "line_text": "    f(\"amountPaidCents\", \"Progress payment received\", \"money\", true),",
+            "caught": true,
+            "seconds": 1.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/ca.ts",
+            "line": 154,
+            "col": 19,
+            "operator": "true-to-false",
+            "before": "...identifying(true),",
+            "after": "...identifying(false),",
+            "line_text": "    ...identifying(true),",
+            "caught": true,
+            "seconds": 1.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/ca.ts",
+            "line": 172,
+            "col": 47,
+            "operator": "const-plus-one",
+            "before": "{ type: \"paragraph\", text: CONTRACT_RIGHTS(4) },",
+            "after": "{ type: \"paragraph\", text: CONTRACT_RIGHTS(5) },",
+            "line_text": "    { type: \"paragraph\", text: CONTRACT_RIGHTS(4) },",
+            "caught": true,
+            "seconds": 1.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/packages/lien-waivers/src/fl-lien.ts",
+        "test": "node --test test/**/*.test.ts  (in ventures/payapps/packages/lien-waivers)",
+        "seed": 481500551,
+        "commit": "6aa46378f",
+        "sites": 34,
+        "baseline_seconds": 2.0,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/fl-lien.ts",
+            "line": 81,
+            "col": 4,
+            "operator": "false-to-true",
+            "before": "false,",
+            "after": "true,",
+            "line_text": "    false,",
+            "caught": true,
+            "seconds": 2.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/fl-lien.ts",
+            "line": 103,
+            "col": 4,
+            "operator": "true-to-false",
+            "before": "true,",
+            "after": "false,",
+            "line_text": "    true,",
+            "caught": true,
+            "seconds": 2.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/fl-lien.ts",
+            "line": 159,
+            "col": 4,
+            "operator": "true-to-false",
+            "before": "true,",
+            "after": "false,",
+            "line_text": "    true,",
+            "caught": true,
+            "seconds": 2.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/fl-lien.ts",
+            "line": 180,
+            "col": 4,
+            "operator": "false-to-true",
+            "before": "false,",
+            "after": "true,",
+            "line_text": "    false,",
+            "caught": true,
+            "seconds": 2.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/fl-lien.ts",
+            "line": 195,
+            "col": 4,
+            "operator": "false-to-true",
+            "before": "false,",
+            "after": "true,",
+            "line_text": "    false,",
+            "caught": true,
+            "seconds": 2.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/fl-lien.ts",
+            "line": 250,
+            "col": 22,
+            "operator": "const-plus-one",
+            "before": "if (errors.length > 0) return errors;",
+            "after": "if (errors.length > 1) return errors;",
+            "line_text": "  if (errors.length > 0) return errors;",
+            "caught": false,
+            "seconds": 2.0,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "No test gave exactly one amount error alongside a valid other amount: with total $0.00 the mutant compared 48,250 > 0 and added a false unpaid-over-total error. New test in fl-lien.test.ts pins the exact error list. The same early return also hid the date-order check behind any amount error (real defect, fixed). [rerun: line changed; triage by hand] Rerun by hand: the fix rewrote the line to `errors.length === 0 && ...`; re-applied the same off-by-one as `errors.length <= 1`, and fl-lien.test.ts fails (7 pass, 1 fail), so it is caught now."
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/fl-lien.ts",
+            "line": 252,
+            "col": 33,
+            "operator": "gt-to-ge",
+            "before": "if (dollars(data.amountUnpaid) > dollars(data.totalValue)) {",
+            "after": "if (dollars(data.amountUnpaid) >= dollars(data.totalValue)) {",
+            "line_text": "  if (dollars(data.amountUnpaid) > dollars(data.totalValue)) {",
+            "caught": true,
+            "seconds": 2.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/fl-lien.ts",
+            "line": 260,
+            "col": 43,
+            "operator": "eq-flip",
+            "before": "const last = typeof data.lastFurnishedOn === \"string\" ? data.lastFurnishedOn : \"\";",
+            "after": "const last = typeof data.lastFurnishedOn !== \"string\" ? data.lastFurnishedOn : \"\";",
+            "line_text": "  const last = typeof data.lastFurnishedOn === \"string\" ? data.lastFurnishedOn : \"\";",
+            "caught": true,
+            "seconds": 2.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/packages/billing/src/provider.ts",
+        "test": "node --test src/**/*.test.ts  (in ventures/payapps/packages/billing)",
+        "seed": 419042966,
+        "commit": "6aa46378f",
+        "sites": 0,
+        "baseline_seconds": 1.5,
+        "baseline_skipped": 0,
+        "mutants": []
+      },
+      {
+        "target": "ventures/payapps/packages/lien-waivers/src/states.ts",
+        "test": "node --test test/**/*.test.ts  (in ventures/payapps/packages/lien-waivers)",
+        "seed": 162628724,
+        "commit": "6aa46378f",
+        "sites": 1,
+        "baseline_seconds": 2.0,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/states.ts",
+            "line": 59,
+            "col": 40,
+            "operator": "eq-flip",
+            "before": "const found = US_STATES.find((s) => s === code);",
+            "after": "const found = US_STATES.find((s) => s !== code);",
+            "line_text": "  const found = US_STATES.find((s) => s === code);",
+            "caught": true,
+            "seconds": 1.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/payapps/packages/lien-waivers/src/fl-lien.ts",
+        "issue": "Florida Claim of Lien cross-check returned early on any amount error, so a claim with a bad amount (e.g. total $0.00) and last-furnished before first-furnished reported only the amount; the date error surfaced only on the next attempt. Repro: renderNotice(flClaimOfLien(), {...valid, totalValue:'$0.00', lastFurnishedOn:'2026-02-01'}) gave one error, not two.",
+        "patched": true
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "bd63ea80-b219-5c2a-9d63-8719c21e3dc3",
+    "transcripts": 1,
+    "first": "2026-12-03T05:56:17Z",
+    "last": "2026-12-03T06:01:03Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 35,
+        "input": 67,
+        "output": 12665,
+        "thinking": 2734,
+        "cache_read": 2497805,
+        "cache_write_5m": 0,
+        "cache_write_1h": 58809,
+        "api_equivalent_usd": 1.2236,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 35,
+      "input": 67,
+      "output": 12665,
+      "thinking": 2734,
+      "cache_read": 2497805,
+      "cache_write_5m": 0,
+      "cache_write_1h": 58809,
+      "api_equivalent_usd": 1.2236,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.977,
+    "tool_calls": 35,
+    "tools": {
+      "Bash": 35
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 4.76,
+      "active_minutes": 4.76,
+      "model_minutes": 2.76,
+      "tool_minutes": 2.0,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 1.5,
+      "basis": "senior engineer: mutation triage, repro, test-first fix in a TS validation module",
+      "rate_usd_per_hour": 100.0,
+      "usd": 150.0
+    },
+    "leverage": 122.6,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
