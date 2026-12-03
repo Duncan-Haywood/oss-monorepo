@@ -28,7 +28,7 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     "first baseline insert anchored on a semgrep entry that occurs more than once; re-anchored on the accepted: key"
   ],
@@ -37,6 +37,10 @@
     {
       "file": "git show origin/security-alerts:alerts/1961.md",
       "issue": "says 'Fix the root cause' for a Trivy-Image finding, but trivy-image scans only the FROM ref, so a Dockerfile that already deletes the vulnerable package can only be cleared through baseline.yaml; the alert template could say so for trivy-image findings in npm-bundled deps."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "checks --wait reported only changed-ventures red and missed that the required risk-review/security-scan never reported (Risk review and Security gate pull_request_target runs end startup_failure since 2026-12-02 ~22:35 UTC); PR #21413 fixes this but cannot merge while the gates are down."
     }
   ],
   "deviations": [
@@ -50,12 +54,12 @@
       "file": ".github/prompts/land-your-work.md",
       "why": "changed-ventures was red only on check_site_fresh.py (live site 24.4 h stale), not on this baseline-only diff",
       "did": "merged with --allow-red changed-ventures",
-      "result": "merged"
+      "result": "merge refused (405): required risk-review never reported"
     }
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Claimed #1961 with #1962 batched (node-tar 7.5.22 in npm bundled in node:22-alpine, photo-nutrition-agent self-host). Dockerfile already removes npm and an existing test pins that; added two scoped baseline entries. #1959/#1960 (trial-converter, same CVEs) were claimed by another run. Found the cause of the stale site: the Cloudflare API token expired 2026-12-02 03:00 UTC (the session credential's verify says expired; deploy-cloudflare fails with auth error 10000 since 03:21). Owner notified by push; needs a new token in the CLOUDFLARE_API_TOKEN secret.",
+  "notes": "Claimed #1961 with #1962 batched (node-tar 7.5.22 in npm bundled in node:22-alpine, photo-nutrition-agent self-host). Dockerfile already removes npm and an existing test pins that; added two scoped baseline entries. #1959/#1960 (trial-converter, same CVEs) were claimed by another run. Found the cause of the stale site: the Cloudflare API token expired 2026-12-02 03:00 UTC (the session credential's verify says expired; deploy-cloudflare fails with auth error 10000 since 03:21). Owner notified by push; needs a new token in the CLOUDFLARE_API_TOKEN secret. PR left open and ready: every pull_request_target gate run ends startup_failure (owner-side, already reported by the session behind PR #21413).",
   "corrections": [],
   "redteam": null,
   "usage": {
