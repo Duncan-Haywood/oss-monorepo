@@ -8,6 +8,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
 import { useState } from "react";
 import { ErrorText } from "../components/error";
+import { Form1099Section } from "../components/form-1099";
 import { api, orgPath } from "../lib/api";
 
 const plural = (n: number, one: string, many = `${one}s`) =>
@@ -192,6 +193,7 @@ export function VendorsPage() {
         lines of draft and sent estimates; no amount or date changes. Won and lost estimates keep
         their lines as bid, and lower-tier waivers keep the name they were requested under.
       </p>
+      <Form1099Section orgId={orgId} />
     </div>
   );
 }
