@@ -189,14 +189,16 @@
       "what": "A comma-grouped amount in a route line ('A, 1,200, 0, 100, 0, 0') is split on the comma, shifting every later field (flat 1, fee 200%, refund 0%, cap 100) with no error; the page reports being out $526 on a $175 lumper. The fee percent has no upper bound, so nothing catches it.",
       "where": "ventures/lumper-fee-reimbursement-calculator/calc.mjs:16",
       "category": "input-handling",
-      "origin": "implementation"
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21459"
     },
     {
       "severity": "medium",
       "what": "The FAQ answer to 'Who pays the lumper fee?' says only that it depends on the rate confirmation; it omits 49 U.S.C. 14103 (a receiver that requires unloading help must provide it or compensate the owner-operator, and coercion is unlawful) and 49 CFR 376.12(e) for leased operators, the first rules a dispatcher would cite against a refused lumper.",
       "where": "ventures/lumper-fee-reimbursement-calculator/index.html:98",
       "category": "domain-rule",
-      "origin": "spec"
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21459"
     },
     {
       "severity": "medium",
@@ -234,6 +236,6 @@
       "origin": "implementation"
     }
   ],
-  "fix_prs": [],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21459"],
   "verdict": "A small, honest lumper calculator whose arithmetic recomputes exactly on every row of its worked example (advance code out $5.25, capped pay-and-bill $28.45, 60% short-pay $75.18, detention $100 on 2.5 paid hours), with a correct disclaimer, local-only usage counting that matches the page, and every claimed feature working in a browser. It misses the bar on verification: two of six seeded mutants survive because the advice and make-whole figures are unasserted. A dispatcher would also object to the domain: a comma-grouped route amount produces a silent nonsense result, the make-whole request includes a cost of money no broker pays, and the 'who pays' FAQ omits 49 U.S.C. 14103 and the lease rule. Finished, not expert-grade."
 }
