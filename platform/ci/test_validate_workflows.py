@@ -24,6 +24,7 @@ from validate_workflows import (
     duplicates_ventures_tests,
     reserved_github_refs,
     main,
+    token_verify_without_status,
     unguarded_shallow_fetches,
 )
 
@@ -845,6 +846,33 @@ class CurlPipedToInterpreterTest(unittest.TestCase):
                 rel = str(path.relative_to(REPO_ROOT))
                 offenders += [(rel, *hit) for hit in curl_piped_to_interpreter(data)]
         self.assertEqual(offenders, [])
+
+class TokenVerifyStatus(unittest.TestCase):
+    """Cloudflare's tokens/verify says success:true for an expired token (2026-12-02)."""
+
+    @staticmethod
+    def wf(run):
+        return {"jobs": {"deploy": {"steps": [{"name": "Cloudflare credentials", "run": run}]}}}
+
+    def test_success_only_check_is_flagged(self):
+        run = 'ok() { jq -e \'.success == true\'; }\ncurl "$api/user/tokens/verify" | ok\n'
+        self.assertEqual(token_verify_without_status(self.wf(run)), [("deploy", "Cloudflare credentials")])
+
+    def test_status_check_passes(self):
+        run = 'ok() { jq -e \'.success == true and .result.status == "active"\'; }\ncurl "$api/user/tokens/verify" | ok\n'
+        self.assertEqual(token_verify_without_status(self.wf(run)), [])
+
+    def test_steps_without_verify_are_ignored(self):
+        self.assertEqual(token_verify_without_status(self.wf("echo hi")), [])
+
+    def test_the_real_workflow_tree_checks_status(self):
+        found = []
+        for path in sorted((REPO_ROOT / ".github" / "workflows").glob("*.yml")):
+            data = yaml.safe_load(path.read_text())
+            if isinstance(data, dict):
+                found += [(path.name, *hit) for hit in token_verify_without_status(data)]
+        self.assertEqual(found, [])
+
 
 if __name__ == "__main__":
     unittest.main()

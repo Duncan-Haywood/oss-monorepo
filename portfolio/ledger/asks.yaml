@@ -297,6 +297,37 @@ decisions:
     once a deploy summary reports R2 on, and (2) once the secret is set or
     declined.
 
+- id: cloudflare-token-expired
+  asks: []
+  prs: []
+  gates: deployment
+  exposure: credential
+  opened: "2026-12-03"
+  action: >-
+    The repository secret `CLOUDFLARE_API_TOKEN` stopped working at
+    2026-12-02 03:00 UTC, and nothing has deployed since: the marisstella.app
+    site deploy (`priv-portfolio-pages.yml`, every scheduled run since, e.g. run
+    47030897989: "Invalid access token [code: 9109]") and the cmmc and
+    seller-books deploys (runs 46801937496, 46802403442, 46802553295). Make a
+    new Cloudflare API token with no end date or a long one (Workers Scripts
+    Edit, Workers R2 Storage Edit, D1 Edit, Account Settings Read, and on the
+    marisstella.app zone Zone Read, DNS Edit, Workers Routes Edit), save it as
+    the `CLOUDFLARE_API_TOKEN` repository secret, then re-run "Portfolio Pages"
+    on main. A short-lived token meant for the AWS cutover belongs in AWS
+    Secrets Manager (`docs/runbooks/aws-cutover.md`, step 2), not in this
+    secret. Agents re-run the product deploys after that.
+  unlocks:
+    - >-
+      Every deploy goes live again: the site, payapps, jobshop-quote, cmmc,
+      seller-books. Merges since 2026-12-02 03:00 reach users only once this
+      is done (merges are separately held by `allow-pull-request-target`, if
+      PR #21421 has landed).
+  blocked_by: []
+  note: >-
+    Added 2026-12-03 by the cf-token-expired run. Evidence and the check fix:
+    docs/reports/2026-12-03-cloudflare-token-expired.md. Remove once a
+    priv-portfolio-pages run on main deploys.
+
 - id: einvoice-provider-identification
   asks: []
   prs: [19918]
