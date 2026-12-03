@@ -140,6 +140,7 @@ export function validateRoof(r, plan) {
     if (!(w.projection >= 24 && w.projection <= 1200)) errors.push("Wing projection (main wall to the wing's gable wall) must be between 2 ft and 100 ft.");
     const at = w.at ?? r.length / 2;
     if (!(at - w.width / 2 >= 0 && at + w.width / 2 <= r.length)) errors.push("The wing must sit inside the main roof's length: `at` (its centre, from the first gable wall) +- half its width.");
+    if (w.side != null && w.side !== "left" && w.side !== "right") errors.push("Wing side must be \"left\" or \"right\".");
     if (w.valley && !Object.hasOwn(DEPTH, w.valley)) errors.push(`Unknown valley size ${w.valley}.`);
     else if (w.valley && !(Array.isArray(plan?.stock) && plan.stock.some((s) => s?.size === w.valley))) errors.push(`No ${w.valley} boards listed in the stock.`);
   }

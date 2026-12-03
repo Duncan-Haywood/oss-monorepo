@@ -45,3 +45,26 @@ test("fuzz: random roofs lay out consistently or are refused with a reason", () 
   assert.deepEqual(failures.slice(0, 5), []);
   assert.ok(laid > 50, `only ${laid} laid (${refused} refused)`);
 });
+
+// Hostile values in every field of a valid cross-wing roof (redteam 2026-12-03: a wing `side` of "up"
+// threw a TypeError instead of being refused). Each field of the roof, its wing and its roofing block
+// gets each hostile value in turn; layoutRoof must return ok:true or ok:false with a reason, never throw.
+test("fuzz: a hostile value in any roof, wing or roofing field is refused or laid out, never thrown", async () => {
+  const { sampleRoof } = await import("./roof.mjs");
+  const plan = { ...samplePlan(), walls: [] };
+  const base = () => ({ ...sampleRoof(), ceilingJoist: undefined, collarTies: false,
+    wing: { width: 192, projection: 144, at: 240, side: "right", valley: "2x8", pitch: 4 },
+    roofing: { waste: 1.1, bundlesPerSquare: 3, underlaymentRoll: 400 } });
+  const hostile = ["", "up", "Left", "12", "x", -1, 0, 1e9, NaN, Infinity, true, null, [], {}, [1]];
+  const failures = [];
+  const paths = [...Object.keys(base()).map((k) => [k]), ...Object.keys(base().wing).map((k) => ["wing", k]), ...Object.keys(base().roofing).map((k) => ["roofing", k])];
+  for (const path of paths) for (const v of hostile) {
+    const r = base();
+    if (path.length === 1) r[path[0]] = v; else r[path[0]][path[1]] = v;
+    let l;
+    try { l = layoutRoof(r, plan); } catch (e) { failures.push(`${path.join(".")}=${JSON.stringify(v)}: threw ${e.message}`); continue; }
+    if (!l.ok && !l.errors?.length) failures.push(`${path.join(".")}=${JSON.stringify(v)}: refused with no reason`);
+    if (l.ok) try { roofCuts(l); roofText(l); } catch (e) { failures.push(`${path.join(".")}=${JSON.stringify(v)}: report threw ${e.message}`); }
+  }
+  assert.deepEqual(failures.slice(0, 10), []);
+});
