@@ -2,7 +2,7 @@
 import type { LegalStatusDto } from "@shared/legal";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 import { ApiError, api } from "../lib/api";
 import { appPath, safeNextPath } from "../lib/base-path";
 import { usePostSignupSource } from "../lib/use-signup-source";
@@ -236,6 +236,13 @@ export function SignupPage() {
 export function OrgsPage() {
   const me = useMe();
   usePostSignupSource(me.data?.user.id);
+  // A signed-in user's next page is a shop's P&L (opening one, creating one or trying the sample
+  // all land there): fetch the shop pages' code while they read this list, not after the click
+  // (docs/history/seller-books-pnl-prefetch-perf-2026-12-03.md).
+  const signedIn = Boolean(me.data);
+  useEffect(() => {
+    if (signedIn) void import("./org");
+  }, [signedIn]);
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [name, setName] = useState("");
