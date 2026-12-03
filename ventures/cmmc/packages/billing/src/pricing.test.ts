@@ -172,6 +172,9 @@ describe("cost model primitives", () => {
   it("MoR fee is 5% + $0.50 per charge; annual billing spreads fee and reserve over 12 months", () => {
     assert.equal(merchantFeeMicros(500), 750_000);
     assert.equal(merchantFeeMicros(0), 0);
+    // A 1-cent charge still pays the $0.50 fixed fee; only zero or negative (no charge) is free.
+    assert.equal(merchantFeeMicros(1), 500_500);
+    assert.equal(merchantFeeMicros(-100), 0);
     const m = fullMonthlyCost(
       { variableMicros: 1_000_000, hostingMicros: 300_000 },
       { cents: 500, interval: "month" },
