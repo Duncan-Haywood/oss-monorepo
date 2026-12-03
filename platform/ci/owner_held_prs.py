@@ -72,6 +72,8 @@ import json
 import os
 import re
 import sys
+import time
+import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -83,13 +85,34 @@ API = os.environ.get("GITHUB_API_URL", "https://api.github.com")
 REPO = os.environ.get("GITHUB_REPOSITORY", "duncan-haywood/oss-monorepo")
 
 
-def get(path: str):
+# A read that times out or gets a 5xx is retried, twice, after 2 s then 6 s. stalled_prs.py makes
+# several reads per open PR (hundreds while merges were frozen, 2026-12-02), so a single dropped
+# read ended the whole listing with "could not read GitHub" (doc_friction, 2026-12-01 and 12-02).
+# A 4xx is not retried: a 403/429 is the hourly REST budget, which seconds do not restore.
+RETRY_WAITS = (2, 6)
+
+
+def transient(e: Exception) -> bool:
+    code = getattr(e, "code", None)
+    if code is not None:
+        return isinstance(code, int) and code >= 500
+    return isinstance(e, (TimeoutError, ConnectionError, urllib.error.URLError))
+
+
+def get(path: str, opener=None, nap=time.sleep):
     headers = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     if token:
         headers["Authorization"] = f"Bearer {token}"
-    with urllib.request.urlopen(urllib.request.Request(f"{API}{path}", headers=headers), timeout=30) as r:
-        return json.load(r)
+    opener = opener or urllib.request.urlopen
+    for wait in (*RETRY_WAITS, None):
+        try:
+            with opener(urllib.request.Request(f"{API}{path}", headers=headers), timeout=30) as r:
+                return json.load(r)
+        except Exception as e:
+            if wait is None or not transient(e):
+                raise
+            nap(wait)
 
 
 def unreadable_hint(e: Exception, runner=None) -> str:
