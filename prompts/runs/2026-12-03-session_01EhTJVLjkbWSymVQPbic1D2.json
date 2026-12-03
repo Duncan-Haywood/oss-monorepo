@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "Merge refused (HTTP 405, required status check risk-review expected): every pull_request_target run of 'Risk review' and 'Security gate' ends startup_failure repo-wide since about 2026-12-02T22:33Z (22 and 18 runs in the last 40, all branches); workflow files unchanged since 2026-12-01; rerun returns 403 'cannot be retried'; Actions settings paths are 403 through the session proxy. No PR has merged since #21249 at 2026-12-02T03:26Z. PR #21410 left open and green on all 27 checks that ran."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
