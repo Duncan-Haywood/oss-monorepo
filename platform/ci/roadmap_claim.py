@@ -1705,6 +1705,44 @@ def title_slug(title: str) -> str | None:
     return re.sub(r"^re-?land-|-re-?land$", "", m.group(1)) if m else None
 
 
+MERGE_SUBJECT = re.compile(r"\(#(\d+)\)\s*$")
+
+
+def main_merges(repo: Path, days: int = 7) -> list[dict]:
+    """PRs merged to origin/main in the last `days`, as {number, title} from squash subjects.
+
+    2026-12-02: "Finish first" listed #21169 after #21170 had landed the same re-land, and
+    #21090 after its original #21000 had merged; neither merge said "re-landed" in its title,
+    so `relanded_prs` never saw it, and each cost a run the lookup. Best effort: [] offline.
+    """
+    for ref in ("origin/main", "main"):
+        log = git(str(repo), "log", ref, f"--since={days} days ago", "--format=%s")
+        if log.returncode == 0:
+            break
+    else:
+        return []
+    out = []
+    for subj in log.stdout.splitlines():
+        m = MERGE_SUBJECT.search(subj)
+        if m:
+            out.append({"number": int(m.group(1)), "title": subj[:m.start()].rstrip()})
+    return out
+
+
+def landed_elsewhere(row: dict, merged: list[dict]) -> int | None:
+    """A merged PR (not `row`) that carries `row`'s [slug], names `row`, or is the PR `row` re-lands."""
+    slug = title_slug(row["title"])
+    ref = re.compile(rf"#{row['number']}\b")
+    named = ({int(n) for n in re.findall(r"#(\d+)\b", row["title"])}
+             if re.search(r"re-?land", row["title"], re.I) else set())
+    for o in merged:
+        if o["number"] == row["number"]:
+            continue
+        if o["number"] in named or ref.search(o["title"]) or (slug and slug == title_slug(o["title"])):
+            return o["number"]
+    return None
+
+
 RELAND_SLUG = re.compile(r"^reland-(\d+)(?:--\d+)?$")
 
 
@@ -1745,7 +1783,8 @@ def stalled_bet_prs(rows: list[dict] | None, now: float, relands: list[dict] = (
 
 
 def print_stalled_bet_prs(repo: Path, now: float, rows=None, show: int = 8, relands=(),
-                          claimed: set[int] | None = None) -> int:
+                          claimed: set[int] | None = None, merged: list[dict] | None = None,
+                          tag: str | None = None) -> int:
     """Lead with finished bet work that sits unmerged; returns how many were listed.
 
     On 2026-11-29 ten bet PRs (front-door pages and payapps features, #20101 to #20293) sat
@@ -1768,6 +1807,16 @@ def print_stalled_bet_prs(repo: Path, now: float, rows=None, show: int = 8, rela
     if taken:
         print(f"(Being re-landed by another run, not listed: "
               f"{', '.join('#%d' % r['number'] for r in taken)}.)")
+    if merged is None:
+        merged = main_merges(repo) if stalled and live else []
+    gone = [(r["number"], n) for r in stalled if (n := landed_elsewhere(r, merged))]
+    stalled = [r for r in stalled if r["number"] not in {g for g, _ in gone}]
+    if gone:
+        print(f"(Already on main through another PR, not listed; close as superseded after "
+              f"`supersede_check.py`: {', '.join('#%d via #%d' % g for g in gone)}.)")
+    # Every run saw the same order and went for the first PR: 2026-12-02, reland-21200 was
+    # claimed 0 min after another run's listing named it. Rotate the oldest few per session.
+    stalled = spread(stalled, run_tag() if tag is None and live else tag)
     if not stalled:
         if old:
             print(f"({old} bet PR(s) quiet {STALE_S // 3600}+ h: a triage case, not finished work; "
