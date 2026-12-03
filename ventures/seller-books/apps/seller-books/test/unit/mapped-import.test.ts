@@ -485,6 +485,77 @@ describe("the /offerup-taxes worked month", () => {
   });
 });
 
+// The worked month on the site's /bonanza-taxes page (seller-books-site/src/pages.mjs, BONANZA_EXAMPLE) is
+// this invented sheet: Bonanza publishes no sales export header text, so it is the kind of sheet a seller
+// keeps. Bonanza collects the tax itself in the marketplace facilitator states and the seller's own tax rules
+// apply in the rest (docs/IMPORTERS.md, "Bonanza"), so the sheet has both columns. The suggester leaves out
+// "Tax Collected by Bonanza" and takes "Your Sales Tax", the seller's own. seller-books-site/test/bonanza-taxes.test.mjs
+// re-reads the file.
+describe("the /bonanza-taxes worked month", () => {
+  const text = readFileSync(
+    new URL("../fixtures/bonanza-sales-sheet.csv", import.meta.url),
+    "utf8",
+  );
+  const s = suggestMapping(headerRow(text), "bonanza");
+  const r = parseMappedCsv(text, "bonanza", {
+    ...s.fields,
+    date: s.fields.date ?? "",
+    itemPrice: s.fields.itemPrice ?? "",
+    fees: s.fees,
+    priceIncludes: s.priceIncludes,
+  });
+
+  it("suggests the seller's own tax column, not the tax Bonanza collected", () => {
+    expect(s.fields).toEqual({
+      orderId: "Order Number",
+      date: "Sold On",
+      title: "Listing Title",
+      status: "Order Status",
+      itemPrice: "Sale Price",
+      shipping: "Shipping Charged",
+      salesTax: "Your Sales Tax",
+      net: "Payout",
+    });
+    expect(s.fees).toEqual([{ column: "Bonanza Fee", kind: "marketplace_fee" }]);
+  });
+
+  it("books three sales, the seller's tax only where their own rule charged it, and skips the cancelled order", () => {
+    expect(r.platform).toBe("bonanza");
+    expect(
+      r.sales.map((x) => [
+        x.externalId,
+        x.itemCents,
+        x.shippingChargedCents,
+        x.salesTaxCents,
+        x.netCents,
+      ]),
+    ).toEqual([
+      ["B-701", 4800, 950, 0, 5140],
+      ["B-702", 3600, 800, 243, 4223],
+      ["B-704", 9500, 1200, 0, 9525],
+    ]);
+    expect(r.sales.map((x) => x.fees.map((f) => [f.kind, f.amountCents]))).toEqual([
+      [["marketplace_fee", 610]],
+      [["marketplace_fee", 420]],
+      [["marketplace_fee", 1175]],
+    ]);
+    expect(r.skipped).toEqual([{ line: 4, reason: 'Order status "Cancelled": not a sale' }]);
+  });
+});
+
+describe("a tax column that says who collected it", () => {
+  const tax = (h: string) => suggestMapping(["Date", "Price", h]).fields.salesTax;
+  it("is the marketplace's when it names anyone but the seller", () => {
+    expect(tax("Tax Collected by Bonanza")).toBeUndefined();
+    expect(tax("Sales tax remitted by marketplace")).toBeUndefined();
+  });
+  it("is the seller's when it names the seller", () => {
+    expect(tax("Tax collected by seller")).toBe("Tax collected by seller");
+    expect(tax("Sales tax collected by you")).toBe("Sales tax collected by you");
+    expect(tax("Sales Tax")).toBe("Sales Tax");
+  });
+});
+
 // The worked month on the site's /vinted-taxes page (seller-books-site/src/pages.mjs, VINTED_EXAMPLE) is this
 // invented sheet of sold listings: Vinted documents no sales export (docs/IMPORTERS.md). Vinted says sellers pay
 // no selling fee and the buyer pays "the Vinted fee" at checkout (vinted.com/help/1653), so the sheet's

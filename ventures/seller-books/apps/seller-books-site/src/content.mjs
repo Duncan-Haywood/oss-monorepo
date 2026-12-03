@@ -34,7 +34,7 @@ import { launch } from "./launch.mjs";
 export const TAGLINE = "True profit and Schedule C books for resellers";
 
 const SUMMARY_BASE =
-  "Seller Books is bookkeeping for people who resell on eBay, Poshmark, Mercari, Whatnot, Depop, Etsy, Shopify, Amazon, TikTok Shop, Square, PayPal, Venmo, Cash App and Walmart, and Grailed, StockX, Vinted, Reverb, Discogs, OfferUp or any other marketplace whose sales file you can download as CSV. It brings your sales from every platform into one ledger, takes out the fees each platform actually charged, matches what you paid for each item, logs your sourcing miles, and builds a Schedule C worksheet you or your tax preparer can work from.";
+  "Seller Books is bookkeeping for people who resell on eBay, Poshmark, Mercari, Whatnot, Depop, Etsy, Shopify, Amazon, TikTok Shop, Square, PayPal, Venmo, Cash App and Walmart, and Grailed, StockX, Vinted, Reverb, Discogs, OfferUp, Bonanza or any other marketplace whose sales file you can download as CSV. It brings your sales from every platform into one ledger, takes out the fees each platform actually charged, matches what you paid for each item, logs your sourcing miles, and builds a Schedule C worksheet you or your tax preparer can work from.";
 
 /**
  * The Free plan, as apps/seller-books/src/shared/plans.ts sets it (test/site.test.mjs reads that file
@@ -400,6 +400,23 @@ export const PLATFORMS = [
     ],
     report: "a CSV sheet of your shipped OfferUp sales, with its columns matched once",
   },
+  // Bonanza publishes no sales export header text we could find, so it imports through the column-mapped CSV
+  // (apps/seller-books/docs/IMPORTERS.md, "Bonanza"). Its sales tax is the mixed case, like Discogs.
+  {
+    slug: "bonanza",
+    name: "Bonanza",
+    what: "fixed-price sales of home goods, collectibles, clothing, crafts and almost anything else from your own booth",
+    fees: [
+      "Bonanza's fee, from the fee column of your sheet that you mark as a fee",
+      "Advertising you opt into, when your sheet has it in its own column",
+      "The payout, when your sheet has that column, to check the books against what reached your bank",
+    ],
+    quirks: [
+      "Bonanza publishes no sales export layout that we could find, so keep a sheet of your sales and match its columns once; the choice is saved for your next file.",
+      "Bonanza collects and sends the sales tax itself for buyers in the states with marketplace facilitator laws, but tax rules you set for other states still charge buyers there, and that tax is yours. A column headed as tax collected by Bonanza is not suggested as yours; Seller Books counts the tax column you match as yours and says so on the sales tax report.",
+    ],
+    report: "a CSV sheet of your Bonanza sales, with its columns matched once",
+  },
 ];
 /**
  * What the product does (home page and llms.txt). Every item is in the app today
@@ -566,7 +583,7 @@ export const TIERS = [
     platforms: "Every platform",
     for: "Reselling is your main work and you crosslist",
     includes: [
-      "Every platform: eBay, Poshmark, Mercari, Whatnot, Depop, Etsy, Shopify, Amazon, TikTok Shop, Square, PayPal, Venmo, Cash App, Walmart, and Grailed, StockX, Vinted, Reverb, Discogs, OfferUp or any other marketplace by matching its columns",
+      "Every platform: eBay, Poshmark, Mercari, Whatnot, Depop, Etsy, Shopify, Amazon, TikTok Shop, Square, PayPal, Venmo, Cash App, Walmart, and Grailed, StockX, Vinted, Reverb, Discogs, OfferUp, Bonanza or any other marketplace by matching its columns",
       "About 600 orders a month (going over never locks anything)",
       "Monthly profit by platform",
       "Year-end inventory at cost",

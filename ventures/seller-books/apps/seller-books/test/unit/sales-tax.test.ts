@@ -160,6 +160,24 @@ describe("the P&L's sales tax split", () => {
     expect(csv[1]?.[7]).toBe(SELLER_TAX_CAVEATS.discogs);
     expect(SELLER_TAX_CAVEATS.discogs).toMatch(/marketplace facilitator/);
   });
+
+  it("counts Bonanza's matched tax as the seller's, with the facilitator caveat", () => {
+    expect(taxCollector("bonanza")).toBe("seller");
+    expect(SELLER_TAX_CHANNELS).toContain("bonanza");
+    const rows = sellerSalesTaxRows(
+      buildPnl("2026-01-01", "2026-12-31", {
+        sales: [
+          sale({ platform: "bonanza", date: "2026-10-09", itemCents: 3600, salesTaxCents: 243 }),
+        ],
+        charges: [],
+        expenses: [],
+      }).cells,
+    );
+    expect(rows.map((r) => [r.platform, r.taxCollectedCents])).toEqual([["bonanza", 243]]);
+    const csv = salesTaxCsvRows(rows, (p) => p);
+    expect(csv[1]?.[7]).toBe(SELLER_TAX_CAVEATS.bonanza);
+    expect(SELLER_TAX_CAVEATS.bonanza).toMatch(/marketplace facilitator/);
+  });
 });
 
 describe("which seller-collected months get a row", () => {
