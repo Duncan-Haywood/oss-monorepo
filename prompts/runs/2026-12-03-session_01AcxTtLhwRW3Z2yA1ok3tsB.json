@@ -28,13 +28,19 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "Could not merge PR #21514: required check risk-review never reports. Every 'Risk review' and 'Security gate' run (pull_request_target, priv-* workflows) has ended in startup_failure since 2026-12-02 22:33 UTC, on every PR branch (300+ runs). The workflow files are unchanged since 2026-12-02 02:17 and the proxy refuses the Actions settings API, so the cause is likely a repository or account setting only the owner can see. origin/main has not moved since 2026-12-02 03:26 UTC."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/ci_profile.py",
       "issue": "The 'spends half or more before its first real step' line names the workflow but not which files its steps read; the read set had to come from strace. A note pointing at strace -f (or sparse_checkout_verify.py) next to that line would save the next run a step."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "No guidance for a required pull_request_target gate stuck in startup_failure repo-wide. land_pr.py merge only returns 405 'Required status check \"risk-review\" is expected', without saying the run failed to start."
     }
   ],
   "deviations": [
