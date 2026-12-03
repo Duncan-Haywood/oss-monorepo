@@ -109,7 +109,17 @@ export const MATERIAL_RATES = Object.freeze({
   emtPerFoot: 1.8,
   pvcPerFoot: 1.4,
   nema1450Device: 45,
+  // A 240 V receptacle in a garage, outdoors or for EV charging needs GFCI
+  // protection (NEC 2020 210.8(A), NEC 2023 625.54). This is the typical
+  // extra cost of a 2-pole GFCI breaker over a standard one; check your
+  // supplier's price.
+  gfciBreakerPremium: 85,
 });
+
+// A NEMA 14-50 receptacle is rated 50 A. NEC 210.21(B)(3) (Table 210.21(B)(3))
+// allows a 50 A receptacle only on a 40 A or 50 A circuit, so a charger whose
+// circuit needs a larger breaker must be hardwired.
+export const NEMA_14_50_MAX_BREAKER_AMPS = 50;
 
 export const BREAKER_COST = Object.freeze({
   40: 45,
@@ -243,6 +253,11 @@ export function calculateBid(input = {}) {
   const otherHours = number(input.otherHours ?? 0, 'Other hours');
 
   const breakerAmps = requiredBreakerAmps(chargerAmps);
+  if (installType === 'nema_14_50' && breakerAmps > NEMA_14_50_MAX_BREAKER_AMPS) {
+    throw new Error(
+      `A ${chargerAmps} A charger needs a ${breakerAmps} A circuit, and a NEMA 14-50 receptacle is only allowed on a 40 or 50 A circuit (NEC 210.21(B)(3)). Hardwire it, or set the charger to 40 A or less.`,
+    );
+  }
   const wire = recommendWire({ breakerAmps, chargerAmps, runFeet });
   const loadedWage = hourlyWage * (1 + burdenRate / 100);
 
@@ -276,6 +291,7 @@ export function calculateBid(input = {}) {
     disconnect: outdoor ? MATERIAL_RATES.outdoorDisconnect : 0,
     pedestal: location === 'pedestal' ? MATERIAL_RATES.pedestal : 0,
     receptacle: installType === 'nema_14_50' ? MATERIAL_RATES.nema1450Device : 0,
+    gfci: installType === 'nema_14_50' ? MATERIAL_RATES.gfciBreakerPremium : 0,
     trenchRestoration: trenchFeet * MATERIAL_RATES.trenchRestorationPerFoot,
     chargerHardware,
     permit: permitFee,
