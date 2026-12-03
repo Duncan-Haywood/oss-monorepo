@@ -1,0 +1,164 @@
+{
+  "date": "2026-12-03",
+  "subject": "ventures/plumber-flat-rate-price-calculator",
+  "stratum": "venture",
+  "seed": "2026-12-03-m-06af",
+  "drawn_by": "sample",
+  "auditor": "agent session (Claude), quality round 140, see run record",
+  "status": "audited",
+  "professional": "a plumbing-contractor business coach who builds flat-rate price books for one- to five-truck shops",
+  "scores": {
+    "correctness": 3,
+    "completeness": 3,
+    "verification": 3,
+    "craft": 3,
+    "claims": 3,
+    "fitness": 3,
+    "domain": 3
+  },
+  "evidence": {
+    "correctness": "Hand recompute of the defaults: loaded wage 35 x 1.25 = 43.75; 43.75 x 2080 / 1300 = 70.00 + 39,000 / 1300 = 30.00 -> 100.00/billable hour; 2.75 h x 100 / 0.70 = 392.857; parts markup 25x100% + 75x60% + 20x40% = 78 -> 198; 590.857 rounded up to $5 = 595; profit 595 - 395 = 200 (33.61%); min callout 1.25 x 100 / 0.7 = 178.57 -> 180; break-even (595-120)/100 = 4.75 h; crossover (595-198)/135 = 2.941 h. node priceJob() printed exactly these. $900 parts, 3.5+1 h: markup 330, price 1,875 (page) and 1,730 for 3+0.5 h at $10 rounding, both matched by hand.",
+    "completeness": "Checked: true cost per hour with line breakdown, flat price, tiered marginal markup, minimum callout, overrun table, T&M comparison, price book, CSV export (formula-injection guard verified: '=HYPERLINK(1)' exported as \"'=HYPERLINK(1)\"), share link round-trip (encodeShare/decodeShare), two content pages. All work.",
+    "verification": "node --test: 25 pass, 0 fail (engine and page tests). Seeded mutants (quality_mutate.py): margin-as-markup at engine.mjs:140 caught; dropping travel from the minimum callout (147) caught; crossover using parts cost instead of parts charge (188) caught; flatBeatsTm > -> >= (183) survived, a tie-only boundary.",
+    "craft": "Read engine.mjs (266 lines) and the page script. Clear named functions, one validation helper that throws with the field name, tiers validated for order, CSV injection guard, rounding with an epsilon. Minor: inputs with a $ sign or thousands comma are rejected with an error rather than read (not silent).",
+    "claims": "Every number on index.html FAQ, how-to-build-a-plumbing-flat-rate-price-book.html and vs-time-and-materials.html recomputed by hand (595, 200, 33.6%, 62.50 at +50%, -75 at 2x, 62.50/h if all paid hours billable, 130/h at 1,000 billable, 1,875 and 28.0% on the $900 job, 569.25 / 420.75 / 135.75 / 310 / 754.88 / 222.38 T&M rows): all match. Disclaimer present on all three pages and README; defaults labelled invented. usage.mjs local-only.",
+    "fitness": "Walked the job of a one-truck owner: enter wage, burden, billable hours and annual costs, price a job, check the minimum callout, then build a price book of several jobs and export CSV for the field tablet. Finishable in one sitting. Not modelled (disclosed): sales tax on parts, permits, warranty callback allowance as its own line.",
+    "domain": "Matches the standard flat-rate method taught to trade contractors: fully burdened labour plus overhead spread over billable (not paid) hours, margin taken on price (divide by 1 - m, not multiply by 1 + m), sliding-scale parts markup, a trip/minimum charge from travel plus a minimum visit. The marginal (bracket) markup is a defensible variant of the usual per-band multiplier and is disclosed as 'like tax brackets'."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "true cost per billable hour, defaults",
+      "method": "hand arithmetic",
+      "command": "node -e priceJob()",
+      "expected": "100.00",
+      "observed": "100",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "flat price on defaults",
+      "method": "hand: 2.75x100/0.7 + 120 + 78, up to $5",
+      "command": "node -e priceJob()",
+      "expected": "595, profit 200, 33.61%",
+      "observed": "595, 200, 33.61",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "tiered markup on $900 parts",
+      "method": "hand: 25 + 45 + 160 + 100",
+      "command": "node -e priceJob({partsCost:900,onsiteHours:3,travelHours:0.5,roundTo:10})",
+      "expected": "330; price 1,730",
+      "observed": "330; 1730",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "minimum callout and break-even",
+      "method": "hand: 1.25x100/0.7 up to $5; (595-120)/100",
+      "command": "node -e priceJob()",
+      "expected": "180; 4.75 h",
+      "observed": "180; 4.75",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "T&M crossover",
+      "method": "hand: (595-198)/135",
+      "command": "node -e priceJob()",
+      "expected": "2.941 h",
+      "observed": "2.941",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "content-page worked examples (both pages, 14 figures)",
+      "method": "hand arithmetic",
+      "command": "sed strip-tags | grep '\\$'",
+      "expected": "as computed",
+      "observed": "all match",
+      "result": "pass"
+    },
+    {
+      "dimension": "completeness",
+      "what": "CSV formula-injection guard",
+      "method": "OWASP CSV injection guidance",
+      "command": "node toCsv(priceBook([{name:'=HYPERLINK(1)',...}]))",
+      "expected": "cell prefixed with '",
+      "observed": "'=HYPERLINK(1)",
+      "result": "pass"
+    },
+    {
+      "dimension": "completeness",
+      "what": "share link round trip",
+      "method": "encode then decode",
+      "command": "node decodeShare(encodeShare({wage:40,targetMarginPct:35}, two tiers))",
+      "expected": "same inputs and tiers",
+      "observed": "same",
+      "result": "pass"
+    },
+    {
+      "dimension": "verification",
+      "what": "test suite",
+      "method": "run",
+      "command": "node --test",
+      "expected": "green",
+      "observed": "25 pass, 0 fail",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "disclaimer and invented-defaults label",
+      "method": "read",
+      "command": "grep 'Not business' *.html",
+      "expected": "present on every page",
+      "observed": "index.html:46,165; both content pages",
+      "result": "pass"
+    }
+  ],
+  "mutations": [
+    {
+      "where": "engine.mjs:140",
+      "change": "timeCost / (1 - m) -> timeCost * (1 + m)",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "engine.mjs:147",
+      "change": "const minHours = travelHours + minOnsiteHours; -> const minHours = minOnsiteHours;",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "engine.mjs:183",
+      "change": "flatProfit > tmProfit -> flatProfit >= tmProfit",
+      "caught": false,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "engine.mjs:188",
+      "change": "(r.price - r.partsCharge) -> (r.price - r.partsCost)",
+      "caught": true,
+      "test_cmd": "node --test"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "low",
+      "what": "Inputs typed with a $ sign or a thousands comma ('$35', '15,000') are rejected with 'must be a number' instead of being read; a user has to retype them.",
+      "where": "ventures/plumber-flat-rate-price-calculator/engine.mjs:46",
+      "category": "input-handling",
+      "origin": "implementation"
+    },
+    {
+      "severity": "low",
+      "what": "The flat-vs-T&M tie boundary is untested: flatBeatsTm > -> >= survives.",
+      "where": "ventures/plumber-flat-rate-price-calculator/engine.mjs:183",
+      "category": "untested-core",
+      "origin": "tests"
+    }
+  ],
+  "fix_prs": [],
+  "verdict": "Meets the bar. Every figure the engine and its three pages print, about twenty in all, matches a hand calculation to the cent, the method is the standard burdened-cost-over-billable-hours flat-rate build with margin on price, and three of four seeded mutants are caught. A plumber can build and export a price book in one sitting. Open items are minor: currency-formatted inputs are refused rather than read, and one tie-boundary mutant survives."
+}
