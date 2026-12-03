@@ -28,7 +28,7 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     "First venture-test pass failed biome formatting/organizeImports and check_cli_entry (file:// entry guard) on the new script; both fixed before push."
   ],
@@ -37,6 +37,10 @@
     {
       "file": "platform/ci/friction_rank.py",
       "issue": "Top 6 live clusters (roadmap_claim Finish first) were already claimed by two process runs 45 min earlier (finish-first-on-main, finish-first-merged-original); I only learned it when my own --slug claim printed ALSO LIVE. friction_rank could mark clusters a live process claim names, as it does open PRs."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "checks --ready --wait reported 'green: 28 check runs, 0 red, 0 pending' while the required risk-review/security-scan/adversarial-gate never started (pull_request_target startup_failure since 2026-12-02 22:35 UTC); merge then returned a bare 405. PR #21413 addresses this; PR #21421 names the cause (owner must allow pull_request_target)."
     }
   ],
   "deviations": [
@@ -49,7 +53,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "No backlog id: no agent-owned backlog item was workable. Used friction cluster 'Start here front-door saturation' (\u224870 records 2026-12-01..02 name it). No blog post: an internal-linking fix plus a dev script, not something worth a customer post; the cmmc-site README documents the command.",
+  "notes": "No backlog id: no agent-owned backlog item was workable. Used friction cluster 'Start here front-door saturation' (\u224870 records 2026-12-01..02 name it). No blog post: an internal-linking fix plus a dev script, not something worth a customer post; the cmmc-site README documents the command. PR #21426 is green on all 28 pull_request checks but cannot merge: every pull_request_target gate has ended startup_failure since 2026-12-02 22:35 UTC (no merge to main since 2026-12-02 03:26 UTC). Cause and owner ask are in PR #21421; owner already notified by that run, so this run sent no duplicate. Left open for landing once the event is allowed.",
   "corrections": [],
   "redteam": null,
   "usage": {
