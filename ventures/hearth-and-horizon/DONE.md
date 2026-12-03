@@ -593,6 +593,13 @@ calculation. `node bible_done.mjs` moves new Done entries here.
   morning shift (88 hours, 84%) gives 41 hours, the same 2.3 days the wrong
   memo promised, for about £15,000 a year against £41,500. Observed after:
   43 hours. Job-shop setting serves the quoting bet's readers.
+- *(Done: Closed Three Times, Carnwithen, Cornwall, 2066.)* **Closed Three Times**  Campbell's law in a Cornish
+  house-builder's aftercare: a bonus for closing defects within five working
+  days takes the fast-close share from 41% to 93%, and the 30-day reopen rate
+  from 4.1% to 20.8%. The office agent that proposed the target counts how
+  much of the gain is real (fixed first time within five days, 39% to 74%),
+  and the lead technician's reasonable no: making a leak safe tonight is right,
+  it just is not the same as fixing it.
 
 ## Little Lamps
 
