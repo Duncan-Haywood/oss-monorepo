@@ -28,9 +28,12 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "First pay-app-guides test run failed 3 checks: Number( without a regex guard, no stacked table on the page, a FAQ edit on florida-notice-to-owner.html that made its JSON-LD diverge; all fixed before commit."
+    "First pay-app-guides test run failed 3 checks: Number( without a regex guard, no stacked table on the page, a FAQ edit on florida-notice-to-owner.html that made its JSON-LD diverge; all fixed before commit.",
+    "CodeQL flagged a regex tag strip in flclaim.test.mjs (js/incomplete-multi-character-sanitization); removed, CodeQL clean.",
+    "PR #21509 could not merge: required check risk-review (and the Security gate) end in startup_failure with no jobs on every PR since at least 2026-12-03 12:00 UTC (last risk-review success 2026-12-02 22:33); main has had no merge since 2026-12-02 03:26 UTC. Repo Actions settings are not readable through the proxy, so the cause is unknown. Owner notified.",
+    "changed-ventures red only from check_site_fresh: marisstella.app 43 h stale, priv-portfolio-pages deploy-cloudflare fails with Cloudflare Authentication error [code: 10000] since 2026-12-02 02:13 UTC. Owner notified."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -41,6 +44,10 @@
     {
       "file": ".github/prompts/cloud-session.md",
       "issue": "ilga.gov, law.justia.com, law.cornell.edu and census.gov were all refused by the proxy this run, so a new state's lien statute could not be sourced; only statutes already snapshotted under sources/ are buildable."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "No guidance for a required pull_request_target check (risk-review) that ends in startup_failure on every PR; land_pr.py merge only reports 'Required status check \"risk-review\" is expected' (HTTP 405)."
     }
   ],
   "deviations": [
@@ -55,7 +62,7 @@
     "ventures/pay-app-guides/florida-claim-of-lien.html (customer page)"
   ],
   "goal": null,
-  "notes": "Explore idea: Florida claim of lien front-door page for bet #1 (payapps), built on the \u00a7 713.08 snapshot the app already had because new statutes could not be fetched. Security queue empty (89 claimed); ideas inbox empty.",
+  "notes": "Explore idea: Florida claim of lien front-door page for bet #1 (payapps), built on the § 713.08 snapshot the app already had because new statutes could not be fetched. Security queue empty (89 claimed); ideas inbox empty.",
   "corrections": [],
   "redteam": null,
   "usage": {
