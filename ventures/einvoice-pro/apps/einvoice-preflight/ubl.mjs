@@ -342,6 +342,12 @@ function optionalMonetaryTotals(total) {
   if (payable) extras.due = asNumber(payable);
   const rounding = textOf(total, "PayableRoundingAmount", false);
   if (rounding) extras.rounding = asNumber(rounding);
+  // BT-106, BT-107 and BT-108, compared with the lines and header rows by INV-080
+  // (BR-CO-10/11/12). The header totals are LegalMonetaryTotal's own children only.
+  for (const [name, key] of [["LineExtensionAmount", "line_total"], ["AllowanceTotalAmount", "allowance_total"], ["ChargeTotalAmount", "charge_total"]]) {
+    const node = total.children ? total.children.find((child) => child.name === name) : null;
+    if (node && node.text.trim()) extras[key] = asNumber(node.text.trim());
+  }
   return extras;
 }
 

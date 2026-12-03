@@ -47,7 +47,7 @@ const UBL_WITH_ALLOWANCE = `<?xml version="1.0" encoding="UTF-8"?>
   <cac:InvoiceLine><cbc:InvoicedQuantity>2</cbc:InvoicedQuantity><cbc:LineExtensionAmount>205</cbc:LineExtensionAmount><cac:Item><cbc:Name>Work</cbc:Name><cac:ClassifiedTaxCategory><cbc:Percent>19</cbc:Percent></cac:ClassifiedTaxCategory></cac:Item><cac:Price><cbc:PriceAmount>100</cbc:PriceAmount></cac:Price>
     <cac:AllowanceCharge><cbc:ChargeIndicator>true</cbc:ChargeIndicator><cbc:Amount currencyID="EUR">5.00</cbc:Amount><cbc:AllowanceChargeReason>Line packing</cbc:AllowanceChargeReason></cac:AllowanceCharge>
   </cac:InvoiceLine>
-  <cac:LegalMonetaryTotal><cbc:TaxExclusiveAmount>185</cbc:TaxExclusiveAmount><cbc:TaxInclusiveAmount>220.15</cbc:TaxInclusiveAmount></cac:LegalMonetaryTotal>
+  <cac:LegalMonetaryTotal><cbc:AllowanceTotalAmount>20</cbc:AllowanceTotalAmount><cbc:TaxExclusiveAmount>185</cbc:TaxExclusiveAmount><cbc:TaxInclusiveAmount>220.15</cbc:TaxInclusiveAmount></cac:LegalMonetaryTotal>
 </Invoice>`;
 
 test("normalizeKind accepts allowance, charge, and ChargeIndicator tokens", () => {
@@ -141,7 +141,7 @@ test("UBL maps invoice-level allowance and counts the line charge in the line ne
 });
 
 test("UBL percent mismatch is INV-051", () => {
-  const mapped = parseUblInvoice(UBL_WITH_ALLOWANCE.replace(">20.00<", ">15.00<"));
+  const mapped = parseUblInvoice(UBL_WITH_ALLOWANCE.replace(">20.00<", ">15.00<").replace(">20</cbc:AllowanceTotalAmount>", ">15</cbc:AllowanceTotalAmount>"));
   const errors = checkInvoice(mapped);
   assert.ok(errors.some((item) => item.rule === "INV-051" && item.path === "/adjustments/0/amount"));
   assert.ok(errors.every((item) => !item.message.includes("15")));
@@ -165,6 +165,7 @@ test("UBL without header allowance stays clean", () => {
     <cbc:BaseAmount currencyID="EUR">200.00</cbc:BaseAmount>
   </cac:AllowanceCharge>
 `, "")
+      .replace("<cbc:AllowanceTotalAmount>20</cbc:AllowanceTotalAmount>", "")
       .replace(
         "<cbc:TaxExclusiveAmount>185</cbc:TaxExclusiveAmount><cbc:TaxInclusiveAmount>220.15</cbc:TaxInclusiveAmount>",
         "<cbc:TaxExclusiveAmount>205</cbc:TaxExclusiveAmount><cbc:TaxInclusiveAmount>243.95</cbc:TaxInclusiveAmount>",

@@ -6,6 +6,7 @@ import { headerAdjustmentNetDelta, inspectHeaderAdjustments } from "./adjustment
 import { inspectPaymentBic } from "./bic.mjs";
 import { breakdownTaxWithinTolerance, inspectTaxBreakdown } from "./breakdown.mjs";
 import { inspectDocumentType } from "./document.mjs";
+import { inspectDocumentTotals } from "./doctotals.mjs";
 import { inspectGermanEInvoiceProfile } from "./de-profile.mjs";
 import { inspectPartyEndpoint, inspectPartyIdentifiers, inspectLineSchemedIds } from "./endpoint.mjs";
 import { inspectPaymentIban } from "./iban.mjs";
@@ -333,6 +334,8 @@ export function checkInvoice(invoice) {
       fail("INV-014", "Invoice net total does not match its line items.", `Set net total to ${formatMoney(expectedNet)} or correct the line items.`, "/totals/net");
     }
   }
+  // BT-106/107/108 against the lines and header rows (BR-CO-10/11/12, doctotals.mjs).
+  if (!(linesOptional && noLines)) errors.push(...inspectDocumentTotals(invoice));
   // BT-110 is absent on an invoice with no VAT at all (category O, for one).
   const taxAbsent = (totals.tax === undefined || totals.tax === null || totals.tax === "") && expectedTax === 0 && !perRate.unattributed;
   if (taxAbsent) {

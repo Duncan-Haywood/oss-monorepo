@@ -240,7 +240,29 @@ the third row into the correct form and re-checks the file before offering it.
 It leaves Skonto written in words to you, because reading days and percentages
 out of a sentence would be a guess.
 
-**Not done yet:** scanned PDFs (no text layer).
+## A right net total over a stale subtotal
+
+An e-invoice states its net three times over. The sum of the item rows
+(BT-106), the sum of invoice-level discounts (BT-107) and the sum of
+invoice-level charges such as freight (BT-108) build the net (BT-109 = BT-106
+− BT-107 + BT-108). Our checker used to recompute the net straight from the
+rows and the discount lines, so it caught a wrong net but never read the three
+subtotals. A file whose net was right while BT-106 was stale, or which carried a
+discount line and no BT-107 at all, passed every built-in check and was refused
+only by the official rules (EN 16931 BR-CO-10, -11 and -12). The measured
+"Summe der Nachlässe fehlt" row on the
+[Rabatt page](https://marisstella.app/einvoice-preflight/e-rechnung-rabatt.html)
+is that case.
+
+The paid workspace's own checks now compare all three (INV-080, added in December),
+explained in English, German, French and Dutch, with the sum to write. A
+UBL or CII file with an invoice-level discount and no BT-107 is reported too.
+One exception, on purpose: a CII file with a ZUGFeRD Extended logistics charge
+gets no verdict on its charge total, because whether BT-108 counts that charge
+is not settled in the files we have. The free checker still leaves these three
+to the official rules, which it runs in your browser when you turn them on.
+
+**Not done yet:** scanned PDFs (no text layer); INV-080 in the free checker.
 
 The free [e-invoice preflight](https://marisstella.app/einvoice-preflight/)
 checks an XRechnung, ZUGFeRD or Factur-X file you already have, including its
