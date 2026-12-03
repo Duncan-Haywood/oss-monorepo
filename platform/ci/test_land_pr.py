@@ -78,6 +78,39 @@ class GhTest(unittest.TestCase):
         runs.append({"id": 4, "name": "lint", "status": "completed", "conclusion": "failure"})
         self.assertEqual(lp.summarize_checks(runs)[0], "red")
 
+    def test_a_required_check_with_no_run_is_not_green(self):
+        # PR #21397, 2026-12-03: 20 check runs green, risk-review never reported, GitHub "blocked"
+        runs = [{"id": 1, "name": "lint", "status": "completed", "conclusion": "success"}]
+        state, lines = lp.summarize_checks(runs, ["lint", "risk-review"])
+        self.assertEqual(state, "pending")
+        self.assertIn("risk-review", lines[0])
+        self.assertEqual(lp.summarize_checks(runs, ["lint"])[0], "green")
+
+    def test_a_required_check_whose_workflow_failed_to_start_is_red(self):
+        runs = [{"id": 1, "name": "lint", "status": "completed", "conclusion": "success"}]
+        failed = [{"name": "Risk review", "html_url": "https://x/runs/5"}]
+        state, lines = lp.summarize_checks(runs, ["risk-review"], failed)
+        self.assertEqual(state, "red")
+        self.assertIn("BLOCKED required check(s) never reported: risk-review", lines[0])
+        self.assertIn("Risk review", lines[0])
+
+    def test_no_runs_yet_stays_pending_not_blocked(self):
+        self.assertEqual(lp.summarize_checks([], ["risk-review"], [{"name": "x"}])[0], "pending")
+
+    def test_required_checks_read_this_repos_ruleset_only(self):
+        req = lp.required_checks(lp.DEFAULT_REPO)
+        self.assertIn("risk-review", req)
+        self.assertIn("adversarial-gate", req)
+        self.assertEqual(lp.required_checks("o/r"), [])
+
+    def test_startup_failures_keeps_only_the_newest_run_per_workflow(self):
+        api = FakeApi({("GET", "repos/o/r/actions/runs?event=pull_request_target"): {"workflow_runs": [
+            {"id": 1, "name": "Risk review", "conclusion": "startup_failure"},
+            {"id": 2, "name": "Risk review", "conclusion": "success"},
+            {"id": 3, "name": "Security gate", "conclusion": "startup_failure"}]}})
+        self.assertEqual([r["name"] for r in lp.startup_failures("o/r", "abc", api)], ["Security gate"])
+        self.assertEqual(lp.startup_failures("o/r", "abc", FakeApi({})), [])
+
     def test_a_burst_limit_with_budget_left_is_not_called_spent(self):
         runner = lambda *a, **k: SimpleNamespace(returncode=0, stdout='{"remaining": 15000, "reset": 1764590400}', stderr="")
         hint = lp.rate_limit_hint(runner)

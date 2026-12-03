@@ -39,6 +39,7 @@ check run), 2 usage or API error, 3 checks still pending after --wait.
 """
 import argparse
 import json
+import pathlib
 import re
 import subprocess
 import sys
@@ -141,8 +142,52 @@ def latest_runs(runs):
     return list(best.values())
 
 
-def summarize_checks(runs):
-    """(state, lines): state is 'red', 'pending' or 'green'."""
+# Required checks that never report. A `pull_request_target` workflow whose run ends
+# `startup_failure` creates no check run at all, so a head with every check run green can
+# still be blocked. From 2026-12-02 ~22:35 UTC every Risk review and Security gate run did
+# that; `checks` printed "green: 20 check run(s)" on PR #21397 while GitHub said "blocked",
+# and sessions re-landed the same deploy fix four times (#21341, #21350, #21384, #21397)
+# instead of saying the gates were down. So `checks` compares the head's check runs with
+# the required contexts in .github/rulesets/main.json (this repository's only).
+RULESET = pathlib.Path(__file__).resolve().parents[2] / ".github" / "rulesets" / "main.json"
+
+
+def required_checks(repo, path=RULESET):
+    """The required status-check contexts for `repo` ([] for another repository or no file)."""
+    if repo != DEFAULT_REPO:
+        return []
+    try:
+        rules = json.loads(path.read_text()).get("rules", [])
+    except (OSError, ValueError):
+        return []
+    return sorted({c["context"] for r in rules if r.get("type") == "required_status_checks"
+                   for c in r.get("parameters", {}).get("required_status_checks", [])
+                   if c.get("context")})
+
+
+def startup_failures(repo, sha, api=gh):
+    """`pull_request_target` workflow runs on `sha` whose newest run ended startup_failure.
+
+    Best effort: an API error returns [] (the caller then reports the checks as pending)."""
+    try:
+        got = api(f"repos/{repo}/actions/runs?event=pull_request_target&head_sha={sha}&per_page=50")
+    except ApiError:
+        return []
+    newest = {}
+    for r in got.get("workflow_runs", []):
+        name = r.get("name") or r.get("path")
+        if name not in newest or (r.get("id") or 0) > (newest[name].get("id") or 0):
+            newest[name] = r
+    return sorted((r for r in newest.values() if r.get("conclusion") == "startup_failure"),
+                  key=lambda r: r.get("name") or "")
+
+
+def summarize_checks(runs, required=(), failed_to_start=()):
+    """(state, lines): state is 'red', 'pending' or 'green'.
+
+    `required` names the contexts the branch ruleset requires; one with no check run is
+    pending, or red when `failed_to_start` lists a workflow run on this head that ended
+    startup_failure (it will never report, so waiting does not help)."""
     runs = latest_runs(runs)
     lines, red, pending = [], [], []
     for r in runs:
@@ -151,6 +196,18 @@ def summarize_checks(runs):
         elif r.get("conclusion") in RED:
             red.append(r["name"])
             lines.append(f"RED     {r['name']}  {r.get('details_url') or ''}")
+    missing = sorted(set(required) - {r.get("name") for r in runs}) if runs else []
+    if missing and failed_to_start:
+        red += missing
+        names = ", ".join(r.get("name") or r.get("path") or "?" for r in failed_to_start)
+        lines.append(f"BLOCKED required check(s) never reported: {', '.join(missing)}. Workflow run(s) "
+                     f"on this head ended startup_failure: {names} "
+                     f"({failed_to_start[0].get('html_url') or ''}). No push, rerun or re-land "
+                     "fixes this when every pull_request_target run fails to start: that is a repo "
+                     "or Actions setting only the owner can see (docs/reports/"
+                     "2026-12-03-required-gates-fail-to-start.md).")
+    elif missing:
+        pending += missing
     if pending:
         lines.append(f"pending {len(pending)}: " + ", ".join(sorted(pending)[:12]))
     # No check runs yet (just pushed) is not green: CI has not started.
@@ -272,7 +329,12 @@ def cmd_checks(a, api=gh, sleep=time.sleep, clock=time.monotonic):
     while True:
         try:
             pr = resolve(a.repo, a.number, api)
-            state, lines = summarize_checks(check_runs(a.repo, pr["head"]["sha"], api))
+            sha = pr["head"]["sha"]
+            runs, required = check_runs(a.repo, sha, api), required_checks(a.repo)
+            names = {r.get("name") for r in runs}
+            failed = (startup_failures(a.repo, sha, api)
+                      if runs and any(c not in names for c in required) else [])
+            state, lines = summarize_checks(runs, required, failed)
         except ApiError as e:
             if "rate limit" not in str(e).lower() or clock() + 1 >= deadline:
                 raise
