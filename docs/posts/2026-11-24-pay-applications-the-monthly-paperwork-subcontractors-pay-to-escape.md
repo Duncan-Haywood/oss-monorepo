@@ -814,6 +814,11 @@ schedule of values, and where that trade usually loses money.
   daily reports, the base course and the later surface course on separate
   lines, unready base by others sent as an RFI before paving, weather and
   piecemeal trips priced as change orders, and retainage asked for by phase.
+- [Fence, temporary and permanent](https://marisstella.app/pay-app-guides/fencing-contractor-billing.html)
+  (added 2026-12-03): temporary fence on install, monthly rental and removal
+  lines, extra moves on signed T&M tickets, permanent fence by the foot,
+  gates and operators split from their start-up, rock at post holes noticed
+  before drilling, and retainage on the temporary fence when it comes down.
 
 ## What exists now, free
 
