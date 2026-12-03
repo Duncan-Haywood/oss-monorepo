@@ -30,6 +30,7 @@ import { CAD_UNITS, type GeometryFeatures } from "./geometry";
 import { MAX_PRICE_AGE_DAYS_LIMIT } from "./material-price";
 import type { MaterialImpact } from "./material-price-impact";
 import type { ClockedCycle } from "./op-time";
+import { MAX_SHIPMENTS } from "./qbo-invoice";
 import type { QuoteChanges } from "./quote-diff";
 import type { PrefillSource } from "./repeat-parts";
 import { MAX_ALLOWED_SENDERS, type RefusedSender } from "./sender-allowlist";
@@ -1164,6 +1165,8 @@ export const sendQuoteInvoiceSchema = z
           .object({
             lineId: z.string().min(1).max(64),
             quantity: z.number().int().min(0).max(1_000_000),
+            /** Pieces shipped and billed now, at most `quantity` (a partial shipment's invoice). */
+            shipped: z.number().int().min(1).max(1_000_000).optional(),
           })
           .strict(),
       )
@@ -1182,10 +1185,18 @@ export const sendQuoteInvoiceSchema = z
  * POST /quotes/:id/quickbooks.csv: the same choices as the send, plus the days until the invoice is
  * due (QuickBooks' import needs a due date). Any member: it holds only what the quote page shows.
  */
+/**
+ * Which shipment of the order this invoice bills (docs/QUICKBOOKS.md, "Billing a partial
+ * shipment"): numbers the invoice "Q1001-S2" and prints "Shipment 2." on it. Needed when a line
+ * bills fewer pieces than were ordered, so two shipments never share an invoice number.
+ */
+const shipmentNumber = z.number().int().min(1).max(MAX_SHIPMENTS).optional();
+
 export const invoiceCsvSchema = z
   .object({
     choices: sendQuoteInvoiceSchema.shape.choices,
     dueDays: z.number().int().min(0).max(365),
+    shipment: shipmentNumber,
     /**
      * The customer as the shop's QuickBooks names it, remembered for this customer's later files
      * (docs/QUICKBOOKS.md, "Customer names as your books spell them"). Omitted: the remembered
@@ -1206,6 +1217,7 @@ export const invoiceIifSchema = z
   .object({
     choices: sendQuoteInvoiceSchema.shape.choices,
     dueDays: z.number().int().min(0).max(365),
+    shipment: shipmentNumber,
     customerName: z.string().trim().max(41).optional(),
     itemName: z.string().trim().max(31).optional(),
     incomeAccount: z.string().trim().max(31).optional(),

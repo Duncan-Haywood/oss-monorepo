@@ -11,6 +11,10 @@
 //   estimator) is not on the invoice; at least one line must be.
 // - Nothing internal reaches the invoice: part number, revision, description, quantity and price
 //   only, the same facts the customer PDF prints.
+// - A partial shipment (docs/QUICKBOOKS.md, "Billing a partial shipment") bills the pieces shipped
+//   at the ordered break's unit price, never at another break's: the price on the customer's PO.
+//   Its amount is pieces × that price exactly; a count whose amount would be a fraction of a cent
+//   (a price to the tenth of a cent) is refused with the counts that work, never rounded.
 
 import { breakTotalAddsUp } from "./costing";
 import { quoteLabel } from "./quote-label";
@@ -34,6 +38,11 @@ export interface InvoiceChoice {
   lineId: string;
   /** A quoted quantity of that line, or 0 to leave the line off the invoice. */
   quantity: number;
+  /**
+   * Pieces shipped and billed on this invoice, at most the quantity ordered; omitted bills the
+   * whole order. Fewer than ordered makes the invoice a partial shipment's.
+   */
+  shipped?: number | undefined;
 }
 
 export interface PlannedInvoiceLine {
@@ -47,10 +56,19 @@ export interface PlannedInvoiceLine {
   totalCents: number;
   /** Where the quantity came from, for the preview. */
   source: "picked" | "accepted" | "only-break";
+  /** Set on a partial shipment's line: the quantity ordered, of which `quantity` ship now. */
+  ordered?: number;
 }
 
 export type InvoicePlan =
-  | { ok: true; lines: PlannedInvoiceLine[]; totalCents: number; leftOff: string[] }
+  | {
+      ok: true;
+      lines: PlannedInvoiceLine[];
+      totalCents: number;
+      leftOff: string[];
+      /** Some line bills fewer pieces than were ordered. */
+      partial: boolean;
+    }
   | { ok: false; error: string; missing?: string[] };
 
 /** QuickBooks Online's DocNumber holds at most 21 characters. */
@@ -62,9 +80,25 @@ const QBO_LINE_DESCRIPTION_MAX = 4000;
  * The invoice number in QuickBooks: "Q1001", or "Q1001-R2" for a revision. Stable per quote, so a
  * second send finds the first invoice instead of making another.
  */
-export function qboDocNumber(quoteNumber: number, revNumber = 1): string {
+export function qboDocNumber(quoteNumber: number, revNumber = 1, shipment?: number | null): string {
   const n = revNumber > 1 ? `Q${quoteNumber}-R${revNumber}` : `Q${quoteNumber}`;
-  return n.slice(0, QBO_DOC_NUMBER_MAX);
+  // A shipment's invoice: "Q1001-S2". Each shipment needs its own number, or QuickBooks' import
+  // would merge the second into the first; the suffix stays (the base is at most 17 characters).
+  return shipment != null
+    ? `${n.slice(0, QBO_DOC_NUMBER_MAX - 4)}-S${shipment}`
+    : n.slice(0, QBO_DOC_NUMBER_MAX);
+}
+
+/** The most shipments one order is numbered for ("-S1" to "-S99"). */
+export const MAX_SHIPMENTS = 99;
+
+/**
+ * Pieces of a part priced to the tenth of a cent whose amount is whole cents: every count is a
+ * multiple of this (1 for a whole-cent price, 2 for $0.155, 10 for $0.153).
+ */
+export function wholeCentStep(unitPriceMills: number | null | undefined): number {
+  if (unitPriceMills == null || unitPriceMills % 10 === 0) return 1;
+  return unitPriceMills % 5 === 0 ? 2 : unitPriceMills % 2 === 0 ? 5 : 10;
 }
 
 /** "BRK-114 Rev C, Mounting bracket": what the customer PDF names the part. */
@@ -88,12 +122,15 @@ export function invoiceMemo(q: {
   revNumber: number;
   poNumber: string | null;
   workOrderNumber?: string | null;
+  /** A shipment's invoice: "Shipment 2." after the PO and work order. */
+  shipment?: number | null;
 }) {
   const po = q.poNumber?.replace(/\s+/g, " ").trim();
   const wo = q.workOrderNumber?.replace(/\s+/g, " ").trim();
   const parts = [
     po ? `Your PO ${po}.` : null,
     wo ? `Work order ${wo}.` : null,
+    q.shipment != null ? `Shipment ${q.shipment}.` : null,
     `Per our quote ${quoteLabel(q.quoteNumber, q.revNumber)}.`,
   ];
   return parts
@@ -109,11 +146,13 @@ export function planQuoteInvoice(
 ): InvoicePlan {
   const byId = new Map(lines.map((l) => [l.id, l]));
   const pickedById = new Map<string, number>();
+  const shippedById = new Map<string, number>();
   for (const c of picked) {
     const line = byId.get(c.lineId);
     if (!line) return { ok: false, error: "A quantity names a line not on this quote" };
     if (pickedById.has(c.lineId)) return { ok: false, error: `${line.partNumber} is picked twice` };
     pickedById.set(c.lineId, c.quantity);
+    if (c.shipped !== undefined) shippedById.set(c.lineId, c.shipped);
   }
 
   const out: PlannedInvoiceLine[] = [];
@@ -160,15 +199,49 @@ export function planQuoteInvoice(
         error: `${line.partNumber}'s stored price does not add up; re-price the quote`,
       };
     }
+    const shipped = shippedById.get(line.id) ?? b.quantity;
+    if (!Number.isSafeInteger(shipped) || shipped < 1) {
+      return { ok: false, error: `${line.partNumber}: the pieces shipped must be 1 or more` };
+    }
+    if (shipped > b.quantity) {
+      return {
+        ok: false,
+        error: `${line.partNumber}: ${shipped} shipped is more than the ${b.quantity} ordered; bill the order quantity, or revise the quote for the overrun`,
+      };
+    }
+    if (shipped === b.quantity) {
+      out.push({
+        lineId: line.id,
+        partNumber: line.partNumber,
+        description: invoiceLineDescription(line),
+        quantity: b.quantity,
+        unitPriceCents: b.unitPriceCents,
+        ...(b.unitPriceMills != null ? { unitPriceMills: b.unitPriceMills } : {}),
+        totalCents: b.totalCents,
+        source,
+      });
+      continue;
+    }
+    // A partial shipment: the ordered break's price each, for the pieces that ship now.
+    const step = wholeCentStep(b.unitPriceMills);
+    if (shipped % step !== 0) {
+      return {
+        ok: false,
+        error: `${line.partNumber}: ${shipped} at the quoted price comes to a fraction of a cent; bill a multiple of ${step} pieces`,
+      };
+    }
+    const totalCents =
+      b.unitPriceMills != null ? (b.unitPriceMills * shipped) / 10 : b.unitPriceCents * shipped;
     out.push({
       lineId: line.id,
       partNumber: line.partNumber,
-      description: invoiceLineDescription(line),
-      quantity: b.quantity,
+      description: partialLineDescription(line, shipped, b.quantity),
+      quantity: shipped,
       unitPriceCents: b.unitPriceCents,
       ...(b.unitPriceMills != null ? { unitPriceMills: b.unitPriceMills } : {}),
-      totalCents: b.totalCents,
+      totalCents,
       source,
+      ordered: b.quantity,
     });
   }
   if (missing.length > 0) {
@@ -180,7 +253,26 @@ export function planQuoteInvoice(
   }
   if (out.length === 0)
     return { ok: false, error: "No part on this quote is picked for the invoice" };
-  return { ok: true, lines: out, totalCents: out.reduce((s, l) => s + l.totalCents, 0), leftOff };
+  return {
+    ok: true,
+    lines: out,
+    totalCents: out.reduce((s, l) => s + l.totalCents, 0),
+    leftOff,
+    partial: out.some((l) => l.ordered !== undefined),
+  };
+}
+
+/**
+ * "BRK-114 Rev C, Mounting bracket (60 of 100 ordered)": the customer's accounts payable matches
+ * a short shipment to the PO line by the ordered quantity, so the invoice says it.
+ */
+function partialLineDescription(
+  line: Pick<InvoiceableLine, "partNumber" | "revision" | "description">,
+  shipped: number,
+  ordered: number,
+) {
+  const tail = ` (${shipped} of ${ordered} ordered)`;
+  return invoiceLineDescription(line).slice(0, QBO_LINE_DESCRIPTION_MAX - tail.length) + tail;
 }
 
 /**

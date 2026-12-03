@@ -14,6 +14,7 @@ import type {
 import { formatUnitPrice } from "@shared/currency";
 import { suggestedTermsName } from "@shared/qbd-iif";
 import { collapseSpaces, customerKey, matchBooksName } from "@shared/qbo-customer";
+import { MAX_SHIPMENTS, qboDocNumber, wholeCentStep } from "@shared/qbo-invoice";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Badge, Button, Card, ErrorText, Field, Input, Select } from "../components/ui";
@@ -281,9 +282,12 @@ function BooksCustomerCheck({
   );
 }
 
+type Choice = { lineId: string; quantity: number; shipped?: number };
+
 type ImportBody = {
-  choices: { lineId: string; quantity: number }[];
+  choices: Choice[];
   dueDays: number;
+  shipment?: number;
   customerName?: string;
   itemName?: string;
   incomeAccount?: string;
@@ -354,12 +358,12 @@ export function QuoteQuickBooksCard({
     queryFn: () => api<QuoteQuickBooksDto>(orgApi(orgId, `/quotes/${quote.id}/quickbooks`)),
   });
   const [picked, setPicked] = useState<Record<string, string>>({});
+  // Pieces shipped now, per line ("" bills the whole order): a partial shipment's invoice.
+  const [shippedNow, setShippedNow] = useState<Record<string, string>>({});
+  const [shipment, setShipment] = useState("1");
   const [dueDays, setDueDays] = useState<number | null>(null);
   const send = useMutation({
-    mutationFn: (body: {
-      choices: { lineId: string; quantity: number }[];
-      customerName?: string;
-    }) =>
+    mutationFn: (body: { choices: Choice[]; customerName?: string }) =>
       api<QuoteQuickBooksDto>(orgApi(orgId, `/quotes/${quote.id}/quickbooks`), {
         method: "POST",
         body,
@@ -420,46 +424,116 @@ export function QuoteQuickBooksCard({
   const rows = quote.lines.map((l) => {
     const v = value(l);
     const b = l.breaks?.find((x) => String(x.quantity) === v);
-    return { line: l, v, b };
+    const typed = (shippedNow[l.id] ?? "").trim();
+    const n = typed === "" ? undefined : Number(typed);
+    // The price shown for a partial line is the server's rule: pieces × the ordered break's price.
+    const shipped = b && n !== undefined && Number.isInteger(n) && n >= 1 ? n : undefined;
+    const badShipped =
+      b !== undefined &&
+      typed !== "" &&
+      (shipped === undefined ||
+        shipped > b.quantity ||
+        shipped % wholeCentStep(b.unitPriceMills) !== 0);
+    const lineTotal = !b
+      ? 0
+      : shipped === undefined || shipped === b.quantity
+        ? b.totalCents
+        : b.unitPriceMills != null
+          ? (b.unitPriceMills * shipped) / 10
+          : b.unitPriceCents * shipped;
+    return { line: l, v, b, shipped, badShipped, lineTotal };
   });
   const missing = rows.filter((r) => r.v === "");
   const billed = rows.filter((r) => r.b);
-  const total = billed.reduce((s, r) => s + (r.b?.totalCents ?? 0), 0);
-  const choices = rows.map((r) => ({ lineId: r.line.id, quantity: Number(r.v) }));
+  const total = billed.reduce((s, r) => s + r.lineTotal, 0);
+  const partial = billed.some((r) => r.shipped !== undefined && r.shipped < (r.b?.quantity ?? 0));
+  const badShipped = rows.filter((r) => r.badShipped);
+  const choices: Choice[] = rows.map((r) => ({
+    lineId: r.line.id,
+    quantity: Number(r.v),
+    ...(r.b && r.shipped !== undefined ? { shipped: r.shipped } : {}),
+  }));
+  const shipmentNo = Number(shipment);
+  const shipmentOk = Number.isInteger(shipmentNo) && shipmentNo >= 1 && shipmentNo <= MAX_SHIPMENTS;
+  const docNumber = partial
+    ? qboDocNumber(quote.quoteNumber, quote.revNumber, shipmentNo)
+    : d.docNumber;
   const due = dueDays ?? d.defaultDueDays;
-  const ready = missing.length === 0 && billed.length > 0;
+  const ready =
+    missing.length === 0 &&
+    billed.length > 0 &&
+    badShipped.length === 0 &&
+    (!partial || shipmentOk);
+  const fileExtras = partial ? { shipment: shipmentNo } : {};
   return (
     <Card title="QuickBooks">
       <p className="mb-2 text-sm text-stone-600">
-        {canPush
-          ? `Sends this quote to QuickBooks as invoice ${d.docNumber}`
-          : `Makes this quote into invoice ${d.docNumber} for QuickBooks Online's invoice import`}
+        {canPush && !partial
+          ? `Sends this quote to QuickBooks as invoice ${docNumber}`
+          : `Makes this quote into invoice ${docNumber} for QuickBooks Online's invoice import`}
         : each part at the quantity it was quoted at and that quantity&apos;s price, with &ldquo;
         {d.memo}&rdquo; printed on it.
         {d.accepted ? " The quantities your customer accepted online are filled in." : ""}
       </p>
       <div className="flex flex-col gap-2">
-        {rows.map(({ line, v }) => (
-          <Field
-            key={line.id}
-            label={`${line.partNumber}${line.revision ? ` Rev ${line.revision}` : ""}`}
-            hint={
-              acceptedQty(line.id) !== undefined
-                ? `accepted online: ${acceptedQty(line.id)}`
-                : undefined
-            }
-          >
-            <Select value={v} onChange={(e) => setPicked({ ...picked, [line.id]: e.target.value })}>
-              <option value="">Pick the quantity ordered</option>
-              <option value="0">Not ordered (leave off)</option>
-              {(line.breaks ?? []).map((b) => (
-                <option key={b.quantity} value={String(b.quantity)}>
-                  {b.quantity} × {formatUnitPrice(b, moneyCurrency())} = {money(b.totalCents)}
-                </option>
-              ))}
-            </Select>
-          </Field>
+        {rows.map(({ line, v, b, badShipped: bad }) => (
+          <div key={line.id} className="flex flex-wrap items-end gap-2">
+            <Field
+              label={`${line.partNumber}${line.revision ? ` Rev ${line.revision}` : ""}`}
+              hint={
+                acceptedQty(line.id) !== undefined
+                  ? `accepted online: ${acceptedQty(line.id)}`
+                  : undefined
+              }
+            >
+              <Select
+                value={v}
+                onChange={(e) => setPicked({ ...picked, [line.id]: e.target.value })}
+              >
+                <option value="">Pick the quantity ordered</option>
+                <option value="0">Not ordered (leave off)</option>
+                {(line.breaks ?? []).map((x) => (
+                  <option key={x.quantity} value={String(x.quantity)}>
+                    {x.quantity} × {formatUnitPrice(x, moneyCurrency())} = {money(x.totalCents)}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            {b && (
+              <Field
+                label="Shipped on this invoice"
+                hint={
+                  bad
+                    ? wholeCentStep(b.unitPriceMills) > 1
+                      ? `1 to ${b.quantity}, in multiples of ${wholeCentStep(b.unitPriceMills)} (whole cents at this price)`
+                      : `1 to ${b.quantity}`
+                    : `blank bills all ${b.quantity}`
+                }
+              >
+                <Input
+                  inputMode="numeric"
+                  aria-label={`${line.partNumber} pieces shipped on this invoice`}
+                  value={shippedNow[line.id] ?? ""}
+                  placeholder={String(b.quantity)}
+                  onChange={(e) => setShippedNow({ ...shippedNow, [line.id]: e.target.value })}
+                />
+              </Field>
+            )}
+          </div>
         ))}
+        {partial && (
+          <Field
+            label="Shipment number"
+            hint={`A partial shipment: each part billed at its ordered quantity's price, for the pieces shipped. Invoice ${docNumber}, with "Shipment ${shipmentOk ? shipmentNo : "N"}." on it; number each later shipment 2, 3 and so on so no two share an invoice number.`}
+          >
+            <Input
+              inputMode="numeric"
+              aria-label="Shipment number"
+              value={shipment}
+              onChange={(e) => setShipment(e.target.value)}
+            />
+          </Field>
+        )}
         <Field
           label="Customer, as in your QuickBooks"
           hint={`QuickBooks matches the name exactly and adds a new customer if it has none by that name. Typed once, it is used for this customer's later invoices too${canPush ? ", sent or downloaded" : ""}; blank is the quote's company. Up to 41 characters; Customer:Job works${canPush ? " (the send needs the job in QuickBooks already)" : ""}.`}
@@ -483,7 +557,11 @@ export function QuoteQuickBooksCard({
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
         {canPush &&
-          (canSend ? (
+          (partial ? (
+            <span className="text-stone-600">
+              A partial shipment goes in as a file below; the send bills the whole order.
+            </span>
+          ) : canSend ? (
             <Button
               disabled={send.isPending || !ready}
               onClick={() =>
@@ -507,9 +585,11 @@ export function QuoteQuickBooksCard({
         )}
       </div>
       <ErrorText error={send.error} />
-      <details className="mt-3 text-sm" open={!canPush}>
+      <details className="mt-3 text-sm" open={!canPush || partial}>
         <summary className="cursor-pointer">
-          {canPush ? "Or download it for QuickBooks import" : "Download for QuickBooks import"}
+          {canPush && !partial
+            ? "Or download it for QuickBooks import"
+            : "Download for QuickBooks import"}
         </summary>
         <div className="mt-2 flex flex-col gap-2">
           {d.inFile && (
@@ -542,6 +622,7 @@ export function QuoteQuickBooksCard({
                 download.mutate({
                   choices,
                   dueDays: due,
+                  ...fileExtras,
                   ...(customerName !== null ? { customerName: customerName.trim() } : {}),
                 })
               }
@@ -552,7 +633,7 @@ export function QuoteQuickBooksCard({
           <p className="text-stone-600">
             In QuickBooks Online: Settings, Import data, Invoices; upload the file, choose the
             MM/DD/YYYY date format, and match each column to the field of the same name. Turn on
-            custom transaction numbers first to keep {d.docNumber}, and tick &ldquo;add new
+            custom transaction numbers first to keep {docNumber}, and tick &ldquo;add new
             customers&rdquo; if this customer is new to your books. QuickBooks bills a part as
             &ldquo;Machined parts&rdquo; if that product exists, else its generic Sales item.
             QuickBooks does not take this import in a company that has set up sales tax. Each
@@ -597,6 +678,7 @@ export function QuoteQuickBooksCard({
                   desktop.mutate({
                     choices,
                     dueDays: due,
+                    ...fileExtras,
                     ...(customerName !== null ? { customerName: customerName.trim() } : {}),
                     ...Object.fromEntries(
                       Object.entries(names)

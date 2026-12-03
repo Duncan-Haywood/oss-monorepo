@@ -384,6 +384,26 @@ export async function clearQuoteFileExport(
 }
 
 /**
+ * The files' plan: the send's, plus the shipment number a partial shipment needs (a second
+ * shipment's file with the first one's number would merge into its invoice on import).
+ */
+function shipmentPlan(
+  lines: Parameters<typeof planQuoteInvoice>[0],
+  choices: InvoiceChoice[],
+  accepted: Parameters<typeof planQuoteInvoice>[2],
+  shipment: number | undefined,
+) {
+  const plan = planQuoteInvoice(lines, choices, accepted);
+  if (!plan.ok) throw badRequest(plan.error, plan.missing ? { lines: plan.missing } : undefined);
+  if (plan.partial && shipment === undefined) {
+    throw badRequest(
+      "Number this shipment (1 for the first): each shipment's invoice needs its own number.",
+    );
+  }
+  return plan;
+}
+
+/**
  * A won quote as a QuickBooks Online invoice-import CSV (docs/QUICKBOOKS.md, "Without the
  * connection"): the same plan, number, memo and item name as the send, for a shop whose QuickBooks
  * is not connected (or whose server has no Intuit keys). Importing is the bookkeeper's
@@ -398,6 +418,7 @@ export async function quoteInvoiceCsv(
   dueDays: number,
   userId: string | null = null,
   customerName?: string | undefined,
+  shipment?: number | undefined,
 ): Promise<{ csv: string; docNumber: string }> {
   const q = await getQuote(ctx, orgId, quoteId);
   if (q.status !== "won") {
@@ -409,15 +430,14 @@ export async function quoteInvoiceCsv(
     connectionRow(ctx, orgId),
     fileCustomer(ctx, orgId, q.customerCompany, customerName),
   ]);
-  const plan = planQuoteInvoice(q.lines, choices, accepted);
-  if (!plan.ok) throw badRequest(plan.error, plan.missing ? { lines: plan.missing } : undefined);
-  const docNumber = qboDocNumber(q.quoteNumber, q.revNumber);
+  const plan = shipmentPlan(q.lines, choices, accepted, shipment);
+  const docNumber = qboDocNumber(q.quoteNumber, q.revNumber, shipment);
   const csv = invoiceImportCsv({
     docNumber,
     customer,
     invoiceDay: shopDay(ctx.now(), settings.timeZone),
     dueDays,
-    memo: invoiceMemo(q),
+    memo: invoiceMemo({ ...q, shipment }),
     itemName: conn ? (chosenItem(conn)?.name ?? QBO_NAMES.partsItem) : QBO_NAMES.partsItem,
     lines: plan.lines,
   });
@@ -446,6 +466,7 @@ export async function quoteInvoiceIif(
     itemName?: string | undefined;
     incomeAccount?: string | undefined;
     terms?: string | undefined;
+    shipment?: number | undefined;
   },
   userId: string | null = null,
 ): Promise<{ bytes: Uint8Array<ArrayBuffer>; docNumber: string }> {
@@ -458,9 +479,8 @@ export async function quoteInvoiceIif(
     getSettings(ctx, orgId),
     fileCustomer(ctx, orgId, q.customerCompany, body.customerName),
   ]);
-  const plan = planQuoteInvoice(q.lines, body.choices, accepted);
-  if (!plan.ok) throw badRequest(plan.error, plan.missing ? { lines: plan.missing } : undefined);
-  const docNumber = qboDocNumber(q.quoteNumber, q.revNumber);
+  const plan = shipmentPlan(q.lines, body.choices, accepted, body.shipment);
+  const docNumber = qboDocNumber(q.quoteNumber, q.revNumber, body.shipment);
   let iif: string;
   try {
     iif = invoiceIif({
@@ -468,7 +488,7 @@ export async function quoteInvoiceIif(
       customer,
       invoiceDay: shopDay(ctx.now(), settings.timeZone),
       dueDays: body.dueDays,
-      memo: invoiceMemo(q),
+      memo: invoiceMemo({ ...q, shipment: body.shipment }),
       itemName: body.itemName || QBD_DEFAULTS.item,
       incomeAccount: body.incomeAccount || QBD_DEFAULTS.incomeAccount,
       terms: body.terms,
@@ -671,6 +691,13 @@ export async function sendQuoteInvoice(
   const accepted = await acceptedChoices(ctx, orgId, quoteId);
   const plan = planQuoteInvoice(q.lines, choices, accepted);
   if (!plan.ok) throw badRequest(plan.error, plan.missing ? { lines: plan.missing } : undefined);
+  if (plan.partial) {
+    // One invoice per quote through the connection (qbo_quote_invoices): a first shipment sent here
+    // would stop the rest from ever being sent. The files number each shipment's invoice.
+    throw conflict(
+      "A partial shipment's invoice goes into QuickBooks as an import file for now (Download invoice CSV, or the Desktop file), numbered by shipment; the connected send bills the whole order.",
+    );
+  }
   const [settings, booksName] = await Promise.all([
     getSettings(ctx, orgId),
     fileCustomer(ctx, orgId, q.customerCompany, customerName),
