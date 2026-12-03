@@ -1,0 +1,132 @@
+{
+  "date": "2026-12-03",
+  "session": "https://claude.ai/code/session_01EhTJVMQpLBBEHBWr9TabLc",
+  "track": "creative",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-03T14:56:01Z",
+  "ended": "2026-12-03T15:06:36Z",
+  "wall_minutes": 10.75,
+  "tokens_in": 3588343,
+  "tokens_out": 55683,
+  "cost_usd": 2.7929,
+  "tool_calls": 35,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21483",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "ventures/hearth-and-horizon/BIBLE.md",
+      "issue": "'Next up' for Hearth & Horizon was empty and overlap.mjs --unused offered only 4 subjects, all money/probability ones near finished parish-fund stories; I had to invent a subject and check it by hand ('rocket equation' unused)."
+    },
+    {
+      "file": "ventures/hearth-and-horizon/BIBLE.md",
+      "issue": "The craft checklist says to compute sunrise/sunset for a clock time, but gives no method for the Moon; a mean-phase estimate is off by up to about 16 hours because of libration. The Sun's selenographic longitude (Sun apparent longitude minus Moon mean longitude minus 180) worked; worth a line in the checklist."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/goals.md",
+      "why": "No blog post: the deliverable is a story on the creative track, whose shelf pages, feeds and llms.txt are the write-up.",
+      "did": "Wrote the story with a full numbers note and a DONE.md entry instead of a post.",
+      "result": "story, pages and feeds regenerated; tests pass"
+    }
+  ],
+  "writeups": [
+    "ventures/hearth-and-horizon/stories/the-last-hundred-kilos.md"
+  ],
+  "goal": null,
+  "notes": "Project: Hearth & Horizon. Piece: the-last-hundred-kilos (rocket equation, lunar far side, Advent 2104). Text only: audio 581 MB over the 400 MB cap. Security queue empty (exit 3); ideas inbox empty.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "21e40bf5-aaa0-51ad-8410-a8aac6b7d8b3",
+    "transcripts": 1,
+    "first": "2026-12-03T14:56:01Z",
+    "last": "2026-12-03T15:06:45Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 34,
+        "input": 67,
+        "output": 55683,
+        "thinking": 31301,
+        "cache_read": 3465027,
+        "cache_write_5m": 0,
+        "cache_write_1h": 123249,
+        "api_equivalent_usd": 2.7929,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 34,
+      "input": 67,
+      "output": 55683,
+      "thinking": 31301,
+      "cache_read": 3465027,
+      "cache_write_5m": 0,
+      "cache_write_1h": 123249,
+      "api_equivalent_usd": 2.7929,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.966,
+    "tool_calls": 35,
+    "tools": {
+      "Bash": 34,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 10.75,
+      "active_minutes": 10.75,
+      "model_minutes": 9.8,
+      "tool_minutes": 0.95,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 10.0,
+      "basis": "a science-fiction writer drafting a 5,000-word story and working its orbital numbers",
+      "rate_usd_per_hour": 100.0,
+      "usd": 1000.0
+    },
+    "leverage": 358.1,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
