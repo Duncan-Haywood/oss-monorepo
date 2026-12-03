@@ -1,3 +1,7 @@
+---
+kind: note
+date: 2026-12-03
+---
 # 2026-12-03: nothing can merge; pull_request_target workflows fail at startup
 
 Found by the redteam run that opened PR #21515.
