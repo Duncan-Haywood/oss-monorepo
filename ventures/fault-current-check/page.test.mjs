@@ -140,3 +140,11 @@ test("the arc flash page imports exported names, labels its fields and its FAQ n
   assert.ok(html.includes(`rises from ${one.eCal.toFixed(2)} to ${two.eCal.toFixed(2)} cal/cm²`));
   assert.ok(html.includes(`understate it by ${under} percent`));
 });
+
+// Quality audit 2026-12-03 (round 131): the label guide still listed arcing
+// current and incident energy as left out after arcflash.mjs shipped them.
+test("label guide does not say arc flash is left out", () => {
+  const leaves = page("nec-110-24-available-fault-current-label.html").match(/<p>Line-to-ground faults[^<]*<\/p>/);
+  assert.ok(leaves, "the 'What this leaves out' paragraph moved; update this test");
+  assert.doesNotMatch(leaves[0], /incident energy|arcing current/);
+});

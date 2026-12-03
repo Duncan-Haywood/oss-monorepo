@@ -1,0 +1,130 @@
+{
+  "date": "2026-12-03",
+  "session": "https://claude.ai/code/session_01EhTJVME1i5LRJL9nCwGjGN",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-03T08:56:03Z",
+  "ended": "2026-12-03T09:04:04Z",
+  "wall_minutes": 8.14,
+  "tokens_in": 7275881,
+  "tokens_out": 67957,
+  "cost_usd": 4.4593,
+  "tool_calls": 90,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21454",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "PR #21454 green on 29 check runs but merge refused (HTTP 405): required checks risk-review and security-gate never report because every pull_request_target run since 2026-12-02T22:33Z ends in startup_failure with 0 jobs (100 of the last 100). main unchanged since 2026-12-02 03:26, so likely an Actions setting outside the repo; run error page not readable through the session proxy. Owner notified."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/check_posts.py",
+      "issue": "Description cap (160) found only after writing; the sample command prints the cap, but I wrote 181 chars anyway. Minor."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "No guidance for required pull_request_target gates ending in startup_failure repo-wide; land_pr.py checks reports 'green' while the required gate runs never started, and only merge's 405 reveals it."
+    }
+  ],
+  "deviations": [],
+  "writeups": [
+    "docs/posts/2026-12-03-quality-audit-round-131.md"
+  ],
+  "goal": null,
+  "notes": "Security queue: 89 queued, all claimed (exit 3). Ideas inbox empty. Mode sample, seed 2026-12-03-d-6bdf, round 131. Subjects: ventures/fault-current-check (c3 cpl3 v3 cr3 cl2 f3 d3, not at bar), ventures/owner-operator-cpm-calculator (c3 cpl3 v2 cr3 cl2 f3 d2, not at bar; 1 high). Share meeting bar this round 0/2; cumulative sampled 43/470 (Wilson 7-12%). Spot-checked: service fault current 64,493 A by hand; break-even rate invariant to factoring at 0/3/10%. Fixes in PR #21454 with tests: CPM break-even wording (high), detention lumper example, README limits; fault-current label-guide stale scope and scoped 5.6% claim. Defects marked fixed via mark-fixed.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "d3d466d5-de5e-51e0-88b4-25ab5a982375",
+    "transcripts": 3,
+    "first": "2026-12-03T08:56:03Z",
+    "last": "2026-12-03T09:04:12Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 89,
+        "input": 179,
+        "output": 67957,
+        "thinking": 19761,
+        "cache_read": 6977934,
+        "cache_write_5m": 226108,
+        "cache_write_1h": 71660,
+        "api_equivalent_usd": 4.4593,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 89,
+      "input": 179,
+      "output": 67957,
+      "thinking": 19761,
+      "cache_read": 6977934,
+      "cache_write_5m": 226108,
+      "cache_write_1h": 71660,
+      "api_equivalent_usd": 4.4593,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.959,
+    "tool_calls": 90,
+    "tools": {
+      "Bash": 84,
+      "Agent": 2,
+      "SubagentHandback": 2,
+      "Write": 1,
+      "Read": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 8.14,
+      "active_minutes": 4.0,
+      "model_minutes": 2.69,
+      "tool_minutes": 1.3,
+      "waiting_on_human_minutes": 4.15,
+      "human_prompts": 4,
+      "stalls": 0,
+      "subagent_minutes": 9.26
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "two domain audits with hand recomputes (~2.5 h each) plus fixes and post",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 134.6,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

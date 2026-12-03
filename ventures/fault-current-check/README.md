@@ -12,7 +12,7 @@ contribution. Nothing is uploaded.
 **Arc flash calculator:** [single point, IEEE 1584-2018](arc-flash-calculator.html)
 
 After using this, you can **check every panel's interrupting rating against the current that can actually reach
-it, and see where a point-to-point hand calculation understates it**: in the built-in example (1500 kVA, 3.5 %,
+it, and see where adding impedances as magnitudes (what point-to-point multipliers do) understates it**: in the built-in example (1500 kVA, 3.5 %,
 480 V, with motors) a lighting panel 150 ft down a 1/0 feeder sees 13,008 A against its 10 kA rating, and adding
 the impedances as magnitudes would have said 12,281 A (5.6 % low).
 
