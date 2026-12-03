@@ -90,10 +90,23 @@ See [`usage.mjs`](usage.mjs) and [`portfolio/usage/`](../../portfolio/usage/READ
 
 Events counted: `bid_calculated`, `system_preset_applied`, `head_type_changed`,
 `story_changed`, `electrical_changed`, `condensate_changed`,
-`proposed_price_compared`, `summary_copied`.
+`proposed_price_compared`, `summary_copied`, `link_copied`,
+`proposal_printed`, `company_forgotten`.
+
+Beyond the bid itself, the page prints a signable customer proposal (your
+details, theirs, the scope, a deposit split and a signature line; costs and
+wages are left off), copies a share link that reopens the bid, and remembers
+your company details in this browser until you forget them. Check your state's
+deposit cap and cancellation-notice rules before you set the deposit.
 
 ## Limitations
 
+- Line-set length is one pooled total: included feet are summed over heads,
+  so a short run lends its spare feet to a long one (50/5/5 ft with 15 ft
+  kits prices 15 extra feet, not 35). There is no per-zone run, no added
+  refrigerant charge line and no maximum-length or vertical-rise check; put
+  extra refrigerant in the per-foot material rate. Found in the
+  [2026-12-03 quality audit](../../portfolio/quality/audits/2026-12-03-mini-split-bid-calculator.json).
 - Single currency and no tax or rebate handling. Utility rebates and sales
   tax are the customer's or the accountant's — this prices the install.
 - One outdoor unit as a single job. Multiple outdoors can be run as separate

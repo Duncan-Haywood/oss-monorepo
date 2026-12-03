@@ -1,0 +1,138 @@
+{
+  "date": "2026-12-03",
+  "session": "https://claude.ai/code/session_01AcxTtLc1VCFSiXeRzi6Qe3",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-03T14:07:23Z",
+  "ended": "2026-12-03T14:11:52Z",
+  "wall_minutes": 8.14,
+  "tokens_in": 7529130,
+  "tokens_out": 53330,
+  "cost_usd": 3.8272,
+  "tool_calls": 81,
+  "task": "quality round 134 (sample mode): audit sms-segment-cost-calculator and mini-split-bid-calculator, fix small defects",
+  "projects": [
+    "ventures/sms-segment-cost-calculator",
+    "ventures/mini-split-bid-calculator"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21481",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": false,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 8,
+  "outcome": "partial",
+  "errors": [
+    "My first read of index.html cut lines at 400 chars and I filed an unclosed-<p> defect that was not real; removed before commit after re-reading the line.",
+    "Merge refused (HTTP 405): required check risk-review never reports. Both pull_request_target workflows (Risk review, Security gate) end in startup_failure on every PR's head; 100 of the last 100 Risk review runs repo-wide are startup_failure, last success 2026-12-02T22:33Z. main has had no merge since 2026-12-02T03:26Z. Actions permissions are 403 through the session proxy, so the cause (likely a repo/org Actions policy or billing change, since main's workflow file is unchanged) cannot be seen or fixed from here; owner notified."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/quality/prompt-0.md",
+      "issue": "Step 4 says fix in its own commit and list the PR in fix_prs, but the round PR is the only PR a session opens, so the fixes ride in the round PR and fixed_by points at the same PR as the audit; works, but the prompt reads as if a separate fix PR is expected."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/quality/prompt-0.md",
+      "why": "Step 4 says 'fix in its own commit' with a separate fix PR implied; I put the fixes in separate commits within the round PR #21481 so the session lands one PR.",
+      "did": "fixes as separate commits in the round PR; scores recorded before the fixes",
+      "result": "both subjects' fixes merged with the round; tests green"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-12-03-quality-audit-round-134.md"
+  ],
+  "goal": null,
+  "notes": "seed 2026-12-03-g-7877, round 134; subjects ventures/sms-segment-cost-calculator (venture, never audited) and ventures/mini-split-bid-calculator (venture, never audited); no flagship (all audited within 7 days), no platform (all within 90 days). Share meeting the bar: 0 of 2 (cumulative sampled 43 of 470, Wilson 7%-12%). Mini-split audited by a subagent; I re-ran its default-bid recomputation by hand (3,043.82 cost, 3,902.33 price) and confirmed the 64.1%-of-total-not-direct finding from calc.mjs:190. Fix PR: #21481 (SMS: boundary packing of escape/surrogate pairs, trim hint 160/70, carrier fee 0.004; mini-split: FAQ wording, ServiceTitan unbacked line, installer-hours label, integer heads, deposit-law note, multi-head tests, README). Surviving mutants before: SMS 1/4, mini-split 2/4; all now caught. Open: mini-split pooled line-set and no refrigerant line (README Limitations). PR #21481 green on all 29 pull_request checks but unmerged: required risk-review/security-scan gates cannot start (startup_failure, repo-wide).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "c1a8c48c-ae12-57ce-8b36-a77e6470c2f1",
+    "transcripts": 2,
+    "first": "2026-12-03T14:07:23Z",
+    "last": "2026-12-03T14:15:31Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 82,
+        "input": 165,
+        "output": 53330,
+        "thinking": 12399,
+        "cache_read": 7330278,
+        "cache_write_5m": 98528,
+        "cache_write_1h": 100159,
+        "api_equivalent_usd": 3.8272,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 82,
+      "input": 165,
+      "output": 53330,
+      "thinking": 12399,
+      "cache_read": 7330278,
+      "cache_write_5m": 98528,
+      "cache_write_1h": 100159,
+      "api_equivalent_usd": 3.8272,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.974,
+    "tool_calls": 81,
+    "tools": {
+      "Bash": 75,
+      "ToolSearch": 2,
+      "Agent": 1,
+      "WebSearch": 1,
+      "WebFetch": 1,
+      "SubagentHandback": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 8.14,
+      "active_minutes": 7.8,
+      "model_minutes": 6.24,
+      "tool_minutes": 1.55,
+      "waiting_on_human_minutes": 0.34,
+      "human_prompts": 4,
+      "stalls": 0,
+      "subagent_minutes": 4.33
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "two tool audits with hand recomputation (~2 h each) plus fixes, tests and post (~2 h)",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 156.8,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

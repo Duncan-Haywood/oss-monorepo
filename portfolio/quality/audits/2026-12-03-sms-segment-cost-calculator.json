@@ -1,0 +1,218 @@
+{
+  "date": "2026-12-03",
+  "subject": "ventures/sms-segment-cost-calculator",
+  "stratum": "venture",
+  "seed": "2026-12-03-g-7877",
+  "drawn_by": "sample",
+  "auditor": "agent session (Claude), quality round 134, see run record",
+  "status": "audited",
+  "professional": "a senior messaging engineer who runs A2P SMS for a SaaS (Twilio/Telnyx/Plivo); first they check the GSM 03.38 basic and extension tables, the 160/153 and 70/67 limits, how surrogate pairs and escape sequences are packed at a concatenation boundary (3GPP TS 23.040 UDH, provider segment calculators), and whether the default per-segment and carrier-fee prices match current US long-code price sheets",
+  "scores": {
+    "correctness": 2,
+    "completeness": 3,
+    "verification": 2,
+    "craft": 3,
+    "claims": 3,
+    "fitness": 3,
+    "domain": 2
+  },
+  "evidence": {
+    "correctness": "Probe <scratch>/sms/probe.mjs imports the shipped engine.mjs. Twelve segment counts recomputed by hand from 3GPP TS 23.038/23.040 (160/153 septets, 70/67 UTF-16 units, extension chars = 2 septets, astral emoji = 2 units) all pass: 160a=1, 161a=2, 306a=2, 307a=3, 70/71/134/135 Cyrillic = 1/2/2/3, 35/36 emoji = 1/2, 80/81 euro = 1/2. The worked example (135 chars, en dash + curly apostrophe) is UCS-2, 3 segments, $341.65/month at 10,000 messages = 30,000 x (0.0083+0.003) + 1.15 + 1.5, recomputed by hand. Two wrong outputs: (1) the 'Trim N units to drop a segment' advice is wrong whenever the message would drop to ONE segment: 165 GSM chars says 'Trim 12' but 5 suffice (160 cap, not 153); 74 UCS-2 units says 'Trim 7' but 4 suffice. (2) An escape sequence or surrogate pair that straddles a 153/67 boundary cannot be split, so providers push it to the next segment: 152 'a' + EUR + 152 'a' (306 septets) is shown as 2 segments, a real send bills 3; 66 Cyrillic + emoji + 66 Cyrillic (134 units) is shown as 2, bills 3.",
+    "completeness": "README claims checked end to end: GSM-7 160/153 (works), extension table counts double (works), UCS-2 70/67 (works), emoji = two units (works), toGsm7 swaps curly quotes, dashes, ellipsis, NBSP and reports the rest (works; a checkmark becomes empty but is listed in 'replaced'), monthly cost at editable prices (works), no network call (index.html imports only engine.mjs and usage.mjs, usage is localStorage). Guide page and llms.txt load. No stubs or TODOs.",
+    "verification": "node --test: 23 pass, 0 fail (engine, page, usage). Mutations via quality_mutate.py: UCS-2 multipart 67->70 caught; extension septets 2->1 caught; campaign fee dropped from fixed cost caught; trim threshold 0.25->0.5 survived. No test touches the trim option at all (grep 'trim' engine.test.mjs: nothing) and none exercises a boundary-straddling escape or surrogate pair, which is how both wrong outputs shipped.",
+    "craft": "engine.mjs (139 lines) read in full: pure functions, BASIC table matches TS 23.038 row by row, input coerced with num(), output escaped in index.html. Defects: the trim option recomputes capacity with perSegment of the current split, not the single-segment cap; segment count is a division, not a packing, so it cannot model unsplittable units.",
+    "claims": "Checked: 'nothing is uploaded' (backed: no fetch in index.html/engine.mjs); 'GSM 03.38 and UCS-2 rules' (mostly backed; the boundary rule is not implemented); 'approximate US long-code list prices as best known in 2025, every figure editable' (backed: inputs editable; perSegment 0.0083 and number $1.15 match Twilio's US price page; carrierSurcharge 0.003 is below the current AT&T 0.0035 / T-Mobile 0.0045 / Verizon ~0.004-0.005 per-segment fees, but hedged as approximate); disclaimer and no-warranty present on both pages; licence FSL-1.1-MIT matches LICENSE.",
+    "fitness": "The job: a developer whose reminder bills as 3 segments pastes it, sees UCS-2 caused by U+2019 and U+2013, copies the rewritten text and sees the saving. Walked with the worked example: done in one click. Gaps: the trim advice over-asks on 2-segment messages, and a message near a boundary with a euro sign or emoji can bill one more segment than shown.",
+    "domain": "Compared against 3GPP TS 23.038 (alphabet), TS 23.040 (concatenation UDH: 153 septets / 134 octets per part) and the provider practice of never splitting an ESC pair or a UTF-16 surrogate pair across parts. Alphabet and limits match; the packing rule departs at boundaries. Price defaults compared with Twilio's US SMS price page (via search, 2026-12-03): base matches, carrier fee understated by roughly 25%."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "GSM-7 limits: 160/161/306/307 'a'",
+      "method": "3GPP TS 23.040, 140-octet UD, 6-octet UDH -> 153 septets per part",
+      "command": "node <scratch>/sms/probe.mjs",
+      "expected": "1, 2, 2, 3 segments",
+      "observed": "1, 2, 2, 3",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "UCS-2 limits: 70/71/134/135 Cyrillic",
+      "method": "TS 23.040: 70 UCS-2 chars single, 67 per part",
+      "command": "node <scratch>/sms/probe.mjs",
+      "expected": "1, 2, 2, 3",
+      "observed": "1, 2, 2, 3",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Astral emoji as two UTF-16 units: 35 and 36 emoji",
+      "method": "UTF-16 surrogate pairs (Unicode ch. 3), provider calculators",
+      "command": "node <scratch>/sms/probe.mjs",
+      "expected": "70 units 1 segment; 72 units 2 segments",
+      "observed": "70/1, 72/2",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Extension table: 80 and 81 euro signs",
+      "method": "TS 23.038 extension table, ESC + char = 2 septets",
+      "command": "node <scratch>/sms/probe.mjs",
+      "expected": "160 septets 1 segment; 162 septets 2 segments",
+      "observed": "160/1, 162/2",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Worked example monthly cost at 10,000 messages",
+      "method": "by hand: 135 UCS-2 units -> 3 segments; 30,000 x 0.0113 + 1.15 + 1.50",
+      "command": "node <scratch>/sms/probe.mjs",
+      "expected": "$341.65; GSM-7 rewrite 1 segment saves $226.00",
+      "observed": "341.65; gsm7 1 segment 226.00",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Trim advice for a 165-char GSM-7 message",
+      "method": "by hand: single-segment cap is 160, so 165-160 = 5",
+      "command": "node <scratch>/sms/probe.mjs",
+      "expected": "Trim 5 units",
+      "observed": "Trim 12 units",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Trim advice for a 74-unit UCS-2 message",
+      "method": "by hand: single-segment cap 70, so 4",
+      "command": "node <scratch>/sms/probe.mjs",
+      "expected": "Trim 4 units",
+      "observed": "Trim 7 units",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Escape pair straddling the 153-septet boundary: 152 'a' + EUR + 152 'a'",
+      "method": "TS 23.040 practice: an ESC pair is not split across parts, so part 1 holds 152 septets",
+      "command": "node <scratch>/sms/probe.mjs",
+      "expected": "3 segments",
+      "observed": "2 segments",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Surrogate pair straddling the 67-unit boundary: 66 Cyrillic + emoji + 66 Cyrillic",
+      "method": "a surrogate pair is not split across parts, so part 1 holds 66 units",
+      "command": "node <scratch>/sms/probe.mjs",
+      "expected": "3 segments",
+      "observed": "2 segments",
+      "result": "fail"
+    },
+    {
+      "dimension": "verification",
+      "what": "Test suite",
+      "method": "run",
+      "command": "cd ventures/sms-segment-cost-calculator && node --test",
+      "expected": "green",
+      "observed": "23 pass, 0 fail",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "Default carrier surcharge 0.003 per segment",
+      "method": "Twilio US SMS price page carrier fees (AT&T 0.0035, T-Mobile 0.0045, Verizon 0.004-0.005), via web search 2026-12-03",
+      "command": "grep -n carrierSurcharge ventures/sms-segment-cost-calculator/engine.mjs",
+      "expected": "about 0.004",
+      "observed": "0.003, labelled approximate and editable",
+      "result": "partial"
+    },
+    {
+      "dimension": "claims",
+      "what": "Nothing uploaded, no server call",
+      "method": "read index.html script and engine.mjs imports",
+      "command": "grep -n 'fetch\\|XMLHttp\\|sendBeacon' ventures/sms-segment-cost-calculator/*.mjs ventures/sms-segment-cost-calculator/index.html",
+      "expected": "no matches",
+      "observed": "no matches",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "Disclaimer and no-warranty on tool and guide page",
+      "method": "read both pages' footers",
+      "command": "grep -c 'No warranty' ventures/sms-segment-cost-calculator/*.html",
+      "expected": "both",
+      "observed": "both",
+      "result": "pass"
+    },
+    {
+      "dimension": "completeness",
+      "what": "Served page loads",
+      "method": "HTTP GET",
+      "command": "curl -s -o /dev/null -w '%{http_code}' https://marisstella.app/sms-segment-cost-calculator/",
+      "expected": "200",
+      "observed": "200",
+      "result": "pass"
+    }
+  ],
+  "mutations": [
+    {
+      "where": "engine.mjs:55",
+      "change": "const multi = gsm ? 153 : 67; -> const multi = gsm ? 153 : 70;",
+      "caught": true,
+      "test_cmd": "node --test engine.test.mjs page.test.mjs usage.test.mjs"
+    },
+    {
+      "where": "engine.mjs:125",
+      "change": "over <= Math.ceil(now.perSegment * 0.25) -> over <= Math.ceil(now.perSegment * 0.5)",
+      "caught": false,
+      "test_cmd": "node --test engine.test.mjs page.test.mjs usage.test.mjs"
+    },
+    {
+      "where": "engine.mjs:41",
+      "change": "septets += 2; extended += 1; -> septets += 1; extended += 1;",
+      "caught": true,
+      "test_cmd": "node --test engine.test.mjs page.test.mjs usage.test.mjs"
+    },
+    {
+      "where": "engine.mjs:102",
+      "change": "campaign fee dropped from fixed monthly cost",
+      "caught": true,
+      "test_cmd": "node --test engine.test.mjs page.test.mjs usage.test.mjs"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "medium",
+      "what": "Segment count divides units by 153/67 instead of packing: an ESC pair or a UTF-16 surrogate pair that straddles a part boundary is moved to the next part by providers, so the tool shows one segment fewer than is billed (152 'a' + EUR + 152 'a': shows 2, bills 3)",
+      "where": "ventures/sms-segment-cost-calculator/engine.mjs:56",
+      "category": "domain-rule",
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21481"
+    },
+    {
+      "severity": "medium",
+      "what": "'Trim N units to drop a segment' uses the 153/67 split capacity even when the result is a single segment (cap 160/70), so it over-asks by 7 (GSM-7) or 3 (UCS-2): 165 chars says trim 12, 5 suffice",
+      "where": "ventures/sms-segment-cost-calculator/engine.mjs:124",
+      "category": "logic-error",
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21481"
+    },
+    {
+      "severity": "medium",
+      "what": "The trim option and boundary packing have no tests; a mutant doubling the trim threshold survives",
+      "where": "ventures/sms-segment-cost-calculator/engine.test.mjs:1",
+      "category": "untested-core",
+      "origin": "tests",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21481"
+    },
+    {
+      "severity": "low",
+      "what": "Default carrier surcharge 0.003/segment is below current US carrier fees (AT&T 0.0035, T-Mobile 0.0045, Verizon ~0.004+), so default monthly cost is understated by roughly 8% of usage; hedged as approximate and editable",
+      "where": "ventures/sms-segment-cost-calculator/engine.mjs:91",
+      "category": "source-data",
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21481"
+    }
+  ],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21481"],
+  "verdict": "A small, honest tool whose core alphabet and limits are right on twelve hand-recomputed counts and whose worked example reproduces to the cent, but it does not meet the bar: two outputs are wrong (trim advice over-asks whenever the message would fit one segment, and a euro sign or emoji straddling a 153/67 boundary bills one more segment than shown), neither has a test, and one of four seeded mutants survives. Finished (every README claim works); correctness and verification at 2."
+}

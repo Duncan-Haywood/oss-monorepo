@@ -131,6 +131,7 @@ function number(value, name, { min = 0, allowZero = true } = {}) {
  */
 export function calculateBid(input) {
   const headCount = number(input.headCount ?? 0, 'Head count', { allowZero: false });
+  if (!Number.isInteger(headCount)) throw new Error('Head count must be a whole number');
   const btuPerHead = number(input.btuPerHead ?? 0, 'BTU per head', { allowZero: false });
   const outdoorUnitCost = number(input.outdoorUnitCost ?? 0, 'Outdoor unit cost');
   const indoorHeadCostEach = number(input.indoorHeadCostEach ?? 0, 'Indoor head cost');
@@ -262,7 +263,7 @@ export function formatBidSummary(result) {
     `Proposed install price: ${money(result.price)}`,
     `System: ${result.headCount} indoor head${result.headCount === 1 ? '' : 's'}, ${kbtu} kBTU total`,
     `Price per head: ${money(result.pricePerHead)}`,
-    `Install labor: ${result.totalHours.toFixed(1)} crew-hours`,
+    `Install labor: ${result.totalHours.toFixed(1)} installer-hours`,
     '',
     'SCOPE BASIS',
     `- Indoor type factor ${result.headTypeFactor.toFixed(2)}, story factor ${result.storyFactor.toFixed(2)}`,

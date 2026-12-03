@@ -217,3 +217,15 @@ test('condensate line appears in the summary only when a pump is priced', () => 
   assert.doesNotMatch(none, /Condensate/);
   assert.match(withPump, /Condensate/);
 });
+
+// Quality audit 2026-12-03 (round 134): two seeded bugs on multi-head paths
+// survived, since no test priced a job with more than one head's allowance.
+test('multi-head jobs scale the included line-set feet and commissioning hours', () => {
+  const triple = calculateBid({ ...easyTwelveK(), headCount: 3, lineSetFeet: 60, includedFeetPerHead: 15, commissionHoursPerHead: 1 });
+  assert.equal(triple.extraLineSetFeet, 15); // 60 - 3 x 15
+  assert.equal(triple.commissionHours, 3);
+});
+
+test('a fractional head count is rejected', () => {
+  assert.throws(() => calculateBid({ ...easyTwelveK(), headCount: 1.5 }), /whole number/);
+});
