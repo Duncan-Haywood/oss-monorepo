@@ -1,0 +1,142 @@
+{
+  "date": "2026-12-03",
+  "session": "https://claude.ai/code/session_01E5sJKnRx8bYuFKgbRAJvWk",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-03T07:09:59Z",
+  "ended": "2026-12-03T07:21:58Z",
+  "wall_minutes": 12.2,
+  "tokens_in": 10578465,
+  "tokens_out": 43397,
+  "cost_usd": 4.0295,
+  "tool_calls": 97,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21445",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "Every pull_request_target run (Risk review, Security gate) has ended startup_failure since 2026-12-02 22:35 UTC, so the required checks never report and the PR cannot merge; main unchanged since 2026-12-02 03:26 UTC (diagnosed in PR #21421; owner already notified by that run).",
+    "A background before/after test run used git stash while an untracked new module sat in the tree, so the 'baseline' showed two rule-coverage failures that were really from the new module; caught on reading the failures."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets led with DEPLOY RED and 52 'Finish first' re-lands, while the real fault was that no PR can merge at all (pull_request_target startup_failure); the GATES DOWN banner is in PR #21419, also stuck behind the gates."
+    },
+    {
+      "file": "ventures/einvoice-pro/apps/einvoice-preflight/ROADMAP.md",
+      "issue": "'Not done' notes say 'both editions', but the free edition's measured German bench pages bind their built-in column to the checker, so any new built-in rule there costs re-measuring five pages; nothing says so up front."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "'Every session lands its own work': merge is impossible while the required pull_request_target gates fail to start; already reported to the owner by PR #21421's run.",
+      "did": "Opened PR #21445 ready-to-merge with verification in files and left it for the gates; did not re-run or re-push to kick gates (the agent note says that cannot help); did not send another owner notification to avoid duplicating one sent ~3 h earlier.",
+      "result": "PR open, unmerged; unlanded_work.py will list it."
+    },
+    {
+      "file": "ventures/einvoice-pro/apps/einvoice-preflight/ROADMAP.md",
+      "why": "The port to the free edition would have meant re-measuring and rewriting five German bench pages, more than the run had left.",
+      "did": "Shipped INV-080 in the paid (hosted) edition only, and recorded the free port as Not done with the five page names.",
+      "result": "Paid edition suite 2849/0; free edition unchanged."
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-26-rabatt-skonto-frachtkosten-in-a-zugferd-e-invoice.md (new section: a right net total over a stale subtotal)"
+  ],
+  "goal": null,
+  "notes": "Security queue: none workable (89 claimed). Ideas inbox empty. Routed ventures/1. Took bet #3 (least-worked) and closed a ROADMAP Not-done gap: built-in BR-CO-10/11/12 (INV-080) in einvoice-pro.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "31d5ea3e-7ec3-5ac3-b80f-f28466abf5e5",
+    "transcripts": 1,
+    "first": "2026-12-03T07:09:59Z",
+    "last": "2026-12-03T07:22:11Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 95,
+        "input": 182,
+        "output": 43397,
+        "thinking": 10142,
+        "cache_read": 10444292,
+        "cache_write_5m": 0,
+        "cache_write_1h": 133991,
+        "api_equivalent_usd": 4.0295,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 95,
+      "input": 182,
+      "output": 43397,
+      "thinking": 10142,
+      "cache_read": 10444292,
+      "cache_write_5m": 0,
+      "cache_write_1h": 133991,
+      "api_equivalent_usd": 4.0295,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.987,
+    "tool_calls": 97,
+    "tools": {
+      "Bash": 93,
+      "Write": 2,
+      "Edit": 2
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 12.2,
+      "active_minutes": 12.2,
+      "model_minutes": 6.46,
+      "tool_minutes": 5.74,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "an engineer reading the EN 16931 BR-CO rules, wiring two XML readers and a check, translating explanations into three languages and writing tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 99.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
