@@ -55,13 +55,19 @@
       "why": "No new docs/posts post; per CLAUDE.md, writing is consolidated, so I extended the existing customer post's By trade list instead.",
       "did": "one entry added to the 2026-11-24 pay applications post",
       "result": "post updated"
+    },
+    {
+      "file": ".github/prompts/verify-and-merge.md",
+      "why": "changed-ventures was red only because check_site_fresh.py found the live site 29.8 h stale (Cloudflare token expired 2026-12-02 03:00 UTC, PR #21440, owner already asked); every test the page touches passed (611 pay-app-guides, 390 platform/pages locally; changed-ventures log: 3 suites run, 0 failed).",
+      "did": "land_pr.py merge --allow-red changed-ventures",
+      "result": "merged; the page goes live once the token is rotated"
     }
   ],
   "writeups": [
     "docs/posts/2026-11-24-pay-applications-the-monthly-paperwork-subcontractors-pay-to-escape.md (By trade entry)"
   ],
   "goal": "$10k MRR: front-door search page for PayApps (bet #1)",
-  "notes": "Idea: Division 10 specialties (toilet partitions, accessories, lockers, signage, extinguisher cabinets) trade billing page, the one common finish trade with no page. Security queue empty (89 claimed), ideas inbox empty; red cmmc and seller-books deploys left to PR #21447 (updated this morning). Next trades without a page: elevator, overhead doors, solar.",
+  "notes": "Idea: Division 10 specialties (toilet partitions, accessories, lockers, signage, extinguisher cabinets) trade billing page, the one common finish trade with no page. Security queue empty (89 claimed), ideas inbox empty; red cmmc and seller-books deploys left to PR #21447 (updated this morning). Next trades without a page: elevator, overhead doors, solar. The site deploy has failed since 2026-12-02 03:00 UTC (expired CLOUDFLARE_API_TOKEN), so this page is merged but not live until the owner rotates it.",
   "corrections": [],
   "redteam": null,
   "usage": {
