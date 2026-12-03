@@ -157,7 +157,6 @@ ${list.map((id) => `<tr id="r-${id}"><td><strong>${id}</strong><br><span class="
 <meta name="description" content="${c.total} typowych błędów w fakturze FA(3) sprawdzonych: ${c.refused} KSeF odrzuci, ${c.accepted} błędów w kwotach przejdzie do ewidencji. Sprawdź plik przed wysłaniem, w przeglądarce.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://example.invalid/einvoice-preflight/bledy-faktury-ksef.html">
-<link rel="alternate" hreflang="en" href="poland-ksef-e-invoice-mandate.html">
 <meta property="og:type" content="article">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="Sprawdzone na pliku: które typowe błędy w fakturze FA(3) KSeF odrzuca, a które błędy w kwotach przyjmuje bez słowa.">
