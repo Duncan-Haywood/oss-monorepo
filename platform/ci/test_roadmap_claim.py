@@ -1221,6 +1221,36 @@ class ClaimRaceTest(unittest.TestCase):
         self.assertEqual(notes, {7: "the address does not prefill the property blanks",
                                  11: "an invoice PDF"})
 
+    def test_not_done_notes_honour_citations_by_place(self):
+        # 2026-12-03: jobshop's "dimension text on a PDF drawing" stayed --bets' top gap two days
+        # after iso-2768-drawing-dims closed it as 'the entry above's "Not done"'. A citation by
+        # place closes only the items its title (or quote) names: the radii entry cited the whole
+        # note but left basic dimensions open; "narrows" closes nothing; a named entry is found by
+        # its title, numbers included (the OSHA 300 log, not the 301 that mentions it).
+        roadmap = ("## Done\n\n"
+                   "- Measured sizes (2026-11-30, sizes): Not done: the dimension text on the drawing; a\n"
+                   "  scanned drawing's OCR.\n"
+                   "- Dimensions on the drawing (2026-12-01, dims; the entry above's \"Not done\"). Not done:\n"
+                   "  basic dimensions in a box; radii and chamfers on the drawing.\n"
+                   "- Radii and chamfers on the drawing (2026-12-02, radii; the entry above's \"Not done\").\n"
+                   "- Long tail explained (2026-11-30, tail): narrows the \"long tail\" Not done of the rule\n"
+                   "  templates entry below.\n"
+                   "- 300A summary (2026-11-30, a300; the first \"Not done\" of the OSHA 300 log entry below).\n"
+                   "- OSHA 301 report (2026-11-29, osha-301; names osha-300-log): Not done: a 301 on OSHA's\n"
+                   "  summary page.\n"
+                   "- OSHA 300 log (2026-11-28, log300): Not done: the 300A summary page; a CSV upload.\n"
+                   "- Rule templates (2026-11-27, templates): Not done: the long tail beyond the 194.\n"
+                   "- 2026-11-26: an outline roof framed on each yard's boards (yards; closing the entry above's first \"Not done\").\n")
+        roadmap = roadmap.replace("- 2026-11-26", "- 2026-11-25: an outline roof framed per yard (roof): Not done:"
+                                  " an outline roof framed from the yard boards, real yard quotes.\n- 2026-11-26")
+        notes = {n: note for n, _, note in rc.not_done_notes(roadmap)}
+        self.assertEqual(notes[3], "a scanned drawing's OCR")
+        self.assertEqual(notes[5], "basic dimensions in a box")
+        self.assertEqual(notes[11], "a 301 on OSHA's summary page")
+        self.assertEqual(notes[13], "a CSV upload")
+        self.assertEqual(notes[14], "the long tail beyond the 194")
+        self.assertEqual(notes[15], "real yard quotes")
+
     def test_not_done_notes_strong_match_needs_no_topic_word(self):
         # 2026-12-01: --bets offered cmmc's "a Cost column in the site's free NCR log template" after
         # the entry above had shipped it, and "a cost objective that fills its months" while a fresh
