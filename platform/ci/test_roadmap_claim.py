@@ -1356,6 +1356,42 @@ class ClaimRaceTest(unittest.TestCase):
         self.assertTrue(rc.RELAND_SLUG.match("reland-21000--2"))
         self.assertFalse(rc.RELAND_SLUG.match("reland-pages"))
 
+    def test_finish_first_hides_work_main_already_holds_and_spreads_the_rest(self):
+        # 2026-12-01/02: #21090 re-landed #21000 and was listed after #21000 merged itself;
+        # and three runs lost reland-<N> claims "0 min" after reading the same first PR.
+        rows = rc.parse_pr_rows(
+            "21090\t2026-12-01T15:00:00Z\tfalse\tjobshop-quote (bet #2): re-land PR #21000 picker\n"
+            "21091\t2026-12-01T15:00:00Z\tfalse\tpayapps (bet #1): re-land the lien page [lien-page-reland]\n"
+            "21092\t2026-12-01T15:01:00Z\tfalse\tcmmc (bet #4): follow-up to #21000 [login-banner]\n"
+            "21093\t2026-12-01T15:02:00Z\tfalse\tcmmc (bet #4): offboarding [offboarding]\n"
+            "21094\t2026-12-01T15:03:00Z\tfalse\tcmmc (bet #4): mobile devices [mobile-devices]\n")
+        landed = ({21000, 21050}, {"lien-page"})
+        self.assertEqual(rc.on_main(rows[0], landed), 21000)
+        self.assertEqual(rc.on_main(rows[1], landed), "lien-page")
+        self.assertIsNone(rc.on_main(rows[2], landed))  # not a re-land: names #21000, is new work
+        now = rc.calendar.timegm((2026, 12, 1, 18, 0, 0, 0, 0, 0))
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            self.assertEqual(rc.print_stalled_bet_prs(Path("."), now, rows=rows, claimed=set(),
+                                                      landed=landed), 3)
+        out = buf.getvalue()
+        self.assertIn("Already on main, not listed: #21090 (#21000 merged), #21091 ([lien-page] merged)", out)
+        self.assertNotIn("  - #21090", out)
+        firsts = set()
+        for tag in ("0000000000", "0000000001", "0000000002"):
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc.print_stalled_bet_prs(Path("."), now, rows=rows, claimed=set(), landed=landed, tag=tag)
+            firsts.add(re.search(r"  - #(\d+)", buf.getvalue()).group(1))
+        self.assertEqual(firsts, {"21092", "21093", "21094"})
+
+    def test_landed_on_main_reads_numbers_and_slugs(self):
+        log = mock.Mock(returncode=0, stdout="cmmc: banner [login-banner] (#21002)\n"
+                                              "jobshop: picker [qbo-customer-picker-reland] (#21087)\nno pr here\n")
+        with mock.patch.object(rc, "git", lambda *a, **k: log):
+            self.assertEqual(rc.landed_on_main(Path(".")),
+                             ({21002, 21087}, {"login-banner", "qbo-customer-picker"}))
+
     def test_finish_first_leaves_prs_older_than_two_days_to_triage(self):
         # 2026-11-29: #18927 led "Finish first" for 104 h; its doc was already on main.
         rows = rc.parse_pr_rows(

@@ -1,0 +1,147 @@
+{
+  "date": "2026-12-03",
+  "session": "https://claude.ai/code/session_01E5sJKkJiWMcqnedy5R36YY",
+  "track": "process",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-03T04:09:09Z",
+  "ended": "2026-12-03T04:13:15Z",
+  "wall_minutes": 4.43,
+  "tokens_in": 2108124,
+  "tokens_out": 12303,
+  "cost_usd": 1.1242,
+  "tool_calls": 30,
+  "task": "Critique: fix the two live friction clusters on roadmap_claim.py --bets 'Finish first' (re-land listed after its original merged; every run reads the same first PR)",
+  "projects": [
+    "platform/ci/roadmap_claim.py"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21423",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": false,
+  "ci_failures_before_green": 1,
+  "review_findings": null,
+  "tests_added": 2,
+  "outcome": "partial",
+  "errors": [
+    "python3 -m pytest is not installed in the container; ran the suite with python3 -m unittest from platform/ci instead (87/87 OK)",
+    "a foreground roadmap_claim.py --bets run passed the 120 s tool timeout; reran it in the background",
+    "land_pr.py merge --allow-red changed-ventures returned HTTP 405 'Required status check risk-review is expected': every pull_request_target run (Risk review, Security gate) has ended startup_failure since 2026-12-02T22:33Z, so no PR can merge; diagnosed and asked of the owner in open PR #21421. PR #21423 is pushed, ready and otherwise green (red only on site-fresh), left open to merge once the gates start."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/process/prompt-1.md",
+      "issue": "friction_rank.py --live listed clusters 4 ('does not say to claim it') whose fix (#21087, the Claim it first line) had already merged before the report, so --live only hides clusters whose file changed after the last report; it cost one read of print_stalled_bet_prs to rule out"
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "checks --wait returned 'red: 1 red, 0 pending' without naming that the required risk-review check had never reported; only the merge's 405 said so (open PR #21413 fixes this)"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/process/prompt-1.md",
+      "why": "no backlog item filed for the two clusters before fixing them: each is one small PR and the friction records are the evidence",
+      "did": "fixed them directly in Critique mode",
+      "result": "one PR, 2 tests"
+    },
+    {
+      "file": "prompts/goals.md",
+      "why": "'Write about the work': no blog post, since an internal claim-tool fix has no customer reader",
+      "did": "evidence in docstrings and PR body",
+      "result": "n/a"
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "why": "changed-ventures was red only on check_site_fresh.py: the live site is 25.6 h stale because priv-portfolio-pages deploy-cloudflare fails with Cloudflare 'Authentication error [code: 10000]' (run 47030897989; owner-held token, open PR #21329 asks for its scopes). The diff touches no venture or site file",
+      "did": "merged with --allow-red changed-ventures",
+      "result": "merge refused for the unrelated pull_request_target outage; PR left open"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Backlog: no agent-owned item workable (P056 blocked; the rest owner). Security queue: 89 alerts all claimed (exit 3). Ideas inbox empty. friction_rank clusters 5 and 6 (3 sessions each) fixed; cluster 4 was already fixed by #21087. No post: a small internal tool fix with no reader outside agents; the PR body and the docstrings carry the evidence.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "5982251b-910c-50f9-aea9-39e223d5fff3",
+    "transcripts": 1,
+    "first": "2026-12-03T04:09:09Z",
+    "last": "2026-12-03T04:13:35Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 29,
+        "input": 55,
+        "output": 12303,
+        "thinking": 2248,
+        "cache_read": 2049571,
+        "cache_write_5m": 0,
+        "cache_write_1h": 58498,
+        "api_equivalent_usd": 1.1242,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 29,
+      "input": 55,
+      "output": 12303,
+      "thinking": 2248,
+      "cache_read": 2049571,
+      "cache_write_5m": 0,
+      "cache_write_1h": 58498,
+      "api_equivalent_usd": 1.1242,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.972,
+    "tool_calls": 30,
+    "tools": {
+      "Bash": 30
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 4.43,
+      "active_minutes": 4.43,
+      "model_minutes": 1.9,
+      "tool_minutes": 2.53,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 1.5,
+      "basis": "read two friction clusters, write a log-based filter, wire the existing spread, two tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 150.0
+    },
+    "leverage": 133.4,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
