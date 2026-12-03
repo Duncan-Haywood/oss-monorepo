@@ -28,7 +28,7 @@ export const SELLER_TYPES = [
 export const VERIFY = "Council Directive (EU) 2021/514 (DAC7) amending 2011/16/EU, Annex V, and your Member State's transposition law and tax-authority guidance";
 
 const PER_ACTIVITY = {
-  goods: "Number of items sold, total consideration, and platform fees or commissions, split by quarter.",
+  goods: "Number of sales (relevant activities), total consideration, and platform fees or commissions, split by quarter.",
   services: "Number of services, total consideration, and platform fees or commissions, split by quarter.",
   property: "For each listing: its address, land registration number if available, number of rentals, consideration and platform fees or commissions, split by quarter, and days rented and type of property where available.",
   transport: "Number of rentals, total consideration, and platform fees or commissions, split by quarter.",
@@ -36,7 +36,7 @@ const PER_ACTIVITY = {
 
 function whole(v, name, errors) {
   if (v === null || v === undefined || String(v).trim() === "") { errors.push(`Enter ${name}.`); return null; }
-  const n = Number(v);
+  const n = typeof v === "number" ? v : /^\s*\d+(\.\d+)?\s*$/.test(String(v)) ? Number(v) : NaN;
   if (!Number.isFinite(n) || n < 0) { errors.push(`${name[0].toUpperCase()}${name.slice(1)} must be a number, zero or more.`); return null; }
   return n;
 }

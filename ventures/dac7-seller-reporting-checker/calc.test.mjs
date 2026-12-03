@@ -82,6 +82,8 @@ test("quality audit 2026-12-03: deadline, cent-rounded headroom, blank input, re
   assert.equal(r.headroom.amount, 0.01);
   assert.match(summaryText(r), /EUR 0\.01 more/);
   assert.ok(run({ transactions: "  " }).errors.length > 0);
+  assert.ok(run({ transactions: "0x10" }).errors.length > 0);
+  assert.equal(run({ transactions: "12", consideration: "900.50" }).reportable, false);
   const t = run({ activity: "transport", transactions: 3, consideration: 400 });
   const sent = t.findings.find((f) => /What the platform sends/.test(f.title)).title;
   assert.doesNotMatch(sent, /days rented/);
