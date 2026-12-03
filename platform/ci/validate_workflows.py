@@ -261,6 +261,16 @@ def check(path, errors):
             "(store the response with `resp=$(...)`, then feed `$resp` to the parser)."
         )
 
+    for job, step in token_verify_without_status(data):
+        err(
+            f"job `{job}` step `{step}` calls Cloudflare's `tokens/verify` but never "
+            "reads `.result.status`. Cloudflare answers `success: true` for an "
+            "expired or disabled token too, so a check on `.success` alone passes "
+            "and the deploy fails later on a misleading empty lookup (2026-12-02: "
+            "four re-land PRs chased that as a blip). Require "
+            "`.success == true and .result.status == \"active\"`."
+        )
+
     for job, step in unguarded_shallow_fetches(data):
         err(
             f"job `{job}` step `{step}` runs `git fetch --depth=...` without first "
@@ -377,6 +387,23 @@ def curl_piped_to_interpreter(data):
             if not isinstance(run, str):
                 continue
             if _CURL_PIPE_SHELL.search(re.sub(r"\\\n\s*", " ", run)):
+                found.append((job_name, step.get("name") or f"#{index + 1}"))
+    return found
+
+
+def token_verify_without_status(data):
+    """Every `(job, step)` whose `run:` calls `tokens/verify` with no `.result.status` check."""
+    found = []
+    jobs = data.get("jobs")
+    if not isinstance(jobs, dict):
+        return found
+    for job_name, body in jobs.items():
+        steps = body.get("steps") if isinstance(body, dict) else None
+        if not isinstance(steps, list):
+            continue
+        for index, step in enumerate(steps):
+            run = step.get("run") if isinstance(step, dict) else None
+            if isinstance(run, str) and "tokens/verify" in run and ".result.status" not in run:
                 found.append((job_name, step.get("name") or f"#{index + 1}"))
     return found
 
