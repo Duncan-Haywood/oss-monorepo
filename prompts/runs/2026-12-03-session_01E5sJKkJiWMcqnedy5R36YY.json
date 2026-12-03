@@ -27,7 +27,7 @@
   "lines_added": null,
   "lines_removed": null,
   "merged": null,
-  "ci_failures_before_green": null,
+  "ci_failures_before_green": 1,
   "review_findings": null,
   "tests_added": 2,
   "outcome": "success",
@@ -54,6 +54,12 @@
       "why": "'Write about the work': no blog post, since an internal claim-tool fix has no customer reader",
       "did": "evidence in docstrings and PR body",
       "result": "n/a"
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "why": "changed-ventures was red only on check_site_fresh.py: the live site is 25.6 h stale because priv-portfolio-pages deploy-cloudflare fails with Cloudflare 'Authentication error [code: 10000]' (run 47030897989; owner-held token, open PR #21329 asks for its scopes). The diff touches no venture or site file",
+      "did": "merged with --allow-red changed-ventures",
+      "result": "merged"
     }
   ],
   "writeups": [],
