@@ -1159,6 +1159,17 @@ class ClaimRaceTest(unittest.TestCase):
                          [(5, "a checklist like X's"), (3, "holidays, public jobs")])
         self.assertEqual(notes[1][1], "Lien deadlines")
 
+    def test_not_done_notes_keep_a_citation_abbreviation_whole(self):
+        # 2026-12-02: payapps' note was listed as just "Code Civ", cut at "Civ. Proc." as if a
+        # sentence ended there; a real sentence end after a capitalised word still ends the note.
+        roadmap = ("## Done\n\n"
+                   "- Proof of notice (2026-11-20): receipts. Not done: Code Civ. Proc. § 2015.5's\n"
+                   "  perjury sentence (U.S. text missing). Tests in test/x.\n"
+                   "- Links (2026-11-21): Not done: a pointer to the official Code. Later work.\n")
+        notes = {n: note for n, _, note in rc.not_done_notes(roadmap)}
+        self.assertEqual(notes, {3: "Code Civ. Proc. § 2015.5's perjury sentence (U.S. text missing)",
+                                 5: "a pointer to the official Code"})
+
     def test_not_done_notes_drop_items_a_later_entry_or_claim_closed(self):
         # 2026-11-30: five runs took "Not done:" notes a newer Done entry had already shipped
         # (seller-books' "a return in a later year") or an open PR held, then released the claim.
