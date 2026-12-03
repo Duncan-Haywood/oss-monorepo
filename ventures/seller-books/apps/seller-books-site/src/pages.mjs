@@ -53,10 +53,24 @@ const IRS_1099K_INSTRUCTIONS = "https://www.irs.gov/instructions/i1099k";
 const BOX_1A_QUOTE =
   "without regard to any adjustments for credits, cash equivalents, discount amounts, fees, refunded amounts, shipping amounts, or any other amounts";
 
+// One formatter per format, made once. `toLocaleString`/`toLocaleDateString` with options build a new
+// Intl formatter on every call (ECMA-402), and the build formats thousands of amounts: these gave
+// the same strings at about a third of the site build's time (docs/history/seller-books-site-tests-perf-2026-12-03.md).
+const COUNT = new Intl.NumberFormat("en-US");
+const MONEY = new Intl.NumberFormat("en-US", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+const UTC_DATE = (options) => new Intl.DateTimeFormat("en-US", { ...options, timeZone: "UTC" });
+const RATE_DATE = UTC_DATE({ month: "short", day: "numeric", year: "numeric" });
+const DUE_DATE = UTC_DATE({ weekday: "short", month: "long", day: "numeric", year: "numeric" });
+const MONTH_DAY = UTC_DATE({ month: "short", day: "numeric" });
+const MONTH_NAME = UTC_DATE({ month: "long" });
+
 const list = (items) => `<ul>${items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>`;
 const mdList = (items) => items.map((i) => `- ${i}`).join("\n");
-const usd = (n) => `$${n.toLocaleString("en-US")}`;
-const num = (n) => n.toLocaleString("en-US");
+const usd = (n) => `$${COUNT.format(n)}`;
+const num = (n) => COUNT.format(n);
 
 /**
  * Stills of the real app (apps/seller-books/test/stills/capture.stills.ts, `pnpm stills` there), taken
@@ -995,8 +1009,7 @@ function storageUnitTaxes() {
   const title = "Storage unit and pallet flipping taxes";
   const description =
     "One price for a whole storage unit, pallet or bin haul: how it becomes a cost per item, why the split moves profit between years, and a unit worked both ways.";
-  const cents = (c) =>
-    `$${(c / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const cents = (c) => `$${MONEY.format(c / 100)}`;
   const ex = STORAGE_UNIT_EXAMPLE;
   const even = storageUnitYear("even", ex);
   const value = storageUnitYear("value", ex);
@@ -1186,8 +1199,7 @@ function tradingCardTaxes() {
   const title = "Sports card and Pokémon card taxes";
   const description =
     "Selling your collection or flipping cards: what is taxable, where it goes, and a hobby box's cost split over its hits and its base cards, worked both ways.";
-  const cents = (c) =>
-    `${c < 0 ? "−" : ""}$${(Math.abs(c) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const cents = (c) => `${c < 0 ? "−" : ""}$${MONEY.format(Math.abs(c) / 100)}`;
   const ex = CARD_BOX_EXAMPLE;
   const even = cardBoxYear("even", ex);
   const value = cardBoxYear("value", ex);
@@ -1449,8 +1461,7 @@ function unsoldInventory() {
   const title = "Unsold, donated or damaged inventory: what to write off";
   const description =
     "Stock that sits unsold, breaks, is donated or kept for yourself: what each does to Schedule C Part III, in the IRS's words, with one invented year worked.";
-  const cents = (c) =>
-    `${c < 0 ? "−" : ""}$${(Math.abs(c) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const cents = (c) => `${c < 0 ? "−" : ""}$${MONEY.format(Math.abs(c) / 100)}`;
   const y = UNSOLD_YEAR;
   const marked = unsoldPartIII();
   const unmarked = unsoldPartIII(UNSOLD_EXAMPLE, y, { marked: false });
@@ -2036,8 +2047,7 @@ function ebayTaxes() {
   const description =
     "Do you pay taxes on eBay sales? What is taxable, when eBay sends a 1099-K, the sales tax eBay collects, and how a Transaction report becomes Schedule C lines.";
   const cents = (c) => `$${(c / 100).toFixed(2)}`;
-  const money = (c) =>
-    `$${(c / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const money = (c) => `$${MONEY.format(c / 100)}`;
   const L = ebayLines();
   const jeans = EBAY_EXAMPLE.orders[0];
   const jeansTotal = jeans.itemCents + jeans.shippingCents + jeans.taxCents;
@@ -6190,8 +6200,7 @@ function etsyTaxes() {
   const description =
     "Do you pay taxes on Etsy sales? What is taxable, when Etsy sends a 1099-K, the sales tax Etsy remits, and how Etsy's two downloads become Schedule C lines.";
   const cents = (c) => `$${(c / 100).toFixed(2)}`;
-  const money = (c) =>
-    `$${(c / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const money = (c) => `$${MONEY.format(c / 100)}`;
   const L = etsyLines();
   const E = ETSY_EXAMPLE;
   const [vase, two] = E.orders;
@@ -6600,7 +6609,7 @@ function pricing() {
 ${freeCard}
 ${cards}
   </div>
-  <p>Shipping more than ${top.orders.toLocaleString("en-US")} orders a month? <a href="mailto:hello@marisstella.app">Email us</a> and we'll talk about it.</p>
+  <p>Shipping more than ${COUNT.format(top.orders)} orders a month? <a href="mailto:hello@marisstella.app">Email us</a> and we'll talk about it.</p>
   <h2>How the limits work</h2>
   <ul>
     <li>An order is one sale on one platform, whatever the number of items in it.</li>
@@ -6618,7 +6627,7 @@ ${lead}${open && !paidOn ? " Paid plans are not on sale yet; nothing is charged.
 ${open ? `\n## Free: $0\n\n${mdList(FREE_INCLUDES)}\n` : ""}
 ${TIERS.map((t) => `## ${t.name}: ${usd(t.monthly)} a month (${usd(t.annual)} a year)\n\n${t.for}. ${t.platforms}.\n\n${mdList(t.includes)}`).join("\n\n")}
 
-More than ${top.orders.toLocaleString("en-US")} orders a month: email hello@marisstella.app. Cancel any time; a full refund within 30 days of the first paid payment (refund policy: ${canonicalUrl("/refunds")}).`;
+More than ${COUNT.format(top.orders)} orders a month: email hello@marisstella.app. Cancel any time; a full refund within 30 days of the first paid payment (refund policy: ${canonicalUrl("/refunds")}).`;
   return {
     path,
     title,
@@ -6830,15 +6839,8 @@ export function mileageLines(ex = MILEAGE_EXAMPLE) {
   };
 }
 
-const dollars = (cents) =>
-  `$${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const rateDate = (iso) =>
-  new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  });
+const dollars = (cents) => `$${MONEY.format(cents / 100)}`;
+const rateDate = (iso) => RATE_DATE.format(new Date(`${iso}T00:00:00Z`));
 
 function mileageDeduction() {
   const path = "/mileage-deduction";
@@ -7058,14 +7060,7 @@ const IRS_2210 = "https://www.irs.gov/forms-pubs/about-form-2210";
 const IRS_SCHEDULE_SE = "https://www.irs.gov/forms-pubs/about-schedule-se-form-1040";
 const IRS_PUB_505 = "https://www.irs.gov/publications/p505";
 const SS_WAGE_BASE_2026 = 184500;
-const dueDate = (iso) =>
-  new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", {
-    weekday: "short",
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  });
+const dueDate = (iso) => DUE_DATE.format(new Date(`${iso}T00:00:00Z`));
 
 // Line 30 (simplified method) and the equipment split, copied from apps/seller-books
 // src/worker/services/books/schedule-c.ts. test/site.test.mjs reads that file and checks these agree, so the
@@ -8842,7 +8837,7 @@ const PLATFORM_NAME = new Map([
 /** "2026-07-12" → "Jul 12" (the example's year), "2025-11-15" → "Nov 15, 2025". */
 const shortDate = (d) => {
   const t = new Date(`${d}T00:00:00Z`);
-  const md = t.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+  const md = MONTH_DAY.format(t);
   return d.startsWith("2026") ? md : `${md}, ${d.slice(0, 4)}`;
 };
 
@@ -9125,8 +9120,7 @@ export function depositExampleFigures(ex = DEPOSIT_EXAMPLE) {
 }
 
 function depositCheck() {
-  const usdc = (c) =>
-    `${c < 0 ? "−" : ""}$${(Math.abs(c) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const usdc = (c) => `${c < 0 ? "−" : ""}$${MONEY.format(Math.abs(c) / 100)}`;
   const path = "/reconcile-payouts";
   const title = "Reconcile marketplace payouts with your bank deposits";
   const description =
@@ -9135,8 +9129,7 @@ function depositCheck() {
   const f = depositExampleFigures();
   const by = Object.fromEntries(f.platforms.map((p) => [p.platform, p]));
   const { ebay, poshmark, mercari } = by;
-  const monthName = (m) =>
-    new Date(`${m}-01T00:00:00Z`).toLocaleDateString("en-US", { month: "long", timeZone: "UTC" });
+  const monthName = (m) => MONTH_NAME.format(new Date(`${m}-01T00:00:00Z`));
   const gap = (c) => (c === 0 ? "$0.00" : c > 0 ? `${usdc(c)} short` : `${usdc(-c)} over`);
   const STATUS = {
     matches: "Matches",
@@ -15221,8 +15214,7 @@ function resellerLlc() {
   const description =
     "What a single-member LLC changes for an eBay, Poshmark or Whatnot seller's taxes (almost nothing federal), what it costs, and what it does not do.";
   const ex = LLC_EXAMPLE;
-  const usd = (c) =>
-    `$${(c / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const usd = (c) => `$${MONEY.format(c / 100)}`;
   const share = ((ex.caAnnualTaxCents / ex.profitCents) * 100).toFixed(0);
   const faqs = [
     {
