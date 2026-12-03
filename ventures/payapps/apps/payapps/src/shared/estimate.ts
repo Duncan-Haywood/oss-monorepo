@@ -16,6 +16,7 @@
 // first appearance; the totals are the base bid's. When the bid is won, the accepted alternates decide
 // which items become the job's schedule of values, and the contract sum is exactly what they add up to.
 import { COST_CATEGORIES, type CostCategory, mulDivRound } from "./job-cost";
+import { formatCents, MAX_CENTS } from "./money";
 import { vendorKey } from "./sub-certificates";
 import { extendCents } from "./unit-price";
 
@@ -493,6 +494,12 @@ export function winProblems(result: EstimateResult, accepted: string[] = []): st
   if (result.bidItems.length > 0 && result.bidItems.every((b) => b.alternate === "add"))
     out.push("The base bid is empty: make at least one bid item part of it.");
   const job = jobFromEstimate(result, accepted);
+  // Each bid item becomes a schedule-of-values line, which takes at most MAX_CENTS.
+  for (const l of job.lines)
+    if (l.originalCents > MAX_CENTS)
+      out.push(
+        `"${l.description}" is priced over ${formatCents(MAX_CENTS)}, more than a schedule-of-values line takes; split it.`,
+      );
   if (job.lines.length > MAX_BID_ITEMS)
     out.push(`A job takes at most ${MAX_BID_ITEMS} schedule-of-values lines; combine bid items.`);
   if (result.bidItems.length > 0 && job.contractSumCents <= 0)
@@ -526,6 +533,12 @@ export function lineProblems(lines: EstimateLineInput[]): string[] {
   lines.forEach((l, i) => {
     if (!bidItemKey(l.bidItem)) out.push(`Line ${i + 1}: name its bid item.`);
     if (l.quantityMilli < 0) out.push(`Line ${i + 1}: the quantity is below 0.`);
+    // The schema takes a quantity to 10^9 and a unit cost to $10M, whose product passes 2^53 cents
+    // (every total would lose digits) and no SOV line could hold it: a typo, so ask.
+    if (extendCents(l.quantityMilli, l.unitCostMicros) > MAX_CENTS)
+      out.push(
+        `Line ${i + 1}: quantity × unit cost is over ${formatCents(MAX_CENTS)}; check the quantity and unit cost.`,
+      );
   });
   return out;
 }

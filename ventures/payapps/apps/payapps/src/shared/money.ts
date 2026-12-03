@@ -5,6 +5,13 @@
 // requests format no money.
 let usd: Intl.NumberFormat | undefined;
 
+/**
+ * The largest amount one money field takes: $1,000,000,000.00 (a schedule-of-values line, a change
+ * order, a payment). The API schemas cap every cents field here, and an estimate line or bid item
+ * past it cannot become a job (src/shared/estimate.ts).
+ */
+export const MAX_CENTS = 1_000_000_000_00;
+
 /** 123456 -> "$1,234.56"; negatives as "-$1,234.56". */
 export function formatCents(cents: number): string {
   usd ??= new Intl.NumberFormat("en-US", {

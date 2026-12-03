@@ -51,6 +51,7 @@ import {
 } from "../late-interest";
 import { LOWER_TIER_PARTY_KINDS, MAX_LOWER_TIER_PER_PAY_APP } from "../lower-tier-waivers";
 import { MILLER_SERVICE_METHODS } from "../miller-log";
+import { MAX_CENTS } from "../money";
 import { OSHA_301_SEX } from "../osha-301";
 import { OSHA_CASE_TYPES, OSHA_DAY_CAP, OSHA_OUTCOMES, OSHA_PRIVACY_REASONS } from "../osha-log";
 import { MAX_OWNER_PAID_BATCH } from "../payments";
@@ -108,7 +109,7 @@ export const isoDate = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD")
   .refine(isCalendarDate, "Not a calendar date: use YYYY-MM-DD");
-const cents = z.number().int().min(-1_000_000_000_00).max(1_000_000_000_00);
+const cents = z.number().int().min(-MAX_CENTS).max(MAX_CENTS);
 const nonNegCents = cents.min(0);
 const bps = z.number().int().min(0).max(10_000);
 const text = (max: number) => z.string().trim().min(1).max(max);
