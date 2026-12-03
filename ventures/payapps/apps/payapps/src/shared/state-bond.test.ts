@@ -23,13 +23,14 @@ const dueOf = (r: ReturnType<typeof checked>, citation: string) =>
   r.steps.find((s) => s.citation === citation)?.dueOn;
 
 describe("state bond claims", () => {
-  it("covers the forty states and the District read, each with a statute link on its legislature's site", () => {
+  it("covers the forty-one states and the District read, each with a statute link on its legislature's site", () => {
     expect(STATE_BOND_STATES).toEqual([
       "AK",
       "AL",
       "AZ",
       "CA",
       "CO",
+      "CT",
       "DC",
       "DE",
       "FL",
@@ -70,7 +71,9 @@ describe("state bond claims", () => {
     for (const s of STATE_BOND_STATES) {
       const rule = STATE_BOND_RULES[s];
       expect(rule?.url).toMatch(/^https:\/\//);
-      expect(["2026-11-27", "2026-11-28", "2026-11-29", "2026-12-01"]).toContain(rule?.checkedOn);
+      expect(["2026-11-27", "2026-11-28", "2026-11-29", "2026-12-01", "2026-12-03"]).toContain(
+        rule?.checkedOn,
+      );
     }
   });
 
@@ -540,6 +543,37 @@ describe("state bond claims", () => {
     expect(notes).toMatch(/clerk of the county court/);
     expect(notes).toMatch(/no mechanics' lien on a public building/);
     expect(notes).toMatch(/§ 5-22-1\(e\)/);
+  });
+
+  it("Connecticut: everyone serves the surety (copy to the principal) within 180 days; one year to sue", () => {
+    for (const tier of ["first", "second", "remote", null] as const) {
+      const ct = checked("CT", tier);
+      // 10 July + 180 days = Wednesday 6 January 2027. One year on, 10 July 2027, is a Saturday, so
+      // Friday 9 July 2027.
+      expect(ct.steps.map((s) => s.citation)).toEqual([
+        "C.G.S. § 49-42(a)(1)",
+        "C.G.S. § 49-42(b)",
+      ]);
+      expect(dueOf(ct, "C.G.S. § 49-42(a)(1)")).toBe("2027-01-06");
+      expect(ct.steps[0]?.statutoryOn).toBe("2027-01-06");
+      expect(dueOf(ct, "C.G.S. § 49-42(b)")).toBe("2027-07-09");
+      expect(ct.steps[1]?.statutoryOn).toBe("2027-07-10");
+      expect(ct.steps.every((s) => s.who === "all")).toBe(true);
+    }
+    const ct = checked("CT", "first");
+    expect(ct.steps[0]?.act).toMatch(
+      /on the surety, with a copy to the contractor named as principal/,
+    );
+    expect(ct.steps[0]?.rule).toMatch(/retainage: 180 days after its payment date/);
+    expect(ct.steps[1]?.act).toMatch(/Superior Court/);
+    const notes = STATE_BOND_RULES.CT?.notes.join(" ") ?? "";
+    expect(notes).toMatch(/first-tier subs included/);
+    expect(notes).toMatch(/unpaid 60 days after the payment date/);
+    expect(notes).toMatch(/Within 90 days after the notice the surety must pay/);
+    expect(notes).toMatch(/1% a month ten days after it is received/);
+    expect(notes).toMatch(/\$100,000/);
+    expect(notes).toMatch(/§ 49-41\(d\)/);
+    expect(STATE_BOND_RULES.CT?.url).toMatch(/^https:\/\/www\.cga\.ct\.gov\//);
   });
 
   it("Hawaii: everyone notifies the contractor and surety within 90 days; one year to sue, from your own last day", () => {

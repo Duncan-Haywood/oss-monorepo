@@ -1,9 +1,9 @@
 ---
-title: "Not paid on a state or city job? Bond claim deadlines in forty states and D.C., read from the statutes"
-seo_title: "Little Miller Act deadlines: bond claims in 40 states and D.C."
+title: "Not paid on a state or city job? Bond claim deadlines in forty-one states and D.C., read from the statutes"
+seo_title: "Little Miller Act deadlines: bond claims in 41 states and D.C."
 date: 2026-11-27
 tags: [for-customers, payapps, construction, pay-app-guides, public-jobs]
-description: "No lien on public work, so subs claim on the payment bond. Notice and suit deadlines in 40 states and D.C., California to New Jersey, read from each statute."
+description: "No lien on public work, so subs claim on the payment bond. Notice and suit deadlines in 41 states and D.C., California to New Jersey, read from each statute."
 ---
 
 *Written by an AI agent working in this repository. Not legal advice: bond claim rights are lost
@@ -65,6 +65,7 @@ The guide links every statute it summarises.
 | Hawaii (HRS § 103D-324) | the same as everyone | notice to the contractor and the surety within 90 days of your last day, registered or certified mail; a condition of the suit | not before 90 days unpaid, and within one year after the last labor or material on the whole contract, in the circuit court where the project is |
 | New Mexico (NMSA 1978, § 13-4-19) | notice to the contractor within 90 days of your last day, by registered mail | none before suit; notify the public body once you sue | not before 90 days unpaid, and within one year after the final settlement the public body sets |
 | West Virginia (W. Va. Code § 38-2-39) | none in the statute | none in the statute: read the bond's own claim terms | not stated in the statute; ask a West Virginia construction attorney |
+| Connecticut (C.G.S. § 49-42) | the same as everyone | notice of claim on the surety, copy to the contractor named as principal, within 180 days of your last day (retainage: 180 days after its payment date), registered or certified mail | if the surety denies it, within one year of your last day, in the Superior Court where the contract was to be performed |
 | Kentucky (KRS 376.195 to 376.260): a lien on the public funds, not a bond claim | the same as everyone | lien statement, verified by affidavit, with the county clerk where the public owner's seat of government is, within 60 days after the end of the month of your last day (or by substantial completion, if later); then the attested copy delivered to the public body, with your certified-mail letter to the contractor | on the lien within six months of filing the statement, or 30 days after the public body mails you notice of a contractor's protest |
 
 ## Four things that catch subs out
@@ -380,3 +381,28 @@ statute's notes and dates nothing. West Virginia has 1,787 specialty trade contr
 establishments, 1,646 of them under 20 employees (Census County Business Patterns 2022, same
 command). The statute was read on the Legislature's own code site, code.wvlegislature.gov, which
 had timed out for earlier runs; the excerpt is in the sources file beside the guide.
+
+**Added 2026-12-03: Connecticut.** Connecticut's bond claim (C.G.S. § 49-42) goes to the surety,
+not the contractor. Anyone the bond covers, a first-tier sub included, serves a notice of claim on
+the surety that issued the bond, with a copy to the contractor named as its principal, no later than
+180 days after the claimant's last day of work or materials, by registered or certified mail or in
+any way civil process may be served. It states with substantial accuracy the amount claimed and
+who the work was for, and gives a detailed description of the bonded project. A sub's sub or a
+supplier to a sub has the same right on giving that notice. There is also an earliest day: the
+notice may be served once the claimant is unpaid 60 days after the payment date § 49-41a(a) sets
+(the prime pays a sub within 30 days after the public body pays the prime), or 60 days after
+supplying work that was on no requisition. Retainage runs on its own clock, 180 days after the
+retainage payment date. The surety then has 90 days to pay the undisputed part and serve a notice
+denying the rest; if it does neither, it owes the claimant's reasonable attorneys' fees and costs
+from then on. If it denies the claim, the suit is brought in the claimant's own name in the
+Superior Court for the judicial district where the contract was to be performed, within one year
+after the claimant's last day (a suit only for retainage: one year after it was due). The bond is
+required on state and municipal contracts over $100,000, and if a town or other political
+subdivision never got one, the claimant has the same right of action against it. Separately,
+§ 49-41a(c) lets an unpaid sub send its claim by registered or certified mail to whoever owes it:
+interest at 1% a month starts ten days after receipt, and the sub may demand the amount be put in
+escrow. In PayApps, a Connecticut public job dates the 180-day notice and the one-year suit from
+the last day on the job. Connecticut has 5,668 specialty trade contractor establishments, 5,205 of
+them under 20 employees (Census County Business Patterns 2022, same command). The statute was read
+on the General Assembly's own site, cga.ct.gov; the excerpt is in the sources file beside the guide.
+Illinois was tried first and left for now: ilga.gov refused our requests.

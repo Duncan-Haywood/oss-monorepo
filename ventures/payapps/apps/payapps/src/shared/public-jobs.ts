@@ -1139,6 +1139,22 @@ export const STATE_BOND_RULES: Record<string, StateBondRule> = {
       "The annotations to the official compilation report that the New Mexico Supreme Court applies the Act to third-tier suppliers (State ex rel. W.M. Carroll & Co. v. K.L. House Constr. Co., 1982-NMSC-150), and that sums due are set by your contract with the party you dealt with (§ 13-4-19(B)).",
     ],
   },
+  CT: {
+    name: "Connecticut",
+    law: "C.G.S. \u00a7\u00a7 49-41, 49-41a, 49-42",
+    url: "https://www.cga.ct.gov/current/pub/chap_847.htm#sec_49-42",
+    checkedOn: "2026-12-03",
+    notes: [
+      "Everyone the bond covers, first-tier subs included, serves the notice of claim on the surety that issued the bond, with a copy to the contractor named as its principal, within 180 days after your last day of work or materials (\u00a7 49-42(a)(1)). A claimant in contract with a subcontractor but not with the contractor has the same right on giving that notice (\u00a7 49-42(a)(2)).",
+      "You may serve it once you are unpaid 60 days after the payment date \u00a7 49-41a(a) sets (the prime pays within 30 days after the public body pays it for work on a requisition), or, for work or materials on no requisition or estimate, 60 days after you supplied them (\u00a7 49-42(a)(1)). PayApps does not know the public body's payment date, so it dates only the 180-day limit.",
+      "The notice states with substantial accuracy the amount claimed and who you worked for, and gives a detailed description of the bonded project. Serve it by registered or certified mail, postage prepaid, to any office where the surety and the principal do business, or in any way civil process may be served (\u00a7 49-42(a)(1)). A \u00a7 49-41a(c) notice to the party that owes you, if it says all that, counts when a copy reaches the surety and the principal in time.",
+      "Retainage has its own clock: the notice is due 180 days after the retainage payment date \u00a7 49-41a(a) sets, and a suit only for retainage within one year after that retainage was due (\u00a7 49-42(a)(1), (b)). PayApps dates both steps from your last day; check the retainage dates against when the public body paid the prime.",
+      "Within 90 days after the notice the surety must pay the claim, or the part not in good faith dispute, and serve you a notice denying the rest. If it does not, it owes your reasonable attorneys' fees and costs incurred after that to recover what is found due (\u00a7 49-42(a)(1)).",
+      "If the surety denies the claim, the suit is brought in your own name in the Superior Court for the judicial district where the contract was to be performed, within one year after your last day (\u00a7 49-42(a)(2), (b)). The judgment awards the prevailing party costs and interest at your contract's rate, or the \u00a7 37-3a rate if it names none, from the date the notice was served (\u00a7 49-42(a)(2)).",
+      "Separately, the prime must pay a sub within 30 days after the public body pays it, and each sub its own subs within 30 days after it is paid. If not, your claim sent by registered or certified mail starts interest at 1% a month ten days after it is received, and you may demand the amount be put in an interest-bearing escrow account in a Connecticut bank (\u00a7 49-41a(a), (c)).",
+      "The payment bond is required on state and municipal contracts over $100,000, in the amount of the contract (\u00a7 49-41(a)). If a political subdivision fails to get the bond, you have the same right of action against it as against a surety (\u00a7 49-41(d)). Rented or leased equipment and machinery count as materials (\u00a7 49-42(c)).",
+    ],
+  },
 };
 
 export const STATE_BOND_STATES = Object.keys(STATE_BOND_RULES).sort();
@@ -2250,6 +2266,31 @@ function stateBondSteps(state: string, d: BondDays): BondClaimStep[] {
           null,
           null,
           "the final settlement of the prime contract",
+        ),
+      ];
+    case "CT":
+      return [
+        step(
+          {
+            who: "all",
+            act: "Serve a notice of claim on the surety, with a copy to the contractor named as principal in the bond, by registered or certified mail",
+            citation: "C.G.S. \u00a7 49-42(a)(1)",
+            rule: `not later than 180 days after ${LAST} (retainage: 180 days after its payment date)`,
+          },
+          L,
+          days(180),
+          LAST,
+        ),
+        step(
+          {
+            who: "all",
+            act: "If the surety denies the claim, bring suit on the payment bond in the Superior Court for the judicial district where the contract was to be performed",
+            citation: "C.G.S. \u00a7 49-42(b)",
+            rule: `within one year after ${LAST} (a suit only for retainage: one year after the retainage was due)`,
+          },
+          L,
+          addOneYear,
+          LAST,
         ),
       ];
     case "HI":

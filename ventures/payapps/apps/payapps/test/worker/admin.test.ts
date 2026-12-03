@@ -404,17 +404,17 @@ describe("state coverage", () => {
     await call(`/api/orgs/${t.orgId}/projects/${job.id}`, {
       method: "PATCH",
       as: t.userId,
-      json: { lienState: "CT", publicOwner: "state_local" },
+      json: { lienState: "GA", publicOwner: "state_local" },
     });
     const res = await api("/api/admin/metrics", { headers: bearer });
     const text = await res.text();
     expect(text).not.toContain("Secret Courthouse");
     const after = JSON.parse(text) as ProductAdminMetrics;
-    const ct = row(after, "bond-claim", "CT");
-    expect(ct?.covered).toBe(false);
-    expect(ct?.orgs).toBe((row(before, "bond-claim", "CT")?.orgs ?? 0) + 1);
-    expect(row(after, "retainage-cap", "CT")?.records).toBe(
-      (row(before, "retainage-cap", "CT")?.records ?? 0) + 1,
+    const ga = row(after, "bond-claim", "GA");
+    expect(ga?.covered).toBe(false);
+    expect(ga?.orgs).toBe((row(before, "bond-claim", "GA")?.orgs ?? 0) + 1);
+    expect(row(after, "retainage-cap", "GA")?.records).toBe(
+      (row(before, "retainage-cap", "GA")?.records ?? 0) + 1,
     );
     expect(after.coverage?.definition).toContain("bond claims");
   });
