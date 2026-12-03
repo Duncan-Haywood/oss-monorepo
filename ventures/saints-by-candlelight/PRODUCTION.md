@@ -229,7 +229,6 @@ sequels your episode leaves as new lines, so the list never runs down to one:
 - Gamaliel and the counsel in the council, 'if this is of God you will not be able to overthrow them', the teacher of Saul of Tarsus (Acts 5:33-42 and 22:3, with Lucian's letter of four hundred and fifteen told as legend; left by episode 177).
 - The Canaanite woman of the region of Tyre and Sidon, the crumbs under the table and her daughter healed, told with Mark and Matthew side by side and carefully (Mark 7:24-30, Matthew 15:21-28; left by episode 178).
 - Ezekiel's lament for the ship of Tyre, the mast of cedar and the sail of Egyptian linen and every trading people named on board, told as a quieter episode about trade and pride (Ezekiel 27; left by episode 178).
-- Job's three friends and the seven days of silence, Eliphaz, Bildad and Zophar who came from their own places to comfort him, told as an episode about visiting the sick and sitting with the grieving (Job 2:11-13, with Romans 12:15; left by episode 179).
 - Ehud and the left hand at the palace of Eglon, told carefully and without the gore, the second judge after the forty years of Othniel's rest (Judges 3:12-30; left by episode 180).
 - The generation who did not know the Lord, the angel at Bochim and the people who wept, a quieter episode about passing the faith on to children (Judges 2:1-15, with Psalm 78:1-8; left by episode 180).
 - Behemoth and Leviathan, the second speech from the whirlwind, the beast under the lotus plants and the creature made to play in the sea, told gently with Psalm 104:26 (Job 40:6 to 41:34; left by episode 181).
@@ -247,11 +246,13 @@ sequels your episode leaves as new lines, so the list never runs down to one:
 - Samuel's sons at Beersheba and the elders at Ramah who asked for a king, 'they have not rejected you, but me', and the ways of the king read out (First Samuel 8; left by episode 189).
 - Nahum of Elkosh and the fall of Nineveh, 'the Lord is good, a stronghold in the day of trouble', and the feet on the mountains of one who brings good news, told without the battle in detail (Nahum 1:7 and 1:15, with 3:7; left by episode 190).
 - Jeremiah's call in the thirteenth year of Josiah, 'I am only a boy', the branch of almond and the watching word, told as a quiet episode about being young and sent (Jeremiah 1:1-12; left by episode 190).
+- Eliphaz and the vision in the night, the spirit that glided past his face and the still voice, the first friend's first speech told fairly, with what was true in it and what was not (Job 4 to 5; left by episode 191).
+- Mary and Martha at Bethany and the friends from Jerusalem who came to console them, the house of mourning before the tomb was opened, told as a quiet episode about the comforters (John 11:17-37; left by episode 191).
 
 ## Audio status
 
 <!-- audio-status: written by node generate.mjs from episodes/ and audio/manifest.json -->
-Audio: 29 of 190 episodes, numbers 1 to 29 (27 to 53 minutes each). Text only: episodes 30 to 190.
+Audio: 29 of 191 episodes, numbers 1 to 29 (27 to 53 minutes each). Text only: episodes 30 to 191.
 <!-- /audio-status -->
 
 Whether to add audio is the creative prompt's call, not this file's: `prompts/creative/prompt-0.md`, "Audio size", says text only while the `du` it names is over 400 MB (577 MB on 2026-11-18), and the higher layer wins. The case that the cap is stale (audio has been served from jsDelivr, outside the deploy artifact, since 2026-10-24, so the cost left is git history) is in [`docs/reports/2026-11-13-audio-cap-is-stale.md`](../../docs/reports/2026-11-13-audio-cap-is-stale.md); changing the rule is a `prompts/` edit, which waits on the owner's approval. This paragraph used to recommend voicing the backlog against the prompt, and five run records from 2026-11-16 to 2026-11-18 reported the two guides disagreeing. When the rule allows audio, voice the backlog in episode order, about 60 MB a run (episodes 20 to 24 took 7 to 11 minutes each on 4 cores, 2026-11-15). Read the episode for names first and add any the voice would trip on to `SAY` in `render_audio.py`. The line above is regenerated with the pages, so a new episode or render needs no edit here. If Hugging Face is blocked in a cloud session, the Kokoro model files are also on GitHub: `https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/` (`kokoro-v1.0.onnx`, `voices-v1.0.bin`) into `~/.cache/kokoro`. Use `/usr/bin/python3` if `python3` lacks numpy. A render takes about 8 to 15 minutes.
