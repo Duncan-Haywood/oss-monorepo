@@ -75,3 +75,84 @@ test("readFavourites reports a bare number or stem that fits two frames", () => 
   assert.deepEqual(r.matched, []);
   assert.deepEqual(r.ambiguous, ["0412", "IMG_0500"]);
 });
+
+// Runs the gallery's own script against a small stand-in DOM, so the
+// hearts, the large view and the per-set storage key are tested as the
+// client's browser would run them (the string checks above only parse it).
+function runGallery(html, store = new Map()) {
+  const els = new Map(), listeners = {};
+  const el = (tag) => {
+    const e = { tagName: tag, className: "", textContent: "", style: {}, children: [], attrs: {},
+      appendChild(c) { this.children.push(c); if (c.id) els.set(c.id, c); return c; },
+      setAttribute(k, v) { this.attrs[k] = v; }, remove() {}, click() {}, select() {} };
+    return e;
+  };
+  for (const id of ["g", "count", "copy", "save", "only", "out", "txt", "big", "bigimg", "bigheart"]) { const e = el("div"); e.id = id; els.set(id, e); }
+  const document = {
+    title: (html.match(/<title>(.*?)<\/title>/) || [])[1] || "",
+    getElementById: (id) => els.get(id) || null,
+    createElement: el,
+    addEventListener: (t, f) => { listeners[t] = f; },
+    body: el("body"),
+  };
+  const localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)) };
+  const js = html.slice(html.indexOf("<script>") + 8, html.lastIndexOf("</script>"));
+  new Function("document", "localStorage", "navigator", "URL", "Blob", "setTimeout", js)(document, localStorage, {}, {}, function () {}, () => {});
+  const key = (e) => listeners.keydown({ key: e, preventDefault() {} });
+  return { els, store, key, fig: (i) => els.get("p" + i) };
+}
+
+const twoFrames = [{ file: "a.jpg", original: "a.CR3", w: 3, h: 2 }, { file: "b.jpg", original: "b.CR3", w: 3, h: 2 }];
+
+test("the gallery script hearts frames, saves them, and shows them in the large view", () => {
+  const g = runGallery(galleryHtml({ title: "T", frames: twoFrames }));
+  assert.equal(g.els.get("count").textContent, "0 of 2 hearted");
+  g.fig(0).children[0].onclick(); // open the first frame large
+  assert.equal(g.els.get("big").className, "show");
+  g.els.get("bigheart").onclick(); // heart it from the large view
+  assert.equal(g.els.get("big").className, "show on", "the first frame's heart shows in the large view");
+  assert.equal(g.fig(0).className, "on");
+  assert.equal(g.els.get("count").textContent, "1 of 2 hearted");
+  g.key("ArrowRight"); g.key(" ");
+  assert.equal(g.fig(1).className, "on");
+  g.key("Escape");
+  assert.equal(g.els.get("big").className, "");
+  g.key(" "); // closed: space no longer toggles
+  assert.equal(g.els.get("count").textContent, "2 of 2 hearted");
+  const [[k, v]] = [...g.store];
+  assert.deepEqual(Object.keys(JSON.parse(v)).sort(), ["a.jpg", "b.jpg"]);
+  assert.match(k, /^shootflow-proof-[0-9a-z]+$/);
+  // Reopening the same set in the same browser restores the hearts.
+  const again = runGallery(galleryHtml({ title: "T", frames: twoFrames }), g.store);
+  assert.equal(again.els.get("count").textContent, "2 of 2 hearted");
+});
+
+test("two different sets keep their hearts apart in the client's browser", () => {
+  const store = new Map();
+  const a = runGallery(galleryHtml({ title: "Smith", frames: twoFrames }), store);
+  a.fig(0).children[1].children[1].onclick(); // the heart in the caption
+  const b = runGallery(galleryHtml({ title: "Jones", frames: twoFrames }), store);
+  assert.equal(b.els.get("count").textContent, "0 of 2 hearted", "another set starts with no hearts");
+  assert.equal(store.size, 1);
+});
+
+test("the gallery's CSS lengths carry a unit (a bare number is dropped by the browser)", () => {
+  const css = galleryHtml({ frames: twoFrames }).match(/<style>([\s\S]*?)<\/style>/)[1];
+  const lengthProps = /(?:^|[;{])\s*(margin|padding|gap|top|right|bottom|left|width|height|max-width|max-height|font-size|border-radius|inset)(?:-[a-z]+)?\s*:\s*([^;}]+)/g;
+  for (const [, prop, value] of css.matchAll(lengthProps)) {
+    for (const tok of value.trim().split(/\s+/)) {
+      assert.ok(!/^-?\d*\.?\d+$/.test(tok) || Number(tok) === 0, `${prop}: ${value} has a unitless length ${tok}`);
+    }
+  }
+});
+
+test("readFavourites: a bare run of zeros matches only frames numbered zero", () => {
+  const p = [{ file: "wedding-final.jpg", original: "wedding-final.CR3" }, { file: "IMG_0000.jpg", original: "IMG_0000.CR3" }];
+  assert.deepEqual(readFavourites("00", p), { matched: ["IMG_0000.CR3"], unknown: [], ambiguous: [] });
+  assert.deepEqual(readFavourites("00", p.slice(0, 1)), { matched: [], unknown: ["00"], ambiguous: [] });
+});
+
+test("readFavourites reads a list quoted in an email reply", () => {
+  const r = readFavourites(`> ${LIST_HEADER} — Smith wedding\n> IMG_0413.jpg\n>> IMG_0412.CR3\n`, proofs);
+  assert.deepEqual(r, { matched: ["IMG_0413.CR3", "IMG_0412.CR3"], unknown: [], ambiguous: [] });
+});
