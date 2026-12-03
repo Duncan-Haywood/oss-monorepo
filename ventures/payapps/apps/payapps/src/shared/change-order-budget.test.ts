@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  budgetSplitSum,
   changeOrderBudgetNote,
   changeOrderBudgetTotal,
   planBudgetMoves,
@@ -118,6 +119,35 @@ describe("planBudgetMoves", () => {
       skipped: [],
     });
     expect(planBudgetMoves([item("b", 5), item("b", -5)], lines).moves).toEqual([]);
+  });
+});
+
+describe("red team 2026-12-03: seeded mutants no test caught", () => {
+  it("budgetSplitSum adds the types and starts from zero", () => {
+    expect(budgetSplitSum({ labor: 100, material: 25 })).toBe(125);
+    expect(budgetSplitSum({})).toBe(0);
+    expect(budgetSplitSum(null)).toBe(0);
+  });
+
+  it("an item with a $0 budget change does not stop the line's split from moving", () => {
+    const plan = planBudgetMoves(
+      [
+        { sovLineId: "a", budgetCents: 500, budgetSplit: { labor: 500 } },
+        item("a", 0), // stated as $0, no split: changes nothing
+      ],
+      [{ sovLineId: "a", budgetCents: 1_000, split: { labor: 600, material: 400 } }],
+    );
+    expect(plan).toEqual({
+      moves: [
+        {
+          sovLineId: "a",
+          beforeCents: 1_000,
+          afterCents: 1_500,
+          split: { labor: 1_100, material: 400 },
+        },
+      ],
+      skipped: [],
+    });
   });
 });
 
