@@ -1,0 +1,377 @@
+{
+  "date": "2026-12-03",
+  "session": "https://claude.ai/code/session_01E5sJKnAsXwzWZKYQmVGGuo",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-03T22:18:14Z",
+  "ended": "2026-12-03T22:19:45Z",
+  "wall_minutes": 3.7,
+  "tokens_in": 2005999,
+  "tokens_out": 10553,
+  "cost_usd": 1.0541,
+  "tool_calls": 30,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21515",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [],
+  "deviations": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "why": "step 4b asks for an automated guard; the one real defect was a single keyword regex with no family of siblings (grep found no other copy), so a lint would guard nothing",
+      "did": "covered it with a unit test in the existing suite instead",
+      "result": "the test runs in ventures-tests on every PR"
+    },
+    {
+      "file": "prompts/goals.md",
+      "why": "'Write about the work': a one-regex fix and three tests don't justify a post; the owner asked for consolidated posts, not one per PR",
+      "did": "no post; the PR body and this record hold the numbers",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": " Security queue empty (89 claimed), no ideas/requests, redteam/open empty. Targets were picked from payapps (bet #1, top of transition.py) shared files whose suites run in under a second.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/job-cost-qbo.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/job-cost-qbo.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 186778879,
+        "commit": "6aa46378f",
+        "sites": 23,
+        "baseline_seconds": 0.4,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/job-cost-qbo.ts",
+            "line": 8,
+            "col": 7,
+            "operator": "eq-flip",
+            "before": "l.by === \"class\" ? `class ${l.name}` : l.name;",
+            "after": "l.by !== \"class\" ? `class ${l.name}` : l.name;",
+            "line_text": "  l.by === \"class\" ? `class ${l.name}` : l.name;",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "linkLabel had no test; added one for class and customer links in job-cost-qbo.test.ts"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/job-cost-qbo.ts",
+            "line": 13,
+            "col": 40,
+            "operator": "const-plus-one",
+            "before": "export const MAX_QBO_COST_WINDOW_DAYS = 731;",
+            "after": "export const MAX_QBO_COST_WINDOW_DAYS = 732;",
+            "line_text": "export const MAX_QBO_COST_WINDOW_DAYS = 731;",
+            "caught": false,
+            "seconds": 0.4,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "window limit only checked in worker tests outside the sibling suite; added a two-years-and-a-day boundary test"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/job-cost-qbo.ts",
+            "line": 50,
+            "col": 19,
+            "operator": "eq-flip",
+            "before": "if (exact.length === 1) return exact[0]?.id ?? null;",
+            "after": "if (exact.length !== 1) return exact[0]?.id ?? null;",
+            "line_text": "  if (exact.length === 1) return exact[0]?.id ?? null;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/job-cost-qbo.ts",
+            "line": 50,
+            "col": 23,
+            "operator": "const-plus-one",
+            "before": "if (exact.length === 1) return exact[0]?.id ?? null;",
+            "after": "if (exact.length === 2) return exact[0]?.id ?? null;",
+            "line_text": "  if (exact.length === 1) return exact[0]?.id ?? null;",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/job-cost-qbo.ts",
+            "line": 50,
+            "col": 39,
+            "operator": "const-plus-one",
+            "before": "if (exact.length === 1) return exact[0]?.id ?? null;",
+            "after": "if (exact.length === 1) return exact[1]?.id ?? null;",
+            "line_text": "  if (exact.length === 1) return exact[0]?.id ?? null;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/job-cost-qbo.ts",
+            "line": 51,
+            "col": 37,
+            "operator": "const-plus-one",
+            "before": "if (poSource.split(\":\").length !== 3) return null;",
+            "after": "if (poSource.split(\":\").length !== 4) return null;",
+            "line_text": "  if (poSource.split(\":\").length !== 3) return null;",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/job-cost-qbo.ts",
+            "line": 89,
+            "col": 18,
+            "operator": "eq-flip",
+            "before": "if (paymentType === \"CreditCard\") return amountCents < 0 ? \"Card credit\" : \"Card\";",
+            "after": "if (paymentType !== \"CreditCard\") return amountCents < 0 ? \"Card credit\" : \"Card\";",
+            "line_text": "  if (paymentType === \"CreditCard\") return amountCents < 0 ? \"Card credit\" : \"Card\";",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/job-cost-qbo.ts",
+            "line": 97,
+            "col": 51,
+            "operator": "minus-to-plus",
+            "before": "return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);",
+            "after": "return Math.round((Date.parse(`${to}T00:00:00Z`) + Date.parse(`${from}T00:00:00Z`)) / 86_400_000);",
+            "line_text": "  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/insurance-requirements.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/insurance-requirements.test.ts src/shared/sub-certificates.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 774940120,
+        "commit": "6aa46378f",
+        "sites": 47,
+        "baseline_seconds": 0.4,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/insurance-requirements.ts",
+            "line": 117,
+            "col": 78,
+            "operator": "lt-to-le",
+            "before": "return !c.archived && (!c.effectiveOn || c.effectiveOn <= onDate) && onDate < c.expiresOn;",
+            "after": "return !c.archived && (!c.effectiveOn || c.effectiveOn <= onDate) && onDate <= c.expiresOn;",
+            "line_text": "  return !c.archived && (!c.effectiveOn || c.effectiveOn <= onDate) && onDate < c.expiresOn;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/insurance-requirements.ts",
+            "line": 154,
+            "col": 21,
+            "operator": "false-to-true",
+            "before": "let usedUmbrella = false;",
+            "after": "let usedUmbrella = true;",
+            "line_text": "  let usedUmbrella = false;",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/insurance-requirements.ts",
+            "line": 171,
+            "col": 46,
+            "operator": "neq-flip",
+            "before": "const canUse = r.umbrellaCounts && r.kind !== \"umbrella\" && extra !== null;",
+            "after": "const canUse = r.umbrellaCounts && r.kind === \"umbrella\" && extra !== null;",
+            "line_text": "    const canUse = r.umbrellaCounts && r.kind !== \"umbrella\" && extra !== null;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/insurance-requirements.ts",
+            "line": 171,
+            "col": 70,
+            "operator": "neq-flip",
+            "before": "const canUse = r.umbrellaCounts && r.kind !== \"umbrella\" && extra !== null;",
+            "after": "const canUse = r.umbrellaCounts && r.kind !== \"umbrella\" && extra === null;",
+            "line_text": "    const canUse = r.umbrellaCounts && r.kind !== \"umbrella\" && extra !== null;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/insurance-requirements.ts",
+            "line": 212,
+            "col": 54,
+            "operator": "gt-to-ge",
+            "before": ".filter((c) => c.effectiveOn && c.effectiveOn > onDate)",
+            "after": ".filter((c) => c.effectiveOn && c.effectiveOn >= onDate)",
+            "line_text": "        .filter((c) => c.effectiveOn && c.effectiveOn > onDate)",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "effectiveOn === onDate with no cert in force needs expiresOn <= effectiveOn (or archived, already filtered out); every certificate schema refines effectiveOn < expiresOn (schemas.ts 1301/1342/1373), so the >= branch is unreachable"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/insurance-requirements.ts",
+            "line": 237,
+            "col": 22,
+            "operator": "false-to-true",
+            "before": "usedUmbrella: false,",
+            "after": "usedUmbrella: true,",
+            "line_text": "        usedUmbrella: false,",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "shown in the UI as ' with the umbrella'; added an assertion that a requirement with no certificate in force never reports the umbrella"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/insurance-requirements.ts",
+            "line": 243,
+            "col": 52,
+            "operator": "or-to-and",
+            "before": ".sort((a, b) => a.gaps.length - b.gaps.length || b.c.expiresOn.localeCompare(a.c.expiresOn));",
+            "after": ".sort((a, b) => a.gaps.length - b.gaps.length && b.c.expiresOn.localeCompare(a.c.expiresOn));",
+            "line_text": "      .sort((a, b) => a.gaps.length - b.gaps.length || b.c.expiresOn.localeCompare(a.c.expiresOn));",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/insurance-requirements.ts",
+            "line": 248,
+            "col": 28,
+            "operator": "eq-flip",
+            "before": "met: best.gaps.length === 0,",
+            "after": "met: best.gaps.length !== 0,",
+            "line_text": "      met: best.gaps.length === 0,",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/payapps/apps/payapps/src/shared/job-cost-qbo.ts",
+        "issue": "suggestCostCategory guessed 'Subcontracted Labor' as labor and 'Subcontracted Services' / 'Subcontracting' as other: the subcontract regex only took -or/-ors/-s endings, so a common construction expense account sent sub bills to the wrong job-cost category by default",
+        "patched": true
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "27e525ff-cdca-52fe-9bab-f456d57ede7d",
+    "transcripts": 1,
+    "first": "2026-12-03T22:18:14Z",
+    "last": "2026-12-03T22:21:57Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 29,
+        "input": 57,
+        "output": 10553,
+        "thinking": 2653,
+        "cache_read": 1949325,
+        "cache_write_5m": 0,
+        "cache_write_1h": 56617,
+        "api_equivalent_usd": 1.0541,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 29,
+      "input": 57,
+      "output": 10553,
+      "thinking": 2653,
+      "cache_read": 1949325,
+      "cache_write_5m": 0,
+      "cache_write_1h": 56617,
+      "api_equivalent_usd": 1.0541,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.972,
+    "tool_calls": 30,
+    "tools": {
+      "Bash": 30
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 3.7,
+      "active_minutes": 3.7,
+      "model_minutes": 1.61,
+      "tool_minutes": 2.09,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
