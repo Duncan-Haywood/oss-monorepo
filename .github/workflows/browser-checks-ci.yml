@@ -139,11 +139,37 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
+      # `contrast` on the whole site is split into CONTRAST_SHARDS jobs
+      # (2026-12-03). In one job it timed out at the harness's 45 minutes on
+      # every nightly from 2026-10-30 to 2026-12-03 -- 14,960 pages at four
+      # viewport/scheme runs each is about 2.6 hours on one runner even with
+      # the four page workers contrast.mjs now uses -- so it spent ~48
+      # job-minutes a night and never once returned a verdict
+      # (docs/history/contrast-check-perf-2026-12-03.md). Six shards were
+      # measured on this branch first: 26 to 40 minutes of checking each, too
+      # close to the 45-minute cut, so eight (~20 to 30 each). Each shard reads
+      # every eighth page; together they read every page once. A scoped
+      # (`only`) run is a handful of pages and stays one job: a shard could
+      # be left empty and exit 2.
       - id: split
         env:
           CHECKS: ${{ inputs.checks || 'sideways,presets,roundtrip,highlight,contrast,optout,framerate,sweep,journey' }}
+          ONLY: ${{ inputs.only || '' }}
+          CONTRAST_SHARDS: "8"
         run: |
-          python3 -c 'import json, os; print("checks=" + json.dumps([c.strip() for c in os.environ["CHECKS"].split(",") if c.strip()]))' >> "$GITHUB_OUTPUT"
+          python3 - >> "$GITHUB_OUTPUT" <<'PY'
+          import json, os
+          n = int(os.environ["CONTRAST_SHARDS"]) if not os.environ["ONLY"].strip() else 1
+          jobs = []
+          for c in (c.strip() for c in os.environ["CHECKS"].split(",")):
+              if not c:
+                  continue
+              if c == "contrast" and n > 1:
+                  jobs += [{"check": c, "shard": f"{k}/{n}", "label": f"{c} {k}/{n}"} for k in range(1, n + 1)]
+              else:
+                  jobs.append({"check": c, "shard": "", "label": c})
+          print("checks=" + json.dumps(jobs))
+          PY
       # The harness has its own unit tests, and a change to it is exactly the
       # kind that makes this suite report a clean run it did not perform --
       # the false-clean-report failure its sentinel exists to stop. Once per
@@ -154,11 +180,11 @@ jobs:
 
   browser-checks:
     needs: plan
-    name: browser-checks (${{ matrix.check }})
+    name: browser-checks (${{ matrix.label }})
     strategy:
       fail-fast: false
       matrix:
-        check: ${{ fromJSON(needs.plan.outputs.checks) }}
+        include: ${{ fromJSON(needs.plan.outputs.checks) }}
     runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.CI_RUNNER || 'ubuntu-latest' }}
     # Each check alone: `roundtrip`, the slowest measured, took 25 minutes on
     # the whole site on 2026-10-20. Well under the 6 hours a job gets by
@@ -276,6 +302,8 @@ jobs:
           PLAYWRIGHT: ${{ runner.temp }}/browser-checks/node_modules/playwright/index.js
           AXE: ${{ runner.temp }}/browser-checks/node_modules/axe-core/axe.min.js
           CHECKS: ${{ matrix.check }}
+          # Empty except on a `contrast` shard; see the plan job.
+          CONTRAST_SHARD: ${{ matrix.shard }}
           # Empty on the nightly, which is the whole point: the scheduled run
           # is the whole-site sweep and must never be scoped by accident. The
           # input exists for the case the header calls out -- "anyone touching

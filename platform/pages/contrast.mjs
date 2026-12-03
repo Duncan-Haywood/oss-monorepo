@@ -53,6 +53,7 @@
 import { loadPlaywright } from './load-playwright.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import os from 'node:os';
 import { createRequire } from 'node:module';
 import { onlySlugs, keepPagePath, describeFilter, requireNonEmpty } from './only-slugs.mjs';
 
@@ -167,6 +168,28 @@ if (sampleEvery > 1) {
 }
 requireNonEmpty(pages, only, 'built pages');
 
+// CONTRAST_SHARD=k/n measures the k-th of n interleaved slices of the page
+// list (every nth page from the (k-1)th), so n jobs together read every page
+// exactly once. The nightly runs the whole site as eight shards: six measured
+// 26 to 40 minutes each on GitHub's runners (193 min in all), and the harness
+// stops a check at 45 minutes
+// (docs/history/contrast-check-perf-2026-12-03.md). One shard's pass is not a
+// whole-site pass, so browser_checks.py does not record it as one.
+const shardSpec = (process.env.CONTRAST_SHARD || '').trim();
+if (shardSpec) {
+  const m = /^(\d+)\/(\d+)$/.exec(shardSpec);
+  const k = m ? Number(m[1]) : 0;
+  const n = m ? Number(m[2]) : 0;
+  if (!m || n < 1 || k < 1 || k > n) {
+    console.error(`CONTRAST_SHARD takes k/n with 1 <= k <= n, not ${JSON.stringify(shardSpec)}`);
+    process.exit(2);
+  }
+  const before = pages.length;
+  pages = pages.filter((_, i) => i % n === k - 1);
+  console.log(`SHARD ${k}/${n}: ${pages.length} of ${before} pages; the other ${n - 1} shard(s) read the rest`);
+  requireNonEmpty(pages, only, 'built pages');
+}
+
 console.log(`Checking ${pages.length} pages at ${BASE}, ${RUNS.map((v) => v.name).join(', ')}\n`);
 
 // One axe pass, with the sticky-panel re-measure. Returns axe's result with
@@ -218,10 +241,10 @@ async function measure(page) {
   return result;
 }
 
-function push(result, where, label) {
+function push(into, result, where, label) {
   for (const violation of result.violations) {
     for (const node of violation.nodes) {
-      findings.push({
+      into.push({
         page: where,
         viewport: label,
         rule: violation.id,
@@ -262,56 +285,93 @@ let checked = 0;
 // laid out statically (see the re-measure below); printed in the summary.
 let dismissed = 0;
 
-for (const viewport of RUNS) {
-  const page = await browser.newPage({
-    viewport: { width: viewport.width, height: viewport.height },
-    colorScheme: viewport.scheme,
-    reducedMotion: 'reduce',
-  });
-  for (const relative of pages) {
-    const url = `${BASE}/${relative}`;
-    try {
-      await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 20000 });
-      // axe takes a page whose <html> and <body> are both transparent to be on
-      // white. In dark mode a page that declares `color-scheme: light dark`
-      // and paints no background sits on the browser's dark canvas instead, so
-      // its light text read as 2:1 failures it does not have (2026-11-13: 140
-      // such nodes on 14 checker pages, every one legible in a screenshot).
-      // Paint the canvas colour the reader actually sees, then measure.
-      await page.evaluate(() => {
-        const clear = (el) => /rgba\(0, 0, 0, 0\)|transparent/.test(getComputedStyle(el).backgroundColor);
-        if (!document.body || !clear(document.documentElement) || !clear(document.body)) return;
-        const probe = document.createElement('div');
-        probe.style.background = 'Canvas';
-        document.documentElement.appendChild(probe);
-        const canvas = getComputedStyle(probe).backgroundColor;
-        probe.remove();
-        document.documentElement.style.backgroundColor = canvas;
-      });
-      const result = await measure(page);
-      push(result, relative, viewport.name);
-      // CLICK: press the named buttons that exist on this page (in order),
-      // then measure again, so result panels that only appear after a click
-      // are read too. Findings already seen before the click are not repeated.
-      const pressed = await pressAll(page);
-      if (pressed.length) {
-        clicked++;
-        const seen = new Set(result.violations.flatMap((v) => v.nodes.map((n) => `${v.id} ${n.target.join(' ')}`)));
-        const after = await measure(page);
-        for (const v of after.violations) v.nodes = v.nodes.filter((n) => !seen.has(`${v.id} ${n.target.join(' ')}`));
-        push(after, relative, `${viewport.name}+click(${pressed.join(',')})`);
-      }
-    } catch (error) {
-      findings.push({
-        page: relative, viewport: viewport.name, rule: 'load-failed', impact: 'critical',
-        help: 'The page did not load', why: error.message.slice(0, 160), html: '', target: '',
-      });
+// CONCURRENCY pages are measured at once (default: one per CPU, at most 4).
+// Until 2026-12-03 this loop measured one page at a time, and the nightly
+// whole-site run timed out at the harness's 45 minutes every night from
+// 2026-10-30 to 2026-12-03 without once reaching a verdict
+// (docs/history/contrast-check-perf-2026-12-03.md). Each (viewport, page)
+// pair is still measured exactly once on a page of its own viewport and
+// scheme, and its findings are kept in a slot by index and flattened in the
+// old order afterwards, so the report is the one the serial loop printed.
+const CONCURRENCY = Math.max(1, Number(process.env.CONCURRENCY) ||
+  Math.min(4, os.availableParallelism ? os.availableParallelism() : os.cpus().length));
+const total = pages.length * RUNS.length;
+const slots = new Array(total);
+
+async function measureOne(page, viewport, relative) {
+  const local = [];
+  const url = `${BASE}/${relative}`;
+  try {
+    await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 20000 });
+    // axe takes a page whose <html> and <body> are both transparent to be on
+    // white. In dark mode a page that declares `color-scheme: light dark`
+    // and paints no background sits on the browser's dark canvas instead, so
+    // its light text read as 2:1 failures it does not have (2026-11-13: 140
+    // such nodes on 14 checker pages, every one legible in a screenshot).
+    // Paint the canvas colour the reader actually sees, then measure.
+    await page.evaluate(() => {
+      const clear = (el) => /rgba\(0, 0, 0, 0\)|transparent/.test(getComputedStyle(el).backgroundColor);
+      if (!document.body || !clear(document.documentElement) || !clear(document.body)) return;
+      const probe = document.createElement('div');
+      probe.style.background = 'Canvas';
+      document.documentElement.appendChild(probe);
+      const canvas = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      document.documentElement.style.backgroundColor = canvas;
+    });
+    const result = await measure(page);
+    push(local, result, relative, viewport.name);
+    // CLICK: press the named buttons that exist on this page (in order),
+    // then measure again, so result panels that only appear after a click
+    // are read too. Findings already seen before the click are not repeated.
+    const pressed = await pressAll(page);
+    if (pressed.length) {
+      clicked++;
+      const seen = new Set(result.violations.flatMap((v) => v.nodes.map((n) => `${v.id} ${n.target.join(' ')}`)));
+      const after = await measure(page);
+      for (const v of after.violations) v.nodes = v.nodes.filter((n) => !seen.has(`${v.id} ${n.target.join(' ')}`));
+      push(local, after, relative, `${viewport.name}+click(${pressed.join(',')})`);
     }
-    checked++;
-    if (checked % 100 === 0) console.log(`  ...${checked}/${pages.length * RUNS.length}`);
+  } catch (error) {
+    local.push({
+      page: relative, viewport: viewport.name, rule: 'load-failed', impact: 'critical',
+      help: 'The page did not load', why: error.message.slice(0, 160), html: '', target: '',
+    });
   }
-  await page.close();
+  return local;
 }
+
+// Work is handed out in the serial loop's order (every page at the first
+// viewport, then the next). A worker never goes back to an earlier viewport,
+// so it keeps one browser page and swaps it when the viewport changes, as the
+// serial loop kept one page per run.
+let next = 0;
+async function worker() {
+  let page = null;
+  let pageFor = null;
+  try {
+    while (next < total) {
+      const i = next++;
+      const viewport = RUNS[Math.floor(i / pages.length)];
+      if (pageFor !== viewport) {
+        if (page) await page.close();
+        page = await browser.newPage({
+          viewport: { width: viewport.width, height: viewport.height },
+          colorScheme: viewport.scheme,
+          reducedMotion: 'reduce',
+        });
+        pageFor = viewport;
+      }
+      slots[i] = await measureOne(page, viewport, pages[i % pages.length]);
+      checked++;
+      if (checked % 100 === 0) console.log(`  ...${checked}/${total}`);
+    }
+  } finally {
+    if (page) await page.close().catch(() => {});
+  }
+}
+await Promise.all(Array.from({ length: Math.min(CONCURRENCY, total) }, worker));
+for (const slot of slots) findings.push(...slot);
 await browser.close();
 
 // JSON_OUT writes every finding, so a sweep's families can be counted and
