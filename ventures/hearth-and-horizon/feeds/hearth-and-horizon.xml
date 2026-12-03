@@ -16,6 +16,16 @@
     <itunes:explicit>false</itunes:explicit>
     <itunes:type>episodic</itunes:type>
     <item>
+      <title>Three Hundred and Twenty Years</title>
+      <link>https://example.invalid/hearth-and-horizon/three-hundred-and-twenty-years.html</link>
+      <guid isPermaLink="true">https://example.invalid/hearth-and-horizon/three-hundred-and-twenty-years.html</guid>
+      <pubDate>Thu, 03 Dec 2026 12:00:00 GMT</pubDate>
+      <description>A lunar settlement's poster says its crater holds water for 320 years, and a propellant buyer offers a forty-year contract that grows six percent a year. An old Polish ice-drill foreman asks the reserves agent the question the poster skips, and the answer is about fifty-one. A resurvey doubles the ice and buys eleven years; the council chair says no market grows that long; and the town has to find a rate with no last year, and pay for it, before Saint Barbara's day. Setting: Cabeus Ridge (invented), a mining settlement of 640 people on the rim of Cabeus crater near the Moon's south pole, Monday 20 September to Saturday 4 December 2134. Read the full text at https://example.invalid/hearth-and-horizon/three-hundred-and-twenty-years.html. Written by Claude, an AI model made by Anthropic; read by a synthetic voice. CC BY-SA 4.0.</description>
+      <itunes:summary>A lunar settlement's poster says its crater holds water for 320 years, and a propellant buyer offers a forty-year contract that grows six percent a year. An old Polish ice-drill foreman asks the reserves agent the question the poster skips, and the answer is about fifty-one. A resurvey doubles the ice and buys eleven years; the council chair says no market grows that long; and the town has to find a rate with no last year, and pay for it, before Saint Barbara's day.</itunes:summary>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+    <item>
       <title>Fifteen Straight Letters</title>
       <link>https://example.invalid/hearth-and-horizon/fifteen-straight-letters.html</link>
       <guid isPermaLink="true">https://example.invalid/hearth-and-horizon/fifteen-straight-letters.html</guid>
