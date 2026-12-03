@@ -48,11 +48,21 @@ test('compare: API wins when usage is light enough', () => {
   assert.ok(result.breakEvenUsageScale > 1);
 });
 
-test('compare: seats multiply the subscription cost, not the usage', () => {
+// Quality audit 2026-12-03 (round 139): this test used to pin seats
+// multiplying the fee but not the usage, which compared five seats' fees
+// against one member's API bill. Usage is a typical member's, so it scales too.
+test('compare: seats multiply both the subscription and the per-member usage', () => {
   const single = compare({ planMonthlyUsd: 19, seats: 1, usage: USAGE_TIERS.typical, rates: MODEL_PRESETS['claude-sonnet'] });
   const team = compare({ planMonthlyUsd: 19, seats: 5, usage: USAGE_TIERS.typical, rates: MODEL_PRESETS['claude-sonnet'] });
   assert.equal(team.subscriptionMonthlyUsd, single.subscriptionMonthlyUsd * 5);
-  assert.equal(team.apiMonthlyUsd, single.apiMonthlyUsd);
+  assert.ok(Math.abs(team.apiMonthlyUsd - single.apiMonthlyUsd * 5) < 1e-9);
+  assert.equal(team.cheaper, single.cheaper);
+  assert.ok(Math.abs(team.breakEvenUsageScale - single.breakEvenUsageScale) < 1e-9);
+  // A per-seat allowance runs out on the same day for the team as for one member.
+  const capped1 = compare({ planMonthlyUsd: 19, seats: 1, usage: USAGE_TIERS.typical, rates: MODEL_PRESETS['claude-sonnet'], includedTokensPerMonth: 20_000_000 });
+  const capped5 = compare({ planMonthlyUsd: 19, seats: 5, usage: USAGE_TIERS.typical, rates: MODEL_PRESETS['claude-sonnet'], includedTokensPerMonth: 20_000_000 });
+  assert.equal(capped5.quotaExhaustedOnDay, capped1.quotaExhaustedOnDay);
+  assert.ok(Math.abs(capped5.overflowMonthlyUsd - capped1.overflowMonthlyUsd * 5) < 1e-9);
 });
 
 test('compare: exact equality reports a tie', () => {
@@ -429,5 +439,27 @@ test('a positive beyond-quota advantage always comes with a reachable crossing',
         `plan $${planMonthlyUsd}: a positive beyond-cap gap must come with a crossing`,
       );
     }
+  }
+});
+
+// Quality audit 2026-12-03 (round 139): the Opus preset was still at the
+// retired Opus 4/4.1 rates ($15/$75) and no test checked any rate against a
+// source. These pin the Claude presets to Anthropic's pricing page as of
+// that date, so a change has to come with a new as-of date and source.
+test('Claude presets match Anthropic\'s published rates on their as-of date', () => {
+  const published = {
+    'claude-opus': { input: 4, output: 20, cacheRead: 0.2 },
+    'claude-sonnet': { input: 2, output: 10, cacheRead: 0.1 },
+    'claude-haiku': { input: 1, output: 5, cacheRead: 0.1 },
+  };
+  for (const [key, want] of Object.entries(published)) {
+    const p = MODEL_PRESETS[key];
+    assert.equal(p.input, want.input, `${key}.input`);
+    assert.equal(p.output, want.output, `${key}.output`);
+    assert.equal(p.cacheRead, want.cacheRead, `${key}.cacheRead`);
+    assert.ok(Math.abs(p.cacheWrite - 1.25 * p.input) < 1e-9, `${key}.cacheWrite is the 5-minute write, 1.25x input`);
+    assert.match(p.asOf, /^\d{4}-\d{2}-\d{2}$/);
+    assert.match(p.source, /^https:\/\//);
+    assert.match(p.label, /\d/, `${key} label names a model version`);
   }
 });

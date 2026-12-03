@@ -25,6 +25,8 @@
  * starting point, not a live quote -- every field is editable in the UI.
  */
 export const RATES_AS_OF = '2026-09-17';
+/** Claude presets were re-checked later than the rest; see each preset's `asOf`. */
+export const CLAUDE_RATES_AS_OF = '2026-12-03';
 
 /** Added 2026-09-17: the tool let a visitor pick ChatGPT Plus, Cursor, or
  * GitHub Copilot as their *subscription*, then only ever offered Claude API
@@ -44,26 +46,40 @@ export const RATES_AS_OF = '2026-09-17';
  * clause already asks for every preset.
  */
 export const MODEL_PRESETS = {
+  // Claude rates re-checked 2026-12-03 against Anthropic's pricing page
+  // (https://platform.claude.com/docs/en/about-claude/pricing) after the
+  // quality audit of that date (round 139) found the Opus preset still at
+  // the retired Opus 4/4.1 rates ($15/$75), three times the current Opus.
+  // Cache write is the 5-minute write, 1.25x input; cache read is 0.1x input.
   'claude-opus': {
-    label: 'Claude Opus (API)',
-    input: 15,
-    output: 75,
-    cacheWrite: 18.75,
-    cacheRead: 1.5,
+    label: 'Claude Opus 5.5 (API)',
+    input: 4,
+    output: 20,
+    cacheWrite: 5,
+    cacheRead: 0.2,
+    asOf: '2026-12-03',
+    source: 'https://platform.claude.com/docs/en/about-claude/pricing',
   },
   'claude-sonnet': {
-    label: 'Claude Sonnet (API)',
-    input: 3,
-    output: 15,
-    cacheWrite: 3.75,
-    cacheRead: 0.3,
+    label: 'Claude Sonnet 5.5 (API)',
+    input: 2,
+    output: 10,
+    cacheWrite: 2.5,
+    cacheRead: 0.1,
+    asOf: '2026-12-03',
+    source: 'https://platform.claude.com/docs/en/about-claude/pricing',
   },
+  // Haiku 4.5, not Haiku 5.5: Haiku 5.5's published $0.10/$0.50 applies only
+  // to prompts up to 100K tokens, and agentic coding context routinely runs
+  // past that, so a single per-token figure for it would mislead.
   'claude-haiku': {
-    label: 'Claude Haiku (API)',
-    input: 0.8,
-    output: 4,
-    cacheWrite: 1,
-    cacheRead: 0.08,
+    label: 'Claude Haiku 4.5 (API)',
+    input: 1,
+    output: 5,
+    cacheWrite: 1.25,
+    cacheRead: 0.1,
+    asOf: '2026-12-03',
+    source: 'https://platform.claude.com/docs/en/about-claude/pricing',
   },
   'openai-gpt': {
     label: 'OpenAI GPT (API)',
@@ -222,12 +238,18 @@ export function compare({
     }
   }
 
+  // `usage` is one typical member's day and `includedTokensPerMonth` one
+  // seat's allowance, which is what the page asks for. Both sides scale by
+  // the seat count. Until the 2026-12-03 quality audit (round 139) only the
+  // plan fee did, so five Cursor Business seats were compared against one
+  // member's API bill and the API looked $133/mo cheaper when it was dearer.
   const subscriptionMonthlyUsd = planMonthlyUsd * seats;
   const dailyApiUsd = dailyApiCostUsd(usage, rates);
-  const apiMonthlyUsd = dailyApiUsd * activeDaysPerMonth;
+  const apiMonthlyUsd = dailyApiUsd * activeDaysPerMonth * seats;
+  const teamIncludedTokens = includedTokensPerMonth === null ? null : includedTokensPerMonth * seats;
 
   const dailyTokens =
-    usage.inputTokens + usage.outputTokens + usage.cacheWriteTokens + usage.cacheReadTokens;
+    (usage.inputTokens + usage.outputTokens + usage.cacheWriteTokens + usage.cacheReadTokens) * seats;
   const monthlyTokens = dailyTokens * activeDaysPerMonth;
 
   // What share of the month's tokens the allowance actually covers. The
@@ -240,9 +262,9 @@ export function compare({
   const quotaCoveredFraction = !capped
     ? 1
     : monthlyTokens > 0
-      ? Math.min(1, includedTokensPerMonth / monthlyTokens)
+      ? Math.min(1, teamIncludedTokens / monthlyTokens)
       : 1;
-  const overflowTokens = capped ? Math.max(0, monthlyTokens - includedTokensPerMonth) : 0;
+  const overflowTokens = capped ? Math.max(0, monthlyTokens - teamIncludedTokens) : 0;
   const overflowMonthlyUsd = apiMonthlyUsd * (1 - quotaCoveredFraction);
 
   // The honest total for staying on the plan: the flat fee plus whatever
@@ -258,7 +280,7 @@ export function compare({
   // cases where there is no such day rather than a day we failed to find.
   const quotaExhaustedOnDay =
     capped && dailyTokens > 0 && overflowTokens > 0
-      ? Math.min(activeDaysPerMonth, Math.floor(includedTokensPerMonth / dailyTokens) + 1)
+      ? Math.min(activeDaysPerMonth, Math.floor(teamIncludedTokens / dailyTokens) + 1)
       : null;
 
   // The usage scale (as a multiple of the entered usage) at which the two
@@ -278,7 +300,7 @@ export function compare({
   // number. Null, plus the constant below, is the truthful answer.
   const uncappedScale = apiMonthlyUsd > 0 ? subscriptionMonthlyUsd / apiMonthlyUsd : null;
   const crossingIsBelowTheCap =
-    !capped || (uncappedScale !== null && uncappedScale * monthlyTokens <= includedTokensPerMonth);
+    !capped || (uncappedScale !== null && uncappedScale * monthlyTokens <= teamIncludedTokens);
   const breakEvenUsageScale = crossingIsBelowTheCap ? uncappedScale : null;
 
   // What the included allowance is worth at the entered API rates, minus
@@ -291,7 +313,7 @@ export function compare({
   // once usage grew past it, which is the question this answers.
   const beyondQuotaAdvantageUsd =
     capped && monthlyTokens > 0
-      ? (apiMonthlyUsd / monthlyTokens) * includedTokensPerMonth - subscriptionMonthlyUsd
+      ? (apiMonthlyUsd / monthlyTokens) * teamIncludedTokens - subscriptionMonthlyUsd
       : null;
 
   return {
