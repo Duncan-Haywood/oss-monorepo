@@ -8,10 +8,10 @@
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="./">
   <meta property="og:title" content="Skill Manifest Check">
-  <meta property="og:description" content="Paste a SKILL.md and get every common authoring mistake flagged -- missing frontmatter fields, a description too vague to trigger reliably, overlapping triggers between skills, and a context-budget caution. Nothing uploaded.">
+  <meta property="og:description" content="Paste a SKILL.md and get the common structural authoring mistakes flagged -- missing frontmatter fields, a description too vague to trigger reliably, overlapping triggers between skills, and a context-budget caution. Nothing uploaded.">
   <meta property="og:type" content="website">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Skill Manifest Check","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"A private browser tool that checks one or more pasted SKILL.md agent-skill manifests for structural authoring mistakes: missing or malformed YAML frontmatter (name, description), a description too vague or too generic to trigger reliably, overlapping trigger vocabulary between two or more pasted skills, and a rough instruction-body token estimate against a documented context-budget caution.","featureList":"Frontmatter and required-field validation; description vagueness heuristics (length, trigger cue, distinctive vocabulary); cross-skill overlapping-trigger detection; body-size context-budget caution; copyable findings summary"}</script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What does this tool check in a SKILL.md file?","acceptedAnswer":{"@type":"Answer","text":"Four things: the YAML frontmatter has a valid name and description, the description gives an agent enough to trigger reliably (length, a concrete trigger cue, and real distinctive vocabulary), whether two or more pasted skills have descriptions that could compete for the same request, and a rough token estimate for the instruction body against a documented caution line."}},{"@type":"Question","name":"Does this tool contact a network, an AI model, or Anthropic's servers?","acceptedAnswer":{"@type":"Answer","text":"No. Every check is a deterministic pattern match against the text you paste, entirely in your browser. It never calls an LLM to judge the skill, never uploads anything, and never checks whether the skill actually triggers inside a real agent session."}},{"@type":"Question","name":"Is a clean result a guarantee the skill will trigger correctly?","acceptedAnswer":{"@type":"Answer","text":"No. Every check here is a structural, pattern-matching signal against known failure shapes, not a semantic understanding of your description or a real trigger test. A skill with zero findings can still fail to trigger in an actual agent session, and a skill that trips a finding can still work fine -- read every finding as worth a look, not a verdict."}},{"@type":"Question","name":"Why does pasting more than one SKILL.md matter?","acceptedAnswer":{"@type":"Answer","text":"An agent with many skills loaded has to pick one for each request. Two skills whose descriptions share too much distinctive vocabulary compete for the same request even if neither file is wrong on its own -- this tool only checks for that overlap when you paste two or more skills at once."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What does this tool check in a SKILL.md file?","acceptedAnswer":{"@type":"Answer","text":"Four things: the YAML frontmatter has a name and description within the published Agent Skills field limits (length, characters, reserved words, no XML tags), the description gives an agent enough to trigger reliably (length, a concrete trigger cue, and real distinctive vocabulary), whether two or more pasted skills have descriptions that could compete for the same request, and a rough token estimate for the instruction body against a documented caution line."}},{"@type":"Question","name":"Does this tool contact a network, an AI model, or Anthropic's servers?","acceptedAnswer":{"@type":"Answer","text":"No. Every check is a deterministic pattern match against the text you paste, entirely in your browser. It never calls an LLM to judge the skill, never uploads anything, and never checks whether the skill actually triggers inside a real agent session."}},{"@type":"Question","name":"Is a clean result a guarantee the skill will trigger correctly?","acceptedAnswer":{"@type":"Answer","text":"No. Every check here is a structural, pattern-matching signal against known failure shapes, not a semantic understanding of your description or a real trigger test. A skill with zero findings can still fail to trigger in an actual agent session, and a skill that trips a finding can still work fine -- read every finding as worth a look, not a verdict."}},{"@type":"Question","name":"Why does pasting more than one SKILL.md matter?","acceptedAnswer":{"@type":"Answer","text":"An agent with many skills loaded has to pick one for each request. Two skills whose descriptions share too much distinctive vocabulary compete for the same request even if neither file is wrong on its own -- this tool only checks for that overlap when you paste two or more skills at once."}}]}</script>
   <style>
     :root{font:16px/1.5 system-ui,sans-serif;color:#172033;background:#f5f7fb;--ink:#172033;--muted:#58657a;--line:#d9e0eb;--panel:#fff;--accent:#2457d6}
     *{box-sizing:border-box}body{margin:0}main{max-width:1040px;margin:auto;padding:32px 18px 56px}
@@ -34,7 +34,7 @@
     .stat strong{display:block;font-size:1.5rem;color:var(--ink)}
     .stat.high strong{color:#a3211a}.stat.medium strong{color:#8a6100}.stat.low strong{color:#2457d6}
     .skillResult{margin:16px 0}
-    .skillResult h3{font-size:.98rem;margin:0 0 6px;color:var(--ink)}
+    .skillResult h3{font-size:.98rem;margin:0 0 6px;color:var(--ink);overflow-wrap:anywhere}
     .skillResult .ok{color:#1b7a3d;font-weight:600;font-size:.85rem}
     ul.findings{list-style:none;margin:0;padding:0}
     ul.findings li{border-left:4px solid var(--line);border-radius:6px;padding:10px 12px;margin:8px 0;background:#f8f9fc}
@@ -57,7 +57,7 @@
 <body>
 <main>
   <h1>Skill Manifest Check</h1>
-  <p class="lede">Paste a <code>SKILL.md</code> file -- the frontmatter-plus-Markdown format Claude Code and similar agent systems use -- and get every common authoring mistake flagged in seconds: missing or malformed frontmatter, a description too vague to trigger reliably, overlapping triggers between two or more skills, and a body-size caution against a context budget.</p>
+  <p class="lede">Paste a <code>SKILL.md</code> file -- the frontmatter-plus-Markdown format Claude Code and similar agent systems use -- and get the common structural authoring mistakes flagged in seconds: missing or malformed frontmatter, a description too vague to trigger reliably, overlapping triggers between two or more skills, and a body-size caution against a context budget.</p>
   <p class="notice"><strong>Structural pattern-matching, not a trigger test.</strong> This tool never runs your skill inside an agent and never calls an LLM to judge it -- it only looks at the text you paste and flags known failure shapes in it. A finding is something worth a look, not a verdict, and a clean result is not a guarantee the skill will trigger correctly.</p>
 
   <section class="panel">
@@ -96,7 +96,7 @@
 
   <h2>Common questions</h2>
   <h3>What does this tool check in a SKILL.md file?</h3>
-  <p>Four things: the YAML frontmatter has a valid name and description, the description gives an agent enough to trigger reliably (length, a concrete trigger cue, and real distinctive vocabulary), whether two or more pasted skills have descriptions that could compete for the same request, and a rough token estimate for the instruction body against a documented caution line.</p>
+  <p>Four things: the YAML frontmatter has a name and description within the published Agent Skills field limits (length, characters, reserved words, no XML tags), the description gives an agent enough to trigger reliably (length, a concrete trigger cue, and real distinctive vocabulary), whether two or more pasted skills have descriptions that could compete for the same request, and a rough token estimate for the instruction body against a documented caution line.</p>
   <h3>Does this tool contact a network, an AI model, or Anthropic's servers?</h3>
   <p>No. Every check is a deterministic pattern match against the text you paste, entirely in your browser. It never calls an LLM to judge the skill, never uploads anything, and never checks whether the skill actually triggers inside a real agent session.</p>
   <h3>Is a clean result a guarantee the skill will trigger correctly?</h3>
@@ -192,6 +192,7 @@ Same job as pdf-form-filler, worded differently -- included to show the overlap 
       "invalid-frontmatter": "Invalid frontmatter",
       "missing-field": "Missing required field",
       "malformed-name": "Malformed name",
+      "spec-limit": "Breaks a published field limit",
       "description-too-short": "Description too short",
       "description-no-trigger-cue": "No trigger cue",
       "description-too-generic": "Description too generic",

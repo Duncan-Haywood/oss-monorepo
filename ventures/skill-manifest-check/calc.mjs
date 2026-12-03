@@ -151,6 +151,11 @@ function isBlank(value) {
 /** Missing/malformed `name` and `description`. Only meaningful once
  * `parseSkillFile` reports `ok: true` -- an unparseable frontmatter block
  * has already been reported as its own finding. */
+export const NAME_MAX = 64;
+export const DESCRIPTION_MAX = 1024;
+const RESERVED_WORDS = ["anthropic", "claude"];
+const XML_TAG_RE = /<\/?[A-Za-z][^<>]*>/;
+
 export function checkRequiredFields(parsed) {
   const out = [];
   const { name, description } = parsed.data;
@@ -170,6 +175,33 @@ export function checkRequiredFields(parsed) {
       "name", "malformed-name", "medium",
       `"name: ${name}" is not kebab-case (lowercase letters, digits, and single hyphens, e.g. "pdf-form-filler"). Some agent runtimes reject or silently mangle a name outside this pattern.`,
     ));
+  }
+
+  // Anthropic's published field requirements (Agent Skills overview, "Field
+  // requirements"): name <= 64 chars, no XML tags, no reserved words
+  // "anthropic" or "claude"; description <= 1024 chars, no XML tags.
+  if (typeof name === "string" && !isBlank(name)) {
+    if (name.length > NAME_MAX) {
+      out.push(finding("name", "spec-limit", "high",
+        `"name" is ${name.length} characters; Anthropic's Agent Skills field requirements allow at most ${NAME_MAX}.`));
+    }
+    const reserved = RESERVED_WORDS.find((w) => name.toLowerCase().includes(w));
+    if (reserved) {
+      out.push(finding("name", "spec-limit", "high",
+        `"name" contains the reserved word "${reserved}", which Anthropic's Agent Skills field requirements do not allow.`));
+    }
+    if (XML_TAG_RE.test(name)) {
+      out.push(finding("name", "spec-limit", "high", '"name" contains an XML tag, which the Agent Skills field requirements do not allow.'));
+    }
+  }
+  if (typeof description === "string" && !isBlank(description)) {
+    if (description.length > DESCRIPTION_MAX) {
+      out.push(finding("description", "spec-limit", "high",
+        `"description" is ${description.length} characters; Anthropic's Agent Skills field requirements allow at most ${DESCRIPTION_MAX}.`));
+    }
+    if (XML_TAG_RE.test(description)) {
+      out.push(finding("description", "spec-limit", "high", '"description" contains an XML tag, which the Agent Skills field requirements do not allow.'));
+    }
   }
 
   if (isBlank(description)) {
