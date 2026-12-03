@@ -138,7 +138,7 @@
     <ul>
       <li><strong>Income is clustered every year.</strong> Moran's I is significant in all 81 years. In 2009 it is 0.429 (expected -0.021 with no pattern, z = 4.65): a rich state's neighbours are, on average, rich.</li>
       <li><strong>The clustering faded, then came back.</strong> Moran's I peaked at 0.667 in 1934, fell to its lowest, 0.248, in 1981, and was back to 0.429 in 2009. For half a century the map of rich and poor regions blurred; after 1981 the clusters re-formed.</li>
-      <li><strong>Where the clusters are, and how firm they are.</strong> In 2009, at a two-sided p of 0.05 without adjustment, Connecticut, Delaware, Massachusetts, New York and Rhode Island form a high-high cluster, Tennessee sits in a low-low one, and Vermont is a low-high outlier (a lower-income state beside rich ones); all seven are flagged under each of 50 random seeds. Pennsylvania, Louisiana, Georgia, Mississippi and Arkansas sit near the cut-off and are flagged under 12 to 24 of the 50 seeds. With the false-discovery-rate option only New York and Rhode Island remain, so the rest are places to look at, not findings.</li>
+      <li><strong>Where the clusters are, and how firm they are.</strong> In 2009, at a two-sided p of 0.05 without adjustment, Connecticut, Delaware, Massachusetts, New York and Rhode Island form a high-high cluster, Tennessee sits in a low-low one, and Vermont is a low-high outlier (a lower-income state beside rich ones); all seven are flagged under each of 50 random seeds. Pennsylvania, Louisiana, Georgia, Mississippi and Arkansas sit near the cut-off and are flagged under 12 to 24 of the 50 seeds. With the false-discovery-rate option the survivors depend on the permutation seed (over seeds 1 to 50 New York passed 42 times, Rhode Island 35, Connecticut 28, Massachusetts 25), so treat the cluster as places to look at, not findings.</li>
       <li><strong>Moran and General G disagree, usefully.</strong> In 2009 General G is not significant (z = -0.89, analytic p = 0.374): G only lights up when <em>high</em> values cluster more than low ones, and here the rich north-east and the poorer south cluster about equally.</li>
     </ul>
     <p class="note">State centroids are computed from the outlines in the same bundle (<code>data/SOURCE.md</code>); incomes are in current dollars, which does not matter to Moran's I within a year. Contiguity is from the state outlines and equals PySAL's bundled file exactly (214 links).</p>
@@ -350,7 +350,7 @@
         // label flagged places, skipping any label that would overlap one already placed
         const boxes = [];
         rows.forEach((x, i) => {
-          if (x[key] === "not significant") return;
+          if (x[key] === "not significant" || x[key] === "no neighbours") return;
           const t = x.id.length > 14 ? x.id.slice(0, 13) + "…" : x.id;
           const bx = { x: X(px[i]) + r0 + 2, y: Y(py[i]) - 7, w: t.length * 6, h: 13 };
           if (bx.x + bx.w > W) bx.x = X(px[i]) - r0 - 2 - bx.w;

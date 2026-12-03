@@ -96,7 +96,7 @@ test("page cites the papers with BibTeX and its numbers are the engine's and the
   for (const key of ["moran1950notes", "geary1954contiguity", "cliff1981spatial", "getis1992analysis", "ord1995local", "anselin1995local", "sokal1998local", "benjamini1995controlling", "rey1999us"]) assert.match(html, new RegExp(`@\\w+\\{${key},`));
   assert.match(html, /esda 2\.9\.0, libpysal 4\.14\.1/);
   // engine.test.mjs pins these to the engine
-  for (const s of ["0.429 (expected -0.021 with no pattern, z = 4.65)", "0.667 in 1934", "0.248, in 1981", "z = -0.89, analytic p = 0.374", "only New York and Rhode Island remain", "214 links"]) assert.ok(html.includes(s), s);
+  for (const s of ["0.429 (expected -0.021 with no pattern, z = 4.65)", "0.667 in 1934", "0.248, in 1981", "z = -0.89, analytic p = 0.374", "over seeds 1 to 50 New York passed 42 times", "214 links"]) assert.ok(html.includes(s), s);
   const cal = page("eval/calibration-output.txt");
   // FAQ claims: one-sided 9-12%, two-sided 4-6%, maps with any local cluster 89-90% / 99%, FDR 4.5-9%
   const rows = cal.trim().split("\n").slice(2).map((l) => l.split(","));

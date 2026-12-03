@@ -104,3 +104,20 @@ test("a credit under a dollar that fees swamp still gets the loss warning", () =
 test("the grid rows are the qualified shares the page labels", () => {
   assert.deepEqual(analyze(DEFAULTS).grid.map((g) => g.share), [30, 45, 60, 75, 90]);
 });
+
+test("present value counts the bridge advance as cash at wrap, not cash after the wait", () => {
+  // Example by hand: advance 70% x 669,600 = 468,720 now; the rest,
+  // 602,640 - 35,088 - 42,184.80 - 468,720 = 56,647.20, arrives 9 months later at 10% a year.
+  const r = credit(DEFAULTS);
+  const want = 468720 + 56647.2 / Math.pow(1.1, 0.75);
+  assert.ok(Math.abs(r.netPv - want) < 0.01, `${r.netPv} vs ${want}`);
+  // Cheap bridging against an expensive wait must raise today's value, not lower it.
+  const o = { ...flat, monthsToCash: 12, costOfCapitalPct: 20, bridgeRatePct: 5 };
+  assert.ok(credit({ ...o, bridgeAdvancePct: 70 }).netPv > credit({ ...o, bridgeAdvancePct: 0 }).netPv);
+  // Compound, not simple, discounting: 100,000 two years out at 10% is 82,644.63.
+  assert.ok(Math.abs(credit({ ...flat, monthsToCash: 24, costOfCapitalPct: 10 }).netPv - 100000 / 1.21) < 0.01);
+});
+
+test("a sale price above face value is clamped to 100 cents", () => {
+  assert.equal(credit({ ...flat, salePricePct: 120 }).cash, 100000);
+});

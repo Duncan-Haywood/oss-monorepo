@@ -21,7 +21,8 @@ Open [`index.html`](index.html) and click **Work out the net credit**.
 [`calc.mjs`](calc.mjs), pure functions. Qualified spend is budget times a typed share; the credit is base
 rate on it plus an uplift rate on a typed share of it, zero under the programme minimum and cut at the
 cap. Cash is the credit times the sale price; fees are a share plus a fixed cost; bridge interest runs on
-the advanced share for the wait; present value discounts at the producer's cost of capital. The marginal
+the advanced share for the wait; present value counts the bridge advance as cash at wrap and discounts the
+rest at the producer's cost of capital. The marginal
 dollar is measured by re-running the model, so it correctly reads zero at a cap and shows the jump at a
 minimum.
 

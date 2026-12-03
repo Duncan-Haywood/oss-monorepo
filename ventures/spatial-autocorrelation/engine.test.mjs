@@ -148,3 +148,16 @@ test("the correlogram decays and the report prints every part", () => {
   const text = report(r);
   for (const s of ["Moran's I", "Geary's C", "General G", "distance ring", "Connecticut"]) assert.ok(text.includes(s), s);
 });
+
+test("a place with no neighbours is never labelled a hot or cold spot", () => {
+  const text = readFileSync(new URL("./data/us-state-income.csv", import.meta.url), "utf8");
+  const nb = readFileSync(new URL("./data/us-state-neighbors.csv", import.meta.url), "utf8").split("\n")
+    .filter((l) => !l.startsWith("Connecticut,"))
+    .map((l) => { const [a, b] = l.split(","); return b === undefined ? l : a + "," + b.split(";").filter((x) => x !== "Connecticut").join(";"); })
+    .join("\n");
+  const res = analyze({ text, neighbors: nb, variables: "pci2009", permutations: 99 }).results[0];
+  const ct = res.local.rows.find((r) => r.id === "Connecticut");
+  assert.ok(ct.gi_z > 2.5758); // its own z-score, as esda reports it
+  assert.equal(ct.hotspot, "no neighbours");
+  assert.ok(!res.local.hot.includes("Connecticut"));
+});

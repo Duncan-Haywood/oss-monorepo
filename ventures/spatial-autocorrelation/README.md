@@ -62,8 +62,9 @@ Moran's I of per-capita income on shared borders is significant in all 81
 years, peaks at 0.667 in 1934, falls to 0.248 in 1981 and is 0.429 in 2009
 (z = 4.65). In 2009, Connecticut, Delaware, Massachusetts, New York and Rhode
 Island form a high-high cluster, Tennessee a low-low one and Vermont is a
-low-high outlier under every one of 50 seeds; with the FDR cut-off only New
-York and Rhode Island remain. Data: BEA via PySAL's `us_income` example
+low-high outlier under every one of 50 seeds; with the FDR cut-off which states
+survive depends on the seed (seeds 1 to 50: New York 42, Rhode Island 35, Connecticut 28,
+Massachusetts 25). Data: BEA via PySAL's `us_income` example
 (`data/SOURCE.md`).
 
 ## Verification
@@ -86,7 +87,7 @@ York and Rhode Island remain. Data: BEA via PySAL's `us_income` example
 - `page.test.mjs`: disclaimer, no network calls, labels, FAQ/JSON-LD match, and
   every number on the page against the engine and the calibration output.
 
-Run: `node --test *.test.mjs` (about 5 s).
+Run: `node --test *.test.mjs` (under a second).
 
 ## Limits
 
