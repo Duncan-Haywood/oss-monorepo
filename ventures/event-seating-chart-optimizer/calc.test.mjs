@@ -592,3 +592,60 @@ test("parseRules: group pin reports an unknown group and a bad table number", ()
   assert.equal(errors.length, 2);
   assert.match(errors[0], /no guest has the group "Teens"/);
 });
+
+// Quality audit 2026-12-03: the exhaustive check above uses two equal tables and no accessible tables, so dropping the
+// access check from the polish passed every test. This one brute-forces three tables with a sized table, fill-evenly on
+// or off, group mixing and an accessible guest, scoring from the published weights rather than weightMatrix.
+test("matches the exhaustive optimum with sized tables, mixing and an accessible guest on 200 random small instances", () => {
+  const PAIR = { "+": 3, "++": 12, "!": -6, "!!": -200 };
+  let seed = 987654321;
+  const rnd = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+  let checked = 0;
+  for (let k = 0; k < 200; k++) {
+    const n = 6 + Math.floor(rnd() * 4), T = 3;
+    const party = Array.from({ length: n }, () => (rnd() < 0.4 ? `p${Math.floor(rnd() * 2)}` : ""));
+    const group = Array.from({ length: n }, () => (rnd() < 0.6 ? ["A", "B"][Math.floor(rnd() * 2)] : ""));
+    const mix = ["off", "spread", "cluster"][Math.floor(rnd() * 3)];
+    const pairs = [];
+    for (let r = 0; r < n; r++) { const a = Math.floor(rnd() * n); let b = Math.floor(rnd() * n); if (a === b) b = (b + 1) % n; pairs.push([a, ["+", "++", "!", "!!"][Math.floor(rnd() * 4)], b]); }
+    const pin = rnd() < 0.5 ? [Math.floor(rnd() * n), Math.floor(rnd() * T)] : null;
+    const accG = rnd() < 0.5 ? Math.floor(rnd() * n) : -1;
+    const seats = 3 + Math.floor(rnd() * 2);
+    const sized = rnd() < 0.5 ? { 0: seats + 1 } : {};
+    const balance = rnd() < 0.5;
+    const lines = pairs.map(([a, o, b]) => `G${a} ${o} G${b}`);
+    if (pin) lines.push(`G${pin[0]} @ ${pin[1] + 1}`);
+    if (accG >= 0) lines.push(`G${accG} @ accessible`);
+    const guestText = party.map((p, i) => `G${i} | ${p} | ${group[i]}`).join("\n");
+    const spec = specFrom(guestText, lines.join("\n"), { seatsPerTable: seats, tableCount: T, balance, mix, tableSizes: sized, accessTables: accG >= 0 ? [1] : [] });
+    if (validateSpec(spec).length) continue;
+    const plain = sized[0] !== undefined ? (balance ? Math.max(1, Math.min(seats, Math.ceil((n - sized[0]) / 2))) : seats) : (balance ? Math.min(seats, Math.ceil(n / T)) : seats);
+    const cap = [0, 1, 2].map((t) => (sized[t] !== undefined ? sized[t] : plain));
+    const allowed = (g, t) => (!pin || pin[0] !== g || pin[1] === t) && (g !== accG || t === 1);
+    const score = (tab) => {
+      let s = 0;
+      for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (tab[i] === tab[j]) {
+        if (party[i] && party[i] === party[j]) s += 6;
+        if (mix !== "off" && group[i] && group[i] === group[j]) s += mix === "spread" ? -2 : 2;
+      }
+      for (const [a, o, b] of pairs) if (tab[a] === tab[b]) s += PAIR[o];
+      return s;
+    };
+    let best = -Infinity;
+    const tab = new Array(n), load = [0, 0, 0];
+    (function go(g) {
+      if (g === n) { best = Math.max(best, score(tab)); return; }
+      for (let t = 0; t < T; t++) if (load[t] < cap[t] && allowed(g, t)) { tab[g] = t; load[t]++; go(g + 1); load[t]--; }
+    })(0);
+    if (best === -Infinity) continue;
+    const res = optimize(spec);
+    assert.deepEqual(res.errors, [], `instance ${k}`);
+    const used = [0, 0, 0];
+    res.table.forEach((t, g) => { used[t]++; assert.ok(allowed(g, t), `instance ${k}: G${g} at table ${t + 1} breaks a pin or the accessible table`); });
+    used.forEach((u, t) => assert.ok(u <= cap[t], `instance ${k}: table ${t + 1} holds ${u} of ${cap[t]}`));
+    assert.equal(score(res.table), res.score, `instance ${k}: reported score`);
+    assert.equal(res.score, best, `instance ${k}: got ${res.score}, exhaustive best ${best}`);
+    checked++;
+  }
+  assert.ok(checked >= 150, `only ${checked} instances checked`);
+});
