@@ -30,7 +30,8 @@ test("the module script imports only local files", () => {
 test("page says what it does not decide and tells the reader to verify", () => {
   const html = page("index.html");
   assert.match(html, /Not decided/);
-  assert.match(html, /accountant or GOV.UK/);
+  assert.match(html, /lender or a qualified mortgage adviser/);
+  assert.doesNotMatch(html, /GOV\.UK/); // tax-tool boilerplate does not fit a mortgage tool (quality round 128)
 });
 
 test("robots and sitemap let crawlers find the page", () => {
