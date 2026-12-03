@@ -208,3 +208,31 @@ test('computeSplit rejects an unknown split method', () => {
 test('computeSplit rejects a negative manual pool total', () => {
   assert.throws(() => computeSplit({ manualPoolTotal: -50, splitMethod: 'equal', tenants: DEFAULTS.tenants }), /zero or greater/);
 });
+
+// Quality audit 2026-12-03 (portfolio/quality/audits/2026-12-03-commissary-kitchen-cost-split-calculator.json):
+// three seeded bugs survived the suite; these tests kill them.
+test('blend weights that do not sum to 1 are normalized (70/50 behaves like 7/12 and 5/12)', () => {
+  const base = { ...DEFAULTS, costItems: [{ label: 'Rent', amount: 1200 }], tenants: DEFAULTS.tenants.map((t) => ({ ...t, baseFee: 0 })) };
+  const odd = computeSplit({ ...base, blendWeights: { hours: 0.7, storage: 0.5 } });
+  const norm = computeSplit({ ...base, blendWeights: { hours: 7 / 12, storage: 5 / 12 } });
+  assert.deepEqual(odd.tenants.map((t) => t.totalCents), norm.tenants.map((t) => t.totalCents));
+  assert.equal(odd.totalCents, 120000);
+  // hand: hours 40/25/15 of 80, storage 4/2/1 of 7 -> T1 = 7/12*0.5 + 5/12*4/7 = 0.529762 -> $635.71
+  assert.equal(odd.tenants[0].totalCents, 63571);
+});
+
+test('an hours split where every tenant booked 0 hours falls back to an equal split of the whole pool', () => {
+  const r = computeSplit({ splitMethod: 'hours', costItems: [{ label: 'Rent', amount: 900 }],
+    tenants: [1, 2, 3].map((i) => ({ name: `T${i}`, hoursBooked: 0, dryStorageUnits: i, refrigeratedUnits: 0, freezerUnits: 0, baseFee: 0 })) });
+  assert.deepEqual(r.tenants.map((t) => t.totalCents), [30000, 30000, 30000]);
+});
+
+test('allocateCents gives the spare cent to the largest remainder, not the smallest', () => {
+  // ideal 33.4, 33.3, 33.3 of 100 cents -> 33/33/33 rounds one short; the 0.4 remainder gets it.
+  assert.deepEqual(allocateCents(100, [0.334, 0.333, 0.333]), [34, 33, 33]);
+  // A cent over is taken back from a most-rounded-up share: ideal 33.6, 33.6, 32.8 rounds to
+  // 34/34/33 (one over); the 32.8 share (rounded up by only 0.2) keeps its 33.
+  const back = allocateCents(100, [0.336, 0.336, 0.328]);
+  assert.equal(back[2], 33);
+  assert.deepEqual([...back].sort(), [33, 33, 34]);
+});

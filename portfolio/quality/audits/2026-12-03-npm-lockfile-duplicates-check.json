@@ -1,0 +1,230 @@
+{
+  "date": "2026-12-03",
+  "stratum": "venture",
+  "seed": "2026-12-03-k-d4c9",
+  "drawn_by": "sample",
+  "auditor": "agent session (Claude), quality round 138, see run record",
+  "status": "audited",
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21506"],
+  "subject": "ventures/npm-lockfile-duplicates-check",
+  "professional": "a senior Node.js build/release engineer who owns dependency hygiene for a monorepo; first checks: are the duplicate counts right on a real lockfile, does 'same-major' really mean npm dedupe can merge it (caret ranges, 0.x), is the overrides suggestion a sane version, and does the CI gate fail when it should",
+  "scores": {
+    "correctness": 2,
+    "completeness": 3,
+    "verification": 2,
+    "craft": 2,
+    "claims": 2,
+    "fitness": 3,
+    "domain": 2
+  },
+  "evidence": {
+    "correctness": "Ran the CLI on three real lockfiles in this repo and recomputed with an independent Python counter (scratchpad indep.py: group packages by the name after the last node_modules/, skip links): ventures/ai-first-markets 50 duplicated / 77 extra / 795 installed / 716 unique, photo-editing/docs-site 13/19/411/392, saas-starter runtime 0/0/74/74, all identical to the tool. Ran real `npm dedupe --package-lock-only` (npm 10.9.9) on the docs-site lockfile: of the 3 'same-major' rows, 2 collapsed and @emnapi/runtime stayed (README says 'usually', so partial). Two wrong outputs: a prerelease sorted above its release (versions ['2.0.0','2.0.0-rc.1'], overrides hint '\"b\": \"2.0.0-rc.1\"', semver.org s.11 says 2.0.0-rc.1 < 2.0.0), and 0.1.0 vs 0.2.0 labelled same-major although ^0.1.0 does not accept 0.2.0 (npm semver caret rules), so npm dedupe cannot merge them.",
+    "completeness": "README/page features checked: paste-and-analyse page (Playwright, page.route serving the files, docs-site lockfile -> '13 packages installed more than once (3 same-major, 10 cross-major), 19 extra copies in 411 installed.', same as CLI, no console errors, no external requests), worked example, --max, --max-same-major, --ignore, --no-dev, --json, exit 2 on unreadable file (nope.json -> exit 2). One gap: `--max` with no value or `--max abc` exits 0 whatever the lockfile holds.",
+    "verification": "`node --test` 31/31 pass. quality_mutate: kind comparison < -> <= caught; extraCopies -1 dropped caught; --no-dev filter removed caught; CLI gate > -> >= SURVIVED (no test runs the CLI). No test for prerelease ordering or 0.x.",
+    "craft": "Read dupes.mjs (89 lines), dupes-check.mjs (31), index.html script. Small, pure, shared between page and CLI (no copied engine). Defects: hand-rolled version compare that is not semver; CLI option parser returns undefined for a trailing flag and the gate compares against NaN, so a CI typo silently passes; workspace-nested copies (packages/web/node_modules/d) labelled '(root)'.",
+    "claims": "README, index meta/og/intro, VENTURE.yaml and llms.txt say the report shows 'who requires each copy' / 'the dependant that pulls in each copy'. It shows the directory a copy is nested under: on ai-first-markets every hoisted copy of debug, semver and chalk shows '(root)', and grep of that package.json finds none of the three (count 0). No-upload claim holds (Playwright saw zero external requests). llms.txt carries a calculator boilerplate line ('estimates from the numbers typed in, not legal, tax, financial ... advice') that does not fit a lockfile reader. Disclaimer present on page and guide.",
+    "fitness": "Walked the job: paste a 400-package lockfile, read same-major rows, run npm dedupe, re-run: the count fell from 13 to 12 duplicated packages, 19 to 17 extra copies. A developer can finish the shrink-the-install job; the CI gate works with valid numbers.",
+    "domain": "Compared with npm's semver caret rules and semver.org precedence: 0.x minors treated as compatible, prereleases ordered wrong, same-version copies at two paths (which npm dedupe does remove) not reported because only distinct versions count, and optional per-platform binaries (lightningcss-* x12 on ai-first-markets) counted as installed duplicates though a machine installs one. `npm explain` is the standard way to see who requires a copy; the tool does not mention it."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "duplicate count, extra copies, installed, unique on ai-first-markets lockfile",
+      "method": "independent Python recount of the packages map",
+      "command": "python3 indep.py ventures/ai-first-markets/package-lock.json; node dupes-check.mjs <same>",
+      "expected": "50 77 795 716",
+      "observed": "50 duplicated, 77 extra, 795 installed (716 unique)",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "same on photo-editing/docs-site lockfile",
+      "method": "independent Python recount",
+      "command": "python3 indep.py ventures/photo-editing/docs-site/package-lock.json",
+      "expected": "13 19 411 392",
+      "observed": "13 / 19 / 411",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "no duplicates on saas-starter runtime lockfile",
+      "method": "independent Python recount",
+      "command": "python3 indep.py platform/aws/stacks/saas-starter/runtime/package-lock.json",
+      "expected": "0 0 74 74",
+      "observed": "No duplicated packages in 74 installed (74 unique).",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "same-major rows are removable by npm dedupe",
+      "method": "real npm 10.9.9 `npm dedupe --package-lock-only` on a copy of docs-site",
+      "command": "npm dedupe --package-lock-only --ignore-scripts; node dupes-check.mjs package-lock.json",
+      "expected": "0 same-major rows left (claim: 'usually')",
+      "observed": "1 of 3 left (@emnapi/runtime)",
+      "result": "partial"
+    },
+    {
+      "dimension": "correctness",
+      "what": "prerelease vs release ordering and overrides hint",
+      "method": "semver.org section 11 precedence",
+      "command": "node -e analyze({b 2.0.0, b 2.0.0-rc.1})",
+      "expected": "['2.0.0-rc.1','2.0.0'], hint 2.0.0",
+      "observed": "['2.0.0','2.0.0-rc.1'], hint 2.0.0-rc.1",
+      "result": "fail"
+    },
+    {
+      "dimension": "domain",
+      "what": "0.1.0 and 0.2.0 classification",
+      "method": "npm semver caret range: ^0.1.0 := >=0.1.0 <0.2.0",
+      "command": "node -e analyze({a 0.1.0, a 0.2.0})",
+      "expected": "cross-major",
+      "observed": "same-major",
+      "result": "fail"
+    },
+    {
+      "dimension": "completeness",
+      "what": "CLI gate with a missing or non-numeric --max",
+      "method": "run it",
+      "command": "node dupes-check.mjs <lock> --max ; node dupes-check.mjs <lock> --max abc",
+      "expected": "non-zero exit",
+      "observed": "exit 0, exit 0 (valid --max 10 -> exit 1)",
+      "result": "fail"
+    },
+    {
+      "dimension": "completeness",
+      "what": "unreadable file exit code",
+      "method": "run it",
+      "command": "node dupes-check.mjs nope.json",
+      "expected": "exit 2",
+      "observed": "exit 2",
+      "result": "pass"
+    },
+    {
+      "dimension": "completeness",
+      "what": "browser page end to end",
+      "method": "Playwright, files served by page.route",
+      "command": "node pw.js",
+      "expected": "same summary as the CLI, no errors, no network",
+      "observed": "identical summary, 0 console errors, 0 external requests",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "'who requires each copy'",
+      "method": "compare '(root)' rows with the root package.json",
+      "command": "grep -c '\"debug\"\\|\"semver\"\\|\"chalk\"' ventures/ai-first-markets/package.json",
+      "expected": ">0 if (root) means root requires it",
+      "observed": "0",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "nothing uploaded, no network calls",
+      "method": "Playwright request log",
+      "command": "node pw.js",
+      "expected": "no external requests",
+      "observed": "none",
+      "result": "pass"
+    },
+    {
+      "dimension": "verification",
+      "what": "test suite",
+      "method": "run it",
+      "command": "node --test",
+      "expected": "green",
+      "observed": "31/31 pass",
+      "result": "pass"
+    }
+  ],
+  "mutations": [
+    {
+      "where": "dupes.mjs:64",
+      "change": "majors.length < versions.length ? 'same-major' -> <=",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "dupes.mjs:73",
+      "change": "n + d.copies - 1 -> n + d.copies",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "dupes.mjs:52",
+      "change": "--no-dev filter removed",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "dupes-check.mjs:29",
+      "change": "r.duplicates.length > Number(max) -> >=",
+      "caught": false,
+      "test_cmd": "node --test"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "medium",
+      "what": "prerelease versions sort above their release, so the overrides hint can tell a user to pin 2.0.0-rc.1 over 2.0.0",
+      "where": "ventures/npm-lockfile-duplicates-check/dupes.mjs:18",
+      "category": "logic-error",
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21506"
+    },
+    {
+      "severity": "medium",
+      "what": "0.x minors (0.1.0 vs 0.2.0) and 0.0.x patches are labelled same-major, i.e. 'npm dedupe can usually remove', though caret ranges keep them apart",
+      "where": "ventures/npm-lockfile-duplicates-check/dupes.mjs:27",
+      "category": "domain-rule",
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21506"
+    },
+    {
+      "severity": "medium",
+      "what": "the CI gate passes silently when --max / --max-same-major has no value or a non-number (compares against NaN, exit 0)",
+      "where": "ventures/npm-lockfile-duplicates-check/dupes-check.mjs:29",
+      "category": "input-handling",
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21506"
+    },
+    {
+      "severity": "medium",
+      "what": "README, page, VENTURE.yaml and llms.txt claim the report shows who requires each copy; it shows the nesting directory, and every hoisted copy reads '(root)' whichever packages use it",
+      "where": "ventures/npm-lockfile-duplicates-check/index.html:45",
+      "category": "overclaim",
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21506"
+    },
+    {
+      "severity": "low",
+      "what": "same version installed at two paths is not reported, though npm dedupe removes exactly that",
+      "where": "ventures/npm-lockfile-duplicates-check/dupes.mjs:61",
+      "category": "scope-gap",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "optional per-platform binaries (os/cpu-gated) counted as installed duplicates",
+      "where": "ventures/npm-lockfile-duplicates-check/dupes.mjs:50",
+      "category": "scope-gap",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "llms.txt carries a calculator disclaimer ('estimates from the numbers typed in ... tax, financial') that does not describe a lockfile reader",
+      "where": "ventures/npm-lockfile-duplicates-check/llms.txt:5",
+      "category": "stale-docs",
+      "origin": "maintenance",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21506"
+    },
+    {
+      "severity": "low",
+      "what": "the CLI threshold boundary had no test (mutant > -> >= survived)",
+      "where": "ventures/npm-lockfile-duplicates-check/page.test.mjs:1",
+      "category": "untested-core",
+      "origin": "tests",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21506"
+    }
+  ],
+  "verdict": "Counts are right: three real lockfiles matched an independent recount exactly, and real npm dedupe removed 2 of 3 rows it called same-major. It misses the bar on correctness, verification and claims: prereleases sorted above releases (wrong overrides hint), 0.x minors called dedupable, a CI gate that passes on a typo with no test on the CLI, and 'who requires each copy' that is really 'where it is nested'. Finished (completeness 3), not senior-grade. This round's PR fixes the first four and adds the tests that fail on the old code; the scores are before the fix."
+}

@@ -1,0 +1,194 @@
+{
+  "date": "2026-12-03",
+  "stratum": "venture",
+  "seed": "2026-12-03-k-d4c9",
+  "drawn_by": "sample",
+  "auditor": "agent session (Claude), quality round 138, see run record",
+  "status": "audited",
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21506"],
+  "subject": "ventures/commissary-kitchen-cost-split-calculator",
+  "professional": "a commissary / shared-kitchen operator who bills food-truck tenants monthly, with a bookkeeper's eye; first checks: do the bills add to the month's costs to the cent, are the shares the usage says, what happens when fixed fees exceed costs, and does the model match how commissaries actually charge (hourly rate plus storage fees)",
+  "scores": {
+    "correctness": 3,
+    "completeness": 3,
+    "verification": 2,
+    "craft": 3,
+    "claims": 2,
+    "fitness": 2,
+    "domain": 2
+  },
+  "evidence": {
+    "correctness": "Recomputed by hand from the defaults: pool 3200+650+240+300+110+500 = $5,000; base fees 3x$75 -> remaining $4,775. Hours shares 40/25/15 of 80 = .5/.3125/.1875, storage 4/2/1 of 7; 70/30 blend T1 = .35+.171429 = .521429 -> $2,489.82 + $75 = $2,564.82, T2 .304464 -> $1,528.82, T3 .174107 -> $906.36; tool printed the same (node -e computeSplit(DEFAULTS); Playwright page shows '$2489.82 $2564.82'). Hours-only on the guide: $2,462.50 / $1,567.19 / $970.31 = .5/.3125/.1875 x 4775 + 75, matches. Equal $1000/3 -> 333.34/333.33/333.33, sums exactly. Guide percentages: 1666.67/906.36 = 1.839 ('about 84% more') and 1666.66/2564.82 = .650 ('about 35% less') hold.",
+    "completeness": "Checked in the page (Playwright): default blend renders the itemised bill with no console errors or external requests; four split methods, base fee, manual pool override, blank-row drop, error on '1,200' ('x amount must be a number.', a clear error, not a silent value). Comparison and guide pages present and linked.",
+    "verification": "`node --test *.test.mjs` 58/58 pass. quality_mutate: freezer units dropped from storage total caught; largest-remainder sort reversed SURVIVED; blend-weight normalisation removed SURVIVED (the UI sends hours% and storage% separately, so 70/50 is a real input); all-zero fallback to equal replaced by zeros SURVIVED (bills would no longer sum to the pool). 1 of 4 caught.",
+    "craft": "Read calc.mjs (260 lines) and the page script. Integer cents end to end, largest-remainder allocation with a correction pass, validation with named errors. Low: money shown without thousands separators on the tool ('$2564.82') while the guide writes '$2,564.82'.",
+    "claims": "Guide: 'the lightest tenant ... for a tenant using roughly a third of the kitchen's booked hours'. The defaults give it 15 of 80 hours = 18.75%, under a fifth: a false statement on a page (appears twice, FAQ JSON-LD and body). Other worked figures hold (above). Privacy claim holds (no external requests). Disclaimer present.",
+    "fitness": "Walked an operator's month: enter six costs, three trucks, blend -> a bill that sums to the pool. A co-op or lead tenant sharing actual costs can finish the job. A commercial operator, who prices at an hourly rate plus storage fees with a margin, cannot: there is no markup or rate schedule. When base fees exceed the pool the surplus is credited by usage, so the heaviest user pays least ($100 pool, three $75 fees, hours split: $12.50 / $35.94 / $51.56, ran it).",
+    "domain": "Compared with how shared kitchens bill (published commissary rate cards are hourly rates plus per-unit storage and a membership fee) and with cost-sharing practice for co-ops (usage-weighted pass-through). The pass-through method is sound for the co-op case; departures: freezer slot weighted the same as a dry shelf (documented in code, not on the page), and a surplus credited in proportion to usage, which rewards the heaviest user."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "default 70/30 blend bills",
+      "method": "hand calculation from the stated weights",
+      "command": "node -e computeSplit(DEFAULTS)",
+      "expected": "2564.82 / 1528.82 / 906.36, sum 5000",
+      "observed": "2564.82 / 1528.82 / 906.36",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "hours-only figures on the guide",
+      "method": "hand: 4775 x 40/80, 25/80, 15/80 + 75",
+      "command": "node -e computeSplit({...DEFAULTS, splitMethod:'hours'})",
+      "expected": "2462.50 / 1567.19 / 970.31",
+      "observed": "matches guide",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "$1000 three equal ways",
+      "method": "hand: 100000 cents / 3, largest remainder",
+      "command": "node -e computeSplit({equal, $1000, no base fee})",
+      "expected": "333.34 / 333.33 / 333.33",
+      "observed": "333.34 / 333.33 / 333.33",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "guide percentages 84% more, 35% less",
+      "method": "hand division",
+      "command": "python: 1666.67/906.36, 1666.66/2564.82",
+      "expected": "1.84, 0.65",
+      "observed": "1.839, 0.650",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "'roughly a third of the kitchen's booked hours' for the lightest tenant",
+      "method": "defaults: 15 of 80 hours",
+      "command": "grep 'roughly a third' how-to-split-shared-kitchen-costs-fairly.html",
+      "expected": "about 1/3",
+      "observed": "18.75%",
+      "result": "fail"
+    },
+    {
+      "dimension": "domain",
+      "what": "base fees above the pool",
+      "method": "cost-sharing fairness: a surplus should not reward the heaviest user",
+      "command": "node -e computeSplit({$100 pool, 3x$75, hours})",
+      "expected": "no tenant pays less for using more",
+      "observed": "12.50 / 35.94 / 51.56 for 40 / 25 / 15 hours",
+      "result": "fail"
+    },
+    {
+      "dimension": "completeness",
+      "what": "page end to end",
+      "method": "Playwright, files served by page.route",
+      "command": "node pw.js",
+      "expected": "bill renders, no errors, no network",
+      "observed": "Truck 1 52.1% $75.00 $2489.82 $2564.82; 0 errors; 0 external requests",
+      "result": "pass"
+    },
+    {
+      "dimension": "completeness",
+      "what": "comma in an amount",
+      "method": "run it",
+      "command": "computeSplit({amount:'1,200'})",
+      "expected": "clear error or parse",
+      "observed": "'x amount must be a number.'",
+      "result": "pass"
+    },
+    {
+      "dimension": "verification",
+      "what": "test suite",
+      "method": "run it",
+      "command": "node --test *.test.mjs",
+      "expected": "green",
+      "observed": "58/58 pass",
+      "result": "pass"
+    },
+    {
+      "dimension": "fitness",
+      "what": "operator pricing at hourly rate plus storage fee with margin",
+      "method": "walk the job",
+      "command": "read index.html inputs",
+      "expected": "rate or markup input",
+      "observed": "none: cost pass-through only",
+      "result": "fail"
+    }
+  ],
+  "mutations": [
+    {
+      "where": "calc.mjs:185",
+      "change": "largest-remainder order reversed",
+      "caught": false,
+      "test_cmd": "node --test calc.test.mjs page.test.mjs how-to-split-shared-kitchen-costs-fairly.test.mjs usage.test.mjs"
+    },
+    {
+      "where": "calc.mjs:116",
+      "change": "freezerUnits dropped from totalStorageUnits",
+      "caught": true,
+      "test_cmd": "node --test calc.test.mjs page.test.mjs how-to-split-shared-kitchen-costs-fairly.test.mjs usage.test.mjs"
+    },
+    {
+      "where": "calc.mjs:148",
+      "change": "hoursWeight / totalWeight -> hoursWeight (no normalisation)",
+      "caught": false,
+      "test_cmd": "node --test calc.test.mjs page.test.mjs how-to-split-shared-kitchen-costs-fairly.test.mjs usage.test.mjs"
+    },
+    {
+      "where": "calc.mjs:133",
+      "change": "all-zero fallback equalShares() -> zeros",
+      "caught": false,
+      "test_cmd": "node --test calc.test.mjs page.test.mjs how-to-split-shared-kitchen-costs-fairly.test.mjs usage.test.mjs"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "medium",
+      "what": "guide says the lightest default tenant uses 'roughly a third of the kitchen's booked hours'; it books 15 of 80 (18.75%)",
+      "where": "ventures/commissary-kitchen-cost-split-calculator/how-to-split-shared-kitchen-costs-fairly.html:91",
+      "category": "overclaim",
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21506"
+    },
+    {
+      "severity": "medium",
+      "what": "three core rules untested: largest-remainder order, blend-weight normalisation (UI sends two independent percentages), all-zero fallback to equal; seeded bugs in each survived",
+      "where": "ventures/commissary-kitchen-cost-split-calculator/calc.test.mjs:1",
+      "category": "untested-core",
+      "origin": "tests",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21506"
+    },
+    {
+      "severity": "medium",
+      "what": "when base fees exceed the pool, the surplus is credited by usage, so the heaviest tenant pays least ($12.50 vs $51.56)",
+      "where": "ventures/commissary-kitchen-cost-split-calculator/calc.mjs:214",
+      "category": "domain-rule",
+      "origin": "spec"
+    },
+    {
+      "severity": "medium",
+      "what": "no markup, margin or hourly-rate schedule: a commercial operator cannot price the usual hourly-plus-storage model",
+      "where": "ventures/commissary-kitchen-cost-split-calculator/index.html:38",
+      "category": "scope-gap",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "a freezer slot weighs the same as a dry shelf, stated in calc.mjs but not on the page",
+      "where": "ventures/commissary-kitchen-cost-split-calculator/calc.mjs:116",
+      "category": "scope-gap",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "tool shows money without thousands separators ($2564.82) while the guide uses $2,564.82",
+      "where": "ventures/commissary-kitchen-cost-split-calculator/index.html:1",
+      "category": "code-craft",
+      "origin": "implementation"
+    }
+  ],
+  "verdict": "The arithmetic is right and exact to the cent: the default blend, the guide's hours-only figures, the even split and the guide's percentages all recompute by hand. It misses the bar on verification (3 of 4 seeded bugs in core rules survived) and claims (the guide calls a 15-of-80-hour tenant 'roughly a third'), and on fitness and domain for its named commercial-operator user: it is a cost pass-through with no rate or margin, and a fee surplus rewards the heaviest user. Finished for a co-op or lead tenant; not senior-grade for an operator. This round's PR fixes the claim and adds the three tests (now catching the mutants); the surplus rule and pricing model go in the README's Known gaps."
+}

@@ -33,7 +33,7 @@
   <ol>
     <li>Run the check on <code>package-lock.json</code>, once with devDependencies and once with <code>--no-dev</code>: only what you ship affects users.</li>
     <li>Run <code>npm dedupe</code>, then the check again. Same-major entries should shrink.</li>
-    <li>For a cross-major copy, look at who requires the old version (the report names the dependant) and check whether a newer release of that dependant moves to the new major.</li>
+    <li>For a cross-major copy, look at who requires the old version (the report names the package a nested copy sits under; <code>npm explain &lt;name&gt;</code> lists them all) and check whether a newer release of that dependant moves to the new major.</li>
     <li>Use <code>overrides</code> only when you can test the result; forcing a version a dependant was not built for can break it silently.</li>
     <li>Add <code>node dupes-check.mjs --max-same-major 0</code> to CI so dedupable copies cannot creep back.</li>
   </ol>

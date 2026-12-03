@@ -99,3 +99,40 @@ test('versions sort numerically, so 10 is newer than 2', () => {
   }));
   assert.deepEqual(r.duplicates[0].versions, ['2.0.0', '10.0.0']);
 });
+
+// Quality audit 2026-12-03 (portfolio/quality/audits/2026-12-03-npm-lockfile-duplicates-check.json).
+test('a prerelease sorts below its release, so the overrides hint names the release', () => {
+  const r = analyze(lock({
+    'node_modules/b': { version: '2.0.0-rc.1' },
+    'node_modules/x/node_modules/b': { version: '2.0.0' },
+    'node_modules/y/node_modules/b': { version: '1.4.0' },
+    'node_modules/x': { version: '1.0.0' },
+    'node_modules/y': { version: '1.0.0' },
+  }));
+  assert.deepEqual(r.duplicates[0].versions, ['1.4.0', '2.0.0-rc.1', '2.0.0']);
+  assert.equal(overridesHint(r.duplicates[0]), '"overrides": { "b": "2.0.0" }');
+});
+
+test('prerelease identifiers follow semver precedence', () => {
+  const vs = ['1.0.0', '1.0.0-rc.1', '1.0.0-beta.11', '1.0.0-beta.2', '1.0.0-beta', '1.0.0-alpha.beta', '1.0.0-alpha.1', '1.0.0-alpha'];
+  const packages = Object.fromEntries(vs.map((v, i) => [i ? `node_modules/p${i}/node_modules/z` : 'node_modules/z', { version: v }]));
+  const r = analyze(lock(packages));
+  // semver.org section 11's own example ordering
+  assert.deepEqual(r.duplicates[0].versions, ['1.0.0-alpha', '1.0.0-alpha.1', '1.0.0-alpha.beta', '1.0.0-beta', '1.0.0-beta.2', '1.0.0-beta.11', '1.0.0-rc.1', '1.0.0']);
+});
+
+test('0.x minors are not same-major: ^0.1.0 does not accept 0.2.0', () => {
+  const r = analyze(lock({
+    'node_modules/a': { version: '0.1.0' },
+    'node_modules/x/node_modules/a': { version: '0.2.0' },
+    'node_modules/x': { version: '1.0.0' },
+    'node_modules/c': { version: '0.3.9' },
+    'node_modules/y/node_modules/c': { version: '0.3.31' },
+    'node_modules/y': { version: '1.0.0' },
+    'node_modules/e': { version: '0.0.1' },
+    'node_modules/z/node_modules/e': { version: '0.0.2' },
+    'node_modules/z': { version: '1.0.0' },
+  }));
+  const kind = Object.fromEntries(r.duplicates.map((d) => [d.name, d.kind]));
+  assert.deepEqual(kind, { a: 'cross-major', c: 'same-major', e: 'cross-major' });
+});
