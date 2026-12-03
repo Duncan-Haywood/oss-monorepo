@@ -97,3 +97,15 @@ test("robots, sitemap, README, LICENSE and VENTURE.yaml exist", () => {
   assert.match(page("LICENSE"), /Functional Source License/);
   assert.match(page("VENTURE.yaml"), /^name: merchant-cash-advance-true-cost-calculator$/m);
 });
+
+// Quality audit 2026-12-03: high findings had the medium style, and two FAQ
+// answers said more than the code does.
+test("high findings get their own pill style and the FAQ states the APR basis", () => {
+  const html = page("index.html");
+  assert.match(html, /\.pill\.high \{/);
+  assert.match(html, /\["high", "info"\]\.includes\(x\.severity\)/);
+  // Visible FAQ and FAQPage markup both carry the caveats.
+  assert.equal((html.match(/not a disclosure APR/g) || []).length, 2);
+  assert.equal((html.match(/this tool does not model it/g) || []).length, 2);
+  assert.doesNotMatch(html, /enter the discounted payback as the total/);
+});
