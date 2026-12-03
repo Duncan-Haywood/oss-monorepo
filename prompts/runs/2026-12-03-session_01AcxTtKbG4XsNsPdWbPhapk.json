@@ -59,7 +59,7 @@
   ],
   "writeups": [],
   "goal": "Raise the chance a billing-math regression in the top bets is caught by CI.",
-  "notes": "Five campaigns (40 mutant slots, 32 seeded): payapps billing period.ts 8/8, lien-waivers words.ts 8/8, billing cost-model.ts 7/8, seller-books tax-calendar.mjs 8/8, headers.mjs 0 seeded. The escape (merchantFeeMicros `<= 0` -> `<= 1`) is now caught. Hunted Paddle signature parsing, quota periods, past-due grace, amount-in-words, Mississippi day counting, site/app plan sync and the IRC 7503 tax calendar; no real defect reproduced. Guard added: boundary assertions in pricing.test.ts across all five billing copies.",
+  "notes": "Five campaigns (40 mutant slots, 32 seeded): payapps billing period.ts 8/8, lien-waivers words.ts 8/8, billing cost-model.ts 7/8, seller-books tax-calendar.mjs 8/8, headers.mjs 0 seeded. The escape (merchantFeeMicros `<= 0` -> `<= 1`) is now caught. Hunted Paddle signature parsing, quota periods, past-due grace, amount-in-words, Mississippi day counting, site/app plan sync and the IRC 7503 tax calendar; no real defect reproduced. Guard added: boundary assertions in pricing.test.ts across all five billing copies. Also fixed a red main: the jobshop-site catalogue export was stale after two parallel merges (regenerated with pnpm export:catalogue; test 4/4).",
   "corrections": [],
   "redteam": {
     "campaigns": [
@@ -566,7 +566,14 @@
         "mutants": []
       }
     ],
-    "real_defects": []
+    "real_defects": [
+      {
+        "file": "ventures/jobshop-quote/apps/jobshop-site/catalogue-export/",
+        "issue": "main red: catalogue-export test failed because PR #21208 (E2 Shop System alternative) and PR #21234 (black oxide how-to) merged in parallel, each regenerating the static export without the other's related-page link; every PR touching jobshop-quote went red on jobshop-site.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21494"
+      }
+    ]
   },
   "usage": {
     "measured_by": "prompts/runcost.py v1",
