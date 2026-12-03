@@ -28,13 +28,23 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    {
+      "what": "land_pr.py merge returned HTTP 405 'Required status check \"risk-review\" is expected'",
+      "why": "every pull_request_target run (Risk review, Security gate) ends startup_failure since 2026-12-02 22:35 UTC; no PR has merged since 2026-12-02 03:26 UTC. Diagnosed in PR #21421 (GitHub blocks pull_request_target by default from 2026-12-02); owner ask allow-pull-request-target is queued and the owner was notified by that run",
+      "result": "PR #21487 is ready with 29 check runs green and waits for the gates; work is pushed, nothing stranded (unlanded_work.py exit 0)"
+    }
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "prompts/quality/prompt-0.md",
       "issue": "Step 2 suggests one auditor agent per subject; with two small subjects (under 1,100 lines each) auditing both in-session was cheaper and needed no spot-check pass. Not wrong, just worth saying the parallel agents pay off above a size."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "`checks --ready --wait 1800` waited the full 30 minutes and then a second 40 minutes reporting 'green: 29 check run(s)', yet the merge 405'd on the never-started required risk-review check. PR #21413 (open) would report this; until it lands, a session spends over an hour finding the outage."
     }
   ],
   "deviations": [
