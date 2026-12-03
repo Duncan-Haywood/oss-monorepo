@@ -1,5 +1,5 @@
 name: npm-lockfile-duplicates-check
-description: 'Free tool that finds packages installed at more than one version in an npm package-lock.json -- ranks same-major copies npm dedupe can remove ahead of cross-major ones, shows which dependant requires each copy, suggests an overrides entry, and can fail CI past a limit -- in the browser (paste the lockfile) or as a zero-dependency Node CLI, no upload, no network calls of its own.'
+description: 'Free tool that finds packages installed at more than one version in an npm package-lock.json -- ranks same-major copies npm dedupe can remove ahead of cross-major ones, shows the package each copy is nested under, suggests an overrides entry, and can fail CI past a limit -- in the browser (paste the lockfile) or as a zero-dependency Node CLI, no upload, no network calls of its own.'
 stage: prototype
 
 owner: duncan

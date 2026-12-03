@@ -12,6 +12,14 @@ const ignore = (opt('--ignore') || '').split(',').map((s) => s.trim()).filter(Bo
 const noDev = flag('--no-dev');
 const json = flag('--json');
 const file = args[0] || 'package-lock.json';
+// A CI gate that silently passes on a typo is worse than none: `--max` with no value or a
+// non-number used to compare against NaN and exit 0 whatever the lockfile held.
+for (const [name, v] of [['--max', max], ['--max-same-major', maxSame]]) {
+  if (v !== null && !/^\d+$/.test(String(v ?? ''))) {
+    console.error(`${name} needs a whole number, got ${v === undefined ? 'nothing' : JSON.stringify(v)}`);
+    process.exit(2);
+  }
+}
 
 let text;
 try { text = readFileSync(file, 'utf8'); } catch (e) { console.error(`cannot read ${file}: ${e.message}`); process.exit(2); }
