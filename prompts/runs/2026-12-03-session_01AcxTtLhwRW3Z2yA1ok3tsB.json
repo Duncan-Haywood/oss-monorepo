@@ -49,7 +49,7 @@
     "docs/history/distribution-versions-ci-perf-2026-12-03.md"
   ],
   "goal": null,
-  "notes": "Metric: Distribution versions job checkout. Before: 52 s median checkout of a 68 s median job (ci_profile.py --runs 600, 2026-12-03); in this container through the proxy, full depth-1 clone took 47.9 s and 62.6 s (3.7 GB). After: sparse blob-less clone with the new set took 24.5, 28.5, 30.3 and 28.8 s (570 MB); 30,697 files instead of 91,561. Same answers: identical test counts (70/64, 0 skipped), identical versions.mjs and discover() output, and an strace-checked read set. The runner-side after number comes from this PR's own Distribution versions run.",
+  "notes": "Metric: Distribution versions job checkout. Before: 52 s median checkout of a 68 s median job (ci_profile.py --runs 600, 2026-12-03); in this container through the proxy, full depth-1 clone took 47.9 s and 62.6 s (3.7 GB). After: sparse blob-less clone with the new set took 24.5, 28.5, 30.3 and 28.8 s (570 MB); 30,697 files instead of 91,561. Same answers: identical test counts (70/64, 0 skipped), identical versions.mjs and discover() output, and an strace-checked read set. On the runner (this PR's own run): checkout 24 s, job 38 s, against 52 s and 68 s medians before (one run).",
   "corrections": [],
   "redteam": null,
   "usage": {

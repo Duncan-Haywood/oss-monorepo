@@ -80,10 +80,11 @@ Checkout through this container's proxy, wall time, same window:
 | full `--depth 1` (before) | 47.9, 62.6 | 3.7 GB |
 | sparse blob-less (after) | 24.5, 28.5, 30.3, 28.8 | 570 MB |
 
-About half the checkout time here. On the runner, the before is the 52 s
-median above. The PR touches the workflow file, so its own
-Distribution versions run measures the after on a runner. Compare its
-checkout step with the 52 s median.
+About half the checkout time here.
+
+**On the runner** (this PR's own run, job 144647321847): checkout 24 s, whole
+job 38 s, against the 52 s checkout and 68 s job medians before. One run, so
+watch the next `ci_profile.py` reading for the median.
 
 The steps themselves: 6.6 s wall in the sparse tree against ~23 s under
 strace in the full one (not comparable; strace inflates). They were not the target.
