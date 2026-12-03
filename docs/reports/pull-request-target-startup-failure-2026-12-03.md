@@ -1,3 +1,8 @@
+---
+kind: note
+date: 2026-12-03
+topics: [ci, landing]
+---
 # pull_request_target workflows fail to start (2026-12-03)
 
 Found by the session that opened PR #21478.
