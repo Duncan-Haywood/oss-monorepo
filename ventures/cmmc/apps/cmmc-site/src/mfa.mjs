@@ -281,7 +281,7 @@ export function mfaPage({ cite, statusBox, sourcesList, cta }) {
   const reqRow = (r) =>
     `    <tr><th scope="row"><a href="${r.path}">${r.code}</a></th><td>${esc(r.text)}</td><td>${pointsCell(r)}</td><td>${r.poamOk ? "Yes (1 point)" : "No"}</td></tr>`;
   const sitRow = (s) =>
-    `    <tr><th scope="row">${esc(s.who)}</th><td>${s.privileged ? "Yes" : "No"}</td><td>${ACCESS_LABEL[s.access]}</td><td>${mfaRule(s) ? "Yes" : "No"}${s.maintenance ? " (and 3.7.5)" : ""}</td><td>${esc(s.reading)}</td></tr>`;
+    `    <tr><th scope="row">${esc(s.who)}</th><td>${s.privileged ? "Yes" : "No"}</td><td>${Object.hasOwn(ACCESS_LABEL, s.access) ? ACCESS_LABEL[s.access] : esc(s.access)}</td><td>${mfaRule(s) ? "Yes" : "No"}${s.maintenance ? " (and 3.7.5)" : ""}</td><td>${esc(s.reading)}</td></tr>`;
   const stageRow = (s) =>
     `    <tr><th scope="row">${esc(s.label)}</th><td>${s.lost ? `−${s.lost}` : "0"}</td><td>${s.score}</td><td>${s.lost === 0 ? "Not blocked by MFA" : s.conditional ? "Possible" : "No: 3.5.3 may not go on a POA&amp;M"}</td></tr>`;
   return {
