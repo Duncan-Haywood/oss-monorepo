@@ -424,8 +424,6 @@ before writing the first scene.
 **Little Lamps** (check each feast day against the General Roman Calendar and
 the sources, and mark legend as legend)
 
-- **Aidan and the horse he gave away** *(Drafting, 2026-12-03.)* Bede, *Ecclesiastical History* III.3, 5 and 14: the Irish monk who walked everywhere, King Oswald interpreting his sermons, and King Oswine's royal horse given to a poor man at the roadside ("Is that foal of a mare more dear to you than that son of God?"). Stop at the king kneeling and the supper; leave Oswine's death to the grown-ups' note. Feast 31 August (England, Ireland; not the General Roman Calendar).
-
 ## What not to do
 
 - No cliffhanger endings that depend on a sequel. Each story stands alone.
