@@ -301,6 +301,11 @@ Tests: `test/worker/quote-expiry-reminder.test.ts`.
   Any other `{...}` is refused when the template is saved (400, naming it). Admins can also save the
   message on the form as the template: this quote's facts are turned back into placeholders. The
   estimator always edits and sends; nothing goes out from the template alone.
+- **Later follow-ups (2026-12-03):** a second rate-card template, "Later follow-ups template"
+  (`shop_settings.follow_up_template_later`, migration 0064), is used instead once a follow-up email
+  has already gone for the quote (`pickFollowUpTemplate`); blank keeps the first template (or the
+  built-in draft) for every follow-up. Same placeholders and the same typo check. The form's save
+  button writes the later template when the quote already has a follow-up email, the first otherwise.
 - **Threading:** a reply to the last email sent for the quote. Subject `Re: <that email's subject>`
   (`Following up: Quote Q-1001 from <shop>` when nothing was emailed from the app). References: the
   RFQ's thread when the follow-up goes back to the RFQ's sender (`quoteEmailThread`), then each

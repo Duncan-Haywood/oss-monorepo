@@ -122,3 +122,27 @@ export function toFollowUpTemplate(message: string, f: FollowUpTemplateFacts): s
   }
   return out;
 }
+
+/** Which of the shop's two templates a follow-up form started from. */
+export type FollowUpTemplateKind = "first" | "later";
+
+/**
+ * The template the follow-up form starts from (ROADMAP "Second follow-up template"): the shop's
+ * "later" template once a follow-up email has gone for the quote, since "Checking in on the quote I
+ * sent" reads wrong the second time; the first template otherwise, and also when no later one is
+ * written, so a shop that keeps one template sees no change. Null when neither is set (built-in draft).
+ */
+export function pickFollowUpTemplate(
+  first: string | null | undefined,
+  later: string | null | undefined,
+  previousFollowUps: number,
+): { template: string; kind: FollowUpTemplateKind } | null {
+  const a = cleanFollowUpTemplate(first);
+  const b = cleanFollowUpTemplate(later);
+  if (previousFollowUps > 0 && b) return { template: b, kind: "later" };
+  return a ? { template: a, kind: "first" } : null;
+}
+
+/** The settings field "Save as the shop's template" writes: the later one once a follow-up has gone. */
+export const templateFieldFor = (previousFollowUps: number) =>
+  previousFollowUps > 0 ? ("followUpTemplateLater" as const) : ("followUpTemplate" as const);

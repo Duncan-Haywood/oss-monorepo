@@ -256,6 +256,7 @@ function SettingsCard({
     terms: settings.quoteTerms ?? "",
     signature: settings.emailSignature ?? "",
     followUp: settings.followUpTemplate ?? "",
+    followUpLater: settings.followUpTemplateLater ?? "",
     timeZone: settings.timeZone ?? "",
     currency: settings.currency ?? "",
     priceAge:
@@ -265,6 +266,7 @@ function SettingsCard({
   });
   const [prefill, setPrefill] = useState(settings.prefillRepeatParts);
   const followUpError = followUpTemplateError(f.followUp);
+  const followUpLaterError = followUpTemplateError(f.followUpLater);
   const [zones] = useState(knownTimeZones);
   const [browserZone] = useState(() => {
     try {
@@ -300,6 +302,7 @@ function SettingsCard({
         quoteTerms: f.terms.trim() || null,
         emailSignature: f.signature.trim() || null,
         followUpTemplate: f.followUp.trim() || null,
+        followUpTemplateLater: f.followUpLater.trim() || null,
         prefillRepeatParts: prefill,
         timeZone: f.timeZone.trim() || null,
         currency: f.currency || null,
@@ -430,6 +433,21 @@ function SettingsCard({
             onChange={set("followUp")}
           />
           {followUpError && <p className="text-sm text-red-700">{followUpError}</p>}
+        </Field>
+        <Field
+          label="Later follow-ups template"
+          hint="Used instead from the second follow-up email on a quote, when the first one has already gone. Blank keeps the template above (or the built-in draft, which says it is checking in again). Same placeholders."
+        >
+          <Textarea
+            rows={4}
+            maxLength={MAX_FOLLOW_UP_TEMPLATE}
+            placeholder={
+              "Hello {contact},\n\nFollowing up again on quote {quote}, sent {sent}. If the job went elsewhere, a quick note helps us quote sharper next time.\n\nThanks,\n{sender}"
+            }
+            value={f.followUpLater}
+            onChange={set("followUpLater")}
+          />
+          {followUpLaterError && <p className="text-sm text-red-700">{followUpLaterError}</p>}
         </Field>
         <Field
           label="Time zone"

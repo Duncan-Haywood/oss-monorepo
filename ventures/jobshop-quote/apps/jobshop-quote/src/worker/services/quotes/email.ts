@@ -26,7 +26,7 @@ import type {
   QuoteEmailsDto,
 } from "@shared/api";
 import { nextFollowUpError } from "@shared/follow-up";
-import { cleanFollowUpTemplate, renderFollowUpTemplate } from "@shared/follow-up-template";
+import { pickFollowUpTemplate, renderFollowUpTemplate } from "@shared/follow-up-template";
 import {
   cleanSignature,
   composeFollowUpEmail,
@@ -562,15 +562,21 @@ export async function followUpEmailForm(
     senderName: me.name,
     shopName: settings.displayName,
   };
-  // The shop's template when an admin wrote one (ROADMAP "Quote follow-up, part 3"), else the draft.
-  const template = cleanFollowUpTemplate(settings.followUpTemplate);
+  // The shop's template when an admin wrote one (ROADMAP "Quote follow-up, part 3"), its later
+  // template once a follow-up email has gone ("Second follow-up template"), else the draft.
+  const picked = pickFollowUpTemplate(
+    settings.followUpTemplate,
+    settings.followUpTemplateLater,
+    followUpEmails,
+  );
   return {
     canDeliver: canDeliver(ctx),
     defaultTo,
-    defaultMessage: template
-      ? renderFollowUpTemplate(template, templateFacts)
+    defaultMessage: picked
+      ? renderFollowUpTemplate(picked.template, templateFacts)
       : defaultFollowUpMessage({ ...templateFacts, previous: followUpEmails }),
-    fromTemplate: template !== null,
+    fromTemplate: picked !== null,
+    templateKind: picked?.kind ?? null,
     templateFacts,
     canSaveTemplate: opts.canSaveTemplate ?? false,
     subject,

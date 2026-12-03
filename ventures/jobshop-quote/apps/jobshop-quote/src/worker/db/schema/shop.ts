@@ -48,6 +48,8 @@ export const shopSettings = sqliteTable("shop_settings", {
    * (shared/follow-up-template.ts); null keeps the built-in draft.
    */
   followUpTemplate: text("follow_up_template"),
+  /** The starting message for the second and later follow-ups on a quote; null reuses followUpTemplate. */
+  followUpTemplateLater: text("follow_up_template_later"),
   nextQuoteNumber: integer("next_quote_number").notNull().default(1001),
   /**
    * The shop's inbound RFQ address is `rfq+{inboundToken}@{INBOUND_EMAIL_DOMAIN}`

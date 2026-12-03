@@ -271,4 +271,43 @@ describe("follow-up email", () => {
     expect(cleared.fromTemplate).toBe(false);
     expect(cleared.defaultMessage).toContain("I'm following up on our quote");
   });
+
+  it("switches to the shop's later template once a follow-up email has gone", async () => {
+    const t = await setupTenant();
+    const q = await sentQuote(t);
+    const settings = (body: Record<string, unknown>) =>
+      api(t.path("/settings"), { method: "PATCH", as: t.userId, json: body });
+
+    // A typo in the later template is refused like the first one's.
+    const typo = await settings({ followUpTemplateLater: "Again {qoute}" });
+    expect(typo.status).toBe(400);
+    expect(await typo.text()).toContain("{qoute}");
+
+    const saved = await json<{
+      followUpTemplate: string | null;
+      followUpTemplateLater: string | null;
+    }>(
+      settings({
+        followUpTemplate: "Hi {contact}, any questions on {quote}?",
+        followUpTemplateLater: "Hi {contact}, following up again on {quote}.\r\n",
+      }),
+    );
+    expect(saved.followUpTemplateLater).toBe("Hi {contact}, following up again on {quote}.");
+
+    // No follow-up has gone yet: the first template.
+    const first = await form(t, q.id);
+    expect(first).toMatchObject({ fromTemplate: true, templateKind: "first" });
+    expect(first.defaultMessage).toBe(`Hi Sam Buyer, any questions on Q-${q.quoteNumber}?`);
+
+    await json(followUp(t, q.id, { nextOn: addDays(today(), 3) }), 201);
+    const second = await form(t, q.id);
+    expect(second).toMatchObject({ followUpEmails: 1, fromTemplate: true, templateKind: "later" });
+    expect(second.defaultMessage).toBe(`Hi Sam Buyer, following up again on Q-${q.quoteNumber}.`);
+
+    // Clearing the later template puts the first one back for every follow-up.
+    await json(settings({ followUpTemplateLater: null }));
+    const cleared = await form(t, q.id);
+    expect(cleared).toMatchObject({ templateKind: "first" });
+    expect(cleared.defaultMessage).toContain("any questions on");
+  });
 });
