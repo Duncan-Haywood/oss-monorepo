@@ -26,12 +26,17 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 0,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    {
+      "what": "Merge returned 405: required check risk-review missing. Every pull_request_target run (Risk review x51, Security gate x38) has ended in startup_failure with zero jobs since 2026-12-02T23:15Z; the last success was 22:33Z (PR #21392). No workflow change on main near the onset; actions/permissions is 403 through the proxy, and re-running is refused (403 'cannot be retried'). Owner notified; auto-merge requested on PR #21407.",
+      "blocked_by": "repo Actions settings or GitHub, outside the tree"
+    }
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -55,7 +60,7 @@
     "docs/history/payapps-e2e-playwright-deps-perf-2026-12-03.md"
   ],
   "goal": null,
-  "notes": "Metric: wall time of the payapps (browser e2e) job's Playwright install step. Before: per-job step durations via the REST jobs API over the last 40 payapps-ci.yml runs, 37 jobs: total 2298 s, median 22 s, range 13-48 s plus two slow-apt-mirror tails of 714 s and 761 s (64% of the total). ci_profile --runs 600 showed 26.1 job-min in 6 jobs in a 2 h window. After: this PR's e2e job 143928731888, the same step took 7 s and ldd reported every library present, so no apt step ran; pnpm test:e2e 85 s, 10 of 10 specs passed, no retry. The probe falls back to playwright install-deps if a library is missing or no binary is found (tested locally in 3 cases). PR #21394, open, also edits this line (--only-shell); whichever lands second keeps both.",
+  "notes": "Metric: wall time of the payapps (browser e2e) job's Playwright install step. Before: per-job step durations via the REST jobs API over the last 40 payapps-ci.yml runs, 37 jobs: total 2298 s, median 22 s, range 13-48 s plus two slow-apt-mirror tails of 714 s and 761 s (64% of the total). ci_profile --runs 600 showed 26.1 job-min in 6 jobs in a 2 h window. After: this PR's e2e job 143928731888, the same step took 7 s and ldd reported every library present, so no apt step ran; pnpm test:e2e 85 s, 10 of 10 specs passed, no retry. The probe falls back to playwright install-deps if a library is missing or no binary is found (tested locally in 3 cases). PR #21394, open, also edits this line (--only-shell); whichever lands second keeps both. All 24 PR checks green; the second e2e run's install step took 6 s. Not merged: the required risk-review check fails at startup repo-wide (see errors).",
   "corrections": [],
   "redteam": null,
   "usage": {
