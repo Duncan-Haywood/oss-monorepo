@@ -1,0 +1,143 @@
+{
+  "date": "2026-12-03",
+  "session": "https://claude.ai/code/session_01E5sJKjwBhe9PigGvX7TswL",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-03T06:09:32Z",
+  "ended": "2026-12-03T06:18:26Z",
+  "wall_minutes": 9.1,
+  "tokens_in": 5776535,
+  "tokens_out": 22221,
+  "cost_usd": 2.3156,
+  "tool_calls": 65,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21436",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets led with DEPLOY RED and Finish first (re-land stalled PRs) but did not say every pull_request_target gate has ended startup_failure since 2026-12-02 22:35 UTC, so nothing can merge; I spent ~10 min finding PR #21421's diagnosis myself (PR #21419 adds the GATES DOWN banner but is itself unmerged for the same reason)."
+    },
+    {
+      "file": "ventures/seller-books/apps/seller-books/ROADMAP.md",
+      "issue": "'Not done' said the Sales page opens on the current year; it is not year-ranged at all (all sales, limit 500), so the gap there was an empty state, not a year switch."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "'Every session lands its own work': the required gates (risk-review, security-scan, adversarial-gate) cannot start (pull_request_target blocked by GitHub's 2026-12-02 default; owner ask allow-pull-request-target, PR #21421), so the PR cannot merge this session.",
+      "did": "Verified locally (run_venture_tests, e2e spec), opened PR #21436 ready, left it for the merge once the owner allows the event; did not re-land or re-push to kick gates, per the 2026-12-03 note.",
+      "result": "PR open, green locally, unmerged."
+    },
+    {
+      "file": "prompts/goals.md",
+      "why": "'Write about the work': no new post; the change is a small in-app UX fix and the site's estimated-tax feature line was updated instead.",
+      "did": "Updated seller-books-site content.mjs feature body.",
+      "result": "site copy matches the app"
+    },
+    {
+      "file": "routine notification",
+      "why": "Gates-down is already reported to the owner (PR #21421 sent a notification ~04:00 UTC); a second ping would duplicate it.",
+      "did": "No notification sent.",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "ventures/seller-books/apps/seller-books/ROADMAP.md (Done entry empty-range-every-page)"
+  ],
+  "goal": null,
+  "notes": "Security queue: 89 alerts, all claimed (exit 3). Ideas inbox empty. Routed ventures/1. Picked the seller-books ROADMAP 'Not done' (empty-year pages) as timely before January. Merges blocked repo-wide since 2026-12-02 03:26 UTC (main unchanged ~27 h).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "09b557d6-3b91-5849-9148-7b110c36aaa5",
+    "transcripts": 1,
+    "first": "2026-12-03T06:09:32Z",
+    "last": "2026-12-03T06:18:38Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 65,
+        "input": 125,
+        "output": 22221,
+        "thinking": 4941,
+        "cache_read": 5684690,
+        "cache_write_5m": 0,
+        "cache_write_1h": 91720,
+        "api_equivalent_usd": 2.3156,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 65,
+      "input": 125,
+      "output": 22221,
+      "thinking": 4941,
+      "cache_read": 5684690,
+      "cache_write_5m": 0,
+      "cache_write_1h": 91720,
+      "api_equivalent_usd": 2.3156,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.984,
+    "tool_calls": 65,
+    "tools": {
+      "Bash": 65
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 9.1,
+      "active_minutes": 9.1,
+      "model_minutes": 3.4,
+      "tool_minutes": 5.71,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "helper + two page states + unit/e2e tests, senior front-end estimate",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 129.6,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
