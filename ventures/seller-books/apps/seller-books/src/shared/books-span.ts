@@ -6,6 +6,8 @@
 // helpers turn the span of dated rows (GET /api/orgs/:orgId/getting-started/years) into one sentence and,
 // where a year with rows exists, a one-click switch to it. Pure, so it is unit-tested without a database.
 
+import { estimatedDueDates } from "./due-dates";
+
 export interface BooksSpan {
   /** Earliest dated row (sale, refund, platform charge, expense or mileage trip), or null when none. */
   first: string | null;
@@ -80,4 +82,23 @@ export function mergeSpans(
     }
   }
   return { first, last, years: [...years].sort((a, b) => a - b) };
+}
+
+/**
+ * Early January's question on the Estimated tax page: the page opens on the new year, but the payment
+ * actually due is the previous year's fourth one (1040-ES, January 15 or the next business day). From
+ * January 1 to that due date, with the new year on screen and the previous year holding rows, returns the
+ * year to offer and its due date; otherwise null. `today` is the seller's local date (YYYY-MM-DD).
+ */
+export function lastYearFinalPayment(
+  span: BooksSpan | undefined,
+  today: string,
+  yearOnScreen: number,
+): { year: number; due: string } | null {
+  const thisYear = Number(today.slice(0, 4));
+  if (!span || yearOnScreen !== thisYear) return null;
+  const prev = thisYear - 1;
+  const due = estimatedDueDates(prev)[3];
+  if (due == null || today > due || !span.years.includes(prev)) return null;
+  return { year: prev, due };
 }
