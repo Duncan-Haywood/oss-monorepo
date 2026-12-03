@@ -69,6 +69,17 @@ checks the pair. No customers yet.
   with no address" box narrows the list to customers with no bill-to saved (their quote PDF prints a
   bare company name), with the search or alone (`filterCustomers(..., noAddressOnly)`; test
   `src/shared/customers.test.ts`).
+- QuotedPart alternative page (2026-12-03, front door, claim `quotedpart-alternative`; the ProShop and
+  E2 pages' "Not done: a QuotedPart page"): https://marisstella.app/jobshop/quotedpart-alternative. Why:
+  QuotedPart is the closest rival (quoting software for machine and sheet metal shops, priced per shop)
+  and the one the plans are anchored on. Every QuotedPart row quotes its home, ERP integrations and
+  security pages, read 2026-12-03. Found while reading: its list price is $399/mo per shop, with $199/mo
+  kept for shops that subscribe by December 31; the `/compare` row, `docs/PRICING.md`, `docs/BILLING.md`,
+  `plans.ts` and bets.md had only the $199 from a Toolradar listing and now cite QuotedPart's page. The
+  page says where QuotedPart is ahead today (12 ERP and accounting connections, an ITAR vault, unlimited
+  users and quotes at one price, the early price lock) and that this app connects to QuickBooks only.
+  Tests: `jobshop-site/test/unit/site.test.ts` ("/quotedpart-alternative"). Not done: re-check the price
+  after December 31 (the early offer may end or change); QuotedPart's per-system "How it works" pages.
 - ProShop alternative page (2026-12-01, front door, claim `proshop-alternative`; the JobBOSS² page's
   "Not done: ProShop and QuotedPart pages"): https://marisstella.app/jobshop/proshop-alternative. Why:
   ProShop sells to the same aerospace, defense and medical machine shops this app quotes for, and a shop

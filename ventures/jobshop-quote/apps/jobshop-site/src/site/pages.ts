@@ -209,6 +209,7 @@ import {
   pricePowderCoatingExample,
 } from "./powder-coating-example";
 import { PS_READ, PS_ROWS, PS_SOURCES } from "./proshop-alternative";
+import { QP_INTEGRATIONS, QP_PRICE, QP_READ, QP_ROWS, QP_SOURCES } from "./quotedpart-alternative";
 import { BREAK_QUANTITIES, EXAMPLE as BREAKS_EXAMPLE, quantityBreaks } from "./quantity-breaks";
 import { priceExample, EXAMPLE as QUOTE_EXAMPLE, startsFor, usdCents } from "./quote-example";
 import { CSV_COLUMNS, CSV_FILE, exampleQuote, TERMS_CHECKLIST } from "./quote-template";
@@ -1012,13 +1013,13 @@ export const ALTERNATIVES: readonly Alternative[] = [
   {
     name: "QuotedPart",
     kind: "Dedicated quoting software, priced per shop",
-    price: "$199 a month per shop, as listed",
+    price: "$399 a month per shop, or $199 kept for as long as you stay if you subscribe by December 31, as listed",
     source: {
-      label: "Toolradar",
-      url: "https://toolradar.com/tools/quotedpart",
-      read: "2026-11-24",
+      label: "QuotedPart's home page",
+      url: "https://quotedpart.com/",
+      read: "2026-12-03",
     },
-    fits: "Shops that want a flat per-shop price rather than per-seat fees.",
+    fits: "Shops that want a flat per-shop price with unlimited users, or a quote sent straight into their ERP.",
   },
   {
     name: "JobBOSS\u00b2",
@@ -1136,6 +1137,8 @@ export function comparePage(ctx: RenderContext): Html {
     <p>Weighing ProShop? <a class="link" href="${href(ctx, "/proshop-alternative")}">ProShop and
     ${SITE_NAME} side by side</a>, from ProShop's own pages, and when its ERP and quality system is the
     better buy.</p>
+    <p>Weighing QuotedPart? <a class="link" href="${href(ctx, "/quotedpart-alternative")}">QuotedPart and
+    ${SITE_NAME} side by side</a>, from QuotedPart's own pages, and where it is ahead today.</p>
     <p>Still on E2? <a class="link" href="${href(ctx, "/e2-shop-system-alternative")}">Where E2 stands, from
     ECI's own pages</a>, and what to weigh before moving to JobBOSS\u00b2 or anything else.</p>
     <p class="fineprint">Product names belong to their owners. ${PUBLISHER} is not affiliated with any of them.
@@ -1343,6 +1346,107 @@ export function jobbossAlternativePage(ctx: RenderContext): Html {
   </div>
 </section>
 ${ctaBand(ctx, "Quote last month's RFQs and compare", open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
+ * /quotedpart-alternative: for an owner or estimator weighing QuotedPart, the closest rival (quoting
+ * software for machine and sheet metal shops, priced per shop). Every statement about QuotedPart is from
+ * its own pages (./quotedpart-alternative, with the date read); the page says plainly where QuotedPart is
+ * ahead today: ERP connections, an ITAR vault and unlimited users at one price.
+ */
+export function quotedpartAlternativePage(ctx: RenderContext): Html {
+  const { aiReading, paidPlans } = ctx.launch;
+  const from = formatUsd(Math.min(...PLANS.map((p) => p.monthlyPrice)));
+  const freeRfqs = EARLY_ACCESS_PLAN.rfqsPerMonth;
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Compare</p>
+    <h1>A QuotedPart alternative, side by side</h1>
+    <p class="lead">QuotedPart and ${SITE_NAME} do the same job: turn a drawing and an RFQ into a priced
+    quote for a machine or fabrication shop. QuotedPart lists $${QP_PRICE.list} a month per shop, or
+    $${QP_PRICE.early} if you subscribe by ${QP_PRICE.earlyUntil}. Here is how the two differ, from each
+    product's own pages, including where QuotedPart is ahead.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>Side by side</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">QuotedPart's column is from its public pages, read ${QP_READ}; each row
+        names the page. Vendors change what they offer, so check with them before you decide.</caption>
+        <thead>
+          <tr><th scope="col"></th><th scope="col">QuotedPart</th><th scope="col">${SITE_NAME}</th></tr>
+        </thead>
+        <tbody>
+          ${QP_ROWS.map(
+            (r) => html`<tr>
+            <th scope="row">${r.topic}</th>
+            <td>${r.quotedpart}<br><span class="fineprint">(<a class="link" href="${QP_SOURCES[r.source].url}" rel="nofollow">${QP_SOURCES[r.source].label}</a>, read ${QP_READ})</span></td>
+            <td>${r.ours({ aiReading, paidPlans, from, freeRfqs })}</td>
+          </tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>
+
+    <h2>When QuotedPart is the better choice</h2>
+    <ul>
+      <li><strong>You want won orders to land in your ERP.</strong> QuotedPart's integrations page names
+      ${QP_INTEGRATIONS.length} systems, JobBOSS², ProShop, Plex, Epicor Kinetic and Business Central
+      among them. ${SITE_NAME} connects to QuickBooks only, and to no ERP.</li>
+      <li><strong>You quote ITAR parts.</strong> QuotedPart has an ITAR vault in every plan, with files
+      encrypted in the browser before upload (its security page also says it claims no ITAR registration or
+      CMMC certification). ${SITE_NAME} is not for CUI or export-controlled drawings.</li>
+      <li><strong>Many people quote, and volume is high.</strong> QuotedPart's one price covers unlimited
+      users, quotes and parts. ${SITE_NAME}'s plans are sized by RFQs a month and seats, so a busy shop with
+      many estimators should compare the two at its own volume.</li>
+      <li><strong>You can lock in the early price.</strong> If you subscribe by ${QP_PRICE.earlyUntil},
+      QuotedPart's page says $${QP_PRICE.early} a month is kept for as long as you stay.</li>
+    </ul>
+
+    <h2>When ${SITE_NAME} may fit better</h2>
+    <ul>
+      <li><strong>You want to keep quoting without a deadline.</strong> The free plan takes ${freeRfqs} RFQs
+      a month with no card, not a 14-day trial; plans and limits are on the
+      <a class="link" href="${href(ctx, "/pricing")}">pricing page</a>${paidPlans ? "" : " (paid plans are not on sale yet)"}.</li>
+      <li><strong>You want every number to come from your own rate card.</strong> Your
+      <a class="link" href="${href(ctx, "/machine-shop-rate-spreadsheet")}">rate spreadsheet</a> imports from
+      Excel or CSV with a preview of every row, and each price on a quote is shown line by line from it.</li>
+      <li><strong>You want the paperwork after the win in the same place.</strong> A won quote gets a work
+      order number, a <a class="link" href="${href(ctx, "/job-traveler-software")}">job traveler</a>, the
+      shop's <a class="link" href="${href(ctx, "/machine-shop-lead-time")}">load and lead times</a>, a packing
+      slip, a <a class="link" href="${href(ctx, "/certificate-of-conformance-software")}">certificate of
+      conformance</a>, a <a class="link" href="${href(ctx, "/first-article-inspection-software")}">first
+      article draft</a> and a <a class="link" href="${href(ctx, "/quickbooks-invoices-from-quotes")}">QuickBooks
+      invoice file</a>. The three QuotedPart pages we read do not mention these papers; ask it what it
+      covers.</li>
+      <li><strong>You run on QuickBooks, not an ERP.</strong> Both work with QuickBooks (here, an import file
+      for each won quote today); if that is your only system, the ERP list matters less than the price at
+      your volume.</li>
+    </ul>
+
+    <h2>How to decide between two quoting tools</h2>
+    <ol>
+      <li>Quote the same five of last month's RFQs in both, from your own rates, and compare each with what
+      the job really cost.</li>
+      <li>Time how long each takes from drawing to sent quote, including fixing what the AI read wrong.</li>
+      <li>Price both at your real volume and number of estimators, for the first year and the second.</li>
+      <li>Check that your rate card and quote history export if you leave.</li>
+      <li>If you quote controlled drawings, ask each vendor in writing what it supports.</li>
+    </ol>
+    <p>Other options, a spreadsheet, Paperless Parts, JobBOSS² and ProShop among them, with their
+    published prices: <a class="link" href="${href(ctx, "/compare")}">machine shop quoting software
+    compared</a>. Before any tool can quote well it needs your real rates:
+    <a class="link" href="${href(ctx, "/machine-shop-hourly-rate")}">how to work out a machine shop hourly
+    rate</a>.</p>
+    <p class="fineprint">QuotedPart is a trademark of its owner. ${PUBLISHER} is not affiliated with
+    QuotedPart, and this page is not endorsed by it. Its column quotes or summarises QuotedPart's public
+    pages on the date given and may be out of date; tell us at
+    <a class="link" href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> if anything is wrong and we will
+    fix it.</p>
+  </div>
+</section>`;
 }
 
 /**
@@ -11556,6 +11660,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/paperless-parts-alternative": paperlessAlternativePage,
   "/jobboss-alternative": jobbossAlternativePage,
   "/proshop-alternative": proshopAlternativePage,
+  "/quotedpart-alternative": quotedpartAlternativePage,
   "/e2-shop-system-alternative": e2AlternativePage,
   "/machine-shop-hourly-rate": shopRatePage,
   "/machine-shop-markup": markupGuidePage,
