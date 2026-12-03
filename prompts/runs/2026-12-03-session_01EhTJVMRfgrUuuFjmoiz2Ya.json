@@ -28,9 +28,11 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "ci_profile.py --runs 600 died on an HTTP 502 from the jobs API after 550 runs with no retry; --runs 500 worked"
+    "ci_profile.py --runs 600 died on an HTTP 502 from the jobs API after 550 runs with no retry; --runs 500 worked",
+    "merge blocked: land_pr.py merge -> 405 'Required status check risk-review is expected'; every pull_request_target run (Risk review, Security gate) is startup_failure since ~2026-12-02 23:00 UTC, repo-wide; owner notified",
+    "land_pr.py checks --ready --wait 1800 run with a 600 s background timeout was killed; rerun with a longer timeout went green (29 checks)"
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -48,10 +50,11 @@
     }
   ],
   "writeups": [
-    "docs/history/payapps-e2e-phone-width-perf-2026-12-03.md"
+    "docs/history/payapps-e2e-phone-width-perf-2026-12-03.md",
+    "docs/reports/2026-12-03-pull-request-target-startup-failure.md"
   ],
   "goal": null,
-  "notes": "Metric: payapps browser e2e wall time. 03-phone-width.spec.ts alone 15.6 s -> 7.2/7.4/7.5 s; full pnpm test:e2e warm 50.9 s -> 42.3 s (local 4-core container, Playwright's reported times). Before profile: console timestamps around goto and networkidle; 17 sub-pages x ~0.6 s networkidle = ~10.4 s. Change: the 17 sub-pages checked in six tabs of one context. Seeded 900px overflow on /wip still fails the spec with its label. CI before: e2e step median 80 s over 12 runs (ci_profile --runs 500).",
+  "notes": "Metric: payapps browser e2e wall time. 03-phone-width.spec.ts alone 15.6 s -> 7.2/7.4/7.5 s; full pnpm test:e2e warm 50.9 s -> 42.3 s (local 4-core container, Playwright's reported times). Before profile: console timestamps around goto and networkidle; 17 sub-pages x ~0.6 s networkidle = ~10.4 s. Change: the 17 sub-pages checked in six tabs of one context. Seeded 900px overflow on /wip still fails the spec with its label. CI before: e2e step median 80 s over 12 runs (ci_profile --runs 500). CI after: payapps (browser e2e) test:e2e step 76 s on this PR's run (one sample; cold or warm D1 cache not checked).",
   "corrections": [],
   "redteam": null,
   "usage": {
