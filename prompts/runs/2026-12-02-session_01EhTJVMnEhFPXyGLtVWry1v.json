@@ -1,0 +1,132 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01EhTJVMnEhFPXyGLtVWry1v",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-02T23:55:46Z",
+  "ended": "2026-12-02T23:59:29Z",
+  "wall_minutes": 3.88,
+  "tokens_in": 1502202,
+  "tokens_out": 6267,
+  "cost_usd": 0.7717,
+  "tool_calls": 23,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21397",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "Cloudflare API via the session proxy returned 'Invalid access token' (code 9109), so the fix could not be checked live",
+    "land_pr.py merge returned 405: required check risk-review never ran; every pull_request_target workflow (Risk review, Security gate) ends startup_failure with 0 jobs since about 2026-12-02 23:18 UTC (last success 22:33), on main's unchanged workflow files. Main has had no merge since 2026-12-02 03:26 UTC. Actions settings and the run page are 403 through the session proxy, so the cause (likely a repo/org Actions setting) could not be read; owner notified."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets names PR #21384 for the red deploys but not that its only red check was adversarial-gate on a stale pull_request_target base; reading the job log took a few calls to learn a re-land (merge main) is all it needs"
+    },
+    {
+      "file": "platform/ci/ci_starvation.py",
+      "issue": "for startup_failure it says 'read the run page's annotation', but a cloud session cannot: github.com run pages and /actions/permissions are 403 through the proxy, and the check suite has no check runs or annotations"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "no new post: this run re-lands a CI fix for two red deploys, nothing a customer reads",
+      "did": "shipped the deploy fix only",
+      "result": "PR open; deploys re-run on merge"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Security queue: 83 alerts, all claimed. Ideas and requests empty. --bets led with DEPLOY RED for cmmc and seller-books; re-landed PR #21384 onto current main (gate failed on a base missing pyyaml.txt). PR #21397 green on 20 check runs but unmergeable: pull_request_target gates fail at startup repo-wide.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "7a036ef8-4f33-55d1-9d24-3a63e35a414e",
+    "transcripts": 1,
+    "first": "2026-12-02T23:55:46Z",
+    "last": "2026-12-02T23:59:39Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 23,
+        "input": 44,
+        "output": 6267,
+        "thinking": 1188,
+        "cache_read": 1457833,
+        "cache_write_5m": 0,
+        "cache_write_1h": 44325,
+        "api_equivalent_usd": 0.7717,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 23,
+      "input": 44,
+      "output": 6267,
+      "thinking": 1188,
+      "cache_read": 1457833,
+      "cache_write_5m": 0,
+      "cache_write_1h": 44325,
+      "api_equivalent_usd": 0.7717,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.97,
+    "tool_calls": 23,
+    "tools": {
+      "Bash": 23
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 3.88,
+      "active_minutes": 3.88,
+      "model_minutes": 1.4,
+      "tool_minutes": 2.48,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 0.75,
+      "basis": "read gate log, merge main, review 5 workflow diffs, open PR",
+      "rate_usd_per_hour": 100.0,
+      "usd": 75.0
+    },
+    "leverage": 97.2,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
