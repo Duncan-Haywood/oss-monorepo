@@ -1,0 +1,139 @@
+{
+  "date": "2026-12-03",
+  "session": "https://claude.ai/code/session_01EhTJVLnY1tSgqNJEZ4oobm",
+  "track": "security",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-03T02:56:07Z",
+  "ended": "2026-12-03T02:58:22Z",
+  "wall_minutes": 2.4,
+  "tokens_in": 1427195,
+  "tokens_out": 8052,
+  "cost_usd": 0.8051,
+  "tool_calls": 21,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21415",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "changed-ventures red on check_site_fresh (site stale 24 h, Cloudflare token refused in deploy-cloudflare); unrelated to this PR",
+    "required gates fail to start (startup_failure) repo-wide; PR #21415 cannot merge until the owner fixes the Actions setting"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompt.md",
+      "issue": "The alert file says a false positive goes in baseline.yaml 'in a PR of its own'; with a batch claim the PR is already its own, so no friction beyond noting that open PR #21324 (sibling CVEs on the same file, blocked since 2026-12-02) will need the same two entries merged or will conflict at the same anchor."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "checks printed '1 red' (an advisory check) and did not mention that the required risk-review, security-scan and adversarial-gate had no check runs at all; only the merge's 405 revealed it. PR #21413 fixes this but cannot merge either."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/security/prompt-0.md",
+      "why": "Step 3 asks for a test that fails without the fix; this is a baseline acceptance of a base-image finding, and the guarding test (npm deleted after last use) already exists in tests/test_agent_runner.py.",
+      "did": "Ran the existing test and the security suite instead of adding one.",
+      "result": "52 and 104 passed."
+    },
+    {
+      "file": "prompts/goals.md",
+      "why": "No post: a two-line security baseline entry has nothing for a customer-facing write-up.",
+      "did": "No writeup.",
+      "result": "n/a"
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "why": "changed-ventures went red only on check_site_fresh.py: live site built 24.4 h ago because every priv-portfolio-pages deploy since 2026-12-02 03:26 fails with a Cloudflare Authentication error [code: 10000] (owner-held token; PR #21329 drafts the ask). Unrelated to a baseline.yaml edit, and not a required check.",
+      "did": "Merged with land_pr.py merge --allow-red changed-ventures.",
+      "result": "Merge refused (HTTP 405): required risk-review never reported. Every pull_request_target run (Risk review, Security gate) ends startup_failure since 2026-12-02 ~22:35 UTC (runs 47024837896, 47024839942 on this head); diagnosed in PR #21413, owner-only. PR left open, not re-landed, per that diagnosis."
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Claimed #1963 with #1964 batched (node-tar 7.5.22 bundled in npm in node:22-bookworm, agent-runner Dockerfile). Verified npm 12.2.3 still asks for tar ^7.5.22 and none of the three CLIs depends on tar; fingerprint recomputed with scan._h.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "97c6cdb5-eb73-572e-98a0-c2778cf01d13",
+    "transcripts": 1,
+    "first": "2026-12-03T02:56:07Z",
+    "last": "2026-12-03T02:58:31Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 21,
+        "input": 40,
+        "output": 8052,
+        "thinking": 1623,
+        "cache_read": 1381201,
+        "cache_write_5m": 0,
+        "cache_write_1h": 45954,
+        "api_equivalent_usd": 0.8051,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 21,
+      "input": 40,
+      "output": 8052,
+      "thinking": 1623,
+      "cache_read": 1381201,
+      "cache_write_5m": 0,
+      "cache_write_1h": 45954,
+      "api_equivalent_usd": 0.8051,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.968,
+    "tool_calls": 21,
+    "tools": {
+      "Bash": 21
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 2.4,
+      "active_minutes": 2.4,
+      "model_minutes": 1.53,
+      "tool_minutes": 0.87,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
