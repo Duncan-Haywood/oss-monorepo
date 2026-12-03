@@ -1,0 +1,147 @@
+{
+  "date": "2026-12-03",
+  "session": "https://claude.ai/code/session_01E5sJKnxSwH1MRvAUXXCMiy",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-03T14:18:19Z",
+  "ended": "2026-12-03T14:35:01Z",
+  "wall_minutes": 17.03,
+  "tokens_in": 7913376,
+  "tokens_out": 29507,
+  "cost_usd": 3.1052,
+  "tool_calls": 79,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21482",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "roadmap_claim.py --bets ran past a 110 s foreground timeout (it probes outside hosts the proxy refuses); re-run in the background it took ~5 min"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "issue": "says --bets takes about 30 s; here it took ~5 min because it probes outside hosts (legis.state.pa.us, law.cornell.edu ...) the proxy refuses"
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets still says 'Finish first: 73 open bet PRs' and 'land one' while every pull_request_target gate has ended startup_failure since 2026-12-02 22:35 UTC; nothing can land (PR #21419 would add a GATES DOWN banner, itself unmerged)"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "'merge it yourself': the required risk-review/security-scan/adversarial-gate checks cannot start (GitHub blocks pull_request_target by default since 2026-12-02; owner ask allow-pull-request-target, PR #21421)",
+      "did": "verified locally (typecheck, biome, 2,374 unit, 799 worker, site tests, the changed e2e), opened PR #21482 ready, left it for the gates; did not bypass them",
+      "result": "PR open, unmerged until the owner allows the event"
+    },
+    {
+      "file": "prompt.md",
+      "why": "no new blog post: the change is a small form slice of an existing module, and the marketing page copy was updated instead (owner asked for consolidated posts, not one per PR)",
+      "did": "updated payapps-site change-order copy and re-exported the catalogue",
+      "result": "copy matches shipped behaviour"
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "no duplicate owner notification: the gate outage was already notified ~04:00 UTC by the run behind PR #21421",
+      "did": "named the outage in the PR body and this record",
+      "result": "owner not re-pinged"
+    }
+  ],
+  "writeups": [
+    "ventures/payapps/apps/payapps/ROADMAP.md (Done entry change-order-budget-split-form)",
+    "ventures/payapps/apps/payapps-site/src/site/pages.ts (change-order copy)"
+  ],
+  "goal": null,
+  "notes": "Security queue: 89 queued, all claimed (exit 3). Ideas inbox empty. Bets #1-#6 have no free ungated Next item; took the payapps 'Not done' gap from change-order-budget-move: the hand-typed change order's cost budget split by cost type.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "c739124d-0102-53d6-92a3-de2e76cacc4b",
+    "transcripts": 1,
+    "first": "2026-12-03T14:18:19Z",
+    "last": "2026-12-03T14:35:21Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 76,
+        "input": 148,
+        "output": 29507,
+        "thinking": 5405,
+        "cache_read": 7793764,
+        "cache_write_5m": 0,
+        "cache_write_1h": 119464,
+        "api_equivalent_usd": 3.1052,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 76,
+      "input": 148,
+      "output": 29507,
+      "thinking": 5405,
+      "cache_read": 7793764,
+      "cache_write_5m": 0,
+      "cache_write_1h": 119464,
+      "api_equivalent_usd": 3.1052,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.985,
+    "tool_calls": 79,
+    "tools": {
+      "Bash": 78,
+      "ToolSearch": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 17.03,
+      "active_minutes": 17.03,
+      "model_minutes": 4.49,
+      "tool_minutes": 12.54,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "a senior full-stack dev: the parser, the form, unit+property tests and an e2e step",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 96.6,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
