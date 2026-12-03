@@ -1,0 +1,259 @@
+{
+ "date": "2026-12-03",
+ "subject": "ventures/mini-split-bid-calculator",
+ "stratum": "venture",
+ "seed": "2026-12-03-g-7877",
+ "drawn_by": "sample",
+ "round": 134,
+ "auditor": "agent session (Claude), quality round 134, see run record",
+ "status": "audited",
+ "professional": "a senior HVAC contractor who bids ductless mini-split installs every week; first they check that the price is cost / (1 - margin) and not a markup, that loaded labor carries payroll burden, that line-set beyond the precharged / included length is priced as labor and material per run, that crew hours are priced at the crew's rate (two installers, not one), that electrical and condensate extras are separate lines, and that the printed proposal would survive a state home-improvement deposit rule",
+ "scores": {
+  "correctness": 3,
+  "completeness": 3,
+  "verification": 2,
+  "craft": 3,
+  "claims": 3,
+  "fitness": 3,
+  "domain": 2
+ },
+ "evidence": {
+  "correctness": "Ran calc.mjs through an independent re-implementation and by hand (scratch probe.mjs, which does not reuse the author's formulas). Default 12k first floor: hours 4 + 3 + 1 = 8, loaded wage 42 x 1.30 = 54.60, labor 436.80, equipment 1,950, soft 260, direct 2,646.80, x 1.15 = 3,043.82, / 0.78 = 3,902.33; tool 3,902.33. 18k second story, 35 ft, 20-30 A circuit, pump: hours 4.8 + 3 + 2.4 + 3.5 + 1.5 + 1 = 16.2, direct 4,164.52, cost 4,789.20, price 6,140.00; tool identical. Triple-zone cassette third story 70 ft subpanel: hand 39.115 h, cost 9,333.03, price 11,965.42; tool identical. Margin vs markup: 22% markup on 3,043.82 = 3,713.46 = 18.03% margin, as the FAQ states. The same numbers reproduced in the real page in headless Chrome (Playwright via page.route): default $3,902.33, hard job $6,140.00 / walk-away $4,789.20, proposed $3,902.33 flagged as a $886.87 loss. Proposal deposit split 30% of 6,140.01 = 1,842.00 + 4,298.01 balance sums to the price; validity 2026-12-03 + 30 d = 2027-01-02. All recomputed outputs match; the defects are in what is modelled, not in the arithmetic.",
+  "completeness": "Checked end to end in headless Chrome and by tests: presets (system, head type, story, electrical, condensate) apply; price, walk-away, per head, per kBTU, hourly rate render; proposed-price check works; customer proposal builds with deposit and validity; share link and saved bid exist (share.mjs, share.test.mjs); usage opt-out and DNT/GPC honoured (usage.mjs:20,28). No stubs or TODOs found. README omits the proposal, share-link and saved-bid features and three usage events (stale, low).",
+  "verification": "`cd ventures/mini-split-bid-calculator && node --test`: tests 130, pass 130, fail 0 (~0.19 s). Four mutations with quality_mutate.py: dropping storyFactor from line-set hours (calc.mjs:170) caught; markup instead of margin (calc.mjs:184) caught; included feet not multiplied by head count (calc.mjs:169) SURVIVED; commissioning hours not multiplied by head count (calc.mjs:172) SURVIVED. Every multi-head path is untested: calc.test.mjs:60 checks the allowance only with one head, and no test asserts commissionHours or extraLineSetFeet on a multi-zone job. 2 of 4 survived, so 2.",
+  "craft": "Read calc.mjs (277 lines, pure, validated inputs, no DOM), proposal.mjs (cents-rounded deposit/balance, refuses impossible dates), usage.mjs, share.mjs head, index.html script. Clean. Defects: fractional head count accepted (1.5 heads prices $6,625.36 in the page; calc.mjs:133 has no integer check); 775-line index.html with ~450 lines of inline module script.",
+  "claims": "Disclaimer present on index.html footer, both comparison pages, how-much page, README and the printed proposal. No paid tier or pricing claim anywhere: JSON-LD offers price 0, llms.txt and README say free / FSL-1.1-MIT, LICENSE is FSL-1.1-MIT; consistent. vs-a-flat-2800 numbers ($3,902.33, $3,043.82, $6,140.00, $4,789.20, $886.86, $2,237.66) all reproduce. vs-servicetitan facts (founded 2007, Ara Mahdessian and Vahe Kuzoyan, Glendale CA) match Wikipedia's infobox; no ServiceTitan price is stated; the subscription description is hedged. Misses: index.html:259-260 says equipment is 64.1% of 'direct cost' and labor 14.4% - those are shares of total cost incl. overhead (of direct cost they are 73.7% and 16.5%); vs-servicetitan.html:13,82 says 'an HVAC shop of any size will likely end up touching both eventually', unbacked. served-copy.mjs: no placeholder origins in llms.txt / sitemap / canonicals.",
+  "fitness": "Walked the job: a contractor pricing a second-story 18k head with a 35 ft run, new circuit and pump gets a price, walk-away and per-head figure in under a minute, can score the homeowner's competing number, and print a signable proposal. Gaps a pro hits early: labor is hours x one installer's wage but the summary calls them 'crew-hours', so a two-man crew entering crew hours underprices labor by half; one outdoor unit only; no refrigerant-charge or line-hide line; no warning that the 30% default deposit exceeds some state caps or that an in-home signing may need a cooling-off notice. Usable with care for the bidding step.",
+  "domain": "Compared against standard contractor estimating practice (price = cost / (1 - margin), burdened labor, overhead on direct cost) and manufacturer install manuals (line length included / precharged per indoor circuit, additional refrigerant per foot beyond it, max run and lift per zone). Margin, burden and overhead are right. Departures: (1) labor priced at a single installer wage while output says crew-hours, default 8 h for a single-zone (a typical two-person crew day is 12-16 person-hours); (2) the line-set allowance is pooled across heads (total feet - 15 x heads), so a 50/5/5 ft triple-zone shows 15 extra feet where per-run kits give 35; (3) no additional-refrigerant charge line or max length / vertical-rise check; (4) proposal default deposit 30% with no note that e.g. California B&P Code 7159.5 caps home-improvement deposits at 10% or $1,000. BTU is used only for $/kBTU; no sizing sanity (disclaimed in README). A senior estimator would use it as a worksheet but would not sign off on the labor model as shipped."
+ },
+ "checks": [
+  {
+   "dimension": "correctness",
+   "what": "Default 12k first-floor single-zone price and break-even",
+   "method": "by hand from the default inputs: 8 h x 42 x 1.30, + 1,950 equipment + 260 soft, x 1.15 overhead, / 0.78 margin",
+   "command": "node /tmp/claude-0/-home-user-oss-monorepo/c1a8c48c-ae12-57ce-8b36-a77e6470c2f1/scratchpad/minisplit/probe.mjs",
+   "expected": "cost 3,043.82, price 3,902.33",
+   "observed": "cost 3043.82, price 3902.33",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "18k second story, 35 ft run, 20-30 A circuit, condensate pump",
+   "method": "by hand: hours 4x1.2 + 3 + (20/10)x1x1.2 + 3.5 + 1.5 + 1 = 16.2; direct 4,164.52",
+   "command": "node /tmp/claude-0/-home-user-oss-monorepo/c1a8c48c-ae12-57ce-8b36-a77e6470c2f1/scratchpad/minisplit/probe.mjs",
+   "expected": "16.2 h, cost 4,789.20, price 6,140.00",
+   "observed": "16.200 h, cost 4789.20, price 6140.00",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "Triple-zone ceiling cassette, third story, 70 ft total, subpanel",
+   "method": "independent re-implementation in probe.mjs (hand function, not importing calc formulas)",
+   "command": "node /tmp/claude-0/-home-user-oss-monorepo/c1a8c48c-ae12-57ce-8b36-a77e6470c2f1/scratchpad/minisplit/probe.mjs",
+   "expected": "39.115 h, cost 9,333.03, price 11,965.42",
+   "observed": "39.115 h, cost 9333.03, price 11965.42",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "Margin vs markup on the default job (FAQ claim)",
+   "method": "standard margin definition: margin = (P - C)/P; 22% markup = C x 1.22",
+   "command": "node /tmp/claude-0/-home-user-oss-monorepo/c1a8c48c-ae12-57ce-8b36-a77e6470c2f1/scratchpad/minisplit/probe.mjs",
+   "expected": "markup price 3,713.46 = 18.0% margin; gap 188.87",
+   "observed": "3713.46, 18.03%; FAQ says $3,713.46, 18%, $189",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "Proposal deposit/balance split and validity date",
+   "method": "by hand: round(614001 x 0.30) cents = 184200; balance remainder; 2026-12-03 + 30 days",
+   "command": "node /tmp/claude-0/-home-user-oss-monorepo/c1a8c48c-ae12-57ce-8b36-a77e6470c2f1/scratchpad/minisplit/prop.mjs",
+   "expected": "1,842.00 + 4,298.01 = 6,140.01; 2027-01-02",
+   "observed": "depositAmount 1842, balanceAmount 4298.01, validUntil 2027-01-02",
+   "result": "pass"
+  },
+  {
+   "dimension": "completeness",
+   "what": "Shipped page computes the same numbers in a real browser and flags a losing proposed price",
+   "method": "headless Chrome via Playwright, files served with page.route",
+   "command": "NODE_PATH=/opt/node-tools/node_modules node /tmp/claude-0/-home-user-oss-monorepo/c1a8c48c-ae12-57ce-8b36-a77e6470c2f1/scratchpad/minisplit/pw.mjs",
+   "expected": "$3,902.33 default; $6,140.00 / $4,789.20 hard job; loss verdict at $3,902.33",
+   "observed": "$3,902.33; $6,140.00 / $4,789.20; 'loses $886.87'; no page errors",
+   "result": "pass"
+  },
+  {
+   "dimension": "verification",
+   "what": "Test suite",
+   "method": "run",
+   "command": "cd ventures/mini-split-bid-calculator && node --test",
+   "expected": "all pass",
+   "observed": "tests 130, pass 130, fail 0",
+   "result": "pass"
+  },
+  {
+   "dimension": "claims",
+   "what": "vs-a-flat-2800-per-head-quote.html table and FAQ figures",
+   "method": "recomputed from the shipped presets in probe.mjs",
+   "command": "node /tmp/claude-0/-home-user-oss-monorepo/c1a8c48c-ae12-57ce-8b36-a77e6470c2f1/scratchpad/minisplit/probe.mjs",
+   "expected": "3,902.33 / 3,043.82 / 6,140.00 / 4,789.20 / 886.86 / 2,237.66",
+   "observed": "3902.33 / 3043.82 / 6140.00 / 4789.20 / 886.86 / 2237.66",
+   "result": "pass"
+  },
+  {
+   "dimension": "claims",
+   "what": "vs-servicetitan.html: founded 2007, founders Mahdessian and Kuzoyan, HQ Glendale CA, no ServiceTitan price stated, not-affiliated notice",
+   "method": "Wikipedia 'ServiceTitan' infobox (fetched 2026-12-03); grep for '$' on the page",
+   "command": "WebFetch https://en.wikipedia.org/wiki/ServiceTitan; grep -n '\\$' ventures/mini-split-bid-calculator/vs-servicetitan.html",
+   "expected": "facts match; no price",
+   "observed": "2007, Ara Mahdessian and Vahe Kuzoyan, Glendale CA; no dollar figure; affiliation disclaimer present. One unbacked line: 'an HVAC shop of any size will likely end up touching both eventually'",
+   "result": "partial"
+  },
+  {
+   "dimension": "claims",
+   "what": "index.html FAQ: equipment '64.1% of direct cost against 14.4% for the eight hours of labor'",
+   "method": "by hand: 1,950 / 2,646.80 direct = 73.7%; 1,950 / 3,043.82 total = 64.1%; labor 436.80 / 2,646.80 = 16.5%, / 3,043.82 = 14.4%",
+   "command": "node /tmp/claude-0/-home-user-oss-monorepo/c1a8c48c-ae12-57ce-8b36-a77e6470c2f1/scratchpad/minisplit/probe.mjs",
+   "expected": "shares of direct cost 73.7% / 16.5%",
+   "observed": "page quotes the total-cost shares 64.1% / 14.4% and labels them direct cost",
+   "result": "fail"
+  },
+  {
+   "dimension": "claims",
+   "what": "Disclaimer and paid-tier claims",
+   "method": "grep for No warranty / price / subscribe / Pro across html, README, llms.txt, JSON-LD",
+   "command": "grep -n -i 'no warranty\\|subscri\\|paid\\|\"price\"' ventures/mini-split-bid-calculator/*.html ventures/mini-split-bid-calculator/README.md ventures/mini-split-bid-calculator/llms.txt",
+   "expected": "disclaimer on every page; no unbacked paid claim",
+   "observed": "disclaimer on all 4 pages, README and proposal; JSON-LD price 0; no paid tier claimed anywhere",
+   "result": "pass"
+  },
+  {
+   "dimension": "claims",
+   "what": "Served llms.txt / sitemap / canonicals carry the live host",
+   "method": "platform/pages/served-copy.mjs",
+   "command": "node platform/pages/served-copy.mjs mini-split-bid-calculator",
+   "expected": "no placeholder origin",
+   "observed": "no placeholder or retired origin left",
+   "result": "pass"
+  },
+  {
+   "dimension": "domain",
+   "what": "Line-set allowance on a multi-zone with uneven runs (50/5/5 ft, 15 ft included per head)",
+   "method": "manufacturer install practice: included length / precharge is per indoor circuit; short runs do not donate feet to a long one",
+   "command": "node /tmp/claude-0/-home-user-oss-monorepo/c1a8c48c-ae12-57ce-8b36-a77e6470c2f1/scratchpad/minisplit/probe.mjs",
+   "expected": "35 extra ft priced (50 - 15)",
+   "observed": "15 extra ft (60 - 45 pooled)",
+   "result": "fail"
+  },
+  {
+   "dimension": "domain",
+   "what": "Labor unit: summary says crew-hours, cost uses one installer's wage",
+   "method": "read calc.mjs:160,174,265 and index.html:171; typical single-zone is a two-person day",
+   "command": "grep -n 'crew-hours\\|loadedWage' ventures/mini-split-bid-calculator/calc.mjs",
+   "expected": "either person-hours label or a crew-size input",
+   "observed": "hours x single loaded wage, labelled crew-hours; no crew size",
+   "result": "fail"
+  },
+  {
+   "dimension": "craft",
+   "what": "Fractional head count",
+   "method": "enter 1.5 heads in the page",
+   "command": "NODE_PATH=/opt/node-tools/node_modules node /tmp/claude-0/-home-user-oss-monorepo/c1a8c48c-ae12-57ce-8b36-a77e6470c2f1/scratchpad/minisplit/pw.mjs",
+   "expected": "rejected as a whole-number input",
+   "observed": "$6,625.36 priced for 1.5 heads",
+   "result": "fail"
+  }
+ ],
+ "mutations": [
+  {
+   "where": "calc.mjs:170",
+   "change": "* hoursPerExtraTenFeet * storyFactor; -> * hoursPerExtraTenFeet;",
+   "caught": true,
+   "test_cmd": "node --test"
+  },
+  {
+   "where": "calc.mjs:184",
+   "change": "totalCost / (1 - targetMargin / 100) -> totalCost * (1 + targetMargin / 100)",
+   "caught": true,
+   "test_cmd": "node --test"
+  },
+  {
+   "where": "calc.mjs:169",
+   "change": "lineSetFeet - includedFeet) -> lineSetFeet - includedFeetPerHead)",
+   "caught": false,
+   "test_cmd": "node --test"
+  },
+  {
+   "where": "calc.mjs:172",
+   "change": "const commissionHours = headCount * commissionHoursPerHead; -> const commissionHours = commissionHoursPerHead;",
+   "caught": false,
+   "test_cmd": "node --test"
+  }
+ ],
+ "defects": [
+  {
+   "severity": "medium",
+   "what": "Labor is total hours x one installer's loaded wage, but the customer summary labels the hours 'crew-hours' and there is no crew-size input. A contractor who enters crew hours for a two-person crew (the usual single-zone setup) underprices labor by half; the default 8 h for a single-zone reads as a crew day.",
+   "where": "ventures/mini-split-bid-calculator/calc.mjs:265",
+   "category": "domain-rule",
+   "origin": "spec"
+  },
+  {
+   "severity": "medium",
+   "what": "Multi-head paths are untested: making the included line-set allowance not scale with head count (calc.mjs:169) and making commissioning hours not scale with head count (calc.mjs:172) both leave all 130 tests green.",
+   "where": "ventures/mini-split-bid-calculator/calc.test.mjs:60",
+   "category": "untested-core",
+   "origin": "tests"
+  },
+  {
+   "severity": "medium",
+   "what": "The printed, signable customer proposal defaults to a 30% deposit with no note that some states cap home-improvement deposits (e.g. California B&P Code 7159.5: 10% or $1,000, whichever is less) or that an in-home sale may need a three-day cancellation notice (FTC Cooling-Off Rule).",
+   "where": "ventures/mini-split-bid-calculator/index.html:193",
+   "category": "scope-gap",
+   "origin": "spec"
+  },
+  {
+   "severity": "low",
+   "what": "Line-set allowance is pooled across heads (total feet - included x heads), so short runs donate feet to a long one: a 50/5/5 ft triple-zone with 15 ft kits prices 15 extra feet instead of 35. Manufacturer included / precharged length is per circuit.",
+   "where": "ventures/mini-split-bid-calculator/calc.mjs:169",
+   "category": "domain-rule",
+   "origin": "spec"
+  },
+  {
+   "severity": "low",
+   "what": "No additional-refrigerant charge line or max run / vertical-rise check per zone; refrigerant beyond the precharge is only implicitly inside 'material per extra foot'.",
+   "where": "ventures/mini-split-bid-calculator/calc.mjs:171",
+   "category": "scope-gap",
+   "origin": "spec"
+  },
+  {
+   "severity": "low",
+   "what": "FAQ (page and JSON-LD) says equipment is '64.1% of direct cost against 14.4% for the eight hours of labor'; those are shares of total cost incl. overhead. Of direct cost they are 73.7% and 16.5%.",
+   "where": "ventures/mini-split-bid-calculator/index.html:260",
+   "category": "overclaim",
+   "origin": "claims"
+  },
+  {
+   "severity": "low",
+   "what": "Unbacked assertion about the comparator's market: 'an HVAC shop of any size will likely end up touching both eventually'.",
+   "where": "ventures/mini-split-bid-calculator/vs-servicetitan.html:82",
+   "category": "overclaim",
+   "origin": "claims"
+  },
+  {
+   "severity": "low",
+   "what": "Fractional head count accepted: 1.5 heads prices $6,625.36 in the page; no integer check.",
+   "where": "ventures/mini-split-bid-calculator/calc.mjs:133",
+   "category": "input-handling",
+   "origin": "implementation"
+  },
+  {
+   "severity": "low",
+   "what": "README omits the customer proposal, share link and saved-bid features and lists 8 usage events while the page counts 11 (link_copied, proposal_printed, company_forgotten missing).",
+   "where": "ventures/mini-split-bid-calculator/README.md:91",
+   "category": "stale-docs",
+   "origin": "maintenance"
+  }
+ ],
+ "fix_prs": [],
+ "verdict": "The arithmetic is right: three hand-recomputed bids, the margin-vs-markup FAQ, the proposal deposit split and every figure on the flat-$2,800 comparison page reproduce exactly, in Node and in the shipped page in headless Chrome, and the ServiceTitan page's facts match Wikipedia with no invented price. Disclaimers are everywhere and nothing claims a paid tier. It misses the bar on verification: 130 tests pass, but 2 of 4 seeded bugs survived, both on multi-head paths (line-set allowance and commissioning not scaling with heads). Domain scores 2 because a senior mini-split estimator would not sign the labor model as shipped (hours priced at one installer's wage but labelled crew-hours, pooled line-set allowance, no refrigerant-charge line) and the signable proposal's 30% deposit default has no state-law caution. Finished (completeness 3), not at the bar."
+}

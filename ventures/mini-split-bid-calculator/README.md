@@ -90,7 +90,14 @@ See [`usage.mjs`](usage.mjs) and [`portfolio/usage/`](../../portfolio/usage/READ
 
 Events counted: `bid_calculated`, `system_preset_applied`, `head_type_changed`,
 `story_changed`, `electrical_changed`, `condensate_changed`,
-`proposed_price_compared`, `summary_copied`.
+`proposed_price_compared`, `summary_copied`, `link_copied`,
+`proposal_printed`, `company_forgotten`.
+
+Beyond the bid itself, the page prints a signable customer proposal (your
+details, theirs, the scope, a deposit split and a signature line; costs and
+wages are left off), copies a share link that reopens the bid, and remembers
+your company details in this browser until you forget them. Check your state's
+deposit cap and cancellation-notice rules before you set the deposit.
 
 ## Limitations
 
