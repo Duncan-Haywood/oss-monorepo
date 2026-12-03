@@ -28,15 +28,24 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "Copied more-tools.mjs, sitemap.xml and llms.txt whole from the paid edition into the free one, assuming the editions were identical (a `diff -rq | head -5` hid how far they have drifted); reverted and redid them as targeted edits before committing."
+    "Copied more-tools.mjs, sitemap.xml and llms.txt whole from the paid edition into the free one, assuming the editions were identical (a `diff -rq | head -5` hid how far they have drifted); reverted and redid them as targeted edits before committing.",
+    "land_pr.py merge returned 405: required check risk-review is expected and never reports, because pull_request_target runs fail at startup (GitHub's default block from 2026-12-02; PR #21421 owner ask allow-pull-request-target). PR #21450 is green on all 33 check runs and waits on that. land_pr.py checks --wait 1800 under run_in_background was killed at the 30 min background limit while CodeQL gates restarted."
   ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "ventures/wall-framing-takeoff vs ventures/residential-takeoff/apps/wall-framing-takeoff",
       "issue": "Two editions of the same app with many files that differ, and nothing at the top of either says which files are shared and which have diverged; a page added to both has to be wired by hand in each (more-tools, sitemap, llms.txt)."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "'Every session lands its own work' cannot be met while pull_request_target is blocked (no merges since 2026-12-02 03:26 UTC); the asks are only in open PRs #21421/#21434, not on main, so a new run learns it only after a 405."
+    },
+    {
+      "file": "platform/pages/venture-preflight.mjs",
+      "issue": "Fails on check_site_fresh (live site 29.6 h stale, Cloudflare token rejected, PR #21434) before any venture-specific check, so it says nothing about the venture while the deploy is down."
     }
   ],
   "deviations": [
@@ -52,7 +61,7 @@
     "ventures/wall-framing-takeoff/how-many-anchor-bolts.html"
   ],
   "goal": null,
-  "notes": "Security queue empty (89 claimed). No ideas pending. Routed ventures/1. The cmmc/seller-books deploy is red, but PR #21447 was being actively landed by another session, so I left it. Built the bet #6 front door 'how many anchor bolts' on the existing foundation.mjs anchorBolts engine, in both editions.",
+  "notes": "Security queue empty (89 claimed). No ideas pending. Routed ventures/1. The cmmc/seller-books deploy is red, but PR #21447 was being actively landed by another session, so I left it. Built the bet #6 front door 'how many anchor bolts' on the existing foundation.mjs anchorBolts engine, in both editions. Not merged: required risk-review never reports (pull_request_target blocked, PR #21421). The site deploy is also down (Cloudflare token rejected, PR #21434); both are owner asks that earlier sessions already notified, so this run sent no duplicate notification.",
   "corrections": [],
   "redteam": null,
   "usage": {
