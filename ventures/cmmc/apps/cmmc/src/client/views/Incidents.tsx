@@ -512,8 +512,11 @@ export function IncidentsView({ orgId, info }: { orgId: string; info: OrgInfo })
               </form>
             )}
             <div className="mt-3 flex flex-wrap gap-2">
+              <a className={btnGhostCls} href={`/api/orgs/${orgId}/incidents/${i.id}/record.docx`}>
+                Download record (Word)
+              </a>
               <a className={btnGhostCls} href={`/api/orgs/${orgId}/incidents/${i.id}/record.md`}>
-                Download record
+                Markdown
               </a>
               {canEdit && (
                 <button type="button" className={btnGhostCls} onClick={() => startEdit(i)}>

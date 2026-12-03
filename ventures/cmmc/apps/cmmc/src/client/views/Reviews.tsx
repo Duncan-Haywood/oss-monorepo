@@ -201,8 +201,14 @@ export function ReviewsView({
                   >
                     {open === r.id ? "Close" : r.status === "draft" && canRecord ? "Edit" : "Open"}
                   </button>
+                  <a
+                    className={btnGhostCls}
+                    href={`/api/orgs/${orgId}/reviews/${r.id}/minutes.docx`}
+                  >
+                    Minutes (Word)
+                  </a>
                   <a className={btnGhostCls} href={`/api/orgs/${orgId}/reviews/${r.id}/minutes.md`}>
-                    Minutes
+                    Markdown
                   </a>
                 </span>
               </li>

@@ -837,9 +837,14 @@ function AuditDetail({
     <Card
       title={audit.title}
       actions={
-        <a className={btnGhostCls} href={`/api/orgs/${orgId}/audits/${audit.id}/report.md`}>
-          Download audit report
-        </a>
+        <div className="flex flex-wrap gap-2">
+          <a className={btnGhostCls} href={`/api/orgs/${orgId}/audits/${audit.id}/report.docx`}>
+            Download audit report (Word)
+          </a>
+          <a className={btnGhostCls} href={`/api/orgs/${orgId}/audits/${audit.id}/report.md`}>
+            Markdown
+          </a>
+        </div>
       }
     >
       {audit.summary && <p className="mb-2 text-sm text-stone-700">{audit.summary}</p>}

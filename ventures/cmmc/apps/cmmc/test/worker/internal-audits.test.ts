@@ -2,6 +2,7 @@
 // opened from a finding and run to close, the independence check, the CSV, the plan gate (readable
 // everywhere, recording on the quality plan), roles and tenants.
 import { describe, expect, it } from "vitest";
+import { expectDocx } from "./docx-download";
 import { addToOrg, api, createTestUser, setupTenant } from "./helpers";
 
 type Tenant = Awaited<ReturnType<typeof setupTenant>>;
@@ -333,6 +334,11 @@ describe("internal audits and corrective actions", () => {
       'filename="internal-audit-production-and-inspection-audit.md"',
     );
     expect(res.headers.get("cache-control")).toContain("no-store");
+    await expectDocx(
+      await api(path(t, `/audits/${a.id}/report.docx`), { as: viewer.id }),
+      "internal-audit-production-and-inspection-audit.docx",
+      ["Acme"],
+    );
     const md = await res.text();
     expect(md).toContain("# Internal audit report: Production and inspection audit");
     expect(md).toContain(`Done on ${daysAgo(1)}`);
