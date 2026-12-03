@@ -1,0 +1,283 @@
+{
+  "date": "2026-12-03",
+  "subject": "ventures/ai-coding-plan-cost-calculator",
+  "stratum": "venture",
+  "seed": "2026-12-03-l-c390",
+  "drawn_by": "sample",
+  "auditor": "agent session (Claude), see run record",
+  "status": "audited",
+  "professional": "an engineering manager / FinOps analyst who budgets AI coding-tool spend for a dev team; first checks: are the default list prices and per-token rates current and cited, does a per-seat team comparison scale usage with headcount, and is cache billing modelled the way each vendor bills it",
+  "scores": {
+    "correctness": 1,
+    "completeness": 3,
+    "verification": 2,
+    "craft": 3,
+    "claims": 1,
+    "fitness": 1,
+    "domain": 2
+  },
+  "evidence": {
+    "correctness": "The arithmetic engine is right: three outputs recomputed by hand from the per-million-token formula all matched calc.mjs to the cent (default Max 5x/typical/Sonnet API $66.9375/mo, break-even scale 1.4939; heavy usage with a 50M-token cap: overflow $166.67, all-in $266.67, runs out on active day 4, constant beyond-cap gap -$63.49; ChatGPT Plus/light/openai-gpt $5.25). But the numbers a visitor gets by default are wrong in ways that flip the verdict. (1) The 'Claude Opus (API)' preset is $15/$75/$18.75/$1.50, which Anthropic's pricing page (platform.claude.com/docs/en/about-claude/pricing, fetched 2026-12-03) lists only for the retired Opus 4/4.1; every current Opus is $5/$25/$6.25/$0.50 (Opus 4.5 to 5) or $4/$20/$5/$0.20 (Opus 5.5). Max 20x defaults to this preset: at the preset the tool says 'subscription cheaper by $134.69/mo' (API $334.69); at Opus 5.5 rates the same usage costs $76.65 and the API is cheaper by $123.35. (2) 'Claude Haiku' $0.80/$4 is Haiku 3.5, which is no longer on the page; Haiku 4.5 is $1/$5, and for a $20 plan at typical usage the verdict flips from 'API cheaper by $2.15' to 'subscription cheaper by $2.31'. (3) Sonnet $3/$15 matches Sonnet 4.6 only; current Sonnet 5/5.5 is $2/$10. (4) Seats multiply the plan fee but not usage (calc.mjs:225), while the explainer tells users to enter seat count and 'a typical member' usage: 5 Cursor Business seats at typical usage reports 'API cheaper by $133' against one member's $66.94 when 5 members cost $334.69 on the API (subscription cheaper). (5) openai-gpt/gemini bill cache-write tokens at $0, though OpenAI bills the first (uncached) send of a prefix as ordinary input. Arithmetic right, defaults and team scaling wrong: 1.",
+    "completeness": "Claimed features checked by running calc.mjs and reading index.html: plan/usage/model presets fill the fields (index.html applyPlanPreset/applyUsagePreset/applyModelPreset), plan switches the model preset via PLAN_MODEL_DEFAULT (worked), four-way token split (worked), optional allowance with overflow, run-out day and constant beyond-cap gap (worked, recomputed), break-even message in both directions (code read, branch logic consistent with recomputed scales), seats (wired, but see correctness), local opt-out usage counter (usage.test.mjs passes), three companion pages present and linked, sitemap lists them, served-copy reports no placeholder origin. No stubs or TODOs found. Gaps: explainer lists vendor pricing links for Anthropic, Cursor, GitHub and OpenAI but none for Google though a Gemini preset ships. Everything it says it does runs end to end: 3.",
+    "verification": "`cd ventures/ai-coding-plan-cost-calculator && node --test`: 66 tests, 66 pass, 0 fail. Five seeded mutants via quality_mutate.py: cache-read rate -> input rate caught; run-out-day +1 removed caught; OpenAI cacheWrite 0 -> 1.25 caught (but the test pins the wrong value); Opus preset 15/75 -> 5/25 survived (no test ties any rate to a source); tie threshold 1e-9 -> 1 survived. Test 'seats multiply the subscription cost, not the usage' (calc.test.mjs:51) pins the team-scaling bug as intended behaviour. Tests check the author's belief about rates, never a vendor source: 2.",
+    "craft": "Read calc.mjs (324 lines), index.html script block, usage.mjs, calc.test.mjs, page.test.mjs. One shared module imported by the page and tests (no copied engine), input validation with RangeError on negatives/non-finite, null-vs-zero allowance handled deliberately, localStorage guarded. Defects: blank plan price becomes $0 silently (index.html:275 Number('')), seats 0/blank silently becomes 1 (index.html:276), blank active days silently 0; comments are very long essays restating the commit history. A senior JS reviewer would accept it with small changes: 3.",
+    "claims": "Checked: README 'MIT (LICENSE)' -- LICENSE is FSL-1.1-MIT (llms.txt says FSL-1.1-MIT): fail. README '39 assertions' -- 66 tests run: fail (stale). vs-checking-pricing-pages-yourself.html:74 'the rates it starts you from come straight from them' and index FAQ 'list prices and published API rates as of the date shown' -- the Opus and Haiku presets were not current published rates even on RATES_AS_OF 2026-09-17 (Opus 4.5 at $5/$25 predates it): fail. 'Rates as of 2026-09-17' is shown but no preset names a model version or source URL: partial. No-warranty clause, estimate language and trademark disclaimer present on every page (page.test.mjs, served copy grep): pass. Usage tracking: local-only, DNT/GPC-honouring opt-out counter, footer names only recorded events: pass. FAQ says 'only cookieless page analytics' while footer says 'no ... analytics vendors': minor inconsistency. Several load-bearing claims unbacked: 1.",
+    "fitness": "Walked the job: an EM budgeting a 5-seat team picks Cursor Business, 5 seats, typical usage, Compare. The tool says the API is $133/mo cheaper because it prices one member's usage against five seats; following the explainer's own instruction makes the answer wrong. Picking Max 20x gives a 4x-overstated Opus API cost. Current tiers a FinOps analyst compares are missing (Claude Team seats, ChatGPT Pro, Cursor Pro+/Ultra and the new Teams seat tiers, Copilot Pro+/Max, Max plans' included API credits), and Cursor/Copilot now publish allowances in dollars of usage, which the token-only allowance field cannot take directly. With hand-entered rates and per-seat usage summed by hand a careful user can finish, but the defaults lead them to the wrong decision: 1.",
+    "domain": "Compared with vendor billing docs (Anthropic pricing page fetched; OpenAI GPT-5.1 rates via WebSearch of developers.openai.com since openai.com is not resolvable here; Cursor via WebSearch of cursor.com docs since cursor.com is not resolvable; github.com/features/copilot/plans fetched; ai.google.dev unreachable, Gemini rates not verified). Sound: separate cache read/write pricing, Anthropic 1.25x write / 0.1x read ratios for pre-5.5 models, the parallel-lines argument that past a cap the gap is constant. Departs: OpenAI/Gemini implicit caching bills the cache-populating send as ordinary input, not $0; no 1-hour cache-write rate (2x); Opus 5.5/Sonnet 5.5 use 0.05x reads; team usage not scaled by seats; allowances published as dollars (Cursor, Copilot AI Credits at $0.01) not modelled. Method is a reasonable practitioner sketch with real departures: 2."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "API monthly cost, default Max 5x / typical / claude-sonnet",
+      "method": "hand arithmetic from the per-MTok formula (0.15*3 + 0.06*15 + 0.25*3.75 + 3.0*0.30 = 3.1875/day x 21)",
+      "command": "cd ventures/ai-coding-plan-cost-calculator && node -e \"import('./calc.mjs').then(({compare,MODEL_PRESETS:M,USAGE_TIERS:U})=>console.log(compare({planMonthlyUsd:100,usage:U.typical,rates:M['claude-sonnet']})))\"",
+      "expected": "apiMonthlyUsd 66.9375, cheaper api, delta -33.0625, breakEvenUsageScale 100/66.9375 = 1.4939",
+      "observed": "apiMonthlyUsd 66.9375, cheaper 'api', deltaUsd -33.0625, breakEvenUsageScale 1.4939",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "overflow, run-out day and beyond-cap gap: heavy usage, 50M-token allowance, $100 plan, claude-sonnet",
+      "method": "hand arithmetic: daily 9.675 USD and 13.25M tokens; month 203.175 USD, 278.25M tokens; covered 50/278.25; day floor(50/13.25)+1; gap 203.175/278.25*50 - 100",
+      "command": "cd ventures/ai-coding-plan-cost-calculator && node -e \"import('./calc.mjs').then(({compare,MODEL_PRESETS:M,USAGE_TIERS:U})=>console.log(compare({planMonthlyUsd:100,usage:U.heavy,rates:M['claude-sonnet'],includedTokensPerMonth:50e6})))\"",
+      "expected": "covered 0.1797, overflow 166.67, total 266.67, day 4, beyond -63.49, breakEven null",
+      "observed": "quotaCoveredFraction 0.1797, overflowMonthlyUsd 166.6656, planTotalMonthlyUsd 266.6656, quotaExhaustedOnDay 4, beyondQuotaAdvantageUsd -63.4906, breakEvenUsageScale null",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "ChatGPT Plus / light / openai-gpt API cost",
+      "method": "hand arithmetic: 0.04*1.25 + 0.015*10 + 0.06*0 + 0.4*0.125 = 0.25/day x 21",
+      "command": "cd ventures/ai-coding-plan-cost-calculator && node -e \"import('./calc.mjs').then(({compare,MODEL_PRESETS:M,USAGE_TIERS:U})=>console.log(compare({planMonthlyUsd:20,usage:U.light,rates:M['openai-gpt']})))\"",
+      "expected": "5.25",
+      "observed": "apiMonthlyUsd 5.25, cheaper 'api'",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "claude-opus preset against Anthropic's published rates, and the Max 20x verdict it drives",
+      "method": "platform.claude.com/docs/en/about-claude/pricing (WebFetch 2026-12-03): Opus 4.5-5 $5/$6.25/$0.50/$25, Opus 5.5 $4/$5/$0.20/$20; $15/$75 only for retired Opus 4/4.1. Re-ran compare at Opus 5.5 rates",
+      "command": "cd ventures/ai-coding-plan-cost-calculator && node -e \"import('./calc.mjs').then(({compare,MODEL_PRESETS:M,USAGE_TIERS:U})=>console.log(compare({planMonthlyUsd:200,usage:U.typical,rates:M['claude-opus']})))\"",
+      "expected": "API ~$76.65/mo at Opus 5.5 rates -> API cheaper by $123.35",
+      "observed": "preset 15/75/18.75/1.5 -> apiMonthlyUsd 334.6875, 'subscription' cheaper by $134.69",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "claude-haiku preset against Anthropic's published rates",
+      "method": "Anthropic pricing page: Haiku 4.5 $1/$1.25/$0.10/$5 (Haiku 3.5's $0.80/$4 not listed); compare at $20 plan, typical usage, both rate sets",
+      "command": "cd ventures/ai-coding-plan-cost-calculator && node -e \"import('./calc.mjs').then(({compare,MODEL_PRESETS:M,USAGE_TIERS:U})=>console.log(compare({planMonthlyUsd:20,usage:U.typical,rates:M['claude-haiku']})))\"",
+      "expected": "Haiku 4.5: API $22.31, subscription cheaper by $2.31",
+      "observed": "preset 0.8/4/1/0.08: API $17.85, 'api' cheaper by $2.15 (verdict flips)",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "claude-sonnet preset against Anthropic's published rates",
+      "method": "Anthropic pricing page: Sonnet 4.6 $3/$3.75/$0.30/$15; current Sonnet 5 / 5.5 $2/$2.50/$0.20 (0.10 on 5.5)/$10",
+      "command": "grep -n -A5 \"'claude-sonnet'\" ventures/ai-coding-plan-cost-calculator/calc.mjs",
+      "expected": "a named model version with its current rate",
+      "observed": "3/15/3.75/0.30 unlabelled: right for Sonnet 4.6, 50% above current Sonnet",
+      "result": "partial"
+    },
+    {
+      "dimension": "correctness",
+      "what": "team comparison: 5 Cursor Business seats, usage of a typical member (as the explainer instructs)",
+      "method": "explainer how-ai-coding-plan-pricing-works.html 'Enter the seat count ... and let the usage fields reflect a typical member'; independent: API cost of 5 members = 5 x 66.9375",
+      "command": "cd ventures/ai-coding-plan-cost-calculator && node -e \"import('./calc.mjs').then(({compare,MODEL_PRESETS:M,USAGE_TIERS:U})=>console.log(compare({planMonthlyUsd:40,seats:5,usage:U.typical,rates:M['claude-sonnet']})))\"",
+      "expected": "API 334.69 vs subscription 200 -> subscription cheaper by $134.69",
+      "observed": "apiMonthlyUsd 66.9375 vs 200 -> 'api' cheaper by $133.06",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "openai-gpt preset rates",
+      "method": "WebSearch 2026-12-03 of developers.openai.com GPT-5.1 page (openai.com/api/pricing not resolvable from this session): $1.25 input, $0.125 cached, $10 output; OpenAI bills the cache-populating send as ordinary input",
+      "command": "grep -n -A5 \"'openai-gpt'\" ventures/ai-coding-plan-cost-calculator/calc.mjs",
+      "expected": "1.25 / 10 / cache write 1.25 (billed as input) / 0.125",
+      "observed": "1.25 / 10 / cacheWrite 0 / 0.125; no model version named (newer GPT-5.4/5.5 exist)",
+      "result": "partial"
+    },
+    {
+      "dimension": "correctness",
+      "what": "plan list prices",
+      "method": "claude.com/pricing (WebFetch): Pro $20 monthly, Max $100; github.com/features/copilot/plans (WebFetch): Copilot Pro $10, Pro+ $39, Max $100, no Business price shown; Cursor via WebSearch of cursor.com docs (cursor.com unresolvable): legacy Teams Standard $40, new Teams seats $30/$100/$200",
+      "command": "grep -n monthlyUsd ventures/ai-coding-plan-cost-calculator/calc.mjs",
+      "expected": "current names and prices",
+      "observed": "Claude Pro 20, Max 5x 100 match; 'Copilot Individual' $10 matches Pro under an old name; Cursor Business $40 is the legacy plan; Copilot Business $19 not verifiable here; Max 20x $200 not on the fetched (truncated) page",
+      "result": "partial"
+    },
+    {
+      "dimension": "verification",
+      "what": "test suite",
+      "method": "run",
+      "command": "cd ventures/ai-coding-plan-cost-calculator && node --test",
+      "expected": "green",
+      "observed": "tests 66, pass 66, fail 0",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "README licence line",
+      "method": "read LICENSE header",
+      "command": "head -5 ventures/ai-coding-plan-cost-calculator/LICENSE; grep -n '^MIT' ventures/ai-coding-plan-cost-calculator/README.md",
+      "expected": "README names the licence in LICENSE",
+      "observed": "LICENSE is FSL-1.1-MIT; README.md:77 says 'MIT (LICENSE)'",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "README test count",
+      "method": "compare with node --test output",
+      "command": "grep -n '39 assertions' ventures/ai-coding-plan-cost-calculator/README.md",
+      "expected": "66",
+      "observed": "README.md:55 says 39 assertions",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "'the rates it starts you from come straight from [the pricing pages]'",
+      "method": "Anthropic pricing page vs presets (checks above)",
+      "command": "grep -n 'come straight from them' ventures/ai-coding-plan-cost-calculator/vs-checking-pricing-pages-yourself.html",
+      "expected": "presets equal a current published rate",
+      "observed": "Opus and Haiku presets are retired-model rates; no preset names its model or source URL",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "disclaimer, estimate language, trademark notice, usage tracking with opt-out",
+      "method": "page.test.mjs plus grep of the served copy",
+      "command": "node platform/pages/served-copy.mjs ai-coding-plan-cost-calculator && grep -c 'No warranty' /tmp/served-copy/ai-coding-plan-cost-calculator/index.html",
+      "expected": "present",
+      "observed": "no placeholder origin left; 'No warranty' present; usage.mjs local counter, DNT/GPC honoured, opt-out persists (usage.test.mjs pass)",
+      "result": "pass"
+    }
+  ],
+  "mutations": [
+    {
+      "where": "calc.mjs:164",
+      "change": "(usage.cacheReadTokens / 1e6) * rates.cacheRead -> (usage.cacheReadTokens / 1e6) * rates.input",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:261",
+      "change": "Math.floor(includedTokensPerMonth / dailyTokens) + 1) -> Math.floor(includedTokensPerMonth / dailyTokens))",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:49",
+      "change": "claude-opus input: 15, output: 75 -> input: 5, output: 25",
+      "caught": false,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:254",
+      "change": "const cheaper = deltaUsd > 1e-9 ? 'subscription' -> const cheaper = deltaUsd > 1 ? 'subscription'",
+      "caught": false,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:72",
+      "change": "openai-gpt cacheWrite: 0 -> cacheWrite: 1.25 (the vendor-correct value)",
+      "caught": true,
+      "test_cmd": "node --test"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "high",
+      "what": "claude-opus preset ($15/$75/$18.75/$1.50) is the retired Opus 4/4.1 rate; current Opus is $5/$25 (4.5-5) or $4/$20 (5.5) per Anthropic's pricing page. Max 20x defaults to it and the verdict flips: 'subscription cheaper by $134.69' becomes 'API cheaper by $123.35' at Opus 5.5 rates",
+      "where": "ventures/ai-coding-plan-cost-calculator/calc.mjs:49",
+      "category": "source-data",
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21507"
+    },
+    {
+      "severity": "high",
+      "what": "Seats multiply the plan fee but not usage, and the explainer tells users to enter 'a typical member' usage with the seat count; a 5-seat Cursor Business team at typical usage is told the API is $133/mo cheaper when 5 members would cost $334.69 on the API (subscription cheaper). The test at calc.test.mjs:51 pins this behaviour",
+      "where": "ventures/ai-coding-plan-cost-calculator/calc.mjs:225",
+      "category": "logic-error",
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21507"
+    },
+    {
+      "severity": "medium",
+      "what": "claude-haiku preset ($0.80/$4) is Haiku 3.5, no longer on Anthropic's pricing page; Haiku 4.5 is $1/$5 and flips the $20-plan typical-usage verdict. claude-sonnet ($3/$15) is Sonnet 4.6 only; current Sonnet 5/5.5 is $2/$10",
+      "where": "ventures/ai-coding-plan-cost-calculator/calc.mjs:63",
+      "category": "source-data",
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21507"
+    },
+    {
+      "severity": "medium",
+      "what": "Presets carry one RATES_AS_OF date (2026-09-17) but no model version or source URL per preset, so a reader cannot tell which model 'Claude Opus (API)' or 'OpenAI GPT (API)' prices, and the Opus figure was already stale on that date",
+      "where": "ventures/ai-coding-plan-cost-calculator/calc.mjs:27",
+      "category": "source-data",
+      "origin": "spec"
+    },
+    {
+      "severity": "medium",
+      "what": "openai-gpt and gemini bill cache-write tokens at $0; OpenAI's automatic caching bills the first (uncached) send of a prefix as ordinary input, so cache-write tokens should cost the input rate. Understates the OpenAI API side by about $6.56/mo at typical usage; a test pins the $0",
+      "where": "ventures/ai-coding-plan-cost-calculator/calc.mjs:72",
+      "category": "domain-rule",
+      "origin": "spec"
+    },
+    {
+      "severity": "medium",
+      "what": "README says the licence is MIT; LICENSE (and llms.txt) say FSL-1.1-MIT",
+      "where": "ventures/ai-coding-plan-cost-calculator/README.md:77",
+      "category": "overclaim",
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21507"
+    },
+    {
+      "severity": "medium",
+      "what": "Comparison page says the default rates 'come straight from' the pricing pages, and the FAQ calls them published rates as of the stated date; Opus and Haiku presets were not",
+      "where": "ventures/ai-coding-plan-cost-calculator/vs-checking-pricing-pages-yourself.html:74",
+      "category": "overclaim",
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21507"
+    },
+    {
+      "severity": "medium",
+      "what": "Plan list is stale and thin for team budgeting: 'Copilot Individual' is now Copilot Pro, 'Cursor Business' $40 is the legacy Teams seat (new Teams seats $30/$100/$200), and Claude Team, ChatGPT Pro, Cursor Pro+/Ultra, Copilot Pro+/Max and Max plans' included API credits are absent; Cursor and Copilot now publish allowances in dollars of usage, which the token-only allowance field cannot take",
+      "where": "ventures/ai-coding-plan-cost-calculator/calc.mjs:114",
+      "category": "scope-gap",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "No test ties any preset rate to a source: a mutant changing Opus 15/75 to 5/25 survives, so rate drift is invisible to CI",
+      "where": "ventures/ai-coding-plan-cost-calculator/calc.test.mjs:94",
+      "category": "untested-core",
+      "origin": "tests",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21507"
+    },
+    {
+      "severity": "low",
+      "what": "README says 39 assertions; the suite runs 66 tests",
+      "where": "ventures/ai-coding-plan-cost-calculator/README.md:55",
+      "category": "stale-docs",
+      "origin": "maintenance",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21507"
+    },
+    {
+      "severity": "low",
+      "what": "Blank plan price silently becomes $0 and a blank or zero seat count silently becomes 1, instead of an error",
+      "where": "ventures/ai-coding-plan-cost-calculator/index.html:275",
+      "category": "input-handling",
+      "origin": "implementation"
+    },
+    {
+      "severity": "low",
+      "what": "Explainer links vendor pricing for Anthropic, Cursor, GitHub and OpenAI but not Google, though a Gemini preset ships; Anthropic link is the old anthropic.com/pricing redirect",
+      "where": "ventures/ai-coding-plan-cost-calculator/how-ai-coding-plan-pricing-works.html:66",
+      "category": "stale-docs",
+      "origin": "maintenance"
+    }
+  ],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21507"],
+  "verdict": "A clean, well-tested arithmetic engine (three hand recomputations match to the cent, 66/66 tests pass, cap and break-even logic sound) that a FinOps analyst cannot use as shipped. The default Opus rate is the retired Opus 4.1 price, 3-4x current Opus, and flips the Max 20x verdict; Haiku and Sonnet presets are a generation old; seats scale the fee but not usage, so the explainer's own instructions give a team the wrong answer (pinned by a test); OpenAI cache writes are billed at $0. README misstates the licence and test count, and the comparison page claims rates come straight from vendor pages. Correctness 1, claims 1, verification 2: does not meet the bar. Finished (completeness 3)."
+}
