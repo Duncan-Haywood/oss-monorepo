@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "land_pr.py merge: HTTP 405, required check risk-review expected: every pull_request_target gate run has ended startup_failure since 2026-12-02 22:35 UTC (the outage PR #21421 names; owner ask allow-pull-request-target). The PR is green on all 26 other checks and left ready, so restart_gates.py (PR #21462) will re-fire it once the owner allows the event."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -37,7 +39,14 @@
       "issue": "perf_history matches only `<slug>-tests-perf-<date>`; the 2026-12-01 write-up was named `stormwater-detention-tests-perf-...` (slug without -sizer), so --times showed 0 write-ups and this run first read the suite as untouched. Fixed by renaming the file; the tool's 'no earlier perf pass' message could also say the naming it expects."
     }
   ],
-  "deviations": [],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "'Every session lands its own work': could not merge, the required gates cannot start until the owner changes the Actions event policy. Did not re-notify the owner: PR #21421's run already sent the ask.",
+      "did": "left PR #21476 ready and green",
+      "result": "unmerged, waiting on the owner setting"
+    }
+  ],
   "writeups": [
     "docs/history/stormwater-detention-sizer-tests-perf-2026-12-03.md",
     "docs/posts/2026-10-20-we-almost-rewrote-it-in-rust.md (new 2026-12-03 section)"
