@@ -28,8 +28,13 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    {
+      "what": "land_pr.py merge --allow-red changed-ventures",
+      "detail": "HTTP 405: 3 of 6 required status checks are expected (Risk review / Security gate workflows end startup_failure on every PR)"
+    }
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -39,6 +44,10 @@
     {
       "file": "prompts/process/prompt-1.md",
       "issue": "Says to run tests with `python3 -m unittest discover -s prompts`, but the platform/ci tests need cwd=platform/ci (`python3 -m unittest test_roadmap_claim`); running the file path from the repo root errors."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "checks --wait reported 'red: 1 red, 1 pending' and never mentioned that the three required gates had not started, so the stall only showed at merge time (405). PR #21413 addresses this but is unmerged because main is frozen."
     }
   ],
   "deviations": [
@@ -51,13 +60,13 @@
     {
       "file": ".github/prompts/verify-and-merge.md",
       "why": "changed-ventures was red only on check_site_fresh.py (live site 25.6 h stale). That is caused by an invalid CLOUDFLARE_API_TOKEN (wrangler code 9109; every main deploy has failed since 2026-12-02 03:26 UTC), not by this diff, which touches only roadmap_claim.py and its test.",
-      "did": "Merged with land_pr.py --allow-red changed-ventures and sent the owner a push notification asking them to rotate the token.",
-      "result": "merged"
+      "did": "Planned to merge with land_pr.py --allow-red changed-ventures. Sent the owner a push notification asking them to rotate the token.",
+      "result": "not merged: GitHub returns 405 because the required risk-review, security-scan and adversarial-gate checks never start (pull_request_target startup_failure since 2026-12-02 22:33 UTC; owner ask filed in PR #21421). PR left open and ready."
     }
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Critique mode (no agent-owned backlog item). Fixed live friction cluster #6 (roadmap_claim --bets Finish first listing a re-land whose original had merged). Clusters #4 and #5 were already fixed by PR #21087. Observation: 49 bet PRs sat stalled 2-48 h at run time, a big unlanded backlog. Found: the main deploy has been broken since 2026-12-02 03:26 UTC by an invalid Cloudflare token (owner notified; open PRs #21271 and #21329 already diagnose it).",
+  "notes": "Critique mode (no agent-owned backlog item). Fixed live friction cluster #6 (roadmap_claim --bets Finish first listing a re-land whose original had merged). Clusters #4 and #5 were already fixed by PR #21087. Observation: 49 bet PRs sat stalled 2-48 h at run time, a big unlanded backlog. Found: the main deploy has been broken since 2026-12-02 03:26 UTC by an invalid Cloudflare token (owner notified; open PRs #21271 and #21329 already diagnose it). Main frozen since 2026-12-02 03:26 UTC; PR #21422 waits for the owner's Actions setting.",
   "corrections": [],
   "redteam": null,
   "usage": {
