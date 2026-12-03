@@ -239,14 +239,16 @@
    "what": "CLI joins every input except a single DER file as latin1 text: two DER files give 'NO CERTIFICATES FOUND' (exit 0), and cert.pem + intermediate.der silently drops the intermediate and reports a false high missing-intermediate",
    "where": "ventures/cert-chain-check/check.mjs:55",
    "category": "input-handling",
-   "origin": "implementation"
+   "origin": "implementation",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21505"
   },
   {
    "severity": "medium",
    "what": "process.exit() right after console.log truncates piped stdout at 65,536 bytes: --format json for the Ubuntu bundle is 153,603 bytes to a file but 65,536 through a pipe (invalid JSON for jq or a CI step); text output is cut the same way",
    "where": "ventures/cert-chain-check/check.mjs:66",
    "category": "logic-error",
-   "origin": "implementation"
+   "origin": "implementation",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21505"
   },
   {
    "severity": "low",
@@ -281,7 +283,8 @@
    "what": "Exit-code comment says exit 0 means 'no error or high finding' while --fail-on-risk also exits 2 on medium; no-certificates exits 0 without --fail-on-risk",
    "where": "ventures/cert-chain-check/check.mjs:8",
    "category": "stale-docs",
-   "origin": "maintenance"
+   "origin": "maintenance",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21505"
   },
   {
    "severity": "low",
@@ -291,6 +294,6 @@
    "origin": "implementation"
   }
  ],
- "fix_prs": [],
+ "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21505"],
  "verdict": "A careful, honest, zero-dependency chain checker whose parsing and path checks agree with OpenSSL 3.0.13 on every field and fault I recomputed on a PKI the author did not make (3 generated certs and 3 real roots field for field; pathlen, missing leaf issuer, re-keyed intermediate, expiry and not-yet-valid matched to openssl verify codes; 9 of 10 hostnames matched -checkhost, the tenth in the browser direction; the BR 200-day cap counted the BR way), with 37 passing tests and 4 of 6 seeded mutants caught. It meets the senior-ops bar for the incidents it targets. What a PKI engineer would hit: the verdict says 'no problem found' for a self-signed server certificate or any medium-only result, a chain missing a middle tier passes, the CLI mishandles more than one DER file and truncates piped output above 64 KiB, and the page collapses every certificate into duplicates when Web Crypto is absent. Disclaimer and local usage counting with opt-out are present; usage is unmeasured. It is a free tool attached to no paid product."
 }
