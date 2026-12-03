@@ -1356,6 +1356,41 @@ class ClaimRaceTest(unittest.TestCase):
         self.assertTrue(rc.RELAND_SLUG.match("reland-21000--2"))
         self.assertFalse(rc.RELAND_SLUG.match("reland-pages"))
 
+    def test_finish_first_skips_work_main_holds_and_spreads_the_rest(self):
+        # 2026-12-02: #21169 was listed after #21170 landed the same re-land, #21090 after its
+        # original #21000 merged, and reland-21200 was claimed 0 min after a listing named it.
+        rows = rc.parse_pr_rows(
+            "21169\t2026-12-02T01:00:00Z\tfalse\teinvoice (bet #3): re-land #21134 [facture-expert]\n"
+            "21090\t2026-12-02T01:10:00Z\tfalse\tjobshop-quote (bet #2): re-land of #21000 [picker-take-two]\n"
+            "21201\t2026-12-02T01:20:00Z\tfalse\tcmmc (bet #4): banner [login-banner]\n"
+            "21202\t2026-12-02T01:30:00Z\tfalse\tpayapps (bet #1): lien page [lien-page]\n"
+            "21203\t2026-12-02T01:40:00Z\tfalse\tcmmc-site (bet #4): audit [internal-audit]\n")
+        merged = [{"number": 21170, "title": "einvoice (bet #3): re-land #21134 [facture-expert]"},
+                  {"number": 21000, "title": "jobshop-quote (bet #2): picker [qbo-customer-picker]"},
+                  {"number": 21171, "title": "quality: see #212030 [other-slug]"}]
+        self.assertEqual(rc.landed_elsewhere(rows[0], merged), 21170)   # same slug
+        self.assertEqual(rc.landed_elsewhere(rows[1], merged), 21000)   # the PR it re-lands
+        self.assertIsNone(rc.landed_elsewhere(rows[4], merged))         # #212030 is not #21203
+        self.assertIsNone(rc.landed_elsewhere(                          # names #21000, not a re-land
+            {"number": 21300, "title": "jobshop (bet #2): follow-up to #21000 [picker-sort]"}, merged))
+        now = rc.calendar.timegm((2026, 12, 2, 6, 0, 0, 0, 0, 0))
+        outs = []
+        for tag in ("0000000000", "0000000001", "0000000002"):
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                self.assertEqual(rc.print_stalled_bet_prs(Path("."), now, rows=rows, claimed=set(),
+                                                          merged=merged, tag=tag), 3)
+            outs.append(buf.getvalue())
+        self.assertIn("Already on main through another PR, not listed", outs[0])
+        self.assertIn("#21169 via #21170, #21090 via #21000", outs[0])
+        self.assertNotIn("  - #21169", outs[0])
+        firsts = {re.search(r"  - #(\d+)", o).group(1) for o in outs}
+        self.assertEqual(firsts, {"21201", "21202", "21203"})
+        subjects = "x [a-b] (#5)\nno number here\ny (re-land of #4) [c-d] (#6)\n"
+        with mock.patch.object(rc, "git", lambda *a, **k: mock.Mock(returncode=0, stdout=subjects)):
+            self.assertEqual(rc.main_merges(Path(".")),
+                             [{"number": 5, "title": "x [a-b]"}, {"number": 6, "title": "y (re-land of #4) [c-d]"}])
+
     def test_finish_first_leaves_prs_older_than_two_days_to_triage(self):
         # 2026-11-29: #18927 led "Finish first" for 104 h; its doc was already on main.
         rows = rc.parse_pr_rows(
