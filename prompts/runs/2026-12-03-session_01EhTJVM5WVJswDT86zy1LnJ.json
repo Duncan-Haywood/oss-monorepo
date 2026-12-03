@@ -26,12 +26,14 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 2,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "land_pr.py merge: HTTP 405, required status check risk-review expected; every pull_request_target run (Risk review, Security gate) ends startup_failure since 2026-12-02 22:35 UTC (PR #21421: GitHub blocks pull_request_target by default from 2026-12-02; owner ask allow-pull-request-target already filed and notified)."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -49,6 +51,12 @@
       "why": "No short post in docs/posts/: the finding (a Schematron runner wrapping absolute contexts in //(...)) is an engine detail, recorded in docs/history for the next perf run.",
       "did": "history write-up only",
       "result": "write-up landed in the PR"
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "'Merge it yourself' is impossible while the required pull_request_target gates cannot start; owner-tier settings, already asked in PR #21421.",
+      "did": "PR #21442 left open and ready with 29 other checks green; no duplicate owner notification",
+      "result": "waits for the event policy; nothing else blocks it"
     }
   ],
   "writeups": [
