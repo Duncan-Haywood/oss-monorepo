@@ -28,13 +28,19 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "land_pr.py merge 21447 -> HTTP 405: required risk-review, security-scan, adversarial-gate never reported (pull_request_target runs end startup_failure since 2026-12-02T22:35Z)"
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "--bets told me to 'land PR #21397 if ready'; it was green and mergeable but the merge API returned 405 because required gates (risk-review and two others) never reported on its head. The hint could say a green-but-blocked PR on another branch needs a re-land from your own branch, not a merge."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets printed 'Finish first: land 57 PRs' and 'land #21397 if ready' with no GATES DOWN warning; every merge has been blocked since 2026-12-02 22:35 UTC. PR #21419 adds that banner but cannot merge for the same reason, and the note in PR #21421 is likewise stranded, so each run rediscovers it."
     }
   ],
   "deviations": [
@@ -47,7 +53,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Security queue empty (89 claimed). Ideas inbox empty. Routed ventures/1. --bets led with DEPLOY RED for cmmc and seller-books, pointing at PR #21397; re-landed it as PR #21447. Session Cloudflare credential returns Invalid access token, so the lookup could not be verified here.",
+  "notes": "Security queue empty (89 claimed). Ideas inbox empty. Routed ventures/1. --bets led with DEPLOY RED for cmmc and seller-books, pointing at PR #21397; re-landed it as PR #21447. Session Cloudflare credential returns Invalid access token, so the lookup could not be verified here. Merge blocked: all pull_request_target gates startup_failure since 2026-12-02T22:35Z (GitHub default block on pull_request_target, PR #21421; owner ask allow-pull-request-target already filed and notified). PR #21447 is green on all 20 runs that start and should be merged once the owner allows the event; PR #21397 is the same change and can be closed then.",
   "corrections": [],
   "redteam": null,
   "usage": {
