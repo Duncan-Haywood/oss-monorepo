@@ -814,6 +814,11 @@ schedule of values, and where that trade usually loses money.
   daily reports, the base course and the later surface course on separate
   lines, unready base by others sent as an RFI before paving, weather and
   piecemeal trips priced as change orders, and retainage asked for by phase.
+- [Scaffolding](https://marisstella.app/pay-app-guides/scaffolding-contractor-billing.html)
+  (added 2026-12-03): erect, rent and dismantle on separate lines, rental
+  billed by the month against the months priced, extended rental asked for
+  in writing before the priced months run out, lift changes on T&M tickets
+  signed by the trade that asked, and retainage when the scaffold is off site.
 
 ## What exists now, free
 
