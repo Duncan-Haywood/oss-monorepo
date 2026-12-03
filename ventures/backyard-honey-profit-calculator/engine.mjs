@@ -23,7 +23,7 @@ export const INPUT_NOTES = [
   { what: "Mite treatment and feed per hive per year", detail: "Varroa treatments, sugar syrup and pollen patties. Mites are the main reason colonies die, so a hive with no treatment cost is usually a hive that will not make it through winter." },
   { what: "Equipment per year", detail: "Boxes, frames, foundation, a smoker, suits, and the extractor and bottling kit spread over their life. A $1,200 extractor used for six years is $200 a year, easy to leave out." },
   { what: "Other cost per year", detail: "Hive registration, liability insurance, market stall fees, a cottage-food licence, fuel to the apiary and any rent for the yard." },
-  { what: "Winter loss (%) and replacement colony cost", detail: "Share of hives that die each winter, and what a nucleus colony or package costs to replace them. Losses of 20-40 percent a year are common; a replacement is a real yearly cost even when you replace by splitting your own hives, because the split is honey you did not get." },
+  { what: "Winter loss (%) and replacement colony cost", detail: "Share of hives that die each winter, and what a nucleus colony or package costs to replace them. The US Beekeeping Survey (Auburn University and the Apiary Inspectors of America) puts backyard winter losses at 37.5% on average over 17 years, and 51.4% over the whole 2024-25 year, so the 25% default is optimistic; use your own record if you have one. a replacement is a real yearly cost even when you replace by splitting your own hives, because the split is honey you did not get." },
   { what: "Hours per hive per year", detail: "Inspections, treatments, feeding, adding and removing supers, extracting, bottling, labelling and the trip to sell. Time one full year for a few hives; extraction weekends add up faster than the inspections." },
   { what: "Your wage per hour", detail: "The hourly pay you want for your own work. It is used to say what price you need, not subtracted from the cash margin." },
 ];
@@ -43,6 +43,7 @@ export const pct = (v) => `${(Math.round(v * 10) / 10).toFixed(1)}%`;
 
 function core(o) {
   const hives = num(o.hives, "Hives", { min: 1 });
+  if (!Number.isInteger(hives)) throw new Error("Hives must be a whole number.");
   const yieldLbs = num(o.yieldLbs, "Honey per hive", { min: 0.01 });
   const price = num(o.price, "Selling price");
   const lossPct = num(o.lossPct, "Honey lost or kept");
@@ -108,7 +109,9 @@ export function computeHoney(options = {}) {
 export function summarize(r) {
   const good = r.afterWageYear >= 0;
   const parts = [
-    `Each pound you sell costs ${money(r.costPerLb)} in cash and ${r.hoursPerLb.toFixed(2)} hours of your time, and ${r.biggest.label.toLowerCase()} is the largest cash line at ${pct(r.biggestShare * 100)}.`,
+    r.biggestShare == null
+      ? `Each pound you sell costs nothing in cash (you entered no cash costs) and ${r.hoursPerLb.toFixed(2)} hours of your time.`
+      : `Each pound you sell costs ${money(r.costPerLb)} in cash and ${r.hoursPerLb.toFixed(2)} hours of your time, and ${r.biggest.label.toLowerCase()} is the largest cash line at ${pct(r.biggestShare * 100)}.`,
     `Selling at ${money(r.price)} a pound leaves ${money(r.marginPerLb)} a pound, or ${money(r.profitPerHour)} an hour for your time.`,
     `After paying yourself ${money(r.wage)} an hour that is ${good ? "a margin of" : "a loss of"} ${money(Math.abs(r.afterWageYear))} a year on about ${Math.round(r.lbsSold)} lb sold.`,
     `To earn your wage you need ${money(r.wagePrice)} a pound; you break even on cash at ${money(r.breakevenPrice)}.`,

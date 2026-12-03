@@ -62,3 +62,10 @@ test('links to the maple syrup sugarbush profit calculator', async () => {
   const { readFileSync } = await import('node:fs');
   assert.match(readFileSync(new URL('./index.html', import.meta.url), 'utf8'), /href="\.\.\/maple-syrup-sugarbush-profit-calculator\/"/);
 });
+
+test("an input error hides the previous results instead of leaving them under the error", async () => {
+  const { readFileSync } = await import("node:fs");
+  const html = readFileSync(new URL("./index.html", import.meta.url), "utf8");
+  const branch = html.slice(html.indexOf("} catch (e) {"), html.indexOf("status.textContent = \"\";"));
+  assert.match(branch, /#result-card"\)\.hidden = true/);
+});
