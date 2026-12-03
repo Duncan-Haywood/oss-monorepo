@@ -11,6 +11,11 @@
 // - "Open" is sent and awaiting an answer; its value is the smallest-quantity total, as the quote log
 //   shows it. "Won" is the PO amount recorded when the quote was marked won.
 // - Sorted by the newest quote first, so the customers the shop is working with now lead.
+// - A merge (`customer_merges`, services/customers.ts) folds one spelling into another customer:
+//   "Beta Inc" merged into "Beta Machining" counts its quotes, value and win rate under Beta
+//   Machining, which keeps its own spelling; the row lists "Beta Inc" under `mergedFrom` so it can be
+//   undone. Quotes are never rewritten (a sent quote's PDF stays as sent). A chain (A into B, B into
+//   C) resolves to C; a loop is ignored rather than followed.
 import type { QuoteStatus } from "./enums";
 import { collapseSpaces, customerKey } from "./qbo-customer";
 import { quoteLabel } from "./quote-label";
@@ -35,6 +40,11 @@ export interface CustomerAddressInput {
   customerKey: string;
   billTo: string[];
   shipTo: string[];
+}
+
+export interface CustomerMergeInput {
+  fromKey: string;
+  intoKey: string;
 }
 
 export interface CustomerQuoteDto {
@@ -66,6 +76,8 @@ export interface CustomerDto {
   lastQuoteAt: string;
   billTo: string[];
   shipTo: string[];
+  /** Other spellings merged into this customer, newest spelling of each, sorted. */
+  mergedFrom: string[];
   recent: CustomerQuoteDto[];
 }
 
@@ -78,18 +90,48 @@ export interface CustomersDto {
 const value = (q: CustomerQuoteInput) =>
   q.status === "won" ? (q.wonAmountCents ?? q.headlineTotalCents) : q.headlineTotalCents;
 
-/** The shop's customers from its quotes (any order) and saved addresses. */
+/**
+ * Each merged key to the customer it finally belongs to, following chains (A into B, B into C gives
+ * A and B into C). A loop, which the service refuses to create, maps its keys to themselves.
+ */
+export function resolveMerges(merges: readonly CustomerMergeInput[]): Map<string, string> {
+  const next = new Map(merges.map((m) => [m.fromKey, m.intoKey]));
+  const out = new Map<string, string>();
+  for (const from of next.keys()) {
+    const seen = new Set([from]);
+    let at = from;
+    let looped = false;
+    for (let step = next.get(at); step !== undefined; step = next.get(at)) {
+      if (seen.has(step)) {
+        looped = true;
+        break;
+      }
+      seen.add(step);
+      at = step;
+    }
+    if (!looped && at !== from) out.set(from, at);
+  }
+  return out;
+}
+
+/** The shop's customers from its quotes (any order), saved addresses and merges. */
 export function customerList(
   quotes: readonly CustomerQuoteInput[],
   addresses: readonly CustomerAddressInput[],
+  merges: readonly CustomerMergeInput[] = [],
 ): CustomerDto[] {
   const sorted = [...quotes].sort(
     (a, b) => b.createdAt.localeCompare(a.createdAt) || b.quoteNumber - a.quoteNumber,
   );
+  const into = resolveMerges(merges);
   const byKey = new Map<string, CustomerDto>();
+  // Rows named by their own spelling (not yet by a merged-in one), and merged spellings per row.
+  const ownName = new Set<string>();
+  const merged = new Map<string, Map<string, string>>();
   for (const q of sorted) {
-    const key = customerKey(q.customerCompany);
-    if (!key) continue;
+    const own = customerKey(q.customerCompany);
+    if (!own) continue;
+    const key = into.get(own) ?? own;
     let c = byKey.get(key);
     if (!c) {
       c = {
@@ -110,9 +152,18 @@ export function customerList(
         lastQuoteAt: q.createdAt,
         billTo: [],
         shipTo: [],
+        mergedFrom: [],
         recent: [],
       };
       byKey.set(key, c);
+    }
+    if (own === key) {
+      if (!ownName.has(key)) c.company = collapseSpaces(q.customerCompany);
+      ownName.add(key);
+    } else {
+      const spellings = merged.get(key) ?? new Map<string, string>();
+      merged.set(key, spellings);
+      if (!spellings.has(own)) spellings.set(own, collapseSpaces(q.customerCompany));
     }
     c.contact ??= q.customerContact?.trim() || null;
     c.email ??= q.customerEmail?.trim() || null;
@@ -141,7 +192,10 @@ export function customerList(
   for (const c of byKey.values()) {
     const decided = c.won + c.lost;
     c.winRate = decided > 0 ? c.won / decided : null;
-    const a = saved.get(c.key);
+    const fromKeys = [...(merged.get(c.key)?.keys() ?? [])].sort();
+    c.mergedFrom = [...(merged.get(c.key)?.values() ?? [])].sort((x, y) => x.localeCompare(y));
+    // The customer's own address, else one saved under a merged spelling before the merge.
+    const a = saved.get(c.key) ?? fromKeys.map((k) => saved.get(k)).find(Boolean);
     if (a) {
       c.billTo = a.billTo;
       c.shipTo = a.shipTo;
@@ -161,7 +215,14 @@ export function filterCustomers(
   const pool = noAddressOnly ? customers.filter((c) => c.billTo.length === 0) : customers;
   if (words.length === 0) return [...pool];
   return pool.filter((c) => {
-    const hay = [c.company, c.contact ?? "", c.email ?? "", ...c.billTo, ...c.shipTo]
+    const hay = [
+      c.company,
+      c.contact ?? "",
+      c.email ?? "",
+      ...c.billTo,
+      ...c.shipTo,
+      ...c.mergedFrom,
+    ]
       .join(" ")
       .toLowerCase();
     return words.every((w) => hay.includes(w));
