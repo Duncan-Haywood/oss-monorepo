@@ -112,9 +112,10 @@ say something about the operator's tax position.
   does not tell you what to reserve. A loss reserves nothing rather than
   implying a refund — whether a loss offsets other income is exactly the
   judgement this page does not make. Ask a tax preparer for your number.
-- One week at a time. Multi-stop trips, detention, layover, and lumper fees
-  are not modeled as their own lines — fold them into "other" if they matter
-  this week.
+- One week at a time. Multi-stop trips are not modeled; detention, layover
+  and lumper are their own lines. The "detention hours to cover" figure is
+  measured against the miles-only hole and does not yet count an
+  unreimbursed lumper (quality audit 2026-12-03).
 - Starting figures are a typical solo dry-van week, not a benchmark.
 - Factoring is a flat percent of gross. Some factors also charge a fuel-card
   or wire fee; put those in other fixed or other per-mile.

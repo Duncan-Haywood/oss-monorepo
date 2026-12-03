@@ -238,3 +238,10 @@ test('break-even loaded rate is before factoring, and the page says so', async (
   assert.doesNotMatch(markup, /break-even loaded rate after deadhead and factoring/);
   assert.match(markup, /after deadhead, before factoring/);
 });
+
+// Quality audit 2026-12-03: the detention page said hours past 0.68 were
+// profit while the $75 lumper still left the week $75 short.
+test('detention page counts the lumper before calling hours profit', () => {
+  const html = readFileSync(new URL('./does-detention-pay-cover-the-wait.html', import.meta.url), 'utf8');
+  assert.match(html, /2\.23 hours<\/strong>\. Past that, extra hours are profit/);
+});
