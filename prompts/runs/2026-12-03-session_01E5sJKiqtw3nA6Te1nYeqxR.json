@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "land_pr.py merge: HTTP 405, required check risk-review expected: priv-risk-review.yml and priv-security-gate.yml (pull_request_target) end in startup_failure with 0 jobs on every PR since 2026-12-02T23:15Z; before that adversarial-gate failed on every PR since #21211 (sparse checkout leaves out platform/security/locks/pyyaml.txt). Main has taken no merge since 2026-12-02T03:26Z."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -39,6 +41,10 @@
     {
       "file": ".github/prompts/cloud-session.md",
       "issue": "payapps vitest failed with ERR_MODULE_NOT_FOUND until pnpm install --filter from the venture root; the fix is documented but a first vitest run does not point there."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets says 'DEPLOY RED' and '44 open bet PRs quiet 2+ h: land one' but not that main is frozen by a broken required gate; that is the cause of both, and finding it took about 10 minutes of run-history API calls."
     }
   ],
   "deviations": [
@@ -57,7 +63,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "",
+  "notes": "PR #21401 is green on all 29 checks that ran and waits only on the frozen required gates; it merges once the owner admin-merges PR #21267 (or #21402) and the pull_request_target startup failures clear. The owner was notified.",
   "corrections": [],
   "redteam": null,
   "usage": {
