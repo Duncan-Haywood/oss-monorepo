@@ -1,0 +1,241 @@
+{
+  "date": "2026-12-03",
+  "subject": "ventures/lumper-fee-reimbursement-calculator",
+  "stratum": "venture",
+  "seed": "2026-12-03-f-b38b",
+  "round": 133,
+  "drawn_by": "sample",
+  "auditor": "agent session (Claude), quality round 133, see run record",
+  "status": "audited",
+  "professional": "an owner-operator's dispatcher who settles lumper and detention accessorials with freight brokers every week (and a broker's carrier-pay clerk on the other side); first they check that the fee, cap and refund arithmetic matches a lumper receipt and a rate confirmation, and that the advice matches who is legally and contractually on the hook for unloading costs",
+  "scores": {
+    "correctness": 3,
+    "completeness": 3,
+    "verification": 2,
+    "craft": 3,
+    "claims": 3,
+    "fitness": 2,
+    "domain": 2
+  },
+  "evidence": {
+    "correctness": "Recomputed every row of the worked example by hand (node -e importing calc.mjs, then plan(sampleInput())): advance code 3% of $175 = $5.25 fee, $180.25 cash out, $175 refunded, out $5.25 (tool 5.25); pay-and-bill capped at $150, 30 days at 24% simple interest Actual/365 = 175*0.24*30/365 = $3.45, out $25 + $3.45 = $28.45 (tool 28.45); 60% refund, 45 days: $105 refunded, $5.18 carry, out $75.18 (tool 75.18); detention 4.5 h - 2 free h = 2.5 h x $40 = $100, time 4.5 x $35 = $157.50, net $57.50 (tool same); lumper 175/1900 = 9%, stop 62.75/1900 = 3% (tool 9% and 3%). The arithmetic is right. But a thousands separator inside a route line is split on the comma: 'A, 1,200, 0, 100, 0, 0' parses as flat $1, fee 200% of the lumper, 0% refunded, cap $100, with no error, and the page then reports 'leaving you out $526.00' on a $175 lumper (Playwright). The fee percent has no upper bound. The carrying cost is charged on the whole cash out for the days until paid, including the part that is never refunded (route 3: $5.18 vs $3.11 on the $105 receivable alone), a convention a finance reader would question. Scored 3: the core numbers recompute, with one silent input-handling failure filed as a defect.",
+    "completeness": "README and page claim: route fees flat and percent, partial refunds and caps, cost of money, detention against time value, make-whole amount, sensitivity table, CSV, local-only usage counting, opt-out. Walked in headless Chromium (page.route serving the folder): default route calculates ('Best route: Broker advance code, leaving you out $5.25.'), Load example fills all eight fields and three routes and renders the table, the sensitivity table has six rows, CSV has a header plus a row per route (toCsv in node), blank lumper gives 'Enter the lumper fee on the receipt (above zero).', negative lumper gives the plain-number error, 375 px viewport has no horizontal scroll, no console errors. No TODO, no stubs, sibling links resolve (page.test.mjs). Everything claimed works end to end.",
+    "verification": "cd ventures/lumper-fee-reimbursement-calculator && node --test: 20 tests, 20 pass, 0 fail, 67 ms. Six mutants via quality_mutate.py: cap Math.min -> Math.max (calc.mjs:34) caught; free hours dropped from detention (calc.mjs:50) caught; refund > 100 check removed (calc.mjs:24) caught; sensitivity multiplier 1 -> 1.1 (calc.mjs:93) caught; makeWhole without financing (calc.mjs:44) SURVIVED; lumper share of linehaul *100 -> *10 in the advice (calc.mjs:85) SURVIVED. The advice strings and the make-whole number on any route with days > 0 are untested, there is no browser test of the page script, and no test feeds a comma-grouped number into a route line.",
+    "craft": "Read calc.mjs (114 lines), usage.mjs, index.html (171 lines), calc.test.mjs, page.test.mjs. Small, pure, readable functions; errors returned in plain words; usage.mjs guards every storage access and honours DNT/GPC. Defects: parseRoutes splits on ',' so a grouped number silently shifts every later field (calc.mjs:16), feePct is unbounded (calc.mjs:23); recoveredPct is computed and never shown (calc.mjs:45); usd() is duplicated in the page script (index.html:131) instead of exported; index.html:33-35 carries tr.drive/break/dwell/off/restart styles copied from an hours-of-service tool and never used; blank optional fields become 0 silently except freeHours, which defaults to 2 (calc.mjs:57-59). Acceptable for a tool this size with the parse fix.",
+    "claims": "Checked: footer no-warranty and not-legal/tax/financial-advice disclaimer present (index.html:115, test page.test.mjs); 'Nothing is uploaded' / 'never sent anywhere' backed by the script (no fetch, XMLHttpRequest or sendBeacon; only ./calc.mjs and ./usage.mjs imported); 'Anonymous feature events (fee_calculated, example_loaded) are counted only in local storage' matches usage.mjs and what Playwright found in localStorage after one calculate and one example ({\"fee_calculated\":1,\"example_loaded\":1}); 'Do Not Track and Global Privacy Control are honoured' matches usage.mjs:33; the arithmetic section (index.html:86-90) matches routeCost and dockCost line for line; the 'Not modelled' list is on the page, README and VENTURE.yaml; FSL-1.1-MIT in README, llms.txt, footer and LICENSE agree; served-copy.mjs reports no placeholder origin in llms.txt, sitemap or canonical. The FAQ answer 'Who pays the lumper fee? It depends on the rate confirmation' is incomplete rather than false (see domain).",
+    "fitness": "Job: a dispatcher or owner-operator at the dock deciding whether to take the broker's advance code or pay and bill, and what to put on the invoice. With the example they see the advance code is cheapest ($5.25 out) and that the 60% short-pay route costs $75.18, plus $57.50 of uncompensated wait. That is a useful comparison in under a minute. Gaps they would hit: the 'make-whole request' adds the cost of money tied up, which no broker reimburses, so the number to invoice is really the receipt (plus any advance fee the broker agreed to absorb); there is no field for the broker's receipt-submission deadline that forfeits the refund; detention and lumper sit on separate rate-con lines but the tool nets them into one total; and a comma in a route amount gives a silent nonsense result. A helpful estimate, not a tool a dispatcher would settle accessorials from.",
+    "domain": "Compared against trucking practice and federal law. 49 U.S.C. 14103(a) makes a shipper or receiver that requires loading/unloading assistance responsible for providing it or compensating the owner-operator for all associated costs, and 14103(b) makes coercing payment unlawful; 49 CFR 376.12(e) requires an owner-operator's lease to state who pays loading and unloading. The page's FAQ says only 'It depends on the rate confirmation' and never mentions either, which is the first thing a dispatcher arguing a refused lumper would cite. (49 CFR 371.3, broker record-keeping, gives the carrier a right to review the broker's transaction record, also unmentioned.) The detention defaults (2 free hours, $40/h) sit inside the usual $25-$75/h after 2 h. Advance-code fees (Comchek/EFS) are real, but on a broker-issued lumper code the fee is usually the broker's cost, not the driver's; the 3% example is labelled made up. The carrying cost on the never-refunded part of the lumper and the make-whole request that includes financing depart from how accessorials are actually billed."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "Broker advance code row of the worked example",
+      "method": "by hand: fee = 3% x $175, cash out = lumper + fee, refund 100%, no wait",
+      "command": "node -e 'import(\"./calc.mjs\").then(m=>console.log(JSON.stringify(m.plan(m.sampleInput()).rows[0])))'",
+      "expected": "fee 5.25, cashOut 180.25, refunded 175, net 5.25",
+      "observed": "fee 5.25, cashOut 180.25, refunded 175, net 5.25",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Pay cash and bill, cap $150, 30 days at 24%",
+      "method": "simple interest Actual/365 (standard money-market day count) by hand: 175 x 0.24 x 30/365",
+      "command": "node -e 'import(\"./calc.mjs\").then(m=>console.log(JSON.stringify(m.plan(m.sampleInput()).rows[1])))'",
+      "expected": "refunded 150, financing 3.45, net 28.45, makeWhole 178.45",
+      "observed": "refunded 150, financing 3.45, net 28.45, makeWhole 178.45",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "60% refund after 45 days: carrying cost basis",
+      "method": "by hand; finance practice carries only the receivable ($105) for the days until paid, the unrefunded $70 being a loss rather than a delayed amount",
+      "command": "node -e 'import(\"./calc.mjs\").then(m=>console.log(JSON.stringify(m.plan(m.sampleInput()).rows[2])))'",
+      "expected": "refunded 105; carry 5.18 on the tool's whole-cash-out basis or 3.11 on the receivable; net 75.18 or 73.11",
+      "observed": "refunded 105, financing 5.18, net 75.18",
+      "result": "partial"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Detention past free time on the example stop",
+      "method": "industry practice of 2 free hours then an hourly rate: (4.5 - 2) x $40; time 4.5 x $35",
+      "command": "node -e 'import(\"./calc.mjs\").then(m=>console.log(JSON.stringify(m.dockCost({waitHours:4.5,freeHours:2,detentionRate:40,hourlyValue:35}))))'",
+      "expected": "paidHours 2.5, detentionPaid 100, timeCost 157.5, net 57.5",
+      "observed": "paidHours 2.5, detentionPaid 100, timeCost 157.5, net 57.5",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Lumper and whole-stop share of linehaul in the advice",
+      "method": "by hand: 175/1900, (5.25 + 57.5)/1900",
+      "command": "node -e 'import(\"./calc.mjs\").then(m=>console.log(m.plan(m.sampleInput()).advice[3]))'",
+      "expected": "9% and $62.75 or 3%",
+      "observed": "The lumper is 9% of the $1,900.00 linehaul; the whole stop costs $62.75 net, or 3%.",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Comma-grouped amount in a route line",
+      "method": "odd input: a flat fee written 1,200 should be read as 1200 or rejected",
+      "command": "node -e 'import(\"./calc.mjs\").then(m=>console.log(JSON.stringify(m.parseRoutes(\"A, 1,200, 0, 100, 0, 0\"))))' and Playwright with lumper 175",
+      "expected": "flat 1200 (or an error), refund 100%",
+      "observed": "flat 1, feePct 200, refundPct 0, cap 100, no error; page says 'leaving you out $526.00' on a $175 lumper",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Odd inputs in the top fields: blank, negative, 1,200",
+      "method": "Playwright on the page",
+      "command": "node <scratch>/pw.cjs",
+      "expected": "blank lumper and negative rejected; 1,200 read as 1200",
+      "observed": "blank: 'Enter the lumper fee on the receipt (above zero).'; -50: 'Check the lumper: use a plain number that is not negative.'; typing 1,200 in the number field gives value 1200 and out $36.00",
+      "result": "pass"
+    },
+    {
+      "dimension": "completeness",
+      "what": "Every claimed feature end to end in a browser",
+      "method": "headless Chromium, files served with page.route",
+      "command": "node <scratch>/pw.cjs",
+      "expected": "calculate, example, route table, sensitivity, no console errors, no horizontal scroll at 375 px",
+      "observed": "all render; 3 route rows, 6 sensitivity rows, 0 console errors, scrollWidth 375",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "Usage events named on the page are what is recorded, locally only",
+      "method": "Playwright localStorage after one Calculate and one Load example; grep page for network calls",
+      "command": "node <scratch>/pw.cjs",
+      "expected": "fee_calculated and example_loaded counts in localStorage, no network call",
+      "observed": "{\"fee_calculated\":1,\"example_loaded\":1}; no fetch/XMLHttpRequest/sendBeacon in index.html",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "Disclaimer and not-modelled list",
+      "method": "read index.html footer and arithmetic section, README",
+      "command": "grep -n 'No warranty\\|Not modelled' index.html README.md",
+      "expected": "no-warranty, not advice, not-modelled list present",
+      "observed": "index.html:91, 108, 115-116; README.md:15-16",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "Served llms.txt, sitemap and canonical carry the live origin",
+      "method": "platform/pages/served-copy.mjs",
+      "command": "node platform/pages/served-copy.mjs lumper-fee-reimbursement-calculator",
+      "expected": "no placeholder or retired origin",
+      "observed": "no placeholder or retired origin left in llms.txt, sitemap.xml, robots.txt or canonicals",
+      "result": "pass"
+    },
+    {
+      "dimension": "domain",
+      "what": "FAQ 'Who pays the lumper fee?' against federal law",
+      "method": "49 U.S.C. 14103 (loading and unloading motor vehicles) and 49 CFR 376.12(e) (lease must state who pays loading/unloading)",
+      "command": "grep -n 'Who pays' index.html; grep -c '14103\\|376.12' index.html",
+      "expected": "mentions the receiver's statutory responsibility or the lease clause",
+      "observed": "'It depends on the rate confirmation...' only; 0 mentions",
+      "result": "fail"
+    },
+    {
+      "dimension": "verification",
+      "what": "Test suite run",
+      "method": "node --test in the subject root",
+      "command": "node --test",
+      "expected": "green",
+      "observed": "20 tests, 20 pass, 0 fail",
+      "result": "pass"
+    }
+  ],
+  "mutations": [
+    {
+      "where": "calc.mjs:34",
+      "change": "route.cap > 0 ? Math.min(wanted, route.cap) -> route.cap > 0 ? Math.max(wanted, route.cap)",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:44",
+      "change": "makeWhole: round2(cashOut + financing) -> makeWhole: round2(cashOut)",
+      "caught": false,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:50",
+      "change": "Math.max(0, waitHours - freeHours) -> Math.max(0, waitHours)",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:85",
+      "change": "(v.lumper / v.linehaul) * 100 -> (v.lumper / v.linehaul) * 10",
+      "caught": false,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:24",
+      "change": "if (refundPct < 0 || refundPct > 100) -> if (refundPct < 0)",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:93",
+      "change": "[0.5, 0.75, 1, 1.25, 1.5, 2] -> [0.5, 0.75, 1.1, 1.25, 1.5, 2]",
+      "caught": true,
+      "test_cmd": "node --test"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "medium",
+      "what": "A comma-grouped amount in a route line ('A, 1,200, 0, 100, 0, 0') is split on the comma, shifting every later field (flat 1, fee 200%, refund 0%, cap 100) with no error; the page reports being out $526 on a $175 lumper. The fee percent has no upper bound, so nothing catches it.",
+      "where": "ventures/lumper-fee-reimbursement-calculator/calc.mjs:16",
+      "category": "input-handling",
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21459"
+    },
+    {
+      "severity": "medium",
+      "what": "The FAQ answer to 'Who pays the lumper fee?' says only that it depends on the rate confirmation; it omits 49 U.S.C. 14103 (a receiver that requires unloading help must provide it or compensate the owner-operator, and coercion is unlawful) and 49 CFR 376.12(e) for leased operators, the first rules a dispatcher would cite against a refused lumper.",
+      "where": "ventures/lumper-fee-reimbursement-calculator/index.html:98",
+      "category": "domain-rule",
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21459"
+    },
+    {
+      "severity": "medium",
+      "what": "The 'make-whole request' adds the cost of money tied up to the receipt and fee, an amount no broker reimburses on a lumper line, and the carrying cost is charged on the whole cash out including the part that is never refunded; the advice tells the driver to invoice a number they cannot bill.",
+      "where": "ventures/lumper-fee-reimbursement-calculator/calc.mjs:35",
+      "category": "domain-rule",
+      "origin": "spec"
+    },
+    {
+      "severity": "medium",
+      "what": "Two of six seeded mutants survive: make-whole without financing and the lumper share of linehaul off by 10x. The advice strings and make-whole on any route with days > 0 have no assertion, and there is no browser test of the page script.",
+      "where": "ventures/lumper-fee-reimbursement-calculator/calc.test.mjs:40",
+      "category": "untested-core",
+      "origin": "tests"
+    },
+    {
+      "severity": "low",
+      "what": "No field for a broker's receipt-submission deadline (refund forfeited if the receipt arrives late), a common rate-con term; the user must encode it as 0% refunded by hand.",
+      "where": "ventures/lumper-fee-reimbursement-calculator/calc.mjs:9",
+      "category": "scope-gap",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "Dead code: unused tr.drive/break/dwell/off/restart styles copied from an hours-of-service tool, recoveredPct computed but never shown, usd() duplicated in the page script.",
+      "where": "ventures/lumper-fee-reimbursement-calculator/index.html:33",
+      "category": "code-craft",
+      "origin": "implementation"
+    },
+    {
+      "severity": "low",
+      "what": "Blank optional fields silently become 0 (cost of money, wait hours, detention rate) except free hours, which silently becomes 2; the page does not say which blanks have defaults.",
+      "where": "ventures/lumper-fee-reimbursement-calculator/calc.mjs:57",
+      "category": "input-handling",
+      "origin": "implementation"
+    }
+  ],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21459"],
+  "verdict": "A small, honest lumper calculator whose arithmetic recomputes exactly on every row of its worked example (advance code out $5.25, capped pay-and-bill $28.45, 60% short-pay $75.18, detention $100 on 2.5 paid hours), with a correct disclaimer, local-only usage counting that matches the page, and every claimed feature working in a browser. It misses the bar on verification: two of six seeded mutants survive because the advice and make-whole figures are unasserted. A dispatcher would also object to the domain: a comma-grouped route amount produces a silent nonsense result, the make-whole request includes a cost of money no broker pays, and the 'who pays' FAQ omits 49 U.S.C. 14103 and the lease rule. Finished, not expert-grade."
+}

@@ -55,3 +55,7 @@ test("the share link only carries known keys and the page reads it back", () => 
   assert.match(html, /decodeShare\(location\.hash\)/);
   assert.match(html, /encodeShare\(read\(\)\)/);
 });
+
+test("the page states that idle bench hours are not costed (quality audit 2026-12-03)", () => {
+  assert.match(page("index.html"), /idle bench time/);
+});

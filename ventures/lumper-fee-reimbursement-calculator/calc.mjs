@@ -16,6 +16,8 @@ export function parseRoutes(text) {
     const p = line.split(",").map((s) => s.trim());
     const [name, flatRaw, pctRaw, refundRaw, capRaw, daysRaw] = p;
     const where = `Route line ${i + 1}`;
+    // More than six fields almost always means a thousands separator split a number ("1,200" read as 1 and 200).
+    if (p.length > 6) return errors.push(`${where}: too many values (${p.length}); write amounts without commas, e.g. 1200 not 1,200.`);
     if (!name || refundRaw === undefined) return errors.push(`${where}: need "name, flat fee $, fee % of lumper, % refunded, cap $ (0 for none), days until paid".`);
     const flat = flatRaw === "" ? 0 : num(flatRaw), feePct = pctRaw === "" ? 0 : num(pctRaw), refundPct = num(refundRaw);
     const cap = capRaw === undefined || capRaw === "" ? 0 : num(capRaw), days = daysRaw === undefined || daysRaw === "" ? 0 : num(daysRaw);

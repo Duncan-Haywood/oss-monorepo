@@ -13,6 +13,12 @@ test("parseRoutes reads lines, skips comments and reports bad lines", () => {
   assert.match(parseRoutes("A, -1, 0, 100").errors[0], /negative/);
 });
 
+test("a comma-grouped amount is an error, not a silent mis-read (quality audit 2026-12-03)", () => {
+  const { routes, errors } = parseRoutes("A, 1,200, 0, 100, 0, 0");
+  assert.equal(routes.length, 0);
+  assert.match(errors[0], /too many values/);
+});
+
 test("a fully refunded lumper with a percent fee leaves exactly the fee", () => {
   const c = routeCost({ name: "x", flat: 0, feePct: 3, refundPct: 100, cap: 0, days: 0 }, { lumper: 200, apr: 0 });
   assert.equal(c.fee, 6);
