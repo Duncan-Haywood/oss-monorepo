@@ -28,12 +28,18 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "New 64 KiB pipe test first used duplicated/fixture certs, which deduped to under 64 KiB; switched to the system CA bundle with a skip when absent."
+    "New 64 KiB pipe test first used duplicated/fixture certs, which deduped to under 64 KiB; switched to the system CA bundle with a skip when absent.",
+    "land_pr.py merge returned HTTP 405 'Required status check \"risk-review\" is expected': priv-risk-review.yml and priv-security-gate.yml (pull_request_target) end in startup_failure, 0 jobs, on every PR since ~2026-12-02T23:00Z (last success 22:33Z); main unchanged since 2026-12-02T03:26Z. pull_request workflows run fine. Owner notified; PR left open and green otherwise."
   ],
   "integrity_issues": [],
-  "doc_friction": [],
+  "doc_friction": [
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "No guidance for a required pull_request_target check that never starts (startup_failure, zero jobs) while main's workflow file is unchanged; land_pr.py checks reports 'green' because the missing required check is not counted, then merge 405s."
+    }
+  ],
   "deviations": [
     {
       "file": "portfolio/quality/README.md",
