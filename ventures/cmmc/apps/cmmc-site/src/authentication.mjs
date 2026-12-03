@@ -26,6 +26,7 @@ import official from "../../cmmc/src/shared/controls/official-text.json" with { 
 import { ACCESS_LIST_PATH } from "./access-list.mjs";
 import { cell, row, S, STYLES, sheetXml, xml, zip } from "./assessment-sheet.mjs";
 import { FIPS_PATH } from "./fips.mjs";
+import { MFA_PATH } from "./mfa.mjs";
 import { POAM_PATH, poamVerdict } from "./poam-rules.mjs";
 import { SHORT_NAME } from "./site.mjs";
 import { PARTIAL, REQUIREMENTS } from "./sprs.mjs";
@@ -887,6 +888,7 @@ ${reqs.map((r) => `<tr><td><a href="${r.path}">${r.code}</a></td><td>${r.kind}</
 <p>Points from the DoD Assessment Methodology as the free <a href="/sprs-score-calculator">SPRS score calculator</a> uses
 them; the POA&amp;M column follows ${cite("cfr-170-21", "32 CFR 170.21")}.</p>
 <h2>What a small shop usually gets wrong</h2>
+<p>Not sure which accounts need MFA? <a href="${MFA_PATH}">CMMC MFA requirements</a> reads local, network and privileged access in NIST's words and sorts nine shop sign-ins.</p>
 <p>Our reading, not a rule:</p>
 <ul>
   <li><strong>MFA on email but not on the admin accounts.</strong> The global admin, the firewall login and the IT
