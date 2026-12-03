@@ -347,7 +347,8 @@ SPECIFIER = re.compile(r"""["']((?:\.{1,2}/|@)[^"'\s]+)["']""")
 TS_EXT = re.compile(r"\.(?:[cm]?[jt]sx?)$")
 
 
-def vitest_guards(path: Path, app: Path) -> list[Path]:
+def vitest_guards(path: Path, app: Path,
+                  index: dict[Path, list[tuple[Path, frozenset[str]]]] | None = None) -> list[Path]:
     """Unit test files (the sibling first) that import `path`, by relative path or alias.
 
     Running only the sibling `<name>.test.ts` read caught mutants as escaped twice:
@@ -357,39 +358,53 @@ def vitest_guards(path: Path, app: Path) -> list[Path]:
     tests and scored 0 of 8 (red team 2026-11-29, later). So every file in the unit
     config's usual include (src/**, test/unit/**) whose specifiers resolve to `path`
     runs, whatever directory it sits in."""
+    if index is None:
+        index = {}
+    if app not in index:
+        index[app] = _vitest_import_index(app)
+    want = TS_EXT.sub("", path.resolve().as_posix())
+    sibling = path.with_name(path.stem + ".test.ts")
+    found = [t for t, targets in index[app] if t != sibling and want in targets]
+    return ([sibling] if sibling.is_file() else []) + found
+
+
+def _vitest_import_index(app: Path) -> list[tuple[Path, frozenset[str]]]:
+    """Each unit test file of `app` (src/**, test/unit/**, in vitest_guards' order) with
+    every path its specifiers resolve to, with and without the extension.
+
+    Built once per app: `targets` asks vitest_gap about every tracked .ts file, and
+    re-reading and re-resolving the app's tests for each one took 19.9 s of the
+    prompts suite's 37 s (perf 2026-12-03). `want in targets` is the old per-file
+    `resolves()` check, `TS_EXT.sub("", got) == want or got == want`."""
     aliases: dict[str, Path] = {}
     try:
         text = (app / "aliases.ts").read_text(encoding="utf-8", errors="replace")
         aliases = {name: (app / rel).resolve() for name, rel in ALIAS_DIR.findall(text)}
     except OSError:
         pass
-    want = TS_EXT.sub("", path.resolve().as_posix())
 
-    def resolves(test: Path, spec: str) -> bool:
+    def target(test: Path, spec: str) -> str | None:
         if spec.startswith("."):
-            base = (test.parent / spec).resolve()
-        else:
-            name, _, rest = spec.partition("/")
-            if name not in aliases or not rest:
-                return False
-            base = (aliases[name] / rest).resolve()
-        got = base.as_posix()
-        return TS_EXT.sub("", got) == want or got == want
+            return (test.parent / spec).resolve().as_posix()
+        name, _, rest = spec.partition("/")
+        if name not in aliases or not rest:
+            return None
+        return (aliases[name] / rest).resolve().as_posix()
 
-    sibling = path.with_name(path.stem + ".test.ts")
-    found: list[Path] = []
+    out: list[tuple[Path, frozenset[str]]] = []
     for root in ("src", "test/unit"):
         for t in sorted((app / root).rglob("*.test.ts*")):
-            if t == sibling or t.suffix not in (".ts", ".tsx") or t.name.endswith(".worker.test.ts") \
+            if t.suffix not in (".ts", ".tsx") or t.name.endswith(".worker.test.ts") \
                     or "node_modules" in t.parts:
                 continue
             body = t.read_text(encoding="utf-8", errors="replace")
-            if any(resolves(t, s) for s in SPECIFIER.findall(body)):
-                found.append(t)
-    return ([sibling] if sibling.is_file() else []) + found
+            got = {g for s in set(SPECIFIER.findall(body)) if (g := target(t, s)) is not None}
+            out.append((t, frozenset(got | {TS_EXT.sub("", g) for g in got})))
+    return out
 
 
-def vitest_gap(path: Path, repo: Path = REPO) -> Path | None:
+def vitest_gap(path: Path, repo: Path = REPO,
+               index: dict[Path, list[tuple[Path, frozenset[str]]]] | None = None) -> Path | None:
     """The app directory when `path` would be a vitest target but the app's
     dependencies are not installed, so `targets` can say why it lists nothing
     there (doc_friction 2026-11-28: `targets --under ventures/payapps/apps/payapps/src/shared`
@@ -401,7 +416,7 @@ def vitest_gap(path: Path, repo: Path = REPO) -> Path | None:
         if (d / "package.json").is_file():
             if (d / VITEST_UNIT_CONFIG).is_file() and \
                     not (d / "node_modules" / ".bin" / "vitest").is_file() and \
-                    vitest_guards(path, d):
+                    vitest_guards(path, d, index):
                 return d
             return None
         d = d.parent
@@ -421,9 +436,10 @@ def _tracked_under(repo: Path, under: str | None) -> list[str]:
 def uninstalled_apps(repo: Path = REPO, under: str | None = None) -> dict[Path, int]:
     """{app dir: files out of reach} for vitest apps under `under` with no node_modules."""
     gaps: dict[Path, int] = {}
+    index: dict[Path, list[tuple[Path, frozenset[str]]]] = {}  # one read of each app's tests
     for rel in _tracked_under(repo, under):
         path = repo / rel
-        if path.is_file() and (app := vitest_gap(path, repo)) is not None:
+        if path.is_file() and (app := vitest_gap(path, repo, index)) is not None:
             gaps[app] = gaps.get(app, 0) + 1
     return gaps
 
