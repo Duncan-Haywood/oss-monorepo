@@ -429,6 +429,7 @@ import {
   receiptsCsvFor,
   recordSupplierReview,
   setReviewPolicy,
+  supplierReviewHistory,
   updateReceipt,
 } from "../../services/suppliers/receipts";
 import {
@@ -1247,6 +1248,11 @@ routes.put(
     return c.json(await receiptList(c.var.ctx, t.orgId));
   },
 );
+// Every member reads a supplier's review history on every plan, like the receiving log.
+routes.get("/suppliers/:id/performance-reviews", async (c) => {
+  const t = c.var.tenant;
+  return c.json(await supplierReviewHistory(c.var.ctx, t.orgId, c.req.param("id")));
+});
 routes.post(
   "/suppliers/:id/performance-review",
   requireRole("editor"),

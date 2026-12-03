@@ -153,4 +153,47 @@ describe("supplier review", () => {
     expect((await review(t, s.id, { reviewedOn: daysAgo(1) }, viewer.id)).status).toBe(403);
     expect((await list(t, viewer.id)).policy.reviewEveryMonths).toBe(12);
   });
+
+  it("keeps every review, newest first; a late-recorded older one never moves the latest back", async () => {
+    const t = await setupTenant();
+    const s = await addSupplier(t, "Acme Anodizing");
+    interface History {
+      supplierName: string;
+      items: { reviewedOn: string; note: string }[];
+    }
+    const history = (as = t.userId) =>
+      json<History>(api(path(t, `/suppliers/${s.id}/performance-reviews`), { as }));
+    expect((await history()).items).toEqual([]);
+
+    await json(review(t, s.id, { reviewedOn: daysAgo(200), note: "Kept approved" }));
+    await json(review(t, s.id, { reviewedOn: daysAgo(20), note: "Probation: late deliveries" }));
+    // Last year's review, typed in late from the paper file.
+    await json(review(t, s.id, { reviewedOn: daysAgo(400), note: "First approval" }));
+    // A double click: the same date and decision is kept once.
+    await json(review(t, s.id, { reviewedOn: daysAgo(20), note: "Probation: late deliveries" }));
+
+    const h = await history();
+    expect(h.supplierName).toBe("Acme Anodizing");
+    expect(h.items.map((r) => [r.reviewedOn, r.note])).toEqual([
+      [daysAgo(20), "Probation: late deliveries"],
+      [daysAgo(200), "Kept approved"],
+      [daysAgo(400), "First approval"],
+    ]);
+    const sup = await json<{
+      items: { id: string; performanceReviewedOn: string | null; performanceReviewNote: string }[];
+    }>(api(path(t, "/suppliers"), { as: t.userId }));
+    const row = sup.items.find((i) => i.id === s.id);
+    expect(row?.performanceReviewedOn).toBe(daysAgo(20));
+    expect(row?.performanceReviewNote).toBe("Probation: late deliveries");
+
+    // Every member reads it; another org's supplier is a 404, and has no reviews to read.
+    const viewer = await createTestUser("Viewer");
+    await addToOrg(t.orgId, viewer.id, "viewer");
+    expect((await history(viewer.id)).items).toHaveLength(3);
+    const other = await setupTenant();
+    expect(
+      (await api(path(other, `/suppliers/${s.id}/performance-reviews`), { as: other.userId }))
+        .status,
+    ).toBe(404);
+  });
 });

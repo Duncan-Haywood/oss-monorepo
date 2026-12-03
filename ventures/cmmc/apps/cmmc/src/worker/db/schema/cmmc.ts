@@ -489,6 +489,28 @@ export const supplierReceipt = sqliteTable(
 );
 
 /**
+ * Every periodic performance review of a supplier (ISO 9001 8.4.1 asks the shop to retain documented
+ * information of its evaluations; AS9100D 8.4.1.1 c): one row per review recorded, so the history
+ * survives the next one. `supplier.performance_reviewed_on` still holds the latest, for the review
+ * dates. Deleting the supplier deletes its reviews (migration 0037).
+ */
+export const supplierReview = sqliteTable(
+  "supplier_review",
+  {
+    id: text("id").primaryKey(),
+    orgId: orgRef(),
+    supplierId: text("supplier_id")
+      .notNull()
+      .references(() => supplier.id, { onDelete: "cascade" }),
+    reviewedOn: text("reviewed_on").notNull(),
+    note: text("note").notNull().default(""),
+    createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("supplier_review_supplier_idx").on(t.orgId, t.supplierId, t.reviewedOn)],
+);
+
+/**
  * The suspect and counterfeit parts register (AS9100D 8.1.4, FAR 52.246-26; @shared/suspect-parts): one
  * item the shop has reason to suspect is counterfeit, from the day it became aware to the day it was
  * dealt with. The supplier is kept as written, so an item from a seller not on the Suppliers tab can be
