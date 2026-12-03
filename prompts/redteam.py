@@ -188,7 +188,11 @@ def suite_for(path: Path, repo: Path = REPO) -> tuple[list[str], Path] | None:
     """(argv, cwd) for the suite that guards `path`, or None if none does."""
     rel = path.relative_to(repo).as_posix()
     if rel.startswith(EXCLUDED_PREFIXES) or path.name.startswith("test_") \
-            or ".test." in path.name or "/tests/" in f"/{rel}":
+            or ".test." in path.name or "/tests/" in f"/{rel}" or "/vendor/" in f"/{rel}":
+        # A vendor/ file is a copy kept equal to its source by a parity check (payapps'
+        # src/client/vendor/takeoff/, 23 residential-takeoff modules). No suite of the
+        # copy's venture reaches it, so the whole-venture glob read a roof.mjs campaign as
+        # 8 of 8 escaped (red team 2026-12-03); mutate the source (`vendored_source`).
         return None
     if path.suffix == ".ts":
         return _ts_suite(path, repo)
@@ -213,6 +217,13 @@ def suite_for(path: Path, repo: Path = REPO) -> tuple[list[str], Path] | None:
                 guards = venture_guards(path, vdir, repo)
                 if guards:
                     return ["node", "--test", *guards], repo
+                app = vitest_app(path, vdir)
+                if app is not None:
+                    # A script in a pnpm app (payapps, jobshop-quote, seller-books, cmmc) is
+                    # tested by the app's vitest suites, never by the venture's few top-level
+                    # *.test.mjs files: the glob cannot catch its mutant (11 such files and
+                    # 23 vendored ones read as 0% caught, red team 2026-12-03).
+                    return _vitest_suite(path, app)
                 return cmd, repo
             return None
         sibling = path.with_name(path.stem + ".test.mjs")
@@ -441,6 +452,33 @@ def list_targets(repo: Path = REPO, under: str | None = None) -> list[Path]:
     return out
 
 
+def vitest_app(path: Path, vdir: Path) -> Path | None:
+    """The nearest directory between `path` and its venture root that holds a vitest
+    unit config (a pnpm app), or None."""
+    d = path.parent
+    while d != vdir and vdir in d.parents:
+        if (d / VITEST_UNIT_CONFIG).is_file():
+            return d
+        d = d.parent
+    return None
+
+
+def vendored_source(path: Path, repo: Path = REPO) -> Path | None:
+    """The tracked file outside any vendor/ directory with `path`'s name and bytes, if
+    `path` sits under one: the file a campaign should mutate instead."""
+    rel = path.resolve().relative_to(repo.resolve()).as_posix()
+    if "/vendor/" not in f"/{rel}":
+        return None
+    body = path.read_bytes()
+    tracked = subprocess.run(["git", "ls-files", "-z", "--", f"*/{path.name}", path.name],
+                             cwd=repo, capture_output=True, text=True).stdout.split("\0")
+    for cand in sorted(t for t in tracked if t and "/vendor/" not in f"/{t}"):
+        f = repo / cand
+        if f.is_file() and f.read_bytes() == body:
+            return f
+    return None
+
+
 def sibling_copies(path: Path, repo: Path = REPO) -> list[Path]:
     """The same file in other ventures' copies of a shared package.
 
@@ -588,6 +626,10 @@ def campaign(target: Path, mutants: int, seed: int, repo: Path = REPO,
              timeout: int = TIMEOUT_SECONDS) -> dict[str, Any]:
     found = suite_for(target, repo)
     if found is None:
+        source = vendored_source(target, repo)
+        if source is not None:
+            raise SystemExit(f"{target}: a vendored copy of {source.relative_to(repo).as_posix()}"
+                             " (a parity check keeps them equal); target the source instead")
         raise SystemExit(f"{target}: no suite guards this file; pick another target")
     cmd, cwd = found
     if _dirty(target, repo):

@@ -93,6 +93,52 @@ class SuiteForTest(unittest.TestCase):
             argv, _ = redteam.suite_for(app / "lone.mjs", repo)
             self.assertEqual(argv, ["node", "--test", "ventures/v/**/*.test.mjs"])
 
+    def test_script_in_a_vitest_app_is_not_measured_by_the_venture_glob(self):
+        # payapps/apps/payapps/scripts/sync-takeoff.mjs is tested by a vitest suite; the
+        # venture's two top-level *.test.mjs never reach it, so the glob read every mutant
+        # as escaped (red team 2026-12-03).
+        with tempfile.TemporaryDirectory() as d:
+            repo = Path(d)
+            v = repo / "ventures" / "p"
+            app = v / "apps" / "p"
+            (app / "scripts").mkdir(parents=True)
+            (app / "src").mkdir()
+            (v / "x.test.mjs").write_text("")
+            (app / redteam.VITEST_UNIT_CONFIG).write_text("")
+            (app / "scripts" / "sync.mjs").write_text("export const s = 1;\n")
+            (app / "src" / "sync.test.ts").write_text('import { s } from "../scripts/sync.mjs";\n')
+            self.assertIsNone(redteam.suite_for(app / "scripts" / "sync.mjs", repo))  # vitest not installed
+            vitest = app / "node_modules" / ".bin" / "vitest"
+            vitest.parent.mkdir(parents=True)
+            vitest.write_text("")
+            argv, cwd = redteam.suite_for(app / "scripts" / "sync.mjs", repo)
+            self.assertEqual((cwd, argv[1:]), (app, ["run", "--config", redteam.VITEST_UNIT_CONFIG, "src/sync.test.ts"]))
+
+    def test_vendored_copy_is_not_a_target_and_names_its_source(self):
+        # payapps' src/client/vendor/takeoff/ holds byte copies of residential-takeoff
+        # modules, kept equal by a vitest parity test. The whole-venture node glob never
+        # reaches them, so a campaign on roof.mjs read 8 of 8 mutants as escaped
+        # (red team 2026-12-03): the copy is guarded by parity, its behaviour by the source.
+        with tempfile.TemporaryDirectory() as d:
+            repo = Path(d)
+            src = repo / "ventures" / "t" / "apps" / "w"
+            vend = repo / "ventures" / "p" / "apps" / "p" / "src" / "vendor" / "takeoff"
+            src.mkdir(parents=True)
+            vend.mkdir(parents=True)
+            (src / "roof.mjs").write_text("export const r = 1;\n")
+            (src / "roof.test.mjs").write_text('import "./roof.mjs";\n')
+            (vend / "roof.mjs").write_text("export const r = 1;\n")
+            (repo / "ventures" / "p" / "scripts").mkdir(parents=True)
+            (repo / "ventures" / "p" / "scripts" / "x.test.mjs").write_text("")
+            subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+            subprocess.run(["git", "add", "-A"], cwd=repo, check=True)
+            self.assertIsNone(redteam.suite_for(vend / "roof.mjs", repo))
+            self.assertIsNotNone(redteam.suite_for(src / "roof.mjs", repo))
+            self.assertEqual(redteam.vendored_source(vend / "roof.mjs", repo), src / "roof.mjs")
+            with self.assertRaises(SystemExit) as e:
+                redteam.campaign(vend / "roof.mjs", 1, 0, repo)
+            self.assertIn("ventures/t/apps/w/roof.mjs", str(e.exception))
+
 
 
 def _running(pid: int) -> bool:
