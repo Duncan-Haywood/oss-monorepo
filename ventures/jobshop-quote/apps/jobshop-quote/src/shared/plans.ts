@@ -1,6 +1,7 @@
 // Job Shop Quote plans. Priced per shop with a monthly RFQ allowance and seats, the numbers the
 // marketing site's pricing page proposes (apps/jobshop-site/src/shared/plans.ts and its
-// docs/PRICING.md; a unit test keeps the two in step). Anchored on QuotedPart's $199/mo per shop;
+// docs/PRICING.md; a unit test keeps the two in step). Anchored on QuotedPart's $199/mo early price per shop
+// (its list price is $399/mo, read on quotedpart.com 2026-12-03);
 // untested hypotheses until the first paying shop.
 //
 // What counts as an RFQ: one customer request, counted the first time the AI reads it (extraction).

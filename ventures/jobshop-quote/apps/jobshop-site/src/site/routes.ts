@@ -134,6 +134,15 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: "2026-12-01",
     },
     {
+      path: "/quotedpart-alternative",
+      label: "QuotedPart alternative",
+      title: `QuotedPart alternative: two quoting tools side by side · ${SITE_NAME}`,
+      description: `QuotedPart and ${SITE_NAME} side by side from each product's own pages: price, trial, drawing reading, ERP connections, ITAR and where data lives.`,
+      changefreq: "monthly",
+      priority: 0.8,
+      lastmod: "2026-12-03",
+    },
+    {
       path: "/e2-shop-system-alternative",
       label: "E2 Shop System alternative",
       title: `E2 Shop System alternative: where E2 stands · ${SITE_NAME}`,
