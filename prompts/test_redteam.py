@@ -92,6 +92,13 @@ class SuiteForTest(unittest.TestCase):
             (app / "lone.mjs").write_text("export const z = 0;\n")
             argv, _ = redteam.suite_for(app / "lone.mjs", repo)
             self.assertEqual(argv, ["node", "--test", "ventures/v/**/*.test.mjs"])
+            # One ScanCache shared across the venture's files (how list_targets scans,
+            # perf 2026-12-03) answers exactly as a fresh read per file does.
+            cache = redteam.ScanCache()
+            for name in ("lone.mjs", "calc.mjs", "wrap.mjs", "other.mjs", "calc.mjs"):
+                self.assertEqual(redteam.suite_for(app / name, repo, cache),
+                                 redteam.suite_for(app / name, repo), name)
+            self.assertEqual(list(cache.venture_texts), [repo / "ventures" / "v"])
 
 
 
