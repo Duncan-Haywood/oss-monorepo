@@ -41,6 +41,10 @@
     {
       "file": "portfolio/quality/README.md",
       "issue": "sample printed 12 open round PRs from today alone (128-139), all research-heavy replays; the list is long but harmless. No real friction otherwise."
+    },
+    {
+      "file": "portfolio/hosting/README.md",
+      "issue": "Site deploy has failed for ~44 h on a Cloudflare auth error (code 10000) and nothing in decision_queue.py records it; check_site_fresh then turns every PR's changed-ventures check red."
     }
   ],
   "deviations": [
@@ -49,6 +53,12 @@
       "why": "Audited both subjects in this session instead of one agent per subject: each subject was ~600 lines, so delegating would have cost more context handoff than it saved.",
       "did": "single-session audit with independent Python reference for recomputes",
       "result": "both audits validated, 0 problems"
+    },
+    {
+      "file": ".github/prompts/verify-and-merge.md",
+      "why": "Merged with --allow-red changed-ventures: its only failure is check_site_fresh (live site 44.5 h stale). Every priv-portfolio-pages deploy-cloudflare run on 2026-12-03 fails with Cloudflare 'Authentication error [code: 10000]', a token only the owner can rotate (owner notified). Unrelated to this diff; every other part of changed-ventures passed.",
+      "did": "land_pr.py merge --allow-red changed-ventures",
+      "result": "merged"
     }
   ],
   "writeups": [
