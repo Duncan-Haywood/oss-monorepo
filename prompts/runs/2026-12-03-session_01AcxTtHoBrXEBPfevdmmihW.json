@@ -30,7 +30,9 @@
   "tests_added": null,
   "outcome": "partial",
   "errors": [
-    "Required pull_request_target gates (risk-review, security-gate, adversarial-gate) end in startup_failure since 2026-12-02 22:35 UTC, so the PR cannot merge this run (known: PR #21421, owner already notified)."
+    "Required pull_request_target gates (risk-review, security-gate, adversarial-gate) end in startup_failure since 2026-12-02 22:35 UTC, so the PR cannot merge this run (known: PR #21421, owner already notified).",
+    "venture-preflight stopped at check_site_fresh (live site 26.7 h stale): every Cloudflare deploy fails with 'Invalid access token [code: 9109]' (known: PR #21329, owner notified 2026-12-02). Site build covered by seller-books-site node --test 370/370 and CI's 29 green checks.",
+    "land_pr.py merge: HTTP 405, 3 of 6 required checks expected (risk-review, security-scan, adversarial-gate never start)."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -62,7 +64,7 @@
     "ventures/seller-books/apps/seller-books/docs/IMPORTERS.md (Bonanza)"
   ],
   "goal": null,
-  "notes": "Security queue: none workable. Ideas inbox empty. Bets walk: no free Next items; took seller-books growth path 'more sales platforms' (least worked). Found and fixed a suggester bug: 'Tax Collected by <marketplace>' columns were suggested as the seller's sales tax.",
+  "notes": "Security queue: none workable. Ideas inbox empty. Bets walk: no free Next items; took seller-books growth path 'more sales platforms' (least worked). Found and fixed a suggester bug: 'Tax Collected by <marketplace>' columns were suggested as the seller's sales tax. Did not send an owner notification: both blockers (pull_request_target policy, Cloudflare token) were reported to the owner by earlier runs (PR #21421 ~04:12 UTC, PR #21329); their asks rows sit only in unmerged PRs.",
   "corrections": [],
   "redteam": null,
   "usage": {
