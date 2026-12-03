@@ -28,18 +28,25 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "Merge refused: 405 Required status check risk-review is expected. Every pull_request_target run (risk review, security gate) has ended startup_failure with 0 jobs since 2026-12-02T23:15Z, repo-wide; main has not moved since 2026-12-02T03:26Z. The owner was notified; see docs/reports/2026-12-03-pull-request-target-startup-failure.md."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "prompts/quality/prompt-0.md",
       "issue": "Step 4 says fix small defects with a test; the spatial island fix first broke reference.test.mjs, which pins esda parity for Gi* at islands. The useful fix was the label, not the number; auditors could note when a defect conflicts with a pinned reference."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "checks --wait reported 'green: 29 check runs' while the required risk-review never existed on the head (its pull_request_target run hit startup_failure with 0 jobs); a missing required check should be reported as red."
     }
   ],
   "deviations": [],
   "writeups": [
-    "docs/posts/2026-12-03-quality-audit-round-132.md"
+    "docs/posts/2026-12-03-quality-audit-round-132.md",
+    "docs/reports/2026-12-03-pull-request-target-startup-failure.md"
   ],
   "goal": null,
   "notes": "Mode sample; seed 2026-12-03-e-4d3f; round 132. Subjects: ventures/film-tax-credit-net-value-calculator (not at bar: correctness 2, verification 2; high defect: PV double-counted bridge financing, fixed) and ventures/spatial-autocorrelation (meets bar). Share meeting the bar: 1 of 2. Fix PR: #21458 (film PV + tests, FAQ grid claim; spatial island hot-spot label, FDR seed claim reproduced over seeds 1-50, README runtime). Spot-checks rerun by orchestrator: film netPv 521,459.25 after fix; spatial I=0.4287690 and FDR seed counts.",
