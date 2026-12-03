@@ -181,14 +181,16 @@
    "what": "No test exercises the polish pass with an accessible guest: removing either accessible-table check in polish (move or swap) leaves all 85 tests green, so a regression could seat a wheelchair user at a table with steps unnoticed.",
    "where": "ventures/event-seating-chart-optimizer/calc.mjs:374",
    "category": "untested-core",
-   "origin": "tests"
+   "origin": "tests",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21412"
   },
   {
    "severity": "medium",
    "what": "README and the page say the search was 'tested against exhaustive search on hundreds of small random lists'; the suite had one 60-instance exhaustive test on two equal tables.",
    "where": "ventures/event-seating-chart-optimizer/README.md:71",
    "category": "overclaim",
-   "origin": "claims"
+   "origin": "claims",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21412"
   },
   {
    "severity": "medium",
@@ -202,14 +204,16 @@
    "what": "index.html 'Not modelled' lists wheelchair access, contradicting the accessible-tables rule the same page offers.",
    "where": "ventures/event-seating-chart-optimizer/index.html:139",
    "category": "stale-docs",
-   "origin": "maintenance"
+   "origin": "maintenance",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21412"
   },
   {
    "severity": "low",
    "what": "README 'What this adds' says 'It does not draw a floor plan' while 'Print floor plan' (floorPlanHtml) exists.",
    "where": "ventures/event-seating-chart-optimizer/README.md:67",
    "category": "stale-docs",
-   "origin": "maintenance"
+   "origin": "maintenance",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21412"
   },
   {
    "severity": "low",
@@ -233,6 +237,6 @@
    "origin": "implementation"
   }
  ],
- "fix_prs": [],
+ "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21412"],
  "verdict": "A correct, well-built seating optimizer: on 296 independently brute-forced instances with sized tables, mixing, pins and an accessible guest it found the exact optimum every time with no constraint broken, and hand cases (forced separations, household splits, sized tables) all matched. The page, guides and self-hosted find-your-table server work end to end. It misses the bar on verification (the accessible-table checks in the polish were untested: both seeded removals survived) and claims ('hundreds' of exhaustive checks when there were 60, wheelchair access listed as not modelled, 'does not draw a floor plan', and a headline 'most wishes met' that is really a weighted score). Scores are before the in-session fix that added a 200-instance brute-force test and corrected the stale lines (defects 0, 1, 3, 4)."
 }
