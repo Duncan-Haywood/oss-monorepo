@@ -28,7 +28,7 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     {
       "what": "First Miller-notice hypothesis (crossCheck comparing invalid dates) did not reproduce: renderNotice skips crossCheck when field validation fails. Reverted before commit.",
@@ -37,6 +37,10 @@
     {
       "what": "Pushed a test without running payapps' biome formatter; the packages CI job failed on formatting. Ran pinned biome 2.6.8 locally and re-pushed.",
       "cost_minutes": 5
+    },
+    {
+      "what": "PR #21433 green on all 28 check runs that start, but merge returns 405 'Required status check risk-review is expected': every pull_request_target workflow (priv-risk-review, priv-security-gate) has ended startup_failure on every PR since ~2026-12-02T22:34Z, with no jobs or annotations visible over REST. main has had no merge since 2026-12-02T03:26Z; 315 PRs open. The main ruleset also carries require_extra_approval_for_unattributed_changes: true. Repository Actions settings are not readable through the session proxy (403). Owner notified.",
+      "cost_minutes": 15
     }
   ],
   "integrity_issues": [],
@@ -44,6 +48,10 @@
     {
       "file": "prompts/redteam/prompt-0.md",
       "issue": "redteam.py campaign accepted ventures/payapps/packages/billing/src/provider.ts (a types/interface file) as a target and seeded 0 mutants; `targets` could skip files with no mutable lines."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "No guidance for a required pull_request_target check that ends startup_failure on every PR (a repo/org Actions setting, not the diff); ci_starvation.py only says 'read the run page annotation', which REST cannot show."
     }
   ],
   "deviations": [
