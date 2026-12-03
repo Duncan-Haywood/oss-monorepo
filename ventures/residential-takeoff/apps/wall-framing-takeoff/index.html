@@ -434,6 +434,7 @@
       <div><label for="rfOver">Eave overhang</label><input id="rfOver" value="12 in"></div>
       <div class="rfRect"><label for="rfRake">Rake (gable) overhang</label><input id="rfRake" value="12 in"></div>
       <div class="rfRect"><label for="rfRakeFraming">Rake overhang framing</label><select id="rfRakeFraming"><option value="auto" selected>auto (ladder to 12 in, lookouts past it)</option><option value="ladder">ladder blocks</option><option value="lookouts">2x4 lookouts</option><option value="none">not counted</option></select></div>
+      <div class="rfRect"><label for="rfBackSpan">Rake lookouts reach back</label><select id="rfBackSpan"><option value="1">1 x the cantilever</option><option value="1.5">1.5 x the cantilever</option><option value="2" selected>2 x the cantilever (rule of thumb)</option><option value="3">3 x the cantilever</option><option value="4">4 x the cantilever</option></select></div>
       <div class="rfRect"><label for="rfJoist">Ceiling joist size (blank: none)</label><select id="rfJoist"><option value="">none</option><option selected>2x6</option><option>2x8</option></select></div>
       <div class="rfRect"><label for="rfCollar">Collar ties on every other pair</label><select id="rfCollar"><option value="1" selected>yes</option><option value="0">no</option></select></div>
       <div id="rfWingOn" class="wingbox"><label for="rfWing">Cross wing (L or T plan, gable roof only)</label><select id="rfWing"><option value="0" selected>none</option><option value="1">add a wing</option></select></div>
@@ -783,6 +784,7 @@
       return steps.length ? { steps } : {};
     }
 
+    let loadedRakeFraming = {}; // a loaded plan's rakeFraming spacing and lookout size: no field on the page, so they ride along
     let loadedRoofSheet = {}; // an outline roof's roof.sheet from a loaded plan: its width and length have no field, so they ride along
 
     function fromPlan(plan) {
@@ -890,7 +892,12 @@
         plan.roof = rf;
       } else if ($("#rfOn").checked) {
         const rf = { id: "Roof", width: L($("#rfW").value, "roof width"), length: L($("#rfL").value, "roof length"), pitch: Number($("#rfPitch").value), rafter: $("#rfRafter").value, spacing: Number($("#rfSpacing").value), overhang: L($("#rfOver").value, "eave overhang"), gableOverhang: L($("#rfRake").value, "rake overhang"), collarTies: $("#rfCollar").value === "1" };
-        if ($("#rfRakeFraming").value !== "auto") rf.rakeFraming = { method: $("#rfRakeFraming").value };
+        {
+          const rk = { ...loadedRakeFraming };
+          if ($("#rfRakeFraming").value !== "auto") rk.method = $("#rfRakeFraming").value;
+          if (Number($("#rfBackSpan").value) !== 2) rk.backSpan = Number($("#rfBackSpan").value);
+          if (Object.keys(rk).length) rf.rakeFraming = rk;
+        }
         if ($("#rfShape").value === "hip") { rf.shape = "hip"; if ($("#rfHip").value) rf.hip = $("#rfHip").value; }
         if ($("#rfWing").value === "1" && rf.shape !== "hip") {
           rf.wing = { width: L($("#rfWingW").value, "wing width"), projection: L($("#rfWingP").value, "wing projection"), side: $("#rfWingSide").value };
@@ -1701,6 +1708,7 @@
       } else { $("#fnPiers").value = ""; $("#fnSteps").value = ""; }
       const rf = plan.roof;
       $("#rfOn").checked = Boolean(rf); $("#rfFields").hidden = !rf;
+      loadedRakeFraming = {}; $("#rfBackSpan").value = "2";
       loadedRoofSheet = {}; $("#rfSheetPrice").value = ""; $("#rfBlockPrice").value = "";
       if (rf && rf.outline !== undefined) {
         $("#rfShape").value = "outline"; $("#rfHipBox").hidden = false; $("#rfHip").value = rf.hip || "";
@@ -1716,6 +1724,13 @@
         $("#rfRafter").value = rf.rafter || "2x8"; $("#rfSpacing").value = String(rf.spacing || 16); $("#rfRidge").value = rf.ridge || "";
         $("#rfOver").value = formatLength(rf.overhang ?? 12); $("#rfRake").value = formatLength(rf.gableOverhang ?? 12);
         $("#rfRakeFraming").value = ["ladder", "lookouts", "none"].includes(rf.rakeFraming?.method) ? rf.rakeFraming.method : "auto";
+        {
+          const bs = rf.rakeFraming?.backSpan, opts = [...$("#rfBackSpan").options].map((o) => o.value);
+          if (typeof bs === "number" && bs >= 1 && bs <= 4 && !opts.includes(String(bs))) $("#rfBackSpan").add(new Option(`${bs} x the cantilever (from the plan)`, String(bs)));
+          $("#rfBackSpan").value = typeof bs === "number" && bs >= 1 && bs <= 4 ? String(bs) : "2";
+          loadedRakeFraming = {};
+          for (const k of ["spacing", "size"]) if (rf.rakeFraming?.[k] != null) loadedRakeFraming[k] = rf.rakeFraming[k];
+        }
         $("#rfShape").value = rf.shape === "hip" ? "hip" : "gable"; $("#rfHipBox").hidden = rf.shape !== "hip"; $("#rfHip").value = rf.hip || "";
         $("#rfJoist").value = rf.ceilingJoist || ""; $("#rfCollar").value = rf.collarTies ? "1" : "0";
         const wg = rf.wing;
