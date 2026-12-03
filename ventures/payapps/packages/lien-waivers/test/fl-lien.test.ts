@@ -178,10 +178,10 @@ test("FL claim of lien reports a bad amount and dates out of order together, wit
     lastFurnishedOn: "2026-02-01",
   });
   assert.equal(r.ok, false);
-  assert.deepEqual(
-    !r.ok && r.errors.map((e) => `${e.field}:${e.code}`),
-    ["totalValue:INVALID_MONEY", "lastFurnishedOn:INVALID_DATE"],
-  );
+  assert.deepEqual(!r.ok && r.errors.map((e) => `${e.field}:${e.code}`), [
+    "totalValue:INVALID_MONEY",
+    "lastFurnishedOn:INVALID_DATE",
+  ]);
 });
 
 test("FL claim of lien dates: 90 days to record, 15 days after recording to serve, calendar days", () => {

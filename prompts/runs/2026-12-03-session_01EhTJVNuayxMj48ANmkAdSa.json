@@ -33,6 +33,10 @@
     {
       "what": "First Miller-notice hypothesis (crossCheck comparing invalid dates) did not reproduce: renderNotice skips crossCheck when field validation fails. Reverted before commit.",
       "cost_minutes": 3
+    },
+    {
+      "what": "Pushed a test without running payapps' biome formatter; the packages CI job failed on formatting. Ran pinned biome 2.6.8 locally and re-pushed.",
+      "cost_minutes": 5
     }
   ],
   "integrity_issues": [],
