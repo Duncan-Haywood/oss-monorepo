@@ -81,6 +81,7 @@ test("every element the script looks up exists on the page", () => {
 test("page documents the rules and what it leaves out", () => {
   const html = page("index.html");
   assert.match(html, /Not modelled/);
+  assert.doesNotMatch(html, /Not modelled:[^<]*wheelchair access or room layout/, "the accessible-tables rule does model step-free access");
   assert.match(html, /Unverified/);
   assert.match(html, /simulated annealing/);
   assert.match(html, /Table capacity and pinned tables are never broken/);
