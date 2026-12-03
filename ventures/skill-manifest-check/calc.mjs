@@ -163,7 +163,7 @@ export function checkRequiredFields(parsed) {
   if (isBlank(name)) {
     out.push(finding(
       "name", "missing-field", "high",
-      'No "name" field in the frontmatter. Agent skill loaders use this to identify and reference the skill; without it the skill cannot be loaded.',
+      'No "name" field in the frontmatter. The Skills API and the Agent Skills spec require it; Claude Code falls back to the directory name, so the skill may load under a name you did not choose.',
     ));
   } else if (typeof name !== "string") {
     out.push(finding(
@@ -207,7 +207,7 @@ export function checkRequiredFields(parsed) {
   if (isBlank(description)) {
     out.push(finding(
       "description", "missing-field", "high",
-      'No "description" field in the frontmatter. This is the one field an agent matches a request against to decide whether to load the skill -- without it, the skill can never trigger.',
+      'No "description" field in the frontmatter. This is the field an agent matches a request against to decide whether to load the skill. The Skills API and the Agent Skills spec require it; Claude Code falls back to the first paragraph of the body, which rarely says when to use the skill.',
     ));
   } else if (typeof description !== "string") {
     out.push(finding(
