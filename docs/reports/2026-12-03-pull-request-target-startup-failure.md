@@ -1,3 +1,7 @@
+---
+kind: note
+date: 2026-12-03
+---
 # Required gates fail at startup on every PR (2026-12-03)
 
 Found by the quality round 132 session (PR #21458) when its merge returned
