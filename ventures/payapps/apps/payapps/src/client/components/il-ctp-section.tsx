@@ -3,7 +3,6 @@
 // the browser and downloaded; a worker's race, ethnicity, gender and veteran status are held in
 // memory only, never in the saved draft and never sent to us.
 import type { CertifiedPayroll } from "@shared/certified-payroll";
-import { formatHours, parseHours } from "@shared/certified-payroll";
 import {
   buildIlCtp,
   guessFringeKind,
@@ -20,7 +19,11 @@ import {
   ilCtpFileName,
 } from "@shared/il-ctp";
 import { useMemo } from "react";
+import { HoursCell } from "./hours-cell";
 import { MoneyInput } from "./money-input";
+
+/** A week's hours in hundredths: the most a weekly overtime field can hold. */
+const WEEK_HUNDREDTHS = 7 * 2400;
 
 export type IlDraftJob = IlJobInput & { on?: boolean };
 
@@ -459,12 +462,15 @@ export function IlCtpSection(props: {
                     />{" "}
                     Foreman
                   </label>
-                  <T
-                    label="Of the overtime, double-time hours"
-                    inputMode="numeric"
-                    value={ilr.dtHundredths ? formatHours(ilr.dtHundredths) : ""}
-                    onChange={(v) => setRow({ dtHundredths: parseHours(v) ?? 0 })}
-                  />
+                  <F label="Of the overtime, double-time hours">
+                    <HoursCell
+                      label="Of the overtime, double-time hours"
+                      className="w-20"
+                      max={WEEK_HUNDREDTHS}
+                      value={ilr.dtHundredths ?? 0}
+                      onChange={(h) => setRow({ dtHundredths: h })}
+                    />
+                  </F>
                   {(ilr.dtHundredths ?? 0) > 0 && (
                     <F label="Double-time rate">
                       <MoneyInput
@@ -489,24 +495,27 @@ export function IlCtpSection(props: {
                     key={d}
                     label={props.days[d]?.label ?? `Day ${d + 1}`}
                   >
-                    <input
-                      className="input w-16"
-                      inputMode="decimal"
-                      value={h ? formatHours(h) : ""}
-                      onChange={(e) => {
+                    <HoursCell
+                      label={props.days[d]?.label ?? `Day ${d + 1}`}
+                      className="w-16"
+                      value={h}
+                      onChange={(v) => {
                         const next = [...other];
-                        next[d] = parseHours(e.target.value) ?? 0;
+                        next[d] = v;
                         set({ otherHours: next });
                       }}
                     />
                   </F>
                 ))}
-                <T
-                  label="Of these, overtime"
-                  inputMode="numeric"
-                  value={il.otherOtHundredths ? formatHours(il.otherOtHundredths) : ""}
-                  onChange={(v) => set({ otherOtHundredths: parseHours(v) ?? 0 })}
-                />
+                <F label="Of these, overtime">
+                  <HoursCell
+                    label="Of these, overtime"
+                    className="w-20"
+                    max={WEEK_HUNDREDTHS}
+                    value={il.otherOtHundredths ?? 0}
+                    onChange={(h) => set({ otherOtHundredths: h })}
+                  />
+                </F>
                 <F label="Rate">
                   <MoneyInput
                     label="Other-project straight-time rate"

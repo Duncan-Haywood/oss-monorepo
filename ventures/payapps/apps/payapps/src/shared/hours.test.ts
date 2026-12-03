@@ -13,6 +13,10 @@ describe("hours", () => {
     expect(parseHours("")).toBe(0);
     expect(parseHours("8.125")).toBeNull();
     expect(parseHours("100")).toBeNull();
+    // A half hour typed the short way, as foremen do on a phone keypad.
+    expect(parseHours(".5")).toBe(50);
+    expect(parseHours(".25")).toBe(25);
+    expect(parseHours(".")).toBeNull();
     expect(payFor(850, 4_250)).toBe(36_125);
     expect(payFor(1, 50)).toBe(1); // 0.5 cent rounds half up
   });
