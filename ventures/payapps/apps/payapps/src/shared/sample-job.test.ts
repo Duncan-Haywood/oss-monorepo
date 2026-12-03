@@ -50,12 +50,14 @@ describe("sampleJobPlan", () => {
         return d.toISOString().slice(0, 10);
       };
       // Paid apps are paid within terms, so the cash report shows a short payment, not a late one.
-      for (const a of p.payApps.filter((x) => x.paidOn))
-        expect(a.paidOn! <= due(a), `${a.periodTo} paid ${a.paidOn}, due ${due(a)}`).toBe(true);
+      for (const a of p.payApps)
+        if (a.paidOn)
+          expect(a.paidOn <= due(a), `${a.periodTo} paid ${a.paidOn}, due ${due(a)}`).toBe(true);
       expect(p.payApps.map((a) => a.outcome)).toEqual(["paid", "paid_short", "submitted", "draft"]);
       // The pending change order has waited more than 30 days (the cash report's nudge).
       const waited =
-        (Date.parse(`${day}T00:00:00Z`) - Date.parse(`${p.pendingChangeOrder.submittedOn}T00:00:00Z`)) /
+        (Date.parse(`${day}T00:00:00Z`) -
+          Date.parse(`${p.pendingChangeOrder.submittedOn}T00:00:00Z`)) /
         86_400_000;
       expect(waited).toBeGreaterThan(30);
       // It changes the panels line its description names.
