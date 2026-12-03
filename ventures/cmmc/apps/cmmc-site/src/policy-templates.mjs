@@ -30,7 +30,7 @@ import { MEDIA_LOG_PATH, NIST_IDS as MP_IDS } from "./media-protection.mjs";
 import { SANITIZATION_PATH, NIST_IDS as SANITIZE_IDS } from "./media-sanitization.mjs";
 import { NIST_IDS as MOBILE_IDS, MOBILE_PATH } from "./mobile-devices.mjs";
 import { NIST_ID as OFFBOARDING_ID, OFFBOARDING_PATH } from "./offboarding-checklist.mjs";
-import { PATCH_LOG_PATH, NIST_IDS as SI_IDS } from "./patch-antivirus-log.mjs";
+import { PATCH_LOG_PATH, TEMPLATE_IDS as SI_IDS } from "./patch-antivirus-log.mjs";
 import { NIST_IDS as PE_IDS, PHYSICAL_PATH } from "./physical-access.mjs";
 import { TEMPLATE_PATH as POAM_TEMPLATE_PATH } from "./poam-template.mjs";
 import { NIST_IDS as REMOTE_IDS, REMOTE_PATH } from "./remote-access.mjs";
@@ -108,7 +108,7 @@ export function templates() {
     { path: POAM_TEMPLATE_PATH, name: "POA&M", ids: ["3.12.2"] },
     { path: SSP_PATH, name: "system security plan (Word)", ids: ["3.12.4"] },
     { path: SC_PATH, name: "system and communications protection", ids: SC_IDS },
-    { path: PATCH_LOG_PATH, name: "patch and antivirus log", ids: SI_IDS },
+    { path: PATCH_LOG_PATH, name: "patch, antivirus and security alert log", ids: SI_IDS },
   ];
 }
 
