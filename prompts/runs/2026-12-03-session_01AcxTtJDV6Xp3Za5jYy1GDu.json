@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "land_pr.py merge returned 405: required risk-review/security-scan/adversarial-gate never report; every pull_request_target run has ended startup_failure since 2026-12-02 ~22:35 UTC (diagnosed in PR #21421, owner already notified there), and adversarial-gate also misses the PyYAML lock (PR #21402). PR #21441 left open, ready, 28 non-gate checks green."
+  ],
   "integrity_issues": [
     "PR #21354's episode said nothing was added to what the friends say, yet it invents their dialogue with each other and Nimri; welcome, notes and fiction field corrected"
   ],
@@ -37,6 +39,10 @@
     {
       "file": "platform/ci/creative_due.py",
       "issue": "Named saints-by-candlelight as due while four finished episode-191 PRs (#21286, #21354, #21371, #21377) were already open and blocked; it reads main's front matter only, so it keeps sending runs to write more competing 191s instead of landing the backlog"
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "checks --wait reported 'green: 28 check run(s), 0 red, 0 pending' although three required checks never started; the merge 405 was the first sign (PR #21413 addresses this)"
     }
   ],
   "deviations": [
@@ -49,7 +55,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Saints by Candlelight, episode 191 job-and-the-seven-days-of-silence (re-land of PR #21354), text only (audio 581 MB over 400 MB cap). No new post: a single bedtime episode re-land; the episode page is itself the published writing.",
+  "notes": "Saints by Candlelight, episode 191 job-and-the-seven-days-of-silence (re-land of PR #21354), text only (audio 581 MB over 400 MB cap). No new post: a single bedtime episode re-land; the episode page is itself the published writing. Not merged: repo-wide merge gate outage; no duplicate owner notification sent since PR #21421 already sent one.",
   "corrections": [],
   "redteam": null,
   "usage": {
