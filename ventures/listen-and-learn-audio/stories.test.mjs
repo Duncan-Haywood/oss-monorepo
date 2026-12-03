@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { STORIES, LANGS, MODES, playlist, pauseAfter, storiesFor } from "./stories.mjs";
+import { STORIES, LANGS, MODES, playlist, pauseAfter, storiesFor, createPlayer } from "./stories.mjs";
 
 test("every story is well formed and has a known language", () => {
   const ids = new Set();
@@ -42,4 +42,30 @@ test("shadowing leaves a longer pause, and pauses scale with length but are capp
   assert.ok(playlist(s, "tl", { shadow: true })[2].pauseMs > playlist(s, "tl")[2].pauseMs);
   assert.ok(pauseAfter("a".repeat(60)) > pauseAfter("a"));
   assert.equal(pauseAfter("a".repeat(500)), pauseAfter("a".repeat(120)));
+});
+
+test("Stop then Play mid-story reads each line once, not twice", async () => {
+  // Stop while a line is being said, and while the pause after it runs.
+  for (const stopDuring of ["say", "wait"]) {
+    const spoken = [];
+    let release = null;
+    const gate = (kind) => () => new Promise((r) => {
+      if (kind === stopDuring && !release) release = r; else setTimeout(r, 0);
+    });
+    const say = gate("say"), wait = gate("wait");
+    const player = createPlayer({ say: (item) => { spoken.push(item.text); return say(); }, wait });
+    const items = playlist(STORIES[0], "tl");
+    const first = player.play(items);
+    while (!release) await new Promise((r) => setTimeout(r, 0));
+    player.stop();
+    const beforeRestart = spoken.length;
+    assert.equal(player.playing, false);
+    const second = player.play(items);
+    assert.equal(player.playing, true);
+    release();
+    assert.equal(await first, false, `the stopped run ends (${stopDuring})`);
+    assert.equal(await second, true, `the new run finishes (${stopDuring})`);
+    assert.equal(player.playing, false);
+    assert.deepEqual(spoken.slice(beforeRestart), items.map((i) => i.text), `after the restart every line is read once, in order (${stopDuring})`);
+  }
 });
