@@ -29,7 +29,9 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "changed-ventures red on check_site_fresh (site stale 24 h, Cloudflare token refused in deploy-cloudflare); unrelated to this PR"
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -49,6 +51,12 @@
       "why": "No post: a two-line security baseline entry has nothing for a customer-facing write-up.",
       "did": "No writeup.",
       "result": "n/a"
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "why": "changed-ventures went red only on check_site_fresh.py: live site built 24.4 h ago because every priv-portfolio-pages deploy since 2026-12-02 03:26 fails with a Cloudflare Authentication error [code: 10000] (owner-held token; PR #21329 drafts the ask). Unrelated to a baseline.yaml edit, and not a required check.",
+      "did": "Merged with land_pr.py merge --allow-red changed-ventures.",
+      "result": "see pr"
     }
   ],
   "writeups": [],
