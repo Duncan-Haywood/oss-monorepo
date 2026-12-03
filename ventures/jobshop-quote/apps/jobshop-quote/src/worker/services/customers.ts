@@ -6,6 +6,7 @@
 // - An address is saved only under a company this shop has a quote for (404 otherwise), so the list
 //   endpoint cannot be used to store arbitrary rows.
 // - Logs carry the org and counts, never names or addresses.
+import { readShipTos } from "@shared/customer-address";
 import { type CustomersDto, customerList } from "@shared/customers";
 import { customerKey } from "@shared/qbo-customer";
 import { csvField } from "@shared/rate-card-import";
@@ -54,7 +55,7 @@ export async function listCustomers(ctx: AppContext, orgId: string): Promise<Cus
     addresses.map((a) => ({
       customerKey: a.customerKey,
       billTo: split(a.billTo),
-      shipTo: split(a.shipTo),
+      shipTos: readShipTos(a.shipTo),
     })),
   );
   return { customers, truncated };
@@ -102,7 +103,7 @@ const CSV_HEADER = [
 
 const amount = (cents: number) => (cents / 100).toFixed(2);
 
-/** The list as CSV for a spreadsheet or CRM import; address lines joined with ", ". */
+/** The list as CSV for a spreadsheet or CRM import; address lines joined with ", ", ship-tos with "; ". */
 export function customersCsv(dto: CustomersDto): string {
   const rows = dto.customers.map((c) =>
     [
@@ -121,7 +122,7 @@ export function customersCsv(dto: CustomersDto): string {
       c.firstQuoteAt.slice(0, 10),
       c.lastQuoteAt.slice(0, 10),
       c.billTo.join(", "),
-      c.shipTo.join(", "),
+      c.shipTos.map((lines) => lines.join(", ")).join("; "),
     ]
       .map(csvField)
       .join(","),

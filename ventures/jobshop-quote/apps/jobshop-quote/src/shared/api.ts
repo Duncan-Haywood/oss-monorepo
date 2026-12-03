@@ -1145,11 +1145,12 @@ export interface FollowUpEmailResultDto {
 
 // ---- Customer address (services/customer-addresses.ts, shared/customer-address.ts) ---------------
 
-/** PUT /quotes/:id/customer-address: newline-separated lines; both blank forgets the address. */
+/** PUT /quotes/:id/customer-address: newline-separated lines (a blank line between ship-tos); both blank forgets the address. */
 export const customerAddressSchema = z
   .object({
     billTo: z.string().max(1000),
-    shipTo: z.string().max(1000).default(""),
+    // Up to MAX_SHIP_TOS addresses, a blank line between them.
+    shipTo: z.string().max(4000).default(""),
   })
   .strict();
 
@@ -1513,6 +1514,7 @@ export const listedCustomerAddressSchema = z
   .object({
     company: z.string().min(1).max(200),
     billTo: z.string().max(1000),
-    shipTo: z.string().max(1000).default(""),
+    // Up to MAX_SHIP_TOS addresses, a blank line between them.
+    shipTo: z.string().max(4000).default(""),
   })
   .strict();

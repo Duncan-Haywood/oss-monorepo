@@ -34,7 +34,8 @@ export interface CustomerQuoteInput {
 export interface CustomerAddressInput {
   customerKey: string;
   billTo: string[];
-  shipTo: string[];
+  /** Every saved delivery address, the default first. */
+  shipTos: string[][];
 }
 
 export interface CustomerQuoteDto {
@@ -65,7 +66,9 @@ export interface CustomerDto {
   firstQuoteAt: string;
   lastQuoteAt: string;
   billTo: string[];
+  /** The default delivery address (the first of `shipTos`). */
   shipTo: string[];
+  shipTos: string[][];
   recent: CustomerQuoteDto[];
 }
 
@@ -110,6 +113,7 @@ export function customerList(
         lastQuoteAt: q.createdAt,
         billTo: [],
         shipTo: [],
+        shipTos: [],
         recent: [],
       };
       byKey.set(key, c);
@@ -144,7 +148,8 @@ export function customerList(
     const a = saved.get(c.key);
     if (a) {
       c.billTo = a.billTo;
-      c.shipTo = a.shipTo;
+      c.shipTo = a.shipTos[0] ?? [];
+      c.shipTos = a.shipTos;
     }
   }
   return [...byKey.values()];
@@ -161,7 +166,7 @@ export function filterCustomers(
   const pool = noAddressOnly ? customers.filter((c) => c.billTo.length === 0) : customers;
   if (words.length === 0) return [...pool];
   return pool.filter((c) => {
-    const hay = [c.company, c.contact ?? "", c.email ?? "", ...c.billTo, ...c.shipTo]
+    const hay = [c.company, c.contact ?? "", c.email ?? "", ...c.billTo, ...c.shipTos.flat()]
       .join(" ")
       .toLowerCase();
     return words.every((w) => hay.includes(w));
