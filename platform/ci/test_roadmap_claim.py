@@ -1356,6 +1356,43 @@ class ClaimRaceTest(unittest.TestCase):
         self.assertTrue(rc.RELAND_SLUG.match("reland-21000--2"))
         self.assertFalse(rc.RELAND_SLUG.match("reland-pages"))
 
+    def test_finish_first_hides_work_main_already_has_and_spreads_the_rest(self):
+        # 2026-12-01/02: #21090 re-landed #21000 after #21000 merged; #21169 shared its slug
+        # with the merged re-land #21170; and every run read #21200 first.
+        rows = rc.parse_pr_rows(
+            "21090\t2026-12-01T18:00:00Z\tfalse\tjobshop-quote (bet #2): picker [qbo-customer-picker] (re-land of PR #21000)\n"
+            "21169\t2026-12-01T18:00:00Z\tfalse\teinvoice (bet #3): re-land of PR #21134 [facture-electronique]\n"
+            "21171\t2026-12-01T18:00:00Z\tfalse\tpayapps (bet #1): follow-up to #21000 [lien-follow-up]\n"
+            "21200\t2026-12-01T18:00:00Z\tfalse\tcmmc-site (bet #4 front door): policies [cmmc-policy-templates]\n"
+            "21201\t2026-12-01T18:01:00Z\tfalse\tcmmc-site (bet #4 front door): banner [login-banner]\n")
+        with tempfile.TemporaryDirectory() as d:
+            subprocess.run(["git", "init", "-q", "-b", "main", d], check=True)
+            for msg in ("jobshop-quote (bet #2): picker [qbo-customer-picker] (#21000)",
+                        "einvoice (bet #3): re-land #21134 [facture-electronique] (#21170)",
+                        "cmmc (bet #4): re-land PR #21218 [reland-21218] (#21249)"):
+                subprocess.run(["git", "-C", d, "-c", "user.name=t", "-c", "user.email=t@t", "commit",
+                                "-q", "--allow-empty", "-m", msg], check=True)
+            slugs, merged = rc.main_merges(d)
+        self.assertEqual(merged, {21000, 21170, 21249})
+        self.assertIn("facture-electronique", slugs)
+        self.assertEqual(rc.landed_on_main(rows[0], slugs, merged), "#21000 merged")
+        self.assertEqual(rc.landed_on_main(rows[1], slugs, merged), "[facture-electronique] merged")
+        self.assertIsNone(rc.landed_on_main(rows[2], slugs, merged))  # not a re-land
+        self.assertIsNone(rc.landed_on_main(rows[3], slugs, merged))
+        now = rc.calendar.timegm((2026, 12, 2, 1, 0, 0, 0, 0, 0))
+        firsts = set()
+        for tag in ("0", "1", "2"):
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                self.assertEqual(rc.print_stalled_bet_prs(Path("."), now, rows=rows, claimed=set(),
+                                                          landed=(slugs, merged), tag=tag), 3)
+            out = buf.getvalue()
+            self.assertIn("Already on main, not listed; close them if no one has: "
+                          "#21090 (#21000 merged), #21169 ([facture-electronique] merged).", out)
+            self.assertNotIn("  - #21090", out)
+            firsts.add(re.search(r"  - #(\d+)", out).group(1))
+        self.assertEqual(len(firsts), 3)  # three sessions start on three different PRs
+
     def test_finish_first_leaves_prs_older_than_two_days_to_triage(self):
         # 2026-11-29: #18927 led "Finish first" for 104 h; its doc was already on main.
         rows = rc.parse_pr_rows(

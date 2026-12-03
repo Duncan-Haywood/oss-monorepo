@@ -1732,6 +1732,41 @@ def reland_claims(repo: Path, now: float, stale_s: float = 6 * 3600) -> set[int]
     return out
 
 
+MERGED_NUM = re.compile(r"\(#(\d+)\)\s*$")
+
+
+def main_merges(repo: str, days: int = 3) -> tuple[set[str], set[int]]:
+    """(bracket slugs, PR numbers) that squash-merge subjects on origin/main carry, last `days`.
+
+    Read from git, not the API: free, and it works when the REST budget is spent.
+    """
+    for ref in ("origin/main", "main"):
+        log = git(repo, "log", ref, f"--since={days} days ago", "--format=%s")
+        if log.returncode == 0:
+            subjects = log.stdout.splitlines()
+            return ({t for s in subjects if (t := title_slug(s))},
+                    {int(m.group(1)) for s in subjects if (m := MERGED_NUM.search(s))})
+    return set(), set()
+
+
+def landed_on_main(row: dict, slugs: set[str], merged: set[int]) -> str | None:
+    """Why an open PR's work is already on main ("#N merged" / "[slug] merged"), else None.
+
+    2026-12-01/02: "Finish first" listed #21090, a re-land of #21000 that had merged 30 min
+    earlier, and #21169, a re-land of #21134 whose sibling re-land #21170 (same slug, a
+    "re-land" title the "re-landed" search missed) had merged; three records spent a run's
+    first lookups finding out. A re-land named an older PR, so `superseded` (newer PRs only)
+    could not see either.
+    """
+    # Only a re-land's number counts: "follow-up to #N" is new work on top of a merged PR.
+    nums = re.findall(r"#(\d+)\b", row["title"]) if re.search(r"re-?land", row["title"], re.I) else []
+    for n in map(int, nums):
+        if n != row["number"] and n in merged:
+            return f"#{n} merged"
+    slug = title_slug(row["title"])
+    return f"[{slug}] merged" if slug and slug in slugs else None
+
+
 def stalled_bet_prs(rows: list[dict] | None, now: float, relands: list[dict] = (),
                     max_age: float | None = None) -> list[dict]:
     """Non-draft open PRs naming a bet that have not moved in STALL_S (nor, with `max_age`,
@@ -1745,7 +1780,9 @@ def stalled_bet_prs(rows: list[dict] | None, now: float, relands: list[dict] = (
 
 
 def print_stalled_bet_prs(repo: Path, now: float, rows=None, show: int = 8, relands=(),
-                          claimed: set[int] | None = None) -> int:
+                          claimed: set[int] | None = None,
+                          landed: tuple[set[str], set[int]] | None = None,
+                          tag: str | None = None) -> int:
     """Lead with finished bet work that sits unmerged; returns how many were listed.
 
     On 2026-11-29 ten bet PRs (front-door pages and payapps features, #20101 to #20293) sat
@@ -1768,6 +1805,17 @@ def print_stalled_bet_prs(repo: Path, now: float, rows=None, show: int = 8, rela
     if taken:
         print(f"(Being re-landed by another run, not listed: "
               f"{', '.join('#%d' % r['number'] for r in taken)}.)")
+    if landed is None:
+        landed = main_merges(str(repo)) if stalled and live else (set(), set())
+    done = [(r, why) for r in stalled if (why := landed_on_main(r, *landed))]
+    if done:
+        print(f"(Already on main, not listed; close them if no one has: "
+              f"{', '.join('#%d (%s)' % (r['number'], why) for r, why in done)}.)")
+        gone = {r["number"] for r, _ in done}
+        stalled = [r for r in stalled if r["number"] not in gone]
+    # Every run read the same first PR and several claimed reland-<N> within the minute
+    # (2026-12-02, #21200 "taken 0 min later"): rotate the head by session, as "Start here" does.
+    stalled = spread(stalled, run_tag() if tag is None and live else tag)
     if not stalled:
         if old:
             print(f"({old} bet PR(s) quiet {STALE_S // 3600}+ h: a triage case, not finished work; "

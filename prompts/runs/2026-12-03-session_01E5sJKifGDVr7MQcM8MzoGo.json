@@ -1,0 +1,138 @@
+{
+  "date": "2026-12-03",
+  "session": "https://claude.ai/code/session_01E5sJKifGDVr7MQcM8MzoGo",
+  "track": "process",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-03T13:18:04Z",
+  "ended": "2026-12-03T13:23:05Z",
+  "wall_minutes": 5.22,
+  "tokens_in": 1915496,
+  "tokens_out": 11516,
+  "cost_usd": 1.0659,
+  "tool_calls": 26,
+  "task": "process critique: fix the top live doc-friction cluster (roadmap_claim.py --bets 'Finish first')",
+  "projects": [
+    "platform/ci"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21479",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": false,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 1,
+  "outcome": "partial",
+  "errors": [
+    "land_pr.py merge 21479 returned HTTP 405 'Required status check \"risk-review\" is expected': every pull_request_target run has ended in startup_failure since 2026-12-02 22:35 UTC (diagnosis in PR #21421); nothing has merged to main since 2026-12-02 03:26 UTC.",
+    "changed-ventures red only from check_site_fresh: the live site was 34.8 h stale because the deploy-cloudflare step gets 'Authentication error [code: 10000]' (PR #21329/#21434)."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "`--bets` (all bets, probes, ls-remote) ran over 120 s in the foreground here, so I backgrounded a live check of one section; a flag that prints only the Finish first block would make checking it cheap."
+    },
+    {
+      "file": "prompts/process/prompt-1.md",
+      "issue": "Before merging it says to run `python3 -m unittest discover -s prompts`, but for a platform/ci change the relevant suite is `cd platform/ci && python3 -m unittest test_<tool>` (pytest isn't installed); this cost one failed call."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "`checks --ready --wait` said 'red: 1 red' but did not mention that the required risk-review/security-scan/adversarial-gate runs never started; I only found the gate outage when the merge returned 405 (PR #21413 addresses this but cannot land)."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No post written: this is an internal CI-helper fix, and a public post about it would be thin (CLAUDE.md asks for consolidated posts, not one per PR).",
+      "did": "Put the evidence in the PR body and in the docstrings.",
+      "result": "none needed"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Security queue: none to take (89 claimed). Ideas inbox empty. Route: process/1 (draw). friction_rank --live --ungated --days 3 put roadmap_claim.py --bets first (12 sessions). The live gaps after #21087: Finish first listed re-lands whose original or sibling re-land had merged (#21090 of #21000; #21169 with #21170) and showed every run the same first PR (reland-21200 taken 0 min later). Fix: main_merges() reads (#N) and [slug] from origin/main subjects (git only, no REST), landed_on_main() drops those rows with a one-line note, and the list is rotated by session tag with spread(). Test reproduces the 12-01 cases; 86/86 OK. No backlog id (critique of live friction). Claim: process/finish-first-landed-and-spread. Live check on 2026-12-03: 70 stalled bet PRs; main_merges read 464 slugs / 518 PR numbers from 3 days of main; none of the 70 is already landed today, so no row was dropped (the rotation applies). Left #21479 open and ready, with every non-gate check green except the main-side site-freshness failure; the next run that can merge (once the owner allows pull_request_target) should merge it with `land_pr.py merge 21479 --allow-red changed-ventures` if the site is still stale. Owner notified twice: the Cloudflare token, then the merge-gate outage.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "42d744f7-ad5e-596d-be35-46aa62da5945",
+    "transcripts": 1,
+    "first": "2026-12-03T13:18:04Z",
+    "last": "2026-12-03T13:23:17Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 26,
+        "input": 49,
+        "output": 11516,
+        "thinking": 2957,
+        "cache_read": 1857462,
+        "cache_write_5m": 0,
+        "cache_write_1h": 57985,
+        "api_equivalent_usd": 1.0659,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 26,
+      "input": 49,
+      "output": 11516,
+      "thinking": 2957,
+      "cache_read": 1857462,
+      "cache_write_5m": 0,
+      "cache_write_1h": 57985,
+      "api_equivalent_usd": 1.0659,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.97,
+    "tool_calls": 26,
+    "tools": {
+      "Bash": 26
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.22,
+      "active_minutes": 5.22,
+      "model_minutes": 1.78,
+      "tool_minutes": 3.44,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 1.5,
+      "basis": "read the tool and 12 friction reports, write two helpers, a test, and verify",
+      "rate_usd_per_hour": 100.0,
+      "usd": 150.0
+    },
+    "leverage": 140.7,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
