@@ -1,3 +1,7 @@
+---
+kind: analysis
+date: 2026-12-03
+---
 # The merge outage of 2026-12-02/03: what to land first once gates return
 
 Written 2026-12-03 16:30 UTC by a process run. It is for the owner and for the first runs
