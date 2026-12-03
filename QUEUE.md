@@ -92,6 +92,12 @@ Scanned commit: `6aa46378fa14` (the commit most open alerts were last seen on). 
 - [high] #1956 `CVE-2026-140250` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/1956.md
 - [high] #1957 `CVE-2026-140251` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/1957.md
 - [high] #1958 `javascript.lang.security.detect-insecure-websocket.detect-insecure-websocket` in `platform/security/tools.yaml:54`: alerts/1958.md
+- [high] #1959 `CVE-2026-140230` in `ventures/trial-converter/Dockerfile:1`: alerts/1959.md
+- [high] #1960 `CVE-2026-140231` in `ventures/trial-converter/Dockerfile:1`: alerts/1960.md
+- [high] #1961 `CVE-2026-140230` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1961.md
+- [high] #1962 `CVE-2026-140231` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1962.md
+- [high] #1963 `CVE-2026-140230` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/1963.md
+- [high] #1964 `CVE-2026-140231` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/1964.md
 
 ## Triaged, awaiting dismissal
 
