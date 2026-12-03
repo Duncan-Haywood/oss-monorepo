@@ -240,6 +240,26 @@ the third row into the correct form and re-checks the file before offering it.
 It leaves Skonto written in words to you, because reading days and percentages
 out of a sentence would be a guess.
 
+## A discount with no VAT category, or no total
+
+Two slips come up when an invoice program writes the discount and freight
+lines itself. First, the allowance or charge has no VAT category, so the
+receiving system cannot tell which VAT group it reduces (rules BR-32 and
+BR-37). Second, the file has the allowances and charges but no total for them,
+or a total that is off: "Sum of allowances" (BT-107) and "Sum of charges"
+(BT-108) must equal the lines they sum, to the cent (BR-CO-11 and BR-CO-12).
+Our built-in checks recalculated the net total but did not look at either,
+so these files passed unless the official rules were switched on.
+
+Since 3 December the paid workspace reports both on its own (rule
+`PRO-ALW-001`, and `PRO-SUM-001` for a total that does not add up), with the
+total to add when one is missing. We built 48 variants of a UBL and a CII
+invoice: allowances and charges with a category, without one, or with a
+category that has no code; a negative allowance; totals exact, one euro off
+or left out. For all 48, our findings named the same rules, as many times, as
+the official EN 16931 rules did. Discounts on a single item row (BG-27) are
+not covered by this check yet.
+
 **Not done yet:** scanned PDFs (no text layer).
 
 The free [e-invoice preflight](https://marisstella.app/einvoice-preflight/)
