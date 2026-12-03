@@ -29,7 +29,13 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    {
+      "what": "Portfolio Pages 'test' job failed: venture-reachability listed 18 gitignored shed-designer size pages",
+      "cause": "race: generated-pages.test.mjs runs make-size-pages.mjs in the real tree while venture-reachability.test.mjs scans it in parallel; pages are written before the hub that links them",
+      "fix": "venture-reachability's whole-tree test now skips gitignored files (git check-ignore)"
+    }
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
