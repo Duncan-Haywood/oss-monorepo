@@ -619,13 +619,14 @@ export function analyze(input = {}) {
           z: lm.z[i], lag: lm.lag[i], Ii: lm.Is[i], z_cond: lm.z_cond[i], p_cond: lm.p_cond[i], ...(lm.p_sim ? { p_sim: lm.p_sim[i], p_sim_one: lm.p_sim_one[i] } : {}),
           quadrant: lm.quadrant[i],
           cluster: W.nbr[i].length && pLocal[i] <= cut && cut > 0 ? lm.quadrant[i] : "not significant",
-          gi_z: gi[i], gi_p: p2(gi[i]), hotspot: hotLabel(gi[i]),
+          // With no neighbours Gi* is just the place's own z-score (esda reports it too), not a cluster.
+          gi_z: gi[i], gi_p: p2(gi[i]), hotspot: Wb.nbr[i].length ? hotLabel(gi[i]) : "no neighbours",
         })),
       };
       const count = (lab) => res.local.rows.filter((r) => r.cluster === lab).map((r) => r.id);
       res.local.clusters = { "high-high": count("high-high"), "low-low": count("low-low"), "high-low": count("high-low"), "low-high": count("low-high") };
-      res.local.hot = res.local.rows.filter((r) => r.gi_z >= 1.96).map((r) => r.id);
-      res.local.cold = res.local.rows.filter((r) => r.gi_z <= -1.96).map((r) => r.id);
+      res.local.hot = res.local.rows.filter((r, i) => Wb.nbr[i].length && r.gi_z >= 1.96).map((r) => r.id);
+      res.local.cold = res.local.rows.filter((r, i) => Wb.nbr[i].length && r.gi_z <= -1.96).map((r) => r.id);
     }
     if (D && o.bands > 0) res.correlogram = correlogram(y, D, { bands: Math.min(30, Math.floor(o.bands)) });
     res.summary = summarize(res, cols.geographic, alpha);

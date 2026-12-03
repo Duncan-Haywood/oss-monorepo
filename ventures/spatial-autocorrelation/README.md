@@ -86,7 +86,7 @@ York and Rhode Island remain. Data: BEA via PySAL's `us_income` example
 - `page.test.mjs`: disclaimer, no network calls, labels, FAQ/JSON-LD match, and
   every number on the page against the engine and the calibration output.
 
-Run: `node --test *.test.mjs` (about 5 s).
+Run: `node --test *.test.mjs` (under a second).
 
 ## Limits
 

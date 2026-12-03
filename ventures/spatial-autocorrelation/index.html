@@ -350,7 +350,7 @@
         // label flagged places, skipping any label that would overlap one already placed
         const boxes = [];
         rows.forEach((x, i) => {
-          if (x[key] === "not significant") return;
+          if (x[key] === "not significant" || x[key] === "no neighbours") return;
           const t = x.id.length > 14 ? x.id.slice(0, 13) + "…" : x.id;
           const bx = { x: X(px[i]) + r0 + 2, y: Y(py[i]) - 7, w: t.length * 6, h: 13 };
           if (bx.x + bx.w > W) bx.x = X(px[i]) - r0 - 2 - bx.w;
