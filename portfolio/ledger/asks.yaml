@@ -113,6 +113,38 @@
 
 decisions:
 
+- id: allow-pull-request-target
+  asks: []
+  prs: [21267]
+  gates: revenue
+  exposure: none
+  opened: "2026-12-03"
+  action: >-
+    Allow the `pull_request_target` event for this repository's gate
+    workflows. On 2026-12-02 GitHub started blocking that event by default in
+    public repositories unless an Actions event policy allows it (changelog
+    2026-11-02, "pull_request_target blocked by default December 2"). Since
+    22:35 UTC that day every "Risk review" and "Security gate" run ends
+    `startup_failure`, so the required `risk-review`, `security-scan` and
+    `adversarial-gate` checks never report and no PR can merge. In repository
+    Settings, Actions, Policies, add an event policy that allows
+    `pull_request_target`, targeted at `priv-risk-review.yml`,
+    `priv-security-gate.yml`, `priv-agent-pr-auto-merge.yml`,
+    `priv-branch-cleanup.yml` and `workflow-self-audit.yml`. Then admin-merge
+    PR #21267 if `adversarial-gate` is still red on its missing pyyaml lock.
+  unlocks:
+    - >-
+      Merging resumes: main has taken nothing since 2026-12-02 03:26 UTC, and
+      about 260 PRs wait on the three required gates.
+  blocked_by: []
+  note: >-
+    Added 2026-12-03 by the pull-request-target-policy process run. Evidence:
+    the last successful pull_request_target run was 2026-12-02T22:33:41Z, and
+    every one since is `startup_failure`; `pull_request` workflows on the same
+    ubuntu-latest runners pass. The cloud proxy refuses the Actions
+    permissions and policy endpoints, so the policy itself was not read.
+    Remove once a gate run starts again.
+
 - id: payout-rail
   asks: [2]
   prs: []
