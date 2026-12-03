@@ -239,6 +239,11 @@ const TOTAL_SUFFIXES = [
 const TAKEOFF_HEADER = "section,item,size,length,qty,unit,note";
 const TAKEOFF_MEMBERS = "members cut from those boards";
 const TAKEOFF_MEASURE_UNITS = new Set(["sq ft", "ft", "squares"]);
+// A dormer piece longer than any board in the plan's stock list is listed as a cut length (its note
+// starts "cut length:") and counted in neither the takeoff's priced total nor its unpriced rows. It
+// still has to be bought, as a longer board or an engineered member, so it comes in as a line to
+// price, flagged with why, rather than as an unexplained $0 line.
+const TAKEOFF_CUT_LENGTH = /^cut length:/i;
 function isTakeoffList(header: string[]): boolean {
   const h = header.map((c) => normalizeHeader(clean(c))).filter(Boolean);
   const base = h.slice(0, 7).join(",");
@@ -528,6 +533,10 @@ export function readEstimateGrid(
   const takeoff = isTakeoffList(grid[layout.headerRow] ?? []);
   let takeoffChecks = 0;
   let takeoffMeasures = 0;
+  let takeoffCutLengths = 0;
+  const noteCol = takeoff
+    ? (grid[layout.headerRow] ?? []).findIndex((c) => normalizeHeader(clean(c)) === "note")
+    : -1;
 
   for (let r = layout.headerRow + 1; r < grid.length; r++) {
     const row = grid[r] ?? [];
@@ -566,6 +575,11 @@ export function readEstimateGrid(
       skipped.push({ source, reason: "a total row (the estimate adds its own)" });
       continue;
     }
+
+    const cutLengthFlag =
+      noteCol >= 0 && TAKEOFF_CUT_LENGTH.test(clean(row[noteCol]))
+        ? "a cut length the takeoff's stock list has no board long enough for: price a longer board or an engineered member (LVL)"
+        : null;
 
     const costs: { category: CostCategory; cost: Extract<Cost, { kind: "ok" }> }[] = [];
     let error: string | null = null;
@@ -641,6 +655,10 @@ export function readEstimateGrid(
       }
       const flags = [...cost.flags];
       if (categoryFlag) flags.push(categoryFlag);
+      if (cutLengthFlag) {
+        flags.push(cutLengthFlag);
+        takeoffCutLengths += 1;
+      }
       const keepsVendor = VENDOR_CATEGORIES.includes(category);
       if (vendorFlag && keepsVendor) flags.push(vendorFlag);
       if (desc.length > MAX_DESCRIPTION) flags.push("description shortened to 300 characters");
@@ -682,6 +700,10 @@ export function readEstimateGrid(
       ]
         .filter(Boolean)
         .join(" and ")} left out.`,
+    );
+  if (takeoffCutLengths > 0)
+    notes.push(
+      `${takeoffCutLengths} dormer piece${takeoffCutLengths === 1 ? " is" : "s are"} longer than any board in the takeoff's stock list and ${takeoffCutLengths === 1 ? "comes" : "come"} in as a cut length to price: the takeoff's own total does not include ${takeoffCutLengths === 1 ? "it" : "them"}. Price a longer board or an engineered member, or add a longer board to the plan's stock list and re-run the takeoff.`,
     );
   if (over > 0)
     notes.push(

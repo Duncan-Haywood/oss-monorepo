@@ -227,6 +227,35 @@ describe("the takeoff's material list", () => {
     expect(m.notes.some((n) => /no unit cost/.test(n))).toBe(false);
   });
 
+  it("flags a dormer cut length (no stock board long enough) as a line to price, with why", () => {
+    // materialList's row for a dormer piece longer than every board in the plan's stock list.
+    const m = ok(
+      readEstimatePaste(
+        `${csv}\nDormer,2x8 ridge,2x8,"22' 6""",1,pcs,"cut length: no 2x8 board in the stock list is long enough, so no board is counted",`,
+      ),
+    );
+    const line = m.lines[2];
+    expect([line?.bidItem, line?.description, line?.quantityMilli, line?.unitCostMicros]).toEqual([
+      "Dormer",
+      "2x8 ridge 2x8 22' 6\"",
+      1_000,
+      0,
+    ]);
+    expect(line?.flags).toContain(
+      "a cut length the takeoff's stock list has no board long enough for: price a longer board or an engineered member (LVL)",
+    );
+    expect(m.lines.slice(0, 2).some((l) => l.flags.some((f) => /cut length/.test(f)))).toBe(false);
+    expect(m.notes).toContain(
+      "1 dormer piece is longer than any board in the takeoff's stock list and comes in as a cut length to price: the takeoff's own total does not include it. Price a longer board or an engineered member, or add a longer board to the plan's stock list and re-run the takeoff.",
+    );
+  });
+
+  it("does not read a note column as a cut length on a sheet that is not the takeoff's", () => {
+    const m = ok(readEstimatePaste("Item,Qty,Unit,Note\nridge,1,pcs,cut length: field cut"));
+    expect(m.lines[0]?.flags.some((f) => /cut length/.test(f))).toBe(false);
+    expect(m.notes.some((n) => /dormer piece/.test(n))).toBe(false);
+  });
+
   it("keeps a priced measurement row, and keeps every row of a sheet that is not the takeoff's", () => {
     const priced = ok(
       readEstimatePaste(`${csv.split("\n")[0]}\nRoof,underlayment,,,24.6,squares,,246.00`),
