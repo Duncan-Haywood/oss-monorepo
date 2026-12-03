@@ -28,9 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "First full-suite run with `node --test test/` reported one opaque failure ('not ok 1 - test'); `node --test test/*.test.mjs` runs the files and all 377 pass."
+    "First full-suite run with `node --test test/` reported one opaque failure ('not ok 1 - test'); `node --test test/*.test.mjs` runs the files and all 377 pass.",
+    "land_pr.py merge: HTTP 405, required check risk-review never reported (gate startup_failure, repo-wide)"
   ],
   "integrity_issues": [
     "Draft copy had two unbacked claims (3.5.3 is 'the one most small shops are still finishing'; 'the commonest gap we see'); both removed before the commit because no data backs them."
@@ -43,6 +44,10 @@
     {
       "file": "CLAUDE.md",
       "issue": "`npx biome` is blocked by a hook; the venture lint entry point (platform/ci/venture_lint.py) is only named in the hook message, not in ventures/CLAUDE.md."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "`checks --wait` printed 'green: 28 check run(s)' on PR #21451, but the merge returned 405 'Required status check risk-review is expected': priv-risk-review/security-gate runs end startup_failure on every PR (since 2026-12-02 ~22:35 UTC). PR #21413 fixes the false green but cannot merge either."
     }
   ],
   "deviations": [
@@ -57,7 +62,7 @@
     "ventures/cmmc/apps/cmmc-site/src/mfa.mjs (customer page /cmmc/cmmc-mfa-requirements); README layout row"
   ],
   "goal": null,
-  "notes": "Security queue: 0 workable. Ideas inbox empty. Routed ventures/1. Deploy red on cmmc/seller-books was already being handled by active PR #21447, so I left it alone. Bet traffic is tiny (bet #4: 9 site loads in 14 days, 1 from search). Built a 3.5.3 MFA page with fixture-pinned NIST quotes and score stages computed by the calculator.",
+  "notes": "Security queue: 0 workable. Ideas inbox empty. Routed ventures/1. Deploy red on cmmc/seller-books was already being handled by active PR #21447, so I left it alone. Bet traffic is tiny (bet #4: 9 site loads in 14 days, 1 from search). Built a 3.5.3 MFA page with fixture-pinned NIST quotes and score stages computed by the calculator. Merge blocked: the required gates fail to start repo-wide (owner fix needed, PR #21413/#21402). The live site has also been stale for 29.7 h because the Cloudflare deploy token expired (PR #21440). PR #21451 left open, ready and green, to merge once the gates are back.",
   "corrections": [],
   "redteam": null,
   "usage": {
