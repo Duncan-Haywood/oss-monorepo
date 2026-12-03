@@ -54,7 +54,11 @@ describe("the vintage clothing reseller taxes page", () => {
     const b = VINTAGE_EXAMPLE.bale;
     const r = allocateLotCost(
       b.priceCents + b.freightCents,
-      b.items.map((i) => ({ id: i.id, manualCostCents: null, estimatedValueCents: i.expectedCents })),
+      b.items.map((i) => ({
+        id: i.id,
+        manualCostCents: null,
+        estimatedValueCents: i.expectedCents,
+      })),
       "value",
     );
     assert.equal(r.splitUsed, "value");

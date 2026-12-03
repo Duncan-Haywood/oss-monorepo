@@ -12775,7 +12775,11 @@ function vintageClothingResellerTaxes() {
       .join("\n");
   const partRows = rows([
     ["35", "Inventory at the start of the year (the first year)", P[35]],
-    ["36", "Purchases: the bale with its freight and the estate-sale jacket, less the tee kept", P[36]],
+    [
+      "36",
+      "Purchases: the bale with its freight and the estate-sale jacket, less the tee kept",
+      P[36],
+    ],
     ["38", "Materials and supplies: buttons, a patch, a zipper", P[38]],
     ["40", "Add lines 35 through 39", P[40]],
     ["41", "Inventory at the end of the year (two pieces unsold)", P[41]],
