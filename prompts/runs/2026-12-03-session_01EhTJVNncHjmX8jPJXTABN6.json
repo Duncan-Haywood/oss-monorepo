@@ -28,7 +28,7 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     {
       "what": "First version of the layout helper called vi.spyOn twice in one test, wrapping the spy in itself (stack overflow); fixed by restoring mocks inside the helper.",
@@ -40,6 +40,10 @@
     {
       "file": "prompts/redteam/prompt-0.md",
       "issue": "`rerun` re-ran the escaped mutants against a suite that picked up my new test file (application-pdf-layout.test.ts) even though the record's `test` field lists only the original four suites; it worked, but the record's `test` string no longer says which suite caught them."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "`checks --wait` printed 'green: 28 check run(s), 0 red' while the three required gates (risk-review, security-scan, adversarial-gate) had never started: their pull_request_target workflows end in startup_failure with no jobs, so no check run exists for land_pr to see. `merge` then returned 405 '3 of 6 required status checks are expected'. Every pull_request_target run since 2026-12-02T23:15Z has been startup_failure, and nothing has merged since 2026-12-02T03:26Z; the owner was notified."
     }
   ],
   "deviations": [
@@ -58,7 +62,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Guard added (4b): test/unit/pdf-layout.ts, a layout-invariant checker (on page, no overprint, no crossing boxes) over the pay application PDF and every lien waiver form of every state. First run found a real overprint on Missouri's residential unconditional final waiver (signer label over the signer's name), fixed in waiver-pdf.ts. nj-cpr.ts escapes closed with one test.",
+  "notes": "Guard added (4b): test/unit/pdf-layout.ts, a layout-invariant checker (on page, no overprint, no crossing boxes) over the pay application PDF and every lien waiver form of every state. First run found a real overprint on Missouri's residential unconditional final waiver (signer label over the signer's name), fixed in waiver-pdf.ts. nj-cpr.ts escapes closed with one test. Not merged: the required gates never start (repo-wide startup_failure on pull_request_target since 2026-12-02T23:15Z); PR #21510 is green on its 28 other checks and is left open for the next run to merge.",
   "corrections": [],
   "redteam": {
     "campaigns": [
