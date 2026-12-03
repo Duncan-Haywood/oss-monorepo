@@ -162,6 +162,7 @@ export const NL_TEXTS = {
   "PRO-DEC-001": ["Een bedrag heeft meer dan twee decimalen. EN 16931 staat er hoogstens twee toe (BR-DEC-regels), dus ontvangers weigeren het.", "Rond het bedrag af op twee decimalen[ ({value})]."],
   "PRO-DATE-001": ["Een datum staat niet in de enige vorm die het e-factuurschema accepteert (JJJJ-MM-DD in UBL, JJJJMMDD in CII).", "Schrijf de datum in die vorm; het schema weigert 24.08.2026 of 24/08/2026."],
   "PRO-SUM-001": ["Een totaal klopt niet tot op de cent. De officiële EN 16931-regels (BR-CO) vergelijken exact, zonder afrondingsmarge.", "Zet het totaal[ op {value}] of corrigeer de bedragen waaruit het bestaat."],
+  "PRO-ALW-001": ["Een korting of toeslag op documentniveau heeft geen btw-categorie, of de factuur bevat kortingen of toeslagen maar geen totaal ervan. De officiële EN 16931-regels (BR-32, BR-37, BR-CO-11, BR-CO-12) wijzen beide af.", "Geef elke korting en toeslag de btw-categorie van haar groep en vermeld het totaal van de kortingen en toeslagen."],
   "PRO-DE-001": ["Dit ZUGFeRD- / Factur-X-profiel (MINIMUM of BASIC WL) geldt in Duitsland niet als e-factuur: het BMF aanvaardt XRechnung en ZUGFeRD vanaf 2.0.1, behalve deze twee profielen.", "Exporteer de factuur in het profiel EN 16931 (COMFORT), EXTENDED of XRECHNUNG, of als XRechnung."],
   "PRO-CUR-001": ["De valutacode van het document ontbreekt, zodat het bestand niet als factuur kan worden gelezen.", "Voeg de valutacode van de factuur toe, bijvoorbeeld EUR."],
 };

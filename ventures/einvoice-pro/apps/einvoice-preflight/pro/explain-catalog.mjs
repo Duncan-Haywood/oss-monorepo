@@ -705,6 +705,11 @@ export const TEMPLATES = {
     de: ["Eine Summe stimmt nicht centgenau. Die offiziellen EN-16931-Regeln (BR-CO) prüfen exakt, ohne Rundungstoleranz.", "Setzen Sie die Summe[ auf {value}] oder korrigieren Sie die Beträge, aus denen sie besteht."],
     fr: ["Un total n'est pas exact au centime près. Les règles officielles EN 16931 (BR-CO) comparent sans tolérance d'arrondi.", "Fixez le total[ à {value}] ou corrigez les montants qui le composent."],
   },
+  "PRO-ALW-001": {
+    en: ["A document-level allowance or charge has no VAT category, or the invoice has allowances or charges but no allowance or charge total. The official EN 16931 rules (BR-32, BR-37, BR-CO-11, BR-CO-12) reject both.", "Give each allowance and charge the VAT category of the group it belongs to, and state the allowance and charge totals."],
+    de: ["Ein Nachlass oder Zuschlag auf Belegebene hat keine Umsatzsteuerkategorie, oder die Rechnung enthält Nachlässe oder Zuschläge, aber keine Summe dafür. Die offiziellen EN-16931-Regeln (BR-32, BR-37, BR-CO-11, BR-CO-12) weisen beides zurück.", "Geben Sie jedem Nachlass und Zuschlag die Umsatzsteuerkategorie seiner Gruppe und tragen Sie die Summe der Nachlässe und Zuschläge ein."],
+    fr: ["Une remise ou une charge au niveau du document n'a pas de catégorie de TVA, ou la facture contient des remises ou des charges sans leur total. Les règles officielles EN 16931 (BR-32, BR-37, BR-CO-11, BR-CO-12) rejettent les deux cas.", "Donnez à chaque remise et charge la catégorie de TVA de son groupe et indiquez le total des remises et des charges."],
+  },
   "PRO-DE-001": {
     en: ["This ZUGFeRD / Factur-X profile (MINIMUM or BASIC WL) does not count as an e-invoice in Germany: the BMF accepts XRechnung and ZUGFeRD from 2.0.1 except these two profiles.", "Export the invoice in the EN 16931 (COMFORT), EXTENDED or XRECHNUNG profile, or as an XRechnung."],
     de: ["Dieses ZUGFeRD-/Factur-X-Profil (MINIMUM oder BASIC WL) gilt in Deutschland nicht als E-Rechnung: Das BMF erkennt XRechnung und ZUGFeRD ab 2.0.1 an, mit Ausnahme dieser beiden Profile.", "Erzeugen Sie die Rechnung im Profil EN 16931 (COMFORT), EXTENDED oder XRECHNUNG oder als XRechnung."],
