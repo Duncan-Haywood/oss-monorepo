@@ -26,17 +26,23 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "Merge refused (HTTP 405): required checks risk-review, security-scan and adversarial-gate never reported. Every pull_request_target run in the repo (60 of 60 listed) has ended in startup_failure since about 2026-12-02 22:33 UTC, with zero jobs and 'cannot be retried'; plain pull_request runs succeed. No workflow file changed since 2026-12-02 02:17, so the cause is likely an Actions setting or policy the session cannot read (actions/permissions is 403 through the proxy). main has not moved since 2026-12-02 03:26 UTC."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/creative_due.py",
       "issue": "Drew saints-by-candlelight while four open PRs were all writing its episode 191 (#21286, #21354, #21371, #21377); every other shelf also had 1-8 open story PRs. The draw does not look at open PRs, so concurrent runs pile onto one shelf and collide on the episode number."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "Nothing covers required pull_request_target checks that never start (startup_failure, no jobs, not re-runnable); land_pr.py checks reported '0 red, 1 pending' while the three required checks were absent, so the gap only showed at the merge 405."
     }
   ],
   "deviations": [
