@@ -1,0 +1,191 @@
+{
+  "date": "2026-12-03",
+  "stratum": "venture",
+  "seed": "2026-12-03-h-547e",
+  "round": 135,
+  "drawn_by": "sample",
+  "auditor": "agent session (Claude), see run record",
+  "status": "audited",
+  "subject": "ventures/listen-and-learn-audio",
+  "professional": "a language teacher who writes CEFR-graded readers in Spanish, French, German and Italian",
+  "scores": {
+    "correctness": 3,
+    "completeness": 3,
+    "verification": 2,
+    "craft": 2,
+    "claims": 3,
+    "fitness": 2,
+    "domain": 3
+  },
+  "evidence": {
+    "correctness": "Read all 41 story lines in the four languages against their English and checked grammar and spelling against reference usage (RAE Ortografía 2010 for Spanish accents). Every translation is accurate and idiomatic (e.g. 'con diez minutos de sobra' -> 'with ten minutes to spare'; 'hat frei' -> 'has the day off'; 'di nascosto' -> 'sneaks'). One spelling departs from the RAE 2010 rule: 'Ella se rió' should be 'se rio' (monosyllable, no accent). Playlist output recomputed by hand for es-cafe: tl mode gives 2 title items + 9 lines = 11 utterances, confirmed by a Playwright walk with a mocked speechSynthesis (spoken 11, distinct 11). The player's spoken output was wrong after Stop then Play within a line or pause (each line read twice; counted under craft and verification).",
+    "completeness": "README claims checked: five stories in four languages (node -e: es-cafe A1, es-tren A2, fr-chat A1, de-berlin A1, it-nonna A1), three modes and shadowing (stories.mjs MODES, pauseAfter), the Claude skill (skill/SKILL.md, 70 lines with valid front matter) and GPT instructions (38 lines), usage counting with an off switch and DNT/GPC respected (usage.mjs:17-29), story_started/story_finished counted (Playwright: {story_started:1, story_finished:1}). Roadmap items (pre-rendered audio, app) are marked as future. No stubs.",
+    "verification": "`node --test`: 8 pass, 0 fail. quality_mutate.py on the shipped code: tl-en order swapped caught; shadow pause removed caught; DNT check '1' -> '0' caught. The play loop lived in an untested inline script in index.html, where the Stop/Play race below survived; scored 2 because half the product's logic had no test.",
+    "craft": "Read stories.mjs, usage.mjs and the index.html script. Small and clean, careful storage guards. Defect: the play loop used one shared `playing` boolean, so Stop then Play during a line or pause left the old loop running alongside the new one; Playwright with a mocked speechSynthesis recorded 22 utterances (each line twice) and story_started 2 against story_finished 1. llms.txt carries the generic 'Results are estimates from the numbers typed in, not legal, tax, financial ... advice' line, which means nothing for an audio story player.",
+    "claims": "README and page claims backed: privacy ('nothing is uploaded': no fetch/XHR in index.html), local counting with off switch, DNT/GPC (usage.mjs:18-22), device voices, stories written for the project, no-warranty footer saying translations may contain mistakes. 'CEFR A1-A2' holds for four stories; es-tren (A2) uses the pluperfect ('lo que había pasado'), which the Instituto Cervantes PCIC places at B1.",
+    "fitness": "Walked the job of a commuter learning Spanish: pick a story, press play, listen. Works, but the built-in content is five stories of 57-83 target-language words each (a few minutes of audio in all), and playback stops when the phone sleeps (README says so). A learner exhausts the player in one commute; the voice-mode skill is the part that scales, and it depends on the listener's own assistant.",
+    "domain": "Compared with graded-reader and parallel-text practice (CEFR descriptors, PCIC for Spanish; shadowing as used in interpreter training): line-by-line target/English, English-first and immersion modes plus a length-scaled shadowing pause are sound methods; stories are natural, short and mostly level-appropriate. Departures: the 'se rió' spelling and one B1 tense in an A2 story."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "Spanish translations, both stories (17 lines)",
+      "method": "auditor's reading against RAE usage and Ortografía 2010",
+      "command": "cat stories.mjs",
+      "expected": "accurate translations, current spelling",
+      "observed": "all accurate; 'se rió' should be 'se rio' (RAE 2010)",
+      "result": "partial"
+    },
+    {
+      "dimension": "correctness",
+      "what": "French, German and Italian translations (24 lines)",
+      "method": "auditor's reading against standard grammar and usage",
+      "command": "cat stories.mjs",
+      "expected": "accurate translations",
+      "observed": "all accurate and idiomatic",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Utterance count of es-cafe in target-only mode",
+      "method": "hand: 2 title items + 9 lines",
+      "command": "node scratchpad/race.js . norace (mocked speechSynthesis)",
+      "expected": "11 utterances, each once",
+      "observed": "spoken 11, distinct 11",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Stop then Play again mid-story",
+      "method": "hand: a restart should read the story once from the title",
+      "command": "node scratchpad/race.js . race",
+      "expected": "lines read once after the restart",
+      "observed": "22 utterances, every line twice; story_started 2, story_finished 1",
+      "result": "fail"
+    },
+    {
+      "dimension": "completeness",
+      "what": "Stories, languages and levels as claimed",
+      "method": "list STORIES",
+      "command": "node -e import('./stories.mjs') ... per-story level, lines, words",
+      "expected": "5 stories, es/fr/de/it, A1-A2",
+      "observed": "es-cafe A1, es-tren A2, fr-chat A1, de-berlin A1, it-nonna A1",
+      "result": "pass"
+    },
+    {
+      "dimension": "completeness",
+      "what": "Usage events counted locally on a full play",
+      "method": "Playwright, localStorage read",
+      "command": "node scratchpad/race.js . norace",
+      "expected": "story_started 1, story_finished 1",
+      "observed": "{story_started:1, story_finished:1}",
+      "result": "pass"
+    },
+    {
+      "dimension": "verification",
+      "what": "Test suite",
+      "method": "run",
+      "command": "node --test",
+      "expected": "green",
+      "observed": "8 pass, 0 fail",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "Do Not Track and Global Privacy Control turn counting off",
+      "method": "read usage.mjs and seed a mutation",
+      "command": "quality_mutate.py usage.mjs doNotTrack '1' -> '0'",
+      "expected": "code honours both; a test catches the change",
+      "observed": "usage.mjs:18-22 honours both; mutant caught",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "CEFR levels as labelled",
+      "method": "PCIC (Instituto Cervantes) grammar inventory by level",
+      "command": "cat stories.mjs",
+      "expected": "A2 story uses A1-A2 grammar",
+      "observed": "es-tren uses the pluperfect (PCIC B1)",
+      "result": "partial"
+    },
+    {
+      "dimension": "claims",
+      "what": "llms.txt describes the product",
+      "method": "read",
+      "command": "cat llms.txt",
+      "expected": "no unrelated boilerplate",
+      "observed": "'Results are estimates from the numbers typed in, not legal, tax, financial ... advice' on an audio player",
+      "result": "partial"
+    }
+  ],
+  "mutations": [
+    {
+      "where": "stories.mjs:103",
+      "change": "items.push(target, english) -> items.push(english, target) in tl-en mode",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "stories.mjs:101",
+      "change": "shadow ? pauseAfter(tl, 1200) : pauseAfter(tl) -> pauseAfter(tl)",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "usage.mjs:19",
+      "change": "doNotTrack === \"1\" -> doNotTrack === \"0\"",
+      "caught": true,
+      "test_cmd": "node --test"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "medium",
+      "what": "Stop then Play during a line or pause leaves the stopped loop running beside the new one: every remaining line is read twice and story_started is counted twice.",
+      "where": "ventures/listen-and-learn-audio/index.html:110",
+      "category": "logic-error",
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21487"
+    },
+    {
+      "severity": "medium",
+      "what": "The player's play loop lived in an inline script with no test, which is where the race survived.",
+      "where": "ventures/listen-and-learn-audio/index.html:111",
+      "category": "untested-core",
+      "origin": "tests",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21487"
+    },
+    {
+      "severity": "medium",
+      "what": "Five stories of 57-83 words each: a learner exhausts the built-in player in one commute; more stories and pre-rendered audio are on the roadmap only.",
+      "where": "ventures/listen-and-learn-audio/stories.mjs:12",
+      "category": "scope-gap",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "'Ella se rió' departs from RAE Ortografía 2010 ('se rio', no accent).",
+      "where": "ventures/listen-and-learn-audio/stories.mjs:35",
+      "category": "domain-rule",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "es-tren is labelled A2 but uses the pluperfect ('lo que había pasado'), a B1 item in the PCIC.",
+      "where": "ventures/listen-and-learn-audio/stories.mjs:36",
+      "category": "domain-rule",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "llms.txt carries calculator boilerplate ('estimates from the numbers typed in, not legal, tax, financial ... advice') that does not describe an audio story player.",
+      "where": "ventures/listen-and-learn-audio/llms.txt:5",
+      "category": "stale-docs",
+      "origin": "maintenance"
+    }
+  ],
+  "fix_prs": [
+    "https://github.com/Duncan-Haywood/oss-monorepo/pull/21487"
+  ],
+  "verdict": "Does not meet the bar, on verification. The stories are accurate, natural and mostly level-appropriate in all four languages, the three listening modes and shadowing pauses work, and the privacy claims hold (DNT/GPC honoured, nothing uploaded). But the player loop sat untested in index.html, and it had a race: pressing Stop then Play during a line or pause left the old loop running, so every line was read twice (fixed in PR #21487 by moving the loop into a tested createPlayer with a run token). The built-in library is five stories of under 90 words each, so the player alone does not carry a learner's commute; one Spanish spelling ('se rió') and one B1 tense in an A2 story are the content defects."
+}

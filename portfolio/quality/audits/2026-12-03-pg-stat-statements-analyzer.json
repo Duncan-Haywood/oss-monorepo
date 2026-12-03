@@ -1,0 +1,208 @@
+{
+  "date": "2026-12-03",
+  "stratum": "venture",
+  "seed": "2026-12-03-h-547e",
+  "round": 135,
+  "drawn_by": "sample",
+  "auditor": "agent session (Claude), see run record",
+  "status": "audited",
+  "subject": "ventures/pg-stat-statements-analyzer",
+  "professional": "a senior Postgres DBA / database performance engineer who triages pg_stat_statements for application teams",
+  "scores": {
+    "correctness": 2,
+    "completeness": 3,
+    "verification": 3,
+    "craft": 3,
+    "claims": 3,
+    "fitness": 3,
+    "domain": 3
+  },
+  "evidence": {
+    "correctness": "Wrote an independent Python reference (scratchpad pg/indep.py, csv module + own IN-list regex, no code from calc.mjs) over the tool's own sample export (node -e sampleCsv > sample.csv). All 9 shapes, total 18,164,000 ms, 7,600,464 calls, overall hit ratio 0.82686, per-shape shares (0.3017, 0.2147, 0.1519, 0.1118, 0.0941, 0.0749, 0.0297, 0.0198, 0.0013), means, rows/call, hit ratios, 500 MB temp and the Amdahl payoff (top 3 twice as fast saves 0.33418; top 5 ten times faster 0.78683) match `node cli.mjs sample.csv --json` and analyze() exactly. Hand check: 3.1M blocks x 8192 = 25.4e9 B = 23.65 GiB, shown '23.7 GB'. Fails on a realistic input class: two ORM queries whose first 600 characters (the page query's left(query, 600)) are identical merge into one shape; a node -e repro with a 30-column select list merged a 3M-call 0.5 ms id lookup with a 500-call 2,000 ms status scan into one 0.83 ms 'chatty' shape, and the scan's slow flag disappeared. Merged stddev is a call-weighted mean of stddevs (4.75 ms for the IN-list shape) rather than the pooled value (5.09 ms by the reference). Scored 2: right on the sample, wrong on input a DBA with Django/Hibernate would paste in the first hour.",
+    "completeness": "Checked each README feature: the query (`node cli.mjs --query`), paste and file input and the example (Playwright walk of index.html served through page.route: 'Read 11 entries', ranked table, findings, payoff and tables rendered, no console errors, no external requests), shape merging (3 IN-list entries -> 1, shown '(3 entries merged)'), all seven rules fire on the sample, CSV export, `--json`, and `--fail-on temp` exits 1. No stubs or TODOs. `--fail-on nosuch` exits 0 silently, so a typo in a gate code passes.",
+    "verification": "`node --test`: 30 pass, 0 fail. quality_mutate.py: payoff factor (1 - 1/f -> 1/f) caught; per-variant stddev weighting removed caught; cold-rule boundary (< -> <=) survived. No test covered statements cut by the query's own 600-character limit (the defect below).",
+    "craft": "Read calc.mjs (285 lines), cli.mjs, index.html script. Pure functions, clear thresholds object, CSV parser tracks line numbers through quoted newlines. Defects: SQL parsing by regex (tablesOf('SELECT * FROM a, b') returns only 'a'; quoted identifiers are lower-cased: \"Customer\" -> customer); analyze() builds the family object in one 300-character line; unknown --fail-on codes are not rejected.",
+    "claims": "Page and README claims checked: 'never connects to your database' (no fetch/XHR in index.html; Playwright saw no external request), Postgres 13+ column names with the 12-and-earlier substitutions stated (index.html:65), rules and thresholds in the README equal THRESHOLDS in calc.mjs, no-warranty footer present (index.html:136), usage counting local with opt-out. The FAQ 'merges entries that differ only in those lengths, comments or parameter numbering' was not true for texts cut at 600 characters (counted under correctness, fixed). 'GB' is binary GiB.",
+    "fitness": "Walked the job: copy query, run, export CSV, paste, read the ranked shapes and 'what to look at first'. A DBA gets the top-time shapes and a next step for each in under a minute. The psql hint `\\copy ( …query… ) TO 'statements.csv' WITH CSV HEADER` does not work with the multi-line query as shown (psql \\copy must be one line and the shown query ends in ';').",
+    "domain": "Compared with the standard pg_stat_statements triage (PostgreSQL docs F.32; the usual 'order by total_exec_time' practice): ranking by total time, shared-buffer hit ratio, temp_blks_written as work_mem spill, ~1 row/call high-frequency SELECT as N+1 suspect, Amdahl payoff are all sound and caveated ('reads may still come from the OS cache'). Departures: block size assumed 8 kB (block_size is configurable, rarely changed); merged stddev not pooled; nested statements under pg_stat_statements.track = all would double count, not mentioned."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "Shape count, totals and overall hit ratio of the sample export",
+      "method": "independent Python reference over the CSV (csv module, own IN-list merge)",
+      "command": "python3 -I scratchpad/pg/indep.py sample.csv vs node cli.mjs sample.csv --json",
+      "expected": "9 shapes, 18,164,000 ms, 7,600,464 calls, hit 0.826862",
+      "observed": "9, 18164000, 7600464, 0.8268620071",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Per-shape share, mean, rows/call, hit ratio and temp for all 9 shapes",
+      "method": "independent Python reference",
+      "command": "python3 -I scratchpad/pg/indep.py sample.csv",
+      "expected": "e.g. orders join 0.3017 / 133.010 ms / 100 rows / 0.7480; date_trunc 0.2147 / 2166.667 ms / hit 0.25 / 500 MB temp",
+      "observed": "identical for every shape",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Payoff table (Amdahl)",
+      "method": "hand: sum of top-n shares x (1 - 1/factor)",
+      "command": "node -e analyze().payoff",
+      "expected": "top3 x2 0.33418, top5 x10 0.78683",
+      "observed": "0.334177, 0.786831",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Bytes read for the top shape",
+      "method": "hand: 3,100,000 blocks x 8192 B / 2^30",
+      "command": "Playwright walk, findings card",
+      "expected": "23.65 GiB",
+      "observed": "23.7 GB",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Two different ORM queries sharing the first 600 characters",
+      "method": "hand-built statements, expected 2 shapes with the scan flagged slow",
+      "command": "node -e (30-column select list, id lookup vs status scan, each cut to 600)",
+      "expected": "2 shapes; 500-call 2,000 ms scan flagged slow",
+      "observed": "1 shape, 3,000,500 calls, 0.83 ms mean, flags hot,chatty; slow flag lost",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Merged stddev of the IN-list shape",
+      "method": "pooled variance across variants (within + between)",
+      "command": "python3 -I scratchpad/pg/indep.py sample.csv",
+      "expected": "5.09 ms",
+      "observed": "4.75 ms",
+      "result": "partial"
+    },
+    {
+      "dimension": "completeness",
+      "what": "Browser flow: load example, analyze",
+      "method": "Playwright, files served via page.route, external requests aborted and logged",
+      "command": "node scratchpad/walk.js ventures/pg-stat-statements-analyzer '#load-example|#analyze'",
+      "expected": "report renders, no errors, no external requests",
+      "observed": "'Read 11 entries', table, findings, payoff; ERRORS []",
+      "result": "pass"
+    },
+    {
+      "dimension": "completeness",
+      "what": "CLI --fail-on gate",
+      "method": "run with a firing rule and with an unknown code",
+      "command": "node cli.mjs sample.csv --fail-on temp; --fail-on nosuch",
+      "expected": "exit 1; an error for the unknown code",
+      "observed": "exit 1; exit 0 silently",
+      "result": "partial"
+    },
+    {
+      "dimension": "verification",
+      "what": "Test suite",
+      "method": "run",
+      "command": "node --test",
+      "expected": "green",
+      "observed": "30 pass, 0 fail",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "Nothing leaves the browser",
+      "method": "grep index.html for fetch/sendBeacon/XHR; Playwright request log",
+      "command": "grep -n -E 'fetch|sendBeacon|XMLHttp' index.html",
+      "expected": "none",
+      "observed": "none; no external request during the walk",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "README thresholds equal the code",
+      "method": "compare README Rules with THRESHOLDS",
+      "command": "sed -n calc.mjs THRESHOLDS",
+      "expected": "5%, 1,000 calls/10%/2 ms/~1 row, 100 MB/95%, 10 MB, 250 ms/10 calls, 3x, 10,000 rows",
+      "observed": "identical",
+      "result": "pass"
+    },
+    {
+      "dimension": "craft",
+      "what": "Tables touched by a comma-joined FROM",
+      "method": "hand",
+      "command": "node -e tablesOf('SELECT * FROM a, b WHERE a.id=b.id')",
+      "expected": "[a, b]",
+      "observed": "[a]",
+      "result": "fail"
+    }
+  ],
+  "mutations": [
+    {
+      "where": "calc.mjs:211",
+      "change": "* (1 - 1 / factor) -> * (1 / factor)",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:198",
+      "change": "f.hitRatio < T.coldHitRatio -> f.hitRatio <= T.coldHitRatio",
+      "caught": false,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:179",
+      "change": "f.swingNum += s.stddev * s.calls -> f.swingNum += s.stddev",
+      "caught": true,
+      "test_cmd": "node --test"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "high",
+      "what": "Statements whose text is cut by the page query's left(query, 600) merge on the cut text alone. Two ORM queries with a long shared select list become one shape: a 2,000 ms/call scan disappears into a 0.5 ms chatty lookup and loses its slow flag, sending the user to the wrong query.",
+      "where": "ventures/pg-stat-statements-analyzer/calc.mjs:169",
+      "category": "logic-error",
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21487"
+    },
+    {
+      "severity": "low",
+      "what": "Merged-shape stddev is the call-weighted mean of variant stddevs, not the pooled stddev (4.75 vs 5.09 ms on the sample's IN-list shape); understates swing when variants' means differ.",
+      "where": "ventures/pg-stat-statements-analyzer/calc.mjs:179",
+      "category": "domain-rule",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "tablesOf misses comma-joined tables (FROM a, b -> [a]) and lower-cases quoted identifiers, so the per-table breakdown under-counts.",
+      "where": "ventures/pg-stat-statements-analyzer/calc.mjs:133",
+      "category": "scope-gap",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "--fail-on with an unknown rule code exits 0 silently, so a typo turns a scheduled gate off.",
+      "where": "ventures/pg-stat-statements-analyzer/cli.mjs:9",
+      "category": "input-handling",
+      "origin": "implementation"
+    },
+    {
+      "severity": "low",
+      "what": "The psql \\copy hint cannot be used with the multi-line query as shown: \\copy needs one line and the query ends in ';'.",
+      "where": "ventures/pg-stat-statements-analyzer/index.html:68",
+      "category": "input-handling",
+      "origin": "implementation"
+    },
+    {
+      "severity": "low",
+      "what": "Cold-rule threshold boundary (< vs <=) is untested; the seeded mutant survived.",
+      "where": "ventures/pg-stat-statements-analyzer/calc.mjs:198",
+      "category": "untested-core",
+      "origin": "tests"
+    }
+  ],
+  "fix_prs": [
+    "https://github.com/Duncan-Haywood/oss-monorepo/pull/21487"
+  ],
+  "verdict": "Does not meet the bar, on correctness. On the tool's own sample every recomputed number matches an independent Python reference (9 shapes, shares, means, hit ratios, temp bytes, payoff), the browser flow and CLI work, and the rules match standard pg_stat_statements triage. But the page's query cuts query text at 600 characters and the tool merged entries on that cut text, so two ORM queries with a long shared select list became one shape and a 2-second scan vanished inside a chatty lookup (high; fixed in PR #21487 by returning length(query) and keeping a cut text's queryid in the merge key, with a test that fails on the old code). Smaller gaps: unpooled merged stddev, comma-joined tables missed, unknown --fail-on codes accepted, a psql \\copy hint that does not work as shown."
+}
