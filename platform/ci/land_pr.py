@@ -264,6 +264,25 @@ def ready(repo, pr, api=gh):
 POLL_FIRST, POLL_MAX, POLL_GROWTH, RATE_PAUSE = 60, 180, 1.5, 300
 
 
+def startup_failures(repo, sha, api=gh):
+    """Workflows whose newest run on `sha` ended `startup_failure`. Such a run creates no check
+    run, so a check-runs poll reads green while a required check never reports and the merge
+    returns 405. From about 22:30 UTC on 2026-12-02, every pull_request_target workflow (Risk
+    review, Security gate) failed to start on every PR, and `checks` printed "green: 42" (PR
+    #21417). Best effort: an unreadable runs list leaves the check-runs verdict as it is."""
+    try:
+        got = api(f"repos/{repo}/actions/runs?head_sha={sha}&per_page=100")
+    except ApiError:
+        return []
+    newest = {}
+    for r in got.get("workflow_runs", []):
+        key = r.get("path") or r.get("name")
+        if key not in newest or (r.get("id") or 0) > (newest[key].get("id") or 0):
+            newest[key] = r
+    return sorted((r.get("name") or k, r.get("html_url") or "") for k, r in newest.items()
+                  if r.get("conclusion") == "startup_failure")
+
+
 def cmd_checks(a, api=gh, sleep=time.sleep, clock=time.monotonic):
     deadline = clock() + (a.wait or 0)
     if getattr(a, "ready", False):
@@ -273,6 +292,15 @@ def cmd_checks(a, api=gh, sleep=time.sleep, clock=time.monotonic):
         try:
             pr = resolve(a.repo, a.number, api)
             state, lines = summarize_checks(check_runs(a.repo, pr["head"]["sha"], api))
+            if state == "green":
+                failed = startup_failures(a.repo, pr["head"]["sha"], api)
+                if failed:
+                    state = "red"
+                    lines = [f"RED     {n} (workflow startup_failure: its checks never ran)  {u}"
+                             for n, u in failed] + lines[:-1] + [
+                        f"red: {len(failed)} workflow(s) failed to start, so their check runs "
+                        "(required ones included) are missing; this is not something a push "
+                        "fixes when main's workflow is the one failing: tell the owner"]
         except ApiError as e:
             if "rate limit" not in str(e).lower() or clock() + 1 >= deadline:
                 raise

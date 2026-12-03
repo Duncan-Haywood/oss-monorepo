@@ -230,6 +230,28 @@ class ChecksTest(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("green: 2", out)
 
+    def test_startup_failure_workflow_turns_green_red(self):
+        # PR #21417, 2026-12-03: the pull_request_target gates failed to start, so no
+        # risk-review check run existed and `checks` said green; the merge then returned 405.
+        api = FakeApi({("GET", "repos/o/r/pulls/7"): pr(draft=False),
+                       ("GET", "repos/o/r/commits/abc123def/check-runs"): {"check_runs": [
+                           {"name": "a", "status": "completed", "conclusion": "success"}]},
+                       ("GET", "repos/o/r/actions/runs?head_sha=abc123def"): {"workflow_runs": [
+                           {"id": 1, "name": "Risk review", "path": ".github/workflows/rr.yml",
+                            "conclusion": "startup_failure", "html_url": "https://x/runs/1"},
+                           {"id": 2, "name": "Lint", "path": ".github/workflows/lint.yml",
+                            "conclusion": "success"},
+                           {"id": 3, "name": "Gate", "path": ".github/workflows/gate.yml",
+                            "conclusion": "startup_failure"},
+                           {"id": 4, "name": "Gate", "path": ".github/workflows/gate.yml",
+                            "conclusion": "success"}]}})
+        with redirect_stdout(io.StringIO()) as out:
+            code = lp.cmd_checks(args(number=7), api)
+        self.assertEqual(code, 1)
+        self.assertIn("RED     Risk review (workflow startup_failure", out.getvalue())
+        self.assertNotIn("Gate", out.getvalue())  # its newer run started fine
+        self.assertNotIn("green:", out.getvalue())
+
     def test_red_beats_pending(self):
         code, out = self.run_checks([{"name": "a", "status": "completed", "conclusion": "failure"},
                                      {"name": "b", "status": "in_progress"}])

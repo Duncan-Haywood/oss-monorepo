@@ -30,17 +30,26 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 2,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    {
+      "what": "merge refused (HTTP 405): required check risk-review missing",
+      "why": "Every pull_request_target workflow (Risk review, Security gate) has ended startup_failure on every PR since about 22:30 UTC 2026-12-02; no check runs are created, so the required checks never report. No .github change on main since; the cause is outside the tree (Actions settings are not readable through the proxy). Owner notified."
+    }
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "prompts/redteam/prompt-0.md",
       "issue": "`redteam.py targets --under ventures/payapps --fresh` listed 39 files but the payapps app's 165 vitest-guarded files need a pnpm install first; the lien-waivers files it did list had been mutated 32 times already and all four campaigns there scored 100%, so the fresh draw mostly lands on well-guarded code."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "`checks --ready --wait` printed 'green: 42 check run(s)' while the required gates had failed to start (startup_failure makes no check run); the merge then returned 405 with no hint why. Fixed in this PR: `checks` now reads the head's workflow runs and reports startup_failure as red."
     }
   ],
   "deviations": [
@@ -53,7 +62,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Seeded 33 mutants over 5 campaigns (lien-waivers fl-lien.ts 8/8, states.ts 1/1, ca.ts 8/8, fields.ts 8/8; billing/src/index.ts 0/8). Every billing-barrel mutant (export * -> syntax error) escaped: no test in any of the five billing copies loaded src/index.ts, the @billing entry the paid apps import (their vitest suites do, but those need pnpm install and are not the package suite). Guard added: src/index.test.ts in all five copies loads the barrel and checks every re-exported module's names come through unambiguously (export * silently drops a name two modules share). check_billing_copies.py already requires shared test files to exist byte-identical in every copy, so a sixth copy inherits the guard: that is the class-level guard (4b). Hunted real bugs in lien-waivers words.ts, iso-days.ts, tx-dates.ts (holiday list checked against sources/tx-gv-662.txt), validate.ts and billing period.ts, grace.ts, checkout-token.ts: none found. Catch rate 76% before, 100% after (rerun). Real defect (found via this PR's CI): jobshop-site's catalogue export was stale on main after two parallel page PRs; regenerated, unit suite 311/311.",
+  "notes": "Seeded 33 mutants over 5 campaigns (lien-waivers fl-lien.ts 8/8, states.ts 1/1, ca.ts 8/8, fields.ts 8/8; billing/src/index.ts 0/8). Every billing-barrel mutant (export * -> syntax error) escaped: no test in any of the five billing copies loaded src/index.ts, the @billing entry the paid apps import (their vitest suites do, but those need pnpm install and are not the package suite). Guard added: src/index.test.ts in all five copies loads the barrel and checks every re-exported module's names come through unambiguously (export * silently drops a name two modules share). check_billing_copies.py already requires shared test files to exist byte-identical in every copy, so a sixth copy inherits the guard: that is the class-level guard (4b). Hunted real bugs in lien-waivers words.ts, iso-days.ts, tx-dates.ts (holiday list checked against sources/tx-gv-662.txt), validate.ts and billing period.ts, grace.ts, checkout-token.ts: none found. Catch rate 76% before, 100% after (rerun). Real defect (found via this PR's CI): jobshop-site's catalogue export was stale on main after two parallel page PRs; regenerated, unit suite 311/311. Guard added (4b): land_pr.py `checks` turns startup_failure workflow runs into RED lines (test_land_pr.py case); on this PR it named both Risk review and Security gate. The PR is left open and green on every check that runs; it lands once the owner restores pull_request_target workflows.",
   "corrections": [],
   "redteam": {
     "campaigns": [
