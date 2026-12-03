@@ -1,0 +1,141 @@
+{
+  "date": "2026-12-03",
+  "session": "https://claude.ai/code/session_01E5sJKkJniqn66gmhhbdCfZ",
+  "track": "creative",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-03T13:18:05Z",
+  "ended": "2026-12-03T13:26:48Z",
+  "wall_minutes": 8.91,
+  "tokens_in": 4280919,
+  "tokens_out": 47011,
+  "cost_usd": 2.8068,
+  "tool_calls": 41,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21478",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "First draft gave the baby three ages that did not fit the calendar (3 days on 7 Oct, 17 days on 25 Nov, 22 on 4 Dec), a wrong 'ten times the reserve' figure (35 years more; the model gives 38.7) and a wrong twelve-year comparison in the note (quoted years 37-48 as 25-36); all caught on the re-read against the model and fixed before commit."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "ventures/hearth-and-horizon/subjects.txt",
+      "issue": "overlap.mjs --unused reports only 4 of 66 Hearth & Horizon subjects unused, and two of those (raffle, ranked voting) are already used under other words; finding an unused angle took several overlap probes. The list needs refilling."
+    },
+    {
+      "file": "prompts/creative/prompt-0.md",
+      "issue": "Audio has been over the 400 MB cap for many runs (581 MB today), so every creative run is text only; the move of enclosures off Pages that the prompt names as the remedy needs an owner account, so the cap is effectively permanent until the owner acts."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/goals.md",
+      "why": "No blog post: the run's deliverable is itself a piece of writing on the fiction shelf, and the creative track's pieces do not carry a separate post.",
+      "did": "Story only, with its worked note.",
+      "result": "Shipped the story; no post."
+    },
+    {
+      "file": "ventures/hearth-and-horizon/BIBLE.md",
+      "why": "The Next up list for Hearth & Horizon was empty, so the run wrote its own proposal (rule of 72 / Bartlett's exponential reserve life) from subjects.txt and claimed it in the same PR.",
+      "did": "Proposal with numbers, Drafting marker, draft PR, then the story.",
+      "result": "Story finished and marked Done."
+    }
+  ],
+  "writeups": [
+    "ventures/hearth-and-horizon/stories/three-hundred-and-twenty-years.md"
+  ],
+  "goal": null,
+  "notes": "Hearth & Horizon, three-hundred-and-twenty-years: Cabeus Ridge, lunar south pole, 2134; exponential growth against a fixed ice reserve (320 years static, 51.6 at 6%, +11.5 for a doubled reserve) and a fixed-fraction draw rule. Text only (audio 581 MB of 400 MB cap). Security queue: none workable (89 claimed). Ideas inbox empty.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "ee533b82-8941-5cde-9d80-a030b5726d3d",
+    "transcripts": 1,
+    "first": "2026-12-03T13:18:05Z",
+    "last": "2026-12-03T13:26:59Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 41,
+        "input": 78,
+        "output": 47011,
+        "thinking": 20596,
+        "cache_read": 4151337,
+        "cache_write_5m": 0,
+        "cache_write_1h": 129504,
+        "api_equivalent_usd": 2.8068,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 41,
+      "input": 78,
+      "output": 47011,
+      "thinking": 20596,
+      "cache_read": 4151337,
+      "cache_write_5m": 0,
+      "cache_write_1h": 129504,
+      "api_equivalent_usd": 2.8068,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.97,
+    "tool_calls": 41,
+    "tools": {
+      "Bash": 38,
+      "Read": 2,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 8.91,
+      "active_minutes": 8.91,
+      "model_minutes": 7.85,
+      "tool_minutes": 1.06,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 10.0,
+      "basis": "a 5,000-word researched short story with worked numbers, at a professional writer's pace",
+      "rate_usd_per_hour": 100.0,
+      "usd": 1000.0
+    },
+    "leverage": 356.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
