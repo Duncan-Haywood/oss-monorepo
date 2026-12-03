@@ -26,20 +26,25 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": 1,
   "review_findings": null,
   "tests_added": 2,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     "python3 -m pytest is not installed in the container; ran the suite with python3 -m unittest from platform/ci instead (87/87 OK)",
-    "a foreground roadmap_claim.py --bets run passed the 120 s tool timeout; reran it in the background"
+    "a foreground roadmap_claim.py --bets run passed the 120 s tool timeout; reran it in the background",
+    "land_pr.py merge --allow-red changed-ventures returned HTTP 405 'Required status check risk-review is expected': every pull_request_target run (Risk review, Security gate) has ended startup_failure since 2026-12-02T22:33Z, so no PR can merge; diagnosed and asked of the owner in open PR #21421. PR #21423 is pushed, ready and otherwise green (red only on site-fresh), left open to merge once the gates start."
   ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "prompts/process/prompt-1.md",
       "issue": "friction_rank.py --live listed clusters 4 ('does not say to claim it') whose fix (#21087, the Claim it first line) had already merged before the report, so --live only hides clusters whose file changed after the last report; it cost one read of print_stalled_bet_prs to rule out"
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "checks --wait returned 'red: 1 red, 0 pending' without naming that the required risk-review check had never reported; only the merge's 405 said so (open PR #21413 fixes this)"
     }
   ],
   "deviations": [
@@ -59,7 +64,7 @@
       "file": "platform/ci/land_pr.py",
       "why": "changed-ventures was red only on check_site_fresh.py: the live site is 25.6 h stale because priv-portfolio-pages deploy-cloudflare fails with Cloudflare 'Authentication error [code: 10000]' (run 47030897989; owner-held token, open PR #21329 asks for its scopes). The diff touches no venture or site file",
       "did": "merged with --allow-red changed-ventures",
-      "result": "merged"
+      "result": "merge refused for the unrelated pull_request_target outage; PR left open"
     }
   ],
   "writeups": [],
