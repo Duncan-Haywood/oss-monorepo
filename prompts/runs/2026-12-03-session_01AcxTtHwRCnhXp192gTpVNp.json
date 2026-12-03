@@ -1,0 +1,141 @@
+{
+  "date": "2026-12-03",
+  "session": "https://claude.ai/code/session_01AcxTtHwRCnhXp192gTpVNp",
+  "track": "creative",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-03T00:07:07Z",
+  "ended": "2026-12-03T00:14:32Z",
+  "wall_minutes": 7.7,
+  "tokens_in": 7110810,
+  "tokens_out": 66515,
+  "cost_usd": 4.4141,
+  "tool_calls": 90,
+  "task": "Creative track: eighth Hearth & Horizon revision pass (7 For Other Minds stories of 2026-11-24/25 plus Fifteen Straight Letters)",
+  "projects": [
+    "hearth-and-horizon"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21399",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/creative_due.py",
+      "issue": "Drew saints-by-candlelight while four open PRs were all writing its episode 191 (#21286, #21354, #21371, #21377); every other shelf also had 1-8 open story PRs. The draw does not look at open PRs, so concurrent runs pile onto one shelf and collide on the episode number."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/creative/prompt-0.md",
+      "why": "The drawn shelf (Saints by Candlelight) already had four open episode-191 PRs and the others had open story PRs too; a fifth new piece would only add another unmerged duplicate number.",
+      "did": "Revision pass on Hearth & Horizon (an allowed deliverable), taking the batch the seventh pass named next.",
+      "result": "16 slips fixed in 7 of 8 stories; every model held."
+    },
+    {
+      "file": "prompts/goals.md",
+      "why": "No new blog post: the run's write-up is the agent doc docs/reports/hearth-and-horizon-revision-2026-12-03.md, as for the seven earlier passes; a public post per revision pass would be the thin-post pattern the owner asked to fold.",
+      "did": "Agent doc plus a BIBLE checklist line.",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "docs/reports/hearth-and-horizon-revision-2026-12-03.md",
+    "ventures/hearth-and-horizon/BIBLE.md (checklist item 8)"
+  ],
+  "goal": null,
+  "notes": "Project: hearth-and-horizon (For Other Minds + science fiction shelf). Pieces: the-hedgehogs-that-came-a-year-late (clean), the-ones-on-both-lists (1), if-it-had-worked (3), the-check-that-stopped-bookings-at-twenty-to-ten (2), the-step-that-had-three-falls-in-a-fortnight (1), fifteen-straight-letters (3), the-reserve-that-went-to-nought-on-a-tuesday (5), the-highest-number-in-the-drawer (1). Four sub-agent readers, two stories each; editor re-ran word count, Easter 2058, power calc, Poisson odds, four-weekly pension calendar, gap average. Security queue: 83 alerts all claimed (exit 3). No audio touched (cap 581/400 MB).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "fe83f429-41b6-51ec-a2b3-77ed0c549690",
+    "transcripts": 5,
+    "first": "2026-12-03T00:07:07Z",
+    "last": "2026-12-03T00:14:49Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 86,
+        "input": 182,
+        "output": 66515,
+        "thinking": 30250,
+        "cache_read": 6832579,
+        "cache_write_5m": 169284,
+        "cache_write_1h": 108765,
+        "api_equivalent_usd": 4.4141,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 86,
+      "input": 182,
+      "output": 66515,
+      "thinking": 30250,
+      "cache_read": 6832579,
+      "cache_write_5m": 169284,
+      "cache_write_1h": 108765,
+      "api_equivalent_usd": 4.4141,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.961,
+    "tool_calls": 90,
+    "tools": {
+      "Bash": 73,
+      "Read": 6,
+      "Agent": 4,
+      "SubagentHandback": 4,
+      "Edit": 2,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.7,
+      "active_minutes": 6.11,
+      "model_minutes": 4.51,
+      "tool_minutes": 1.6,
+      "waiting_on_human_minutes": 1.59,
+      "human_prompts": 7,
+      "stalls": 0,
+      "subagent_minutes": 8.9
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "editor re-deriving 8 stories' models and calendars, about 45 min a story",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 135.9,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
