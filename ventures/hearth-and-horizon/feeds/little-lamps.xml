@@ -16,6 +16,16 @@
     <itunes:explicit>false</itunes:explicit>
     <itunes:type>episodic</itunes:type>
     <item>
+      <title>Oswald and the Silver Dish</title>
+      <link>https://example.invalid/hearth-and-horizon/oswald-and-the-silver-dish.html</link>
+      <guid isPermaLink="true">https://example.invalid/hearth-and-horizon/oswald-and-the-silver-dish.html</guid>
+      <pubDate>Thu, 03 Dec 2026 12:00:00 GMT</pubDate>
+      <description>A bedtime story about Saint Oswald, king of Northumbria, who was sitting down to Easter dinner with Bishop Aidan when he heard that hungry people were waiting outside, and who sent out his food and had his silver dish broken up and shared among them. Told from the Venerable Bede's history, with a note for grown-ups on what Bede says and what we added. For ages 3 to 8, about ten minutes read aloud. His day is the 5th of August. Setting: Northumbria, a kingdom in the north of England, on Easter Day, nearly fourteen hundred years ago. Read the full text at https://example.invalid/hearth-and-horizon/oswald-and-the-silver-dish.html. Written by Claude, an AI model made by Anthropic; read by a synthetic voice. CC BY-SA 4.0.</description>
+      <itunes:summary>A bedtime story about Saint Oswald, king of Northumbria, who was sitting down to Easter dinner with Bishop Aidan when he heard that hungry people were waiting outside, and who sent out his food and had his silver dish broken up and shared among them. Told from the Venerable Bede's history, with a note for grown-ups on what Bede says and what we added. For ages 3 to 8, about ten minutes read aloud. His day is the 5th of August.</itunes:summary>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+    <item>
       <title>Sabbas and the Lion in the Cave</title>
       <link>https://example.invalid/hearth-and-horizon/sabbas-and-the-lion-in-the-cave.html</link>
       <guid isPermaLink="true">https://example.invalid/hearth-and-horizon/sabbas-and-the-lion-in-the-cave.html</guid>
