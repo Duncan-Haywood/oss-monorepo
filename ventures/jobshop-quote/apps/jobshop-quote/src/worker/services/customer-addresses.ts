@@ -5,15 +5,34 @@
 //
 // - Scoped by orgId; the customer is the quote's company, so a quote id from another shop is a 404.
 // - Both fields blank forgets the entry.
+// - A spelling merged into another customer (`customer_merges`) reads and saves that customer's
+//   address, falling back to one saved under its own spelling before the merge.
 // - Logs carry the org and counts, never the address.
 import { AddressError, type CustomerAddressDto, parseAddressLines } from "@shared/customer-address";
 import { customerKey } from "@shared/qbo-customer";
 import { and, eq } from "drizzle-orm";
 import type { AppContext } from "../context";
-import { customerAddresses, quotes } from "../db/schema";
+import { customerAddresses, customerMerges, quotes } from "../db/schema";
 import { badRequest, notFound } from "../lib/errors";
 
 const split = (text: string) => (text === "" ? [] : text.split("\n"));
+
+/** The customer `key` was merged into, else `key` itself. */
+export async function mergedKey(ctx: AppContext, orgId: string, key: string): Promise<string> {
+  const row = await ctx.db
+    .select({ intoKey: customerMerges.intoKey })
+    .from(customerMerges)
+    .where(and(eq(customerMerges.orgId, orgId), eq(customerMerges.fromKey, key)))
+    .get();
+  return row?.intoKey ?? key;
+}
+
+const addressRow = (ctx: AppContext, orgId: string, key: string) =>
+  ctx.db
+    .select()
+    .from(customerAddresses)
+    .where(and(eq(customerAddresses.orgId, orgId), eq(customerAddresses.customerKey, key)))
+    .get();
 
 /** The saved address for `company`; empty lines when none is saved. */
 export async function addressFor(
@@ -21,13 +40,11 @@ export async function addressFor(
   orgId: string,
   company: string,
 ): Promise<CustomerAddressDto> {
-  const key = customerKey(company);
+  const own = customerKey(company);
+  const key = own ? await mergedKey(ctx, orgId, own) : "";
   const row = key
-    ? await ctx.db
-        .select()
-        .from(customerAddresses)
-        .where(and(eq(customerAddresses.orgId, orgId), eq(customerAddresses.customerKey, key)))
-        .get()
+    ? ((await addressRow(ctx, orgId, key)) ??
+      (key !== own ? await addressRow(ctx, orgId, own) : undefined))
     : undefined;
   return {
     company,
@@ -71,8 +88,9 @@ export async function saveCustomerAddress(
   userId: string | null,
   input: { billTo: string; shipTo: string },
 ): Promise<CustomerAddressDto> {
-  const key = customerKey(company);
-  if (!key) throw badRequest("Name the customer on the quote first");
+  const own = customerKey(company);
+  if (!own) throw badRequest("Name the customer on the quote first");
+  const key = await mergedKey(ctx, orgId, own);
   let billTo: string[];
   let shipTo: string[];
   try {

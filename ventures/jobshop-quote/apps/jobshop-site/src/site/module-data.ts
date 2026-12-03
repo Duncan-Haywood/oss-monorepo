@@ -373,6 +373,7 @@ export const MODULES: readonly ModuleData[] = [
       "\"What price did we win at\": each part's won and lost quotes with every quantity break's unit price",
       "A CSV download of the report",
       "A Customers page: every company you have quoted on one list, with its quotes, open and won value, win rate, newest contact and saved address, searchable, editable in place and downloadable as CSV",
+      'Two spellings of one customer ("Beta Inc" and "Beta Machining") merged on the Customers page, so their quotes, value and win rate count once and share one saved address; your sent quotes keep the name they went out with, and a merge can be undone',
     ],
     limits: [
       'Counted from your own decided quotes only; rows under 5 decided quotes are marked "few"',

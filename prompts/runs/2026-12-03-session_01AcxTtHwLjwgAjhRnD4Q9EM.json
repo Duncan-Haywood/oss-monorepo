@@ -1,0 +1,156 @@
+{
+  "date": "2026-12-03",
+  "session": "https://claude.ai/code/session_01AcxTtHwLjwgAjhRnD4Q9EM",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-03T17:05:55Z",
+  "ended": "2026-12-03T17:15:51Z",
+  "wall_minutes": 11.29,
+  "tokens_in": 6122882,
+  "tokens_out": 35022,
+  "cost_usd": 2.7763,
+  "tool_calls": 66,
+  "task": "bet #2 jobshop-quote: merge two spellings of one customer (claim customer-merge)",
+  "projects": [
+    "jobshop-quote"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21499",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": false,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 8,
+  "outcome": "partial",
+  "errors": [
+    {
+      "what": "PR cannot merge: every pull_request_target run (risk-review, security gate) ends startup_failure since 2026-12-02 22:35 UTC, and nothing has merged to main since 2026-12-02 03:26 UTC",
+      "where": "GitHub Actions / repository settings (owner ask in PR #21421)"
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets still prints 'DEPLOY RED' and 'Finish first: 78 open bet PRs' telling runs to re-land, while no PR can merge; runs following it would add more re-lands (PR #21419 fixes this but cannot land)"
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets named 'QuickBooks invoicing' as the least-worked growth topic for jobshop-quote, but the ROADMAP has many QuickBooks entries; and 'Not done' gaps it surfaces (clocked averaging, clocked into routings) are already built in open PRs, because main is frozen. Cost ~5 min."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "'Every run ships something useful ... on main' and the merge steps cannot be met during the gate outage; nothing tells a run what to do instead"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "Landing on main is impossible while the required pull_request_target gates fail at startup",
+      "did": "Built and verified the feature, opened PR #21499 and left it to land once the gates are back; did not attempt a re-land of the red-deploy PR #21447 (same blocker)",
+      "result": "PR open, not merged"
+    },
+    {
+      "file": "prompts/goals.md",
+      "why": "No blog post: a single feature on one product page; the module page and llms-full.txt carry it",
+      "did": "Updated the jobshop-site win-rate module page and ROADMAP instead",
+      "result": "no post"
+    },
+    {
+      "file": "routine notification",
+      "why": "Owner was already pushed about the gate outage at 16:07 UTC (PR #21491); a second ping an hour later adds nothing",
+      "did": "No push notification",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "ventures/jobshop-quote/apps/jobshop-quote/ROADMAP.md (Done entry)",
+    "ventures/jobshop-quote/apps/jobshop-site/src/site/module-data.ts (win-rate module page)"
+  ],
+  "goal": "move bet #2 toward a paying job shop: customer history that counts once",
+  "notes": "Security queue: 89 alerts, all claimed (exit 3). Ideas inbox empty. Routed ventures/1. Merge outage already diagnosed by PRs #21421/#21462/#21491; confirmed still on at 17:08 UTC (all Risk review runs startup_failure). Full `run_venture_tests.py jobshop-quote` (typecheck, unit, worker, admin-metrics): 1 suite run, 0 failed.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "ee9151b1-ea00-5944-b29f-25678cc00aa8",
+    "transcripts": 1,
+    "first": "2026-12-03T17:05:55Z",
+    "last": "2026-12-03T17:17:13Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 64,
+        "input": 125,
+        "output": 35022,
+        "thinking": 5741,
+        "cache_read": 6013675,
+        "cache_write_5m": 0,
+        "cache_write_1h": 109082,
+        "api_equivalent_usd": 2.7763,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 64,
+      "input": 125,
+      "output": 35022,
+      "thinking": 5741,
+      "cache_read": 6013675,
+      "cache_write_5m": 0,
+      "cache_write_1h": 109082,
+      "api_equivalent_usd": 2.7763,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.982,
+    "tool_calls": 66,
+    "tools": {
+      "Bash": 65,
+      "ToolSearch": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 11.29,
+      "active_minutes": 11.29,
+      "model_minutes": 6.7,
+      "tool_minutes": 4.59,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "senior full-stack dev: schema+migration, service with chain handling, UI panel, tests, docs",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 216.1,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

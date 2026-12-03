@@ -150,4 +150,95 @@ describe("customers", () => {
     expect(csv).toContain("'=HYPERLINK(1) Inc");
     expect(csv).toContain('"100 Main St, Springfield, OH"');
   });
+
+  it("merges two spellings of one customer, shares the address, and undoes it", async () => {
+    const t = await setupTenant();
+    const r = await seedRateCard(t);
+    const won = await sentQuote(t, "Beta Inc", r.mill);
+    await json(
+      api(t.path(`/quotes/${won}/outcome`), {
+        method: "POST",
+        as: t.userId,
+        json: { outcome: "won", poNumber: "PO-7" },
+      }),
+    );
+    const machining = await newQuote(t, "Beta Machining");
+    await newQuote(t, "Gamma Aero");
+    await json(saveAddress(t, { company: "Beta Machining", billTo: "2 New Rd\nDayton, OH" }));
+    const merge = (from: string, into: string, as = t.userId) =>
+      api(t.path("/customers/merge"), { method: "POST", as, json: { from, into } });
+    const unmerge = (from: string, as = t.userId) =>
+      api(t.path("/customers/merge"), { method: "DELETE", as, json: { from } });
+
+    const dto = await json<CustomersDto>(merge(" beta  INC", "Beta Machining"));
+    expect(dto.customers.map((c) => c.company).sort()).toEqual(["Beta Machining", "Gamma Aero"]);
+    const beta = dto.customers.find((c) => c.key === "beta machining");
+    expect(beta).toMatchObject({ quotes: 2, won: 1, drafts: 1, mergedFrom: ["Beta Inc"] });
+    expect(beta?.billTo).toEqual(["2 New Rd", "Dayton, OH"]);
+    // The won quote's card, still spelled "Beta Inc", reads the merged customer's address.
+    const card = await json<CustomerAddressDto>(
+      api(t.path(`/quotes/${won}/customer-address`), { as: t.userId }),
+    );
+    expect(card).toMatchObject({ company: "Beta Inc", billTo: ["2 New Rd", "Dayton, OH"] });
+    // A quote is never renamed by a merge.
+    const sent = await json<QuoteDetailDto>(api(t.path(`/quotes/${won}`), { as: t.userId }));
+    expect(sent.customerCompany).toBe("Beta Inc");
+    // Saving from the old spelling's quote saves the customer's one address.
+    await json(
+      api(t.path(`/quotes/${won}/customer-address`), {
+        method: "PUT",
+        as: t.userId,
+        json: { billTo: "3 Third St", shipTo: "" },
+      }),
+    );
+    const after = await json<CustomerAddressDto>(
+      api(t.path(`/quotes/${machining.id}/customer-address`), { as: t.userId }),
+    );
+    expect(after.billTo).toEqual(["3 Third St"]);
+    const csv = await (await api(t.path("/customers/customers.csv"), { as: t.userId })).text();
+    expect(csv.split("\r\n")[0]).toMatch(/,Merged from$/);
+    expect(csv).toContain(",Beta Inc\r\n");
+
+    // Merging Beta Machining on into Gamma takes Beta Inc along; the reverse is refused.
+    const chained = await json<CustomersDto>(merge("Beta Machining", "Gamma Aero"));
+    expect(chained.customers).toHaveLength(1);
+    expect(chained.customers[0]?.mergedFrom).toEqual(["Beta Inc", "Beta Machining"]);
+    expect((await merge("Gamma Aero", "Beta Inc")).status).toBe(409);
+
+    const undone = await json<CustomersDto>(unmerge("Beta Machining"));
+    expect(undone.customers.map((c) => c.company).sort()).toEqual(["Beta Machining", "Gamma Aero"]);
+    expect(undone.customers.find((c) => c.key === "gamma aero")?.mergedFrom).toEqual(["Beta Inc"]);
+    expect((await unmerge("Beta Machining")).status).toBe(404);
+  });
+
+  it("refuses bad merges, viewers and another shop's customers", async () => {
+    const t = await setupTenant();
+    await newQuote(t, "Beta Inc");
+    await newQuote(t, "Beta Machining");
+    const merge = (body: unknown, as = t.userId, tenant = t) =>
+      api(tenant.path("/customers/merge"), { method: "POST", as, json: body });
+    expect((await merge({ from: "Beta Inc", into: "beta inc " })).status).toBe(400);
+    expect((await merge({ from: "Beta Inc", into: "Nobody LLC" })).status).toBe(404);
+    expect((await merge({ from: "Beta Inc" })).status).toBe(400);
+    expect((await merge({ from: "Beta Inc", into: "Beta Machining", x: 1 })).status).toBe(400);
+    const viewer = await addMember(t.orgId, "viewer");
+    expect((await merge({ from: "Beta Inc", into: "Beta Machining" }, viewer)).status).toBe(403);
+    expect(
+      (
+        await api(t.path("/customers/merge"), {
+          method: "DELETE",
+          as: viewer,
+          json: { from: "Beta Inc" },
+        })
+      ).status,
+    ).toBe(403);
+    const other = await setupTenant();
+    await newQuote(other, "Beta Inc");
+    expect(
+      (await merge({ from: "Beta Inc", into: "Beta Machining" }, other.userId, other)).status,
+    ).toBe(404);
+    // The first shop's merge never shows in the other's list.
+    await json(merge({ from: "Beta Inc", into: "Beta Machining" }));
+    expect((await list(other)).customers[0]?.mergedFrom).toEqual([]);
+  });
 });

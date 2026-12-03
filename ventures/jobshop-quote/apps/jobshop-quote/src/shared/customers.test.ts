@@ -4,6 +4,7 @@ import {
   customerList,
   filterCustomers,
   RECENT_QUOTES_PER_CUSTOMER,
+  resolveMerges,
 } from "./customers";
 
 let n = 1000;
@@ -145,5 +146,108 @@ describe("filterCustomers", () => {
       "Example Robotics LLC",
     ]);
     expect(filterCustomers(rows, "aero", true)).toEqual([]);
+  });
+});
+
+describe("customer merges", () => {
+  const quotes = () => [
+    q({
+      customerCompany: "Beta Inc",
+      status: "won",
+      headlineTotalCents: 10_000,
+      wonAmountCents: 9_000,
+      createdAt: "2026-11-20T00:00:00.000Z",
+      customerContact: "Pat Buyer",
+    }),
+    q({
+      customerCompany: "Beta Machining",
+      status: "lost",
+      headlineTotalCents: 5_000,
+      createdAt: "2026-11-10T00:00:00.000Z",
+    }),
+    q({
+      customerCompany: "beta  machining",
+      status: "sent",
+      headlineTotalCents: 7_000,
+      createdAt: "2026-11-01T00:00:00.000Z",
+    }),
+    q({ customerCompany: "Gamma Aero", createdAt: "2026-11-25T00:00:00.000Z" }),
+  ];
+
+  it("counts a merged spelling under the customer it was merged into, named as that customer", () => {
+    const rows = customerList(quotes(), [], [{ fromKey: "beta inc", intoKey: "beta machining" }]);
+    expect(rows.map((r) => r.company)).toEqual(["Gamma Aero", "Beta Machining"]);
+    const beta = rows[1];
+    expect(beta).toMatchObject({
+      key: "beta machining",
+      quotes: 3,
+      won: 1,
+      lost: 1,
+      open: 1,
+      winRate: 0.5,
+      wonCents: 9_000,
+      openCents: 7_000,
+      contact: "Pat Buyer",
+      lastQuoteAt: "2026-11-20T00:00:00.000Z",
+      firstQuoteAt: "2026-11-01T00:00:00.000Z",
+      mergedFrom: ["Beta Inc"],
+    });
+    expect(beta?.recent.map((r) => r.status)).toEqual(["won", "lost", "sent"]);
+    expect(rows[0]?.mergedFrom).toEqual([]);
+  });
+
+  it("without the merge the two spellings are two customers", () => {
+    expect(customerList(quotes(), []).map((r) => r.company)).toEqual([
+      "Gamma Aero",
+      "Beta Inc",
+      "Beta Machining",
+    ]);
+  });
+
+  it("uses the customer's own address, else one saved under the merged spelling", () => {
+    const merges = [{ fromKey: "beta inc", intoKey: "beta machining" }];
+    const old = { customerKey: "beta inc", billTo: ["1 Old Rd"], shipTo: [] };
+    const own = { customerKey: "beta machining", billTo: ["2 New Rd"], shipTo: ["Dock 4"] };
+    expect(customerList(quotes(), [old], merges)[1]?.billTo).toEqual(["1 Old Rd"]);
+    expect(customerList(quotes(), [old, own], merges)[1]).toMatchObject({
+      billTo: ["2 New Rd"],
+      shipTo: ["Dock 4"],
+    });
+  });
+
+  it("finds a customer by a merged spelling", () => {
+    const rows = customerList(quotes(), [], [{ fromKey: "beta inc", intoKey: "beta machining" }]);
+    expect(filterCustomers(rows, "beta inc").map((r) => r.company)).toEqual(["Beta Machining"]);
+  });
+
+  it("names the row by a merged spelling when the customer's own quotes are gone", () => {
+    const rows = customerList(
+      [q({ customerCompany: "Beta Inc" })],
+      [],
+      [{ fromKey: "beta inc", intoKey: "beta machining" }],
+    );
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ key: "beta machining", company: "Beta Inc" });
+  });
+
+  it("follows a chain and ignores a loop", () => {
+    expect(
+      resolveMerges([
+        { fromKey: "a", intoKey: "b" },
+        { fromKey: "b", intoKey: "c" },
+      ]),
+    ).toEqual(
+      new Map([
+        ["a", "c"],
+        ["b", "c"],
+      ]),
+    );
+    expect(
+      resolveMerges([
+        { fromKey: "a", intoKey: "b" },
+        { fromKey: "b", intoKey: "a" },
+      ]).size,
+    ).toBe(0);
+    expect(resolveMerges([{ fromKey: "a", intoKey: "a" }]).size).toBe(0);
   });
 });

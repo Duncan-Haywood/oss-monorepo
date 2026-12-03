@@ -16,6 +16,28 @@ checks the pair. No customers yet.
 
 ## Done (v0.1, this core)
 
+- Merge two spellings of one customer (2026-12-03, every plan to read, estimators to merge, claim
+  `customer-merge`; migration 0064; the Customers page entry's "Not done: renaming or merging two
+  customers spelled differently ('Beta Inc' vs 'Beta Machining')"). Why: the Customers page groups by
+  the typed company, so a shop whose estimators type "Beta Inc" one week and "Beta Machining" the next
+  sees two customers with half the history each: two win rates, two won totals, and an address saved
+  on one that the other's quote PDF never prints. Open either row, pick "Same company as", Merge: the
+  spelling's quotes, value and win rate count under the other customer, which keeps its own name and
+  lists "Also spelled Beta Inc"; the old spelling's quote cards read and save that customer's one
+  address (falling back to an address saved under the old spelling before the merge). No quote is
+  rewritten, so a sent quote's PDF still says what went out, and "Undo merge" puts the spelling back
+  on its own. Merging into a customer that was itself merged goes to the final one, and a customer
+  others were merged into takes them along (`into_key` is always final); merging the other way round
+  is a 409. `customer_merges` (org, from key, into key); `POST`/`DELETE /api/orgs/:orgId/customers/merge`
+  (estimators; 400 the same customer twice or an extra field, 404 a company this shop never quoted
+  or no such merge, 403 viewers; at most 1,000 merges a shop). The CSV gains "Merged from". Logic
+  `resolveMerges` and `customerList` in `src/shared/customers.ts`; `mergeCustomers`, `unmergeCustomer`
+  in `services/customers.ts`; `mergedKey` in `services/customer-addresses.ts`. Tests:
+  `src/shared/customers.test.ts` ("customer merges": counts, naming, address fallback, search, chain,
+  loop), `test/worker/customers.test.ts` (merge, shared address both ways, quote not renamed, CSV,
+  chain, reverse 409, undo, every refusal, roles, tenants). The site's win-rate module page and
+  llms-full.txt say it. Not done: the QuickBooks names and the follow-up/win-loss reports still group
+  by each quote's own spelling; renaming a customer to a spelling no quote uses; a browser test.
 - E2 Shop System alternative page (2026-12-01, front door, claim `e2-shop-system-alternative`):
   https://marisstella.app/jobshop/e2-shop-system-alternative. Why: E2's owner, ECI, now lists E2 MFG
   "for existing customers" and calls JobBOSS² its go-forward ERP for job shops, and shoptech.com opens the
