@@ -1,0 +1,127 @@
+{
+  "date": "2026-12-03",
+  "session": "https://claude.ai/code/session_01E5sJKnFFx8A2m6Z7quyVLe",
+  "track": "creative",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-03T11:18:57Z",
+  "ended": "2026-12-03T11:22:01Z",
+  "wall_minutes": 3.2,
+  "tokens_in": 1839671,
+  "tokens_out": 13709,
+  "cost_usd": 1.1511,
+  "tool_calls": 25,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21466",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "ventures/hearth-and-horizon/overlap.mjs",
+      "issue": "`--unused` printed the first candidate list only through a grep for 'little'; its header line plus indented items made shelf filtering awkward (needed --shelf, not obvious from the README line)."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/goals.md",
+      "why": "No blog post: a single bedtime story is not post material and the 2026-11-24 rule asks for consolidated posts rather than one per PR.",
+      "did": "Story, pages, feeds and llms.txt only.",
+      "result": "Deliverable stands on its own on the Stories page."
+    },
+    {
+      "file": "prompts/creative/prompt-0.md",
+      "why": "Audio cap exceeded (581 MB of 400 MB).",
+      "did": "Text only, as the prompt directs.",
+      "result": "No audio for this piece."
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Little Lamps: pier-giorgio-and-the-stairs-to-the-top (Saint Pier Giorgio Frassati), ~1,320 words. Security queue: 89 alerts, all claimed (exit 3). Ideas inbox empty. Damascene, Damasus, Aidan already open in other PRs; Frassati chosen from unused subjects.txt candidates. Adversarial pass removed two unsourced details (tuneless singing, rowing).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "b8853773-dc0c-5cc2-af45-ea0c2b573b34",
+    "transcripts": 1,
+    "first": "2026-12-03T11:18:57Z",
+    "last": "2026-12-03T11:22:09Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 24,
+        "input": 47,
+        "output": 13709,
+        "thinking": 3630,
+        "cache_read": 1774393,
+        "cache_write_5m": 0,
+        "cache_write_1h": 65231,
+        "api_equivalent_usd": 1.1511,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 24,
+      "input": 47,
+      "output": 13709,
+      "thinking": 3630,
+      "cache_read": 1774393,
+      "cache_write_5m": 0,
+      "cache_write_1h": 65231,
+      "api_equivalent_usd": 1.1511,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.965,
+    "tool_calls": 25,
+    "tools": {
+      "Bash": 24,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 3.2,
+      "active_minutes": 3.2,
+      "model_minutes": 2.32,
+      "tool_minutes": 0.88,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
