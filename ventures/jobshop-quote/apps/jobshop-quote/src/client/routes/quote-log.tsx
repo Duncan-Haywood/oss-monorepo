@@ -112,7 +112,7 @@ export function QuoteLogPage() {
         <ExpiryEmails orgId={orgId} />
         <GettingStartedEmails orgId={orgId} />
       </Card>
-      <InvoiceBatchCard orgId={orgId} />
+      <InvoiceBatchCard orgId={orgId} canCheckBooks={canEstimate(role)} />
     </div>
   );
 }

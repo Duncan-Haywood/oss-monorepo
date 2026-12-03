@@ -93,3 +93,17 @@ export function matchBooksName(typed: string, list: readonly BooksCustomer[]): B
   }
   return job ? { kind: "missing-job" } : { kind: "new" };
 }
+
+/**
+ * How several names stand against the books at once: the batch card's line above its customer
+ * names ("2 already in your QuickBooks, 1 close to a name there, 1 new"). Blank names count as
+ * new, as `matchBooksName` treats them.
+ */
+export function countBooksMatches(
+  names: readonly string[],
+  list: readonly BooksCustomer[],
+): Record<BooksNameMatch["kind"], number> {
+  const counts = { exact: 0, close: 0, "missing-job": 0, new: 0 };
+  for (const name of names) counts[matchBooksName(name, list).kind] += 1;
+  return counts;
+}
