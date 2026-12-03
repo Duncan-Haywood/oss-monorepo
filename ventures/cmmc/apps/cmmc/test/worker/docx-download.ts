@@ -3,6 +3,9 @@
 import { unzip } from "@shared/xlsx";
 import { expect } from "vitest";
 
+// One pass, so "&amp;lt;" decodes to "&lt;", not "<".
+const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"' };
+
 export async function expectDocx(res: Response, filename: string, words: string[]) {
   expect(res.status).toBe(200);
   expect(res.headers.get("content-type")).toBe(
@@ -18,10 +21,7 @@ export async function expectDocx(res: Response, filename: string, words: string[
   const text = [...xml.matchAll(/<w:t[^>]*>([^<]*)<\/w:t>/g)]
     .map((m) => m[1])
     .join("")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"');
+    .replace(/&(amp|lt|gt|quot);/g, (_, e: string) => ENTITIES[e] ?? "");
   for (const w of words) expect(text).toContain(w);
   expect(files.has("word/footer1.xml")).toBe(true);
   return text;
