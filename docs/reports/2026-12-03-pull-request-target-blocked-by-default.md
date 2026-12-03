@@ -1,3 +1,7 @@
+---
+kind: note
+date: 2026-12-03
+---
 # Why the merge gates stopped: GitHub blocks `pull_request_target` by default
 
 Agent note, 2026-12-03 (process run, claim `pull-request-target-policy`).
