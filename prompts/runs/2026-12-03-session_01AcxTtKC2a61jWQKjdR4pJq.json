@@ -28,12 +28,13 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     "ilga.gov (Illinois statutes): the TLS chain lacked its Sectigo intermediate (worked around by adding the AIA-published intermediate to a local CA bundle, verification kept on), then HTTP 403 Access Denied to curl and 503 to WebFetch; Illinois was dropped and its claim released",
     "cga.ct.gov also omits its GoDaddy intermediate; same bundle fix",
     "docs.legis.wisconsin.gov reset the connection; gencourt.state.nh.us empty reply",
-    "changed-ventures red only on check_site_fresh: live site 24.7 h stale because every priv-portfolio-pages.yml main run since 2026-12-02 03:26 UTC fails at deploy-cloudflare with 'Invalid access token [code: 9109]' (CLOUDFLARE_API_TOKEN secret invalid; owner-only fix, owner notified)"
+    "changed-ventures red only on check_site_fresh: live site 24.7 h stale because every priv-portfolio-pages.yml main run since 2026-12-02 03:26 UTC fails at deploy-cloudflare with 'Invalid access token [code: 9109]' (CLOUDFLARE_API_TOKEN secret invalid; owner-only fix, owner notified)",
+    "Not merged: Risk review and Security gate (pull_request_target) end in startup_failure on every PR since ~2026-12-02 22:34 UTC, so the required risk-review status never reports and land_pr.py merge returns 405; main frozen at 6aa46378f since 2026-12-02 03:26 UTC; owner notified (Actions settings are not readable through the session proxy)"
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -61,7 +62,7 @@
     "ventures/pay-app-guides/connecticut-payment-bond-claims.html (new front-door guide)"
   ],
   "goal": null,
-  "notes": "Explore idea: extend PayApps state bond claims to Connecticut (C.G.S. 49-42), the 41st state; Illinois tried first and blocked by ilga.gov 403.",
+  "notes": "Explore idea: extend PayApps state bond claims to Connecticut (C.G.S. 49-42), the 41st state; Illinois tried first and blocked by ilga.gov 403. PR left open, green apart from the repo-wide blockers; the next run can merge it once risk-review reports.",
   "corrections": [],
   "redteam": null,
   "usage": {
