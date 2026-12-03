@@ -46,7 +46,17 @@ Phase 1.
    hosted zone; this stack looks it up by name.
 3. **This stack, phase 1** (`enable_custom_domains = false`, the default):
    bucket, distribution on its `*.cloudfront.net` address, WAF, functions,
-   the publisher role `site-publish`. Inputs:
+   the publisher role `site-publish`. **How it applies today:** the last
+   step of `.github/workflows/priv-aws-apply.yml`, on every merge under
+   `platform/aws/`, with `deploy_role_arn` left null: the management
+   `github-apply` role enters shared-infra through
+   `OrganizationAccountAccessRole` (found from the org stack's state), as
+   `stacks/ci-runners` does, and the provider refuses any other account.
+   Phase 1 does not need the `dns` stack. The apply summary prints the four
+   values step 4 needs. The publisher role trusts both forms of GitHub's
+   OIDC subject (`repo:OWNER/REPO:…` and the immutable
+   `repo:OWNER@ID/REPO@ID:…`, `immutable_github_repository`). Moving to the
+   per-stack roles below is a later tightening. Their inputs:
    - `deploy_role_arn`: `gha-oss-monorepo-site-apply` (`-plan` on PRs);
    - `allowed_account_ids`: `["<shared-infra id>"]`;
    - `permissions_boundary_arn`: the `workload-boundary` policy's ARN;

@@ -121,3 +121,31 @@ run "publisher_role_is_created_with_custom_domains" {
     error_message = "Phase 2 looks the zone up by name."
   }
 }
+
+run "apply_workflow_enters_shared_infra_through_the_member_role" {
+  command = plan
+
+  variables {
+    deploy_role_arn = null
+    state_bucket    = "333333333333-tofu-state-us-east-2"
+  }
+
+  override_data {
+    target = data.terraform_remote_state.org[0]
+    values = {
+      outputs = {
+        account_ids = { "shared-infra" = "444444444444" }
+      }
+    }
+  }
+
+  assert {
+    condition     = local.deploy_role_arn == "arn:aws:iam::444444444444:role/OrganizationAccountAccessRole"
+    error_message = "With no deploy_role_arn the stack assumes the member role in shared-infra."
+  }
+
+  assert {
+    condition     = tolist(local.allowed_account_ids) == tolist(["444444444444"])
+    error_message = "With no deploy_role_arn the provider refuses any account but shared-infra."
+  }
+}

@@ -568,7 +568,8 @@ locals {
       Condition = {
         StringEquals = {
           "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
-          "token.actions.githubusercontent.com:sub" = var.publisher.subject
+          # Any of these exact subjects (StringEquals on a list is an OR).
+          "token.actions.githubusercontent.com:sub" = distinct(concat([var.publisher.subject], var.publisher.extra_subjects))
         }
       }
     }]
