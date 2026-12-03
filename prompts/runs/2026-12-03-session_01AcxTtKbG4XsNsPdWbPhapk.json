@@ -30,17 +30,26 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
-  "tests_added": 2,
-  "outcome": "success",
-  "errors": [],
+  "tests_added": 5,
+  "outcome": "partial",
+  "errors": [
+    {
+      "what": "land_pr.py merge answered 405: required checks risk-review and adversarial-gate never ran (startup_failure on every PR since 2026-12-02 ~23:15 UTC).",
+      "fixed": false
+    }
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "prompts/redteam/prompt-0.md",
       "issue": "A campaign on a file with no mutable operators (seller-books-site/src/headers.mjs) records an empty 0-seeded campaign instead of redrawing; `targets --probe` could flag such files before you commit to them."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "Nothing covers a required pull_request_target check that ends in startup_failure on every PR, or a broken gate that blocks its own fix (it runs main's copy). land_pr.py lists startup_failure as RED without saying it is repo-wide. About 30 minutes spent diagnosing."
     }
   ],
   "deviations": [
@@ -55,11 +64,17 @@
       "why": "No blog post: a three-line test guard and a clean hunt carry no customer-facing story, and the 2026-11-24 rule prefers consolidated posts over one per PR.",
       "did": "Summary in the PR body and this record only.",
       "result": "null"
+    },
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "why": "Step 4b says a priv-* workflow fix goes in its own small PR; this session may push only to its one branch, and every PR is blocked by the same gate anyway.",
+      "did": "Put the one-line priv-security-gate.yml fix in PR #21494 and listed it first in the PR body for the owner's review.",
+      "result": "Pushed; waiting for an owner/admin merge."
     }
   ],
   "writeups": [],
   "goal": "Raise the chance a billing-math regression in the top bets is caught by CI.",
-  "notes": "Five campaigns (40 mutant slots, 32 seeded): payapps billing period.ts 8/8, lien-waivers words.ts 8/8, billing cost-model.ts 7/8, seller-books tax-calendar.mjs 8/8, headers.mjs 0 seeded. The escape (merchantFeeMicros `<= 0` -> `<= 1`) is now caught. Hunted Paddle signature parsing, quota periods, past-due grace, amount-in-words, Mississippi day counting, site/app plan sync and the IRC 7503 tax calendar; no real defect reproduced. Guard added: boundary assertions in pricing.test.ts across all five billing copies. Also fixed a red main: the jobshop-site catalogue export was stale after two parallel merges (regenerated with pnpm export:catalogue; test 4/4).",
+  "notes": "Five campaigns (40 mutant slots, 32 seeded): payapps billing period.ts 8/8, lien-waivers words.ts 8/8, billing cost-model.ts 7/8, seller-books tax-calendar.mjs 8/8, headers.mjs 0 seeded. The escape (merchantFeeMicros `<= 0` -> `<= 1`) is now caught. Hunted Paddle signature parsing, quota periods, past-due grace, amount-in-words, Mississippi day counting, site/app plan sync and the IRC 7503 tax calendar; no real defect reproduced. Guard added: boundary assertions in pricing.test.ts across all five billing copies. Also fixed a red main: the jobshop-site catalogue export was stale after two parallel merges (regenerated with pnpm export:catalogue; test 4/4). Found while landing: main frozen ~37 h. Fixed the adversarial-gate sparse checkout and added platform/ci/test_workflow_sparse_checkout.py (78 sparse workflows checked; it flags only that job). The owner was notified about the admin merge and the startup_failure.",
   "corrections": [],
   "redteam": {
     "campaigns": [
@@ -572,6 +587,12 @@
         "issue": "main red: catalogue-export test failed because PR #21208 (E2 Shop System alternative) and PR #21234 (black oxide how-to) merged in parallel, each regenerating the static export without the other's related-page link; every PR touching jobshop-quote went red on jobshop-site.",
         "patched": true,
         "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21494"
+      },
+      {
+        "file": ".github/workflows/priv-security-gate.yml",
+        "issue": "adversarial-gate job's sparse checkout (PR #21211) omits platform/security/locks/pyyaml.txt, which its install step reads; every PR's verdict failed from 2026-12-02 ~02:17 UTC and nothing merged to main after 03:26. Because the gate runs main's copy (pull_request_target), the fix PR cannot pass the gate itself and needs an owner/admin merge. Separately, since ~23:15 UTC both priv-risk-review and priv-security-gate end in startup_failure with no file change: likely an Actions settings/policy change the session proxy cannot read.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21494 (fix and guard pushed; merge blocked until an admin merges it and the startup_failure is fixed)"
       }
     ]
   },
