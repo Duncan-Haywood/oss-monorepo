@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-03",
+  "session": "https://claude.ai/code/session_01E5sJKiTFv3JzFeLXa9ZK9F",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-03T09:18:37Z",
+  "ended": "2026-12-03T09:30:49Z",
+  "wall_minutes": 12.36,
+  "tokens_in": 5206383,
+  "tokens_out": 29244,
+  "cost_usd": 2.4639,
+  "tool_calls": 57,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21457",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "roadmap_claim.py --bets ran past the 110 s foreground timeout on the first try and had to be re-run in the background"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets put two DEPLOY RED lines first, pointing at PR #21447, but did not mention the actual blocker: every pull_request_target gate has ended in startup_failure since 2026-12-02 22:35 UTC. Finding that took about 6 API calls. PR #21419, which adds a GATES DOWN banner, is itself stuck behind that blocker."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "'Every session lands its own work' cannot be followed while the required gates fail to start. No PR has merged in 30 h."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "Merging is impossible because the required pull_request_target checks never report (owner setting, PR #21421).",
+      "did": "Opened PR #21457 ready for review, did not merge it, and sent the owner one push notification with the exact setting to change.",
+      "result": "PR is queued and lands when the gates start again"
+    },
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "The DEPLOY RED lines said to fix the cmmc and seller-books deploys first. Those fixes (PR #21447, #21397) are written and only wait on the same gate blocker, and the doc note says not to re-land them.",
+      "did": "Left the deploys to those PRs and took the Start here front-door work for bet #6.",
+      "result": "No extra re-land PR added to the queue"
+    }
+  ],
+  "writeups": [
+    "ventures/residential-takeoff/apps/wall-framing-takeoff/how-many-deck-boards.html (customer/SEO page; no separate blog post, because the page itself is the write-up, as with the other bet #6 front doors)"
+  ],
+  "goal": null,
+  "notes": "Security queue empty (89 claimed). Ideas inbox empty. Route: ventures/1. Bet #6 had the fewest front-door PRs, so this run added the how-many-deck-boards page, bench and test in both editions. Tests: 1,554 + 1,806 passed. Not merged: the required gates have been failing to start since 2026-12-02 22:35 UTC.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "40e4b4d6-53c3-50d6-b665-fce37d77d468",
+    "transcripts": 1,
+    "first": "2026-12-03T09:18:37Z",
+    "last": "2026-12-03T09:30:59Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 56,
+        "input": 109,
+        "output": 29244,
+        "thinking": 6019,
+        "cache_read": 5098930,
+        "cache_write_5m": 0,
+        "cache_write_1h": 107344,
+        "api_equivalent_usd": 2.4639,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 56,
+      "input": 109,
+      "output": 29244,
+      "thinking": 6019,
+      "cache_read": 5098930,
+      "cache_write_5m": 0,
+      "cache_write_1h": 107344,
+      "api_equivalent_usd": 2.4639,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.979,
+    "tool_calls": 57,
+    "tools": {
+      "Bash": 56,
+      "PushNotification": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 12.36,
+      "active_minutes": 12.36,
+      "model_minutes": 4.3,
+      "tool_minutes": 8.05,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
