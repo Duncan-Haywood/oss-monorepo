@@ -97,6 +97,15 @@ in order:
    "not in the takeoff" though `rafterTies` has counted them since it landed, and the takeoff's option is now
    labelled "Rafter (hurricane) ties", the word buyers search. Not done: hip rafters' corner connectors and
    gable-end truss clips (both left to the engineer, listed beside the count).
+   Anchor bolts: **front door 2026-12-03** (how-many-anchor-bolts). `how-many-anchor-bolts.html` (both
+   editions): the foundation takeoff's `anchorBolts` count (each wall's sill cut into equal pieces no longer than
+   the board, a bolt within 12 in of each piece end, the rest at most 6 ft apart, two minimum) on four houses: 30,
+   30, 40 and 50 bolts on 16 ft plates; perimeter / 6 ft came up short on all 3,185 rectangular footprints swept
+   (16 to 40 ft by up to 60 ft, 6 in steps), by 20 to 54% (33% median); perimeter / 6 + pieces is exact on only
+   451; a per-piece table for 8 to 20 ft boards, each row checked against the engine; 12 ft plates took 42
+   against 30 on a 28 x 40 ft house but 48 against 50 on a 36 x 60 (`anchor-bolts-bench.mjs`, pinned by its
+   test). Not done: interior bearing sills and door breaks in the plate are not counted by the engine (the page
+   says to add their pieces from the table).
    Subfloor sheets without a saw kerf: **done 2026-11-30** (subfloor-sheets). `floor.mjs` (both editions)
    charged the subfloor the lumber's 1/8 in kerf, so each staggered course's two 48 in half sheets took a
    sheet each and a 24 in rip strip took a whole sheet: 1 to 6 sheets over on the bench's 16 floors (33 for
