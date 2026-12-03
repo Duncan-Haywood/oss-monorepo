@@ -173,6 +173,17 @@ runs or sounds, not just a plan. A run that lands a slice moves its line to
 
 ## Next
 
+0. **Introit mode check reads the wrong final (quality round 128,
+   [audit](../../portfolio/quality/audits/2026-12-03-chant-forge.json)):**
+   `summarize` (`gabc.mjs`, `modeFinalMatches`) takes the last sung note, which
+   in an introit is the psalm-tone "E u o u a e" ending, not the antiphon's
+   final. 16 of 32 corpus introits are flagged off-final, 15 of them wrongly
+   (e.g. 3402, 3403, 3418, 3453). Fix with the open psalm-cue defect: keep the
+   `Ps.` marker as an event in `parseGabc`, then take the final from the last
+   note before it and stop singing the cue as lyrics. Also open from the same
+   audit: the BS.1770 absolute gate (-70 LUFS, `master.mjs`) and the scan gap
+   constant (`scan.mjs`) survive a seeded change with every test green.
+
 1. **Corpus hardening:** add the remaining verses of Pange lingua and Veni
    Creator (the 1908 book prints them as text under the first verse's
    melody), teach the reader quilismas and

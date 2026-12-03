@@ -1,0 +1,282 @@
+{
+  "date": "2026-12-03",
+  "subject": "ventures/chant-forge",
+  "stratum": "flagship",
+  "seed": "2026-12-03-a49c",
+  "drawn_by": "sample",
+  "prior_audit": "portfolio/quality/audits/2026-11-19-chant-forge-b.json",
+  "auditor": "agent session (Claude), see run record",
+  "status": "audited",
+  "professional": "a Gregorian schola director who sings from the Liber Usualis and the 1908 Vatican Graduale (checks first: every GABC pitch on the right step, only what is sung gets sung, the mode's final, ecclesiastical Latin diction per the Liber's pronunciation notes), and an audio mastering engineer (checks first: integrated loudness, true peak and LRA against a second meter per ITU-R BS.1770 / EBU R128 Tech 3341/3342, and the streaming playback gains)",
+  "scores": {
+    "correctness": 3,
+    "completeness": 3,
+    "verification": 3,
+    "craft": 2,
+    "claims": 3,
+    "fitness": 2,
+    "domain": 2
+  },
+  "evidence": {
+    "correctness": "Round 128. Pitch: I wrote my own GABC parser (scratchpad/cf/gp.py, from the Gregorio GABC syntax: lines d f h j l, c clef = do / f clef = fa on its line, x/y accidentals to word end or bar, '+' custos unsung, vv/ss bivirga/distropha) and my own SMF reader (smf.py); across all 147 corpus files (8 top-level + 139 gregobase-1908*) the converter's MIDI pitch sequence equals mine note for note, 147/147 (my first version disagreed on 32 files; every disagreement was my parser missing bivirgas, the converter was right). Loudness: a 18 s 44.1 kHz stereo signal I generated (sines at 100 Hz-11 kHz, unequal L/R, segments at -80 and -45 dBFS to exercise both gates) reads -8.0 LUFS in master-cli, -8.00 in my own pure-Python BS.1770 (biquads derived from the RBJ shelf/high-pass prototypes, not the author's coefficients), -8.0 in ffmpeg ebur128; true peak -5.90 dBTP vs analytic -6.00 and ffmpeg -5.9 (within Tech 3341's +0.2/-0.4 dB); LRA 16.7 vs ffmpeg 16.9 LU (within Tech 3342's +/-1). Spotify gain for -20 LUFS / -5 dBTP is +4 dB capped, matching Spotify's own worked example (lift only to -16 LUFS). Wrong: the mode check reads the last sung note, which in an introit is the 'E u o u a e' differentia, so 15 of the 32 introits whose antiphon ends on the correct modal final (by my parser, last note before the first double bar) are reported 'final does not match the mode: check the transcription'; and the sung diction departs from the Liber for ti+vowel, mihi/nihil, z and xc.",
+    "completeness": "Full EP build from examples/first-ep.json ran end to end in 27 s (node ep-cli.mjs examples/first-ep.json -o ep): REPORT.md, cover.png, release.json, sources, tracks; track 1 measures -14.0 LUFS / -2.75 dBTP in master-cli and -14.0 / -2.8 in ffmpeg. Converter on all 147 corpus files without error. Claimed pipeline stages 1, 2, 3 (MIDI only), 4 (synth voice only), 5 match README.md:13-22. Gaps: no psalm-tone/euouae handling, GABC pitches n and p and unknown characters silently dropped, a missing input file gives a raw Node stack trace.",
+    "verification": "node --test *.test.mjs: 335/335 pass in 40.7 s. Seven seeded mutations via platform/ci/quality_mutate.py on the full suite: 5 caught (mode-final table gabc.mjs:283, soft-c rule sing.mjs:83, LRA 95th percentile master.mjs:370, accidental reset gabc.mjs:96, organum fallback organum.mjs:35), 2 survived: the BS.1770 absolute gate -70 -> -60 LUFS (master.mjs:105) and the scan binarize gap constant <= 4 -> <= 3 (scan.mjs:74), the latter the same survivor the 2026-11-19 audit recorded two weeks ago. The diction tests encode the same non-Liber reading as the code, so they pass.",
+    "craft": "Read gabc.mjs, master.mjs (readWav, kWeightedEnergy, integratedLufs, truePeak, platformPlayback, analyze, loudnessRange), sing.mjs latinOnset/latinCoda, organum.mjs, cli.mjs run(). The DSP code is tight and commented. Defects: README.md is now 3,081 lines of dated lab notes (was 2,961); llms.txt lines 15/19/23 are single paragraphs of 5,057, 3,533 and 4,690 characters; cli.mjs:202 readFileSync unguarded (ENOENT prints a Node stack trace); gabc.mjs:194 skips every unknown character with no warning, including the valid Gregorio pitches n and p (PITCHES = 'abcdefghijklm', gabc.mjs:13): 'B(n)' became no note and no warning in my run; scan.mjs is 1,157 lines.",
+    "claims": "Checked: llms.txt:31 '139 real GregoBase files' (ls: 139, pass, fixed since 2026-11-19); README.md:153 '14 tests' (grep -c 'test(' = 14, pass, fixed); README pipeline stage 3 now says built as MIDI (README.md:16-19, pass, fixed); disclaimer on index.html:133 (pass); served page 200 and served-copy.mjs clean (pass); 'nothing has been judged by ear' stated (honest). Fails: the studio page still has no usage counter (repo new-surface rule, open since 2026-11-08), and the CLI's own 'check the transcription' message is a false claim about correct transcriptions in 15 introits.",
+    "fitness": "Job: a producer turns a public-domain chant into a releasable track. The folder build, -14 LUFS master, MIDI and MusicXML would get them to a DAW session. But an introit from the corpus ends by singing the letters 'E u o u a e' and a bare 'Gloria Patri' cue (32 corpus files), the sung Latin says gra-ti-a with /t/ and mi-i, the mode warning tells them to 'fix' correct files, and no person has listened to any output, so nothing can be released without a chant-literate ear check.",
+    "domain": "Mastering side meets a mastering engineer's bar: BS.1770-4/5 gating and K-weighting at 44.1 kHz verified against an independent implementation and ffmpeg, Annex 2 true peak, Tech 3342 LRA, Spotify's published lift cap. Chant side departs from practice: the psalm-tone cue (Gloria Patri / euouae) is a rubric abbreviation that a schola expands into the doxology to the psalm tone and then repeats the antiphon, never sung as letters; the Liber Usualis pronunciation notes give ti before a vowel (not after s, t, x) = tsi, h in mihi/nihil = k, z = dz, xc before e/i = ksh; mode 2 transposed to the affinal A (with b-flat) is a legitimate ending the check rejects (3499); rhythm is mora/episema only (no Solesmes ictus or neume-group length), which is a stated limit."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "pitch sequence of every corpus file (147) under every clef, accidentals, custos, bivirga/distropha",
+      "method": "my own GABC parser from the Gregorio GABC syntax reference and my own SMF reader; neither imports the author's code",
+      "command": "cd ventures/chant-forge && for f in corpus/*.gabc corpus/gregobase-1908*/*.gabc; do node cli.mjs $f -o x.mid; python3 -I scratchpad/cf/smf.py x.mid > a.txt; python3 -I scratchpad/cf/gp.py $f > b.txt; cmp -s a.txt b.txt || echo DIFF $f; done",
+      "expected": "147/147 identical",
+      "observed": "147/147 identical (after correcting my parser's bivirga handling; the 32 initial differences were all mine)",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "integrated loudness of a generated two-gate test signal at 44.1 kHz",
+      "method": "ITU-R BS.1770-4 implemented independently in pure Python (RBJ-derived K-weighting, 400 ms/75% blocks, -70 LUFS and -10 LU gates), cross-checked with ffmpeg ebur128",
+      "command": "python3 scratchpad/cf/loud.py; node master-cli.mjs scratchpad/cf/sig.wav; ffmpeg -i scratchpad/cf/sig.wav -af ebur128=peak=true -f null -",
+      "expected": "-8.00 LUFS (mine), -8.0 (ffmpeg)",
+      "observed": "-8.0 LUFS",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "true peak of an fs/4 sine at 45 degrees phase, -6 dBFS amplitude (sample peak -9.01)",
+      "method": "analytic (amplitude of the continuous sine) and ffmpeg ebur128 peak=true; EBU Tech 3341 tolerance +0.2/-0.4 dB",
+      "command": "node master-cli.mjs scratchpad/cf/sig.wav",
+      "expected": "-6.00 dBTP (analytic), -5.9 (ffmpeg)",
+      "observed": "-5.90 dBTP",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "loudness range of the same signal",
+      "method": "ffmpeg ebur128 LRA; EBU Tech 3342 tolerance +/-1 LU",
+      "command": "node master-cli.mjs scratchpad/cf/sig.wav; ffmpeg -i scratchpad/cf/sig.wav -af ebur128 -f null -",
+      "expected": "16.9 LU",
+      "observed": "16.7 LU",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Spotify playback gain for a quiet track with little headroom",
+      "method": "Spotify 'Loudness normalization' help page worked example: -20 LUFS with -5 dBFS true peak is lifted only to -16 LUFS",
+      "command": "node -e \"import('./master.mjs').then(m=>console.log(m.platformPlayback(-20,m.PLATFORMS,-5)[0]))\"",
+      "expected": "+4 dB, capped",
+      "observed": "gainDb 4, capped true",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "mode-final check on the 32 corpus introits carrying a psalm-tone cue",
+      "method": "standard modal finals (modes 1-2 D, 3-4 E, 5-6 F, 7-8 G) applied by my script to the antiphon's last note (before the first double bar)",
+      "command": "python3 scratchpad/cf/ant2.py $(grep -l 'E(.*) u(.*) o(.*) u(.*) a(.*) e(' corpus/*/*.gabc)",
+      "expected": "no off-final warning where the antiphon ends on its modal final (31 of 32)",
+      "observed": "16 of 32 flagged off-final, 15 of them false alarms (e.g. 3402 mode 3, 3403 mode 5, 3418 mode 1, 3453 mode 3)",
+      "result": "fail"
+    },
+    {
+      "dimension": "domain",
+      "what": "introit psalm-tone cue not sung literally (prior defect 2026-11-19 #0)",
+      "method": "Liber Usualis rubrics: 'Gloria Patri' + EUOUAE is an abbreviation for the doxology on the psalm tone, followed by the antiphon repeat",
+      "command": "node cli.mjs corpus/gregobase-1908/3402.gabc --cues c.txt -o i.mid; tail -8 c.txt",
+      "expected": "no syllables E u o u a e sung; piece ends on the antiphon final E",
+      "observed": "o, u, a, e sung as lyric syllables; final A3",
+      "result": "fail"
+    },
+    {
+      "dimension": "domain",
+      "what": "ecclesiastical Latin onsets (prior defect 2026-11-19-b #0)",
+      "method": "Liber Usualis pronunciation notes: ti+vowel = tsi, h in mihi/nihil = k, z = dz, xc before e/i = ksh; c/g soft before e i ae oe, sc soft = sh, gn = ny, qu = kw",
+      "command": "node -e \"import('./sing.mjs').then(m=>['ti','hi','zo','xce','ce','sci','gnus','qui','cae'].forEach(s=>console.log(s,m.latinOnset(s))))\"",
+      "expected": "ti ts, hi k (in mihi), zo dz, xce k S; ce tS, sci S, gnus N, qui k w, cae tS",
+      "observed": "ti t, hi silent, zo z, xce k s tS; ce tS, sci S, gnus N, qui k w, cae tS (5 of 9 right)",
+      "result": "partial"
+    },
+    {
+      "dimension": "verification",
+      "what": "full test suite",
+      "method": "run",
+      "command": "cd ventures/chant-forge && node --test *.test.mjs",
+      "expected": "all pass",
+      "observed": "335/335 pass, 40.7 s",
+      "result": "pass"
+    },
+    {
+      "dimension": "completeness",
+      "what": "EP release folder from the example plan, then its loudness re-measured",
+      "method": "run, then ffmpeg ebur128 on the output",
+      "command": "node ep-cli.mjs examples/first-ep.json -o scratchpad/cf/ep; node master-cli.mjs scratchpad/cf/ep/tracks/01-dies-irae.wav",
+      "expected": "folder built, track at -14 LUFS, true peak under -1 dBTP",
+      "observed": "built with 7 owner steps; -14.0 LUFS, -2.75 dBTP (ffmpeg -14.0 / -2.8)",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "llms.txt '139 real GregoBase files' and README '14 tests' (prior low defects)",
+      "method": "count files and test() calls",
+      "command": "ls corpus/gregobase-1908*/*.gabc | wc -l; grep -c 'test(' chant-forge.test.mjs; sed -n 153p README.md",
+      "expected": "139; 14",
+      "observed": "139; 14 (fixed since 2026-11-19)",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "usage tracking on the studio page (prior defect 2026-11-19-b #5)",
+      "method": "grep the page",
+      "command": "grep -n -i 'usage\\|beacon\\|analytics' index.html",
+      "expected": "a usage counter",
+      "observed": "none",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "served page and served llms.txt",
+      "method": "load and rewrite check",
+      "command": "curl -o /dev/null -w '%{http_code}' https://marisstella.app/chant-forge/; node platform/pages/served-copy.mjs chant-forge",
+      "expected": "200, no placeholder origins",
+      "observed": "200, clean",
+      "result": "pass"
+    },
+    {
+      "dimension": "craft",
+      "what": "unknown and valid-but-unsupported GABC input",
+      "method": "a file with 'Q9' inside a neume and the Gregorio pitch 'n'",
+      "command": "printf 'name:t;\\nmode:1;\\n%%%%\\n(c4) A(gQ9h) B(n) C(fe) (::)\\n' > u.gabc; node cli.mjs u.gabc -o u.mid; node cli.mjs nonexist.gabc",
+      "expected": "a warning for each skipped character; a one-line error for a missing file",
+      "observed": "no warnings, 'B(n)' produces no note; missing file prints a Node ENOENT stack trace",
+      "result": "fail"
+    }
+  ],
+  "mutations": [
+    {
+      "where": "gabc.mjs:283",
+      "change": "const MODE_FINAL_DEGREE = { 1: 1, 2: 1, 3: 2, 4: 2, -> const MODE_FINAL_DEGREE = { 1: 1, 2: 1, 3: 3, 4: 2,",
+      "caught": true,
+      "test_cmd": "node --test *.test.mjs"
+    },
+    {
+      "where": "master.mjs:105",
+      "change": "lk(e) > -70); -> lk(e) > -60);",
+      "caught": false,
+      "test_cmd": "node --test *.test.mjs"
+    },
+    {
+      "where": "sing.mjs:83",
+      "change": "soft = /[ei]/.test(r.s[r.at]) -> soft = /[e]/.test(r.s[r.at])",
+      "caught": true,
+      "test_cmd": "node --test *.test.mjs"
+    },
+    {
+      "where": "scan.mjs:74",
+      "change": "y - last <= 4) -> y - last <= 3)",
+      "caught": false,
+      "test_cmd": "node --test *.test.mjs"
+    },
+    {
+      "where": "master.mjs:370",
+      "change": "const low = pick(10), high = pick(95); -> const low = pick(10), high = pick(90);",
+      "caught": true,
+      "test_cmd": "node --test *.test.mjs"
+    },
+    {
+      "where": "gabc.mjs:96",
+      "change": "if (wordStart) accidentals = {}; -> if (false) accidentals = {};",
+      "caught": true,
+      "test_cmd": "node --test *.test.mjs"
+    },
+    {
+      "where": "organum.mjs:35",
+      "change": "[interval, interval - 1, interval + 2] -> [interval, interval - 2, interval + 2]",
+      "caught": true,
+      "test_cmd": "node --test *.test.mjs"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "medium",
+      "what": "The mode check compares the last sung note, so in introits it reads the 'E u o u a e' differentia: 15 of the 32 corpus introits whose antiphon ends on its modal final are reported 'final does not match the mode: check the transcription', telling a user to alter a correct file.",
+      "where": "ventures/chant-forge/gabc.mjs:303",
+      "category": "logic-error",
+      "origin": "implementation"
+    },
+    {
+      "severity": "medium",
+      "what": "Introit psalm-tone cue still sung literally (open since 2026-11-19): 'Gloria Patri' and the 'E u o u a e' vowel placeholder become sung notes with lyric syllables in MIDI, cues and sung preview, and the track ends on the differentia instead of the antiphon repeat; 32 corpus files.",
+      "where": "ventures/chant-forge/gabc.mjs:89",
+      "category": "domain-rule",
+      "origin": "spec"
+    },
+    {
+      "severity": "medium",
+      "what": "Latin diction still decided per syllable with no word context (open since 2026-11-19): ti before a vowel sung /t/ not /ts/ (gratia), h of mihi/nihil silent not /k/, z as /z/ not /dz/, 'xce' as k s tS not k S; the tests encode the same reading.",
+      "where": "ventures/chant-forge/sing.mjs:87",
+      "category": "domain-rule",
+      "origin": "spec"
+    },
+    {
+      "severity": "medium",
+      "what": "Scan binarize gap constant still untested: mutating <= 4 to <= 3 leaves all 335 tests green, the same survivor recorded on 2026-11-19; the fixed-pixel fill (not scaled to staff space) is unchanged.",
+      "where": "ventures/chant-forge/scan.mjs:74",
+      "category": "untested-core",
+      "origin": "tests"
+    },
+    {
+      "severity": "low",
+      "what": "BS.1770 absolute gate untested: -70 -> -60 LUFS survives the whole suite, Tech 3341/3342 cases included; it only matters for very quiet material, but it is the standard's constant.",
+      "where": "ventures/chant-forge/master.mjs:105",
+      "category": "untested-core",
+      "origin": "tests"
+    },
+    {
+      "severity": "low",
+      "what": "Unknown GABC characters skipped with no warning (open since 2026-11-08), and the valid Gregorio pitch letters n and p are among them: 'B(n)' produces no note and no warning.",
+      "where": "ventures/chant-forge/gabc.mjs:194",
+      "category": "input-handling",
+      "origin": "implementation"
+    },
+    {
+      "severity": "low",
+      "what": "A missing or unreadable input file prints a raw Node ENOENT stack trace instead of a one-line error.",
+      "where": "ventures/chant-forge/cli.mjs:202",
+      "category": "input-handling",
+      "origin": "implementation"
+    },
+    {
+      "severity": "low",
+      "what": "Mode-2 pieces transposed to the affinal A (with b-flat) are still rejected as off-final (3499) instead of accepted (open since 2026-11-19).",
+      "where": "ventures/chant-forge/gabc.mjs:283",
+      "category": "domain-rule",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "Studio page still has no usage counter, against the repository's new-surface rule (open since 2026-11-08).",
+      "where": "ventures/chant-forge/index.html:133",
+      "category": "overclaim",
+      "origin": "claims"
+    },
+    {
+      "severity": "low",
+      "what": "README is a 3,081-line dated lab notebook (grew from 2,961) and llms.txt carries single paragraphs of 5,057, 3,533 and 4,690 characters; what is current or default is hard to find for a person or an LLM.",
+      "where": "ventures/chant-forge/llms.txt:15",
+      "category": "code-craft",
+      "origin": "implementation"
+    },
+    {
+      "severity": "low",
+      "what": "Organum fallback when the fourth below is outside the chant's collection still tries only a major third then a fifth, never a minor third (open since 2026-11-19).",
+      "where": "ventures/chant-forge/organum.mjs:35",
+      "category": "domain-rule",
+      "origin": "spec"
+    }
+  ],
+  "fix_prs": [],
+  "verdict": "Round 128 flagship draw. Chant Forge's core numbers are right: every pitch in all 147 corpus files matches my own GABC parser, and integrated loudness, true peak and LRA on a signal I generated agree with my own BS.1770 implementation and ffmpeg within the EBU tolerances; Spotify's published lift cap is reproduced; the EP folder builds and masters to -14.0 LUFS. 335/335 tests pass and 5 of 7 seeded mutants were caught. Of the prior audits' defects, the stale counts (README 14 tests, llms.txt 139 files) and the README pipeline line are fixed; still open are the sung 'Gloria Patri ... E u o u a e' cue, word-blind Latin diction, the untested scan gap constant (same mutant survives), silent skipping of unknown GABC characters, the mode-2 affinal, the organum minor-third gap and the missing usage counter. New: the mode check's off-final warning is a false alarm in 15 of 32 introits because it reads the differentia, and the BS.1770 absolute gate is untested. It meets the bar on correctness, claims and verification (median 3), but a schola director would not sign off the sung output (euouae as letters, gra-ti-a with /t/, no ear check), so fitness and domain stay at 2. Cheapest fixes: strip or expand the psalm-tone cue after the antiphon's double bar and take the mode final from the antiphon (gabc.mjs), add ti+vowel and mihi/nihil word rules (sing.mjs), and pin scan.mjs:74 and master.mjs:105 with tests."
+}

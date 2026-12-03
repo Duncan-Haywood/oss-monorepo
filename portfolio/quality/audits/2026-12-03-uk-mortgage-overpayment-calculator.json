@@ -1,0 +1,280 @@
+{
+  "date": "2026-12-03",
+  "subject": "ventures/uk-mortgage-overpayment-calculator",
+  "stratum": "venture",
+  "seed": "2026-12-03-a49c",
+  "round": 128,
+  "drawn_by": "sample",
+  "auditor": "agent session (Claude), see run record",
+  "status": "audited",
+  "professional": "a UK CeMAP-qualified mortgage adviser, who would check first the payment and interest-saved figures against a lender illustration, how the 10% ERC-free allowance is measured, and what interest-calculation basis is assumed",
+  "scores": {
+    "correctness": 2,
+    "completeness": 3,
+    "verification": 2,
+    "craft": 2,
+    "claims": 3,
+    "fitness": 3,
+    "domain": 3
+  },
+  "evidence": {
+    "correctness": "Recomputed with my own Decimal amortiser (<scratch>/amort.py, standard annuity P = L r/(1-(1+r)^-n), r = APR/12) and an independent overpay-vs-save future-value script (<scratch>/savings.py). Matches to the penny on four cases: GBP 200k/4.5%/25y payment 1,111.66, base interest 133,499.49, +GBP 200/month saves 36,280.39 and pays off in month 227; GBP 150k/5.25%/20y with GBP 15k lump saves 24,323.36 (month 202); GBP 350k/3.89%/30y +GBP 1,000 saves 135,906.25 (month 173); overpay-vs-save advantage on the sample 11,477; target 20y needs GBP 154. But one output is wrong: the target-payoff answer ignores the lump sum (calc.mjs:105 calls extraForTarget without v.lump): GBP 200k/4.5%/25y, GBP 20k lump, target 15y shows 'overpay about GBP 419 a month' (Playwright, finding text) when my script gives GBP 266. Blank interest rate is silently computed at 0% ('saves GBP 0.00 of interest', Playwright) instead of being refused. Capped at 2 for a wrong number shown to a user.",
+    "completeness": "Claimed features (README, page header, llms.txt): interest saved (works), years cut off (works), overpaying vs saving (works), 10% allowance check (works, see domain), target payoff overpayment (works without a lump, wrong with one), copy/download/print summary (buttons present, summary renders), runs in browser/nothing uploaded (page.test.mjs asserts no fetch/XHR/beacon; usage.mjs counts locally only). No stubs or TODOs; sibling links exist (page test). 'Mortgage-free by a target date' is a target in years, not a date: acceptable wording.",
+    "verification": "cd ventures/uk-mortgage-overpayment-calculator && node --test: 26 pass, 0 fail. Tests pin exact figures (1111.66, 133499, month 227, GBP 154) which my independent script confirms. Six seeded mutations via quality_mutate.py: 4 caught (savings compounding /12, lump dropped from ERC total, payoff-month leftover cash dropped, target off-by-one), 2 survived (ERC test widened 20% via allowance*1.2; 'overpaying beats saving' finding threshold 0.5 -> 50000). No test covers lump+target, blank optional/required fields, or the ERC boundary, so the real defects found here were not caught.",
+    "craft": "Read calc.mjs (135 lines), index.html (174), calc.test.mjs, page.test.mjs, usage.mjs. Compact, pure functions, escaped HTML output, guarded localStorage. Defects: num() turns any blank into 0 (calc.mjs:65), a silent fallback for required inputs (rate, savings rate, allowance %); extraForTarget lacks a lump parameter so the solver and the main simulation model different loans; firstYearOver counts 12 months of overpayment even when the loan clears inside the year (calc.mjs:96); copied boilerplate status 'Verify the rates on GOV.UK' (index.html:156) belongs to another tool family.",
+    "claims": "Checked: FAQ 'GBP 200,000 at 4.5% over 25 years, GBP 200 a month saves about GBP 36,000 and clears six years early' (calc + my script: 36,280, 6y1m: backed); '10% free allowance' and '1% to 5% of the excess' (standard UK practice per lender KFIs/ESIS and MoneyHelper guidance: backed as 'most/usually'); 'nothing uploaded' (page.test.mjs, no network calls in index/calc; usage.mjs localStorage only: backed); 'assumes the monthly payment stays the same and the term shortens' (simulate keeps pay fixed: backed); limits section names interest-only, offset, variable rates, fees, tax, lender ERC terms (backed). Disclaimer present in header, footer, summary text and obligations. Weak: points users to 'a qualified accountant or GOV.UK' and 'verify the rates on GOV.UK' (index.html:116,156) for mortgage figures GOV.UK does not publish; the savings field says 'after tax' while the finding says 'before any tax on savings interest' (calc.mjs:109); interest basis (monthly, nominal APR/12) and savings compounding (nominal/12, not AER) are not stated. llms.txt origin is rewritten at deploy (served-copy.mjs: no placeholder left).",
+    "fitness": "Walked the job in Playwright (chromium headless shell, files served via page.route): Load an example -> 'Overpaying saves GBP 36,280.39 of interest and clears the mortgage 6 years 1 month early, in 18 years 11 months'; scenario table and findings render; 375px viewport scrollWidth 375 (no horizontal scroll); no console errors. Typing '1,200' into the number field: Chromium drops the comma, value '1200', result correct; '200,000' balance likewise. Blanks: leaving the allowance blank shows a HIGH 'exceed 0% of the balance (GBP 0)' ERC warning; leaving savings rate blank compares against 0%; leaving rate blank computes a 0% mortgage. A homeowner who fills every field gets a correct, usable answer; a user with a lump sum and a target gets an overstated monthly figure.",
+    "domain": "Against UK practice as a CeMAP adviser would apply it: annuity with monthly interest at APR/12 is how most UK lenders illustrate and is within ~0.6% of daily-interest lenders (my daily model: saving 36,483 vs 36,280, same payoff month); annual-calculation lenders (now rare) would differ more, and the tool does not say which basis it assumes (the 'What to do' table only tells the user to ask for daily or monthly recalculation). The 10%-a-year ERC-free allowance and 1-5% ERC on the excess are the common pattern (MoneyHelper / lender ESIS documents; MoneyHelper page fetch returned 403 here, so cited from practice), correctly framed as 'most deals', with an editable %. It measures the allowance on today's balance over the next 12 months; many lenders reset it per calendar year or account anniversary and on the balance at that date, which the page does not mention. Savings compared at nominal/12 rather than AER (AER reading: advantage 12,037 vs 11,477 shown). Reduce-payment option and ERC cost not modelled but named."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "Scheduled payment and base interest, GBP 200k at 4.5% over 25y",
+      "method": "own Decimal annuity amortiser, P = L r/(1-(1+r)^-n), r = APR/12",
+      "command": "python3 <scratch>/amort.py vs node -e compute(SAMPLE)",
+      "expected": "1,111.66; 133,499.49",
+      "observed": "1111.66; 133499.49",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Interest saved and payoff month, +GBP 200/month on the sample",
+      "method": "own amortiser",
+      "command": "python3 <scratch>/amort.py",
+      "expected": "36,280.39; month 227",
+      "observed": "36280.39; 227 (page: 'GBP 36,280.39 ... in 18 years 11 months')",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Lump-sum only: GBP 150k, 5.25%, 20y, GBP 15k lump",
+      "method": "own amortiser",
+      "command": "python3 <scratch>/amort.py",
+      "expected": "24,323.36 saved; month 202",
+      "observed": "24323.36; 202",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "GBP 350k, 3.89%, 30y, +GBP 1,000/month",
+      "method": "own amortiser",
+      "command": "python3 <scratch>/amort.py",
+      "expected": "135,906.25 saved; month 173",
+      "observed": "135906.25; 173",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Overpay vs save advantage at the original end date, sample at 3.5% savings",
+      "method": "own future-value script: freed cash after payoff vs GBP 200/month saved, monthly compounding",
+      "command": "python3 <scratch>/savings.py",
+      "expected": "11,477 (nominal/12); 12,037 if 3.5% is AER",
+      "observed": "11477",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Target payoff 15y with a GBP 20k lump, GBP 200k/4.5%/25y",
+      "method": "own amortiser, smallest whole-pound overpayment with lump applied",
+      "command": "python3 <scratch>/amort.py (need 15y with 20k lump) vs compute({...SAMPLE, monthly:'0', lump:'20000', targetYears:'15'}).targetExtra",
+      "expected": "266",
+      "observed": "419 (lump ignored)",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Target payoff 20y, no lump",
+      "method": "own amortiser",
+      "command": "python3 <scratch>/amort.py",
+      "expected": "154",
+      "observed": "154",
+      "result": "pass"
+    },
+    {
+      "dimension": "fitness",
+      "what": "'1,200' typed into monthly overpayment",
+      "method": "Playwright keyboard.type into input[type=number]",
+      "command": "python3 platform/ci/pyenv.py playwright -- <scratch>/walk.py",
+      "expected": "1200 used or refused",
+      "observed": "value '1200', GBP 93,637.50 saved shown",
+      "result": "pass"
+    },
+    {
+      "dimension": "fitness",
+      "what": "Blank interest rate",
+      "method": "Playwright, rate left empty",
+      "command": "<scratch>/walk.py",
+      "expected": "refused with a message",
+      "observed": "computed at 0%: 'saves GBP 0.00 of interest'",
+      "result": "fail"
+    },
+    {
+      "dimension": "fitness",
+      "what": "Blank allowance % and savings rate",
+      "method": "Playwright",
+      "command": "<scratch>/walk.py",
+      "expected": "refused or default 10%",
+      "observed": "HIGH 'exceed 0% of the balance (GBP 0)' warning; savings compared at 0%",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "FAQ: GBP 200 a month saves about GBP 36,000, six years early",
+      "method": "own amortiser",
+      "command": "python3 <scratch>/amort.py",
+      "expected": "~36,000; ~6 years",
+      "observed": "36,280; 6y1m",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "Nothing uploaded",
+      "method": "read index.html/calc.mjs/usage.mjs; page.test.mjs network assertions",
+      "command": "node --test",
+      "expected": "no network calls",
+      "observed": "none; usage counted in localStorage only",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "Disclaimer and limits present",
+      "method": "read index.html header, #rules, footer; summaryText",
+      "command": "grep -n 'Not financial advice\\|No warranty\\|Not decided' index.html calc.mjs",
+      "expected": "present",
+      "observed": "present in header, limits list, footer and summary",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "Where the page tells users to verify",
+      "method": "read index.html:116,156",
+      "command": "grep -n 'GOV.UK' index.html",
+      "expected": "lender / mortgage offer",
+      "observed": "'accountant or GOV.UK', 'Verify the rates on GOV.UK'",
+      "result": "fail"
+    },
+    {
+      "dimension": "domain",
+      "what": "Interest basis vs daily-interest lenders",
+      "method": "own amortiser in daily mode (APR/365 compounded 365/12 days a month)",
+      "command": "python3 <scratch>/amort.py",
+      "expected": "close to monthly figure, basis disclosed",
+      "observed": "36,483 vs 36,280 (0.6%), same month 227; basis not disclosed",
+      "result": "partial"
+    },
+    {
+      "dimension": "domain",
+      "what": "10% ERC-free allowance rule",
+      "method": "UK lender ESIS practice / MoneyHelper guidance (fetch 403; from practice)",
+      "command": "compute({...SAMPLE, monthly:'0', lump:'30000'}).withinErc",
+      "expected": "flag 30,000 > 20,000; mention calendar/anniversary year basis",
+      "observed": "flagged; reset basis not mentioned",
+      "result": "partial"
+    },
+    {
+      "dimension": "verification",
+      "what": "Test suite",
+      "method": "run",
+      "command": "cd ventures/uk-mortgage-overpayment-calculator && node --test",
+      "expected": "green",
+      "observed": "26 pass, 0 fail",
+      "result": "pass"
+    }
+  ],
+  "mutations": [
+    {
+      "where": "calc.mjs:31",
+      "change": "savings *= 1 + s; -> savings *= 1 + s / 12;",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:96",
+      "change": "const firstYearOver = v.monthly * 12 + v.lump; -> const firstYearOver = v.monthly * 12;",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:38",
+      "change": "savings += pay + monthly - out; } -> }",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:54",
+      "change": "if (sim.paidOffMonth <= target) -> if (sim.paidOffMonth - 1 <= target)",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:98",
+      "change": "firstYearOver <= ercAllowance + 0.005 -> firstYearOver <= ercAllowance * 1.2",
+      "caught": false,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:109",
+      "change": "if (advantage > 0.5) -> if (advantage > 50000)",
+      "caught": false,
+      "test_cmd": "node --test"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "high",
+      "what": "Target-payoff overpayment ignores the one-off lump sum: GBP 200k/4.5%/25y with a GBP 20k lump and a 15-year target shows 'overpay about GBP 419 a month'; the correct figure is GBP 266. Fix: give extraForTarget a lump parameter passed to simulate, and call it with v.lump.",
+      "where": "ventures/uk-mortgage-overpayment-calculator/calc.mjs:105",
+      "category": "logic-error",
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21398"
+    },
+    {
+      "severity": "medium",
+      "what": "Blank required inputs silently become 0: a blank interest rate computes a 0% mortgage ('saves GBP 0.00'), a blank allowance % raises a false HIGH ERC warning ('exceed 0% of the balance (GBP 0)'), a blank savings rate compares against 0%.",
+      "where": "ventures/uk-mortgage-overpayment-calculator/calc.mjs:65",
+      "category": "input-handling",
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21398"
+    },
+    {
+      "severity": "medium",
+      "what": "No test covers lump+target, blank fields or the ERC boundary; seeded mutations widening the ERC test by 20% and raising the 'overpaying beats saving' threshold to GBP 50,000 both survived.",
+      "where": "ventures/uk-mortgage-overpayment-calculator/calc.test.mjs:42",
+      "category": "untested-core",
+      "origin": "tests",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21398"
+    },
+    {
+      "severity": "low",
+      "what": "Verification pointers are copied from the tax tools: 'Verify the rates on GOV.UK before you act' and 'a qualified accountant or GOV.UK'; for a mortgage the user should check the mortgage offer/ESIS or ask the lender or a mortgage adviser.",
+      "where": "ventures/uk-mortgage-overpayment-calculator/index.html:156",
+      "category": "overclaim",
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21398"
+    },
+    {
+      "severity": "low",
+      "what": "Interest basis (monthly at APR/12) and savings compounding (nominal/12, not AER) are assumed but not stated; daily-interest lenders differ slightly, annual-calculation lenders more, and reading the savings rate as AER moves the advantage from 11,477 to 12,037 on the sample.",
+      "where": "ventures/uk-mortgage-overpayment-calculator/calc.mjs:25",
+      "category": "domain-rule",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "Allowance is checked as the next 12 months against today's balance; many lenders reset the 10% per calendar year or anniversary on the balance at that date, which the page does not mention. firstYearOver also counts 12 months of overpayment when the loan clears inside the year.",
+      "where": "ventures/uk-mortgage-overpayment-calculator/calc.mjs:96",
+      "category": "scope-gap",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "The savings field is labelled 'after tax' but the 'overpaying beats saving' finding says '(before any tax on savings interest)', contradicting it.",
+      "where": "ventures/uk-mortgage-overpayment-calculator/calc.mjs:109",
+      "category": "other",
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21398"
+    }
+  ],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21398"],
+  "verdict": "Core amortisation is right: payment, interest saved, payoff month and the overpay-vs-save comparison match an independent amortiser to the penny on four cases (cd ventures/uk-mortgage-overpayment-calculator && node --test: 26 pass). It misses the bar on correctness and verification: the target-payoff answer ignores the lump sum (GBP 419 shown, GBP 266 correct for GBP 200k/4.5%/25y, GBP 20k lump, 15y), blank rate/allowance/savings fields silently become 0% (a false HIGH ERC warning, a 0% mortgage), and two of six seeded mutations survived. Claims are backed and a disclaimer is present, but the verify-with-GOV.UK pointer is wrong for a mortgage and the interest/AER basis is unstated. Finished (completeness 3), not at bar."
+}
