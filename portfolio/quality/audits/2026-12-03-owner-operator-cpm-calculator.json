@@ -167,7 +167,8 @@
       "what": "The hero 'break-even loaded rate' is weeklyCost/loadedMiles, unchanged by factoring ($2.0000 at 0, 3 and 10%), but index.html (visible FAQ and JSON-LD) says it is 'after any factoring percent you set', og:description says 'after deadhead and factoring', and README step 6 says it 'belongs next to a broker's quote'. An operator holding a posted $2.00 against the $2.00 hero loses the $108 factoring fee; the posted rate that actually breaks even at 3% is $2.0618. Either relabel it as the settled rate to compare with the effective rate, or show the posted break-even cost/L/(1-f) beside it.",
       "where": "ventures/owner-operator-cpm-calculator/index.html:183",
       "category": "overclaim",
-      "origin": "claims"
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21454"
     },
     {
       "severity": "medium",
@@ -202,7 +203,8 @@
       "what": "README Limitations says detention, layover and lumper 'are not modeled as their own lines' though they are; two steps are numbered 8; the event list omits share_link_copied and shared_link_opened that index.html:412/:456 record.",
       "where": "ventures/owner-operator-cpm-calculator/README.md:113",
       "category": "stale-docs",
-      "origin": "maintenance"
+      "origin": "maintenance",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21454"
     },
     {
       "severity": "low",
@@ -212,6 +214,6 @@
       "origin": "build"
     }
   ],
-  "fix_prs": [],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21454"],
   "verdict": "Clean, well-guarded arithmetic: every headline figure on the calculator, README, FAQ and the vs-dividing page recomputes exactly from first principles (fuel $1,524.19, weekly cost $3,599.96, $1.60 all-in, profit $183.04, target $2.35/$2.51), and the offer verdict correctly uses the settled rate. It misses the bar on claims: the hero break-even is a pre-factoring number the page describes as after factoring and the README tells operators to hold against a broker's (pre-factoring) quote; the detention page's 'extra hours are profit' is false with the $75 lumper in its own example; and the ATBS tier names and DAT data-source description have no backing file. Verification is 2 (2 of 4 mutants survive) and domain is 2 (no factoring gross-up, fixed cost over 52 running weeks). Deploy files are coherent. Finished, not expert-grade yet; the relabel is a one-line fix."
 }
