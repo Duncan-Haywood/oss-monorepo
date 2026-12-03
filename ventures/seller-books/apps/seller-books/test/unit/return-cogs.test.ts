@@ -102,3 +102,32 @@ describe("a return in the P&L", () => {
     expect(r.total.grossProfitCents).toBe(5000 - 5100);
   });
 });
+
+describe("line 36's note on returned rows", () => {
+  const note = (w: ReturnType<typeof buildScheduleC>) =>
+    w.partIII.find((l) => l.line === "36")?.note;
+  it("names the restocked cost only when a return came back in the year", () => {
+    expect(note(ws(2025, [original]))).toBeUndefined();
+    expect(note(ws(2026, [original, copy]))).toContain("Leaves out $30.00 of items that came back");
+  });
+});
+
+describe("buildScheduleC's through date", () => {
+  it("takes January 1 (the first day of the year) and refuses a date outside the year", () => {
+    const at = (through: string) =>
+      buildScheduleC({
+        year: 2026,
+        through,
+        sales: [],
+        charges: [],
+        expenses: [],
+        items: [],
+        unallocatedLots: [],
+        businessMiles: 0,
+        mileageRateCents: null,
+      });
+    expect(() => at("2026-01-01")).not.toThrow();
+    expect(() => at("2025-12-31")).toThrow(/inside 2026/);
+    expect(() => at("2027-01-01")).toThrow(/inside 2026/);
+  });
+});
