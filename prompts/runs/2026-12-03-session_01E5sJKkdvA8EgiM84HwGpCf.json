@@ -28,15 +28,21 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "Guessed the expected value in the 2**53 test before computing it; the first run failed and the value was corrected from a BigInt computation."
+    "Guessed the expected value in the 2**53 test before computing it; the first run failed and the value was corrected from a BigInt computation.",
+    "First CI run failed on biome import order in the new test file (organizeImports); fixed with biome check --write. Run `pnpm lint` in the venture before pushing.",
+    "Merge refused (HTTP 405): the required risk-review check never reported. Every pull_request_target run has ended startup_failure since 2026-12-02T22:35Z, and nothing has merged since 2026-12-02 03:26 UTC. PR #21421 diagnoses it and the owner ask allow-pull-request-target is open. Auto-merge (squash) is set on this PR, so it lands when the gates start again."
   ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "prompts/redteam/prompt-0.md",
       "issue": "No note that node --experimental-strip-types cannot import payapps' extensionless TS imports, and tsx is not installed; a quick repro has to go through vitest or a JS copy of the function."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "The landing steps never say to check whether the merge gates are running before starting. land_pr.py checks reported green (28/28) while the required risk-review had no check run at all; the merge then returned 405. PR #21413 fixes the reporting but hasn't landed because of the same outage."
     }
   ],
   "deviations": [
