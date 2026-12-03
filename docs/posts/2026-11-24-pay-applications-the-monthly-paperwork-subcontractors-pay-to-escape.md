@@ -814,6 +814,12 @@ schedule of values, and where that trade usually loses money.
   daily reports, the base course and the later surface course on separate
   lines, unready base by others sent as an RFI before paving, weather and
   piecemeal trips priced as change orders, and retainage asked for by phase.
+- [Stucco, EIFS and plaster](https://marisstella.app/pay-app-guides/stucco-contractor-billing.html)
+  (added 2026-12-03): each coat or EIFS layer split by elevation so the
+  month bills what is on the wall, scaffold erect, rental and dismantle on
+  their own lines with idle days logged, openings and flashing by others
+  sent as an RFI before lath covers them, weather protection priced before
+  it is bought, and other trades' cuts patched on signed T&M tickets.
 
 ## What exists now, free
 
