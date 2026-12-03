@@ -28,13 +28,19 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "land_pr.py merge: HTTP 405, required status check risk-review is expected; every pull_request_target run (Risk review, Security gate) repo-wide ends in startup_failure since ~2026-12-02T22:33Z, so no PR can merge. No workflow file changed; the Actions settings API is 403 through the proxy. Owner notified."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/creative_due.py",
       "issue": "Drew little-lamps while four Little Lamps PRs were already open (#21343, #21387, #21430, #21466); the draw does not count open PRs, so the 'due' shelf was already the most-fed one in flight."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "No guidance for a required check that never starts (startup_failure on pull_request_target); land_pr.py checks reported 'green' because the missing check never appeared, and only merge revealed it."
     }
   ],
   "deviations": [
@@ -47,7 +53,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Creative track, Little Lamps shelf, piece oswald-and-the-silver-dish (Bede HE III.6). Text only: audio 581 MB over the 400 MB cap. Security queue had 0 workable alerts (all 89 claimed); ideas inbox empty.",
+  "notes": "Creative track, Little Lamps shelf, piece oswald-and-the-silver-dish (Bede HE III.6). Text only: audio 581 MB over the 400 MB cap. Security queue had 0 workable alerts (all 89 claimed); ideas inbox empty. PR left open and ready, 28 checks green, blocked only on the missing risk-review check.",
   "corrections": [],
   "redteam": null,
   "usage": {
