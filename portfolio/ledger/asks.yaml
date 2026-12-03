@@ -330,3 +330,32 @@ decisions:
     Added 2026-11-27 by the impressum-and-eu-representative run, which built
     the page and the fail-closed sign-up guard so the owner supplies values
     only. Remove once provider.mjs has no gaps.
+
+- id: cloudflare-token-invalid
+  asks: []
+  prs: [21485]
+  gates: deployment
+  exposure: credential
+  opened: "2026-12-03"
+  action: >-
+    The live site has stopped updating. Since 2026-12-02 about 03:13Z every
+    production deploy on `main` (`priv-portfolio-pages.yml`, job
+    `deploy-cloudflare`, step "Deploy the shard Worker") fails with Cloudflare
+    "Authentication error [code: 10000]" and "Invalid access token
+    [code: 9109]" (first failing run 46797790978; still failing in run
+    47110349427, 2026-12-03 12:55Z). The last successful deploy was
+    2026-12-02 02:13Z, and `check_site_fresh.py` reported the live site 36.6 h
+    old on 2026-12-03. Issue a new Cloudflare API token with the scopes the
+    old one had (Workers Scripts edit, plus Workers R2 Storage edit from
+    `paid-app-deploy-settings`) and set it as the repository secret the
+    workflow reads first (`CLOUDFLARE_API_TOKEN`; it falls back to
+    `CLOUDFLAREAPITOKEN`, then `CLOUDFLARERESTRICTEDAPIKEY`, so a stale value
+    in one of those can mask a new one). Then re-run the latest `main` run.
+  unlocks:
+    - >-
+      Every merge since 2026-12-02 02:13Z reaches marisstella.app again,
+      including the bets' front doors and marketing pages.
+  blocked_by: []
+  note: >-
+    Added 2026-12-03 by a perf run whose unwired-check trace went red on
+    check_site_fresh.py. Remove once a `main` deploy succeeds.
