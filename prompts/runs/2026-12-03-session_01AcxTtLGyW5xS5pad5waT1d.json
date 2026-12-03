@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "Merge of PR #21411 returned 405: required check risk-review never reported. Every Risk review and Security gate run (pull_request_target) has ended in startup_failure since about 2026-12-02 23:15 UTC, repo-wide. Main's workflow files are unchanged since 2026-12-01; the Actions settings API is refused by the proxy. Owner notified."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -39,6 +41,10 @@
     {
       "file": "platform/security/risk_review.py",
       "issue": "Marketing-claims check fires on fiction ('rated' for a bearing, 'number one' for blower one); answered as a false positive in the PR body."
+    },
+    {
+      "file": "platform/ci/ci_starvation.py",
+      "issue": "Says startup_failure is 'usually an invalid workflow file'. Here the files were unchanged and only the pull_request_target workflows failed, which points to a repo or account setting. Sessions can't read Actions settings through the proxy, so the only option is to escalate."
     }
   ],
   "deviations": [
