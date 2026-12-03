@@ -22,7 +22,7 @@ She sent it to Dev Mistry at the council at a quarter to five on Tuesday, with a
 
 * * *
 
-The soup run goes out three nights a week from the Market Place, at eight o'clock, in a van that was a butcher's van until 2051 and still has the rail inside for the hooks. On the Friday Tomasz Wiśniewski was driving, because he drives the number 555 to Keswick in the day and says the van is a holiday, and Ken Airey was on the urn.
+The soup run goes out four nights a week from the Market Place, at eight o'clock, in a van that was a butcher's van until 2051 and still has the rail inside for the hooks. On the Friday Tomasz Wiśniewski was driving, because he drives the number 555 to Keswick in the day and says the van is a holiday, and Ken Airey was on the urn.
 
 I go out on the van too, in the sense that the sheet is on a tablet clipped by the hatch and I hear what is said near it. It was cold, two degrees by the van's own thermometer, and a fine rain was coming off Benson Knott. Fourteen people came. Ken poured, and talked to each of them about whatever they wanted to talk about, which on Fridays is often the football, and Tomasz did the sheet.
 
