@@ -28,17 +28,22 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     "ci_profile.py --runs 600 died on an HTTP 502 from the jobs API after 450 runs (no retry); --runs 400 worked",
     "first scripted edit's docstring anchor did not match, so keep= was added but not applied; the before/after cmp caught it",
-    "changed-ventures red: check_site_fresh STALE 36.6 h; root cause: Cloudflare deploy token rejected (code 10000) in priv-portfolio-pages.yml deploy-cloudflare, run 47110349427"
+    "changed-ventures red: check_site_fresh STALE 36.6 h; root cause: Cloudflare deploy token rejected (code 10000) in priv-portfolio-pages.yml deploy-cloudflare, run 47110349427",
+    "merge refused (HTTP 405, required risk-review never reported): repo-wide pull_request_target startup_failure since 2026-12-02 22:35Z, owner ask open in PR #21421; PR left open and ready"
   ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/ci_profile.py",
       "issue": "one transient HTTP 502 on a job listing aborts the whole 600-run read with no retry or partial result; lost ~3 minutes"
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "checks --wait reported only the red changed-ventures and pending codeql, not that the three required gates never started; merge then failed with a bare 405 (PR #21413 addresses this, unmerged because of the same outage)"
     }
   ],
   "deviations": [
