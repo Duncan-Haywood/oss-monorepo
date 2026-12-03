@@ -1,7 +1,7 @@
 ---
 title: "Pay applications: the monthly paperwork subcontractors pay to escape"
 date: 2026-11-24
-updated: 2026-12-01
+updated: 2026-12-03
 tags: [construction, subcontractors, electrical-contractors, hvac-contractors, drywall-contractors, concrete-contractors, site-work-contractors, roofing-contractors, masonry-contractors, painting-contractors, millwork-contractors, flooring-contractors, glazing-contractors, steel-contractors, fire-sprinkler-contractors, demolition-contractors, waterproofing-contractors, billing, retainage, lien-waivers, stored-materials, schedule-of-values, certified-payroll, davis-bacon, insurance-certificates, pay-app-guides, for-customers]
 description: "What a monthly pay application involves for a trade sub, what billing tools charge today (sourced), and PayApps, now open free on one job."
 ---
@@ -814,6 +814,11 @@ schedule of values, and where that trade usually loses money.
   daily reports, the base course and the later surface course on separate
   lines, unready base by others sent as an RFI before paving, weather and
   piecemeal trips priced as change orders, and retainage asked for by phase.
+- [Division 10 specialties](https://marisstella.app/pay-app-guides/specialties-contractor-billing.html)
+  (added 2026-12-03): toilet partitions, accessories, lockers, signage and
+  extinguisher cabinets on lines by product and floor, long-lead lockers and
+  partitions billed as stored materials, missing blocking sent as an RFI before
+  a finished wall is opened, and keys and spare parts signed for at close-out.
 
 ## What exists now, free
 
