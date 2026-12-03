@@ -330,3 +330,34 @@ decisions:
     Added 2026-11-27 by the impressum-and-eu-representative run, which built
     the page and the fail-closed sign-up guard so the owner supplies values
     only. Remove once provider.mjs has no gaps.
+- id: rotate-cloudflare-token
+  asks: []
+  prs: [21397]
+  gates: deployment
+  exposure: credential
+  opened: "2026-12-03"
+  action: >-
+    Cloudflare dashboard, My Profile, API Tokens: mint a new token with the
+    same permissions as the old CLOUDFLARE_API_TOKEN (Workers Scripts, D1 and
+    R2 edit; Zone Read, DNS edit and Workers Routes edit on marisstella.app),
+    then paste it into the repository's CLOUDFLARE_API_TOKEN Actions secret.
+    If the old one was expired on purpose for the AWS cutover, say so here
+    instead and the deploys get pointed at AWS.
+  unlocks:
+    - >-
+      marisstella.app updates again: the site deploy has failed every run
+      since 2026-12-02 02:48 UTC ("Invalid access token [code: 9109]"), so
+      the live site is frozen at its 01:07 UTC build.
+    - >-
+      The cmmc, seller-books and real-estate-agent-photo-app deploys go green
+      (their Cloudflare lookups come back empty with the rejected token), and
+      the payapps and jobshop-quote deploys keep working on their next push.
+  blocked_by: []
+  note: >-
+    Found 2026-12-03 by a ventures run: the site deploy log (run 47030897989)
+    reads "Authentication error [code: 10000]" and "Invalid access token
+    [code: 9109]", the cmmc deploy (run 46802553295) gets empty answers from
+    both the zone and the workers.dev lookups, and this cloud session's own
+    Cloudflare credential gets 9109 too. PR #21397's retry cannot fix it.
+    `deploy_health.py` now prints the cause under each red deploy
+    (docs/reports/2026-12-03-cloudflare-token-rejected.md).
