@@ -26,12 +26,15 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": true,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 1,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "land_pr.py merge 21479 returned HTTP 405 'Required status check \"risk-review\" is expected': every pull_request_target run has ended in startup_failure since 2026-12-02 22:35 UTC (diagnosis in PR #21421); nothing has merged to main since 2026-12-02 03:26 UTC.",
+    "changed-ventures red only from check_site_fresh: the live site was 34.8 h stale because the deploy-cloudflare step gets 'Authentication error [code: 10000]' (PR #21329/#21434)."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -41,6 +44,10 @@
     {
       "file": "prompts/process/prompt-1.md",
       "issue": "Before merging it says to run `python3 -m unittest discover -s prompts`, but for a platform/ci change the relevant suite is `cd platform/ci && python3 -m unittest test_<tool>` (pytest isn't installed); this cost one failed call."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "`checks --ready --wait` said 'red: 1 red' but did not mention that the required risk-review/security-scan/adversarial-gate runs never started; I only found the gate outage when the merge returned 405 (PR #21413 addresses this but cannot land)."
     }
   ],
   "deviations": [
@@ -53,7 +60,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Security queue: none to take (89 claimed). Ideas inbox empty. Route: process/1 (draw). friction_rank --live --ungated --days 3 put roadmap_claim.py --bets first (12 sessions). The live gaps after #21087: Finish first listed re-lands whose original or sibling re-land had merged (#21090 of #21000; #21169 with #21170) and showed every run the same first PR (reland-21200 taken 0 min later). Fix: main_merges() reads (#N) and [slug] from origin/main subjects (git only, no REST), landed_on_main() drops those rows with a one-line note, and the list is rotated by session tag with spread(). Test reproduces the 12-01 cases; 86/86 OK. No backlog id (critique of live friction). Claim: process/finish-first-landed-and-spread. Live check on 2026-12-03: 70 stalled bet PRs; main_merges read 464 slugs / 518 PR numbers from 3 days of main; none of the 70 is already landed today, so no row was dropped (the rotation applies).",
+  "notes": "Security queue: none to take (89 claimed). Ideas inbox empty. Route: process/1 (draw). friction_rank --live --ungated --days 3 put roadmap_claim.py --bets first (12 sessions). The live gaps after #21087: Finish first listed re-lands whose original or sibling re-land had merged (#21090 of #21000; #21169 with #21170) and showed every run the same first PR (reland-21200 taken 0 min later). Fix: main_merges() reads (#N) and [slug] from origin/main subjects (git only, no REST), landed_on_main() drops those rows with a one-line note, and the list is rotated by session tag with spread(). Test reproduces the 12-01 cases; 86/86 OK. No backlog id (critique of live friction). Claim: process/finish-first-landed-and-spread. Live check on 2026-12-03: 70 stalled bet PRs; main_merges read 464 slugs / 518 PR numbers from 3 days of main; none of the 70 is already landed today, so no row was dropped (the rotation applies). Left #21479 open and ready, with every non-gate check green except the main-side site-freshness failure; the next run that can merge (once the owner allows pull_request_target) should merge it with `land_pr.py merge 21479 --allow-red changed-ventures` if the site is still stale. Owner notified twice: the Cloudflare token, then the merge-gate outage.",
   "corrections": [],
   "redteam": null,
   "usage": {
