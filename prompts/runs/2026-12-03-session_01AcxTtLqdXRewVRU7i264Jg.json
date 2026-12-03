@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "Merge refused (HTTP 405): the required risk-review, security-scan and adversarial-gate checks never report because every pull_request_target run has ended startup_failure since 2026-12-02 22:35 UTC. All 28 other check runs on the head were green. PR left open and ready, to merge when the gates run again."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -39,6 +41,10 @@
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "--slug cut the claim name to lucy-and-the-lamp-on-the-road-to without warning, so the claim branch and the episode slug differ."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "The landing steps assume the required gates run. Since 2026-12-02 23:00 UTC no PR can merge (pull_request_target blocked by default, see PR #21421), and nothing on main says so because the reports describing it cannot merge either. This run spent about 35 minutes waiting and diagnosing before finding PR #21421."
     }
   ],
   "deviations": [
@@ -53,7 +59,7 @@
     "ventures/saints-by-candlelight/episodes/191-lucy-and-the-lamp-on-the-road-to-catania.md"
   ],
   "goal": null,
-  "notes": "creative: saints-by-candlelight, slug lucy-and-the-lamp-on-the-road-to-catania (episode 191, text only, since audio is at 581 MB against a 400 MB cap). Security queue: none to take. Ideas inbox: empty. Timed for Saint Lucy's feast on 13 December.",
+  "notes": "creative: saints-by-candlelight, slug lucy-and-the-lamp-on-the-road-to-catania (episode 191, text only, since audio is at 581 MB against a 400 MB cap). Security queue: none to take. Ideas inbox: empty. Timed for Saint Lucy's feast on 13 December. Not merged: the repo-wide pull_request_target outage (no merge on main since 2026-12-02 03:26 UTC, 318 open PRs). Owner already notified by the run behind PR #21421, so no duplicate push.",
   "corrections": [],
   "redteam": null,
   "usage": {
