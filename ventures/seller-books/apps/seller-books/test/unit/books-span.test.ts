@@ -1,4 +1,9 @@
-import { emptyHint, mergeSpans, nearestYearWithRows } from "@shared/books-span";
+import {
+  emptyHint,
+  lastYearFinalPayment,
+  mergeSpans,
+  nearestYearWithRows,
+} from "@shared/books-span";
 import { describe, expect, it } from "vitest";
 
 const span = (first: string, last: string, years: number[]) => ({ first, last, years });
@@ -71,5 +76,40 @@ describe("mergeSpans", () => {
       last: null,
       years: [],
     });
+  });
+});
+
+describe("lastYearFinalPayment", () => {
+  const books = span("2026-02-03", "2026-12-30", [2026]);
+
+  it("offers last year from January 1 through its fourth due date", () => {
+    expect(lastYearFinalPayment(books, "2027-01-01", 2027)).toEqual({
+      year: 2026,
+      due: "2027-01-15",
+    });
+    expect(lastYearFinalPayment(books, "2027-01-15", 2027)).toEqual({
+      year: 2026,
+      due: "2027-01-15",
+    });
+  });
+
+  it("follows the due date past a weekend", () => {
+    // January 15, 2028 is a Saturday: the 2027 fourth payment is due Tuesday the 18th (the 17th is
+    // Martin Luther King Jr. Day, a Washington, DC holiday).
+    const later = span("2027-03-01", "2027-11-01", [2027]);
+    expect(lastYearFinalPayment(later, "2028-01-17", 2028)).toEqual({
+      year: 2027,
+      due: "2028-01-18",
+    });
+    expect(lastYearFinalPayment(later, "2028-01-19", 2028)).toBeNull();
+  });
+
+  it("says nothing after the due date, on another year, or with no rows last year", () => {
+    expect(lastYearFinalPayment(books, "2027-01-16", 2027)).toBeNull();
+    expect(lastYearFinalPayment(books, "2027-01-05", 2026)).toBeNull();
+    expect(
+      lastYearFinalPayment(span("2025-01-01", "2025-05-01", [2025]), "2027-01-05", 2027),
+    ).toBeNull();
+    expect(lastYearFinalPayment(undefined, "2027-01-05", 2027)).toBeNull();
   });
 });

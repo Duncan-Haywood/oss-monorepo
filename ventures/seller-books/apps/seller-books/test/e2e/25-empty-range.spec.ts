@@ -17,6 +17,14 @@ test("empty report pages point at the first import, then at last year's books", 
   await expect(hint).toContainText("Nothing imported yet");
   await expect(hint.getByRole("link", { name: "Import your first report" })).toBeVisible();
 
+  // The Sales list says the same instead of bare headers, then comes back to the P&L.
+  await nav(page, "Sales");
+  await expect(page.getByTestId("no-sales")).toContainText("No sales in the books yet.");
+  await expect(
+    page.getByTestId("no-sales").getByRole("link", { name: "import a report" }),
+  ).toBeVisible();
+  await nav(page, "Profit & loss");
+
   const added = await page.request.post(`/api/orgs/${orgId}/expenses`, {
     headers: { Origin: baseURL ?? "" },
     data: { date: `${last}-06-15`, category: "supplies", amountCents: 1299, vendor: "Uline" },
@@ -38,4 +46,13 @@ test("empty report pages point at the first import, then at last year's books", 
   await hint.getByRole("button", { name: `Show ${last}` }).click();
   await expect(labelled(page, "Tax year")).toHaveValue(String(last));
   await expect(hint).toHaveCount(0);
+
+  // Quarterly estimates: the empty-year hint, or from January 1 to last year's fourth due date the
+  // card for that payment instead; either one switches to last year.
+  await nav(page, "Quarterly estimates");
+  const offer = page.locator('[data-testid="empty-range"], [data-testid="last-year-payment"]');
+  await expect(offer).toHaveCount(1);
+  await offer.getByRole("button", { name: `Show ${last}` }).click();
+  await expect(labelled(page, "Tax year")).toHaveValue(String(last));
+  await expect(offer).toHaveCount(0);
 });

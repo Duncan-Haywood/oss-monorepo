@@ -7,6 +7,22 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Last year's fourth payment in January, and empty Sales and Estimated tax pages said plainly (2026-12-03,
+  empty-range-every-page): closes the prior-year-agi entry's "Not done: the Sales, Inventory and Estimated tax
+  pages still open on the current year with no such hint". The Estimated tax page opens on the new year, but
+  from January 1 to the fourth 1040-ES due date (January 15, moved past a weekend or DC holiday by
+  `estimatedDueDates`) the payment actually due is last year's. `lastYearFinalPayment` (`src/shared/books-span.ts`)
+  shows a card, "Your fourth 2026 estimated payment is due 2027-01-15", with a "Show 2026" button, when last
+  year holds rows; after that date an empty year gets the P&L's `EmptyRangeHint` (switching year keeps the
+  rule that unsaved keystrokes stay with their year). The Sales list, which is not year-ranged, now says "No
+  sales in the books yet" with a link to Imports instead of bare headers, and "Every sale has an inventory
+  item" when the unlinked filter empties it. The site's estimated-tax feature line says so. Tests:
+  `test/unit/books-span.test.ts` (January 1 and 15, the 2028 Saturday-plus-MLK case to the 18th, after the
+  date, another year, no rows last year), `test/e2e/25-empty-range.spec.ts` (Sales empty state; the Quarterly
+  estimates page's offer switches to last year, either card by date). Built without a seller asking (every
+  Next item waits on demand). Not done: the Inventory page's receipts-proof year picker (stock bought, which
+  the span does not count) still says only "No stock bought in 2027 is in the books."
+
 - Other expenses on line 27b (2026-12-02, line-27b-other-expenses): the worksheet, the year-end expense list,
   the expense form's help, the docs and every site page put Part V's total (postage, subscriptions, small
   equipment) on line 27a. That was the 2024 form's numbering. The 2025 and 2026 forms (irs.gov `f1040sc.pdf`

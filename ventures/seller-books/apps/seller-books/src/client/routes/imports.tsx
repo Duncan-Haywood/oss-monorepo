@@ -7,6 +7,7 @@ import {
   type Platform,
 } from "@shared/enums";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { MappedImport } from "../components/mapped-import";
 import { PayoutCheck } from "../components/payout-check";
@@ -590,6 +591,28 @@ export function SalesPage() {
       </div>
       <DirectSaleForm orgId={orgId} stock={stock.data?.items ?? []} />
       <ErrorText error={link.error ?? remove.error} />
+      {sales.data && sales.data.items.length === 0 && (
+        <section className="card" data-testid="no-sales">
+          <p className="text-sm text-stone-600">
+            {unlinked ? (
+              "Every sale has an inventory item, so its cost of goods is counted."
+            ) : (
+              <>
+                No sales in the books yet. They fill in from your marketplace reports:{" "}
+                <Link
+                  to="/o/$orgId/imports"
+                  params={{ orgId }}
+                  className="text-brand-700 underline"
+                >
+                  import a report
+                </Link>{" "}
+                (eBay, Etsy, Poshmark, Mercari, Depop, Whatnot and more), or add a direct sale
+                above.
+              </>
+            )}
+          </p>
+        </section>
+      )}
       <div className="card overflow-x-auto">
         <table className="table table-stack">
           <thead>
