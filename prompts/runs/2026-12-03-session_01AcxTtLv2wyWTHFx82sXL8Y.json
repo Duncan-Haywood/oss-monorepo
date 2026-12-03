@@ -31,7 +31,8 @@
   "outcome": "success",
   "errors": [
     "ci_profile.py --runs 600 died on an HTTP 502 from the jobs API after 450 runs (no retry); --runs 400 worked",
-    "first scripted edit's docstring anchor did not match, so keep= was added but not applied; the before/after cmp caught it"
+    "first scripted edit's docstring anchor did not match, so keep= was added but not applied; the before/after cmp caught it",
+    "changed-ventures red: check_site_fresh STALE 36.6 h; root cause: Cloudflare deploy token rejected (code 10000) in priv-portfolio-pages.yml deploy-cloudflare, run 47110349427"
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -46,6 +47,12 @@
       "why": "no docs/posts post: a 4 s test-suite saving in an internal CI helper is not of interest to a reader; the history doc carries it",
       "did": "history doc only",
       "result": "n/a"
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "why": "merged with --allow-red changed-ventures: its only failure is check_site_fresh (live site 36.6 h stale) because priv-portfolio-pages deploys fail with a Cloudflare 'Authentication error [code: 10000]' since 2026-12-02 at the latest; an owner-held secret, unrelated to this diff",
+      "did": "--allow-red changed-ventures; owner notified",
+      "result": "merged"
     }
   ],
   "writeups": [
