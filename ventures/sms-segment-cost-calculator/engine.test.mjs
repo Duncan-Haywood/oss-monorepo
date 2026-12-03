@@ -80,3 +80,37 @@ test("bad numbers fall back instead of producing NaN", () => {
   const c = monthlyCost({ segmentsPerMessage: "x", messagesPerMonth: -5 });
   assert.equal(c.total, DEFAULT_PRICES.numberMonthly + DEFAULT_PRICES.campaignMonthly);
 });
+
+// Quality audit 2026-12-03 (round 134): an escape pair or surrogate pair is
+// never split across parts, and trim advice to reach one segment uses 160/70.
+test("an escape pair straddling the 153-septet boundary moves to the next part", () => {
+  const r = countSegments("a".repeat(152) + "€" + "a".repeat(152));
+  assert.equal(r.units, 306);
+  assert.equal(r.segments, 3);
+  assert.equal(countSegments("a".repeat(153) + "€" + "a".repeat(151)).segments, 2);
+});
+
+test("a surrogate pair straddling the 67-unit boundary moves to the next part", () => {
+  const r = countSegments("ж".repeat(66) + "😀" + "ж".repeat(66));
+  assert.equal(r.units, 134);
+  assert.equal(r.segments, 3);
+  assert.equal(countSegments("ж".repeat(67) + "😀" + "ж".repeat(65)).segments, 2);
+});
+
+test("room left in the last part after packing", () => {
+  assert.equal(countSegments("a".repeat(161)).remaining, 145);
+  assert.equal(countSegments("a".repeat(152) + "€").remaining, 160 - 154);
+});
+
+test("trim advice to reach one segment uses the single-part cap", () => {
+  const vol = { messagesPerMonth: 1000 };
+  const gsm = savingsOptions("a".repeat(165), vol).options.find((o) => o.id === "trim");
+  assert.match(gsm.title, /^Trim 5 units/);
+  const ucs = savingsOptions("ж".repeat(74), vol).options.find((o) => o.id === "trim");
+  assert.match(ucs.title, /^Trim 4 units/);
+  const three = savingsOptions("a".repeat(310), vol).options.find((o) => o.id === "trim");
+  assert.match(three.title, /^Trim 4 units/);
+  assert.equal(three.segments, 2);
+  // Far over: no trim suggestion (more than a quarter of a part to cut).
+  assert.equal(savingsOptions("a".repeat(230), vol).options.find((o) => o.id === "trim"), undefined);
+});
