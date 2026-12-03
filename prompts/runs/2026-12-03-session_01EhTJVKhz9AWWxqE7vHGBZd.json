@@ -7,14 +7,16 @@
   "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
   "follow_up_inputs": [],
   "model": "claude-opus-5-5",
-  "models_seen": [],
-  "started": null,
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-03T14:55:56Z",
   "ended": "2026-12-03T15:07:14Z",
-  "wall_minutes": null,
-  "tokens_in": null,
-  "tokens_out": null,
-  "cost_usd": null,
-  "tool_calls": null,
+  "wall_minutes": 22.57,
+  "tokens_in": 6388874,
+  "tokens_out": 26005,
+  "cost_usd": 2.5765,
+  "tool_calls": 70,
   "task": null,
   "projects": [],
   "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21484",
@@ -59,7 +61,82 @@
     "docs/posts/2026-11-24-pay-applications-the-monthly-paperwork-subcontractors-pay-to-escape.md (trade list extended)"
   ],
   "goal": null,
-  "notes": "Security queue: 89 claimed, none workable. No ideas. Routed to ventures/1. Built a bet #1 front door: an acoustical ceiling contractor billing page in pay-app-guides, wired into the nav, sitemap, llms, README, the construction index and the post. pay-app-guides tests: 611/611 pass. Not merged because of the gate outage.",
+  "notes": "Security queue: 89 claimed, none workable. No ideas. Routed to ventures/1. Built a bet #1 front door: an acoustical ceiling contractor billing page in pay-app-guides, wired into the nav, sitemap, llms, README, the construction index and the post. pay-app-guides tests: 611/611 pass. Not merged because of the gate outage. platform/pages tests: 2254/2254 pass; venture-preflight.mjs pay-app-guides: clean.",
   "corrections": [],
-  "redteam": null
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "9ba6f2f6-3388-5ff6-8a9f-6b984c3f9771",
+    "transcripts": 1,
+    "first": "2026-12-03T14:55:56Z",
+    "last": "2026-12-03T15:18:30Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 69,
+        "input": 140,
+        "output": 26005,
+        "thinking": 4615,
+        "cache_read": 6288982,
+        "cache_write_5m": 0,
+        "cache_write_1h": 99752,
+        "api_equivalent_usd": 2.5765,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 69,
+      "input": 140,
+      "output": 26005,
+      "thinking": 4615,
+      "cache_read": 6288982,
+      "cache_write_5m": 0,
+      "cache_write_1h": 99752,
+      "api_equivalent_usd": 2.5765,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.984,
+    "tool_calls": 70,
+    "tools": {
+      "Bash": 65,
+      "ToolSearch": 2,
+      "TaskStop": 2,
+      "Monitor": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 22.57,
+      "active_minutes": 12.03,
+      "model_minutes": 4.23,
+      "tool_minutes": 7.8,
+      "waiting_on_human_minutes": 10.54,
+      "human_prompts": 4,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "a construction-billing writer drafting one trade landing page with SOV, FAQ and site wiring",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 116.4,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
 }
