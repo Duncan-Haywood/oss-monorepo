@@ -28,15 +28,20 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "Hook blocked `npx tsc` in lien-waivers (no node_modules); skipped typecheck locally, CI runs it."
+    "Hook blocked `npx tsc` in lien-waivers (no node_modules); skipped typecheck locally, CI runs it.",
+    "Merge refused (HTTP 405): required check risk-review never ran. Every pull_request_target workflow has ended in startup_failure since ~2026-12-02 23:15 UTC; main frozen since 2026-12-02 03:26 UTC. Owner notified; see prompts/process/backlog/2026-12-04-pull-request-target-startup-failure.md."
   ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "prompts/redteam.py",
       "issue": "`rerun` resets a hand-triaged caught_after_fix back to null when the line changed, so hand triage must be re-applied after every rerun."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "Has no entry for a required check that never starts (startup_failure on pull_request_target); merge returns 405 'expected'. Cost ~15 min to diagnose."
     }
   ],
   "deviations": [
