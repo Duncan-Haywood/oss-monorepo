@@ -28,7 +28,7 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [],
   "integrity_issues": [],
   "doc_friction": [
@@ -43,6 +43,10 @@
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "--bets took over 110 s and hit the foreground timeout (prompt says about 30 s)."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets and land_pr checks said nothing about main being frozen since 2026-12-02 (pull_request_target gates hit startup_failure, adversarial-gate red). I found it only when the merge returned 405. Open PRs #21413, #21419, #21593 fix this but can't merge either."
     }
   ],
   "deviations": [
@@ -61,15 +65,15 @@
     {
       "file": "platform/ci/land_pr.py",
       "why": "changed-ventures is red only on check_site_fresh.py: live site 66.6 h stale, caused by the revoked Cloudflare token this PR diagnoses; every PR fails it until the owner re-issues the token.",
-      "did": "Merged with --allow-red changed-ventures.",
-      "result": "merged"
+      "did": "Tried merge with --allow-red changed-ventures; refused 405 (risk-review expected).",
+      "result": "not merged: main frozen"
     }
   ],
   "writeups": [
     "docs/reports/2026-12-04-cloudflare-token-invalid.md"
   ],
   "goal": null,
-  "notes": "Security queue: 0 workable. Ideas inbox empty. Routed ventures/1. The owner was sent a push notification about the invalid CLOUDFLARE_API_TOKEN (9109) blocking all Cloudflare deploys since 2026-12-02 03:20 UTC.",
+  "notes": "Security queue: 0 workable. Ideas inbox empty. Routed ventures/1. The owner was sent a push notification about the invalid CLOUDFLARE_API_TOKEN (9109) blocking all Cloudflare deploys since 2026-12-02 03:20 UTC. PR #21591 is open and ready but not merged: required gates risk-review, security-scan and adversarial-gate never start (pull_request_target startup_failure since 2026-12-02 22:35 UTC; owner ask in PR #21421, landing order in PR #21491). Land it after the gates come back.",
   "corrections": [],
   "redteam": null,
   "usage": {
