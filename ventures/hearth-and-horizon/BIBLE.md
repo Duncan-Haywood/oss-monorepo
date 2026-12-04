@@ -419,6 +419,14 @@ before writing the first scene.
 
 **Hearth & Horizon**
 
+- **A Hundred and Twenty-Seven Metres** *(Drafting, 2026-12-04.)* (inverse-square law, iridium-192
+  half-life, a rate rule that is not a dose): an industrial radiographer x-rays the last tie-in welds of
+  a hydrogen conversion at a crossroads in Offaly in November 2049, the morning of a funeral in the
+  church beside the trench. Her source has decayed to half strength, so the cordon is a factor of
+  root two smaller and every shot twice as long; the site manager says that makes the burial legal
+  to shoot through. The crew's assistant shows that a mourner at the grave gets exactly the same dose
+  per shot from the weak source as from tomorrow's fresh one, which the rule would forbid.
+
 **For Other Minds**
 
 **Little Lamps** (check each feast day against the General Roman Calendar and
