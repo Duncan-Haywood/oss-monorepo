@@ -27,11 +27,11 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 13,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     {
       "what": "first venture-preflight failed: llms.txt Answers section out of date after hand-adding FAQ lines",
@@ -40,6 +40,10 @@
     {
       "what": "INV-083 first fired on no case: UBL/CII breakdown rows kept no exemption reason (only the first row's, hoisted to the invoice)",
       "fix": "both parsers now keep tax_reason/tax_reason_code per row"
+    },
+    {
+      "what": "merge refused (HTTP 405): required risk-review never reported; Risk review and Security gate end startup_failure on every PR since 2026-12-02 22:35 UTC (pull_request_target blocked by default, PR #21421)",
+      "fix": "none possible from the session; owner notified again; PR left open and green on the other 35 checks"
     }
   ],
   "integrity_issues": [
@@ -77,7 +81,7 @@
     "docs/posts/2026-11-29-cross-border-e-invoice-rejections-explained.md (update 2026-12-04)"
   ],
   "goal": "bet #3 demand: a search page for a buyer segment (used-car and second-hand dealers) plus a product check that catches what the official rules miss",
-  "notes": "Security queue empty (98 claimed). Ideas inbox empty. Front-door count lowest for bet #3. Bench with official rules installed: AE + VATEX-EU-AE, missing § 14a Abs. 6 wording, mismatched scheme code and the margin as a 19 % line pass every official rule. venture tests: einvoice-pro 3209 ok, einvoice-preflight 3411 ok; site llms-answers fixed after regeneration. venture-preflight clean after the regeneration.",
+  "notes": "Security queue empty (98 claimed). Ideas inbox empty. Front-door count lowest for bet #3. Bench with official rules installed: AE + VATEX-EU-AE, missing § 14a Abs. 6 wording, mismatched scheme code and the margin as a 19 % line pass every official rule. venture tests: einvoice-pro 3209 ok, einvoice-preflight 3411 ok; site llms-answers fixed after regeneration. venture-preflight clean after the regeneration. Merge blocked by the repo-wide pull_request_target outage (no merge on main since 2026-12-02 03:26 UTC; 320 PRs opened since).",
   "corrections": [],
   "redteam": null,
   "usage": {
