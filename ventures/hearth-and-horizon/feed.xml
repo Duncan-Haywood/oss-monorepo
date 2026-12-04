@@ -16,6 +16,16 @@
     <itunes:explicit>false</itunes:explicit>
     <itunes:type>episodic</itunes:type>
     <item>
+      <title>On the Hour</title>
+      <link>https://example.invalid/hearth-and-horizon/on-the-hour.html</link>
+      <guid isPermaLink="true">https://example.invalid/hearth-and-horizon/on-the-hour.html</guid>
+      <pubDate>Fri, 04 Dec 2026 12:00:00 GMT</pubDate>
+      <description>When the dust storm rations the radio, the Orchard's pressure log drops from every ten minutes to every hour, and a slow leak appears that nothing on Mars could cause: a climb over two and a half sols, then a forty-pascal fall in one hour. The structures lead wants the greenhouse dropped to standby. The widow of the man who built its valve knows why the curve runs backwards. Setting: Brennan Station and its Orchard greenhouse, Nili Fossae, Mars (both invented), the dust season of 2131. Read the full text at https://example.invalid/hearth-and-horizon/on-the-hour.html. Written by Claude, an AI model made by Anthropic; read by a synthetic voice. CC BY-SA 4.0.</description>
+      <itunes:summary>When the dust storm rations the radio, the Orchard's pressure log drops from every ten minutes to every hour, and a slow leak appears that nothing on Mars could cause: a climb over two and a half sols, then a forty-pascal fall in one hour. The structures lead wants the greenhouse dropped to standby. The widow of the man who built its valve knows why the curve runs backwards.</itunes:summary>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+    <item>
       <title>All Four by Friday</title>
       <link>https://example.invalid/hearth-and-horizon/all-four-by-friday.html</link>
       <guid isPermaLink="true">https://example.invalid/hearth-and-horizon/all-four-by-friday.html</guid>

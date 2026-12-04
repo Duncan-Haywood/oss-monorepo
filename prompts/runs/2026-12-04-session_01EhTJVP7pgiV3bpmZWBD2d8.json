@@ -1,0 +1,144 @@
+{
+  "date": "2026-12-04",
+  "session": "https://claude.ai/code/session_01EhTJVP7pgiV3bpmZWBD2d8",
+  "track": "creative",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-04T15:55:59Z",
+  "ended": "2026-12-04T16:03:00Z",
+  "wall_minutes": 7.17,
+  "tokens_in": 2376844,
+  "tokens_out": 32198,
+  "cost_usd": 1.7919,
+  "tool_calls": 27,
+  "task": null,
+  "projects": [],
+  "pr": 21572,
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "land_pr.py merge returned HTTP 405: required check risk-review is expected. Every pull_request_target run (Risk review, Security gate) has ended startup_failure since 2026-12-02 22:35 UTC, the known outage in PR #21421 (owner ask allow-pull-request-target). The PR is green on its other 28 checks and is left open to merge once the owner allows the event."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "ventures/hearth-and-horizon/subjects.txt",
+      "issue": "overlap.mjs --unused reports only 4 unused Hearth & Horizon subjects, and open PRs already cover 2 of them (gambler's fallacy, compound interest), so a run has to invent and check its own subject. Added one (aliasing)."
+    },
+    {
+      "file": "ventures/hearth-and-horizon/BIBLE.md",
+      "issue": "Next up was empty on all three shelves, so the claim step (commit the proposal as Drafting) became adding a proposal and marking it Done in the same commit."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "'Every session lands its own work' cannot be met while pull_request_target is blocked. The outage is recorded only in open PRs (#21421, #21491) and a report that has not landed, so a run learns of it only when the merge fails."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No blog post: on the creative track the story is the write-up, and it carries its own note on the numbers.",
+      "did": "Shipped the story, the BIBLE and DONE entries and a new subject only.",
+      "result": "tests green"
+    },
+    {
+      "file": "ventures/hearth-and-horizon/BIBLE.md",
+      "why": "Did not commit a separate Drafting claim first, because the slug was already claimed with roadmap_claim.py and slug_dupe found no duplicate.",
+      "did": "Claimed claim/creative/on-the-hour before drafting.",
+      "result": "no duplicate found"
+    }
+  ],
+  "writeups": [
+    "ventures/hearth-and-horizon/stories/on-the-hour.md"
+  ],
+  "goal": null,
+  "notes": "Creative track, shelf hearth-and-horizon, story on-the-hour (aliasing; a Mars greenhouse whose pressure log was rationed, 2131). Text only: committed audio is 581 MB against a 400 MB cap. Security queue: 98 alerts, all claimed (exit 3). Many earlier creative PRs are still open and unmerged.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "305cb383-6481-5fb6-afd3-82bebb899ce8",
+    "transcripts": 1,
+    "first": "2026-12-04T15:55:59Z",
+    "last": "2026-12-04T16:03:09Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 27,
+        "input": 54,
+        "output": 32198,
+        "thinking": 15243,
+        "cache_read": 2290593,
+        "cache_write_5m": 0,
+        "cache_write_1h": 86197,
+        "api_equivalent_usd": 1.7919,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 27,
+      "input": 54,
+      "output": 32198,
+      "thinking": 15243,
+      "cache_read": 2290593,
+      "cache_write_5m": 0,
+      "cache_write_1h": 86197,
+      "api_equivalent_usd": 1.7919,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.964,
+    "tool_calls": 27,
+    "tools": {
+      "Bash": 26,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.17,
+      "active_minutes": 7.17,
+      "model_minutes": 5.91,
+      "tool_minutes": 1.26,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "a writer drafting and fact-checking a 4,500-word technical short story",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 334.8,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
