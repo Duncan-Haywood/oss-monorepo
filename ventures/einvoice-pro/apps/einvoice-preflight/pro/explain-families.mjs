@@ -199,7 +199,8 @@ export function familyExplanation(finding, lang) {
   const hit = familyOf(finding);
   if (!hit) return null;
   const blocking = !NON_BLOCKING.has(String(finding.severity ?? ""));
-  const write = TEXT[hit.family][lang] ?? TEXT[hit.family].en;
+  const texts = Object.hasOwn(TEXT, hit.family) ? TEXT[hit.family] : undefined;
+  const write = texts && ((Object.hasOwn(texts, lang) ? texts[lang] : undefined) ?? texts.en);
   if (!write) return null;
   const [title, action] = write(hit.name, hit.term, blocking);
   return { lang, source: "template", title, action, notice: FAMILY_NOTICE[lang] };
