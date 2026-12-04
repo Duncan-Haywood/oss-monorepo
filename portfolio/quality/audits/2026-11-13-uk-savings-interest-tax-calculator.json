@@ -168,14 +168,16 @@
    "what": "Above £100,000 total income the tool reports only the tax on the savings slice. It leaves out the extra tax on other income caused by the personal allowance the interest removes, so the 'tax due', the ISA saving and the 'Covers ... £100,000 taper' claim are all understated. Other 100,000 + interest 10,000: tool 3,800, real extra tax (and the P800 underpayment) 5,800; 1,980 of 7,865 grid pairs differ, by up to £5,028.",
    "where": "ventures/uk-savings-interest-tax-calculator/calc.mjs:29",
    "category": "logic-error",
-   "origin": "implementation"
+   "origin": "implementation",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/15397"
   },
   {
    "severity": "medium",
    "what": "For the same reason, the marginal-cost finding and the tax-free ceiling are wrong in the taper zone: at 100,000 other income it says £40 per extra £100 (real £60) and £500.01 tax-free (real £0).",
    "where": "ventures/uk-savings-interest-tax-calculator/calc.mjs:56",
    "category": "logic-error",
-   "origin": "implementation"
+   "origin": "implementation",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/15397"
   },
   {
    "severity": "medium",
@@ -203,7 +205,8 @@
    "what": "taxFreeInterest bisects with a 0.005 tolerance and returns 18,570.02 / 1,000.02 / 500.01 instead of whole-pound ceilings, which the page shows.",
    "where": "ventures/uk-savings-interest-tax-calculator/calc.mjs:62",
    "category": "code-craft",
-   "origin": "implementation"
+   "origin": "implementation",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/15397"
   },
   {
    "severity": "low",
