@@ -28,9 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "Initial engine test expected 2029-01-15 for tax-year 2028 Q4; MLK Day 2029 is Jan 15, so the code's 2029-01-16 was right and the expectation was corrected."
+    "Initial engine test expected 2029-01-15 for tax-year 2028 Q4; MLK Day 2029 is Jan 15, so the code's 2029-01-16 was right and the expectation was corrected.",
+    "Merge refused (HTTP 405): required checks risk-review, security-scan and adversarial-gate never report; every pull_request_target run has ended startup_failure since ~2026-12-02 22:35 UTC (known outage, PR #21421 / #21491). main has not moved since 2026-12-02 03:26 UTC. PR #21554 left open and ready, all 29 reported checks green."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -55,7 +56,7 @@
     "docs/posts/2026-12-01-quality-census-paid-flagships.md (extended with a dated 2026-12-04 fix section)"
   ],
   "goal": null,
-  "notes": "Quality mode: fix (no seed draw). Subject: ventures/babysitting-business-kit (paid, transition.json). Defects fixed: 2026-12-01 audit #3 (IRC 7503 holidays), #4 (/inquiry email/phone), #5 (76c mileage confirmed on irs.gov, IR-2026-29), #7 (duplicate README bullet). Fix PR: #21554. Share meeting the bar: n/a (no sample round). Mutations: engine.mjs:404 Emancipation observance caught; server.mjs:161 contact check caught. Tests 337/337.",
+  "notes": "Quality mode: fix (no seed draw). Subject: ventures/babysitting-business-kit (paid, transition.json). Defects fixed: 2026-12-01 audit #3 (IRC 7503 holidays), #4 (/inquiry email/phone), #5 (76c mileage confirmed on irs.gov, IR-2026-29), #7 (duplicate README bullet). Fix PR: #21554. Share meeting the bar: n/a (no sample round). Mutations: engine.mjs:404 Emancipation observance caught; server.mjs:161 contact check caught. Tests 337/337. Not merged: blocked by the pull_request_target outage.",
   "corrections": [],
   "redteam": null,
   "usage": {
