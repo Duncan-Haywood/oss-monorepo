@@ -10,11 +10,17 @@ const http=require("http"),fs=require("fs"),path=require("path");
 const {chromium}=require("playwright");
 const [,,before,after,runs="15",rtt="150",dwell="1000"]=process.argv;
 const me={user:{id:"u1",email:"a@example.com",name:"A"},memberships:[{orgId:"o1",orgName:"Shop One",role:"owner"}],legal:{acceptedAt:"2026-01-01T00:00:00Z"}};
-function serve(dir){return new Promise(r=>{const s=http.createServer((q,res)=>{const u=q.url.split("?")[0];
+function serve(dir){
+ const assets=new Map(fs.readdirSync(path.join(dir,"assets")).map(n=>[n,fs.readFileSync(path.join(dir,"assets",n))]));
+ const shell=fs.readFileSync(path.join(dir,"index.html"));
+ return new Promise(r=>{const s=http.createServer((q,res)=>{const u=q.url.split("?")[0];
  if(u==="/api/me"){res.setHeader("content-type","application/json");return res.end(JSON.stringify(me));}
  if(u.startsWith("/api/")){res.statusCode=404;res.setHeader("content-type","application/json");return res.end('{"error":"mock"}');}
- let f=path.join(dir,u);if(!u.startsWith("/assets/")||!fs.existsSync(f))f=path.join(dir,"index.html");
- res.setHeader("content-type",f.endsWith(".js")?"text/javascript":f.endsWith(".css")?"text/css":"text/html");res.setHeader("cache-control","no-store");res.end(fs.readFileSync(f));
+ // Only the build's own files are served, looked up by name in a listing taken at start, never by
+ // joining the request path onto the directory; anything else gets the SPA shell.
+ const name=u.startsWith("/assets/")?u.slice(8):"";
+ const body=assets.has(name)?assets.get(name):shell;
+ res.setHeader("content-type",name.endsWith(".js")?"text/javascript":name.endsWith(".css")?"text/css":"text/html");res.setHeader("cache-control","no-store");res.end(body);
  }).listen(0,()=>r(s));});}
 (async()=>{const b=await chromium.launch();const sv={before:await serve(before),after:await serve(after)};const out={before:[],after:[]};
 for(let i=0;i<+runs;i++)for(const k of i%2?["after","before"]:["before","after"]){

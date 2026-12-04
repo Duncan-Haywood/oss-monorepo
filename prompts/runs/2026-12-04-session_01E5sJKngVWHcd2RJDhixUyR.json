@@ -29,7 +29,9 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "CodeQL js/path-injection (2 high) on the first push: the bench's local static server joined the request path onto the dist dir; fixed by serving only files listed at start (same PR)."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -49,7 +51,7 @@
     "docs/history/seller-books-org-prefetch-perf-2026-12-04.md"
   ],
   "goal": null,
-  "notes": "Security queue: 98 alerts, all claimed (exit 3). Ideas inbox empty. Perf metric: click on shop link -> org layout nav visible, 150 ms RTT via CDP, mocked /api, alternating runs (platform/perf/seller-books-shop-click.cjs). After 1 s dwell: 219 -> 62 ms median (15 runs each). Immediate click: 230 -> 209 ms (11 each). Entry 114.5 kB gz unchanged. Change: OrgsPage import('./org') prefetch once signed in.",
+  "notes": "Security queue: 98 alerts, all claimed (exit 3). Ideas inbox empty. Perf metric: click on shop link -> org layout nav visible, 150 ms RTT via CDP, mocked /api, alternating runs (platform/perf/seller-books-shop-click.cjs). After 1 s dwell: 219 -> 62 ms median (15 runs each). Immediate click: 230 -> 209 ms (11 each). Entry 114.5 kB gz unchanged. Change: OrgsPage import('./org') prefetch once signed in. Owner notified: marisstella.app deploy failing ~56 h, Cloudflare Authentication error 10000 at 'Deploy the shard Worker' (priv-portfolio-pages.yml); changed-ventures red only on check_site_fresh.py for that reason.",
   "corrections": [],
   "redteam": null,
   "usage": {
