@@ -28,10 +28,11 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     "first draft of the new wa-cpr test failed tsc (a row spread typed as possibly undefined); fixed before commit",
-    "payapps CI went red on an unrelated date-bombed worker test (digest.test.ts); fixed in this PR"
+    "payapps CI went red on an unrelated date-bombed worker test (digest.test.ts); fixed in this PR",
+    "merge refused (405): required check risk-review never started; every pull_request_target workflow has failed at startup since 2026-12-03 (owner setting, tracked in PR #21421). PR left open and green for the next run or the owner."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -56,7 +57,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Targets chosen for bet #1 (payapps): wa-cpr.ts (Washington L&I certified payroll XML) and sov-import/misread.ts (OCR misread pointer on scanned SOVs). Catch rate 6/16 before, 16/16 after.",
+  "notes": "Targets chosen for bet #1 (payapps): wa-cpr.ts (Washington L&I certified payroll XML) and sov-import/misread.ts (OCR misread pointer on scanned SOVs). Catch rate 6/16 before, 16/16 after. Not merged: pull_request_target outage (PR #21421).",
   "corrections": [],
   "redteam": {
     "campaigns": [
