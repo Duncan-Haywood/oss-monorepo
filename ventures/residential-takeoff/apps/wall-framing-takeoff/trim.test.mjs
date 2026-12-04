@@ -61,3 +61,20 @@ test("scarf joints: each splice overlaps, so a long run uses more board than a b
   assert.equal(layoutTrim({ scarf: 20 }, plan).ok, false);
   assert.ok(trimText(t).some((x) => x.includes("2 splices")));
 });
+
+test("baseboard runs follow where the doors sit, not an even split", async () => {
+  const { baseRuns } = await import("./trim.mjs");
+  // 200 in wall, 36 in door 10 in from the corner: a 10 in piece and a 154 in run
+  assert.deepEqual(baseRuns(200, [{ width: 36, offset: 10 }]), [10, 154]);
+  // a door at the corner leaves one run; doors given out of order are sorted
+  assert.deepEqual(baseRuns(200, [{ width: 36, offset: 0 }]), [164]);
+  assert.deepEqual(baseRuns(300, [{ width: 30, offset: 220 }, { width: 30, offset: 50 }]), [50, 140, 50]);
+  // no offsets (a hand-made plan): the old even split
+  assert.deepEqual(baseRuns(144, [{ width: 32 }]), [56, 56]);
+  // 154 in does not fit a 144 in board: one splice, where two 82 in halves needed none
+  const t = layoutTrim({ waste: 0 }, { walls: [{ id: "A", length: 200, openings: [{ kind: "door", offset: 10, width: 36, height: 80 }] }] });
+  assert.equal(t.splices, 1);
+  // the sample house: its real runs need 26 boards with 10% waste, the even split said 25
+  const { samplePlan } = await import("./engine.mjs");
+  assert.equal(layoutTrim({}, samplePlan()).baseBoards, 26);
+});
