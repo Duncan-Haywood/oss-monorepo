@@ -199,3 +199,39 @@ test("Balance export: rows group under the Transfer payout, the payout row prove
   assert.equal(by.fees, 320 + 175 + 1500 + 120);
   assert.equal(by.clearing, 9385);
 });
+
+// Red-team run of 2026-12-04: with a payout row in the file, the "Deposit in your bank" figure was
+// dropped without a word, so a bank deposit that disagreed with Stripe's payout read as agreeing.
+test("a bank deposit that disagrees with the file's own payout row is an error", () => {
+  const r = validate(sampleReport(), { expected: 50000 });
+  const e = r.findings.find((f) => /bank deposit/i.test(f.title));
+  assert.equal(e?.severity, "error", JSON.stringify(r.findings));
+  assert.match(e.detail, /559\.54 USD/);
+  assert.match(e.detail, /500\.00 USD/);
+  const same = validate(sampleReport(), { expected: 55954 });
+  assert.ok(!same.findings.some((f) => /bank deposit|Expected deposit/i.test(f.title)), JSON.stringify(same.findings));
+});
+
+// Red-team run of 2026-12-04 (escaped mutants on calc.mjs).
+test("a refused file reports no payouts in its summary", () => {
+  assert.deepEqual(parsePayouts("").summary, { rows: 0, payouts: 0 });
+  assert.deepEqual(parsePayouts("date,amount\n2026-01-01,5\n").summary, { rows: 0, payouts: 0 });
+});
+
+test("a file holding only a payout row still lists that payout", () => {
+  const r = parsePayouts(buildReport({ items: [], totalOverride: 12.5 }));
+  assert.deepEqual(r.payouts.map((p) => [p.id, p.stated, p.rows.length]), [["po_1TESTPAYOUT01", 1250, 0]]);
+});
+
+test("a non-payout row whose source is a po_ id stays out of that payout", () => {
+  const csv = [
+    "balance_transaction_id,created,currency,gross,fee,net,reporting_category,source_id",
+    "txn_1,2026-09-05,usd,93.85,0.00,93.85,payout_reversal,po_1X",
+  ].join("\n");
+  assert.deepEqual(parsePayouts(csv).payouts.map((p) => p.id), ["(not yet paid out)"]);
+});
+
+test("the sample keeps each row's description", () => {
+  const rows = parsePayouts(sampleReport()).payouts[0].rows;
+  assert.equal(rows[0].desc, "Pro plan, annual");
+});

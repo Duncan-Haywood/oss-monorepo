@@ -198,7 +198,10 @@ function finishPayouts(groups, rows, opts, findings, add) {
   const real = payouts.filter((s) => s.id !== UNPAID);
   if (opts.expected != null && Number.isFinite(opts.expected)) {
     if (real.length === 1 && real[0].stated === null) real[0].stated = opts.expected;
-    else if (real.length !== 1) add("info", "Expected deposit ignored", "It can only be applied when the file holds exactly one payout (or no payout column) without a deposit row of its own.");
+    else if (real.length === 1 && real[0].stated !== opts.expected) {
+      const cur = real[0].currency || "USD";
+      add("error", `Payout ${real[0].id}: your bank deposit does not match the payout`, `The file says this payout was ${money(real[0].stated, cur)}, but you entered ${money(opts.expected, cur)} as the deposit in your bank. Check the deposit date and amount on your bank statement before posting this journal.`);
+    } else if (real.length !== 1) add("info", "Expected deposit ignored", "It can only be applied when the file holds exactly one payout (or no payout column) without a deposit row of its own.");
   }
   // Lemon Squeezy deducts payout fees from the payout itself (1% for bank accounts outside the US; PayPal
   // $0.50 in the US, 3% capped at $30 elsewhere: docs.lemonsqueezy.com/help/getting-started/fees).
