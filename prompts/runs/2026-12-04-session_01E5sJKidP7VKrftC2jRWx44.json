@@ -28,13 +28,20 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "Merge refused (HTTP 405): required check risk-review never starts. All pull_request_target runs repo-wide are startup_failure since about 2026-12-02 23:00 UTC (300 of 300 most recent; pull_request runs still succeed). main has not moved since 2026-12-02 03:26 UTC. Owner notified.",
+    "Scheduled Portfolio Pages deploy fails at 'Deploy the shard Worker' with Cloudflare 'Authentication error [code: 10000]' every run since at least 2026-12-03 12:55 UTC, so the API token secret is probably expired or revoked. Owner notified."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/quality_audit.py",
       "issue": "queue --severity high listed both Turo highs as 'assumed fixed'. PR #15385 had in fact closed five of the six defects (both highs among them) but never ran mark-fixed. The queue's top rows are often stale in this way, so verifying them cost the first part of the session."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "land_pr.py checks reported 'green: 30 check run(s)' and exited 0 while the required risk-review check had never started (startup_failure is not a check run), and the merge then returned 405. checks should list required checks that are missing."
     }
   ],
   "deviations": [],
