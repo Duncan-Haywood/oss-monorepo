@@ -150,46 +150,53 @@
    "what": "The booking-window matrix is applied to every US host, but Turo uses it only in nine markets (Austin, Dallas, Detroit, Las Vegas, Maui, Philadelphia, Phoenix, San Diego, Seattle); elsewhere the share is flat 70/80/90%. A host outside those markets gets a wrong payout for 3 of 4 window choices (Balanced, 28+ days, $350: 315.00 vs Turo 280.00), with no warning.",
    "where": "ventures/turo-host-payout-calculator/calc.mjs:60",
    "category": "domain-rule",
-   "origin": "spec"
+   "origin": "spec",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/15385"
   },
   {
    "severity": "high",
    "what": "Headline copy says Turo's US host share 'now depends on' plan AND booking window, and the guide says Turo takes '0% to 35%'. Neither mentions that this is a nine-market rule; outside those markets Turo takes 10/20/30%.",
    "where": "ventures/turo-host-payout-calculator/README.md:21",
    "category": "overclaim",
-   "origin": "claims"
+   "origin": "claims",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/15385"
   },
   {
    "severity": "medium",
    "what": "'Every number ... exposed as an adjustable input' is unbacked: the UI has no host-share or cap inputs, only plan/window selects.",
    "where": "ventures/turo-host-payout-calculator/README.md:62",
    "category": "overclaim",
-   "origin": "claims"
+   "origin": "claims",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/15385"
   },
   {
    "severity": "medium",
    "what": "Delivery fee and Extras income, which Turo splits at the plan's host share for US hosts, cannot be entered, so a host who delivers or sells Extras understates the split-eligible amount.",
    "where": "ventures/turo-host-payout-calculator/calc.mjs:108",
    "category": "scope-gap",
-   "origin": "spec"
+   "origin": "spec",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21551"
   },
   {
    "severity": "medium",
    "what": "Only 3 of 12 host-share cells and none of the damage caps are pinned by tests; changing a Peace of Mind cell or cap leaves all 54 tests green.",
    "where": "ventures/turo-host-payout-calculator/calc.test.mjs:17",
    "category": "untested-core",
-   "origin": "tests"
+   "origin": "tests",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/15385"
   },
   {
    "severity": "low",
    "what": "README dev command runs 3 of the 6 test files (omits share, and the two guide-page tests).",
    "where": "ventures/turo-host-payout-calculator/README.md:91",
    "category": "stale-docs",
-   "origin": "maintenance"
+   "origin": "maintenance",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/15385"
   }
  ],
  "fix_prs": [
-  "https://github.com/Duncan-Haywood/oss-monorepo/pull/15385"
+  "https://github.com/Duncan-Haywood/oss-monorepo/pull/15385",
+  "https://github.com/Duncan-Haywood/oss-monorepo/pull/21551"
  ],
  "verdict": "The arithmetic is right and the 12-cell table and damage caps match Turo's own help center exactly (check.mjs, 12/12). But Turo applies that booking-window table only in nine US markets, and nothing in the venture says so. Most US hosts are flat 70/80/90%, and the tool asks them for a booking window that does not affect their share; for 3 of 4 answers it then shows a wrong payout (Balanced, 28+ days, $350: 315 vs 280). The headline claim on every page repeats the same universality, and 'adjustable inputs' are claimed but not built. Delivery/Extras income is not modelled, and 2 of 4 seeded data mutants survived. Below the bar on correctness, claims and verification; the fix (a market toggle that uses the 3-13 column as the flat rate, copy naming the nine markets, a delivery/Extras field, tests pinning all 12 cells) is small."
 }

@@ -10,7 +10,7 @@
   <meta property="og:description" content="Your real Turo host payout under each earnings plan on the same trip, and a monthly estimate. Entirely client-side.">
   <link rel="canonical" href="./index.html">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Turo Host Payout Calculator","applicationCategory":"BusinessApplication","operatingSystem":"Any modern browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Calculates a Turo host's payout for one trip from the trip price, the host's earnings plan (Peace of Mind, Balanced, More Earnings), and how far ahead the guest booked -- the two factors that together set the host share under Turo's 2026 earnings-plan structure. Compares the same trip across all three plans and all four booking windows, and projects a monthly/annual estimate from a stated trip frequency. Entirely client-side; nothing is uploaded.","featureList":"plan x booking-window host-share matrix, extra-mileage/late-return/additional-usage fee inclusion, per-day payout, plan comparison table with damage-responsibility caps, booking-window sensitivity table, monthly/annual projection"}
+  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Turo Host Payout Calculator","applicationCategory":"BusinessApplication","operatingSystem":"Any modern browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Calculates a Turo host's payout for one trip from the trip price, the host's earnings plan (Peace of Mind, Balanced, More Earnings), and how far ahead the guest booked -- the two factors that together set the host share under Turo's 2026 earnings-plan structure. Compares the same trip across all three plans and all four booking windows, and projects a monthly/annual estimate from a stated trip frequency. Entirely client-side; nothing is uploaded.","featureList":"plan x booking-window host-share matrix, extra-mileage/late-return/additional-usage fee, delivery fee and Extras inclusion, per-day payout, plan comparison table with damage-responsibility caps, booking-window sensitivity table, monthly/annual projection"}
   </script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How much does Turo actually take from hosts in 2026?","acceptedAnswer":{"@type":"Answer","text":"There is no single answer — Turo restructured host earnings around March 2026 into three named earnings plans (Peace of Mind, Balanced, More Earnings), and in most US markets the host share is a flat 70%, 80% or 90% by plan. In nine variable-share markets (Austin, Dallas, Detroit, Las Vegas, Maui, Philadelphia, Phoenix, San Diego, Seattle) it also depends on how far ahead of the trip the guest booked (0-2, 3-13, 14-27, or 28+ days), so the same trip can pay a host anywhere from 65% to 100% of the trip price there. This calculator models the whole matrix rather than assuming one flat percentage."}},{"@type":"Question","name":"Why does the booking window change my payout for the exact same trip?","acceptedAnswer":{"@type":"Answer","text":"Only in Turo's nine variable-share markets (Austin, Dallas, Detroit, Las Vegas, Maui, Philadelphia, Phoenix, San Diego, Seattle); elsewhere in the US the share is flat by plan and the booking window does not matter. In those nine markets the host share locks in at the moment the guest books, and it rewards trips booked further in advance — a trip booked 28+ days out pays a higher host share than the identical trip booked 0-2 days before it starts, under every earnings plan. That is a real, sizeable dollar difference on the same listing, not a rounding effect, which is what the booking-window comparison on this page is for."}},{"@type":"Question","name":"What is the trade-off between the three earnings plans, besides the percentage?","acceptedAnswer":{"@type":"Answer","text":"Each plan pairs a host share with a damage-responsibility cap — the dollar amount you can be held responsible for if the vehicle is damaged on a trip. Peace of Mind pays the lowest share but caps your exposure lowest (commonly cited around $250); More Earnings pays the highest share but raises your exposure cap (commonly cited around $2,750). A higher host share is not free money — it comes with more risk on your own vehicle."}},{"@type":"Question","name":"Is this an official Turo tool, and can I rely on the exact numbers?","acceptedAnswer":{"@type":"Answer","text":"No. This is an independent, unofficial calculator, not affiliated with, endorsed by, or sponsored by Turo. Turo has changed its host-earnings structure more than once within 2026 alone, so treat every default number here as a commonly cited starting point to check against your own Turo Host Hub — not a guarantee of what you will actually be paid."}}]}</script>
   <style>
@@ -123,7 +123,16 @@
           <label for="additional-usage-fee">Additional-usage fee</label>
           <input type="number" id="additional-usage-fee" min="0" step="1" value="0">
         </div>
+        <div>
+          <label for="delivery-fee">Delivery fee you charged</label>
+          <input type="number" id="delivery-fee" min="0" step="1" value="0">
+        </div>
+        <div>
+          <label for="extras-income">Extras sold (car seat, prepaid refuel...)</label>
+          <input type="number" id="extras-income" min="0" step="1" value="0">
+        </div>
       </div>
+      <p class="note">Delivery and Extras are split at your plan's host share for US trips booked on or after October 8, 2026. Trips booked before then paid a flat 90% of delivery and Extras; for those, leave these at 0 and add 90% of them yourself.</p>
     </fieldset>
 
     <fieldset>
@@ -240,6 +249,8 @@
       extraMileageFee: $("#extra-mileage-fee"),
       lateReturnFee: $("#late-return-fee"),
       additionalUsageFee: $("#additional-usage-fee"),
+      deliveryFee: $("#delivery-fee"),
+      extrasIncome: $("#extras-income"),
       tripsPerMonth: $("#trips-per-month"),
       status: $("#status"),
       reportCard: $("#report-card"),
@@ -287,6 +298,8 @@
         extraMileageFee: Number(els.extraMileageFee.value) || 0,
         lateReturnFee: Number(els.lateReturnFee.value) || 0,
         additionalUsageFee: Number(els.additionalUsageFee.value) || 0,
+        deliveryFee: Number(els.deliveryFee.value) || 0,
+        extrasIncome: Number(els.extrasIncome.value) || 0,
       };
     }
 
@@ -294,9 +307,9 @@
       const input = currentInput();
       const result = computeTripPayout(input);
 
-      els.stats.textContent = `${money(result.splitEligible)} split-eligible (trip price plus any extra fees above), at a ${pct(result.hostShare)} host share for ${PLAN_LABELS[result.plan]}${result.market === "variable" ? ` / ${BOOKING_WINDOW_LABELS[result.bookingWindow]} in a variable-share market` : " (flat share: outside Turo's nine variable-share markets the booking window does not change it)"}.`;
+      els.stats.textContent = `${money(result.splitEligible)} split-eligible (trip price plus any fees, delivery and Extras above), at a ${pct(result.hostShare)} host share for ${PLAN_LABELS[result.plan]}${result.market === "variable" ? ` / ${BOOKING_WINDOW_LABELS[result.bookingWindow]} in a variable-share market` : " (flat share: outside Turo's nine variable-share markets the booking window does not change it)"}.`;
       els.resultBody.innerHTML = `
-        <tr><td>Split-eligible amount (trip price + extra fees)</td><td class="price">${money(result.splitEligible)}</td></tr>
+        <tr><td>Split-eligible amount (trip price + fees, delivery, Extras)</td><td class="price">${money(result.splitEligible)}</td></tr>
         <tr><td>Your host share</td><td class="price">${pct(result.hostShare)}</td></tr>
         <tr><td><strong>Your payout</strong></td><td class="price">${money(result.hostPayout)}</td></tr>
         <tr><td>Turo's cut</td><td class="cut">${money(result.turoCut)}</td></tr>
@@ -362,6 +375,8 @@
       els.extraMileageFee.value = "0";
       els.lateReturnFee.value = "0";
       els.additionalUsageFee.value = "0";
+      els.deliveryFee.value = "0";
+      els.extrasIncome.value = "0";
       els.tripsPerMonth.value = "6";
       runCalculate();
       recordEvent("example-loaded");
@@ -374,6 +389,8 @@
       els.extraMileageFee.value = "0";
       els.lateReturnFee.value = "0";
       els.additionalUsageFee.value = "0";
+      els.deliveryFee.value = "0";
+      els.extrasIncome.value = "0";
       els.tripsPerMonth.value = "";
       els.reportCard.hidden = true;
       els.plansCard.hidden = true;
@@ -393,7 +410,8 @@
     const fieldEls = {
       tripPrice: els.tripPrice, days: els.days, plan: els.plan, bookingWindow: els.bookingWindow, market: els.market,
       extraMileageFee: els.extraMileageFee, lateReturnFee: els.lateReturnFee,
-      additionalUsageFee: els.additionalUsageFee, tripsPerMonth: els.tripsPerMonth,
+      additionalUsageFee: els.additionalUsageFee, deliveryFee: els.deliveryFee,
+      extrasIncome: els.extrasIncome, tripsPerMonth: els.tripsPerMonth,
     };
     function readFields() {
       return Object.fromEntries(FIELD_IDS.map((id) => [id, fieldEls[id].value]));
