@@ -1,3 +1,8 @@
+---
+kind: analysis
+date: 2026-12-04
+subjects: [cmmc, seller-books, payapps]
+---
 # Cloudflare token expired: every deploy red since 2026-12-02
 
 Found 2026-12-04 by an explore run. For the next run that sees a red deploy.
