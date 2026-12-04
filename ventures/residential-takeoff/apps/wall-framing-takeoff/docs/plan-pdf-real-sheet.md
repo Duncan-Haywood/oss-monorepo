@@ -204,7 +204,37 @@ sheet was not re-benched: wbdg.org answered 403 through the session's proxy on 2
 `node planpdf-real-bench.mjs` is run again. `planpdf-pairing.test.mjs`'s wall, whose outer face runs
 40 in past the inner face's end, now starts 6 in past the inner face rather than 20 in.
 
-**Still open:** a wall that changes thickness with one face flush (one long face, two shorter faces at
+**Still open** (closed 2026-12-04, below): a wall that changes thickness with one face flush (one long face, two shorter faces at
 different spacings) pairs the long face once, so the thinner part is still missed; the stopped-off
 remainder of the face is not offered to the pairing again, because on `planpdf-pairing.test.mjs`'s page
 that remainder paired with the dashed run and passed the face check.
+
+## Follow-up, 2026-12-04 (planpdf-thickness-step): a wall that changes thickness with one face flush
+
+A 2x6 plumbing wall run on as a 2x4, or an exterior wall furred out for part of its length, is drawn as
+one long face and two shorter faces at two spacings on the same side. The pairing used each face once, so
+the long face went to one part (the cap stopped it there) and the other part was missed.
+
+**The change:** `pairDoubleLines` takes `stepFaces` (with `capOverhang`; `findWalls` sets both, the DXF
+import neither). A face already paired may pair again when the new partner is on **the same side** as its
+first one and the new pair, once capped, overlaps what the face has used by no more than the two spacings
+plus an inch (the caps leave each pair its spacing past the step). A partner on the other side is never
+taken, since a face has a wall on one side only: that is what kept the stopped-off remainder out of the
+pairing before (the dashed run in `planpdf-pairing.test.mjs`), and that test still passes unchanged. Where
+one face holds two pairs, both centre lines end at the step, halfway between the partners' facing ends,
+so the length is counted once. Each wall found now carries its own pair's thickness rather than the mean
+(it sets how far `joinEnds` reaches).
+
+**Measured:** made-up sheets only (`planpdf-step.test.mjs`): a 20 ft wall 6.5 in thick for 10 ft and 4.5 in
+for the rest gives two walls, 120 in each, on their own centre lines, meeting at the step (240 in in all;
+before, one 123.25 in wall); the same with faces drawn either way; a building with one stepped wall joins
+every corner; a line outside the face along the remainder is not taken; two full-length lines on the same
+side are not both taken. On 500 seeded plans with one wall thickness (and 2,000 in a scratch run) the
+pairing's output is identical with and without `stepFaces`. The real sheets were not re-run: wbdg.org
+answered 403 through the session's proxy on 2026-12-04. Neither VA plan is known to have a flush step,
+so the counts there are expected to hold; that is unchecked.
+
+**Still open:** a step with **neither** face flush (both faces jog) is two walls drawn apart and was found
+before; a step whose two partner faces overlap along the wall (a counter edge inside a thin wall's face)
+is decided by the greedy order, most overlap first.
+
