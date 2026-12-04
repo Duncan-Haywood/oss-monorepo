@@ -241,15 +241,18 @@ const FL_LIEN_BODY: readonly BlockTemplate[] = [
   { type: "paragraph", text: "Type of Identification Produced ____________" },
 ];
 
-/** Both amounts must read as dollars, and the unpaid amount cannot exceed the total value. */
+/**
+ * Both amounts must read as dollars, the unpaid amount cannot exceed the total value, and the last
+ * day furnished cannot come before the first. Every error is reported at once: a bad amount does
+ * not hide dates out of order.
+ */
 function checkAmounts(data: WaiverData): ValidationError[] {
   const errors = [
     ...checkClaimAmount(data.totalValue, "totalValue", "Total value"),
     ...checkClaimAmount(data.amountUnpaid, "amountUnpaid", "Remains unpaid"),
   ];
-  if (errors.length > 0) return errors;
   const dollars = (v: unknown) => Number(String(v ?? "").replace(/[$,\s]/g, ""));
-  if (dollars(data.amountUnpaid) > dollars(data.totalValue)) {
+  if (errors.length === 0 && dollars(data.amountUnpaid) > dollars(data.totalValue)) {
     errors.push({
       field: "amountUnpaid",
       code: "INVALID_MONEY",
