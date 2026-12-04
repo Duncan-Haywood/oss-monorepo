@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "Merge refused (405): required risk-review/security-scan/adversarial-gate never report because every pull_request_target run ends startup_failure since 2026-12-02 22:35 UTC (owner ask allow-pull-request-target, PR #21421). PR #21602 left open, ready, for the first run after the owner allows the event."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -39,6 +41,10 @@
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "DEPLOY RED told runs to 'land' an open retry PR for a token rejection that retries cannot fix; six re-lands followed. Now preceded by a SHARED DEPLOY OUTAGE line."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets did not say main has been frozen since 2026-12-02 (gates fail at startup); found only at merge time. PR #21419/#21593 add that banner but cannot land for the same reason."
     }
   ],
   "deviations": [
@@ -58,14 +64,14 @@
       "file": "platform/ci/land_pr.py",
       "why": "changed-ventures was red only on check_site_fresh.py: the live site is 68.7 h stale because of the Cloudflare token outage this PR reports. No diff here can fix that, and every PR hits it until the owner replaces the token.",
       "did": "Merged with --allow-red changed-ventures.",
-      "result": "merged"
+      "result": "not merged: the merge API answers 405 'Required status check risk-review is expected'"
     }
   ],
   "writeups": [
     "docs/reports/2026-12-04-shared-deploy-outage.md"
   ],
   "goal": null,
-  "notes": "",
+  "notes": "Two separate owner-only outages: (1) Cloudflare token rejected since 2026-12-02 03:20 (site + cmmc + seller-books deploys; new ask cloudflare-token-rejected, owner notified this run); (2) pull_request_target blocked by default since 2026-12-02 22:35, so nothing can merge (ask allow-pull-request-target, PR #21421).",
   "corrections": [],
   "redteam": null,
   "usage": {
