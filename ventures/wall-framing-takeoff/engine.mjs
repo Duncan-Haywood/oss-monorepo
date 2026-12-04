@@ -1577,7 +1577,12 @@ export function exactStock(items, boards, workLimit = 3e7) {
   for (const r of radix) { mult.push(m); m *= r; }
   const patIdx = pats.map((p) => p.counts.reduce((s, v, i) => s + v * mult[i], 0));
   const P = pats.length;
-  const price = Float64Array.from(pats, (p) => p.price);
+  // Whole cents when every price is one (lumber and sheet prices are), so every sum below is an
+  // exact integer and the early stop in the scan is sound; any other price keeps dollars and
+  // the full scan. The returned cost is summed again in dollars along the chosen cuts, in the
+  // order the dollar table would have added them.
+  const cents = pats.every((p) => p.price >= 0 && p.price * 100 < 2 ** 40 && Math.abs(p.price * 100 - Math.round(p.price * 100)) < 1e-6);
+  const price = Float64Array.from(pats, (p) => (cents ? Math.round(p.price * 100) : p.price));
   const step = Int32Array.from(patIdx);
   // Pattern j fits state d when counts[i] <= d[i] for every item. As bitsets:
   // fit[i][v] holds the patterns with counts[i] <= v, and a state's fitting set
@@ -1616,27 +1621,46 @@ export function exactStock(items, boards, workLimit = 3e7) {
     }
     let best = Infinity;
     let arg = -1;
-    for (let w = 0; w < W; w++) {
+    // In cents, f is the exact optimum of each state, and the optimum never falls when a piece
+    // is added: take the piece out of the last cut that holds it, and the smaller cut fits the
+    // same board at no higher price (the twin pass above keeps the cheapest copy of every count
+    // vector), or, if it was the cut's only piece, the rest alone costs no more. So no pattern
+    // can bring this state below f of the state one piece short, and once the running best is
+    // there the rest of the scan cannot pass the test: it stops with the same f and how.
+    // (perf, 2026-12-04: 73% of the visits on engine.test.mjs and 89% on the whole-sheet
+    // sheathing tests came after a state's last improvement.)
+    let floor = -Infinity;
+    if (cents) for (let i = 0; i < n; i++) if (d[i] > 0 && f[idx - mult[i]] > floor) floor = f[idx - mult[i]];
+    scan: for (let w = 0; w < W; w++) {
       let b = suf[w];
       while (b !== 0) {
         const low = b & -b;
         const j = (w << 5) + 31 - Math.clz32(low);
         b ^= low;
         const v = price[j] + f[idx - step[j]];
-        if (v < best - 1e-12) { best = v; arg = j; }
+        if (v < best - 1e-12) {
+          best = v;
+          arg = j;
+          if (best <= floor) break scan;
+        }
       }
     }
     f[idx] = best;
     how[idx] = arg;
   }
   const bars = [];
+  const chain = [];
   for (let idx = states - 1; idx > 0; idx -= patIdx[how[idx]]) {
     const p = pats[how[idx]];
+    chain.push(p.price);
     const pieces = [];
     p.counts.forEach((v, i) => { for (let t = 0; t < v; t++) pieces.push(i); });
     bars.push({ board: p.board, pieces, used: pieces.reduce((s, i) => s + items[i].w, 0) });
   }
-  return { cost: f[states - 1], bars };
+  // The dollar table's f[d] is price + f[rest], so its sum ends with the last cut's price.
+  let cost = 0;
+  for (let k = chain.length - 1; k >= 0; k--) cost = chain[k] + cost;
+  return { cost: cents ? cost : f[states - 1], bars };
 }
 
 // ---------------------------------------------------------------- whole house
