@@ -238,7 +238,8 @@
    "what": "No door-counter or camera ingest: the edge camera is a stub, so the product's one job (daily conversion) needs entry counts written by hand as aggregate JSON",
    "where": "ventures/retail-pilot-intel/packages/edge/src/sample.ts:28",
    "category": "scope-gap",
-   "origin": "spec"
+   "origin": "spec",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21569"
   },
   {
    "severity": "low",
@@ -288,7 +289,8 @@
   }
  ],
  "fix_prs": [
-  "https://github.com/Duncan-Haywood/oss-monorepo/pull/20972"
+  "https://github.com/Duncan-Haywood/oss-monorepo/pull/20972",
+  "https://github.com/Duncan-Haywood/oss-monorepo/pull/21569"
  ],
  "verdict": "The four defects PR #20051 marked fixed on 2026-11-28 are confirmed closed: offset-less POS times land on the same instant on any host (equal to zoneinfo), bad currency codes are kept or rejected, the page and llms.txt no longer say open-source, and both rounding mutants that survived two audits are now caught. The four carried low defects (Havana day bounds, semicolon exports, a malformed inbox file, Statuto dei Lavoratori art. 4) were still open on arrival and are fixed in PR #20972, with a new autumn-hour bug found and fixed there too. On the computed gates it meets the bar (correctness, claims, verification 3; median 3), but it is not finished and scores 1 on fitness: there is still no door-counter ingest, so a store owner cannot get a conversion rate without writing entry counts by hand. Scores are as found, before this round's fixes."
 }
