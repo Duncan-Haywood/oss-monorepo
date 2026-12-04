@@ -317,6 +317,18 @@ class ModeNote(unittest.TestCase):
         for mode in ("fix", "reaudit"):  # consolidated posts: extend first, new file only if none
             self.assertTrue(q.MODE_STEPS[mode][1].startswith("extend the subject's existing post"))
 
+    def test_the_note_carries_each_modes_whole_checklist(self):
+        # Nine runs (2026-11-20..12-01) stitched the claim, audit-file fields and post rule from the README.
+        rc, out = self._with_mode("reaudit", ["sample"])
+        for needed in ("claim <subject> --note reaudit", "prior_defects", "closed_by", "validate",
+                       "extend the subject's existing post"):
+            self.assertIn(needed, out)
+        rc, out = self._with_mode("fix", ["sample"])
+        for needed in ("queue --severity high", "claim <subject>", "fix_prs", "validate"):
+            self.assertIn(needed, out)
+        self.assertLess(out.index("claim <subject>"), out.index("fix_prs"), "claim before code")
+        self.assertEqual(set(q.MODE_CHECKS), set(q.MODE_STEPS))
+
     def test_sample_withholds_the_draw_on_another_modes_day(self):
         # Five quality runs on 2026-11-17 reported the draw-versus-mode clash although a NOTE sat above the draw.
         rc, out = self._with_mode("census", ["sample"])
