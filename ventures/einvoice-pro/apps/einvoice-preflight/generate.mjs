@@ -649,6 +649,9 @@ export function buildInvoice(draft, { profile = "xrechnung" } = {}) {
     doc: {
       profile, kind, type_code: typeCode, number, issue_date: issue, due_date: due, currency,
       buyer_reference: text(d.buyer_reference), order_reference: text(d.order_reference),
+      // BT-16, the delivery note (Lieferschein) the invoice bills. EN 16931 allows one per invoice;
+      // a collective invoice over several names the others per line (e-rechnung-sammelrechnung.html).
+      despatch_reference: text(d.despatch_reference),
       original_invoice: text(d.original_invoice), original_invoice_date: originalDate && dateOk(originalDate) ? originalDate : "", preceding, note: text(d.note),
       period: period && (period.start || period.end) ? { start: text(period.start), end: text(period.end) } : null,
       delivery_date: delivery && dateOk(delivery) ? delivery : "", delivery_country: deliveryCountry,
@@ -777,6 +780,7 @@ export function toUbl(doc) {
     const when = p.date ? `<cbc:IssueDate>${p.date}</cbc:IssueDate>` : "";
     o.push(`  <cac:BillingReference><cac:InvoiceDocumentReference><cbc:ID>${esc(p.number)}</cbc:ID>${when}</cac:InvoiceDocumentReference></cac:BillingReference>`);
   }
+  if (doc.despatch_reference) o.push(`  <cac:DespatchDocumentReference><cbc:ID>${esc(doc.despatch_reference)}</cbc:ID></cac:DespatchDocumentReference>`);
   const operator = hr && doc.seller.operator
     ? `\n    <cac:SellerContact>\n      <cbc:ID>${esc(doc.seller.operator.oib)}</cbc:ID>\n      <cbc:Name>${esc(doc.seller.operator.name)}</cbc:Name>\n    </cac:SellerContact>`
     : "";
@@ -938,7 +942,9 @@ export function toCii(doc) {
   o.push(`  <rsm:SupplyChainTradeTransaction>`);
   for (const l of doc.lines) {
     o.push(`    <ram:IncludedSupplyChainTradeLineItem>`);
-    o.push(`      <ram:AssociatedDocumentLineDocument><ram:LineID>${l.id}</ram:LineID></ram:AssociatedDocumentLineDocument>`);
+    // BT-127, the line note, as UBL writes it (a delivery note number per line in a Sammelrechnung).
+    const lineNote = l.note ? `<ram:IncludedNote><ram:Content>${esc(l.note)}</ram:Content></ram:IncludedNote>` : "";
+    o.push(`      <ram:AssociatedDocumentLineDocument><ram:LineID>${l.id}</ram:LineID>${lineNote}</ram:AssociatedDocumentLineDocument>`);
     o.push(`      <ram:SpecifiedTradeProduct><ram:Name>${esc(l.description)}</ram:Name></ram:SpecifiedTradeProduct>`);
     o.push(`      <ram:SpecifiedLineTradeAgreement><ram:NetPriceProductTradePrice><ram:ChargeAmount>${l.unit_price}</ram:ChargeAmount></ram:NetPriceProductTradePrice></ram:SpecifiedLineTradeAgreement>`);
     o.push(`      <ram:SpecifiedLineTradeDelivery><ram:BilledQuantity unitCode="${l.unit}">${l.quantity}</ram:BilledQuantity></ram:SpecifiedLineTradeDelivery>`);
@@ -965,7 +971,7 @@ export function toCii(doc) {
   o.push(`    </ram:ApplicableHeaderTradeAgreement>`);
   // ApplicableHeaderTradeDelivery is mandatory in the CII schema; empty only when
   // there is nothing to put in it (PEPPOL-EN16931-R008 then warns, as Mustang does).
-  if (doc.delivery_date || doc.delivery_country) {
+  if (doc.delivery_date || doc.delivery_country || doc.despatch_reference) {
     o.push(`    <ram:ApplicableHeaderTradeDelivery>`);
     if (doc.delivery_country) {
       const a = doc.delivery_address || {};
@@ -979,6 +985,7 @@ export function toCii(doc) {
       o.push(`      <ram:ShipToTradeParty>${name}<ram:PostalTradeAddress>${lines}<ram:CountryID>${esc(doc.delivery_country)}</ram:CountryID></ram:PostalTradeAddress></ram:ShipToTradeParty>`);
     }
     if (doc.delivery_date) o.push(`      <ram:ActualDeliverySupplyChainEvent><ram:OccurrenceDateTime>\n  ${ciiDate(doc.delivery_date)}\n      </ram:OccurrenceDateTime></ram:ActualDeliverySupplyChainEvent>`);
+    if (doc.despatch_reference) o.push(`      <ram:DespatchAdviceReferencedDocument><ram:IssuerAssignedID>${esc(doc.despatch_reference)}</ram:IssuerAssignedID></ram:DespatchAdviceReferencedDocument>`);
     o.push(`    </ram:ApplicableHeaderTradeDelivery>`);
   } else {
     o.push(`    <ram:ApplicableHeaderTradeDelivery/>`);

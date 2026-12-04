@@ -8,6 +8,15 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- Sammelrechnung front door and delivery-note reference (2026-12-04, e-rechnung-sammelrechnung): the creator
+  writes BT-16 (`despatch_reference`, UBL `DespatchDocumentReference`, CII `DespatchAdviceReferencedDocument`)
+  and, in CII, the line note BT-127 it already wrote in UBL; both editions, the form field on the creator
+  pages ("Lieferschein-Nr."). Free page `e-rechnung-sammelrechnung.html` measures 13 ways to carry three
+  delivery notes (`sammelrechnung-bench.mjs`): only three references in a UBL header are rejected (UBL-SR-03).
+  Not done: three references in a CII header pass every official rule and the built-in checks too; a
+  built-in warning for it was left out because rule numbers INV-080/081 are taken by open PRs and would
+  collide while main is frozen. The paid layer's explanation catalogue has no entry for UBL-SR-03,
+  UBL-CR-529 or CII-SR-173 yet (not checked).
 - Payment terms past year 9999 ported from the free edition (2026-12-01, port-terms; free PR #21116): a
   `payment.terms_days` so large the issue date plus it falls after 9999-12-31 (or past what a JS Date holds)
   now returns INV-054 telling the user to correct `terms_days`, instead of "Set due_date to NaN-NaN-NaN" or a
