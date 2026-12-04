@@ -28,9 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "priv-portfolio-pages deploy-cloudflare failing on main: Cloudflare API Authentication error code 10000 (run 47284165111); site 54 h stale"
+    "priv-portfolio-pages deploy-cloudflare failing on main: Cloudflare API Authentication error code 10000 (run 47284165111); site 54 h stale",
+    "merge refused (HTTP 405): required check risk-review never reports; every pull_request_target run ends in startup_failure since ~2026-12-02T22:33Z; main unchanged since 2026-12-02T03:26Z; owner notified"
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -54,7 +55,7 @@
       "file": ".github/prompts/verify-and-merge.md",
       "why": "changed-ventures was red only on check_site_fresh (live site 54 h stale: deploy-cloudflare fails with Cloudflare API auth error 10000 since at least 2026-12-03, owner-held token); unrelated to a baseline-only diff",
       "did": "merged with land_pr.py merge --allow-red changed-ventures and notified the owner",
-      "result": "merged"
+      "result": "not merged: risk-review required check blocked by startup_failure"
     }
   ],
   "writeups": [],
