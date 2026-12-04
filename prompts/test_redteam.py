@@ -93,6 +93,36 @@ class SuiteForTest(unittest.TestCase):
             argv, _ = redteam.suite_for(app / "lone.mjs", repo)
             self.assertEqual(argv, ["node", "--test", "ventures/v/**/*.test.mjs"])
 
+    def test_venture_js_in_a_vitest_app_is_not_measured_by_unrelated_node_suites(self):
+        # Red team 2026-12-04: payapps' copied takeoff modules (src/client/vendor/takeoff/)
+        # ran against ventures/payapps/**/*.test.mjs, two scripts' tests that never load
+        # them, and every mutant read as escaped (0 of 8).
+        with tempfile.TemporaryDirectory() as d:
+            repo = Path(d)
+            app = repo / "ventures" / "v" / "apps" / "web"
+            (app / "src" / "vendor").mkdir(parents=True)
+            (app / "scripts").mkdir()
+            (app / "package.json").write_text("{}")
+            (app / "vitest.unit.config.ts").write_text("export default {};\n")
+            (app / "scripts" / "p.mjs").write_text("export const p = 1;\n")
+            (app / "scripts" / "p.test.mjs").write_text('import { p } from "./p.mjs";\n')
+            copy = app / "src" / "vendor" / "sheathing.mjs"
+            copy.write_text("export const s = (n) => n > 1;\n")
+            self.assertIsNone(redteam.suite_for(copy, repo))  # nothing reaches it
+            self.assertEqual(redteam.vitest_gap(copy, repo), None)  # nor would an install
+            # A node suite that reaches a script still guards it (the glob, as it is the only one).
+            self.assertEqual(redteam.suite_for(app / "scripts" / "p.mjs", repo),
+                             (["node", "--test", "ventures/v/**/*.test.mjs"], repo))
+            # A vitest suite that imports the file guards it once installed.
+            (app / "src" / "use.test.ts").write_text('import { s } from "./vendor/sheathing.mjs";\n')
+            self.assertEqual(redteam.vitest_gap(copy, repo), app)
+            vitest = app / "node_modules" / ".bin" / "vitest"
+            vitest.parent.mkdir(parents=True)
+            vitest.write_text("#!/bin/sh\n")
+            self.assertEqual(redteam.suite_for(copy, repo),
+                             ([str(vitest), "run", "--config", "vitest.unit.config.ts",
+                               "src/use.test.ts"], app))
+
 
 
 def _running(pid: int) -> bool:
