@@ -12,8 +12,16 @@ runs the production checkout, so its failures show up nowhere else. `roadmap_cla
 calls `red_ventures()` and leads with any red deploy of a bet, since a fix there ships every
 feature already merged behind it.
 
-A deploy workflow here is `.github/workflows/priv-*deploy*.yml` triggered by `push` to main; its
-venture is the `ventures/<name>/**` its push paths name (None for platform deploys). Results
+A deploy workflow here is `.github/workflows/priv-*deploy*.yml` triggered by `push` to main, plus
+the site deploy `priv-portfolio-pages.yml` (its name has no "deploy": from 2026-12-02 02:13 UTC it
+failed 22 runs in a row on a Cloudflare authentication error while this script, and so every
+run's `--bets` listing, never named it). Its venture is the `ventures/<name>/**` its push paths
+name (None for platform deploys).
+
+Several deploys that went red within a few hours of each other most likely share one cause
+(on 2026-12-02 the site, cmmc and seller-books deploys all lost Cloudflare access within about
+70 minutes, and runs opened per-app retry PRs, #21397 and #21447, that could not fix it):
+`shared_cause()` says so, and the fix is usually the token or the account, an owner step. Results
 come from the Actions API (api.github.com, GH_TOKEN or GITHUB_TOKEN if set, else anonymous,
 which public-repository reads allow). Best effort: an unreadable API prints a note, exit 3.
 Exit codes: 0 all green, 1 at least one red, 3 unreadable.
@@ -27,18 +35,23 @@ import re
 import sys
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 REPO = "Duncan-Haywood/oss-monorepo"
 API = "https://api.github.com/repos/{repo}/actions/workflows/{wf}/runs?branch=main&status=completed&per_page={n}"
 RED = {"failure", "timed_out", "startup_failure"}
+SITE_DEPLOYS = ("priv-portfolio-pages.yml",)  # deploys whose file name lacks "deploy"
+SHARED_WINDOW_H = 3.0
 
 
 def deploy_workflows(root: Path = ROOT) -> dict[str, str | None]:
     """{workflow file name: venture or None} for push-to-main deploy workflows."""
     out: dict[str, str | None] = {}
-    for wf in sorted((root / ".github" / "workflows").glob("priv-*deploy*.yml")):
+    wfdir = root / ".github" / "workflows"
+    files = set(wfdir.glob("priv-*deploy*.yml")) | {wfdir / n for n in SITE_DEPLOYS if (wfdir / n).is_file()}
+    for wf in sorted(files):
         text = wf.read_text(encoding="utf-8")
         on = re.search(r"^on:\s*\n((?:[ \t]+.*\n|\s*\n)*)", text, re.M)
         block = on.group(1) if on else ""
@@ -98,6 +111,26 @@ def red_ventures(root: Path = ROOT, fetch=fetch_runs) -> dict[str, tuple[str, in
     return {v: (wf, n, since) for wf, v, _, n, since in rows if v and n}
 
 
+def _ts(stamp: str) -> float | None:
+    try:
+        return datetime.fromisoformat(stamp.replace("Z", "+00:00")).timestamp()
+    except (AttributeError, ValueError):
+        return None
+
+
+def shared_cause(rows, window_h: float = SHARED_WINDOW_H) -> str:
+    """A note when 2+ deploys went red within `window_h` hours of each other, else ''."""
+    reds = sorted((t, wf) for wf, _, _, n, since in rows if n and (t := _ts(since)) is not None)
+    if len(reds) < 2 or reds[-1][0] - reds[0][0] > window_h * 3600:
+        return ""
+    names = ", ".join(wf for _, wf in reds)
+    return (f"SHARED CAUSE LIKELY: {len(reds)} deploys went red within {window_h:g} h of each other "
+            f"({names}). Read one log's first error before opening a per-app fix: a lost Cloudflare "
+            f"token or account permission (\"Authentication error [code: 10000]\", an empty "
+            f"workers.dev subdomain lookup) is an owner step, so check portfolio/ledger/asks.yaml "
+            f"and flag the owner if it is not there.")
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     ap.add_argument("--red", action="store_true", help="print only red deploys")
@@ -114,6 +147,9 @@ def main(argv: list[str] | None = None) -> int:
             continue
         state = f"RED {n} run(s) in a row since {since}" if n else concl
         print(f"{wf:<40} {venture or '(platform)':<22} {state}")
+    note = shared_cause(rows)
+    if note:
+        print(note)
     if red:
         print("A red deploy means nothing merged since it went red is live: fix it before adding "
               "features (`ci_starvation.py --run <id>` first; a starved run is not a failure).")
