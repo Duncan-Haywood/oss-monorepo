@@ -1048,7 +1048,13 @@ def roadmap_done(roadmap: str) -> list[str]:
     return out
 
 
-_NOT_DONE = re.compile(r"\b(?:Still not|Not) done(?: yet)?:\s*(.+?)(?:\.(?=\s+[A-Z`(])|\.\s*$|$)")
+# A note ends at a sentence's full stop, not an abbreviation's: payapps:55 was listed as just
+# "Code Civ" (from "Code Civ. Proc.") and "U.S. Bank" would read as "U.S" (doc_friction, 2026-12-01).
+_ABBREV = "".join(rf"(?<!\b{a})" for a in (
+    "[A-Za-z]", "Civ", "Proc", "Stat", "Rev", "Ann", "Gen", "Bus", "Prof", "Gov", "Inc", "Corp",
+    "Ltd", "Co", "No", "St", "Dr", "Mr", "Ms", "vs", "Art", "Sec", "Reg", "Pub"))
+_NOT_DONE = re.compile(r"\b(?:Still not|Not) done(?: yet)?:\s*(.+?)"
+                       rf"(?:{_ABBREV}\.(?=\s+[A-Z`(])|\.\s*$|$)")
 _ISO_DAY = re.compile(r"\b(20\d\d-\d\d-\d\d)\b")
 # A later entry citing the note it closed: 'closes the "Not done: picking from the ... list"' or
 # 'the work order entry's first "Not done: a shop setting for the first number or a prefix"'. The
@@ -2182,7 +2188,8 @@ def main(argv: list[str] | None = None) -> int:
 
 def _main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
-    ap.add_argument("app", nargs="?", help="app directory under apps/, e.g. payapps")
+    ap.add_argument("app", nargs="?", help=("app directory under apps/, e.g. payapps; with no other flag, lists its Next items "
+                                              "and live claims (there is no --list)"))
     ap.add_argument("--repo", default=DEFAULT_REPO)
     ap.add_argument("--claim", type=_claim_arg, metavar="N",
                     help="claim Next item N (as listed); a slug (--claim my-new-part) is a slug-only claim, "

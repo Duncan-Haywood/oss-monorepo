@@ -42,6 +42,7 @@ import os
 import signal
 import subprocess
 import sys
+import time
 import types
 from pathlib import Path
 
@@ -177,8 +178,41 @@ def fetch(args: list[str], cwd=ROOT, timeout=None, run=subprocess.run) -> subpro
     done = once()
     if done.returncode != 0 and "unshallow" in (done.stderr or "") and repair(cwd, run):
         done = once()
+    if done.returncode != 0 and "shallow.lock" in (done.stderr or "") and wait_for_lock(cwd):
+        done = once()
     repair(cwd, run)
     return done
+
+
+# A live fetch's lock: `promptctl.py measure` deepens main in the background for 70 s to 3 min,
+# and slug_dupe.py, fetch_ref.py and roadmap_claim.py run meanwhile met its shallow.lock, failed,
+# and read a stale origin/main with only a warning (6 doc_friction reports, 2026-11-29 to 12-01).
+LOCK_WAIT = 240  # seconds: measure's deepen takes up to about 3 min
+_sleep = time.sleep
+_clock = time.monotonic
+
+
+def wait_for_lock(cwd=ROOT, name="shallow.lock", limit=None) -> bool:
+    """Wait up to `limit` seconds (LOCK_WAIT) for another git's `.git/<name>` to go, removing it
+    if its owner dies; True when it is gone, so the caller can fetch again."""
+    gd = _git_dir(cwd)
+    if gd is None:
+        return False
+    lock = gd / name
+    deadline = _clock() + (LOCK_WAIT if limit is None else limit)
+    told = False
+    while lock.exists():
+        if clear_stale_lock(cwd, name):
+            break
+        if _clock() >= deadline:
+            print(f"(another git fetch still holds .git/{name}; gave up waiting)", file=sys.stderr)
+            return False
+        if not told:
+            print(f"(another git fetch holds .git/{name}; waiting up to {LOCK_WAIT if limit is None else limit} s "
+                  "for it, then fetching again)", file=sys.stderr)
+            told = True
+        _sleep(2)
+    return True
 
 
 def main(argv=None, cwd=ROOT) -> int:
