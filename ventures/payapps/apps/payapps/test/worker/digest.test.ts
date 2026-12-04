@@ -5,7 +5,7 @@ import { env } from "cloudflare:workers";
 import type { PayAppDetailDto, ProjectDetailDto, ProjectDto } from "@shared/api/types";
 import { createAppContext, testFakes } from "@worker/context";
 import { cashDigestSubscriptions, member, user } from "@worker/db/schema";
-import { sendWeeklyDigests } from "@worker/services/payapps/digest";
+import { previewDigest, sendWeeklyDigests } from "@worker/services/payapps/digest";
 import { and, eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { addToOrg, api, call, createTestUser, grantPlan, setupTenant, testDb } from "./helpers";
@@ -710,16 +710,14 @@ describe("weekly digest", () => {
     });
 
     // Gaps alone send nothing (the preview is what the cron mails): a sub is often not on site
-    // every weekday.
-    const quiet = await call<{ preview: unknown }>(`/api/orgs/${orgId}/digest`, { as });
-    expect(quiet.preview).toBeNull();
+    // every weekday. The preview is read at the fixture's Monday, not the wall clock: through the
+    // route it read "last week" from today, and went red once 2026-11-16 was no longer last week.
+    expect(await previewDigest(at("2026-11-23"), orgId)).toBeNull();
 
     // With money to chase, the email goes out and lists the missing days.
     await lateJob(orgId, as, "Clinic TI");
-    const preview = await call<{
-      preview: { dailyGaps: { projectId: string; days: string[] }[] };
-    }>(`/api/orgs/${orgId}/digest`, { as });
-    expect(preview.preview.dailyGaps.map((g) => g.projectId)).toEqual([school.id]);
+    const preview = await previewDigest(at("2026-11-23"), orgId);
+    expect(preview?.dailyGaps.map((g) => g.projectId)).toEqual([school.id]);
     let before = testFakes.email.sent.length;
     await sendWeeklyDigests(at("2026-11-23"));
     const mine = mailTo(before, owner.email);

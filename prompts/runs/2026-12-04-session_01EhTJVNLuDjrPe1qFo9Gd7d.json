@@ -47,7 +47,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Security queue had no workable alerts (100 claimed); ideas inbox empty; routed redteam. 11 campaigns on payapps (bet #1): billing package (7 files), qbo-sync money, lien-waivers tx, payapp-math, retainage-release. 78 seeded, 71 caught, 3 gaps guarded, 4 equivalent. The check_billing_copies.py guard (added by an earlier red-team run) caught my first edit to one copy's pricing.test.ts and made me copy it to the other four, as intended. New class guard: the G703 totals-row invariant test covers every column of every application, not only the mutated one. No real defects found after reading the Paddle signature check, the production fake-provider guard in all four apps, checkout-token resolution and the retainage plan.",
+  "notes": "Security queue had no workable alerts (100 claimed); ideas inbox empty; routed redteam. 11 campaigns on payapps (bet #1): billing package (7 files), qbo-sync money, lien-waivers tx, payapp-math, retainage-release. 78 seeded, 71 caught, 3 gaps guarded, 4 equivalent. The check_billing_copies.py guard (added by an earlier red-team run) caught my first edit to one copy's pricing.test.ts and made me copy it to the other four, as intended. New class guard: the G703 totals-row invariant test covers every column of every application, not only the mutated one. Two real defects, both red tests on main, which the CLAUDE.md venture run surfaced (a payapps digest test tied to the wall clock; a stale jobshop-site catalogue export after two PRs crossed); both fixed. No product-code defects found after reading the Paddle signature check, the production fake-provider guard in all four apps, checkout-token resolution and the retainage plan.",
   "corrections": [],
   "redteam": {
     "campaigns": [
@@ -1265,7 +1265,20 @@
         ]
       }
     ],
-    "real_defects": []
+    "real_defects": [
+      {
+        "file": "ventures/payapps/apps/payapps/test/worker/digest.test.ts",
+        "issue": "Time bomb, red on main: the daily-report-gaps test read the digest preview through the route, which uses the wall clock, while its fixture reports sit in the week of 2026-11-16. It passed only while that week was 'last week' and has failed since 2026-11-30. Fixed by reading previewDigest at the fixture's Monday (2026-11-23).",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21542"
+      },
+      {
+        "file": "ventures/jobshop-quote/apps/jobshop-site/catalogue-export",
+        "issue": "Red on main: PRs #21234 and #21208 merged in parallel, and each one's committed catalogue export was missing the other page's related-link, so catalogue-export.test.ts failed. Fixed by regenerating with pnpm export:catalogue.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21542"
+      }
+    ]
   },
   "usage": {
     "measured_by": "prompts/runcost.py v1",
