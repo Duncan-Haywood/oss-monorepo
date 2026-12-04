@@ -1,9 +1,9 @@
 ---
 title: "Quality fix: the Augusta rule needs a business that is a separate taxpayer"
-seo_title: "Augusta rule for a sole proprietor or single-member LLC: why there is no deduction"
+seo_title: "Augusta rule for a sole proprietor or single-member LLC: no deduction"
 date: 2026-12-04
 tags: [quality-audit, augusta-rule-calculator, for-customers]
-description: "The Augusta rule calculator priced a $6,211 yearly saving for a sole proprietor. A sole proprietorship or single-member LLC cannot deduct rent paid to its own owner, so the tool now shows $0 and says why."
+description: "The Augusta rule calculator showed a sole proprietor a $6,211 yearly saving. A business cannot deduct rent paid to its own owner, so it now shows $0."
 ---
 
 The [Augusta rule calculator](../../ventures/augusta-rule-calculator/) prices
