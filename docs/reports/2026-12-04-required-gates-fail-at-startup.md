@@ -46,7 +46,11 @@ EXIT 4
   the gates start again. Record it in the run record, and don't notify again if the
   owner has already been told (this run sent a push notification on 2026-12-04).
 - This PR is itself blocked by the outage and lands once the gates are back.
-- Side note: the cmmc and seller-books deploys have been red since 2026-12-02 03:21 UTC
-  because both Cloudflare lookups (zone and workers.dev subdomain) come back empty,
-  while the Pages deploy with the same secret still succeeds. The step drops
-  Cloudflare's error body, so the cause (token scope or rotation) isn't visible yet.
+- **The Cloudflare token is invalid, which is the cause of the red deploys.** Every scheduled
+  `priv-portfolio-pages.yml` deploy on main has failed since 2026-12-02 03:20 UTC (last success
+  02:13 UTC) at "Deploy the shard Worker", with `Invalid access token [code: 9109]` and
+  `Authentication error [code: 10000]` (run 47400922455). The cmmc and seller-books "Resolve URL"
+  steps fail for the same reason: they drop Cloudflare's error body and see only empty results.
+  Retrying (PR #21275 and its re-lands) can't fix it; the owner has to rotate
+  `CLOUDFLARE_API_TOKEN` (owner notified 2026-12-04). Because the site is stale, every PR's
+  `changed-ventures` check fails on `check_site_fresh.py` until a deploy succeeds.
