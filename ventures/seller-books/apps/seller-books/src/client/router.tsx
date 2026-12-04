@@ -8,6 +8,7 @@ import {
   Outlet,
 } from "@tanstack/react-router";
 import { BASE_PATH } from "./lib/base-path";
+import { loadOrgPages } from "./lib/org-pages";
 import { ForgotPasswordPage, ResetPasswordPage, VerifyEmailPage } from "./routes/account";
 import { LegalPage } from "./routes/legal";
 import { InvitePage, LoginPage, OrgsPage, SignupPage } from "./routes/public";
@@ -16,6 +17,9 @@ import { UnsubscribePage } from "./routes/unsubscribe";
 // The signed-in pages (everything under /o/$orgId) load on demand: a visitor's first page is the
 // sign-up or sign-in screen, which should not download the books, imports and tax views first
 // (docs/history/seller-books-app-first-load-perf-2026-11-27.md). Public pages stay static.
+// A link starts loading its page's chunk when the pointer rests on it or it takes focus
+// (`defaultPreload: "intent"`); no route has a loader, so that fetches code and no data. The shop
+// list also starts the shop pages once it knows the visitor is signed in (lib/org-pages.ts).
 
 const rootRoute = createRootRoute({
   component: Outlet,
@@ -75,12 +79,12 @@ const invite = createRoute({
 const org = createRoute({
   getParentRoute: () => rootRoute,
   path: "/o/$orgId",
-  component: lazyRouteComponent(() => import("./routes/org"), "OrgLayout"),
+  component: lazyRouteComponent(loadOrgPages, "OrgLayout"),
 });
 const pnl = createRoute({
   getParentRoute: () => org,
   path: "/",
-  component: lazyRouteComponent(() => import("./routes/org"), "PnlPage"),
+  component: lazyRouteComponent(loadOrgPages, "PnlPage"),
 });
 const imports = createRoute({
   getParentRoute: () => org,
@@ -175,7 +179,11 @@ const routeTree = rootRoute.addChildren([
 
 // BASE_PATH ("" in dev and tests; a prefix like "/seller-books/app" in a prefixed build): links and
 // history get the prefix, routes stay as written.
-export const router = createRouter({ routeTree, basepath: BASE_PATH || "/" });
+export const router = createRouter({
+  routeTree,
+  basepath: BASE_PATH || "/",
+  defaultPreload: "intent",
+});
 
 declare module "@tanstack/react-router" {
   interface Register {

@@ -2,9 +2,10 @@
 import type { LegalStatusDto } from "@shared/legal";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 import { ApiError, api } from "../lib/api";
 import { appPath, safeNextPath } from "../lib/base-path";
+import { warmOrgPages } from "../lib/org-pages";
 import { usePostSignupSource } from "../lib/use-signup-source";
 import { ResendVerification, rememberNext } from "./account";
 import { LegalFooter, LegalGate, LegalLinks } from "./legal";
@@ -253,6 +254,11 @@ export function OrgsPage() {
       await navigate({ to: "/o/$orgId", params: { orgId } });
     },
   });
+  // Signed in: the next click opens a shop (or the new or sample shop), so fetch its pages now.
+  const signedIn = Boolean(me.data);
+  useEffect(() => {
+    if (signedIn) warmOrgPages();
+  }, [signedIn]);
   if (me.isLoading) return null;
   if (!me.data) {
     void navigate({ to: "/login" });
