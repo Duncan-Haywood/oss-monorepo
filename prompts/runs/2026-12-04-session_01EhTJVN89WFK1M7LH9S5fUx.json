@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "land_pr.py merge returned 405 (required check risk-review expected): every pull_request_target run (Risk review, Security gate) ends in startup_failure with 0 jobs since about 2026-12-02 22:33 UTC; main has not moved since 2026-12-02 03:26 and 100+ PRs are open. Workflow files are unchanged since the last success, so the cause is probably an Actions setting the proxy cannot read; owner notified."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -53,7 +55,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Claimed #1968 (cross-spawn 7.0.6 in ventures/local-site-studio lockfile, dev via eslint); npm update --package-lock-only to 7.1.2, matching six sibling ventures.",
+  "notes": "Claimed #1968 (cross-spawn 7.0.6 in ventures/local-site-studio lockfile, dev via eslint); npm update --package-lock-only to 7.1.2, matching six sibling ventures. PR green on 25 check runs but unmergeable: required gates never start (repo-wide).",
   "corrections": [],
   "redteam": null,
   "usage": {
