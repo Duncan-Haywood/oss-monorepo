@@ -87,6 +87,11 @@ FINE_CANDIDATE_MAX_DISTANCE = 44
 FINE_MAX_DISTANCE = 5
 FINE_MIN_GAIN = 8
 BLURRY_BELOW = 0.2
+# A still is also blurry when its busiest cell at review size (frame_analysis
+# ``focus``) reads under this: Laplacian variance 20 at 1600 px. On 41 camera
+# JPEGs the sharpest original read 0.43 at its lowest; a sigma-6 blur of a
+# 1200 x 800 frame reads 0.09 (eval/cull-focus-review-scale-2026-12-04.md).
+FOCUS_BLURRY_BELOW = 0.25
 BAD_EXPOSURE_BELOW = 0.25
 CLOSED_EYES_BELOW = 0.3
 CLOSE_CALL_MARGIN = 0.03
@@ -114,6 +119,8 @@ class CullItem:
     exposure: float
     eyes_open: float | None
     dhash: str
+    # Detail at review size in the busiest cell (stills); None when not measured.
+    focus: float | None = None
     # Same-name files folded into this frame (a RAW beside its JPEG), so one
     # shot is one decision and one sidecar.
     companions: tuple[str, ...] = ()
@@ -239,6 +246,7 @@ def cull_folder(
                     exposure=round(metrics.exposure, 4),
                     eyes_open=faces.worst_eyes_open if faces else None,
                     dhash=metrics.dhash,
+                    focus=None if metrics.focus is None else round(metrics.focus, 4),
                     companions=companion_map.get(path, ()),
                     margin=margin if role == "keeper" else None,
                 )
@@ -304,7 +312,7 @@ def _score(metrics: FrameMetrics, faces: FaceReport | None) -> float:
 
 def _failures(metrics: FrameMetrics, faces: FaceReport | None) -> tuple[str, ...]:
     reasons: list[str] = []
-    if metrics.sharpness < BLURRY_BELOW:
+    if metrics.sharpness < BLURRY_BELOW or (metrics.focus is not None and metrics.focus < FOCUS_BLURRY_BELOW):
         reasons.append("blurry")
     if metrics.exposure < BAD_EXPOSURE_BELOW:
         reasons.append("bad exposure")
@@ -791,7 +799,8 @@ def result_to_dict(result: CullResult, score: PickScore | None = None) -> dict[s
         "items": [
             {
                 "path": i.path, "group": i.group, "role": i.role, "score": i.score,
-                "reasons": list(i.reasons), "sharpness": i.sharpness, "exposure": i.exposure,
+                "reasons": list(i.reasons), "sharpness": i.sharpness, "focus": i.focus,
+                "exposure": i.exposure,
                 "eyes_open": i.eyes_open, "dhash": i.dhash, "companions": list(i.companions),
                 "margin": i.margin, "close_call": i.close_call,
             }

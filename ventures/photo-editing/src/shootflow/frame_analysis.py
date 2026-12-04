@@ -7,6 +7,13 @@ Python, so nothing beyond ffmpeg is needed:
 - ``sharpness``: variance of the Laplacian (blur lowers it) with the grain's
   share taken out, squashed to 0..1. Grain alone raises a raw Laplacian
   variance, so a noisy high-ISO frame would otherwise read as sharp.
+- ``focus`` (stills only): the same reading at review size (long side up to
+  ``FOCUS_LONG_SIDE`` px, the picture's own shape) in the busiest of a 4 x 4
+  grid of cells. At 320 x 180 a soft frame still looks crisp: a sigma-6 blur of
+  a 1200 x 800 photo read 0.31 sharpness, above the cull's blur line. The
+  busiest cell, not the whole frame, so a shallow-focus portrait with a sharp
+  subject on a soft background passes; a soft subject in front of a sharp
+  background still reads as in focus (no AF point is used here).
 - ``noise_sigma`` / ``noise``: sensor grain as a standard deviation in 8-bit
   levels (Immerkaer's 3x3 mask, read with a median so edges do not count), and
   a 0..1 level of it; heavy grain costs up to 15% of ``technical_score``.
@@ -49,7 +56,7 @@ import math
 import operator
 import re
 import subprocess
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import tempfile
 from collections.abc import Sequence
 from pathlib import Path
@@ -85,6 +92,13 @@ _NOISE_FULL_PENALTY_SIGMA = 12.0
 _NOISE_TECHNICAL_WEIGHT = 0.15
 # Variance the 4-neighbour Laplacian (1, 1, 1, 1, -4) adds to white noise of sigma 1.
 _LAPLACIAN_NOISE_GAIN = 20.0
+# Review size for ``focus``: about a full-screen view. Softness that only shows
+# at 100% on a large file (a sigma-3 blur of a 24 MP frame is 0.8 px here) is
+# not caught; eval/cull-focus-review-scale-2026-12-04.md has the calibration.
+FOCUS_LONG_SIDE = 1600
+FOCUS_GRID = 4
+FOCUS_PATCH = 128
+_FOCUS_HALF_POINT = 60.0
 
 
 @dataclass(frozen=True)
@@ -108,6 +122,9 @@ class FrameMetrics:
     dhash_crops: tuple[str, ...] = ()
     dhash_zooms: tuple[str, ...] = ()
     dhash_fine: tuple[str, ...] = ()
+    # Stills only: detail at review size in the busiest cell, 0..1; None for
+    # video and for frames measured without a review-size decode.
+    focus: float | None = None
 
     @property
     def level(self) -> float:
@@ -143,7 +160,10 @@ def analyze_media(tools: FfmpegTools, source: Path, *, media_type: str) -> Frame
         return _analyze_raw_preview(tools, source)
     duration, aspect = _probe_stream(tools, source)
     if media_type != "video":
-        duration = None
+        frames, focus = _decode_photo(tools, source)
+        if not frames:
+            raise FfmpegMediaError(f"ffmpeg decoded no frames from {source.name}")
+        return replace(metrics_from_frames(frames, source_aspect=aspect), focus=focus)
     frames = _decode_frames(tools, source, media_type=media_type, duration=duration)
     if not frames:
         raise FfmpegMediaError(f"ffmpeg decoded no frames from {source.name}")
@@ -161,10 +181,10 @@ def _analyze_raw_preview(tools: FfmpegTools, source: Path) -> FrameMetrics:
         if still is None:
             raise FfmpegMediaError(f"no embedded JPEG preview in {source.name}; convert it to DNG to develop it")
         _, aspect = _probe_stream(tools, still)
-        frames = _decode_frames(tools, still, media_type="photo", duration=None)
+        frames, focus = _decode_photo(tools, still)
     if not frames:
         raise FfmpegMediaError(f"ffmpeg decoded no frames from the preview in {source.name}")
-    return metrics_from_frames(frames, source_aspect=aspect)
+    return replace(metrics_from_frames(frames, source_aspect=aspect), focus=focus)
 
 
 def metrics_from_frames(
@@ -966,6 +986,95 @@ def _decode_frames(
         raise FfmpegMediaError(f"ffmpeg could not decode {source.name}: {detail or 'no stderr'}")
     data = completed.stdout
     return [data[i : i + _FRAME_BYTES] for i in range(0, len(data) - _FRAME_BYTES + 1, _FRAME_BYTES)]
+
+
+def _decode_photo(tools: FfmpegTools, source: Path) -> tuple[list[bytes], float | None]:
+    """Decode a still once into the 320 x 180 analysis frame and a review-size frame.
+
+    Returns ``(frames, focus)``; ``focus`` is None when the review-size frame
+    could not be read (the analysis frame alone still scores the photo).
+    """
+
+    side = FOCUS_LONG_SIDE
+    review = (
+        f"scale='if(gte(iw,ih),min({side},iw),-2)':'if(gte(iw,ih),-2,min({side},ih))':flags=area,"
+        f"{luma_filter()}"
+    )
+    graph = f"[0:v]split=2[a][b];[a]scale={FRAME_WIDTH}:{FRAME_HEIGHT}:flags=area,{luma_filter()}[small];[b]{review}[big]"
+    with tempfile.TemporaryDirectory(prefix="shootflow-focus-") as scratch:
+        detail_path = Path(scratch) / "review.pgm"
+        command = [
+            tools.ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-i", f"file:{source}",
+            "-filter_complex", graph,
+            "-map", "[small]", "-frames:v", "1", "-an", "-f", "rawvideo", "-pix_fmt", "gray", "pipe:1",
+            "-map", "[big]", "-frames:v", "1", "-an", "-f", "image2", "-c:v", "pgm", "-update", "1",
+            str(detail_path),
+        ]
+        completed = _run_decode(command)
+        if completed.returncode != 0:
+            detail = completed.stderr.decode("utf-8", errors="replace").strip()[-300:]
+            raise FfmpegMediaError(f"ffmpeg could not decode {source.name}: {detail or 'no stderr'}")
+        data = completed.stdout
+        frames = [data[i : i + _FRAME_BYTES] for i in range(0, len(data) - _FRAME_BYTES + 1, _FRAME_BYTES)]
+        parsed = _read_pgm(detail_path.read_bytes()) if detail_path.exists() else None
+    focus = None if parsed is None else focus_from_frame(*parsed)
+    return frames[:1], focus
+
+
+def _run_decode(command: list[str]) -> subprocess.CompletedProcess[bytes]:
+    try:
+        return subprocess.run(
+            command,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            timeout=_DECODE_TIMEOUT_SECONDS,
+            check=False,
+        )
+    except FileNotFoundError as exc:
+        raise FfmpegMediaError(f"ffmpeg executable not found: {command[0]}") from exc
+    except subprocess.TimeoutExpired as exc:
+        raise FfmpegMediaError("ffmpeg frame decode timed out") from exc
+
+
+_PGM_HEADER = re.compile(rb"\AP5\s+(\d+)\s+(\d+)\s+(\d+)\s")
+
+
+def _read_pgm(data: bytes) -> tuple[bytes, int, int] | None:
+    """``(pixels, width, height)`` of an 8-bit binary PGM, or None if it is not one."""
+
+    match = _PGM_HEADER.match(data)
+    if match is None or int(match.group(3)) != 255:
+        return None
+    width, height = int(match.group(1)), int(match.group(2))
+    pixels = data[match.end() : match.end() + width * height]
+    if width < 3 or height < 3 or len(pixels) != width * height:
+        return None
+    return pixels, width, height
+
+
+def focus_from_frame(frame: bytes, width: int, height: int) -> float:
+    """Detail in the busiest cell of a review-size grey frame, squashed to 0..1.
+
+    The frame is cut into a ``FOCUS_GRID`` x ``FOCUS_GRID`` grid and a centred
+    patch of up to ``FOCUS_PATCH`` px square is read in each cell: Laplacian
+    variance less the grain's share (as for ``sharpness``), then v / (v + 60).
+    The highest cell wins, so one sharp subject is enough.
+    """
+
+    best = 0.0
+    side = min(FOCUS_PATCH, width // FOCUS_GRID, height // FOCUS_GRID)
+    if side < 3:
+        return 0.0
+    for gy in range(FOCUS_GRID):
+        for gx in range(FOCUS_GRID):
+            x0 = int((gx + 0.5) * width / FOCUS_GRID) - side // 2
+            y0 = int((gy + 0.5) * height / FOCUS_GRID) - side // 2
+            patch = b"".join(frame[(y0 + y) * width + x0 : (y0 + y) * width + x0 + side] for y in range(side))
+            sigma = noise_sigma_from_frame(patch, side, side)
+            variance = _laplacian_variance(patch, side, side) - _LAPLACIAN_NOISE_GAIN * sigma * sigma
+            best = max(best, variance)
+    return round(best / (best + _FOCUS_HALF_POINT), 6)
 
 
 def luma_filter() -> str:
