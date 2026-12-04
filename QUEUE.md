@@ -107,6 +107,12 @@ Scanned commit: `6aa46378fa14` (the commit most open alerts were last seen on). 
 - [high] #2014 `CVE-2026-107494` in `ventures/ig-media-pipeline/deploy/Dockerfile:1`: alerts/2014.md
 - [high] #2015 `CVE-2026-107494` in `ventures/ig-media-pipeline/deploy/Dockerfile:1`: alerts/2015.md
 - [high] #2016 `CVE-2026-107494` in `ventures/ig-media-pipeline/deploy/Dockerfile:1`: alerts/2016.md
+- [high] #2019 `CVE-2026-12912` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/2019.md
+- [high] #2020 `CVE-2026-52490` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/2020.md
+- [high] #2021 `CVE-2026-12912` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/2021.md
+- [high] #2022 `CVE-2026-52490` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/2022.md
+- [high] #2023 `CVE-2026-12912` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/2023.md
+- [high] #2024 `CVE-2026-52490` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/2024.md
 
 ## Triaged, awaiting dismissal
 
