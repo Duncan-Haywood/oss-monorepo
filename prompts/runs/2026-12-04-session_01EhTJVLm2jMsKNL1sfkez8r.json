@@ -28,15 +28,20 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "Added the two alerts to codeql-triage.json first; test_security_alerts.py rejects CVE rule ids there, so reverted and relied on the baseline entries as #1854-#1858 did."
+    "Added the two alerts to codeql-triage.json first; test_security_alerts.py rejects CVE rule ids there, so reverted and relied on the baseline entries as #1854-#1858 did.",
+    "Merge blocked: every pull_request_target workflow (risk-review, security-scan, adversarial-gate) has ended in startup_failure since about 2026-12-02 23:00 UTC; main has had no merge since 2026-12-02 03:26. Already diagnosed in PR #21421 (GitHub blocks pull_request_target by default; owner ask allow-pull-request-target)."
   ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "prompts/security/prompt-0.md",
       "issue": "Says a harmless alert goes in platform/security/codeql-triage.json, but that file's schema (test_security_alerts.py) only accepts CodeQL/semgrep rule ids, so Trivy-Image CVE alerts cannot be triaged there; the baseline.yaml route is the only one for them. Worth one sentence."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "Nothing on main tells a run the merge gates are down; the diagnosis (PR #21421, docs/reports/2026-12-03-pull-request-target-blocked-by-default.md) is itself stuck unmerged, so each run rediscovers the outage by digging through workflow runs (about 10 minutes here)."
     }
   ],
   "deviations": [
@@ -55,13 +60,13 @@
     {
       "file": "platform/ci/land_pr.py",
       "why": "changed-ventures was red only on check_site_fresh.py: the live site is 54 h stale because every priv-portfolio-pages deploy since 2026-12-02 fails with Cloudflare 'Invalid access token' (code 9109), an owner-held secret. The PR changes no built page.",
-      "did": "Merged with --allow-red changed-ventures.",
-      "result": "PR #21547 merged"
+      "did": "Tried land_pr.py merge --allow-red changed-ventures; GitHub refused (405) because the required risk-review check never reported.",
+      "result": "PR #21547 left open and ready; not merged"
     }
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Upstream distroless nodejs22-debian13 latest equals the pinned digest on 2026-12-04, so no bump was possible. readelf on the amd64 node layer shows OpenSSL linked statically (OpenSSL 3.5.9 strings in the binary) and no libssl/libcrypto NEEDED entry. A future run should bump the digest once distroless rebuilds.",
+  "notes": "Upstream distroless nodejs22-debian13 latest equals the pinned digest on 2026-12-04, so no bump was possible. readelf on the amd64 node layer shows OpenSSL linked statically (OpenSSL 3.5.9 strings in the binary) and no libssl/libcrypto NEEDED entry. A future run should bump the digest once distroless rebuilds. PR left open: merge gates down repo-wide (pull_request_target startup_failure), owner action pending. Owner notified separately that the Cloudflare deploy token is rejected (site 54 h stale).",
   "corrections": [],
   "redteam": null,
   "usage": {
