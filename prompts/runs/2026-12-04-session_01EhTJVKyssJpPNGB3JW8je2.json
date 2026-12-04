@@ -28,13 +28,19 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "land_pr.py merge returned HTTP 405: required check risk-review is expected. Every pull_request_target run (Risk review, Security gate) has ended startup_failure since 2026-12-02 22:35 UTC, so no PR can merge (owner ask in open PR #21421; landing order in open PR #21491). PR #21538 is ready, with its 27 reporting checks green, and waits on the owner setting."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/friction_rank.py",
       "issue": "The top live cluster (15x roadmap_claim.py --bets saturation) is the most-worked heuristic in the repo (not_done_notes has been patched for each named case); the ranking does not separate 'many reports' from 'fix already tried many times', so it costs a read to see it is a poor process pick."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "'Every session lands its own work' has no word on the live merge outage. The outage note docs/reports/2026-12-03-pull-request-target-blocked-by-default.md is only in an unmerged PR, so this run found the outage only when its merge returned 405, after building."
     }
   ],
   "deviations": [
@@ -47,7 +53,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Security queue: 100 queued, all claimed (exit 3). No ideas or requests pending. Backlog: no agent-owned workable row, so Critique mode. main_health: 367/368 pass, 1 skipped. Fix: cmmc-site link test takes its known targets from build() output (doc friction 2026-12-01). Verified with node --test (27 pass), a mutation check, and run_venture_tests.py cmmc (1886 tests, exit 0). Backlog ids touched: none.",
+  "notes": "Security queue: 100 queued, all claimed (exit 3). No ideas or requests pending. Backlog: no agent-owned workable row, so Critique mode. main_health: 367/368 pass, 1 skipped. Fix: cmmc-site link test takes its known targets from build() output (doc friction 2026-12-01). Verified with node --test (27 pass), a mutation check, and run_venture_tests.py cmmc (1886 tests, exit 0). Backlog ids touched: none. Not merged: the repo-wide pull_request_target outage (see errors). Main last moved 2026-12-02 03:26 UTC, with 391 open PRs.",
   "corrections": [],
   "redteam": null,
   "usage": {
