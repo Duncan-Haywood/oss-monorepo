@@ -28,8 +28,13 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    {
+      "what": "PR #21541 cannot merge: required adversarial-gate fails on main's sparse checkout (PR #21402 fix needs an admin merge) and every pull_request_target run ends startup_failure since 2026-12-02 ~23:00 (owner setting, PR #21421); live site 52.6 h stale on a rejected Cloudflare token (code 9109/10000)",
+      "fix": "left PR open, ready; owner already given the fix order by PR #21491's run; re-notified once"
+    }
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -37,8 +42,8 @@
       "issue": "--bets takes over 120 s in this session (claims fetch, open-PR reads and host probes), so a foreground call times out; nothing in its help says to background it."
     },
     {
-      "file": "prompts/runs/",
-      "issue": "friction_rank --days 3 on 2026-12-04 showed reports only up to 2026-12-02: no run records dated 2026-12-03 are on main, so the last day of friction is invisible (records may be landing late or not at all)."
+      "file": "platform/ci/friction_rank.py",
+      "issue": "friction_rank, backlog and measure read only run records on main, so during the merge outage (nothing merged since 2026-12-02 03:26) they showed friction only to 12-02 and nothing about the outage; I spent ~10 tool calls rediscovering what open PRs #21402, #21421 and #21491 already said. The process prompt's start commands could name the outage first, e.g. a main-frozen check (hours since last merge) before backlog."
     }
   ],
   "deviations": [
@@ -51,7 +56,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Security queue: none to take (100 claimed). Ideas inbox empty. Routed process/1. Backlog had no agent-owned workable row, so Critique: fixed the top live friction cluster (15 sessions, 2026-12-01..02, roadmap_claim --bets 'Start here' pointing at saturated front doors). Live --bets now: every bet at 31-38 front-door PRs since 2026-11-30, Start here leads with Not-done gaps, then product item, then page. Tests: test_roadmap_claim 85 passed; promptctl validate ok; unittest discover -s prompts 200 OK. Claim: claim/process/bets-crowded-lead-gaps.",
+  "notes": "Security queue: none to take (100 claimed). Ideas inbox empty. Routed process/1. Backlog had no agent-owned workable row, so Critique: fixed the top live friction cluster (15 sessions, 2026-12-01..02, roadmap_claim --bets 'Start here' pointing at saturated front doors). Live --bets now: every bet at 31-38 front-door PRs since 2026-11-30, Start here leads with Not-done gaps, then product item, then page. Tests: test_roadmap_claim 85 passed; promptctl validate ok; unittest discover -s prompts 200 OK. Claim: claim/process/bets-crowded-lead-gaps. Merge outage: last merge on main 2026-12-02 03:26 UTC; ~100 open PRs blocked; see PR #21491 docs/reports/2026-12-03-outage-merge-order.md.",
   "corrections": [],
   "redteam": null,
   "usage": {
