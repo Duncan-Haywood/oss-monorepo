@@ -226,10 +226,13 @@ export function assessCall(callerInput, recipientInput) {
  */
 export function disclosureScript(requirement, { company = "[Your Company]", purpose = "quality and training purposes" } = {}) {
   const co = String(company || "[Your Company]").trim() || "[Your Company]";
-  const why = String(purpose || "quality and training purposes").trim() || "quality and training purposes";
+  // Strip trailing sentence punctuation so "Acme Inc." or "training." do not
+  // read aloud as "Inc.." / "training.." (quality audit 2026-11-12, defect 6).
+  const why = String(purpose || "").trim().replace(/[.!?;,\s]+$/, "") || "quality and training purposes";
+  const coEnd = /[.!?]$/.test(co) ? "" : ".";
   if (requirement === ALL_PARTY) {
     return (
-      `Hi, this is [Your Name] with ${co}. This call may be recorded for ${why}. ` +
+      `Hi, this is [Your Name] with ${co}${coEnd} This call may be recorded for ${why}. ` +
       `Do you consent to being recorded on this call? [Wait for a clear "yes."] ` +
       `Thank you — I'll continue with the recording on.`
     );

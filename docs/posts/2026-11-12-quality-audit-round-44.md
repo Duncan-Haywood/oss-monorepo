@@ -115,3 +115,13 @@ None of these raised a score this round; a later round re-audits.
 Rounds 42 and 43 found correct engines with sentences about them that the code did not back. This round the gap is in the tests. Three of the four subjects compute the right numbers, but their tests do not pin those numbers, so 14 of 19 seeded bugs in those three survived.
 
 The fourth subject shows a different failure: its tests pin the author's list of states, so they could never catch a state the author got wrong. A test written from the same belief as the code checks the belief, not the law.
+
+## Follow-up, 2026-12-04: what the fix closed for the call-recording checker
+
+A fix-mode session re-checked all eight defects in the call-recording consent check against the code on `main`. The audit file had listed PR #15000 as its fix but marked no defect fixed, so the queue counted the high-severity Oregon defect as only assumed closed.
+
+- **Closed by PR #15000:** Oregon is now one-party for calls, citing ORS 165.540(1)(a); `node cli.mjs check Oregon Texas` prints "ONE-PARTY CONSENT SUFFICIENT". The pages say thirteen all-party states, not fourteen. Connecticut's civil/criminal split has a note. Pennsylvania cites § 5704(4) and Hawaii cites HRS 803-42.
+- **Closed in this session (PR #21533):** the explainer's heading and FAQ still said two states (Nevada, Michigan) carry an ambiguity, while its own body and the engine flagged Connecticut and Delaware too. It now says four, and the README matches. The read-aloud all-party script printed "Acme Inc.." and "training.."; it no longer doubles a period. One test pins each fix, and the suite went from 77 tests to 79, all passing.
+- **Still open:** statute citations are pinned for Oregon and Pennsylvania only (defect 4). The `llms.txt` line "estimates from the numbers typed in" comes from the repository-wide generator (`platform/ci/gen_llms_txt.py`) and appears in 1,281 products' files, so it needs one fix in the generator, not 1,281 edits to individual products (defect 7).
+
+The scores above stay as audited. A later round re-audits the subject.

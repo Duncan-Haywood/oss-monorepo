@@ -25,9 +25,9 @@ yourself under time pressure.
 Any sales, support, recruiting, or telehealth team that calls people in more
 than one state runs into this eventually: thirteen states require
 every party's consent to record a call, the rest follow the federal
-one-party baseline, and two of the thirteen (Nevada, Michigan) have a real,
-commonly-missed ambiguity between what their statute says and how it is
-applied. None of that is exotic legal territory — it is a well-documented,
+one-party baseline, and four of the thirteen carry a real, commonly-missed
+ambiguity: Nevada and Michigan between what their statute says and how it is
+applied, Connecticut and Delaware between two statutes that disagree. None of that is exotic legal territory — it is a well-documented,
 repeatedly-searched compliance question ("call recording laws by state",
 "is [state] one-party or two-party consent") with plenty of existing free
 content answering the single-state case and very little addressing the
@@ -54,7 +54,7 @@ node cli.mjs script all-party --company "Acme Inc." --purpose "training purposes
 consent is sufficient, and 2 on an unrecognized state — so it doubles as a
 one-line reminder in a new-market onboarding checklist or CI step.
 
-More, including the two states with a disclosed ambiguity and what this
+More, including the four states with a disclosed ambiguity and what this
 tool deliberately does not check: [the explainer
 page](why-call-recording-consent-laws-differ-by-state.html).
 

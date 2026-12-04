@@ -186,3 +186,12 @@ test("docs page's own Nevada/Michigan ambiguity claims hold against the real eng
   assert.match(getRule("Nevada").note, /Lane v\. Allstate/);
   assert.match(getRule("Michigan").note, /least certain/i);
 });
+
+test("docs page counts every state the engine flags as ambiguous or split", async () => {
+  const page = await readFile(new URL(`./${DOCS_PAGE}`, import.meta.url), "utf8");
+  const flagged = ["Nevada", "Michigan", "Connecticut", "Delaware"];
+  for (const name of flagged) assert.match(getRule(name).note || "", /Split rule|Disputed|interpreted|least certain/i, name);
+  assert.match(page, /<h2>Four states with a genuinely disclosed ambiguity<\/h2>/);
+  assert.doesNotMatch(page, /<p>Two, named explicitly/);
+  for (const name of ["Connecticut", "Delaware"]) assert.match(page, new RegExp(`${name}[^<]{0,200}one-party`));
+});
