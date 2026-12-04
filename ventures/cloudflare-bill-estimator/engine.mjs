@@ -36,7 +36,7 @@ export const DEFAULT_MINIMUM_USD = DEFAULT_SUBSCRIPTION_USD;
 // What each lever *assumes*. A saving is "if you did this much of it", so
 // every assumption is shown next to the dollar figure and can be overridden.
 export const DEFAULT_ASSUMPTIONS = {
-  cachePct: 40, // share of Worker requests (and their CPU time) served from the edge cache instead of running the Worker
+  cachePct: 40, // share of Worker requests answered from the Cache API; saves their CPU time, not the request charge
   cpuPct: 25, // share of CPU time removed by trimming per-request work (lazy parsing, smaller bundles, fewer awaits on CPU-bound code)
   kvReadPct: 50, // share of KV reads removed by caching hot keys in the Worker or the Cache API
   kvWritePct: 40, // share of KV writes removed by skipping unchanged values and batching updates
@@ -122,8 +122,12 @@ export function rankLevers(usageIn, prices = DEFAULT_PRICES, assumptions = DEFAU
     if (saving > 0.005) levers.push({ id, title, assumption, saving, after: round2(next), pctOfBill: base ? round2((saving / base) * 100) : 0 });
   };
 
-  push("cache-at-the-edge", "Cache at the edge: serve repeat requests from the Cache API or CDN so the Worker never runs",
-    `${A.cachePct}% fewer Worker requests and CPU time`, { workers_requests_m: u.workers_requests_m * keep(A.cachePct), workers_cpu_m_ms: u.workers_cpu_m_ms * keep(A.cachePct) });
+  // A Worker on a route runs before the cache, so a response it serves from the Cache API is still a billed Worker
+  // request; the hit saves only the CPU time the uncached path would have spent (Workers pricing page, caching;
+  // quality audit 2026-11-13 defect 1). Requests stop being billed only for content moved out of the Worker's path
+  // (static assets, a cached route the Worker does not match), which this lever does not assume.
+  push("cache-at-the-edge", "Cache responses with the Cache API: a cache hit skips the expensive work (each hit is still a billed Worker request)",
+    `${A.cachePct}% of Worker CPU time served from cache; request count unchanged`, { workers_cpu_m_ms: u.workers_cpu_m_ms * keep(A.cachePct) });
   push("trim-cpu-time", "Trim CPU time per request: lazy-parse, shrink the bundle, move heavy work off the hot path",
     `${A.cpuPct}% less CPU time`, scale(["workers_cpu_m_ms"], keep(A.cpuPct)));
   push("cache-kv-reads", "Cache hot KV keys in the Worker or Cache API instead of reading them every request",

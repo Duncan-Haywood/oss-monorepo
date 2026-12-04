@@ -71,7 +71,9 @@ test("rankLevers sorts by saving and computes each against the baseline", () => 
   assert.equal(by("cache-r2-reads").saving, 23.76); // 110 -> 44 reads: 66 x $0.36
   assert.equal(by("cache-kv-reads").saving, 15); // 60 -> 30 reads: 30 x $0.50
   assert.equal(by("trim-cpu-time").saving, 2.65); // 530 -> 397.5: 132.5 x $0.02
-  assert.ok(by("cache-at-the-edge").saving > 0);
+  // Cache hits are still billed Worker requests; only CPU is saved: 530 -> 318 M ms, billable 500 -> 288, 212 x $0.02
+  // (quality audit 2026-11-13 defect 1: the lever had also removed 40% of requests and showed $17.44)
+  assert.equal(by("cache-at-the-edge").saving, 4.24);
   assert.equal(by("expire-r2-objects").saving, 2.29); // 510 -> 357 GB: billable 500 -> 347, item lines round to cents
 });
 
@@ -89,4 +91,9 @@ test("summarize gates on budget", () => {
   assert.equal(summarize(est, [], { budget: 100 }).overBudget, true);
   assert.equal(summarize(est, [], { budget: 500 }).overBudget, false);
   assert.equal(summarize(estimateBill({}), []).status, "none");
+});
+
+test("the cache lever never removes Worker requests: a cache hit is a billed request", () => {
+  const r = rankLevers({ workers_requests_m: 100, workers_cpu_m_ms: 0 }, undefined, { cachePct: 100 });
+  assert.equal(r.find((l) => l.id === "cache-at-the-edge"), undefined); // no CPU to save, so no saving at all
 });
