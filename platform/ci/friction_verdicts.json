@@ -607,6 +607,30 @@
    "by": "security_next.py stale_claims (security-next-stale-claims)",
    "at": "2026-12-02T01:13:45Z",
    "note": "claims older than 6 h that no open PR names, and no post-scan merged fix names, are offered again; 2026-12-02 the queue's top two (#1838 critical, #1758) were such claims"
+  },
+  {
+   "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/page.test.mjs",
+   "match": "(?:footer disclaimer is matched)|the\\ footer\\ disclaimer\\ must\\ contain\\ the\\ literal\\ 'not\\ checked\\ against\\ any\\ code';\\ a",
+   "verdict": "fixed",
+   "by": "generated-file-hints: each footer assertion names the phrase to keep",
+   "at": "2026-12-04T20:59:26Z",
+   "note": ""
+  },
+  {
+   "file": "ventures/einvoice-preflight",
+   "match": "(?:llms-answers.txt and the llms.txt FAQ line are generated)|llms\\-answers\\.txt\\ and\\ the\\ llms\\.txt\\ Answers\\ section\\ are\\ generated\\ \\(node\\ platform/p",
+   "verdict": "fixed",
+   "by": "generated-file-hints: GENERATED_NOTE comment in every generated Answers section",
+   "at": "2026-12-04T20:59:27Z",
+   "note": ""
+  },
+  {
+   "file": "apps/grants/src/client/content/resources/resources.test.ts",
+   "match": "pins the article count",
+   "verdict": "fixed",
+   "by": "file no longer in this repository (apps/grants removed)",
+   "at": "2026-12-04T20:59:28Z",
+   "note": ""
   }
  ]
 }

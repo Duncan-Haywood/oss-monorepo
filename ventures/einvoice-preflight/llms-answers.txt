@@ -1,5 +1,7 @@
 # E-invoice preflight: answers
 
+<!-- Generated from each page's "Common questions" section by platform/pages/llms-answers.mjs: edit the page, then re-run it. -->
+
 The questions each page answers in its "Common questions" section, with the answer as the page states it. Each link opens that section; the page has the sources.
 
 - [Does this submit an e-invoice?](https://duncan-haywood.github.io/oss-monorepo/einvoice-preflight/#faq): No. The page only reads files or pasted JSON in your browser and reports observations. It never contacts a tax authority or submission network.

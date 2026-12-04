@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { relative } from 'node:path';
-import { plainText, extractFaq, answersSection, questionsSection, answersDoc, withAnswers, baseUrl, renderFor, optedIn, INLINE_LIMIT, ANSWERS_FILE } from './llms-answers.mjs';
+import { plainText, extractFaq, answersSection, questionsSection, answersDoc, withAnswers, baseUrl, renderFor, optedIn, INLINE_LIMIT, ANSWERS_FILE, GENERATED_NOTE } from './llms-answers.mjs';
 
 const VENTURES = fileURLToPath(new URL('../../ventures/', import.meta.url));
 
@@ -35,7 +35,7 @@ test('questionsSection links the questions and points at the answers file', () =
   assert.ok(s.includes('(https://h/x/llms-answers.txt)'));
   assert.match(s, /- \[a\]\(https:\/\/h\/x\/a\.html#faq\): A\? B\?\n$/);
   assert.ok(!s.includes('Yes.'));
-  assert.equal(answersDoc('T', pages, 'https://h/x/'), '# T: answers\n\nThe questions each page answers in its "Common questions" section, with the answer as the page states it. Each link opens that section; the page has the sources.\n\n- [A?](https://h/x/a.html#faq): Yes.\n- [B?](https://h/x/a.html#faq): No.\n');
+  assert.equal(answersDoc('T', pages, 'https://h/x/'), `# T: answers\n\n${GENERATED_NOTE}\n\n` + 'The questions each page answers in its "Common questions" section, with the answer as the page states it. Each link opens that section; the page has the sources.\n\n- [A?](https://h/x/a.html#faq): Yes.\n- [B?](https://h/x/a.html#faq): No.\n');
 });
 
 test('withAnswers inserts before Source, and replaces an existing section in place', () => {

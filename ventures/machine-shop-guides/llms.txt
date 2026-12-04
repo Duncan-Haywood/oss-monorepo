@@ -38,6 +38,8 @@ Free to use and source visible (all rights reserved). Results are estimates from
 
 ## Answers
 
+<!-- Generated from each page's "Common questions" section by platform/pages/llms-answers.mjs: edit the page, then re-run it. -->
+
 The questions each page answers in its "Common questions" section, with the answer as the page states it. Each link opens that section; the page has the sources.
 
 - [What is an SPRS score and how is it calculated?](https://marisstella.app/machine-shop-guides/#faq): It is the NIST SP 800-171 DoD Assessment score a contractor posts in the Supplier Performance Risk System. You start at 110 and subtract 5, 3 or 1 point for each of the 110 requirements not met. The SPRS score calculator here does that arithmetic, with the partial credit for MFA and FIPS cryptography.
