@@ -113,6 +113,39 @@
 
 decisions:
 
+- id: cloudflare-token-invalid
+  asks: []
+  prs: []
+  gates: deployment
+  exposure: credential
+  opened: "2026-12-04"
+  action: >-
+    Re-issue the repository secret `CLOUDFLARE_API_TOKEN` (Settings -> Secrets
+    and variables -> Actions). Since 2026-12-02 03:20 UTC Cloudflare answers
+    every call with it "Invalid access token [code: 9109]", so it was revoked,
+    rolled or expired. The new token needs what the old one had: Account ->
+    Workers Scripts, D1 and R2 Storage Edit; Zone -> Zone Read, DNS Edit and
+    Workers Routes Edit on marisstella.app. Then re-run the last
+    `priv-portfolio-pages` run (or wait for the 3-hourly schedule). Setting
+    `CLOUDFLARE_MINTER_TOKEN` instead (platform/ci/cloudflare_mint/README.md)
+    also works for the jobs that use the minter.
+  unlocks:
+    - >-
+      marisstella.app updates again: the catalogue deploy failed 25 runs in a
+      row from 2026-12-02 02:48 UTC (run 47400922455, "Deploy the shard
+      Worker"), so nothing merged since is live.
+    - >-
+      Bet #4 (cmmc) and bet #5 (seller-books) production deploys go green
+      (runs 47331583285, 47331586588); payapps, jobshop-quote and
+      einvoice-pro would fail the same way on their next merge.
+  blocked_by: []
+  note: >-
+    Added 2026-12-04 by a ventures run. Agents cannot read or set secrets.
+    Six PRs (#21275, #21341, #21350, #21384, #21397, #21447) retried the
+    Cloudflare lookups instead; a retry cannot revive a revoked token.
+    `deploy_health.py` now prints this cause, and `roadmap_claim.py --bets`
+    tells runs not to open a fix. Remove the row once a deploy is green.
+
 - id: payout-rail
   asks: [2]
   prs: []

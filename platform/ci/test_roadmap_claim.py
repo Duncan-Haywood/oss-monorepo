@@ -1454,6 +1454,23 @@ class RedDeployTest(unittest.TestCase):
         self.assertIn("DEPLOY RED: bet #2 jobshop-quote: priv-jobshop-quote-deploy.yml failed 4 run(s)",
                       buf.getvalue())
 
+    def test_an_owner_step_cause_says_not_to_open_a_fix(self):
+        # 2026-12-02..04: six PRs re-landed a lookup retry for a revoked Cloudflare token.
+        red = {"cmmc": ("priv-cmmc-deploy.yml", 3, "2026-12-02T03:25:15Z", "Cloudflare rejects it")}
+        buf = io.StringIO()
+        with mock.patch.object(rc, "bet_venture", lambda app, repo: app), \
+                contextlib.redirect_stdout(buf):
+            ranks = rc.print_red_deploys([(4, "CMMC", "cmmc")], rc.DEFAULT_REPO, red=red,
+                                         open_rows=[{"number": 21447, "updated": 0, "draft": False,
+                                                     "title": "cmmc (bet #4): deploy red retry [x]"}],
+                                         claims=None)
+        out = buf.getvalue()
+        self.assertEqual(ranks, [4])
+        self.assertIn("DEPLOY RED (owner step): bet #4 cmmc", out)
+        self.assertIn("Cause: Cloudflare rejects it. Do not open or re-land a code fix", out)
+        self.assertNotIn("#21447", out)
+        self.assertNotIn("comes before any item below", out)
+
     def test_an_open_fix_pr_is_named_next_to_the_red_deploy(self):
         bets = [(1, "Pay apps", "payapps"), (4, "CMMC", "cmmc")]
         red = {"cmmc": ("priv-cmmc-deploy.yml", 3, "2026-11-30T19:00:00Z")}

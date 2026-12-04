@@ -17,6 +17,15 @@ venture is the `ventures/<name>/**` its push paths name (None for platform deplo
 come from the Actions API (api.github.com, GH_TOKEN or GITHUB_TOKEN if set, else anonymous,
 which public-repository reads allow). Best effort: an unreadable API prints a note, exit 3.
 Exit codes: 0 all green, 1 at least one red, 3 unreadable.
+
+The catalogue deploy (`priv-portfolio-pages.yml`, marisstella.app) counts too, as a platform
+deploy: it failed 22 runs in a row (2026-12-02 03:20 UTC to 12-04) and nothing listed it.
+
+Cause: for each red deploy the newest failed job's log is read (needs GH_TOKEN; skipped
+without one) and matched against `OWNER_CAUSES`, failures no code change can fix. Cloudflare
+answering "Invalid access token [code: 9109]" turned all three Cloudflare deploys red from
+2026-12-02; six PRs in a row (#21275 to #21447) re-landed a lookup retry for it, because the
+listing said "fixing it comes before any item below" and never said the token was dead.
 """
 from __future__ import annotations
 
@@ -33,19 +42,32 @@ ROOT = Path(__file__).resolve().parents[2]
 REPO = "Duncan-Haywood/oss-monorepo"
 API = "https://api.github.com/repos/{repo}/actions/workflows/{wf}/runs?branch=main&status=completed&per_page={n}"
 RED = {"failure", "timed_out", "startup_failure"}
+# Deploys whose file name lacks "deploy" but that publish production: {file: venture or None}.
+EXTRA_DEPLOYS = {"priv-portfolio-pages.yml": None}
+JOBS = "https://api.github.com/repos/{repo}/actions/runs/{run}/jobs?filter=latest&per_page=100"
+LOG = "https://api.github.com/repos/{repo}/actions/jobs/{job}/logs"
+# (pattern in a failed job's log, what it means). Each is an owner step, not agent work.
+OWNER_CAUSES = [
+    (re.compile(r"Invalid access token \[code: 9109\]|Authentication error \[code: 10000\]"),
+     "Cloudflare rejects the deploy's API token (9109: invalid or revoked; 10000: missing a "
+     "permission). Owner step (portfolio/ledger/asks.yaml, cloudflare-token-invalid): no code "
+     "change, retry or re-run fixes it"),
+]
 
 
 def deploy_workflows(root: Path = ROOT) -> dict[str, str | None]:
     """{workflow file name: venture or None} for push-to-main deploy workflows."""
     out: dict[str, str | None] = {}
-    for wf in sorted((root / ".github" / "workflows").glob("priv-*deploy*.yml")):
+    wfdir = root / ".github" / "workflows"
+    files = set(wfdir.glob("priv-*deploy*.yml")) | {wfdir / f for f in EXTRA_DEPLOYS if (wfdir / f).exists()}
+    for wf in sorted(files):
         text = wf.read_text(encoding="utf-8")
         on = re.search(r"^on:\s*\n((?:[ \t]+.*\n|\s*\n)*)", text, re.M)
         block = on.group(1) if on else ""
         if not re.search(r"^\s+push:", block, re.M) or not re.search(r"branches:.*\bmain\b", block):
             continue
         m = re.search(r"['\"]?ventures/([a-z0-9][a-z0-9-]*)/", block)
-        out[wf.name] = m.group(1) if m else None
+        out[wf.name] = EXTRA_DEPLOYS[wf.name] if wf.name in EXTRA_DEPLOYS else (m.group(1) if m else None)
     return out
 
 
@@ -65,23 +87,65 @@ def streak(runs: list[dict]) -> tuple[str, int, str]:
     return runs[0]["conclusion"], reds, since
 
 
-def fetch_runs(wf: str, n: int = 30, repo: str = REPO, timeout: float = 8,
-               opener=urllib.request.urlopen) -> list[dict]:
-    req = urllib.request.Request(API.format(repo=repo, wf=wf, n=n),
-                                 headers={"Accept": "application/vnd.github+json"})
+def _get(url: str, timeout: float, opener=urllib.request.urlopen, limit: int | None = None) -> bytes:
+    req = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json"})
     token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
     if token:
         req.add_header("Authorization", f"Bearer {token}")
     with opener(req, timeout=timeout) as resp:
-        return json.load(resp).get("workflow_runs", [])
+        return resp.read(limit) if limit else resp.read()
 
 
-def health(root: Path = ROOT, fetch=fetch_runs) -> tuple[list[tuple[str, str | None, str, int, str]], list[str]]:
-    """([(workflow, venture, conclusion, reds in a row, red since)], [errors])."""
+def fetch_runs(wf: str, n: int = 30, repo: str = REPO, timeout: float = 8,
+               opener=urllib.request.urlopen) -> list[dict]:
+    return json.loads(_get(API.format(repo=repo, wf=wf, n=n), timeout, opener)).get("workflow_runs", [])
+
+
+def classify(log: str) -> str:
+    """The owner-step cause a failed job's log shows, or "" when none matches."""
+    for pattern, meaning in OWNER_CAUSES:
+        if pattern.search(log):
+            return meaning
+    return ""
+
+
+def fetch_cause(run_id, repo: str = REPO, timeout: float = 10, opener=urllib.request.urlopen) -> str:
+    """Classify the failed jobs of one run; "" when unreadable (logs need a token) or unknown."""
+    if not run_id or not (os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")):
+        return ""
+    try:
+        jobs = json.loads(_get(JOBS.format(repo=repo, run=run_id), timeout, opener)).get("jobs", [])
+        for job in jobs:
+            if job.get("conclusion") not in RED:
+                continue
+            log = _get(LOG.format(repo=repo, job=job["id"]), timeout, opener, limit=8_000_000)
+            found = classify(log.decode("utf-8", "replace"))
+            if found:
+                return found
+    except Exception:  # network, proxy, expired log: best effort
+        return ""
+    return ""
+
+
+def newest_red(runs: list[dict]):
+    """Id of the newest completed red run, or None."""
+    for r in runs:
+        if r.get("conclusion") in ("cancelled", "skipped", None):
+            continue
+        return r.get("id") if r["conclusion"] in RED else None
+    return None
+
+
+def health(root: Path = ROOT, fetch=fetch_runs, cause=fetch_cause
+           ) -> tuple[list[tuple[str, str | None, str, int, str, str]], list[str]]:
+    """([(workflow, venture, conclusion, reds in a row, red since, owner cause or "")], [errors])."""
     def one(item):
         wf, venture = item
         try:
-            return (wf, venture, *streak(fetch(wf))), None
+            runs = fetch(wf)
+            row = streak(runs)
+            why = cause(newest_red(runs)) if row[1] and cause else ""
+            return (wf, venture, *row, why), None
         except Exception as exc:  # network, proxy, rate limit: best effort
             return None, f"{wf}: {str(exc)[:100]}"
 
@@ -92,10 +156,10 @@ def health(root: Path = ROOT, fetch=fetch_runs) -> tuple[list[tuple[str, str | N
     return rows, errors
 
 
-def red_ventures(root: Path = ROOT, fetch=fetch_runs) -> dict[str, tuple[str, int, str]]:
-    """{venture: (workflow, reds in a row, red since)} for red deploys; {} if none or unreadable."""
-    rows, _ = health(root, fetch)
-    return {v: (wf, n, since) for wf, v, _, n, since in rows if v and n}
+def red_ventures(root: Path = ROOT, fetch=fetch_runs, cause=fetch_cause) -> dict[str, tuple[str, int, str, str]]:
+    """{venture: (workflow, reds in a row, red since, owner cause or "")} for red deploys; {} if none."""
+    rows, _ = health(root, fetch, cause)
+    return {v: (wf, n, since, why) for wf, v, _, n, since, why in rows if v and n}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -107,13 +171,19 @@ def main(argv: list[str] | None = None) -> int:
         print(f"unreadable: {e}", file=sys.stderr)
     if not rows and errors:
         return 3
-    red = False
-    for wf, venture, concl, n, since in rows:
+    red = owner = False
+    for wf, venture, concl, n, since, why in rows:
         red = red or bool(n)
+        owner = owner or bool(why)
         if args.red and not n:
             continue
         state = f"RED {n} run(s) in a row since {since}" if n else concl
         print(f"{wf:<40} {venture or '(platform)':<22} {state}")
+        if why:
+            print(f"  cause: {why}")
+    if owner:
+        print("A red deploy with a cause above waits on the owner: do not open or re-land a code fix "
+              "for it; check the ask is in portfolio/ledger/asks.yaml and go on with other work.")
     if red:
         print("A red deploy means nothing merged since it went red is live: fix it before adding "
               "features (`ci_starvation.py --run <id>` first; a starved run is not a failure).")
