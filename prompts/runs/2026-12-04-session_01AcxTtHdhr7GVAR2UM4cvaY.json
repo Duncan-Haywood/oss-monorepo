@@ -26,15 +26,19 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": 1,
   "review_findings": null,
   "tests_added": 1,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     {
       "what": "payapps CI red on test/worker/digest.test.ts (weekly digest daily-gaps): the preview reads the real clock and fixed 2026-11 reports aged out on 2026-12-04; fails on main too",
       "fix": "applied PR #21562's identical test fix (pins Date to the cron Monday), since #21562 had been blocked ~10 h"
+    },
+    {
+      "what": "land_pr.py merge: HTTP 405, required status check risk-review is expected; Risk review and Security gate (pull_request_target) end startup_failure on every PR since 2026-12-02 22:35 UTC, nothing merged since 2026-12-02 03:26 UTC",
+      "fix": "none possible from a session: owner ask allow-pull-request-target (PR #21421, docs/reports/2026-12-03-pull-request-target-blocked-by-default.md); PR #21601 left open and green for a later run to merge"
     }
   ],
   "integrity_issues": [],
@@ -42,6 +46,10 @@
     {
       "file": "prompts/perf/prompt-0.md",
       "issue": "Item 4 says read a bet's Vite app from built dist/ but gives no way to see what is inside one chunk; payapps' client build disables source maps on purpose, and `vite build --sourcemap` is ignored for the client environment. A temp config importing vite.config.ts and setting environments.client.build.sourcemap=true worked; a committed per-module breakdown tool in platform/perf would save the next run ~10 minutes."
+    },
+    {
+      "file": "CLAUDE.md (Every session lands its own work)",
+      "issue": "Nothing in CLAUDE.md or land-your-work.md warns that merges are frozen by the pull_request_target outage; land_pr.py checks reported 'green: 29 check runs' while the required risk-review never reported, so the run found out only at merge (PR #21413/#21593 fix this but are themselves unmerged)."
     }
   ],
   "deviations": [
