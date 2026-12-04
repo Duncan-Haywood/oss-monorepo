@@ -51,7 +51,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Guards added: billing src/index.test.ts in all five copies (entry loaded, re-exports unshadowed); app-id boundary cases in the shared Paddle CLI test and paddle-webhook-cli.test.ts (now also in jobshop-quote); check_billing_copies.py owes <script>-cli.test.ts to every copy with scripts/<script>.ts. Catch 62% -> 100% after fix. Hunt read checkout-token.ts, grace.ts, period.ts: no real defect.",
+  "notes": "Guards added: billing src/index.test.ts in all five copies (entry loaded, re-exports unshadowed); app-id boundary cases in the shared Paddle CLI test and paddle-webhook-cli.test.ts (now also in jobshop-quote); check_billing_copies.py owes <script>-cli.test.ts to every copy with scripts/<script>.ts. Catch 62% -> 100% after fix. Hunt read checkout-token.ts, grace.ts, period.ts: no real defect. CI surfaced a stale jobshop-site catalogue export already on main (red only for PRs touching jobshop-quote); regenerated.",
   "corrections": [],
   "redteam": {
     "campaigns": [
@@ -548,7 +548,14 @@
         ]
       }
     ],
-    "real_defects": []
+    "real_defects": [
+      {
+        "file": "ventures/jobshop-quote/apps/jobshop-site/catalogue-export",
+        "issue": "Catalogue export stale on main (2 pages missing related-guide links), so jobshop-site's catalogue-export test is red for any PR touching jobshop-quote; main never ran it (path-filtered). Regenerated with pnpm export:catalogue.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21531"
+      }
+    ]
   },
   "usage": {
     "measured_by": "prompts/runcost.py v1",
