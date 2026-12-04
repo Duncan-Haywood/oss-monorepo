@@ -24,13 +24,14 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 0,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "run_workflow_locally --for-changes was voided by my later payapps edit; relied on GitHub CI for the final commit"
+    "run_workflow_locally --for-changes was voided by my later payapps edit; relied on GitHub CI for the final commit",
+    "land_pr merge --allow-red changed-ventures: HTTP 405, required risk-review never reported; every pull_request_target run ends startup_failure since 2026-12-02 22:35 UTC (owner ask allow-pull-request-target, PR #21421). Main frozen since 2026-12-02 03:26 UTC."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -41,6 +42,10 @@
     {
       "file": "platform/ci/friction_rank.py",
       "issue": "Cluster #14 (apps/grants resources.test.ts) names a file no longer in the repository; --live could hide clusters whose file is gone instead of listing them."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "`checks --wait 1800` returned at once on red changed-ventures while codeql was pending, and never mentioned that the required gates had not started; I found the startup_failure only after merge returned 405 (PR #21593 / #21413 address this but are themselves unmerged)."
     }
   ],
   "deviations": [
@@ -53,7 +58,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Security queue: every workable alert claimed (exit 3). IDEAS empty. Routed process/1; backlog had only owner/blocked rows. main_health: 367/368 pass. Fixes: llms-answers.mjs GENERATED_NOTE in every generated Answers section (6 products regenerated, diff is that line only); wall-framing page.test.mjs footer assertions carry a message naming the phrase (checked by breaking index.html locally). Verdicts recorded for clusters #7, #13, #14 in friction_verdicts.json. Also: PR CI showed payapps test/worker/digest.test.ts failing \u2014 its preview step used the real clock while the reports are dated 2026-11; from 2026-12-04 they fall outside the 14-day active window, so every PR touching payapps (bet #1) was red. Test now previews via previewDigest(at('2026-11-23')); 14/14 pass locally, biome and tsc clean. changed-ventures also red on check_site_fresh (site 66 h stale: rejected Cloudflare token, already an owner ask in PR #21434; not re-notified).",
+  "notes": "Security queue: every workable alert claimed (exit 3). IDEAS empty. Routed process/1; backlog had only owner/blocked rows. main_health: 367/368 pass. Fixes: llms-answers.mjs GENERATED_NOTE in every generated Answers section (6 products regenerated, diff is that line only); wall-framing page.test.mjs footer assertions carry a message naming the phrase (checked by breaking index.html locally). Verdicts recorded for clusters #7, #13, #14 in friction_verdicts.json. Also: PR CI showed payapps test/worker/digest.test.ts failing \u2014 its preview step used the real clock while the reports are dated 2026-11; from 2026-12-04 they fall outside the 14-day active window, so every PR touching payapps (bet #1) was red. Test now previews via previewDigest(at('2026-11-23')); 14/14 pass locally, biome and tsc clean. changed-ventures also red on check_site_fresh (site 66 h stale: rejected Cloudflare token, already an owner ask in PR #21434; not re-notified). PR left open, ready and green apart from check_site_fresh: it lands when the owner allows pull_request_target.",
   "corrections": [],
   "redteam": null,
   "usage": {
