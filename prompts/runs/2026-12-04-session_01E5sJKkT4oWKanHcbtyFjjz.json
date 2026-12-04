@@ -51,7 +51,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Guards added: billing src/index.test.ts in all five copies (entry loaded, re-exports unshadowed); app-id boundary cases in the shared Paddle CLI test and paddle-webhook-cli.test.ts (now also in jobshop-quote); check_billing_copies.py owes <script>-cli.test.ts to every copy with scripts/<script>.ts. Catch 62% -> 100% after fix. Hunt read checkout-token.ts, grace.ts, period.ts: no real defect. CI surfaced a stale jobshop-site catalogue export already on main (red only for PRs touching jobshop-quote); regenerated.",
+  "notes": "Guards added: billing src/index.test.ts in all five copies (entry loaded, re-exports unshadowed); app-id boundary cases in the shared Paddle CLI test and paddle-webhook-cli.test.ts (now also in jobshop-quote); check_billing_copies.py owes <script>-cli.test.ts to every copy with scripts/<script>.ts. Catch 62% -> 100% after fix. Hunt read checkout-token.ts, grace.ts, period.ts: no real defect. CI surfaced a stale jobshop-site catalogue export already on main (red only for PRs touching jobshop-quote); regenerated. Also fixed a payapps digest test that read the real clock (red from 2026-12-04).",
   "corrections": [],
   "redteam": {
     "campaigns": [
@@ -552,6 +552,12 @@
       {
         "file": "ventures/jobshop-quote/apps/jobshop-site/catalogue-export",
         "issue": "Catalogue export stale on main (2 pages missing related-guide links), so jobshop-site's catalogue-export test is red for any PR touching jobshop-quote; main never ran it (path-filtered). Regenerated with pnpm export:catalogue.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21531"
+      },
+      {
+        "file": "ventures/payapps/apps/payapps/test/worker/digest.test.ts",
+        "issue": "Time bomb: the daily-report-gap case previewed the digest on the real clock with fixed November report dates, so it went red on 2026-12-04 for every payapps PR. Pinned Date to 2026-11-23 for the preview (vi fake timers, reset in afterEach); full worker suite 799/799.",
         "patched": true,
         "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21531"
       }

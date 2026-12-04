@@ -7,7 +7,7 @@ import { createAppContext, testFakes } from "@worker/context";
 import { cashDigestSubscriptions, member, user } from "@worker/db/schema";
 import { sendWeeklyDigests } from "@worker/services/payapps/digest";
 import { and, eq } from "drizzle-orm";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { addToOrg, api, call, createTestUser, grantPlan, setupTenant, testDb } from "./helpers";
 
 /** A job with application #1 sent on 2026-01-31 under 30-day terms: past due by any later date. */
@@ -62,6 +62,10 @@ const mailTo = (since: number, email: string) =>
   testFakes.email.sent.slice(since).filter((m) => m.to.includes(email));
 
 describe("weekly digest", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it("is off by default, turned on and off by the member, and previews the list", async () => {
     const { orgId, userId: as } = await setupTenant("viewer");
     let r = await call<{ setting: { enabled: boolean }; preview: unknown }>(
@@ -709,6 +713,9 @@ describe("weekly digest", () => {
       json: { status: "closed" },
     });
 
+    // The preview reads the clock, so it is pinned to the Monday the digest below is sent: with the
+    // real clock this case went red once 2026-11-19 fell out of the active window (2026-12-04).
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-11-23T13:00:00Z") });
     // Gaps alone send nothing (the preview is what the cron mails): a sub is often not on site
     // every weekday.
     const quiet = await call<{ preview: unknown }>(`/api/orgs/${orgId}/digest`, { as });
@@ -720,6 +727,7 @@ describe("weekly digest", () => {
       preview: { dailyGaps: { projectId: string; days: string[] }[] };
     }>(`/api/orgs/${orgId}/digest`, { as });
     expect(preview.preview.dailyGaps.map((g) => g.projectId)).toEqual([school.id]);
+    vi.useRealTimers();
     let before = testFakes.email.sent.length;
     await sendWeeklyDigests(at("2026-11-23"));
     const mine = mailTo(before, owner.email);
