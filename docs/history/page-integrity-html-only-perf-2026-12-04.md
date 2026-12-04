@@ -54,10 +54,10 @@ In that sparse worktree and in the full tree, same commit:
 
 ## After
 
-The predicted checkout is about 5,900 × 0.7 ms ≈ 4 s plus the fixed cost of
-the fetch, so roughly 25 s off a 53 s job. The PR's own `Page integrity` run is
-the first CI reading (see the PR body); the next perf run should take the
-median over a 600-run window again.
+This PR's own run (job 145252961015, 2026-12-04 18:03 UTC): checkout
+**10 s** (median 32 s before), job **32 s** (median 53 s before), 66/66 checker
+tests and "5705 pages checked, all sound." One run, so the next perf run should
+take the median over a 600-run window again.
 
 ## Not changed (ranked for the next run)
 

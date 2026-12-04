@@ -53,7 +53,7 @@
     "docs/history/page-integrity-html-only-perf-2026-12-04.md"
   ],
   "goal": null,
-  "notes": "Metric: Page integrity checkout. Before: checkout median 32 s (29-35, n=9 successful jobs) of a 53 s median job, from ci_profile.py --runs 600 cached jobs payload 2026-12-04 14:38-17:53 UTC; 46,128 files kept. After: 5,913 files (local git sparse-checkout --no-cone worktree); CI after number is this PR's own Page integrity run. Same answers: webcheck tests 66/66 both trees, check_pages.mjs output byte-identical (cmp).",
+  "notes": "Metric: Page integrity checkout. Before: checkout median 32 s (29-35, n=9 successful jobs) of a 53 s median job, from ci_profile.py --runs 600 cached jobs payload 2026-12-04 14:38-17:53 UTC; 46,128 files kept. After: 5,913 files (local git sparse-checkout --no-cone worktree); CI after (this PR's run, job 145252961015): checkout 10 s, job 32 s, n=1. Same answers: webcheck tests 66/66 both trees, check_pages.mjs output byte-identical (cmp).",
   "corrections": [],
   "redteam": null,
   "usage": {
