@@ -30,7 +30,8 @@
   "tests_added": null,
   "outcome": "success",
   "errors": [
-    "first draft of the new wa-cpr test failed tsc (a row spread typed as possibly undefined); fixed before commit"
+    "first draft of the new wa-cpr test failed tsc (a row spread typed as possibly undefined); fixed before commit",
+    "payapps CI went red on an unrelated date-bombed worker test (digest.test.ts); fixed in this PR"
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -310,7 +311,14 @@
       {
         "file": "ventures/payapps/apps/payapps/src/shared/sov-import/misread.ts",
         "issue": "lookAlikes returned [] for a negative amount, so a deductive change order misread on a scanned SOV (-$1,850.00 read as -$1,350.00) was never named by totalMisreadCheck, although change-order lines are passed to misreadsAgainstTotal on purpose. Reproduced with a CSV whose total includes the CO: totalMisreadCheck returned null.",
-        "patched": true
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21519"
+      },
+      {
+        "file": "ventures/payapps/apps/payapps/test/worker/digest.test.ts",
+        "issue": "time bomb: the daily-report gap test fixed its logs in November 2026 but read the digest preview on the live clock, so on 2026-12-04 the job aged out of 'active' and payapps CI went red on main (found as this PR's red check, reproduced locally). Now previews with previewDigest on the test's fixed clock.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21519"
       }
     ]
   },
