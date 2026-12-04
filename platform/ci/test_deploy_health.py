@@ -73,6 +73,34 @@ class DeployHealthTest(unittest.TestCase):
         self.assertEqual(len(errors), 2)
         self.assertEqual(dh.red_ventures(self.root, fetch), {})
 
+    def test_the_site_deploy_counts_although_its_name_lacks_deploy(self):
+        (self.root / ".github" / "workflows" / dh.SITE).write_text(
+            "name: pages\non:\n  push:\n    branches: [main]\n  schedule:\n    - cron: '44 */3 * * *'\njobs: {}\n")
+        self.assertIn(dh.SITE, dh.deploy_workflows(self.root))
+        self.assertIsNone(dh.deploy_workflows(self.root)[dh.SITE])
+
+    def test_reds_that_began_within_an_hour_are_one_shared_outage(self):
+        rows = [
+            ("priv-cmmc-deploy.yml", "cmmc", "failure", 3, "2026-12-02T03:25:15Z"),
+            (dh.SITE, None, "failure", 24, "2026-12-02T03:20:09Z"),
+            ("priv-payapps-deploy.yml", "payapps", "success", 0, ""),
+            ("priv-seller-books-deploy.yml", "seller-books", "failure", 2, "2026-12-02T03:21:15Z"),
+        ]
+        self.assertEqual(dh.shared_outage(rows),
+                         ["priv-cmmc-deploy.yml", dh.SITE, "priv-seller-books-deploy.yml"])
+        line = dh.outage_line(rows)
+        self.assertIn("including the site", line)
+        self.assertIn("cloudflare-token-rejected", line)
+
+    def test_one_red_or_reds_days_apart_are_not_an_outage(self):
+        one = [("priv-cmmc-deploy.yml", "cmmc", "failure", 3, "2026-12-02T03:25:15Z")]
+        apart = one + [("priv-payapps-deploy.yml", "payapps", "failure", 1, "2026-11-28T10:00:00Z")]
+        self.assertEqual(dh.shared_outage(one), [])
+        self.assertEqual(dh.shared_outage(apart), [])
+        self.assertEqual(dh.outage_line(apart), "")
+        self.assertEqual(dh.shared_outage([("x", None, "failure", 1, "not a time"),
+                                           ("y", None, "failure", 1, "")]), [])
+
 
 if __name__ == "__main__":
     unittest.main()

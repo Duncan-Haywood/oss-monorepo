@@ -9,7 +9,7 @@ Why: payapps-deploy (bet #1's production) failed on every push to main for 58 me
 checks, and nothing a run reads said the deploy itself was red (run record
 2026-11-28-session_01EhTJVPSrg4DgtmftYeTHLg, doc_friction). The deploy is the only job that
 runs the production checkout, so its failures show up nowhere else. `roadmap_claim.py --bets`
-calls `red_ventures()` and leads with any red deploy of a bet, since a fix there ships every
+calls `health()` and leads with any red deploy of a bet, since a fix there ships every
 feature already merged behind it.
 
 A deploy workflow here is `.github/workflows/priv-*deploy*.yml` triggered by `push` to main; its
@@ -17,6 +17,17 @@ venture is the `ventures/<name>/**` its push paths name (None for platform deplo
 come from the Actions API (api.github.com, GH_TOKEN or GITHUB_TOKEN if set, else anonymous,
 which public-repository reads allow). Best effort: an unreadable API prints a note, exit 3.
 Exit codes: 0 all green, 1 at least one red, 3 unreadable.
+
+The site deploy (`priv-portfolio-pages.yml`, marisstella.app) counts too, as a platform deploy:
+its name has no "deploy" in it, so the glob missed it, and it failed 24 runs in a row
+(2026-12-02 03:20 to 12-04 21:44 UTC, Cloudflare "Invalid access token [code: 9109]") while
+`--bets` named only the two app deploys that broke the same minute. Six sessions re-landed a
+retry patch for those (PR #21275 to #21447) that could not fix a rejected token.
+
+`shared_outage()` reads that pattern: two or more deploys that went red within an hour of each
+other share a cause outside any one app, and in this repository that has been the Cloudflare
+credential every deploy uses. A rejected credential is the owner's to replace
+(portfolio/ledger/asks.yaml, `cloudflare-token-rejected`), not a code fix.
 """
 from __future__ import annotations
 
@@ -33,12 +44,18 @@ ROOT = Path(__file__).resolve().parents[2]
 REPO = "Duncan-Haywood/oss-monorepo"
 API = "https://api.github.com/repos/{repo}/actions/workflows/{wf}/runs?branch=main&status=completed&per_page={n}"
 RED = {"failure", "timed_out", "startup_failure"}
+SITE = "priv-portfolio-pages.yml"  # the catalogue at marisstella.app; no "deploy" in its name
+SHARED_WINDOW_S = 3600
 
 
 def deploy_workflows(root: Path = ROOT) -> dict[str, str | None]:
     """{workflow file name: venture or None} for push-to-main deploy workflows."""
     out: dict[str, str | None] = {}
-    for wf in sorted((root / ".github" / "workflows").glob("priv-*deploy*.yml")):
+    wfs = set((root / ".github" / "workflows").glob("priv-*deploy*.yml"))
+    site = root / ".github" / "workflows" / SITE
+    if site.exists():
+        wfs.add(site)
+    for wf in sorted(wfs):
         text = wf.read_text(encoding="utf-8")
         on = re.search(r"^on:\s*\n((?:[ \t]+.*\n|\s*\n)*)", text, re.M)
         block = on.group(1) if on else ""
@@ -98,6 +115,40 @@ def red_ventures(root: Path = ROOT, fetch=fetch_runs) -> dict[str, tuple[str, in
     return {v: (wf, n, since) for wf, v, _, n, since in rows if v and n}
 
 
+def _ts(at: str) -> float | None:
+    from datetime import datetime
+    try:
+        return datetime.fromisoformat(at.replace("Z", "+00:00")).timestamp()
+    except (ValueError, AttributeError):
+        return None
+
+
+def shared_outage(rows, window_s: float = SHARED_WINDOW_S) -> list[str]:
+    """Workflows whose red streaks began within `window_s` of another's ([] if fewer than two).
+
+    `rows` as `health()` returns them. Two app deploys and the site going red in the same
+    minute is one cause (the shared Cloudflare credential, 2026-12-02), not three bugs."""
+    starts = sorted((t, wf) for wf, _, _, n, since in rows if n and (t := _ts(since)) is not None)
+    hit: set[str] = set()
+    for (t0, a), (t1, b) in zip(starts, starts[1:]):
+        if t1 - t0 <= window_s:
+            hit.update((a, b))
+    return sorted(hit)
+
+
+def outage_line(rows) -> str:
+    """One line for a shared red streak, or '' if there is none."""
+    shared = shared_outage(rows)
+    if not shared:
+        return ""
+    site = " including the site (marisstella.app)" if SITE in shared else ""
+    return (f"SHARED DEPLOY OUTAGE: {len(shared)} deploys{site} went red within an hour of each other "
+            f"({', '.join(shared)}). One cause outside the apps is likelier than {len(shared)} bugs: "
+            "read one failing log for a Cloudflare auth error (code 9109 or 10000) before writing a "
+            "fix; a rejected token is the owner's to replace (asks.yaml `cloudflare-token-rejected`), "
+            "and retries or re-lands cannot fix it.")
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     ap.add_argument("--red", action="store_true", help="print only red deploys")
@@ -114,6 +165,9 @@ def main(argv: list[str] | None = None) -> int:
             continue
         state = f"RED {n} run(s) in a row since {since}" if n else concl
         print(f"{wf:<40} {venture or '(platform)':<22} {state}")
+    line = outage_line(rows)
+    if line:
+        print(line)
     if red:
         print("A red deploy means nothing merged since it went red is live: fix it before adding "
               "features (`ci_starvation.py --run <id>` first; a starved run is not a failure).")

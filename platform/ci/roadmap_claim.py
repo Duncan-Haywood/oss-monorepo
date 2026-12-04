@@ -1915,11 +1915,18 @@ def print_red_deploys(bets: list[tuple[int, str, str]], repo: str, red=None,
     """
     now = time.time() if now is None else now
     if red is None:
+        # One read serves both lines: the shared-outage line (2026-12-02: the site and two bet
+        # deploys went red the same hour on a rejected Cloudflare token, and six runs re-landed
+        # a retry patch for the bet deploys) and the per-bet lines below.
         try:
             import deploy_health
-            red = deploy_health.red_ventures()
+            rows, _ = deploy_health.health()
         except Exception:
             return []
+        shared = deploy_health.outage_line(rows)
+        if shared:
+            print(shared)
+        red = {v: (wf, n, since) for wf, v, _, n, since in rows if v and n}
     ranks = []
     for rank, _, app in bets:
         venture = bet_venture(app, repo)
