@@ -242,6 +242,60 @@ describe("Washington L&I certified payroll XML", () => {
     ).toBe(true);
   });
 
+  it("checks each row's rates once, and warns about double time only where it fits", () => {
+    const base = payroll();
+    const ana = base.workers[0];
+    const r0 = ana?.rows[0];
+    if (!ana || !r0) throw new Error("fixture");
+    const row = (over: Partial<typeof r0>) => ({ ...ana, rows: [{ ...r0, ...over }] });
+    const wa1 = { ...workers[0], rows: [{ trade: "ELEC" }] };
+    const wa1dt = { ...workers[0], rows: [{ trade: "ELEC", doubleTime: true }] };
+    const run = (w: typeof ana, wa: WaWorkerInput) =>
+      buildWaCpr({ ...base, workers: [w] }, job, [wa], [ids[0]]).issues.map((i) => i.message);
+    // Overtime hours with no overtime rate: L&I's own message, not only the federal one.
+    expect(run(row({ otRateCents: 0 }), wa1)).toContain(
+      "Enter the overtime rate for the overtime hours",
+    );
+    // Time and a half on an ordinary row: no double-time warning either way.
+    const plain = run(row({}), wa1);
+    expect(plain.some((m) => /double/i.test(m))).toBe(false);
+    // Marked double time at 1.5x: warned.
+    expect(run(row({}), wa1dt).some((m) => m.includes("under twice the straight rate"))).toBe(true);
+    // No straight rate at all: that error, not a guess that the overtime is double.
+    const noSt = run(row({ stRateCents: 0, otRateCents: 0 }), wa1);
+    expect(noSt).toContain("L&I needs a straight-time rate above zero");
+    expect(noSt.some((m) => m.includes("double the straight rate"))).toBe(false);
+  });
+
+  it("passes the federal checks through, but not the full-SSN one or the statement reminders", () => {
+    const base = payroll();
+    const ana = base.workers[0];
+    if (!ana) throw new Error("fixture");
+    const r = buildWaCpr(
+      { ...base, workers: [{ ...ana, idNo: "123-45-6789", taxCents: 9_000_000 }] },
+      job,
+      [workers[0] ?? {}],
+      [ids[0]],
+    );
+    const msgs = r.issues.map((i) => i.message);
+    expect(msgs).toContain("Deductions are more than gross pay");
+    expect(msgs.some((m) => m.includes("full Social Security number. DOL"))).toBe(false);
+    expect(r.issues.some((i) => i.where === "Statement")).toBe(false);
+  });
+
+  it("leaves out an other deduction of zero", () => {
+    const base = payroll();
+    const ana = base.workers[0];
+    if (!ana) throw new Error("fixture");
+    const r = buildWaCpr(
+      { ...base, workers: [{ ...ana, otherCents: 0 }, ...base.workers.slice(1)] },
+      job,
+      workers,
+      ids,
+    );
+    expect(r.xml).not.toContain("<deductionName>");
+  });
+
   it("codes, counties and helpers", () => {
     expect(WA_TRADES).toHaveLength(99);
     expect(WA_COUNTIES).toHaveLength(39);
@@ -253,6 +307,7 @@ describe("Washington L&I certified payroll XML", () => {
     expect(guessWaBenefitType("Vacation/holiday")).toBe("vacation");
     expect(guessWaBenefitType("JATC training")).toBe("training");
     expect(waCprFileName("12 345", "2026-08-01")).toBe("wa-cpr-12345-2026-08-01.xml");
+    expect(waCprFileName("1020304", "2026-08-01")).toBe("wa-cpr-1020304-2026-08-01.xml");
     expect(waNextWeek(workers[0] ?? {}).address1).toBe("88 S 9th St");
   });
 
