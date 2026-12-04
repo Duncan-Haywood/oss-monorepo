@@ -95,3 +95,23 @@ test("the fake provider maps keys to plans without the network", async () => {
   assert.equal((await p.validate("OTHER-KEY-0001")).valid, false);
   assert.equal((await p.validate("x")).valid, false);
 });
+
+test("red team 2026-12-04: a renewed subscription key is passed on, and the fake provider's edges", async () => {
+  const { publicKey, priv } = await keyPair();
+  const now = 1_800_000_000;
+  const lapsed = await signLicence({ v: 1, p: "residential-takeoff", t: "subscription", s: "sub_r", iat: now - 2e6, exp: now - 1e6 }, priv);
+  const fresh = await signLicence({ v: 1, p: "residential-takeoff", t: "subscription", s: "sub_r", iat: now, exp: now + 1e6 }, priv);
+  const fetch = async () => ({ status: 200, json: async () => ({ key: fresh }) });
+  const p = createBillingProvider(litWith(publicKey), { fetch: /** @type {any} */ (fetch), now });
+  assert.deepEqual(await p.validate(lapsed), { valid: true, reason: "", plan: "report", renewed: fresh });
+  // the fake provider shows the Buy link it is handed
+  const f = fakeBillingProvider({ "9KEY-0001": "report", "ABCDEFGH": "report", ["A" + "b".repeat(99)]: "report", ["A" + "b".repeat(100)]: "report" });
+  const el = /** @type {any} */ ({ hidden: true });
+  assert.equal(f.wireBuy(el, { onKey() {} }), true);
+  assert.equal(el.hidden, false);
+  // key shape: any leading letter or digit, 8 to 100 characters
+  assert.equal((await f.validate("9KEY-0001")).valid, true);
+  assert.equal((await f.validate("ABCDEFGH")).valid, true);
+  assert.equal((await f.validate("A" + "b".repeat(99))).valid, true);
+  assert.equal((await f.validate("A" + "b".repeat(100))).valid, false);
+});

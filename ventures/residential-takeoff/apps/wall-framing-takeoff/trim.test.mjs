@@ -78,3 +78,18 @@ test("baseboard runs follow where the doors sit, not an even split", async () =>
   const { samplePlan } = await import("./engine.mjs");
   assert.equal(layoutTrim({}, samplePlan()).baseBoards, 26);
 });
+
+test("baseboard runs, property: every run is a real gap, and they add up to the wall less its doors", async () => {
+  const { baseRuns } = await import("./trim.mjs");
+  let seed = 7; const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2 ** 31) / 2 ** 31);
+  for (let i = 0; i < 500; i++) {
+    const length = 60 + Math.floor(rnd() * 600), doors = [];
+    let x = 0;
+    while (doors.length < 4) { const gap = Math.floor(rnd() * 200), width = 24 + Math.floor(rnd() * 48); if (x + gap + width > length) break; doors.push({ offset: x + gap, width }); x += gap + width; }
+    const runs = baseRuns(length, doors.reverse());
+    const sum = runs.reduce((a, b) => a + b, 0), want = length - doors.reduce((a, d) => a + d.width, 0);
+    assert.ok(Math.abs(sum - want) < 1e-9, JSON.stringify({ length, doors, runs }));
+    assert.ok(runs.every((r) => r > 0), JSON.stringify({ length, doors, runs }));
+    assert.ok(runs.length <= doors.length + 1);
+  }
+});
