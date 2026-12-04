@@ -85,7 +85,7 @@ export function readUsageFields(raw = {}) {
   const usage = {};
   const errors = [];
   for (const f of USAGE_FIELDS) {
-    const text = String(raw[f.key] ?? "").trim().replace(/[_\s,]/g, "");
+    const text = String(raw[f.key] ?? "").trim(); // a type="number" input never holds a thousands separator
     if (text === "") { usage[f.key] = 0; continue; }
     const n = Number(text);
     if (!Number.isFinite(n) || n < 0) { errors.push(`${f.label} needs a non-negative number, got "${raw[f.key]}"`); continue; }

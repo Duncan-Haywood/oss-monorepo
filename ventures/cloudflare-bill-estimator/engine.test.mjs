@@ -99,10 +99,10 @@ test("the cache lever never removes Worker requests: a cache hit is a billed req
 });
 
 test("browser form: blank is 0, negative or non-numeric is an error, never a silent 0 (audit 2026-11-13 defect 6)", () => {
-  const ok = readUsageFields({ workers_requests_m: "15", workers_cpu_m_ms: "1,050", kv_reads_m: "" });
+  const ok = readUsageFields({ workers_requests_m: "15", workers_cpu_m_ms: "1050.5", kv_reads_m: "" });
   assert.deepEqual(ok.errors, []);
   assert.equal(ok.usage.workers_requests_m, 15);
-  assert.equal(ok.usage.workers_cpu_m_ms, 1050);
+  assert.equal(ok.usage.workers_cpu_m_ms, 1050.5);
   assert.equal(ok.usage.kv_reads_m, 0);
   const bad = readUsageFields({ workers_requests_m: "-5", kv_writes_m: "lots" });
   assert.equal(bad.errors.length, 2);
