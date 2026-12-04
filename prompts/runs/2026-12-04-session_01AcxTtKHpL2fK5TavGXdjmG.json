@@ -26,13 +26,14 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "My first reader brief went out with a literal STORIES_PLACEHOLDER in place of the file names; the agent stopped and asked, and a follow-up message fixed it (about 3 minutes lost)."
+    "My first reader brief went out with a literal STORIES_PLACEHOLDER in place of the file names; the agent stopped and asked, and a follow-up message fixed it (about 3 minutes lost).",
+    "Merge refused (HTTP 405, 'Required status check \"risk-review\" is expected'): every pull_request_target run has ended startup_failure since 2026-12-02 22:35 UTC, a known repo-wide outage awaiting the owner (PR #21421, PR #21491). The PR is ready, with 28 checks green and 0 red; it lands when the gates are back."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -43,6 +44,10 @@
     {
       "file": "docs/reports/hearth-and-horizon-revision-2026-12-01.md",
       "issue": "Names 'the roughly 270 stories from before 10 November' as the backlog but gives no list of which were checked; I had to grep titles across every revision report to find the never-checked ones. A checked-stories list (or a front-matter field) would save that."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "Says nothing about a merge gate outage. land_pr.py checks reported 'green: 28' while the three required pull_request_target checks had never started, so I learned about the outage only from the 405 on merge and a PR search (PR #21413 would fix the reporting)."
     }
   ],
   "deviations": [
@@ -64,7 +69,7 @@
     "ventures/hearth-and-horizon/BIBLE.md (craft checklist item 8)"
   ],
   "goal": null,
-  "notes": "Project: hearth-and-horizon (science fiction shelf). Pieces revised: the-slowest-bell-on-the-moon, the-long-sea, the-bell-at-half-past-three, the-dark-week, thirty-nine-minutes, the-patches, the-control-vial, the-ice-road. The Ice Road's load model (axle-group limit compared with gross weight) is left open for a later rewrite. Next batch: the stories of 2026-10-23 and 24.",
+  "notes": "Project: hearth-and-horizon (science fiction shelf). Pieces revised: the-slowest-bell-on-the-moon, the-long-sea, the-bell-at-half-past-three, the-dark-week, thirty-nine-minutes, the-patches, the-control-vial, the-ice-road. The Ice Road's load model (axle-group limit compared with gross weight) is left open for a later rewrite. Next batch: the stories of 2026-10-23 and 24. Not merged: blocked by the pull_request_target outage; the PR is ready and waiting.",
   "corrections": [],
   "redteam": null,
   "usage": {
