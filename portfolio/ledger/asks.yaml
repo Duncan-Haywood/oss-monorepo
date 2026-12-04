@@ -267,7 +267,7 @@ decisions:
     part does not.
 - id: cloudflare-token-expired
   asks: []
-  prs: []
+  prs: [21573]
   gates: deployment
   exposure: credential
   opened: "2026-12-04"
