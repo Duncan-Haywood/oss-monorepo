@@ -130,6 +130,16 @@ export function validateRoof(r, plan) {
     if (rf.backSpan != null && !(typeof rf.backSpan === "number" && rf.backSpan >= 1 && rf.backSpan <= 4)) errors.push("Rake lookout back span (rakeFraming.backSpan, inside length per inch of cantilever) must be a number from 1 to 4.");
   }
   if (r.wing2 && !r.wing) errors.push("`wing2` is the second cross wing; set `wing` first.");
+  // A wing typed as text slipped through the range checks below (`"144" >= 96` is true) and then
+  // concatenated: a text width and projection listed 2980 valley jacks instead of 10 (red team 2026-12-04).
+  const before = errors.length;
+  for (const which of ["wing", "wing2"]) {
+    const w = r[which];
+    if (w == null || w === false) continue;
+    if (typeof w !== "object" || Array.isArray(w)) { errors.push(`Cross wing settings (${which}) are an object.`); continue; }
+    for (const k of ["width", "projection", "pitch", "at"]) if (w[k] != null && !(typeof w[k] === "number" && Number.isFinite(w[k]))) errors.push(`Cross wing ${which}.${k} must be a number.`);
+  }
+  if (errors.length > before) return errors;
   for (const w of [r.wing, r.wing2]) if (w) {
     if (r.shape === "hip") errors.push("A cross wing is framed on a gable main roof; set shape to gable.");
     if (r.trusses) errors.push("A cross wing is framed with rafters; the truss maker draws the girder and valley set, so leave `trusses` off.");

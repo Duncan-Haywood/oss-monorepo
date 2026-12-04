@@ -4,7 +4,7 @@ export const GALLERY_DESIGNS = [
  {
   "id": "cheapest",
   "title": "Cheapest 8x10",
-  "reason": "The lowest price of the 632 designs the search kept with every finish free to change ($2,678 when it ran).",
+  "reason": "The lowest price of the 628 designs the search kept with every finish free to change ($2,678 when it ran).",
   "design": {
    "name": "Cheapest 8x10",
    "length": 96,
@@ -114,7 +114,7 @@ export const GALLERY_DESIGNS = [
  {
   "id": "value",
   "title": "Most room per dollar, 8x12",
-  "reason": "The most room inside for the money of the 632 designs the search kept, counting only space you can load.",
+  "reason": "The most room inside for the money of the 628 designs the search kept, counting only space you can load.",
   "design": {
    "name": "Most room per dollar, 8x12",
    "length": 144,
@@ -334,7 +334,7 @@ export const GALLERY_DESIGNS = [
  {
   "id": "storage",
   "title": "Most storage 9x11",
-  "reason": "The most room inside of the 632 designs the search kept, counting only space you can load (the room, and roof space open to it or over a deck); this one is open to the roof.",
+  "reason": "The most room inside of the 628 designs the search kept, counting only space you can load (the room, and roof space open to it or over a deck); this one is open to the roof.",
   "design": {
    "name": "Most storage 9x11",
    "length": 132,
