@@ -1,0 +1,122 @@
+{
+  "date": "2026-12-04",
+  "session": "https://claude.ai/code/session_01E5sJKidP7VKrftC2jRWx44",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-04T10:18:20Z",
+  "ended": "2026-12-04T10:22:56Z",
+  "wall_minutes": 4.81,
+  "tokens_in": 2814610,
+  "tokens_out": 14153,
+  "cost_usd": 1.4432,
+  "tool_calls": 33,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21551",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/quality_audit.py",
+      "issue": "queue --severity high listed both Turo highs as 'assumed fixed'. PR #15385 had in fact closed five of the six defects (both highs among them) but never ran mark-fixed. The queue's top rows are often stale in this way, so verifying them cost the first part of the session."
+    }
+  ],
+  "deviations": [],
+  "writeups": [
+    "docs/posts/2026-11-13-quality-audit-round-60.md (dated update section)"
+  ],
+  "goal": null,
+  "notes": "Mode fix (seeded; 89 highs open). Security queue: none workable (98 claimed). Subject ventures/turo-host-payout-calculator, claimed. Defects 0,1,2,4,5 re-checked and marked fixed_by #15385. Defect 3 (delivery/Extras scope gap) fixed here: Turo splits delivery and Extras at the host share for US trips booked from 2026-10-08 (help.turo.com). Tests 58/58; seeded mutant on calc.mjs:148 caught; Playwright page check passed. Fix PRs: #21551. No sample round, so no bar share.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "8793499e-2370-5cea-9cd6-4064f0b3b05c",
+    "transcripts": 1,
+    "first": "2026-12-04T10:18:20Z",
+    "last": "2026-12-04T10:23:09Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 34,
+        "input": 68,
+        "output": 14153,
+        "thinking": 1616,
+        "cache_read": 2738005,
+        "cache_write_5m": 0,
+        "cache_write_1h": 76537,
+        "api_equivalent_usd": 1.4432,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 34,
+      "input": 68,
+      "output": 14153,
+      "thinking": 1616,
+      "cache_read": 2738005,
+      "cache_write_5m": 0,
+      "cache_write_1h": 76537,
+      "api_equivalent_usd": 1.4432,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.973,
+    "tool_calls": 33,
+    "tools": {
+      "Bash": 30,
+      "ToolSearch": 2,
+      "WebSearch": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 4.81,
+      "active_minutes": 4.81,
+      "model_minutes": 2.11,
+      "tool_minutes": 2.7,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 2,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 1.5,
+      "basis": "re-check six defects, verify Turo rule, add two inputs and tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 150.0
+    },
+    "leverage": 103.9,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
