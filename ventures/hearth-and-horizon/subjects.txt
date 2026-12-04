@@ -153,3 +153,4 @@ for-other-minds | winner's curse, lowest of five | a builder's estimating agent 
 for-other-minds | Brooks's law | a builder's scheduling agent adds two carpenters to a late fit-out and the job slows, because the new pair need a week of the lead hand's time before they add a day
 for-other-minds | Wright's law, learning curve | a modular-classroom maker's agent prices the tenth unit like the first; each doubling of units built cut hours by about a fifth, and the bid it loses was priced on the wrong unit
 for-other-minds | Parkinson's law | a renovation programme with a week of float in every trade, and every trade using its week; the agent's float-per-trade schedule against one shared buffer at the end
+hearth-and-horizon | aliasing, Nyquist rate | a periodic machine logged at a slower, rationed rate, where the samples trace a slow cycle that is not there; a second rate that is a multiple of the first folds to the same ghost
