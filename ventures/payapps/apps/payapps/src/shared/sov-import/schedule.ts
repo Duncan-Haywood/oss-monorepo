@@ -301,7 +301,7 @@ export function readMoney(
     // 100.4999..., so Math.round(Number(x) * 100) read $1.00 for 1.005.
     const frac = num[2] ?? "";
     const rest = frac.slice(2);
-    const up = rest !== "" && rest[0]! >= "5" ? 1 : 0;
+    const up = (rest[0] ?? "0") >= "5" ? 1 : 0;
     const cents = Number(`${num[1]}${frac.slice(0, 2).padEnd(2, "0")}`) + up;
     if (!Number.isSafeInteger(cents)) return { error: "is too large to be a dollar amount" };
     return { cents: neg && cents !== 0 ? -cents : cents, rounded: /[1-9]/.test(rest) };

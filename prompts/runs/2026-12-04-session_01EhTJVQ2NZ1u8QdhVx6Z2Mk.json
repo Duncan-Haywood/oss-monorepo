@@ -30,7 +30,8 @@
   "tests_added": null,
   "outcome": "success",
   "errors": [
-    "/tmp compare script failed on first import (dataclass needs module in sys.modules); fixed in a minute."
+    "/tmp compare script failed on first import (dataclass needs module in sys.modules); fixed in a minute.",
+    "payapps CI: biome noNonNullAssertion on my schedule.ts change (fixed), plus the digest time-bomb test above (pre-existing on main)."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -198,6 +199,11 @@
       {
         "file": "ventures/pay-application-generator/sheet.mjs",
         "issue": "Same two readMoney defects in the free front door's money() (the reader schedule.ts was ported from).",
+        "patched": true
+      },
+      {
+        "file": "ventures/payapps/apps/payapps/test/worker/digest.test.ts",
+        "issue": "Time bomb: 'lists last week's weekdays without a daily report' asserted on the /digest preview, which reads the real clock, against fixtures dated 2026-11-16..20; red on main from 2026-11-30 on (payapps CI red for every PR). Pinned Date to 2026-11-23 around the two preview calls.",
         "patched": true
       }
     ],
