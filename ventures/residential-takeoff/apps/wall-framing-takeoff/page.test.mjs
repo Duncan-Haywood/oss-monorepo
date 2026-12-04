@@ -1391,3 +1391,25 @@ test("water supply sizing page: FAQ matches its JSON-LD, and its figures are the
   assert.equal(((big.quantile(0.99) - approx(big)) / big.quantile(0.99) * 100).toFixed(1), "1.4");
   for (const t of ["27.2 gpm", "12.2 gpm", "8.1 ft/s", "4.11 gpm", "18% low", "10.76 gpm", "about 1.4%"]) assert.ok(html.includes(t), t);
 });
+
+test("the Togal alternative page: FAQ matches its data, linked from sitemap and llms.txt, figures match their source pages", () => {
+  assert.match(page("sitemap.xml"), /<loc>\.\/togal-alternative\.html<\/loc>/);
+  assert.match(page("llms.txt"), /togal-alternative\.html/);
+  const html = page("togal-alternative.html");
+  const faq = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map((m) => JSON.parse(m[1])).find((b) => b["@type"] === "FAQPage");
+  assert.ok(faq && faq.mainEntity.length >= 4);
+  for (const q of faq.mainEntity) {
+    assert.ok(html.includes(`<h3>${q.name}</h3>`), q.name);
+    assert.ok(html.includes(`<p>${q.acceptedAnswer.text}</p>`), q.name);
+  }
+  // Each figure quoted from another page must still be on that page.
+  assert.ok(html.includes("0.2 to 0.4%") && html.includes("18.9 to 29.8%"));
+  assert.ok(page("construction-waste-factors.html").includes("0.2 to 0.4%") && page("construction-waste-factors.html").includes("18.9"));
+  assert.ok(html.includes("2.8% more") && html.includes("22.3% more"));
+  assert.ok(page("vs-ordering-lumber-by-hand.html").includes("(+2.8%)") && page("vs-ordering-lumber-by-hand.html").includes("(+22.3%)"));
+  // The comparison is dated and says where Togal wins, and the paid edition is not offered for sale.
+  assert.match(html, /December 2026/);
+  assert.match(html, /When Togal is the better pick/);
+  assert.match(html, /not on sale yet/);
+  assert.match(html, /No warranty/);
+});

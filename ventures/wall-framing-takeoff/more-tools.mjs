@@ -89,6 +89,7 @@ export const GROUPS = [
   ["Measured against the alternatives", [
     ["vs-stud-per-foot-rule.html", "Takeoff vs. the stud-per-foot rule"],
     ["vs-ordering-lumber-by-hand.html", "Takeoff vs. ordering lumber by hand"],
+    ["togal-alternative.html", "Takeoff vs. Togal, for framers"],
     ["construction-waste-factors.html", "Waste factors by material, measured"],
     ["lumber-waste-factor.html", "Framing lumber waste factor, measured"],
     ["roof-sheathing-sheets.html", "Roof sheathing sheets, counted"],
