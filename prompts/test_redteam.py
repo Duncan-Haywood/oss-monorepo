@@ -93,6 +93,42 @@ class SuiteForTest(unittest.TestCase):
             argv, _ = redteam.suite_for(app / "lone.mjs", repo)
             self.assertEqual(argv, ["node", "--test", "ventures/v/**/*.test.mjs"])
 
+    def test_js_in_a_vitest_app_reached_by_no_node_test_is_not_a_node_target(self):
+        # Red team 2026-12-04: payapps' src/client/vendor/takeoff/roof.mjs is reached only
+        # through .test.ts files (vitest), so the whole-venture *.test.mjs glob ran 10
+        # unrelated tests in 0.2 s and read 10 of 10 mutants as escaped.
+        with tempfile.TemporaryDirectory() as d:
+            repo = Path(d)
+            v = repo / "ventures" / "v"
+            (v / "scripts").mkdir(parents=True)
+            (v / "scripts" / "lint.test.mjs").write_text("// unrelated\n")
+            app = v / "apps" / "a"
+            (app / "src" / "lib").mkdir(parents=True)
+            (app / "package.json").write_text("{}")
+            (app / "vitest.unit.config.ts").write_text("export default {};\n")
+            (app / "src" / "lib" / "calc.mjs").write_text("export const f = (x) => x + 1;\n")
+            (app / "src" / "lib" / "calc.test.ts").write_text('import { f } from "./calc.mjs";\n')
+            self.assertIsNone(redteam.suite_for(app / "src" / "lib" / "calc.mjs", repo))
+            # A node test that does reach it still makes it a target.
+            (app / "src" / "lib" / "calc.node.test.mjs").write_text('import { f } from "./calc.mjs";\n')
+            argv, _ = redteam.suite_for(app / "src" / "lib" / "calc.mjs", repo)
+            self.assertEqual(argv, ["node", "--test", "ventures/v/apps/a/src/lib/calc.node.test.mjs"])
+            # The only node test reaching it (hit == every suite) keeps the glob, not None.
+            (v / "scripts" / "lint.test.mjs").unlink()
+            argv, _ = redteam.suite_for(app / "src" / "lib" / "calc.mjs", repo)
+            self.assertEqual(argv, ["node", "--test", "ventures/v/**/*.test.mjs"])
+
+    def test_vendored_copies_are_not_targets(self):
+        # A vendor/ tree is a byte-for-byte copy kept level by a parity test; mutating it
+        # measures that test, not the code. The source is the target.
+        with tempfile.TemporaryDirectory() as d:
+            repo = Path(d)
+            vend = repo / "ventures" / "v" / "src" / "vendor" / "lib"
+            vend.mkdir(parents=True)
+            (vend / "calc.mjs").write_text("export const f = (x) => x + 1;\n")
+            (vend / "calc.test.mjs").write_text('import { f } from "./calc.mjs";\n')
+            self.assertIsNone(redteam.suite_for(vend / "calc.mjs", repo))
+
 
 
 def _running(pid: int) -> bool:
