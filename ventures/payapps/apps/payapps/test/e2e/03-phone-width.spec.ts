@@ -1,12 +1,18 @@
 // Subcontractors check a pay app from the truck. At a 390 px phone width, no page on the first-pay-app
 // path may scroll sideways as a whole (wide tables scroll inside their own box, which is fine).
 import { expect, type Page, test } from "@playwright/test";
-import { addSovLines, createJob, signUpWithCompany } from "./helpers";
+import { addSovLines, createJob, networkQuiet, signUpWithCompany } from "./helpers";
 
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
+// Set per test: waits for the page's requests to settle (helpers.ts, networkQuiet).
+let settled: () => Promise<void>;
+test.beforeEach(({ page }) => {
+  settled = networkQuiet(page);
+});
+
 async function expectNoSidewaysScroll(page: Page, label: string) {
-  await page.waitForLoadState("networkidle");
+  await settled();
   const { scroll, client, culprits } = await page.evaluate(() => {
     const client = document.documentElement.clientWidth;
     // The outermost elements that stick out past the window while their parent fits: what to fix.
@@ -33,7 +39,7 @@ async function expectNoSidewaysScroll(page: Page, label: string) {
 // or actions sitting off to the right reads as cut off. Lists that cards on a phone stack instead
 // (schedule of values, RFIs, punch list, change orders) must fit their card.
 async function expectCardsFit(page: Page, ids: string[]) {
-  await page.waitForLoadState("networkidle");
+  await settled();
   const wide = await page.evaluate(
     (ids) =>
       ids.flatMap((id) => {
