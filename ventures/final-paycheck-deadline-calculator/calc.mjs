@@ -62,8 +62,10 @@
 //     normally closed). A voluntary quit is due on the EARLIER of the next
 //     regular payday or 7 CALENDAR DAYS after resignation. Vacation payout
 //     is governed by employer policy (Nev. Rev. Stat. §§ 608.020-608.030).
-//   - Every other state (and DC): no state-specific final-paycheck-timing
-//     statute was found in this pass. The FLSA sets no deadline of its own,
+//   - Oregon, Connecticut, Hawaii, DC, Utah, Vermont, New Hampshire: added
+//     2026-12-04; each rule is cited on its STATE_RULES entry below.
+//   - Every other state: not modelled. The fallback below is the next
+//     payday, which some unlisted states undercut on a discharge. The FLSA sets no deadline of its own,
 //     and the general practice most sources describe for a state with no
 //     specific statute is the next regularly scheduled payday. Vacation
 //     payout is governed by employer policy/contract everywhere a state
@@ -84,6 +86,7 @@ export const STATE_RULES = {
     involuntary: { type: "same_day" },
     voluntaryNoticeGiven: { type: "same_day" },
     voluntaryNoNotice: { type: "calendar_days", days: 3 },
+    notice: { label: "at least 72 hours' notice", givenRule: "due on the last day worked", noneRule: "due within 3 calendar days" },
     ptoPayout: "required",
     ptoNoForfeit: "Cal. Lab. Code § 227.3",
   },
@@ -172,6 +175,72 @@ export const STATE_RULES = {
     },
     ptoPayout: "policy",
   },
+  // Added 2026-12-04 (quality audit 2026-11-30, defect 0): seven
+  // jurisdictions whose discharge deadline is earlier than the next payday
+  // were previously sent to the next-payday fallback. Statute text read on
+  // the state legislature sites and cross-checked against the state labor
+  // agency's guidance (Oregon BOLI, NH DOL, Hawaii DLIR) on 2026-12-04.
+  OR: {
+    name: "Oregon",
+    citation: "Or. Rev. Stat. § 652.140",
+    involuntary: { type: "business_days", days: 1, label: "end of the first business day after the discharge" },
+    voluntaryNoticeGiven: { type: "same_day", note: "the last day worked; the next business day if that falls on a weekend or holiday" },
+    voluntaryNoNotice: {
+      type: "earlier_of",
+      options: [{ type: "business_days", days: 5 }, { type: "next_payday" }],
+    },
+    notice: { label: "at least 48 hours' notice (excluding weekends and holidays)", givenRule: "due on the last day worked", noneRule: "due within 5 business days or on the next regular payday, whichever comes first" },
+    ptoPayout: "policy",
+  },
+  CT: {
+    name: "Connecticut",
+    citation: "Conn. Gen. Stat. § 31-71c",
+    involuntary: { type: "business_days", days: 1, label: "the business day after the discharge" },
+    voluntary: { type: "next_payday" },
+    ptoPayout: "policy",
+  },
+  HI: {
+    name: "Hawaii",
+    citation: "Haw. Rev. Stat. § 388-3",
+    involuntary: { type: "same_day", note: "at the time of discharge; the next working day only if immediate payment is impossible" },
+    voluntaryNoticeGiven: { type: "same_day", note: "at the time of quitting" },
+    voluntaryNoNotice: { type: "next_payday" },
+    notice: { label: "at least one pay period's notice", givenRule: "due at the time of quitting", noneRule: "due on the next regular payday" },
+    ptoPayout: "policy",
+  },
+  DC: {
+    name: "District of Columbia",
+    citation: "D.C. Code § 32-1303",
+    involuntary: { type: "business_days", days: 1, label: "the working day after the discharge" },
+    voluntary: {
+      type: "earlier_of",
+      options: [{ type: "next_payday" }, { type: "calendar_days", days: 7 }],
+    },
+    ptoPayout: "policy",
+  },
+  UT: {
+    name: "Utah",
+    citation: "Utah Code § 34-28-5",
+    involuntary: { type: "calendar_days", days: 1, label: "within 24 hours of the separation" },
+    voluntary: { type: "next_payday" },
+    ptoPayout: "policy",
+  },
+  VT: {
+    name: "Vermont",
+    citation: "21 V.S.A. § 342(c)",
+    involuntary: { type: "calendar_days", days: 3, label: "within 72 hours of the discharge" },
+    voluntary: { type: "next_payday", note: "the statute says the last regular payday, or the following Friday if there is no regular payday" },
+    ptoPayout: "policy",
+  },
+  NH: {
+    name: "New Hampshire",
+    citation: "N.H. Rev. Stat. § 275:44",
+    involuntary: { type: "calendar_days", days: 3, label: "within 72 hours of the discharge" },
+    voluntaryNoticeGiven: { type: "calendar_days", days: 3, label: "within 72 hours of quitting" },
+    voluntaryNoNotice: { type: "next_payday" },
+    notice: { label: "at least one pay period's notice", givenRule: "due within 72 hours", noneRule: "due on the next regular payday" },
+    ptoPayout: "policy",
+  },
 };
 
 export const GENERAL_DEFAULT = {
@@ -182,18 +251,11 @@ export const GENERAL_DEFAULT = {
   ptoPayout: "policy",
 };
 
-// Unlisted states whose discharge deadline is earlier than the next payday.
-// Shown as a warning on the "Other" rule so the fallback date is never read
-// as the law for them (quality audit 2026-11-30, defect 1).
-export const STRICTER_UNLISTED = [
-  "Oregon: end of the first business day after a discharge (ORS 652.140(1))",
-  "Connecticut: next business day after a discharge (Conn. Gen. Stat. § 31-71c(a))",
-  "Hawaii: at discharge or the next working day (Haw. Rev. Stat. § 388-3)",
-  "District of Columbia: the working day after a discharge (D.C. Code § 32-1303(1))",
-  "Utah: within 24 hours of a discharge (Utah Code § 34-28-5)",
-  "Vermont: within 72 hours of a discharge (21 V.S.A. § 342(c))",
-  "New Hampshire: within 72 hours of a discharge (RSA 275:44)",
-];
+// The "Other" fallback is the next payday. Oregon, Connecticut, Hawaii, DC,
+// Utah, Vermont and New Hampshire, which the 2026-11-30 audit found stricter
+// on a discharge, are now modelled above; other unlisted states can still be
+// stricter, so the fallback keeps its warning.
+export const MODELLED_STATE_COUNT = 18;
 
 // Unlisted states that require accrued vacation to be paid at separation.
 export const PTO_REQUIRED_UNLISTED = [
@@ -270,12 +332,12 @@ function resolveRule(rule, ctx) {
     case "calendar_days":
       return {
         date: addCalendarDays(ctx.separationDate, rule.days),
-        description: `${rule.days} calendar day${rule.days === 1 ? "" : "s"} after separation`,
+        description: rule.label || `${rule.days} calendar day${rule.days === 1 ? "" : "s"} after separation`,
       };
     case "business_days":
       return {
         date: addBusinessDays(ctx.separationDate, rule.days),
-        description: `${rule.days} business day${rule.days === 1 ? "" : "s"} after separation`,
+        description: `${rule.label || `${rule.days} business day${rule.days === 1 ? "" : "s"} after separation`} (weekends skipped; public holidays are not, so a holiday can move the true deadline a day later)`,
       };
     case "next_payday":
       return {
@@ -333,10 +395,13 @@ export function finalPaycheckDeadline({
   let usesMinnesotaDemand = false;
   let usesCaliforniaNotice = false;
 
-  if (state === "CA" && separationType === "voluntary") {
-    usesCaliforniaNotice = true;
+  let usesNotice = false;
+
+  if (stateInfo && stateInfo.notice && separationType === "voluntary") {
+    usesNotice = true;
+    usesCaliforniaNotice = state === "CA";
     rule = noticeGiven ? stateInfo.voluntaryNoticeGiven : stateInfo.voluntaryNoNotice;
-    ruleLabel = noticeGiven ? "quit with at least 72 hours' notice" : "quit without 72 hours' notice";
+    ruleLabel = noticeGiven ? `quit with ${stateInfo.notice.label}` : `quit without ${stateInfo.notice.label}`;
   } else if (state === "MN" && separationType === "involuntary") {
     usesMinnesotaDemand = true;
     rule = demandMade ? stateInfo.involuntaryDemand : stateInfo.involuntaryNoDemand;
@@ -357,7 +422,7 @@ export function finalPaycheckDeadline({
     findings.push({
       severity: "high",
       title: "This state is not modelled: the next-payday date may be later than the law allows",
-      detail: `The date below is the next-payday fallback, not this state's statute. Several unlisted jurisdictions are stricter on a discharge: ${STRICTER_UNLISTED.join("; ")}. Check the state's own rule before relying on this date.`,
+      detail: `The date below is the next-payday fallback, not this state's statute. ${MODELLED_STATE_COUNT} jurisdictions are modelled; some of the others set an earlier deadline on a discharge than the next payday. Check the state's own rule before relying on this date.`,
     });
   }
 
@@ -382,6 +447,14 @@ export function finalPaycheckDeadline({
       severity: "info",
       title: "Enter the date the written demand was made to compute the 24-hour deadline",
       detail: "Minnesota's 24-hour clock starts from the employee's written demand for payment, not from the separation date itself.",
+    });
+  }
+
+  if (usesNotice && !usesCaliforniaNotice) {
+    findings.push({
+      severity: "info",
+      title: `${info.name}: a quit with ${stateInfo.notice.label} is ${stateInfo.notice.givenRule}`,
+      detail: `Without that notice the final paycheck is ${stateInfo.notice.noneRule} (${info.citation}). The date above uses the notice answer you gave.`,
     });
   }
 
@@ -446,6 +519,8 @@ export function finalPaycheckDeadline({
     hourlyRate: rate,
     usesMinnesotaDemand,
     usesCaliforniaNotice,
+    usesNotice,
+    noticeLabel: usesNotice ? stateInfo.notice.label : null,
     findings,
   };
 }

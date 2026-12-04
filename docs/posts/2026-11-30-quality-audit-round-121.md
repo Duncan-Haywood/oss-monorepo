@@ -135,6 +135,16 @@ The fallback also said vacation payout is not required. Nebraska, Louisiana and 
 
 The date shown for an unlisted state is still the fallback, so defect 1 stays open. Encoding the seven stricter states is listed in the README's new "Known gaps".
 
+**Update, 2026-12-04: the seven states are now computed, not warned about.** Oregon, Connecticut, Hawaii, DC, Utah, Vermont and New Hampshire each have their own rule in the engine and their own option on the page, so the audit's example now gives the statute's date. An Oregon firing on Friday 2026-11-20 with a 2026-12-04 payday is due Monday 2026-11-23 (ORS 652.140(1)), not 2026-12-04.
+
+The quit rules came with them, because three of the seven depend on notice:
+
+- Oregon: 48 hours' notice means the last day worked; without it, the earlier of 5 business days or the next payday (2026-11-27 in the example).
+- Hawaii and New Hampshire: one pay period's notice means at quitting (Hawaii) or within 72 hours (New Hampshire); without it, the next payday.
+- DC: the earlier of the next payday or 7 days.
+
+The notice question that only California used now appears for any state that has one. Each date is checked by a test worked by hand from the statute text, and a page test fails if a state option and a modelled rule ever disagree. Business days still skip weekends but not public holidays, which can make a shown date one day early; the page now says so. The fallback for the other 33 states keeps its warning.
+
 ## platform/theme
 
 The reviewer is a senior design-systems engineer with accessibility expertise. This directory is the light/dark pass that runs over every built page.
