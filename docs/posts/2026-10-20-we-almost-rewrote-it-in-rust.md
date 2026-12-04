@@ -443,6 +443,23 @@ A new test fails if the code starts looking for a file the checkout leaves
 out, so the shortcut cannot quietly skip a tool. Notes:
 [`docs/history/ci-perf-2026-12-01-sibling-links-sparse.md`](/docs/history/ci-perf-2026-12-01-sibling-links-sparse.md).
 
+## 2026-12-04: an invoice rule that looked everywhere to find one place
+
+The e-invoice checker runs the official Peppol and EN 16931 rules in the
+visitor's browser. Each rule first picks the parts of the invoice it applies
+to, and the engine did that by asking the question again from every element
+of the file. For a rule that already names its place from the top of the
+document ("the invoice's tax subtotals, if the seller is German"), every one
+of those answers was the same, and each took 8.6 ms on a one-page invoice.
+Counting calls showed that picking places cost more than checking the rules.
+Asking once for those rules, and asking the ordinary rules as a single search
+down the document, made one check of a 200-line Peppol credit note take
+1.9 s instead of 5.1 s, and cut the checker's test suite from 80 s to 67 s.
+To show nothing changed, all 1,562 rewritten questions were asked both ways
+on 97 sample invoices. The 151,514 answers matched, node for node and in the
+same order. OpenPeppol's own unit tests gave byte-identical output. Notes:
+[`docs/history/einvoice-context-select-perf-2026-12-04.md`](/docs/history/einvoice-context-select-perf-2026-12-04.md).
+
 ## The general lesson
 
 "Rewrite it in Rust" assumes the time goes into your own code, running
