@@ -29,7 +29,12 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "CI tsc: the billing package's hand-written node-test.d.ts lacked node:fs/os and spawnSync cwd; fixed in all five copies.",
+    "main red on payapps digest.test.ts (real-clock time bomb: November fixtures aged out). Landed the same hunk as open PRs #21568/#21531.",
+    "main red on jobshop-site catalogue-export (stale after #21208 and #21234 merged in parallel); regenerated.",
+    "changed-ventures red only on check_site_fresh.py: marisstella.app deploy failing about 66 h with Cloudflare \"Authentication error [code: 10000]\" in priv-portfolio-pages deploy-cloudflare. Owner-only secret; owner notified by push."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -53,11 +58,17 @@
       "why": "No blog post: a CLI flag-parsing fix in deploy scripts has no customer-facing story; the PR body and test docstrings carry the write-up.",
       "did": "no post",
       "result": null
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "Merged with changed-ventures red. Its only failure is check_site_fresh.py (live-site deploy stale because the Cloudflare token is rejected); all 9 venture suites in that job passed. Unrelated to this diff and only the owner can fix it.",
+      "did": "merged on the three required checks plus every other check green",
+      "result": null
     }
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Guard added: platform/ci/test_secret_out_flags.py. On its first run it flagged main's paddle-webhook.ts and paddle-checkout-page.ts and passes the fixed tree.",
+  "notes": "Guard added: platform/ci/test_secret_out_flags.py. On its first run it flagged main's paddle-webhook.ts and paddle-checkout-page.ts and passes the fixed tree. Found: the production deploy has been failing on a Cloudflare auth error for about 66 h (owner notified).",
   "corrections": [],
   "redteam": {
     "campaigns": [
