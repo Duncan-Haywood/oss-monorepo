@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createRequire } from "node:module";
 import { runPlain, plainAvailable } from "./plain-node.mjs";
-import { createPlainRunner, specNormalizeSpace, xmlWhitespaceRewrite } from "./plain-schematron.mjs";
+import { createPlainRunner, specNormalizeSpace, surelyEmpty, xmlWhitespaceRewrite } from "./plain-schematron.mjs";
 import { runSchematron, schematronAvailable } from "./schematron.mjs";
 import { hasSpecificFix } from "./schematron-fixes.mjs";
 
@@ -61,6 +61,51 @@ test("a rule that fails to evaluate is reported as skipped, never as a pass", { 
   const out = runner.runRules(rules, doc);
   assert.deepEqual([...out], []);
   assert.deepEqual(out.skipped, ["R-1"]);
+});
+
+test("a context is skipped only when a name step it must pass first is missing from the document", () => {
+  const has = new Set(["Invoice", "InvoiceLine", "Item", "ID"]);
+  const empty = [
+    "cn:CreditNote", "cn:CreditNote | cac:CreditNoteLine", "ubl:Invoice/cac:Delivery", "/ubl:Invoice//cac:Delivery/cbc:ID",
+    "cac:Delivery[xs:decimal(cbc:Amount) > 0]", "cac:Delivery[1]/cbc:ID[. = 'x']", "ubl:Invoice/cac:Delivery[cbc:ID]/cac:Item",
+    "ubl:Invoice/cac:InvoiceLine/cac:Delivery/cbc:ActualDeliveryDate | cn:CreditNote/cac:CreditNoteLine/cac:Delivery/cbc:ActualDeliveryDate",
+  ];
+  const notSure = [
+    "ubl:Invoice", "cac:InvoiceLine/cac:Item", "ubl:Invoice | cn:CreditNote", // a branch whose names are all there
+    "ubl:Invoice/cac:InvoiceLine[xs:decimal(cbc:Amount) > 0]/cac:Delivery", // the predicate runs before Delivery is missed
+    "*/cac:Delivery", "@schemeID", "../cac:Delivery", "text()", "child::cac:Delivery", "Q{urn:x}Delivery", "$x/cac:Delivery",
+    "(cac:Delivery | cac:Item)/cbc:ID", "cac:Delivery except cac:Item", "cac:Delivery union cac:Item", "cac:Delivery/",
+  ];
+  for (const c of empty) assert.equal(surelyEmpty(c, has), true, c);
+  for (const c of notSure) assert.equal(surelyEmpty(c, has), false, c);
+  assert.equal(surelyEmpty("cac:InvoiceLine[cbc:Note = 'a | b/c']/cac:Delivery", has), false, "a | or / inside a predicate or string splits nothing");
+});
+
+test("a context that fails to compile is still reported as skipped on a document without its names", { skip }, () => {
+  const require = createRequire(import.meta.url);
+  const runner = createPlainRunner({ fontoxpath: require("fontoxpath"), parseXml: () => ({}) });
+  const rules = { ns: {}, prolog: "", patterns: [{ id: "p", rules: [{ context: "nope:Missing", checks: [{ kind: "assert", id: "R-2", flag: "fatal", test: "false()", text: "[R-2]-x" }] }] }] };
+  for (let i = 0; i < 2; i++) assert.deepEqual(runner.runRules(rules, require("slimdom").parseXmlDocument("<a/>")).skipped, ["R-2"], `run ${i + 1}`);
+});
+
+// The whole suite was run once with both runners on every call (1,512 runs, all identical,
+// 2026-12-04); this keeps a cheap sample of syntaxes and add-ons with defects in it.
+test("skipping surely empty contexts changes no finding on a sample of examples", { skip }, async () => {
+  const require = createRequire(import.meta.url);
+  const make = (skipEmpty) => createPlainRunner({ fontoxpath: require("fontoxpath"), parseXml: (xml) => require("slimdom").parseXmlDocument(xml), skipEmpty });
+  const [fast, slow] = [make(true), make(false)];
+  const cache = new Map();
+  const load = async (file) => {
+    if (!cache.has(file)) cache.set(file, existsSync(new URL(`./plain/${file}`, import.meta.url)) ? JSON.parse(readFileSync(new URL(`./plain/${file}`, import.meta.url), "utf8")) : null);
+    return cache.get(file);
+  };
+  for (const [name, opts] of [
+    ["ubl-credit-note-with-defects.xml", {}], ["xrechnung-cii-credit-note-with-defects.xml", {}], ["nlcius-invoice-with-defects.xml", {}],
+    ["ro-invoice-with-defects.xml", {}], ["pint-sg-invoice-with-defects.xml", {}], ["cii-invoice.xml", { profile: "france" }],
+  ]) {
+    const xml = read(name);
+    assert.deepEqual(await fast.run(xml, load, opts), await slow.run(xml, load, opts), `${name} ${JSON.stringify(opts)}`);
+  }
 });
 
 test("a failed money equation is cleared when it is only floating-point noise", { skip }, () => {
