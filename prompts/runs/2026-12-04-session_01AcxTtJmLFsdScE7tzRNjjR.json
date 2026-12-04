@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "land_pr.py merge 21577: HTTP 405, required status check risk-review is expected. priv-risk-review.yml and priv-security-gate.yml hit startup_failure on every pull_request_target run since 2026-12-02 ~22:30Z; nothing has merged since 2026-12-02 03:26Z. Owner notified."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -39,6 +41,10 @@
     {
       "file": "platform/ci/wait_for.py",
       "issue": "--until expects a shell command; passing a marker string works only via a fallback warning. Minor."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "checks reported 'green: 32 check runs, 0 red' while three required checks had no run at all (their workflows hit startup_failure); the merge then answered 405. It should list missing required checks."
     }
   ],
   "deviations": [
