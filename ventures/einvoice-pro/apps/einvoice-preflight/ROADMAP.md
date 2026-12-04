@@ -8,6 +8,15 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- VAT category codes EN 16931 does not allow, INV-082 (2026-12-04, vat-category-aa): the gap the INV-078 entry
+  left. A reduced rate written with UNCL 5305 code AA instead of S (the steuersaetze bench's tenth case) was
+  rejected by the official rules (BR-CL-17/18) with no built-in finding, so a customer without the official
+  rules installed got a clean report on a file the receiver refuses. `tax.mjs` `inspectVatCategoryCodes` reports
+  any category outside S, Z, E, AE, K, G, O, L, M on lines, breakdown rows and document-level allowances and
+  charges, once per code, only when BT-24 declares EN 16931 (PINT and national formats untouched). Both editions;
+  EN/DE/FR/NL in the paid catalogue; `steuersaetze.test.mjs` (bench row and unit cases). Not done: the Python CLI;
+  BR-CL-17/18 also cover a code in the wrong case in some validators (ours upper-cases first, as the parser does).
+
 - Payment terms past year 9999 ported from the free edition (2026-12-01, port-terms; free PR #21116): a
   `payment.terms_days` so large the issue date plus it falls after 9999-12-31 (or past what a JS Date holds)
   now returns INV-054 telling the user to correct `terms_days`, instead of "Set due_date to NaN-NaN-NaN" or a
@@ -20,8 +29,8 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   `steuersaetze-bench.mjs`, bound by `steuersaetze.test.mjs`). The measurement found the rate written as 0.07, a 5 %
   rate and a blended 12.66 % line passing every check, built-in and official: `tax.mjs` `inspectGermanVatRates` now
   warns (INV-078) on a German seller's S rate other than 7 or 19 (5 and 16 in the second half of 2020), in both
-  editions, explained in EN/DE/FR/NL in the paid catalogue. Not done: code AA for the reduced rate (BR-CL-17/18) is
-  caught only by the official rules; a discount or shipping booked at one rate passes everything; the Python CLI does
+  editions, explained in EN/DE/FR/NL in the paid catalogue. ~~Not done: code AA for the reduced rate (BR-CL-17/18) is
+  caught only by the official rules~~ (INV-082 since 2026-12-04, vat-category-aa, below). Not done: a discount or shipping booked at one rate passes everything; the Python CLI does
   not report INV-078; native German read of the page.
 
 - Facture électronique pour les experts-comptables (2026-12-01, facture-electronique-expert-comptable): a French

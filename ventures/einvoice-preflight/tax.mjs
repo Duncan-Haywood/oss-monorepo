@@ -281,3 +281,53 @@ export function inspectGermanVatRates(invoice) {
   if (Array.isArray(invoice.tax_breakdown)) invoice.tax_breakdown.forEach((row, i) => look(row, `/tax_breakdown/${i}/tax_percent`));
   return findings;
 }
+
+// INV-082 (2026-12-04, an error): a VAT category code (BT-118, BT-151, BT-95, BT-102) outside the
+// list EN 16931 allows, on an invoice that declares an EN 16931 specification with the standard's
+// code lists (BT-24: XRechnung, ZUGFeRD/Factur-X, Peppol BIS; en16931CodeLists below). The official rules reject
+// such a file (BR-CL-17 on the VAT breakdown, BR-CL-18 on lines and document-level allowances and
+// charges). steuersaetze-bench.mjs found the built-in checks passing the commonest case, the
+// reduced rate written with UNCL 5305 code AA ("lower rate") instead of S with 7, which only the
+// official rules caught. PINT and national formats (UAE N, KSeF, NAV) declare other
+// specifications and are not judged here. One finding per distinct code.
+const EN16931_CATEGORIES = new Set(["S", "Z", "E", "AE", "K", "G", "O", "L", "M"]);
+
+// "compliant" specifications (XRechnung, Peppol BIS, a bare EN 16931) keep the standard's code
+// lists; a "conformant" extension only when it is Factur-X/ZUGFeRD or the XRechnung extension.
+// Peppol's older international specifications (PINT SG writes SR under scheme GST) are conformant
+// extensions with their own codes and are left alone.
+const EN16931 = "urn:cen.eu:en16931:2017";
+function en16931CodeLists(spec) {
+  if (spec === EN16931 || spec.startsWith(`${EN16931}#compliant#`)) return true;
+  return spec.startsWith(`${EN16931}#conformant#`) && /urn:factur-x\.eu|urn:zugferd|urn:xeinkauf\.de:kosit:extension:xrechnung/.test(spec);
+}
+
+export function inspectVatCategoryCodes(invoice) {
+  if (!invoice || typeof invoice !== "object" || Array.isArray(invoice)) return [];
+  const spec = typeof invoice.specification_id === "string" ? invoice.specification_id.trim().toLowerCase() : "";
+  if (!en16931CodeLists(spec)) return [];
+  const seen = new Set();
+  const findings = [];
+  const look = (holder, path, field) => {
+    if (!holder || typeof holder !== "object") return;
+    const category = normalizeTaxCategory(holder.tax_category);
+    if (category === null || EN16931_CATEGORIES.has(category) || seen.has(category)) return;
+    seen.add(category);
+    const rule = field === "BT-118" ? "BR-CL-17" : "BR-CL-18";
+    const message = category === "AA"
+      ? `VAT category code AA ("lower rate" in UNCL 5305) at ${field} is not one EN 16931 allows, so the official rules reject the file (${rule}). In an e-invoice a reduced rate is category S with its own percentage, for example S with 7 in Germany.`
+      : `VAT category code ${category} at ${field} is not one EN 16931 allows (S, Z, E, AE, K, G, O, L or M), so the official rules reject the file (${rule}).`;
+    findings.push({
+      rule: "INV-082",
+      message,
+      fix: category === "AA"
+        ? "Write S instead of AA on every line, VAT breakdown row and allowance or charge that uses it, keep the reduced percentage (7 in Germany), and keep one breakdown row per rate."
+        : "Use the EN 16931 category that fits the supply: S for any taxed rate (standard or reduced), Z for zero-rated, E for exempt, AE for reverse charge, K for intra-EU supplies, G for exports, O for outside the scope of VAT, L or M for the Canary Islands, Ceuta and Melilla.",
+      path,
+    });
+  };
+  if (Array.isArray(invoice.lines)) invoice.lines.forEach((line, i) => look(line, `/lines/${i}/tax_category`, "BT-151"));
+  if (Array.isArray(invoice.tax_breakdown)) invoice.tax_breakdown.forEach((row, i) => look(row, `/tax_breakdown/${i}/tax_category`, "BT-118"));
+  if (Array.isArray(invoice.adjustments)) invoice.adjustments.forEach((row, i) => look(row, `/adjustments/${i}/tax_category`, row?.kind === "charge" ? "BT-102" : "BT-95"));
+  return findings;
+}
