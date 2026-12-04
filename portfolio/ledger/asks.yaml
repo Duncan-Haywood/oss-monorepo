@@ -297,6 +297,34 @@ decisions:
     once a deploy summary reports R2 on, and (2) once the secret is set or
     declined.
 
+- id: cloudflare-token-expired
+  asks: []
+  prs: []
+  gates: deployment
+  exposure: credential
+  opened: "2026-12-04"
+  action: >-
+    The repository's `CLOUDFLARE_API_TOKEN` expired at 2026-12-02 03:00 UTC
+    (Cloudflare's own verify: status "expired", not_before 01:00, so a 2 h
+    token). The site and every paid app's deploy have been red since: last
+    good deploy 02:27, first failure 03:21. It is not a scope problem and a
+    retry does not help. Create a token with the same permissions (the
+    `paid-app-deploy-settings` row lists them; the site needs Workers Scripts
+    Edit) and no short expiry, store it as the `CLOUDFLARE_API_TOKEN` secret,
+    and reconnect the agent sessions' Cloudflare connector, which holds the
+    same expired token. Keep the AWS cutover's short-lived token
+    (`platform/aws/cutover/README.md`) separate from this one.
+  unlocks:
+    - >-
+      https://marisstella.app/ and the cmmc, seller-books and payapps deploys
+      go green on the next merge or scheduled run (once merges flow again).
+  blocked_by: []
+  note: >-
+    Added 2026-12-04 by the cloudflare-token-expired run, which also made the
+    deploy workflows' token check require status "active" so an expired
+    token fails with this cause instead of a misleading later error. Remove
+    once a deploy succeeds. Supersedes the scope diagnosis in PR #21329.
+
 - id: einvoice-provider-identification
   asks: []
   prs: [19918]
