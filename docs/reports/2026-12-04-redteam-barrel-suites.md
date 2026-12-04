@@ -1,3 +1,7 @@
+---
+kind: note
+date: 2026-12-04
+---
 # Red team 2026-12-04: campaigns missed suites behind a barrel
 
 For the next red-team run, and for anyone reading catch rates in `promptctl.py measure`.
