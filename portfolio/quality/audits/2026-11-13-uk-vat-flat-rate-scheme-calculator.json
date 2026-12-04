@@ -181,21 +181,24 @@
    "what": "Leave limit not modelled: a business at £240,000 VAT-inclusive is told 'Flat Rate Scheme wins by £4,200' in the headline; the £230k test (and the £191,500 exception) only appears as text inside the join finding.",
    "where": "ventures/uk-vat-flat-rate-scheme-calculator/calc.mjs:91",
    "category": "logic-error",
-   "origin": "implementation"
+   "origin": "implementation",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21578"
   },
   {
    "severity": "medium",
    "what": "3 of 5 seeded mutants survive: LCT and capital boundaries and the sector table are untested against a source.",
    "where": "ventures/uk-vat-flat-rate-scheme-calculator/calc.test.mjs:1",
    "category": "untested-core",
-   "origin": "tests"
+   "origin": "tests",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21578"
   },
   {
    "severity": "low",
    "what": "Page claims it 'Covers' the 1% discount and the leave limit; README says you will 'know whether to join (or leave)'. Both overstate given the defects above.",
    "where": "ventures/uk-vat-flat-rate-scheme-calculator/index.html:87",
    "category": "overclaim",
-   "origin": "claims"
+   "origin": "claims",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21578"
   },
   {
    "severity": "low",
@@ -206,7 +209,8 @@
   }
  ],
  "fix_prs": [
-  "https://github.com/Duncan-Haywood/oss-monorepo/pull/15534"
+  "https://github.com/Duncan-Haywood/oss-monorepo/pull/15534",
+  "https://github.com/Duncan-Haywood/oss-monorepo/pull/21578"
  ],
  "verdict": "A small, tidy FRS-vs-standard calculator whose arithmetic is right (builder, LCT 2% boundary and £2,000 capital boundary all recompute exactly) and whose existing sector rates match HMRC's table, but a VAT adviser would not sign it off: it withholds the first-year 1% from the 16.5% limited cost rate, which flips the verdict for exactly the newly registered contractors it targets; two HMRC sectors (catering, any other activity) are missing; and the headline recommends FRS to a business over the £230k leave limit. 3 of 5 seeded mutants survive. Correctness, claims and verification are all 2, so it does not meet the bar; finished-ness is 2."
 }
