@@ -28,13 +28,19 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "land_pr.py merge: HTTP 405 'Required status check risk-review is expected'. Every pull_request_target run (risk-review, security-gate) ends in startup_failure since about 2026-12-02 23:15 UTC; nothing has merged since 2026-12-02 03:26 UTC."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "--bets printed DEPLOY RED for cmmc and seller-books pointing at per-app retry PRs #21447/#21397, but the real cause is a rejected Cloudflare token that also breaks priv-portfolio-pages.yml (34 failed runs since 2026-12-02 02:13 UTC); PR #21561 (open) already fixes this output, so I did not duplicate it."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "checks --wait returns as soon as one check is red, even with others still pending, so it cannot be used to wait out a known-unrelated red; and it does not flag a required check that will never start (startup_failure), which cost about 30 minutes of waiting before the 405."
     }
   ],
   "deviations": [
@@ -60,7 +66,7 @@
     "docs/posts/2026-11-28-siding-takeoff-lap-board-and-batten-house-wrap-trim-and-flashing.md (extended)"
   ],
   "goal": null,
-  "notes": "Security queue: none to take. Ideas inbox empty. All Cloudflare deploys red since 2026-12-02 (token 9109/10000); owner ask already open in PR #21561. Re-landed PR #21326 (bet #6 siding estimate guide). payapps CI red only on the digest time bomb (PR #21562 fixes it).",
+  "notes": "Security queue: none to take. Ideas inbox empty. All Cloudflare deploys red since 2026-12-02 (token 9109/10000); owner ask already open in PR #21561. Re-landed PR #21326 (bet #6 siding estimate guide). payapps CI red only on the digest time bomb (PR #21562 fixes it). Owner notified of the pull_request_target startup_failure blocking all merges; ask pull-request-target-startup-failure added to portfolio/ledger/asks.yaml.",
   "corrections": [],
   "redteam": null,
   "usage": {
