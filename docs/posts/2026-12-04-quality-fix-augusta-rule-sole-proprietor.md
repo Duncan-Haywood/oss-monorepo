@@ -3,7 +3,7 @@ title: "Quality fix: the Augusta rule pays a sole proprietor nothing, and two ot
 seo_title: "Does the Augusta rule work for a sole proprietor or single-member LLC?"
 date: 2026-12-04
 tags: [quality-audit, augusta-rule-calculator, uk-savings-interest-tax-calculator, veterinary-wellness-plan-pricing-calculator, tax]
-description: "Our Augusta rule calculator priced a $3,800 saving for a sole proprietor who can deduct nothing. Fixed, along with the UK savings tool's ISA saving and the vet plan tool's a la carte margin."
+description: "Our Augusta rule calculator priced a $3,813 saving for a sole proprietor, who can deduct nothing. Fixed, plus a UK ISA cap and a vet plan margin."
 ---
 
 A quality fix session works the queue of defects that earlier audits found
