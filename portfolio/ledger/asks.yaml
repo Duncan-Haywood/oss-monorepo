@@ -211,7 +211,7 @@ decisions:
 
 - id: cloudflare-token-rejected
   asks: []
-  prs: []
+  prs: [21602]
   gates: deployment
   exposure: credential
   opened: "2026-12-04"
