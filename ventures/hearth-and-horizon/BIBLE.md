@@ -421,6 +421,16 @@ before writing the first scene.
 
 **For Other Minds**
 
+- **Four Times Faster** *(Drafting, 2026-12-04.)* Amdahl's law at a small
+  County Wexford builder, March 2071. The office agent's new takeoff cuts the
+  estimating step from 6.0 to 1.5 working days (2061-70 records: mean quote
+  turnaround 22.0 days = visit wait 5.0 + estimating 6.0 + subcontractor
+  quotes 8.0 + review 3.0), and its report line "quotes are four times
+  faster" ends up on the van. A parish hall needs a written quote for an
+  accessible toilet in 13 working days. The whole is 1/(16/22 + 6/22/4) =
+  about 1.26 times faster (17.5 days), and no speed-up of estimating can
+  beat 22/16 = 1.375. The electrician will not price an old board blind.
+
 **Little Lamps** (check each feast day against the General Roman Calendar and
 the sources, and mark legend as legend)
 
