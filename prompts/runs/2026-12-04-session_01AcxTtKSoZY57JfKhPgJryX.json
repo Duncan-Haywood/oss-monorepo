@@ -1,0 +1,138 @@
+{
+  "date": "2026-12-04",
+  "session": "https://claude.ai/code/session_01AcxTtKSoZY57JfKhPgJryX",
+  "track": "creative",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-04T02:06:43Z",
+  "ended": "2026-12-04T02:16:38Z",
+  "wall_minutes": 10.09,
+  "tokens_in": 3663978,
+  "tokens_out": 43456,
+  "cost_usd": 2.4501,
+  "tool_calls": 38,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21526",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "ventures/hearth-and-horizon/BIBLE.md",
+      "issue": "Next up for Hearth & Horizon was empty and subjects.txt had 4 unused H&H candidates; meanwhile about 15 hearth-and-horizon story PRs are open and unmerged, so the shelf's bottleneck looks like landing, not proposing."
+    },
+    {
+      "file": "platform/security/risk_review.py",
+      "issue": "Flags every regenerated story page as 'personal data, tracking or forms changed' because the page template includes the existing plausible analytics snippet; the story adds no tracking."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "No blog post: one story per PR is not worth a short post (CLAUDE.md asks for consolidated posts, not a post per PR); the story page carries its own idea/arithmetic note.",
+      "did": "Story only, plus four new subjects in subjects.txt.",
+      "result": "Tests pass; no post."
+    },
+    {
+      "file": "prompts/creative/prompt-0.md",
+      "why": "Audio is 581 MB of the 400 MB cap.",
+      "did": "Text only, as the prompt says.",
+      "result": "Page and feeds regenerated without audio."
+    }
+  ],
+  "writeups": [
+    "ventures/hearth-and-horizon/stories/due-a-dry-day.md"
+  ],
+  "goal": null,
+  "notes": "Creative track, Hearth & Horizon shelf, slug due-a-dry-day: gambler's fallacy and two-state Markov wet/dry persistence (P(dry|dry)=0.6, P(dry|wet)=0.215, 35% dry share), Blaenau Ffestiniog re-roof, Nov 2049. All figures worked by simulation in-session (scratchpad sim.py). Security queue empty (89 all claimed); ideas inbox empty.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "985b174b-55fd-5a59-ac57-10a2f3322354",
+    "transcripts": 1,
+    "first": "2026-12-04T02:06:43Z",
+    "last": "2026-12-04T02:16:49Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 37,
+        "input": 70,
+        "output": 43456,
+        "thinking": 22359,
+        "cache_read": 3555197,
+        "cache_write_5m": 0,
+        "cache_write_1h": 108711,
+        "api_equivalent_usd": 2.4501,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 37,
+      "input": 70,
+      "output": 43456,
+      "thinking": 22359,
+      "cache_read": 3555197,
+      "cache_write_5m": 0,
+      "cache_write_1h": 108711,
+      "api_equivalent_usd": 2.4501,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.97,
+    "tool_calls": 38,
+    "tools": {
+      "Bash": 37,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 10.09,
+      "active_minutes": 10.09,
+      "model_minutes": 8.99,
+      "tool_minutes": 1.11,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "a writer researching and drafting a ~3,700-word technical short story with worked statistics",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 244.9,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
