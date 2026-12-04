@@ -2,7 +2,7 @@
 title: "Siding takeoff for a house: lap boards, board and batten, house wrap, trim, flashing and caulk"
 seo_title: "Siding takeoff: how many boards, wrap, trim and flashing"
 date: 2026-11-28
-updated: 2026-11-30
+updated: 2026-12-02
 tags: [for-customers, residential-takeoff, wall-framing-takeoff, construction, siding, estimating]
 description: "One worked siding takeoff on a 40 x 28 ft house: lap courses, gable ends, board and batten, house wrap, trim, flashing, caulk and nails, every count shown."
 ---
@@ -199,6 +199,21 @@ line; leave it blank and the line is listed as unpriced, never guessed. Two labo
 wall: `laborSidingSqFt` multiplies the net wall area (the same 1,065 sq ft the wrap uses) and
 `laborTrimFoot` multiplies the trim feet. No rate ships as a default, and labor carries no sales
 tax or contingency.
+
+## Pricing a re-siding job, worked
+
+The [how to estimate a siding job](../../ventures/wall-framing-takeoff/how-to-estimate-a-siding-job.html)
+page takes the 28 x 40 ft house with 6:12 gables from the 20-house siding count (11.96 squares of
+net wall, 2 doors and 4 windows), tears off the old siding and prices the new lap boards line by
+line with **example prices chosen for round numbers, not market prices or quotes**: $9,894.08 of
+cost becomes an $11,971.84 bid at 10% overhead and 10% profit, $1,000.99 a square of net wall.
+What it shows that a per-square habit hides:
+
+- With every butt joint on a stud the layout needs 188 boards, exactly what net area plus 10%
+  orders, so the rule leaves nothing for a cracked board on this house.
+- Three courses of 9 ft house wrap round a 136 ft house take 2 rolls; the area rule says 1.
+- Tear-off covers the gross wall and install the net; the same install rate on the gross squares
+  moves the bid up $266.20, and a per-opening trim charge on top pays for the windows twice.
 
 ## How the count is checked
 
