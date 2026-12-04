@@ -70,6 +70,7 @@ import type {
 } from "../schedule";
 import type { DelayLog } from "../schedule-delays";
 import type { SubCertificateGap } from "../sub-certificates";
+import type { SubDocumentGap, SubDocumentKind } from "../sub-documents";
 import type { SubmittalAction, SubmittalType } from "../submittals";
 import type {
   TmEquipmentLine,
@@ -1515,6 +1516,37 @@ export interface SubCertificateListDto {
   today: string;
 }
 
+/** One sub-subcontractor W-9 or license (GET /api/orgs/:orgId/sub-documents). */
+export interface SubDocumentDto {
+  id: string;
+  vendor: string;
+  email: string | null;
+  kind: SubDocumentKind;
+  label: string | null;
+  jurisdiction: string | null;
+  /** A license's number; always null for a W-9 (the TIN is never stored). */
+  number: string | null;
+  effectiveOn: string | null;
+  expiresOn: string | null;
+  notes: string | null;
+  archived: boolean;
+  /** On the server's today (UTC); "no_expiry" with no expiry date. */
+  status: "current" | "expiring" | "expired" | "no_expiry";
+  daysLeft: number | null;
+  updatedAt: string;
+}
+
+export interface SubDocumentListDto {
+  /** Active first, then archived; each by vendor, then kind, then expiry date. */
+  items: SubDocumentDto[];
+  /** Open-job subs with no W-9 on file, or a license on file expired or expiring. */
+  gaps: SubDocumentGap[];
+  /** Distinct subcontract vendor names on open jobs, for the form's suggestions. */
+  vendors: string[];
+  /** The server's today (UTC, YYYY-MM-DD). */
+  today: string;
+}
+
 /** GET/PUT /api/orgs/:orgId/insurance/requirements/:projectId. */
 export interface JobInsuranceRequirementsDto {
   projectId: string;
@@ -1603,6 +1635,12 @@ export interface JobCostDto {
    * about on their subcontracts and before a cost is entered for them. Empty on a closed job.
    */
   subInsuranceGaps: SubCertificateGap[];
+  /**
+   * The same subcontracts with no W-9 on file (once the company keeps any sub document) or a license
+   * on file expired or expiring (src/shared/sub-documents.ts, jobSubDocumentGaps): warned, never
+   * blocked. Optional for an older cached response.
+   */
+  subDocumentGaps?: SubDocumentGap[];
   /**
    * The subs and suppliers on the company's jobs (every job's commitments, most used spelling
    * first): the vendor boxes suggest them, and a typed spelling of one is offered the company's own.
