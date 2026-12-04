@@ -28,9 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "quality_audit.py queue --severity high took over 120 s in the foreground (moved to background)"
+    "quality_audit.py queue --severity high took over 120 s in the foreground (moved to background)",
+    "land_pr.py merge returned 405: required risk-review never reported; pull_request_target runs end startup_failure repo-wide since 2026-12-02T22:35Z (owner ask allow-pull-request-target, PR #21421). PR #21533 left open with 29/29 visible checks green."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -41,6 +42,10 @@
     {
       "file": "portfolio/quality/README.md",
       "issue": "queue --severity high --paid returned 0 rows while 89 highs are open, all on free tools, so the 'prefer paid' guidance has nothing to act on in fix mode."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "checks --wait reported 'green: 29 check runs' while the required risk-review/security-scan/adversarial-gate checks had never started; merge then 405s. PR #21413 (open) would surface this."
     }
   ],
   "deviations": [
@@ -56,7 +61,7 @@
     "docs/posts/2026-11-12-quality-audit-round-52.md (extended)"
   ],
   "goal": null,
-  "notes": "Mode fix (seeded draw, 89 highs open). Subjects: ventures/call-recording-consent-check, ventures/ucr-fee-calculator. All 4 high defects had been fixed by PRs #15000 and #15193 but were not marked; re-checked against main via CLI runs and marked fixed_by. New fixes in #21533: ambiguity count on explainer/README, doubled period in script, '1,200' vehicle count, carrier+broker double-count warning and vehicle-count basis note. Tests 77->79 and 36->38. No new audit scores (later round re-audits).",
+  "notes": "Mode fix (seeded draw, 89 highs open). Subjects: ventures/call-recording-consent-check, ventures/ucr-fee-calculator. All 4 high defects had been fixed by PRs #15000 and #15193 but were not marked; re-checked against main via CLI runs and marked fixed_by. New fixes in #21533: ambiguity count on explainer/README, doubled period in script, '1,200' vehicle count, carrier+broker double-count warning and vehicle-count basis note. Tests 77->79 and 36->38. No new audit scores (later round re-audits). Not merged: blocked by the pull_request_target outage, already escalated to the owner; no new notification sent.",
   "corrections": [],
   "redteam": null,
   "usage": {
