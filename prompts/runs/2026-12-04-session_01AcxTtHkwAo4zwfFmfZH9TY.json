@@ -1,0 +1,137 @@
+{
+  "date": "2026-12-04",
+  "session": "https://claude.ai/code/session_01AcxTtHkwAo4zwfFmfZH9TY",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-04T14:06:15Z",
+  "ended": "2026-12-04T14:26:56Z",
+  "wall_minutes": 20.97,
+  "tokens_in": 6801137,
+  "tokens_out": 37376,
+  "cost_usd": 3.0919,
+  "tool_calls": 62,
+  "task": "quality fix mode: ventures/photo-editing r5 defect 2 (blur judged on a 320x180 downscale)",
+  "projects": [
+    "ventures/photo-editing"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21570",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 9,
+  "outcome": "success",
+  "errors": [
+    {
+      "what": "git clone --filter=blob:none --sparse of the public metadata-extractor-images corpus, then `git ls-tree -l`, lazily fetched every blob (440 MB, two 120 s timeouts); stopped it and fetched 45 JPEGs one by one from raw.githubusercontent.com instead",
+      "cost_minutes": 5
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "portfolio/quality/README.md",
+      "issue": "fix mode with `queue --severity high --paid` returned 0 rows; the README does not say to drop to medium for paid products before taking a free tool's high, so the choice between a free tool's high and a paid product's medium is left to judgment (I took the paid medium, per the quality prompt's north-star line)."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "portfolio/quality/README.md",
+      "why": "Fix mode lists highs first, but every open high was a free single-purpose tool; the quality prompt says to prefer for-profit products. Took the paid product's medium (photo-editing) instead.",
+      "did": "fixed ventures/photo-editing r5 defect 2 with a calibrated focus check",
+      "result": "merged fix; blurred copies flagged 0/123 -> 69/123 on real photos, 0/41 false rejects"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-08-shootflow-real-photo-calibration.md (extended, dated section 2026-12-04)",
+    "ventures/photo-editing/eval/cull-focus-review-scale-2026-12-04.md"
+  ],
+  "goal": null,
+  "notes": "Quality track, mode fix (seeded draw; 89 high defects open, none in paid products). Subject: ventures/photo-editing, audit 2026-11-30-photo-editing-r5.json defect #2, marked fixed_by PR 21570. Calibration: 41 public camera JPEGs + gblur sigma 3/6/12 copies: old gate flagged 0/123 blurred, new gate 69/123 (4/25/40 of 41 by sigma), 0/41 originals. Mutations: 2 seeded, 2 caught. Cost 0.42 -> 0.60 s/photo. Fix PRs: 21570. No sample round, so no share-meeting-bar figure this run.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "db2bd2c6-9c41-5722-9751-b41f7942842b",
+    "transcripts": 1,
+    "first": "2026-12-04T14:06:15Z",
+    "last": "2026-12-04T14:27:13Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 61,
+        "input": 117,
+        "output": 37376,
+        "thinking": 9931,
+        "cache_read": 6674899,
+        "cache_write_5m": 0,
+        "cache_write_1h": 126121,
+        "api_equivalent_usd": 3.0919,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 61,
+      "input": 117,
+      "output": 37376,
+      "thinking": 9931,
+      "cache_read": 6674899,
+      "cache_write_5m": 0,
+      "cache_write_1h": 126121,
+      "api_equivalent_usd": 3.0919,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.981,
+    "tool_calls": 62,
+    "tools": {
+      "Bash": 59,
+      "TaskStop": 2,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 20.97,
+      "active_minutes": 20.97,
+      "model_minutes": 7.43,
+      "tool_minutes": 13.55,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "senior imaging engineer: reproduce, design review-scale focus metric, calibrate on 41 photos, tests, docs",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 194.1,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
