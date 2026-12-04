@@ -184,7 +184,10 @@ export function parsePayouts(text, opts = {}) {
   }
   if (occRows) add("info", `${occRows} reservation${occRows === 1 ? "" : "s"} show occupancy taxes of ${money(occTotal, s.currency || "USD")} that Airbnb collected and remitted`, "That tax is not in your Amount, so it is not journalled. Pass Through Tax rows (tax Airbnb paid across for you to remit) are booked to the tax payable account.", 0);
   if (!rows && !payoutRows) add("error", "No transaction rows found", "The header was read but there were no data rows.");
-  if (opts.expected != null && Number.isFinite(opts.expected) && s.stated === null) s.stated = opts.expected;
+  if (opts.expected != null && Number.isFinite(opts.expected)) {
+    if (s.stated === null) s.stated = opts.expected;
+    else if (s.stated !== opts.expected) add("error", "Your bank deposit does not match the payouts in the file", `The file's payout rows total ${money(s.stated, s.currency || "USD")}, but you entered ${money(opts.expected, s.currency || "USD")} as the deposit in your bank. Check the deposit date and amount on your bank statement before posting this journal.`);
+  }
   const payouts = s.rows.length || s.stated !== null ? [s] : [];
   return { payouts, findings, summary: { rows, payouts: payoutRows } };
 }
