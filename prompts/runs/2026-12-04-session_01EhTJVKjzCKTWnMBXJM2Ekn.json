@@ -30,13 +30,18 @@
   "tests_added": null,
   "outcome": "success",
   "errors": [
-    "test/worker/digest.test.ts 'lists last week's weekdays...' fails on origin/main too (real-clock time bomb); PR #21562 fixes it, left alone here"
+    "test/worker/digest.test.ts 'lists last week's weekdays...' failed on origin/main too (real-clock time bomb, red in this PR's CI); applied PR #21562's identical test fix here so this PR could go green",
+    "first CI run: payapps-site lint failed because sync:legal writes legal-docs.ts unformatted; biome --write fixed it"
   ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "prompt.md",
       "issue": "roadmap_claim.py --bets takes over 120 s, so the documented foreground call times out and moves to background; the prompt could say to background it up front"
+    },
+    {
+      "file": "ventures/payapps/apps/payapps-site/scripts/sync-legal.ts",
+      "issue": "writes legal-docs.ts in a shape biome rejects, so the site's lint goes red until biome --write is run on it; the README's 'pnpm sync:legal then export:catalogue' omits that step"
     }
   ],
   "deviations": [
