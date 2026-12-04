@@ -1,3 +1,9 @@
+---
+kind: note
+date: 2026-12-04
+subjects: [deploy-health, pages]
+topics: [ci]
+---
 # The site deploy went dark for 2.8 days and no run's checklist saw it
 
 2026-12-04, scheduled ventures run, PR #21602.
