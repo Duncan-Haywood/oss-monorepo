@@ -28,13 +28,19 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "land_pr.py merge returned HTTP 405 'Required status check \"risk-review\" is expected': every pull_request_target run (Risk review, Security gate) ends in startup_failure with 0 jobs since 2026-12-02 23:15 UTC, so required checks never report; main last moved 2026-12-02 03:26 UTC. Already diagnosed in open PR #21573 (asks.yaml row pull-request-target-startup-failure); owner step."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "portfolio/quality/README.md",
       "issue": "`queue --severity high --paid` returned 0 rows, so the track prompt's 'prefer a for-profit product' has nothing to act on in fix mode; fell back to the general queue."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "`checks --ready --wait` printed green (29 runs) while the required pull_request_target checks had never started; only the merge's 405 revealed it. checks should report missing required checks and startup_failure runs."
     }
   ],
   "deviations": [
@@ -49,7 +55,7 @@
     "docs/posts/2026-11-13-quality-audit-round-67.md (dated update section)"
   ],
   "goal": null,
-  "notes": "Mode fix (seed 2026-12-04, 89 highs open). Subject ventures/uk-vat-flat-rate-scheme-calculator. Defects 0-1 already closed by PR #15534, now marked fixed_by. Defects 2-4 fixed in PR #21578: verdict respects \u00a3150k join / \u00a3230k leave limits; boundary tests (2%, \u00a31,000, \u00a32,000, \u00a3230,000) and 10 GOV.UK sector rates; 3 seeded boundary mutants caught; 3 new tests fail on old code. Defect 5 (per-period LCT test) left as README known gap. No score changes; awaits re-audit.",
+  "notes": "Mode fix (seed 2026-12-04, 89 highs open). Subject ventures/uk-vat-flat-rate-scheme-calculator. Defects 0-1 already closed by PR #15534, now marked fixed_by. Defects 2-4 fixed in PR #21578: verdict respects \u00a3150k join / \u00a3230k leave limits; boundary tests (2%, \u00a31,000, \u00a32,000, \u00a3230,000) and 10 GOV.UK sector rates; 3 seeded boundary mutants caught; 3 new tests fail on old code. Defect 5 (per-period LCT test) left as README known gap. No score changes; awaits re-audit. PR #21578 green on all 29 reported checks but unmerged: repo-wide pull_request_target startup_failure blocks every merge (owner notified).",
   "corrections": [],
   "redteam": null,
   "usage": {
