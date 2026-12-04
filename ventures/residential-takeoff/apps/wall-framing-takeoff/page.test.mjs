@@ -16,7 +16,9 @@ for (const name of PAGES) {
     const html = page(name);
     assert.match(html, /No warranty/);
     assert.match(html, /not engineering, construction, building-code/i);
-    assert.match(html, /not checked against any (?:span table or )?code/);
+    // The footer's last disclaimer sentence must keep this wording, whatever the page's
+    // subject: "<your inputs> are not checked against any code." (index.html's footer).
+    assert.match(html, /not checked against any (?:span table or )?code/, `${name}: the footer needs "... are not checked against any code." (or "any span table or code"), as in index.html`);
     assert.match(html, /github\.com\/sponsors\/Duncan-Haywood/);
     assert.match(html, /Not affiliated with any (?:lumberyard|ready-mix plant)/);
     assert.match(html, /<html lang="en">/);
