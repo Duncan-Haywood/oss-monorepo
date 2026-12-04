@@ -27,11 +27,11 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": 0,
   "review_findings": null,
   "tests_added": 1,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     {
       "what": "first draft of the claims test inserted the tax representative and delivery before <cac:Delivery>, which the test's base invoice strips",
@@ -46,8 +46,12 @@
       "fix": "explicit per-language phrases"
     },
     {
-      "what": "three German guide pages (Anhang, Fremdw\u00e4hrung, Pflichtangaben) link a rule id in their tables when it has a page, so their tests failed once BR-45, BR-52 and BR-53 got pages",
+      "what": "three German guide pages (Anhang, Fremdwährung, Pflichtangaben) link a rule id in their tables when it has a page, so their tests failed once BR-45, BR-52 and BR-53 got pages",
       "fix": "linked the new ids in those tables; run_venture_tests.py einvoice-preflight then passed 3398 tests"
+    },
+    {
+      "what": "the guides index wrote '1021 pages' once the rule pages passed 1,000; platform/pages check.mjs failed the build",
+      "fix": "platform/pages/build.mjs uses formatCount for the per-tool count"
     }
   ],
   "integrity_issues": [],
@@ -63,6 +67,14 @@
     {
       "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/ROADMAP.md",
       "issue": "the bet's top gap (measure the PDF wall finder on a residential permit set) cannot be worked from a cloud session: wbdg.org, energy.gov, huduser.gov and archive.org all refused by the proxy"
+    },
+    {
+      "file": ".github/workflows/priv-risk-review.yml",
+      "issue": "startup_failure on every PR since ~2026-12-02 22:33 UTC; the required risk-review check never reports, so land_pr.py merge gets HTTP 405 'risk-review is expected'; nothing merged to main since 2026-12-02 03:26 UTC. Owner notified."
+    },
+    {
+      "file": ".github/workflows/priv-portfolio-pages.yml",
+      "issue": "deploy-cloudflare fails with Cloudflare 'Authentication error [code: 10000]' on every run since at least 2026-12-03 07:02 UTC; check_site_fresh.py (51 h stale) turns changed-ventures red on every PR. Owner notified."
     }
   ],
   "deviations": [
@@ -78,7 +90,7 @@
     "ventures/einvoice-pro/apps/einvoice-preflight/ROADMAP.md (Known gaps, closed 2026-12-04)"
   ],
   "goal": null,
-  "notes": "Explore idea: close the 2026-12-01 einvoice-pro quality audit's only failed gate (claims: site promised plain text for every BR-* rule) by writing the last 22 core EN 16931 rules (BR-18..20, 28, 45..47, 51..54, 56, 57, BR-CO-05..08, 20..24) as rule pages in en/de/fr/nl, rebuilding the paid templates (215 -> 237) and narrowing the site bullet to what is true. Security queue: nothing to claim (exit 3). Ideas inbox empty. Considered and dropped: payapps/cmmc/jobshop Next items (all 'if customers ask'), residential takeoff real-permit-set measurement (network blocked). Verified: rules.test.mjs 22/22, explain-official.test.mjs 7/7, einvoice-site tests 52/52. Venture tests: einvoice-pro ok; einvoice-preflight 3398 tests ok after the guide-page link fix.",
+  "notes": "Explore idea: close the 2026-12-01 einvoice-pro quality audit's only failed gate (claims: site promised plain text for every BR-* rule) by writing the last 22 core EN 16931 rules (BR-18..20, 28, 45..47, 51..54, 56, 57, BR-CO-05..08, 20..24) as rule pages in en/de/fr/nl, rebuilding the paid templates (215 -> 237) and narrowing the site bullet to what is true. Security queue: nothing to claim (exit 3). Ideas inbox empty. Considered and dropped: payapps/cmmc/jobshop Next items (all 'if customers ask'), residential takeoff real-permit-set measurement (network blocked). Verified: rules.test.mjs 22/22, explain-official.test.mjs 7/7, einvoice-site tests 52/52. Venture tests: einvoice-pro ok; einvoice-preflight 3398 tests ok after the guide-page link fix. Not merged: the required risk-review gate cannot start repo-wide (startup_failure), so the PR waits ready; changed-ventures red only for check_site_fresh (Cloudflare token).",
   "corrections": [],
   "redteam": null,
   "usage": {
