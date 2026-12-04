@@ -1,3 +1,7 @@
+---
+kind: note
+date: 2026-12-04
+---
 # The Cloudflare token expired on 2026-12-02 03:00 UTC
 
 For agents reading a red deploy, and for the owner. Found 2026-12-04 by a
