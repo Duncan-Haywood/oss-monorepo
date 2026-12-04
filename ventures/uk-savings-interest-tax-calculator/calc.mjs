@@ -94,11 +94,17 @@ export function compute(input) {
   const effective = interest > 0 ? t.tax / interest : 0;
   const rate = aer / 100;
   const potFree = rate > 0 ? r2(free / rate) : null;
-  const isaSaving = t.tax;
+  // One tax year's ISA subscription is capped (£20,000 across all ISAs), so only that much of a larger pot can
+  // move this year. With a pot and rate typed, the saving is the tax on the interest that slice earns.
+  const isaLimit = 20000;
+  const isaMoved = pot > isaLimit && rate > 0 ? Math.min(interest, isaLimit * rate) : null;
+  const isaSaving = isaMoved == null ? t.tax : r2(t.tax - savingsTax(other, interest - isaMoved).tax);
   const marginal = interest > 0 ? r2(savingsTax(other, interest + 100).tax - t.tax) : 0;
   const findings = [];
   if (t.tax <= 0) findings.push({ severity: "info", title: `No tax on this interest. You could earn about ${fmt(free)} in total before any is due.` });
-  else findings.push({ severity: "high", title: `About ${fmt(t.tax)} of tax on ${fmt(interest)} interest (${(effective * 100).toFixed(1)}% of it). The same money in a cash ISA (up to the £20,000 yearly ISA allowance) would be tax-free.` });
+  else findings.push({ severity: "high", title: `About ${fmt(t.tax)} of tax on ${fmt(interest)} interest (${(effective * 100).toFixed(1)}% of it). ` + (isaMoved == null
+    ? "The same money in a cash ISA (up to the £20,000 yearly ISA allowance) would be tax-free."
+    : `You can pay £20,000 a tax year into ISAs: moving that much of your ${fmt(pot)} into a cash ISA at ${aer}% would save about ${fmt(isaSaving)} a year in tax; the rest stays taxable until later years' allowances.`) });
   if (t.band === "additional") findings.push({ severity: "medium", title: "You are an additional-rate taxpayer: no Personal Savings Allowance, and interest is taxed at 45%." });
   if (t.startingUsed > 0) findings.push({ severity: "info", title: `The 0% starting rate for savings covers ${fmt(t.startingUsed)} because your other income is low.` });
   if (marginal >= 40) findings.push({ severity: "medium", title: `Each extra £100 of interest costs about ${fmt(marginal)} in tax at the margin.` });
@@ -110,7 +116,7 @@ export function compute(input) {
     { title: "Check the starting rate", why: "If your other income is under about £17,570, up to £5,000 of interest can be free before the Personal Savings Allowance starts." },
     { title: "Joint accounts", why: "Interest is normally split 50/50 for tax, so each person has their own allowances." },
   ];
-  return { errors: [], input: { other, interest, pot, aer }, ...t, free, netInterest, effective, potFree, isaSaving, marginal, findings, obligations, rates: RATES };
+  return { errors: [], input: { other, interest, pot, aer }, ...t, free, netInterest, effective, potFree, isaSaving, isaMoved, marginal, findings, obligations, rates: RATES };
 }
 
 export function fmt(n) {

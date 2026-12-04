@@ -85,3 +85,22 @@ test("GOV.UK worked examples", () => {
   assert.equal(savingsTax(16000, 200).tax, 0);
   assert.equal(savingsTax(30000, 1300).tax, 60);
 });
+
+// Quality audit 2026-11-13, defects 2 and 3: the PSA cliff was untested and the ISA saving ignored the £20,000 limit.
+test("PSA is £1,000 at exactly the top of the basic band and £500 just above it", () => {
+  // other 42,570 -> taxable 30,000; interest 7,700 -> taxable total 37,700 (still basic): (7,700 - 1,000) x 20%
+  assert.equal(savingsTax(42570, 7700).tax, 1340);
+  assert.equal(savingsTax(42570, 7700).psa, 1000);
+  // other 60,000 -> taxable 47,430 (higher): (2,000 - 500) x 40% (GOV.UK, "Tax on savings interest")
+  assert.equal(savingsTax(60000, 2000).tax, 600);
+});
+
+test("ISA saving counts only one year's £20,000 subscription of a larger pot", () => {
+  const r = compute(SAMPLE); // pot 70,000 at 4.5%: 900 of the 3,200 interest can move this year
+  assert.equal(r.isaMoved, 900);
+  assert.equal(r.tax, 440); // (3,200 - 1,000) x 20%
+  assert.equal(r.isaSaving, 180); // 440 - (2,300 - 1,000) x 20%
+  assert.ok(/save about £180\.00 a year/.test(r.findings[0].title), r.findings[0].title);
+  const small = compute({ ...SAMPLE, savingsPot: "15000" });
+  assert.equal(small.isaSaving, small.tax);
+});

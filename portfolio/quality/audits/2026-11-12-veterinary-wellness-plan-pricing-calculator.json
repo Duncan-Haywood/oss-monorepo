@@ -189,14 +189,16 @@
       "what": "The 'Plan discount on list prices (%)' input never affects the priced fee, margin, savings or comparison; it only feeds the displayed planValue. The example's $42.62/month fee implies a 46% discount off list while the user typed 15% (discount method: $67.29/month, $296/member/year apart), with no warning. A manager would publish a plan priced far below the discount they chose.",
       "where": "ventures/veterinary-wellness-plan-pricing-calculator/calc.mjs:52",
       "category": "domain-rule",
-      "origin": "spec"
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/14975"
     },
     {
       "severity": "medium",
       "what": "FAQ text and FAQPage JSON-LD say the tool will 'apply the plan discount, then work backwards from your own cost'; the discount is not applied to anything priced.",
       "where": "ventures/veterinary-wellness-plan-pricing-calculator/index.html:101",
       "category": "overclaim",
-      "origin": "claims"
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/14975"
     },
     {
       "severity": "medium",
@@ -217,25 +219,29 @@
       "what": "Share used 0% (or all costs 0) gives a $0.00 suggested fee and the page says it 'reaches your target margin' at a 0% margin.",
       "where": "ventures/veterinary-wellness-plan-pricing-calculator/calc.mjs:101",
       "category": "input-handling",
-      "origin": "implementation"
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/14975"
     },
     {
       "severity": "low",
       "what": "A la carte margin comparison does not subtract card fees on a la carte sales while plan margin does, overstating what the plan gives up (493 vs about 465 in the example).",
       "where": "ventures/veterinary-wellness-plan-pricing-calculator/calc.mjs:65",
       "category": "logic-error",
-      "origin": "implementation"
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21600"
     },
     {
       "severity": "low",
       "what": "Service lines split on ',', so a price typed '1,200' rejects the whole line (warned, not silent); a cost above list price is accepted with no warning.",
       "where": "ventures/veterinary-wellness-plan-pricing-calculator/calc.mjs:38",
       "category": "input-handling",
-      "origin": "implementation"
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21600"
     }
   ],
   "fix_prs": [
-    "https://github.com/Duncan-Haywood/oss-monorepo/pull/14975"
+    "https://github.com/Duncan-Haywood/oss-monorepo/pull/14975",
+    "https://github.com/Duncan-Haywood/oss-monorepo/pull/21600"
   ],
   "verdict": "A small, clean, honestly disclaimed cost-plus calculator whose arithmetic is right: three independently recomputed cases (example in target mode, a fixed $40 fee, and a second bundle with '1,200' members) match to the cent, and the served page runs the same calc.mjs. It falls short of the bar a vet practice manager would set on claims, verification and domain: the plan-discount input is a dead control that the FAQ says is applied, so the headline fee ($42.62 in the example) silently implies a 46% discount when 15% was typed; one blended utilisation rate stands in for very different per-service usage; and 3 of 6 seeded mutations (break-even, patient savings, a la carte margin) survive the 17-test suite. Useful as a cost-floor and utilisation stress check, not yet as the pricing tool it presents itself as."
 }
