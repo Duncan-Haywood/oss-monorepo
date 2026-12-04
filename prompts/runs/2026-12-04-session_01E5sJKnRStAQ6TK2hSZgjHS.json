@@ -35,6 +35,10 @@
     {
       "file": "platform/ci/friction_rank.py",
       "issue": "--live --days 3 on 2026-12-04 showed reports only up to 2026-12-02. Either no records landed in two days or the shallow fetch window hid them. The output does not say which."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "`checks --wait 1800` returns as soon as one check is red, even while others are still pending, so I had to write a poll loop to wait for the rest. When the red check is unrelated to the PR (main-wide), it should keep waiting."
     }
   ],
   "deviations": [
@@ -47,7 +51,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Critique mode (no agent-owned backlog row). Fixed the check_csv_formula_guard friction (2026-12-01, PR #21200): an imported guard used as a callback was missed, and a comment naming it counted as a call. Also fixed the wall-framing page.test footer-wording message (friction cluster #7). No backlog ids touched. Security queue had none to take (98 claimed).",
+  "notes": "Critique mode (no agent-owned backlog row). Fixed the check_csv_formula_guard friction (2026-12-01, PR #21200): an imported guard used as a callback was missed, and a comment naming it counted as a call. Also fixed the wall-framing page.test footer-wording message (friction cluster #7). No backlog ids touched. Security queue had none to take (98 claimed). Unrelated reds on this PR: (1) payapps digest.test.ts 'last week's weekdays' fails because the test uses the real clock, a time bomb already fixed in open PR #21562; (2) changed-ventures check_site_fresh fails because the live site is 65.6 h stale: every priv-portfolio-pages deploy since 2026-12-02 02:48Z fails with a Cloudflare 'Authentication error [code: 10000]', which needs the owner's token. Owner notified by push. Merged with --allow-red for those two.",
   "corrections": [],
   "redteam": null,
   "usage": {
