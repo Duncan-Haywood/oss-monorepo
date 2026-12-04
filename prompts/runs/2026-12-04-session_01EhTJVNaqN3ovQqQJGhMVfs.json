@@ -28,11 +28,13 @@
   "lines_added": null,
   "lines_removed": null,
   "merged": null,
-  "ci_failures_before_green": null,
+  "ci_failures_before_green": 1,
   "review_findings": null,
   "tests_added": 5,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "plain-contexts.test.mjs carried a literal U+FEFF in a regex (/^<BOM>/) instead of the \\uFEFF escape; check_hidden_unicode failed changed-ventures; fixed in both editions"
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {

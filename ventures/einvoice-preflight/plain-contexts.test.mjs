@@ -53,7 +53,7 @@ test("every bracketed absolute context in the shipped rules selects what //(cont
   assert.ok(groups.length >= 28, `expected the Peppol, XRechnung and CTC-FR bracketed contexts, found ${groups.length}`);
   let nonEmpty = 0;
   for (const name of readdirSync(new URL("examples/", here)).filter((f) => /\.xml$/.test(f))) {
-    const doc = parseXmlDocument(readFileSync(new URL(`examples/${name}`, here), "utf8").replace(/^﻿/, ""));
+    const doc = parseXmlDocument(readFileSync(new URL(`examples/${name}`, here), "utf8").replace(/^\uFEFF/, ""));
     if (!/Invoice|CreditNote/.test(doc.documentElement?.localName ?? "")) continue;
     for (const { ns, context, file } of groups) {
       const o = { namespaceResolver: (p) => ns[p] ?? null };
