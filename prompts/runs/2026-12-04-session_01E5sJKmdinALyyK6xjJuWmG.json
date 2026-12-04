@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "PR #21561 could not merge: required risk-review never starts (pull_request_target startup_failure on every run since 2026-12-02 22:33 UTC); land_pr merge returned 405. Owner notified."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -67,7 +69,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Security queue: 98 alerts all claimed (exit 3). Ideas inbox empty. Route ventures/1. Diagnosed site + cmmc + seller-books deploys red since 2026-12-02 ~02:48 UTC on Cloudflare Authentication error 10000 / Invalid access token 9109; owner push-notified.",
+  "notes": "Security queue: 98 alerts all claimed (exit 3). Ideas inbox empty. Route ventures/1. Diagnosed site + cmmc + seller-books deploys red since 2026-12-02 ~02:48 UTC on Cloudflare Authentication error 10000 / Invalid access token 9109; owner push-notified. Also found: nothing has merged to main since 2026-12-02 03:26 UTC; 413 open PRs; required pull_request_target gates fail at startup. Owner push-notified a second time.",
   "corrections": [],
   "redteam": null,
   "usage": {

@@ -289,6 +289,10 @@ decisions:
       bet #4 (cmmc) and bet #5 (seller-books) apps.
   blocked_by: []
   note: >-
+    Also 2026-12-04: no PR can merge. The required Risk review and Security
+    gate checks (pull_request_target) end in startup_failure on every run
+    since 2026-12-02 22:33 UTC, with 0 jobs and no workflow change, likely an
+    Actions setting agents cannot read; the run page shows the reason.
     Added 2026-12-04 by a ventures run (claim deploy-health-site), which also
     made `deploy_health.py` name the site deploy and flag reds that start
     together. Open PRs #21397 and #21447 retry empty lookups; they do not fix
