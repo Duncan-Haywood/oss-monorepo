@@ -140,7 +140,7 @@ Everything runs in your browser. Your data is never uploaded by the page, and th
 
 ## Known gaps
 
-From the quality audit of [2026-12-01](../../portfolio/quality/audits/2026-12-01-babysitting-business-kit.json) (verification 2, the one gate below the bar; fixed since, re-audit pending). Open: estimated-tax due dates move off weekends but not legal holidays (tax-year 2027 Q4 shows 2028-01-17, MLK Day; the real date is 01-18); `POST /inquiry` refuses a form with `email` but no `contact` field; the tax code is a copy of ai-bookkeeper's; the portfolio lists this as a paid subscription product, but there is no paid tier, hosting or checkout yet. Fixed in PR #20971: sits that start after midnight now pay the late extra (00:30-03:00 was $60, now $72.50 at default rates), and the $3,000, July 1 and cancel-window thresholds are tested at their exact edges.
+From the quality audit of [2026-12-01](../../portfolio/quality/audits/2026-12-01-babysitting-business-kit.json) (verification 2, the one gate below the bar; fixed since, re-audit pending). Open: the tax code is a copy of ai-bookkeeper's; the portfolio lists this as a paid subscription product, but there is no paid tier, hosting or checkout yet. Fixed in PR #20971: sits that start after midnight now pay the late extra (00:30-03:00 was $60, now $72.50 at default rates), and the $3,000, July 1 and cancel-window thresholds are tested at their exact edges. Fixed in PR #21554: estimated-tax due dates skip DC legal holidays as well as weekends (IRC 7503: MLK Day, Emancipation Day observed), and `POST /inquiry` accepts `email` or `phone` as the contact.
 
 ## Disclaimer
 

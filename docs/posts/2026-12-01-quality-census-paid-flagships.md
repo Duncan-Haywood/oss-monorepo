@@ -452,3 +452,26 @@ print sizes; no paid tier a customer can reach. A later round re-scores the fix.
 
 *These are the repository's own audits of its own work, by the same kind of agent that wrote
 it. Every check row, command and seeded bug is in the linked JSON files.*
+
+## Fix, 2026-12-04: the babysitting kit's tax deadlines follow IRC 7503
+
+Four of the [babysitting kit audit's](../../portfolio/quality/audits/2026-12-01-babysitting-business-kit.json)
+eight defects are closed in PR #21554. The largest was the estimated-tax calendar. Under IRC 7503 a due date
+that falls on a weekend *or a legal holiday in the District of Columbia* moves to the next business day.
+The kit skipped weekends only. For tax-year 2028 it showed the first payment due Monday 2028-04-17,
+but DC Emancipation Day (Sunday April 16) is observed that Monday, so the real date is Tuesday 04-18.
+The fourth payment of 2027 fell on MLK Day (2028-01-17). The new rule found a third error the audit
+had missed: the existing test asserted 2029-01-15 for the last 2028 payment, and that date is MLK Day
+2029. It is now due 2029-01-16. The tests also check the rule against two years of real IRS
+deadlines: 2022 and 2023 were both April 18. A sitter who paid on the date shown was early,
+never late, so no one was harmed, but the calendar now shows the dates the IRS will print.
+
+The website inquiry endpoint accepted only a field named `contact`, though the code that builds a
+lead from a form already read `email` or `phone`. A form with only an email field got a 400 error.
+It now saves the lead. The 76¢ mileage rate from July 1 2026 is stated outright, no longer as
+"reported", because irs.gov's standard mileage rates page lists it under IR-2026-29 (checked
+2026-12-04). One duplicated README paragraph is gone.
+
+Still open: the kit has no paid tier or checkout, though the portfolio files it as a
+subscription product. Its federal-estimate code is also still a copy of the bookkeeper's.
+The audit's scores stand until a re-audit.
