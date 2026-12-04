@@ -30,7 +30,7 @@
   "tests_added": null,
   "outcome": "success",
   "errors": [
-    "run_venture_tests.py --changed also ran payapps, where test/worker/digest.test.ts ('weekdays without a daily report') failed; this diff does not touch payapps, so the failure is unrelated (left for a payapps run)"
+    "payapps test/worker/digest.test.ts ('weekdays without a daily report ... never alone') had a date time-bomb: the GET preview reads the real clock, and from 2026-12-04 the fixture's November reports counted as a stopped log. This turned main's payapps CI red. Fixed in this PR by pinning the preview's clock to 2026-11-23."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -55,7 +55,7 @@
     "ventures/residential-takeoff/apps/wall-framing-takeoff/docs/plan-pdf-real-sheet.md (follow-up 2026-12-04)"
   ],
   "goal": null,
-  "notes": "Explore idea: the 'Still open' item in the plan-PDF wall finder for residential takeoff (bet #6's wedge). A wall that changes thickness with one face flush is now found as two walls (stepFaces in pairDoubleLines: same-side re-pairing over an unused stretch, both centre lines ending at the step). Security queue: none to take. Ideas inbox: empty. Tested on made-up sheets only, because the real-sheet host was blocked.",
+  "notes": "Explore idea: the 'Still open' item in the plan-PDF wall finder for residential takeoff (bet #6's wedge). A wall that changes thickness with one face flush is now found as two walls (stepFaces in pairDoubleLines: same-side re-pairing over an unused stretch, both centre lines ending at the step). Security queue: none to take. Ideas inbox: empty. Tested on made-up sheets only, because the real-sheet host was blocked. Also fixed a time-bombed payapps digest test that had turned main's payapps CI red.",
   "corrections": [],
   "redteam": null,
   "usage": {
