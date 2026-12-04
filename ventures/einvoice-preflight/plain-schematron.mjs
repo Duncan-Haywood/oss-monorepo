@@ -113,6 +113,68 @@ export const slackTest = (test) => {
 
 const safely = (fn) => { try { return fn(); } catch { return false; } };
 
+// True when a rule context selects the same nodes whatever the context node: every
+// top-level union branch is an absolute path, or a bracketed group of such branches
+// followed only by steps and predicates (`(/ubl:Invoice | /cn:CreditNote)[...]/cac:X`).
+// runRules evaluates any other context as `//(context)`, which re-evaluates an absolute
+// one once per node of the document for the same result: XRechnung's and Peppol's UBL
+// contexts open with a bracket, and those few rules were half of each check's time
+// (docs/history/einvoice-preflight-rules-tests-perf-2026-12-04.md). Anything this
+// cannot read as absolute keeps the `//(...)` form.
+export function absoluteContext(context) {
+  const t = context.trim();
+  const branches = [];
+  let depth = 0;
+  let quote = "";
+  let start = 0;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (quote) { if (c === quote) quote = ""; continue; }
+    if (c === "'" || c === '"') { quote = c; continue; }
+    if ("([".includes(c)) depth++;
+    else if (")]".includes(c)) depth--;
+    else if (depth === 0 && c === "|") {
+      if (t[i + 1] === "|") return false; // `||` is string concatenation
+      branches.push(t.slice(start, i));
+      start = i + 1;
+    }
+  }
+  if (depth !== 0 || quote) return false;
+  branches.push(t.slice(start));
+  // Outside brackets and strings, a path holds only names, steps and wildcards: no
+  // spaces (so no `except`, `intersect`, `and`), commas or arithmetic.
+  const pathOnly = (s) => {
+    let d = 0;
+    let q = "";
+    for (const c of s) {
+      if (q) { if (c === q) q = ""; continue; }
+      if (c === "'" || c === '"') { q = c; continue; }
+      if ("([".includes(c)) d++;
+      else if (")]".includes(c)) d--;
+      else if (d === 0 && !/[\w:.*@/-]/.test(c)) return false;
+    }
+    return true;
+  };
+  return branches.every((raw) => {
+    const b = raw.trim();
+    if (b.startsWith("/")) return pathOnly(b);
+    if (!b.startsWith("(")) return false;
+    let d = 0;
+    let q = "";
+    let close = -1;
+    for (let i = 0; i < b.length && close < 0; i++) {
+      const c = b[i];
+      if (q) { if (c === q) q = ""; continue; }
+      if (c === "'" || c === '"') { q = c; continue; }
+      if ("([".includes(c)) d++;
+      else if (")]".includes(c)) { d--; if (d === 0) close = i; }
+    }
+    if (close < 0) return false;
+    const rest = b.slice(close + 1);
+    return absoluteContext(b.slice(1, close)) && (rest === "" || /^[[/]/.test(rest)) && pathOnly(rest);
+  });
+}
+
 // XPath's whitespace is #x20, #x9, #xD and #xA only (XML 1.0 S; F&O 3.1 normalize-space,
 // and XSD regex \s). fontoxpath 3.34 implements normalize-space, and \s in replace() and
 // tokenize() patterns, with JavaScript's \s, which also takes U+00A0, U+2003, U+FEFF and
@@ -294,7 +356,7 @@ export function createPlainRunner({ fontoxpath, parseXml, xmlWhitespace = true }
       const seen = new Set(); // within a pattern, the first rule that matches a node owns it
       for (const rule of pattern.rules) {
         const context = ws(rule.context);
-        const select = context.startsWith("/") ? context : `//(${context})`;
+        const select = context.startsWith("/") || absoluteContext(context) ? context : `//(${context})`;
         let nodes;
         try {
           nodes = evaluateXPathToNodes(select, doc, null, null, xpath);
