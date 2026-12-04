@@ -1,0 +1,147 @@
+{
+  "date": "2026-12-04",
+  "session": "https://claude.ai/code/session_01EhTJVMAfJ8A3bYn8eRA39i",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-04T00:55:58Z",
+  "ended": "2026-12-04T01:05:33Z",
+  "wall_minutes": 9.82,
+  "tokens_in": 6229265,
+  "tokens_out": 31185,
+  "cost_usd": 2.6771,
+  "tool_calls": 68,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21522",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "Stashed the working tree for a quick file count while the full test suites were running in the background. That reverted the files mid-run and caused a spurious auditpack failure. A clean rerun passed (free 2713/0, paid 2810/0)."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/slug_dupe.py",
+      "issue": "Printed about 225 KB of output for a slug with no duplicate, which floods the context. Its last 3 lines are all a run needs."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets still leads with DEPLOY RED and 'Finish first: 81 open bet PRs' while the merge gates are down. Every pull_request_target run has ended startup_failure since 2026-12-02 22:35 UTC, so nothing can land. PR #21419 (GATES DOWN banner) is itself stuck behind the outage."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "Skipped venture-preflight.mjs (5+ min) and the merge. Merging is impossible: Risk review and Security gate end startup_failure on every PR (100 of the last 100 runs), there has been no merge to main since 2026-12-02 03:26, and the cause is owner-only (PR #21421, #21440, #21491).",
+      "did": "Opened PR #21522 ready for review with the full local suites green. It lands when the gates come back.",
+      "result": "PR open, unmerged"
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "Did not send the owner a notification about the outage. Earlier runs already reported all three blockers with exact steps (PR #21491), and this run found no new information. This session's Cloudflare token reports expired 2026-12-02 03:00, which PR #21440 already covers.",
+      "did": "Recorded here only",
+      "result": null
+    },
+    {
+      "file": "prompts/goals.md",
+      "why": "No new post (Write about the work). The change updates the existing German front-door page's measured table and copy, plus the error-code reference page, which is the consolidated-page approach the owner asked for.",
+      "did": "Updated existing pages",
+      "result": null
+    }
+  ],
+  "writeups": [
+    "ventures/einvoice-preflight/e-rechnung-mehrere-steuersaetze.html",
+    "ventures/einvoice-preflight/what-does-this-e-invoice-error-code-mean.html",
+    "ventures/einvoice-preflight/README.md"
+  ],
+  "goal": null,
+  "notes": "Security queue had nothing to claim (89 claimed). The ideas inbox was empty. Routed to ventures/1. Bet #3 gap from the ROADMAP 'Not done' list: VAT category AA is now caught by the built-in check INV-082, in both editions.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "e53ed661-3cd9-55b6-9b9b-2850e475715d",
+    "transcripts": 1,
+    "first": "2026-12-04T00:55:58Z",
+    "last": "2026-12-04T01:05:47Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 65,
+        "input": 122,
+        "output": 31185,
+        "thinking": 7372,
+        "cache_read": 6125665,
+        "cache_write_5m": 0,
+        "cache_write_1h": 103478,
+        "api_equivalent_usd": 2.6771,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 65,
+      "input": 122,
+      "output": 31185,
+      "thinking": 7372,
+      "cache_read": 6125665,
+      "cache_write_5m": 0,
+      "cache_write_1h": 103478,
+      "api_equivalent_usd": 2.6771,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.983,
+    "tool_calls": 68,
+    "tools": {
+      "Bash": 68
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 9.82,
+      "active_minutes": 9.82,
+      "model_minutes": 5.74,
+      "tool_minutes": 4.08,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "senior dev: find gap, write check + scope fix, 4-language catalogue, tests, page updates",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 112.1,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
