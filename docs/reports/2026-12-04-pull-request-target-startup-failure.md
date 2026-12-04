@@ -1,3 +1,7 @@
+---
+kind: note
+subjects: [ci]
+---
 # Merges blocked: every `pull_request_target` run ends in `startup_failure` (2026-12-04)
 
 Found by the perf run that opened PR #21596 (session 01E5sJKnjdGNUgefjSWty865),
