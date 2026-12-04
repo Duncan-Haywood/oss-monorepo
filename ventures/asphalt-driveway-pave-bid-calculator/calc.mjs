@@ -236,6 +236,11 @@ export function calculateBid(input) {
   const permitFee = number(input.permitFee ?? 0, 'Permit fee');
 
   const hourlyWage = number(input.hourlyWage ?? 0, 'Hourly wage');
+  // Hours above are crew-clock hours (the paver and roller on site), and the
+  // wage is one hand's. Labor is clock hours x hands x loaded wage. Absent, the
+  // crew is 1: links and callers from before this field carried the whole
+  // crew's wage in hourlyWage and must price the same (quality audit 2026-11-12).
+  const crewSize = number(input.crewSize ?? 1, 'Crew size', { allowZero: false });
   const burdenRate = number(input.burdenRate ?? 0, 'Payroll burden');
   const travelAndEquipment = number(input.travelAndEquipment ?? 0, 'Travel and equipment');
   const overheadRate = number(input.overheadRate ?? 0, 'Overhead');
@@ -267,7 +272,9 @@ export function calculateBid(input) {
   const hoursMethod = hoursPave + hoursMill + hoursDemo + hoursBase + hoursTack + hoursSawcut + hoursApron;
   const totalHours = hoursTrip + hoursMethod + siteHours;
   const loadedWage = hourlyWage * (1 + burdenRate / 100);
-  const laborCost = totalHours * loadedWage;
+  const crewHourCost = crewSize * loadedWage;
+  const manHours = totalHours * crewSize;
+  const laborCost = totalHours * crewHourCost;
 
   const mixMaterial = newMixTons * mixPerTon;
   const millDump = millTons * millDumpPerTon;
@@ -292,7 +299,7 @@ export function calculateBid(input) {
   const costShare = (amount) => (totalCost === 0 ? 0 : amount / totalCost * 100);
   const hourShare = (amount) => (totalHours === 0 ? 0 : amount / totalHours * 100);
   const extraCost = dumpCost + gravelMaterial + tackMaterial + fabricMaterial + permitMaterial
-    + (hoursMill + hoursDemo + hoursBase + hoursSawcut + hoursApron) * loadedWage;
+    + (hoursMill + hoursDemo + hoursBase + hoursSawcut + hoursApron) * crewHourCost;
 
   return {
     method,
@@ -314,6 +321,9 @@ export function calculateBid(input) {
     demoTons,
     baseTons,
     loadedWage,
+    crewSize,
+    crewHourCost,
+    manHours,
     hoursTrip,
     hoursPave,
     hoursMill,
