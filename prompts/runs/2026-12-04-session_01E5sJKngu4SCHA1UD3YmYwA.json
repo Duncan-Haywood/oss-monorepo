@@ -55,7 +55,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Picked never-targeted PayApps lien-waiver files (bet #1). ca.ts 8/8 caught; fl-lien.ts 6/8. Guard: test in test/fl-lien.test.ts.",
+  "notes": "Picked never-targeted PayApps lien-waiver files (bet #1). ca.ts 8/8 caught; fl-lien.ts 6/8. Guard: test in test/fl-lien.test.ts. Second defect: payapps CI was red on main from a date-dependent digest test; fixed in this PR.",
   "corrections": [],
   "redteam": {
     "campaigns": [
@@ -310,6 +310,11 @@
       {
         "file": "ventures/payapps/packages/lien-waivers/src/fl-lien.ts",
         "issue": "FL Claim of Lien cross-check returned early on a bad amount, so a reversed first/last furnished date was hidden until the amount was fixed (two rounds of errors on a sworn form). Reproduced: renderNotice with totalValue 'lots' and lastFurnishedOn before firstFurnishedOn reported only totalValue.",
+        "patched": true
+      },
+      {
+        "file": "ventures/payapps/apps/payapps/test/worker/digest.test.ts",
+        "issue": "Time-bomb test: 'lists last week's weekdays without a daily report' seeded November 2026 reports but read the digest preview over HTTP on the real clock; from 2026-12-04 the reports aged out of the active window and the payapps CI job went red for every PR. Reproduced locally on main (1 failed of 14). Fixed by calling previewDigest(at('2026-11-23')). Other tests (closeout, punch-list, tm-tickets, lower-tier-waivers) also read /digest on the real clock and may carry the same risk.",
         "patched": true
       }
     ]
