@@ -28,7 +28,7 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     "Ran `redteam.py targets --under <venture app> --probe 20` in the foreground: it probes every file and timed out at 120 s while loading the box (load 13), which made the next per-file probes read >20 s. Stopped it and probed single files instead.",
     "Missed that trim.mjs is vendored into apps/payapps (src/client/vendor/takeoff); payapps CI's takeoff-vendor-parity test failed until `node apps/payapps/scripts/sync-takeoff.mjs` was re-run. run_venture_tests.py residential-takeoff does not reach payapps' parity test."
@@ -42,6 +42,10 @@
     {
       "file": "platform/ci/land_pr.py",
       "issue": "`open` on an unpushed branch fails with a bare 'Validation Failed (HTTP 422)'; it could say the head branch is not on origin yet."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "Nothing on main or in the session-start docs says merges have been frozen since 2026-12-02; the outage note only lives in open PR #21421, so this run found out at merge time."
     }
   ],
   "deviations": [
@@ -50,6 +54,12 @@
       "why": "No post written: the change fixes an undercount inside the takeoff engine and adds tests; the public trim calculator page's figures do not move (no door offsets there), so there is nothing new for a customer post to say. The PR body and this record carry the write-up.",
       "did": "wrote no blog post",
       "result": "fix and guards landed; no customer-facing number changed"
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "'Every session lands its own work': land_pr.py merge returned 405 because required risk-review never reported. Every pull_request_target run has ended startup_failure since 2026-12-02 22:35 UTC (PR #21421, owner ask allow-pull-request-target).",
+      "did": "left PR #21524 ready and green on every check that runs; no re-land, no gate swap",
+      "result": "waits on the owner's Actions event policy like every open PR"
     }
   ],
   "writeups": [],
