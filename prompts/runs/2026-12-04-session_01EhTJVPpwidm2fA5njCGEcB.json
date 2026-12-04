@@ -57,7 +57,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Guard added (4b): redteam.py no longer counts plain-JS files in vitest apps as guarded by unrelated node suites (25 payapps, 4 jobshop-quote, 3 seller-books files). Second campaign on the takeoff source with the same seed gave the honest 75%; the offcut-share gap is closed.",
+  "notes": "Guard added (4b): redteam.py no longer counts plain-JS files in vitest apps as guarded by unrelated node suites (25 payapps, 4 jobshop-quote, 3 seller-books files). Second campaign on the takeoff source with the same seed gave the honest 75%; the offcut-share gap is closed. The PR's own payapps CI turned red on a date-bound digest test that is red on main from 2026-12-04; fixed in the same PR.",
   "corrections": [],
   "redteam": {
     "campaigns": [
@@ -312,6 +312,12 @@
       {
         "file": "prompts/redteam.py",
         "issue": "suite_for measured a plain-JS file inside a vitest app (payapps' 25 copied takeoff modules, scripts in jobshop-quote and seller-books) with the whole venture's node --test glob when no node suite reaches it, so every mutant read as escaped (8 of 8 on vendor/takeoff/outlinesheathing.mjs) and dragged the repository catch rate down",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21535"
+      },
+      {
+        "file": "ventures/payapps/apps/payapps/test/worker/digest.test.ts",
+        "issue": "time bomb: the 'never alone' daily-gap test read the digest preview through the API on the wall clock, so after real time passed the fixture's November dates it listed no gaps and payapps CI went red for every PR (and the 'gaps alone send nothing' check passed vacuously); now reads previewDigest at the send's own instant",
         "patched": true,
         "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21535"
       }
