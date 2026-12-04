@@ -28,7 +28,7 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     "roadmap_claim.py --bets ran over the 120 s foreground timeout on the first try (it probes outside hosts); re-ran with a 400 s timeout"
   ],
@@ -45,6 +45,10 @@
     {
       "file": ".github/workflows/priv-cmmc-deploy.yml",
       "issue": "'Resolve URL' pipes curl into jq '// empty', so Cloudflare's 9109 error is hidden and the step prints a misleading 'No workers.dev subdomain'. Not changed (CODEOWNERS-sensitive workflow; open retry PRs touch the same lines)."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "Says nothing about the merge API's 405 'required status checks are expected' when the gate workflows end in startup_failure. Runs re-land PRs into the same wall (PR #21397 -> PR #21447)."
     }
   ],
   "deviations": [
@@ -65,7 +69,7 @@
     "docs/reports/2026-12-04-cloudflare-token-expired.md"
   ],
   "goal": null,
-  "notes": "Security queue empty (98 claimed). Routed ventures/1. Found that CLOUDFLARE_API_TOKEN has been rejected since 2026-12-02 03:00 UTC: site plus cmmc and seller-books deploys red. Owner notified by push notification.",
+  "notes": "Security queue empty (98 claimed). Routed ventures/1. Found that CLOUDFLARE_API_TOKEN has been rejected since 2026-12-02 03:00 UTC: site plus cmmc and seller-books deploys red. Owner notified by push notification. Could not merge: every pull_request_target run has ended in startup_failure since 2026-12-02 23:15 UTC, so the required gates (risk-review, security-scan, adversarial-gate) never report and the merge API returns 405. Owner notified; asks.yaml row added. changed-ventures was red only on check_site_fresh.py (the live site is stale because of the token outage).",
   "corrections": [],
   "redteam": null,
   "usage": {

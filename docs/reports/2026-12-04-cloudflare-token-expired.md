@@ -49,6 +49,17 @@ names this deploy: read it first; land it"). A retry cannot fix a rejected token
 - `portfolio/ledger/asks.yaml` row `cloudflare-token-expired`: replace the secret with a token
   that has no expiry date.
 
+## The second blocker: no PR can merge
+
+Found while landing this PR. From 2026-12-02 23:15 UTC every `pull_request_target` run ends in
+`startup_failure` with zero jobs. That covers "Risk review", "Security gate" and "Branch cleanup",
+the last success was 22:33, and the workflow files have not changed since. The required checks
+`risk-review`, `security-scan` and `adversarial-gate` come from those workflows, so the merge
+API answers 405 "3 of 6 required status checks are expected". That is what stalled PR #21397 and
+PR #21447 too, not anything in their diffs. The last merge to `main` was 2026-12-02 03:26 UTC.
+The Actions settings API is refused through the session proxy, so the cause is an owner read
+(asks.yaml row `pull-request-target-startup-failure`).
+
 ## Not done
 
 - The deploy workflows still hide the API's error body in "Resolve URL". Printing
