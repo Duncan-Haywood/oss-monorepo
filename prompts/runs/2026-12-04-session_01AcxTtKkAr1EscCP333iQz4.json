@@ -28,13 +28,22 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    {
+      "what": "land_pr.py merge returned 405: required check risk-review never reported",
+      "why": "every pull_request_target workflow (Risk review, Security gate) ends startup_failure since 2026-12-02 22:35 UTC; main frozen at 6aa46378f since 2026-12-02 03:26 UTC, 391 open PRs. Already diagnosed in PR #21421 / PR #21491 (owner setting)."
+    }
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "prompts/redteam/prompt-0.md",
       "issue": "A guard test written in the target's existing suite (sov-import.test.ts) still left the csv.ts mutant escaping, because suite_for picks only tests that import csv.ts directly, not through index.ts. The prompt could say: put gap tests in a file the campaign's 'test' command lists (shown in the record), or in a new sibling <target>.test.ts."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "Neither CLAUDE.md nor land-your-work.md on main mentions the pull_request_target outage, so I only found it after the merge returned 405; the diagnosis sits in open PRs (#21421, #21491) that main's duplicate-work guards can't see while main is frozen. land_pr.py checks also reported 'green' while risk-review had never reported (the fix for that, PR #21413, is itself unmerged)."
     }
   ],
   "deviations": [
