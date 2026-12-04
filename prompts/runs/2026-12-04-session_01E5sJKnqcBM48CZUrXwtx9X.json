@@ -30,7 +30,8 @@
   "tests_added": null,
   "outcome": "success",
   "errors": [
-    "Ran `redteam.py targets --under <venture app> --probe 20` in the foreground: it probes every file and timed out at 120 s while loading the box (load 13), which made the next per-file probes read >20 s. Stopped it and probed single files instead."
+    "Ran `redteam.py targets --under <venture app> --probe 20` in the foreground: it probes every file and timed out at 120 s while loading the box (load 13), which made the next per-file probes read >20 s. Stopped it and probed single files instead.",
+    "Missed that trim.mjs is vendored into apps/payapps (src/client/vendor/takeoff); payapps CI's takeoff-vendor-parity test failed until `node apps/payapps/scripts/sync-takeoff.mjs` was re-run. run_venture_tests.py residential-takeoff does not reach payapps' parity test."
   ],
   "integrity_issues": [],
   "doc_friction": [
