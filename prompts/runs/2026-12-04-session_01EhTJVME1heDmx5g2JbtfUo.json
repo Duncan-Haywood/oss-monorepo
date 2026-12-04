@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "land_pr.py merge returned HTTP 405 'Required status check \"risk-review\" is expected': every pull_request_target run (Risk review, Security gate) has ended startup_failure since 2026-12-02 22:35 UTC; main has not moved since 2026-12-02 03:26 UTC. Known outage with owner asks in PR #21421 and PR #21491; PR #21525 is green on its 29 pull_request checks and left open to merge when the gates return."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -39,9 +41,20 @@
     {
       "file": "platform/ci/quality_audit.py",
       "issue": "queue --severity high --paid returned 0 rows while the unfiltered queue had paid-adjacent free tools; --paid filters to proprietary rows only, so a free front-door tool never shows there. Not wrong, but the prompt's 'prefer paid' sent me to an empty list first."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "`checks --ready --wait` printed 'green: 29 check run(s), 0 red, 0 pending' although the required risk-review check never reported; the merge then 405'd. PR #21413 (open, unmerged in the outage) fixes this."
     }
   ],
-  "deviations": [],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "'Every session lands its own work': the merge is impossible while required pull_request_target gates fail to start (repository setting, owner-side).",
+      "did": "Left PR #21525 open and green, recorded the cause; did not notify the owner again since earlier runs already sent the exact steps (PR #21421, #21491).",
+      "result": "work complete and verified, merge pending the owner's settings fix"
+    }
+  ],
   "writeups": [
     "docs/posts/2026-11-30-quality-audit-round-121.md (dated 2026-12-04 update section)"
   ],
