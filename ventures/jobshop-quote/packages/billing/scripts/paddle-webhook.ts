@@ -16,9 +16,13 @@ import {
   webhookUrl,
 } from "../src/paddle-webhook.ts";
 
+// A flag's value, undefined when the flag is absent, "" when it has no value or the next word is
+// another flag: `--secret-out --apply` once wrote the secret to a file named "--apply".
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(name);
-  return i > 0 ? process.argv[i + 1] : undefined;
+  if (i <= 0) return undefined;
+  const v = process.argv[i + 1];
+  return v === undefined || v.startsWith("--") ? "" : v;
 }
 
 const app = arg("--app") ?? "";
@@ -29,7 +33,8 @@ const out = arg("--secret-out");
 if (
   !/^[a-z][a-z0-9-]{0,31}$/.test(app) ||
   !appUrl ||
-  !["true", "false"].includes(activeArg ?? "")
+  !["true", "false"].includes(activeArg ?? "") ||
+  out === ""
 ) {
   console.error(
     "usage: paddle-webhook.ts --app ID --app-url URL --active true|false [--apply] [--secret-out FILE]",

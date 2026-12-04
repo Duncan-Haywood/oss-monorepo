@@ -34,6 +34,18 @@ describe("paddle-checkout-page CLI", () => {
     }
   });
 
+  it("exits 2 with the usage line when --token-out has no value or is followed by another flag", () => {
+    // Red-team run of 2026-12-04: `--token-out --apply` read "--apply" as the file name.
+    for (const args of [
+      ["--app", "payapps", "--app-url", "https://payapps.example.test", "--token-out", "--apply"],
+      ["--app", "payapps", "--app-url", "https://payapps.example.test", "--token-out"],
+    ]) {
+      const r = run(args, { BILLING_API_KEY: SDBX }, stub(200, 200));
+      assert.equal(r.code, 2, `${JSON.stringify(args)}: ${r.err}`);
+      assert.match(r.err, /^usage: paddle-checkout-page\.ts/m);
+    }
+  });
+
   it("exits 2 on an app URL the pay page cannot be built from", () => {
     const r = run(["--app", "payapps", "--app-url", "not a url"]);
     assert.equal(r.code, 2, r.err);
@@ -70,6 +82,15 @@ describe("paddle-catalog and paddle-key-check CLIs", () => {
     const r = run([], {}, undefined, CATALOG);
     assert.equal(r.code, 2, r.err);
     assert.match(r.err, /^usage: paddle-catalog\.ts/m);
+    // A flag's value that is another flag is no value (red-team run of 2026-12-04).
+    for (const args of [
+      ["--catalog", "--apply"],
+      ["--catalog", "c.json", "--price-ids-out", "--apply"],
+    ]) {
+      const bad = run(args, {}, undefined, CATALOG);
+      assert.equal(bad.code, 2, bad.err);
+      assert.match(bad.err, /^usage: paddle-catalog\.ts/m);
+    }
   });
 
   it("paddle-key-check: 2 for no key or a rejected key, 1 when a probed call is refused", () => {
