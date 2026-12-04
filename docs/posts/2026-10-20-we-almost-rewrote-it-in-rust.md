@@ -443,6 +443,23 @@ A new test fails if the code starts looking for a file the checkout leaves
 out, so the shortcut cannot quietly skip a tool. Notes:
 [`docs/history/ci-perf-2026-12-01-sibling-links-sparse.md`](/docs/history/ci-perf-2026-12-01-sibling-links-sparse.md).
 
+## 2026-12-04: asking a credit note's questions of an invoice
+
+The e-invoice checker runs the official validation rules (Schematron) in
+the visitor's browser. Each rule first selects the parts of the file it
+applies to, and every selection walked the whole document. A profile of the
+slowest test file showed those selections took more than half the time:
+18,422 of them, 6.5 s. Many asked for an element the file does not have at
+all, such as a credit-note rule run on an invoice, or a rule for one invoice
+format run on a file in another. The runner now lists the element names in
+the file once. It skips a selection only when it can prove the selection
+reaches a missing name before evaluating anything. A warm check got 16%
+faster across eight examples (927 ms down to 778 ms), and the free tool's
+test suite went from 128 s to 118 s. Every official check the two test
+suites run (1,803 checks) was run both ways, and the results were
+identical. Notes:
+[`docs/history/einvoice-preflight-context-skip-perf-2026-12-04.md`](/docs/history/einvoice-preflight-context-skip-perf-2026-12-04.md).
+
 ## The general lesson
 
 "Rewrite it in Rust" assumes the time goes into your own code, running

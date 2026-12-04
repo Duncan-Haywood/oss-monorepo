@@ -201,6 +201,82 @@ export function xmlWhitespaceRewrite(expr) {
   return out;
 }
 
+// True only when a rule context is sure to select nothing in a document whose element
+// local names are `has`: every top-level union branch is a plain path (name steps,
+// predicates, `/` and `//`) that reaches a step naming an element the document lacks
+// before any predicate runs. Then fontoxpath would walk the whole document once for no
+// node and no evaluated predicate, so skipping the call changes neither the nodes nor
+// the errors. Anything else (axes, wildcards, attributes, functions, operators) is
+// "not sure" and evaluated as before. Local names only, so a namespace never makes a
+// branch look empty that is not. Context selection was over half of each test file's
+// time in the French page benches (docs/history/einvoice-preflight-context-skip-perf-2026-12-04.md).
+export function surelyEmpty(context, has) {
+  let guards = GUARDS.get(context);
+  if (guards === undefined) GUARDS.set(context, guards = branchGuards(context));
+  return guards !== null && guards.every((names) => names.some((n) => !has.has(n)));
+}
+
+// Per union branch, the element local names any one of which, missing from the document,
+// leaves the branch empty: its name steps up to and including the first with a predicate.
+// Null when some branch has none (it could select something whatever the document holds).
+const GUARDS = new Map();
+function branchGuards(context) {
+  const branches = [];
+  let depth = 0;
+  let quote = "";
+  let cur = "";
+  for (const c of context) {
+    if (quote) { cur += c; if (c === quote) quote = ""; continue; }
+    if (c === "'" || c === '"') { quote = c; cur += c; continue; }
+    if ("([{".includes(c)) depth++;
+    else if (")]}".includes(c)) depth--;
+    if (depth === 0 && c === "|") { branches.push(cur.trim()); cur = ""; continue; }
+    cur += c;
+  }
+  branches.push(cur.trim());
+  const guards = [];
+  for (const branch of branches) {
+    // split the branch into steps at top-level "/"; any top-level space means an operator
+    const steps = [];
+    let d = 0;
+    let q = "";
+    let step = "";
+    for (const c of branch) {
+      if (q) { step += c; if (c === q) q = ""; continue; }
+      if (c === "'" || c === '"') { q = c; step += c; continue; }
+      if ("([{".includes(c)) d++;
+      else if (")]}".includes(c)) d--;
+      if (d === 0 && /\s/.test(c)) return null;
+      if (d === 0 && c === "/") { steps.push(step); step = ""; continue; }
+      step += c;
+    }
+    steps.push(step);
+    if (!steps[steps.length - 1]) return null;
+    const names = [];
+    for (const s of steps) {
+      if (!s) continue; // the root or the "//" of a leading or inner descendant step
+      const m = s.match(/^(?:[A-Za-z_][\w.-]*:)?([A-Za-z_][\w.-]*)(.*)$/s);
+      if (!m || (m[2] && !(m[2].startsWith("[") && m[2].endsWith("]")))) break;
+      names.push(m[1]);
+      if (m[2]) break; // a predicate would run on the nodes this step finds
+    }
+    if (!names.length) return null;
+    guards.push(names);
+  }
+  return guards;
+}
+
+function elementNames(doc) {
+  const names = new Set();
+  const stack = [doc];
+  while (stack.length) {
+    for (let c = stack.pop().firstChild; c; c = c.nextSibling) {
+      if (c.nodeType === 1) { names.add(c.localName); stack.push(c); }
+    }
+  }
+  return names;
+}
+
 // fontoxpath compiles an XSD regex to an automaton and expands a bounded repeat into
 // one state per count, so CIUS-PT's attachment rule DT-CIUS-PT-111.1,
 // matches(.,'^(.{1,6826666})$'), never finishes on a file with an attachment (4.4 GB
@@ -267,11 +343,17 @@ function registerXmlWhitespace(fontoxpath) {
   }
 }
 
-// xmlWhitespace: false runs fontoxpath's own whitespace, only for the before/after measurement.
-export function createPlainRunner({ fontoxpath, parseXml, xmlWhitespace = true }) {
+// xmlWhitespace: false runs fontoxpath's own whitespace, and skipEmpty: false evaluates
+// every context selection, only for the before/after measurement.
+export function createPlainRunner({ fontoxpath, parseXml, xmlWhitespace = true, skipEmpty = true }) {
   const { evaluateXPathToNodes, evaluateXPathToBoolean, evaluateXPath } = fontoxpath;
   registerXmlWhitespace(fontoxpath);
   const rewritten = new Map();
+  // Per rule set, the context selections fontoxpath has evaluated without an error at
+  // least once: a static error (an unknown prefix or function) must still surface as
+  // skipped checks, so only these may be skipped as surely empty.
+  const compiled = new WeakMap();
+  const docNames = new WeakMap();
   const ws = (expr) => {
     if (!expr || !xmlWhitespace) return expr;
     let r = rewritten.get(expr);
@@ -290,6 +372,10 @@ export function createPlainRunner({ fontoxpath, parseXml, xmlWhitespace = true }
     };
     const out = [];
     out.skipped = [];
+    let ok = compiled.get(rules);
+    if (!ok) compiled.set(rules, ok = new Set());
+    let names = docNames.get(doc);
+    if (!names) docNames.set(doc, names = elementNames(doc));
     for (const pattern of rules.patterns) {
       const seen = new Set(); // within a pattern, the first rule that matches a node owns it
       for (const rule of pattern.rules) {
@@ -297,7 +383,9 @@ export function createPlainRunner({ fontoxpath, parseXml, xmlWhitespace = true }
         const select = context.startsWith("/") ? context : `//(${context})`;
         let nodes;
         try {
+          if (skipEmpty && ok.has(select) && surelyEmpty(context, names)) continue;
           nodes = evaluateXPathToNodes(select, doc, null, null, xpath);
+          ok.add(select);
         } catch (e) {
           if (CAST_ERROR.test(String(e?.message))) out.castFailed = true;
           for (const check of rule.checks) if (!out.skipped.includes(check.id)) out.skipped.push(check.id);
