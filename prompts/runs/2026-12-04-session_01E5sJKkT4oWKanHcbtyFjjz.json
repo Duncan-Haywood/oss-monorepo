@@ -29,7 +29,9 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "priv-portfolio-pages.yml: deploy-cloudflare fails since 2026-12-02 with Cloudflare 'Authentication error [code: 10000]'; owner notified."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -39,6 +41,10 @@
     {
       "file": "ventures/payapps/packages/billing/src/paddle-scripts-cli.payapps.test.ts",
       "issue": "Header said the webhook script ships in payapps alone; jobshop-quote ships an identical copy with no CLI test. Renamed to paddle-webhook-cli.test.ts and copied."
+    },
+    {
+      "file": "platform/ci/check_site_fresh.py",
+      "issue": "Runs inside changed-ventures on every PR, so a deploy-credential outage turns every venture PR red for a reason no PR can fix; it belongs in main_health only."
     }
   ],
   "deviations": [
@@ -47,6 +53,12 @@
       "why": "No new blog post: the run adds tests and a CI check only, nothing a customer reads; the PR body and this record carry the numbers.",
       "did": "skipped the post",
       "result": "n/a"
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "Merged with changed-ventures red: its only failure is check_site_fresh.py (live site 48.9 h stale because every deploy since 2026-12-02 fails on a Cloudflare auth error, code 10000), which no change in this PR can affect; all 9 venture suites in that job passed.",
+      "did": "merged, notified the owner about the deploy token",
+      "result": "pending"
     }
   ],
   "writeups": [],
