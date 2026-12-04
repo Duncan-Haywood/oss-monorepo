@@ -166,8 +166,12 @@ jobs:
           if [[ -n "$domain" ]]; then
             url="https://$domain"
           else
-            sub="$(curl -sS "${auth[@]}" "$api/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" | jq -r '.result.subdomain // empty' 2>/dev/null || true)"
+            resp="$(curl -sS "${auth[@]}" "$api/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" || true)"
+            sub="$(jq -r '.result.subdomain // empty' <<<"$resp" 2>/dev/null || true)"
             if [[ -z "$sub" ]]; then
+              # Name Cloudflare's own error (e.g. "Invalid access token [code: 9109]"), so a revoked
+              # token reads as an owner step, not as a missing subdomain (deploy_health.py).
+              echo "Cloudflare answered: $(jq -r '[.errors[]? | "\(.message) [code: \(.code)]"] | join("; ")' <<<"$resp" 2>/dev/null || true)"
               echo "::error title=No workers.dev subdomain::Open Workers & Pages once in the Cloudflare dashboard (or set JOBSHOP_DOMAIN), then re-run. Nothing was deployed."
               exit 1
             fi

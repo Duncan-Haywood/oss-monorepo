@@ -1925,8 +1925,15 @@ def print_red_deploys(bets: list[tuple[int, str, str]], repo: str, red=None,
         venture = bet_venture(app, repo)
         hit = red.get(venture or "")
         if hit:
-            wf, n, since = hit
+            wf, n, since = hit[:3]
+            why = hit[3] if len(hit) > 3 else ""
             ranks.append(rank)
+            if why:
+                # Six PRs (#21275..#21447) re-landed a retry for a revoked Cloudflare token.
+                print(f"DEPLOY RED (owner step): bet #{rank} {app}: {wf} failed {n} run(s) in a row "
+                      f"on main since {since}. Cause: {why}. Do not open or re-land a code fix "
+                      f"for it; go on below.")
+                continue
             if open_rows is True:
                 open_rows = open_bet_prs(PUBLIC_ROOT)
             fixes = deploy_fix_prs(rank, app, venture, open_rows)

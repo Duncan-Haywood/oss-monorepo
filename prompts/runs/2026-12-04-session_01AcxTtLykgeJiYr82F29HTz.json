@@ -1,0 +1,152 @@
+{
+  "date": "2026-12-04",
+  "session": "https://claude.ai/code/session_01AcxTtLykgeJiYr82F29HTz",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-04T21:06:48Z",
+  "ended": "2026-12-04T21:14:37Z",
+  "wall_minutes": 7.99,
+  "tokens_in": 3390880,
+  "tokens_out": 21839,
+  "cost_usd": 1.6957,
+  "tool_calls": 45,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21591",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets led with 'DEPLOY RED ... fixing it comes before any item below' for cmmc/seller-books and pointed at re-land PR #21447, but never said the cause was a revoked Cloudflare token (owner step); six PRs re-landed a retry. Fixed in this PR."
+    },
+    {
+      "file": "platform/ci/deploy_health.py",
+      "issue": "Did not list priv-portfolio-pages.yml (the marisstella.app catalogue deploy), which had been red for 25 runs / ~66 h unnoticed. Fixed in this PR."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets took over 110 s and hit the foreground timeout (prompt says about 30 s)."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets and land_pr checks said nothing about main being frozen since 2026-12-02 (pull_request_target gates hit startup_failure, adversarial-gate red). I found it only when the merge returned 405. Open PRs #21413, #21419, #21593 fix this but can't merge either."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "Every Cloudflare deploy was red with an owner-only cause, so feature work on a bet would not go live. I worked on the deploy diagnosis and the owner ask, not on a bet feature.",
+      "did": "Notified the owner, added an asks.yaml row, and taught deploy_health/roadmap_claim to name owner causes.",
+      "result": "PR #21591"
+    },
+    {
+      "file": "prompt.md",
+      "why": "No customer-facing post; this is CI and ops work with no user-facing change.",
+      "did": "Wrote an agent doc in docs/reports instead.",
+      "result": "docs/reports/2026-12-04-cloudflare-token-invalid.md"
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "why": "changed-ventures is red only on check_site_fresh.py: live site 66.6 h stale, caused by the revoked Cloudflare token this PR diagnoses; every PR fails it until the owner re-issues the token.",
+      "did": "Tried merge with --allow-red changed-ventures; refused 405 (risk-review expected).",
+      "result": "not merged: main frozen"
+    }
+  ],
+  "writeups": [
+    "docs/reports/2026-12-04-cloudflare-token-invalid.md"
+  ],
+  "goal": null,
+  "notes": "Security queue: 0 workable. Ideas inbox empty. Routed ventures/1. The owner was sent a push notification about the invalid CLOUDFLARE_API_TOKEN (9109) blocking all Cloudflare deploys since 2026-12-02 03:20 UTC. PR #21591 is open and ready but not merged: required gates risk-review, security-scan and adversarial-gate never start (pull_request_target startup_failure since 2026-12-02 22:35 UTC; owner ask in PR #21421, landing order in PR #21491). Land it after the gates come back.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "9509ab2d-2ae4-51f1-8711-4ba47f689363",
+    "transcripts": 1,
+    "first": "2026-12-04T21:06:48Z",
+    "last": "2026-12-04T21:14:47Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 44,
+        "input": 83,
+        "output": 21839,
+        "thinking": 4478,
+        "cache_read": 3316384,
+        "cache_write_5m": 0,
+        "cache_write_1h": 74413,
+        "api_equivalent_usd": 1.6957,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 44,
+      "input": 83,
+      "output": 21839,
+      "thinking": 4478,
+      "cache_read": 3316384,
+      "cache_write_5m": 0,
+      "cache_write_1h": 74413,
+      "api_equivalent_usd": 1.6957,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.978,
+    "tool_calls": 45,
+    "tools": {
+      "Bash": 44,
+      "PushNotification": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.99,
+      "active_minutes": 7.99,
+      "model_minutes": 4.44,
+      "tool_minutes": 3.55,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 2.0,
+      "basis": "diagnose CI deploy failures, patch classifier + tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 200.0
+    },
+    "leverage": 117.9,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
