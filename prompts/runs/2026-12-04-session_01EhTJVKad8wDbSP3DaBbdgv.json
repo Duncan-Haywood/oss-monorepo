@@ -35,6 +35,10 @@
     {
       "file": "prompts/process/prompt-2.md",
       "issue": "Recommends running measure in the background, and its fetch holds shallow.lock; slug_dupe/fetch_ref then failed during it (fixed here, P128). Many top live friction items (land_pr cancelled runs, rate limits, risk_review French/session false positives, stalled_prs) were already fixed on main, and measure's list doesn't show which ones; checking each cost about 5 min."
+    },
+    {
+      "file": "platform/ci/run_venture_tests.py",
+      "issue": "changed-ventures fails every PR on the site-wide check_site_fresh (a stale deploy no PR can fix), so the job's red says nothing about the PR; it costs each run a log read to find that out."
     }
   ],
   "deviations": [
@@ -43,6 +47,12 @@
       "why": "No blog post: process-track tool fixes; the backlog row P128 and the commit messages carry the record.",
       "did": "no post",
       "result": "n/a"
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "Merged with changed-ventures red (not a required check): its only failure is check_site_fresh, live site last built 62.4 h ago because priv-portfolio-pages deploy-cloudflare fails 'Invalid access token [code: 9109]' since 2026-12-02 02:48 UTC; owner must rotate the Cloudflare token (open PRs #21434, #21440, #21571 already carry the ask).",
+      "did": "merged after the required checks passed; notified the owner",
+      "result": "merged"
     }
   ],
   "writeups": [],
