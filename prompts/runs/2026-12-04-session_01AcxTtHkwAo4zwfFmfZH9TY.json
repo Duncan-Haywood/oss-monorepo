@@ -26,15 +26,19 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 9,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     {
       "what": "git clone --filter=blob:none --sparse of the public metadata-extractor-images corpus, then `git ls-tree -l`, lazily fetched every blob (440 MB, two 120 s timeouts); stopped it and fetched 45 JPEGs one by one from raw.githubusercontent.com instead",
       "cost_minutes": 5
+    },
+    {
+      "what": "land_pr.py merge -> HTTP 405 'required status checks expected' (risk-review, security-scan, adversarial-gate). Every pull_request_target run (Risk review, Security gate) on every PR has ended in startup_failure with zero jobs since at least 2026-12-03 07:10 UTC; nothing has merged to main since 2026-12-02 03:26 UTC. Workflow files unchanged and valid (validate_workflows: 153 ok); scheduled and pull_request ubuntu-latest runs succeed, so the cause is a repo or account setting only the owner can see. Owner notified.",
+      "cost_minutes": 10
     }
   ],
   "integrity_issues": [],
@@ -42,6 +46,10 @@
     {
       "file": "portfolio/quality/README.md",
       "issue": "fix mode with `queue --severity high --paid` returned 0 rows; the README does not say to drop to medium for paid products before taking a free tool's high, so the choice between a free tool's high and a paid product's medium is left to judgment (I took the paid medium, per the quality prompt's north-star line)."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "covers starved runners and red checks but not required pull_request_target gates that fail at startup repo-wide; land_pr.py checks reported 'green: 28, 0 red' while the three required checks had never started, so the block only surfaced at merge."
     }
   ],
   "deviations": [
@@ -49,7 +57,7 @@
       "file": "portfolio/quality/README.md",
       "why": "Fix mode lists highs first, but every open high was a free single-purpose tool; the quality prompt says to prefer for-profit products. Took the paid product's medium (photo-editing) instead.",
       "did": "fixed ventures/photo-editing r5 defect 2 with a calibrated focus check",
-      "result": "merged fix; blurred copies flagged 0/123 -> 69/123 on real photos, 0/41 false rejects"
+      "result": "fix verified (28 checks green) but not merged: required checks never start, see errors"
     }
   ],
   "writeups": [
