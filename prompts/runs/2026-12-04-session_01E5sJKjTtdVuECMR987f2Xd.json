@@ -28,13 +28,20 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "Merge refused (HTTP 405): required check risk-review never reported. Every pull_request_target run (Risk review, Security gate) is startup_failure since ~2026-12-02 22:33 UTC; 0 PRs merged since 2026-12-02 03:26; owner notified.",
+    "CI caught a JSDoc '@' typecheck error and an inherited-key lint in explain-families.mjs; both fixed in the PR."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "`--bets` took over 120 s and had to be moved to the background; the payapps listing alone printed ~250 stale claim slugs, which is a lot of context for a run that only needs the free items."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "`checks --wait` reports green while a required pull_request_target check has no check run at all (startup_failure), so the gap only shows at merge as HTTP 405 'Required status check \"risk-review\" is expected'."
     }
   ],
   "deviations": [
