@@ -419,6 +419,8 @@ before writing the first scene.
 
 **Hearth & Horizon**
 
+- *Due a dry day* *(Drafting, 2026-12-04.)* (proposed 2026-12-04): the gambler's fallacy, and weather that remembers the wrong way. A small slating firm in Blaenau Ffestiniog, Gwynedd, re-roofing an invented Catholic church in November 2049, has five bays of the south slope left to open and close, one dry day each, before the scaffold goes on Friday 10 December. After nine wet days the parish finance chair says the town is due a dry spell and wants a second gang booked for the whole week. The firm's scheduling agent says there is no "due": with dry days at 35 in 100 and each day independent, Monday is still 35, one gang finishes in time about two times in three, and a week's booking pays five days for under two used. The slater who owns the firm says no: in a wet spell the weather remembers itself. Her father's weather book (thirty Novembers, S and G for *sych* and *gwlyb*) shows a nine-day wet run in 14 Novembers of 30, where independence predicts about 5; after a wet day the next is dry about 22 times in 100, after a dry day 60. So Monday is 22, not 35, one gang finishes about 56 times in 100, and the fix is a second gang on call for dry days only (two bays a dry day: about 84 in 100, about two days used). The forecast beats the book for three days; the book is for the days beyond. Fiction, not weather, building or insurance advice. 'gambler's fallacy', 'persistence', 'Blaenau' and 'slates' are unused in `overlap.mjs`.
+
 **For Other Minds**
 
 **Little Lamps** (check each feast day against the General Roman Calendar and
