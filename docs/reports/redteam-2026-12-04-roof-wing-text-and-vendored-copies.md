@@ -1,3 +1,8 @@
+---
+kind: note
+date: 2026-12-04
+subjects: [residential-takeoff, payapps]
+---
 # Red team 2026-12-04: roof takeoff cross wing typed as text; vendored copies mismeasured
 
 ## Real defect: a text wing listed 2,980 valley jacks

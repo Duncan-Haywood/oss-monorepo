@@ -7,17 +7,19 @@
   "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
   "follow_up_inputs": [],
   "model": "claude-opus-5-5",
-  "models_seen": [],
-  "started": null,
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-04T17:06:56Z",
   "ended": "2026-12-04T17:07:52Z",
-  "wall_minutes": null,
-  "tokens_in": null,
-  "tokens_out": null,
-  "cost_usd": null,
-  "tool_calls": null,
+  "wall_minutes": 11.21,
+  "tokens_in": 5020355,
+  "tokens_out": 26999,
+  "cost_usd": 2.2807,
+  "tool_calls": 57,
   "task": null,
   "projects": [],
-  "pr": null,
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21577",
   "repo": null,
   "commits": [],
   "lines_added": null,
@@ -26,14 +28,32 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": null,
+  "outcome": "success",
   "errors": [],
   "integrity_issues": [],
-  "doc_friction": [],
-  "deviations": [],
-  "writeups": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "The draw keeps landing on payapps vendor/takeoff (five red-team runs since 2026-12-03 measured it). Four PRs with redteam.py fixes (#21420, #21493, #21535, #21555) stalled without their required gates; nothing in step 0 or `redteam.py open` lists open redteam PRs, so each run re-found the same tool defect. A step-0 line 'search open redteam: PRs before fixing tooling' would have saved ~20 min."
+    },
+    {
+      "file": "platform/ci/wait_for.py",
+      "issue": "--until expects a shell command; passing a marker string works only via a fallback warning. Minor."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "'Duplicate PRs': a claim redteam-vendor-suite existed (5 h old) and four open PRs carry a redteam.py vendored-copy fix",
+      "did": "Landed my own minimal fix instead of re-landing one of them: all four are stale (no push in 5+ h, required gates never ran) and each also carries unrelated tests; the report lists what in them is still worth re-landing",
+      "result": "one fix on main instead of a fifth unmerged variant; their redteam.py hunks will conflict"
+    }
+  ],
+  "writeups": [
+    "docs/reports/redteam-2026-12-04-roof-wing-text-and-vendored-copies.md (agent doc; no blog post: a validation fix and a tool fix, nothing a customer reads)"
+  ],
   "goal": null,
-  "notes": "",
+  "notes": "Guard added: redteam.py maps vendor/<name>/ copies to scripts/sync-<name>.mjs --check and drops them from the draw (23 payapps files no longer read 0%). Real defect: roof cross wing typed as text passed validation and produced 2980 valley jacks; patched in residential-takeoff, wall-framing-takeoff and the payapps copy.",
   "corrections": [],
   "redteam": {
     "campaigns": [
@@ -295,6 +315,79 @@
         "issue": "Vendored byte copies (payapps src/client/vendor/takeoff/, 23 files) were in the random draw and mapped to the venture's *.test.mjs glob, which never reaches them: every campaign on them read 0% caught, though CI's parity check (sync-takeoff.mjs --check) fails any edit. suite_for now runs the sync check for such a copy and list_targets leaves them out of the draw.",
         "patched": true
       }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "b27dd306-18f7-5145-a19e-72d2c6932892",
+    "transcripts": 1,
+    "first": "2026-12-04T17:06:56Z",
+    "last": "2026-12-04T17:18:09Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 56,
+        "input": 105,
+        "output": 26999,
+        "thinking": 6243,
+        "cache_read": 4925856,
+        "cache_write_5m": 0,
+        "cache_write_1h": 94394,
+        "api_equivalent_usd": 2.2807,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 56,
+      "input": 105,
+      "output": 26999,
+      "thinking": 6243,
+      "cache_read": 4925856,
+      "cache_write_5m": 0,
+      "cache_write_1h": 94394,
+      "api_equivalent_usd": 2.2807,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.981,
+    "tool_calls": 57,
+    "tools": {
+      "Bash": 56,
+      "Edit": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 11.21,
+      "active_minutes": 11.21,
+      "model_minutes": 5.59,
+      "tool_minutes": 5.62,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "senior engineer: reproduce, fix 3 copies with tests, tool fix with test, triage 16 mutants",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 131.5,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
     ]
   }
 }
