@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "land_pr.py merge: HTTP 405, required risk-review/security-scan/adversarial-gate never reported: every pull_request_target run has ended startup_failure since 2026-12-02 23:15 UTC (PR #21421, owner ask allow-pull-request-target). PR #21579 left open and ready, CI green otherwise."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -39,6 +41,14 @@
     {
       "file": "prompts/perf/prompt-0.md",
       "issue": "Item 3's suite_file_times.py ranking pointed at einvoice-preflight rules.test.mjs, which two open PRs (#21532, #21564) already cover; nothing in the claim list showed #21532's slug, so it took a PR-files lookup to find."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "`checks --wait` printed 'green: 21 check run(s)' while 3 required checks had never reported (gates failing to start), and once right after a push before the new head's checks registered; PR #21413 fixes the first. Cost two merge attempts."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "'Every session lands its own work' has no line for the 2026-12-02 pull_request_target outage; a run only learns from a 405 and then search (docs/reports/2026-12-03-pull-request-target-blocked-by-default.md is on an unmerged branch)."
     }
   ],
   "deviations": [
