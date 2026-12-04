@@ -10,7 +10,7 @@
     "store_id": { "type": "string" },
     "source": {
       "type": "string",
-      "enum": ["door_cv", "fixture_cv", "scanner", "rfid"]
+      "enum": ["door_cv", "door_counter", "fixture_cv", "scanner", "rfid"]
     },
     "metric": {
       "type": "string",

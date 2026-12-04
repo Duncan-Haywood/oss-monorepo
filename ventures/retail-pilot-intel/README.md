@@ -79,8 +79,8 @@ pnpm run ci        # typecheck, lint, build, bootstrap smoke test
 apps/docs/              TSX documentation site (Vite/React)
 apps/portal/            Sales demo portal (illustrative data, or live KPIs via VITE_PILOT_API_URL)
 packages/schemas/       Event types + JSON Schema
-packages/edge/          On-device vision (stub CLI)
-packages/pos/           POS connector (stub CLI)
+packages/edge/          Door-counter CSV import; on-device vision (stub)
+packages/pos/           POS CSV import
 packages/analytics/     SQLite rollups & reports
 scripts/ci.ts           TypeScript CI orchestrator
 .github/workflows/      CI + deploy-docs (GitHub Pages)
@@ -104,9 +104,34 @@ Full matrix with scores, monthly € math, and payback: `pnpm docs:dev` → **RO
 
 **Sales demo** (scripted walkthrough + portal guide): `pnpm docs:dev` → **Sales demo** (`/demo`).
 
+## A day's conversion from two exports
+
+A store with a beam, thermal or stereo door counter and a till that exports CSV
+gets its conversion rate with no camera and no hand-written JSON:
+
+```bash
+pnpm exec tsx packages/edge/src/cli.ts --counter-csv counter-export.csv --date-order dmy
+pnpm exec tsx packages/pos/src/cli.ts --file till-export.csv
+pnpm exec tsx packages/analytics/src/cli.ts sync
+pnpm exec tsx packages/analytics/src/cli.ts report --date 2026-08-19
+```
+
+The counter importer (`packages/edge/src/counter-csv.ts`) finds its columns by
+name, in English or Italian (`Data;Ora;Ingressi;Uscite` and `date,time,in,out`
+both work): one date-time column, or a date plus a time or an hour range
+(`09:00-10:00`). Slash dates need `--date-order dmy` or `mdy` and are refused
+without it. Times without an offset are the store's (`--tz`, default
+Europe/Rome); intervals without an end are `--interval` minutes (default 60).
+Counts must be whole numbers; a blank, negative or decimal count is reported,
+not read as zero. Re-importing an export replaces its rows rather than adding
+them. Two doors are summed; the same door and hour twice is reported. Limits:
+it has been run on the fixture in `packages/edge/fixtures/` and the cases in its
+tests, not yet on a named vendor's real export, and a 15-minute and an hourly
+export of the same day would both be counted.
+
 ## Phase 1 (technical)
 
-- Indoor door camera → aggregate counts (no identity)
+- Door counts → aggregate entries (no identity): today from a people counter's own CSV export; the indoor camera is still a stub
 - POS ingest → normalized `SaleEvent`
 - Join funnel → conversion and revenue-per-entry KPIs
 
@@ -118,7 +143,7 @@ From the quality audit of 2026-11-19 ([`portfolio/quality/audits/2026-11-19-reta
 - Fixed since the audit: a negative `unit_price_cents` line is a discount and is netted into its receipt's total; a receipt with any rejected row is reported and not imported (it used to be stored at full price without its bad discount line); a receipt with a negative net total is a refund and is reported, not imported. Revenue is net of in-basket discounts, not of later refunds.
 - Fixed since the audit: `pnpm bootstrap` reports its sample entry and sale (`report --include-synthetic`, labelled as a pipeline check); real reports and the KPI API still leave synthetic events out.
 - Fixed since the audit: the sales pages count gross profit, not revenue. At the pilot assumptions (€180 to €450 order value, 55% to 70% margin) one sale earns €99 to €315, so Core (€149 to €249 a month) takes about 0.5 to 2.5 extra sales a month (`apps/docs/test/pricing-claims.test.mjs`).
-- The door camera is a stub; SKU gap, upsell and experiments are demo data only.
+- The door camera is a stub; door counts come from a people counter's CSV export (since 2026-12-04, re-audit defect 0 of [`2026-12-01-retail-pilot-intel-reaudit.json`](../../portfolio/quality/audits/2026-12-01-retail-pilot-intel-reaudit.json)). SKU gap, upsell and experiments are demo data only.
 - Fixed 2026-12-01: the privacy page covers Italian workplace camera rules (Statuto dei Lavoratori, art. 4: union agreement or Ispettorato authorisation before a camera that can see staff), guarded by `apps/docs/test/privacy-page.test.mjs`.
 
 From the re-audit of 2026-11-28 ([`portfolio/quality/audits/2026-11-28-retail-pilot-intel-reaudit.json`](../../portfolio/quality/audits/2026-11-28-retail-pilot-intel-reaudit.json)):

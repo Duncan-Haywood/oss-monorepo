@@ -3,7 +3,7 @@ title: "Re-audit: Retail Pilot Intel counts the right store on the right Rome da
 seo_title: "Store conversion by local day: POS timestamps need a time zone"
 date: 2026-11-28
 tags: [quality-audit, evaluation, retail, retail-pilot-intel]
-description: "Retail Pilot Intel re-checked twice: the high defect closed 2026-11-28; by 2026-12-01 it meets the bar on the gates but still has no door-counter import."
+description: "Retail Pilot Intel re-checked twice, then fixed: the high defect closed 2026-11-28; on 2026-12-04 it gained a door-counter CSV import, so a store gets conversion from two exports."
 ---
 
 Retail Pilot Intel joins door counts to point-of-sale receipts so a small shop
@@ -140,3 +140,46 @@ test pins it.
 Still open: there is no door-counter import, the schema runs on every database
 open, and the till's own Italian headers aren't mapped.
 
+
+## Update, 2026-12-04: door counts from the counter a shop already has
+
+The 2026-12-01 re-audit's one medium defect was the product's job itself: there
+was no way to get door entries into the database except by writing
+AggregateEvent JSON by hand, because the camera ingest is a stub. Fitness
+scored 1 for that reason.
+
+Most shops that care about conversion already own a counter: an infrared beam,
+a thermal or a stereo sensor over the door. Each exports a table of
+intervals with people in and people out. So the fix is an importer for that
+table, not a camera. `--counter-csv` reads it and writes one `entry` and one
+`exit` count per interval
+([`counter-csv.ts`](../../ventures/retail-pilot-intel/packages/edge/src/counter-csv.ts)).
+
+Counters don't share a format, so it finds columns by name, in English or
+Italian. `Data;Ora;Ingressi;Uscite` with `19/08/2026` and `09:00-10:00` works,
+and so does `timestamp,entries`. A few choices a store manager would care
+about:
+
+- **Slash dates are refused unless you say the order.** 03/04 is 3 April in
+  Rome and March 4 in Boston. Guessing would silently move a month of counts.
+  `--date-order dmy` or `mdy` is required for them.
+- **A count must be a whole number.** `1.234` is not read as 1,234 people,
+  and a blank cell is not read as zero. Both are reported by row.
+- **Re-importing replaces.** Each interval's id is derived from store, door
+  and start time, so loading an overlapping export twice does not double the
+  entries. A test syncs the same files twice and checks the count stays 30.
+- **The repeated hour on the autumn clock change is flagged.** A counter that
+  writes two `02:00` rows on 25 October gets the second one reported, not
+  summed into the first.
+
+End to end, the fixture counter export (30 entries, summed by hand) and the
+fixture till export (3 receipts, €1,038.00) give a conversion rate of 0.1 and
+€34.60 per entrant, the same numbers by hand and from
+`analytics report` ([`counter-to-conversion.test.ts`](../../ventures/retail-pilot-intel/scripts/__tests__/counter-to-conversion.test.ts)).
+Two seeded bugs (reading every slash date as day-first; dropping the
+duplicate-interval check) were each caught by the new tests.
+
+**Limits.** It has been run on the fixture and the cases in its tests, not on
+a named vendor's real export yet. A 15-minute and an hourly export of the same
+day loaded together would both be counted. The camera is still not built. The
+scores above stand until a later re-audit checks this fix.
