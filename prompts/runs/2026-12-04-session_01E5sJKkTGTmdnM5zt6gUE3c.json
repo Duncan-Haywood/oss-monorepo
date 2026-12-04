@@ -1,0 +1,171 @@
+{
+  "date": "2026-12-04",
+  "session": "https://claude.ai/code/session_01E5sJKkTGTmdnM5zt6gUE3c",
+  "track": "explore",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-04T05:18:13Z",
+  "ended": "2026-12-04T05:35:57Z",
+  "wall_minutes": 21.55,
+  "tokens_in": 19462694,
+  "tokens_out": 107640,
+  "cost_usd": 7.982,
+  "tool_calls": 111,
+  "task": "explore: close the einvoice-pro quality audit's open claims gap by explaining the remaining core EN 16931 rules",
+  "projects": [
+    "einvoice-preflight",
+    "einvoice-pro"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21537",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": false,
+  "ci_failures_before_green": 0,
+  "review_findings": null,
+  "tests_added": 1,
+  "outcome": "partial",
+  "errors": [
+    {
+      "what": "first draft of the claims test inserted the tax representative and delivery before <cac:Delivery>, which the test's base invoice strips",
+      "fix": "inserted before <cac:PaymentMeans>"
+    },
+    {
+      "what": "first draft of BR-51 said the official message names BT-97; only the CII message does (UBL names BT-87 and is a warning)",
+      "fix": "page text in all four languages and the test now state both syntaxes"
+    },
+    {
+      "what": "templated German and French sentences for BR-CO-05..08 and -21..24 had genitive and gender errors",
+      "fix": "explicit per-language phrases"
+    },
+    {
+      "what": "three German guide pages (Anhang, Fremdwährung, Pflichtangaben) link a rule id in their tables when it has a page, so their tests failed once BR-45, BR-52 and BR-53 got pages",
+      "fix": "linked the new ids in those tables; run_venture_tests.py einvoice-preflight then passed 3398 tests"
+    },
+    {
+      "what": "the guides index wrote '1021 pages' once the rule pages passed 1,000; platform/pages check.mjs failed the build",
+      "fix": "platform/pages/build.mjs uses formatCount for the per-tool count"
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "portfolio/monetization/transition.py",
+      "issue": "listed in prompts/explore/prompt-0.md as the way to see the for-profit products, but it tries www.example.com, law.cornell.edu and en.wikipedia.org (refused by the cloud proxy) and was killed at the 60 s timeout after printing its table"
+    },
+    {
+      "file": "ventures/einvoice-preflight/rules/README.md",
+      "issue": "said 132 EN 16931/Peppol rules covered and llms.txt said 144 when 153 were; both now say 175"
+    },
+    {
+      "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/ROADMAP.md",
+      "issue": "the bet's top gap (measure the PDF wall finder on a residential permit set) cannot be worked from a cloud session: wbdg.org, energy.gov, huduser.gov and archive.org all refused by the proxy"
+    },
+    {
+      "file": ".github/workflows/priv-risk-review.yml",
+      "issue": "startup_failure on every PR since ~2026-12-02 22:33 UTC; the required risk-review check never reports, so land_pr.py merge gets HTTP 405 'risk-review is expected'; nothing merged to main since 2026-12-02 03:26 UTC. Owner notified."
+    },
+    {
+      "file": ".github/workflows/priv-portfolio-pages.yml",
+      "issue": "deploy-cloudflare fails with Cloudflare 'Authentication error [code: 10000]' on every run since at least 2026-12-03 07:02 UTC; check_site_fresh.py (51 h stale) turns changed-ventures red on every PR. Owner notified."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "no new post: the work is 88 SEO rule pages plus the rules README section, which records the findings; the owner asked for consolidated posts, not one per PR",
+      "did": "wrote the findings into rules/README.md and llms.txt",
+      "result": "findings documented where the next run on these pages reads"
+    }
+  ],
+  "writeups": [
+    "ventures/einvoice-preflight/rules/README.md (section 'The rest of the core rules')",
+    "ventures/einvoice-pro/apps/einvoice-preflight/ROADMAP.md (Known gaps, closed 2026-12-04)"
+  ],
+  "goal": null,
+  "notes": "Explore idea: close the 2026-12-01 einvoice-pro quality audit's only failed gate (claims: site promised plain text for every BR-* rule) by writing the last 22 core EN 16931 rules (BR-18..20, 28, 45..47, 51..54, 56, 57, BR-CO-05..08, 20..24) as rule pages in en/de/fr/nl, rebuilding the paid templates (215 -> 237) and narrowing the site bullet to what is true. Security queue: nothing to claim (exit 3). Ideas inbox empty. Considered and dropped: payapps/cmmc/jobshop Next items (all 'if customers ask'), residential takeoff real-permit-set measurement (network blocked). Verified: rules.test.mjs 22/22, explain-official.test.mjs 7/7, einvoice-site tests 52/52. Venture tests: einvoice-pro ok; einvoice-preflight 3398 tests ok after the guide-page link fix. Not merged: the required risk-review gate cannot start repo-wide (startup_failure), so the PR waits ready; changed-ventures red only for check_site_fresh (Cloudflare token).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "c3ccad55-7f12-581c-8e84-6974f122a98c",
+    "transcripts": 1,
+    "first": "2026-12-04T05:18:13Z",
+    "last": "2026-12-04T05:39:46Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 110,
+        "input": 208,
+        "output": 107640,
+        "thinking": 22127,
+        "cache_read": 19214297,
+        "cache_write_5m": 0,
+        "cache_write_1h": 248189,
+        "api_equivalent_usd": 7.982,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 110,
+      "input": 208,
+      "output": 107640,
+      "thinking": 22127,
+      "cache_read": 19214297,
+      "cache_write_5m": 0,
+      "cache_write_1h": 248189,
+      "api_equivalent_usd": 7.982,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.987,
+    "tool_calls": 111,
+    "tools": {
+      "Bash": 108,
+      "Write": 1,
+      "ToolSearch": 1,
+      "TaskStop": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 21.55,
+      "active_minutes": 21.55,
+      "model_minutes": 15.08,
+      "tool_minutes": 6.47,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 10.0,
+      "basis": "22 rules x 4 languages of explanation written from the Schematron tests, ~40 mutation cases verified, plus site copy; a bilingual e-invoicing specialist at ~25 min per rule",
+      "rate_usd_per_hour": 100.0,
+      "usd": 1000.0
+    },
+    "leverage": 125.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

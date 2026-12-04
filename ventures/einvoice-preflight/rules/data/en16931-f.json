@@ -1,0 +1,1288 @@
+[
+  {
+    "id": "BR-18",
+    "source": "en16931",
+    "terms": [
+      "BT-62",
+      "BG-11"
+    ],
+    "en": {
+      "title": "The seller's tax representative has no name",
+      "meaning": "When the invoice names a seller tax representative (BG-11), the party that handles VAT for the seller in a country where the seller is not established, that party needs a name (BT-62). In UBL the name is read from cac:TaxRepresentativeParty/cac:PartyName/cbc:Name and a name of spaces only fails; in CII from ram:Name inside ram:SellerTaxRepresentativeTradeParty.",
+      "causes": [
+        "The export writes only the representative's VAT number and leaves the name out.",
+        "The group was filled from an empty template field, so it is in the file although the seller has no tax representative."
+      ],
+      "fix": [
+        "Write the representative's name in cbc:Name inside cac:PartyName (UBL) or ram:Name (CII).",
+        "If the seller has no tax representative, remove the whole group: then BR-18, BR-19, BR-20 and BR-56 no longer apply."
+      ]
+    },
+    "de": {
+      "title": "Der Fiskalvertreter des Verkäufers hat keinen Namen",
+      "meaning": "Nennt die Rechnung einen Steuervertreter des Verkäufers (BG-11), also die Partei, die für den Verkäufer die Umsatzsteuer in einem Land erledigt, in dem er nicht ansässig ist, braucht diese Partei einen Namen (BT-62). In UBL wird der Name aus cac:TaxRepresentativeParty/cac:PartyName/cbc:Name gelesen, und ein Name nur aus Leerzeichen fällt durch; in CII aus ram:Name in ram:SellerTaxRepresentativeTradeParty.",
+      "causes": [
+        "Der Export schreibt nur die Umsatzsteuer-ID des Vertreters und lässt den Namen weg.",
+        "Die Gruppe wurde aus einem leeren Vorlagenfeld gefüllt und steht in der Datei, obwohl der Verkäufer keinen Fiskalvertreter hat."
+      ],
+      "fix": [
+        "Tragen Sie den Namen des Vertreters in cbc:Name innerhalb von cac:PartyName (UBL) oder in ram:Name (CII) ein.",
+        "Hat der Verkäufer keinen Fiskalvertreter, entfernen Sie die ganze Gruppe: Dann gelten BR-18, BR-19, BR-20 und BR-56 nicht mehr."
+      ]
+    },
+    "fr": {
+      "title": "Le représentant fiscal du vendeur n'a pas de nom",
+      "meaning": "Quand la facture indique un représentant fiscal du vendeur (BG-11), la partie qui gère la TVA pour le vendeur dans un pays où il n'est pas établi, cette partie doit avoir un nom (BT-62). En UBL, le nom est lu dans cac:TaxRepresentativeParty/cac:PartyName/cbc:Name et un nom fait d'espaces échoue ; en CII dans ram:Name de ram:SellerTaxRepresentativeTradeParty.",
+      "causes": [
+        "L'export n'écrit que le numéro de TVA du représentant et omet le nom.",
+        "Le bloc a été rempli depuis un champ de modèle vide : il est dans le fichier alors que le vendeur n'a pas de représentant fiscal."
+      ],
+      "fix": [
+        "Écrivez le nom du représentant dans cbc:Name à l'intérieur de cac:PartyName (UBL) ou dans ram:Name (CII).",
+        "Si le vendeur n'a pas de représentant fiscal, supprimez tout le bloc : BR-18, BR-19, BR-20 et BR-56 ne s'appliquent alors plus."
+      ]
+    },
+    "nl": {
+      "title": "De fiscaal vertegenwoordiger van de verkoper heeft geen naam",
+      "meaning": "Als de factuur een fiscaal vertegenwoordiger van de verkoper noemt (BG-11), de partij die de btw voor de verkoper regelt in een land waar die niet gevestigd is, moet die partij een naam hebben (BT-62). In UBL wordt de naam gelezen uit cac:TaxRepresentativeParty/cac:PartyName/cbc:Name en een naam van alleen spaties faalt; in CII uit ram:Name in ram:SellerTaxRepresentativeTradeParty.",
+      "causes": [
+        "De export schrijft alleen het btw-nummer van de vertegenwoordiger en laat de naam weg.",
+        "De groep is gevuld vanuit een leeg sjabloonveld en staat in het bestand terwijl de verkoper geen fiscaal vertegenwoordiger heeft."
+      ],
+      "fix": [
+        "Zet de naam van de vertegenwoordiger in cbc:Name binnen cac:PartyName (UBL) of in ram:Name (CII).",
+        "Heeft de verkoper geen fiscaal vertegenwoordiger, verwijder dan de hele groep: dan gelden BR-18, BR-19, BR-20 en BR-56 niet meer."
+      ]
+    },
+    "ubl": "<cac:TaxRepresentativeParty>\n  <cac:PartyName><cbc:Name>Tax Rep SARL</cbc:Name></cac:PartyName>\n  <cac:PostalAddress>\n    <cbc:CityName>Paris</cbc:CityName>\n    <cac:Country><cbc:IdentificationCode>FR</cbc:IdentificationCode></cac:Country>\n  </cac:PostalAddress>\n  <cac:PartyTaxScheme>\n    <cbc:CompanyID>FR61954506077</cbc:CompanyID>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:PartyTaxScheme>\n</cac:TaxRepresentativeParty>",
+    "cii": "<ram:SellerTaxRepresentativeTradeParty>\n  <ram:Name>Tax Rep SARL</ram:Name>\n  <ram:PostalTradeAddress>\n    <ram:CityName>Paris</ram:CityName>\n    <ram:CountryID>FR</ram:CountryID>\n  </ram:PostalTradeAddress>\n  <ram:SpecifiedTaxRegistration><ram:ID schemeID=\"VA\">FR61954506077</ram:ID></ram:SpecifiedTaxRegistration>\n</ram:SellerTaxRepresentativeTradeParty>"
+  },
+  {
+    "id": "BR-19",
+    "source": "en16931",
+    "terms": [
+      "BG-12",
+      "BG-11"
+    ],
+    "en": {
+      "title": "The seller's tax representative has no postal address",
+      "meaning": "A seller tax representative (BG-11) needs a postal address (BG-12). In UBL a missing cac:PostalAddress fires BR-19 alone; in CII a missing ram:PostalTradeAddress fires BR-19 together with BR-20, because the country code rule runs on the party, not on the address.",
+      "causes": [
+        "Only the representative's name and VAT number are mapped; the address fields of that party are not exported.",
+        "The address was written into the seller's own address (BG-5) instead of the representative's."
+      ],
+      "fix": [
+        "Add cac:PostalAddress (UBL) or ram:PostalTradeAddress (CII) inside the representative's group, with at least the country code.",
+        "In CII one fix clears both BR-19 and BR-20 when the address carries ram:CountryID."
+      ]
+    },
+    "de": {
+      "title": "Der Fiskalvertreter des Verkäufers hat keine Anschrift",
+      "meaning": "Ein Steuervertreter des Verkäufers (BG-11) braucht eine Postanschrift (BG-12). In UBL löst ein fehlendes cac:PostalAddress nur BR-19 aus; in CII löst ein fehlendes ram:PostalTradeAddress BR-19 zusammen mit BR-20 aus, weil die Regel zum Ländercode an der Partei prüft, nicht an der Anschrift.",
+      "causes": [
+        "Nur Name und Umsatzsteuer-ID des Vertreters werden übernommen; die Anschriftsfelder dieser Partei exportiert die Software nicht.",
+        "Die Anschrift steht in der eigenen Anschrift des Verkäufers (BG-5) statt in der des Vertreters."
+      ],
+      "fix": [
+        "Ergänzen Sie cac:PostalAddress (UBL) oder ram:PostalTradeAddress (CII) in der Gruppe des Vertreters, mindestens mit dem Ländercode.",
+        "In CII behebt eine Korrektur BR-19 und BR-20 zugleich, wenn die Anschrift ram:CountryID enthält."
+      ]
+    },
+    "fr": {
+      "title": "Le représentant fiscal du vendeur n'a pas d'adresse",
+      "meaning": "Un représentant fiscal du vendeur (BG-11) doit avoir une adresse postale (BG-12). En UBL, l'absence de cac:PostalAddress déclenche BR-19 seule ; en CII, l'absence de ram:PostalTradeAddress déclenche BR-19 avec BR-20, car la règle du code pays s'exécute sur la partie, pas sur l'adresse.",
+      "causes": [
+        "Seuls le nom et le numéro de TVA du représentant sont repris ; les champs d'adresse de cette partie ne sont pas exportés.",
+        "L'adresse a été écrite dans l'adresse du vendeur (BG-5) au lieu de celle du représentant."
+      ],
+      "fix": [
+        "Ajoutez cac:PostalAddress (UBL) ou ram:PostalTradeAddress (CII) dans le bloc du représentant, avec au moins le code pays.",
+        "En CII, une seule correction lève BR-19 et BR-20 quand l'adresse porte ram:CountryID."
+      ]
+    },
+    "nl": {
+      "title": "De fiscaal vertegenwoordiger van de verkoper heeft geen adres",
+      "meaning": "Een fiscaal vertegenwoordiger van de verkoper (BG-11) heeft een postadres nodig (BG-12). In UBL geeft een ontbrekend cac:PostalAddress alleen BR-19; in CII geeft een ontbrekend ram:PostalTradeAddress BR-19 samen met BR-20, omdat de regel voor de landcode op de partij controleert, niet op het adres.",
+      "causes": [
+        "Alleen naam en btw-nummer van de vertegenwoordiger worden overgenomen; de adresvelden van die partij worden niet geëxporteerd.",
+        "Het adres staat in het eigen adres van de verkoper (BG-5) in plaats van in dat van de vertegenwoordiger."
+      ],
+      "fix": [
+        "Voeg cac:PostalAddress (UBL) of ram:PostalTradeAddress (CII) toe in de groep van de vertegenwoordiger, met ten minste de landcode.",
+        "In CII lost één correctie BR-19 en BR-20 samen op als het adres ram:CountryID bevat."
+      ]
+    },
+    "ubl": "<cac:TaxRepresentativeParty>\n  <cac:PartyName><cbc:Name>Tax Rep SARL</cbc:Name></cac:PartyName>\n  <cac:PostalAddress>\n    <cbc:CityName>Paris</cbc:CityName>\n    <cac:Country><cbc:IdentificationCode>FR</cbc:IdentificationCode></cac:Country>\n  </cac:PostalAddress>\n  <cac:PartyTaxScheme>\n    <cbc:CompanyID>FR61954506077</cbc:CompanyID>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:PartyTaxScheme>\n</cac:TaxRepresentativeParty>",
+    "cii": "<ram:SellerTaxRepresentativeTradeParty>\n  <ram:Name>Tax Rep SARL</ram:Name>\n  <ram:PostalTradeAddress>\n    <ram:CityName>Paris</ram:CityName>\n    <ram:CountryID>FR</ram:CountryID>\n  </ram:PostalTradeAddress>\n  <ram:SpecifiedTaxRegistration><ram:ID schemeID=\"VA\">FR61954506077</ram:ID></ram:SpecifiedTaxRegistration>\n</ram:SellerTaxRepresentativeTradeParty>"
+  },
+  {
+    "id": "BR-20",
+    "source": "en16931",
+    "terms": [
+      "BT-69",
+      "BG-12",
+      "BG-11"
+    ],
+    "en": {
+      "title": "The tax representative's address has no country code",
+      "meaning": "The postal address of a seller tax representative (BG-12) must carry a country code (BT-69), an ISO 3166-1 alpha-2 code such as FR. In UBL that is cac:Country/cbc:IdentificationCode, and an empty code fails BR-20 and also BR-CL-14 (the code list check); in CII it is ram:CountryID.",
+      "causes": [
+        "The country is written as a name (\"France\") in the city or an address line, and the code element is left out.",
+        "The export writes an empty country element when the field in the software is blank."
+      ],
+      "fix": [
+        "Add the two-letter code: cac:Country/cbc:IdentificationCode in UBL, ram:CountryID in CII.",
+        "Use the code of the country where the representative is registered, not the seller's."
+      ]
+    },
+    "de": {
+      "title": "Die Anschrift des Fiskalvertreters hat keinen Ländercode",
+      "meaning": "Die Postanschrift eines Steuervertreters des Verkäufers (BG-12) muss einen Ländercode enthalten (BT-69), einen Code nach ISO 3166-1 Alpha-2 wie FR. In UBL ist das cac:Country/cbc:IdentificationCode, und ein leerer Code fällt durch BR-20 und zusätzlich durch BR-CL-14 (die Codelisten-Prüfung); in CII ist es ram:CountryID.",
+      "causes": [
+        "Das Land steht als Name (\"Frankreich\") im Ort oder in einer Adresszeile, und das Code-Element fehlt.",
+        "Der Export schreibt ein leeres Länder-Element, wenn das Feld in der Software leer ist."
+      ],
+      "fix": [
+        "Ergänzen Sie den zweistelligen Code: cac:Country/cbc:IdentificationCode in UBL, ram:CountryID in CII.",
+        "Nehmen Sie den Code des Landes, in dem der Vertreter registriert ist, nicht den des Verkäufers."
+      ]
+    },
+    "fr": {
+      "title": "L'adresse du représentant fiscal n'a pas de code pays",
+      "meaning": "L'adresse postale d'un représentant fiscal du vendeur (BG-12) doit porter un code pays (BT-69), un code ISO 3166-1 alpha-2 comme FR. En UBL c'est cac:Country/cbc:IdentificationCode, et un code vide échoue à BR-20 et aussi à BR-CL-14 (le contrôle de liste de codes) ; en CII c'est ram:CountryID.",
+      "causes": [
+        "Le pays est écrit en toutes lettres (« France ») dans la ville ou une ligne d'adresse, et l'élément code est omis.",
+        "L'export écrit un élément pays vide quand le champ du logiciel est vide."
+      ],
+      "fix": [
+        "Ajoutez le code à deux lettres : cac:Country/cbc:IdentificationCode en UBL, ram:CountryID en CII.",
+        "Utilisez le code du pays où le représentant est immatriculé, pas celui du vendeur."
+      ]
+    },
+    "nl": {
+      "title": "Het adres van de fiscaal vertegenwoordiger heeft geen landcode",
+      "meaning": "Het postadres van een fiscaal vertegenwoordiger van de verkoper (BG-12) moet een landcode bevatten (BT-69), een ISO 3166-1 alpha-2-code zoals FR. In UBL is dat cac:Country/cbc:IdentificationCode, en een lege code faalt op BR-20 en ook op BR-CL-14 (de codelijstcontrole); in CII is het ram:CountryID.",
+      "causes": [
+        "Het land staat als naam (\"Frankrijk\") in de plaats of een adresregel, en het code-element ontbreekt.",
+        "De export schrijft een leeg land-element als het veld in de software leeg is."
+      ],
+      "fix": [
+        "Voeg de tweeletterige code toe: cac:Country/cbc:IdentificationCode in UBL, ram:CountryID in CII.",
+        "Gebruik de code van het land waar de vertegenwoordiger geregistreerd is, niet die van de verkoper."
+      ]
+    },
+    "ubl": "<cac:TaxRepresentativeParty>\n  <cac:PartyName><cbc:Name>Tax Rep SARL</cbc:Name></cac:PartyName>\n  <cac:PostalAddress>\n    <cbc:CityName>Paris</cbc:CityName>\n    <cac:Country><cbc:IdentificationCode>FR</cbc:IdentificationCode></cac:Country>\n  </cac:PostalAddress>\n  <cac:PartyTaxScheme>\n    <cbc:CompanyID>FR61954506077</cbc:CompanyID>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:PartyTaxScheme>\n</cac:TaxRepresentativeParty>",
+    "cii": "<ram:SellerTaxRepresentativeTradeParty>\n  <ram:Name>Tax Rep SARL</ram:Name>\n  <ram:PostalTradeAddress>\n    <ram:CityName>Paris</ram:CityName>\n    <ram:CountryID>FR</ram:CountryID>\n  </ram:PostalTradeAddress>\n  <ram:SpecifiedTaxRegistration><ram:ID schemeID=\"VA\">FR61954506077</ram:ID></ram:SpecifiedTaxRegistration>\n</ram:SellerTaxRepresentativeTradeParty>"
+  },
+  {
+    "id": "BR-28",
+    "source": "en16931",
+    "terms": [
+      "BT-148"
+    ],
+    "en": {
+      "title": "A line's gross price is negative",
+      "meaning": "The item gross price (BT-148), the price before the price discount, may not be below zero. In UBL it is cac:Price/cac:AllowanceCharge/cbc:BaseAmount; in CII ram:GrossPriceProductTradePrice/ram:ChargeAmount. A gross price of 0.00 passes. EN 16931 does not check that the gross price less the price discount gives the net price (BT-146): 150.00 less 20.00 next to a net price of 100.00 passes here. Peppol BIS checks it (PEPPOL-EN16931-R046).",
+      "causes": [
+        "A return or a credit is entered as a negative price instead of a negative quantity or a credit note.",
+        "The price discount was written into the gross price field with a minus sign."
+      ],
+      "fix": [
+        "Keep prices at zero or above. Bill a return with a negative quantity on the line, or send a credit note (type code 381).",
+        "Write the gross price, the price discount (cbc:Amount or ram:ActualAmount) and the net price so that gross less discount equals net, even though EN 16931 alone does not check it."
+      ]
+    },
+    "de": {
+      "title": "Der Bruttopreis einer Position ist negativ",
+      "meaning": "Der Bruttopreis des Artikels (BT-148), der Preis vor dem Preisnachlass, darf nicht unter null liegen. In UBL steht er in cac:Price/cac:AllowanceCharge/cbc:BaseAmount, in CII in ram:GrossPriceProductTradePrice/ram:ChargeAmount. Ein Bruttopreis von 0.00 besteht. Die EN 16931 prüft nicht, ob Bruttopreis minus Preisnachlass den Nettopreis (BT-146) ergibt: 150.00 minus 20.00 neben einem Nettopreis von 100.00 besteht hier. Peppol BIS prüft das (PEPPOL-EN16931-R046).",
+      "causes": [
+        "Eine Rücksendung oder Gutschrift wird als negativer Preis statt als negative Menge oder als Gutschrift erfasst.",
+        "Der Preisnachlass wurde mit Minuszeichen in das Feld für den Bruttopreis geschrieben."
+      ],
+      "fix": [
+        "Halten Sie Preise bei null oder darüber. Rechnen Sie eine Rücksendung mit negativer Menge in der Position ab oder senden Sie eine Gutschrift (Rechnungsart 381).",
+        "Schreiben Sie Bruttopreis, Preisnachlass (cbc:Amount oder ram:ActualAmount) und Nettopreis so, dass brutto minus Nachlass netto ergibt, auch wenn die EN 16931 allein das nicht prüft."
+      ]
+    },
+    "fr": {
+      "title": "Le prix brut d'une ligne est négatif",
+      "meaning": "Le prix brut de l'article (BT-148), le prix avant rabais, ne peut pas être inférieur à zéro. En UBL c'est cac:Price/cac:AllowanceCharge/cbc:BaseAmount ; en CII ram:GrossPriceProductTradePrice/ram:ChargeAmount. Un prix brut de 0.00 passe. L'EN 16931 ne vérifie pas que le prix brut moins le rabais donne le prix net (BT-146) : 150.00 moins 20.00 à côté d'un prix net de 100.00 passe ici. Peppol BIS le vérifie (PEPPOL-EN16931-R046).",
+      "causes": [
+        "Un retour ou un avoir est saisi comme un prix négatif au lieu d'une quantité négative ou d'un avoir.",
+        "Le rabais a été écrit avec un signe moins dans le champ du prix brut."
+      ],
+      "fix": [
+        "Gardez les prix à zéro ou au-dessus. Facturez un retour avec une quantité négative sur la ligne, ou émettez un avoir (code type 381).",
+        "Écrivez le prix brut, le rabais (cbc:Amount ou ram:ActualAmount) et le prix net de sorte que brut moins rabais égale net, même si l'EN 16931 seule ne le vérifie pas."
+      ]
+    },
+    "nl": {
+      "title": "De brutoprijs van een regel is negatief",
+      "meaning": "De brutoprijs van het artikel (BT-148), de prijs vóór de prijskorting, mag niet onder nul liggen. In UBL staat hij in cac:Price/cac:AllowanceCharge/cbc:BaseAmount, in CII in ram:GrossPriceProductTradePrice/ram:ChargeAmount. Een brutoprijs van 0.00 is toegestaan. EN 16931 controleert niet of brutoprijs min prijskorting de nettoprijs (BT-146) geeft: 150.00 min 20.00 naast een nettoprijs van 100.00 slaagt hier. Peppol BIS controleert dat wel (PEPPOL-EN16931-R046).",
+      "causes": [
+        "Een retour of creditering is als negatieve prijs ingevoerd in plaats van als negatieve hoeveelheid of creditnota.",
+        "De prijskorting is met een minteken in het veld voor de brutoprijs gezet."
+      ],
+      "fix": [
+        "Houd prijzen op nul of hoger. Factureer een retour met een negatieve hoeveelheid op de regel, of stuur een creditnota (typecode 381).",
+        "Schrijf brutoprijs, prijskorting (cbc:Amount of ram:ActualAmount) en nettoprijs zo dat bruto min korting netto geeft, ook al controleert EN 16931 alleen dat niet."
+      ]
+    },
+    "ubl": "<cac:Price>\n  <cbc:PriceAmount currencyID=\"EUR\">100.00</cbc:PriceAmount>\n  <cac:AllowanceCharge>\n    <cbc:ChargeIndicator>false</cbc:ChargeIndicator>\n    <cbc:Amount currencyID=\"EUR\">20.00</cbc:Amount>\n    <cbc:BaseAmount currencyID=\"EUR\">120.00</cbc:BaseAmount>\n  </cac:AllowanceCharge>\n</cac:Price>",
+    "cii": "<ram:SpecifiedLineTradeAgreement>\n  <ram:GrossPriceProductTradePrice>\n    <ram:ChargeAmount>30.00</ram:ChargeAmount>\n    <ram:AppliedTradeAllowanceCharge>\n      <ram:ChargeIndicator><udt:Indicator>false</udt:Indicator></ram:ChargeIndicator>\n      <ram:ActualAmount>5.00</ram:ActualAmount>\n    </ram:AppliedTradeAllowanceCharge>\n  </ram:GrossPriceProductTradePrice>\n  <ram:NetPriceProductTradePrice><ram:ChargeAmount>25.00</ram:ChargeAmount></ram:NetPriceProductTradePrice>\n</ram:SpecifiedLineTradeAgreement>"
+  },
+  {
+    "id": "BR-45",
+    "source": "en16931",
+    "terms": [
+      "BT-116",
+      "BG-23"
+    ],
+    "en": {
+      "title": "A VAT breakdown has no taxable amount",
+      "meaning": "Each VAT breakdown (BG-23), one per VAT category and rate, must state the amount the VAT is charged on (BT-116): cbc:TaxableAmount in cac:TaxSubtotal (UBL) or ram:BasisAmount in the header ram:ApplicableTradeTax (CII). Without it the sums that use it fail too: in UBL BR-CO-17 and, for a standard-rated breakdown, BR-S-08 and BR-S-09; in CII the category's own sum rule, such as BR-AE-08 on a reverse-charge invoice.",
+      "causes": [
+        "The export writes the VAT amount per rate but not the net amount it was worked out from.",
+        "A breakdown for 0% (exempt, reverse charge, export) is written with the VAT amount only, because no VAT is due."
+      ],
+      "fix": [
+        "Add the taxable amount to every breakdown: the sum of the line net amounts of that category and rate, less document-level allowances and plus charges in it.",
+        "Write it for zero-rated and exempt categories too; fixing this one amount usually clears the companion rules as well."
+      ]
+    },
+    "de": {
+      "title": "Einer Umsatzsteueraufschlüsselung fehlt der Nettobetrag",
+      "meaning": "Jede Umsatzsteueraufschlüsselung (BG-23), eine pro Kategorie und Satz, muss den Betrag nennen, auf den die Steuer berechnet wird (BT-116): cbc:TaxableAmount in cac:TaxSubtotal (UBL) oder ram:BasisAmount im ram:ApplicableTradeTax des Kopfes (CII). Ohne ihn scheitern auch die Summen, die ihn verwenden: in UBL BR-CO-17 und bei einer Aufschlüsselung zum Normalsatz BR-S-08 und BR-S-09; in CII die Summenregel der Kategorie, etwa BR-AE-08 bei einer Rechnung mit Steuerschuldnerschaft des Leistungsempfängers.",
+      "causes": [
+        "Der Export schreibt den Steuerbetrag je Satz, aber nicht den Nettobetrag, aus dem er berechnet wurde.",
+        "Eine Aufschlüsselung zu 0 % (steuerfrei, Reverse Charge, Ausfuhr) wird nur mit dem Steuerbetrag geschrieben, weil keine Steuer anfällt."
+      ],
+      "fix": [
+        "Ergänzen Sie in jeder Aufschlüsselung den Nettobetrag: die Summe der Positionsnettobeträge dieser Kategorie und dieses Satzes, abzüglich der Nachlässe und zuzüglich der Zuschläge auf Belegebene darin.",
+        "Schreiben Sie ihn auch bei Nullsatz und Steuerbefreiung; diese eine Korrektur behebt meist auch die Begleitregeln."
+      ]
+    },
+    "fr": {
+      "title": "Une ventilation de TVA n'a pas de base d'imposition",
+      "meaning": "Chaque ventilation de TVA (BG-23), une par catégorie et par taux, doit indiquer le montant sur lequel la TVA est calculée (BT-116) : cbc:TaxableAmount dans cac:TaxSubtotal (UBL) ou ram:BasisAmount dans le ram:ApplicableTradeTax de l'en-tête (CII). Sans elle, les sommes qui l'utilisent échouent aussi : en UBL BR-CO-17 et, pour une ventilation au taux normal, BR-S-08 et BR-S-09 ; en CII la règle de somme de la catégorie, comme BR-AE-08 sur une facture en autoliquidation.",
+      "causes": [
+        "L'export écrit le montant de TVA par taux mais pas la base hors taxe dont il est tiré.",
+        "Une ventilation à 0 % (exonération, autoliquidation, export) est écrite avec le seul montant de TVA, puisqu'aucune TVA n'est due."
+      ],
+      "fix": [
+        "Ajoutez la base dans chaque ventilation : la somme des montants nets des lignes de cette catégorie et de ce taux, moins les remises et plus les frais au niveau du document qui s'y rapportent.",
+        "Écrivez-la aussi pour le taux zéro et l'exonération ; corriger ce seul montant lève en général les règles associées."
+      ]
+    },
+    "nl": {
+      "title": "Een btw-uitsplitsing heeft geen maatstaf van heffing",
+      "meaning": "Elke btw-uitsplitsing (BG-23), één per categorie en tarief, moet het bedrag noemen waarover de btw berekend wordt (BT-116): cbc:TaxableAmount in cac:TaxSubtotal (UBL) of ram:BasisAmount in de ram:ApplicableTradeTax van de kop (CII). Zonder dat bedrag falen ook de sommen die het gebruiken: in UBL BR-CO-17 en, bij een uitsplitsing tegen het normale tarief, BR-S-08 en BR-S-09; in CII de somregel van de categorie, zoals BR-AE-08 op een factuur met verlegde btw.",
+      "causes": [
+        "De export schrijft het btw-bedrag per tarief, maar niet het nettobedrag waaruit het berekend is.",
+        "Een uitsplitsing tegen 0 % (vrijgesteld, verlegd, export) wordt alleen met het btw-bedrag geschreven, omdat er geen btw verschuldigd is."
+      ],
+      "fix": [
+        "Voeg in elke uitsplitsing de maatstaf toe: de som van de nettoregelbedragen van die categorie en dat tarief, min de kortingen en plus de toeslagen op documentniveau daarin.",
+        "Schrijf hem ook bij nultarief en vrijstelling; deze ene correctie lost meestal ook de begeleidende regels op."
+      ]
+    },
+    "ubl": "<cac:TaxSubtotal>\n  <cbc:TaxableAmount currencyID=\"EUR\">200.00</cbc:TaxableAmount>\n  <cbc:TaxAmount currencyID=\"EUR\">38.00</cbc:TaxAmount>\n  <cac:TaxCategory>\n    <cbc:ID>S</cbc:ID>\n    <cbc:Percent>19</cbc:Percent>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:TaxCategory>\n</cac:TaxSubtotal>",
+    "cii": "<ram:ApplicableTradeTax>\n  <ram:CalculatedAmount>0.00</ram:CalculatedAmount>\n  <ram:TypeCode>VAT</ram:TypeCode>\n  <ram:ExemptionReason>Reverse charge</ram:ExemptionReason>\n  <ram:BasisAmount>250.00</ram:BasisAmount>\n  <ram:CategoryCode>AE</ram:CategoryCode>\n  <ram:RateApplicablePercent>0</ram:RateApplicablePercent>\n</ram:ApplicableTradeTax>"
+  },
+  {
+    "id": "BR-46",
+    "source": "en16931",
+    "terms": [
+      "BT-117",
+      "BG-23"
+    ],
+    "en": {
+      "title": "A VAT breakdown has no VAT amount",
+      "meaning": "Each VAT breakdown (BG-23) must state the VAT of its category and rate (BT-117): cbc:TaxAmount in cac:TaxSubtotal (UBL) or ram:CalculatedAmount in the header ram:ApplicableTradeTax (CII). This holds when the VAT is zero: an exempt or reverse-charge breakdown still needs 0.00. Without it, BR-CO-17 fails and so does the category's -09 rule (BR-S-09, BR-AE-09 and so on); in UBL BR-CO-14 fails as well when the breakdowns no longer add up to the invoice's total VAT.",
+      "causes": [
+        "A zero-rated, exempt or reverse-charge breakdown leaves the VAT amount out because no VAT is due.",
+        "The export writes the VAT only once, as the invoice total, and not per breakdown."
+      ],
+      "fix": [
+        "Add the VAT amount to every breakdown, rounded to two decimals; write 0.00 where no VAT is due.",
+        "Check that the breakdowns' VAT amounts add up to the invoice total VAT amount (BT-110), as BR-CO-14 requires."
+      ]
+    },
+    "de": {
+      "title": "Einer Umsatzsteueraufschlüsselung fehlt der Steuerbetrag",
+      "meaning": "Jede Umsatzsteueraufschlüsselung (BG-23) muss die Steuer ihrer Kategorie und ihres Satzes nennen (BT-117): cbc:TaxAmount in cac:TaxSubtotal (UBL) oder ram:CalculatedAmount im ram:ApplicableTradeTax des Kopfes (CII). Das gilt auch, wenn die Steuer null ist: Eine steuerfreie Aufschlüsselung oder eine mit Steuerschuldnerschaft des Leistungsempfängers braucht trotzdem 0.00. Ohne ihn scheitern BR-CO-17 und die Regel -09 der Kategorie (BR-S-09, BR-AE-09 usw.); in UBL zusätzlich BR-CO-14, wenn die Aufschlüsselungen nicht mehr die Gesamtsteuer der Rechnung ergeben.",
+      "causes": [
+        "Eine Aufschlüsselung zum Nullsatz, steuerfrei oder mit Reverse Charge lässt den Steuerbetrag weg, weil keine Steuer anfällt.",
+        "Der Export schreibt die Steuer nur einmal als Rechnungssumme, nicht je Aufschlüsselung."
+      ],
+      "fix": [
+        "Ergänzen Sie in jeder Aufschlüsselung den Steuerbetrag, auf zwei Nachkommastellen gerundet; schreiben Sie 0.00, wo keine Steuer anfällt.",
+        "Prüfen Sie, dass die Steuerbeträge der Aufschlüsselungen den Gesamtsteuerbetrag der Rechnung (BT-110) ergeben, wie BR-CO-14 verlangt."
+      ]
+    },
+    "fr": {
+      "title": "Une ventilation de TVA n'a pas de montant de TVA",
+      "meaning": "Chaque ventilation de TVA (BG-23) doit indiquer la TVA de sa catégorie et de son taux (BT-117) : cbc:TaxAmount dans cac:TaxSubtotal (UBL) ou ram:CalculatedAmount dans le ram:ApplicableTradeTax de l'en-tête (CII). C'est vrai même quand la TVA est nulle : une ventilation exonérée ou en autoliquidation doit quand même porter 0.00. Sans lui, BR-CO-17 échoue ainsi que la règle -09 de la catégorie (BR-S-09, BR-AE-09, etc.) ; en UBL, BR-CO-14 échoue aussi quand les ventilations ne donnent plus le total de TVA de la facture.",
+      "causes": [
+        "Une ventilation à taux zéro, exonérée ou en autoliquidation omet le montant de TVA puisqu'aucune TVA n'est due.",
+        "L'export n'écrit la TVA qu'une fois, en total de facture, et pas par ventilation."
+      ],
+      "fix": [
+        "Ajoutez le montant de TVA dans chaque ventilation, arrondi à deux décimales ; écrivez 0.00 quand aucune TVA n'est due.",
+        "Vérifiez que les montants de TVA des ventilations donnent le montant total de TVA de la facture (BT-110), comme l'exige BR-CO-14."
+      ]
+    },
+    "nl": {
+      "title": "Een btw-uitsplitsing heeft geen btw-bedrag",
+      "meaning": "Elke btw-uitsplitsing (BG-23) moet de btw van haar categorie en tarief noemen (BT-117): cbc:TaxAmount in cac:TaxSubtotal (UBL) of ram:CalculatedAmount in de ram:ApplicableTradeTax van de kop (CII). Dat geldt ook als de btw nul is: een vrijgestelde of verlegde uitsplitsing heeft toch 0.00 nodig. Zonder dat bedrag falen BR-CO-17 en de regel -09 van de categorie (BR-S-09, BR-AE-09 enzovoort); in UBL ook BR-CO-14, als de uitsplitsingen niet meer het totale btw-bedrag van de factuur geven.",
+      "causes": [
+        "Een uitsplitsing tegen nultarief, vrijgesteld of verlegd laat het btw-bedrag weg omdat er geen btw verschuldigd is.",
+        "De export schrijft de btw maar één keer, als factuurtotaal, en niet per uitsplitsing."
+      ],
+      "fix": [
+        "Voeg in elke uitsplitsing het btw-bedrag toe, afgerond op twee decimalen; schrijf 0.00 waar geen btw verschuldigd is.",
+        "Controleer dat de btw-bedragen van de uitsplitsingen het totale btw-bedrag van de factuur (BT-110) geven, zoals BR-CO-14 eist."
+      ]
+    },
+    "ubl": "<cac:TaxSubtotal>\n  <cbc:TaxableAmount currencyID=\"EUR\">200.00</cbc:TaxableAmount>\n  <cbc:TaxAmount currencyID=\"EUR\">38.00</cbc:TaxAmount>\n  <cac:TaxCategory>\n    <cbc:ID>S</cbc:ID>\n    <cbc:Percent>19</cbc:Percent>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:TaxCategory>\n</cac:TaxSubtotal>",
+    "cii": "<ram:ApplicableTradeTax>\n  <ram:CalculatedAmount>0.00</ram:CalculatedAmount>\n  <ram:TypeCode>VAT</ram:TypeCode>\n  <ram:ExemptionReason>Reverse charge</ram:ExemptionReason>\n  <ram:BasisAmount>250.00</ram:BasisAmount>\n  <ram:CategoryCode>AE</ram:CategoryCode>\n  <ram:RateApplicablePercent>0</ram:RateApplicablePercent>\n</ram:ApplicableTradeTax>"
+  },
+  {
+    "id": "BR-47",
+    "source": "en16931",
+    "terms": [
+      "BT-118",
+      "BG-23"
+    ],
+    "en": {
+      "title": "A VAT breakdown has no VAT category code",
+      "meaning": "Each VAT breakdown (BG-23) must say which VAT category it is for (BT-118): S, Z, E, AE, K, G, O, L or M. In UBL the rule wants cac:TaxCategory/cbc:ID with cac:TaxScheme/cbc:ID VAT (in any case), so a category under another tax scheme (GST) fails too, together with BR-48 and BR-CO-17. In CII it wants ram:CategoryCode in a header ram:ApplicableTradeTax whose ram:TypeCode is VAT; there the lines of that category are then left with no breakdown, so the category's -01 rule fires as well (BR-AE-01 on a reverse-charge invoice).",
+      "causes": [
+        "The breakdown carries the rate but not the category, because the software has only one VAT category and never writes it.",
+        "The tax scheme is written as a local name for the tax instead of VAT."
+      ],
+      "fix": [
+        "Add the category code to every breakdown, the same code as on the lines it sums: cbc:ID in cac:TaxCategory (UBL) or ram:CategoryCode (CII).",
+        "Write the tax scheme as VAT (cac:TaxScheme/cbc:ID in UBL, ram:TypeCode in CII)."
+      ]
+    },
+    "de": {
+      "title": "Einer Umsatzsteueraufschlüsselung fehlt der Kategoriecode",
+      "meaning": "Jede Umsatzsteueraufschlüsselung (BG-23) muss sagen, für welche Umsatzsteuerkategorie sie gilt (BT-118): S, Z, E, AE, K, G, O, L oder M. In UBL verlangt die Regel cac:TaxCategory/cbc:ID mit cac:TaxScheme/cbc:ID gleich VAT (Groß- und Kleinschreibung egal); eine Kategorie unter einem anderen Steuerschema (GST) fällt also auch durch, zusammen mit BR-48 und BR-CO-17. In CII verlangt sie ram:CategoryCode in einem ram:ApplicableTradeTax des Kopfes, dessen ram:TypeCode VAT ist; dort bleiben die Positionen dieser Kategorie dann ohne Aufschlüsselung, und die Regel -01 der Kategorie schlägt mit an (BR-AE-01 bei Reverse Charge).",
+      "causes": [
+        "Die Aufschlüsselung enthält den Satz, aber nicht die Kategorie, weil die Software nur eine Umsatzsteuerkategorie kennt und sie nie schreibt.",
+        "Das Steuerschema steht als landesübliche Bezeichnung statt als VAT."
+      ],
+      "fix": [
+        "Ergänzen Sie in jeder Aufschlüsselung den Kategoriecode, denselben wie in den Positionen, die sie summiert: cbc:ID in cac:TaxCategory (UBL) oder ram:CategoryCode (CII).",
+        "Schreiben Sie das Steuerschema als VAT (cac:TaxScheme/cbc:ID in UBL, ram:TypeCode in CII)."
+      ]
+    },
+    "fr": {
+      "title": "Une ventilation de TVA n'a pas de code de catégorie",
+      "meaning": "Chaque ventilation de TVA (BG-23) doit dire pour quelle catégorie de TVA elle vaut (BT-118) : S, Z, E, AE, K, G, O, L ou M. En UBL la règle demande cac:TaxCategory/cbc:ID avec cac:TaxScheme/cbc:ID égal à VAT (en majuscules ou non), donc une catégorie sous un autre schéma fiscal (GST) échoue aussi, avec BR-48 et BR-CO-17. En CII elle demande ram:CategoryCode dans un ram:ApplicableTradeTax d'en-tête dont le ram:TypeCode est VAT ; les lignes de cette catégorie restent alors sans ventilation et la règle -01 de la catégorie se déclenche aussi (BR-AE-01 en autoliquidation).",
+      "causes": [
+        "La ventilation porte le taux mais pas la catégorie, parce que le logiciel ne connaît qu'une catégorie de TVA et ne l'écrit jamais.",
+        "Le schéma fiscal est écrit sous un nom local de la taxe au lieu de VAT."
+      ],
+      "fix": [
+        "Ajoutez le code de catégorie dans chaque ventilation, le même que sur les lignes qu'elle totalise : cbc:ID dans cac:TaxCategory (UBL) ou ram:CategoryCode (CII).",
+        "Écrivez le schéma fiscal VAT (cac:TaxScheme/cbc:ID en UBL, ram:TypeCode en CII)."
+      ]
+    },
+    "nl": {
+      "title": "Een btw-uitsplitsing heeft geen categoriecode",
+      "meaning": "Elke btw-uitsplitsing (BG-23) moet zeggen voor welke btw-categorie ze geldt (BT-118): S, Z, E, AE, K, G, O, L of M. In UBL vraagt de regel cac:TaxCategory/cbc:ID met cac:TaxScheme/cbc:ID gelijk aan VAT (hoofdletters of niet), dus een categorie onder een ander belastingschema (GST) faalt ook, samen met BR-48 en BR-CO-17. In CII vraagt ze ram:CategoryCode in een ram:ApplicableTradeTax van de kop waarvan ram:TypeCode VAT is; de regels van die categorie blijven dan zonder uitsplitsing, zodat ook de regel -01 van de categorie afgaat (BR-AE-01 bij verlegde btw).",
+      "causes": [
+        "De uitsplitsing bevat het tarief maar niet de categorie, omdat de software maar één btw-categorie kent en die nooit schrijft.",
+        "Het belastingschema staat als lokale naam van de belasting in plaats van VAT."
+      ],
+      "fix": [
+        "Voeg in elke uitsplitsing de categoriecode toe, dezelfde als op de regels die ze optelt: cbc:ID in cac:TaxCategory (UBL) of ram:CategoryCode (CII).",
+        "Schrijf het belastingschema als VAT (cac:TaxScheme/cbc:ID in UBL, ram:TypeCode in CII)."
+      ]
+    },
+    "ubl": "<cac:TaxSubtotal>\n  <cbc:TaxableAmount currencyID=\"EUR\">200.00</cbc:TaxableAmount>\n  <cbc:TaxAmount currencyID=\"EUR\">38.00</cbc:TaxAmount>\n  <cac:TaxCategory>\n    <cbc:ID>S</cbc:ID>\n    <cbc:Percent>19</cbc:Percent>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:TaxCategory>\n</cac:TaxSubtotal>",
+    "cii": "<ram:ApplicableTradeTax>\n  <ram:CalculatedAmount>0.00</ram:CalculatedAmount>\n  <ram:TypeCode>VAT</ram:TypeCode>\n  <ram:ExemptionReason>Reverse charge</ram:ExemptionReason>\n  <ram:BasisAmount>250.00</ram:BasisAmount>\n  <ram:CategoryCode>AE</ram:CategoryCode>\n  <ram:RateApplicablePercent>0</ram:RateApplicablePercent>\n</ram:ApplicableTradeTax>"
+  },
+  {
+    "id": "BR-51",
+    "source": "en16931",
+    "terms": [
+      "BT-87",
+      "BG-18"
+    ],
+    "en": {
+      "title": "The invoice shows too much of a payment card number",
+      "meaning": "Card security standards forbid a full card number on an invoice. The rule allows at most 10 characters in the payment card primary account number (BT-87): cbc:PrimaryAccountNumberID in cac:CardAccount (UBL) or ram:ID in ram:ApplicableTradeSettlementFinancialCard (CII). It counts characters, not digits, so a masked number such as 411111******1111 (16 characters) fails as well as the full number. In UBL the rule is a warning; in CII it is fatal, and the CII message names BT-97, which is the allowance reason, not the card number.",
+      "causes": [
+        "The card number is copied in full from the payment record.",
+        "The number is masked with asterisks or spaces, which keeps it at its full length."
+      ],
+      "fix": [
+        "Write only the last four digits (1111), which is what a buyer needs to recognise the card.",
+        "Never send the full number; if a file went out with it, treat it as a card data incident under your payment provider's rules."
+      ]
+    },
+    "de": {
+      "title": "Die Rechnung zeigt zu viel einer Kartennummer",
+      "meaning": "Die Sicherheitsstandards für Zahlungskarten verbieten eine vollständige Kartennummer auf einer Rechnung. Die Regel erlaubt höchstens 10 Zeichen in der Kartennummer (BT-87): cbc:PrimaryAccountNumberID in cac:CardAccount (UBL) oder ram:ID in ram:ApplicableTradeSettlementFinancialCard (CII). Sie zählt Zeichen, nicht Ziffern: Eine maskierte Nummer wie 411111******1111 (16 Zeichen) fällt genauso durch wie die vollständige. In UBL ist die Regel eine Warnung, in CII ein Fehler, und die CII-Meldung nennt BT-97, also den Grund eines Nachlasses, nicht die Kartennummer.",
+      "causes": [
+        "Die Kartennummer wird vollständig aus dem Zahlungsdatensatz übernommen.",
+        "Die Nummer ist mit Sternchen oder Leerzeichen maskiert und behält so ihre volle Länge."
+      ],
+      "fix": [
+        "Schreiben Sie nur die letzten vier Ziffern (1111); daran erkennt der Käufer seine Karte.",
+        "Senden Sie nie die vollständige Nummer; ist eine Datei damit hinausgegangen, behandeln Sie das nach den Regeln Ihres Zahlungsdienstleisters als Vorfall mit Kartendaten."
+      ]
+    },
+    "fr": {
+      "title": "La facture montre trop d'un numéro de carte",
+      "meaning": "Les normes de sécurité des cartes de paiement interdisent un numéro de carte complet sur une facture. La règle admet au plus 10 caractères dans le numéro de carte (BT-87) : cbc:PrimaryAccountNumberID dans cac:CardAccount (UBL) ou ram:ID dans ram:ApplicableTradeSettlementFinancialCard (CII). Elle compte les caractères, pas les chiffres : un numéro masqué comme 411111******1111 (16 caractères) échoue autant que le numéro complet. En UBL la règle est un avertissement ; en CII elle est bloquante, et le message CII cite BT-97, qui est le motif d'une remise, pas le numéro de carte.",
+      "causes": [
+        "Le numéro de carte est recopié en entier depuis l'enregistrement du paiement.",
+        "Le numéro est masqué par des astérisques ou des espaces, ce qui lui garde toute sa longueur."
+      ],
+      "fix": [
+        "N'écrivez que les quatre derniers chiffres (1111), ce qui suffit à l'acheteur pour reconnaître sa carte.",
+        "N'envoyez jamais le numéro complet ; si un fichier est parti avec, traitez-le comme un incident sur des données de carte selon les règles de votre prestataire de paiement."
+      ]
+    },
+    "nl": {
+      "title": "De factuur toont te veel van een kaartnummer",
+      "meaning": "De veiligheidsnormen voor betaalkaarten verbieden een volledig kaartnummer op een factuur. De regel staat ten hoogste 10 tekens toe in het kaartnummer (BT-87): cbc:PrimaryAccountNumberID in cac:CardAccount (UBL) of ram:ID in ram:ApplicableTradeSettlementFinancialCard (CII). Ze telt tekens, geen cijfers: een gemaskeerd nummer zoals 411111******1111 (16 tekens) faalt net zo goed als het volledige. In UBL is de regel een waarschuwing, in CII een fout, en de CII-melding noemt BT-97, de reden van een korting, niet het kaartnummer.",
+      "causes": [
+        "Het kaartnummer wordt volledig uit het betalingsrecord overgenomen.",
+        "Het nummer is gemaskeerd met sterretjes of spaties en houdt zo zijn volle lengte."
+      ],
+      "fix": [
+        "Schrijf alleen de laatste vier cijfers (1111); daaraan herkent de koper zijn kaart.",
+        "Stuur nooit het volledige nummer; is er een bestand mee verstuurd, behandel dat dan als incident met kaartgegevens volgens de regels van uw betaaldienstverlener."
+      ]
+    },
+    "ubl": "<cac:PaymentMeans>\n  <cbc:PaymentMeansCode>48</cbc:PaymentMeansCode>\n  <cbc:PaymentID>INV-2026-0042</cbc:PaymentID>\n  <cac:CardAccount>\n    <cbc:PrimaryAccountNumberID>1111</cbc:PrimaryAccountNumberID>\n    <cbc:NetworkID>VISA</cbc:NetworkID>\n  </cac:CardAccount>\n</cac:PaymentMeans>",
+    "cii": "<ram:SpecifiedTradeSettlementPaymentMeans>\n  <ram:TypeCode>48</ram:TypeCode>\n  <ram:ApplicableTradeSettlementFinancialCard>\n    <ram:ID>1111</ram:ID>\n  </ram:ApplicableTradeSettlementFinancialCard>\n</ram:SpecifiedTradeSettlementPaymentMeans>"
+  },
+  {
+    "id": "BR-52",
+    "source": "en16931",
+    "terms": [
+      "BT-122",
+      "BG-24"
+    ],
+    "en": {
+      "title": "A supporting document has no reference",
+      "meaning": "Each additional supporting document (BG-24), such as a timesheet, a delivery note or an attached PDF, needs a reference that identifies it (BT-122): cbc:ID in cac:AdditionalDocumentReference (UBL) or ram:IssuerAssignedID in ram:AdditionalReferencedDocument (CII). An empty element fails as well as a missing one.",
+      "causes": [
+        "A file is attached with a description and the embedded content but no reference.",
+        "The export writes the reference element empty when the document has no number in the software."
+      ],
+      "fix": [
+        "Give each referenced or attached document a reference: its document number, or failing that its file name (Timesheet-2026-08).",
+        "Remove a cac:AdditionalDocumentReference or ram:AdditionalReferencedDocument that refers to nothing."
+      ]
+    },
+    "de": {
+      "title": "Ein rechnungsbegründendes Dokument hat keine Kennung",
+      "meaning": "Jedes rechnungsbegründende Dokument (BG-24), etwa ein Stundenzettel, ein Lieferschein oder eine angehängte PDF, braucht eine Kennung (BT-122): cbc:ID in cac:AdditionalDocumentReference (UBL) oder ram:IssuerAssignedID in ram:AdditionalReferencedDocument (CII). Ein leeres Element fällt genauso durch wie ein fehlendes.",
+      "causes": [
+        "Eine Datei wird mit Beschreibung und eingebettetem Inhalt, aber ohne Kennung angehängt.",
+        "Der Export schreibt das Kennungs-Element leer, wenn das Dokument in der Software keine Nummer hat."
+      ],
+      "fix": [
+        "Geben Sie jedem verwiesenen oder angehängten Dokument eine Kennung: seine Belegnummer oder ersatzweise den Dateinamen (Timesheet-2026-08).",
+        "Entfernen Sie ein cac:AdditionalDocumentReference oder ram:AdditionalReferencedDocument, das auf nichts verweist."
+      ]
+    },
+    "fr": {
+      "title": "Un document justificatif n'a pas de référence",
+      "meaning": "Chaque document justificatif additionnel (BG-24), comme un relevé d'heures, un bon de livraison ou un PDF joint, doit avoir une référence qui l'identifie (BT-122) : cbc:ID dans cac:AdditionalDocumentReference (UBL) ou ram:IssuerAssignedID dans ram:AdditionalReferencedDocument (CII). Un élément vide échoue autant qu'un élément absent.",
+      "causes": [
+        "Un fichier est joint avec une description et son contenu, mais sans référence.",
+        "L'export écrit l'élément de référence vide quand le document n'a pas de numéro dans le logiciel."
+      ],
+      "fix": [
+        "Donnez une référence à chaque document cité ou joint : son numéro, ou à défaut le nom du fichier (Timesheet-2026-08).",
+        "Supprimez un cac:AdditionalDocumentReference ou ram:AdditionalReferencedDocument qui ne renvoie à rien."
+      ]
+    },
+    "nl": {
+      "title": "Een ondersteunend document heeft geen referentie",
+      "meaning": "Elk aanvullend ondersteunend document (BG-24), zoals een urenstaat, een leveringsbon of een bijgevoegde pdf, heeft een referentie nodig die het aanduidt (BT-122): cbc:ID in cac:AdditionalDocumentReference (UBL) of ram:IssuerAssignedID in ram:AdditionalReferencedDocument (CII). Een leeg element faalt net zo goed als een ontbrekend.",
+      "causes": [
+        "Een bestand wordt bijgevoegd met een omschrijving en de inhoud, maar zonder referentie.",
+        "De export schrijft het referentie-element leeg als het document in de software geen nummer heeft."
+      ],
+      "fix": [
+        "Geef elk genoemd of bijgevoegd document een referentie: het documentnummer, of anders de bestandsnaam (Timesheet-2026-08).",
+        "Verwijder een cac:AdditionalDocumentReference of ram:AdditionalReferencedDocument dat nergens naar verwijst."
+      ]
+    },
+    "ubl": "<cac:AdditionalDocumentReference>\n  <cbc:ID>Timesheet-2026-08</cbc:ID>\n  <cbc:DocumentDescription>Timesheet August 2026</cbc:DocumentDescription>\n</cac:AdditionalDocumentReference>",
+    "cii": "<ram:AdditionalReferencedDocument>\n  <ram:IssuerAssignedID>Timesheet-2026-08</ram:IssuerAssignedID>\n  <ram:TypeCode>916</ram:TypeCode>\n</ram:AdditionalReferencedDocument>"
+  },
+  {
+    "id": "BR-53",
+    "source": "en16931",
+    "terms": [
+      "BT-6",
+      "BT-111"
+    ],
+    "en": {
+      "title": "The VAT total in the accounting currency is missing",
+      "meaning": "When the invoice names a VAT accounting currency (BT-6), the currency the seller must report VAT in when it differs from the invoice currency, it must also give the total VAT in that currency (BT-111). In UBL that is a second cac:TaxTotal whose cbc:TaxAmount has the accounting currency as its currencyID; a BT-6 equal to the invoice currency passes there. In CII it is a second ram:TaxTotalAmount with that currencyID, and the rule also fails when BT-6 equals the invoice currency; a missing amount there fires BR-DEC-15 as well.",
+      "causes": [
+        "The export writes cbc:TaxCurrencyCode or ram:TaxCurrencyCode from a setting but never converts the VAT total.",
+        "The tax currency is set to the invoice currency itself (EUR on a EUR invoice), which CII refuses."
+      ],
+      "fix": [
+        "Add the total VAT converted into the accounting currency, rounded to two decimals, at the rate your VAT rules require; only the total, without a breakdown, goes in that currency.",
+        "If the VAT is reported in the invoice currency, leave the tax currency code out altogether."
+      ]
+    },
+    "de": {
+      "title": "Die Gesamtsteuer in der Steuerwährung fehlt",
+      "meaning": "Nennt die Rechnung eine Umsatzsteuer-Abrechnungswährung (BT-6), also die Währung, in der der Verkäufer die Steuer melden muss, wenn sie von der Rechnungswährung abweicht, muss sie auch die Gesamtsteuer in dieser Währung angeben (BT-111). In UBL ist das ein zweites cac:TaxTotal, dessen cbc:TaxAmount die Abrechnungswährung als currencyID trägt; ein BT-6 gleich der Rechnungswährung besteht dort. In CII ist es ein zweites ram:TaxTotalAmount mit dieser currencyID, und die Regel fällt auch durch, wenn BT-6 der Rechnungswährung entspricht; fehlt der Betrag, schlägt dort zusätzlich BR-DEC-15 an.",
+      "causes": [
+        "Der Export schreibt cbc:TaxCurrencyCode oder ram:TaxCurrencyCode aus einer Einstellung, rechnet die Gesamtsteuer aber nie um.",
+        "Die Steuerwährung ist auf die Rechnungswährung selbst gesetzt (EUR auf einer EUR-Rechnung), was CII ablehnt."
+      ],
+      "fix": [
+        "Ergänzen Sie die Gesamtsteuer, umgerechnet in die Abrechnungswährung und auf zwei Nachkommastellen gerundet, zu dem Kurs, den Ihre Umsatzsteuerregeln verlangen; in dieser Währung steht nur die Summe, ohne Aufschlüsselung.",
+        "Wird die Steuer in der Rechnungswährung gemeldet, lassen Sie den Steuerwährungscode ganz weg."
+      ]
+    },
+    "fr": {
+      "title": "Le total de TVA dans la devise de comptabilisation manque",
+      "meaning": "Quand la facture indique une devise de comptabilisation de la TVA (BT-6), la devise dans laquelle le vendeur doit déclarer la TVA lorsqu'elle diffère de la devise de facture, elle doit aussi donner le total de TVA dans cette devise (BT-111). En UBL c'est un second cac:TaxTotal dont le cbc:TaxAmount porte la devise de comptabilisation en currencyID ; un BT-6 égal à la devise de facture y passe. En CII c'est un second ram:TaxTotalAmount avec ce currencyID, et la règle échoue aussi quand BT-6 égale la devise de facture ; un montant absent y déclenche en plus BR-DEC-15.",
+      "causes": [
+        "L'export écrit cbc:TaxCurrencyCode ou ram:TaxCurrencyCode depuis un paramètre mais ne convertit jamais le total de TVA.",
+        "La devise fiscale est la devise de facture elle-même (EUR sur une facture en EUR), ce que CII refuse."
+      ],
+      "fix": [
+        "Ajoutez le total de TVA converti dans la devise de comptabilisation, arrondi à deux décimales, au cours que vos règles de TVA imposent ; seul le total, sans ventilation, figure dans cette devise.",
+        "Si la TVA est déclarée dans la devise de facture, supprimez complètement le code de devise fiscale."
+      ]
+    },
+    "nl": {
+      "title": "Het btw-totaal in de boekingsvaluta ontbreekt",
+      "meaning": "Als de factuur een btw-boekingsvaluta noemt (BT-6), de valuta waarin de verkoper de btw moet aangeven als die afwijkt van de factuurvaluta, moet ze ook het totale btw-bedrag in die valuta geven (BT-111). In UBL is dat een tweede cac:TaxTotal waarvan cbc:TaxAmount de boekingsvaluta als currencyID heeft; een BT-6 gelijk aan de factuurvaluta slaagt daar. In CII is het een tweede ram:TaxTotalAmount met die currencyID, en de regel faalt ook als BT-6 gelijk is aan de factuurvaluta; ontbreekt het bedrag, dan gaat daar ook BR-DEC-15 af.",
+      "causes": [
+        "De export schrijft cbc:TaxCurrencyCode of ram:TaxCurrencyCode vanuit een instelling, maar rekent het btw-totaal nooit om.",
+        "De belastingvaluta is de factuurvaluta zelf (EUR op een EUR-factuur), wat CII weigert."
+      ],
+      "fix": [
+        "Voeg het btw-totaal toe, omgerekend naar de boekingsvaluta en afgerond op twee decimalen, tegen de koers die uw btw-regels voorschrijven; in die valuta staat alleen het totaal, zonder uitsplitsing.",
+        "Wordt de btw in de factuurvaluta aangegeven, laat de code van de belastingvaluta dan helemaal weg."
+      ]
+    },
+    "ubl": "<cbc:TaxCurrencyCode>PLN</cbc:TaxCurrencyCode>\n<!-- after the TaxTotal in the invoice currency, a second one with only the total in PLN -->\n<cac:TaxTotal>\n  <cbc:TaxAmount currencyID=\"PLN\">206.13</cbc:TaxAmount>\n</cac:TaxTotal>",
+    "cii": "<ram:TaxCurrencyCode>PLN</ram:TaxCurrencyCode>\n<!-- in ram:SpecifiedTradeSettlementHeaderMonetarySummation, both totals -->\n<ram:TaxTotalAmount currencyID=\"EUR\">48.50</ram:TaxTotalAmount>\n<ram:TaxTotalAmount currencyID=\"PLN\">206.13</ram:TaxTotalAmount>"
+  },
+  {
+    "id": "BR-54",
+    "source": "en16931",
+    "terms": [
+      "BT-160",
+      "BT-161",
+      "BG-32"
+    ],
+    "en": {
+      "title": "An item attribute has no name or no value",
+      "meaning": "Each item attribute (BG-32), such as colour or size, needs both a name (BT-160) and a value (BT-161): cbc:Name and cbc:Value in cac:AdditionalItemProperty (UBL), ram:Description and ram:Value in ram:ApplicableProductCharacteristic (CII). The rule checks only that both elements are there, so an empty value element passes it. In CII a missing value also draws CII-SR-072, whose test asks for exactly one value.",
+      "causes": [
+        "The export writes every attribute the product record has, including ones left blank, with the name only.",
+        "Name and value are written as one text (\"Colour: Black\") in the name element."
+      ],
+      "fix": [
+        "Give each attribute its name and its value in their own elements (Colour, Black).",
+        "Leave out attributes that have no value rather than writing them half."
+      ]
+    },
+    "de": {
+      "title": "Einem Artikelmerkmal fehlt Name oder Wert",
+      "meaning": "Jedes Artikelmerkmal (BG-32), etwa Farbe oder Größe, braucht einen Namen (BT-160) und einen Wert (BT-161): cbc:Name und cbc:Value in cac:AdditionalItemProperty (UBL), ram:Description und ram:Value in ram:ApplicableProductCharacteristic (CII). Die Regel prüft nur, ob beide Elemente da sind; ein leeres Wert-Element besteht sie also. In CII löst ein fehlender Wert zusätzlich CII-SR-072 aus, dessen Test genau einen Wert verlangt.",
+      "causes": [
+        "Der Export schreibt jedes Merkmal des Artikelstamms, auch leer gelassene, nur mit dem Namen.",
+        "Name und Wert stehen als ein Text (\"Farbe: Schwarz\") im Namens-Element."
+      ],
+      "fix": [
+        "Geben Sie jedem Merkmal Namen und Wert in eigenen Elementen (Colour, Black).",
+        "Lassen Sie Merkmale ohne Wert weg, statt sie halb zu schreiben."
+      ]
+    },
+    "fr": {
+      "title": "Un attribut d'article n'a pas de nom ou pas de valeur",
+      "meaning": "Chaque attribut d'article (BG-32), comme la couleur ou la taille, doit avoir un nom (BT-160) et une valeur (BT-161) : cbc:Name et cbc:Value dans cac:AdditionalItemProperty (UBL), ram:Description et ram:Value dans ram:ApplicableProductCharacteristic (CII). La règle vérifie seulement que les deux éléments sont là : un élément valeur vide la passe donc. En CII, une valeur absente déclenche aussi CII-SR-072, dont le test demande exactement une valeur.",
+      "causes": [
+        "L'export écrit tous les attributs de la fiche article, même ceux laissés vides, avec le nom seul.",
+        "Le nom et la valeur sont écrits en un seul texte (« Couleur : Noir ») dans l'élément nom."
+      ],
+      "fix": [
+        "Donnez à chaque attribut son nom et sa valeur dans des éléments séparés (Colour, Black).",
+        "Omettez les attributs sans valeur plutôt que de les écrire à moitié."
+      ]
+    },
+    "nl": {
+      "title": "Een artikelkenmerk heeft geen naam of geen waarde",
+      "meaning": "Elk artikelkenmerk (BG-32), zoals kleur of maat, heeft een naam (BT-160) en een waarde (BT-161) nodig: cbc:Name en cbc:Value in cac:AdditionalItemProperty (UBL), ram:Description en ram:Value in ram:ApplicableProductCharacteristic (CII). De regel controleert alleen of beide elementen er zijn, dus een leeg waarde-element doorstaat haar. In CII geeft een ontbrekende waarde ook CII-SR-072, waarvan de test precies één waarde vraagt.",
+      "causes": [
+        "De export schrijft elk kenmerk uit de artikelkaart, ook lege, met alleen de naam.",
+        "Naam en waarde staan als één tekst (\"Kleur: Zwart\") in het naam-element."
+      ],
+      "fix": [
+        "Geef elk kenmerk zijn naam en zijn waarde in eigen elementen (Colour, Black).",
+        "Laat kenmerken zonder waarde weg in plaats van ze half te schrijven."
+      ]
+    },
+    "ubl": "<cac:AdditionalItemProperty>\n  <cbc:Name>Colour</cbc:Name>\n  <cbc:Value>Black</cbc:Value>\n</cac:AdditionalItemProperty>",
+    "cii": "<ram:ApplicableProductCharacteristic>\n  <ram:Description>Colour</ram:Description>\n  <ram:Value>Black</ram:Value>\n</ram:ApplicableProductCharacteristic>"
+  },
+  {
+    "id": "BR-56",
+    "source": "en16931",
+    "terms": [
+      "BT-63",
+      "BG-11"
+    ],
+    "en": {
+      "title": "The seller's tax representative has no VAT number",
+      "meaning": "A seller tax representative (BG-11) is there to account for VAT, so it must carry its VAT identifier (BT-63). In UBL the rule looks for cac:PartyTaxScheme/cbc:CompanyID whose cac:TaxScheme/cbc:ID is VAT: a number under any other scheme fails, and an empty cbc:CompanyID passes BR-56 but fails BR-CO-09 (the country prefix). In CII it looks for ram:SpecifiedTaxRegistration/ram:ID with schemeID=\"VA\": a number with schemeID=\"FC\" fails, and an empty one fails both BR-56 and BR-CO-09.",
+      "causes": [
+        "The representative's number is a national tax number, written with the scheme FC or a tax scheme other than VAT.",
+        "The VAT number is in the representative's legal registration (company ID) instead of its tax scheme."
+      ],
+      "fix": [
+        "Give the representative's VAT number, with its country prefix (FR61954506077), under the VAT tax scheme in UBL or schemeID=\"VA\" in CII.",
+        "If the party has no VAT number, it is not a tax representative in the EN 16931 sense: remove the group and check with your tax adviser who should appear on the invoice."
+      ]
+    },
+    "de": {
+      "title": "Der Fiskalvertreter des Verkäufers hat keine Umsatzsteuer-ID",
+      "meaning": "Ein Steuervertreter des Verkäufers (BG-11) ist für die Umsatzsteuer da und muss deshalb seine Umsatzsteuer-Identifikationsnummer angeben (BT-63). In UBL sucht die Regel cac:PartyTaxScheme/cbc:CompanyID mit cac:TaxScheme/cbc:ID gleich VAT: Eine Nummer unter einem anderen Schema fällt durch, und ein leeres cbc:CompanyID besteht BR-56, fällt aber durch BR-CO-09 (das Länderpräfix). In CII sucht sie ram:SpecifiedTaxRegistration/ram:ID mit schemeID=\"VA\": Eine Nummer mit schemeID=\"FC\" fällt durch, eine leere durch BR-56 und BR-CO-09.",
+      "causes": [
+        "Beim Vertreter steht eine nationale Steuernummer mit dem Schema FC oder einem anderen Steuerschema als VAT.",
+        "Die Umsatzsteuer-ID steht in der Registrierung der juristischen Person (Firmen-ID) statt im Steuerschema."
+      ],
+      "fix": [
+        "Geben Sie die Umsatzsteuer-ID des Vertreters mit Länderpräfix (FR61954506077) unter dem Steuerschema VAT in UBL oder mit schemeID=\"VA\" in CII an.",
+        "Hat die Partei keine Umsatzsteuer-ID, ist sie kein Steuervertreter im Sinne der EN 16931: Entfernen Sie die Gruppe und klären Sie mit Ihrer Steuerberatung, wer auf der Rechnung stehen soll."
+      ]
+    },
+    "fr": {
+      "title": "Le représentant fiscal du vendeur n'a pas de numéro de TVA",
+      "meaning": "Un représentant fiscal du vendeur (BG-11) est là pour la TVA : il doit donc porter son identifiant TVA (BT-63). En UBL la règle cherche cac:PartyTaxScheme/cbc:CompanyID dont cac:TaxScheme/cbc:ID vaut VAT : un numéro sous un autre schéma échoue, et un cbc:CompanyID vide passe BR-56 mais échoue à BR-CO-09 (le préfixe pays). En CII elle cherche ram:SpecifiedTaxRegistration/ram:ID avec schemeID=\"VA\" : un numéro avec schemeID=\"FC\" échoue, et un numéro vide échoue à BR-56 et BR-CO-09.",
+      "causes": [
+        "Le représentant porte un numéro fiscal national, avec le schéma FC ou un schéma fiscal autre que VAT.",
+        "Le numéro de TVA est dans l'immatriculation légale (identifiant de société) au lieu du schéma fiscal."
+      ],
+      "fix": [
+        "Donnez le numéro de TVA du représentant avec son préfixe pays (FR61954506077), sous le schéma fiscal VAT en UBL ou avec schemeID=\"VA\" en CII.",
+        "Si la partie n'a pas de numéro de TVA, ce n'est pas un représentant fiscal au sens de l'EN 16931 : supprimez le bloc et vérifiez avec votre conseil qui doit figurer sur la facture."
+      ]
+    },
+    "nl": {
+      "title": "De fiscaal vertegenwoordiger van de verkoper heeft geen btw-nummer",
+      "meaning": "Een fiscaal vertegenwoordiger van de verkoper (BG-11) is er voor de btw en moet dus zijn btw-identificatienummer vermelden (BT-63). In UBL zoekt de regel cac:PartyTaxScheme/cbc:CompanyID met cac:TaxScheme/cbc:ID gelijk aan VAT: een nummer onder een ander schema faalt, en een leeg cbc:CompanyID doorstaat BR-56 maar faalt op BR-CO-09 (het landprefix). In CII zoekt ze ram:SpecifiedTaxRegistration/ram:ID met schemeID=\"VA\": een nummer met schemeID=\"FC\" faalt, een leeg nummer faalt op BR-56 en BR-CO-09.",
+      "causes": [
+        "Bij de vertegenwoordiger staat een nationaal fiscaal nummer, met het schema FC of een ander belastingschema dan VAT.",
+        "Het btw-nummer staat in de juridische registratie (ondernemingsnummer) in plaats van in het belastingschema."
+      ],
+      "fix": [
+        "Geef het btw-nummer van de vertegenwoordiger met landprefix (FR61954506077), onder het belastingschema VAT in UBL of met schemeID=\"VA\" in CII.",
+        "Heeft de partij geen btw-nummer, dan is ze geen fiscaal vertegenwoordiger in de zin van EN 16931: verwijder de groep en vraag uw adviseur wie op de factuur moet staan."
+      ]
+    },
+    "ubl": "<cac:TaxRepresentativeParty>\n  <cac:PartyName><cbc:Name>Tax Rep SARL</cbc:Name></cac:PartyName>\n  <cac:PostalAddress>\n    <cbc:CityName>Paris</cbc:CityName>\n    <cac:Country><cbc:IdentificationCode>FR</cbc:IdentificationCode></cac:Country>\n  </cac:PostalAddress>\n  <cac:PartyTaxScheme>\n    <cbc:CompanyID>FR61954506077</cbc:CompanyID>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:PartyTaxScheme>\n</cac:TaxRepresentativeParty>",
+    "cii": "<ram:SellerTaxRepresentativeTradeParty>\n  <ram:Name>Tax Rep SARL</ram:Name>\n  <ram:PostalTradeAddress>\n    <ram:CityName>Paris</ram:CityName>\n    <ram:CountryID>FR</ram:CountryID>\n  </ram:PostalTradeAddress>\n  <ram:SpecifiedTaxRegistration><ram:ID schemeID=\"VA\">FR61954506077</ram:ID></ram:SpecifiedTaxRegistration>\n</ram:SellerTaxRepresentativeTradeParty>"
+  },
+  {
+    "id": "BR-57",
+    "source": "en16931",
+    "terms": [
+      "BT-80",
+      "BG-15"
+    ],
+    "en": {
+      "title": "The delivery address has no country code",
+      "meaning": "A deliver-to address (BG-15) must carry a country code (BT-80). In UBL that is cac:Country/cbc:IdentificationCode in cac:Delivery/cac:DeliveryLocation/cac:Address; the rule checks only that the element is there, so an empty code fails BR-CL-14 instead. In CII it is ram:CountryID in the ram:PostalTradeAddress of ram:ShipToTradeParty, and an empty code fails both BR-57 and BR-CL-14. A ship-to party with no address at all passes.",
+      "causes": [
+        "The delivery address is a site or warehouse typed as free text, and the country is left out because it is the buyer's own.",
+        "The country is written as a name in the city or an address line."
+      ],
+      "fix": [
+        "Add the ISO 3166-1 two-letter code of the country delivered to (DE), even when it is the same as the buyer's.",
+        "If there is no separate delivery address, leave the address group out instead of writing a partial one."
+      ]
+    },
+    "de": {
+      "title": "Die Lieferanschrift hat keinen Ländercode",
+      "meaning": "Eine Lieferanschrift (BG-15) muss einen Ländercode enthalten (BT-80). In UBL ist das cac:Country/cbc:IdentificationCode in cac:Delivery/cac:DeliveryLocation/cac:Address; die Regel prüft nur, ob das Element da ist, ein leerer Code fällt also stattdessen durch BR-CL-14. In CII ist es ram:CountryID im ram:PostalTradeAddress von ram:ShipToTradeParty, und ein leerer Code fällt durch BR-57 und BR-CL-14. Ein Warenempfänger ganz ohne Anschrift besteht.",
+      "causes": [
+        "Die Lieferanschrift ist eine Baustelle oder ein Lager als freier Text, und das Land fehlt, weil es das des Käufers ist.",
+        "Das Land steht als Name im Ort oder in einer Adresszeile."
+      ],
+      "fix": [
+        "Ergänzen Sie den zweistelligen Code nach ISO 3166-1 des Lieferlandes (DE), auch wenn er dem des Käufers entspricht.",
+        "Gibt es keine eigene Lieferanschrift, lassen Sie die Anschriftsgruppe weg, statt eine unvollständige zu schreiben."
+      ]
+    },
+    "fr": {
+      "title": "L'adresse de livraison n'a pas de code pays",
+      "meaning": "Une adresse de livraison (BG-15) doit porter un code pays (BT-80). En UBL c'est cac:Country/cbc:IdentificationCode dans cac:Delivery/cac:DeliveryLocation/cac:Address ; la règle vérifie seulement que l'élément existe, donc un code vide échoue plutôt à BR-CL-14. En CII c'est ram:CountryID dans le ram:PostalTradeAddress de ram:ShipToTradeParty, et un code vide échoue à BR-57 et à BR-CL-14. Une partie livrée sans aucune adresse passe.",
+      "causes": [
+        "L'adresse de livraison est un chantier ou un entrepôt saisi en texte libre, et le pays est omis parce que c'est celui de l'acheteur.",
+        "Le pays est écrit en toutes lettres dans la ville ou une ligne d'adresse."
+      ],
+      "fix": [
+        "Ajoutez le code ISO 3166-1 à deux lettres du pays de livraison (DE), même s'il est le même que celui de l'acheteur.",
+        "S'il n'y a pas d'adresse de livraison distincte, omettez le bloc d'adresse plutôt que d'en écrire une partielle."
+      ]
+    },
+    "nl": {
+      "title": "Het leveringsadres heeft geen landcode",
+      "meaning": "Een leveringsadres (BG-15) moet een landcode bevatten (BT-80). In UBL is dat cac:Country/cbc:IdentificationCode in cac:Delivery/cac:DeliveryLocation/cac:Address; de regel controleert alleen of het element er is, dus een lege code faalt in plaats daarvan op BR-CL-14. In CII is het ram:CountryID in het ram:PostalTradeAddress van ram:ShipToTradeParty, en een lege code faalt op BR-57 en BR-CL-14. Een afleverpartij zonder enig adres slaagt.",
+      "causes": [
+        "Het leveringsadres is een bouwplaats of magazijn als vrije tekst, en het land ontbreekt omdat het dat van de koper is.",
+        "Het land staat als naam in de plaats of een adresregel."
+      ],
+      "fix": [
+        "Voeg de tweeletterige ISO 3166-1-code van het land van levering toe (DE), ook als die gelijk is aan die van de koper.",
+        "Is er geen apart leveringsadres, laat de adresgroep dan weg in plaats van een onvolledige te schrijven."
+      ]
+    },
+    "ubl": "<cac:Delivery>\n  <cbc:ActualDeliveryDate>2026-08-21</cbc:ActualDeliveryDate>\n  <cac:DeliveryLocation>\n    <cac:Address>\n      <cbc:StreetName>Lagerweg 3</cbc:StreetName>\n      <cbc:CityName>Bremen</cbc:CityName>\n      <cbc:PostalZone>28195</cbc:PostalZone>\n      <cac:Country><cbc:IdentificationCode>DE</cbc:IdentificationCode></cac:Country>\n    </cac:Address>\n  </cac:DeliveryLocation>\n</cac:Delivery>",
+    "cii": "<ram:ApplicableHeaderTradeDelivery>\n  <ram:ShipToTradeParty>\n    <ram:Name>Customer AG, warehouse</ram:Name>\n    <ram:PostalTradeAddress>\n      <ram:PostcodeCode>28195</ram:PostcodeCode>\n      <ram:LineOne>Lagerweg 3</ram:LineOne>\n      <ram:CityName>Bremen</ram:CityName>\n      <ram:CountryID>DE</ram:CountryID>\n    </ram:PostalTradeAddress>\n  </ram:ShipToTradeParty>\n</ram:ApplicableHeaderTradeDelivery>"
+  },
+  {
+    "id": "BR-CO-05",
+    "source": "en16931",
+    "terms": [
+      "BT-97",
+      "BT-98",
+      "BG-20"
+    ],
+    "en": {
+      "title": "A document-level allowance's reason code and text disagree",
+      "meaning": "The reason code (BT-98, from UNCL 5189) and the reason text (BT-97) of a document-level allowance (BG-20) must mean the same thing, so code 95 goes with a text such as \"Discount\". No validator can test that meaning: in the official EN 16931 validation artefacts the rule's test is true(), so it never fires, and a file with a code and a text that disagree passes. BR-CO-21 only asks for one of the two; BR-CL-19 checks that the code is on the list.",
+      "causes": [
+        "A code is copied from a template (often 95) while the text describes something else.",
+        "The text is translated or edited in the invoicing software, but the code stays as it was set up."
+      ],
+      "fix": [
+        "Pick the code that matches what the document-level allowance is for, or send the text alone: BR-CO-21 accepts either.",
+        "If a validator reports this rule, it runs its own check of the meaning: compare the code's name on the list with your text."
+      ]
+    },
+    "de": {
+      "title": "Code und Text eines Nachlasses auf Belegebene widersprechen sich",
+      "meaning": "Grundcode (BT-98, aus UNCL 5189) und Grundtext (BT-97) eines Nachlasses auf Belegebene (BG-20) sollen dasselbe bedeuten, Code 95 also zu einem Text wie \"Discount\" passen. Kein Validator kann diese Bedeutung prüfen: In den offiziellen Validierungsartefakten der EN 16931 ist der Test der Regel true(), sie schlägt also nie an, und eine Datei, deren Code und Text sich widersprechen, besteht. BR-CO-21 verlangt nur eines von beiden; BR-CL-19 prüft, ob der Code auf der Liste steht.",
+      "causes": [
+        "Ein Code wird aus einer Vorlage übernommen (oft 95), während der Text etwas anderes beschreibt.",
+        "Der Text wird in der Rechnungssoftware übersetzt oder geändert, der Code bleibt aber wie eingerichtet."
+      ],
+      "fix": [
+        "Wählen Sie den Code, der zum Zweck des Nachlasses passt, oder senden Sie nur den Text: BR-CO-21 akzeptiert beides.",
+        "Meldet ein Validator diese Regel, prüft er die Bedeutung selbst: Vergleichen Sie die Bezeichnung des Codes auf der Liste mit Ihrem Text."
+      ]
+    },
+    "fr": {
+      "title": "Le code et le texte d'une remise de document se contredisent",
+      "meaning": "Le code motif (BT-98, de l'UNCL 5189) et le motif en clair (BT-97) d'une remise au niveau du document (BG-20) doivent dire la même chose : le code 95 va avec un texte comme « Discount ». Aucun validateur ne peut tester ce sens : dans les artefacts de validation officiels de l'EN 16931, le test de la règle est true(), elle ne se déclenche donc jamais, et un fichier dont le code et le texte se contredisent passe. BR-CO-21 demande seulement l'un des deux ; BR-CL-19 vérifie que le code est dans la liste.",
+      "causes": [
+        "Un code est repris d'un modèle (souvent 95) alors que le texte décrit autre chose.",
+        "Le texte est traduit ou modifié dans le logiciel de facturation, mais le code reste celui du paramétrage."
+      ],
+      "fix": [
+        "Choisissez le code qui correspond à l'objet de la remise, ou envoyez le texte seul : BR-CO-21 accepte l'un ou l'autre.",
+        "Si un validateur signale cette règle, il fait son propre contrôle du sens : comparez le libellé du code dans la liste avec votre texte."
+      ]
+    },
+    "nl": {
+      "title": "Code en tekst van een korting op documentniveau spreken elkaar tegen",
+      "meaning": "De redencode (BT-98, uit UNCL 5189) en de redentekst (BT-97) van een korting op documentniveau (BG-20) moeten hetzelfde betekenen: code 95 hoort bij een tekst zoals \"Discount\". Geen validator kan die betekenis testen: in de officiële validatie-artefacten van EN 16931 is de test van de regel true(), ze gaat dus nooit af, en een bestand waarvan code en tekst elkaar tegenspreken slaagt. BR-CO-21 vraagt alleen een van de twee; BR-CL-19 controleert of de code op de lijst staat.",
+      "causes": [
+        "Een code wordt uit een sjabloon overgenomen (vaak 95) terwijl de tekst iets anders beschrijft.",
+        "De tekst wordt in de facturatiesoftware vertaald of gewijzigd, maar de code blijft zoals ingesteld."
+      ],
+      "fix": [
+        "Kies de code die past bij het doel van de korting op documentniveau, of stuur alleen de tekst: BR-CO-21 aanvaardt beide.",
+        "Meldt een validator deze regel, dan controleert hij de betekenis zelf: vergelijk de naam van de code op de lijst met uw tekst."
+      ]
+    },
+    "ubl": "<cac:AllowanceCharge>\n  <cbc:ChargeIndicator>false</cbc:ChargeIndicator>\n  <cbc:AllowanceChargeReasonCode>95</cbc:AllowanceChargeReasonCode>\n  <cbc:AllowanceChargeReason>Discount</cbc:AllowanceChargeReason>\n  <cbc:Amount currencyID=\"EUR\">50.00</cbc:Amount>\n  <cac:TaxCategory>\n    <cbc:ID>S</cbc:ID>\n    <cbc:Percent>19</cbc:Percent>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:TaxCategory>\n</cac:AllowanceCharge>",
+    "cii": "<ram:SpecifiedTradeAllowanceCharge>\n  <ram:ChargeIndicator><udt:Indicator>false</udt:Indicator></ram:ChargeIndicator>\n  <ram:ActualAmount>50.00</ram:ActualAmount>\n  <ram:ReasonCode>95</ram:ReasonCode>\n  <ram:Reason>Discount</ram:Reason>\n  <ram:CategoryTradeTax>\n    <ram:TypeCode>VAT</ram:TypeCode>\n    <ram:CategoryCode>S</ram:CategoryCode>\n    <ram:RateApplicablePercent>19</ram:RateApplicablePercent>\n  </ram:CategoryTradeTax>\n</ram:SpecifiedTradeAllowanceCharge>"
+  },
+  {
+    "id": "BR-CO-06",
+    "source": "en16931",
+    "terms": [
+      "BT-104",
+      "BT-105",
+      "BG-21"
+    ],
+    "en": {
+      "title": "A document-level charge's reason code and text disagree",
+      "meaning": "The reason code (BT-105, from UNCL 7161) and the reason text (BT-104) of a document-level charge (BG-21) must mean the same thing, so code FC goes with a text such as \"Freight\". No validator can test that meaning: in the official EN 16931 validation artefacts the rule's test is true(), so it never fires, and a file with a code and a text that disagree passes. BR-CO-22 only asks for one of the two; BR-CL-20 checks that the code is on the list.",
+      "causes": [
+        "A code is copied from a template (often FC) while the text describes something else.",
+        "The text is translated or edited in the invoicing software, but the code stays as it was set up."
+      ],
+      "fix": [
+        "Pick the code that matches what the document-level charge is for, or send the text alone: BR-CO-22 accepts either.",
+        "If a validator reports this rule, it runs its own check of the meaning: compare the code's name on the list with your text."
+      ]
+    },
+    "de": {
+      "title": "Code und Text eines Zuschlags auf Belegebene widersprechen sich",
+      "meaning": "Grundcode (BT-105, aus UNCL 7161) und Grundtext (BT-104) eines Zuschlags auf Belegebene (BG-21) sollen dasselbe bedeuten, Code FC also zu einem Text wie \"Freight\" passen. Kein Validator kann diese Bedeutung prüfen: In den offiziellen Validierungsartefakten der EN 16931 ist der Test der Regel true(), sie schlägt also nie an, und eine Datei, deren Code und Text sich widersprechen, besteht. BR-CO-22 verlangt nur eines von beiden; BR-CL-20 prüft, ob der Code auf der Liste steht.",
+      "causes": [
+        "Ein Code wird aus einer Vorlage übernommen (oft FC), während der Text etwas anderes beschreibt.",
+        "Der Text wird in der Rechnungssoftware übersetzt oder geändert, der Code bleibt aber wie eingerichtet."
+      ],
+      "fix": [
+        "Wählen Sie den Code, der zum Zweck des Zuschlags passt, oder senden Sie nur den Text: BR-CO-22 akzeptiert beides.",
+        "Meldet ein Validator diese Regel, prüft er die Bedeutung selbst: Vergleichen Sie die Bezeichnung des Codes auf der Liste mit Ihrem Text."
+      ]
+    },
+    "fr": {
+      "title": "Le code et le texte de frais de document se contredisent",
+      "meaning": "Le code motif (BT-105, de l'UNCL 7161) et le motif en clair (BT-104) de frais au niveau du document (BG-21) doivent dire la même chose : le code FC va avec un texte comme « Freight ». Aucun validateur ne peut tester ce sens : dans les artefacts de validation officiels de l'EN 16931, le test de la règle est true(), elle ne se déclenche donc jamais, et un fichier dont le code et le texte se contredisent passe. BR-CO-22 demande seulement l'un des deux ; BR-CL-20 vérifie que le code est dans la liste.",
+      "causes": [
+        "Un code est repris d'un modèle (souvent FC) alors que le texte décrit autre chose.",
+        "Le texte est traduit ou modifié dans le logiciel de facturation, mais le code reste celui du paramétrage."
+      ],
+      "fix": [
+        "Choisissez le code qui correspond à l'objet des frais, ou envoyez le texte seul : BR-CO-22 accepte l'un ou l'autre.",
+        "Si un validateur signale cette règle, il fait son propre contrôle du sens : comparez le libellé du code dans la liste avec votre texte."
+      ]
+    },
+    "nl": {
+      "title": "Code en tekst van een toeslag op documentniveau spreken elkaar tegen",
+      "meaning": "De redencode (BT-105, uit UNCL 7161) en de redentekst (BT-104) van een toeslag op documentniveau (BG-21) moeten hetzelfde betekenen: code FC hoort bij een tekst zoals \"Freight\". Geen validator kan die betekenis testen: in de officiële validatie-artefacten van EN 16931 is de test van de regel true(), ze gaat dus nooit af, en een bestand waarvan code en tekst elkaar tegenspreken slaagt. BR-CO-22 vraagt alleen een van de twee; BR-CL-20 controleert of de code op de lijst staat.",
+      "causes": [
+        "Een code wordt uit een sjabloon overgenomen (vaak FC) terwijl de tekst iets anders beschrijft.",
+        "De tekst wordt in de facturatiesoftware vertaald of gewijzigd, maar de code blijft zoals ingesteld."
+      ],
+      "fix": [
+        "Kies de code die past bij het doel van de toeslag op documentniveau, of stuur alleen de tekst: BR-CO-22 aanvaardt beide.",
+        "Meldt een validator deze regel, dan controleert hij de betekenis zelf: vergelijk de naam van de code op de lijst met uw tekst."
+      ]
+    },
+    "ubl": "<cac:AllowanceCharge>\n  <cbc:ChargeIndicator>true</cbc:ChargeIndicator>\n  <cbc:AllowanceChargeReasonCode>FC</cbc:AllowanceChargeReasonCode>\n  <cbc:AllowanceChargeReason>Freight</cbc:AllowanceChargeReason>\n  <cbc:Amount currencyID=\"EUR\">20.00</cbc:Amount>\n  <cac:TaxCategory>\n    <cbc:ID>S</cbc:ID>\n    <cbc:Percent>19</cbc:Percent>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:TaxCategory>\n</cac:AllowanceCharge>",
+    "cii": "<ram:SpecifiedTradeAllowanceCharge>\n  <ram:ChargeIndicator><udt:Indicator>true</udt:Indicator></ram:ChargeIndicator>\n  <ram:ActualAmount>20.00</ram:ActualAmount>\n  <ram:ReasonCode>FC</ram:ReasonCode>\n  <ram:Reason>Freight</ram:Reason>\n  <ram:CategoryTradeTax>\n    <ram:TypeCode>VAT</ram:TypeCode>\n    <ram:CategoryCode>S</ram:CategoryCode>\n    <ram:RateApplicablePercent>19</ram:RateApplicablePercent>\n  </ram:CategoryTradeTax>\n</ram:SpecifiedTradeAllowanceCharge>"
+  },
+  {
+    "id": "BR-CO-07",
+    "source": "en16931",
+    "terms": [
+      "BT-139",
+      "BT-140",
+      "BG-27"
+    ],
+    "en": {
+      "title": "A line allowance's reason code and text disagree",
+      "meaning": "The reason code (BT-140, from UNCL 5189) and the reason text (BT-139) of a line allowance (BG-27) must mean the same thing, so code 95 goes with a text such as \"Discount\". No validator can test that meaning: in the official EN 16931 validation artefacts the rule's test is true(), so it never fires, and a file with a code and a text that disagree passes. BR-CO-23 only asks for one of the two; BR-CL-19 checks that the code is on the list.",
+      "causes": [
+        "A code is copied from a template (often 95) while the text describes something else.",
+        "The text is translated or edited in the invoicing software, but the code stays as it was set up."
+      ],
+      "fix": [
+        "Pick the code that matches what the line allowance is for, or send the text alone: BR-CO-23 accepts either.",
+        "If a validator reports this rule, it runs its own check of the meaning: compare the code's name on the list with your text."
+      ]
+    },
+    "de": {
+      "title": "Code und Text eines Positionsnachlasses widersprechen sich",
+      "meaning": "Grundcode (BT-140, aus UNCL 5189) und Grundtext (BT-139) eines Positionsnachlasses (BG-27) sollen dasselbe bedeuten, Code 95 also zu einem Text wie \"Discount\" passen. Kein Validator kann diese Bedeutung prüfen: In den offiziellen Validierungsartefakten der EN 16931 ist der Test der Regel true(), sie schlägt also nie an, und eine Datei, deren Code und Text sich widersprechen, besteht. BR-CO-23 verlangt nur eines von beiden; BR-CL-19 prüft, ob der Code auf der Liste steht.",
+      "causes": [
+        "Ein Code wird aus einer Vorlage übernommen (oft 95), während der Text etwas anderes beschreibt.",
+        "Der Text wird in der Rechnungssoftware übersetzt oder geändert, der Code bleibt aber wie eingerichtet."
+      ],
+      "fix": [
+        "Wählen Sie den Code, der zum Zweck des Nachlasses passt, oder senden Sie nur den Text: BR-CO-23 akzeptiert beides.",
+        "Meldet ein Validator diese Regel, prüft er die Bedeutung selbst: Vergleichen Sie die Bezeichnung des Codes auf der Liste mit Ihrem Text."
+      ]
+    },
+    "fr": {
+      "title": "Le code et le texte d'une remise de ligne se contredisent",
+      "meaning": "Le code motif (BT-140, de l'UNCL 5189) et le motif en clair (BT-139) d'une remise de ligne (BG-27) doivent dire la même chose : le code 95 va avec un texte comme « Discount ». Aucun validateur ne peut tester ce sens : dans les artefacts de validation officiels de l'EN 16931, le test de la règle est true(), elle ne se déclenche donc jamais, et un fichier dont le code et le texte se contredisent passe. BR-CO-23 demande seulement l'un des deux ; BR-CL-19 vérifie que le code est dans la liste.",
+      "causes": [
+        "Un code est repris d'un modèle (souvent 95) alors que le texte décrit autre chose.",
+        "Le texte est traduit ou modifié dans le logiciel de facturation, mais le code reste celui du paramétrage."
+      ],
+      "fix": [
+        "Choisissez le code qui correspond à l'objet de la remise, ou envoyez le texte seul : BR-CO-23 accepte l'un ou l'autre.",
+        "Si un validateur signale cette règle, il fait son propre contrôle du sens : comparez le libellé du code dans la liste avec votre texte."
+      ]
+    },
+    "nl": {
+      "title": "Code en tekst van een regelkorting spreken elkaar tegen",
+      "meaning": "De redencode (BT-140, uit UNCL 5189) en de redentekst (BT-139) van een regelkorting (BG-27) moeten hetzelfde betekenen: code 95 hoort bij een tekst zoals \"Discount\". Geen validator kan die betekenis testen: in de officiële validatie-artefacten van EN 16931 is de test van de regel true(), ze gaat dus nooit af, en een bestand waarvan code en tekst elkaar tegenspreken slaagt. BR-CO-23 vraagt alleen een van de twee; BR-CL-19 controleert of de code op de lijst staat.",
+      "causes": [
+        "Een code wordt uit een sjabloon overgenomen (vaak 95) terwijl de tekst iets anders beschrijft.",
+        "De tekst wordt in de facturatiesoftware vertaald of gewijzigd, maar de code blijft zoals ingesteld."
+      ],
+      "fix": [
+        "Kies de code die past bij het doel van de regelkorting, of stuur alleen de tekst: BR-CO-23 aanvaardt beide.",
+        "Meldt een validator deze regel, dan controleert hij de betekenis zelf: vergelijk de naam van de code op de lijst met uw tekst."
+      ]
+    },
+    "ubl": "<cac:InvoiceLine>\n  <cbc:ID>1</cbc:ID>\n  <cbc:InvoicedQuantity unitCode=\"HUR\">2</cbc:InvoicedQuantity>\n  <cbc:LineExtensionAmount currencyID=\"EUR\">180.00</cbc:LineExtensionAmount>\n  <cac:AllowanceCharge>\n    <cbc:ChargeIndicator>false</cbc:ChargeIndicator>\n    <cbc:AllowanceChargeReasonCode>95</cbc:AllowanceChargeReasonCode>\n    <cbc:AllowanceChargeReason>Discount</cbc:AllowanceChargeReason>\n    <cbc:Amount currencyID=\"EUR\">20.00</cbc:Amount>\n  </cac:AllowanceCharge>\n  <!-- item with its VAT category, price 100.00 ... -->\n</cac:InvoiceLine>",
+    "cii": "<ram:SpecifiedLineTradeSettlement>\n  <!-- line VAT ... -->\n  <ram:SpecifiedTradeAllowanceCharge>\n    <ram:ChargeIndicator><udt:Indicator>false</udt:Indicator></ram:ChargeIndicator>\n    <ram:ActualAmount>20.00</ram:ActualAmount>\n    <ram:ReasonCode>95</ram:ReasonCode>\n    <ram:Reason>Discount</ram:Reason>\n  </ram:SpecifiedTradeAllowanceCharge>\n  <ram:SpecifiedTradeSettlementLineMonetarySummation>\n    <ram:LineTotalAmount>180.00</ram:LineTotalAmount>\n  </ram:SpecifiedTradeSettlementLineMonetarySummation>\n</ram:SpecifiedLineTradeSettlement>"
+  },
+  {
+    "id": "BR-CO-08",
+    "source": "en16931",
+    "terms": [
+      "BT-144",
+      "BT-145",
+      "BG-28"
+    ],
+    "en": {
+      "title": "A line charge's reason code and text disagree",
+      "meaning": "The reason code (BT-145, from UNCL 7161) and the reason text (BT-144) of a line charge (BG-28) must mean the same thing, so code FC goes with a text such as \"Freight\". No validator can test that meaning: in the official EN 16931 validation artefacts the rule's test is true(), so it never fires, and a file with a code and a text that disagree passes. BR-CO-24 only asks for one of the two; BR-CL-20 checks that the code is on the list.",
+      "causes": [
+        "A code is copied from a template (often FC) while the text describes something else.",
+        "The text is translated or edited in the invoicing software, but the code stays as it was set up."
+      ],
+      "fix": [
+        "Pick the code that matches what the line charge is for, or send the text alone: BR-CO-24 accepts either.",
+        "If a validator reports this rule, it runs its own check of the meaning: compare the code's name on the list with your text."
+      ]
+    },
+    "de": {
+      "title": "Code und Text eines Positionszuschlags widersprechen sich",
+      "meaning": "Grundcode (BT-145, aus UNCL 7161) und Grundtext (BT-144) eines Positionszuschlags (BG-28) sollen dasselbe bedeuten, Code FC also zu einem Text wie \"Freight\" passen. Kein Validator kann diese Bedeutung prüfen: In den offiziellen Validierungsartefakten der EN 16931 ist der Test der Regel true(), sie schlägt also nie an, und eine Datei, deren Code und Text sich widersprechen, besteht. BR-CO-24 verlangt nur eines von beiden; BR-CL-20 prüft, ob der Code auf der Liste steht.",
+      "causes": [
+        "Ein Code wird aus einer Vorlage übernommen (oft FC), während der Text etwas anderes beschreibt.",
+        "Der Text wird in der Rechnungssoftware übersetzt oder geändert, der Code bleibt aber wie eingerichtet."
+      ],
+      "fix": [
+        "Wählen Sie den Code, der zum Zweck des Zuschlags passt, oder senden Sie nur den Text: BR-CO-24 akzeptiert beides.",
+        "Meldet ein Validator diese Regel, prüft er die Bedeutung selbst: Vergleichen Sie die Bezeichnung des Codes auf der Liste mit Ihrem Text."
+      ]
+    },
+    "fr": {
+      "title": "Le code et le texte de frais de ligne se contredisent",
+      "meaning": "Le code motif (BT-145, de l'UNCL 7161) et le motif en clair (BT-144) de frais de ligne (BG-28) doivent dire la même chose : le code FC va avec un texte comme « Freight ». Aucun validateur ne peut tester ce sens : dans les artefacts de validation officiels de l'EN 16931, le test de la règle est true(), elle ne se déclenche donc jamais, et un fichier dont le code et le texte se contredisent passe. BR-CO-24 demande seulement l'un des deux ; BR-CL-20 vérifie que le code est dans la liste.",
+      "causes": [
+        "Un code est repris d'un modèle (souvent FC) alors que le texte décrit autre chose.",
+        "Le texte est traduit ou modifié dans le logiciel de facturation, mais le code reste celui du paramétrage."
+      ],
+      "fix": [
+        "Choisissez le code qui correspond à l'objet des frais, ou envoyez le texte seul : BR-CO-24 accepte l'un ou l'autre.",
+        "Si un validateur signale cette règle, il fait son propre contrôle du sens : comparez le libellé du code dans la liste avec votre texte."
+      ]
+    },
+    "nl": {
+      "title": "Code en tekst van een regeltoeslag spreken elkaar tegen",
+      "meaning": "De redencode (BT-145, uit UNCL 7161) en de redentekst (BT-144) van een regeltoeslag (BG-28) moeten hetzelfde betekenen: code FC hoort bij een tekst zoals \"Freight\". Geen validator kan die betekenis testen: in de officiële validatie-artefacten van EN 16931 is de test van de regel true(), ze gaat dus nooit af, en een bestand waarvan code en tekst elkaar tegenspreken slaagt. BR-CO-24 vraagt alleen een van de twee; BR-CL-20 controleert of de code op de lijst staat.",
+      "causes": [
+        "Een code wordt uit een sjabloon overgenomen (vaak FC) terwijl de tekst iets anders beschrijft.",
+        "De tekst wordt in de facturatiesoftware vertaald of gewijzigd, maar de code blijft zoals ingesteld."
+      ],
+      "fix": [
+        "Kies de code die past bij het doel van de regeltoeslag, of stuur alleen de tekst: BR-CO-24 aanvaardt beide.",
+        "Meldt een validator deze regel, dan controleert hij de betekenis zelf: vergelijk de naam van de code op de lijst met uw tekst."
+      ]
+    },
+    "ubl": "<cac:InvoiceLine>\n  <cbc:ID>1</cbc:ID>\n  <cbc:InvoicedQuantity unitCode=\"HUR\">2</cbc:InvoicedQuantity>\n  <cbc:LineExtensionAmount currencyID=\"EUR\">220.00</cbc:LineExtensionAmount>\n  <cac:AllowanceCharge>\n    <cbc:ChargeIndicator>true</cbc:ChargeIndicator>\n    <cbc:AllowanceChargeReasonCode>ABL</cbc:AllowanceChargeReasonCode>\n    <cbc:AllowanceChargeReason>Packaging</cbc:AllowanceChargeReason>\n    <cbc:Amount currencyID=\"EUR\">20.00</cbc:Amount>\n  </cac:AllowanceCharge>\n  <!-- item with its VAT category, price 100.00 ... -->\n</cac:InvoiceLine>",
+    "cii": "<ram:SpecifiedLineTradeSettlement>\n  <!-- line VAT ... -->\n  <ram:SpecifiedTradeAllowanceCharge>\n    <ram:ChargeIndicator><udt:Indicator>true</udt:Indicator></ram:ChargeIndicator>\n    <ram:ActualAmount>20.00</ram:ActualAmount>\n    <ram:ReasonCode>ABL</ram:ReasonCode>\n    <ram:Reason>Packaging</ram:Reason>\n  </ram:SpecifiedTradeAllowanceCharge>\n  <ram:SpecifiedTradeSettlementLineMonetarySummation>\n    <ram:LineTotalAmount>220.00</ram:LineTotalAmount>\n  </ram:SpecifiedTradeSettlementLineMonetarySummation>\n</ram:SpecifiedLineTradeSettlement>"
+  },
+  {
+    "id": "BR-CO-20",
+    "source": "en16931",
+    "terms": [
+      "BG-26",
+      "BT-134",
+      "BT-135"
+    ],
+    "en": {
+      "title": "A line's invoicing period has neither start nor end date",
+      "meaning": "An invoice line period (BG-26) is there to give dates, so it must carry a start date (BT-134), an end date (BT-135) or both. An empty period element fails: cac:InvoicePeriod in cac:InvoiceLine (UBL), ram:BillingSpecifiedPeriod in ram:SpecifiedLineTradeSettlement (CII). One date alone passes. In UBL the dates are written 2026-08-01; in CII as 20260801 with format=\"102\".",
+      "causes": [
+        "The export always writes the period group and leaves it empty when the line has no dates.",
+        "The period is only described in words (\"August 2026\") in the line's note or item name."
+      ],
+      "fix": [
+        "Add the start date, the end date or both to the line period.",
+        "If the line has no period, remove the empty element."
+      ]
+    },
+    "de": {
+      "title": "Der Leistungszeitraum einer Position hat weder Beginn noch Ende",
+      "meaning": "Ein Abrechnungszeitraum der Position (BG-26) ist für Daten da und muss daher ein Anfangsdatum (BT-134), ein Enddatum (BT-135) oder beides enthalten. Ein leeres Zeitraum-Element fällt durch: cac:InvoicePeriod in cac:InvoiceLine (UBL), ram:BillingSpecifiedPeriod in ram:SpecifiedLineTradeSettlement (CII). Ein einzelnes Datum besteht. In UBL werden die Daten als 2026-08-01 geschrieben, in CII als 20260801 mit format=\"102\".",
+      "causes": [
+        "Der Export schreibt die Zeitraum-Gruppe immer und lässt sie leer, wenn die Position keine Daten hat.",
+        "Der Zeitraum steht nur in Worten (\"August 2026\") in der Notiz oder im Artikelnamen der Position."
+      ],
+      "fix": [
+        "Ergänzen Sie Anfangsdatum, Enddatum oder beides im Zeitraum der Position.",
+        "Hat die Position keinen Zeitraum, entfernen Sie das leere Element."
+      ]
+    },
+    "fr": {
+      "title": "La période d'une ligne n'a ni date de début ni date de fin",
+      "meaning": "Une période de facturation de ligne (BG-26) sert à donner des dates : elle doit porter une date de début (BT-134), une date de fin (BT-135) ou les deux. Un élément période vide échoue : cac:InvoicePeriod dans cac:InvoiceLine (UBL), ram:BillingSpecifiedPeriod dans ram:SpecifiedLineTradeSettlement (CII). Une seule date passe. En UBL les dates s'écrivent 2026-08-01 ; en CII 20260801 avec format=\"102\".",
+      "causes": [
+        "L'export écrit toujours le bloc période et le laisse vide quand la ligne n'a pas de dates.",
+        "La période n'est décrite qu'en mots (« août 2026 ») dans la note ou le nom d'article de la ligne."
+      ],
+      "fix": [
+        "Ajoutez la date de début, la date de fin ou les deux à la période de la ligne.",
+        "Si la ligne n'a pas de période, supprimez l'élément vide."
+      ]
+    },
+    "nl": {
+      "title": "De factuurperiode van een regel heeft geen begin- of einddatum",
+      "meaning": "Een factuurperiode van een regel (BG-26) is er voor datums en moet dus een begindatum (BT-134), een einddatum (BT-135) of beide bevatten. Een leeg periode-element faalt: cac:InvoicePeriod in cac:InvoiceLine (UBL), ram:BillingSpecifiedPeriod in ram:SpecifiedLineTradeSettlement (CII). Eén datum alleen slaagt. In UBL worden de datums geschreven als 2026-08-01, in CII als 20260801 met format=\"102\".",
+      "causes": [
+        "De export schrijft de periodegroep altijd en laat haar leeg als de regel geen datums heeft.",
+        "De periode staat alleen in woorden (\"augustus 2026\") in de notitie of de artikelnaam van de regel."
+      ],
+      "fix": [
+        "Voeg de begindatum, de einddatum of beide toe aan de periode van de regel.",
+        "Heeft de regel geen periode, verwijder dan het lege element."
+      ]
+    },
+    "ubl": "<cac:InvoicePeriod>\n  <cbc:StartDate>2026-08-01</cbc:StartDate>\n  <cbc:EndDate>2026-08-31</cbc:EndDate>\n</cac:InvoicePeriod>",
+    "cii": "<ram:BillingSpecifiedPeriod>\n  <ram:StartDateTime><udt:DateTimeString format=\"102\">20260801</udt:DateTimeString></ram:StartDateTime>\n  <ram:EndDateTime><udt:DateTimeString format=\"102\">20260831</udt:DateTimeString></ram:EndDateTime>\n</ram:BillingSpecifiedPeriod>"
+  },
+  {
+    "id": "BR-CO-21",
+    "source": "en16931",
+    "terms": [
+      "BT-97",
+      "BT-98",
+      "BG-20"
+    ],
+    "en": {
+      "title": "A document-level allowance has neither reason nor reason code",
+      "meaning": "Every document-level allowance (BG-20) must say why it is there: a reason in words (BT-97), a reason code from UNCL 5189 (BT-98), or both. BR-33 runs exactly the same test, so the two always fire together and one fix clears both. Only the presence of an element is checked: an empty reason element passes. BR-CL-19 checks the code against the list.",
+      "causes": [
+        "The document-level allowance is exported with its amount but no reason, because the software shows the reason only as a label.",
+        "This error appears together with BR-33, because both rules make the same check."
+      ],
+      "fix": [
+        "Add a short reason text, a UNCL 5189 code (such as 95), or both: cbc:AllowanceChargeReason and cbc:AllowanceChargeReasonCode in UBL, ram:Reason and ram:ReasonCode in CII.",
+        "Write a real reason (\"Discount\") rather than an empty element, which passes but tells the buyer nothing."
+      ]
+    },
+    "de": {
+      "title": "Ein Nachlass auf Belegebene hat weder Grund noch Grundcode",
+      "meaning": "Jeder Nachlass auf Belegebene (BG-20) muss angeben, warum er da ist: mit einem Grund in Worten (BT-97), einem Grundcode aus UNCL 5189 (BT-98) oder beidem. BR-33 führt genau dieselbe Prüfung aus, die beiden schlagen also immer zusammen an, und eine Korrektur behebt beide. Geprüft wird nur, ob ein Element da ist: Ein leeres Grund-Element besteht. BR-CL-19 prüft den Code gegen die Liste.",
+      "causes": [
+        "Der Nachlass auf Belegebene wird mit Betrag, aber ohne Grund exportiert, weil die Software den Grund nur als Beschriftung zeigt.",
+        "Dieser Fehler erscheint zusammen mit BR-33, weil beide Regeln dasselbe prüfen."
+      ],
+      "fix": [
+        "Ergänzen Sie einen kurzen Grundtext, einen Code aus UNCL 5189 (etwa 95) oder beides: cbc:AllowanceChargeReason und cbc:AllowanceChargeReasonCode in UBL, ram:Reason und ram:ReasonCode in CII.",
+        "Schreiben Sie einen echten Grund (\"Discount\") statt eines leeren Elements, das besteht, dem Käufer aber nichts sagt."
+      ]
+    },
+    "fr": {
+      "title": "Une remise de document n'a ni motif ni code motif",
+      "meaning": "Toute remise au niveau du document (BG-20) doit dire pourquoi elle existe : un motif en clair (BT-97), un code motif de l'UNCL 5189 (BT-98), ou les deux. BR-33 fait exactement le même test : les deux se déclenchent toujours ensemble et une seule correction lève les deux. Seule la présence d'un élément est vérifiée : un élément motif vide passe. BR-CL-19 contrôle le code dans la liste.",
+      "causes": [
+        "La remise au niveau du document est exportée avec le montant mais sans motif, parce que le logiciel n'affiche le motif que comme libellé.",
+        "Cette erreur apparaît avec BR-33, parce que les deux règles font le même contrôle."
+      ],
+      "fix": [
+        "Ajoutez un court motif, un code UNCL 5189 (comme 95), ou les deux : cbc:AllowanceChargeReason et cbc:AllowanceChargeReasonCode en UBL, ram:Reason et ram:ReasonCode en CII.",
+        "Écrivez un vrai motif (« Discount ») plutôt qu'un élément vide, qui passe mais n'apprend rien à l'acheteur."
+      ]
+    },
+    "nl": {
+      "title": "Een korting op documentniveau heeft geen reden of redencode",
+      "meaning": "Elke korting op documentniveau (BG-20) moet zeggen waarom ze er is: met een reden in woorden (BT-97), een redencode uit UNCL 5189 (BT-98) of beide. BR-33 voert precies dezelfde test uit, dus de twee gaan altijd samen af en één correctie lost beide op. Alleen de aanwezigheid van een element wordt gecontroleerd: een leeg reden-element slaagt. BR-CL-19 controleert de code tegen de lijst.",
+      "causes": [
+        "De korting op documentniveau wordt geëxporteerd met bedrag maar zonder reden, omdat de software de reden alleen als label toont.",
+        "Deze fout verschijnt samen met BR-33, omdat beide regels hetzelfde controleren."
+      ],
+      "fix": [
+        "Voeg een korte redentekst toe, een code uit UNCL 5189 (zoals 95), of beide: cbc:AllowanceChargeReason en cbc:AllowanceChargeReasonCode in UBL, ram:Reason en ram:ReasonCode in CII.",
+        "Schrijf een echte reden (\"Discount\") in plaats van een leeg element, dat slaagt maar de koper niets zegt."
+      ]
+    },
+    "ubl": "<cac:AllowanceCharge>\n  <cbc:ChargeIndicator>false</cbc:ChargeIndicator>\n  <cbc:AllowanceChargeReasonCode>95</cbc:AllowanceChargeReasonCode>\n  <cbc:AllowanceChargeReason>Discount</cbc:AllowanceChargeReason>\n  <cbc:Amount currencyID=\"EUR\">50.00</cbc:Amount>\n  <cac:TaxCategory>\n    <cbc:ID>S</cbc:ID>\n    <cbc:Percent>19</cbc:Percent>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:TaxCategory>\n</cac:AllowanceCharge>",
+    "cii": "<ram:SpecifiedTradeAllowanceCharge>\n  <ram:ChargeIndicator><udt:Indicator>false</udt:Indicator></ram:ChargeIndicator>\n  <ram:ActualAmount>50.00</ram:ActualAmount>\n  <ram:ReasonCode>95</ram:ReasonCode>\n  <ram:Reason>Discount</ram:Reason>\n  <ram:CategoryTradeTax>\n    <ram:TypeCode>VAT</ram:TypeCode>\n    <ram:CategoryCode>S</ram:CategoryCode>\n    <ram:RateApplicablePercent>19</ram:RateApplicablePercent>\n  </ram:CategoryTradeTax>\n</ram:SpecifiedTradeAllowanceCharge>"
+  },
+  {
+    "id": "BR-CO-22",
+    "source": "en16931",
+    "terms": [
+      "BT-104",
+      "BT-105",
+      "BG-21"
+    ],
+    "en": {
+      "title": "A document-level charge has neither reason nor reason code",
+      "meaning": "Every document-level charge (BG-21) must say why it is there: a reason in words (BT-104), a reason code from UNCL 7161 (BT-105), or both. BR-38 runs exactly the same test, so the two always fire together and one fix clears both. Only the presence of an element is checked: an empty reason element passes. BR-CL-20 checks the code against the list.",
+      "causes": [
+        "The document-level charge is exported with its amount but no reason, because the software shows the reason only as a label.",
+        "This error appears together with BR-38, because both rules make the same check."
+      ],
+      "fix": [
+        "Add a short reason text, a UNCL 7161 code (such as FC), or both: cbc:AllowanceChargeReason and cbc:AllowanceChargeReasonCode in UBL, ram:Reason and ram:ReasonCode in CII.",
+        "Write a real reason (\"Freight\") rather than an empty element, which passes but tells the buyer nothing."
+      ]
+    },
+    "de": {
+      "title": "Ein Zuschlag auf Belegebene hat weder Grund noch Grundcode",
+      "meaning": "Jeder Zuschlag auf Belegebene (BG-21) muss angeben, warum er da ist: mit einem Grund in Worten (BT-104), einem Grundcode aus UNCL 7161 (BT-105) oder beidem. BR-38 führt genau dieselbe Prüfung aus, die beiden schlagen also immer zusammen an, und eine Korrektur behebt beide. Geprüft wird nur, ob ein Element da ist: Ein leeres Grund-Element besteht. BR-CL-20 prüft den Code gegen die Liste.",
+      "causes": [
+        "Der Zuschlag auf Belegebene wird mit Betrag, aber ohne Grund exportiert, weil die Software den Grund nur als Beschriftung zeigt.",
+        "Dieser Fehler erscheint zusammen mit BR-38, weil beide Regeln dasselbe prüfen."
+      ],
+      "fix": [
+        "Ergänzen Sie einen kurzen Grundtext, einen Code aus UNCL 7161 (etwa FC) oder beides: cbc:AllowanceChargeReason und cbc:AllowanceChargeReasonCode in UBL, ram:Reason und ram:ReasonCode in CII.",
+        "Schreiben Sie einen echten Grund (\"Freight\") statt eines leeren Elements, das besteht, dem Käufer aber nichts sagt."
+      ]
+    },
+    "fr": {
+      "title": "Des frais de document n'ont ni motif ni code motif",
+      "meaning": "Tous frais au niveau du document (BG-21) doivent dire pourquoi ils existent : un motif en clair (BT-104), un code motif de l'UNCL 7161 (BT-105), ou les deux. BR-38 fait exactement le même test : les deux se déclenchent toujours ensemble et une seule correction lève les deux. Seule la présence d'un élément est vérifiée : un élément motif vide passe. BR-CL-20 contrôle le code dans la liste.",
+      "causes": [
+        "Les frais au niveau du document sont exportés avec le montant mais sans motif, parce que le logiciel n'affiche le motif que comme libellé.",
+        "Cette erreur apparaît avec BR-38, parce que les deux règles font le même contrôle."
+      ],
+      "fix": [
+        "Ajoutez un court motif, un code UNCL 7161 (comme FC), ou les deux : cbc:AllowanceChargeReason et cbc:AllowanceChargeReasonCode en UBL, ram:Reason et ram:ReasonCode en CII.",
+        "Écrivez un vrai motif (« Freight ») plutôt qu'un élément vide, qui passe mais n'apprend rien à l'acheteur."
+      ]
+    },
+    "nl": {
+      "title": "Een toeslag op documentniveau heeft geen reden of redencode",
+      "meaning": "Elke toeslag op documentniveau (BG-21) moet zeggen waarom ze er is: met een reden in woorden (BT-104), een redencode uit UNCL 7161 (BT-105) of beide. BR-38 voert precies dezelfde test uit, dus de twee gaan altijd samen af en één correctie lost beide op. Alleen de aanwezigheid van een element wordt gecontroleerd: een leeg reden-element slaagt. BR-CL-20 controleert de code tegen de lijst.",
+      "causes": [
+        "De toeslag op documentniveau wordt geëxporteerd met bedrag maar zonder reden, omdat de software de reden alleen als label toont.",
+        "Deze fout verschijnt samen met BR-38, omdat beide regels hetzelfde controleren."
+      ],
+      "fix": [
+        "Voeg een korte redentekst toe, een code uit UNCL 7161 (zoals FC), of beide: cbc:AllowanceChargeReason en cbc:AllowanceChargeReasonCode in UBL, ram:Reason en ram:ReasonCode in CII.",
+        "Schrijf een echte reden (\"Freight\") in plaats van een leeg element, dat slaagt maar de koper niets zegt."
+      ]
+    },
+    "ubl": "<cac:AllowanceCharge>\n  <cbc:ChargeIndicator>true</cbc:ChargeIndicator>\n  <cbc:AllowanceChargeReasonCode>FC</cbc:AllowanceChargeReasonCode>\n  <cbc:AllowanceChargeReason>Freight</cbc:AllowanceChargeReason>\n  <cbc:Amount currencyID=\"EUR\">20.00</cbc:Amount>\n  <cac:TaxCategory>\n    <cbc:ID>S</cbc:ID>\n    <cbc:Percent>19</cbc:Percent>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:TaxCategory>\n</cac:AllowanceCharge>",
+    "cii": "<ram:SpecifiedTradeAllowanceCharge>\n  <ram:ChargeIndicator><udt:Indicator>true</udt:Indicator></ram:ChargeIndicator>\n  <ram:ActualAmount>20.00</ram:ActualAmount>\n  <ram:ReasonCode>FC</ram:ReasonCode>\n  <ram:Reason>Freight</ram:Reason>\n  <ram:CategoryTradeTax>\n    <ram:TypeCode>VAT</ram:TypeCode>\n    <ram:CategoryCode>S</ram:CategoryCode>\n    <ram:RateApplicablePercent>19</ram:RateApplicablePercent>\n  </ram:CategoryTradeTax>\n</ram:SpecifiedTradeAllowanceCharge>"
+  },
+  {
+    "id": "BR-CO-23",
+    "source": "en16931",
+    "terms": [
+      "BT-139",
+      "BT-140",
+      "BG-27"
+    ],
+    "en": {
+      "title": "A line allowance has neither reason nor reason code",
+      "meaning": "Every line allowance (BG-27) must say why it is there: a reason in words (BT-139), a reason code from UNCL 5189 (BT-140), or both. BR-42 runs exactly the same test, so the two always fire together and one fix clears both. Only the presence of an element is checked: an empty reason element passes. BR-CL-19 checks the code against the list.",
+      "causes": [
+        "The line allowance is exported with its amount but no reason, because the software shows the reason only as a label.",
+        "This error appears together with BR-42, because both rules make the same check."
+      ],
+      "fix": [
+        "Add a short reason text, a UNCL 5189 code (such as 95), or both: cbc:AllowanceChargeReason and cbc:AllowanceChargeReasonCode in UBL, ram:Reason and ram:ReasonCode in CII.",
+        "Write a real reason (\"Discount\") rather than an empty element, which passes but tells the buyer nothing."
+      ]
+    },
+    "de": {
+      "title": "Ein Positionsnachlass hat weder Grund noch Grundcode",
+      "meaning": "Jeder Positionsnachlass (BG-27) muss angeben, warum er da ist: mit einem Grund in Worten (BT-139), einem Grundcode aus UNCL 5189 (BT-140) oder beidem. BR-42 führt genau dieselbe Prüfung aus, die beiden schlagen also immer zusammen an, und eine Korrektur behebt beide. Geprüft wird nur, ob ein Element da ist: Ein leeres Grund-Element besteht. BR-CL-19 prüft den Code gegen die Liste.",
+      "causes": [
+        "Der Positionsnachlass wird mit Betrag, aber ohne Grund exportiert, weil die Software den Grund nur als Beschriftung zeigt.",
+        "Dieser Fehler erscheint zusammen mit BR-42, weil beide Regeln dasselbe prüfen."
+      ],
+      "fix": [
+        "Ergänzen Sie einen kurzen Grundtext, einen Code aus UNCL 5189 (etwa 95) oder beides: cbc:AllowanceChargeReason und cbc:AllowanceChargeReasonCode in UBL, ram:Reason und ram:ReasonCode in CII.",
+        "Schreiben Sie einen echten Grund (\"Discount\") statt eines leeren Elements, das besteht, dem Käufer aber nichts sagt."
+      ]
+    },
+    "fr": {
+      "title": "Une remise de ligne n'a ni motif ni code motif",
+      "meaning": "Toute remise de ligne (BG-27) doit dire pourquoi elle existe : un motif en clair (BT-139), un code motif de l'UNCL 5189 (BT-140), ou les deux. BR-42 fait exactement le même test : les deux se déclenchent toujours ensemble et une seule correction lève les deux. Seule la présence d'un élément est vérifiée : un élément motif vide passe. BR-CL-19 contrôle le code dans la liste.",
+      "causes": [
+        "La remise de ligne est exportée avec le montant mais sans motif, parce que le logiciel n'affiche le motif que comme libellé.",
+        "Cette erreur apparaît avec BR-42, parce que les deux règles font le même contrôle."
+      ],
+      "fix": [
+        "Ajoutez un court motif, un code UNCL 5189 (comme 95), ou les deux : cbc:AllowanceChargeReason et cbc:AllowanceChargeReasonCode en UBL, ram:Reason et ram:ReasonCode en CII.",
+        "Écrivez un vrai motif (« Discount ») plutôt qu'un élément vide, qui passe mais n'apprend rien à l'acheteur."
+      ]
+    },
+    "nl": {
+      "title": "Een regelkorting heeft geen reden of redencode",
+      "meaning": "Elke regelkorting (BG-27) moet zeggen waarom ze er is: met een reden in woorden (BT-139), een redencode uit UNCL 5189 (BT-140) of beide. BR-42 voert precies dezelfde test uit, dus de twee gaan altijd samen af en één correctie lost beide op. Alleen de aanwezigheid van een element wordt gecontroleerd: een leeg reden-element slaagt. BR-CL-19 controleert de code tegen de lijst.",
+      "causes": [
+        "De regelkorting wordt geëxporteerd met bedrag maar zonder reden, omdat de software de reden alleen als label toont.",
+        "Deze fout verschijnt samen met BR-42, omdat beide regels hetzelfde controleren."
+      ],
+      "fix": [
+        "Voeg een korte redentekst toe, een code uit UNCL 5189 (zoals 95), of beide: cbc:AllowanceChargeReason en cbc:AllowanceChargeReasonCode in UBL, ram:Reason en ram:ReasonCode in CII.",
+        "Schrijf een echte reden (\"Discount\") in plaats van een leeg element, dat slaagt maar de koper niets zegt."
+      ]
+    },
+    "ubl": "<cac:InvoiceLine>\n  <cbc:ID>1</cbc:ID>\n  <cbc:InvoicedQuantity unitCode=\"HUR\">2</cbc:InvoicedQuantity>\n  <cbc:LineExtensionAmount currencyID=\"EUR\">180.00</cbc:LineExtensionAmount>\n  <cac:AllowanceCharge>\n    <cbc:ChargeIndicator>false</cbc:ChargeIndicator>\n    <cbc:AllowanceChargeReasonCode>95</cbc:AllowanceChargeReasonCode>\n    <cbc:AllowanceChargeReason>Discount</cbc:AllowanceChargeReason>\n    <cbc:Amount currencyID=\"EUR\">20.00</cbc:Amount>\n  </cac:AllowanceCharge>\n  <!-- item with its VAT category, price 100.00 ... -->\n</cac:InvoiceLine>",
+    "cii": "<ram:SpecifiedLineTradeSettlement>\n  <!-- line VAT ... -->\n  <ram:SpecifiedTradeAllowanceCharge>\n    <ram:ChargeIndicator><udt:Indicator>false</udt:Indicator></ram:ChargeIndicator>\n    <ram:ActualAmount>20.00</ram:ActualAmount>\n    <ram:ReasonCode>95</ram:ReasonCode>\n    <ram:Reason>Discount</ram:Reason>\n  </ram:SpecifiedTradeAllowanceCharge>\n  <ram:SpecifiedTradeSettlementLineMonetarySummation>\n    <ram:LineTotalAmount>180.00</ram:LineTotalAmount>\n  </ram:SpecifiedTradeSettlementLineMonetarySummation>\n</ram:SpecifiedLineTradeSettlement>"
+  },
+  {
+    "id": "BR-CO-24",
+    "source": "en16931",
+    "terms": [
+      "BT-144",
+      "BT-145",
+      "BG-28"
+    ],
+    "en": {
+      "title": "A line charge has neither reason nor reason code",
+      "meaning": "Every line charge (BG-28) must say why it is there: a reason in words (BT-144), a reason code from UNCL 7161 (BT-145), or both. BR-44 runs exactly the same test, so the two always fire together and one fix clears both. Only the presence of an element is checked: an empty reason element passes. BR-CL-20 checks the code against the list.",
+      "causes": [
+        "The line charge is exported with its amount but no reason, because the software shows the reason only as a label.",
+        "This error appears together with BR-44, because both rules make the same check."
+      ],
+      "fix": [
+        "Add a short reason text, a UNCL 7161 code (such as FC), or both: cbc:AllowanceChargeReason and cbc:AllowanceChargeReasonCode in UBL, ram:Reason and ram:ReasonCode in CII.",
+        "Write a real reason (\"Freight\") rather than an empty element, which passes but tells the buyer nothing."
+      ]
+    },
+    "de": {
+      "title": "Ein Positionszuschlag hat weder Grund noch Grundcode",
+      "meaning": "Jeder Positionszuschlag (BG-28) muss angeben, warum er da ist: mit einem Grund in Worten (BT-144), einem Grundcode aus UNCL 7161 (BT-145) oder beidem. BR-44 führt genau dieselbe Prüfung aus, die beiden schlagen also immer zusammen an, und eine Korrektur behebt beide. Geprüft wird nur, ob ein Element da ist: Ein leeres Grund-Element besteht. BR-CL-20 prüft den Code gegen die Liste.",
+      "causes": [
+        "Der Positionszuschlag wird mit Betrag, aber ohne Grund exportiert, weil die Software den Grund nur als Beschriftung zeigt.",
+        "Dieser Fehler erscheint zusammen mit BR-44, weil beide Regeln dasselbe prüfen."
+      ],
+      "fix": [
+        "Ergänzen Sie einen kurzen Grundtext, einen Code aus UNCL 7161 (etwa FC) oder beides: cbc:AllowanceChargeReason und cbc:AllowanceChargeReasonCode in UBL, ram:Reason und ram:ReasonCode in CII.",
+        "Schreiben Sie einen echten Grund (\"Freight\") statt eines leeren Elements, das besteht, dem Käufer aber nichts sagt."
+      ]
+    },
+    "fr": {
+      "title": "Des frais de ligne n'ont ni motif ni code motif",
+      "meaning": "Tous frais de ligne (BG-28) doivent dire pourquoi ils existent : un motif en clair (BT-144), un code motif de l'UNCL 7161 (BT-145), ou les deux. BR-44 fait exactement le même test : les deux se déclenchent toujours ensemble et une seule correction lève les deux. Seule la présence d'un élément est vérifiée : un élément motif vide passe. BR-CL-20 contrôle le code dans la liste.",
+      "causes": [
+        "Les frais de ligne sont exportés avec le montant mais sans motif, parce que le logiciel n'affiche le motif que comme libellé.",
+        "Cette erreur apparaît avec BR-44, parce que les deux règles font le même contrôle."
+      ],
+      "fix": [
+        "Ajoutez un court motif, un code UNCL 7161 (comme FC), ou les deux : cbc:AllowanceChargeReason et cbc:AllowanceChargeReasonCode en UBL, ram:Reason et ram:ReasonCode en CII.",
+        "Écrivez un vrai motif (« Freight ») plutôt qu'un élément vide, qui passe mais n'apprend rien à l'acheteur."
+      ]
+    },
+    "nl": {
+      "title": "Een regeltoeslag heeft geen reden of redencode",
+      "meaning": "Elke regeltoeslag (BG-28) moet zeggen waarom ze er is: met een reden in woorden (BT-144), een redencode uit UNCL 7161 (BT-145) of beide. BR-44 voert precies dezelfde test uit, dus de twee gaan altijd samen af en één correctie lost beide op. Alleen de aanwezigheid van een element wordt gecontroleerd: een leeg reden-element slaagt. BR-CL-20 controleert de code tegen de lijst.",
+      "causes": [
+        "De regeltoeslag wordt geëxporteerd met bedrag maar zonder reden, omdat de software de reden alleen als label toont.",
+        "Deze fout verschijnt samen met BR-44, omdat beide regels hetzelfde controleren."
+      ],
+      "fix": [
+        "Voeg een korte redentekst toe, een code uit UNCL 7161 (zoals FC), of beide: cbc:AllowanceChargeReason en cbc:AllowanceChargeReasonCode in UBL, ram:Reason en ram:ReasonCode in CII.",
+        "Schrijf een echte reden (\"Freight\") in plaats van een leeg element, dat slaagt maar de koper niets zegt."
+      ]
+    },
+    "ubl": "<cac:InvoiceLine>\n  <cbc:ID>1</cbc:ID>\n  <cbc:InvoicedQuantity unitCode=\"HUR\">2</cbc:InvoicedQuantity>\n  <cbc:LineExtensionAmount currencyID=\"EUR\">220.00</cbc:LineExtensionAmount>\n  <cac:AllowanceCharge>\n    <cbc:ChargeIndicator>true</cbc:ChargeIndicator>\n    <cbc:AllowanceChargeReasonCode>ABL</cbc:AllowanceChargeReasonCode>\n    <cbc:AllowanceChargeReason>Packaging</cbc:AllowanceChargeReason>\n    <cbc:Amount currencyID=\"EUR\">20.00</cbc:Amount>\n  </cac:AllowanceCharge>\n  <!-- item with its VAT category, price 100.00 ... -->\n</cac:InvoiceLine>",
+    "cii": "<ram:SpecifiedLineTradeSettlement>\n  <!-- line VAT ... -->\n  <ram:SpecifiedTradeAllowanceCharge>\n    <ram:ChargeIndicator><udt:Indicator>true</udt:Indicator></ram:ChargeIndicator>\n    <ram:ActualAmount>20.00</ram:ActualAmount>\n    <ram:ReasonCode>ABL</ram:ReasonCode>\n    <ram:Reason>Packaging</ram:Reason>\n  </ram:SpecifiedTradeAllowanceCharge>\n  <ram:SpecifiedTradeSettlementLineMonetarySummation>\n    <ram:LineTotalAmount>220.00</ram:LineTotalAmount>\n  </ram:SpecifiedTradeSettlementLineMonetarySummation>\n</ram:SpecifiedLineTradeSettlement>"
+  }
+]

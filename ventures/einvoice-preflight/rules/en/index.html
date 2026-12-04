@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>E-invoice validation errors explained: XRechnung, EN 16931, Peppol</title>
-<meta name="description" content="What 215 XRechnung (BR-DE), EN 16931 (BR-CO, BR-S) and Peppol (PEPPOL-EN16931) e-invoice errors mean and how to fix them, with corrected XML.">
+<meta name="description" content="What 237 XRechnung (BR-DE), EN 16931 (BR-CO, BR-S) and Peppol (PEPPOL-EN16931) e-invoice errors mean and how to fix them, with corrected XML.">
 <link rel="canonical" href="https://example.invalid/einvoice-preflight/rules/en/">
 <link rel="alternate" hreflang="en" href="https://example.invalid/einvoice-preflight/rules/en/">
 <link rel="alternate" hreflang="de" href="https://example.invalid/einvoice-preflight/rules/de/">
@@ -11,14 +11,14 @@
 <link rel="alternate" hreflang="nl" href="https://example.invalid/einvoice-preflight/rules/nl/">
 <link rel="alternate" hreflang="x-default" href="https://example.invalid/einvoice-preflight/rules/en/">
 <meta property="og:title" content="E-invoice validation errors explained: XRechnung, EN 16931, Peppol">
-<meta property="og:description" content="What 215 XRechnung (BR-DE), EN 16931 (BR-CO, BR-S) and Peppol (PEPPOL-EN16931) e-invoice errors mean and how to fix them, with corrected XML.">
+<meta property="og:description" content="What 237 XRechnung (BR-DE), EN 16931 (BR-CO, BR-S) and Peppol (PEPPOL-EN16931) e-invoice errors mean and how to fix them, with corrected XML.">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Where do these rule ids come from?","acceptedAnswer":{"@type":"Answer","text":"From the official validation artefacts: the KoSIT XRechnung Schematron for BR-DE rules, the CEN/TC 434 EN 16931 validation artefacts for BR- rules, and OpenPeppol's BIS Billing 3 rules for PEPPOL- rules. Each page names the release and links it."}},{"@type":"Question","name":"Is a warning a rejection?","acceptedAnswer":{"@type":"Answer","text":"No. A rule with severity warning or information does not reject the invoice on its own in the official rule sets, but a receiving platform may be stricter. An error (fatal) rejects it."}}]}</script>
 <style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{margin:0}main{max-width:860px;margin:auto;padding:1.5rem 16px}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem;margin:0}h1{font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.12;margin:.3rem 0 .6rem}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1rem 1.2rem;margin:1rem 0}h2{margin:.2rem 0 .6rem;font-size:1.2rem}blockquote{margin:.4rem 0;padding:.5rem .8rem;border-left:4px solid #0b5f8a;background:#f5f8fb}dl{display:grid;grid-template-columns:max-content 1fr;gap:.3rem 1rem;margin:.6rem 0 0}dt{font-weight:600}dd{margin:0}pre{background:#15202b;color:#f1f5f9;padding:.8rem;border-radius:10px;overflow-x:auto;font-size:.85rem}pre .ln{display:block;padding-left:calc((var(--i) + 2) * 1ch);text-indent:calc((var(--i) + 2) * -1ch)}@media (max-width:700px){pre{white-space:pre-wrap;overflow-wrap:anywhere}}.note,footer{color:#3d4f5f;font-size:.88rem}.cta{background:#fffaf0;border-color:#e2c48a}.button{display:inline-block;background:#0b5f8a;color:#fff;padding:.5rem .9rem;border-radius:8px;text-decoration:none;font-weight:600}.state{display:inline-block;font-size:.78rem;font-weight:700;background:#fde7b0;color:#5b3d00;border-radius:999px;padding:.1rem .6rem}nav.langs a{margin-right:.8rem}ul.rules{columns:2 260px;padding-left:1.1rem}ul.rules li{margin:.2rem 0;break-inside:avoid}</style>
 </head><body><main>
 <header>
 <p class="eyebrow">E-invoice Preflight</p>
 <h1>E-invoice validation errors, explained</h1>
-<p>215 validation rules that reject or flag e-invoices, each with what it means, the usual causes, how to fix it and a corrected XML snippet. Rule ids and messages come from the official rule sets cited on each page.</p>
+<p>237 validation rules that reject or flag e-invoices, each with what it means, the usual causes, how to fix it and a corrected XML snippet. Rule ids and messages come from the official rule sets cited on each page.</p>
 <nav class="langs" aria-label="Other languages"><a href="../de/index.html" hreflang="de" lang="de">Deutsch</a><a href="../fr/index.html" hreflang="fr" lang="fr">Français</a><a href="../nl/index.html" hreflang="nl" lang="nl">Nederlands</a></nav>
 </header>
 <section>
@@ -42,6 +42,9 @@
 <li><a href="br-15.html"><strong>BR-15</strong></a>: The amount due for payment is missing</li>
 <li><a href="br-16.html"><strong>BR-16</strong></a>: The invoice has no invoice line</li>
 <li><a href="br-17.html"><strong>BR-17</strong></a>: The payee has no name, or is the seller itself</li>
+<li><a href="br-18.html"><strong>BR-18</strong></a>: The seller's tax representative has no name</li>
+<li><a href="br-19.html"><strong>BR-19</strong></a>: The seller's tax representative has no postal address</li>
+<li><a href="br-20.html"><strong>BR-20</strong></a>: The tax representative's address has no country code</li>
 <li><a href="br-21.html"><strong>BR-21</strong></a>: An invoice line has no line number</li>
 <li><a href="br-22.html"><strong>BR-22</strong></a>: An invoice line has no quantity</li>
 <li><a href="br-23.html"><strong>BR-23</strong></a>: An invoice line quantity has no unit code</li>
@@ -49,6 +52,7 @@
 <li><a href="br-25.html"><strong>BR-25</strong></a>: An invoice line has no item name</li>
 <li><a href="br-26.html"><strong>BR-26</strong></a>: An invoice line has no net price</li>
 <li><a href="br-27.html"><strong>BR-27</strong></a>: Item net price is negative</li>
+<li><a href="br-28.html"><strong>BR-28</strong></a>: A line's gross price is negative</li>
 <li><a href="br-29.html"><strong>BR-29</strong></a>: The invoicing period ends before it starts</li>
 <li><a href="br-30.html"><strong>BR-30</strong></a>: A line's period ends before it starts</li>
 <li><a href="br-31.html"><strong>BR-31</strong></a>: A document-level allowance has no amount</li>
@@ -61,10 +65,19 @@
 <li><a href="br-42.html"><strong>BR-42</strong></a>: A line allowance has no reason</li>
 <li><a href="br-43.html"><strong>BR-43</strong></a>: A line charge has no amount</li>
 <li><a href="br-44.html"><strong>BR-44</strong></a>: A line charge has no reason</li>
+<li><a href="br-45.html"><strong>BR-45</strong></a>: A VAT breakdown has no taxable amount</li>
+<li><a href="br-46.html"><strong>BR-46</strong></a>: A VAT breakdown has no VAT amount</li>
+<li><a href="br-47.html"><strong>BR-47</strong></a>: A VAT breakdown has no VAT category code</li>
 <li><a href="br-48.html"><strong>BR-48</strong></a>: A VAT breakdown has no VAT rate</li>
 <li><a href="br-49.html"><strong>BR-49</strong></a>: Payment instructions have no payment means code</li>
 <li><a href="br-50.html"><strong>BR-50</strong></a>: Credit transfer given but the account number is empty</li>
+<li><a href="br-51.html"><strong>BR-51</strong></a>: The invoice shows too much of a payment card number</li>
+<li><a href="br-52.html"><strong>BR-52</strong></a>: A supporting document has no reference</li>
+<li><a href="br-53.html"><strong>BR-53</strong></a>: The VAT total in the accounting currency is missing</li>
+<li><a href="br-54.html"><strong>BR-54</strong></a>: An item attribute has no name or no value</li>
 <li><a href="br-55.html"><strong>BR-55</strong></a>: A preceding invoice reference has no invoice number</li>
+<li><a href="br-56.html"><strong>BR-56</strong></a>: The seller's tax representative has no VAT number</li>
+<li><a href="br-57.html"><strong>BR-57</strong></a>: The delivery address has no country code</li>
 <li><a href="br-61.html"><strong>BR-61</strong></a>: Credit transfer without the account to pay into</li>
 <li><a href="br-62.html"><strong>BR-62</strong></a>: Seller electronic address has no scheme identifier</li>
 <li><a href="br-63.html"><strong>BR-63</strong></a>: Buyer electronic address has no scheme identifier</li>
@@ -93,6 +106,10 @@
 <li><a href="br-cl-25.html"><strong>BR-CL-25</strong></a>: Electronic address scheme is not a CEF EAS code</li>
 <li><a href="br-co-03.html"><strong>BR-CO-03</strong></a>: Both a VAT point date and a VAT point date code are given</li>
 <li><a href="br-co-04.html"><strong>BR-CO-04</strong></a>: An invoice line has no VAT category code</li>
+<li><a href="br-co-05.html"><strong>BR-CO-05</strong></a>: A document-level allowance's reason code and text disagree</li>
+<li><a href="br-co-06.html"><strong>BR-CO-06</strong></a>: A document-level charge's reason code and text disagree</li>
+<li><a href="br-co-07.html"><strong>BR-CO-07</strong></a>: A line allowance's reason code and text disagree</li>
+<li><a href="br-co-08.html"><strong>BR-CO-08</strong></a>: A line charge's reason code and text disagree</li>
 <li><a href="br-co-09.html"><strong>BR-CO-09</strong></a>: VAT identifier does not start with a valid country code</li>
 <li><a href="br-co-10.html"><strong>BR-CO-10</strong></a>: Sum of line net amounts does not match the invoice lines</li>
 <li><a href="br-co-11.html"><strong>BR-CO-11</strong></a>: The sum of allowances does not match the document-level allowances</li>
@@ -104,6 +121,11 @@
 <li><a href="br-co-17.html"><strong>BR-CO-17</strong></a>: VAT amount in the breakdown does not match base times rate</li>
 <li><a href="br-co-18.html"><strong>BR-CO-18</strong></a>: The invoice has no VAT breakdown</li>
 <li><a href="br-co-19.html"><strong>BR-CO-19</strong></a>: An invoicing period without a start or end date</li>
+<li><a href="br-co-20.html"><strong>BR-CO-20</strong></a>: A line's invoicing period has neither start nor end date</li>
+<li><a href="br-co-21.html"><strong>BR-CO-21</strong></a>: A document-level allowance has neither reason nor reason code</li>
+<li><a href="br-co-22.html"><strong>BR-CO-22</strong></a>: A document-level charge has neither reason nor reason code</li>
+<li><a href="br-co-23.html"><strong>BR-CO-23</strong></a>: A line allowance has neither reason nor reason code</li>
+<li><a href="br-co-24.html"><strong>BR-CO-24</strong></a>: A line charge has neither reason nor reason code</li>
 <li><a href="br-co-26.html"><strong>BR-CO-26</strong></a>: Seller has no identifier, registration number or VAT ID</li>
 <li><a href="br-dec-23.html"><strong>BR-DEC-23</strong></a>: Line net amount has more than two decimals</li>
 <li><a href="br-e-01.html"><strong>BR-E-01</strong></a>: Exempt lines need exactly one exempt VAT breakdown</li>
