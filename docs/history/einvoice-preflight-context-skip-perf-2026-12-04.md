@@ -66,7 +66,22 @@ Same change in the paid edition's copy
 
 ## Numbers
 
-AB_RESULTS
+Same container, 4 cores, interleaved old/new/old/new (the old module swapped in
+for the "old" runs).
+
+| measure | before | after |
+|---|---|---|
+| `node --test`, whole free-edition suite (2 runs each) | 127.2 s, 128.0 s (mean 127.6) | 115.4 s, 120.6 s (mean 118.0) |
+| `facture-electronique-expert-comptable.test.mjs` alone (3 runs each) | 12.3 s | 9.2 s |
+| `br-fr.test.mjs` alone (2 runs each) | 8.4 s | 7.0 s |
+| one warm official check, median of 7, summed over 8 examples (`ubl-*-with-defects`, `xrechnung-cii-invoice`, `nlcius-invoice`, `peppol-credit-note`, `ro-invoice`, `pint-sg-invoice`, `cii-invoice`) | 927 ms | 778 ms (-16%) |
+
+The suite gain (-9.6 s, -7.5%) is understated: in the "old" runs the new
+`plain-schematron.test.mjs` failed at import (it needs `surelyEmpty`) and so
+skipped about 6 s of tests the "new" runs did. `extended-base` and
+`peppol-next` did not move (6.2 to 6.4 s either way): their time is in first
+compiles, item 1 below. The warm check is what a visitor waits on after the
+rules are loaded, in the page (`official-browser.mjs` runs the same runner).
 
 ## Not changed (ranked, for the next run)
 
