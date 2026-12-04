@@ -264,6 +264,28 @@ def ready(repo, pr, api=gh):
 POLL_FIRST, POLL_MAX, POLL_GROWTH, RATE_PAUSE = 60, 180, 1.5, 300
 
 
+def unstarted_workflows(repo, sha, api=gh):
+    """A check-run-shaped entry for each workflow whose newest run on `sha` ended
+    `startup_failure`. Such a run creates no check run, so `check-runs` alone read green
+    while the required risk-review and security gates (pull_request_target workflows)
+    never started: from 2026-12-02 23:00 UTC every merge returned 405 "Required status
+    check risk-review is expected" after `checks` said green (red team 2026-12-04,
+    PR #21588). Best effort: an API refusal adds nothing."""
+    try:
+        got = api(f"repos/{repo}/actions/runs?head_sha={sha}&per_page=100")
+    except ApiError:
+        return []
+    newest = {}
+    for r in got.get("workflow_runs", []) if isinstance(got, dict) else []:
+        key = r.get("path") or r.get("name")
+        if key not in newest or (r.get("id") or 0) > (newest[key].get("id") or 0):
+            newest[key] = r
+    return [{"name": f"workflow {r.get('name') or r.get('path')} (never started)",
+             "id": r.get("id"), "status": "completed", "conclusion": "startup_failure",
+             "details_url": r.get("html_url")}
+            for r in newest.values() if r.get("conclusion") == "startup_failure"]
+
+
 def cmd_checks(a, api=gh, sleep=time.sleep, clock=time.monotonic):
     deadline = clock() + (a.wait or 0)
     if getattr(a, "ready", False):
@@ -272,7 +294,9 @@ def cmd_checks(a, api=gh, sleep=time.sleep, clock=time.monotonic):
     while True:
         try:
             pr = resolve(a.repo, a.number, api)
-            state, lines = summarize_checks(check_runs(a.repo, pr["head"]["sha"], api))
+            sha = pr["head"]["sha"]
+            state, lines = summarize_checks(check_runs(a.repo, sha, api)
+                                            + unstarted_workflows(a.repo, sha, api))
         except ApiError as e:
             if "rate limit" not in str(e).lower() or clock() + 1 >= deadline:
                 raise

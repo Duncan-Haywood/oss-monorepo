@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "Merge refused (HTTP 405): required check risk-review never reported. Every run of the two pull_request_target workflows (priv-risk-review.yml, priv-security-gate.yml) has ended startup_failure since about 2026-12-02 23:00 UTC, repo-wide; nothing has merged to main since 2026-12-02 03:26 UTC. Agents can't read the cause (the proxy blocks Actions settings paths and the run has no jobs). Owner notified by push notification."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -39,6 +41,10 @@
     {
       "file": "docs/reports/README.md",
       "issue": "promptctl.py validate rejects a docs/reports note without `kind` front matter; the CLAUDE.md line 'Agent docs for the next run go in docs/reports/' does not mention it (cost one validate cycle)."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "Step 2 says `land_pr.py checks --ready --wait 1800` and then merge; checks printed green while the required pull_request_target gates had never started, so the merge's 405 was the first sign (fixed in land_pr.py)."
     }
   ],
   "deviations": [
@@ -53,7 +59,7 @@
     "docs/reports/2026-12-04-redteam-barrel-suites.md"
   ],
   "goal": null,
-  "notes": "Guard tightened: redteam.py vitest_guards now follows barrel re-exports. On its first use it moved payapps schedule.ts from 3 to 10 guarding suites, and 25% to 62%. Payapps guards: 14 gap tests, all caught_after_fix. The hunt for real bugs in readRateBps/readDate/fmtAmount found no user-facing defect: a bare '0.5' retainage reading as 50% is a deliberate choice for percent-formatted cells. Local run_venture_tests.py payapps: 798/799; the one failure is test/worker/digest.test.ts, a time bomb that has been red on main since the real clock passed its fixed November dates. Open PR #21562 fixes it but had been idle 8 h, and payapps CI on this PR was red for that reason alone, so this PR carries the identical digest.test.ts change (fake Date pinned to the cron Monday), credited to PR #21562; the patches are identical, so whichever lands second merges cleanly.",
+  "notes": "Guard tightened: redteam.py vitest_guards now follows barrel re-exports. On its first use it moved payapps schedule.ts from 3 to 10 guarding suites, and 25% to 62%. Payapps guards: 14 gap tests, all caught_after_fix. The hunt for real bugs in readRateBps/readDate/fmtAmount found no user-facing defect: a bare '0.5' retainage reading as 50% is a deliberate choice for percent-formatted cells. Local run_venture_tests.py payapps: 798/799; the one failure is test/worker/digest.test.ts, a time bomb that has been red on main since the real clock passed its fixed November dates. Open PR #21562 fixes it but had been idle 8 h, and payapps CI on this PR was red for that reason alone, so this PR carries the identical digest.test.ts change (fake Date pinned to the cron Monday), credited to PR #21562; the patches are identical, so whichever lands second merges cleanly. Owner-only blocker: the required pull_request_target gates fail at startup repo-wide (see errors). PR #21588 is left open and green on every check that runs; the next run can merge it once the gates start.",
   "corrections": [],
   "redteam": {
     "campaigns": [
@@ -531,6 +537,12 @@
       {
         "file": "ventures/payapps/apps/payapps/test/worker/digest.test.ts",
         "issue": "Time bomb: the gaps test posted daily reports on fixed November 2026 dates but read the digest preview on the real clock, so it went red once those reports were three weeks old (red on main 2026-12-04). Same change as PR #21562: Date faked to the cron Monday around the preview calls.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21588"
+      },
+      {
+        "file": "platform/ci/land_pr.py",
+        "issue": "`checks` read only commit check-runs, so a workflow that ended startup_failure (no check run is created) was invisible. From 2026-12-02 ~23:00 UTC the pull_request_target gates (Risk review, Security gate) never started, `checks` printed green, and every `merge` got 405 'Required status check risk-review is expected'. Fixed: unstarted_workflows() adds each workflow whose newest run on the head ended startup_failure as a RED line; test_a_workflow_that_never_started_is_red_not_green.",
         "patched": true,
         "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21588"
       }
