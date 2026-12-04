@@ -3,6 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "exports": {
+    "./csv": "./src/csv.ts",
+    "./importer": "./src/importer.ts"
+  },
   "dependencies": {
     "@retail-pilot/schemas": "workspace:*"
   },

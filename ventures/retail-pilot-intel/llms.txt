@@ -1,6 +1,6 @@
 # Retail analytics that respects shoppers.
 
-> Source-visible, privacy-first retail analytics prototype: door counts joined to POS sales for daily conversion. SKU-gap and experiment screens are demo data.
+> Source-visible, privacy-first retail analytics prototype: door counts (from a people counter's CSV export) joined to POS sales (from a till's CSV export) for daily conversion; the door camera is not built. SKU-gap and experiment screens are demo data.
 
 Free to use and source visible (all rights reserved). Results are estimates from the numbers typed in, not legal, tax, financial or professional advice.
 
