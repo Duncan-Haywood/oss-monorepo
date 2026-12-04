@@ -179,6 +179,41 @@ describe("computeApplications", () => {
     expect(a3.totals.retainageCents).toBe(a3.summary.totalRetainageCents);
   });
 
+  it("G703 totals row equals the sum of its lines in every column (red team 2026-12-04)", () => {
+    const all = computeApplications(project, sov, [co1], [p1, p2, p3]);
+    const columns = [
+      "scheduledValueCents",
+      "fromPreviousCents",
+      "thisPeriodCents",
+      "storedMaterialsCents",
+      "completedAndStoredCents",
+      "balanceToFinishCents",
+      "retainageCents",
+    ] as const;
+    for (const a of all) {
+      for (const c of columns) {
+        expect(a.totals[c], `${a.periodId} ${c}`).toBe(a.lines.reduce((s, l) => s + l[c], 0));
+      }
+    }
+  });
+
+  it("a release on a stored-only line comes off stored-material retainage, not work (red team 2026-12-04)", () => {
+    const only: PeriodInput = {
+      id: "S1",
+      number: 1,
+      periodTo: "2026-01-31",
+      retainagePctBps: 1000,
+      storedRetainagePctBps: 1000,
+      lines: { L2: line(0, 500_000, 10_000) },
+    };
+    const [a] = computeApplications(project, sov, [], [only]);
+    expect(a?.summary).toMatchObject({
+      retainageOnCompletedWorkCents: 0,
+      retainageOnStoredMaterialsCents: 40_000,
+      totalRetainageCents: 40_000,
+    });
+  });
+
   it("sum of current payments due equals total earned less retainage", () => {
     const all = computeApplications(project, sov, [co1], [p1, p2, p3]);
     const paid = all.reduce((s, a) => s + a.summary.currentPaymentDueCents, 0);
