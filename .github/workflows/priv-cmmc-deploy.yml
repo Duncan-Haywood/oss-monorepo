@@ -143,6 +143,19 @@ jobs:
         run: |
           api=https://api.cloudflare.com/client/v4
           auth=(-H "Authorization: Bearer $CLOUDFLARE_API_TOKEN")
+          # A lookup that comes back empty is retried: on 2026-12-02 03:21-03:26 UTC both lookups returned
+          # nothing for seller-books and cmmc while the token and account were unchanged, and the deploy
+          # stopped on "No workers.dev subdomain" (runs 46801937496, 46802403442). cf_get URL JQ prints the
+          # first non-empty answer of up to 4 tries, 5/10/20 s apart, or nothing.
+          cf_get() {
+            local out="" try
+            for try in 1 2 3 4; do
+              out="$(curl -sS --retry 2 "${auth[@]}" "$1" | jq -r "$2" 2>/dev/null || true)"
+              [[ -n "$out" ]] && break
+              [[ $try -lt 4 ]] && { echo "Cloudflare lookup empty (try $try of 4): ${1%%\?*}" >&2; sleep $((5 * 2 ** (try - 1))); }
+            done
+            printf '%s' "$out"
+          }
           domain="$(printf '%s' "$APP_DOMAIN" | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]')"
           if [[ -n "$domain" && ! "$domain" =~ ^[a-z0-9.-]+$ ]]; then
             echo "::error title=Bad CMMC_DOMAIN::Use a bare host name such as cmmc.marisstella.app. Nothing was deployed."
@@ -150,7 +163,7 @@ jobs:
           fi
           if [[ -n "$domain" ]]; then
             zone="$(awk -F. '{print $(NF-1)"."$NF}' <<<"$domain")"
-            zone_id="$(curl -sS "${auth[@]}" "$api/zones?name=$zone&account.id=$CLOUDFLARE_ACCOUNT_ID" | jq -r '.result[0].id // empty' 2>/dev/null || true)"
+            zone_id="$(cf_get "$api/zones?name=$zone&account.id=$CLOUDFLARE_ACCOUNT_ID" '.result[0].id // empty')"
             if [[ -z "$zone_id" ]]; then
               echo "::warning title=Custom domain skipped::Zone $zone is not reachable with this token (needs Zone Read, DNS Edit, Workers Routes Edit). Deploying on workers.dev."
               domain=""
@@ -159,7 +172,7 @@ jobs:
           if [[ -n "$domain" ]]; then
             url="https://$domain"
           else
-            sub="$(curl -sS "${auth[@]}" "$api/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" | jq -r '.result.subdomain // empty' 2>/dev/null || true)"
+            sub="$(cf_get "$api/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" '.result.subdomain // empty')"
             if [[ -z "$sub" ]]; then
               echo "::error title=No workers.dev subdomain::Open Workers & Pages once in the Cloudflare dashboard (or set CMMC_DOMAIN), then re-run. Nothing was deployed."
               exit 1
