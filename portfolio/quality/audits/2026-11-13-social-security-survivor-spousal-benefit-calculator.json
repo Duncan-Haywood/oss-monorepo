@@ -195,53 +195,61 @@
       "what": "RIB-LIM is applied as the survivor base and then reduced again for the survivor's age (base = max(reduced RIB, 82.5% PIA), times survivorFactor). The rule is a cap on the age-reduced widow(er) benefit. Deceased PIA $3,000 claimed at 62: survivor at 60 shown $1,769.63, correct $2,145 (17.5% low); every survivor-first strategy total is understated when the worker claimed early.",
       "where": "ventures/social-security-survivor-spousal-benefit-calculator/calc.mjs:41",
       "category": "domain-rule",
-      "origin": "spec"
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/15464"
     },
     {
       "severity": "high",
       "what": "Spousal excess reduces 50% of the worker's PIA and subtracts the unreduced own PIA, instead of reducing (50% worker PIA - own PIA). Worker $3,000 / own $1,000 at 62: top-up shown $0 (total $700), correct $325 (total $1,025); at 64 $125 vs $375.",
       "where": "ventures/social-security-survivor-spousal-benefit-calculator/calc.mjs:131",
       "category": "domain-rule",
-      "origin": "spec"
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/15464"
     },
     {
       "severity": "high",
       "what": "A worker who died before claiming is entered as 'claimed at death age' per the input label, so the 82.5% RIB-LIM is applied: death at 63 gives $2,475 at survivor FRA instead of $3,000 (100% PIA).",
       "where": "ventures/social-security-survivor-spousal-benefit-calculator/index.html:63",
       "category": "domain-rule",
-      "origin": "spec"
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/15464"
     },
     {
       "severity": "medium",
       "what": "A worker who died before 62 cannot be entered (deceasedClaimAge min 62), the common case for younger widow(er)s; no way to say 'never claimed'.",
       "where": "ventures/social-security-survivor-spousal-benefit-calculator/calc.mjs:59",
       "category": "scope-gap",
-      "origin": "spec"
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/15464"
     },
     {
       "severity": "medium",
       "what": "FAQ and JSON-LD state RIB-LIM as a floor ('gets the larger of the reduced benefit and 82.5%'), which misinforms readers and search snippets.",
       "where": "ventures/social-security-survivor-spousal-benefit-calculator/index.html:101",
       "category": "overclaim",
-      "origin": "claims"
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/15464"
     },
     {
       "severity": "medium",
       "what": "Tests encode the wrong rules: calc.test.mjs:34 asserts the misapplied RIB-LIM base, the spousal test only checks a claim at FRA where the wrong formula agrees, and summing survivor and own benefits instead of taking the larger survives (3 of 4 seeded mutations survived).",
       "where": "ventures/social-security-survivor-spousal-benefit-calculator/calc.test.mjs:34",
       "category": "untested-core",
-      "origin": "tests"
+      "origin": "tests",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/15464"
     },
     {
       "severity": "low",
       "what": "HTML inputs declare min=0 while parse() enforces 62-70, 60-67 etc.; the survivor FRA input accepts 60, which is never a survivor FRA.",
       "where": "ventures/social-security-survivor-spousal-benefit-calculator/calc.mjs:60",
       "category": "input-handling",
-      "origin": "implementation"
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21563"
     }
   ],
   "fix_prs": [
-    "https://github.com/Duncan-Haywood/oss-monorepo/pull/15464"
+    "https://github.com/Duncan-Haywood/oss-monorepo/pull/15464",
+    "https://github.com/Duncan-Haywood/oss-monorepo/pull/21563"
   ],
   "verdict": "Small, clean and honest about what it leaves out, with the disclaimer and opt-out usage counting in place, and the own-benefit, survivor age-reduction, DRC and dual-entitlement-max arithmetic is right. But the two rules a claiming specialist checks first are wrong for ordinary inputs: the widow(er)'s limit is reduced twice (survivor at 60 after a worker claimed at 62 shows $1,770 against $2,145), a worker who died before claiming is capped at 82.5% instead of 100%, and the spousal top-up when claimed early is understated or zeroed ($0 vs $325 at 62). The tests (22, all green) assert the wrong RIB-LIM rule and 3 of 4 seeded bugs survived. The FAQ states RIB-LIM backwards. Scores: correctness 1, claims 1, verification 1. Does not meet the bar and is not finished."
 }

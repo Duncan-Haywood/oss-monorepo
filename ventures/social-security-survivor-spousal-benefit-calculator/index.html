@@ -56,16 +56,16 @@
 
   <section class="card" id="inputs">
     <div class="grid">
-      <div><label for="birthYear">Your birth year</label><input id="birthYear" type="number" min="0" step="1"></div>
-      <div><label for="ownPia">Your own benefit at full retirement age (PIA, $ per month; 0 if none)</label><input id="ownPia" type="number" min="0" step="50"></div>
-      <div><label for="deceasedPia">Deceased spouse's PIA ($ per month)</label><input id="deceasedPia" type="number" min="0" step="50"></div>
-      <div><label for="deceasedBirthYear">Deceased spouse's birth year</label><input id="deceasedBirthYear" type="number" min="0" step="1"></div>
+      <div><label for="birthYear">Your birth year</label><input id="birthYear" type="number" min="1925" max="1990" step="1"></div>
+      <div><label for="ownPia">Your own benefit at full retirement age (PIA, $ per month; 0 if none)</label><input id="ownPia" type="number" min="0" max="20000" step="50"></div>
+      <div><label for="deceasedPia">Deceased spouse's PIA ($ per month)</label><input id="deceasedPia" type="number" min="1" max="20000" step="any"></div>
+      <div><label for="deceasedBirthYear">Deceased spouse's birth year</label><input id="deceasedBirthYear" type="number" min="1900" max="1990" step="1"></div>
       <div><label for="deceasedClaimed">Had the deceased started retirement benefits?</label><select id="deceasedClaimed"><option value="yes">Yes</option><option value="no">No, died before claiming</option></select></div>
-      <div><label for="deceasedClaimAge">Age the deceased started benefits (or age at death if they never claimed)</label><input id="deceasedClaimAge" type="number" min="0" step="0.25"></div>
-      <div><label for="survivorFraYears">Your survivor full retirement age (years)</label><input id="survivorFraYears" type="number" min="0" step="0.1"></div>
-      <div><label for="planAge">Plan to age</label><input id="planAge" type="number" min="0" step="1"></div>
-      <div><label for="spousePia">Living spouse's PIA ($ per month, 0 to skip the spousal check)</label><input id="spousePia" type="number" min="0" step="50"></div>
-      <div><label for="spousalClaimAge">Age you would claim a spousal benefit</label><input id="spousalClaimAge" type="number" min="0" step="0.25"></div>
+      <div><label for="deceasedClaimAge">Age the deceased started benefits (or age at death if they never claimed)</label><input id="deceasedClaimAge" type="number" min="18" max="110" step="0.25"></div>
+      <div><label for="survivorFraYears">Your survivor full retirement age (years)</label><input id="survivorFraYears" type="number" min="65" max="67" step="0.1"></div>
+      <div><label for="planAge">Plan to age</label><input id="planAge" type="number" min="70" max="105" step="1"></div>
+      <div><label for="spousePia">Living spouse's PIA ($ per month, 0 to skip the spousal check)</label><input id="spousePia" type="number" min="0" max="20000" step="50"></div>
+      <div><label for="spousalClaimAge">Age you would claim a spousal benefit</label><input id="spousalClaimAge" type="number" min="62" max="70" step="0.25"></div>
     </div>
     <p>
       <button type="button" id="calc">Calculate</button>

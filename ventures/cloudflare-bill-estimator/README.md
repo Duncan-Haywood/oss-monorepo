@@ -16,7 +16,7 @@ node cli.mjs estimate usage.csv --prices prices.json --assume assumptions.json
 `usage.csv` is `product,usage` (header optional, `#` comments allowed):
 `workers_requests_m`, `workers_cpu_m_ms`, `kv_reads_m`, `kv_writes_m`, `r2_storage_gb`, `r2_class_a_m`, `r2_class_b_m` (requests, operations and CPU-ms are in **millions**).
 
-Levers ranked by saving: cache at the edge, trim CPU time, cache hot KV keys, skip redundant KV writes, expire R2 objects, batch R2 writes, cache R2 reads.
+Levers ranked by saving: cache responses (CPU only; a cache hit is still a billed request), trim CPU time, cache hot KV keys, skip redundant KV writes, expire R2 objects, batch R2 writes, cache R2 reads.
 Each is computed alone under an assumption printed next to it (editable with
 `--assume`), so the savings **overlap and are not additive**.
 
@@ -35,16 +35,16 @@ affiliated with Cloudflare.
 From the quality audit of 2026-11-13
 ([`portfolio/quality/audits/2026-11-13-cloudflare-bill-estimator.json`](../../portfolio/quality/audits/2026-11-13-cloudflare-bill-estimator.json)):
 
-- The "cache at the edge" lever removes Worker requests as well as CPU time.
-  A Worker on a route runs (and is billed per request) even when it answers
-  from the Cache API, so for that case the lever overstates the saving; only
-  traffic that never reaches the Worker (static assets, a cache rule ahead of
-  it) saves the request charge.
 - Durable Objects, D1, Queues, KV storage, deletes and lists, and R2
   Infrequent Access cannot be entered.
 - Fixed on 2026-11-13: the $5 Workers Paid charge was treated as a floor that
   usage counted toward. Cloudflare bills it as a subscription on top of usage
   (its own example: $5 + $1.50 + $1.50 = $8; the tool said $5).
+- Fixed on 2026-12-04: the "cache at the edge" lever removed Worker requests
+  as well as CPU time ($17.44 on the worked example). A Worker on a route runs,
+  and is billed per request, even when it answers from the Cache API, so the
+  lever now saves CPU time only ($4.24). Traffic that never reaches the Worker
+  (static assets, a route it does not match) is not modelled as a lever.
 
 ## Privacy
 
