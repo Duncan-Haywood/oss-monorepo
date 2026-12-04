@@ -20,19 +20,19 @@ test("S corporation: saving is rent times the income tax rate, no payroll tax", 
   near(a.gross, 2400);
 });
 
-test("sole proprietor also saves self-employment tax on 92.35 percent of the rent", () => {
-  const a = analyze({ ...base, entity: "se" });
+test("a general partner also saves self-employment tax on 92.35 percent of the rent", () => {
+  const a = analyze({ ...base, entity: "p" });
   near(a.se, 10000 * 0.9235 * 0.153, 0.01);
   near(a.gross, 2400 + 1412.955, 0.01);
 });
 
 test("above the Social Security wage base only the Medicare share is saved", () => {
-  const a = analyze({ ...base, entity: "se", ssBase: "over" });
+  const a = analyze({ ...base, entity: "p", ssBase: "over" });
   near(a.se, 10000 * 0.9235 * 0.029, 0.01);
 });
 
 test("an explicit self-employment rate overrides the default", () => {
-  const a = analyze({ ...base, entity: "se", seRate: "10" });
+  const a = analyze({ ...base, entity: "p", seRate: "10" });
   near(a.se, 923.5);
 });
 
@@ -103,4 +103,25 @@ test("sample input analyzes and exports a CSV", () => {
   const csv = reportCsv(a);
   assert.match(csv, /^Item,Value/);
   assert.match(csv, /Total tax saved per year/);
+});
+
+// Quality audit 2026-11-08, defect 0: a sole proprietor / single-member LLC was priced with a saving, but a
+// disregarded entity cannot pay deductible rent to its own owner (Treas. Reg. 301.7701-2(a)).
+test("a sole proprietor or single-member LLC saves nothing and is told why", () => {
+  const a = analyze({ ...base, entity: "se", stateRate: "5", annualCost: "250" });
+  assert.equal(a.gross, 0);
+  assert.equal(a.fed + a.se + a.state, 0);
+  assert.equal(a.yearNet, -250);
+  assert.ok(a.findings.some((f) => f.severity === "high" && /No deduction for a sole proprietor/.test(f.title)));
+  assert.ok(a.dayTable.every((r) => r.gross === 0));
+});
+
+test("an unknown or missing entity falls back to S corporation, not to a sole proprietor priced with savings", () => {
+  const a = analyze({ ...base, entity: undefined });
+  assert.equal(a.p.entity, "s");
+  near(a.gross, 2400);
+});
+
+test("a partnership is told the deduction is shared among partners", () => {
+  assert.ok(analyze({ ...base, entity: "p" }).findings.some((f) => /Partners share the deduction/.test(f.title)));
 });
