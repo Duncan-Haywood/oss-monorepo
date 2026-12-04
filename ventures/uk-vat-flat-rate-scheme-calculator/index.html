@@ -84,9 +84,9 @@
   <section class="card" id="rules">
     <h2>What it does, and what it leaves to you</h2>
     <ul>
-      <li><strong>Covers:</strong> the sector flat rate, the 16.5% limited cost trader test, the 1% first-year discount, capital asset reclaim, and the join and leave turnover limits.</li>
+      <li><strong>Covers:</strong> the sector flat rate, the 16.5% limited cost trader test, the 1% first-year discount, capital asset reclaim, and the £150,000 join and £230,000 leave limits (over the leave limit the verdict says the scheme is not open to you).</li>
       <li><strong>Gives:</strong> annual VAT paid under each method and the difference.</li>
-      <li><strong>Not decided:</strong> zero-rated or exempt sales, mixed trades, partial exemption, annual accounting timing, and whether a given purchase counts as relevant goods.</li>
+      <li><strong>Not decided:</strong> zero-rated or exempt sales, mixed trades, partial exemption, annual accounting timing, and whether a given purchase counts as relevant goods, and the limited cost trader test per return period (it is run here on annual figures, while HMRC applies it to each return, £250 a quarter).</li>
     </ul>
   </section>
 
@@ -140,7 +140,7 @@
       const r = compute(read());
       if (r.errors.length) { report.hidden = true; last = null; status.textContent = r.errors[0]; return false; }
       last = r;
-      $("#due").textContent = r.better === "frs" ? `Flat Rate Scheme wins by ${gbp(r.saving)} a year.` : r.better === "standard" ? `Standard VAT accounting wins by ${gbp(-r.saving)} a year.` : "The two methods come out the same.";
+      $("#due").textContent = r.headline;
       $("#rows").innerHTML = [
         `<tr><td>Flat Rate Scheme</td><td class="n">${gbp(r.frsNet)}</td><td>${r.frsRate}%${r.isLct ? " (limited cost trader)" : ""} of ${gbp(r.grossTurnover)} VAT-inclusive turnover${r.capitalReclaim ? `, less ${gbp(r.capitalReclaim)} capital reclaim` : ""}</td></tr>`,
         `<tr><td>Standard accounting</td><td class="n">${gbp(r.stdNet)}</td><td>${gbp(r.outputVat)} output VAT less ${gbp(r.inputVat)} input VAT on purchases</td></tr>`,
