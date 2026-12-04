@@ -198,35 +198,40 @@
       "what": "Labor is total hours x one worker's loaded wage with no crew size, while the page labels the hours 'Crew hours' and the wage 'Crew hourly wage'. A contractor entering real crew-hours and a hand's wage under-prices labor by the crew size; the shipped defaults put labor for an 800 sq ft overlay at $280 (5.59 h x $50.16), far below a 4-6 person paving crew's real cost.",
       "where": "ventures/asphalt-driveway-pave-bid-calculator/calc.mjs:260",
       "category": "domain-rule",
-      "origin": "spec"
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21587"
     },
     {
       "severity": "medium",
       "what": "Fabric decision page table shows $8,714.45 / $10,619.59 (cost $6,274.40 / $7,646.10) for the fabric preset; the tool shows $8,896.28 / $10,801.42 and the sibling how-much page says $10,801. Its test omits the page's default trip (1.5 h) and site (0.75 h) hours, so it pins the page to numbers the tool never displays. Served live.",
       "where": "ventures/asphalt-driveway-pave-bid-calculator/should-i-only-charge-material-cost-for-paving-fabric.html:39",
       "category": "tests-check-a-copy",
-      "origin": "tests"
+      "origin": "tests",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/14975"
     },
     {
       "severity": "medium",
       "what": "Blank fields silently become 0: number('') is 0 and the page passes raw strings, so a cleared wage, mix price or existing depth prices that line at zero (blank mix: $3,076.25 -> $1,440.97) with no warning.",
       "where": "ventures/asphalt-driveway-pave-bid-calculator/calc.mjs:86",
       "category": "input-handling",
-      "origin": "implementation"
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/14975"
     },
     {
       "severity": "medium",
       "what": "vs-jobnimbus calls the method 'full-depth reclaim'; full-depth reclamation is in-place pulverizing and stabilizing, which this tool does not price (it prices remove, dump and repave).",
       "where": "ventures/asphalt-driveway-pave-bid-calculator/vs-jobnimbus.html:57",
       "category": "overclaim",
-      "origin": "claims"
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/14975"
     },
     {
       "severity": "low",
       "what": "'several-times difference in mix tons' between the 800 sq ft overlay and the 1,000 sq ft full-depth; the calculator's own figures are 9.67 t vs 20.06 t, about 2x.",
       "where": "ventures/asphalt-driveway-pave-bid-calculator/vs-a-flat-rate-per-square-foot.html:58",
       "category": "overclaim",
-      "origin": "claims"
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/14975"
     },
     {
       "severity": "low",
@@ -244,7 +249,8 @@
     }
   ],
   "fix_prs": [
-    "https://github.com/Duncan-Haywood/oss-monorepo/pull/14975"
+    "https://github.com/Duncan-Haywood/oss-monorepo/pull/14975",
+    "https://github.com/Duncan-Haywood/oss-monorepo/pull/21587"
   ],
   "verdict": "The arithmetic is right and well tested: four outputs recomputed independently (tonnage against the NAPA 110 lb/sy/in rule within 1.1%, three full bids to the cent) and all nine seeded mutations were caught. It misses the bar on claims (2): the fabric page's live price table disagrees with the tool by $181.83 because its test copies the defaults without trip and site hours, a comparison page misnames the method as full-depth reclaim, and another overstates a 2x tonnage gap as several-fold. A paving estimator's first check, labor, exposes the larger gap: hours are multiplied by one worker's wage with no crew size, so fitness and domain are 2. Finished (completeness 3), not at the senior-professional bar."
 }

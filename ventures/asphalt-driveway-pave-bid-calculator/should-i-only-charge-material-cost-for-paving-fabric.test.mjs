@@ -18,12 +18,16 @@ const sitemap = fs.readFileSync(new URL('./sitemap.xml', import.meta.url), 'utf8
 // for the fields applyJob() does not overwrite (wage, burden, overhead,
 // margin, travel/equipment, permit fee) -- see index.html's applyJob, which
 // only touches scope fields and the method-kit hour/cost rates.
-const WAGE_DEFAULTS = {
-  hourlyWage: 38, burdenRate: 32, overheadRate: 16, targetMargin: 28,
-  travelAndEquipment: 425, permitFee: 125,
-  // the page defaults (index.html) include these; leaving them out priced a different job (quality audit 2026-11-12)
-  hoursTrip: 1.5, siteHours: 0.75,
-};
+// Read from index.html's own <input value="..."> defaults, so the page cannot
+// quote a job the tool would not show (a hand-typed copy missed the trip and
+// site hours, then the crew size: quality audits 2026-11-12 and 2026-12-04).
+const WAGE_IDS = ['crewSize', 'hourlyWage', 'burdenRate', 'overheadRate', 'targetMargin',
+  'travelAndEquipment', 'permitFee', 'hoursTrip', 'siteHours'];
+const WAGE_DEFAULTS = Object.fromEntries(WAGE_IDS.map((id) => {
+  const match = indexHtml.match(new RegExp(`<input id="${id}"[^>]*\\svalue="([^"]+)"`));
+  assert.ok(match, `index.html has no default for ${id}`);
+  return [id, Number(match[1])];
+}));
 
 const FABRIC_JOB = JOB_PRESETS[3];
 
