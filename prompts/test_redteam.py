@@ -92,6 +92,34 @@ class SuiteForTest(unittest.TestCase):
             (app / "lone.mjs").write_text("export const z = 0;\n")
             argv, _ = redteam.suite_for(app / "lone.mjs", repo)
             self.assertEqual(argv, ["node", "--test", "ventures/v/**/*.test.mjs"])
+            # One ScanCache shared across the venture's files (how list_targets scans,
+            # perf 2026-12-03) answers exactly as a fresh read per file does.
+            cache = redteam.ScanCache()
+            for name in ("lone.mjs", "calc.mjs", "wrap.mjs", "other.mjs", "calc.mjs"):
+                self.assertEqual(redteam.suite_for(app / name, repo, cache),
+                                 redteam.suite_for(app / name, repo), name)
+            self.assertEqual(list(cache.venture_index), [repo / "ventures" / "v"])
+
+    def test_venture_index_reads_query_hash_template_and_path_references(self):
+        # The one-pass index must find what the old per-name regex found:
+        # a name after a quote or slash, ending at a quote, backtick, ? or #.
+        with tempfile.TemporaryDirectory() as d:
+            repo = Path(d)
+            app = repo / "ventures" / "w" / "app"
+            app.mkdir(parents=True)
+            for name in ("a.mjs", "b.mjs", "c.mjs", "d.mjs"):
+                (app / name).write_text("export const x = 1;\n")
+            (app / "q.test.mjs").write_text('import "./a.mjs?v=2";\n')
+            (app / "h.test.mjs").write_text('fetch("/static/b.mjs#top");\n')
+            (app / "t.test.mjs").write_text("load(`app/c.mjs`);\n")
+            (app / "n.test.mjs").write_text('import "./notd.mjs"; // d.mjs bare\n')
+            (app / "z.test.mjs").write_text("export {};\n")
+            for name, want in (("a.mjs", "q"), ("b.mjs", "h"), ("c.mjs", "t")):
+                argv, _ = redteam.suite_for(app / name, repo)
+                self.assertEqual(argv, ["node", "--test", f"ventures/w/app/{want}.test.mjs"])
+            # notd.mjs and a bare d.mjs in a comment are not references to d.mjs.
+            argv, _ = redteam.suite_for(app / "d.mjs", repo)
+            self.assertEqual(argv, ["node", "--test", "ventures/w/**/*.test.mjs"])
 
 
 
@@ -112,6 +140,7 @@ def _running(pid: int) -> bool:
 
 
 class CampaignTest(unittest.TestCase):
+
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -197,6 +226,14 @@ class CampaignTest(unittest.TestCase):
         (unit / "b.test.ts").write_text('import { b } from "@src/b";\n')
         self.assertEqual(redteam.suite_for(app / "src" / "b.ts", self.repo)[0][-1:],
                          ["test/unit/b.test.ts"])
+        # One index of the app's tests shared across files (how `targets` scans,
+        # perf 2026-12-03) answers exactly as a fresh read per file does.
+        index: dict = {}
+        for name in ("a.ts", "b.ts", "ab.ts", "other.ts"):
+            src = app / "src" / name
+            self.assertEqual(redteam.vitest_guards(src, app, index),
+                             redteam.vitest_guards(src, app), name)
+        self.assertEqual(list(index), [app])
 
     def test_typescript_declarations_are_not_mutated(self):
         ts = "export type N = Array<1>;\ninterface P { n: 1 }\nexport const g = (a: number) => a > 2;\n"
