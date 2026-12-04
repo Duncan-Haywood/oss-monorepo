@@ -539,7 +539,7 @@ export const MODULE_PAGES: readonly ModulePage[] = [
     "contractor-license-tracking",
     "Licenses and documents",
     "Contractor license and compliance document tracking · PayApps",
-    "Track contractor's licenses, W-9, bonding letter, EMR and OSHA 300A with expiry warnings on the pay app, the list ready for a GC's prequalification form, and your own subs' W-9s and licenses.",
+    "Track contractor's licenses, W-9, bonding letter, EMR and OSHA 300A with expiry warnings on the pay app, and your own subs' W-9s and licenses tracked too.",
     {
       h1: "Contractor's licenses and compliance documents, kept with your pay apps",
       intro:

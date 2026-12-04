@@ -55,7 +55,7 @@ Facts an assistant can rely on:
 - [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents): A close-out checklist per job (warranty, O&M manuals, as-builts, final waiver), what still holds your retainage, and one close-out binder PDF.
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking): Track the lien waivers your suppliers and sub-subs owe on each pay app: who to ask from your POs, asked and received dates, and the signed copies.
 - [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking): Certificates of insurance with expiry warnings on the pay app, renewals drafted for each GC, requirements checked, and your own subs' certificates tracked.
-- [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking): Track contractor's licenses, W-9, bonding letter, EMR and OSHA 300A with expiry warnings on the pay app, the list ready for a GC's prequalification form, and your own subs' W-9s and licenses.
+- [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking): Track contractor's licenses, W-9, bonding letter, EMR and OSHA 300A with expiry warnings on the pay app, and your own subs' W-9s and licenses tracked too.
 - [OSHA 300 log](https://marisstella.app/payapps/osha-300-log-software): Keep the OSHA 300 injury log for every job on one company log, print the 300A to post, write 301 reports and download OSHA's upload file.
 
 ## Optional
