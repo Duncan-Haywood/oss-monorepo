@@ -17,6 +17,16 @@ venture is the `ventures/<name>/**` its push paths name (None for platform deplo
 come from the Actions API (api.github.com, GH_TOKEN or GITHUB_TOKEN if set, else anonymous,
 which public-repository reads allow). Best effort: an unreadable API prints a note, exit 3.
 Exit codes: 0 all green, 1 at least one red, 3 unreadable.
+
+The site's own deploy (`priv-portfolio-pages.yml`, marisstella.app) is counted too, though its
+name lacks "deploy": it went red with the venture deploys on 2026-12-02 and nothing here said so.
+
+A red deploy's cause is read from its newest failed job log where that names a rejected
+credential (`cause()`). From 2026-12-02 03:00 UTC every Cloudflare deploy failed with "Invalid
+access token [code: 9109]" because CLOUDFLARE_API_TOKEN had expired; the step printed "No
+workers.dev subdomain", and five PRs over two days (PR #21275 to PR #21447) added retries for a
+transient lookup that was never transient. A rejected token is an owner step: no code change
+fixes it, so the cause line says so.
 """
 from __future__ import annotations
 
@@ -33,12 +43,34 @@ ROOT = Path(__file__).resolve().parents[2]
 REPO = "Duncan-Haywood/oss-monorepo"
 API = "https://api.github.com/repos/{repo}/actions/workflows/{wf}/runs?branch=main&status=completed&per_page={n}"
 RED = {"failure", "timed_out", "startup_failure"}
+# Deploys whose file name lacks "deploy" but which push production on every merge to main.
+EXTRA = ("priv-portfolio-pages.yml",)
+# (pattern in a failed job's log, cause to print). The first match wins.
+CREDENTIAL = (
+    (re.compile(r"API Token was expired|Invalid access token \[code: 9109\]|"
+                r"Authentication error \[code: 10000\]|\"code\":\s*9109"),
+     "CLOUDFLARE_API_TOKEN is rejected by Cloudflare (expired or revoked: code 9109/10000). "
+     "Owner step: create a token without an expiry (Workers Scripts, D1, R2 edit; Zone Read, "
+     "DNS and Workers Routes edit) and replace the repository secret. Retries and code changes "
+     "cannot fix this; do not open a PR for it"),
+    # The venture deploys hide the API's answer (`curl | jq ... // empty`): the zone lookup that
+    # found marisstella.app on 2026-12-02 02:14 came back empty at 03:25, then the subdomain one.
+    # Both empty at once is the token, not the account (verify: GET /user/tokens/verify).
+    (re.compile(r"(?s)##\[warning\]Zone \S+ is not reachable with this token.*"
+                r"##\[error\]Open Workers & Pages once"),
+     "both Cloudflare lookups (zone and workers.dev subdomain) came back empty, which is what a "
+     "rejected CLOUDFLARE_API_TOKEN looks like in this deploy (the site deploy's log shows code "
+     "9109 when it is). Owner step: replace the token with one without an expiry; retries will "
+     "not fix it"),
+)
 
 
 def deploy_workflows(root: Path = ROOT) -> dict[str, str | None]:
     """{workflow file name: venture or None} for push-to-main deploy workflows."""
     out: dict[str, str | None] = {}
-    for wf in sorted((root / ".github" / "workflows").glob("priv-*deploy*.yml")):
+    wfdir = root / ".github" / "workflows"
+    files = set(wfdir.glob("priv-*deploy*.yml")) | {wfdir / n for n in EXTRA if (wfdir / n).exists()}
+    for wf in sorted(files):
         text = wf.read_text(encoding="utf-8")
         on = re.search(r"^on:\s*\n((?:[ \t]+.*\n|\s*\n)*)", text, re.M)
         block = on.group(1) if on else ""
@@ -74,6 +106,51 @@ def fetch_runs(wf: str, n: int = 30, repo: str = REPO, timeout: float = 8,
         req.add_header("Authorization", f"Bearer {token}")
     with opener(req, timeout=timeout) as resp:
         return json.load(resp).get("workflow_runs", [])
+
+
+def classify(log: str) -> str | None:
+    """The cause a failed job's log names, or None if it names none we know."""
+    for pattern, cause in CREDENTIAL:
+        if pattern.search(log):
+            return cause
+    return None
+
+
+def _gh_get(path: str, timeout: float = 20) -> bytes:
+    """GET an api.github.com path: `gh api` if installed (cloud sessions), else urllib + token."""
+    import shutil
+    import subprocess
+    if shutil.which("gh"):
+        out = subprocess.run(["gh", "api", path], capture_output=True, timeout=timeout)
+        if out.returncode == 0:
+            return out.stdout
+    req = urllib.request.Request(f"https://api.github.com/{path}",
+                                 headers={"Accept": "application/vnd.github+json"})
+    token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    if token:
+        req.add_header("Authorization", f"Bearer {token}")
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.read()
+
+
+def cause(wf: str, repo: str = REPO, get=_gh_get) -> str | None:
+    """Why the newest failed run of `wf` on main failed, if its job log names a known cause.
+
+    Best effort: None when the log is unreadable (job logs need a token) or names nothing known."""
+    try:
+        runs = json.loads(get(f"repos/{repo}/actions/workflows/{wf}/runs?branch=main&status=failure&per_page=1"))
+        run = (runs.get("workflow_runs") or [None])[0]
+        if not run:
+            return None
+        jobs = json.loads(get(f"repos/{repo}/actions/runs/{run['id']}/jobs?per_page=50")).get("jobs", [])
+        for job in jobs:
+            if job.get("conclusion") == "failure":
+                found = classify(get(f"repos/{repo}/actions/jobs/{job['id']}/logs").decode("utf-8", "replace"))
+                if found:
+                    return found
+    except Exception:  # network, proxy, no token for logs: best effort
+        return None
+    return None
 
 
 def health(root: Path = ROOT, fetch=fetch_runs) -> tuple[list[tuple[str, str | None, str, int, str]], list[str]]:
@@ -114,6 +191,10 @@ def main(argv: list[str] | None = None) -> int:
             continue
         state = f"RED {n} run(s) in a row since {since}" if n else concl
         print(f"{wf:<40} {venture or '(platform)':<22} {state}")
+        if n:
+            why = cause(wf)
+            if why:
+                print(f"  cause: {why}")
     if red:
         print("A red deploy means nothing merged since it went red is live: fix it before adding "
               "features (`ci_starvation.py --run <id>` first; a starved run is not a failure).")

@@ -1900,7 +1900,7 @@ def read_claims(home: str, app: str) -> tuple[dict[str, tuple[int, str]], dict[s
 
 def print_red_deploys(bets: list[tuple[int, str, str]], repo: str, red=None,
                       open_rows: list[dict] | None | bool = True, claims=read_claims,
-                      tag: str | None = None, now: float | None = None) -> list[int]:
+                      tag: str | None = None, now: float | None = None, why=None) -> list[int]:
     """Lead with any bet whose production deploy on main is red; returns their ranks.
 
     payapps-deploy failed on every push for 58 merges (~21 h, 2026-11-27/28) while about 50
@@ -1912,12 +1912,18 @@ def print_red_deploys(bets: list[tuple[int, str, str]], repo: str, red=None,
     merged), None skips). With neither, the line names one claim slug per streak, to claim
     before reading the log: 12 records (2026-11-30..12-01) diagnosed a red deploy that another
     run was already fixing, and a shared slug settles that race at the claim push.
+
+    A red deploy whose log names a rejected credential (`why(workflow)` -> cause or None;
+    deploy_health.cause() when `red` is fetched here) is printed as an owner step instead:
+    from 2026-12-02 an expired CLOUDFLARE_API_TOKEN failed every Cloudflare deploy, and this
+    line sent runs to re-land a retry PR five times (PR #21275 to PR #21447) over two days.
     """
     now = time.time() if now is None else now
     if red is None:
         try:
             import deploy_health
             red = deploy_health.red_ventures()
+            why = deploy_health.cause if why is None else why
         except Exception:
             return []
     ranks = []
@@ -1932,6 +1938,12 @@ def print_red_deploys(bets: list[tuple[int, str, str]], repo: str, red=None,
             fixes = deploy_fix_prs(rank, app, venture, open_rows)
             line = (f"DEPLOY RED: bet #{rank} {app}: {wf} failed {n} run(s) in a row on main since {since}. "
                     f"Nothing merged since then is live, so fixing it comes before any item below")
+            cause = why(wf) if why else None
+            if cause:
+                print(f"DEPLOY RED (owner step): bet #{rank} {app}: {wf} failed {n} run(s) in a row on "
+                      f"main since {since}. Cause from its log: {cause}. Check "
+                      f"`decision_queue.py` names it, then go on below (`deploy_health.py`).")
+                continue
             held = []
             if not fixes and claims is not None:
                 info, merged = claims(app_home(app, repo)[0], app)
