@@ -1052,3 +1052,15 @@ accepted:
     fingerprint: 1bab8db5d7702452
     reason: "libssl3 3.5.9-r0 in the golang 1.27.4-alpine3.24 build stage pinned by digest (not yet rebuilt upstream on 2026-12-01). The build stage only downloads verified Go modules and compiles a static CGO_ENABLED=0 binary; nothing from it but /out/caddy is copied into the shipped image, so the package never ships, and the QUIC flaw needs an OpenSSL QUIC server or client, which the build does not run. Code-scanning alert #1856."
     added: 2026-12-01
+  - tool: trivy-image
+    rule: CVE-2026-107494
+    path: ventures/retail-pilot-intel/docker-compose.yml
+    fingerprint: a3cccfbb8b6314b0
+    reason: "OpenSSL unbounded QUIC frame queueing DoS. libssl3t64 3.5.9-1~deb13u1 in the digest-pinned gcr.io/distroless/nodejs22-debian13 base of the pilot analytics-sync service; the registry's latest tag still resolves to this same digest on 2026-12-04, so no rebuilt image exists to pin, and distroless has no package manager to upgrade in place. The package is unused: the container runs only /nodejs/bin/node, whose ELF NEEDED list (checked with readelf on the amd64 layer, 2026-12-04) is libc, libm, libdl, libpthread, libstdc++, libgcc_s and ld-linux, with OpenSSL linked statically, so nothing loads the system libssl. The service is an outbound sync client that opens no QUIC server or client. The fingerprint ties the entry to this digest and package version, so a rebuilt base re-scans clean. Code-scanning alert #2009."
+    added: 2026-12-04
+  - tool: trivy-image
+    rule: CVE-2026-124709
+    path: ventures/retail-pilot-intel/docker-compose.yml
+    fingerprint: a3cccfbb8b6314b0
+    reason: "OpenSSL QUIC stream memory leak DoS. libssl3t64 3.5.9-1~deb13u1 in the digest-pinned gcr.io/distroless/nodejs22-debian13 base of the pilot analytics-sync service; the registry's latest tag still resolves to this same digest on 2026-12-04, so no rebuilt image exists to pin, and distroless has no package manager to upgrade in place. The package is unused: the container runs only /nodejs/bin/node, whose ELF NEEDED list (checked with readelf on the amd64 layer, 2026-12-04) is libc, libm, libdl, libpthread, libstdc++, libgcc_s and ld-linux, with OpenSSL linked statically, so nothing loads the system libssl. The service is an outbound sync client that opens no QUIC server or client. The fingerprint ties the entry to this digest and package version, so a rebuilt base re-scans clean. Code-scanning alert #2010."
+    added: 2026-12-04
