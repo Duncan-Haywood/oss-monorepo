@@ -198,6 +198,38 @@ class CampaignTest(unittest.TestCase):
         self.assertEqual(redteam.suite_for(app / "src" / "b.ts", self.repo)[0][-1:],
                          ["test/unit/b.test.ts"])
 
+    def test_vitest_suite_reaching_the_file_through_a_barrel_guards_it(self):
+        # payapps' sov-import.test.ts imports `from "."` (index.ts re-exports findSov from
+        # ./schedule): a campaign on schedule.ts skipped it and read 5 of 8 mutants as escaped,
+        # 4 of which that suite catches (red team 2026-12-04).
+        app = self.repo / "ventures" / "bet" / "apps" / "web"
+        lib = app / "src" / "shared" / "lib"
+        lib.mkdir(parents=True)
+        (app / "package.json").write_text(json.dumps({"scripts": {"test": "vitest run"}}))
+        (app / "vitest.unit.config.ts").write_text("export default {};\n")
+        vitest = app / "node_modules" / ".bin" / "vitest"
+        vitest.parent.mkdir(parents=True)
+        vitest.write_text("#!/bin/sh\n")
+        (lib / "core.ts").write_text("export const c = 1 > 0;\n")
+        (lib / "other.ts").write_text("export const o = 1 > 0;\n")
+        (lib / "index.ts").write_text('export { c } from "./core";\nexport * from "./other";\n')
+        (app / "src" / "shared" / "outer.ts").write_text('export * from "./lib";\n')
+        (lib / "dot.test.ts").write_text('import { c } from ".";\n')
+        (lib / "sub").mkdir()
+        (lib / "sub" / "up.test.ts").write_text('import { c } from "..";\n')
+        (app / "src" / "shared" / "dir.test.ts").write_text('import { c } from "./lib/index.js";\n')
+        (app / "src" / "outer.test.ts").write_text('import { c } from "./shared/outer";\n')
+        # A plain import (not a re-export) of core.ts in a non-test module does not
+        # make every importer of that module a guard.
+        (lib / "user.ts").write_text('import { c } from "./core";\nexport const u = c;\n')
+        (lib / "user.test.ts").write_text('import { u } from "./user";\n')
+        self.assertEqual(
+            redteam.suite_for(lib / "core.ts", self.repo)[0][4:],
+            ["src/outer.test.ts", "src/shared/dir.test.ts", "src/shared/lib/dot.test.ts",
+             "src/shared/lib/sub/up.test.ts"])
+        # The barrel's `export *` reaches other.ts the same way.
+        self.assertEqual(len(redteam.suite_for(lib / "other.ts", self.repo)[0][4:]), 4)
+
     def test_typescript_declarations_are_not_mutated(self):
         ts = "export type N = Array<1>;\ninterface P { n: 1 }\nexport const g = (a: number) => a > 2;\n"
         self.assertEqual({s.line for s in redteam.sites(ts, "js")}, {3})

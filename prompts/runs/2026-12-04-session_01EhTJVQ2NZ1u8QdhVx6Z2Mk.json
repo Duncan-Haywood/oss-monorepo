@@ -1,0 +1,290 @@
+{
+  "date": "2026-12-04",
+  "session": "https://claude.ai/code/session_01EhTJVQ2NZ1u8QdhVx6Z2Mk",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-04T09:55:56Z",
+  "ended": "2026-12-04T09:58:24Z",
+  "wall_minutes": 12.5,
+  "tokens_in": 6517340,
+  "tokens_out": 29419,
+  "cost_usd": 2.6753,
+  "tool_calls": 70,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21549",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "/tmp compare script failed on first import (dataclass needs module in sys.modules); fixed in a minute.",
+    "payapps CI: biome noNonNullAssertion on my schedule.ts change (fixed), plus the digest time-bomb test above (pre-existing on main)."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "Step 3 says to write a test for every escaped mutant; 3 of 5 escapes here were the tool running the wrong suites (barrel imports). Nothing tells a run to check `vitest_guards` covers every importer before triaging; now fixed in the tool, but a one-line 'escapes cluster in one suite? check the suite list in the campaign record' would have saved a few minutes."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "`checks --wait` printed 'green: 31 check run(s)' while the required risk-review never reported (Risk review/Security gate end startup_failure since 2026-12-02, PR #21421); `merge` then 405'd. PR #21413 fixes the report but is itself stuck behind the same outage."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "why": "Step 3 triage has only 'equivalent' or 'gap'; three escapes were tool false negatives, neither.",
+      "did": "Marked them 'gap' with a note naming the redteam.py fix as the guard; caught_after_fix true via rerun.",
+      "result": "Tally reads 8/8 after fix, honestly attributable."
+    }
+  ],
+  "writeups": [
+    "docs/reports/redteam-2026-12-04-barrel-guards-and-sov-money.md (no blog post: a tooling and input-parsing fix with no customer-facing story beyond the PR)"
+  ],
+  "goal": null,
+  "notes": " Not merged: every PR is blocked on the pull_request_target outage (owner ask allow-pull-request-target, PR #21421; owner already notified, so no new notification). PR #21549 is green on all 31 runs and waits for the gates.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/sov-import/schedule.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/sov-import/misread-columns.test.ts src/shared/sov-import/misread.test.ts src/shared/sov-import/opening.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 997136548,
+        "commit": "6aa46378f",
+        "sites": 299,
+        "baseline_seconds": 0.7,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sov-import/schedule.ts",
+            "line": 216,
+            "col": 38,
+            "operator": "or-to-and",
+            "before": "if (map.scheduled === undefined || (map.desc === undefined && map.item === undefined))",
+            "after": "if (map.scheduled === undefined && (map.desc === undefined && map.item === undefined))",
+            "line_text": "      if (map.scheduled === undefined || (map.desc === undefined && map.item === undefined))",
+            "caught": false,
+            "seconds": 0.7,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "New test in sov-import.test.ts: an Item/Description sheet with no money column is refused as having no header."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sov-import/schedule.ts",
+            "line": 283,
+            "col": 28,
+            "operator": "or-to-and",
+            "before": "if (t === \"\" || t === \"-\" || t === \"\u2013\" || t === \"$ -\" || t === \"$-\") return { cents: 0 };",
+            "after": "if (t === \"\" || t === \"-\" && t === \"\u2013\" || t === \"$ -\" || t === \"$-\") return { cents: 0 };",
+            "line_text": "  if (t === \"\" || t === \"-\" || t === \"\u2013\" || t === \"$ -\" || t === \"$-\") return { cents: 0 };",
+            "caught": false,
+            "seconds": 0.7,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "New test in sov-import.test.ts: readMoney reads a bare '-' and an en dash as $0.00 (accounting-format zero)."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sov-import/schedule.ts",
+            "line": 304,
+            "col": 8,
+            "operator": "eq-flip",
+            "before": "if (t === UNCALCULATED)",
+            "after": "if (t !== UNCALCULATED)",
+            "line_text": "  if (t === UNCALCULATED)",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sov-import/schedule.ts",
+            "line": 548,
+            "col": 78,
+            "operator": "plus-to-minus",
+            "before": "for (const l of lines) seen.set(l.itemNumber, (seen.get(l.itemNumber) ?? 0) + 1);",
+            "after": "for (const l of lines) seen.set(l.itemNumber, (seen.get(l.itemNumber) ?? 0) - 1);",
+            "line_text": "  for (const l of lines) seen.set(l.itemNumber, (seen.get(l.itemNumber) ?? 0) + 1);",
+            "caught": false,
+            "seconds": 0.7,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Suite gap in redteam.py, not the app: sov-import.test.ts (imports from \".\", index.ts re-exports ./schedule) already catches this, but vitest_guards skipped bare \".\" specifiers and barrel re-exports. Fixed in prompts/redteam.py."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sov-import/schedule.ts",
+            "line": 548,
+            "col": 80,
+            "operator": "const-plus-one",
+            "before": "for (const l of lines) seen.set(l.itemNumber, (seen.get(l.itemNumber) ?? 0) + 1);",
+            "after": "for (const l of lines) seen.set(l.itemNumber, (seen.get(l.itemNumber) ?? 0) + 2);",
+            "line_text": "  for (const l of lines) seen.set(l.itemNumber, (seen.get(l.itemNumber) ?? 0) + 1);",
+            "caught": false,
+            "seconds": 0.8,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Suite gap in redteam.py, not the app: sov-import.test.ts (imports from \".\", index.ts re-exports ./schedule) already catches this, but vitest_guards skipped bare \".\" specifiers and barrel re-exports. Fixed in prompts/redteam.py."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sov-import/schedule.ts",
+            "line": 615,
+            "col": 45,
+            "operator": "neq-flip",
+            "before": "hasBilling && billedLines.every((b) => b !== null)",
+            "after": "hasBilling && billedLines.every((b) => b === null)",
+            "line_text": "    hasBilling && billedLines.every((b) => b !== null)",
+            "caught": false,
+            "seconds": 0.8,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Suite gap in redteam.py, not the app: sov-import.test.ts (imports from \".\", index.ts re-exports ./schedule) already catches this, but vitest_guards skipped bare \".\" specifiers and barrel re-exports. Fixed in prompts/redteam.py."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sov-import/schedule.ts",
+            "line": 623,
+            "col": 8,
+            "operator": "true-to-false",
+            "before": "ok: true,",
+            "after": "ok: false,",
+            "line_text": "    ok: true,",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sov-import/schedule.ts",
+            "line": 652,
+            "col": 41,
+            "operator": "const-plus-one",
+            "before": "const us = /^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})$/.exec(t);",
+            "after": "const us = /^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{5})$/.exec(t);",
+            "line_text": "  const us = /^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})$/.exec(t);",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "prompts/redteam.py",
+        "issue": "vitest_guards missed suites that import the target through a barrel: the SPECIFIER regex skipped bare \".\"/\"..\" and no re-export (index.ts) was followed. A campaign on payapps sov-import/schedule.ts ran 3 of its 10 guarding suites and read 3 caught mutants as escaped. Across the five installed vitest apps, 36 files gained suites and 11 had none before (e.g. jobshop-quote costing-schema.ts 0 -> 58, cmmc quality/readiness.ts 0 -> 5, payapps pay-dates.ts 1 -> 10).",
+        "patched": true
+      },
+      {
+        "file": "ventures/payapps/apps/payapps/src/shared/sov-import/schedule.ts",
+        "issue": "readMoney rejected Excel's Accounting-format negative \"$ (1,234.50)\" (currency mark outside the parentheses), so a deduct line in a CSV saved as displayed failed the import.",
+        "patched": true
+      },
+      {
+        "file": "ventures/payapps/apps/payapps/src/shared/sov-import/schedule.ts",
+        "issue": "readMoney rounded Number(x)*100 in binary: \"1.005\" read $1.00 and \"2.675\" $2.67, where Excel's ROUND gives $1.01 and $2.68. Now half up from the printed digits.",
+        "patched": true
+      },
+      {
+        "file": "ventures/pay-application-generator/sheet.mjs",
+        "issue": "Same two readMoney defects in the free front door's money() (the reader schedule.ts was ported from).",
+        "patched": true
+      },
+      {
+        "file": "ventures/payapps/apps/payapps/test/worker/digest.test.ts",
+        "issue": "Time bomb: 'lists last week's weekdays without a daily report' asserted on the /digest preview, which reads the real clock, against fixtures dated 2026-11-16..20; red on main from 2026-11-30 on (payapps CI red for every PR). Pinned Date to 2026-11-23 around the two preview calls.",
+        "patched": true
+      }
+    ],
+    "notes": "Target: payapps (bet #1) SOV import reader, chosen fresh. Guard left behind: redteam.py now follows barrel re-exports, so every later campaign on the vitest apps runs the suites that really guard a file. Considered a lint for Math.round(Number(x) * 100) (93 sites in ventures/platform) and did not add one: the six checked in the paid apps (seller-books lot-lines.ts, client/lib/api.ts, payapps money.ts, late-interest.ts, tm-tickets.ts, jobshop costing.ts) gate input to at most two decimals first, where the product is exact; the defect needs 3+ decimals, so a lint would be mostly false positives."
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "0b5782c0-24e1-5ab2-b2ee-dcdc5c538a62",
+    "transcripts": 1,
+    "first": "2026-12-04T09:55:56Z",
+    "last": "2026-12-04T10:08:26Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 67,
+        "input": 126,
+        "output": 29419,
+        "thinking": 6572,
+        "cache_read": 6416829,
+        "cache_write_5m": 0,
+        "cache_write_1h": 100385,
+        "api_equivalent_usd": 2.6753,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 67,
+      "input": 126,
+      "output": 29419,
+      "thinking": 6572,
+      "cache_read": 6416829,
+      "cache_write_5m": 0,
+      "cache_write_1h": 100385,
+      "api_equivalent_usd": 2.6753,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.985,
+    "tool_calls": 70,
+    "tools": {
+      "Bash": 66,
+      "Edit": 3,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 12.5,
+      "active_minutes": 12.5,
+      "model_minutes": 4.63,
+      "tool_minutes": 7.87,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "senior engineer: trace a test-selection bug, fix + test, two money parsing fixes in two codebases, write-up",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 149.5,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

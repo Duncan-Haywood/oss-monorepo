@@ -282,12 +282,12 @@ export function readMoney(
   const t = clean(s);
   if (t === "" || t === "-" || t === "–" || t === "$ -" || t === "$-") return { cents: 0 };
   let neg = false;
-  let x = t;
+  // The currency mark comes off first: Excel's Accounting format prints a negative as "$ (1,234.50)".
+  let x = t.replace(/[$\s]/g, "").replace(/^usd/i, "");
   if (/^\(.*\)$/.test(x)) {
     neg = true;
     x = x.slice(1, -1);
   }
-  x = x.replace(/[$\s]/g, "").replace(/^usd/i, "");
   if (x.startsWith("-")) {
     neg = !neg;
     x = x.slice(1);
@@ -295,11 +295,16 @@ export function readMoney(
   if (decimalComma && /^\d{1,3}(\.\d{3})+$/.test(x)) x = x.split(".").join("");
   else if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(x)) x = x.split(",").join("");
   else if (/^(\d+|\d{1,3}(\.\d{3})+),\d{1,2}$/.test(x)) x = x.split(".").join("").replace(",", ".");
-  if (/^\d+(\.\d+)?$/.test(x)) {
-    const exact = Number(x) * 100;
-    const cents = Math.round(exact);
+  const num = /^(\d+)(?:\.(\d+))?$/.exec(x);
+  if (num) {
+    // Rounded half up from the printed digits, as Excel's ROUND does: in binary, 1.005 * 100 is
+    // 100.4999..., so Math.round(Number(x) * 100) read $1.00 for 1.005.
+    const frac = num[2] ?? "";
+    const rest = frac.slice(2);
+    const up = (rest[0] ?? "0") >= "5" ? 1 : 0;
+    const cents = Number(`${num[1]}${frac.slice(0, 2).padEnd(2, "0")}`) + up;
     if (!Number.isSafeInteger(cents)) return { error: "is too large to be a dollar amount" };
-    return { cents: neg && cents !== 0 ? -cents : cents, rounded: Math.abs(exact - cents) > 1e-6 };
+    return { cents: neg && cents !== 0 ? -cents : cents, rounded: /[1-9]/.test(rest) };
   }
   if (t === UNCALCULATED)
     return {

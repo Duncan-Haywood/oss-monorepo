@@ -343,7 +343,9 @@ def _vitest_suite(path: Path, app: Path) -> tuple[list[str], Path] | None:
 ALIAS_DIR = re.compile(r"""["'](@[\w-]+)["']\s*:\s*fileURLToPath\(\s*new URL\(\s*["']\./([\w./-]+)["']""")
 # A module specifier: any string literal that starts with ./, ../ or @ (an import, a
 # re-export, a dynamic import or a vi.mock path; extra matches only add a suite to run).
-SPECIFIER = re.compile(r"""["']((?:\.{1,2}/|@)[^"'\s]+)["']""")
+SPECIFIER = re.compile(r"""["']((?:\.{1,2}/|@)[^"'\s]+|\.{1,2})["']""")
+# A re-export: `export { a } from "./x"` or `export * from "./x"`, the shape of a barrel index.ts.
+REEXPORT = re.compile(r"""\bexport\s+(?:type\s+)?(?:\*(?:\s+as\s+\w+)?|\{[^}]*\})\s*from\s*["']([^"']+)["']""")
 TS_EXT = re.compile(r"\.(?:[cm]?[jt]sx?)$")
 
 
@@ -363,18 +365,45 @@ def vitest_guards(path: Path, app: Path) -> list[Path]:
         aliases = {name: (app / rel).resolve() for name, rel in ALIAS_DIR.findall(text)}
     except OSError:
         pass
-    want = TS_EXT.sub("", path.resolve().as_posix())
+    def stem(p: Path) -> str:
+        return TS_EXT.sub("", p.as_posix())
 
-    def resolves(test: Path, spec: str) -> bool:
+    def target(src: Path, spec: str) -> Path | None:
         if spec.startswith("."):
-            base = (test.parent / spec).resolve()
-        else:
-            name, _, rest = spec.partition("/")
-            if name not in aliases or not rest:
-                return False
-            base = (aliases[name] / rest).resolve()
-        got = base.as_posix()
-        return TS_EXT.sub("", got) == want or got == want
+            return (src.parent / spec).resolve()
+        name, _, rest = spec.partition("/")
+        if name not in aliases or not rest:
+            return None
+        return (aliases[name] / rest).resolve()
+
+    def resolves(src: Path, spec: str, wanted: set[str]) -> bool:
+        base = target(src, spec)
+        if base is None:
+            return False
+        # "./x", "./x.js" or a directory ("." or "./lib") that means its index.ts.
+        return stem(base) in wanted or (base / "index").as_posix() in wanted
+
+    # The target, plus every barrel that re-exports it, transitively: a suite that imports
+    # `from "."` reaches schedule.ts through index.ts (red team 2026-12-04). Only re-exports
+    # widen the set; a module that merely imports the target does not.
+    wanted = {stem(path.resolve())}
+    modules: list[tuple[Path, list[str]]] = []
+    for root in ("src", "test/unit"):
+        for m in sorted((app / root).rglob("*.ts")):
+            if ".test." in m.name or m.name.endswith(".d.ts") or "node_modules" in m.parts:
+                continue
+            body = m.read_text(encoding="utf-8", errors="replace")
+            if "export" in body and "from" in body:
+                specs = REEXPORT.findall(body)
+                if specs:
+                    modules.append((m.resolve(), specs))
+    grew = True
+    while grew:
+        grew = False
+        for m, specs in modules:
+            if stem(m) not in wanted and any(resolves(m, s, wanted) for s in specs):
+                wanted.add(stem(m))
+                grew = True
 
     sibling = path.with_name(path.stem + ".test.ts")
     found: list[Path] = []
@@ -384,7 +413,7 @@ def vitest_guards(path: Path, app: Path) -> list[Path]:
                     or "node_modules" in t.parts:
                 continue
             body = t.read_text(encoding="utf-8", errors="replace")
-            if any(resolves(t, s) for s in SPECIFIER.findall(body)):
+            if any(resolves(t, s, wanted) for s in SPECIFIER.findall(body)):
                 found.append(t)
     return ([sibling] if sibling.is_file() else []) + found
 

@@ -206,16 +206,19 @@ function findHeader(grid) {
 function money(s) {
   const t = clean(s);
   if (t === "" || t === "-" || t === "–" || t === "$ -" || t === "$-") return { cents: 0 };
-  let neg = false, x = t;
+  // The currency mark comes off first: Excel's Accounting format prints a negative as "$ (1,234.50)".
+  let neg = false, x = t.replace(/[$\s]/g, "");
   if (/^\(.*\)$/.test(x)) { neg = true; x = x.slice(1, -1); }
-  x = x.replace(/[$\s]/g, "");
   if (x.startsWith("-")) { neg = !neg; x = x.slice(1); }
   // Commas by shape: 1,234.50 is thousands; 1.234,50 or 29,99 is a decimal comma (an EU-locale export); else not money.
   if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(x)) x = x.split(",").join("");
   else if (/^(\d+|\d{1,3}(\.\d{3})+),\d{1,2}$/.test(x)) x = x.split(".").join("").replace(",", ".");
-  if (/^\d+(\.\d+)?$/.test(x)) {
-    const exact = Number(x) * 100, cents = Math.round(exact);
-    return { cents: neg ? -cents : cents, rounded: Math.abs(exact - cents) > 1e-6 };
+  const num = /^(\d+)(?:\.(\d+))?$/.exec(x);
+  if (num) {
+    // Half up from the printed digits, as Excel's ROUND does: in binary 1.005 * 100 is 100.4999..., which read $1.00.
+    const frac = num[2] ?? "", rest = frac.slice(2);
+    const cents = Number(num[1] + frac.slice(0, 2).padEnd(2, "0")) + (rest !== "" && rest[0] >= "5" ? 1 : 0);
+    return { cents: neg ? -cents : cents, rounded: /[1-9]/.test(rest) };
   }
   if (t === "#UNCALCULATED") return { error: "is a formula with no saved result (the file was written by a program that does not calculate). Open it in Excel, LibreOffice or Google Sheets, save it, and choose it again" };
   if (/^#/.test(t)) return { error: `shows the Excel error ${t}` };

@@ -172,6 +172,19 @@ test("a CSV saved from an Excel G703 with its title block is found too", () => {
   assert.equal(res.summary.completed, 825000);
 });
 
+test("Accounting-format negatives and half-cent formula results read as Excel shows them", () => {
+  // Excel's Accounting format prints a negative as "$ (500.00)", and ROUND(1.005, 2) is 1.01;
+  // the reader rejected the first and read the second as $1.00 (red team 2026-12-04).
+  const csv = [
+    "Item,Description,Scheduled value,Previous,This period",
+    "1,Deduct alternate,$ (500.00),$ -,\"$ (100.00)\"",
+    "2,Site work,1.005,0,2.675",
+  ].join("\n");
+  const r = findSchedule(parseCsv(csv));
+  assert.ok(!r.error, r.error);
+  assert.deepEqual(r.lines.map((l) => [l.c, l.e]), [[-50000, -10000], [101, 268]]);
+});
+
 // Real files from other writers (fixtures/README.md).
 import { readFileSync } from "node:fs";
 const fixture = (n) => readFileSync(new URL(`./fixtures/${n}`, import.meta.url));
