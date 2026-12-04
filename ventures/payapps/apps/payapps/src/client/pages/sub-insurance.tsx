@@ -30,6 +30,7 @@ import { ErrorText } from "../components/error";
 import { parseLimit } from "../components/insurance-requirements";
 import { KnownVendorHint } from "../components/known-vendor";
 import { meQuery } from "../components/layout";
+import { SubDocumentsSection } from "../components/sub-documents";
 import { api, orgPath } from "../lib/api";
 
 // The dashboard note and the shared query live with the other compliance alerts, so the org page
@@ -601,6 +602,12 @@ export function SubInsurancePage() {
           )}
         </section>
         {gaps.length > 0 && <GapsSection gaps={gaps} items={items} company={company} />}
+        <SubDocumentsSection
+          orgId={orgId}
+          canEdit={canEdit}
+          company={company}
+          extraVendors={items.map((c) => c.vendor)}
+        />
       </div>
       {canEdit && (
         <section className="card space-y-2">

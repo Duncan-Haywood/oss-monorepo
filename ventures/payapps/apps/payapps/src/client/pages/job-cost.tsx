@@ -13,6 +13,7 @@ import {
 } from "@shared/job-cost";
 import { formatBps, formatCents, parseDollarsToCents } from "@shared/money";
 import { gapsForVendor, payWarningText } from "@shared/sub-certificates";
+import { subDocumentGapsForVendor, subDocumentWarningText } from "@shared/sub-documents";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
 import { useState } from "react";
@@ -32,7 +33,7 @@ import { PHONE_CELL, PHONE_MONEY, PHONE_ROW, PhoneLabel } from "../components/ph
 import { api, projectPath } from "../lib/api";
 
 /**
- * A lower-tier sub's insurance gap, shown on its subcontract and before a cost is entered for it,
+ * A lower-tier sub's insurance gap (and a missing W-9 or lapsed license), shown on its subcontract and before a cost is entered for it,
  * with a link to the subs' insurance page where the renewal is recorded and requested.
  */
 export function SubInsuranceWarning({
@@ -46,20 +47,31 @@ export function SubInsuranceWarning({
   vendor: string;
 }) {
   const text = payWarningText(gapsForVendor(d.subInsuranceGaps ?? [], vendor));
-  if (!text) return null;
+  const docs = subDocumentWarningText(subDocumentGapsForVendor(d.subDocumentGaps ?? [], vendor));
+  if (!text && !docs) return null;
   const org = /^\/api(\/orgs\/[^/]+)\//.exec(base)?.[1];
   return (
-    <span role="note" className="block text-xs text-amber-800">
-      {text}
-      {org && (
-        <>
-          {" "}
-          <a href={`${org}/sub-insurance`} className="underline">
-            Subs' insurance
-          </a>
-        </>
+    <>
+      {[text, docs].map(
+        (t) =>
+          t && (
+            <span key={t} role="note" className="block text-xs text-amber-800">
+              {t}
+              {org && (
+                <>
+                  {" "}
+                  <a
+                    href={`${org}/sub-insurance${t === text ? "" : "#sub-documents"}`}
+                    className="underline"
+                  >
+                    {t === text ? "Subs' insurance" : "Subs' W-9s and licenses"}
+                  </a>
+                </>
+              )}
+            </span>
+          ),
       )}
-    </span>
+    </>
   );
 }
 

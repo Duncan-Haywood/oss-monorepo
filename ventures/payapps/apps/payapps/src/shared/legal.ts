@@ -24,7 +24,9 @@
 // case (the employee's address, date of birth, date hired and sex, and the treatment details).
 // "2026-12-01.5": the mailing address and telephone are also printed on proposals, RFIs, submittal
 // and close-out transmittals, daily reports and T&M tickets.
-export const POLICY_VERSION = "2026-12-01.5";
+// "2026-12-04.1": the Privacy Policy covers the W-9s and licenses a company records for its own
+// subcontractors (never a W-9's taxpayer identification number).
+export const POLICY_VERSION = "2026-12-04.1";
 
 export const LEGAL_DOC_KEYS = ["terms", "privacy", "refunds", "acceptable-use"] as const;
 export type LegalDocKey = (typeof LEGAL_DOC_KEYS)[number];

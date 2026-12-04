@@ -89,7 +89,7 @@ function byListOrder(a: Row, b: Row): number {
   );
 }
 
-async function jobsOf(ctx: AppContext, orgId: string) {
+export async function jobsOf(ctx: AppContext, orgId: string) {
   return ctx.db
     .select({ id: projects.id, name: projects.name, status: projects.status })
     .from(projects)
@@ -97,7 +97,7 @@ async function jobsOf(ctx: AppContext, orgId: string) {
 }
 
 /** The lower-tier subcontracts on the company's open jobs. */
-async function openSubcontracts(
+export async function openSubcontracts(
   ctx: AppContext,
   orgId: string,
   jobs: { id: string; name: string; status: string }[],
