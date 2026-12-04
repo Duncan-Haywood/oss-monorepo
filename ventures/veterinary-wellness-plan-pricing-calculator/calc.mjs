@@ -38,9 +38,10 @@ export function parseServices(text, warnings) {
     const parts = line.split(",").map((s) => s.trim());
     const nums = parts.slice(1).map(num);
     if (parts.length !== 4 || parts[0] === "" || nums.some((v) => v == null || Number.isNaN(v) || v < 0) || nums[0] === 0) {
-      warnings.push(`Line ${i + 1} ("${line}") is not "service, quantity per year, list price, your cost", so it was skipped.`);
+      warnings.push(`Line ${i + 1} ("${line}") is not "service, quantity per year, list price, your cost", so it was skipped.${parts.length > 4 ? " Type prices without thousands commas (1200, not 1,200)." : ""}`);
       return;
     }
+    if (nums[2] > nums[1]) warnings.push(`Line ${i + 1} ("${parts[0]}"): your cost (${nums[2]}) is above the list price (${nums[1]}); check the order is quantity, list price, your cost.`);
     out.push({ name: parts[0], qty: nums[0], price: nums[1], cost: nums[2] });
   });
   return out;
@@ -62,7 +63,8 @@ export function memberYear(services, p, monthlyFee) {
     // What the patient pays a la carte for what they would actually use, versus the plan.
     patientSavings: listValue * p.use - collected,
     // Same visits sold a la carte at list price: the practice margin it gives up or gains by moving to the plan.
-    alaCarteMargin: listValue * p.use - cost,
+    // Card fees apply to a la carte charges too (same rate assumed), so both margins are after fees.
+    alaCarteMargin: listValue * p.use * (1 - p.billingFee) - cost,
   };
 }
 
