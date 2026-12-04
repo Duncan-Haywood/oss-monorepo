@@ -449,3 +449,67 @@ test("peakOnly routing returns the full route's peak outflow exactly", () => {
   }
   assert.equal(checked, 24);
 });
+
+// The routing before 2026-12-04, kept verbatim as the reference: every stage
+// bisection evaluated outflow(x), and no route stopped early.
+function routeReference(inflow, dtMin, storage, outflow, { maxStage = 1e4, drainSteps = 20000 } = {}) {
+  const dt = dtMin * 60;
+  const stages = [0], outs = [0];
+  let h = 0, o = 0, s = 0, peakOut = 0, peakStage = 0;
+  const total = inflow.length + drainSteps;
+  let prevIn = 0;
+  for (let k = 0; k < total; k++) {
+    const iNow = k < inflow.length ? inflow[k] : 0;
+    const rhs = prevIn + iNow + (2 * s) / dt - o;
+    let lo = 0, hi = Math.max(1, h * 2);
+    const f = (x) => (2 * storage(x)) / dt + outflow(x) - rhs;
+    while (f(hi) < 0) { hi *= 2; if (hi > maxStage) break; }
+    for (let it = 0; it < 80; it++) {
+      const mid = (lo + hi) / 2;
+      if (f(mid) < 0) { if (lo === mid) break; lo = mid; } else { if (hi === mid) break; hi = mid; }
+    }
+    h = rhs <= 0 ? 0 : (lo + hi) / 2;
+    s = storage(h);
+    o = outflow(h);
+    prevIn = iNow;
+    stages.push(h);
+    outs.push(o);
+    if (o > peakOut) peakOut = o;
+    if (h > peakStage) peakStage = h;
+    if (k >= inflow.length && o < peakOut * 1e-3 && s < storage(peakStage) * 1e-3) break;
+  }
+  return { stage: stages, outflow: outs, peakOut, peakStage, peakStorage: storage(peakStage) };
+}
+
+test("routing skips outflow(x) where storage alone settles the sign, with every stage unchanged", () => {
+  const p = parseInput(sampleInput());
+  let checked = 0;
+  for (const [length, width, sideSlope] of [[100, 60, 3], [400, 300, 0], [30, 20, 4]]) {
+    const S = (h) => pondStorage(h, { length, width, sideSlope });
+    for (const pattern of ["idf", "II"]) {
+      const rain = pattern === "idf" ? alternatingBlock(p.storms[1].idf, p.durationHr * 60, p.dtMin) : nrcsHyetograph("II", 6, p.dtMin);
+      const inflow = hydrograph({ areaAc: p.areaAc, cn: p.postCN, tcHr: p.postTcHr, rain, dtMin: p.dtMin }).flow;
+      for (const [d, crest, L, weirType] of [[0.05, Infinity, 0, "contracted"], [1.2, 1, 2, "suppressed"], [0.4, 2.5, 20, "contracted"]]) {
+        const o = (h) => outletFlow(h, { orificeDiameter: d, weirCrest: crest, weirLength: L, cd: 0.6, cw: 3.33, weirType });
+        assert.deepEqual(route(inflow, p.dtMin, S, o), routeReference(inflow, p.dtMin, S, o), JSON.stringify({ length, width, sideSlope, pattern, d, crest, L }));
+        checked++;
+      }
+    }
+  }
+  assert.equal(checked, 18);
+});
+
+test("stopAbove: a peak at or under the target is exact, one over it stays over", () => {
+  const p = parseInput(sampleInput());
+  const S = (h) => pondStorage(h, { length: p.length, width: p.width, sideSlope: p.sideSlope });
+  const rain = alternatingBlock(p.storms[1].idf, p.durationHr * 60, p.dtMin);
+  const inflow = hydrograph({ areaAc: p.areaAc, cn: p.postCN, tcHr: p.postTcHr, rain, dtMin: p.dtMin }).flow;
+  const o = (h) => outletFlow(h, { orificeDiameter: 0.5, weirCrest: Infinity, weirLength: 0, cd: 0.6 });
+  const peak = route(inflow, p.dtMin, S, o, { peakOnly: true }).peakOut;
+  for (const target of [peak * 0.5, peak * (1 - 1e-12), peak, peak * 1.5]) {
+    const got = route(inflow, p.dtMin, S, o, { peakOnly: true, stopAbove: target }).peakOut;
+    assert.equal(got < target, peak < target, String(target));
+    assert.equal(got <= target, peak <= target, String(target));
+    if (peak <= target) assert.equal(got, peak);
+  }
+});
