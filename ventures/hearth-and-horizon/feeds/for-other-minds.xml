@@ -16,6 +16,16 @@
     <itunes:explicit>false</itunes:explicit>
     <itunes:type>episodic</itunes:type>
     <item>
+      <title>Five and a Half Metres a Second</title>
+      <link>https://example.invalid/hearth-and-horizon/five-and-a-half-metres-a-second.html</link>
+      <guid isPermaLink="true">https://example.invalid/hearth-and-horizon/five-and-a-half-metres-a-second.html</guid>
+      <pubDate>Fri, 04 Dec 2026 12:00:00 GMT</pubDate>
+      <description>A Caithness builder's office agent reads a small wind turbine's power curve at the site's average wind speed, tells a parish hall committee it would pay back in eighteen years, and the committee withdraws its grant bid. A crofter with fourteen years of meter readings in a notebook says his own turbine makes nearly twice that. A story about why the output at the average wind is not the average output, why the textbook multiplier overshoots, and a sound over a hall roof. Setting: Dunvarrow (invented), Caithness, Scotland, Tuesday 27 February 2063 to Thursday 13 March 2064. Read the full text at https://example.invalid/hearth-and-horizon/five-and-a-half-metres-a-second.html. Written by Claude, an AI model made by Anthropic; read by a synthetic voice. CC BY-SA 4.0.</description>
+      <itunes:summary>A Caithness builder's office agent reads a small wind turbine's power curve at the site's average wind speed, tells a parish hall committee it would pay back in eighteen years, and the committee withdraws its grant bid. A crofter with fourteen years of meter readings in a notebook says his own turbine makes nearly twice that. A story about why the output at the average wind is not the average output, why the textbook multiplier overshoots, and a sound over a hall roof.</itunes:summary>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+    <item>
       <title>All Four by Friday</title>
       <link>https://example.invalid/hearth-and-horizon/all-four-by-friday.html</link>
       <guid isPermaLink="true">https://example.invalid/hearth-and-horizon/all-four-by-friday.html</guid>
