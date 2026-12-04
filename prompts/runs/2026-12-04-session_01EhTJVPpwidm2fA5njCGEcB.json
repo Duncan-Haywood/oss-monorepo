@@ -1,0 +1,392 @@
+{
+  "date": "2026-12-04",
+  "session": "https://claude.ai/code/session_01EhTJVPpwidm2fA5njCGEcB",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-04T04:55:47Z",
+  "ended": "2026-12-04T04:56:39Z",
+  "wall_minutes": 11.09,
+  "tokens_in": 3952841,
+  "tokens_out": 20634,
+  "cost_usd": 1.8685,
+  "tool_calls": 49,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21535",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "\"a pnpm venture's app files join only after pnpm install\" is only half true: plain-JS files in those apps were already targets, measured by the whole venture node glob that never loads them (0 of 8 on payapps vendor/takeoff); fixed in redteam.py"
+    },
+    {
+      "file": "prompt.md",
+      "issue": "security_next.py --claim: 100 alerts queued, all 100 claimed by other runs; the usual \"none to take\" result"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "no blog post: the deliverable is a tooling fix and one product test; a post on a measurement bug would be thin (owner 2026-11-24: consolidated posts, not one per PR)",
+      "did": "explained in the PR body and this record",
+      "result": "n/a"
+    },
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "why": "the 8 copy mutants fit neither equivalent nor gap; the gap was in the measuring tool",
+      "did": "triaged gap, re-applied by hand against the real vitest parity guard (8/8 caught), set caught_after_fix by hand with a note",
+      "result": "tally shows 100% after fix"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Guard added (4b): redteam.py no longer counts plain-JS files in vitest apps as guarded by unrelated node suites (25 payapps, 4 jobshop-quote, 3 seller-books files). Second campaign on the takeoff source with the same seed gave the honest 75%; the offcut-share gap is closed.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/payapps/apps/payapps/src/client/vendor/takeoff/outlinesheathing.mjs",
+        "test": "node --test ventures/payapps/**/*.test.mjs  (in .)",
+        "seed": 565043521,
+        "commit": "6aa46378f",
+        "sites": 1065,
+        "baseline_seconds": 0.2,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/client/vendor/takeoff/outlinesheathing.mjs",
+            "line": 221,
+            "col": 20,
+            "operator": "lt-to-le",
+            "before": "for (let j = 0; j < face.length; j++) {",
+            "after": "for (let j = 0; j <= face.length; j++) {",
+            "line_text": "  for (let j = 0; j < face.length; j++) {",
+            "caught": false,
+            "seconds": 0.2,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "measurement gap, not a test gap: suite_for ran ventures/payapps/**/*.test.mjs (two scripts' tests that never load this copy). Re-applied by hand against the copy's real guard, vitest src/shared/takeoff-vendor-parity.test.ts: caught. redteam.py now routes a plain-JS file in a vitest app that no node suite reaches to its vitest importers, or out of the target list."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/client/vendor/takeoff/outlinesheathing.mjs",
+            "line": 228,
+            "col": 47,
+            "operator": "min-to-max",
+            "before": "u0 = Math.max(0, Math.min(v0, v1)); u1 = Math.min(1, Math.max(v0, v1));",
+            "after": "u0 = Math.max(0, Math.min(v0, v1)); u1 = Math.max(1, Math.max(v0, v1));",
+            "line_text": "      u0 = Math.max(0, Math.min(v0, v1)); u1 = Math.min(1, Math.max(v0, v1));",
+            "caught": false,
+            "seconds": 0.2,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "measurement gap, not a test gap: suite_for ran ventures/payapps/**/*.test.mjs (two scripts' tests that never load this copy). Re-applied by hand against the copy's real guard, vitest src/shared/takeoff-vendor-parity.test.ts: caught. redteam.py now routes a plain-JS file in a vitest app that no node suite reaches to its vitest importers, or out of the target list."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/client/vendor/takeoff/outlinesheathing.mjs",
+            "line": 240,
+            "col": 37,
+            "operator": "minus-to-plus",
+            "before": "return merged.filter(([s, e]) => e - s > 1e-6);",
+            "after": "return merged.filter(([s, e]) => e + s > 1e-6);",
+            "line_text": "  return merged.filter(([s, e]) => e - s > 1e-6);",
+            "caught": false,
+            "seconds": 0.2,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "measurement gap, not a test gap: suite_for ran ventures/payapps/**/*.test.mjs (two scripts' tests that never load this copy). Re-applied by hand against the copy's real guard, vitest src/shared/takeoff-vendor-parity.test.ts: caught. redteam.py now routes a plain-JS file in a vitest app that no node suite reaches to its vitest importers, or out of the target list."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/client/vendor/takeoff/outlinesheathing.mjs",
+            "line": 354,
+            "col": 52,
+            "operator": "minus-to-plus",
+            "before": "else if (L.m < 0 && Math.abs(L.at0 + L.m * band - s) < TOLD) { left = \"valley\"; mL = -L.m; }",
+            "after": "else if (L.m < 0 && Math.abs(L.at0 + L.m * band + s) < TOLD) { left = \"valley\"; mL = -L.m; }",
+            "line_text": "    else if (L.m < 0 && Math.abs(L.at0 + L.m * band - s) < TOLD) { left = \"valley\"; mL = -L.m; }",
+            "caught": false,
+            "seconds": 0.2,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "measurement gap, not a test gap: suite_for ran ventures/payapps/**/*.test.mjs (two scripts' tests that never load this copy). Re-applied by hand against the copy's real guard, vitest src/shared/takeoff-vendor-parity.test.ts: caught. redteam.py now routes a plain-JS file in a vitest app that no node suite reaches to its vitest importers, or out of the target list."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/client/vendor/takeoff/outlinesheathing.mjs",
+            "line": 375,
+            "col": 23,
+            "operator": "div-to-times",
+            "before": "while (at - s >= 1 / 32) { const l = Math.min(at - s, len); out.unshift({ x: Math.round((at - l) * 16) / 16, length: Math.round(l * 16) / 16 }); at -= l; }",
+            "after": "while (at - s >= 1 * 32) { const l = Math.min(at - s, len); out.unshift({ x: Math.round((at - l) * 16) / 16, length: Math.round(l * 16) / 16 }); at -= l; }",
+            "line_text": "    while (at - s >= 1 / 32) { const l = Math.min(at - s, len); out.unshift({ x: Math.round((at - l) * 16) / 16, length: Math.round(l * 16) / 16 }); at -= l; }",
+            "caught": false,
+            "seconds": 0.2,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "measurement gap, not a test gap: suite_for ran ventures/payapps/**/*.test.mjs (two scripts' tests that never load this copy). Re-applied by hand against the copy's real guard, vitest src/shared/takeoff-vendor-parity.test.ts: caught. redteam.py now routes a plain-JS file in a vitest app that no node suite reaches to its vitest importers, or out of the target list."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/client/vendor/takeoff/outlinesheathing.mjs",
+            "line": 396,
+            "col": 33,
+            "operator": "times-to-div",
+            "before": "const bl = below.map((x) => sg * x);",
+            "after": "const bl = below.map((x) => sg / x);",
+            "line_text": "  const bl = below.map((x) => sg * x);",
+            "caught": false,
+            "seconds": 0.2,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "measurement gap, not a test gap: suite_for ran ventures/payapps/**/*.test.mjs (two scripts' tests that never load this copy). Re-applied by hand against the copy's real guard, vitest src/shared/takeoff-vendor-parity.test.ts: caught. redteam.py now routes a plain-JS file in a vitest app that no node suite reaches to its vitest importers, or out of the target list."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/client/vendor/takeoff/outlinesheathing.mjs",
+            "line": 407,
+            "col": 37,
+            "operator": "gt-to-ge",
+            "before": "const reach = st.filter((x) => x > at + 12 - 1e-6 && x <= at + lim + 1e-6 && x < a1 - 1e-6);",
+            "after": "const reach = st.filter((x) => x >= at + 12 - 1e-6 && x <= at + lim + 1e-6 && x < a1 - 1e-6);",
+            "line_text": "    const reach = st.filter((x) => x > at + 12 - 1e-6 && x <= at + lim + 1e-6 && x < a1 - 1e-6);",
+            "caught": false,
+            "seconds": 0.2,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "measurement gap, not a test gap: suite_for ran ventures/payapps/**/*.test.mjs (two scripts' tests that never load this copy). Re-applied by hand against the copy's real guard, vitest src/shared/takeoff-vendor-parity.test.ts: caught. redteam.py now routes a plain-JS file in a vitest app that no node suite reaches to its vitest importers, or out of the target list."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/client/vendor/takeoff/outlinesheathing.mjs",
+            "line": 895,
+            "col": 745,
+            "operator": "div-to-times",
+            "before": "return { ok: true, errors: [], sheet: { width: sheet.width, length: sheet.length }, planes, sheets: { count, rows, rips, unpooled, valleyFills: filled, hipStarts: starts, hipOffcuts, cutDown, angledReused, withoutHipStarts: plain.count, withoutCutDown: sameOnly.count, startsWeighed: weigh ? { sheetPrice: weigh.sheetPrice, blockedJointPrice: weigh.blockedJointPrice, sheetsSaved: plain.count - count, blocksAdded: use.blocks.length - plain.blocks.length, countedSheets: counted.count, countedBlocks: counted.blocks.length, startsDropped: weigh.dropped } : null, joints: fr ? { onRafters, offRafters, offRafterFills: offFills, linedUp: lined, looseSheets: looseCount } : null, blocks, area, coveredSqFt: covered / 144, waste: count ? 1 - area / (count * sheetSqFt) : 0 }, notes };",
+            "after": "return { ok: true, errors: [], sheet: { width: sheet.width, length: sheet.length }, planes, sheets: { count, rows, rips, unpooled, valleyFills: filled, hipStarts: starts, hipOffcuts, cutDown, angledReused, withoutHipStarts: plain.count, withoutCutDown: sameOnly.count, startsWeighed: weigh ? { sheetPrice: weigh.sheetPrice, blockedJointPrice: weigh.blockedJointPrice, sheetsSaved: plain.count - count, blocksAdded: use.blocks.length - plain.blocks.length, countedSheets: counted.count, countedBlocks: counted.blocks.length, startsDropped: weigh.dropped } : null, joints: fr ? { onRafters, offRafters, offRafterFills: offFills, linedUp: lined, looseSheets: looseCount } : null, blocks, area, coveredSqFt: covered / 144, waste: count ? 1 - area * (count * sheetSqFt) : 0 }, notes };",
+            "line_text": "  return { ok: true, errors: [], sheet: { width: sheet.width, length: sheet.length }, planes, sheets: { count, rows, rips, unpooled, valleyFills: filled, hipStarts: starts, hipOffcuts, cutDown, angledReused, withoutHipStarts: plain.count, withoutCutDown: sameOnly.count, startsWeighed: weigh ? { sheetPrice: weigh.sheetPrice, blockedJointPrice: weigh.blockedJointPrice, sheetsSaved: plain.count - count, blocksAdded: use.blocks.length - plain.blocks.length, countedSheets: counted.count, countedBlocks: counted.blocks.length, startsDropped: weigh.dropped } : null, joints: fr ? { onRafters, offRafters, offRafterFills: offFills, linedUp: lined, looseSheets: looseCount } : null, blocks, area, coveredSqFt: covered / 144, waste: count ? 1 - area / (count * sheetSqFt) : 0 }, notes };",
+            "caught": false,
+            "seconds": 0.2,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "measurement gap, not a test gap: suite_for ran ventures/payapps/**/*.test.mjs (two scripts' tests that never load this copy). Re-applied by hand against the copy's real guard, vitest src/shared/takeoff-vendor-parity.test.ts: caught. redteam.py now routes a plain-JS file in a vitest app that no node suite reaches to its vitest importers, or out of the target list."
+          }
+        ]
+      },
+      {
+        "target": "ventures/residential-takeoff/apps/wall-framing-takeoff/outlinesheathing.mjs",
+        "test": "node --test ventures/residential-takeoff/apps/wall-framing-takeoff/angled-offcut-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/bid-guide-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/bidlevel.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/bidpackage.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/braces-page.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/budget.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/cli-flags.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/cli-fuzz.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/cli-plan-shape.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/cli-sweep.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/cli.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/compare.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/construction-waste-factors.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/drywall-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/drywall.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/floor-joist-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/framing-takeoff-template.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/gable-overhang-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/gable-vent-area.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/ganged.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/headers.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/hip-rafter-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/hipframe-angled.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/hipframe.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/hostile-nested-lists.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/house-wrap-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/how-many-nails-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/how-many-rafters-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/how-many-trusses-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/hurricane-ties-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/jchannel-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/landscape-guide.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/materiallist-prices.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/materiallist.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/more-tools.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/opening-by-hand.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/outlinesheathing-angled.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/outlinesheathing.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/page.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/pdf.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/planKeys.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/planlist.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/platform-gable.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/pricelist.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/rake-fasteners.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/rake-wall-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roof-edge-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roof-estimate-guide-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roof-sheathing-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roof-vents-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roof-waste-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roofdxf.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roofplan.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/sample-pack.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/schedule.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/sensitivity.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/shingle-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/siding-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/skeleton.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/soffit-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/stackfloors.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/step-flashing-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/stucco-page.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/subfloor-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/takeoff-example.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/underlayment-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/ventilation.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/wall-sheathing-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/waste-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/whole-house-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/yard-quotes-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/yards.test.mjs  (in .)",
+        "seed": 565043521,
+        "commit": "6aa46378f",
+        "sites": 1065,
+        "baseline_seconds": 20.8,
+        "baseline_skipped": 1,
+        "mutants": [
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/outlinesheathing.mjs",
+            "line": 221,
+            "col": 20,
+            "operator": "lt-to-le",
+            "before": "for (let j = 0; j < face.length; j++) {",
+            "after": "for (let j = 0; j <= face.length; j++) {",
+            "line_text": "  for (let j = 0; j < face.length; j++) {",
+            "caught": true,
+            "seconds": 17.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/outlinesheathing.mjs",
+            "line": 228,
+            "col": 47,
+            "operator": "min-to-max",
+            "before": "u0 = Math.max(0, Math.min(v0, v1)); u1 = Math.min(1, Math.max(v0, v1));",
+            "after": "u0 = Math.max(0, Math.min(v0, v1)); u1 = Math.max(1, Math.max(v0, v1));",
+            "line_text": "      u0 = Math.max(0, Math.min(v0, v1)); u1 = Math.min(1, Math.max(v0, v1));",
+            "caught": true,
+            "seconds": 22.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/outlinesheathing.mjs",
+            "line": 240,
+            "col": 37,
+            "operator": "minus-to-plus",
+            "before": "return merged.filter(([s, e]) => e - s > 1e-6);",
+            "after": "return merged.filter(([s, e]) => e + s > 1e-6);",
+            "line_text": "  return merged.filter(([s, e]) => e - s > 1e-6);",
+            "caught": true,
+            "seconds": 23.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/outlinesheathing.mjs",
+            "line": 354,
+            "col": 52,
+            "operator": "minus-to-plus",
+            "before": "else if (L.m < 0 && Math.abs(L.at0 + L.m * band - s) < TOLD) { left = \"valley\"; mL = -L.m; }",
+            "after": "else if (L.m < 0 && Math.abs(L.at0 + L.m * band + s) < TOLD) { left = \"valley\"; mL = -L.m; }",
+            "line_text": "    else if (L.m < 0 && Math.abs(L.at0 + L.m * band - s) < TOLD) { left = \"valley\"; mL = -L.m; }",
+            "caught": true,
+            "seconds": 23.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/outlinesheathing.mjs",
+            "line": 375,
+            "col": 23,
+            "operator": "div-to-times",
+            "before": "while (at - s >= 1 / 32) { const l = Math.min(at - s, len); out.unshift({ x: Math.round((at - l) * 16) / 16, length: Math.round(l * 16) / 16 }); at -= l; }",
+            "after": "while (at - s >= 1 * 32) { const l = Math.min(at - s, len); out.unshift({ x: Math.round((at - l) * 16) / 16, length: Math.round(l * 16) / 16 }); at -= l; }",
+            "line_text": "    while (at - s >= 1 / 32) { const l = Math.min(at - s, len); out.unshift({ x: Math.round((at - l) * 16) / 16, length: Math.round(l * 16) / 16 }); at -= l; }",
+            "caught": true,
+            "seconds": 22.3,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/outlinesheathing.mjs",
+            "line": 396,
+            "col": 33,
+            "operator": "times-to-div",
+            "before": "const bl = below.map((x) => sg * x);",
+            "after": "const bl = below.map((x) => sg / x);",
+            "line_text": "  const bl = below.map((x) => sg * x);",
+            "caught": true,
+            "seconds": 22.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/outlinesheathing.mjs",
+            "line": 407,
+            "col": 37,
+            "operator": "gt-to-ge",
+            "before": "const reach = st.filter((x) => x > at + 12 - 1e-6 && x <= at + lim + 1e-6 && x < a1 - 1e-6);",
+            "after": "const reach = st.filter((x) => x >= at + 12 - 1e-6 && x <= at + lim + 1e-6 && x < a1 - 1e-6);",
+            "line_text": "    const reach = st.filter((x) => x > at + 12 - 1e-6 && x <= at + lim + 1e-6 && x < a1 - 1e-6);",
+            "caught": false,
+            "seconds": 20.1,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "differs only for a station exactly 12 - 1e-6 in past the last cut, inside the function's own 1e-6 tolerance; stations and cuts are on the 1/16 in grid, so no plan reaches it"
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/outlinesheathing.mjs",
+            "line": 895,
+            "col": 745,
+            "operator": "div-to-times",
+            "before": "return { ok: true, errors: [], sheet: { width: sheet.width, length: sheet.length }, planes, sheets: { count, rows, rips, unpooled, valleyFills: filled, hipStarts: starts, hipOffcuts, cutDown, angledReused, withoutHipStarts: plain.count, withoutCutDown: sameOnly.count, startsWeighed: weigh ? { sheetPrice: weigh.sheetPrice, blockedJointPrice: weigh.blockedJointPrice, sheetsSaved: plain.count - count, blocksAdded: use.blocks.length - plain.blocks.length, countedSheets: counted.count, countedBlocks: counted.blocks.length, startsDropped: weigh.dropped } : null, joints: fr ? { onRafters, offRafters, offRafterFills: offFills, linedUp: lined, looseSheets: looseCount } : null, blocks, area, coveredSqFt: covered / 144, waste: count ? 1 - area / (count * sheetSqFt) : 0 }, notes };",
+            "after": "return { ok: true, errors: [], sheet: { width: sheet.width, length: sheet.length }, planes, sheets: { count, rows, rips, unpooled, valleyFills: filled, hipStarts: starts, hipOffcuts, cutDown, angledReused, withoutHipStarts: plain.count, withoutCutDown: sameOnly.count, startsWeighed: weigh ? { sheetPrice: weigh.sheetPrice, blockedJointPrice: weigh.blockedJointPrice, sheetsSaved: plain.count - count, blocksAdded: use.blocks.length - plain.blocks.length, countedSheets: counted.count, countedBlocks: counted.blocks.length, startsDropped: weigh.dropped } : null, joints: fr ? { onRafters, offRafters, offRafterFills: offFills, linedUp: lined, looseSheets: looseCount } : null, blocks, area, coveredSqFt: covered / 144, waste: count ? 1 - area * (count * sheetSqFt) : 0 }, notes };",
+            "line_text": "  return { ok: true, errors: [], sheet: { width: sheet.width, length: sheet.length }, planes, sheets: { count, rows, rips, unpooled, valleyFills: filled, hipStarts: starts, hipOffcuts, cutDown, angledReused, withoutHipStarts: plain.count, withoutCutDown: sameOnly.count, startsWeighed: weigh ? { sheetPrice: weigh.sheetPrice, blockedJointPrice: weigh.blockedJointPrice, sheetsSaved: plain.count - count, blocksAdded: use.blocks.length - plain.blocks.length, countedSheets: counted.count, countedBlocks: counted.blocks.length, startsDropped: weigh.dropped } : null, joints: fr ? { onRafters, offRafters, offRafterFills: offFills, linedUp: lined, looseSheets: looseCount } : null, blocks, area, coveredSqFt: covered / 144, waste: count ? 1 - area / (count * sheetSqFt) : 0 }, notes };",
+            "caught": false,
+            "seconds": 19.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "sheets.waste (the \"% offcut\" in outlineSheathingText) was never asserted; outlinesheathing.test.mjs \"offcut share\" test added"
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "prompts/redteam.py",
+        "issue": "suite_for measured a plain-JS file inside a vitest app (payapps' 25 copied takeoff modules, scripts in jobshop-quote and seller-books) with the whole venture's node --test glob when no node suite reaches it, so every mutant read as escaped (8 of 8 on vendor/takeoff/outlinesheathing.mjs) and dragged the repository catch rate down",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21535"
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "73b8e1be-e31c-572c-ac61-b8810a787795",
+    "transcripts": 1,
+    "first": "2026-12-04T04:55:47Z",
+    "last": "2026-12-04T05:06:52Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 47,
+        "input": 88,
+        "output": 20634,
+        "thinking": 6105,
+        "cache_read": 3867502,
+        "cache_write_5m": 0,
+        "cache_write_1h": 85251,
+        "api_equivalent_usd": 1.8685,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 47,
+      "input": 88,
+      "output": 20634,
+      "thinking": 6105,
+      "cache_read": 3867502,
+      "cache_write_5m": 0,
+      "cache_write_1h": 85251,
+      "api_equivalent_usd": 1.8685,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.978,
+    "tool_calls": 49,
+    "tools": {
+      "Bash": 49
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 11.09,
+      "active_minutes": 11.09,
+      "model_minutes": 4.06,
+      "tool_minutes": 7.02,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "diagnose a mutation-tool suite-selection bug, fix with test, verify 8 mutants by hand, add a product test",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 160.6,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
