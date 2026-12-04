@@ -28,16 +28,21 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     "First branch command failed: `git checkout -b` on the session branch that already existed (the harness pre-creates it); re-ran without it.",
-    "payapps CI red on the PR: test/worker/digest.test.ts preview step read the real clock; from 2026-12-04 its fixed 2026-11 report dates fell outside the 14-day active window (fails on main too, deterministic locally)."
+    "payapps CI red on the PR: test/worker/digest.test.ts preview step read the real clock; from 2026-12-04 its fixed 2026-11 report dates fell outside the 14-day active window (fails on main too, deterministic locally).",
+    "Merge refused (HTTP 405): required check risk-review never reported. Every pull_request_target run (Risk review, Security gate) is startup_failure since 2026-12-02 ~22:33Z; main frozen at 6aa46378f (2026-12-02 03:26Z). Known outage: owner ask allow-pull-request-target in open PR #21421. PR #21599 left open and green."
   ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "prompt.md",
       "issue": "Security queue: 104 alerts all claimed, 0 workable; the usual 'none to take' path, cost one command."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "'Every session lands its own work' assumes the merge gates start; with pull_request_target blocked repo-wide since 2026-12-02 no session can merge, and the outage ask lives in unmerged PR #21421, so decision_queue.py on main doesn't show it. Found out only after a 405 at the merge step."
     }
   ],
   "deviations": [
