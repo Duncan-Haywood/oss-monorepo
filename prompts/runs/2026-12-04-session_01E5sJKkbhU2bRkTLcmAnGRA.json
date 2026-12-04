@@ -26,16 +26,22 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": 1,
   "review_findings": null,
   "tests_added": 13,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "changed-ventures CI red once: the Write tool stored the \"\\uFEFF\" escape in counter-csv.ts as a literal U+FEFF, which check_hidden_unicode.py caught; replaced with the escape"
+    "changed-ventures CI red once: the Write tool stored the \"\\uFEFF\" escape in counter-csv.ts as a literal U+FEFF, which check_hidden_unicode.py caught; replaced with the escape",
+    "merge refused (HTTP 405): required check risk-review never reports. Every pull_request_target run (Risk review, Security gate) on every PR has concluded startup_failure with 0 jobs since about 2026-12-02 14:00 UTC (last success 14:04); the workflow files are unchanged since 02:17 that day, so the cause is likely a repository/account Actions setting. Nothing has merged to main since 2026-12-02 03:26 UTC. actions/permissions is 403 through the session proxy, so the setting cannot be read here. risk_review.py run locally: nothing blocked; all 25 other checks green."
   ],
   "integrity_issues": [],
-  "doc_friction": [],
+  "doc_friction": [
+    {
+      "file": ".github/prompts/verify-and-merge.md",
+      "issue": "no guidance for a required pull_request_target check that ends in startup_failure repo-wide; land_pr.py checks reports green (the check is absent, not red) and only merge's 405 reveals it"
+    }
+  ],
   "deviations": [
     {
       "file": "portfolio/quality/README.md",
