@@ -28,13 +28,19 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "Merge refused (HTTP 405): required check risk-review never reported. Every pull_request_target run (Risk review, Security gate) has ended in startup_failure since after 2026-12-02 22:33 UTC (14/14 on 2026-12-04, 0 jobs started); main has had no merge since 2026-12-02 03:26 UTC. Owner notified; the cause is likely an Actions setting an agent cannot read (the proxy refuses actions/permissions)."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "prompts/redteam/prompt-0.md",
       "issue": "A random draw can land on a vendored copy (payapps src/client/vendor/takeoff/) whose real guard is a parity test the tool never ran; it read 0 of 10 caught. Fixed in redteam.py, but `rerun` then reports 'target or suite gone' for the old mutants, which must be set by hand."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "Says nothing about required pull_request_target checks ending in startup_failure with no jobs started; land_pr.py checks reports 'green' (32 runs) while risk-review is missing, then merge returns 405 'Required status check is expected'. checks should flag a required check that is absent."
     }
   ],
   "deviations": [
