@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e551b'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EE%3C/text%3E%3C/svg%3E"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Differenzbesteuerung in der E-Rechnung: § 25a richtig</title>
+<meta name="description" content="Gebrauchtwagen und Gebrauchtwaren nach § 25a UStG in der XRechnung: Kategorie E, VATEX-EU-F, die Angabe nach § 14a Abs. 6. 16 Varianten gemessen.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/e-rechnung-differenzbesteuerung.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Differenzbesteuerung in der E-Rechnung: § 25a richtig">
+<meta property="og:description" content="Gebrauchtwagen und Gebrauchtwaren nach § 25a UStG in der XRechnung: Kategorie E, VATEX-EU-F, die Angabe nach § 14a Abs. 6. 16 Varianten gemessen.">
+<meta property="og:url" content="https://example.invalid/einvoice-preflight/e-rechnung-differenzbesteuerung.html">
+<meta property="og:locale" content="de_DE">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Welche Steuerkategorie hat ein differenzbesteuerter Gebrauchtwagen in der XRechnung?", "acceptedAnswer": {"@type": "Answer", "text": "Die Kategorie E mit 0 Prozent, auf der Position und in der Steueraufschlüsselung, mit der Angabe „Gebrauchtgegenstände/Sonderregelung“ als Text (BT-120) und, wenn Sie wollen, dem Code VATEX-EU-F (BT-121). Die Peppol-Regeln lassen die Codes der Sonderregelungen nur unter E zu (PEPPOL-EN16931-P0108 bis P0111). Die Steuer auf die Marge steht nicht in der Datei."}}, {"@type": "Question", "name": "Ist VATEX-EU-AE bei der Differenzbesteuerung richtig?", "acceptedAnswer": {"@type": "Answer", "text": "Nein. VATEX-EU-AE ist der Code für die Steuerschuldnerschaft des Leistungsempfängers (§ 13b UStG, Reverse Charge): Er sagt dem Käufer, dass er die Steuer schuldet. Bei § 25a schuldet der Händler die Steuer auf die Marge. Eine Rechnung mit Kategorie AE und VATEX-EU-AE bestand in unserer Messung trotzdem jede offizielle Regel; nur wenn daneben die Angabe zur Sonderregelung steht, warnt dieses Werkzeug (INV-083)."}}, {"@type": "Question", "name": "Welche VATEX-Codes gibt es für die Sonderregelungen?", "acceptedAnswer": {"@type": "Answer", "text": "VATEX-EU-F für Gebrauchtgegenstände, VATEX-EU-I für Kunstgegenstände, VATEX-EU-J für Sammlungsstücke und Antiquitäten und VATEX-EU-D für Reisebüros. Alle gehören zur Kategorie E. Ein Code, der nicht zum Text passt (der Code für Kunstgegenstände bei einem Auto), besteht die offiziellen Regeln; dieses Werkzeug warnt (INV-083)."}}, {"@type": "Question", "name": "Reicht „Differenzbesteuert nach § 25a UStG“ als Hinweis?", "acceptedAnswer": {"@type": "Answer", "text": "Für die offiziellen Regeln ja: Jeder Text in BT-120 erfüllt BR-E-10. § 14a Abs. 6 UStG nennt für die Rechnung aber eine bestimmte Angabe, bei Gebrauchtwaren „Gebrauchtgegenstände/Sonderregelung“. Dieses Werkzeug warnt, wenn ein deutscher Verkäufer den Code oder § 25a nennt, die Angabe aber fehlt (INV-083)."}}, {"@type": "Question", "name": "Darf die Steuer auf die Marge in der E-Rechnung stehen?", "acceptedAnswer": {"@type": "Answer", "text": "Nein: Bei der Differenzbesteuerung wird die Steuer nicht gesondert ausgewiesen. In unserer Messung bestand eine Rechnung, die die Marge als eigene Position mit 19 Prozent zeigt, trotzdem jede Prüfung; sie verrät dem Käufer außerdem den Einkaufspreis. Die Regeln prüfen Kategorien und Summen, nicht, ob eine Sonderregelung angewendet wurde."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{max-width:900px;margin:auto;padding:1.5rem}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem}header{margin:1rem 0}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.05;margin:.3rem 0;max-width:26ch}.lede{font-size:1.05rem;max-width:64ch;color:#3d4f5f}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1.1rem 1.3rem;box-shadow:0 8px 24px #15202b10;margin:1rem 0}h2{margin-top:0}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.92rem}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #d3dbe4;vertical-align:top}th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:#3d4f5f}.fine,.note{font-size:.88rem;color:#3d4f5f}footer{color:#3d4f5f;font-size:.86rem}footer p{margin:.6rem 0}.cta{display:inline-block;background:#0b5f8a;color:#fff;padding:.6rem 1rem;border-radius:10px;text-decoration:none;font-weight:600;margin:.2rem .4rem .2rem 0}.cta.alt{background:#fff;color:#0b5f8a;border:1px solid #0b5f8a}code{overflow-wrap:anywhere}</style>
+</head>
+<body>
+<main>
+<p class="eyebrow"><a href="./" hreflang="en">E-invoice Preflight</a> · <a href="e-rechnung-pruefen.html">E-Rechnung prüfen</a> · <a href="e-rechnung-steuerfrei.html">E-Rechnung bei steuerfreien Umsätzen</a> · <a href="e-rechnung-reverse-charge-13b.html">§ 13b UStG als E-Rechnung</a> · <a href="xrechnung-fehler.html">XRechnung-Fehler</a></p>
+<header>
+<h1>Differenzbesteuerung in der E-Rechnung: wie ein Gebrauchtwagen nach § 25a UStG richtig in die XRechnung kommt</h1>
+<p class="lede">Gebrauchtwagenhändler, Second-Hand-Läden, Antiquitäten- und Kunsthändler versteuern oft nur ihre Marge (§ 25a UStG). Auf der Rechnung steht dann keine Umsatzsteuer, sondern ein Hinweis auf die Sonderregelung. In der XRechnung gibt es dafür kein eigenes Feld und keine eigene Kategorie, und Ratgeber im Netz empfehlen sogar den Code für Reverse Charge. Wir haben 16 Varianten einer Händlerrechnung gegen die offiziellen Regeln laufen lassen.</p>
+<p><a class="cta" href="./?profil=xrechnung#drop">Rechnung mit Differenzbesteuerung prüfen</a> <a class="cta alt" href="xrechnung-erstellen.html">XRechnung erstellen</a></p>
+</header>
+<section>
+<h2>Was auf eine Rechnung nach § 25a gehört</h2>
+<p><strong>Keine Steuer ausweisen.</strong> Der Händler schuldet die Steuer auf die Differenz zwischen Verkaufs- und Einkaufspreis, aber auf der Rechnung steht sie nicht: Die Pflicht, Steuersatz und Steuerbetrag anzugeben (§ 14 Abs. 4 Satz 1 Nr. 8 UStG), gilt hier nicht (§ 14a Abs. 6 Satz 2 UStG).</p>
+<p><strong>Die Angabe zur Sonderregelung.</strong> § 14a Abs. 6 UStG verlangt in der Rechnung je nach Ware die Angabe „Gebrauchtgegenstände/Sonderregelung“, „Kunstgegenstände/Sonderregelung“ oder „Sammlungsstücke und Antiquitäten/Sonderregelung“; für Reiseleistungen nach § 25 UStG „Sonderregelung für Reisebüros“.</p>
+<p><strong>Ob eine E-Rechnung Pflicht ist,</strong> beantworten die Quellen, die wir aus dieser Sitzung lesen konnten, nicht einheitlich, und das BMF-Schreiben selbst konnten wir am 4. Dezember 2026 nicht öffnen. Klären Sie das mit Ihrer Steuerberatung. Schicken Sie eine E-Rechnung, ob als Pflicht oder mit Zustimmung des Empfängers, gilt für die Datei, was diese Seite misst.</p>
+<p class="fine">Den Gesetzestext konnten wir am 4. Dezember 2026 nicht direkt abrufen; die Angaben folgen dem Wortlaut von § 14a Abs. 6 UStG, wie ihn Lehr- und Praxisliteratur zitiert. Den aktuellen Text finden Sie unter <a href="https://www.gesetze-im-internet.de/ustg_1980/__14a.html" rel="noopener">§ 14a UStG</a> und <a href="https://www.gesetze-im-internet.de/ustg_1980/__25a.html" rel="noopener">§ 25a UStG</a> (gesetze-im-internet.de). Ob ein Verkauf unter § 25a fällt, etwa weil das Auto von einer Privatperson gekauft wurde, entscheidet nicht dieses Werkzeug.</p>
+</section>
+<section>
+<h2>So sieht eine differenzbesteuerte Position in der XRechnung aus</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Angabe</th><th scope="col">Feld</th><th scope="col">was hineingehört</th></tr></thead>
+<tbody>
+<tr><td>Steuerkategorie</td><td>BT-151 (Position), BT-118 (Aufschlüsselung)</td><td><code>E</code> mit 0 %; die Peppol-Regeln lassen die Codes der Sonderregelungen nur unter E zu (PEPPOL-EN16931-P0108 bis P0111). Nicht <code>AE</code> (Reverse Charge), nicht <code>Z</code>, nicht <code>S</code></td></tr>
+<tr><td>Steuersatz</td><td>BT-152, BT-119</td><td><code>0</code>; die Steuer auf die Marge erscheint nicht in der Datei</td></tr>
+<tr><td>Angabe nach § 14a Abs. 6</td><td>BT-120 (Text)</td><td>„Gebrauchtgegenstände/Sonderregelung“ (oder die Angabe für Kunst, Sammlungsstücke und Antiquitäten); ein Text oder Code ist Pflicht (<a href="rules/de/br-e-10.html">BR-E-10</a>)</td></tr>
+<tr><td>VATEX-Code</td><td>BT-121</td><td><code>VATEX-EU-F</code> (Gebrauchtgegenstände), <code>VATEX-EU-I</code> (Kunstgegenstände), <code>VATEX-EU-J</code> (Sammlungsstücke und Antiquitäten), <code>VATEX-EU-D</code> (Reisebüros); freiwillig</td></tr>
+<tr><td>Normal besteuerte Positionen</td><td>eigene Zeile der Aufschlüsselung</td><td>Zubehör, Reifen oder Arbeit, die nicht unter § 25a fallen: Kategorie <code>S</code> mit 19 %, neben der E-Zeile</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section>
+<h2>Gemessen: welche Fehler die Prüfung findet</h2>
+<p>Ausgangspunkt ist eine Rechnung, die der Ersteller dieses Werkzeugs als XRechnung in UBL erzeugt: ein Autohaus aus Hannover an einen Pflegedienst in Celle, ein Gebrauchtwagen zu 14.900 Euro, differenzbesteuert (Kategorie E, „Gebrauchtgegenstände/Sonderregelung“ und <code>VATEX-EU-F</code>), und vier neue Winterkompletträder zu je 150 Euro mit 19 %, zusammen 15.500 Euro netto und 114 Euro ausgewiesene Umsatzsteuer. Dass das Auto von einer Privatperson gekauft wurde, ist eine Annahme für das Beispiel. In jede Variante kam genau eine Änderung an der Fahrzeugposition. Verweigert der Ersteller den Entwurf, wurde die Datei aus der richtigen durch eine gezielte Änderung im XML gemacht, damit beide Prüfungen trotzdem laufen: die offiziellen Regeln (EN-16931-Schematron und die XRechnung-Regeln der KoSIT) und die zusätzlichen Prüfungen dieses Werkzeugs.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Datei</th><th scope="col">Ersteller</th><th scope="col">offizielle Regeln</th><th scope="col">dieses Werkzeug</th></tr></thead>
+<tbody>
+<tr><td>richtig: E, 0 %, „Gebrauchtgegenstände/Sonderregelung“ und VATEX-EU-F</td><td>erstellt</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Angabe nur als Text, ohne Code</td><td>erstellt</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>nur der Code VATEX-EU-F, ohne Text</td><td>verweigert (Text fehlt)</td><td>keine Meldung</td><td>Warnung INV-083 (Angabe nach § 14a Abs. 6 fehlt)</td></tr>
+<tr><td>„Differenzbesteuert nach § 25a UStG“ statt der Angabe</td><td>erstellt</td><td>keine Meldung</td><td>Warnung INV-083 (Angabe nach § 14a Abs. 6 fehlt)</td></tr>
+<tr><td>„steuerfrei“ mit VATEX-EU-F</td><td>erstellt</td><td>keine Meldung</td><td>Warnung INV-083 (Angabe nach § 14a Abs. 6 fehlt)</td></tr>
+<tr><td>Code für Kunstgegenstände (VATEX-EU-I) beim Auto</td><td>erstellt</td><td>keine Meldung</td><td>Warnung INV-083 (Text und Code nennen verschiedene Regelungen)</td></tr>
+<tr><td>Code der Steuerschuldnerschaft (VATEX-EU-AE) bei Kategorie E</td><td>erstellt</td><td>keine Meldung</td><td>Warnung INV-070 (Kategorie AE erwartet)</td></tr>
+<tr><td>Kategorie AE mit VATEX-EU-AE und der Angabe</td><td>erstellt</td><td>keine Meldung</td><td>Warnung INV-083 (Kategorie E erwartet)</td></tr>
+<tr><td>Kategorie AE mit VATEX-EU-AE, ohne die Angabe</td><td>erstellt</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Code in Kleinbuchstaben (vatex-eu-f)</td><td>geändert (schreibt Großbuchstaben)</td><td>keine Meldung</td><td>Warnung INV-075 (Code nur in Großbuchstaben auf der Liste)</td></tr>
+<tr><td>E mit 19 % statt 0 %</td><td>verweigert (Steuersatz)</td><td>abgewiesen: <a href="rules/de/br-co-17.html">BR-CO-17</a>, <a href="rules/de/br-e-05.html">BR-E-05</a></td><td>Fehler INV-018, INV-038 (Steuerbetrag passt nicht)</td></tr>
+<tr><td>Nullsatz (Z) statt E, mit Angabe und Code</td><td>erstellt</td><td>abgewiesen: <a href="rules/de/br-z-10.html">BR-Z-10</a></td><td>Warnung INV-083 (Kategorie E erwartet)</td></tr>
+<tr><td>nicht steuerbar (O) statt E</td><td>verweigert (O neben anderen Kategorien)</td><td>abgewiesen: <a href="rules/de/br-o-02.html">BR-O-02</a>, <a href="rules/de/br-o-05.html">BR-O-05</a>, <a href="rules/de/br-o-11.html">BR-O-11</a>, <a href="rules/de/br-o-12.html">BR-O-12</a></td><td>Warnung INV-083 (Kategorie E erwartet)</td></tr>
+<tr><td>Normalsatz (S) 19 % auf den ganzen Preis, mit Angabe</td><td>erstellt</td><td>abgewiesen: <a href="rules/de/br-s-10.html">BR-S-10</a></td><td>Warnung INV-083 (Kategorie E erwartet)</td></tr>
+<tr><td>Normalsatz (S) 19 % auf den ganzen Preis, ohne Angabe</td><td>erstellt</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Marge als eigene 19-%-Zeile ausgewiesen</td><td>erstellt</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">Gemessen am 4. Dezember 2026 mit <code>differenz-bench.mjs</code> im Quellcode dieses Werkzeugs; die Tabelle ist an das Ergebnis des Skripts gebunden. „Keine Meldung“ heißt: Die Datei besteht die Prüfung, nicht, dass sie umsatzsteuerlich richtig ist.</p>
+<p><strong>Was abgewiesen wird:</strong> eine E-Position mit Steuersatz, die Angabe zur Sonderregelung unter dem Nullsatz Z (<a href="rules/de/br-z-10.html">BR-Z-10</a>) oder unter dem Normalsatz S (<a href="rules/de/br-s-10.html">BR-S-10</a>), und die Kategorie O neben normal besteuerten Positionen.</p>
+<p><strong>Was durchrutscht:</strong> Die offiziellen Regeln wissen nichts von § 25a. Die Kategorie AE mit dem Reverse-Charge-Code, wie ihn manche Ratgeber empfehlen, besteht jede Regel, obwohl sie dem Käufer sagt, er schulde die Steuer. Ebenso ein Hinweis ohne die Angabe aus § 14a Abs. 6, der Code für Kunstgegenstände bei einem Auto, der ganze Preis mit 19 % besteuert und die Marge als eigene 19-%-Zeile, die den Einkaufspreis verrät und Steuer ausweist, die eine Rechnung nach § 25a gerade nicht zeigt. Seit dieser Messung warnt dieses Werkzeug (INV-083), wenn der Code oder die Angabe einer Sonderregelung unter einer anderen Kategorie als E steht, wenn ein deutscher Verkäufer den Code oder § 25a nennt, aber die Angabe fehlt, und wenn Text und Code verschiedene Regelungen nennen. Wo nichts auf die Sonderregelung hindeutet (AE ohne Angabe, S ohne Angabe, die ausgewiesene Marge), sieht auch dieses Werkzeug nichts.</p>
+<p><strong>Ein Fehler in diesem Werkzeug, den die Messung fand:</strong> Den Code in Kleinbuchstaben nannten seine eigenen Prüfungen bisher einen Fehler, der die Rechnung scheitern lässt. Die offiziellen Regeln vergleichen den Code aber in Großbuchstaben (BR-CL-22), die Datei besteht. Seit 4. Dezember 2026 ist das nur noch eine Warnung (INV-075).</p>
+</section>
+<section>
+<h2>Woran Sie vor dem Versand denken sollten</h2>
+<ul>
+<li><strong>E, nicht AE:</strong> Reverse Charge (§ 13b UStG, Kategorie AE) heißt, der Käufer schuldet die Steuer. Bei § 25a schuldet sie der Händler, auf die Marge. Für § 13b siehe <a href="e-rechnung-reverse-charge-13b.html">§ 13b UStG als E-Rechnung</a>.</li>
+<li><strong>Die Angabe wörtlich:</strong> „Gebrauchtgegenstände/Sonderregelung“ als Text, nicht nur „§ 25a“ oder „steuerfrei“. Der Code <code>VATEX-EU-F</code> daneben hilft der Software des Empfängers.</li>
+<li><strong>Keine Steuer auf die Marge zeigen:</strong> weder als eigene Zeile noch im Freitext. Die Datei zeigt 0 % für das Fahrzeug.</li>
+<li><strong>Neuteile und Arbeit getrennt:</strong> Was nicht unter § 25a fällt, steht mit 19 % in einer eigenen Position; die Aufschlüsselung hat dann eine E-Zeile und eine S-Zeile. Bei 7 % und 19 % zusammen siehe <a href="e-rechnung-mehrere-steuersaetze.html">E-Rechnung mit 7 % und 19 %</a>.</li>
+<li><strong>Echte Steuerbefreiungen sind etwas anderes:</strong> Für § 4 UStG siehe <a href="e-rechnung-steuerfrei.html">E-Rechnung bei steuerfreien Umsätzen</a>; für § 19 UStG <a href="e-rechnung-kleinunternehmer.html">E-Rechnung für Kleinunternehmer</a>.</li>
+</ul>
+</section>
+<section>
+<h2>Für Autohäuser, Händler und ihre Steuerberater</h2>
+<p>Ein kostenpflichtiger Dienst, der jede verletzte Regel verständlich auf Deutsch erklärt, eine korrigierte Datei vorschlägt und die Rechnungen vieler Mandanten auf einmal prüft, ist in Entwicklung. Noch ist nichts zu kaufen: <a href="https://marisstella.app/industries/eu-e-invoicing/">Frühzugang und Fristen</a>.</p>
+</section>
+<section id="faq">
+<h2>Häufige Fragen</h2>
+<h3>Welche Steuerkategorie hat ein differenzbesteuerter Gebrauchtwagen in der XRechnung?</h3>
+<p>Die Kategorie E mit 0 Prozent, auf der Position und in der Steueraufschlüsselung, mit der Angabe „Gebrauchtgegenstände/Sonderregelung“ als Text (BT-120) und, wenn Sie wollen, dem Code VATEX-EU-F (BT-121). Die Peppol-Regeln lassen die Codes der Sonderregelungen nur unter E zu (PEPPOL-EN16931-P0108 bis P0111). Die Steuer auf die Marge steht nicht in der Datei.</p>
+<h3>Ist VATEX-EU-AE bei der Differenzbesteuerung richtig?</h3>
+<p>Nein. VATEX-EU-AE ist der Code für die Steuerschuldnerschaft des Leistungsempfängers (§ 13b UStG, Reverse Charge): Er sagt dem Käufer, dass er die Steuer schuldet. Bei § 25a schuldet der Händler die Steuer auf die Marge. Eine Rechnung mit Kategorie AE und VATEX-EU-AE bestand in unserer Messung trotzdem jede offizielle Regel; nur wenn daneben die Angabe zur Sonderregelung steht, warnt dieses Werkzeug (INV-083).</p>
+<h3>Welche VATEX-Codes gibt es für die Sonderregelungen?</h3>
+<p>VATEX-EU-F für Gebrauchtgegenstände, VATEX-EU-I für Kunstgegenstände, VATEX-EU-J für Sammlungsstücke und Antiquitäten und VATEX-EU-D für Reisebüros. Alle gehören zur Kategorie E. Ein Code, der nicht zum Text passt (der Code für Kunstgegenstände bei einem Auto), besteht die offiziellen Regeln; dieses Werkzeug warnt (INV-083).</p>
+<h3>Reicht „Differenzbesteuert nach § 25a UStG“ als Hinweis?</h3>
+<p>Für die offiziellen Regeln ja: Jeder Text in BT-120 erfüllt BR-E-10. § 14a Abs. 6 UStG nennt für die Rechnung aber eine bestimmte Angabe, bei Gebrauchtwaren „Gebrauchtgegenstände/Sonderregelung“. Dieses Werkzeug warnt, wenn ein deutscher Verkäufer den Code oder § 25a nennt, die Angabe aber fehlt (INV-083).</p>
+<h3>Darf die Steuer auf die Marge in der E-Rechnung stehen?</h3>
+<p>Nein: Bei der Differenzbesteuerung wird die Steuer nicht gesondert ausgewiesen. In unserer Messung bestand eine Rechnung, die die Marge als eigene Position mit 19 Prozent zeigt, trotzdem jede Prüfung; sie verrät dem Käufer außerdem den Einkaufspreis. Die Regeln prüfen Kategorien und Summen, nicht, ob eine Sonderregelung angewendet wurde.</p>
+</section>
+<footer>
+<p><strong>Ohne Gewähr (no warranty).</strong> Dieses Werkzeug ist kostenlos und wird ohne jede ausdrückliche oder stillschweigende Gewährleistung bereitgestellt. Es ist keine Rechts-, Steuer-, Finanz- oder Buchhaltungsberatung und ersetzt keine fachkundige Person (not legal, tax, financial, or accounting advice). <strong>Prüfen Sie das Ergebnis selbst, bevor Sie sich darauf verlassen.</strong> Soweit gesetzlich zulässig, haften die Autoren nicht für Schäden aus der Nutzung.</p>
+<p><strong>Nichts verlässt Ihren Browser.</strong> Alle Prüfungen laufen lokal. Diese Seite selbst lädt kein Skript und zählt nichts; der Prüfer zählt nur anonym und nur auf Ihrem Gerät, dass geprüft wurde, nie den Inhalt einer Rechnung. Maßgeblich sind das Umsatzsteuergesetz, die UStDV und die aktuellen Regeln der KoSIT.</p>
+<p class="support">Free to use and source available. Kostenlos und quelloffen: der <a href="LICENSE" rel="noopener">Code steht unter der FSL-1.1-MIT-Lizenz</a>; <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> ist freiwillig und ändert nichts an dem, was das Werkzeug tut.</p>
+</footer>
+</main>
+</body></html>

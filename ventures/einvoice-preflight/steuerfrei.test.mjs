@@ -112,8 +112,13 @@ test("INV-075: a VATEX-looking code off the EN 16931 list, once per code", () =>
     lines: [{ tax_reason_code: "VATEX-DE-4-14" }, { tax_reason_code: "VATEX-DE-4-14" }],
     tax_breakdown: [{ exemption_reason_code: "vatex-eu-132-1c" }],
   });
-  assert.deepEqual(bad.map((f) => [f.rule, f.path]), [["INV-075", "/lines/0/tax_reason_code"], ["INV-075", "/tax_breakdown/0/exemption_reason_code"]]);
-  assert.match(bad[1].message, /Did you mean VATEX-EU-132-1C\?/);
+  assert.deepEqual(bad.map((f) => [f.rule, f.path, f.severity]), [["INV-075", "/lines/0/tax_reason_code", undefined], ["INV-075", "/tax_breakdown/0/exemption_reason_code", "warning"]]);
+  // BR-CL-22 upper-cases the code, so a listed code in small letters passes the official rules
+  // (differenz-bench.mjs): a warning, not an error. A space inside the code still fails.
+  assert.match(bad[1].message, /only in capitals \(VATEX-EU-132-1C\)/);
+  const spaced = inspectExemptionReasonCodes({ lines: [{ tax_reason_code: "VATEX-EU-132 -1C" }] });
+  assert.equal(spaced[0].severity, undefined);
+  assert.match(spaced[0].message, /Did you mean VATEX-EU-132-1C\?/);
   // A national format's own codes (not VATEX-prefixed) are not judged here.
   assert.deepEqual(inspectExemptionReasonCodes({ lines: [{ tax_reason_code: "N2.2" }], tax_exemption_reason_code: "" }), []);
   assert.equal(inspectExemptionReasonCodes({ tax_exemption_reason_code: " VATEX-XX " }).length, 1);

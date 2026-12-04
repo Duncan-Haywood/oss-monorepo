@@ -533,6 +533,9 @@ export function parseCiiInvoice(source) {
     if (row.taxable_amount !== "") mapped.taxable = row.taxable_amount;
     if (row.tax_amount !== "") mapped.tax = row.tax_amount;
     if (row.tax_category) mapped.tax_category = row.tax_category;
+    // The row's own exemption reason (BT-120/121), for INV-083 (2026-12-04).
+    if (row.exemption_reason && row.exemption_reason !== row.exemption_reason_code) mapped.tax_reason = row.exemption_reason;
+    if (row.exemption_reason_code) mapped.tax_reason_code = row.exemption_reason_code;
     if (Object.keys(mapped).length) taxBreakdown.push(mapped);
   }
   if (taxBreakdown.length) invoice.tax_breakdown = taxBreakdown;
