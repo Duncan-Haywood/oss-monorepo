@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "land_pr.py merge: 405, 3 of 6 required status checks are expected. risk-review and security-gate (pull_request_target) end in startup_failure on every PR since 2026-12-03 07:19 UTC, and nothing has merged since 2026-12-02 03:26 UTC. Owner notified. The PR stays open for a later run to merge."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -39,6 +41,10 @@
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "--bets ran over the 120 s foreground timeout and had to go to the background."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets and stalled_prs read 48+ stalled PRs as 'land one first', but the real cause was repo-wide (required gates failing at startup). A one-line check of the latest Risk review run's conclusion would have shown that every land attempt was doomed."
     }
   ],
   "deviations": [
@@ -65,7 +71,7 @@
     "docs/reports/2026-12-04-cloudflare-token-expired.md"
   ],
   "goal": null,
-  "notes": "Idea: diagnose why every deploy has been red since 2026-12-02. Root cause: the Cloudflare API token expired. Cloudflare's tokens/verify returns success:true for an expired token, so the product deploys' token check passed it, and the next step failed on a misleading 'No workers.dev subdomain'. Fix: the check now requires .result.status == 'active'. The owner was notified to recreate the token, which only they can do.",
+  "notes": "Idea: diagnose why every deploy has been red since 2026-12-02. Root cause: the Cloudflare API token expired. Cloudflare's tokens/verify returns success:true for an expired token, so the product deploys' token check passed it, and the next step failed on a misleading 'No workers.dev subdomain'. Fix: the check now requires .result.status == 'active'. The owner was notified to recreate the token, which only they can do. Second finding: every pull_request_target workflow has failed at startup since 2026-12-03 07:19 UTC, so the required gates never report and no PR can merge. The cause is outside the tree. Owner notified.",
   "corrections": [],
   "redteam": null,
   "usage": {
