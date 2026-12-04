@@ -907,6 +907,16 @@ export interface FlClaimOfLienDto {
   recordBy: string | null;
   /** Whether a Notice to Owner is recorded as served (it fills the form's service line). */
   ownerNoticeServed: boolean;
+  /**
+   * The claim as recorded, once entered: the day recorded, the clerk's book and page or instrument
+   * number, the day served on the owner, and 15 days after recording (§ 713.08(4)(c)).
+   */
+  recorded: {
+    recordedOn: string;
+    recording: string | null;
+    servedOn: string | null;
+    serveBy: string;
+  } | null;
 }
 
 export interface TxRetainageDto {
