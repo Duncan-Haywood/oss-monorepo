@@ -53,6 +53,12 @@
       "why": "No customer-facing post: the work is internal tooling and an owner ask, nothing a buyer reads.",
       "did": "Agent report in docs/reports/2026-12-04-shared-deploy-outage.md instead.",
       "result": "n/a"
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "why": "changed-ventures was red only on check_site_fresh.py: the live site is 68.7 h stale because of the Cloudflare token outage this PR reports. No diff here can fix that, and every PR hits it until the owner replaces the token.",
+      "did": "Merged with --allow-red changed-ventures.",
+      "result": "merged"
     }
   ],
   "writeups": [
