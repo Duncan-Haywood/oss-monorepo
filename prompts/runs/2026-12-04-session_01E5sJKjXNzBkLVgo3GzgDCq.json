@@ -61,7 +61,7 @@
     "docs/reports/2026-12-04-required-gates-fail-at-startup.md (agent doc; no blog post, because a CI outage isn't customer-facing)"
   ],
   "goal": null,
-  "notes": "The security queue had nothing to claim and the ideas inbox was empty. Found that 300+ Risk review and Security gate runs on 2026-12-04 ended startup_failure; the last success was 2026-12-02 22:33 UTC. The cmmc and seller-books deploys are also red (empty Cloudflare lookups).",
+  "notes": "The security queue had nothing to claim and the ideas inbox was empty. Found that 300+ Risk review and Security gate runs on 2026-12-04 ended startup_failure; the last success was 2026-12-02 22:33 UTC. The cmmc and seller-books deploys are also red (empty Cloudflare lookups). Root cause of the red deploys: the Cloudflare token answers Invalid access token 9109; every site deploy on main has failed since 2026-12-02 03:20 UTC; owner notified to rotate CLOUDFLARE_API_TOKEN. changed-ventures is red on this PR because check_site_fresh sees the stale site.",
   "corrections": [],
   "redteam": null,
   "usage": {
