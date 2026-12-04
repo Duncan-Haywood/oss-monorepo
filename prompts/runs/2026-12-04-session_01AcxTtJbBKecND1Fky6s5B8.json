@@ -28,8 +28,13 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    {
+      "step": "land_pr.py merge",
+      "error": "HTTP 405: required checks risk-review, security-scan, adversarial-gate expected; their pull_request_target workflows end startup_failure on every PR since 2026-12-02T22:35Z (GitHub blocks pull_request_target by default; owner ask allow-pull-request-target, PR #21421). Main has not moved since 2026-12-02 03:26 UTC."
+    }
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -39,6 +44,10 @@
     {
       "file": "ventures/einvoice-preflight/checks.mjs",
       "issue": "The paid edition keeps a hand-diverged copy (einvoice-pro/apps/einvoice-preflight/checks.mjs) with no pointer from the free file. `redteam.py campaign` names siblings only for shared packages, so this fix nearly reached one copy only. Found by grepping the function name."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "`checks --ready --wait` printed 'green: 32 check run(s), 0 red, 0 pending' while three required checks had never started; the 405 at merge was the first sign. PR #21413 fixes this but cannot land during the same outage."
     }
   ],
   "deviations": [
@@ -59,7 +68,7 @@
     "docs/reports/redteam-2026-12-04-huf-credit-note-rounding.md"
   ],
   "goal": null,
-  "notes": "Guard added: the sign-symmetry sweep over roundHalfUpToCents and wholeUnitTaxAgrees in ventures/einvoice-preflight/checks.test.mjs and ventures/einvoice-pro/apps/einvoice-preflight/checks.test.mjs. First run: it caught the HUF credit-note defect in the pro copy. Catch rate 75% before the fix, 100% after.",
+  "notes": "Guard added: the sign-symmetry sweep over roundHalfUpToCents and wholeUnitTaxAgrees in ventures/einvoice-preflight/checks.test.mjs and ventures/einvoice-pro/apps/einvoice-preflight/checks.test.mjs. First run: it caught the HUF credit-note defect in the pro copy. Catch rate 75% before the fix, 100% after. Merge blocked by the repo-wide pull_request_target outage; PR #21560 is green on every check that can run and waits for the owner's Actions setting.",
   "corrections": [],
   "redteam": {
     "campaigns": [
