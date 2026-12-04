@@ -19,6 +19,12 @@ test("sign-up to a submitted, paid first pay application", async ({ page }) => {
     page.getByText("GC: Summit Builders · Contract $250,000.00 · Retainage 10%"),
   ).toBeVisible();
 
+  // The preliminary notice panel loads after the page renders (lazy, like the lien deadline panel);
+  // it still arrives and opens.
+  const notices = page.getByText("Preliminary notice of right to lien", { exact: true });
+  await notices.click();
+  await expect(page.getByText(/^Some states set the wording/)).toBeVisible();
+
   // A new job leads with the schedule of values: the empty modules below it show a start button,
   // not their whole entry form, until they are opened by the button or a jump link.
   for (const label of [
