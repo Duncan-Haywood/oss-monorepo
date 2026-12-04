@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-04",
+  "session": "https://claude.ai/code/session_01AcxTtKf1Xujp4AP16pjBxo",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-04T23:06:56Z",
+  "ended": "2026-12-04T23:15:52Z",
+  "wall_minutes": 9.28,
+  "tokens_in": 3882579,
+  "tokens_out": 22433,
+  "cost_usd": 1.9356,
+  "tool_calls": 42,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21600",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "A hand-computed test constant was mis-typed (464.9125 vs 464.7375); the test caught it and it was corrected.",
+    "First post description was 190 characters; check_post_frontmatter caught it."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "portfolio/quality/README.md",
+      "issue": "Fix mode's queue (--paid) was empty, and every one of ~40 non-research highs was 'assumed fixed'; the fix session's real work was mostly verifying old PRs and marking them, which the README files under reaudit rather than fix. A note on which mode owns 'verify an assumed-fixed row' would save time."
+    },
+    {
+      "file": "portfolio/quality/audits/2026-11-08-augusta-rule-calculator.json",
+      "issue": "fix_prs holds a non-URL ('PR for branch claude/keen-sagan-o7euct ...'), so mark-fixed cannot attribute defect 2 to it."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "portfolio/quality/README.md",
+      "why": "Fix mode, but for three subjects the listed fix PR had closed the high; I verified each closure against the code (hand calcs, mutations) and recorded fixed_by with the old PR rather than leaving them for a reaudit session",
+      "did": "mark-fixed with the original PRs after checks; fixed the remaining medium/low defects in PR 21600",
+      "result": "queue drops 7 assumed-fixed rows; scores unchanged per README"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-12-04-quality-fix-augusta-rule-sole-proprietor.md"
+  ],
+  "goal": null,
+  "notes": "Mode: fix (date-seeded, 89 high open). queue --paid empty; took three high rows from queue --severity high (seed 2026-12-04-9108). Subjects: ventures/veterinary-wellness-plan-pricing-calculator (defects 0,1,4 closed by #14975 verified; 5,6 fixed here), ventures/uk-savings-interest-tax-calculator (0,1,4,5,6 closed by #15397, verified by hand calc 100k+10k=5,800; 2,3 fixed here), ventures/augusta-rule-calculator (high defect 0 still open on main: sole proprietor/SMLLC priced with savings; fixed here). No share-meeting-bar figure (fix mode, no new audit). Fix PR: #21600.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "7eb4cb30-31bb-5150-b635-b287c93b6dd1",
+    "transcripts": 1,
+    "first": "2026-12-04T23:06:56Z",
+    "last": "2026-12-04T23:16:12Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 42,
+        "input": 79,
+        "output": 22433,
+        "thinking": 4956,
+        "cache_read": 3791456,
+        "cache_write_5m": 0,
+        "cache_write_1h": 91044,
+        "api_equivalent_usd": 1.9356,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 42,
+      "input": 79,
+      "output": 22433,
+      "thinking": 4956,
+      "cache_read": 3791456,
+      "cache_write_5m": 0,
+      "cache_write_1h": 91044,
+      "api_equivalent_usd": 1.9356,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.977,
+    "tool_calls": 42,
+    "tools": {
+      "Bash": 41,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 9.28,
+      "active_minutes": 9.28,
+      "model_minutes": 4.5,
+      "tool_minutes": 4.78,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 5.0,
+      "basis": "three tax/pricing defects: domain research (280A, ISA limits), code, tests, post",
+      "rate_usd_per_hour": 100.0,
+      "usd": 500.0
+    },
+    "leverage": 258.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
