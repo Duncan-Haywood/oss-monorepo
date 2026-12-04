@@ -27,14 +27,18 @@
   "lines_added": null,
   "lines_removed": null,
   "merged": null,
-  "ci_failures_before_green": 1,
+  "ci_failures_before_green": 2,
   "review_findings": null,
-  "tests_added": 0,
+  "tests_added": 2,
   "outcome": "success",
   "errors": [
     {
       "what": "payapps (lint, types, tests, build, migrations) red on both PR heads: test/worker/digest.test.ts 'never alone' asserted the digest preview at the real date while its seeded reports (2026-11-13..19) aged out of DAILY_REPORT_ACTIVE_DAYS=14 on 2026-12-04; every payapps PR now fails it",
       "fix": "preview called via previewDigest(at('2026-11-23'), orgId), the send's instant; failed before / 14 of 14 passed after, locally"
+    },
+    {
+      "what": "agent-permission-harness R1 (missing referenced script) flagged the new `bash scripts/ci-install-chromium.sh` step: it resolved relative script paths from the repo root and ignored working-directory",
+      "fix": "harness resolves against the step's working-directory, else the job/workflow defaults.run one; 2 tests added (fail on the old harness), 98/98 pass"
     }
   ],
   "integrity_issues": [],

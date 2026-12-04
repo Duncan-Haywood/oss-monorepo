@@ -249,6 +249,41 @@ class TestMissingReferencedScript(RepoCase):
         hits = [f for f in findings if f.rule == "R1-missing-referenced-script"]
         self.assertEqual(len(hits), 2)
 
+    WD_WORKFLOW = """
+        name: e2e
+        on: push
+        permissions:
+          contents: read
+        jobs:
+          e2e:
+            defaults:
+              run:
+                working-directory: apps/web
+            steps:
+              - run: bash scripts/install.sh
+              - run: bash scripts/other.sh
+                working-directory: apps/api
+        """
+
+    def test_resolves_against_the_working_directory(self):
+        # payapps-ci.yml's e2e job runs `bash scripts/ci-install-chromium.sh` under
+        # defaults.run.working-directory; read from the root it looked absent.
+        findings = self.run_rules(
+            {"a.yml": self.WD_WORKFLOW},
+            {"apps/web/scripts/install.sh": "#!/bin/sh\n", "apps/api/scripts/other.sh": "#!/bin/sh\n"},
+        )
+        self.assertNotIn("R1-missing-referenced-script", self.rules_fired(findings))
+
+    def test_still_fires_when_absent_from_the_working_directory_too(self):
+        # The step's own working-directory wins over the job default: other.sh under
+        # apps/web does not count.
+        findings = self.run_rules(
+            {"a.yml": self.WD_WORKFLOW},
+            {"apps/web/scripts/install.sh": "#!/bin/sh\n", "apps/web/scripts/other.sh": "#!/bin/sh\n"},
+        )
+        hits = [f for f in findings if f.rule == "R1-missing-referenced-script"]
+        self.assertEqual([h.summary for h in hits], ["references scripts/other.sh, which is not in the repository"])
+
 
 # --------------------------------------------------------------------------
 # R2 — static output delimiter
