@@ -265,6 +265,39 @@ decisions:
     Cloudflare is the registrar. The cloudflare-mail-and-ruleset row's
     Email Routing part becomes moot once SES receives mail; its ruleset
     part does not.
+- id: cloudflare-token-lost-workers-access
+  asks: []
+  prs: [21561]
+  gates: deployment
+  exposure: credential
+  opened: "2026-12-04"
+  action: >-
+    Check the repository's `CLOUDFLARE_API_TOKEN` in the Cloudflare dashboard
+    and update the secret. Since 2026-12-02 about 02:48 UTC every Cloudflare
+    deploy fails: the site (`priv-portfolio-pages.yml`, 22 failed runs in a
+    row, last success 2026-12-02 02:13 UTC) gets "Authentication error [code:
+    10000]" on workers/services and "Invalid access token [code: 9109]" on
+    /accounts; the cmmc and seller-books deploys pass the token check but get
+    nothing back for the zone and workers.dev subdomain lookups (runs
+    46801937496, 46802403442, 47331583285). The token looks revoked, rotated
+    or stripped of Account -> Workers Scripts Edit, Account Settings Read and
+    the marisstella.app zone permissions. Then re-run
+    `priv-portfolio-pages.yml`; agent sessions re-run the app deploys.
+  unlocks:
+    - >-
+      Everything merged since 2026-12-02 goes live: marisstella.app and the
+      bet #4 (cmmc) and bet #5 (seller-books) apps.
+  blocked_by: []
+  note: >-
+    Also 2026-12-04: no PR can merge. The required Risk review and Security
+    gate checks (pull_request_target) end in startup_failure on every run
+    since 2026-12-02 22:33 UTC, with 0 jobs and no workflow change, likely an
+    Actions setting agents cannot read; the run page shows the reason.
+    Added 2026-12-04 by a ventures run (claim deploy-health-site), which also
+    made `deploy_health.py` name the site deploy and flag reds that start
+    together. Open PRs #21397 and #21447 retry empty lookups; they do not fix
+    a lost permission. Remove once the site deploy is green.
+
 - id: paid-app-deploy-settings
   asks: []
   prs: [19682]

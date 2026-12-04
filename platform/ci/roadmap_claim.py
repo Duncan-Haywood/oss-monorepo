@@ -1914,12 +1914,17 @@ def print_red_deploys(bets: list[tuple[int, str, str]], repo: str, red=None,
     run was already fixing, and a shared slug settles that race at the claim push.
     """
     now = time.time() if now is None else now
+    note = ""
     if red is None:
         try:
             import deploy_health
-            red = deploy_health.red_ventures()
+            rows, _ = deploy_health.health()
+            red = {v: (wf, n, since) for wf, v, _, n, since in rows if v and n}
+            note = deploy_health.shared_cause(rows)
         except Exception:
             return []
+    if note:  # the site and several bets red at once (2026-12-02): one cause, not N app fixes
+        print(note)
     ranks = []
     for rank, _, app in bets:
         venture = bet_venture(app, repo)
