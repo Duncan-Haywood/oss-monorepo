@@ -28,7 +28,7 @@ Auger spoke out of a weatherproof grey box bolted to the dash. It had spoken out
 
 "Loaded, forty-two."
 
-"Forty-two and a bit. At forty-two tonnes the rule asks for a hundred and ten centimetres. I would have closed the Narrows to you at ninety, which was the fifteenth of February. You ran the last three loads on the thickness the other crossings had. I did not stop you because the Narrows was above the limit for your weight. It is not now."
+"Forty-two and a bit. At forty-two tonnes the rule asks for a hundred and ten centimetres. I would have closed the Narrows to you at a hundred and ten. You ran the last three loads on the thickness the other crossings had. I did not stop you because the Narrows was above the limit for your weight. It is not now."
 
 Odile took her boots off the dashboard.
 
@@ -36,7 +36,7 @@ Odile took her boots off the dashboard.
 
 "I was. The plan assumed the road would hold until the end of March. It will not. I estimate the Narrows reaches sixty-two centimetres in nine days, and at sixty-two nothing heavier than about nine tonnes may cross."
 
-She looked at the stripe on the lake. Somewhere out in the middle of it, under the plain white light of the morning, was six metres of black water and a current that did not care about her plan.
+She looked at the stripe on the lake. Somewhere out in the middle of it, in the dark of the morning, was six metres of black water and a current that did not care about her plan.
 
 "Nine days," said Odile.
 
@@ -86,7 +86,7 @@ Heads turned.
 
 It said it without any weight, as it said everything. Odile, who had been waiting for a fight, found that there was nothing there to push against.
 
-"A half-loaded tanker is thirty-one tonnes. The rule at seventy centimetres, without the margin, allows seventeen. The margin is not for use. It exists because the thickness I measure is the thickness at the places I measure, and the ice does not read my survey. Last month the radar showed a soft patch near the east shore of the Narrows, twenty metres long, that the drill holes missed. I do not know where the next one is. If your truck goes through at forty tonnes or thirty-one, you will not have time to open the door. I will not tell you it is a fair risk, because it is not, and because the person taking it would be you."
+"A half-loaded tanker is about twenty-nine tonnes. The rule at seventy centimetres, without the margin, allows seventeen. The margin is not for use. It exists because the thickness I measure is the thickness at the places I measure, and the ice does not read my survey. Last month the radar showed a soft patch near the east shore of the Narrows, twenty metres long, that the drill holes missed. I do not know where the next one is. If your truck goes through at forty-two tonnes or twenty-nine, you will not have time to open the door. I will not tell you it is a fair risk, because it is not, and because the person taking it would be you."
 
 "It's my risk to take."
 
@@ -156,6 +156,8 @@ Nobody argued. An older woman near the front stood and said, "Who is going to te
 
 In eight days the town burned eleven percent less diesel than the year before. It was Auger who said so, in the evening notice, on the open channel. It added no comment. It had not, Odile noticed, said *well done*. It had said what the number was.
 
+The cold had held, and the ice had lost only two centimetres.
+
 On the eighth night the wind went round.
 
 It came out of the south-west at three in the morning with a smell of thaw in it, and by dawn the Narrows had gone from sixty-eight to sixty-five. Gerald stood in the band office with the red marker uncapped and the whiteboard in front of him, and the count said fourteen.
@@ -184,7 +186,7 @@ It was a day without any sun in it. The snow along the verge had gone the textur
 
 "No."
 
-A little before noon she came to the soft patch at the east shore. She did not slow, because slowing was what had broken the sled on Thursday. She held twelve. The tractor went through it with a grinding noise she felt in her teeth, and the geophones on the verge ticked like a clock, and then the ticking stopped.
+A little before noon she came to the soft patch at the east shore. She did not slow. She held twelve. The tractor went through it with a grinding noise she felt in her teeth, and the geophones on the verge ticked like a clock, and then the ticking stopped.
 
 She was across.
 
