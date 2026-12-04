@@ -27,11 +27,16 @@
   "lines_added": null,
   "lines_removed": null,
   "merged": null,
-  "ci_failures_before_green": null,
+  "ci_failures_before_green": 1,
   "review_findings": null,
   "tests_added": 0,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    {
+      "what": "payapps (lint, types, tests, build, migrations) red on both PR heads: test/worker/digest.test.ts 'never alone' asserted the digest preview at the real date while its seeded reports (2026-11-13..19) aged out of DAILY_REPORT_ACTIVE_DAYS=14 on 2026-12-04; every payapps PR now fails it",
+      "fix": "preview called via previewDigest(at('2026-11-23'), orgId), the send's instant; failed before / 14 of 14 passed after, locally"
+    }
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -51,7 +56,7 @@
     "docs/history/payapps-e2e-browser-install-perf-2026-12-04.md"
   ],
   "goal": null,
-  "notes": "Metric: `payapps (browser e2e)` browser install step seconds. Before: 14-25 s typical (median ~19 s), 47/71/269 s tail (13 jobs, ci_profile.py --runs 600 cache, 2026-12-04 20:05-21:49Z; job 145360217522's log split it into apt 12.9 s, Chrome for Testing 3.1 s, headless shell 2.3 s). After: 3 s (PR #21595's job 145400772973, step timestamps from the jobs API), apt skipped by the ldd check, 10/10 e2e passed with no retry. Job total 100 s vs 107-373 s. Over the reading's 13 jobs this saves ~9 of 9.7 job-minutes. Security queue: 104 alerts, all claimed (exit 3). Ideas inbox empty.",
+  "notes": "Metric: `payapps (browser e2e)` browser install step seconds. Before: 14-25 s typical (median ~19 s), 47/71/269 s tail (13 jobs, ci_profile.py --runs 600 cache, 2026-12-04 20:05-21:49Z; job 145360217522's log split it into apt 12.9 s, Chrome for Testing 3.1 s, headless shell 2.3 s). After: 3 s (PR #21595's job 145400772973, step timestamps from the jobs API), apt skipped by the ldd check, 10/10 e2e passed with no retry. Job total 100 s vs 107-373 s. Over the reading's 13 jobs this saves ~9 of 9.7 job-minutes. Security queue: 104 alerts, all claimed (exit 3). Ideas inbox empty. Also fixed a date time bomb in payapps test/worker/digest.test.ts that went red on 2026-12-04 for every payapps PR (see errors).",
   "corrections": [],
   "redteam": null,
   "usage": {
