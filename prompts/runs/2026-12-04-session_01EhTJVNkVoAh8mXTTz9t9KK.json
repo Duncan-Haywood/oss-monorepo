@@ -28,15 +28,21 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "ci_profile.py --runs 600/300 exited 2 three times on a transient HTTP 502 from one run's jobs URL (fixed in this PR)"
+    "ci_profile.py --runs 600/300 exited 2 three times on a transient HTTP 502 from one run's jobs URL (fixed in this PR)",
+    "PR #21523 cannot merge: required checks risk-review/security-scan/adversarial-gate never report (priv-security-gate.yml and priv-risk-review.yml startup_failure on every PR since ~2026-12-02 22:35 UTC); owner notified",
+    "Live site deploy failing since 2026-12-02: CLOUDFLARE_API_TOKEN rejected (wrangler code 9109); owner notified"
   ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "prompts/perf/prompt-0.md",
       "issue": "Item 2's ci_profile reading was unavailable: one 502 on any run's jobs URL aborted the whole 600-run read; fixed here, but the prompt gives no fallback when the reading tool itself fails."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "'merge it yourself' assumes the required gates start; when priv-* gates startup_fail there is no documented way for a session to tell, and land_pr checks --wait would wait 30 min for checks that never appear."
     }
   ],
   "deviations": [
@@ -54,7 +60,8 @@
     }
   ],
   "writeups": [
-    "docs/history/ci-profile-5xx-perf-2026-12-04.md"
+    "docs/history/ci-profile-5xx-perf-2026-12-04.md",
+    "docs/reports/2026-12-04-merges-blocked-gate-startup-failure.md"
   ],
   "goal": null,
   "notes": "Metric: ci_profile.py --runs 600 --top 15. Before: exit 2 after 37 s with no table, 3 of 3 tries (time + stderr). After: exit 0 in 5 m 13 s, 581 of 600 runs read, 19 left out and named (time, same command with --fresh). Security queue: 0 workable; ideas inbox empty.",
