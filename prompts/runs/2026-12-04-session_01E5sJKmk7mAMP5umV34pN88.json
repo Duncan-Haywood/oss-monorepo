@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "PR #21580 cannot merge (HTTP 405, 'Required status check risk-review is expected'): every pull_request_target workflow (Risk review, Security gate) ends in startup_failure with 0 jobs on every PR since about 2026-12-02 22:33 UTC (PRs #21576-#21580 checked); the last success was 2026-12-02T22:33:41Z and main's tip is still 2026-12-02 03:26. The repo's Actions settings are 403 through the session proxy, so the cause (an allowed-actions policy, or an account or billing change) needs the owner."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -39,6 +41,10 @@
     {
       "file": "ventures/hearth-and-horizon/BIBLE.md",
       "issue": "node --test run from the repo root ('node --test ventures/hearth-and-horizon') reports 1 failure while the same tests pass (22/22) from the venture directory; the README says to run it from the venture dir, which works"
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "'checks --ready --wait' reported 'green: 28 check runs' while the three required pull_request_target gates had never produced a check run (startup_failure), so the 405 at merge was the first sign; it should treat a required check with no check run as pending or red"
     }
   ],
   "deviations": [
