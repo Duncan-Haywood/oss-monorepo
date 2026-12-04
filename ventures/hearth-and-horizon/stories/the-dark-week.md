@@ -26,7 +26,7 @@ They were standing in the Antechamber, a rock room the size of a chapel, at the 
 
 Davi had heard the Dark Week described all his fourteen months, the way you hear about a fast or a flood. Every twenty-five years, in the first week of March, Fjellbu switched off everything with a circuit in it. The lights went to oil lamps and the cold went to the rock. The doors were opened by hand, the records were read from paper, and a keeper who had never done it before ran the vault under the eye of one who had. It was called the Dark Week. It was in the founding charter, which was carved on a plate of stainless steel above the inner door and began, in six languages, with the words: *A vault that cannot be run by candle is a vault that can be lost.*
 
-It had been done thirty-nine times.
+It had been done only a few times.
 
 * * *
 
@@ -42,11 +42,11 @@ If the compressors stopped, the rock would hold the cold for a long time, though
 
 "Good. So go the other way."
 
-He worked it out in the notebook as they walked, because she liked to see the working. Three degrees of warming was a little over half of one doubling. Raise the temperature by that much and a seed ages about one and a half times as fast as before. For eight days, he wrote. Twelve days of ageing instead of eight.
+He worked it out in the notebook as they walked, because she liked to see the working. Three degrees of warming was a little over half of one doubling. Raise the temperature by that much and a seed ages about one and a half times as fast as before. For eight days, rising all the way from nothing to that, he wrote. About ten days of ageing instead of eight.
 
-"Four extra days," he said.
+"Two extra days," he said.
 
-"Four extra days, out of a shelf life we hope is some centuries. I would say we can afford it. Now what do you think the council thinks?"
+"Two extra days, out of a shelf life we hope is some centuries. I would say we can afford it. Now what do you think the council thinks?"
 
 "That it's a lot to risk for a ceremony."
 
@@ -96,7 +96,7 @@ Ines read it over his shoulder, and said "Ah," in a way that was either pleasure
 
 "Fetch the box, and I'll tell you what it is while you walk."
 
-Accession 4417 was a barley called *bere*, a six-rowed landrace grown on a few windy islands off the north of Scotland, and in the days when the vault was filling it had been collected from a single crofter's field by a woman called, said the Ledger, M. Flett. It was a small, hardy, grey-brown grain that ripened fast in a short summer. Davi took the foil packet from its shelf, and found it light and cold in his glove. The label said six hundred seeds. The Ledger page, which he turned to on the lectern, had five lines.
+Accession 4417 was a barley called *bere*, a six-rowed landrace grown on a few windy islands off the north of Scotland, and in the days when the vault was filling it had been collected from a single crofter's field by a woman called, said the Ledger, M. Flett. It was a small, hardy, grey-brown grain that ripened fast in a short summer. Davi took the foil packet from its shelf, and found it light and cold in his glove. The label said six hundred seeds. The Ledger page, which he turned to on the lectern, had three lines.
 
 On the day it arrived, in the year 2921, the germination had been ninety-seven in a hundred. Davi did the sum on the margin of the notebook: eighty-five per cent of ninety-seven was about eighty-two. If a test ever came back below eighty-two, the barley was in trouble.
 
@@ -164,7 +164,7 @@ Their chair was a woman called Priya Raghunathan, who was fifty-two, and who had
 
 "I know you did," said Ines.
 
-"Eight days with the cold unmanaged. A keeper of seventy-one. A girl, forgive me, nineteen. Two and a half million samples, among them, I am told, the last stand of three hundred varieties of food crop nobody has grown since the floods. And for what? So we can prove we remember how to light a lamp? We have Tally. Tally has never made a mistake in the thirty years I've worked with the system. Tally keeps the temperature to a tenth of a degree. We have a hundred sensors where the founders had a thermometer. I can't see any reason to risk the vault for a ritual."
+"Eight days with the cold unmanaged. A keeper of seventy-one. A boy, forgive me, nineteen. Two and a half million samples, among them, I am told, the last stand of three hundred varieties of food crop nobody has grown since the floods. And for what? So we can prove we remember how to light a lamp? We have Tally. Tally has never made a mistake in the thirty years I've worked with the system. Tally keeps the temperature to a tenth of a degree. We have a hundred sensors where the founders had a thermometer. I can't see any reason to risk the vault for a ritual."
 
 Davi, who had not been introduced as anything but *the apprentice*, said nothing. He was holding his notebook. It was in his pocket, closed. He found that his hand had gone cold.
 
@@ -178,7 +178,7 @@ Davi, who had not been introduced as anything but *the apprentice*, said nothing
 
 "Come and look at the Ledger," said Ines.
 
-She did not say it triumphantly. She said it the way a doctor says *come and look at this.* She led them down the corridor, and Davi carried the lamp, and Priya Raghunathan, who was an actuary and wore good shoes and disliked cold floors, followed them with her mouth in a straight line. On the lectern, at accession 4417, the page was open. Below the fourth line, the last one, was the new one. In his clear hand:
+She did not say it triumphantly. She said it the way a doctor says *come and look at this.* She led them down the corridor, and Davi carried the lamp, and Priya Raghunathan, who was an actuary and wore good shoes and disliked cold floors, followed them with her mouth in a straight line. On the lectern, at accession 4417, the page was open. Below the third line, the last one, was the new one. In his clear hand:
 
 *3026-03-07. Tested 100; germinated 61. Four lots of 25: 15, 16, 14, 16. Below the line (82). The database says 96. I do not know why. Regenerate. D.Q.*
 
@@ -200,7 +200,7 @@ The room was quiet. "Eight days a generation," said Priya, at last, "is a small 
 
 "It is the price of knowing," said Ines.
 
-"Four days of extra ageing across two and a half million samples. I will work out what that costs in years of shelf life, and write it in the minutes, and put it before the council. And I'll vote for it." She took off her glove, finally, and put out a bare hand to touch the cold edge of the lectern. "I came here to say no. I would like that written in the minutes also. I am writing it in the minutes that I was wrong."
+"Two days of extra ageing across two and a half million samples. I will work out what that costs in years of shelf life, and write it in the minutes, and put it before the council. And I'll vote for it." She took off her glove, finally, and put out a bare hand to touch the cold edge of the lectern. "I came here to say no. I would like that written in the minutes also. I am writing it in the minutes that I was wrong."
 
 "You weren't wrong to ask," said Ines. "Ask every time. A thing that cannot stand being asked about is not worth keeping."
 
@@ -234,11 +234,11 @@ Ines stood on the terrace wall with her stick. She had given Davi the iron key a
 
 "Then someone else will. That's what the pencil is for."
 
-She said it lightly. But he understood that she was not speaking of herself. She was speaking about everyone who would stand in that room in a hundred or five hundred years and open the black book to a page and read what a nineteen-year-old from Cusco had written in pencil. He thought of her handwriting in 2985, which had been a thirty-year-old's handwriting; he thought of M. Flett, in her field on a windy island, a thousand years ago in the other direction, bending to cut a head of barley for a stranger. He did not know her first name. He wanted to.
+She said it lightly. But he understood that she was not speaking of herself. She was speaking about everyone who would stand in that room in a hundred or five hundred years and open the black book to a page and read what a nineteen-year-old from Cusco had written in pencil. He thought of her handwriting in 2985, which had been a thirty-year-old's handwriting; he thought of M. Flett, in her field on a windy island, a hundred years ago in the other direction, bending to cut a head of barley for a stranger. He did not know her first name. He wanted to.
 
 Davi knelt at the end of the last drill. Priya Raghunathan, who had come up from the valley in good shoes and decided not to mind the mud, held out her hand for the last seeds, six of them, and put them in the earth herself, without a word.
 
-*Unless a grain of wheat falls to the ground and dies, it remains just a single grain; but if it dies, it bears much fruit.* His grandmother had said it every March in the potato fields, over seed tubers cut and laid in the furrow; she had said it in Quechua first and Spanish second, and in the second language she had sounded a little embarrassed, as if it were a joke she was telling on herself. Davi said it now, quietly, in the first.
+*Unless a grain of wheat falls to the ground and dies, it remains just a single grain; but if it dies, it bears much fruit.* His grandmother had said it every planting season in the potato fields, over seed tubers cut and laid in the furrow; she had said it in Quechua first and Spanish second, and in the second language she had sounded a little embarrassed, as if it were a joke she was telling on herself. Davi said it now, quietly, in the first.
 
 The wind came down off the mountain. It smelled of thawing earth and cold stone, and, very faintly, of the birch smoke from the kitchen chimney far above.
 
