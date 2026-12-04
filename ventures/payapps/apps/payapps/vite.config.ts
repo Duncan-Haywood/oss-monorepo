@@ -96,7 +96,7 @@ export default defineConfig({
               groups: [
                 {
                   name: "api",
-                  test: /src[\\/]client[\\/]lib[\\/]api\.ts|@tanstack[\\/](react-router|router-core|history)[\\/]/,
+                  test: /src[\\/]client[\\/](lib[\\/]api\.ts|components[\\/]error\.tsx)|@tanstack[\\/](react-router|router-core|history|react-query|query-core)[\\/]/,
                 },
               ],
             },
