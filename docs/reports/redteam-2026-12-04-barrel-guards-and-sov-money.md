@@ -1,3 +1,7 @@
+---
+kind: note
+date: 2026-12-04
+---
 # Red team 2026-12-04: barrel imports hid suites; two money-reading defects in the SOV import
 
 Target: `ventures/payapps/apps/payapps/src/shared/sov-import/schedule.ts` (bet #1, the
