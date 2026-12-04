@@ -32,10 +32,13 @@ export { roundHalfUpToCents };
 
 // Hungarian VAT is stated in whole forints, so a HUF invoice may round its tax
 // total to the unit instead of the cent. Accepted only when the stated total is
-// a whole number equal to the computed tax rounded half up to the unit.
+// a whole number equal to the computed tax rounded half up to the unit, away
+// from zero as roundHalfUpToCents rounds: Math.round(-283.5) is -283, so before
+// 2026-12-04 a HUF credit note stating -284 (the mirror of an accepted 284) got INV-018.
 export function wholeUnitTaxAgrees(currency, stated, expected) {
   if (currency !== "HUF" || stated === null || expected === null) return false;
-  return Number.isInteger(stated) && stated === Math.round(expected);
+  const sign = expected < 0 ? -1 : 1;
+  return Number.isInteger(stated) && stated === sign * Math.round(Math.abs(expected));
 }
 
 function money(value) {
