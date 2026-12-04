@@ -57,6 +57,12 @@
       "why": "No customer-facing post; this is CI and ops work with no user-facing change.",
       "did": "Wrote an agent doc in docs/reports instead.",
       "result": "docs/reports/2026-12-04-cloudflare-token-invalid.md"
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "why": "changed-ventures is red only on check_site_fresh.py: live site 66.6 h stale, caused by the revoked Cloudflare token this PR diagnoses; every PR fails it until the owner re-issues the token.",
+      "did": "Merged with --allow-red changed-ventures.",
+      "result": "merged"
     }
   ],
   "writeups": [
