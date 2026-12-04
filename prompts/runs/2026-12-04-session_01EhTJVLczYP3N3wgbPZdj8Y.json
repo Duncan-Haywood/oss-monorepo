@@ -1,0 +1,121 @@
+{
+  "date": "2026-12-04",
+  "session": "https://claude.ai/code/session_01EhTJVLczYP3N3wgbPZdj8Y",
+  "track": "perf",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-04T10:55:56Z",
+  "ended": "2026-12-04T11:03:19Z",
+  "wall_minutes": 7.5,
+  "tokens_in": 2800339,
+  "tokens_out": 19856,
+  "cost_usd": 1.4749,
+  "tool_calls": 38,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21553",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/run_venture_tests.py",
+      "issue": "--times showed stormwater-detention-sizer with 0 perf write-ups although docs/history/stormwater-detention-tests-perf-2026-12-01.md exists (the timing snapshot predates it); I nearly redid that pass before finding the doc."
+    }
+  ],
+  "deviations": [],
+  "writeups": [
+    "docs/history/stormwater-detention-tests-perf-2026-12-04.md",
+    "docs/posts/2026-10-20-we-almost-rewrote-it-in-rust.md (new 2026-12-04 section)"
+  ],
+  "goal": null,
+  "notes": "Metric: analyze(sampleInput()) wall time in Node, median of 9 interleaved old/new runs in one process: 338 ms before, 143 ms after (2.4x). detention.test.mjs suite: 16.98/16.89/16.30 s before, 9.59/9.27/9.96 s after (with 2 added tests). Byte-identical: old vs new JSON.stringify(analyze) on 400 randomized designs, 400/400 equal; new test deepEquals full route() against the verbatim pre-change routing on 18 cases. Change: skip outflow(x) in the stage bisection when (2S/dt) >= rhs (sign fixed by monotone float addition); searches stop routing once peak strictly exceeds the allowable. Rejected: r*sqrt(r) for r**1.5 (halved time but differs in last bit on 27.6% of inputs).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "782f7bdd-03d2-554c-9237-bf1de27c40b1",
+    "transcripts": 1,
+    "first": "2026-12-04T10:55:56Z",
+    "last": "2026-12-04T11:03:27Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 37,
+        "input": 72,
+        "output": 19856,
+        "thinking": 4841,
+        "cache_read": 2733931,
+        "cache_write_5m": 0,
+        "cache_write_1h": 66336,
+        "api_equivalent_usd": 1.4749,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 37,
+      "input": 72,
+      "output": 19856,
+      "thinking": 4841,
+      "cache_read": 2733931,
+      "cache_write_5m": 0,
+      "cache_write_1h": 66336,
+      "api_equivalent_usd": 1.4749,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.976,
+    "tool_calls": 38,
+    "tools": {
+      "Bash": 38
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.5,
+      "active_minutes": 7.5,
+      "model_minutes": 3.07,
+      "tool_minutes": 4.43,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "profile, exactness argument, equivalence harness and tests for a numeric routing loop",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 271.2,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
