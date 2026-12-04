@@ -77,6 +77,23 @@ export function parseUsageCsv(text) {
   return { usage, errors, unknown };
 }
 
+/**
+ * Reads the browser form's raw strings, keyed like USAGE_FIELDS. A blank field is 0 (that product is not used);
+ * a negative or non-numeric one is an error, as it is in the CLI, never a silent 0 (quality audit 2026-11-13, defect 6).
+ */
+export function readUsageFields(raw = {}) {
+  const usage = {};
+  const errors = [];
+  for (const f of USAGE_FIELDS) {
+    const text = String(raw[f.key] ?? "").trim().replace(/[_\s,]/g, "");
+    if (text === "") { usage[f.key] = 0; continue; }
+    const n = Number(text);
+    if (!Number.isFinite(n) || n < 0) { errors.push(`${f.label} needs a non-negative number, got "${raw[f.key]}"`); continue; }
+    usage[f.key] = n;
+  }
+  return { usage, errors };
+}
+
 /** Fills defaults so every key is present. */
 export function normalizeUsage(partial = {}) {
   const u = {};

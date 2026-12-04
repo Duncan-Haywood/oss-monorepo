@@ -127,7 +127,7 @@ node cli.mjs estimate usage.csv --prices prices.json --assume assumptions.json</
   </footer>
 
   <script type="module">
-    import { USAGE_FIELDS, DEFAULT_PRICES, DEFAULT_ASSUMPTIONS, DEFAULT_MINIMUM_USD, PRICES_AS_OF, parseUsageCsv, estimateBill, rankLevers, summarize, fmt } from "./engine.mjs";
+    import { USAGE_FIELDS, DEFAULT_PRICES, DEFAULT_ASSUMPTIONS, DEFAULT_MINIMUM_USD, PRICES_AS_OF, parseUsageCsv, readUsageFields, estimateBill, rankLevers, summarize, fmt } from "./engine.mjs";
     import { record, setUsageOptOut, usageOptedOut } from "./usage.mjs";
 
     const $ = (sel) => document.querySelector(sel);
@@ -149,9 +149,7 @@ node cli.mjs estimate usage.csv --prices prices.json --assume assumptions.json</
       for (const k of Object.keys(assumptions)) assumptions[k] = Math.max(0, Number($("#a-" + k).value) || 0);
     }
     function readUsage() {
-      const u = {};
-      for (const f of USAGE_FIELDS) u[f.key] = Number($("#f-" + f.key).value) || 0;
-      return u;
+      return readUsageFields(Object.fromEntries(USAGE_FIELDS.map((f) => [f.key, $("#f-" + f.key).value])));
     }
     function fillForm(u) {
       for (const [k, v] of Object.entries(u)) if ($("#f-" + k)) $("#f-" + k).value = v;
@@ -159,7 +157,12 @@ node cli.mjs estimate usage.csv --prices prices.json --assume assumptions.json</
 
     function render() {
       readPrices();
-      const est = estimateBill(readUsage(), prices, minimum);
+      const read = readUsage();
+      if (read.errors.length) {
+        $("#status").innerHTML = `<span class="error">${read.errors.map(escapeHtml).join("<br>")}</span>`;
+        return;
+      }
+      const est = estimateBill(read.usage, prices, minimum);
       if (est.items.every((i) => i.quantity === 0)) {
         $("#status").innerHTML = `<span class="error">Enter at least one usage number first (or load the worked example).</span>`;
         return;
