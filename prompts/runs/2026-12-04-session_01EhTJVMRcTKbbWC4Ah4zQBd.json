@@ -29,7 +29,9 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "Cloudflare deploy token rejected (code 10000); site deploys failing for about 54 h; owner notified"
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -43,6 +45,12 @@
       "why": "No post: a one-entry security baseline change has nothing for customers to read (security/prompt-0.md expects this).",
       "did": "no writeup",
       "result": "n/a"
+    },
+    {
+      "file": ".github/prompts/verify-and-merge.md",
+      "why": "changed-ventures was red only on check_site_fresh: the live site is 54 h stale because every priv-portfolio-pages deploy-cloudflare job since about 2026-12-02 fails with Cloudflare 'Authentication error [code: 10000]' (run 47284165111). That is an owner-held secret and has nothing to do with a baseline.yaml entry.",
+      "did": "land_pr.py merge --allow-red changed-ventures; notified the owner",
+      "result": "merged"
     }
   ],
   "writeups": [],
