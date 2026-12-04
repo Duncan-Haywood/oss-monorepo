@@ -53,7 +53,7 @@
     "docs/reports/2026-12-04-redteam-barrel-suites.md"
   ],
   "goal": null,
-  "notes": "Guard tightened: redteam.py vitest_guards now follows barrel re-exports. On its first use it moved payapps schedule.ts from 3 to 10 guarding suites, and 25% to 62%. Payapps guards: 14 gap tests, all caught_after_fix. The hunt for real bugs in readRateBps/readDate/fmtAmount found no user-facing defect: a bare '0.5' retainage reading as 50% is a deliberate choice for percent-formatted cells. Local run_venture_tests.py payapps: 798/799; the one failure is test/worker/digest.test.ts, a time bomb that has been red on main since the real clock passed its fixed November dates. Open PR #21562 already fixes it, so it is not duplicated here.",
+  "notes": "Guard tightened: redteam.py vitest_guards now follows barrel re-exports. On its first use it moved payapps schedule.ts from 3 to 10 guarding suites, and 25% to 62%. Payapps guards: 14 gap tests, all caught_after_fix. The hunt for real bugs in readRateBps/readDate/fmtAmount found no user-facing defect: a bare '0.5' retainage reading as 50% is a deliberate choice for percent-formatted cells. Local run_venture_tests.py payapps: 798/799; the one failure is test/worker/digest.test.ts, a time bomb that has been red on main since the real clock passed its fixed November dates. Open PR #21562 fixes it but had been idle 8 h, and payapps CI on this PR was red for that reason alone, so this PR carries the identical digest.test.ts change (fake Date pinned to the cron Monday), credited to PR #21562; the patches are identical, so whichever lands second merges cleanly.",
   "corrections": [],
   "redteam": {
     "campaigns": [
@@ -527,6 +527,12 @@
         "file": "prompts/redteam.py",
         "issue": "vitest_guards missed every unit suite that reaches the target through a barrel (index.ts re-export, imported as `from \".\"` or `from \"./sov-import\"`): the campaign on payapps src/shared/sov-import/schedule.ts ran 3 of the 10 suites that guard it and scored 25% where the full suite scores 62%, so campaigns on barrelled modules understated the catch rate and wasted triage. Fixed: SPECIFIER accepts \".\"/\"..\", and re-exports under src/ are followed to a fixed point, index files standing for their directory; test_vitest_suite_through_a_barrel_guards_the_file.",
         "patched": true
+      },
+      {
+        "file": "ventures/payapps/apps/payapps/test/worker/digest.test.ts",
+        "issue": "Time bomb: the gaps test posted daily reports on fixed November 2026 dates but read the digest preview on the real clock, so it went red once those reports were three weeks old (red on main 2026-12-04). Same change as PR #21562: Date faked to the cron Monday around the preview calls.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21588"
       }
     ]
   },
