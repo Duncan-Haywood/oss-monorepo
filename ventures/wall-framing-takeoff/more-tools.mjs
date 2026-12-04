@@ -99,6 +99,7 @@ export const GROUPS = [
     ["how-many-rafters.html", "Gable rafters: count and length chart"],
     ["how-many-hurricane-ties.html", "Hurricane ties, gable vs. hip vs. trusses"],
     ["how-many-trusses.html", "Roof trusses: count rule and trusses vs. rafters"],
+    ["how-many-ceiling-joists.html", "Ceiling joists: count, length and lapped boards"],
     ["hip-roof-rafters.html", "Hip and jack rafters, paired"],
     ["rake-wall-studs.html", "Rake wall (gable end) studs, ordered"],
     ["gable-overhang-framing.html", "Gable overhang framing (barge rafters), counted"],
