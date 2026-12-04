@@ -30,12 +30,23 @@ declare module "node:child_process" {
   export function spawnSync(
     command: string,
     args: readonly string[],
-    options: { encoding: "utf8"; env?: Record<string, string>; timeout?: number },
+    options: { encoding: "utf8"; env?: Record<string, string>; timeout?: number; cwd?: string },
   ): { status: number | null; stdout: string; stderr: string };
 }
 declare module "node:path" {
   export function dirname(p: string): string;
   export function join(...parts: string[]): string;
+}
+// For src/paddle-scripts-cli.payapps.test.ts, which checks the secret file the webhook script writes.
+declare module "node:fs" {
+  export function mkdtempSync(prefix: string): string;
+  export function readdirSync(p: string): string[];
+  export function readFileSync(p: string, encoding: "utf8"): string;
+  export function rmSync(p: string, opts?: { recursive?: boolean; force?: boolean }): void;
+  export function statSync(p: string): { mode: number };
+}
+declare module "node:os" {
+  export function tmpdir(): string;
 }
 declare module "node:url" {
   export function fileURLToPath(url: string | URL): string;
