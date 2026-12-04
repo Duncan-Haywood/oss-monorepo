@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-04",
+  "session": "https://claude.ai/code/session_01EhTJVN8dY8WypnNTSbcLPH",
+  "track": "security",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-04T20:55:40Z",
+  "ended": "2026-12-04T21:01:27Z",
+  "wall_minutes": 5.96,
+  "tokens_in": 1863956,
+  "tokens_out": 10285,
+  "cost_usd": 1.0182,
+  "tool_calls": 26,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21590",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 1,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/security/prompt-0.md",
+      "issue": "Base-image Trivy alerts on the agent-runner Dockerfile were baselined one by one across sessions (PR #20616, #21266). Moving to a -slim base removes the class. The prompt could suggest a slimmer base image before a baseline entry when the flagged package is one the image never uses."
+    },
+    {
+      "file": ".github/prompts/cloud-session.md",
+      "issue": "No Docker daemon in the container, so a Dockerfile change cannot be built here. Trivy (installed with scan.py install, about 5 min) can still scan candidate base tags, which is enough to compare them."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/security/prompt-0.md",
+      "why": "A security fix has nothing for customers to read, so there is no post.",
+      "did": "Wrote no writeup. The PR body records the Trivy comparison.",
+      "result": "success"
+    },
+    {
+      "file": "prompts/security/prompt-0.md",
+      "why": "Earlier runs accepted the same class of finding in baseline.yaml. That treats each symptom and costs a session per Debian CVE.",
+      "did": "Changed the base image to node:22-bookworm-slim and extended the Dockerfile test to require a -slim base.",
+      "result": "success"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Claimed #2019-#2024 (libtiff CVE-2026-12912 and CVE-2026-52490 on libtiff-dev, libtiff6 and libtiffxx6, in the node:22-bookworm FROM). Ran the pinned Trivy on both tags: slim has no libtiff, libheif, librsvg or linux-libc-dev. What remains in slim is already baselined or handled by open PRs #21324, #21415 and #21546. The image was not built (no Docker daemon).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "93537bc8-6389-53f0-9546-3154af52459b",
+    "transcripts": 1,
+    "first": "2026-12-04T20:55:40Z",
+    "last": "2026-12-04T21:01:37Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 26,
+        "input": 49,
+        "output": 10285,
+        "thinking": 2539,
+        "cache_read": 1807557,
+        "cache_write_5m": 0,
+        "cache_write_1h": 56350,
+        "api_equivalent_usd": 1.0182,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 26,
+      "input": 49,
+      "output": 10285,
+      "thinking": 2539,
+      "cache_read": 1807557,
+      "cache_write_5m": 0,
+      "cache_write_1h": 56350,
+      "api_equivalent_usd": 1.0182,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.97,
+    "tool_calls": 26,
+    "tools": {
+      "Bash": 26
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.96,
+      "active_minutes": 5.96,
+      "model_minutes": 1.64,
+      "tool_minutes": 4.31,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 1.5,
+      "basis": "compare base-image scans, edit Dockerfile and test, land PR",
+      "rate_usd_per_hour": 100.0,
+      "usd": 150.0
+    },
+    "leverage": 147.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
