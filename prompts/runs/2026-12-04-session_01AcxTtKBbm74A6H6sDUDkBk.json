@@ -28,9 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "run_workflow_locally.py --for-changes was cut off by my own 600 s timeout during 'Test the site builder' (priv-portfolio-pages.yml); every earlier step passed, CI ran the rest"
+    "run_workflow_locally.py --for-changes was cut off by my own 600 s timeout during 'Test the site builder' (priv-portfolio-pages.yml); every earlier step passed, CI ran the rest",
+    "PR #21587 could not merge: 405, required check risk-review expected. Every pull_request_target run (Risk review, Security gate) has ended startup_failure since 2026-12-02 22:35 UTC (repo-wide; owner ask in PR #21421). The PR is green on its 29 other checks and stays open for the next run to merge once the gates start again."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -41,6 +42,10 @@
     {
       "file": "portfolio/quality/audits/2026-11-12-asphalt-driveway-pave-bid-calculator.json",
       "issue": "PR #14975 closed four of its seven defects without marking them fixed_by, so `queue` still listed them as only assumed fixed; I checked each against the code before marking it."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "`checks --ready --wait` printed 'green: 29 check run(s), 0 red' while the three required gates had never started; I only found the outage when merge returned 405 (PR #21413 fixes this but cannot land during the outage it reports)."
     }
   ],
   "deviations": [
@@ -55,7 +60,7 @@
     "docs/posts/2026-11-12-quality-audit-round-43.md (extended with a dated 2026-12-04 section)"
   ],
   "goal": null,
-  "notes": "Mode fix (seeded). Subject ventures/asphalt-driveway-pave-bid-calculator, high defect #0 (labor ignored crew size). Added crewSize (page default 4, engine default 1 for older links); recomputed 14 prices on the how-much guide, the fabric totals and the flat-rate walk-away; page tests now read their defaults from index.html; new pin test for the how-much guide. Mutations: labor at one hand -> caught; old links opened at 4 hands -> caught. Marked defects 1-4 fixed by #14975 after checking the code. Fix PRs: #21587. No sample round, so no bar share this run.",
+  "notes": "Mode fix (seeded). Subject ventures/asphalt-driveway-pave-bid-calculator, high defect #0 (labor ignored crew size). Added crewSize (page default 4, engine default 1 for older links); recomputed 14 prices on the how-much guide, the fabric totals and the flat-rate walk-away; page tests now read their defaults from index.html; new pin test for the how-much guide. Mutations: labor at one hand -> caught; old links opened at 4 hands -> caught. Marked defects 1-4 fixed by #14975 after checking the code. Fix PRs: #21587. No sample round, so no bar share this run. Not merged: repo-wide pull_request_target outage (main frozen since 2026-12-02 03:26 UTC).",
   "corrections": [],
   "redteam": null,
   "usage": {
