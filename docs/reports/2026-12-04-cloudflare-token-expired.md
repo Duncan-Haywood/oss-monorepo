@@ -1,3 +1,7 @@
+---
+kind: analysis
+date: 2026-12-04
+---
 # 2026-12-04: every Cloudflare deploy red since 2026-12-02, and why the retry PRs could not fix it
 
 ## What was red
