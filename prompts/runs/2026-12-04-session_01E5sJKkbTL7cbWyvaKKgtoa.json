@@ -28,8 +28,11 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "CI caught two of my own defects before merge: check_step_grid (deceasedPia min=1 with step=50) and check_money_comma (new parser stripped commas); both fixed in the PR.",
+    "PR #21563 cannot merge: risk-review, security-scan and adversarial-gate never report because every pull_request_target run ends startup_failure since 2026-12-02 22:35 UTC (known: PR #21421, owner ask allow-pull-request-target). land_pr.py merge returned 405. All other 27 checks green."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -39,6 +42,14 @@
     {
       "file": "portfolio/quality/README.md",
       "issue": "The 'Check what ships' advice assumes marisstella.app is reachable; developers.cloudflare.com (the vendor source for the cache-billing rule) was not resolvable from this session, so the rule rests on the audit's cited check and the documented Worker-before-cache model, not a fresh read of the pricing page."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "'Every session lands its own work' gives no hint that merging has been impossible since 2026-12-02; I spent ~10 tool calls rediscovering the pull_request_target outage that PR #21421 and docs/reports/2026-12-03-pull-request-target-blocked-by-default.md already explain, because neither is on main. land_pr.py checks reported only 'pending codeql' and never named the missing required gates."
+    },
+    {
+      "file": "prompt.md",
+      "issue": "No step says to check for a known repo-wide outage before notifying; I sent the owner a push notification about the gate outage and the Cloudflare token (PRs #21421, #21329/#21434 had already raised both), a duplicate."
     }
   ],
   "deviations": [
@@ -54,7 +65,7 @@
     "docs/posts/2026-11-13-quality-audit-round-58.md (2026-12-04 update)"
   ],
   "goal": null,
-  "notes": "Mode fix (seed 2026-12-04-5b56, queue order). Subjects: ventures/social-security-survivor-spousal-benefit-calculator (defects 0-5 confirmed closed by PR #15464 via hand recomputation: 2145, 325/1025, 3000; 3 seeded mutations all caught; defect 6 fixed here) and ventures/cloudflare-bill-estimator (defects 0,2,3 confirmed closed by PR #15362; high defect 1, cache lever removing billed requests, $17.44 -> $4.24, still open and fixed here; low defect 6 fixed here). Share meeting the bar: n/a (no scoring in fix mode). Fix PR: #21563.",
+  "notes": "Mode fix (seed 2026-12-04-5b56, queue order). Subjects: ventures/social-security-survivor-spousal-benefit-calculator (defects 0-5 confirmed closed by PR #15464 via hand recomputation: 2145, 325/1025, 3000; 3 seeded mutations all caught; defect 6 fixed here) and ventures/cloudflare-bill-estimator (defects 0,2,3 confirmed closed by PR #15362; high defect 1, cache lever removing billed requests, $17.44 -> $4.24, still open and fixed here; low defect 6 fixed here). Share meeting the bar: n/a (no scoring in fix mode). Fix PR: #21563. Landing blocked by the pull_request_target outage; PR left open, ready, all non-gate checks green; it merges when the owner allows the event.",
   "corrections": [],
   "redteam": null,
   "usage": {
