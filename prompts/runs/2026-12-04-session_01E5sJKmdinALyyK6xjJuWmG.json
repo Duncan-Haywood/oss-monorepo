@@ -57,6 +57,12 @@
       "why": "No post written: a tooling fix and an outage note are not customer-facing content.",
       "did": "Ledger ask and docstrings carry the evidence.",
       "result": null
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "why": "changed-ventures is red only because check_site_fresh.py finds marisstella.app stale, which is the Cloudflare token outage this PR reports (0 venture suites run); it fails every PR until the owner fixes the token.",
+      "did": "Merged with --allow-red changed-ventures.",
+      "result": null
     }
   ],
   "writeups": [],
