@@ -1,3 +1,7 @@
+---
+kind: note
+date: 2026-12-04
+---
 # Merges blocked since 2026-12-02: gate workflows fail at startup; site deploy token invalid
 
 Found by the perf run of 2026-12-04 (~01:30 UTC) while waiting on PR #21523.
