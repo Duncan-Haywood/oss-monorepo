@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { computeTripPayout, EARNINGS_PLANS, BOOKING_WINDOWS } from './calc.mjs';
 import { FIELD_IDS, encodeInputs, decodeInputs, formValues } from './share.mjs';
 
-const TRIP = { tripPrice: 350, days: 3, plan: 'more_earnings', bookingWindow: '28_plus', extraMileageFee: 20, lateReturnFee: 0, additionalUsageFee: 5, tripsPerMonth: 6 };
+const TRIP = { tripPrice: 350, days: 3, plan: 'more_earnings', bookingWindow: '28_plus', extraMileageFee: 20, lateReturnFee: 0, additionalUsageFee: 5, deliveryFee: 40, extrasIncome: 12, tripsPerMonth: 6 };
 
 test('round-trips every field and reproduces the same payout', () => {
   const decoded = decodeInputs(`#${encodeInputs({ ...TRIP, unknown: 99 })}`);

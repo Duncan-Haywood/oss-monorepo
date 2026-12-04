@@ -174,3 +174,27 @@ test("outside the variable-share markets the booking window does not change the 
   // An unknown market falls back to flat, the common case.
   assert.equal(hostShareFor("more_earnings", "0_2", "mars"), 0.9);
 });
+
+test("delivery fee and Extras income are split at the host share (US trips booked from 2026-10-08)", () => {
+  // Turo help center, "Earnings and host share": delivery and Extras follow the
+  // earnings plan's share. Balanced, flat market: 80% of (350 + 40 + 25) = 332.
+  const r = computeTripPayout({ tripPrice: 350, plan: "balanced", bookingWindow: "3_13", deliveryFee: 40, extrasIncome: 25 });
+  assert.equal(r.splitEligible, 415);
+  assert.equal(r.hostPayout, 332);
+  assert.equal(r.turoCut, 83);
+  // Peace of Mind, variable market, last-minute: 65% of 415 = 269.75.
+  const v = computeTripPayout({ tripPrice: 350, plan: "peace_of_mind", bookingWindow: "0_2", market: "variable", deliveryFee: 40, extrasIncome: 25 });
+  assert.equal(v.hostPayout, 269.75);
+  // Negative or junk values add nothing.
+  const j = computeTripPayout({ tripPrice: 100, plan: "more_earnings", deliveryFee: -50, extrasIncome: "abc" });
+  assert.equal(j.splitEligible, 100);
+});
+
+test("plan and window comparisons carry delivery and Extras through", () => {
+  const trip = { tripPrice: 200, bookingWindow: "28_plus", market: "variable", deliveryFee: 30, extrasIncome: 20, plan: "balanced" };
+  const plans = comparePlans({ ...trip, selectedPlan: "balanced" });
+  assert.deepEqual(plans.rows.map((x) => x.hostPayout), [200, 225, 250]); // 250 * 0.80 / 0.90 / 1.00
+  const windows = compareBookingWindows({ ...trip, selectedWindow: "28_plus" });
+  assert.deepEqual(windows.rows.map((x) => x.hostPayout), [187.5, 200, 212.5, 225]); // 250 * 0.75..0.90
+  assert.equal(windows.rows.find((x) => x.selected).bookingWindow, "28_plus");
+});

@@ -93,3 +93,11 @@ Still open:
 ## What changed since round 59
 
 The sampled share is flat at 31 of 254. Verification is still the gate that binds: it failed in all four subjects this round, as it did in all four last round. Of the 20 bugs seeded this round, 13 got past the tests. After this PR's new tests, 8 of those 13 fail the suite: both in turo-host-payout-calculator, three in stop-twin and three in garment-wearwrong. The five left are the restaurant analyzer's three threshold bugs, one stop-twin mutant and garment-wearwrong's break-even tolerance. The pattern holds across rounds: the arithmetic is usually right, and the tests check properties, not values. A test that compares a few outputs against a figure from an outside source catches the bugs that survive.
+
+## Update, 2026-12-04: the Turo calculator's last open gap is closed
+
+A fix session went back over all six defects the round recorded for `ventures/turo-host-payout-calculator`. PR #15385 (this round) had closed five of them: the nine-market rule, the copy that implied it applied everywhere, the "every number is adjustable" claim, the unpinned share cells and caps, and the README's test command. Those five are now marked fixed in the audit file, and I checked each against the code as it stands. A $350 Balanced trip booked 28+ days ahead pays $280 in a flat-share market and $315 in a variable-share one, which matches Turo's two tables.
+
+The sixth was a scope gap: a host could not enter a delivery fee or Extras income. That gap got bigger since the audit. Turo's help center says that for US trips booked on or after 8 October 2026, delivery fees and Extras are split at the earnings plan's host share (or at the variable share where that applies). Before that date, hosts kept a flat 90% of both. So a Balanced host who charges $40 for delivery and sells $25 of Extras on a $350 trip now keeps $332, not $280 plus the $65. The calculator now has both inputs and includes them in the split-eligible amount. The plan and booking-window comparisons and the share link carry them through. The page says what to do for trips booked before 8 October: leave the fields at 0 and add 90% by hand. The new tests pin the dollar figures for flat and variable markets. A seeded bug that drops the delivery fee from the sum fails them.
+
+The audit's scores stay as recorded. A later round re-audits.

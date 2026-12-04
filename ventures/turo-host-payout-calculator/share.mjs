@@ -15,7 +15,7 @@
 
 import { EARNINGS_PLANS, BOOKING_WINDOWS, MARKETS } from './calc.mjs';
 
-export const NUMBER_FIELDS = ['tripPrice', 'days', 'extraMileageFee', 'lateReturnFee', 'additionalUsageFee', 'tripsPerMonth'];
+export const NUMBER_FIELDS = ['tripPrice', 'days', 'extraMileageFee', 'lateReturnFee', 'additionalUsageFee', 'deliveryFee', 'extrasIncome', 'tripsPerMonth'];
 export const CHOICE_FIELDS = { plan: EARNINGS_PLANS, bookingWindow: BOOKING_WINDOWS, market: MARKETS };
 export const FIELD_IDS = [...NUMBER_FIELDS, ...Object.keys(CHOICE_FIELDS)];
 

@@ -11,7 +11,10 @@
  * 14-27, or 28+ days). The market is an input here, defaulting to flat.
  * The share locks at booking time and applies to the trip price plus any
  * extra-mileage, additional-usage, and late-return fees the guest owes --
- * not just the headline daily rate.
+ * not just the headline daily rate. For US trips booked on or after
+ * 2026-10-08 it also applies to the delivery fee the host sets and to Extras
+ * income (help.turo.com, "Earnings and host share" and "What's new for
+ * hosts"); before that date hosts kept a flat 90% of delivery and Extras.
  *
  * That is a genuinely different question from "what percent does Turo
  * take", and it is not answerable from memory or a single quoted number --
@@ -122,6 +125,8 @@ export function hostShareFor(plan, bookingWindow, market = "flat") {
  *   extraMileageFee?: number,
  *   lateReturnFee?: number,
  *   additionalUsageFee?: number,
+ *   deliveryFee?: number,
+ *   extrasIncome?: number,
  *   days?: number,
  * }} input
  */
@@ -133,10 +138,15 @@ export function computeTripPayout({
   extraMileageFee = 0,
   lateReturnFee = 0,
   additionalUsageFee = 0,
+  deliveryFee = 0,
+  extrasIncome = 0,
   days = 1,
 }) {
   const price = nonNegative(tripPrice);
-  const extras = round2(nonNegative(extraMileageFee) + nonNegative(lateReturnFee) + nonNegative(additionalUsageFee));
+  const extras = round2(
+    nonNegative(extraMileageFee) + nonNegative(lateReturnFee) + nonNegative(additionalUsageFee)
+    + nonNegative(deliveryFee) + nonNegative(extrasIncome),
+  );
   const splitEligible = round2(price + extras);
 
   const usedPlan = normalizedPlan(plan);
@@ -193,10 +203,10 @@ export function computeTripPayout({
  * window, so a host can see the dollar trade-off directly rather than
  * comparing bare percentages.
  */
-export function comparePlans({ tripPrice, bookingWindow, market = "flat", extraMileageFee = 0, lateReturnFee = 0, additionalUsageFee = 0, days = 1, selectedPlan }) {
+export function comparePlans({ selectedPlan, plan: _ignored, ...trip }) {
   const usedSelected = normalizedPlan(selectedPlan);
   const rows = EARNINGS_PLANS.map((plan) => {
-    const result = computeTripPayout({ tripPrice, plan, bookingWindow, market, extraMileageFee, lateReturnFee, additionalUsageFee, days });
+    const result = computeTripPayout({ ...trip, plan });
     return {
       plan,
       label: PLAN_LABELS[plan],
@@ -216,10 +226,10 @@ export function comparePlans({ tripPrice, bookingWindow, market = "flat", extraM
  * The same trip under one plan, across all four booking windows, so a host
  * can see how much the timing of the guest's booking is worth.
  */
-export function compareBookingWindows({ tripPrice, plan, market = "flat", extraMileageFee = 0, lateReturnFee = 0, additionalUsageFee = 0, days = 1, selectedWindow }) {
+export function compareBookingWindows({ selectedWindow, bookingWindow: _ignored, ...trip }) {
   const usedSelected = normalizedWindow(selectedWindow);
   const rows = BOOKING_WINDOWS.map((bookingWindow) => {
-    const result = computeTripPayout({ tripPrice, plan, bookingWindow, market, extraMileageFee, lateReturnFee, additionalUsageFee, days });
+    const result = computeTripPayout({ ...trip, bookingWindow });
     return {
       bookingWindow,
       label: BOOKING_WINDOW_LABELS[bookingWindow],
