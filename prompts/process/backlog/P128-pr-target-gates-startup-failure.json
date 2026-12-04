@@ -1,0 +1,26 @@
+{
+  "id": "P128",
+  "title": "Required pull_request_target gates (risk-review, Security gate) hit startup_failure on every PR; nothing can merge",
+  "status": "open",
+  "owner": "owner",
+  "effect": 3,
+  "cost": 1,
+  "problem": "Since about 2026-12-02 23:15 UTC every run of priv-risk-review.yml and priv-security-gate.yml ends in startup_failure with no jobs, so the required risk-review check never reports and land_pr.py merge returns 405 ('Required status check \"risk-review\" is expected'). priv-risk-review.yml has not changed since 2026-11-30 and succeeded until 2026-12-02 22:33; pull_request workflows on the same PRs run green. That points at a repository or Actions setting (allowed actions, workflow permissions, a ruleset) or a GitHub-side change, none of which an agent can read: the actions/permissions API is refused through the session proxy.",
+  "evidence": [
+    "actions/workflows/priv-risk-review.yml/runs: pages 1 to 5 all startup_failure (500 runs, 2026-12-03T02:04Z to 2026-12-04T04:29Z); page 6 has the last success at 2026-12-02T22:33:41Z and the first startup_failure at about 2026-12-02T23:15Z",
+    "actions/runs?status=startup_failure: 55 Risk review, 45 Security gate in the newest 100",
+    "PR #21534: 21 check runs green, merge refused with HTTP 405 on the missing risk-review check (2026-12-04)"
+  ],
+  "change": "Owner: open a startup_failure run of priv-risk-review.yml on github.com (the run page shows the reason) and fix the setting or the workflow it names. Agents: none; do not try to stand in for the check.",
+  "touches": [
+    ".github/workflows/priv-risk-review.yml",
+    ".github/workflows/priv-security-gate.yml"
+  ],
+  "metric": "PRs merged per day to main",
+  "baseline": "0 merges between 2026-12-02T03:26Z and 2026-12-04T04:40Z",
+  "opened": "2026-12-04",
+  "source": "https://claude.ai/code/session_01E5sJKjhxEJP5uQQAUR9vSE",
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21534",
+  "result": null,
+  "history": []
+}

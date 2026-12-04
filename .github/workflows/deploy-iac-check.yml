@@ -3,10 +3,10 @@
 name: Deploy IaC check
 on:
   pull_request:
-    paths: ['platform/deploy/**']
+    paths: ['platform/deploy/**', '.github/workflows/deploy-iac-check.yml']
   push:
     branches: [main]
-    paths: ['platform/deploy/**']
+    paths: ['platform/deploy/**', '.github/workflows/deploy-iac-check.yml']
 
 permissions:
   contents: read
@@ -25,6 +25,22 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+          # Sparse and blob-less. tofu reads platform/deploy/templates; the node
+          # tests read platform/ (deploy, pages/build.mjs), portfolio/ (which
+          # build.mjs imports), LICENSE and every file under ventures/ (the
+          # catalogue counts and sizes each app's files, so ventures/ stays
+          # whole). research/, docs/ and prompts/ (about 1 GB of 2.3 GB) are
+          # never read. Same 43 test results and a byte-identical
+          # `platform/deploy/build.mjs` output (1,462 files) with and without
+          # them (docs/history/ci-perf-2026-12-04-deploy-iac-sparse.md).
+          # A test that starts reading another top-level folder fails here
+          # loudly: add the folder rather than dropping the sparse checkout.
+          filter: blob:none
+          sparse-checkout: |
+            .github
+            platform
+            portfolio
+            ventures
       - uses: opentofu/setup-opentofu@9d84900f3238fab8cd84ce47d658d25dd008be2f # v1.0.8
         with:
           tofu_version: 1.8.5
