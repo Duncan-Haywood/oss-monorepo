@@ -330,7 +330,14 @@
       {
         "file": "ventures/payapps/apps/payapps/src/shared/estimate-import.ts",
         "issue": "costOf lump-sum path (total, no quantity) set unitCostMicros = total*10^4 with no MAX_UNIT_PRICE_MICROS check: a total over $10,000,000.00 previewed as an importable line, then the estimate save (estimateLinesSchema) refused the whole batch. Reproduced with readEstimatePaste('Description,Total\\nX,\"10,000,000.01\"').",
-        "patched": true
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21539"
+      },
+      {
+        "file": "ventures/payapps/apps/payapps/test/worker/digest.test.ts",
+        "issue": "Time bomb: 'lists last week's weekdays without a daily report' read the digest preview over HTTP, which uses the real clock, while its reports were dated the week of 2026-11-16; once real time passed that week, the payapps CI job went red for every PR (seen on PR #21539, 2026-12-04). Fixed by pinning Date with vi.useFakeTimers({toFake:['Date']}) to 2026-11-23 for that test; full worker suite 799/799.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21539"
       }
     ],
     "notes": "Guard added: a class test in estimate-import.test.ts runs boundary inputs through readEstimatePaste and requires every offered line to pass estimateLinesSchema (the save schema); with the fix removed it fails on the lump-sum case. Also a new sov-import/csv.test.ts sibling so suite_for picks up direct parseCsv/detectDelimiter tests."
