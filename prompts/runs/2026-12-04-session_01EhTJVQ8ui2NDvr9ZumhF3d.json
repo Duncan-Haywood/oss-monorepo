@@ -28,9 +28,11 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "platform/ci/pyenv.py run -- -m pytest used a python without pytest; the documented PY=$(pyenv.py pytest) form worked"
+    "platform/ci/pyenv.py run -- -m pytest used a python without pytest; the documented PY=$(pyenv.py pytest) form worked",
+    "Merge refused (HTTP 405): the required risk-review and Security gate workflows (pull_request_target) have ended in startup_failure on every PR since about 2026-12-03 00:00 UTC, and main has not moved since 2026-12-02 03:26 UTC. The cause is not visible through the REST API (main's workflow files are unchanged and validate_workflows.py passes), so I notified the owner. PR #21529 is left ready.",
+    "changed-ventures is red only because check_site_fresh found the live site 48 h stale: the deploy-cloudflare job fails with Cloudflare Authentication error 10000 (token), which only the owner can fix. I notified them."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -55,11 +57,17 @@
       "why": "The alert says to put a false positive's baseline entry in a PR of its own. This PR is only the baseline entries plus the test that backs one of them, so it is already that PR.",
       "did": "one PR with the baseline entries and the guard test",
       "result": "risk_review found nothing to block"
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "why": "The merge step cannot complete: the required gates fail to start repo-wide, an owner-level blocker.",
+      "did": "left PR #21529 ready and notified the owner",
+      "result": "unmerged at end of run"
     }
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Claimed #1969 plus batch #1970-#1973: Trivy-image findings on nginx:1.30-alpine-slim (digest unchanged upstream). OpenSSL CVE: fixed in the built image by apk upgrade (3.23-stable has 3.5.10-r0), accepted in the baseline. Busybox httpd CVE: no fixed package yet and httpd is never started; accepted in the baseline, with a new test that keeps httpd out of nginx images.",
+  "notes": "Claimed #1969 plus batch #1970-#1973: Trivy-image findings on nginx:1.30-alpine-slim (digest unchanged upstream). OpenSSL CVE: fixed in the built image by apk upgrade (3.23-stable has 3.5.10-r0), accepted in the baseline. Busybox httpd CVE: no fixed package yet and httpd is never started; accepted in the baseline, with a new test that keeps httpd out of nginx images. Unmerged: the required gates are in startup_failure repo-wide.",
   "corrections": [],
   "redteam": null,
   "usage": {
