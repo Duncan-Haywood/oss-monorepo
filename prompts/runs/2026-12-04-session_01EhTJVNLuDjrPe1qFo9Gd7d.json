@@ -28,13 +28,19 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "land_pr.py merge returned 405: required check risk-review expected. Every pull_request_target run (Risk review, Security gate) has ended in startup_failure since 2026-12-02T22:33Z, with no workflow-file or main change in between; main has had no merge since 2026-12-02T03:26Z. Owner notified; the PR is green on its other 42 checks and waits for the gates."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "prompts/redteam/prompt-0.md",
       "issue": "redteam.py rerun prints the whole record JSON to stdout; the per-mutant result had to be read back from the file. A one-line summary per mutant would save a step."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "No guidance for a required pull_request_target gate that ends in startup_failure on every PR (no logs, no job). I had to work out from the Actions API that it is repo-wide and not this PR."
     }
   ],
   "deviations": [
