@@ -332,6 +332,63 @@ export const OFFICIAL_TEMPLATES = {
    "Ontvangt de verkoper het geld zelf, laat de groep begunstigde dan helemaal weg; de bankrekening van de verkoper hoort bij de betaalinstructies. Wordt een andere partij betaald, schrijf dan haar naam in cac:PayeeParty/cac:PartyName/cbc:Name (UBL) of ram:PayeeTradeParty/ram:Name in ram:ApplicableHeaderTradeSettlement (CII). Controleer dat naam en identificatie van de begunstigde verschillen van die van de verkoper en controleer het bestand opnieuw."
   ]
  },
+ "BR-18": {
+  "source": "en16931",
+  "en": [
+   "The seller's tax representative has no name.",
+   "Write the representative's name in cbc:Name inside cac:PartyName (UBL) or ram:Name (CII). If the seller has no tax representative, remove the whole group: then BR-18, BR-19, BR-20 and BR-56 no longer apply."
+  ],
+  "de": [
+   "Der Fiskalvertreter des Verkäufers hat keinen Namen.",
+   "Tragen Sie den Namen des Vertreters in cbc:Name innerhalb von cac:PartyName (UBL) oder in ram:Name (CII) ein. Hat der Verkäufer keinen Fiskalvertreter, entfernen Sie die ganze Gruppe: Dann gelten BR-18, BR-19, BR-20 und BR-56 nicht mehr."
+  ],
+  "fr": [
+   "Le représentant fiscal du vendeur n'a pas de nom.",
+   "Écrivez le nom du représentant dans cbc:Name à l'intérieur de cac:PartyName (UBL) ou dans ram:Name (CII). Si le vendeur n'a pas de représentant fiscal, supprimez tout le bloc : BR-18, BR-19, BR-20 et BR-56 ne s'appliquent alors plus."
+  ],
+  "nl": [
+   "De fiscaal vertegenwoordiger van de verkoper heeft geen naam.",
+   "Zet de naam van de vertegenwoordiger in cbc:Name binnen cac:PartyName (UBL) of in ram:Name (CII). Heeft de verkoper geen fiscaal vertegenwoordiger, verwijder dan de hele groep: dan gelden BR-18, BR-19, BR-20 en BR-56 niet meer."
+  ]
+ },
+ "BR-19": {
+  "source": "en16931",
+  "en": [
+   "The seller's tax representative has no postal address.",
+   "Add cac:PostalAddress (UBL) or ram:PostalTradeAddress (CII) inside the representative's group, with at least the country code. In CII one fix clears both BR-19 and BR-20 when the address carries ram:CountryID."
+  ],
+  "de": [
+   "Der Fiskalvertreter des Verkäufers hat keine Anschrift.",
+   "Ergänzen Sie cac:PostalAddress (UBL) oder ram:PostalTradeAddress (CII) in der Gruppe des Vertreters, mindestens mit dem Ländercode. In CII behebt eine Korrektur BR-19 und BR-20 zugleich, wenn die Anschrift ram:CountryID enthält."
+  ],
+  "fr": [
+   "Le représentant fiscal du vendeur n'a pas d'adresse.",
+   "Ajoutez cac:PostalAddress (UBL) ou ram:PostalTradeAddress (CII) dans le bloc du représentant, avec au moins le code pays. En CII, une seule correction lève BR-19 et BR-20 quand l'adresse porte ram:CountryID."
+  ],
+  "nl": [
+   "De fiscaal vertegenwoordiger van de verkoper heeft geen adres.",
+   "Voeg cac:PostalAddress (UBL) of ram:PostalTradeAddress (CII) toe in de groep van de vertegenwoordiger, met ten minste de landcode. In CII lost één correctie BR-19 en BR-20 samen op als het adres ram:CountryID bevat."
+  ]
+ },
+ "BR-20": {
+  "source": "en16931",
+  "en": [
+   "The tax representative's address has no country code.",
+   "Add the two-letter code: cac:Country/cbc:IdentificationCode in UBL, ram:CountryID in CII. Use the code of the country where the representative is registered, not the seller's."
+  ],
+  "de": [
+   "Die Anschrift des Fiskalvertreters hat keinen Ländercode.",
+   "Ergänzen Sie den zweistelligen Code: cac:Country/cbc:IdentificationCode in UBL, ram:CountryID in CII. Nehmen Sie den Code des Landes, in dem der Vertreter registriert ist, nicht den des Verkäufers."
+  ],
+  "fr": [
+   "L'adresse du représentant fiscal n'a pas de code pays.",
+   "Ajoutez le code à deux lettres : cac:Country/cbc:IdentificationCode en UBL, ram:CountryID en CII. Utilisez le code du pays où le représentant est immatriculé, pas celui du vendeur."
+  ],
+  "nl": [
+   "Het adres van de fiscaal vertegenwoordiger heeft geen landcode.",
+   "Voeg de tweeletterige code toe: cac:Country/cbc:IdentificationCode in UBL, ram:CountryID in CII. Gebruik de code van het land waar de vertegenwoordiger geregistreerd is, niet die van de verkoper."
+  ]
+ },
  "BR-21": {
   "source": "en16931",
   "en": [
@@ -463,6 +520,25 @@ export const OFFICIAL_TEMPLATES = {
   "nl": [
    "Nettoprijs van het artikel is negatief.",
    "Houd de eenheidsprijs positief en maak in plaats daarvan de hoeveelheid negatief; het nettoregelbedrag wordt dan negatief. Gebruik voor een korting een regelkorting of een korting op documentniveau in plaats van een regel met een negatieve prijs. Overweeg voor een volledige terugdraaiing een creditnota met positieve bedragen."
+  ]
+ },
+ "BR-28": {
+  "source": "en16931",
+  "en": [
+   "A line's gross price is negative.",
+   "Keep prices at zero or above. Bill a return with a negative quantity on the line, or send a credit note (type code 381). Write the gross price, the price discount (cbc:Amount or ram:ActualAmount) and the net price so that gross less discount equals net, even though EN 16931 alone does not check it."
+  ],
+  "de": [
+   "Der Bruttopreis einer Position ist negativ.",
+   "Halten Sie Preise bei null oder darüber. Rechnen Sie eine Rücksendung mit negativer Menge in der Position ab oder senden Sie eine Gutschrift (Rechnungsart 381). Schreiben Sie Bruttopreis, Preisnachlass (cbc:Amount oder ram:ActualAmount) und Nettopreis so, dass brutto minus Nachlass netto ergibt, auch wenn die EN 16931 allein das nicht prüft."
+  ],
+  "fr": [
+   "Le prix brut d'une ligne est négatif.",
+   "Gardez les prix à zéro ou au-dessus. Facturez un retour avec une quantité négative sur la ligne, ou émettez un avoir (code type 381). Écrivez le prix brut, le rabais (cbc:Amount ou ram:ActualAmount) et le prix net de sorte que brut moins rabais égale net, même si l'EN 16931 seule ne le vérifie pas."
+  ],
+  "nl": [
+   "De brutoprijs van een regel is negatief.",
+   "Houd prijzen op nul of hoger. Factureer een retour met een negatieve hoeveelheid op de regel, of stuur een creditnota (typecode 381). Schrijf brutoprijs, prijskorting (cbc:Amount of ram:ActualAmount) en nettoprijs zo dat bruto min korting netto geeft, ook al controleert EN 16931 alleen dat niet."
   ]
  },
  "BR-29": {
@@ -693,6 +769,63 @@ export const OFFICIAL_TEMPLATES = {
    "Voeg cbc:AllowanceChargeReason, cbc:AllowanceChargeReasonCode of beide toe in de cac:AllowanceCharge van de regel (UBL), of ram:Reason en ram:ReasonCode (CII). Gebruik een toeslagcode uit UNCL 7161 (ABL verpakking, FC vracht) en een tekst die hetzelfde zegt. Schrijf een echte reden, geen leeg element."
   ]
  },
+ "BR-45": {
+  "source": "en16931",
+  "en": [
+   "A VAT breakdown has no taxable amount.",
+   "Add the taxable amount to every breakdown: the sum of the line net amounts of that category and rate, less document-level allowances and plus charges in it. Write it for zero-rated and exempt categories too; fixing this one amount usually clears the companion rules as well."
+  ],
+  "de": [
+   "Einer Umsatzsteueraufschlüsselung fehlt der Nettobetrag.",
+   "Ergänzen Sie in jeder Aufschlüsselung den Nettobetrag: die Summe der Positionsnettobeträge dieser Kategorie und dieses Satzes, abzüglich der Nachlässe und zuzüglich der Zuschläge auf Belegebene darin. Schreiben Sie ihn auch bei Nullsatz und Steuerbefreiung; diese eine Korrektur behebt meist auch die Begleitregeln."
+  ],
+  "fr": [
+   "Une ventilation de TVA n'a pas de base d'imposition.",
+   "Ajoutez la base dans chaque ventilation : la somme des montants nets des lignes de cette catégorie et de ce taux, moins les remises et plus les frais au niveau du document qui s'y rapportent. Écrivez-la aussi pour le taux zéro et l'exonération ; corriger ce seul montant lève en général les règles associées."
+  ],
+  "nl": [
+   "Een btw-uitsplitsing heeft geen maatstaf van heffing.",
+   "Voeg in elke uitsplitsing de maatstaf toe: de som van de nettoregelbedragen van die categorie en dat tarief, min de kortingen en plus de toeslagen op documentniveau daarin. Schrijf hem ook bij nultarief en vrijstelling; deze ene correctie lost meestal ook de begeleidende regels op."
+  ]
+ },
+ "BR-46": {
+  "source": "en16931",
+  "en": [
+   "A VAT breakdown has no VAT amount.",
+   "Add the VAT amount to every breakdown, rounded to two decimals; write 0.00 where no VAT is due. Check that the breakdowns' VAT amounts add up to the invoice total VAT amount (BT-110), as BR-CO-14 requires."
+  ],
+  "de": [
+   "Einer Umsatzsteueraufschlüsselung fehlt der Steuerbetrag.",
+   "Ergänzen Sie in jeder Aufschlüsselung den Steuerbetrag, auf zwei Nachkommastellen gerundet; schreiben Sie 0.00, wo keine Steuer anfällt. Prüfen Sie, dass die Steuerbeträge der Aufschlüsselungen den Gesamtsteuerbetrag der Rechnung (BT-110) ergeben, wie BR-CO-14 verlangt."
+  ],
+  "fr": [
+   "Une ventilation de TVA n'a pas de montant de TVA.",
+   "Ajoutez le montant de TVA dans chaque ventilation, arrondi à deux décimales ; écrivez 0.00 quand aucune TVA n'est due. Vérifiez que les montants de TVA des ventilations donnent le montant total de TVA de la facture (BT-110), comme l'exige BR-CO-14."
+  ],
+  "nl": [
+   "Een btw-uitsplitsing heeft geen btw-bedrag.",
+   "Voeg in elke uitsplitsing het btw-bedrag toe, afgerond op twee decimalen; schrijf 0.00 waar geen btw verschuldigd is. Controleer dat de btw-bedragen van de uitsplitsingen het totale btw-bedrag van de factuur (BT-110) geven, zoals BR-CO-14 eist."
+  ]
+ },
+ "BR-47": {
+  "source": "en16931",
+  "en": [
+   "A VAT breakdown has no VAT category code.",
+   "Add the category code to every breakdown, the same code as on the lines it sums: cbc:ID in cac:TaxCategory (UBL) or ram:CategoryCode (CII). Write the tax scheme as VAT (cac:TaxScheme/cbc:ID in UBL, ram:TypeCode in CII)."
+  ],
+  "de": [
+   "Einer Umsatzsteueraufschlüsselung fehlt der Kategoriecode.",
+   "Ergänzen Sie in jeder Aufschlüsselung den Kategoriecode, denselben wie in den Positionen, die sie summiert: cbc:ID in cac:TaxCategory (UBL) oder ram:CategoryCode (CII). Schreiben Sie das Steuerschema als VAT (cac:TaxScheme/cbc:ID in UBL, ram:TypeCode in CII)."
+  ],
+  "fr": [
+   "Une ventilation de TVA n'a pas de code de catégorie.",
+   "Ajoutez le code de catégorie dans chaque ventilation, le même que sur les lignes qu'elle totalise : cbc:ID dans cac:TaxCategory (UBL) ou ram:CategoryCode (CII). Écrivez le schéma fiscal VAT (cac:TaxScheme/cbc:ID en UBL, ram:TypeCode en CII)."
+  ],
+  "nl": [
+   "Een btw-uitsplitsing heeft geen categoriecode.",
+   "Voeg in elke uitsplitsing de categoriecode toe, dezelfde als op de regels die ze optelt: cbc:ID in cac:TaxCategory (UBL) of ram:CategoryCode (CII). Schrijf het belastingschema als VAT (cac:TaxScheme/cbc:ID in UBL, ram:TypeCode in CII)."
+  ]
+ },
  "BR-48": {
   "source": "en16931",
   "en": [
@@ -750,6 +883,82 @@ export const OFFICIAL_TEMPLATES = {
    "Schrijf de IBAN zonder spaties in cac:PaymentMeans/cac:PayeeFinancialAccount/cbc:ID (UBL) of ram:PayeePartyCreditorFinancialAccount/ram:IBANID (CII); voor een rekening zonder IBAN ram:ProprietaryID. Wilt u niet per overschrijving betaald worden, gebruik dan de betaalmiddelcode die past en laat de rekening weg. Controleer de controlecijfers van de IBAN voor het versturen; deze regel controleert alleen dat het veld niet leeg is."
   ]
  },
+ "BR-51": {
+  "source": "en16931",
+  "en": [
+   "The invoice shows too much of a payment card number.",
+   "Write only the last four digits (1111), which is what a buyer needs to recognise the card. Never send the full number; if a file went out with it, treat it as a card data incident under your payment provider's rules."
+  ],
+  "de": [
+   "Die Rechnung zeigt zu viel einer Kartennummer.",
+   "Schreiben Sie nur die letzten vier Ziffern (1111); daran erkennt der Käufer seine Karte. Senden Sie nie die vollständige Nummer; ist eine Datei damit hinausgegangen, behandeln Sie das nach den Regeln Ihres Zahlungsdienstleisters als Vorfall mit Kartendaten."
+  ],
+  "fr": [
+   "La facture montre trop d'un numéro de carte.",
+   "N'écrivez que les quatre derniers chiffres (1111), ce qui suffit à l'acheteur pour reconnaître sa carte. N'envoyez jamais le numéro complet ; si un fichier est parti avec, traitez-le comme un incident sur des données de carte selon les règles de votre prestataire de paiement."
+  ],
+  "nl": [
+   "De factuur toont te veel van een kaartnummer.",
+   "Schrijf alleen de laatste vier cijfers (1111); daaraan herkent de koper zijn kaart. Stuur nooit het volledige nummer; is er een bestand mee verstuurd, behandel dat dan als incident met kaartgegevens volgens de regels van uw betaaldienstverlener."
+  ]
+ },
+ "BR-52": {
+  "source": "en16931",
+  "en": [
+   "A supporting document has no reference.",
+   "Give each referenced or attached document a reference: its document number, or failing that its file name (Timesheet-2026-08). Remove a cac:AdditionalDocumentReference or ram:AdditionalReferencedDocument that refers to nothing."
+  ],
+  "de": [
+   "Ein rechnungsbegründendes Dokument hat keine Kennung.",
+   "Geben Sie jedem verwiesenen oder angehängten Dokument eine Kennung: seine Belegnummer oder ersatzweise den Dateinamen (Timesheet-2026-08). Entfernen Sie ein cac:AdditionalDocumentReference oder ram:AdditionalReferencedDocument, das auf nichts verweist."
+  ],
+  "fr": [
+   "Un document justificatif n'a pas de référence.",
+   "Donnez une référence à chaque document cité ou joint : son numéro, ou à défaut le nom du fichier (Timesheet-2026-08). Supprimez un cac:AdditionalDocumentReference ou ram:AdditionalReferencedDocument qui ne renvoie à rien."
+  ],
+  "nl": [
+   "Een ondersteunend document heeft geen referentie.",
+   "Geef elk genoemd of bijgevoegd document een referentie: het documentnummer, of anders de bestandsnaam (Timesheet-2026-08). Verwijder een cac:AdditionalDocumentReference of ram:AdditionalReferencedDocument dat nergens naar verwijst."
+  ]
+ },
+ "BR-53": {
+  "source": "en16931",
+  "en": [
+   "The VAT total in the accounting currency is missing.",
+   "Add the total VAT converted into the accounting currency, rounded to two decimals, at the rate your VAT rules require; only the total, without a breakdown, goes in that currency. If the VAT is reported in the invoice currency, leave the tax currency code out altogether."
+  ],
+  "de": [
+   "Die Gesamtsteuer in der Steuerwährung fehlt.",
+   "Ergänzen Sie die Gesamtsteuer, umgerechnet in die Abrechnungswährung und auf zwei Nachkommastellen gerundet, zu dem Kurs, den Ihre Umsatzsteuerregeln verlangen; in dieser Währung steht nur die Summe, ohne Aufschlüsselung. Wird die Steuer in der Rechnungswährung gemeldet, lassen Sie den Steuerwährungscode ganz weg."
+  ],
+  "fr": [
+   "Le total de TVA dans la devise de comptabilisation manque.",
+   "Ajoutez le total de TVA converti dans la devise de comptabilisation, arrondi à deux décimales, au cours que vos règles de TVA imposent ; seul le total, sans ventilation, figure dans cette devise. Si la TVA est déclarée dans la devise de facture, supprimez complètement le code de devise fiscale."
+  ],
+  "nl": [
+   "Het btw-totaal in de boekingsvaluta ontbreekt.",
+   "Voeg het btw-totaal toe, omgerekend naar de boekingsvaluta en afgerond op twee decimalen, tegen de koers die uw btw-regels voorschrijven; in die valuta staat alleen het totaal, zonder uitsplitsing. Wordt de btw in de factuurvaluta aangegeven, laat de code van de belastingvaluta dan helemaal weg."
+  ]
+ },
+ "BR-54": {
+  "source": "en16931",
+  "en": [
+   "An item attribute has no name or no value.",
+   "Give each attribute its name and its value in their own elements (Colour, Black). Leave out attributes that have no value rather than writing them half."
+  ],
+  "de": [
+   "Einem Artikelmerkmal fehlt Name oder Wert.",
+   "Geben Sie jedem Merkmal Namen und Wert in eigenen Elementen (Colour, Black). Lassen Sie Merkmale ohne Wert weg, statt sie halb zu schreiben."
+  ],
+  "fr": [
+   "Un attribut d'article n'a pas de nom ou pas de valeur.",
+   "Donnez à chaque attribut son nom et sa valeur dans des éléments séparés (Colour, Black). Omettez les attributs sans valeur plutôt que de les écrire à moitié."
+  ],
+  "nl": [
+   "Een artikelkenmerk heeft geen naam of geen waarde.",
+   "Geef elk kenmerk zijn naam en zijn waarde in eigen elementen (Colour, Black). Laat kenmerken zonder waarde weg in plaats van ze half te schrijven."
+  ]
+ },
  "BR-55": {
   "source": "en16931",
   "en": [
@@ -767,6 +976,44 @@ export const OFFICIAL_TEMPLATES = {
   "nl": [
    "Een verwijzing naar een eerdere factuur heeft geen factuurnummer.",
    "Schrijf het oorspronkelijke factuurnummer in cac:BillingReference/cac:InvoiceDocumentReference/cbc:ID (UBL) of ram:InvoiceReferencedDocument/ram:IssuerAssignedID in ram:ApplicableHeaderTradeSettlement (CII), precies zoals op die factuur. Voeg ook de uitgiftedatum van de oorspronkelijke factuur (BT-26) toe; sommige landen en kopers eisen die. Laat de groep weg op een factuur die niet naar een eerdere verwijst."
+  ]
+ },
+ "BR-56": {
+  "source": "en16931",
+  "en": [
+   "The seller's tax representative has no VAT number.",
+   "Give the representative's VAT number, with its country prefix (FR61954506077), under the VAT tax scheme in UBL or schemeID=\"VA\" in CII. If the party has no VAT number, it is not a tax representative in the EN 16931 sense: remove the group and check with your tax adviser who should appear on the invoice."
+  ],
+  "de": [
+   "Der Fiskalvertreter des Verkäufers hat keine Umsatzsteuer-ID.",
+   "Geben Sie die Umsatzsteuer-ID des Vertreters mit Länderpräfix (FR61954506077) unter dem Steuerschema VAT in UBL oder mit schemeID=\"VA\" in CII an. Hat die Partei keine Umsatzsteuer-ID, ist sie kein Steuervertreter im Sinne der EN 16931: Entfernen Sie die Gruppe und klären Sie mit Ihrer Steuerberatung, wer auf der Rechnung stehen soll."
+  ],
+  "fr": [
+   "Le représentant fiscal du vendeur n'a pas de numéro de TVA.",
+   "Donnez le numéro de TVA du représentant avec son préfixe pays (FR61954506077), sous le schéma fiscal VAT en UBL ou avec schemeID=\"VA\" en CII. Si la partie n'a pas de numéro de TVA, ce n'est pas un représentant fiscal au sens de l'EN 16931 : supprimez le bloc et vérifiez avec votre conseil qui doit figurer sur la facture."
+  ],
+  "nl": [
+   "De fiscaal vertegenwoordiger van de verkoper heeft geen btw-nummer.",
+   "Geef het btw-nummer van de vertegenwoordiger met landprefix (FR61954506077), onder het belastingschema VAT in UBL of met schemeID=\"VA\" in CII. Heeft de partij geen btw-nummer, dan is ze geen fiscaal vertegenwoordiger in de zin van EN 16931: verwijder de groep en vraag uw adviseur wie op de factuur moet staan."
+  ]
+ },
+ "BR-57": {
+  "source": "en16931",
+  "en": [
+   "The delivery address has no country code.",
+   "Add the ISO 3166-1 two-letter code of the country delivered to (DE), even when it is the same as the buyer's. If there is no separate delivery address, leave the address group out instead of writing a partial one."
+  ],
+  "de": [
+   "Die Lieferanschrift hat keinen Ländercode.",
+   "Ergänzen Sie den zweistelligen Code nach ISO 3166-1 des Lieferlandes (DE), auch wenn er dem des Käufers entspricht. Gibt es keine eigene Lieferanschrift, lassen Sie die Anschriftsgruppe weg, statt eine unvollständige zu schreiben."
+  ],
+  "fr": [
+   "L'adresse de livraison n'a pas de code pays.",
+   "Ajoutez le code ISO 3166-1 à deux lettres du pays de livraison (DE), même s'il est le même que celui de l'acheteur. S'il n'y a pas d'adresse de livraison distincte, omettez le bloc d'adresse plutôt que d'en écrire une partielle."
+  ],
+  "nl": [
+   "Het leveringsadres heeft geen landcode.",
+   "Voeg de tweeletterige ISO 3166-1-code van het land van levering toe (DE), ook als die gelijk is aan die van de koper. Is er geen apart leveringsadres, laat de adresgroep dan weg in plaats van een onvolledige te schrijven."
   ]
  },
  "BR-61": {
@@ -1301,6 +1548,82 @@ export const OFFICIAL_TEMPLATES = {
    "Geef elke regel een categoriecode: in UBL cac:Item/cac:ClassifiedTaxCategory/cbc:ID met cac:TaxScheme/cbc:ID VAT; in CII ram:ApplicableTradeTax met ram:TypeCode VAT en ram:CategoryCode onder ram:SpecifiedLineTradeSettlement. Gebruik de code die past bij hoe de regel belast wordt; welke code voor een verkoop geldt, is een vraag voor uw belastingadviseur, niet voor het bestandsformaat. Zorg dat de btw-uitsplitsing één regel heeft per categorie en tarief die de factuurregels gebruiken."
   ]
  },
+ "BR-CO-05": {
+  "source": "en16931",
+  "en": [
+   "A document-level allowance's reason code and text disagree.",
+   "Pick the code that matches what the document-level allowance is for, or send the text alone: BR-CO-21 accepts either. If a validator reports this rule, it runs its own check of the meaning: compare the code's name on the list with your text."
+  ],
+  "de": [
+   "Code und Text eines Nachlasses auf Belegebene widersprechen sich.",
+   "Wählen Sie den Code, der zum Zweck des Nachlasses passt, oder senden Sie nur den Text: BR-CO-21 akzeptiert beides. Meldet ein Validator diese Regel, prüft er die Bedeutung selbst: Vergleichen Sie die Bezeichnung des Codes auf der Liste mit Ihrem Text."
+  ],
+  "fr": [
+   "Le code et le texte d'une remise de document se contredisent.",
+   "Choisissez le code qui correspond à l'objet de la remise, ou envoyez le texte seul : BR-CO-21 accepte l'un ou l'autre. Si un validateur signale cette règle, il fait son propre contrôle du sens : comparez le libellé du code dans la liste avec votre texte."
+  ],
+  "nl": [
+   "Code en tekst van een korting op documentniveau spreken elkaar tegen.",
+   "Kies de code die past bij het doel van de korting op documentniveau, of stuur alleen de tekst: BR-CO-21 aanvaardt beide. Meldt een validator deze regel, dan controleert hij de betekenis zelf: vergelijk de naam van de code op de lijst met uw tekst."
+  ]
+ },
+ "BR-CO-06": {
+  "source": "en16931",
+  "en": [
+   "A document-level charge's reason code and text disagree.",
+   "Pick the code that matches what the document-level charge is for, or send the text alone: BR-CO-22 accepts either. If a validator reports this rule, it runs its own check of the meaning: compare the code's name on the list with your text."
+  ],
+  "de": [
+   "Code und Text eines Zuschlags auf Belegebene widersprechen sich.",
+   "Wählen Sie den Code, der zum Zweck des Zuschlags passt, oder senden Sie nur den Text: BR-CO-22 akzeptiert beides. Meldet ein Validator diese Regel, prüft er die Bedeutung selbst: Vergleichen Sie die Bezeichnung des Codes auf der Liste mit Ihrem Text."
+  ],
+  "fr": [
+   "Le code et le texte de frais de document se contredisent.",
+   "Choisissez le code qui correspond à l'objet des frais, ou envoyez le texte seul : BR-CO-22 accepte l'un ou l'autre. Si un validateur signale cette règle, il fait son propre contrôle du sens : comparez le libellé du code dans la liste avec votre texte."
+  ],
+  "nl": [
+   "Code en tekst van een toeslag op documentniveau spreken elkaar tegen.",
+   "Kies de code die past bij het doel van de toeslag op documentniveau, of stuur alleen de tekst: BR-CO-22 aanvaardt beide. Meldt een validator deze regel, dan controleert hij de betekenis zelf: vergelijk de naam van de code op de lijst met uw tekst."
+  ]
+ },
+ "BR-CO-07": {
+  "source": "en16931",
+  "en": [
+   "A line allowance's reason code and text disagree.",
+   "Pick the code that matches what the line allowance is for, or send the text alone: BR-CO-23 accepts either. If a validator reports this rule, it runs its own check of the meaning: compare the code's name on the list with your text."
+  ],
+  "de": [
+   "Code und Text eines Positionsnachlasses widersprechen sich.",
+   "Wählen Sie den Code, der zum Zweck des Nachlasses passt, oder senden Sie nur den Text: BR-CO-23 akzeptiert beides. Meldet ein Validator diese Regel, prüft er die Bedeutung selbst: Vergleichen Sie die Bezeichnung des Codes auf der Liste mit Ihrem Text."
+  ],
+  "fr": [
+   "Le code et le texte d'une remise de ligne se contredisent.",
+   "Choisissez le code qui correspond à l'objet de la remise, ou envoyez le texte seul : BR-CO-23 accepte l'un ou l'autre. Si un validateur signale cette règle, il fait son propre contrôle du sens : comparez le libellé du code dans la liste avec votre texte."
+  ],
+  "nl": [
+   "Code en tekst van een regelkorting spreken elkaar tegen.",
+   "Kies de code die past bij het doel van de regelkorting, of stuur alleen de tekst: BR-CO-23 aanvaardt beide. Meldt een validator deze regel, dan controleert hij de betekenis zelf: vergelijk de naam van de code op de lijst met uw tekst."
+  ]
+ },
+ "BR-CO-08": {
+  "source": "en16931",
+  "en": [
+   "A line charge's reason code and text disagree.",
+   "Pick the code that matches what the line charge is for, or send the text alone: BR-CO-24 accepts either. If a validator reports this rule, it runs its own check of the meaning: compare the code's name on the list with your text."
+  ],
+  "de": [
+   "Code und Text eines Positionszuschlags widersprechen sich.",
+   "Wählen Sie den Code, der zum Zweck des Zuschlags passt, oder senden Sie nur den Text: BR-CO-24 akzeptiert beides. Meldet ein Validator diese Regel, prüft er die Bedeutung selbst: Vergleichen Sie die Bezeichnung des Codes auf der Liste mit Ihrem Text."
+  ],
+  "fr": [
+   "Le code et le texte de frais de ligne se contredisent.",
+   "Choisissez le code qui correspond à l'objet des frais, ou envoyez le texte seul : BR-CO-24 accepte l'un ou l'autre. Si un validateur signale cette règle, il fait son propre contrôle du sens : comparez le libellé du code dans la liste avec votre texte."
+  ],
+  "nl": [
+   "Code en tekst van een regeltoeslag spreken elkaar tegen.",
+   "Kies de code die past bij het doel van de regeltoeslag, of stuur alleen de tekst: BR-CO-24 aanvaardt beide. Meldt een validator deze regel, dan controleert hij de betekenis zelf: vergelijk de naam van de code op de lijst met uw tekst."
+  ]
+ },
  "BR-CO-09": {
   "source": "en16931",
   "en": [
@@ -1508,6 +1831,101 @@ export const OFFICIAL_TEMPLATES = {
   "nl": [
    "Een factuurperiode zonder begin- of einddatum.",
    "Vul begin en einde van de dienstperiode in: cac:InvoicePeriod/cbc:StartDate en cbc:EndDate in UBL; ram:BillingSpecifiedPeriod/ram:StartDateTime en ram:EndDateTime in CII. Heeft de factuur geen periode, verwijder dan de lege groep. Zorg dat de einddatum niet vóór de begindatum ligt; dat controleert BR-29."
+  ]
+ },
+ "BR-CO-20": {
+  "source": "en16931",
+  "en": [
+   "A line's invoicing period has neither start nor end date.",
+   "Add the start date, the end date or both to the line period. If the line has no period, remove the empty element."
+  ],
+  "de": [
+   "Der Leistungszeitraum einer Position hat weder Beginn noch Ende.",
+   "Ergänzen Sie Anfangsdatum, Enddatum oder beides im Zeitraum der Position. Hat die Position keinen Zeitraum, entfernen Sie das leere Element."
+  ],
+  "fr": [
+   "La période d'une ligne n'a ni date de début ni date de fin.",
+   "Ajoutez la date de début, la date de fin ou les deux à la période de la ligne. Si la ligne n'a pas de période, supprimez l'élément vide."
+  ],
+  "nl": [
+   "De factuurperiode van een regel heeft geen begin- of einddatum.",
+   "Voeg de begindatum, de einddatum of beide toe aan de periode van de regel. Heeft de regel geen periode, verwijder dan het lege element."
+  ]
+ },
+ "BR-CO-21": {
+  "source": "en16931",
+  "en": [
+   "A document-level allowance has neither reason nor reason code.",
+   "Add a short reason text, a UNCL 5189 code (such as 95), or both: cbc:AllowanceChargeReason and cbc:AllowanceChargeReasonCode in UBL, ram:Reason and ram:ReasonCode in CII. Write a real reason (\"Discount\") rather than an empty element, which passes but tells the buyer nothing."
+  ],
+  "de": [
+   "Ein Nachlass auf Belegebene hat weder Grund noch Grundcode.",
+   "Ergänzen Sie einen kurzen Grundtext, einen Code aus UNCL 5189 (etwa 95) oder beides: cbc:AllowanceChargeReason und cbc:AllowanceChargeReasonCode in UBL, ram:Reason und ram:ReasonCode in CII. Schreiben Sie einen echten Grund (\"Discount\") statt eines leeren Elements, das besteht, dem Käufer aber nichts sagt."
+  ],
+  "fr": [
+   "Une remise de document n'a ni motif ni code motif.",
+   "Ajoutez un court motif, un code UNCL 5189 (comme 95), ou les deux : cbc:AllowanceChargeReason et cbc:AllowanceChargeReasonCode en UBL, ram:Reason et ram:ReasonCode en CII. Écrivez un vrai motif (« Discount ») plutôt qu'un élément vide, qui passe mais n'apprend rien à l'acheteur."
+  ],
+  "nl": [
+   "Een korting op documentniveau heeft geen reden of redencode.",
+   "Voeg een korte redentekst toe, een code uit UNCL 5189 (zoals 95), of beide: cbc:AllowanceChargeReason en cbc:AllowanceChargeReasonCode in UBL, ram:Reason en ram:ReasonCode in CII. Schrijf een echte reden (\"Discount\") in plaats van een leeg element, dat slaagt maar de koper niets zegt."
+  ]
+ },
+ "BR-CO-22": {
+  "source": "en16931",
+  "en": [
+   "A document-level charge has neither reason nor reason code.",
+   "Add a short reason text, a UNCL 7161 code (such as FC), or both: cbc:AllowanceChargeReason and cbc:AllowanceChargeReasonCode in UBL, ram:Reason and ram:ReasonCode in CII. Write a real reason (\"Freight\") rather than an empty element, which passes but tells the buyer nothing."
+  ],
+  "de": [
+   "Ein Zuschlag auf Belegebene hat weder Grund noch Grundcode.",
+   "Ergänzen Sie einen kurzen Grundtext, einen Code aus UNCL 7161 (etwa FC) oder beides: cbc:AllowanceChargeReason und cbc:AllowanceChargeReasonCode in UBL, ram:Reason und ram:ReasonCode in CII. Schreiben Sie einen echten Grund (\"Freight\") statt eines leeren Elements, das besteht, dem Käufer aber nichts sagt."
+  ],
+  "fr": [
+   "Des frais de document n'ont ni motif ni code motif.",
+   "Ajoutez un court motif, un code UNCL 7161 (comme FC), ou les deux : cbc:AllowanceChargeReason et cbc:AllowanceChargeReasonCode en UBL, ram:Reason et ram:ReasonCode en CII. Écrivez un vrai motif (« Freight ») plutôt qu'un élément vide, qui passe mais n'apprend rien à l'acheteur."
+  ],
+  "nl": [
+   "Een toeslag op documentniveau heeft geen reden of redencode.",
+   "Voeg een korte redentekst toe, een code uit UNCL 7161 (zoals FC), of beide: cbc:AllowanceChargeReason en cbc:AllowanceChargeReasonCode in UBL, ram:Reason en ram:ReasonCode in CII. Schrijf een echte reden (\"Freight\") in plaats van een leeg element, dat slaagt maar de koper niets zegt."
+  ]
+ },
+ "BR-CO-23": {
+  "source": "en16931",
+  "en": [
+   "A line allowance has neither reason nor reason code.",
+   "Add a short reason text, a UNCL 5189 code (such as 95), or both: cbc:AllowanceChargeReason and cbc:AllowanceChargeReasonCode in UBL, ram:Reason and ram:ReasonCode in CII. Write a real reason (\"Discount\") rather than an empty element, which passes but tells the buyer nothing."
+  ],
+  "de": [
+   "Ein Positionsnachlass hat weder Grund noch Grundcode.",
+   "Ergänzen Sie einen kurzen Grundtext, einen Code aus UNCL 5189 (etwa 95) oder beides: cbc:AllowanceChargeReason und cbc:AllowanceChargeReasonCode in UBL, ram:Reason und ram:ReasonCode in CII. Schreiben Sie einen echten Grund (\"Discount\") statt eines leeren Elements, das besteht, dem Käufer aber nichts sagt."
+  ],
+  "fr": [
+   "Une remise de ligne n'a ni motif ni code motif.",
+   "Ajoutez un court motif, un code UNCL 5189 (comme 95), ou les deux : cbc:AllowanceChargeReason et cbc:AllowanceChargeReasonCode en UBL, ram:Reason et ram:ReasonCode en CII. Écrivez un vrai motif (« Discount ») plutôt qu'un élément vide, qui passe mais n'apprend rien à l'acheteur."
+  ],
+  "nl": [
+   "Een regelkorting heeft geen reden of redencode.",
+   "Voeg een korte redentekst toe, een code uit UNCL 5189 (zoals 95), of beide: cbc:AllowanceChargeReason en cbc:AllowanceChargeReasonCode in UBL, ram:Reason en ram:ReasonCode in CII. Schrijf een echte reden (\"Discount\") in plaats van een leeg element, dat slaagt maar de koper niets zegt."
+  ]
+ },
+ "BR-CO-24": {
+  "source": "en16931",
+  "en": [
+   "A line charge has neither reason nor reason code.",
+   "Add a short reason text, a UNCL 7161 code (such as FC), or both: cbc:AllowanceChargeReason and cbc:AllowanceChargeReasonCode in UBL, ram:Reason and ram:ReasonCode in CII. Write a real reason (\"Freight\") rather than an empty element, which passes but tells the buyer nothing."
+  ],
+  "de": [
+   "Ein Positionszuschlag hat weder Grund noch Grundcode.",
+   "Ergänzen Sie einen kurzen Grundtext, einen Code aus UNCL 7161 (etwa FC) oder beides: cbc:AllowanceChargeReason und cbc:AllowanceChargeReasonCode in UBL, ram:Reason und ram:ReasonCode in CII. Schreiben Sie einen echten Grund (\"Freight\") statt eines leeren Elements, das besteht, dem Käufer aber nichts sagt."
+  ],
+  "fr": [
+   "Des frais de ligne n'ont ni motif ni code motif.",
+   "Ajoutez un court motif, un code UNCL 7161 (comme FC), ou les deux : cbc:AllowanceChargeReason et cbc:AllowanceChargeReasonCode en UBL, ram:Reason et ram:ReasonCode en CII. Écrivez un vrai motif (« Freight ») plutôt qu'un élément vide, qui passe mais n'apprend rien à l'acheteur."
+  ],
+  "nl": [
+   "Een regeltoeslag heeft geen reden of redencode.",
+   "Voeg een korte redentekst toe, een code uit UNCL 7161 (zoals FC), of beide: cbc:AllowanceChargeReason en cbc:AllowanceChargeReasonCode in UBL, ram:Reason en ram:ReasonCode in CII. Schrijf een echte reden (\"Freight\") in plaats van een leeg element, dat slaagt maar de koper niets zegt."
   ]
  },
  "BR-CO-26": {

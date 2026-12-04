@@ -13,9 +13,9 @@ to fix it, a minimal corrected XML snippet, and links the free checker. A paid
 fix-and-explain service is linked as in development (early access) at
 `/industries/eu-e-invoicing/`.
 
-Covered: every BR-DE rule in the KoSIT XRechnung Schematron, and 132 of the
-EN 16931 and Peppol BIS rules that guard the fields and sums invoices most often
-get wrong (15 added on 2026-11-29 in `data/en16931-b.json`: a missing line, VAT
+Covered: every BR-DE rule in the KoSIT XRechnung Schematron, every EN 16931 BR-nn and
+BR-CO rule (since 2026-12-04), and 175 EN 16931 and Peppol BIS rules in all. The first were the rules that guard the fields
+and sums invoices most often get wrong (15 added on 2026-11-29 in `data/en16931-b.json`: a missing line, VAT
 category or breakdown, the seller's VAT number, rates on S and AE lines, the
 reverse-charge and intra-community identifiers, delivery date and country, one E
 breakdown, an empty IBAN, the document type code, BT-7 with BT-8, an empty
@@ -54,6 +54,27 @@ preceding invoice number passes BR-55 in UBL and fails it in CII; an allowance c
 BR-CL-20; a scheme written as a word ("GTIN", "CPV") fails BR-CL-21 or BR-CL-13 instead of BR-64 or
 BR-65; and plain EN 16931 does not check that a line's net amount was reduced by its discount (Peppol's
 R120 does).
+
+The rest of the core rules (added 2026-12-04, `data/en16931-f.json`, all four languages): with these
+22, every BR-nn and BR-CO rule of EN 16931 has a page (the last test in `rules.test.mjs` fails if one
+is missing; the VAT-category -03, -04, -06 and -07 rules, BR-B, BR-IG, BR-IP, and most BR-CL and
+BR-DEC rules have none yet). The seller tax representative (BR-18, -19, -20, -56), gross price
+(BR-28), VAT breakdown amounts and category (BR-45, -46, -47), card number (BR-51), supporting
+document reference (BR-52), VAT accounting currency (BR-53), item attribute (BR-54), delivery country
+(BR-57), and BR-CO-05 to -08, -20 and -21 to -24. The test puts each mistake into
+`../examples/ubl-invoice.xml` (made plain EN 16931) and `../examples/cii-invoice.xml` and asserts
+exactly what fires, and that every snippet is clean. Writing them turned up what the messages do not
+say: BR-51 counts characters, so `411111******1111` fails like the full number, and it is a warning
+in UBL (message BT-87) but fatal in CII (message BT-97, a typo for BT-87); in CII BR-53 also refuses a
+tax currency equal to the invoice currency, which UBL accepts, and a missing amount adds BR-DEC-15; a
+missing tax representative address is BR-19 alone in UBL but BR-19 with BR-20 in CII; an empty tax
+representative VAT number passes BR-56 in UBL (BR-CO-09 fires) but fails it in CII; an empty delivery
+country is BR-CL-14 in UBL and BR-57 with BR-CL-14 in CII; an empty item attribute value passes BR-54;
+EN 16931 accepts a gross price of 150.00 less 20.00 next to a net price of 100.00 (Peppol's
+PEPPOL-EN16931-R046 refuses it); a breakdown's missing amount always brings its category's sum rules.
+BR-CO-05 to -08 never fire (test `true()`); their pages say so and point to the rule that does.
+The paid edition's templates (`../../einvoice-pro/apps/einvoice-preflight/pro/explain-catalog-official.mjs`)
+are rebuilt from these files, so a paying user gets the same explanation for these 22 rules.
 
 Peppol Netherlands (added 2026-12-01, `data/peppol-nl.json`, all four languages): NL-R-001 to
 NL-R-009, the rules OpenPeppol runs for a seller with a Dutch address (credit note's invoice
