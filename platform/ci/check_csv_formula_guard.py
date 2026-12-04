@@ -14,7 +14,8 @@ readers and fixtures (`parse*`, `split*`, `read*`, `load*`, `import*`,
 `sample*`, `example*`). It counts as guarded when
 it contains a leading-formula-character test (`/^[=`, `/^[=+`, `^[=@]`) or
 names the risk ("formula injection", "CSV injection"), or imports and calls an
-exported guard function from a relative module (since 2026-11-25). On 2026-11-12, 203 of
+exported guard function from a relative module (since 2026-11-25), directly or
+as a callback (`row.map(csvCell)`, since 2026-12-04). On 2026-11-12, 203 of
 235 exporters had no guard. They are listed in
 `csv_formula_guard_baseline.txt`, a ratchet: a new unguarded exporter fails,
 and so does a listed file that is now guarded or gone, so the list only shrinks.
@@ -196,6 +197,7 @@ def guard_exports(text):
 def _imported_guards(rel, text, guards_by_module):
     """True when the file imports a guard function from a relative module and calls it."""
     base = rel.rsplit("/", 1)[0]
+    code = COMMENTS.sub(" ", text)
     for names, spec in NAMED_IMPORT.findall(text):
         target = os.path.normpath(f"{base}/{spec}").replace(os.sep, "/")
         targets = [target] + ([target[:-3] + ".ts", target[:-3] + ".tsx"] if target.endswith(".js") else [])
@@ -205,9 +207,26 @@ def _imported_guards(rel, text, guards_by_module):
             if not parts or parts[0] not in guards:
                 continue
             local = parts[-1] if len(parts) == 3 and parts[1] == "as" else parts[0]
-            if re.search(rf"(?<![\w$.]){re.escape(local)}\s*\(", text):
+            if _uses(local, code):
                 return True
     return False
+
+
+# Comments say a guard is used without using it: `/* cells go through csvCell (csv.mjs) */`
+# once cleared an exporter that never called it. A line comment must start the line or follow
+# whitespace, so a URL's `https://` inside a string is left alone.
+COMMENTS = re.compile(r"/\*.*?\*/|(?:^|(?<=\s))//[^\n]*", re.S)
+
+
+def _uses(local, code):
+    """A call (`csvCell(c)`) or a callback (`row.map(csvCell)`, `cells.map((c) => csvCell(c))`).
+
+    The callback form was missed until 2026-12-04: cmmc-site's policyCsv writes
+    every cell through `row.map(csvCell)`, and its run had to add a comment
+    naming formula injection to get past the check (PR #21200).
+    """
+    name = re.escape(local)
+    return re.search(rf"(?<![\w$.]){name}\s*\(|\.(?:map|forEach|flatMap)\(\s*{name}\s*[),]", code) is not None
 
 
 def _unguarded(candidates, guards_by_module):

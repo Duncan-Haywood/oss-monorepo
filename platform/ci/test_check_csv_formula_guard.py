@@ -77,6 +77,20 @@ class CsvFormulaGuard(unittest.TestCase):
         self.assertEqual(g.guard_exports(nested), set(), "a private helper's guard is not the export's")
         self.assertEqual(g.scan(d), ["ventures/a/unused.mjs", "ventures/b/export.mjs"])
 
+    def test_a_guard_passed_as_a_callback_counts_and_a_comment_does_not(self):
+        # 2026-12-04: cmmc-site's policyCsv writes cells through row.map(csvCell)
+        # and needed a pasted comment to pass (PR #21200's run record).
+        guard = GUARDED.replace("const q", "export const csvCell")
+        imp = 'import { csvCell } from "./csv.mjs";\n'
+        d = self.tree({
+            "ventures/a/csv.mjs": guard,
+            "ventures/a/mapped.mjs": imp + UNGUARDED + "rows.map((r) => r.map(csvCell).join(','));\n",
+            "ventures/a/commented.mjs": imp + "/** cells go through csvCell (csv.mjs) */\n" + UNGUARDED
+            + "// csvCell(x) would guard this\n",
+            "ventures/a/url.mjs": imp + UNGUARDED + 'const u = "https://x.test/"; csvCell(u);\n',
+        })
+        self.assertEqual(g.scan(d), ["ventures/a/commented.mjs"])
+
     def test_stale_baseline_entry_fails_so_the_list_shrinks(self):
         d = self.tree({"ventures/a/calc.mjs": GUARDED}, "ventures/a/calc.mjs\n")
         code, out = self.run_main(d)
