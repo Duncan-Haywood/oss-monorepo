@@ -167,14 +167,14 @@ test("money() formats to the cent with a leading minus and no double sign", () =
   assert.equal(money(0), "$0.00");
 });
 
-test("STATE_RULES has all eleven modeled states with a name and citation", () => {
+test("STATE_RULES has all eighteen modeled jurisdictions with a name and citation", () => {
   for (const key of Object.keys(STATE_RULES)) {
     const s = STATE_RULES[key];
     assert.equal(typeof s.name, "string");
     assert.equal(typeof s.citation, "string");
     assert.ok(["required", "policy"].includes(s.ptoPayout), key);
   }
-  assert.equal(Object.keys(STATE_RULES).length, 11);
+  assert.equal(Object.keys(STATE_RULES).length, 18);
 });
 
 test("formatDate returns null for a null date and a stable string otherwise", () => {
@@ -191,15 +191,66 @@ test("a separation date of 30 February gives no deadline rather than one compute
 
 // Quality audit 2026-11-30: the "Other" fallback was presented as the law for
 // unlisted states, several of which are stricter than the next payday.
-test("unlisted state (e.g. Oregon) gets a high-severity 'not modelled' warning naming the stricter rules", () => {
-  const r = finalPaycheckDeadline({
-    state: "OR", separationType: "involuntary",
-    separationDate: "2026-11-20", nextPaydayDate: "2026-12-04",
-  });
+// Quality audit 2026-11-30, defect 0: these used to fall to the next-payday
+// fallback. Expected dates are worked by hand from each statute's text;
+// 2026-11-20 is a Friday, the next payday 2026-12-04 a Friday.
+const iso = (r) => (r.deadlineDate ? r.deadlineDate.toISOString().slice(0, 10) : null);
+const fired = (state, extra = {}) => finalPaycheckDeadline({
+  state, separationType: "involuntary", separationDate: "2026-11-20", nextPaydayDate: "2026-12-04", ...extra,
+});
+const quit = (state, noticeGiven, sep = "2026-11-20") => finalPaycheckDeadline({
+  state, separationType: "voluntary", separationDate: sep, nextPaydayDate: "2026-12-04", noticeGiven,
+});
+
+test("discharge deadlines of the seven states the audit found stricter than next payday", () => {
+  const expected = {
+    OR: "2026-11-23", // end of first business day after (ORS 652.140(1)): Fri -> Mon
+    CT: "2026-11-23", // business day next succeeding (CGS 31-71c(a))
+    DC: "2026-11-23", // working day following (D.C. Code 32-1303(1))
+    HI: "2026-11-20", // at time of discharge (HRS 388-3(a))
+    UT: "2026-11-21", // within 24 hours (Utah Code 34-28-5(1)(a))
+    VT: "2026-11-23", // within 72 hours (21 V.S.A. 342(c))
+    NH: "2026-11-23", // within 72 hours (RSA 275:44 I)
+  };
+  for (const [state, date] of Object.entries(expected)) {
+    const r = fired(state);
+    assert.equal(r.isOther, false, state);
+    assert.equal(iso(r), date, state);
+    assert.ok(r.findings.every((f) => !/not modelled/.test(f.title)), state);
+  }
+});
+
+test("Oregon quit: 48 hours' notice is the last day; without it, earlier of 5 business days or payday", () => {
+  assert.equal(iso(quit("OR", true)), "2026-11-20");
+  assert.equal(iso(quit("OR", false)), "2026-11-27"); // Mon-Fri 23..27, before payday 12-04
+  const r = finalPaycheckDeadline({ state: "OR", separationType: "voluntary", separationDate: "2026-11-20", nextPaydayDate: "2026-11-24" });
+  assert.equal(iso(r), "2026-11-24"); // payday inside the 5 days wins
+  assert.equal(r.usesNotice, true);
+  assert.match(r.ruleLabel, /without at least 48 hours' notice/);
+});
+
+test("New Hampshire and Hawaii quits depend on one pay period's notice", () => {
+  assert.equal(iso(quit("NH", true)), "2026-11-23");
+  assert.equal(iso(quit("NH", false)), "2026-12-04");
+  assert.equal(iso(quit("HI", true)), "2026-11-20");
+  assert.equal(iso(quit("HI", false)), "2026-12-04");
+});
+
+test("DC quit is the earlier of next payday or 7 days; CT, UT and VT quits are next payday", () => {
+  assert.equal(iso(quit("DC", false)), "2026-11-27");
+  for (const s of ["CT", "UT", "VT"]) assert.equal(iso(quit(s, false)), "2026-12-04", s);
+});
+
+test("a state without a notice rule ignores the notice answer", () => {
+  assert.equal(iso(quit("CT", true)), "2026-12-04");
+  assert.equal(quit("CT", true).usesNotice, false);
+});
+
+test("unlisted state still gets a high-severity 'not modelled' warning", () => {
+  const r = fired("OTHER");
   const high = r.findings.filter((f) => f.severity === "high").map((f) => f.title + " " + f.detail).join(" | ");
   assert.match(high, /not modelled/);
-  assert.match(high, /ORS 652\.140/);
-  assert.doesNotMatch(r.citation, /No state-specific statute found/);
+  assert.match(high, /18 jurisdictions are modelled/);
 });
 
 test("unlisted state never says vacation payout is not required, and names NE, LA and ND", () => {

@@ -67,9 +67,11 @@ All in [`calc.mjs`](calc.mjs), as pure functions with no dependencies:
   choose the state; the tool does not infer it.
 - No city or county ordinances, which can be stricter than state law.
 - No commissions, bonuses, or expense reimbursement timing rules.
-- Eleven states only (California, Colorado, Massachusetts, Montana,
-  Illinois, Minnesota, Arizona, Texas, New York, Washington, Nevada); every
-  other state uses a general next-payday default.
+- Eighteen jurisdictions only (California, Colorado, Massachusetts, Montana,
+  Illinois, Minnesota, Arizona, Texas, New York, Washington, Nevada, and,
+  since 2026-12-04, Oregon, Connecticut, Hawaii, DC, Utah, Vermont, New
+  Hampshire); every other state uses a general next-payday default with a
+  warning that its own rule may be earlier.
 - Point-in-time figures; a state's statute can change.
 
 ## Disclaimers
@@ -107,10 +109,11 @@ test suite are done; no external user contact has happened yet — see
 
 From the [2026-11-30 quality audit](../../portfolio/quality/audits/2026-11-30-final-paycheck-deadline-calculator.json):
 
-- Only eleven states are modelled. Any other state gets the next-payday
-  fallback with a high-severity warning, because several are stricter on a
-  discharge: Oregon (ORS 652.140(1)), Connecticut, Hawaii, DC, Utah,
-  Vermont and New Hampshire. Encoding their rules is the next step.
+- Eighteen jurisdictions are modelled. The seven the audit named as stricter
+  on a discharge (Oregon, Connecticut, Hawaii, DC, Utah, Vermont, New
+  Hampshire) were encoded on 2026-12-04, with Oregon's, Hawaii's and New
+  Hampshire's notice-dependent quit rules. Every other state still gets the
+  next-payday fallback with a high-severity warning.
 - Waiting-time penalties are named for California only (Lab. Code § 203).
 - A next payday before the separation date is accepted; an invalid date is
   reported as missing; working days skip weekends but not holidays.
