@@ -62,8 +62,14 @@ commit (`6aa46378f`):
 
 ## After
 
-Filled from this PR's own run of the job (see the PR body); the run record's
-`notes` carry the number.
+This PR's own run (run 47266686950, the first the new `paths` entry started):
+**checkout 44 s, job 75 s**, against a median of 47 s and 85 s before. One
+sample, and inside the before range (checkout 32 to 56 s), so read it as a
+small gain, not a proven one: the tree that must stay, `ventures/`, is 1.3 GB
+and 43,835 of the 91,561 files, and checkout time here follows file count as
+much as bytes. What is certain is the work removed: about 1 GB and 44,000
+files (`research/`, `docs/`, `prompts/`) no longer fetched or written per run.
+The next runs of the job on `main` will say whether the median moves.
 
 ## Not changed, ranked for the next run
 
