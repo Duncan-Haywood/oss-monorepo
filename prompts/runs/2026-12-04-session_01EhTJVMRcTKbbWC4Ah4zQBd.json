@@ -28,7 +28,7 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     "Cloudflare deploy token rejected (code 10000); site deploys failing for about 54 h; owner notified"
   ],
@@ -37,6 +37,10 @@
     {
       "file": "platform/security/tools.yaml",
       "issue": "trivy-image scans only the FROM ref, so every new CVE in npm's bundled deps in node:22-alpine raises a fresh alert per Dockerfile even when the Dockerfile deletes npm; 8+ baseline entries per file so far. A scan that builds the final stage, or recognises the npm-removal step, would stop the repeat runs."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "The duplicate-work guards (slug_dupe, decision_queue) read main, so while main is frozen this run spent about 15 minutes diagnosing the Cloudflare token and the gate outage, which open PRs #21421 and #21491 already document, and sent the owner a redundant push. land_pr.py checks could name the outage PRs when required checks are missing."
     }
   ],
   "deviations": [
@@ -49,13 +53,13 @@
     {
       "file": ".github/prompts/verify-and-merge.md",
       "why": "changed-ventures was red only on check_site_fresh: the live site is 54 h stale because every priv-portfolio-pages deploy-cloudflare job since about 2026-12-02 fails with Cloudflare 'Authentication error [code: 10000]' (run 47284165111). That is an owner-held secret and has nothing to do with a baseline.yaml entry.",
-      "did": "land_pr.py merge --allow-red changed-ventures; notified the owner",
-      "result": "merged"
+      "did": "tried land_pr.py merge --allow-red changed-ventures",
+      "result": "refused (HTTP 405): required risk-review never reported. Every pull_request_target run has ended startup_failure since 2026-12-02 22:35 UTC, the known outage in PR #21421 and PR #21491; PR left open and ready"
     }
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Alert #2011 is cross-spawn 7.0.6 in npm's bundled deps of the base image. trial-converter deletes npm and the flaw is Windows-only, so it got a baseline entry like the earlier npm CVEs. #2012 was claimed by another run; #2013 (agent-runner, which installs CLIs globally with npm) was left for its own run.",
+  "notes": "Alert #2011 is cross-spawn 7.0.6 in npm's bundled deps of the base image. trial-converter deletes npm and the flaw is Windows-only, so it got a baseline entry like the earlier npm CVEs. #2012 was claimed by another run; #2013 (agent-runner, which installs CLIs globally with npm) was left for its own run. Merge blocked by the merge-gate outage (no merges to main since 2026-12-02 03:26 UTC).",
   "corrections": [],
   "redteam": null,
   "usage": {
