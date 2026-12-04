@@ -31,7 +31,8 @@
   "outcome": "success",
   "errors": [
     "First roadmap_claim.py call used `--claim` with no value (argparse error); re-ran with `--slug` only.",
-    "First exactness guard (dyadic prices) never fired because lumber prices are decimal cents (7.72); switched to an integer-cents table."
+    "First exactness guard (dyadic prices) never fired because lumber prices are decimal cents (7.72); switched to an integer-cents table.",
+    "First push missed payapps' vendored copy of the takeoff engine; payapps CI's takeoff-vendor-parity test went red. Fixed with apps/payapps/scripts/sync-takeoff.mjs."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -42,6 +43,10 @@
     {
       "file": "platform/ci/run_venture_tests.py",
       "issue": "--times reports stormwater-detention-sizer with 0 perf write-ups although docs/history/stormwater-detention-tests-perf-2026-12-01.md exists (the slug-to-write-up match misses it)."
+    },
+    {
+      "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/engine.mjs",
+      "issue": "engine.mjs is copied into three other places (ventures/wall-framing-takeoff, open-house-plans/wft-engine.mjs via vendor-framing.mjs, payapps vendor/takeoff via sync-takeoff.mjs), and nothing in the file's header lists them. I found payapps' copy only when its CI went red."
     }
   ],
   "deviations": [

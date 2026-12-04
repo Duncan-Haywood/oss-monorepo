@@ -50,7 +50,10 @@ a tie (`v < best - 1e-12`).
 Same edit in `ventures/residential-takeoff/apps/wall-framing-takeoff/engine.mjs`,
 `ventures/wall-framing-takeoff/engine.mjs` (byte-identical `exactStock`), and
 the vendored `ventures/open-house-plans/wft-engine.mjs` (`node
-vendor-framing.mjs`, `--check` clean).
+vendor-framing.mjs`, `--check` clean). payapps carries a fourth copy
+(`ventures/payapps/apps/payapps/src/client/vendor/takeoff/`, re-synced with
+`node apps/payapps/scripts/sync-takeoff.mjs`). Its parity test in payapps CI
+caught the first push without it.
 
 ## Verification
 
