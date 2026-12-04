@@ -31,7 +31,6 @@ import { JobInsuranceRequirements } from "../components/insurance-requirements";
 import { JobSchedule } from "../components/job-schedule";
 import { LateInterestSetting } from "../components/late-interest";
 import { meQuery } from "../components/layout";
-import { LienNoticesPanel } from "../components/lien-notices";
 import { NotaryBlockSwitch } from "../components/notary-block";
 import { OpeningBalance } from "../components/opening-balance";
 import { OwnerPaymentsBulk } from "../components/owner-payment";
@@ -50,6 +49,14 @@ import { api, projectPath } from "../lib/api";
 // job page's first download (docs/history/payapps-project-page-lien-panel-perf-2026-11-30.md).
 const LienDeadlinePanel = lazy(() =>
   import("../components/lien-deadline").then((m) => ({ default: m.LienDeadlinePanel })),
+);
+
+// The preliminary notice panel carries the Texas, Florida and California notice logs, the Texas
+// lien affidavit and the Florida claim of lien (about 50 kB minified), which only a job in one of
+// those states shows. It sits collapsed at the foot of the page, after the lien deadline panel, so
+// it loads after the page renders (docs/history/payapps-lien-notices-lazy-perf-2026-12-04.md).
+const LienNoticesPanel = lazy(() =>
+  import("../components/lien-notices").then((m) => ({ default: m.LienNoticesPanel })),
 );
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -1119,7 +1126,17 @@ export function ProjectPage() {
           }}
         />
       </Suspense>
-      <LienNoticesPanel orgId={orgId} base={projectPath(orgId, projectId)} />
+      <Suspense
+        fallback={
+          <details className="card max-w-3xl" aria-busy="true">
+            <summary className="cursor-pointer font-semibold">
+              Preliminary notice of right to lien (loading)
+            </summary>
+          </details>
+        }
+      >
+        <LienNoticesPanel orgId={orgId} base={projectPath(orgId, projectId)} />
+      </Suspense>
 
       <HistoryPanel
         base={projectPath(orgId, projectId, "/pay-apps")}
