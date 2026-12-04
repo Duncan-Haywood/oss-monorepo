@@ -13,6 +13,25 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- First article inspection log (2026-12-02, as9100-additions-first-article, Level 2 + Quality to record, readable on
+  every plan): the in-app record behind the AS9100D 8.5.1.3 row (production process verification), whose prompt asks
+  for a first article per new part or revision and the rule for when it is redone, and the app home for the free FAI
+  checker on the machine-shop guides site. Why: an aerospace auditor asks which revisions of which parts have a
+  current first article and why each one was run; the reports live in a folder per job and nothing tied them to the
+  revision on the floor. A First article inspections card on the ISO 9001 tab: one row per first article (part
+  number, revision, serial, customer, PO or job, full or partial, reason from the free guide's list of triggers, the
+  full FAI a partial updates, dates, characteristic counts, result, NCR, customer approval), the newest first article
+  of each part and revision counting and older ones superseded, a check per row (rejected with no NCR, rejected and
+  not rerun, customer rejected, partial with no full FAI named, open, waiting on the customer, current), a table with
+  one line per part and revision, a summary (revisions current, first-pass acceptance, rejected characteristics),
+  CSV. The app never says a first article is required: the customer's PO clauses decide. `first_article` table
+  (migration 0037), `src/shared/first-articles.ts`, `services/first-articles/index.ts`,
+  `client/views/FirstArticles.tsx`; tests in `src/shared/first-articles.test.ts` (hand-worked supersession, checks,
+  rules, summary, CSV), `test/worker/first-articles.test.ts` (D1 round trip, numbering, rules, tenants, plan, roles)
+  and `FirstArticles.test.tsx`. Not done: a shop-set lapse period that flags a revision whose last first article is
+  older than it (customers differ, so no default), the 8.5.1.3 row's readiness reading the log, an NCR picked from the
+  NCRs tab instead of typed, an import of an existing FAI log or of Job Shop Quote's Form 1 header, attaching the
+  report PDF as an evidence file, and the management review counting first-pass acceptance.
 - Suspect and counterfeit parts register (2026-12-01, suspect-parts-register, Level 2 + Quality to record, readable
   on every plan): the in-app side of the AS9100D 8.1.4 row, which until now pointed at the Suppliers tab with nothing
   there for it, and the app home for the free counterfeit parts register on the marketing site (counterfeit-parts-
@@ -1452,8 +1471,8 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   sub-clauses done 2026-11-29, as9100-additions-part-1): AS9100D, part 2: the additions inside ISO
   clauses (9.1.2 on-time delivery, 8.5.4 foreign objects and the rest) as notes on the ISO rows, and
   the three headings that are our description, once a full copy or a source printing them is in hand;
-  a first article inspection log (AS9102 forms 1 to 3 per part and revision) and a counterfeit-parts
-  register on the 8.1.4 and 8.5.1.3 rows if aerospace shops ask; filter the clause list to "mine" once
+  a first article inspection log (done 2026-12-02, as9100-additions-first-article) and a counterfeit-parts
+  register (done 2026-12-01, suspect-parts-register); filter the clause list to "mine" once
   shops with several owners ask
 - Import, part 4 (the POA&M sheet and its day/month date order done 2026-11-26): check the header
   phrases of both imports against a real NIST SSP/POA&M template or a prime's questionnaire once
