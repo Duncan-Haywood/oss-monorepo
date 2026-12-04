@@ -443,6 +443,21 @@ A new test fails if the code starts looking for a file the checkout leaves
 out, so the shortcut cannot quietly skip a tool. Notes:
 [`docs/history/ci-perf-2026-12-01-sibling-links-sparse.md`](/docs/history/ci-perf-2026-12-01-sibling-links-sparse.md).
 
+## 2026-12-04: 144 copies of a program, to call one function 144 times
+
+The residential takeoff's tests include a sweep that runs the command-line
+tool with each of its 36 report flags on four made-up plans, to make sure
+none of them crashes or hangs. Each of those 144 runs started a fresh Node
+process. That took about 100 ms, mostly spent loading the tool's 50-odd
+modules again. The work the test was checking took a small share of that.
+The command line already calls one exported function, `main(argv)`, which
+returns the text it would print. So the sweep now loads the tool once in each
+of four worker threads and calls that function. A run that hangs still gets
+its worker shut down and is still reported, and a crash still shows up as
+its stack trace. Seeding both faults on purpose confirmed it. The file went
+from 3.3 s and 12 s of CPU to 0.65 s and 2 s, in both copies of the suite.
+Notes: [`docs/history/residential-takeoff-cli-sweep-perf-2026-12-04.md`](/docs/history/residential-takeoff-cli-sweep-perf-2026-12-04.md).
+
 ## The general lesson
 
 "Rewrite it in Rust" assumes the time goes into your own code, running
