@@ -1513,6 +1513,24 @@ class RedDeployTest(unittest.TestCase):
         self.assertEqual(rc.red_claim_slug("cmmc", ""), "cmmc-deploy-red")
         self.assertEqual(rc.deploy_fix_claims("not a time", {"a-deploy": (1, "")}), [])
 
+    def test_a_rejected_credential_is_an_owner_step_not_a_fix_to_land(self):
+        # 2026-12-02..04: an expired CLOUDFLARE_API_TOKEN; five retry PRs were re-landed for it.
+        red = {"cmmc": ("priv-cmmc-deploy.yml", 3, "2026-12-02T03:25:15Z")}
+        rows = [{"number": 21447, "updated": 0, "draft": False,
+                 "title": "seller-books + cmmc (bets #5, #4): deploy red, retry [reland-21397]"}]
+        buf = io.StringIO()
+        with mock.patch.object(rc, "bet_venture", lambda app, repo: app), \
+                contextlib.redirect_stdout(buf):
+            ranks = rc.print_red_deploys([(4, "CMMC", "cmmc")], rc.DEFAULT_REPO, red=red,
+                                         open_rows=rows, claims=None,
+                                         why=lambda wf: "token rejected")
+        out = buf.getvalue()
+        self.assertEqual(ranks, [4])
+        self.assertIn("DEPLOY RED (owner step): bet #4 cmmc", out)
+        self.assertIn("Cause from its log: token rejected", out)
+        self.assertNotIn("land it", out)
+        self.assertNotIn("Claim it", out)
+
     def test_deploy_fix_prs_needs_both_the_bet_and_a_deploy(self):
         rows = [{"number": 1, "title": "cmmc (bet #4): a new SSP page [ssp]"},
                 {"number": 2, "title": "process: deploy_health reads cmmc [x]"},

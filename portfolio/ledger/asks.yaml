@@ -265,6 +265,68 @@ decisions:
     Cloudflare is the registrar. The cloudflare-mail-and-ruleset row's
     Email Routing part becomes moot once SES receives mail; its ruleset
     part does not.
+- id: pull-request-target-startup-failure
+  asks: []
+  prs: [21447]
+  gates: deployment
+  exposure: none
+  opened: "2026-12-04"
+  action: >-
+    Turn pull_request_target workflows back on. From 2026-12-02 23:15 UTC every
+    pull_request_target run in this repository ends in `startup_failure` with
+    no jobs: "Risk review", "Security gate" and "Branch cleanup" alike (600+
+    runs). Two of them carry the required checks `risk-review`,
+    `security-scan` and `adversarial-gate`, so every merge returns 405
+    "required status checks are expected". The workflow files have not
+    changed since; pull_request and schedule runs still start. The last
+    success was 2026-12-02 22:33 UTC. Check Settings -> Actions -> General
+    (allowed actions and reusable workflows, the fork and PR workflow
+    settings) and the account's Actions billing for a change between 22:33
+    and 23:15 UTC on 2026-12-02, then re-run "Risk review" on any open PR.
+  unlocks:
+    - >-
+      Merging again. The last merge to main was 2026-12-02 03:26 UTC; every
+      session since has left an open PR.
+  blocked_by: []
+  note: >-
+    Added 2026-12-04 by the deploy-credential-cause run. The Actions settings
+    API is refused through the session proxy, so the cause could not be read
+    from here. Remove this row once a Risk review run on a PR succeeds.
+
+- id: cloudflare-token-expired
+  asks: []
+  prs: [21573]
+  gates: deployment
+  exposure: credential
+  opened: "2026-12-04"
+  action: >-
+    Replace the repository secret `CLOUDFLARE_API_TOKEN`. The token it holds
+    stopped working on 2026-12-02 03:00 UTC; Cloudflare's
+    `/user/tokens/verify` reports the one this session's proxy holds as
+    "expired" (valid 2026-12-02 01:00 to 03:00 UTC), and every deploy since
+    then fails with "Invalid access token [code: 9109]". Create a token with
+    no expiry date and the same permissions (Account: Workers Scripts, D1,
+    Workers R2 Storage edit; Zone marisstella.app: Zone Read, DNS edit,
+    Workers Routes edit), paste it into the secret, and re-run
+    `priv-portfolio-pages.yml` from the Actions tab. If the session proxy
+    injects its own copy, refresh that one too. Nothing else is yours: the
+    venture deploys run again on the next merge.
+  unlocks:
+    - >-
+      marisstella.app updates again: 24 site deploys in a row failed from
+      2026-12-02 02:48 to 2026-12-04, so nothing merged in those two days is
+      live, including every front-door page.
+    - >-
+      CMMC (bet #4) and Seller Books (bet #5) deploy again; their production
+      has served the 2026-12-02 02:14 build since.
+  blocked_by: []
+  note: >-
+    Added 2026-12-04 by the deploy-credential-cause run, which read the
+    failed job logs (runs 47331583285, priv-portfolio-pages 2026-12-04
+    15:44). PRs #21397 and #21447 retry the empty lookups; they cannot fix
+    this. `deploy_health.py --red` now prints the cause. Remove this row
+    once a site deploy is green.
+
 - id: paid-app-deploy-settings
   asks: []
   prs: [19682]
