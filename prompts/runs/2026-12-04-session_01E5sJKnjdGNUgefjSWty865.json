@@ -1,0 +1,134 @@
+{
+  "date": "2026-12-04",
+  "session": "https://claude.ai/code/session_01E5sJKnjdGNUgefjSWty865",
+  "track": "perf",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-04T22:12:21Z",
+  "ended": "2026-12-04T22:21:19Z",
+  "wall_minutes": 9.15,
+  "tokens_in": 3816790,
+  "tokens_out": 19647,
+  "cost_usd": 1.7556,
+  "tool_calls": 47,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21596",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "ci_profile.py --runs 600 died on an HTTP 502 from the jobs API at run 550; --runs 300 worked"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/ci_profile.py",
+      "issue": "one 502 from GitHub's jobs API aborts the whole 600-run read with no partial result; a retry or skip-that-run would save a re-run"
+    },
+    {
+      "file": "platform/ci/run_venture_tests.py",
+      "issue": "--times ranks suites by local wall time, but the CI cost of a suite is per touched PR; residential-takeoff ranked 8th locally yet topped this hour's ventures-tests job logs. Summing the 'ok <slug> (<s>s' lines from recent job logs was the faster reading."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/perf/prompt-0.md",
+      "why": "Short post requested 'when the finding would interest a reader'; extended the existing rust post with a section rather than a new post (the prompt allows it, and CLAUDE.md asks for consolidated posts)",
+      "did": "added a 2026-12-04 section to docs/posts/2026-10-20-we-almost-rewrote-it-in-rust.md",
+      "result": "one post, no new thin page"
+    }
+  ],
+  "writeups": [
+    "docs/history/residential-takeoff-cli-sweep-perf-2026-12-04.md",
+    "docs/posts/2026-10-20-we-almost-rewrote-it-in-rust.md"
+  ],
+  "goal": null,
+  "notes": "Metric: cli-sweep.test.mjs wall and CPU (bash time of `node --test cli-sweep.test.mjs`, 3 runs before and after, 4-core container). residential-takeoff copy 3.29-3.36 s wall / 11.8-12.1 s user+sys -> 0.63-0.67 s / 1.93-2.07 s; wall-framing-takeoff copy 3.12-3.16 s / 11.2-11.3 s -> 0.59-0.65 s / 1.83-1.95 s. ~10 s CPU saved per suite run on a shared CI runner. Target chosen from ci_profile (ventures tests top consumer) and per-suite times summed from 8 job logs. Fault seeding confirmed raw-error and hang detection still fire.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "017d394c-62aa-5cf8-bc03-3a5ddb8d4a89",
+    "transcripts": 1,
+    "first": "2026-12-04T22:12:21Z",
+    "last": "2026-12-04T22:21:29Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 46,
+        "input": 87,
+        "output": 19647,
+        "thinking": 5129,
+        "cache_read": 3739917,
+        "cache_write_5m": 0,
+        "cache_write_1h": 76786,
+        "api_equivalent_usd": 1.7556,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 46,
+      "input": 87,
+      "output": 19647,
+      "thinking": 5129,
+      "cache_read": 3739917,
+      "cache_write_5m": 0,
+      "cache_write_1h": 76786,
+      "api_equivalent_usd": 1.7556,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.98,
+    "tool_calls": 47,
+    "tools": {
+      "Bash": 47
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 9.15,
+      "active_minutes": 9.15,
+      "model_minutes": 3.13,
+      "tool_minutes": 6.02,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 2.0,
+      "basis": "profile CI, rewrite one test harness with fault seeding, write-up",
+      "rate_usd_per_hour": 100.0,
+      "usd": 200.0
+    },
+    "leverage": 113.9,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
