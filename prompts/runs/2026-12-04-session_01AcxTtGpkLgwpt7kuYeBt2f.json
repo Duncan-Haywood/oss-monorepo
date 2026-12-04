@@ -47,6 +47,12 @@
     {
       "file": "prompt.md",
       "why": "No new post: the shipped page is itself the customer-facing write-up and it extends the existing siding post; no owner notification since PR #21561's run already notified the owner of the Cloudflare token failure."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "why": "Merged with --allow-red for the payapps check: its one failure is test/worker/digest.test.ts 'never alone', a date time bomb (fixed November report dates vs. the real clock in the preview call), unrelated to this static-page diff and fixed by open PR #21562.",
+      "did": "land_pr.py merge --allow-red payapps",
+      "result": null
     }
   ],
   "writeups": [
@@ -54,7 +60,7 @@
     "docs/posts/2026-11-28-siding-takeoff-lap-board-and-batten-house-wrap-trim-and-flashing.md (extended)"
   ],
   "goal": null,
-  "notes": "Security queue: none to take. Ideas inbox empty. All Cloudflare deploys red since 2026-12-02 (token 9109/10000); owner ask already open in PR #21561. Re-landed PR #21326 (bet #6 siding estimate guide).",
+  "notes": "Security queue: none to take. Ideas inbox empty. All Cloudflare deploys red since 2026-12-02 (token 9109/10000); owner ask already open in PR #21561. Re-landed PR #21326 (bet #6 siding estimate guide). payapps CI red only on the digest time bomb (PR #21562 fixes it).",
   "corrections": [],
   "redteam": null,
   "usage": {
