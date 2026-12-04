@@ -165,14 +165,16 @@
    "what": "First-year 1% discount is not applied to the 16.5% limited cost trader rate (HMRC allows 15.5% in the first year of registration). Overstates FRS cost by 1% of gross turnover and can flip the verdict: 60k IT consultant, goods 300, other 1,000, first year shows 'Standard wins by £140' when FRS wins by £580. A test (calc.test.mjs:26-28) pins the wrong rule.",
    "where": "ventures/uk-vat-flat-rate-scheme-calculator/calc.mjs:66",
    "category": "domain-rule",
-   "origin": "spec"
+   "origin": "spec",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/15534"
   },
   {
    "severity": "medium",
    "what": "Sector table omits 'Catering services including restaurants and takeaways' (12.5%) and 'Any other activity not listed elsewhere' (12%); a restaurant cannot select its trade.",
    "where": "ventures/uk-vat-flat-rate-scheme-calculator/calc.mjs:13",
    "category": "source-data",
-   "origin": "spec"
+   "origin": "spec",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/15534"
   },
   {
    "severity": "medium",
