@@ -28,10 +28,11 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     "test/worker/digest.test.ts 'lists last week's weekdays...' failed on origin/main too (real-clock time bomb, red in this PR's CI); applied PR #21562's identical test fix here so this PR could go green",
-    "first CI run: payapps-site lint failed because sync:legal writes legal-docs.ts unformatted; biome --write fixed it"
+    "first CI run: payapps-site lint failed because sync:legal writes legal-docs.ts unformatted; biome --write fixed it",
+    "NOT MERGED: land_pr.py merge answered 405 'Required status check \"risk-review\" is expected'. Every Risk review and Security gate run (pull_request_target) has ended in startup_failure since about 2026-12-02 23:00 UTC (100 of 100 recent runs, every PR); main has had no merge since 2026-12-02 03:26 UTC and no .github change since, so the cause is outside the tree (an Actions setting; /actions/permissions is 403 through the session proxy). All 32 check runs that did start on #21566 are green."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -57,7 +58,7 @@
     "ventures/payapps/apps/payapps-site/src/shared/modules.ts (licenses module copy)"
   ],
   "goal": null,
-  "notes": "Security queue empty (98 claimed). Routed ventures/1; bets #1-#6 had no free Next item; took the least-worked growth topic for bet #1 (subcontractor compliance documents): subs' W-9s and licenses, the 'Not done' left by the sub-insurance entries. New sub_documents table, API, page section, job-cost payment warning, privacy policy bump, site copy. payapps unit 2378 passed; worker 804/805 (the pre-existing digest time bomb); site 58/58; typecheck clean.",
+  "notes": "Security queue empty (98 claimed). Routed ventures/1; bets #1-#6 had no free Next item; took the least-worked growth topic for bet #1 (subcontractor compliance documents): subs' W-9s and licenses, the 'Not done' left by the sub-insurance entries. New sub_documents table, API, page section, job-cost payment warning, privacy policy bump, site copy. payapps unit 2378 passed; worker 804/805 (the pre-existing digest time bomb); site 58/58; typecheck clean. PR #21566 is green on every check that runs but cannot merge until the pull_request_target gates start again (owner notified).",
   "corrections": [],
   "redteam": null,
   "usage": {
