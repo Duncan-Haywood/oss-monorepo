@@ -308,12 +308,20 @@
       {
         "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/roof.mjs",
         "issue": "A cross wing's width/projection/pitch/at typed as text (a JSON plan or shared link) passed validateRoof (\"144\" >= 96 is true) and then concatenated in addWing: wing {width:\"144\",projection:\"240\"} listed 2980 valley jacks instead of 10. Same bug in the free copy ventures/wall-framing-takeoff/roof.mjs and the payapps vendored copy. A non-object wing was not refused either.",
-        "patched": true
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21577"
       },
       {
         "file": "prompts/redteam.py",
         "issue": "Vendored byte copies (payapps src/client/vendor/takeoff/, 23 files) were in the random draw and mapped to the venture's *.test.mjs glob, which never reaches them: every campaign on them read 0% caught, though CI's parity check (sync-takeoff.mjs --check) fails any edit. suite_for now runs the sync check for such a copy and list_targets leaves them out of the draw.",
-        "patched": true
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21577"
+      },
+      {
+        "file": "ventures/payapps/apps/payapps/test/worker/digest.test.ts",
+        "issue": "Wall-clock time bomb: the daily-report gap test previewed the digest through the API at real time, so from 2026-11-30 the fixture's reports read as stopped and the test went red on main (unseen: payapps CI last ran on main 12-02). Fix ported from unlanded PR #21535: read the preview at the send's own instant.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21577"
       }
     ]
   },
