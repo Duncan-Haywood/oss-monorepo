@@ -240,6 +240,23 @@ class ChecksTest(unittest.TestCase):
         code, _ = self.run_checks([])
         self.assertEqual(code, 3)
 
+    def test_a_workflow_that_never_started_is_red_not_green(self):
+        # 2026-12-04: risk-review and security gate ended startup_failure with no check run,
+        # so `checks` said green and every merge then returned 405.
+        api = FakeApi({("GET", "repos/o/r/pulls/7"): pr(draft=False),
+                       ("GET", "repos/o/r/commits/abc123def/check-runs"): {"check_runs": [
+                           {"name": "b", "status": "completed", "conclusion": "success"}]},
+                       ("GET", "repos/o/r/actions/runs?head_sha=abc123def"): {"workflow_runs": [
+                           {"id": 1, "name": "Risk review", "path": "w/risk.yml",
+                            "conclusion": "startup_failure", "html_url": "u1"},
+                           {"id": 2, "name": "CI", "path": "w/ci.yml", "conclusion": "startup_failure"},
+                           {"id": 3, "name": "CI", "path": "w/ci.yml", "conclusion": "success"}]}})
+        with redirect_stdout(io.StringIO()) as out:
+            code = lp.cmd_checks(args(number=7), api, sleep=lambda s: None, clock=lambda: 0.0)
+        self.assertEqual(code, 1)
+        self.assertIn("RED     workflow Risk review (never started)  u1", out.getvalue())
+        self.assertNotIn("workflow CI", out.getvalue())  # its newer run started
+
     def test_pending_after_wait_exits_3(self):
         code, _ = self.run_checks([{"name": "b", "status": "queued"}], wait=120)
         self.assertEqual(code, 3)

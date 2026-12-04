@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { findSov, importSovFile, parseCsv, pickSov, readMoney, readXlsx } from ".";
+import { MAX_IMPORT_LINES, readDate, readRateBps } from "./schedule";
 import { colIndex, colName, unzip, xmlText } from "./xlsx";
 
 // ---- a minimal .xlsx writer for fixtures: real deflate, real ZIP directory, CRC-32 filled in ----
@@ -357,5 +358,48 @@ describe("the public pay-app-guides template", () => {
   it("says the blank template has no lines", async () => {
     const r = await importSovFile("sov.xlsx", fixture("schedule-of-values-template.xlsx"));
     expect(r.ok).toBe(false);
+  });
+});
+
+describe("schedule edges (red team 2026-12-04)", () => {
+  it("skips a three-letter column-letter row under the header", () => {
+    const r = ok(findSov(parseCsv("Item,Description,Value\nA,B,C\n1,Drywall,100")));
+    expect(r.lines.map((l) => [l.description, l.originalCents])).toEqual([["Drywall", 10_000]]);
+  });
+
+  it("does not glue a header across a column-letter row", () => {
+    // Item/Description above the letters, a value column below them: two tables' worth of labels,
+    // not one header. Gluing them would read the letter row into the column names.
+    const r = findSov(parseCsv("Item,Description,\nA,B,C\n,,Scheduled value\n1,Drywall,100"));
+    expect(r.ok).toBe(false);
+  });
+
+  it("imports exactly the maximum number of lines and refuses one more", () => {
+    const sheet = (n: number) =>
+      `Item,Description,Value\n${Array.from({ length: n }, (_, i) => `${i + 1},Line ${i + 1},10`).join("\n")}`;
+    expect(ok(findSov(parseCsv(sheet(MAX_IMPORT_LINES)))).lines).toHaveLength(MAX_IMPORT_LINES);
+    expect(findSov(parseCsv(sheet(MAX_IMPORT_LINES + 1))).ok).toBe(false);
+  });
+
+  it("reads US dates with one or two digit months only", () => {
+    expect(readDate("1/5/2026")).toBe("2026-01-05");
+    expect(readDate("12/31/2026")).toBe("2026-12-31");
+    expect(readDate("012/01/2026")).toBeNull();
+  });
+
+  it("reads a bare 1 as one percent, a fraction under 1 as a percent-formatted cell", () => {
+    expect(readRateBps("1")).toBe(100);
+    expect(readRateBps("10")).toBe(1000);
+    expect(readRateBps("0.1")).toBe(1000);
+    expect(readRateBps("5%")).toBe(500);
+  });
+
+  it("names the one sheet in a one-sheet workbook's error, not a count of sheets", () => {
+    const r = pickSov([{ name: "Notes", grid: [["just a note"]] }]);
+    expect(r.ok).toBe(false);
+    if (!r.ok) {
+      expect(r.error).toMatch(/^Sheet "Notes": /);
+      expect(r.error).not.toMatch(/None of the/);
+    }
   });
 });
