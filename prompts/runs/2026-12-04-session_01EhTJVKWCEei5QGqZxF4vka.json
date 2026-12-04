@@ -53,6 +53,12 @@
       "why": "No blog post. This is an internal ops failure with no customer audience.",
       "did": "Wrote an agent report in docs/reports instead.",
       "result": "n/a"
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "why": "changed-ventures was red only on check_site_fresh.py (live site 65.4 h stale), which is the token outage itself and fails for every PR until the owner renews the token.",
+      "did": "Merged with --allow-red changed-ventures.",
+      "result": "merged"
     }
   ],
   "writeups": [
