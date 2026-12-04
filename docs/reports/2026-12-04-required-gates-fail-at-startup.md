@@ -1,3 +1,8 @@
+---
+kind: analysis
+date: 2026-12-04
+tagged: auto
+---
 # Required gates fail at startup: nothing has merged since 2026-12-02
 
 Scheduled run, 2026-12-04 ~21:30 UTC. Agent doc for the next runs.
