@@ -686,3 +686,12 @@ test("start-by-start weighing keeps a bar only when it lowers the cost, and stop
   weighStartsOneByOne(whole, plain, [all], always);
   assert.equal(calls, START_TRIES);
 });
+
+test("offcut share: the sheets bought less the area covered, as the text prints it (red team 2026-12-04)", () => {
+  const s = sheatheOutlineRoof(outlineRoof(L, { pitch: 6, overhang: 12 }));
+  assert.equal(s.ok, true, s.errors.join(" "));
+  const bought = s.sheets.count * (s.sheet.width * s.sheet.length) / 144;
+  assert.ok(s.sheets.waste > 0 && s.sheets.waste < 1, String(s.sheets.waste));
+  assert.ok(Math.abs(s.sheets.waste - (1 - s.sheets.area / bought)) < 1e-9);
+  assert.match(outlineSheathingText(s)[0], new RegExp(`\\(${(100 * (1 - s.sheets.area / bought)).toFixed(1)}% offcut\\)`));
+});
