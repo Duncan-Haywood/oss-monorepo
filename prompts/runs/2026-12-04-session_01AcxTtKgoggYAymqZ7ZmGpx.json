@@ -1,0 +1,154 @@
+{
+  "date": "2026-12-04",
+  "session": "https://claude.ai/code/session_01AcxTtKgoggYAymqZ7ZmGpx",
+  "track": "perf",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-04T22:07:00Z",
+  "ended": "2026-12-04T22:11:59Z",
+  "wall_minutes": 7.03,
+  "tokens_in": 3296898,
+  "tokens_out": 18446,
+  "cost_usd": 1.6006,
+  "tool_calls": 44,
+  "task": "perf: payapps browser e2e installs only the Chromium headless shell and runs apt only when ldd finds a missing library",
+  "projects": [
+    "payapps"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21595",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": false,
+  "ci_failures_before_green": 2,
+  "review_findings": null,
+  "tests_added": 2,
+  "outcome": "partial",
+  "errors": [
+    {
+      "what": "payapps (lint, types, tests, build, migrations) red on both PR heads: test/worker/digest.test.ts 'never alone' asserted the digest preview at the real date while its seeded reports (2026-11-13..19) aged out of DAILY_REPORT_ACTIVE_DAYS=14 on 2026-12-04; every payapps PR now fails it",
+      "fix": "preview called via previewDigest(at('2026-11-23'), orgId), the send's instant; failed before / 14 of 14 passed after, locally"
+    },
+    {
+      "what": "agent-permission-harness R1 (missing referenced script) flagged the new `bash scripts/ci-install-chromium.sh` step: it resolved relative script paths from the repo root and ignored working-directory",
+      "fix": "harness resolves against the step's working-directory, else the job/workflow defaults.run one; 2 tests added (fail on the old harness), 98/98 pass"
+    },
+    {
+      "what": "merge refused (HTTP 405): required risk-review never reports; priv-risk-review ends startup_failure on every PR since 2026-12-02 22:35Z (pull_request_target blocked by default, owner ask allow-pull-request-target, PR #21421); main frozen since 2026-12-02 03:26Z",
+      "fix": "none possible from a session; PR #21595 left open, ready and otherwise green to land when gates return"
+    },
+    {
+      "what": "changed-ventures red only on check_site_fresh.py: live site 67.8 h stale, priv-portfolio-pages deploy fails 'Invalid access token [code: 9109]' (expired Cloudflare token, owner ask in PR #21584/#21571)",
+      "fix": "none from a session; merge planned with --allow-red changed-ventures"
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "CLAUDE.md",
+      "issue": "`roadmap_claim.py <app> --claim N` reads as the claim flag for a slug too; `--claim` needs a number and the slug form is `--slug <slug>` with no --claim (one wasted call)."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "'Every session lands its own work' gives no hint that main has been frozen since 2026-12-02 (gates fail to start); land_pr.py checks reported only the changed-ventures red, and the frozen gate surfaced only as a 405 at merge time (PR #21593 would fix the message)."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No new post in docs/posts: a 16 s CI-step saving is a docs/history item, not reader-facing (goals.md 'consolidated posts, not a short post per PR').",
+      "did": "docs/history write-up only",
+      "result": "write-up landed in the same PR"
+    }
+  ],
+  "writeups": [
+    "docs/history/payapps-e2e-browser-install-perf-2026-12-04.md"
+  ],
+  "goal": null,
+  "notes": "Metric: `payapps (browser e2e)` browser install step seconds. Before: 14-25 s typical (median ~19 s), 47/71/269 s tail (13 jobs, ci_profile.py --runs 600 cache, 2026-12-04 20:05-21:49Z; job 145360217522's log split it into apt 12.9 s, Chrome for Testing 3.1 s, headless shell 2.3 s). After: 3 s (PR #21595's job 145400772973, step timestamps from the jobs API), apt skipped by the ldd check, 10/10 e2e passed with no retry. Job total 100 s vs 107-373 s. Over the reading's 13 jobs this saves ~9 of 9.7 job-minutes. Security queue: 104 alerts, all claimed (exit 3). Ideas inbox empty. Also fixed a date time bomb in payapps test/worker/digest.test.ts that went red on 2026-12-04 for every payapps PR (see errors). Not merged: required gates down repo-wide (see errors).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "ab566be5-b70c-5982-87fe-fc00b296ffdb",
+    "transcripts": 1,
+    "first": "2026-12-04T22:07:00Z",
+    "last": "2026-12-04T22:14:02Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 42,
+        "input": 81,
+        "output": 18446,
+        "thinking": 5019,
+        "cache_read": 3223482,
+        "cache_write_5m": 0,
+        "cache_write_1h": 73335,
+        "api_equivalent_usd": 1.6006,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 42,
+      "input": 81,
+      "output": 18446,
+      "thinking": 5019,
+      "cache_read": 3223482,
+      "cache_write_5m": 0,
+      "cache_write_1h": 73335,
+      "api_equivalent_usd": 1.6006,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.978,
+    "tool_calls": 44,
+    "tools": {
+      "Bash": 39,
+      "Write": 2,
+      "Edit": 1,
+      "ToolSearch": 1,
+      "Monitor": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.03,
+      "active_minutes": 7.03,
+      "model_minutes": 3.87,
+      "tool_minutes": 3.15,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 2.0,
+      "basis": "CI log reading, script and negative test, write-up",
+      "rate_usd_per_hour": 100.0,
+      "usd": 200.0
+    },
+    "leverage": 125.0,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
