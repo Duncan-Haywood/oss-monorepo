@@ -28,15 +28,20 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "CodeQL js/path-injection (2 high) on the first push: the bench's local static server joined the request path onto the dist dir; fixed by serving only files listed at start (same PR)."
+    "CodeQL js/path-injection (2 high) on the first push: the bench's local static server joined the request path onto the dist dir; fixed by serving only files listed at start (same PR).",
+    "Merge refused (HTTP 405, required check risk-review expected): priv-risk-review.yml and priv-security-gate.yml (pull_request_target) end in startup_failure with 0 jobs on every PR since ~2026-12-02T03:30Z; no tree change explains it. Owner notified; PR left open and otherwise green."
   ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/run_venture_tests.py",
       "issue": "--times table is dated 2026-11-28 and excludes the pnpm bet suites, so it pointed at free tools (changepoint-detector etc.) the North star deprioritises; route-closure on a bet's dist was the useful lead."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "checks --wait returns as soon as any check is red, even with others pending, and does not report that required gates never started (startup_failure); took three polls to see why merge returned 405."
     }
   ],
   "deviations": [
