@@ -1,0 +1,129 @@
+{
+  "date": "2026-12-04",
+  "session": "https://claude.ai/code/session_01E5sJKngVWHcd2RJDhixUyR",
+  "track": "perf",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-04T10:18:18Z",
+  "ended": "2026-12-04T10:23:25Z",
+  "wall_minutes": 5.24,
+  "tokens_in": 3358756,
+  "tokens_out": 17083,
+  "cost_usd": 1.5096,
+  "tool_calls": 47,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21552",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/run_venture_tests.py",
+      "issue": "--times table is dated 2026-11-28 and excludes the pnpm bet suites, so it pointed at free tools (changepoint-detector etc.) the North star deprioritises; route-closure on a bet's dist was the useful lead."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/perf/prompt-0.md",
+      "why": "No post in docs/posts/: a 7 kB chunk prefetch is too small for a reader-facing post; the history doc carries the numbers.",
+      "did": "history doc only",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "docs/history/seller-books-org-prefetch-perf-2026-12-04.md"
+  ],
+  "goal": null,
+  "notes": "Security queue: 98 alerts, all claimed (exit 3). Ideas inbox empty. Perf metric: click on shop link -> org layout nav visible, 150 ms RTT via CDP, mocked /api, alternating runs (platform/perf/seller-books-shop-click.cjs). After 1 s dwell: 219 -> 62 ms median (15 runs each). Immediate click: 230 -> 209 ms (11 each). Entry 114.5 kB gz unchanged. Change: OrgsPage import('./org') prefetch once signed in.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "4c91c9be-7399-547e-895e-0b000a73942a",
+    "transcripts": 1,
+    "first": "2026-12-04T10:18:18Z",
+    "last": "2026-12-04T10:23:32Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 45,
+        "input": 87,
+        "output": 17083,
+        "thinking": 2959,
+        "cache_read": 3295097,
+        "cache_write_5m": 0,
+        "cache_write_1h": 63572,
+        "api_equivalent_usd": 1.5096,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 45,
+      "input": 87,
+      "output": 17083,
+      "thinking": 2959,
+      "cache_read": 3295097,
+      "cache_write_5m": 0,
+      "cache_write_1h": 63572,
+      "api_equivalent_usd": 1.5096,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.981,
+    "tool_calls": 47,
+    "tools": {
+      "Bash": 44,
+      "Write": 2,
+      "Edit": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.24,
+      "active_minutes": 5.24,
+      "model_minutes": 2.6,
+      "tool_minutes": 2.65,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "measure, implement, bench and write up a route prefetch",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 198.7,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
