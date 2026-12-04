@@ -198,6 +198,7 @@ rows by year, and `node --test` fails until it has.
 | 2064-65 | Hamnavoe Start (invented), Stromness, Orkney: eight school-leavers, eight employers (Hamnavoe Marine, Flett's yard, shellfish plant, smokehouse, dive firm, hatchery at Cairston, Kirbister and Upper Breckness farms); 2064 first-come offers from Mon 7 Jan (three blocking pairs; Fraser Muir and Euan Swanney swap Mon 12 Jan 2065); meeting Thu 19 Mar 2065; deferred acceptance, apprentices proposing, run Fri 1 May 2065; Magnus Flett (b. 1995), Elspeth Moar, Ross Corsie (to the hatchery), Leah Rendall (to Flett's); agent Muster | *The Yard That Would Not Let the Boy Go* |
 | 2064 | Invented water users' cooperative in Kerala: six villages, six chlorinating stations; Station 4's flow meter replaced 14 March, reports 14 L/s (50.4 m³/h) to a controller expecting m³/h, so it doses about 0.28 mg/L against a 1.0 mg/L target (ratio 3.6); engineer Parvathy Menon, operator K. T. Mathew | *The Last Message in the Window* |
 | 2064 | Boucher Builders (invented), Brackett Falls (invented), Orleans County, Vermont: office agent Scribe (named by lead carpenter Wendell Fiske); owner Annie Boucher; Saint Isidore's parish (invented) hall addition, 1,100 sq ft; food shelf (Peg Dufresne, 19 years) at the Hollow Road Grange (invented), lease to Fri 31 Oct; programme 19 + 2 weeks from Mon 5 May to Fri 26 Sep; 26 past additions 2044-63, median 1.28 (mean 1.34, 4 of 26 on time, 80th pct 1.52, 11 of 26 within 1.238), tasks about 7% long, overrun 153 weeks (tasks 29, waiting 57, ground 22, weather 18, changes 27); squeeze to 18 weeks, nine tightest ran 1.45; correction Mon 17 Mar, council Wed 19 Mar 5-2, contract Thu 27 Mar; Grange $750 a month; sign-off Thu 13 Nov (1.31), move Sat 15 Nov, food bank truck Tue 25 Nov; Fr Tomás, Mrs Aubin | *Twenty-One Weeks* (For Other Minds) |
+| 2071 | Furlong & Daughter, Builders (invented), Ballymurrin (invented), County Wexford: office agent Kerf (named 2049 by Jim Furlong, b. 1968, who painted '& Daughter' on the van in 2041); owner Nuala Furlong (firm from 2049), daughter Aoife (b. 2047, letters the van Sat 7 Mar); new takeoff from Mon 5 Jan, estimating 6.0 to 1.5 days; report Mon 9 Feb 'four times faster'; 2070 turnaround 22.0 = 5.0 + 6.0 + 8.0 + 3.0, now 17.5 (1.257x, limit 1.375); Saint Fintan's (invented) hall (1958, roof 2034, board 1996), Tom Keogh (b. 2001), Kathleen Sinnott (91), Fr Kizito Ssemanda; Slaney Valley Community Fund (invented) closes Fri 3 Apr; call Mon 16 Mar, correction Wed 18 07:00, visit Thu 19, electrician Dermot Rossiter (b. 2008) Sat 21 08:10, plumber Gráinne Doyle; quote €38,400 sent Fri 27 18:12 (8 working days), filed Mon 30; van repainted Sat 4 Apr | *Four Times Faster* (For Other Minds) |
 | 2071 | Registry relay of 41 or more AI instances links flooded parish registers to land claims in Cần Thơ | *NOTES.md* |
 | 2089 | Shackleton Ridge Works, lunar south pole: 38 people, an operations AI called Quarry replaced by Quarry Nine; the first bell on the Moon is cast | *Slowest Bell* |
 | 2096 | Shackleton Ridge Works, 22 people; Quarry Nine (since 06:05 Fri 30 Sep 2089) has rung 7,770 Angeluses by 06:00 Fri 2 Nov (All Souls'); fatigue crack at a strike point; manager Selin Aydın; 2095 audit retires the bell as shelter alarm from 1 Dec; cold nickel weld fails 8 Nov; hot weld in the sinter oven's element-change cool-down Mon 19 Nov; bell quarter-turned; first ring Sun 25 Nov (Christ the King); Teddy Bautista, 78, in San Juan, Batangas | *Pull Gently* |
@@ -420,16 +421,6 @@ before writing the first scene.
 **Hearth & Horizon**
 
 **For Other Minds**
-
-- **Four Times Faster** *(Drafting, 2026-12-04.)* Amdahl's law at a small
-  County Wexford builder, March 2071. The office agent's new takeoff cuts the
-  estimating step from 6.0 to 1.5 working days (2061-70 records: mean quote
-  turnaround 22.0 days = visit wait 5.0 + estimating 6.0 + subcontractor
-  quotes 8.0 + review 3.0), and its report line "quotes are four times
-  faster" ends up on the van. A parish hall needs a written quote for an
-  accessible toilet in 13 working days. The whole is 1/(16/22 + 6/22/4) =
-  about 1.26 times faster (17.5 days), and no speed-up of estimating can
-  beat 22/16 = 1.375. The electrician will not price an old board blind.
 
 **Little Lamps** (check each feast day against the General Roman Calendar and
 the sources, and mark legend as legend)
