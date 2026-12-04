@@ -28,12 +28,13 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     "CI tsc: the billing package's hand-written node-test.d.ts lacked node:fs/os and spawnSync cwd; fixed in all five copies.",
     "main red on payapps digest.test.ts (real-clock time bomb: November fixtures aged out). Landed the same hunk as open PRs #21568/#21531.",
     "main red on jobshop-site catalogue-export (stale after #21208 and #21234 merged in parallel); regenerated.",
-    "changed-ventures red only on check_site_fresh.py: marisstella.app deploy failing about 66 h with Cloudflare \"Authentication error [code: 10000]\" in priv-portfolio-pages deploy-cloudflare. Owner-only secret; owner notified by push."
+    "changed-ventures red only on check_site_fresh.py: marisstella.app deploy failing about 66 h with Cloudflare \"Authentication error [code: 10000]\" in priv-portfolio-pages deploy-cloudflare. Owner-only secret; owner notified by push.",
+    "Merge refused (HTTP 405): required risk-review/security-scan/adversarial-gate never report because every pull_request_target workflow ends in startup_failure since about 2026-12-02 23:15 UTC (documented in open PR #21568, prompts/process/backlog/2026-12-04-pull-request-target-startup-failure.md). Owner notified by push. PR #21585 left open and ready; it lands when the setting is fixed."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -61,9 +62,9 @@
     },
     {
       "file": "CLAUDE.md",
-      "why": "Merged with changed-ventures red. Its only failure is check_site_fresh.py (live-site deploy stale because the Cloudflare token is rejected); all 9 venture suites in that job passed. Unrelated to this diff and only the owner can fix it.",
-      "did": "merged on the three required checks plus every other check green",
-      "result": null
+      "why": "Did not merge: the required checks cannot report (pull_request_target startup_failure on every PR), and bypassing a required check is not mine to do.",
+      "did": "left PR #21585 ready, notified the owner",
+      "result": "unmerged"
     }
   ],
   "writeups": [],
