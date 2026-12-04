@@ -197,8 +197,22 @@ export function inspectExemptionReasonCodes(invoice) {
     const code = value.trim();
     if (!/^VATEX-/i.test(code) || VATEX_CODES.has(code) || seen.has(code)) return;
     seen.add(code);
+    // BR-CL-22 compares upper-case(.) with the list, so a listed code in small letters passes the
+    // official rules (differenz-bench.mjs, 2026-12-04: "vatex-eu-f" passed EN 16931 and XRechnung,
+    // while this check called it an error). It stays a warning: a receiver comparing the code as
+    // written does not find it. A space inside the code fails BR-CL-22 whatever the case.
+    if (VATEX_CODES.has(code.toUpperCase())) {
+      findings.push({
+        rule: "INV-075",
+        message: `The VAT exemption reason code "${code}" is on the VATEX list only in capitals (${code.toUpperCase()}). The official rules (BR-CL-22) compare it in capitals, so the file passes, but software that compares the code as written may not recognise it.`,
+        fix: `Write the code in capitals: ${code.toUpperCase()}.`,
+        path,
+        severity: "warning",
+      });
+      return;
+    }
     const upper = code.toUpperCase().replace(/\s+/g, "");
-    const near = VATEX_CODES.has(upper) ? ` Did you mean ${upper}? The list is case-sensitive and allows no spaces.` : "";
+    const near = VATEX_CODES.has(upper) ? ` Did you mean ${upper}? The list allows no spaces inside a code.` : "";
     findings.push(finding(
       "INV-075",
       `The VAT exemption reason code "${code}" is not on the VATEX list EN 16931 accepts (BR-CL-22); the official rules reject the file.${near}`,
@@ -279,5 +293,94 @@ export function inspectGermanVatRates(invoice) {
   };
   if (Array.isArray(invoice.lines)) invoice.lines.forEach((line, i) => look(line, `/lines/${i}/tax_percent`));
   if (Array.isArray(invoice.tax_breakdown)) invoice.tax_breakdown.forEach((row, i) => look(row, `/tax_breakdown/${i}/tax_percent`));
+  return findings;
+}
+
+// INV-083 (2026-12-04, a warning): the special schemes for second-hand goods, works of art,
+// collectors' items and antiques (§ 25a UStG, the margin scheme, Art. 311-343 of the EU VAT
+// Directive) and for travel agents (§ 25 UStG). EN 16931 gives them the VATEX codes VATEX-EU-F,
+// -I, -J and -D, all under category E (Peppol rejects any other category: PEPPOL-EN16931-P0108 to
+// P0111). differenz-bench.mjs (a used-car dealer's invoice, changed 15 ways for
+// e-rechnung-differenzbesteuerung.html) found files every check passed: the margin item under
+// category AE with the reverse-charge code, the wording "Differenzbesteuert nach § 25a UStG" or
+// just "steuerfrei" instead of the wording § 14a Abs. 6 UStG asks for, and the code for works of
+// art on a car described as second-hand goods. Four signals, one finding per line or row:
+//   1. a scheme code (D/F/I/J) under a category other than E;
+//   2. scheme wording ("Sonderregelung", "§ 25a", "Differenzbesteuerung", "margin scheme") under a
+//      category other than E;
+//   3. a German seller's E line with a scheme code, or with § 25a wording, whose reason text lacks
+//      the statutory wording for that scheme;
+//   4. reason wording that names one scheme and a code that names another.
+// A warning: whether the scheme applies is the seller's call, and the rules do not ask for it.
+const SCHEME_WORDING = {
+  "VATEX-EU-F": "Gebrauchtgegenstände/Sonderregelung",
+  "VATEX-EU-I": "Kunstgegenstände/Sonderregelung",
+  "VATEX-EU-J": "Sammlungsstücke und Antiquitäten/Sonderregelung",
+  "VATEX-EU-D": "Sonderregelung für Reisebüros",
+};
+const SCHEME_NAMES = {
+  "VATEX-EU-F": "second-hand goods",
+  "VATEX-EU-I": "works of art",
+  "VATEX-EU-J": "collectors' items and antiques",
+  "VATEX-EU-D": "travel agents",
+};
+// Bare "Sonderregelung" is not enough: the small-business scheme is a "Sonderregelung für
+// Kleinunternehmen" too. The statutory wordings themselves are matched by schemeNamed().
+const SCHEME_HINT = /differenzbesteuer|§\s*25\s*a\b|\b25a\s+UStG|margin\s+scheme|r[ée]gime\s+de\s+la\s+marge|margeregeling/i;
+const squash = (s) => s.toLowerCase().replace(/\s*\/\s*/g, "/").replace(/\s+/g, " ").trim();
+const schemeCode = (code) => {
+  if (typeof code !== "string") return null;
+  const c = code.trim().toUpperCase();
+  return Object.hasOwn(SCHEME_WORDING, c) ? c : null;
+};
+/** The scheme a German reason text names by its § 14a Abs. 6 wording, if any. */
+function schemeNamed(text) {
+  if (typeof text !== "string") return null;
+  const t = squash(text);
+  for (const [code, wording] of Object.entries(SCHEME_WORDING)) if (t.includes(squash(wording))) return code;
+  return null;
+}
+
+export function inspectMarginScheme(invoice) {
+  if (!invoice || typeof invoice !== "object" || Array.isArray(invoice)) return [];
+  const german = germanSeller(invoice);
+  const findings = [];
+  const look = (row, path, texts, codes) => {
+    if (!row || typeof row !== "object" || Array.isArray(row)) return;
+    const category = normalizeTaxCategory(row.tax_category);
+    const text = texts.filter((v) => typeof v === "string" && v.trim()).join(" ");
+    const code = codes.map(schemeCode).find(Boolean) ?? null;
+    const named = schemeNamed(text);
+    const hinted = named !== null || SCHEME_HINT.test(text);
+    const warn = (message, fix) => findings.push({ rule: "INV-083", message, fix, path: `${path}/tax_category`, severity: "warning" });
+    if (!category) return;
+    if (category !== "E" && (code || hinted)) {
+      const what = code ? `the code ${code} (the special scheme for ${SCHEME_NAMES[code]})` : "wording for a special scheme (margin scheme, Sonderregelung, § 25a UStG)";
+      warn(
+        `This line or VAT breakdown row carries ${what} under VAT category ${category}. EN 16931 puts the margin and travel-agent schemes under category E at 0 % (Peppol rejects anything else, PEPPOL-EN16931-P0108 to P0111); under ${category} the file says something else about who owes which VAT.`,
+        "If the special scheme applies, set the category to E at 0 % on the line and in the VAT breakdown, keep the wording (for second-hand goods in Germany: \"Gebrauchtgegenstände/Sonderregelung\") and the code (VATEX-EU-F for second-hand goods). If it does not apply, remove the scheme wording and code.",
+      );
+      return;
+    }
+    if (category !== "E") return;
+    if (code && named && named !== code) {
+      warn(
+        `The reason text names the special scheme for ${SCHEME_NAMES[named]} ("${SCHEME_WORDING[named]}"), but the code ${code} is the one for ${SCHEME_NAMES[code]}. No official rule compares the two, so the file passes with a contradiction.`,
+        `Use the code that matches the goods: ${named} for ${SCHEME_NAMES[named]}, or change the wording to "${SCHEME_WORDING[code]}".`,
+      );
+      return;
+    }
+    if (german && (code || hinted) && !named) {
+      const want = code ? `"${SCHEME_WORDING[code]}"` : "\"Gebrauchtgegenstände/Sonderregelung\", \"Kunstgegenstände/Sonderregelung\" or \"Sammlungsstücke und Antiquitäten/Sonderregelung\"";
+      warn(
+        `A German seller's margin-scheme or travel-agent item (${code ?? "§ 25a wording"}) has a reason text without the wording § 14a Abs. 6 UStG asks for (${want}). The official rules accept any text, so the file passes.`,
+        `Put ${want} in the exemption reason text (BT-120) of the line and of the VAT breakdown row.`,
+      );
+    }
+  };
+  if (Array.isArray(invoice.lines)) invoice.lines.forEach((line, i) => look(line, `/lines/${i}`, [line?.tax_reason], [line?.tax_reason_code]));
+  if (Array.isArray(invoice.tax_breakdown)) {
+    invoice.tax_breakdown.forEach((row, i) => look(row, `/tax_breakdown/${i}`, [row?.exemption_reason, row?.tax_reason], [row?.tax_reason_code, row?.exemption_reason_code]));
+  }
   return findings;
 }

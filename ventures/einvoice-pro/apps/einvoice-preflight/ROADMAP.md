@@ -14,6 +14,17 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   five-digit year the checker itself rejects; an expected date before year 1000 keeps four year digits. Ported
   with the red team's tests (`terms.test.mjs`, the ABA prefix and DK/LI bank-code boundaries in `bic.test.mjs`,
   an array period in `period.test.mjs`); `edition_drift.py --slug einvoice-preflight` now reports no drift.
+- Margin scheme (§ 25a UStG) and INV-083 (2026-12-04, e-rechnung-differenzbesteuerung): the free German front-door
+  page `ventures/einvoice-preflight/e-rechnung-differenzbesteuerung.html` for used-car dealers and second-hand,
+  art and antiques traders (category E, "Gebrauchtgegenstände/Sonderregelung", VATEX-EU-F; a dealer invoice changed
+  16 ways, `differenz-bench.mjs`, bound by `differenzbesteuerung.test.mjs`). The car under AE with the reverse-charge
+  code (advice found online), missing statutory wording and a mismatched scheme code passed every official rule:
+  `tax.mjs` `inspectMarginScheme` now warns (INV-083) in both editions, explained in EN/DE/FR/NL. UBL and CII
+  breakdown rows now carry their own exemption reason. INV-075 no longer calls a listed VATEX code in lower case an
+  error (BR-CL-22 upper-cases it; now a warning). Not done: whether the e-invoice mandate covers § 25a sales could
+  not be read from the session (BMF letter and statute sites blocked), so the page says so instead of answering;
+  AE or S with no scheme wording and the margin shown as a 19 % line still pass everything; the Python CLI does not
+  report INV-083; native German read of the page.
 - Mixed 7 % and 19 % rates and INV-078 (2026-12-02, e-rechnung-mehrere-steuersaetze): the free German front-door
   page `ventures/einvoice-preflight/e-rechnung-mehrere-steuersaetze.html` (one VAT breakdown row per rate; a discount
   or shipping charge on the whole invoice split between the rates; a bookshop invoice changed 14 ways,

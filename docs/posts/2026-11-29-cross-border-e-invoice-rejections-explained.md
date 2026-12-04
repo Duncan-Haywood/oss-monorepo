@@ -505,8 +505,9 @@ EN 16931 and XRechnung rules
   built from the articles of the EU VAT Directive and has no German codes.
   `VATEX-DE-4-14` failed `BR-CL-22`, and the checker's own rules said
   nothing about it until this measurement. They now report it as
-  `INV-075`, and when the code is a listed one in lower case or with a
-  space, they name the code it should be. The paid edition explains the rule
+  `INV-075`, and when the code is a listed one with a space inside, they
+  name the code it should be. (Corrected 2026-12-04: a listed code in lower
+  case passes `BR-CL-22`, which compares it in capitals; see below.) The paid edition explains the rule
   in four languages.
 - **A zero rate is not an exemption.** Category `Z` with an exemption reason
   failed `BR-Z-10`. The same line as `Z` with no reason passed, which means
@@ -522,3 +523,39 @@ EN 16931 and XRechnung rules
 Not done: the checker's own rules still say nothing about `Z` with a reason
 or `O` beside other categories. The official rules, which run beside them,
 catch both.
+
+## Update, 2026-12-04: used goods under the margin scheme (§ 25a UStG)
+
+Used-car dealers, second-hand shops and antiques and art dealers often pay
+VAT only on their margin. Their invoice shows no VAT, and § 14a Abs. 6 UStG
+asks for a set wording instead: "Gebrauchtgegenstände/Sonderregelung" for
+second-hand goods. EN 16931 has no field for this. The scheme goes under
+category `E` at 0 %, with the wording as the reason and the code
+`VATEX-EU-F` (Peppol rejects that code under any other category,
+`PEPPOL-EN16931-P0109`). We took a dealer's invoice (a used van under the
+margin scheme, new winter wheels at 19 %), changed it sixteen ways and ran
+each file through the official EN 16931 and XRechnung rules
+([page, in German](https://duncan-haywood.github.io/oss-monorepo/einvoice-preflight/e-rechnung-differenzbesteuerung.html);
+`differenz-bench.mjs`):
+
+- **The reverse-charge code passes.** One guide we found online recommends
+  `VATEX-EU-AE`. With category `AE`, the file passed every official rule,
+  although it tells the buyer they owe the VAT. The checker now warns
+  (`INV-083`) when the scheme's wording or code sits under any category
+  other than `E`. With no hint of the scheme in the file, it cannot tell.
+- **The wording is not checked.** "Differenzbesteuert nach § 25a UStG" and
+  "steuerfrei" next to `VATEX-EU-F` both passed. `INV-083` now warns when a
+  German seller gives the code or cites § 25a without the statutory
+  wording. It also warns when the wording and the code name different
+  schemes, such as the works-of-art code on a car.
+- **Showing the margin VAT passes too.** The margin split off as its own
+  19 % line passed every check. It also tells the buyer the dealer's
+  purchase price.
+- **A bug in our own checker.** We had treated a listed code in lower
+  case (`vatex-eu-f`) as an error the official rules reject. They don't:
+  `BR-CL-22` upper-cases the code before it compares. It is now a warning.
+
+Not done: whether the e-invoice mandate covers margin-scheme sales. The
+sources we could read disagree, and the Ministry of Finance's letter and the
+statute sites could not be opened from the session, so the page says that
+instead of answering.
