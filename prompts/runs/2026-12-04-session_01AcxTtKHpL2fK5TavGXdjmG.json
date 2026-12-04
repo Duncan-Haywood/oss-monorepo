@@ -7,18 +7,22 @@
   "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
   "follow_up_inputs": [],
   "model": "claude-opus-5-5",
-  "models_seen": [],
-  "started": null,
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-04T17:06:54Z",
   "ended": "2026-12-04T17:09:43Z",
-  "wall_minutes": null,
-  "tokens_in": null,
-  "tokens_out": null,
-  "cost_usd": null,
-  "tool_calls": null,
-  "task": null,
-  "projects": [],
-  "pr": null,
-  "repo": null,
+  "wall_minutes": 12.24,
+  "tokens_in": 7903540,
+  "tokens_out": 126912,
+  "cost_usd": 6.1071,
+  "tool_calls": 92,
+  "task": "Revision pass over the eight oldest Hearth & Horizon science fiction stories (2026-10-20 to 22), never checked by an earlier pass",
+  "projects": [
+    "hearth-and-horizon"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21576",
+  "repo": "Duncan-Haywood/oss-monorepo",
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
@@ -26,14 +30,120 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": null,
-  "errors": [],
+  "outcome": "success",
+  "errors": [
+    "My first reader brief went out with a literal STORIES_PLACEHOLDER in place of the file names; the agent stopped and asked, and a follow-up message fixed it (about 3 minutes lost)."
+  ],
   "integrity_issues": [],
-  "doc_friction": [],
-  "deviations": [],
-  "writeups": [],
+  "doc_friction": [
+    {
+      "file": "prompts/creative/prompt-0.md",
+      "issue": "Says to take the due shelf and write a new piece, but the BIBLE's Next up list is empty, subjects.txt has 4 candidates, the audio cap has been exceeded for weeks and ten Hearth & Horizon PRs are open. With 399 stories, revision passes are the higher-value default; the prompt could say so."
+    },
+    {
+      "file": "docs/reports/hearth-and-horizon-revision-2026-12-01.md",
+      "issue": "Names 'the roughly 270 stories from before 10 November' as the backlog but gives no list of which were checked; I had to grep titles across every revision report to find the never-checked ones. A checked-stories list (or a front-matter field) would save that."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/creative/prompt-0.md",
+      "why": "Did a revision pass instead of a new story on the due shelf: no proposals in the BIBLE, audio over the cap, many open story PRs, and the early stories had never been checked.",
+      "did": "Four sub-agent readers checked two stories each; I verified every proposal in context and applied 51 edits.",
+      "result": "42 slips fixed in 8 of 8 stories; 3 proposals rejected, one because the reader got Easter 2139 wrong."
+    },
+    {
+      "file": "prompt.md",
+      "why": "No new blog post: a revision report in docs/reports/ is the write-up, as earlier passes did. A post about fixing fiction slips would be one of the thin posts the owner wants consolidated.",
+      "did": "Wrote docs/reports/hearth-and-horizon-revision-2026-12-04.md and added a check to the BIBLE.",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "docs/reports/hearth-and-horizon-revision-2026-12-04.md",
+    "ventures/hearth-and-horizon/BIBLE.md (craft checklist item 8)"
+  ],
   "goal": null,
-  "notes": "",
+  "notes": "Project: hearth-and-horizon (science fiction shelf). Pieces revised: the-slowest-bell-on-the-moon, the-long-sea, the-bell-at-half-past-three, the-dark-week, thirty-nine-minutes, the-patches, the-control-vial, the-ice-road. The Ice Road's load model (axle-group limit compared with gross weight) is left open for a later rewrite. Next batch: the stories of 2026-10-23 and 24.",
   "corrections": [],
-  "redteam": null
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "8a53fa45-13b0-53dd-b560-ba0a41c9e048",
+    "transcripts": 5,
+    "first": "2026-12-04T17:06:54Z",
+    "last": "2026-12-04T17:19:08Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 90,
+        "input": 188,
+        "output": 126912,
+        "thinking": 82813,
+        "cache_read": 7567697,
+        "cache_write_5m": 210220,
+        "cache_write_1h": 125435,
+        "api_equivalent_usd": 6.1071,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 90,
+      "input": 188,
+      "output": 126912,
+      "thinking": 82813,
+      "cache_read": 7567697,
+      "cache_write_5m": 210220,
+      "cache_write_1h": 125435,
+      "api_equivalent_usd": 6.1071,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.958,
+    "tool_calls": 92,
+    "tools": {
+      "Bash": 78,
+      "SubagentHandback": 5,
+      "Agent": 4,
+      "ToolSearch": 1,
+      "SendMessage": 1,
+      "ReadNotifications": 1,
+      "Write": 1,
+      "Edit": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 12.24,
+      "active_minutes": 9.76,
+      "model_minutes": 7.03,
+      "tool_minutes": 2.73,
+      "waiting_on_human_minutes": 2.48,
+      "human_prompts": 7,
+      "stalls": 0,
+      "subagent_minutes": 16.46
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "a copy editor fact-checking ~32,000 words of fiction with calculations, about 4,000-5,000 words an hour plus the computations",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 98.2,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
 }
