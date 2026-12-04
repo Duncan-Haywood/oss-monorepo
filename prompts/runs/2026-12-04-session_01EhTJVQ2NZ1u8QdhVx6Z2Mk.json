@@ -28,7 +28,7 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     "/tmp compare script failed on first import (dataclass needs module in sys.modules); fixed in a minute.",
     "payapps CI: biome noNonNullAssertion on my schedule.ts change (fixed), plus the digest time-bomb test above (pre-existing on main)."
@@ -38,6 +38,10 @@
     {
       "file": "prompts/redteam/prompt-0.md",
       "issue": "Step 3 says to write a test for every escaped mutant; 3 of 5 escapes here were the tool running the wrong suites (barrel imports). Nothing tells a run to check `vitest_guards` covers every importer before triaging; now fixed in the tool, but a one-line 'escapes cluster in one suite? check the suite list in the campaign record' would have saved a few minutes."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "`checks --wait` printed 'green: 31 check run(s)' while the required risk-review never reported (Risk review/Security gate end startup_failure since 2026-12-02, PR #21421); `merge` then 405'd. PR #21413 fixes the report but is itself stuck behind the same outage."
     }
   ],
   "deviations": [
@@ -52,7 +56,7 @@
     "docs/reports/redteam-2026-12-04-barrel-guards-and-sov-money.md (no blog post: a tooling and input-parsing fix with no customer-facing story beyond the PR)"
   ],
   "goal": null,
-  "notes": "",
+  "notes": " Not merged: every PR is blocked on the pull_request_target outage (owner ask allow-pull-request-target, PR #21421; owner already notified, so no new notification). PR #21549 is green on all 31 runs and waits for the gates.",
   "corrections": [],
   "redteam": {
     "campaigns": [
