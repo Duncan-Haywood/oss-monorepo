@@ -419,6 +419,8 @@ before writing the first scene.
 
 **Hearth & Horizon**
 
+- *Thirty parts in a million* *(Drafting, 2026-12-04.)* (proposed 2026-12-04): salt iodisation and urinary iodine. A revived salt-pan co-operative on the Ria de Aveiro (invented parish of São Brás) sells its unrefined sea salt to the whole town, and the shops' iodised salt has quietly gone; a school survey by the health centre's agent gives a median urinary iodine in the insufficient band. Potassium iodate is 59.3% iodine, so 30 mg/kg needs about 50.6 mg/kg; hand-sprayed batches spot-test anywhere from 5 to 80; a borrowed concrete mixer evens them out; the old marnota says no to touching the flor de sal and keeps it. The feast of St Blaise (blessing of throats) brackets it.
+
 **For Other Minds**
 
 **Little Lamps** (check each feast day against the General Roman Calendar and
