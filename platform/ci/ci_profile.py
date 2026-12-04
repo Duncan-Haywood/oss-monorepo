@@ -64,6 +64,11 @@ ROOT = Path(__file__).resolve().parents[2]
 WORKFLOWS = ROOT / ".github" / "workflows"
 CACHE_TTL = 3600
 API_ROOT = "https://api.github.com/"
+# Server errors worth another try (with 1 s then 2 s back-off) before a read fails.
+RETRY_STATUSES = frozenset({500, 502, 503, 504})
+# A reading that loses more than this share of its runs fails instead of
+# printing a table built on what was left.
+MAX_UNREADABLE_SHARE = 0.05
 DEFAULT_REPO = "duncan-haywood/oss-monorepo"
 
 CHECKOUT = "checkout"
@@ -274,7 +279,7 @@ def render(rows, top, window, owner_rows=()):
     return "\n".join(lines)
 
 
-def http_api(token=None, opener=urllib.request.urlopen):
+def http_api(token=None, opener=urllib.request.urlopen, sleep=time.sleep):
     def call(path):
         headers = {
             "Accept": "application/vnd.github+json",
@@ -285,12 +290,17 @@ def http_api(token=None, opener=urllib.request.urlopen):
             headers["Authorization"] = f"Bearer {token}"
         url = API_ROOT + path.lstrip("/")
         # A truncated body (IncompleteRead) through the proxy killed a 600-run
-        # reading after minutes; retry the transient cases, not HTTP errors.
+        # reading after minutes; retry the transient cases, not 4xx errors.
+        # A 5xx is transient too: on 2026-12-04 one run's jobs URL answered 502
+        # inside every parallel read while the same URL read alone gave 200.
         for attempt in range(3):
             try:
                 with opener(urllib.request.Request(url, headers=headers), timeout=60) as response:
                     return json.loads(response.read().decode("utf-8"))
             except urllib.error.HTTPError as exc:
+                if exc.code in RETRY_STATUSES and attempt < 2:
+                    sleep(2 ** attempt)
+                    continue
                 raise RuntimeError(f"GET {url} failed: HTTP {exc.code}") from exc
             except urllib.error.URLError as exc:
                 raise RuntimeError(f"GET {url} failed: {exc.reason}") from exc
@@ -316,8 +326,18 @@ def fetch(api, repo, runs):
     # (doc_friction 2026-10-31), so fetch in parallel and report progress on stderr.
     done = [0]
 
+    unreadable = []
+
     def run_jobs(run):
-        found = api(f"repos/{repo}/actions/runs/{run['id']}/jobs?per_page=100").get("jobs") or []
+        # One run's jobs that still fail after http_api's retries cost the
+        # whole reading until 2026-12-04 (three 600-run reads in a row died on
+        # the same 502). Leave that run out and say so, unless so many fail
+        # that the table would mislead.
+        try:
+            found = api(f"repos/{repo}/actions/runs/{run['id']}/jobs?per_page=100").get("jobs") or []
+        except RuntimeError as exc:
+            unreadable.append((run["id"], str(exc)))
+            found = []
         done[0] += 1
         if done[0] % 50 == 0:
             print(f"ci_profile: read jobs of {done[0]}/{len(listed)} runs", file=sys.stderr)
@@ -325,9 +345,16 @@ def fetch(api, repo, runs):
 
     with ThreadPoolExecutor(max_workers=8) as pool:
         jobs = [job for found in pool.map(run_jobs, listed) for job in found]
+    if unreadable:
+        if len(unreadable) > max(1, len(listed) * MAX_UNREADABLE_SHARE):
+            raise RuntimeError(f"{len(unreadable)} of {len(listed)} runs' jobs unreadable; "
+                               f"first: {unreadable[0][1]}")
+        for run_id, reason in unreadable:
+            print(f"ci_profile: left out run {run_id}: {reason}", file=sys.stderr)
     window = ""
     if listed:
-        window = f"{listed[-1]['created_at']} to {listed[0]['created_at']} ({len(listed)} runs)"
+        window = f"{listed[-1]['created_at']} to {listed[0]['created_at']} ({len(listed)} runs"
+        window += f", {len(unreadable)} unreadable and left out)" if unreadable else ")"
     return {"window": window, "jobs": jobs}
 
 

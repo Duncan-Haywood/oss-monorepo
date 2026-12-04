@@ -1,0 +1,142 @@
+{
+  "date": "2026-12-04",
+  "session": "https://claude.ai/code/session_01EhTJVNkVoAh8mXTTz9t9KK",
+  "track": "perf",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-04T00:55:51Z",
+  "ended": "2026-12-04T01:15:03Z",
+  "wall_minutes": 19.37,
+  "tokens_in": 3040451,
+  "tokens_out": 15007,
+  "cost_usd": 1.3901,
+  "tool_calls": 41,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21523",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "ci_profile.py --runs 600/300 exited 2 three times on a transient HTTP 502 from one run's jobs URL (fixed in this PR)",
+    "PR #21523 cannot merge: required checks risk-review/security-scan/adversarial-gate never report (priv-security-gate.yml and priv-risk-review.yml startup_failure on every PR since ~2026-12-02 22:35 UTC); owner notified",
+    "Live site deploy failing since 2026-12-02: CLOUDFLARE_API_TOKEN rejected (wrangler code 9109); owner notified"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/perf/prompt-0.md",
+      "issue": "Item 2's ci_profile reading was unavailable: one 502 on any run's jobs URL aborted the whole 600-run read; fixed here, but the prompt gives no fallback when the reading tool itself fails."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "'merge it yourself' assumes the required gates start; when priv-* gates startup_fail there is no documented way for a session to tell, and land_pr checks --wait would wait 30 min for checks that never appear."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/perf/prompt-0.md",
+      "why": "Prompt says prefer a for-profit product target; the pool reading tool was broken, and fixing it unblocks item 2 for every later perf run.",
+      "did": "Fixed ci_profile's error handling instead of a product page.",
+      "result": "Reading works again (581/600 runs); ranked target list left in the history note."
+    },
+    {
+      "file": "prompts/goals.md",
+      "why": "No docs/posts post: a retry fix in an internal tool is not of interest to a reader.",
+      "did": "History note in docs/history only.",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "docs/history/ci-profile-5xx-perf-2026-12-04.md",
+    "docs/reports/2026-12-04-merges-blocked-gate-startup-failure.md"
+  ],
+  "goal": null,
+  "notes": "Metric: ci_profile.py --runs 600 --top 15. Before: exit 2 after 37 s with no table, 3 of 3 tries (time + stderr). After: exit 0 in 5 m 13 s, 581 of 600 runs read, 19 left out and named (time, same command with --fresh). Security queue: 0 workable; ideas inbox empty.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "bf8dfe01-9091-557f-b4d7-25433d47f649",
+    "transcripts": 1,
+    "first": "2026-12-04T00:55:51Z",
+    "last": "2026-12-04T01:15:14Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 41,
+        "input": 78,
+        "output": 15007,
+        "thinking": 2119,
+        "cache_read": 2978629,
+        "cache_write_5m": 0,
+        "cache_write_1h": 61744,
+        "api_equivalent_usd": 1.3901,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 41,
+      "input": 78,
+      "output": 15007,
+      "thinking": 2119,
+      "cache_read": 2978629,
+      "cache_write_5m": 0,
+      "cache_write_1h": 61744,
+      "api_equivalent_usd": 1.3901,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.98,
+    "tool_calls": 41,
+    "tools": {
+      "Bash": 41
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 19.37,
+      "active_minutes": 19.37,
+      "model_minutes": 2.98,
+      "tool_minutes": 16.4,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 1.5,
+      "basis": "diagnose flaky API failure, patch retry/skip, tests, write-up",
+      "rate_usd_per_hour": 100.0,
+      "usd": 150.0
+    },
+    "leverage": 107.9,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

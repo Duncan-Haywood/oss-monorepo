@@ -266,5 +266,77 @@ def test_http_api_retries_truncated_body():
     assert len(calls) == 3
 
 
+def test_http_api_retries_a_server_error_then_succeeds():
+    import io
+    import urllib.error
+    import ci_profile
+
+    calls, slept = [], []
+
+    class Resp(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    def opener(req, timeout=0):
+        calls.append(1)
+        if len(calls) < 3:
+            raise urllib.error.HTTPError(req.full_url, 502, "Bad Gateway", {}, None)
+        return Resp(b'{"ok": 1}')
+
+    assert ci_profile.http_api(opener=opener, sleep=slept.append)("x") == {"ok": 1}
+    assert len(calls) == 3
+    assert slept == [1, 2]
+
+
+def test_http_api_does_not_retry_a_client_error():
+    import urllib.error
+    import pytest
+    import ci_profile
+
+    calls = []
+
+    def opener(req, timeout=0):
+        calls.append(1)
+        raise urllib.error.HTTPError(req.full_url, 403, "Forbidden", {}, None)
+
+    with pytest.raises(RuntimeError, match="HTTP 403"):
+        ci_profile.http_api(opener=opener, sleep=lambda s: None)("x")
+    assert len(calls) == 1
+
+
+def _listing_api(run_ids, failing):
+    def api(path):
+        if "/actions/runs?" in path:
+            if "page=1" in path:
+                return {"workflow_runs": [{"id": i, "created_at": f"2026-12-04T00:{i:02d}:00Z"}
+                                          for i in run_ids]}
+            return {"workflow_runs": []}
+        run_id = int(path.split("/runs/")[1].split("/")[0])
+        if run_id in failing:
+            raise RuntimeError(f"GET run {run_id} failed: HTTP 502")
+        return {"jobs": [job()]}
+    return api
+
+
+def test_fetch_leaves_out_one_unreadable_run_and_says_so(capsys):
+    import ci_profile as cp_
+
+    payload = cp_.fetch(_listing_api(list(range(40, 0, -1)), failing={7}), "o/r", runs=40)
+    assert len(payload["jobs"]) == 39
+    assert "(40 runs, 1 unreadable and left out)" in payload["window"]
+    assert "left out run 7" in capsys.readouterr().err
+
+
+def test_fetch_fails_when_too_many_runs_are_unreadable():
+    import pytest
+    import ci_profile as cp_
+
+    with pytest.raises(RuntimeError, match="3 of 20 runs' jobs unreadable"):
+        cp_.fetch(_listing_api(list(range(20, 0, -1)), failing={1, 2, 3}), "o/r", runs=20)
+
+
 if __name__ == "__main__":
     unittest.main()
