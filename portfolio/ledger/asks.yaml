@@ -209,6 +209,43 @@ decisions:
     Microsoft login the owner already controls, and fully reversible (remove
     the token, delete the property).
 
+- id: cloudflare-token-rejected
+  asks: []
+  prs: [21602]
+  gates: deployment
+  exposure: credential
+  opened: "2026-12-04"
+  action: >-
+    Replace the repository secret `CLOUDFLARE_API_TOKEN`. Since 2026-12-02
+    about 03:20 UTC Cloudflare rejects it: the site deploy
+    (`priv-portfolio-pages.yml`, marisstella.app) failed 24 runs in a row
+    with "Invalid access token [code: 9109]" on /accounts and "Authentication
+    error [code: 10000]" on workers/services (run 47431520386, 2026-12-04
+    21:44 UTC), and the cmmc and seller-books deploys can no longer read the
+    marisstella.app zone or the workers.dev subdomain (run 47331583285).
+    Nothing merged since then is live on the site or in those two apps.
+    Create a new API token with Account: Workers Scripts Edit, D1 Edit,
+    Workers R2 Storage Edit, and Zone (marisstella.app): Zone Read, DNS Edit,
+    Workers Routes Edit; paste it as the secret; then re-run
+    `priv-portfolio-pages.yml` (or merge anything) and the two app deploys
+    from the Actions tab. If one of the fallback secrets
+    (`CLOUDFLAREAPITOKEN`, `CLOUDFLARERESTRICTEDAPIKEY`) is the valid one,
+    deleting a stale `CLOUDFLARE_API_TOKEN` works too, since the workflows
+    take the first one set.
+  unlocks:
+    - >-
+      Every merge since 2026-12-02 goes live: the catalogue, the bet front
+      doors and marketing pages, and the cmmc (bet #4) and seller-books
+      (bet #5) apps.
+  blocked_by: []
+  note: >-
+    Added 2026-12-04 by a scheduled ventures run. Not a transient blip: the
+    same rejection on every run over ~2.8 days, including a manual dispatch.
+    The retry re-lands (PR #21275 through PR #21447) cannot fix it.
+    `deploy_health.py` now prints a SHARED DEPLOY OUTAGE line while it lasts.
+    Remove this row once `python3 platform/ci/deploy_health.py` shows the
+    site deploy green.
+
 - id: aws-turnover
   asks: []
   prs: [18802]
