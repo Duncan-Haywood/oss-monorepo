@@ -164,3 +164,20 @@ test("panels hung across the overhang: one piece the overhang deep per panel wid
   assert.match(eavesText(e)[0], /84 pieces of 12 in panel cut across the overhang -> 10 panels/);
   assert.equal(layoutEaves({ panelRun: "diagonal" }, roof).ok, false);
 });
+
+test("red team 2026-12-04: boundaries the campaign found unguarded", () => {
+  // a 24 ft stock length (288 in) is inside the range, as the message says
+  for (const k of ["panelStock", "fasciaStock", "channelStock"]) {
+    assert.deepEqual(validateEaves({ [k]: 288 }), [], k);
+    assert.equal(validateEaves({ [k]: 289 }).length, 1, k);
+  }
+  const roof = (over) => ({ ok: true, shape: "gable", length: 480, width: 300, pitch: 6, slope: 120, overhang: 12, gableOverhang: 12, ...over });
+  // a 1 in overhang still takes soffit pieces across it: one per 12 in panel width of the 2 x 504 in eaves
+  const thin = layoutEaves({ waste: 0 }, roof({ overhang: 1 }));
+  assert.equal(thin.soffitPieces, 2 * 42);
+  assert.ok(thin.panels > 0);
+  // a rake soffit hung across: each 120 in rake takes ceil(120 / 12) = 10 pieces, the eaves 2 x 42
+  assert.equal(layoutEaves({ waste: 0, rakeSoffit: true }, roof()).soffitPieces, 2 * 42 + 4 * 10);
+  // no overhang and no rake soffit: no soffit panels at all
+  assert.ok(layoutEaves({ waste: 0 }, roof({ overhang: 0 })).panels === 0); // -0 from the waste round-up, so not strict equal
+});
