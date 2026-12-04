@@ -112,6 +112,52 @@ class LockTest(unittest.TestCase):
         self.assertEqual((done.returncode, done.stdout, done.stderr), (3, "hi\n", "err\n"))
 
     @unittest.skipUnless(Path("/proc").is_dir(), "needs /proc")
+    def _lock_failing_run(self, calls):
+        def run(cmd, **kw):
+            if cmd[:2] == ["git", "fetch"]:
+                calls.append(cmd)
+                if len(calls) == 1:
+                    return subprocess.CompletedProcess(
+                        cmd, 128, "", f"fatal: Unable to create '{self.lock}': File exists.\n")
+                return subprocess.CompletedProcess(cmd, 0, "", "")
+            return subprocess.run(cmd, **kw)
+        return run
+
+    def _patch(self, **kw):
+        for k, v in kw.items():
+            old = getattr(sr, k)
+            setattr(sr, k, v)
+            self.addCleanup(setattr, sr, k, old)
+
+    def test_fetch_waits_for_a_live_lock_then_fetches_again(self):
+        # measure's background deepen held the lock; slug_dupe read a stale main (2026-12-01).
+        self.lock.write_text("x")
+        naps = []
+
+        def nap(_s):  # the other fetch finishes during the second nap
+            naps.append(_s)
+            if len(naps) == 2:
+                self.lock.unlink()
+        self._patch(_sleep=nap, clear_stale_lock=lambda *a, **k: False)
+        calls = []
+        done = sr.fetch(["origin"], cwd=self.repo, run=self._lock_failing_run(calls))
+        self.assertEqual(done.returncode, 0)
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(len(naps), 2)
+
+    def test_fetch_gives_up_on_a_lock_that_outlasts_the_wait(self):
+        self.lock.write_text("x")
+        t = [0.0]
+
+        def nap(s):
+            t[0] += s
+        self._patch(_sleep=nap, _clock=lambda: t[0], LOCK_WAIT=10, clear_stale_lock=lambda *a, **k: False)
+        calls = []
+        done = sr.fetch(["origin"], cwd=self.repo, run=self._lock_failing_run(calls))
+        self.assertEqual(done.returncode, 128)
+        self.assertEqual(len(calls), 1)
+        self.assertLessEqual(t[0], 12)
+
     def test_a_lock_no_git_process_owns_is_removed(self):
         self.lock.write_text("x")
         self.assertTrue(sr.clear_stale_lock(self.repo))

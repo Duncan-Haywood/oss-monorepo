@@ -1,0 +1,26 @@
+{
+  "id": "P128",
+  "title": "A fetch that met another fetch's shallow.lock failed, so slug_dupe and fetch_ref read a stale main",
+  "status": "done",
+  "owner": "agent",
+  "effect": 2,
+  "cost": 1,
+  "problem": "shallow_repair.fetch (behind fetch_ref.py, slug_dupe.py and the claim tools) removed a lock a killed fetch left but failed at once on a live one. The process prompt tells runs to start `promptctl.py measure` in the background, and its 70 s to 3 min deepen holds .git/shallow.lock, so a slug_dupe.py or fetch_ref.py run meanwhile printed 'could not refresh origin/main' and searched a stale ref (P126 fixed the claim path only).",
+  "evidence": [
+    "6 doc_friction reports on platform/ci/slug_dupe.py in the 3 days to 2026-12-01 (promptctl.py measure, 'Doc friction by file'), latest 'shallow.lock was held, so it read a stale origin/main with only a warning'",
+    "this run: `git fetch --deepen=300` in the background, then fetch_ref.py main: it now waited about 15 s for the lock and fetched"
+  ],
+  "change": "shallow_repair.fetch retries once after a 'shallow.lock' failure, once wait_for_lock sees the lock gone (polls every 2 s up to LOCK_WAIT, 240 s, clearing it if its owner died). measure's warning now says only plain git fetches fail meanwhile.",
+  "touches": [
+    "platform/ci/shallow_repair.py",
+    "platform/ci/test_shallow_repair.py",
+    "prompts/promptctl.py"
+  ],
+  "metric": "run records whose doc_friction names shallow.lock or 'could not refresh' for slug_dupe.py, fetch_ref.py or roadmap_claim.py, in the week after merge vs the week before",
+  "baseline": "6 slug_dupe.py reports in the 3 days to 2026-12-01 (measure); at least 2 of them about the lock",
+  "opened": "2026-12-04",
+  "source": null,
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21575",
+  "result": null,
+  "history": []
+}
