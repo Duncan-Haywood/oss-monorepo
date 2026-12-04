@@ -74,6 +74,23 @@ class DriftTest(unittest.TestCase):
         self.assertEqual(len(errors), 1)
         self.assertIn("boundaries.test.ts: missing from c", errors[0])
 
+    def test_cli_test_is_owed_by_copies_with_the_script_only(self):
+        # 2026-12-04: a CLI test for scripts/webhook.ts is owed where the script ships, not elsewhere.
+        root = self.dirs[0].parents[3]
+        c = root / "c" / "packages" / "billing" / "src"
+        c.mkdir(parents=True)
+        (c / "crypto.ts").write_text("export const x = 1;\n")
+        (c / "crypto.test.ts").write_text("// test\n")
+        for d in self.dirs:
+            (d.parent / "scripts").mkdir()
+            (d.parent / "scripts" / "webhook.ts").write_text("x\n")
+        (self.dirs[0] / "webhook-cli.test.ts").write_text("// cli\n")
+        errors, _ = cbc.drift(self.dirs + [c])
+        self.assertEqual(len(errors), 1)
+        self.assertIn("webhook-cli.test.ts: missing from b", errors[0])
+        (self.dirs[1] / "webhook-cli.test.ts").write_text("// cli\n")
+        self.assertEqual(cbc.drift(self.dirs + [c]), ([], []))
+
     def test_main_tree_is_green(self):
         cbc.REPO = self._repo
         errors, _ = cbc.drift(cbc.copies(self._repo))

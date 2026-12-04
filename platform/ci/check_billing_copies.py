@@ -66,13 +66,18 @@ def missing_tests(dirs: list[Path]) -> list[str]:
     Added 2026-11-28 (red team): payapps alone carried crypto.test.ts, so a mutant in the other
     four copies' crypto.ts met no test. A test file is owed by a copy when that copy has the
     source it is named after (`crypto.test.ts` -> `crypto.ts`), or, for a test not named after
-    one source, when two or more copies already carry it.
+    one source, when two or more copies already carry it. A `<name>-cli.test.ts` is named after
+    the deploy script `scripts/<name>.ts` (2026-12-04, red team: jobshop-quote ships the same
+    paddle-webhook.ts as payapps, but only payapps' copy had a CLI test, under a payapps name).
     """
     errors: list[str] = []
     tests = sorted({f.name for d in dirs for f in d.glob("*.test.ts")})
     for name in tests:
         holders = [d for d in dirs if (d / name).is_file()]
-        source = name[: -len(".test.ts")] + ".ts"
+        stem = name[: -len(".test.ts")]
+        source = stem + ".ts"
+        if stem.endswith("-cli") and any((d.parent / "scripts" / f"{stem[:-4]}.ts").is_file() for d in dirs):
+            source = f"../scripts/{stem[:-4]}.ts"
         named_after_source = any((d / source).is_file() for d in dirs)
         for d in dirs:
             if d in holders:
