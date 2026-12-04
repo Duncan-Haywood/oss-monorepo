@@ -7,14 +7,16 @@
   "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
   "follow_up_inputs": [],
   "model": "claude-opus-5-5",
-  "models_seen": [],
-  "started": null,
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-04T05:18:13Z",
   "ended": "2026-12-04T05:35:57Z",
-  "wall_minutes": null,
-  "tokens_in": null,
-  "tokens_out": null,
-  "cost_usd": null,
-  "tool_calls": null,
+  "wall_minutes": 21.55,
+  "tokens_in": 19462694,
+  "tokens_out": 107640,
+  "cost_usd": 7.982,
+  "tool_calls": 111,
   "task": "explore: close the einvoice-pro quality audit's open claims gap by explaining the remaining core EN 16931 rules",
   "projects": [
     "einvoice-preflight",
@@ -44,7 +46,7 @@
       "fix": "explicit per-language phrases"
     },
     {
-      "what": "three German guide pages (Anhang, Fremdwährung, Pflichtangaben) link a rule id in their tables when it has a page, so their tests failed once BR-45, BR-52 and BR-53 got pages",
+      "what": "three German guide pages (Anhang, Fremdw\u00e4hrung, Pflichtangaben) link a rule id in their tables when it has a page, so their tests failed once BR-45, BR-52 and BR-53 got pages",
       "fix": "linked the new ids in those tables; run_venture_tests.py einvoice-preflight then passed 3398 tests"
     }
   ],
@@ -78,5 +80,80 @@
   "goal": null,
   "notes": "Explore idea: close the 2026-12-01 einvoice-pro quality audit's only failed gate (claims: site promised plain text for every BR-* rule) by writing the last 22 core EN 16931 rules (BR-18..20, 28, 45..47, 51..54, 56, 57, BR-CO-05..08, 20..24) as rule pages in en/de/fr/nl, rebuilding the paid templates (215 -> 237) and narrowing the site bullet to what is true. Security queue: nothing to claim (exit 3). Ideas inbox empty. Considered and dropped: payapps/cmmc/jobshop Next items (all 'if customers ask'), residential takeoff real-permit-set measurement (network blocked). Verified: rules.test.mjs 22/22, explain-official.test.mjs 7/7, einvoice-site tests 52/52. Venture tests: einvoice-pro ok; einvoice-preflight 3398 tests ok after the guide-page link fix.",
   "corrections": [],
-  "redteam": null
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "c3ccad55-7f12-581c-8e84-6974f122a98c",
+    "transcripts": 1,
+    "first": "2026-12-04T05:18:13Z",
+    "last": "2026-12-04T05:39:46Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 110,
+        "input": 208,
+        "output": 107640,
+        "thinking": 22127,
+        "cache_read": 19214297,
+        "cache_write_5m": 0,
+        "cache_write_1h": 248189,
+        "api_equivalent_usd": 7.982,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 110,
+      "input": 208,
+      "output": 107640,
+      "thinking": 22127,
+      "cache_read": 19214297,
+      "cache_write_5m": 0,
+      "cache_write_1h": 248189,
+      "api_equivalent_usd": 7.982,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.987,
+    "tool_calls": 111,
+    "tools": {
+      "Bash": 108,
+      "Write": 1,
+      "ToolSearch": 1,
+      "TaskStop": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 21.55,
+      "active_minutes": 21.55,
+      "model_minutes": 15.08,
+      "tool_minutes": 6.47,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 10.0,
+      "basis": "22 rules x 4 languages of explanation written from the Schematron tests, ~40 mutation cases verified, plus site copy; a bilingual e-invoicing specialist at ~25 min per rule",
+      "rate_usd_per_hour": 100.0,
+      "usd": 1000.0
+    },
+    "leverage": 125.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
 }
