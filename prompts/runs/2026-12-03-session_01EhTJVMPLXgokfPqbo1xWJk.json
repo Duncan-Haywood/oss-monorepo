@@ -1,0 +1,389 @@
+{
+  "date": "2026-12-03",
+  "session": "https://claude.ai/code/session_01EhTJVMPLXgokfPqbo1xWJk",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-03T23:55:46Z",
+  "ended": "2026-12-03T23:57:40Z",
+  "wall_minutes": 7.31,
+  "tokens_in": 3447026,
+  "tokens_out": 17997,
+  "cost_usd": 1.6569,
+  "tool_calls": 42,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21519",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "first draft of the new wa-cpr test failed tsc (a row spread typed as possibly undefined); fixed before commit"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "vitest swallows console.log from a probe test in this app; writing the probe output to a file was needed to see it (cost two tries)"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "why": "step 4b asks for a guard that runs without a red-team run; the defect was one product's helper dropping negatives, with no class worth a repo-wide lint",
+      "did": "guarded it with product tests (the deductive-CO case and the sign rule) instead of a new platform/ci check",
+      "result": "the tests fail on the old code and on the line-38 mutant"
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "no post: a test-and-one-line fix is too thin for a post, and the owner asked for consolidated posts, not one per PR",
+      "did": "PR body and this record carry the numbers",
+      "result": null
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Targets chosen for bet #1 (payapps): wa-cpr.ts (Washington L&I certified payroll XML) and sov-import/misread.ts (OCR misread pointer on scanned SOVs). Catch rate 6/16 before, 16/16 after.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/wa-cpr.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/wa-cpr.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 492125473,
+        "commit": "6aa46378f",
+        "sites": 124,
+        "baseline_seconds": 0.9,
+        "baseline_skipped": 1,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/wa-cpr.ts",
+            "line": 172,
+            "col": 28,
+            "operator": "or-to-and",
+            "before": "if (ssn.startsWith(\"666\") || ssn.startsWith(\"000\")) return \"An SSN never starts with 666 or 000\";",
+            "after": "if (ssn.startsWith(\"666\") && ssn.startsWith(\"000\")) return \"An SSN never starts with 666 or 000\";",
+            "line_text": "  if (ssn.startsWith(\"666\") || ssn.startsWith(\"000\")) return \"An SSN never starts with 666 or 000\";",
+            "caught": true,
+            "seconds": 0.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/wa-cpr.ts",
+            "line": 299,
+            "col": 40,
+            "operator": "neq-flip",
+            "before": "for (const i of wh.issues) if (i.code !== \"full-ssn\" && i.where !== \"Statement\") issues.push(i);",
+            "after": "for (const i of wh.issues) if (i.code === \"full-ssn\" && i.where !== \"Statement\") issues.push(i);",
+            "line_text": "  for (const i of wh.issues) if (i.code !== \"full-ssn\" && i.where !== \"Statement\") issues.push(i);",
+            "caught": false,
+            "seconds": 0.8,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "no test showed which federal issues reach the L&I list; new test: a deductions error passes, the full-SSN error does not"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/wa-cpr.ts",
+            "line": 332,
+            "col": 15,
+            "operator": "neq-flip",
+            "before": "if (prev !== undefined) {",
+            "after": "if (prev === undefined) {",
+            "line_text": "      if (prev !== undefined) {",
+            "caught": true,
+            "seconds": 1.2,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/wa-cpr.ts",
+            "line": 391,
+            "col": 30,
+            "operator": "le-to-lt",
+            "before": "if (ot && r.otRateCents <= 0) err(where, \"Enter the overtime rate for the overtime hours\");",
+            "after": "if (ot && r.otRateCents < 0) err(where, \"Enter the overtime rate for the overtime hours\");",
+            "line_text": "      if (ot && r.otRateCents <= 0) err(where, \"Enter the overtime rate for the overtime hours\");",
+            "caught": false,
+            "seconds": 1.0,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "the federal check also errors on a zero overtime rate, but L&I's own message went untested; new test asserts it"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/wa-cpr.ts",
+            "line": 392,
+            "col": 52,
+            "operator": "and-to-or",
+            "before": "if (row.doubleTime && ot && r.otRateCents > 0 && r.otRateCents < r.stRateCents * 2) {",
+            "after": "if (row.doubleTime && ot && r.otRateCents > 0 || r.otRateCents < r.stRateCents * 2) {",
+            "line_text": "      if (row.doubleTime && ot && r.otRateCents > 0 && r.otRateCents < r.stRateCents * 2) {",
+            "caught": false,
+            "seconds": 0.9,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "no test of a plain 1.5x row against the double-time warning; new test"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/wa-cpr.ts",
+            "line": 398,
+            "col": 87,
+            "operator": "gt-to-ge",
+            "before": "if (!row.doubleTime && r.otRateCents >= r.stRateCents * 2 && ot && r.stRateCents > 0) {",
+            "after": "if (!row.doubleTime && r.otRateCents >= r.stRateCents * 2 && ot && r.stRateCents >= 0) {",
+            "line_text": "      if (!row.doubleTime && r.otRateCents >= r.stRateCents * 2 && ot && r.stRateCents > 0) {",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "a zero straight rate drew a spurious 'double the straight rate' warning under the mutant; new test"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/wa-cpr.ts",
+            "line": 469,
+            "col": 19,
+            "operator": "gt-to-ge",
+            "before": "w.otherCents > 0",
+            "after": "w.otherCents >= 0",
+            "line_text": "      w.otherCents > 0",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "a zero other deduction would be written as a $0.00 deduction element; new test"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/wa-cpr.ts",
+            "line": 629,
+            "col": 33,
+            "operator": "const-plus-one",
+            "before": "const id = intentId.replace(/[^0-9]+/g, \"\").slice(0, 12) || \"intent\";",
+            "after": "const id = intentId.replace(/[^1-9]+/g, \"\").slice(0, 12) || \"intent\";",
+            "line_text": "  const id = intentId.replace(/[^0-9]+/g, \"\").slice(0, 12) || \"intent\";",
+            "caught": false,
+            "seconds": 0.7,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "file name test had no zero digit in the Intent ID; added one"
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/sov-import/misread.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/sov-import/misread.test.ts src/shared/sov-import/misread-columns.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 722034088,
+        "commit": "6aa46378f",
+        "sites": 90,
+        "baseline_seconds": 0.6,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sov-import/misread.ts",
+            "line": 38,
+            "col": 44,
+            "operator": "lt-to-le",
+            "before": "if (!Number.isSafeInteger(cents) || cents < 0) return [];",
+            "after": "if (!Number.isSafeInteger(cents) || cents <= 0) return [];",
+            "line_text": "  if (!Number.isSafeInteger(cents) || cents < 0) return [];",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "lookAlikes(0) untested; new test (the defect fix rewrote the guard, rerun follows the line) [rerun: line changed; triage by hand]; by hand on the new code: `cents <= 0` there recurses forever on 0, and the new lookAlikes(0) test fails (1 of 17)"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sov-import/misread.ts",
+            "line": 44,
+            "col": 16,
+            "operator": "const-plus-one",
+            "before": "if (i === 0 && p === \"0\" && s.length > 1) continue; // a leading zero is not printed",
+            "after": "if (i === 1 && p === \"0\" && s.length > 1) continue; // a leading zero is not printed",
+            "line_text": "      if (i === 0 && p === \"0\" && s.length > 1) continue; // a leading zero is not printed",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "leading-zero rule tested only at the first digit; new test swaps an inner 6 to 0"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sov-import/misread.ts",
+            "line": 75,
+            "col": 33,
+            "operator": "plus-to-minus",
+            "before": "if (Math.abs(sum - l.cents + swap.cents - total.cents) <= slack)",
+            "after": "if (Math.abs(sum - l.cents - swap.cents - total.cents) <= slack)",
+            "line_text": "      if (Math.abs(sum - l.cents + swap.cents - total.cents) <= slack)",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sov-import/misread.ts",
+            "line": 119,
+            "col": 27,
+            "operator": "or-to-and",
+            "before": "d === null || e === null || g === null ? null : Math.abs(d + e + f - g) <= 1;",
+            "after": "d === null || e === null && g === null ? null : Math.abs(d + e + f - g) <= 1;",
+            "line_text": "  d === null || e === null || g === null ? null : Math.abs(d + e + f - g) <= 1;",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "D + E + F = G guard untested at the 1-cent allowance and with E unread; new rowGaps test"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sov-import/misread.ts",
+            "line": 119,
+            "col": 74,
+            "operator": "le-to-lt",
+            "before": "d === null || e === null || g === null ? null : Math.abs(d + e + f - g) <= 1;",
+            "after": "d === null || e === null || g === null ? null : Math.abs(d + e + f - g) < 1;",
+            "line_text": "  d === null || e === null || g === null ? null : Math.abs(d + e + f - g) <= 1;",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "D + E + F = G guard untested at the 1-cent allowance and with E unread; new rowGaps test"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sov-import/misread.ts",
+            "line": 131,
+            "col": 20,
+            "operator": "div-to-times",
+            "before": "const actual = (g / c) * 100;",
+            "after": "const actual = (g * c) * 100;",
+            "line_text": "  const actual = (g / c) * 100;",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sov-import/misread.ts",
+            "line": 161,
+            "col": 55,
+            "operator": "and-to-or",
+            "before": "sumHolds(y) !== false && balanceHolds(y) !== false && percentHolds(y, b.percent) !== false;",
+            "after": "sumHolds(y) !== false && balanceHolds(y) !== false || percentHolds(y, b.percent) !== false;",
+            "line_text": "    sumHolds(y) !== false && balanceHolds(y) !== false && percentHolds(y, b.percent) !== false;",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sov-import/misread.ts",
+            "line": 161,
+            "col": 89,
+            "operator": "false-to-true",
+            "before": "sumHolds(y) !== false && balanceHolds(y) !== false && percentHolds(y, b.percent) !== false;",
+            "after": "sumHolds(y) !== false && balanceHolds(y) !== false && percentHolds(y, b.percent) !== true;",
+            "line_text": "    sumHolds(y) !== false && balanceHolds(y) !== false && percentHolds(y, b.percent) !== false;",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/payapps/apps/payapps/src/shared/sov-import/misread.ts",
+        "issue": "lookAlikes returned [] for a negative amount, so a deductive change order misread on a scanned SOV (-$1,850.00 read as -$1,350.00) was never named by totalMisreadCheck, although change-order lines are passed to misreadsAgainstTotal on purpose. Reproduced with a CSV whose total includes the CO: totalMisreadCheck returned null.",
+        "patched": true
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "4182e35d-b297-5fa0-af1b-1568cd95619c",
+    "transcripts": 1,
+    "first": "2026-12-03T23:55:46Z",
+    "last": "2026-12-04T00:03:04Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 42,
+        "input": 82,
+        "output": 17997,
+        "thinking": 4158,
+        "cache_read": 3369095,
+        "cache_write_5m": 0,
+        "cache_write_1h": 77849,
+        "api_equivalent_usd": 1.6569,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 42,
+      "input": 82,
+      "output": 17997,
+      "thinking": 4158,
+      "cache_read": 3369095,
+      "cache_write_5m": 0,
+      "cache_write_1h": 77849,
+      "api_equivalent_usd": 1.6569,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.977,
+    "tool_calls": 42,
+    "tools": {
+      "Bash": 42
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.31,
+      "active_minutes": 7.31,
+      "model_minutes": 2.92,
+      "tool_minutes": 4.39,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "senior engineer: read two modules, write 10 tests and a fix",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 181.1,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
