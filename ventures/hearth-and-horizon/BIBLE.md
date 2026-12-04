@@ -419,6 +419,8 @@ before writing the first scene.
 
 **Hearth & Horizon**
 
+- **Every eighteen years** *(Drafting, 2026-12-04.)* A retired maths teacher on New Zealand's West Coast gives her parish NZ$20,000 in Advent 2026, to be opened in the hundredth year for a bell for its empty tower, and writes by the rule of 72 that at four per cent it doubles every eighteen years, "about nine hundred thousand". In Advent 2126 the trust holds more than she promised in dollars (net 4.1%: $1,111,995), but the dollars have shrunk (prices about fourteen-fold at 2.7%; the rule gives thirteen and a half) and the bell, frame and tower work cost $1,264,000. Also worked: the trustee's 1% fee took 62% of what the money might have been; waiting for the fund to catch up takes about nine and a half years of real growth, not one doubling. The town closes the gap itself, and the old treasurer writes the next letter in real dollars. Overlap checked 2026-12-04 ('rule of 72' open in PR #21478 for consumption growth; 'compound', 'endowment', 'perpetuity' unused as a bequest).
+
 **For Other Minds**
 
 **Little Lamps** (check each feast day against the General Roman Calendar and
