@@ -2,7 +2,7 @@
 import type { LegalStatusDto } from "@shared/legal";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 import { ApiError, api } from "../lib/api";
 import { appPath, safeNextPath } from "../lib/base-path";
 import { usePostSignupSource } from "../lib/use-signup-source";
@@ -253,6 +253,15 @@ export function OrgsPage() {
       await navigate({ to: "/o/$orgId", params: { orgId } });
     },
   });
+  // Every way out of this page for a signed-in user (a shop link, Create, the sample shop) opens
+  // /o/$orgId, whose page is the lazy `org` chunk (router.tsx). Fetch it while the user reads the
+  // list, so the click waits only for the P&L data, not a round trip for code first. The same
+  // import() the router makes, so the bundler emits one chunk and the browser fetches it once
+  // (docs/history/seller-books-org-prefetch-perf-2026-12-04.md).
+  const signedIn = !!me.data?.legal.acceptedAt;
+  useEffect(() => {
+    if (signedIn) void import("./org").catch(() => {});
+  }, [signedIn]);
   if (me.isLoading) return null;
   if (!me.data) {
     void navigate({ to: "/login" });
