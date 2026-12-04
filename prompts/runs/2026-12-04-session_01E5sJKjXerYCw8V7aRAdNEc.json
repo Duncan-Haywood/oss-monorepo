@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "Merge refused (HTTP 405): required check risk-review never reports. Every pull_request_target run (Risk review, Security gate) has ended startup_failure with 0 jobs since about 2026-12-02 22:33 UTC (last success); the newest 200 such runs repo-wide all failed. No commit has reached main since 2026-12-02 03:26 UTC. The workflow files are unchanged since before the last success, so the cause is probably an Actions setting or billing/policy change. The /actions/permissions API returns 403 through the session proxy, so I could not confirm."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -39,6 +41,10 @@
     {
       "file": "platform/ci/run_workflow_locally.py",
       "issue": "--for-changes on a post plus one venture ran the full Pages workflow, which went past a 560 s timeout. It also rewrote ventures/shed-designer/gallery-data.mjs in the working tree, which I had to restore before committing."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "Says nothing about pull_request_target startup_failure leaving the required checks unreported. land_pr.py checks reported 'green' even though risk-review had never run, and the merge then returned 405."
     }
   ],
   "deviations": [
