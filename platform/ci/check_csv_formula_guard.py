@@ -11,7 +11,8 @@ fix is one line: prefix such a cell with an apostrophe, unless it is a plain num
 A file counts as an exporter when it defines `toCsv` or exports a function whose
 name ends in `Csv` (`ratingsCsv`, `reportCsv`, `findingsCsv`...), leaving out
 readers and fixtures (`parse*`, `split*`, `read*`, `load*`, `import*`,
-`sample*`, `example*`). It counts as guarded when
+`sample*`, `example*`, and `*FromCsv`, which builds something from a CSV it
+reads: league-schedule-generator's `blackoutsFromCsv`, 2026-11-23). It counts as guarded when
 it contains a leading-formula-character test (`/^[=`, `/^[=+`, `^[=@]`) or
 names the risk ("formula injection", "CSV injection"), or imports and calls an
 exported guard function from a relative module (since 2026-11-25). On 2026-11-12, 203 of
@@ -53,7 +54,7 @@ ROOT = Path(__file__).resolve().parents[2]
 BASELINE = Path(__file__).with_name("csv_formula_guard_baseline.txt")
 EXPORTER = re.compile(
     r"(function\s+toCsv\b|\btoCsv\s*=\s*(\(|function|async)"
-    r"|export\s+(async\s+)?function\s+(?!parse|split|read|load|import|sample|example)[a-z]\w*Csv\s*\()")
+    r"|export\s+(async\s+)?function\s+(?!parse|split|read|load|import|sample|example)[a-z]\w*(?<!From)Csv\s*\()")
 GUARD = re.compile(r"/\^\[=|\^\[=@\]|\^\[=\+|formula[- ]injection|csv[- ]injection", re.I)
 # The formula test followed by a negated exemption regex: `/^[=+\-@\t\r]/.test(s) && !/^-?\d+$/.test(s)`.
 EXEMPTION = re.compile(r"/\^\[=[^\]]*\]/\.test\([^)]*\)\s*&&\s*!\s*/(\^(?:\\/|[^/])*)/[a-z]*\.test\(")
@@ -73,7 +74,7 @@ FORMULA_TEST = "/^[="
 # (test_split_exporter_matches_the_alternation).
 _EXPORTER_TOCSV = re.compile(r"function\s+toCsv\b|\btoCsv\s*=\s*(\(|function|async)")
 _EXPORTER_EXPORT = re.compile(
-    r"export\s+(async\s+)?function\s+(?!parse|split|read|load|import|sample|example)[a-z]\w*Csv\s*\(")
+    r"export\s+(async\s+)?function\s+(?!parse|split|read|load|import|sample|example)[a-z]\w*(?<!From)Csv\s*\(")
 
 
 def is_exporter(text):
