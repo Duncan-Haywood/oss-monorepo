@@ -3,7 +3,10 @@
 //
 // Order: (1) a deterministic template per rule id (explain-catalog.mjs); (1b) for an official
 // CEN, KoSIT, Peppol or French rule id, the explanation from our public rule page
-// (explain-catalog-official.mjs, 194 rules, linked); (2) for the long tail (anything without a
+// (explain-catalog-official.mjs, 206 rules, linked); (1c) for the EN 16931 syntax-binding rule
+// families (UBL-CR, CII-SR, CII-DT, UBL-DT, UBL-SR, BR-DEC: about 1,300 ids saying the same thing about
+// different elements), one text per family filled with the name the official message gives
+// (explain-families.mjs); (2) for the long tail (anything without a
 // template) the model, through the `llm`
 // port, clearly marked `source: "llm"`; (3) when no model is configured, the call fails, or the
 // output does not pass the guard, the checker's own English text, marked `source: "checker"`.
@@ -13,6 +16,7 @@
 // finding does not contain, or that tells the reader the invoice is valid.
 import { SEVERITY_TEMPLATES, TEMPLATES, extractParams, fill, normaliseLang } from "./explain-catalog.mjs";
 import { OFFICIAL_TEMPLATES } from "./explain-catalog-official.mjs";
+import { familyExplanation } from "./explain-families.mjs";
 
 /** @typedef {import("./explain-catalog.mjs").Lang} Lang */
 /** @typedef {{ rule: string, message: string, fix?: string, path?: string, severity?: string }} Finding */
@@ -122,7 +126,7 @@ export function guardLlmOutput(data, finding) {
 export function templateExplanation(finding, lang) {
   const own = (/** @type {object} */ o, /** @type {string | undefined} */ k) => (k && Object.hasOwn(o, k) ? /** @type {any} */ (o)[k] : undefined);
   const t = own(own(SEVERITY_TEMPLATES, finding.rule) ?? {}, finding.severity) || own(TEMPLATES, finding.rule);
-  if (!t) return officialExplanation(finding, lang);
+  if (!t) return officialExplanation(finding, lang) ?? familyExplanation(finding, lang);
   const params = extractParams(finding);
   const pair = t[lang];
   if (!pair) {
