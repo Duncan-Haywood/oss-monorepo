@@ -52,8 +52,11 @@ downloaded and never opened.
   downloads) reports every library present.
 - Negative case: a test binary linked against `libfakepw.so` passes while the library sits in the
   browser directory, and is reported missing (exit 1) once it is removed.
-- The PR's own `payapps (browser e2e)` job runs the full suite (8 specs, every page at phone width)
-  with the new step. The numbers are in the PR's run record.
+- PR #21595's own `payapps (browser e2e)` job (145400772973) ran the full suite with the new
+  step: "every library the headless shell links against is present; apt skipped", then
+  "10 passed (1.3m)" with no retry. **The install step took 3 s** (22:12:11 to 22:12:14Z), against
+  14 to 25 s typical and up to 269 s before. The whole job took 100 s, against 107 to 373 s in the
+  reading.
 
 What could differ: the fallback fonts are no longer installed. The suite's text is Latin,
 rendered with Liberation and DejaVu (already on the image). No spec compares screenshots against
@@ -61,9 +64,9 @@ a baseline (`09-job-cost-phone.spec.ts` saves screenshots and asserts nothing on
 a CJK or Thai glyph rendering as tofu cannot change a result. A spec that adds such text and
 measures its width would need the fonts back (drop the script and restore `--with-deps`).
 
-## Expected saving
+## Saving
 
-About 16 s of a typical ~19 s step (apt 12.9 s and Chrome for Testing 3.1 s), and the slow-mirror
+Measured: 3 s per job, down from a median of 19 s. That is about 16 s of a typical ~19 s step (apt 12.9 s and Chrome for Testing 3.1 s), and the slow-mirror
 tail goes away (3 of 13 jobs took 47 to 269 s). Over the reading's 13 jobs that is about 9 of the
 9.7 job-minutes.
 
