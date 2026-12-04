@@ -1,0 +1,144 @@
+{
+  "date": "2026-12-04",
+  "session": "https://claude.ai/code/session_01EhTJVLm2jMsKNL1sfkez8r",
+  "track": "security",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-04T08:55:48Z",
+  "ended": "2026-12-04T08:58:52Z",
+  "wall_minutes": 3.23,
+  "tokens_in": 1730843,
+  "tokens_out": 9986,
+  "cost_usd": 0.9001,
+  "tool_calls": 26,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21547",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "Added the two alerts to codeql-triage.json first; test_security_alerts.py rejects CVE rule ids there, so reverted and relied on the baseline entries as #1854-#1858 did.",
+    "Merge blocked: every pull_request_target workflow (risk-review, security-scan, adversarial-gate) has ended in startup_failure since about 2026-12-02 23:00 UTC; main has had no merge since 2026-12-02 03:26. Already diagnosed in PR #21421 (GitHub blocks pull_request_target by default; owner ask allow-pull-request-target)."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/security/prompt-0.md",
+      "issue": "Says a harmless alert goes in platform/security/codeql-triage.json, but that file's schema (test_security_alerts.py) only accepts CodeQL/semgrep rule ids, so Trivy-Image CVE alerts cannot be triaged there; the baseline.yaml route is the only one for them. Worth one sentence."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "Nothing on main tells a run the merge gates are down; the diagnosis (PR #21421, docs/reports/2026-12-03-pull-request-target-blocked-by-default.md) is itself stuck unmerged, so each run rediscovers the outage by digging through workflow runs (about 10 minutes here)."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/security/prompt-0.md",
+      "why": "No post: a two-entry baseline accept of an unused system library is not post material.",
+      "did": "Shipped the baseline accept and the corrected compose comment only.",
+      "result": "PR #21547"
+    },
+    {
+      "file": "alerts/2009.md",
+      "why": "Alert text says to accept a false positive in a PR of its own; this PR also corrects the compose comment that claimed a clean scan, which is one line of documentation about the same finding.",
+      "did": "Kept both in one PR.",
+      "result": "PR #21547"
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "why": "changed-ventures was red only on check_site_fresh.py: the live site is 54 h stale because every priv-portfolio-pages deploy since 2026-12-02 fails with Cloudflare 'Invalid access token' (code 9109), an owner-held secret. The PR changes no built page.",
+      "did": "Tried land_pr.py merge --allow-red changed-ventures; GitHub refused (405) because the required risk-review check never reported.",
+      "result": "PR #21547 left open and ready; not merged"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Upstream distroless nodejs22-debian13 latest equals the pinned digest on 2026-12-04, so no bump was possible. readelf on the amd64 node layer shows OpenSSL linked statically (OpenSSL 3.5.9 strings in the binary) and no libssl/libcrypto NEEDED entry. A future run should bump the digest once distroless rebuilds. PR left open: merge gates down repo-wide (pull_request_target startup_failure), owner action pending. Owner notified separately that the Cloudflare deploy token is rejected (site 54 h stale).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "1a561021-afed-511a-882f-ca96e29c2bb0",
+    "transcripts": 1,
+    "first": "2026-12-04T08:55:48Z",
+    "last": "2026-12-04T08:59:02Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 26,
+        "input": 50,
+        "output": 9986,
+        "thinking": 2265,
+        "cache_read": 1685408,
+        "cache_write_5m": 0,
+        "cache_write_1h": 45385,
+        "api_equivalent_usd": 0.9001,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 26,
+      "input": 50,
+      "output": 9986,
+      "thinking": 2265,
+      "cache_read": 1685408,
+      "cache_write_5m": 0,
+      "cache_write_1h": 45385,
+      "api_equivalent_usd": 0.9001,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.974,
+    "tool_calls": 26,
+    "tools": {
+      "Bash": 26
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 3.23,
+      "active_minutes": 3.23,
+      "model_minutes": 1.98,
+      "tool_minutes": 1.25,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 1.0,
+      "basis": "pull image layer, inspect ELF, write baseline entries and PR",
+      "rate_usd_per_hour": 100.0,
+      "usd": 100.0
+    },
+    "leverage": 111.1,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
