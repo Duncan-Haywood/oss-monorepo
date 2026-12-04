@@ -198,6 +198,35 @@ class CampaignTest(unittest.TestCase):
         self.assertEqual(redteam.suite_for(app / "src" / "b.ts", self.repo)[0][-1:],
                          ["test/unit/b.test.ts"])
 
+    def test_vitest_suite_through_a_barrel_guards_the_file(self):
+        # payapps' sov-import/sov-import.test.ts imports `from "."`, and index.ts
+        # re-exports schedule.ts: a campaign on schedule.ts ran 3 of its 7 suites and
+        # read 6 of 8 mutants as escaped (red team 2026-12-04).
+        app = self.repo / "ventures" / "bet" / "apps" / "web"
+        lib = app / "src" / "lib"
+        lib.mkdir(parents=True)
+        (app / "vitest.unit.config.ts").write_text("export default {};\n")
+        (app / "aliases.ts").write_text(
+            '"@src": fileURLToPath(new URL("./src", import.meta.url)),\n')
+        (lib / "core.ts").write_text("export const a = 1 > 0;\n")
+        (lib / "other.ts").write_text("export const b = 1 > 0;\n")
+        (lib / "index.ts").write_text(
+            'export {\n  a,\n} from "./core";\nimport { b } from "./other";\n')
+        (app / "src" / "outer.ts").write_text('export * from "./lib/index.js";\n')
+        (lib / "dot.test.ts").write_text('import { a } from ".";\n')
+        (app / "src" / "dir.test.ts").write_text('import { a } from "./lib";\n')
+        (app / "src" / "chain.test.ts").write_text('import { a } from "./outer";\n')
+        unit = app / "test" / "unit"
+        unit.mkdir(parents=True)
+        (unit / "alias.test.ts").write_text('import { a } from "@src/lib";\n')
+        (unit / "none.test.ts").write_text('import { x } from "./elsewhere";\n')
+        self.assertEqual([t.relative_to(app).as_posix() for t in
+                          redteam.vitest_guards(lib / "core.ts", app)],
+                         ["src/chain.test.ts", "src/dir.test.ts", "src/lib/dot.test.ts",
+                          "test/unit/alias.test.ts"])
+        # index.ts only imports other.ts, never re-exports it: no suite reaches other.ts that way.
+        self.assertEqual(redteam.vitest_guards(lib / "other.ts", app), [])
+
     def test_typescript_declarations_are_not_mutated(self):
         ts = "export type N = Array<1>;\ninterface P { n: 1 }\nexport const g = (a: number) => a > 2;\n"
         self.assertEqual({s.line for s in redteam.sites(ts, "js")}, {3})
