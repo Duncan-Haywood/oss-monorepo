@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "land_pr.py merge: HTTP 405, required check risk-review expected: every pull_request_target run ends startup_failure since 2026-12-02T22:35Z (known outage, owner ask in PR #21421); all 30 other checks green on a6070291d"
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -39,6 +41,10 @@
     {
       "file": "prompt.md",
       "issue": "security_next.py --claim: 100 alerts queued, all 100 claimed by other runs; the usual \"none to take\" result"
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "\"Every session lands its own work\" has no line for the pull_request_target outage: land_pr.py checks reported green (30 runs) and only merge revealed the required risk-review never started; docs/reports/2026-12-03-pull-request-target-blocked-by-default.md is the note to read"
     }
   ],
   "deviations": [
@@ -57,7 +63,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Guard added (4b): redteam.py no longer counts plain-JS files in vitest apps as guarded by unrelated node suites (25 payapps, 4 jobshop-quote, 3 seller-books files). Second campaign on the takeoff source with the same seed gave the honest 75%; the offcut-share gap is closed. The PR's own payapps CI turned red on a date-bound digest test that is red on main from 2026-12-04; fixed in the same PR.",
+  "notes": "Guard added (4b): redteam.py no longer counts plain-JS files in vitest apps as guarded by unrelated node suites (25 payapps, 4 jobshop-quote, 3 seller-books files). Second campaign on the takeoff source with the same seed gave the honest 75%; the offcut-share gap is closed. The PR's own payapps CI turned red on a date-bound digest test that is red on main from 2026-12-04; fixed in the same PR. Not merged: PR #21535 is green and waits on the merge-gate outage; land it early once gates return, since it un-reds payapps CI for every payapps PR.",
   "corrections": [],
   "redteam": {
     "campaigns": [
