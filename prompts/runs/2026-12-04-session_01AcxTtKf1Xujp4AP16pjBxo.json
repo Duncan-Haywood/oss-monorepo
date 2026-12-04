@@ -28,10 +28,11 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     "A hand-computed test constant was mis-typed (464.9125 vs 464.7375); the test caught it and it was corrected.",
-    "First post description was 190 characters; check_post_frontmatter caught it."
+    "First post description was 190 characters; check_post_frontmatter caught it.",
+    "Merge refused (HTTP 405): required risk-review never reported; every pull_request_target run has ended startup_failure since 2026-12-02 22:33 UTC (GitHub's default block, PR #21421, owner ask allow-pull-request-target). PR #21600 is green on 29 check runs and waits on that setting."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -42,6 +43,14 @@
     {
       "file": "portfolio/quality/audits/2026-11-08-augusta-rule-calculator.json",
       "issue": "fix_prs holds a non-URL ('PR for branch claude/keen-sagan-o7euct ...'), so mark-fixed cannot attribute defect 2 to it."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "'Every session lands its own work' gives no hint that main has been frozen since 2026-12-02 by the pull_request_target block; I found it only after land_pr.py merge returned 405. PR #21593 / #21413 would surface it at checks time, but they cannot merge either."
+    },
+    {
+      "file": "platform/ci/run_workflow_locally.py",
+      "issue": "The --for-changes sweep rewrote ventures/shed-designer/gallery-data.mjs in the working tree (unrelated to the diff), which then made unlanded_work.py report STRANDED; reverted by hand."
     }
   ],
   "deviations": [
@@ -56,7 +65,7 @@
     "docs/posts/2026-12-04-quality-fix-augusta-rule-sole-proprietor.md"
   ],
   "goal": null,
-  "notes": "Mode: fix (date-seeded, 89 high open). queue --paid empty; took three high rows from queue --severity high (seed 2026-12-04-9108). Subjects: ventures/veterinary-wellness-plan-pricing-calculator (defects 0,1,4 closed by #14975 verified; 5,6 fixed here), ventures/uk-savings-interest-tax-calculator (0,1,4,5,6 closed by #15397, verified by hand calc 100k+10k=5,800; 2,3 fixed here), ventures/augusta-rule-calculator (high defect 0 still open on main: sole proprietor/SMLLC priced with savings; fixed here). No share-meeting-bar figure (fix mode, no new audit). Fix PR: #21600.",
+  "notes": "Mode: fix (date-seeded, 89 high open). queue --paid empty; took three high rows from queue --severity high (seed 2026-12-04-9108). Subjects: ventures/veterinary-wellness-plan-pricing-calculator (defects 0,1,4 closed by #14975 verified; 5,6 fixed here), ventures/uk-savings-interest-tax-calculator (0,1,4,5,6 closed by #15397, verified by hand calc 100k+10k=5,800; 2,3 fixed here), ventures/augusta-rule-calculator (high defect 0 still open on main: sole proprietor/SMLLC priced with savings; fixed here). No share-meeting-bar figure (fix mode, no new audit). Fix PR: #21600. Not merged: main frozen by the pull_request_target outage; local sweep 15/15 workflows passed.",
   "corrections": [],
   "redteam": null,
   "usage": {
