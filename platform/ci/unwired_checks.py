@@ -80,11 +80,20 @@ def workflow_text(workflows=WORKFLOWS):
                      for p in sorted(workflows.glob("*.y*ml")))
 
 
+# Checks that report the state of production, not of the diff, so a pull request
+# can neither cause nor fix what they find. check_site_fresh.py reads the live
+# site's version.json: from 2026-12-02 an expired Cloudflare token stopped every
+# deploy, the site went stale, and this check turned `changed-ventures` red on
+# every ventures PR, the deploy fixes among them. main_health.py still runs them.
+LIVE_STATE = {"check_site_fresh.py"}
+
+
 def unwired(here=HERE, workflows=WORKFLOWS):
     """The check_*.py scripts under `here` that no workflow file names."""
     text = workflow_text(workflows)
     return [p for p in sorted(here.glob("check_*.py"))
-            if p.name not in main_health.NEEDS_SITE and p.name not in text]
+            if p.name not in main_health.NEEDS_SITE and p.name not in LIVE_STATE
+            and p.name not in text]
 
 
 def pr_workflow_text(workflows=WORKFLOWS):
