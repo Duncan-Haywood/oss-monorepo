@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "Merge refused (HTTP 405): required check risk-review never reported. Every pull_request_target run (Risk review, Security gate) has ended in startup_failure with 0 jobs since about 2026-12-02 23:00 UTC, on every PR; main has had no new commit since 2026-12-02 03:26 UTC. Owner notified; the Actions permissions API is not reachable through the session proxy."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -39,6 +41,10 @@
     {
       "file": "platform/security/risk_review.py",
       "issue": "The 'Email sending or outreach changed' check fires on the word 'newsletter' inside a fiction story; a false positive for story text under ventures/hearth-and-horizon/stories."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "No guidance for required pull_request_target checks ending in startup_failure (0 jobs); land_pr.py checks reports 'green' while required checks are missing, and the merge then returns 405."
     }
   ],
   "deviations": [
