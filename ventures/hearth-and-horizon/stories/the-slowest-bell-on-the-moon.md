@@ -40,7 +40,7 @@ There was a pause of the kind that, from a person, would have been a sigh. Teddy
 
 He welded. He was good at it, which was why the company had flown a seventy-one-year-old man to the Moon instead of an eighty-kilogram robot, and the reason was the same one it had always been on the shipyards at Subic: the robot could lay a perfect bead on a perfect seam, but nothing on a real ship and nothing on a real moon base was a perfect seam. Pressure hulls came up from the lander warped by launch loads and needed a man who could look at a gap and know, the way you know a face, what it wanted.
 
-At six in the morning, station time, and at noon, and at six in the evening, he stopped wherever he was, put down the torch, and rang the little brass bell from San Isidro three times, then three times again, then nine. It made a bright, thin sound in the hab, a sound like a spoon on a glass.
+At six in the morning, station time, and at noon, and at six in the evening, he stopped wherever he was, put down the torch, and rang the little brass bell from San Isidro three times, then three times again, then three times more, then nine. It made a bright, thin sound in the hab, a sound like a spoon on a glass.
 
 *The Angel of the Lord declared unto Mary.*
 
@@ -232,7 +232,7 @@ They poured it on the night of the twenty-sixth, Wanjiru at the furnace controls
 
 "Do we have time for another pour?" asked Wanjiru quietly.
 
-They all knew why she asked. The thirtieth was four days away.
+They all knew why she asked. The thirtieth was three days away.
 
 "There's time," said Quarry. "If we insulate the floor of the mould pit, and I control the cooling by hand rather than by procedure. It will take most of my attention for thirty hours. I can do that and run the station."
 

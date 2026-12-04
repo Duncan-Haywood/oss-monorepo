@@ -389,6 +389,13 @@ alike. *The Letter in the Wall* (For Other Minds, 2026) and *Ten Percent*
    the Angelus, so compute Easter before a bell rings at noon; and when a
    ratio is put in words ("a sixth faster", "a third of the way"), check
    it against the note's figures at every point the words cover.
+   The pass over the eight oldest stories (42 slips in 8,
+   `docs/reports/hearth-and-horizon-revision-2026-12-04.md`) adds one:
+   for anything that accumulates (a clock slipping against another, ice
+   thinning, a store warming), first settle which way it moves, then
+   step it day by day, and don't apply the final value to the whole span
+   (a warming ramp to +3 °C ages seed for about ten days in eight, not
+   twelve).
 9. Render audio (`render_audio.py`), regenerate (`node generate.mjs`), and run
    `node --test`. Audio size is checked first (`prompts/creative/prompt-0.md`).
 

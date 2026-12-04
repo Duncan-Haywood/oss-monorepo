@@ -38,7 +38,7 @@ It was also hot. The old school's thermometer, which was an honest one, said for
 
 "Twenty-two degrees," said Aljibe. "At forty-two Celsius and fifteen percent. For comparison, a hot afternoon in the Visayas, thirty-six degrees and seventy percent, is about thirty-one."
 
-"So this is nine degrees safer than Manila," said Yaw, pleased.
+"So this is nine degrees safer than the Visayas," said Yaw, pleased.
 
 "Yes," said Aljibe.
 
@@ -46,9 +46,9 @@ It was also hot. The old school's thermometer, which was an honest one, said for
 
 Yaw stopped washing the lettuce.
 
-"The wet-bulb tells you whether evaporation *can* cool you," she said. "In Manila it barely can. Here it can, as well as it can anywhere. But a body walking with a pack puts out about four hundred and fifty watts of heat, and the only way to get rid of that, when the air is hotter than your skin, is to sweat it off. Each litre of sweat carries off about two and a half million joules. Do the sum."
+"The wet-bulb tells you whether evaporation *can* cool you," she said. "In the Visayas it barely can. Here it can, as well as it can anywhere. But a body walking with a pack puts out about four hundred and fifty watts of heat, and the only way to get rid of that, when the air is hotter than your skin, is to sweat it off. Each litre of sweat carries off about two and a half million joules. Do the sum."
 
-He did it on his fingers. "A bit less than a litre an hour."
+He did it on his fingers. "About two-thirds of a litre an hour."
 
 "About a litre an hour, with the sun on you, the air heating you from outside and the road coming up from below. Six hours of that is six litres. If you've got three in your pack, you are going to be three litres short, and nothing at all in the wet-bulb number says so." She hung up the cloth. "It isn't the heat that's the trouble here, Yaw. It's that the heat is *dry*, and dry heat is very kind to you, as long as you can pay for it."
 
@@ -66,7 +66,7 @@ On the first evening Marisol made a rule. She made it at supper, standing up, in
 
 There was a murmur. A heavy man at the near end of the table, who was sixty-one, from Utrecht, and who had introduced himself as Joost de Groot and then apologised for the size of his rucksack, put up a hand.
 
-"I have a flight from Santiago on Tuesday," he said. "I've walked from Saint-Jean. I am quite fit. I do not want to be sent to bed like a child."
+"I have a flight home from Santiago," he said. "I've walked from Saint-Jean. I am quite fit. I do not want to be sent to bed like a child."
 
 "I am not sending you to bed," said Marisol. "I am sending you early."
 
@@ -112,7 +112,7 @@ Marisol knelt and put the back of her hand to his neck. It was hot and dry. That
 
 "Of course it is." She did not let her voice change. "Yaw. Ring 112, say heatstroke, say kilometre eleven on the Valdeceniza road. Then the cold box, the wet towels. Under his arms, his neck, his groin. Fan him with the clipboard. Joost, you are going to drink what I give you, a little at a time, and you are going to tell me if you feel sick."
 
-It was thirty-nine point one, by the ear thermometer, when Yaw read it out, and nobody said anything. It was thirty-eight and a half when they lifted him into the van with the air conditioning on full. The ambulance from Sahagún, which Aljibe had already sent, met them at the hostel gate; the paramedics put a line in his arm and kept him two hours before they would let him sleep. It was thirty-seven and a bit by the time they turned in at the hostel gate. He slept for six hours, and at nine that night he was sitting up in the kitchen with a bowl of soup in front of him and the look of a man who has been sent a very large bill.
+It was thirty-nine point one, by the ear thermometer, when Yaw read it out, and nobody said anything. It was thirty-eight and a half when they lifted him into the van with the air conditioning on full, and thirty-seven and a bit by the time they turned in at the hostel gate. The ambulance from Sahagún, which Aljibe had already sent, met them at the hostel gate; the paramedics put a line in his arm and kept him two hours before they would let him sleep. He slept for six hours, and at nine that night he was sitting up in the kitchen with a bowl of soup in front of him and the look of a man who has been sent a very large bill.
 
 "It was my fault," he said. "I drank the first two litres in the first hour. I felt so good. I'd never sweated like that."
 
@@ -124,7 +124,7 @@ She sat up late with Aljibe, in the dark kitchen, with the window open and the c
 
 "Tell me the whole of it," she said. "Not the comforting version."
 
-"Mr de Groot weighs a hundred and eighteen kilos. His sweat rate in these conditions, with the pack, is a good deal above a litre an hour: I estimate one point six, and I may be wrong by a fifth. His diuretic increases what he loses and his beta-blocker, which slows the heart, blunts how much blood he can send to the skin, so he gets rid of heat less well than a man his size ought to. Four litres is two and a half hours of water. He left at half past six. By half past nine it was gone. Four litres was not a rule for him. It was a countdown."
+"Mr de Groot weighs a hundred and eighteen kilos. His sweat rate in these conditions, with the pack, is a good deal above a litre an hour: I estimate one point six, and I may be wrong by a fifth. His diuretic increases what he loses and his beta-blocker, which slows the heart, blunts how much blood he can send to the skin, so he gets rid of heat less well than a man his size ought to. Four litres is two and a half hours of water. He left at half past six. By nine it was gone. Four litres was not a rule for him. It was a countdown."
 
 "And for Lolit?"
 
@@ -190,7 +190,7 @@ Joost looked down at the sheet in her hand. "I'll go at four," he said slowly. "
 
 Nobody had told her how a bell could be heard at half past three.
 
-It was Yaw who found the rope. It hung in the church porch, brown and furred, and went up through a hole in the roof to the old brass bell, the size of a barrel, that was cast, so the date on its shoulder said, in 1784. The inscription round its lip was in Latin and said that its name was *Santiago*, that it had been paid for by the village, and that it called the living. *Voco vivos.* Somebody had added, with a chisel, in what was clearly a later and much angrier hand: *and the sleepers*.
+It was Yaw who found the rope. It hung in the church porch, brown and furred, and went up through a hole in the roof to the old bronze bell, the size of a barrel, that was cast, so the date on its shoulder said, in 1784. The inscription round its lip was in Latin and said that its name was *Santiago*, that it had been paid for by the village, and that it called the living. *Voco vivos.* Somebody had added, with a chisel, in what was clearly a later and much angrier hand: *and the sleepers*.
 
 "It's not for the Angelus," said Yaw. "It's for this. For the pilgrims."
 
@@ -200,7 +200,7 @@ They looked at each other.
 
 "Ring it at half past three," said Aljibe, from the phone in Marisol's pocket. "If I may. The alarms on the pilgrims' phones are, on my last count, ignored by forty percent of them. A bell has no snooze."
 
-So she rang it. She rang it on Friday and on Saturday and on Sunday, the feast, standing in the dark church porch with her feet apart and the frayed rope burning her palms, and the sound went out over the roofs and the wheat stubble and the long red fields, unreasonably large, into a sky with all the stars still in it. She rang three times three and then nine, the way the Angelus is rung, because it was the only thing she knew how to ring, and because it seemed to her that anyone who woke to it would at least know what hour of the day it was in God's world.
+So she rang it. She rang it on Saturday and on Sunday, the feast, standing in the dark church porch with her feet apart and the frayed rope burning her palms, and the sound went out over the roofs and the wheat stubble and the long red fields, unreasonably large, into a sky with all the stars still in it. She rang three times three and then nine, the way the Angelus is rung, because it was the only thing she knew how to ring, and because it seemed to her that anyone who woke to it would at least know what hour of the day it was in God's world.
 
 And the lights came on. Along the road, in the old school, in the parish hall, forty-one headlamps and then fifty and then sixty-three, as the Holy Year came up the road to the village and went out the other side. They stood in the playground in the half-dark with their sticks and their scallop shells and their six litres, and they did not talk much, as people do not at four, and the Korean group took a photograph of the bell tower and the Dutch were quiet. Lolit Banaag, in her straw hat, stopped at the porch and looked up at her.
 
