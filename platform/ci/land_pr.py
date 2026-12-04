@@ -35,7 +35,14 @@ errored can still have made the PR). The repository comes from `origin`'s URL;
 pass `--repo owner/name` for another (e.g. private-monorepo).
 
 Exit codes: 0 done (checks: all finished green), 1 failed (checks: a red
-check run), 2 usage or API error, 3 checks still pending after --wait.
+check run), 2 usage or API error, 3 checks still pending after --wait,
+4 (checks) every run is green but a required gate never started: its
+`pull_request_target` workflow ended `startup_failure`, so it left no check
+run and the merge answers 405 "N of M required status checks are expected".
+That is a repository or account setting, not the PR: from 2026-12-02 22:35 UTC
+every Risk review and Security gate run failed at startup, nothing merged for
+two days, and PR #21275's change was re-landed five times (#21341 to #21447)
+without any of them merging. Do not re-land on exit 4; record it and stop.
 """
 import argparse
 import json
@@ -264,6 +271,39 @@ def ready(repo, pr, api=gh):
 POLL_FIRST, POLL_MAX, POLL_GROWTH, RATE_PAUSE = 60, 180, 1.5, 300
 
 
+def required_checks(repo, base, api=gh):
+    """Check names the base branch's rulesets require (empty when unreadable)."""
+    try:
+        rules = api(f"repos/{repo}/rules/branches/{base}")
+    except ApiError:
+        return set()
+    names = set()
+    for rule in rules if isinstance(rules, list) else []:
+        if rule.get("type") == "required_status_checks":
+            for c in (rule.get("parameters") or {}).get("required_status_checks") or []:
+                if c.get("context"):
+                    names.add(c["context"])
+    return names
+
+
+def gates_failed_at_startup(repo, sha, api=gh):
+    """Workflow names whose pull_request_target run for this head ended startup_failure.
+    Such a run creates no check run, so it is invisible to check-runs."""
+    try:
+        got = api(f"repos/{repo}/actions/runs?head_sha={sha}&event=pull_request_target&per_page=100")
+    except ApiError:
+        return []
+    return sorted({r.get("name") or "?" for r in got.get("workflow_runs", [])
+                   if r.get("conclusion") == "startup_failure"})
+
+
+def missing_gates(repo, pr, runs, api=gh):
+    """(required names with no check run on the head, workflows that failed at startup)."""
+    required = required_checks(repo, (pr.get("base") or {}).get("ref") or "main", api)
+    missing = sorted(required - {r.get("name") for r in runs})
+    return missing, (gates_failed_at_startup(repo, pr["head"]["sha"], api) if missing else [])
+
+
 def cmd_checks(a, api=gh, sleep=time.sleep, clock=time.monotonic):
     deadline = clock() + (a.wait or 0)
     if getattr(a, "ready", False):
@@ -272,7 +312,9 @@ def cmd_checks(a, api=gh, sleep=time.sleep, clock=time.monotonic):
     while True:
         try:
             pr = resolve(a.repo, a.number, api)
-            state, lines = summarize_checks(check_runs(a.repo, pr["head"]["sha"], api))
+            runs = check_runs(a.repo, pr["head"]["sha"], api)
+            state, lines = summarize_checks(runs)
+            missing, broken = missing_gates(a.repo, pr, runs, api) if state == "green" else ([], [])
         except ApiError as e:
             if "rate limit" not in str(e).lower() or clock() + 1 >= deadline:
                 raise
@@ -280,6 +322,17 @@ def cmd_checks(a, api=gh, sleep=time.sleep, clock=time.monotonic):
                   "(the wait goes on, nothing to do)", file=sys.stderr)
             sleep(min(RATE_PAUSE, max(1, deadline - clock())))
             continue
+        if missing and broken:
+            print(f"#{pr['number']} head {pr['head']['sha'][:9]}")
+            print("\n".join(lines))
+            print(f"GATE DOWN: required check(s) {', '.join(missing)} have no check run; "
+                  f"workflow(s) {', '.join(broken)} ended startup_failure on this head. The merge "
+                  "will answer 405. This is a repository or account Actions setting, not your PR: "
+                  "do not re-land it; say so in the run record and tell the owner.")
+            return 4
+        if missing:
+            state = "pending"
+            lines.append("waiting for required check(s) not yet started: " + ", ".join(missing))
         if state != "pending" or clock() >= deadline:
             print(f"#{pr['number']} head {pr['head']['sha'][:9]}")
             print("\n".join(lines))
