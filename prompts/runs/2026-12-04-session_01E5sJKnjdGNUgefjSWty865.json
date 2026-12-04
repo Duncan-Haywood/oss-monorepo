@@ -30,7 +30,8 @@
   "tests_added": null,
   "outcome": "success",
   "errors": [
-    "ci_profile.py --runs 600 died on an HTTP 502 from the jobs API at run 550; --runs 300 worked"
+    "ci_profile.py --runs 600 died on an HTTP 502 from the jobs API at run 550; --runs 300 worked",
+    "payapps CI (triggered by the residential-takeoff *.mjs path filter) failed on test/worker/digest.test.ts 'lists last week's weekdays without a daily report on active jobs, never alone'; the same test failed then passed on 3 other branches' runs the same day, so a flake that predates this PR; re-ran the failed job once"
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -41,6 +42,10 @@
     {
       "file": "platform/ci/run_venture_tests.py",
       "issue": "--times ranks suites by local wall time, but the CI cost of a suite is per touched PR; residential-takeoff ranked 8th locally yet topped this hour's ventures-tests job logs. Summing the 'ok <slug> (<s>s' lines from recent job logs was the faster reading."
+    },
+    {
+      "file": "ventures/payapps/apps/payapps/test/worker/digest.test.ts",
+      "issue": "'lists last week's weekdays without a daily report...' is flaky (4 failures across branches 2026-12-04 between 21:00 and 22:22 UTC, with passes in between); it blocks unrelated PRs that touch residential-takeoff through payapps-ci.yml's path filter"
     }
   ],
   "deviations": [
