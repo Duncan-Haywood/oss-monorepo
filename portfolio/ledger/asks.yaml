@@ -330,3 +330,29 @@ decisions:
     Added 2026-11-27 by the impressum-and-eu-representative run, which built
     the page and the fail-closed sign-up guard so the owner supplies values
     only. Remove once provider.mjs has no gaps.
+
+- id: pull-request-target-startup-failure
+  asks: []
+  prs: [21567]
+  gates: deployment
+  exposure: none
+  opened: "2026-12-04"
+  action: >-
+    Every pull_request_target workflow (priv-risk-review.yml,
+    priv-security-gate.yml) has ended in startup_failure since about 23:15
+    UTC on 2026-12-02: 300+ runs on every branch, e.g. run 47356082152.
+    main's copy of those files has not changed since the last success
+    (22:33 UTC that day), so the cause is outside the tree. Check Settings
+    -> Actions -> General (allowed actions, workflow permissions, approval
+    for outside collaborators), the rulesets on main, and the Actions
+    status page; agent sessions get 403 on the Actions settings API. Until
+    then the required `risk-review` check never reports and every merge
+    answers 405 "Required status check risk-review is expected"; nothing
+    has merged to main since 2026-12-02 03:26 UTC.
+  unlocks:
+    - >-
+      Merging again: about 200 ready PRs, every bet's work included.
+  blocked_by: []
+  note: >-
+    Added 2026-12-04 by the reland-21326 ventures run (owner notified the
+    same day). Remove once a risk-review run on a PR concludes success.
