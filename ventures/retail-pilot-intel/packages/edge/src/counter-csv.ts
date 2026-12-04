@@ -172,7 +172,7 @@ export function importCounterCsv(
   }
   const defaultZone = options.zoneId ?? DEFAULT_COUNTER_ZONE;
 
-  const clean = csvText.startsWith("﻿") ? csvText.slice(1) : csvText;
+  const clean = csvText.startsWith("\uFEFF") ? csvText.slice(1) : csvText;
   const rows = parseCsv(clean, detectDelimiter(clean));
   const issues: CounterImportIssue[] = [];
   if (rows.length === 0) return { events: [], issues };
