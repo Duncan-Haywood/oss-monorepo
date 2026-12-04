@@ -28,10 +28,11 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     "ci_profile.py --runs 600 died on an HTTP 502 from the jobs API at run 550; --runs 300 worked",
-    "payapps CI (triggered by payapps-ci.yml's residential-takeoff *.mjs path) failed on digest.test.ts 'lists last week's weekdays...': first read as a flake and re-ran once; it is a date bomb (the preview reads the real clock; from 2026-12-04 the fixture's 2026-11-19 report is older than DAILY_REPORT_ACTIVE_DAYS=14). Applied PR #21562's identical test hunk (vi fake Date pinned to 2026-11-23) here, since #21562 has sat blocked since 12:43 UTC"
+    "payapps CI (triggered by payapps-ci.yml's residential-takeoff *.mjs path) failed on digest.test.ts 'lists last week's weekdays...': first read as a flake and re-ran once; it is a date bomb (the preview reads the real clock; from 2026-12-04 the fixture's 2026-11-19 report is older than DAILY_REPORT_ACTIVE_DAYS=14). Applied PR #21562's identical test hunk (vi fake Date pinned to 2026-11-23) here, since #21562 has sat blocked since 12:43 UTC",
+    "land_pr.py merge: HTTP 405 'Required status check risk-review is expected'. Every pull_request_target run (Risk review, Security gate) has ended in startup_failure since 2026-12-02 23:15 UTC; main has no commit since 2026-12-02 03:26 UTC; PR left open and green, owner notified"
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -64,7 +65,8 @@
   ],
   "writeups": [
     "docs/history/residential-takeoff-cli-sweep-perf-2026-12-04.md",
-    "docs/posts/2026-10-20-we-almost-rewrote-it-in-rust.md"
+    "docs/posts/2026-10-20-we-almost-rewrote-it-in-rust.md",
+    "docs/reports/2026-12-04-pull-request-target-startup-failure.md"
   ],
   "goal": null,
   "notes": "Metric: cli-sweep.test.mjs wall and CPU (bash time of `node --test cli-sweep.test.mjs`, 3 runs before and after, 4-core container). residential-takeoff copy 3.29-3.36 s wall / 11.8-12.1 s user+sys -> 0.63-0.67 s / 1.93-2.07 s; wall-framing-takeoff copy 3.12-3.16 s / 11.2-11.3 s -> 0.59-0.65 s / 1.83-1.95 s. ~10 s CPU saved per suite run on a shared CI runner. Target chosen from ci_profile (ventures tests top consumer) and per-suite times summed from 8 job logs. Fault seeding confirmed raw-error and hang detection still fire.",
