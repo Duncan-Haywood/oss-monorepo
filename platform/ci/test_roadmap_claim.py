@@ -1159,6 +1159,13 @@ class ClaimRaceTest(unittest.TestCase):
                          [(5, "a checklist like X's"), (3, "holidays, public jobs")])
         self.assertEqual(notes[1][1], "Lien deadlines")
 
+    def test_not_done_note_runs_past_an_abbreviation(self):
+        # payapps:55 was listed as "Code Civ" (from "Code Civ. Proc."), 2026-12-01 doc_friction.
+        roadmap = ("## Done\n\n- Bond claims (2026-11-28): Not done: claims under Code Civ. Proc. "
+                   "section 8424, U.S. Bank joint checks. Tests in test/x.\n")
+        self.assertEqual([note for _, _, note in rc.not_done_notes(roadmap)],
+                         ["claims under Code Civ. Proc. section 8424, U.S. Bank joint checks"])
+
     def test_not_done_notes_drop_items_a_later_entry_or_claim_closed(self):
         # 2026-11-30: five runs took "Not done:" notes a newer Done entry had already shipped
         # (seller-books' "a return in a later year") or an open PR held, then released the claim.
