@@ -1,0 +1,418 @@
+{
+  "date": "2026-12-04",
+  "session": "https://claude.ai/code/session_01AcxTtGhXkUBZxYd518K6ce",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-04T11:06:51Z",
+  "ended": "2026-12-04T11:09:14Z",
+  "wall_minutes": 13.34,
+  "tokens_in": 3176523,
+  "tokens_out": 18784,
+  "cost_usd": 1.5621,
+  "tool_calls": 42,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21555",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "Merge refused (HTTP 405): required check risk-review never reported. Every pull_request_target run (Risk review, Security gate) has ended in startup_failure since after 2026-12-02 22:33 UTC (14/14 on 2026-12-04, 0 jobs started); main has had no merge since 2026-12-02 03:26 UTC. Owner notified; the cause is likely an Actions setting an agent cannot read (the proxy refuses actions/permissions)."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "A random draw can land on a vendored copy (payapps src/client/vendor/takeoff/) whose real guard is a parity test the tool never ran; it read 0 of 10 caught. Fixed in redteam.py, but `rerun` then reports 'target or suite gone' for the old mutants, which must be set by hand."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "Says nothing about required pull_request_target checks ending in startup_failure with no jobs started; land_pr.py checks reports 'green' (32 runs) while risk-review is missing, then merge returns 405 'Required status check is expected'. checks should flag a required check that is absent."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No blog post: a red-team run's output is a tooling fix plus tests; the record and PR body hold the numbers.",
+      "did": "record and PR body only",
+      "result": "n/a"
+    },
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "why": "The source of the vendored file (residential-takeoff roof.mjs) probes >20 s per mutant, so a second campaign went to einvoice-preflight cii.mjs (bet #3) instead.",
+      "did": "campaign on cii.mjs",
+      "result": "1 gap found and guarded"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Guard added: redteam.py now skips vendor/ trees and node-unreachable .mjs files in vitest apps (3 unit tests). First run of it: the drawn target roof.mjs is no longer listed. cii.mjs legal-ID scheme test added in both einvoice copies.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/payapps/apps/payapps/src/client/vendor/takeoff/roof.mjs",
+        "test": "node --test ventures/payapps/**/*.test.mjs  (in .)",
+        "seed": 13769379,
+        "commit": "6aa46378f",
+        "sites": 1517,
+        "baseline_seconds": 0.2,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/client/vendor/takeoff/roof.mjs",
+            "line": 275,
+            "col": 24,
+            "operator": "minus-to-plus",
+            "before": "let left = d.bottom - d.band * (Number(d.fillL) + Number(d.fillR));",
+            "after": "let left = d.bottom + d.band * (Number(d.fillL) + Number(d.fillR));",
+            "line_text": "    let left = d.bottom - d.band * (Number(d.fillL) + Number(d.fillR));",
+            "caught": false,
+            "seconds": 0.2,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Measurement gap in redteam.py, not in payapps: this is a vendored copy, and the tool ran the venture's unrelated *.test.mjs glob (10 tests, 0.2 s) because the file is reached only through vitest .test.ts files. The repository's real guard, takeoff-vendor-parity.test.ts (sync-takeoff.mjs --check), exits 1 on this mutant (checked by hand). redteam.py now skips vendor/ trees and node-unreachable .mjs files in vitest apps. [rerun: target or suite gone]"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/client/vendor/takeoff/roof.mjs",
+            "line": 294,
+            "col": 75,
+            "operator": "ge-to-gt",
+            "before": "const at = list.findIndex((b) => key(b) === key(band) || (cross && b >= band - 1e-6));",
+            "after": "const at = list.findIndex((b) => key(b) === key(band) || (cross && b > band - 1e-6));",
+            "line_text": "      const at = list.findIndex((b) => key(b) === key(band) || (cross && b >= band - 1e-6));",
+            "caught": false,
+            "seconds": 0.2,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Measurement gap in redteam.py, not in payapps: this is a vendored copy, and the tool ran the venture's unrelated *.test.mjs glob (10 tests, 0.2 s) because the file is reached only through vitest .test.ts files. The repository's real guard, takeoff-vendor-parity.test.ts (sync-takeoff.mjs --check), exits 1 on this mutant (checked by hand). redteam.py now skips vendor/ trees and node-unreachable .mjs files in vitest apps. [rerun: target or suite gone]"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/client/vendor/takeoff/roof.mjs",
+            "line": 432,
+            "col": 20,
+            "operator": "times-to-div",
+            "before": "const hipFeet = 4 * hipLen / 12;",
+            "after": "const hipFeet = 4 / hipLen / 12;",
+            "line_text": "  const hipFeet = 4 * hipLen / 12;",
+            "caught": false,
+            "seconds": 0.2,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Measurement gap in redteam.py, not in payapps: this is a vendored copy, and the tool ran the venture's unrelated *.test.mjs glob (10 tests, 0.2 s) because the file is reached only through vitest .test.ts files. The repository's real guard, takeoff-vendor-parity.test.ts (sync-takeoff.mjs --check), exits 1 on this mutant (checked by hand). redteam.py now skips vendor/ trees and node-unreachable .mjs files in vitest apps. [rerun: target or suite gone]"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/client/vendor/takeoff/roof.mjs",
+            "line": 473,
+            "col": 25,
+            "operator": "const-plus-one",
+            "before": "const lines = Math.max(0, Math.ceil(W / sp - 1e-9) - 1);",
+            "after": "const lines = Math.max(1, Math.ceil(W / sp - 1e-9) - 1);",
+            "line_text": "  const lines = Math.max(0, Math.ceil(W / sp - 1e-9) - 1);",
+            "caught": false,
+            "seconds": 0.2,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Measurement gap in redteam.py, not in payapps: this is a vendored copy, and the tool ran the venture's unrelated *.test.mjs glob (10 tests, 0.2 s) because the file is reached only through vitest .test.ts files. The repository's real guard, takeoff-vendor-parity.test.ts (sync-takeoff.mjs --check), exits 1 on this mutant (checked by hand). redteam.py now skips vendor/ trees and node-unreachable .mjs files in vitest apps. [rerun: target or suite gone]"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/client/vendor/takeoff/roof.mjs",
+            "line": 503,
+            "col": 27,
+            "operator": "or-to-and",
+            "before": "if (!l || l.ok === false || !l.roofing || !(n > 0)) return l;",
+            "after": "if (!l || l.ok === false && !l.roofing || !(n > 0)) return l;",
+            "line_text": "  if (!l || l.ok === false || !l.roofing || !(n > 0)) return l;",
+            "caught": false,
+            "seconds": 0.2,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Measurement gap in redteam.py, not in payapps: this is a vendored copy, and the tool ran the venture's unrelated *.test.mjs glob (10 tests, 0.2 s) because the file is reached only through vitest .test.ts files. The repository's real guard, takeoff-vendor-parity.test.ts (sync-takeoff.mjs --check), exits 1 on this mutant (checked by hand). redteam.py now skips vendor/ trees and node-unreachable .mjs files in vitest apps. [rerun: target or suite gone]"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/client/vendor/takeoff/roof.mjs",
+            "line": 649,
+            "col": 40,
+            "operator": "div-to-times",
+            "before": "for (let c = sp; c < r.length - THICK / 2 - THICK - 3; c += sp) centres.push(Math.round(c * 16) / 16);",
+            "after": "for (let c = sp; c < r.length - THICK * 2 - THICK - 3; c += sp) centres.push(Math.round(c * 16) / 16);",
+            "line_text": "  for (let c = sp; c < r.length - THICK / 2 - THICK - 3; c += sp) centres.push(Math.round(c * 16) / 16);",
+            "caught": false,
+            "seconds": 0.2,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Measurement gap in redteam.py, not in payapps: this is a vendored copy, and the tool ran the venture's unrelated *.test.mjs glob (10 tests, 0.2 s) because the file is reached only through vitest .test.ts files. The repository's real guard, takeoff-vendor-parity.test.ts (sync-takeoff.mjs --check), exits 1 on this mutant (checked by hand). redteam.py now skips vendor/ trees and node-unreachable .mjs files in vitest apps. [rerun: target or suite gone]"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/client/vendor/takeoff/roof.mjs",
+            "line": 708,
+            "col": 76,
+            "operator": "plus-to-minus",
+            "before": "const perSheet = Math.max(1, Math.floor((sheet.width + sheet.kerf) / (w + sheet.kerf)));",
+            "after": "const perSheet = Math.max(1, Math.floor((sheet.width + sheet.kerf) / (w - sheet.kerf)));",
+            "line_text": "    const perSheet = Math.max(1, Math.floor((sheet.width + sheet.kerf) / (w + sheet.kerf)));",
+            "caught": false,
+            "seconds": 0.2,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Measurement gap in redteam.py, not in payapps: this is a vendored copy, and the tool ran the venture's unrelated *.test.mjs glob (10 tests, 0.2 s) because the file is reached only through vitest .test.ts files. The repository's real guard, takeoff-vendor-parity.test.ts (sync-takeoff.mjs --check), exits 1 on this mutant (checked by hand). redteam.py now skips vendor/ trees and node-unreachable .mjs files in vitest apps. [rerun: target or suite gone]"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/client/vendor/takeoff/roof.mjs",
+            "line": 786,
+            "col": 40,
+            "operator": "const-plus-one",
+            "before": "const eaveU = P - overhang * Math.min(1, s), ridgeEnd = P + e;",
+            "after": "const eaveU = P - overhang * Math.min(2, s), ridgeEnd = P + e;",
+            "line_text": "  const eaveU = P - overhang * Math.min(1, s), ridgeEnd = P + e;",
+            "caught": false,
+            "seconds": 0.2,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Measurement gap in redteam.py, not in payapps: this is a vendored copy, and the tool ran the venture's unrelated *.test.mjs glob (10 tests, 0.2 s) because the file is reached only through vitest .test.ts files. The repository's real guard, takeoff-vendor-parity.test.ts (sync-takeoff.mjs --check), exits 1 on this mutant (checked by hand). redteam.py now skips vendor/ trees and node-unreachable .mjs files in vitest apps. [rerun: target or suite gone]"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/client/vendor/takeoff/roof.mjs",
+            "line": 792,
+            "col": 35,
+            "operator": "minus-to-plus",
+            "before": "const run = (ridgeEnd - u) / s - ridgeT / 2;",
+            "after": "const run = (ridgeEnd - u) / s + ridgeT / 2;",
+            "line_text": "    const run = (ridgeEnd - u) / s - ridgeT / 2;",
+            "caught": false,
+            "seconds": 0.2,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Measurement gap in redteam.py, not in payapps: this is a vendored copy, and the tool ran the venture's unrelated *.test.mjs glob (10 tests, 0.2 s) because the file is reached only through vitest .test.ts files. The repository's real guard, takeoff-vendor-parity.test.ts (sync-takeoff.mjs --check), exits 1 on this mutant (checked by hand). redteam.py now skips vendor/ trees and node-unreachable .mjs files in vitest apps. [rerun: target or suite gone]"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/client/vendor/takeoff/roof.mjs",
+            "line": 903,
+            "col": 219,
+            "operator": "const-plus-one",
+            "before": "const info = { width: w.width, ridgeRise, ridgeBelowMain: mainRise - ridgeRise, projection: P, at, side, pitch: wp, eaveLineRun: Math.round((rake + P + e - yEnd * s) * 16) / 16, yEnd, rakeRun: Math.round(reach * kw * 16) / 16, valleySize, valleyLength: valleyLen, rafters: wingRafters.length, jacks: wingJacks.length, valleys: valleys.length, ridges: wingRidges.length, collarTies: wingCollarTies.length };",
+            "after": "const info = { width: w.width, ridgeRise, ridgeBelowMain: mainRise - ridgeRise, projection: P, at, side, pitch: wp, eaveLineRun: Math.round((rake + P + e - yEnd * s) * 16) / 16, yEnd, rakeRun: Math.round(reach * kw * 17) / 16, valleySize, valleyLength: valleyLen, rafters: wingRafters.length, jacks: wingJacks.length, valleys: valleys.length, ridges: wingRidges.length, collarTies: wingCollarTies.length };",
+            "line_text": "  const info = { width: w.width, ridgeRise, ridgeBelowMain: mainRise - ridgeRise, projection: P, at, side, pitch: wp, eaveLineRun: Math.round((rake + P + e - yEnd * s) * 16) / 16, yEnd, rakeRun: Math.round(reach * kw * 16) / 16, valleySize, valleyLength: valleyLen, rafters: wingRafters.length, jacks: wingJacks.length, valleys: valleys.length, ridges: wingRidges.length, collarTies: wingCollarTies.length };",
+            "caught": false,
+            "seconds": 0.2,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Measurement gap in redteam.py, not in payapps: this is a vendored copy, and the tool ran the venture's unrelated *.test.mjs glob (10 tests, 0.2 s) because the file is reached only through vitest .test.ts files. The repository's real guard, takeoff-vendor-parity.test.ts (sync-takeoff.mjs --check), exits 1 on this mutant (checked by hand). redteam.py now skips vendor/ trees and node-unreachable .mjs files in vitest apps. [rerun: target or suite gone]"
+          }
+        ]
+      },
+      {
+        "target": "ventures/einvoice-preflight/cii.mjs",
+        "test": "node --test ventures/einvoice-preflight/abrasf.test.mjs ventures/einvoice-preflight/abschlagsrechnung-e-rechnung.test.mjs ventures/einvoice-preflight/ae-volume-discount.test.mjs ventures/einvoice-preflight/albania-e-invoice-mandate.test.mjs ventures/einvoice-preflight/argentina-arca-e-invoice-mandate.test.mjs ventures/einvoice-preflight/armenia-src-e-invoice-mandate.test.mjs ventures/einvoice-preflight/aside.test.mjs ventures/einvoice-preflight/attachments.test.mjs ventures/einvoice-preflight/auditpack.test.mjs ventures/einvoice-preflight/australia-e-invoice-mandate.test.mjs ventures/einvoice-preflight/austria-e-invoice-mandate.test.mjs ventures/einvoice-preflight/avoir-facture-electronique.test.mjs ventures/einvoice-preflight/azerbaijan-e-qaime-e-invoice-mandate.test.mjs ventures/einvoice-preflight/bangladesh-nbr-e-invoice-mandate.test.mjs ventures/einvoice-preflight/belgium-e-invoice-mandate.test.mjs ventures/einvoice-preflight/benin-e-mecef-e-invoice-mandate.test.mjs ventures/einvoice-preflight/bledy-ksef-page.test.mjs ventures/einvoice-preflight/bolivia-sin-e-invoice-mandate.test.mjs ventures/einvoice-preflight/br-fr-codes-page.test.mjs ventures/einvoice-preflight/br-fr-en.test.mjs ventures/einvoice-preflight/br-fr.test.mjs ventures/einvoice-preflight/brazil-nfe-e-invoice-mandate.test.mjs ventures/einvoice-preflight/brco17-tolerance.test.mjs ventures/einvoice-preflight/bulgaria-e-invoice-mandate.test.mjs ventures/einvoice-preflight/cdar.test.mjs ventures/einvoice-preflight/cfdi.test.mjs ventures/einvoice-preflight/chile-sii-e-invoice-mandate.test.mjs ventures/einvoice-preflight/china-fapiao-e-invoice-mandate.test.mjs ventures/einvoice-preflight/cii.test.mjs ventures/einvoice-preflight/cius-ro-base.test.mjs ventures/einvoice-preflight/colombia-dian-e-invoice-mandate.test.mjs ventures/einvoice-preflight/costa-rica-hacienda-e-invoice-mandate.test.mjs ventures/einvoice-preflight/cote-divoire-fne-e-invoice-mandate.test.mjs ventures/einvoice-preflight/creditlink.test.mjs ventures/einvoice-preflight/creer-facture-electronique.test.mjs ventures/einvoice-preflight/croatia-e-invoice-mandate.test.mjs ventures/einvoice-preflight/cyprus-e-invoice-mandate.test.mjs ventures/einvoice-preflight/czech-republic-e-invoice-mandate.test.mjs ventures/einvoice-preflight/de-profile.test.mjs ventures/einvoice-preflight/deadlines-page.test.mjs ventures/einvoice-preflight/denmark-e-invoice-mandate.test.mjs ventures/einvoice-preflight/dominican-republic-dgii-e-invoice-mandate.test.mjs ventures/einvoice-preflight/dsf.test.mjs ventures/einvoice-preflight/e-factuur-bouw-medecontractant.test.mjs ventures/einvoice-preflight/e-invoicing-mandates-by-country.test.mjs ventures/einvoice-preflight/e-rechnung-anhang.test.mjs ventures/einvoice-preflight/e-rechnung-archivieren.test.mjs ventures/einvoice-preflight/e-rechnung-aus-excel.test.mjs ventures/einvoice-preflight/e-rechnung-empfangen.test.mjs ventures/einvoice-preflight/e-rechnung-fremdwaehrung.test.mjs ventures/einvoice-preflight/e-rechnung-handwerker.test.mjs ventures/einvoice-preflight/e-rechnung-kleinbetragsrechnung.test.mjs ventures/einvoice-preflight/e-rechnung-kleinunternehmer.test.mjs ventures/einvoice-preflight/e-rechnung-leistungsdatum.test.mjs ventures/einvoice-preflight/e-rechnung-pflicht-2027.test.mjs ventures/einvoice-preflight/e-rechnung-pflichtangaben.test.mjs ventures/einvoice-preflight/e-rechnung-pruefen.test.mjs ventures/einvoice-preflight/e-rechnung-rabatt.test.mjs ventures/einvoice-preflight/e-rechnung-reverse-charge-13b.test.mjs ventures/einvoice-preflight/e-rechnung-rundungsdifferenz.test.mjs ventures/einvoice-preflight/e-rechnung-steuerberater.test.mjs ventures/einvoice-preflight/e-rechnung-vermietung.test.mjs ventures/einvoice-preflight/ecuador-sri-e-invoice-mandate.test.mjs ventures/einvoice-preflight/egypt-eta-e-invoice-mandate.test.mjs ventures/einvoice-preflight/el-salvador-dte-e-invoice-mandate.test.mjs ventures/einvoice-preflight/estonia-e-invoice-mandate.test.mjs ventures/einvoice-preflight/ethiopia-eis-e-invoice-mandate.test.mjs ventures/einvoice-preflight/examples.test.mjs ventures/einvoice-preflight/fa3.test.mjs ventures/einvoice-preflight/facturae-signature.test.mjs ventures/einvoice-preflight/facturae.test.mjs ventures/einvoice-preflight/facture-acompte-electronique.test.mjs ventures/einvoice-preflight/facture-electronique-btp.test.mjs ventures/einvoice-preflight/facture-electronique-e-reporting.test.mjs ventures/einvoice-preflight/facture-electronique-expert-comptable.test.mjs ventures/einvoice-preflight/facture-electronique-micro-entrepreneur.test.mjs ventures/einvoice-preflight/facture-electronique-rejetee-refusee.test.mjs ventures/einvoice-preflight/facture-peppol-belgique.test.mjs ventures/einvoice-preflight/facturx-pdf.test.mjs ventures/einvoice-preflight/facturx.test.mjs ventures/einvoice-preflight/fatturapa.test.mjs ventures/einvoice-preflight/finland-e-invoice-mandate.test.mjs ventures/einvoice-preflight/flat-tax.test.mjs ventures/einvoice-preflight/flux10.test.mjs ventures/einvoice-preflight/france-e-invoice-mandate.test.mjs ventures/einvoice-preflight/france-profile.test.mjs ventures/einvoice-preflight/generate-charges.test.mjs ventures/einvoice-preflight/generate-france.test.mjs ventures/einvoice-preflight/generate.test.mjs ventures/einvoice-preflight/georgia-rs-e-invoice-mandate.test.mjs ventures/einvoice-preflight/germany-e-invoice-mandate.test.mjs ventures/einvoice-preflight/ghana-e-vat-e-invoice-mandate.test.mjs ventures/einvoice-preflight/greece-mydata-e-invoice-mandate.test.mjs ventures/einvoice-preflight/guatemala-sat-fel-e-invoice-mandate.test.mjs ventures/einvoice-preflight/gutschrift-e-rechnung.test.mjs ventures/einvoice-preflight/hungary-e-invoice-mandate.test.mjs ventures/einvoice-preflight/hungary-nav-chain.test.mjs ventures/einvoice-preflight/hungary-nav.test.mjs ventures/einvoice-preflight/india-gst-e-invoice-mandate.test.mjs ventures/einvoice-preflight/indonesia-coretax-e-invoice-mandate.test.mjs ventures/einvoice-preflight/ireland-e-invoice-mandate.test.mjs ventures/einvoice-preflight/isdoc.test.mjs ventures/einvoice-preflight/israel-allocation-number-e-invoice-mandate.test.mjs ventures/einvoice-preflight/italy-sdi-e-invoice-mandate.test.mjs ventures/einvoice-preflight/japan-invoice-system-e-invoice-mandate.test.mjs ventures/einvoice-preflight/jordan-jofotara-e-invoice-mandate.test.mjs ventures/einvoice-preflight/kazakhstan-is-esf-e-invoice-mandate.test.mjs ventures/einvoice-preflight/kenya-etims-e-invoice-mandate.test.mjs ventures/einvoice-preflight/latvia-e-invoice-mandate.test.mjs ventures/einvoice-preflight/leitweg-id-pruefen.test.mjs ventures/einvoice-preflight/lithuania-e-invoice-mandate.test.mjs ventures/einvoice-preflight/luxembourg-e-invoice-mandate.test.mjs ventures/einvoice-preflight/malawi-mra-eis-e-invoice-mandate.test.mjs ventures/einvoice-preflight/malaysia-myinvois-e-invoice-mandate.test.mjs ventures/einvoice-preflight/malta-e-invoice-mandate.test.mjs ventures/einvoice-preflight/mandate-calendar.test.mjs ventures/einvoice-preflight/mandate-countdown.test.mjs ventures/einvoice-preflight/mauritania-stt-e-invoice-mandate.test.mjs ventures/einvoice-preflight/mauritius-e-invoice-mandate.test.mjs ventures/einvoice-preflight/mexico-cfdi-e-invoice-mandate.test.mjs ventures/einvoice-preflight/mixed-vat-page.test.mjs ventures/einvoice-preflight/moldova-e-factura-e-invoice-mandate.test.mjs ventures/einvoice-preflight/more-countries.test.mjs ventures/einvoice-preflight/morocco-e-invoice-mandate.test.mjs ventures/einvoice-preflight/namibia-namra-e-invoice-mandate.test.mjs ventures/einvoice-preflight/national-sniff.test.mjs ventures/einvoice-preflight/netherlands-e-invoice-mandate.test.mjs ventures/einvoice-preflight/new-zealand-e-invoice-mandate.test.mjs ventures/einvoice-preflight/nfe-event.test.mjs ventures/einvoice-preflight/nfe-rtc-events.test.mjs ventures/einvoice-preflight/nfe.test.mjs ventures/einvoice-preflight/nfse.test.mjs ventures/einvoice-preflight/nigeria-mbs-e-invoice-mandate.test.mjs ventures/einvoice-preflight/norway-e-invoice-mandate.test.mjs ventures/einvoice-preflight/nouvelles-mentions-obligatoires-facture-2026.test.mjs ventures/einvoice-preflight/numbers.test.mjs ventures/einvoice-preflight/official-good-cases.test.mjs ventures/einvoice-preflight/official.test.mjs ventures/einvoice-preflight/oman-fawtara-e-invoice-mandate.test.mjs ventures/einvoice-preflight/page-create.test.mjs ventures/einvoice-preflight/page-engine-split.test.mjs ventures/einvoice-preflight/page.test.mjs ventures/einvoice-preflight/paid-edition.test.mjs ventures/einvoice-preflight/pakistan-fbr-e-invoice-mandate.test.mjs ventures/einvoice-preflight/panama-dgi-sfep-e-invoice-mandate.test.mjs ventures/einvoice-preflight/paraguay-dnit-e-invoice-mandate.test.mjs ventures/einvoice-preflight/party-ids.test.mjs ventures/einvoice-preflight/pdf-envelope.test.mjs ventures/einvoice-preflight/peppol-factuur-controleren.test.mjs ventures/einvoice-preflight/peppol-next.test.mjs ventures/einvoice-preflight/peppol-profile.test.mjs ventures/einvoice-preflight/peppol-readiness.test.mjs ventures/einvoice-preflight/peppol-selfbilling.test.mjs ventures/einvoice-preflight/peru-sunat-e-invoice-mandate.test.mjs ventures/einvoice-preflight/philippines-bir-eis-e-invoice-mandate.test.mjs ventures/einvoice-preflight/pint-current.test.mjs ventures/einvoice-preflight/pint-jp-my-ae-om.test.mjs ventures/einvoice-preflight/plateforme-agreee-facture-electronique.test.mjs ventures/einvoice-preflight/poland-ksef-e-invoice-mandate.test.mjs ventures/einvoice-preflight/portugal-e-invoice-mandate.test.mjs ventures/einvoice-preflight/profile.test.mjs ventures/einvoice-preflight/qatar-e-invoice-mandate.test.mjs ventures/einvoice-preflight/r056-2-reach.test.mjs ventures/einvoice-preflight/repair-cii.test.mjs ventures/einvoice-preflight/repair-facturx.test.mjs ventures/einvoice-preflight/repair-fuzz.test.mjs ventures/einvoice-preflight/report-plain-route.test.mjs ventures/einvoice-preflight/report.test.mjs ventures/einvoice-preflight/romania-e-factura-e-invoice-mandate.test.mjs ventures/einvoice-preflight/rule-reference-page.test.mjs ventures/einvoice-preflight/rules/rules.test.mjs ventures/einvoice-preflight/rwanda-eis-e-invoice-mandate.test.mjs ventures/einvoice-preflight/saudi-arabia-zatca-e-invoice-mandate.test.mjs ventures/einvoice-preflight/schematron.test.mjs ventures/einvoice-preflight/sdi-codes-page.test.mjs ventures/einvoice-preflight/sdi-receipt.test.mjs ventures/einvoice-preflight/serbia-e-invoice-mandate.test.mjs ventures/einvoice-preflight/server.test.mjs ventures/einvoice-preflight/singapore-invoicenow-e-invoice-mandate.test.mjs ventures/einvoice-preflight/skonto-e-rechnung.test.mjs ventures/einvoice-preflight/skonto.test.mjs ventures/einvoice-preflight/slovakia-e-invoice-mandate.test.mjs ventures/einvoice-preflight/slovakia-profile.test.mjs ventures/einvoice-preflight/slovenia-e-invoice-mandate.test.mjs ventures/einvoice-preflight/south-korea-e-invoice-mandate.test.mjs ventures/einvoice-preflight/spain-verifactu-e-invoice-mandate.test.mjs ventures/einvoice-preflight/steuerfrei.test.mjs ventures/einvoice-preflight/steuersaetze.test.mjs ventures/einvoice-preflight/sweden-e-invoice-mandate.test.mjs ventures/einvoice-preflight/switzerland-e-invoice-mandate.test.mjs ventures/einvoice-preflight/taiwan-gui-e-invoice-mandate.test.mjs ventures/einvoice-preflight/tanzania-efd-vfd-e-invoice-mandate.test.mjs ventures/einvoice-preflight/tax-rep-vat.test.mjs ventures/einvoice-preflight/taxcurrency.test.mjs ventures/einvoice-preflight/terms.test.mjs ventures/einvoice-preflight/thailand-rd-e-invoice-mandate.test.mjs ventures/einvoice-preflight/tunisia-el-fatoora-e-invoice-mandate.test.mjs ventures/einvoice-preflight/turkey-e-invoice-mandate.test.mjs ventures/einvoice-preflight/uae-e-invoice-mandate.test.mjs ventures/einvoice-preflight/uganda-efris-e-invoice-mandate.test.mjs ventures/einvoice-preflight/uk-e-invoice-mandate.test.mjs ventures/einvoice-preflight/ukraine-erpn-e-invoice-mandate.test.mjs ventures/einvoice-preflight/uruguay-dgi-e-invoice-mandate.test.mjs ventures/einvoice-preflight/uzbekistan-soliq-e-invoice-mandate.test.mjs ventures/einvoice-preflight/verifier-facture-electronique.test.mjs ventures/einvoice-preflight/vietnam-e-invoice-mandate.test.mjs ventures/einvoice-preflight/visualiser-facture-electronique.test.mjs ventures/einvoice-preflight/vs-avalara.test.mjs ventures/einvoice-preflight/whichapplies.test.mjs ventures/einvoice-preflight/xmlvalues.test.mjs ventures/einvoice-preflight/xrechnung-anzeigen.test.mjs ventures/einvoice-preflight/xrechnung-erstellen.test.mjs ventures/einvoice-preflight/xrechnung-fehler-page.test.mjs ventures/einvoice-preflight/xrechnung-oder-zugferd.test.mjs ventures/einvoice-preflight/zambia-smart-invoice-e-invoice-mandate.test.mjs ventures/einvoice-preflight/zatca-stamp.test.mjs ventures/einvoice-preflight/zugferd-fehler.test.mjs  (in .)",
+        "seed": 653164725,
+        "commit": "6aa46378f",
+        "sites": 114,
+        "baseline_seconds": 11.3,
+        "baseline_skipped": 120,
+        "mutants": [
+          {
+            "file": "ventures/einvoice-preflight/cii.mjs",
+            "line": 26,
+            "col": 50,
+            "operator": "eq-flip",
+            "before": "return node.children.find((child) => child.name === name) || null;",
+            "after": "return node.children.find((child) => child.name !== name) || null;",
+            "line_text": "  return node.children.find((child) => child.name === name) || null;",
+            "caught": true,
+            "seconds": 11.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/einvoice-preflight/cii.mjs",
+            "line": 53,
+            "col": 11,
+            "operator": "const-plus-one",
+            "before": "if (/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return value;",
+            "after": "if (/^\\d{5}-\\d{2}-\\d{2}$/.test(value)) return value;",
+            "line_text": "  if (/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return value;",
+            "caught": false,
+            "seconds": 11.6,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "Any string the original \\d{4}-\\d{2}-\\d{2} matches has exactly 8 digits, so with the mutant it falls through to the 8-digit branch and is rebuilt identically; a 5-digit year has 9 digits and is returned as-is by both."
+          },
+          {
+            "file": "ventures/einvoice-preflight/cii.mjs",
+            "line": 120,
+            "col": 71,
+            "operator": "and-to-or",
+            "before": "mapped.legal_id = { id: legalId.text.trim(), scheme: legalId.attrs && legalId.attrs.schemeID ? String(legalId.attrs.schemeID).trim() : \"\" };",
+            "after": "mapped.legal_id = { id: legalId.text.trim(), scheme: legalId.attrs || legalId.attrs.schemeID ? String(legalId.attrs.schemeID).trim() : \"\" };",
+            "line_text": "    mapped.legal_id = { id: legalId.text.trim(), scheme: legalId.attrs && legalId.attrs.schemeID ? String(legalId.attrs.schemeID).trim() : \"\" };",
+            "caught": false,
+            "seconds": 10.7,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "A BT-30 legal ID with no schemeID read scheme 'undefined' under the mutant; new test in cii.test.mjs (and the einvoice-pro copy) pins scheme ''."
+          },
+          {
+            "file": "ventures/einvoice-preflight/cii.mjs",
+            "line": 316,
+            "col": 64,
+            "operator": "or-to-and",
+            "before": "if (row.tax_percent || row.taxable_amount || row.tax_amount || row.tax_category || row.exemption_reason) {",
+            "after": "if (row.tax_percent || row.taxable_amount || row.tax_amount && row.tax_category || row.exemption_reason) {",
+            "line_text": "    if (row.tax_percent || row.taxable_amount || row.tax_amount || row.tax_category || row.exemption_reason) {",
+            "caught": true,
+            "seconds": 10.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/einvoice-preflight/cii.mjs",
+            "line": 333,
+            "col": 67,
+            "operator": "and-to-or",
+            "before": "const marked = currency ? taxAmounts.filter((node) => node.attrs && node.attrs.currencyID === currency) : [];",
+            "after": "const marked = currency ? taxAmounts.filter((node) => node.attrs || node.attrs.currencyID === currency) : [];",
+            "line_text": "  const marked = currency ? taxAmounts.filter((node) => node.attrs && node.attrs.currencyID === currency) : [];",
+            "caught": true,
+            "seconds": 10.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/einvoice-preflight/cii.mjs",
+            "line": 338,
+            "col": 50,
+            "operator": "or-to-and",
+            "before": "net: textOf(summation, \"TaxBasisTotalAmount\") || textOf(summation, \"LineTotalAmount\"),",
+            "after": "net: textOf(summation, \"TaxBasisTotalAmount\") && textOf(summation, \"LineTotalAmount\"),",
+            "line_text": "    net: textOf(summation, \"TaxBasisTotalAmount\") || textOf(summation, \"LineTotalAmount\"),",
+            "caught": true,
+            "seconds": 10.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/einvoice-preflight/cii.mjs",
+            "line": 377,
+            "col": 23,
+            "operator": "eq-flip",
+            "before": "if (value && (unit === \"DAY\" || unit === \"D\")) return value;",
+            "after": "if (value && (unit !== \"DAY\" || unit === \"D\")) return value;",
+            "line_text": "    if (value && (unit === \"DAY\" || unit === \"D\")) return value;",
+            "caught": true,
+            "seconds": 10.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/einvoice-preflight/cii.mjs",
+            "line": 527,
+            "col": 23,
+            "operator": "neq-flip",
+            "before": "if (row.tax_amount !== \"\") mapped.tax = row.tax_amount;",
+            "after": "if (row.tax_amount === \"\") mapped.tax = row.tax_amount;",
+            "line_text": "    if (row.tax_amount !== \"\") mapped.tax = row.tax_amount;",
+            "caught": true,
+            "seconds": 11.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "prompts/redteam.py",
+        "issue": "suite_for fell back to the venture-wide *.test.mjs glob for a .mjs reached only by vitest .test.ts files or kept as a vendored copy, so every mutant read as escaped (payapps vendor/takeoff/roof.mjs: 0/10 measured, 10/10 actually caught by takeoff-vendor-parity).",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21555"
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "2b11a654-1674-5d73-bf94-adf72b4d9eec",
+    "transcripts": 1,
+    "first": "2026-12-04T11:06:51Z",
+    "last": "2026-12-04T11:20:11Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 41,
+        "input": 77,
+        "output": 18784,
+        "thinking": 4677,
+        "cache_read": 3105834,
+        "cache_write_5m": 0,
+        "cache_write_1h": 70612,
+        "api_equivalent_usd": 1.5621,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 41,
+      "input": 77,
+      "output": 18784,
+      "thinking": 4677,
+      "cache_read": 3105834,
+      "cache_write_5m": 0,
+      "cache_write_1h": 70612,
+      "api_equivalent_usd": 1.5621,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.978,
+    "tool_calls": 42,
+    "tools": {
+      "Bash": 41,
+      "Edit": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 13.34,
+      "active_minutes": 13.34,
+      "model_minutes": 3.97,
+      "tool_minutes": 9.37,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
