@@ -93,6 +93,32 @@ class SuiteForTest(unittest.TestCase):
             argv, _ = redteam.suite_for(app / "lone.mjs", repo)
             self.assertEqual(argv, ["node", "--test", "ventures/v/**/*.test.mjs"])
 
+    def test_vendored_copy_runs_its_sync_check_and_leaves_the_draw(self):
+        # 2026-12-04: payapps' vendor/takeoff/roof.mjs ran the venture's *.test.mjs glob,
+        # which never reaches it, and read 8 of 8 mutants as escaped; CI's guard is
+        # scripts/sync-takeoff.mjs --check (takeoff-vendor-parity.test.ts).
+        with tempfile.TemporaryDirectory() as d:
+            repo = Path(d)
+            app = repo / "ventures" / "v" / "apps" / "a"
+            copy = app / "src" / "client" / "vendor" / "takeoff"
+            copy.mkdir(parents=True)
+            (app / "scripts").mkdir()
+            (app / "scripts" / "sync-takeoff.mjs").write_text("// sync\n")
+            (copy / "roof.mjs").write_text("export const r = (x) => x / 12;\n")
+            (app / "calc.mjs").write_text("export const f = (x) => x + 1;\n")
+            (app / "calc.test.mjs").write_text('import { f } from "./calc.mjs";\n')
+            argv, cwd = redteam.suite_for(copy / "roof.mjs", repo)
+            self.assertEqual(argv, ["node", "ventures/v/apps/a/scripts/sync-takeoff.mjs", "--check"])
+            self.assertEqual(cwd, repo)
+            with mock.patch.object(redteam, "_tracked_under",
+                                   return_value=["ventures/v/apps/a/calc.mjs",
+                                                 "ventures/v/apps/a/src/client/vendor/takeoff/roof.mjs"]):
+                self.assertEqual(redteam.list_targets(repo), [app / "calc.mjs"])
+            # A vendor/ tree with no sync script keeps the ordinary suite.
+            (app / "scripts" / "sync-takeoff.mjs").unlink()
+            argv, _ = redteam.suite_for(copy / "roof.mjs", repo)
+            self.assertEqual(argv[:2], ["node", "--test"])
+
 
 
 def _running(pid: int) -> bool:
