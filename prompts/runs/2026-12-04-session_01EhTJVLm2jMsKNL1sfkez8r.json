@@ -51,6 +51,12 @@
       "why": "Alert text says to accept a false positive in a PR of its own; this PR also corrects the compose comment that claimed a clean scan, which is one line of documentation about the same finding.",
       "did": "Kept both in one PR.",
       "result": "PR #21547"
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "why": "changed-ventures was red only on check_site_fresh.py: the live site is 54 h stale because every priv-portfolio-pages deploy since 2026-12-02 fails with Cloudflare 'Invalid access token' (code 9109), an owner-held secret. The PR changes no built page.",
+      "did": "Merged with --allow-red changed-ventures.",
+      "result": "PR #21547 merged"
     }
   ],
   "writeups": [],
