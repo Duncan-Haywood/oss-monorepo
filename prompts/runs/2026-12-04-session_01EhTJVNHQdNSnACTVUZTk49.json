@@ -1,0 +1,142 @@
+{
+  "date": "2026-12-04",
+  "session": "https://claude.ai/code/session_01EhTJVNHQdNSnACTVUZTk49",
+  "track": "perf",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-04T17:55:42Z",
+  "ended": "2026-12-04T18:02:28Z",
+  "wall_minutes": 6.89,
+  "tokens_in": 4274619,
+  "tokens_out": 17404,
+  "cost_usd": 1.8895,
+  "tool_calls": 48,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21579",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "land_pr.py merge: HTTP 405, required risk-review/security-scan/adversarial-gate never reported: every pull_request_target run has ended startup_failure since 2026-12-02 23:15 UTC (PR #21421, owner ask allow-pull-request-target). PR #21579 left open and ready, CI green otherwise."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/sparse_checkout_verify.py",
+      "issue": "Builds cone-mode trees only; a non-cone list like page-integrity's (/*, !/*/, /ventures/**/*.html) had to be verified by hand with git worktree + git sparse-checkout set --no-cone."
+    },
+    {
+      "file": "prompts/perf/prompt-0.md",
+      "issue": "Item 3's suite_file_times.py ranking pointed at einvoice-preflight rules.test.mjs, which two open PRs (#21532, #21564) already cover; nothing in the claim list showed #21532's slug, so it took a PR-files lookup to find."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "`checks --wait` printed 'green: 21 check run(s)' while 3 required checks had never reported (gates failing to start), and once right after a push before the new head's checks registered; PR #21413 fixes the first. Cost two merge attempts."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "'Every session lands its own work' has no line for the 2026-12-02 pull_request_target outage; a run only learns from a 405 and then search (docs/reports/2026-12-03-pull-request-target-blocked-by-default.md is on an unmerged branch)."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No new docs/posts post: a 25-second CI checkout trim is not something a reader would care about.",
+      "did": "Wrote docs/history/page-integrity-html-only-perf-2026-12-04.md only.",
+      "result": "Write-up exists for the next perf run."
+    }
+  ],
+  "writeups": [
+    "docs/history/page-integrity-html-only-perf-2026-12-04.md"
+  ],
+  "goal": null,
+  "notes": "Metric: Page integrity checkout. Before: checkout median 32 s (29-35, n=9 successful jobs) of a 53 s median job, from ci_profile.py --runs 600 cached jobs payload 2026-12-04 14:38-17:53 UTC; 46,128 files kept. After: 5,913 files (local git sparse-checkout --no-cone worktree); CI after (this PR's run, job 145252961015): checkout 10 s, job 32 s, n=1. Same answers: webcheck tests 66/66 both trees, check_pages.mjs output byte-identical (cmp).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "8980dbfb-e6de-5213-833b-96545da492b6",
+    "transcripts": 1,
+    "first": "2026-12-04T17:55:42Z",
+    "last": "2026-12-04T18:02:36Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 48,
+        "input": 90,
+        "output": 17404,
+        "thinking": 4662,
+        "cache_read": 4186555,
+        "cache_write_5m": 0,
+        "cache_write_1h": 87974,
+        "api_equivalent_usd": 1.8895,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 48,
+      "input": 90,
+      "output": 17404,
+      "thinking": 4662,
+      "cache_read": 4186555,
+      "cache_write_5m": 0,
+      "cache_write_1h": 87974,
+      "api_equivalent_usd": 1.8895,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.979,
+    "tool_calls": 48,
+    "tools": {
+      "Bash": 47,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 6.89,
+      "active_minutes": 6.89,
+      "model_minutes": 2.81,
+      "tool_minutes": 4.08,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 1.5,
+      "basis": "profile CI, trace reads, verify sparse tree, write-up",
+      "rate_usd_per_hour": 100.0,
+      "usd": 150.0
+    },
+    "leverage": 79.4,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
