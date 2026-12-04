@@ -19,6 +19,8 @@ PayApps, hosted pay-app billing for subcontractors (schedule of values, retainag
 
 ## Answers
 
+<!-- Generated from each page's "Common questions" section by platform/pages/llms-answers.mjs: edit the page, then re-run it. -->
+
 The questions each page answers in its "Common questions" section, with the answer as the page states it. Each link opens that section; the page has the sources.
 
 - [What is a lien waiver?](https://marisstella.app/lien-waiver-checker/#faq): A lien waiver is a document a contractor, subcontractor or supplier signs to give up the right to file a mechanics lien, usually for work paid for through a stated date. Owners, lenders and general contractors ask for one with every payment.

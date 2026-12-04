@@ -1,5 +1,7 @@
 # Pay app guides: schedule of values calculator and pay application guides: answers
 
+<!-- Generated from each page's "Common questions" section by platform/pages/llms-answers.mjs: edit the page, then re-run it. -->
+
 The questions each page answers in its "Common questions" section, with the answer as the page states it. Each link opens that section; the page has the sources.
 
 - [What is a schedule of values?](https://marisstella.app/pay-app-guides/#faq): A schedule of values (SOV) splits the contract sum into line items, each with a dollar value. Every pay application bills against those lines, so the owner can see how much of each part of the work is done.

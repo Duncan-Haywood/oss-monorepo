@@ -99,6 +99,8 @@ Free to use and source available (FSL-1.1-MIT). Not legal, tax, accounting or fi
 
 ## Answers
 
+<!-- Generated from each page's "Common questions" section by platform/pages/llms-answers.mjs: edit the page, then re-run it. -->
+
 The questions each page answers in its "Common questions" section, one line per page. The answers, word for word as the pages state them, are in [llms-answers.txt](https://marisstella.app/pay-app-guides/llms-answers.txt); each link opens that section of the page, which has the sources.
 
 - [index](https://marisstella.app/pay-app-guides/#faq): What is a schedule of values? How is retainage calculated on a continuation sheet? What is balance to finish? Is this the AIA G702 or G703 form?

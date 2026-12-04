@@ -31,6 +31,8 @@ Free to use and source available (FSL-1.1-MIT). Results are estimates from the n
 
 ## Answers
 
+<!-- Generated from each page's "Common questions" section by platform/pages/llms-answers.mjs: edit the page, then re-run it. -->
+
 The questions each page answers in its "Common questions" section, with the answer as the page states it. Each link opens that section; the page has the sources.
 
 - [What is a preliminary notice in a mechanics lien claim?](https://marisstella.app/mechanics-lien-deadline-calculator/#faq): A preliminary notice (called a Notice to Owner in Florida, a notice of claim for unpaid labor or materials in Texas, and a 20-day preliminary notice in Arizona) is a written notice a subcontractor or supplier sends to the owner and general contractor early in a job, to preserve the right to file a lien later. Several states make it a condition of lien rights, so a missed deadline can cost the claim.
