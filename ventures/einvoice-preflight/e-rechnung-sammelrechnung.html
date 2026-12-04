@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e551b'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EE%3C/text%3E%3C/svg%3E"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sammelrechnung als E-Rechnung: mehrere Lieferscheine richtig angeben</title>
+<meta name="description" content="Eine XRechnung über mehrere Lieferscheine: wohin die Nummern gehören, was abgewiesen wird. 13 Varianten in UBL und CII gemessen.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/e-rechnung-sammelrechnung.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Sammelrechnung als E-Rechnung: mehrere Lieferscheine richtig angeben">
+<meta property="og:description" content="Eine XRechnung über mehrere Lieferscheine: wohin die Nummern gehören, was abgewiesen wird. 13 Varianten in UBL und CII gemessen.">
+<meta property="og:url" content="https://example.invalid/einvoice-preflight/e-rechnung-sammelrechnung.html">
+<meta property="og:locale" content="de_DE">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Wie viele Lieferscheine passen in eine E-Rechnung?", "acceptedAnswer": {"@type": "Answer", "text": "Im Kopf der Rechnung genau einer: Die Norm EN 16931 hat ein einziges Feld für die Lieferavis- oder Lieferscheinreferenz (BT-16). Drei solche Referenzen in einer UBL-Datei wurden in unserer Messung abgewiesen (UBL-SR-03). Die übrigen Nummern gehören in die Positionen, am saubersten in die Positionsnotiz (BT-127)."}}, {"@type": "Question", "name": "Wohin schreibe ich die Lieferscheinnummer je Position?", "acceptedAnswer": {"@type": "Answer", "text": "In die Positionsnotiz (BT-127), etwa „Lieferschein LS-24877 vom 12.11.2026“, oder an den Anfang des Artikeltexts (BT-153). Beides bestand in unserer Messung jede offizielle Regel in UBL und in CII. Ein eigenes Feld für den Lieferschein je Position kennt die Norm nicht; die Elemente, die UBL und CII dafür haben, lösten Warnungen aus (UBL-CR-529, CII-SR-173)."}}, {"@type": "Question", "name": "Darf ich alle Lieferscheinnummern in BT-16 schreiben?", "acceptedAnswer": {"@type": "Answer", "text": "Die Regeln lassen es zu: „LS-24811, LS-24877, LS-24950“ in einem BT-16 bestand in unserer Messung jede Prüfung. BT-16 ist aber als eine Kennung gedacht; ein Rechnungseingang, der die Nummer automatisch mit seinen Wareneingängen abgleicht, findet einen solchen Text oft nicht. Fragen Sie Ihren Kunden, was sein System liest."}}, {"@type": "Question", "name": "Welches Lieferdatum gehört auf eine Sammelrechnung?", "acceptedAnswer": {"@type": "Answer", "text": "Für Lieferungen über einen Monat genügt der Kalendermonat (§ 31 Abs. 4 UStDV); in der XRechnung ist das der Abrechnungszeitraum (BG-14), hier 1. bis 30. November. Ohne Zeitraum und ohne Lieferdatum gab die offizielle Prüfung in unserer Messung nur einen Hinweis (BR-DE-TMP-32), dieses Werkzeug eine Warnung."}}, {"@type": "Question", "name": "Erkennt die Prüfung eine falsch angegebene Lieferscheinnummer?", "acceptedAnswer": {"@type": "Answer", "text": "Nein. Keine Regel weiß, welche Lieferscheine es gibt. Abgewiesen wurde nur die Form, mehrere Referenzen im Kopf einer UBL-Datei. Drei Referenzen im Kopf einer CII-Datei ließ die offizielle Prüfung in unserer Messung ohne Meldung durch, obwohl die Norm nur eine vorsieht."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{max-width:900px;margin:auto;padding:1.5rem}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem}header{margin:1rem 0}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.05;margin:.3rem 0;max-width:26ch}.lede{font-size:1.05rem;max-width:64ch;color:#3d4f5f}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1.1rem 1.3rem;box-shadow:0 8px 24px #15202b10;margin:1rem 0}h2{margin-top:0}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.92rem}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #d3dbe4;vertical-align:top}th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:#3d4f5f}.fine,.note{font-size:.88rem;color:#3d4f5f}footer{color:#3d4f5f;font-size:.86rem}footer p{margin:.6rem 0}.cta{display:inline-block;background:#0b5f8a;color:#fff;padding:.6rem 1rem;border-radius:10px;text-decoration:none;font-weight:600;margin:.2rem .4rem .2rem 0}.cta.alt{background:#fff;color:#0b5f8a;border:1px solid #0b5f8a}code{overflow-wrap:anywhere}</style>
+</head>
+<body>
+<main>
+<p class="eyebrow"><a href="./" hreflang="en">E-invoice Preflight</a> · <a href="e-rechnung-pruefen.html">E-Rechnung prüfen</a> · <a href="e-rechnung-leistungsdatum.html">Leistungsdatum in der E-Rechnung</a> · <a href="e-rechnung-handwerker.html">E-Rechnung für Handwerker</a> · <a href="xrechnung-fehler.html">XRechnung-Fehler</a></p>
+<header>
+<h1>Sammelrechnung als E-Rechnung: mehrere Lieferscheine in einer XRechnung</h1>
+<p class="lede">Baustoffhändler, Großhändler, Getränke- und Heizöllieferanten rechnen oft einmal im Monat über alle Lieferungen ab, und der Kunde gleicht die Rechnung mit seinen Lieferscheinen ab. Die E-Rechnung hat im Kopf aber nur Platz für einen Lieferschein. Wir haben 13 Varianten einer Sammelrechnung über drei Lieferscheine gegen die offiziellen Regeln laufen lassen, in UBL und in CII: Eine wird abgewiesen, zwei geben Warnungen, und die Wege, die alles bestehen, stehen unten.</p>
+<p><a class="cta" href="./?profil=xrechnung#drop">Sammelrechnung prüfen</a> <a class="cta alt" href="xrechnung-erstellen.html">XRechnung erstellen</a></p>
+</header>
+<section>
+<h2>Was das Gesetz verlangt</h2>
+<p><strong>Die Lieferungen müssen erkennbar sein.</strong> Eine Rechnung nennt Menge und Art der gelieferten Gegenstände und den Zeitpunkt der Lieferung (§ 14 Abs. 4 Satz 1 Nr. 5 und 6 UStG). Bei einer Sammelrechnung genügt als Zeitpunkt der Kalendermonat, in dem geliefert wurde (§ 31 Abs. 4 UStDV).</p>
+<p><strong>Eine Rechnung kann aus mehreren Dokumenten bestehen</strong>, etwa Rechnung und Lieferscheine, wenn ein Dokument die anderen bezeichnet (§ 31 Abs. 1 UStDV). Ob das bei einer E-Rechnung mit Lieferscheinen auf Papier trägt, klären Sie mit Ihrer Steuerberatung. Sicher ist der Weg, alle Pflichtangaben in die Datei selbst zu schreiben: jede Lieferung als eigene Position, mit ihrer Lieferscheinnummer.</p>
+<p class="fine">Was die E-Rechnungspflicht ab 2025 bis 2028 für wen bedeutet, steht in <a href="e-rechnung-pflicht-2027.html">E-Rechnungspflicht 2027</a>; Zeiträume und Liefertage im Einzelnen in <a href="e-rechnung-leistungsdatum.html">Leistungsdatum in der E-Rechnung</a>.</p>
+</section>
+<section>
+<h2>So steht eine Sammelrechnung in der XRechnung</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Angabe</th><th scope="col">Feld</th><th scope="col">was hineingehört</th></tr></thead>
+<tbody>
+<tr><td>ein Lieferschein für die ganze Rechnung</td><td>BT-16 (UBL <code>DespatchDocumentReference</code>, CII <code>DespatchAdviceReferencedDocument</code>)</td><td>genau eine Nummer; mehr als eine Referenz im Kopf einer UBL-Datei wird abgewiesen (UBL-SR-03)</td></tr>
+<tr><td>Lieferschein je Position</td><td>BT-127 (Positionsnotiz)</td><td>„Lieferschein LS-24877 vom 12.11.2026“; oder vorn im Artikeltext (BT-153)</td></tr>
+<tr><td>Zeitraum der Lieferungen</td><td>BG-14 (BT-73, BT-74)</td><td>erster und letzter Tag des Monats; erfüllt die Angabe des Lieferzeitpunkts (BR-DE-TMP-32)</td></tr>
+<tr><td>Liefertag je Lieferung</td><td>BG-26 (Positionszeitraum) oder die Positionsnotiz</td><td>der Tag in der Notiz neben der Nummer (so gemessen), oder ein Positionszeitraum vom Liefertag bis zum Liefertag (nicht gemessen)</td></tr>
+</tbody>
+</table>
+</div>
+<p>Den Lieferschein in BT-16 schreibt der <a href="xrechnung-erstellen.html">XRechnung-Ersteller</a> dieses Werkzeugs seit 4. Dezember 2026 („Lieferschein-Nr.“), in UBL und in CII, und die Positionsnotiz jetzt auch in CII; vorher fehlte beides.</p>
+</section>
+<section>
+<h2>Gemessen: welche Wege die Prüfung annimmt</h2>
+<p>Ausgangspunkt ist eine Rechnung, die der Ersteller dieses Werkzeugs als XRechnung erzeugt: ein Baustoffhandel aus Kassel an eine Dachdeckerei, Abrechnungszeitraum November 2026, drei Lieferungen mit je einer Position (1.200 Dachziegel am 4.11., Lieferschein LS-24811; 400 m Dachlatten am 12.11., LS-24877; 6 Rollen Unterspannbahn am 26.11., LS-24950), zusammen 2.174,00 Euro netto und 413,06 Euro Umsatzsteuer. In jede Variante kam genau eine Änderung. Was der Ersteller nicht schreibt, wurde im XML seiner Datei geändert.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Datei</th><th scope="col">Syntax</th><th scope="col">Ersteller</th><th scope="col">offizielle Regeln</th><th scope="col">dieses Werkzeug</th></tr></thead>
+<tbody>
+<tr><td>eine Lieferung, ihr Lieferschein in BT-16</td><td>UBL</td><td>erstellt</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Sammelrechnung: Lieferschein je Position in der Positionsnotiz (BT-127)</td><td>UBL</td><td>erstellt</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Sammelrechnung: Lieferschein je Position im Artikeltext (BT-153)</td><td>UBL</td><td>erstellt</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Sammelrechnung: alle drei Nummern in einem BT-16</td><td>UBL</td><td>erstellt</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Sammelrechnung: drei DespatchDocumentReference</td><td>UBL</td><td>geändert (im XML)</td><td>abgewiesen: UBL-SR-03</td><td>keine Meldung</td></tr>
+<tr><td>Sammelrechnung: Lieferschein als Objektkennung der Position (BT-128)</td><td>UBL</td><td>geändert (im XML)</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Sammelrechnung: UBL-DespatchLineReference je Position</td><td>UBL</td><td>geändert (im XML)</td><td>Warnung UBL-CR-529</td><td>keine Meldung</td></tr>
+<tr><td>Sammelrechnung: Lieferscheine nur in der Rechnungsnotiz (BT-22)</td><td>UBL</td><td>erstellt</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Sammelrechnung ohne Zeitraum, nur letzter Liefertag (BT-72)</td><td>UBL</td><td>erstellt</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Sammelrechnung ohne Zeitraum und ohne Lieferdatum</td><td>UBL</td><td>erstellt, mit Warnung</td><td>Hinweis <a href="rules/de/br-de-tmp-32.html">BR-DE-TMP-32</a></td><td>Warnung XR-014 (Lieferdatum fehlt)</td></tr>
+<tr><td>CII: ein Lieferschein in BT-16, die anderen in BT-127</td><td>CII</td><td>erstellt</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>CII: Lieferschein je Position (Element aus EXTENDED)</td><td>CII</td><td>geändert (im XML)</td><td>Warnung CII-SR-173</td><td>keine Meldung</td></tr>
+<tr><td>CII: drei Lieferscheine im Kopf</td><td>CII</td><td>geändert (im XML)</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">Gemessen am 4. Dezember 2026 mit <code>sammelrechnung-bench.mjs</code> im Quellcode dieses Werkzeugs, gegen die EN-16931- und XRechnung-Schematron; die Tabelle ist an das Ergebnis des Skripts gebunden. „Keine Meldung“ heißt: Die Datei besteht die Prüfung, nicht, dass der Rechnungseingang des Kunden die Nummer findet. Das XML-Schema (XSD) prüft diese Messung nicht.</p>
+<p><strong>Was abgewiesen wird:</strong> mehr als ein Lieferschein im Kopf einer UBL-Datei. Die Regel UBL-SR-03 ist fatal: „Despatch advice identifier shall occur maximum once“.</p>
+<p><strong>Was warnt:</strong> die Elemente, die UBL und CII selbst für einen Lieferschein je Position haben (<code>DespatchLineReference</code> in UBL, <code>DespatchAdviceReferencedDocument</code> in der Position in CII). Die Norm übernimmt sie nicht, die offiziellen Regeln warnen (UBL-CR-529, CII-SR-173), und ein Empfänger, der nur die Norm liest, sieht die Nummern nicht.</p>
+<p><strong>Was durchrutscht:</strong> drei Lieferscheine im Kopf einer CII-Datei bestanden jede Regel, obwohl die Norm nur einen vorsieht; ein Empfänger liest womöglich nur den ersten. Ebenso bestand die Objektkennung der Position (BT-128) mit der Lieferscheinnummer jede Prüfung, ist aber für die Kennung eines abgerechneten Objekts gedacht, etwa eines Zählers; dass ein Rechnungseingang dort einen Lieferschein sucht, ist nicht zu erwarten. Und eine Sammelrechnung nur mit dem letzten Liefertag (26.11.) bestand alles, obwohl zwei der drei Lieferungen früher waren.</p>
+</section>
+<section>
+<h2>Woran Sie vor dem Versand denken sollten</h2>
+<ul>
+<li><strong>Eine Position je Lieferung</strong> (oder je Lieferscheinzeile), mit der Lieferscheinnummer und dem Liefertag in der Positionsnotiz.</li>
+<li><strong>Den Monat als Zeitraum</strong> (BG-14) statt nur eines Liefertags.</li>
+<li><strong>BT-16 nur für einen Lieferschein:</strong> bei einer einzelnen Lieferung, oder für den, auf den sich Ihr Kunde beziehen soll. Nie mehrere Referenzen im Kopf.</li>
+<li><strong>Fragen Sie den Kunden:</strong> Manche Rechnungseingänge gleichen Lieferscheine automatisch ab und erwarten die Nummer an einer bestimmten Stelle oder in einer festen Schreibweise.</li>
+<li><strong>Bestellnummer getrennt halten:</strong> Die Bestellung des Kunden gehört in BT-13, nicht in den Lieferschein; siehe <a href="e-rechnung-pflichtangaben.html">Pflichtangaben der E-Rechnung</a>.</li>
+</ul>
+</section>
+<section>
+<h2>Für Baustoff- und Großhändler, Steuerberater und Rechnungsteams</h2>
+<p>Ein kostenpflichtiger Dienst, der jede verletzte Regel verständlich auf Deutsch erklärt, eine korrigierte Datei vorschlägt und die Rechnungen vieler Mandanten auf einmal prüft, ist in Entwicklung. Noch ist nichts zu kaufen: <a href="https://marisstella.app/industries/eu-e-invoicing/">Frühzugang und Fristen</a>.</p>
+</section>
+<section id="faq">
+<h2>Häufige Fragen</h2>
+<h3>Wie viele Lieferscheine passen in eine E-Rechnung?</h3>
+<p>Im Kopf der Rechnung genau einer: Die Norm EN 16931 hat ein einziges Feld für die Lieferavis- oder Lieferscheinreferenz (BT-16). Drei solche Referenzen in einer UBL-Datei wurden in unserer Messung abgewiesen (UBL-SR-03). Die übrigen Nummern gehören in die Positionen, am saubersten in die Positionsnotiz (BT-127).</p>
+<h3>Wohin schreibe ich die Lieferscheinnummer je Position?</h3>
+<p>In die Positionsnotiz (BT-127), etwa „Lieferschein LS-24877 vom 12.11.2026“, oder an den Anfang des Artikeltexts (BT-153). Beides bestand in unserer Messung jede offizielle Regel in UBL und in CII. Ein eigenes Feld für den Lieferschein je Position kennt die Norm nicht; die Elemente, die UBL und CII dafür haben, lösten Warnungen aus (UBL-CR-529, CII-SR-173).</p>
+<h3>Darf ich alle Lieferscheinnummern in BT-16 schreiben?</h3>
+<p>Die Regeln lassen es zu: „LS-24811, LS-24877, LS-24950“ in einem BT-16 bestand in unserer Messung jede Prüfung. BT-16 ist aber als eine Kennung gedacht; ein Rechnungseingang, der die Nummer automatisch mit seinen Wareneingängen abgleicht, findet einen solchen Text oft nicht. Fragen Sie Ihren Kunden, was sein System liest.</p>
+<h3>Welches Lieferdatum gehört auf eine Sammelrechnung?</h3>
+<p>Für Lieferungen über einen Monat genügt der Kalendermonat (§ 31 Abs. 4 UStDV); in der XRechnung ist das der Abrechnungszeitraum (BG-14), hier 1. bis 30. November. Ohne Zeitraum und ohne Lieferdatum gab die offizielle Prüfung in unserer Messung nur einen Hinweis (BR-DE-TMP-32), dieses Werkzeug eine Warnung.</p>
+<h3>Erkennt die Prüfung eine falsch angegebene Lieferscheinnummer?</h3>
+<p>Nein. Keine Regel weiß, welche Lieferscheine es gibt. Abgewiesen wurde nur die Form, mehrere Referenzen im Kopf einer UBL-Datei. Drei Referenzen im Kopf einer CII-Datei ließ die offizielle Prüfung in unserer Messung ohne Meldung durch, obwohl die Norm nur eine vorsieht.</p>
+</section>
+<footer>
+<p><strong>Ohne Gewähr (no warranty).</strong> Dieses Werkzeug ist kostenlos und wird ohne jede ausdrückliche oder stillschweigende Gewährleistung bereitgestellt. Es ist keine Rechts-, Steuer-, Finanz- oder Buchhaltungsberatung und ersetzt keine fachkundige Person (not legal, tax, financial, or accounting advice). <strong>Prüfen Sie das Ergebnis selbst, bevor Sie sich darauf verlassen.</strong> Soweit gesetzlich zulässig, haften die Autoren nicht für Schäden aus der Nutzung.</p>
+<p><strong>Nichts verlässt Ihren Browser.</strong> Alle Prüfungen laufen lokal. Diese Seite selbst lädt kein Skript und zählt nichts; der Prüfer zählt nur anonym und nur auf Ihrem Gerät, dass geprüft wurde, nie den Inhalt einer Rechnung. Maßgeblich sind das Umsatzsteuergesetz, die UStDV und die aktuellen Regeln der KoSIT.</p>
+<p class="support">Free to use and source available. Kostenlos und quelloffen: der <a href="LICENSE" rel="noopener">Code steht unter der FSL-1.1-MIT-Lizenz</a>; <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> ist freiwillig und ändert nichts an dem, was das Werkzeug tut.</p>
+</footer>
+</main>
+</body></html>
