@@ -227,18 +227,21 @@
       "what": "A la carte margin comparison does not subtract card fees on a la carte sales while plan margin does, overstating what the plan gives up (493 vs about 465 in the example).",
       "where": "ventures/veterinary-wellness-plan-pricing-calculator/calc.mjs:65",
       "category": "logic-error",
-      "origin": "implementation"
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21600"
     },
     {
       "severity": "low",
       "what": "Service lines split on ',', so a price typed '1,200' rejects the whole line (warned, not silent); a cost above list price is accepted with no warning.",
       "where": "ventures/veterinary-wellness-plan-pricing-calculator/calc.mjs:38",
       "category": "input-handling",
-      "origin": "implementation"
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21600"
     }
   ],
   "fix_prs": [
-    "https://github.com/Duncan-Haywood/oss-monorepo/pull/14975"
+    "https://github.com/Duncan-Haywood/oss-monorepo/pull/14975",
+    "https://github.com/Duncan-Haywood/oss-monorepo/pull/21600"
   ],
   "verdict": "A small, clean, honestly disclaimed cost-plus calculator whose arithmetic is right: three independently recomputed cases (example in target mode, a fixed $40 fee, and a second bundle with '1,200' members) match to the cent, and the served page runs the same calc.mjs. It falls short of the bar a vet practice manager would set on claims, verification and domain: the plan-discount input is a dead control that the FAQ says is applied, so the headline fee ($42.62 in the example) silently implies a 46% discount when 15% was typed; one blended utilisation rate stands in for very different per-service usage; and 3 of 6 seeded mutations (break-even, patient savings, a la carte margin) survive the 17-test suite. Useful as a cost-floor and utilisation stress check, not yet as the pricing tool it presents itself as."
 }
