@@ -28,7 +28,7 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     "payapps test/worker/digest.test.ts ('weekdays without a daily report ... never alone') had a date time-bomb: the GET preview reads the real clock, and from 2026-12-04 the fixture's November reports counted as a stopped log. This turned main's payapps CI red. Fixed in this PR by pinning the preview's clock to 2026-11-23."
   ],
@@ -41,6 +41,10 @@
     {
       "file": "platform/ci/run_venture_tests.py",
       "issue": "--changed with only residential-takeoff files staged still ran the whole payapps suite (158 s), which hit an unrelated failure."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "Merge was blocked. The required 'risk-review' and 'Security gate' (pull_request_target) runs have ended in startup_failure with 0 jobs on every PR since 2026-12-02 22:33 UTC (the last 100 risk-review runs are all startup_failure), so land_pr.py merge returns 405 'Required status check risk-review is expected'. Nothing has merged to main since 2026-12-02 03:26 UTC. The cause is not visible from a session: the actions/permissions API is blocked by the proxy. No doc mentions startup_failure."
     }
   ],
   "deviations": [
@@ -55,7 +59,7 @@
     "ventures/residential-takeoff/apps/wall-framing-takeoff/docs/plan-pdf-real-sheet.md (follow-up 2026-12-04)"
   ],
   "goal": null,
-  "notes": "Explore idea: the 'Still open' item in the plan-PDF wall finder for residential takeoff (bet #6's wedge). A wall that changes thickness with one face flush is now found as two walls (stepFaces in pairDoubleLines: same-side re-pairing over an unused stretch, both centre lines ending at the step). Security queue: none to take. Ideas inbox: empty. Tested on made-up sheets only, because the real-sheet host was blocked. Also fixed a time-bombed payapps digest test that had turned main's payapps CI red.",
+  "notes": "Explore idea: the 'Still open' item in the plan-PDF wall finder for residential takeoff (bet #6's wedge). A wall that changes thickness with one face flush is now found as two walls (stepFaces in pairDoubleLines: same-side re-pairing over an unused stretch, both centre lines ending at the step). Security queue: none to take. Ideas inbox: empty. Tested on made-up sheets only, because the real-sheet host was blocked. Also fixed a time-bombed payapps digest test that had turned main's payapps CI red. PR #21562 is green on all 30 check runs but cannot merge: the required pull_request_target gates fail at startup repo-wide. The owner has been notified.",
   "corrections": [],
   "redteam": null,
   "usage": {
