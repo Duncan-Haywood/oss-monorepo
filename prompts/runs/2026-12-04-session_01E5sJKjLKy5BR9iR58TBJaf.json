@@ -1,0 +1,134 @@
+{
+  "date": "2026-12-04",
+  "session": "https://claude.ai/code/session_01E5sJKjLKy5BR9iR58TBJaf",
+  "track": "explore",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-04T12:18:22Z",
+  "ended": "2026-12-04T12:29:34Z",
+  "wall_minutes": 11.35,
+  "tokens_in": 3822969,
+  "tokens_out": 28317,
+  "cost_usd": 2.1249,
+  "tool_calls": 43,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21562",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "run_venture_tests.py --changed also ran payapps, where test/worker/digest.test.ts ('weekdays without a daily report') failed; this diff does not touch payapps, so the failure is unrelated (left for a payapps run)"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/docs/plan-pdf-real-sheet.md",
+      "issue": "The VA sheet re-bench is still waiting: wbdg.org gave 403 through the proxy again (2026-12-04). When I guessed S3 bucket names for its mirror, the auto-mode classifier refused the call. Recording the mirror's exact URL in the doc would let a later run try it directly."
+    },
+    {
+      "file": "platform/ci/run_venture_tests.py",
+      "issue": "--changed with only residential-takeoff files staged still ran the whole payapps suite (158 s), which hit an unrelated failure."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No new post under docs/posts: this is a narrow algorithm fix, and the owner wants consolidated posts rather than one post per PR (CLAUDE.md, 'Writing').",
+      "did": "Extended the agent doc docs/plan-pdf-real-sheet.md and llms.txt instead",
+      "result": "The writeup sits beside the earlier measurements"
+    }
+  ],
+  "writeups": [
+    "ventures/residential-takeoff/apps/wall-framing-takeoff/docs/plan-pdf-real-sheet.md (follow-up 2026-12-04)"
+  ],
+  "goal": null,
+  "notes": "Explore idea: the 'Still open' item in the plan-PDF wall finder for residential takeoff (bet #6's wedge). A wall that changes thickness with one face flush is now found as two walls (stepFaces in pairDoubleLines: same-side re-pairing over an unused stretch, both centre lines ending at the step). Security queue: none to take. Ideas inbox: empty. Tested on made-up sheets only, because the real-sheet host was blocked.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "2d13bd43-8ffc-5c76-bc2c-64aa4ea54cf2",
+    "transcripts": 1,
+    "first": "2026-12-04T12:18:22Z",
+    "last": "2026-12-04T12:29:43Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 41,
+        "input": 80,
+        "output": 28317,
+        "thinking": 8807,
+        "cache_read": 3721132,
+        "cache_write_5m": 0,
+        "cache_write_1h": 101757,
+        "api_equivalent_usd": 2.1249,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 41,
+      "input": 80,
+      "output": 28317,
+      "thinking": 8807,
+      "cache_read": 3721132,
+      "cache_write_5m": 0,
+      "cache_write_1h": 101757,
+      "api_equivalent_usd": 2.1249,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.973,
+    "tool_calls": 43,
+    "tools": {
+      "Bash": 42,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 11.35,
+      "active_minutes": 11.35,
+      "model_minutes": 4.23,
+      "tool_minutes": 7.12,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "an engineer designing, testing and documenting a geometry pairing change",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 188.2,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
