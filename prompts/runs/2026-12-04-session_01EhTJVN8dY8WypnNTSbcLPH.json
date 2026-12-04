@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 1,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "Merge returned 405: the required risk-review check never reports. Every pull_request_target run (Risk review, Security gate) has ended startup_failure since 2026-12-02 22:35 UTC (PR #21421, owner ask allow-pull-request-target). PR #21590 is ready and green on its other 30 checks, but unmerged."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
