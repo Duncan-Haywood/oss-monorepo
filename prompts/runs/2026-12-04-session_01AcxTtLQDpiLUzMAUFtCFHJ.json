@@ -24,17 +24,23 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 0,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "PR #21520 cannot merge: required risk-review/security-scan/adversarial-gate never start (pull_request_target startup_failure since 2026-12-02 22:35 UTC, PR #21421); changed-ventures red only from check_site_fresh (site 45.6 h stale, Cloudflare token rejected, code 9109)."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/friction_rank.py",
       "issue": "--record-verdict refuses a match touching >5 clusters, and the 'Start here' reports for roadmap_claim.py span 17 clusters with no shared phrase narrower than that; I left the verdict unrecorded and relied on --live hiding them after the file changed."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "`checks --ready --wait` reported 'red: 16 check runs, 1 red' and returned without naming the three required checks that never reported; the merge 405 ('risk-review is expected') was the first sign of the gate outage. PR #21413 fixes this but is itself stuck behind the outage."
     }
   ],
   "deviations": [
@@ -47,7 +53,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Security queue: 89 queued, all claimed (exit 3). Ideas inbox empty. Route: process/1. Backlog had no workable agent row (P056 blocked, rest owner), so Critique on friction_rank.py --live --ungated --days 3 cluster 1 (15 sessions). Fix: when the least-worked bet has >= CROWDED front-door PRs, --bets Start here leads with the Not done gaps and growth topic; front door is the 'Or'. Live check: least-worked bet #2 had 35. pytest platform/ci/test_roadmap_claim.py 85 passed. No backlog ids touched.",
+  "notes": "Security queue: 89 queued, all claimed (exit 3). Ideas inbox empty. Route: process/1. Backlog had no workable agent row (P056 blocked, rest owner), so Critique on friction_rank.py --live --ungated --days 3 cluster 1 (15 sessions). Fix: when the least-worked bet has >= CROWDED front-door PRs, --bets Start here leads with the Not done gaps and growth topic; front door is the 'Or'. Live check: least-worked bet #2 had 35. pytest platform/ci/test_roadmap_claim.py 85 passed. No backlog ids touched. Owner notified twice (deploy token, then a correction naming the pull_request_target merge outage and the order in PRs #21421/#21402/#21491). PR left open, ready, to merge when gates return.",
   "corrections": [],
   "redteam": null,
   "usage": {
