@@ -1,0 +1,27 @@
+{
+  "id": "P128",
+  "title": "Required Risk review and Security gate end in startup_failure on every PR; main has been frozen since 2026-12-02 03:26",
+  "status": "open",
+  "owner": "owner",
+  "effect": 3,
+  "cost": 1,
+  "problem": "Both pull_request_target workflows behind the required checks (priv-risk-review.yml -> risk-review, priv-security-gate.yml -> security-scan/adversarial-gate) end in startup_failure with zero jobs, so land_pr.py merge returns 405 'Required status check \"risk-review\" is expected' for every PR. pull_request workflows on the same heads run green. priv-risk-review.yml has not changed since #18742 (2026-11-24), so the cause is probably a repository or Actions setting the proxy cannot read (GET actions/permissions returns 403 here): allowed-actions policy, pull_request_target approval, or a ruleset change. Nothing has failed in the files.",
+  "evidence": [
+    "last successful pull_request_target run: 2026-12-02T02:14:46Z (Risk review on #21249's head)",
+    "every pull_request_target run in the last 500 listed (back to 2026-12-03T14:15Z) is startup_failure, e.g. #21552 to #21560 on 2026-12-04",
+    "last merge to main: 6aa46378f, 2026-12-02T03:26:19Z; open PRs: 100+ on 2026-12-04",
+    "PR #21558: 28 check runs green, merge refused with HTTP 405 on the missing risk-review"
+  ],
+  "change": "Owner: open a failing run in the Actions UI (the startup_failure banner names the reason) and fix the setting it names, or re-run. Agents cannot fix this through a PR, because any change to these workflows is itself blocked by the same required checks. When runs start again, every queued PR needs a fresh synchronize or reopen event, or a re-run, to produce the check.",
+  "touches": [
+    ".github/workflows/priv-risk-review.yml",
+    ".github/workflows/priv-security-gate.yml"
+  ],
+  "metric": "pull_request_target runs ending in startup_failure per day; merges to main per day",
+  "baseline": "2026-12-04: 100% startup_failure; 0 merges since 2026-12-02 03:26",
+  "opened": "2026-12-04",
+  "source": "https://claude.ai/code/session_01E5sJKk4ENBhfSCdL6iLPrP",
+  "pr": null,
+  "result": null,
+  "history": []
+}

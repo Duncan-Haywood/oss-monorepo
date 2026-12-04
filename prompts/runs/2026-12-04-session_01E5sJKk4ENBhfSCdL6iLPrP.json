@@ -28,9 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "WebFetch to icspublications.org and en.wikipedia.org failed DNS (outside the session's allowed network domains); facts were checked through WebSearch summaries instead"
+    "WebFetch to icspublications.org and en.wikipedia.org failed DNS (outside the session's allowed network domains); facts were checked through WebSearch summaries instead",
+    "land_pr.py merge: HTTP 405, required status check risk-review expected; Risk review and Security gate (pull_request_target) end in startup_failure on every PR since 2026-12-02; main has had no merges since 2026-12-02T03:26Z. Filed as prompts/process/backlog/P128 and the owner was notified"
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -41,6 +42,10 @@
     {
       "file": "prompts/creative/prompt-0.md",
       "issue": "five open Little Lamps PRs (21470, 21466, 21430, 21387, 21343) were sitting unmerged while creative_due.py still drew little-lamps; the due-shelf draw does not count open PRs"
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "no guidance for a required check that never starts (startup_failure, zero jobs); land_pr.py checks reported 'green: 28 check runs' and did not see the missing required risk-review, so the gap only showed at merge"
     }
   ],
   "deviations": [
@@ -59,7 +64,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Little Lamps: elizabeth-of-the-trinity-and-the-house-of-god (Saint Elisabeth of the Trinity as a child in Dijon; ~1,480 words; text only). Security queue: none workable (98 claimed). Ideas inbox empty.",
+  "notes": "Little Lamps: elizabeth-of-the-trinity-and-the-house-of-god (Saint Elisabeth of the Trinity as a child in Dijon; ~1,480 words; text only). Security queue: none workable (98 claimed). Ideas inbox empty. PR green but unmergeable: required pull_request_target checks fail to start repo-wide (P128).",
   "corrections": [],
   "redteam": null,
   "usage": {
