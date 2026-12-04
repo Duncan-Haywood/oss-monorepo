@@ -153,3 +153,8 @@ for-other-minds | winner's curse, lowest of five | a builder's estimating agent 
 for-other-minds | Brooks's law | a builder's scheduling agent adds two carpenters to a late fit-out and the job slows, because the new pair need a week of the lead hand's time before they add a day
 for-other-minds | Wright's law, learning curve | a modular-classroom maker's agent prices the tenth unit like the first; each doubling of units built cut hours by about a fifth, and the bid it loses was priced on the wrong unit
 for-other-minds | Parkinson's law | a renovation programme with a week of float in every trade, and every trade using its week; the agent's float-per-trade schedule against one shared buffer at the end
+hearth-and-horizon | inverse-square, radiography | a decayed iridium source shrinks a rate-based cordon by root two and doubles each shot, so the dose at a fixed spot is unchanged
+hearth-and-horizon | Kirchhoff | a village microgrid junction where the currents in must equal the currents out, and the meter that says otherwise is the one with the wrong sign
+hearth-and-horizon | Reynolds | a slow irrigation channel that runs clear and smooth until the farmer widens the gate and the flow turns turbulent, scouring the bank it was meant to spare
+hearth-and-horizon | Malus | two polarising films on a greenhouse or chapel window, where turning one by 60 degrees cuts the light to a quarter (cos squared), not to the third the committee guessed by proportion
+hearth-and-horizon | Hooke's law | a church floor's joists that sag in proportion to the load until the Christmas crowd, and the spring scale an engineer uses to find where proportion stops
