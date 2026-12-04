@@ -443,6 +443,25 @@ A new test fails if the code starts looking for a file the checkout leaves
 out, so the shortcut cannot quietly skip a tool. Notes:
 [`docs/history/ci-perf-2026-12-01-sibling-links-sparse.md`](/docs/history/ci-perf-2026-12-01-sibling-links-sparse.md).
 
+## 2026-12-04: one rule, evaluated once per node of the invoice
+
+The e-invoice checker runs the official validation rules (EN 16931,
+XRechnung, Peppol) in plain JavaScript with an XPath library. A Peppol invoice
+took 128 ms to check, and the profile put 82% of the time inside that
+library. The library itself was not slow. Each rule first selects the parts of
+the invoice it applies to. Our runner wraps that selection as "anywhere in the
+document", which is right for a relative path such as `cac:Delivery`. But 28
+of the official selections are absolute already, written as a bracketed
+`(/Invoice/... | /CreditNote/...)` with a long condition attached. Wrapped,
+the whole absolute expression and its condition ran once for every element of
+the invoice, giving the same answer each time. Running those once, and skipping
+any selection that names an element the invoice does not contain at all,
+brought that Peppol invoice to 62 ms, an XRechnung invoice from 68 to 40 ms,
+and the checker's test suite from about 80 to 68 seconds. Old and new code
+gave the same findings in the same order on all 133 sample files, under three
+option sets each. Notes:
+[`docs/history/einvoice-plain-contexts-perf-2026-12-04.md`](/docs/history/einvoice-plain-contexts-perf-2026-12-04.md).
+
 ## The general lesson
 
 "Rewrite it in Rust" assumes the time goes into your own code, running
