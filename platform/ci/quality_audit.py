@@ -623,6 +623,39 @@ MODE_STEPS = {
 }
 
 
+# The rest of each mode's procedure, between its command and its post, gathered from the README's "Five modes"
+# row and the paragraphs after it. Run `run`, then these, then write the post. Nine quality runs
+# (2026-11-20..12-01, friction_rank.py) reported stitching these together from the README by hand.
+MODE_CHECKS = {
+    "census": (
+        "audit each listed subject against the full rubric (README, \"The rubric\"), stratum venture, research "
+        "or platform, into portfolio/quality/audits/<date>-<subject>.json with \"drawn_by\": \"census\"",
+        "python3 platform/ci/quality_audit.py validate",
+    ),
+    "fix": (
+        "check rows flagged with commits since their audit first (a fix may have landed unrecorded); "
+        "skip rows marked \"open PR naming it\"",
+        "python3 platform/ci/quality_audit.py claim <subject> before writing code (exit 4: take the next row)",
+        "fix it in its own commit with the test that would have caught it; add the PR to that audit's fix_prs "
+        "and leave its scores alone (a later reaudit re-scores)",
+        "python3 platform/ci/quality_audit.py validate",
+    ),
+    "reaudit": (
+        "python3 platform/ci/quality_audit.py claim <subject> --note reaudit before reading the code "
+        "(claimed subjects are listed last)",
+        "re-check every defect of the latest audit against the code as it is now, and write a new "
+        "portfolio/quality/audits/<date>-<subject>.json with \"drawn_by\": \"reaudit\", \"prior_audit\" (the file "
+        "re-checked) and one prior_defects row per earlier defect: {index, severity, basis: marked|assumed|open, "
+        "status: closed|partial|open, what}; a defect your own PR fixes goes in closed_by",
+        "python3 platform/ci/quality_audit.py validate",
+    ),
+    "reflect": (
+        "write the reflection: where quality drops, why, and process fixes with the metric each should move "
+        "(README, \"Reflections\")",
+    ),
+}
+
+
 def mode_note(date: str, audits: list[dict]) -> str | None:
     """What `sample` prints instead of a draw when today's mode is not `sample`, else None.
 
@@ -641,10 +674,12 @@ def mode_note(date: str, audits: list[dict]) -> str | None:
     if m["mode"] == "sample":
         return None
     cmd, post = MODE_STEPS.get(m["mode"], ("python3 platform/ci/quality_audit.py mode", "see the README"))
+    steps = [cmd, *MODE_CHECKS.get(m["mode"], ()),
+             f"post: {post} (not quality-audit-round-<n>, which is for sample rounds)"]
     return (f"Today's quality mode is `{m['mode']}`, not sample ({m['why']}): {qm.MODES[m['mode']]}.\n"
-            f"  run:  {cmd}\n"
-            f"  post: {post} (not quality-audit-round-<n>, which is for sample rounds)\n"
-            "  how:  portfolio/quality/README.md, \"Five modes\"; the track prompt's steps 1 and 5 are for sample rounds.\n"
+            "Do these in place of the track prompt's steps 1 to 5 (a sample round):\n"
+            + "".join(f"  {i}. {step}\n" for i, step in enumerate(steps, 1))
+            + "  more: portfolio/quality/README.md, \"Five modes\".\n"
             "No sample draw printed. `sample --anyway` prints one; a sample round today is a deviation to record.")
 
 

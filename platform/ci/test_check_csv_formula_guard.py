@@ -38,6 +38,9 @@ class CsvFormulaGuard(unittest.TestCase):
         self.assertTrue(g.is_exporter("export async function reportCsv(r) {"))
         for reader in ("parseCsv", "splitCsvLine", "readCsv", "sampleCsv", "exampleCsv", "loadCsv", "importCsv"):
             self.assertFalse(g.is_exporter(f"export function {reader}(text) {{"), reader)
+        # 2026-11-23: blackoutsFromCsv reads a sign-up sheet's CSV; it writes no cell.
+        self.assertFalse(g.is_exporter("export function blackoutsFromCsv(csv, teams) {"))
+        self.assertTrue(g.is_exporter("export function fromCsvToReportCsv(r) {"), "only a name ending FromCsv reads")
         self.assertFalse(g.is_exporter("function ratingsCsv(rows) {"), "unexported helpers stay out")
         self.assertFalse(g.is_guarded(UNGUARDED))
         self.assertTrue(g.is_guarded(GUARDED))
@@ -162,7 +165,8 @@ class GuardShape(unittest.TestCase):
                  "xtoCsv = () => 1", "import { toCsv } from './calc.mjs';", "export function ratingsCsv(r) {}",
                  "export async function reportCsv (r) {}", "export function parseCsv(t) {}",
                  "export function sampleCsv() {}", "export function Csv() {}", "export function findingsCsvRows() {}",
-                 "export\n  function\tstandingsCsv(\n", "export default function aCsv() {}"]
+                 "export\n  function\tstandingsCsv(\n", "export default function aCsv() {}",
+                 "export function blackoutsFromCsv(c) {}", "export function FromCsv() {}"]
         for text in cases:
             self.assertEqual(g.is_exporter(text), g.EXPORTER.search(text) is not None, text)
 
