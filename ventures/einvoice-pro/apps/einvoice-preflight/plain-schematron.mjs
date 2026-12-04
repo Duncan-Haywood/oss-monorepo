@@ -113,6 +113,97 @@ export const slackTest = (test) => {
 
 const safely = (fn) => { try { return fn(); } catch { return false; } };
 
+// A rule context that names its nodes from the root, `(/ubl-invoice:Invoice/cac:X |
+// /ubl-creditnote:CreditNote/cac:X)[pred]` (Peppol BIS, XRechnung), selects the same nodes
+// whichever node it starts from. Wrapped as `//(...)` like any other context, fontoxpath
+// evaluated it, predicate and all, once for every node in the invoice: 8.6 ms a call on a
+// one-line invoice, most of the context-selection time in rules/rules.test.mjs
+// (docs/history/einvoice-context-select-perf-2026-12-04.md). True when the context is
+// one bracketed union of absolute paths followed by nothing but predicates, so evaluating
+// it once from the document gives the identical node set, in the same order.
+export function rootedContext(context) {
+  const c = context.trim();
+  if (c[0] !== "(") return false;
+  let depth = 0;
+  let quote = "";
+  let close = -1;
+  let start = 1;
+  const branches = [];
+  for (let i = 0; i < c.length; i++) {
+    const ch = c[i];
+    if (quote) { if (ch === quote) quote = ""; continue; }
+    if (ch === "'" || ch === '"') { quote = ch; continue; }
+    if (ch === "(" && c[i + 1] === ":") return false; // XQuery comment: not worth reading
+    if ("([{".includes(ch)) depth++;
+    else if (")]}".includes(ch)) { depth--; if (depth === 0) { close = i; break; } }
+    else if (ch === "|" && depth === 1) { branches.push(c.slice(start, i)); start = i + 1; }
+  }
+  if (close < 0) return false;
+  branches.push(c.slice(start, close));
+  if (!branches.every((b) => b.trim().startsWith("/"))) return false;
+  const rest = c.slice(close + 1);
+  depth = 0;
+  quote = "";
+  for (let i = 0; i < rest.length; i++) {
+    const ch = rest[i];
+    if (quote) { if (ch === quote) quote = ""; continue; }
+    if (ch === "'" || ch === '"') { quote = ch; continue; }
+    if (depth === 0 && ch !== "[" && !/\s/.test(ch)) return false; // a step, operator or union after the bracket
+    if ("([{".includes(ch)) depth++;
+    else if (")]}".includes(ch)) depth--;
+  }
+  return depth === 0 && !quote;
+}
+
+// A relative context `a:X/b:Y[pred] | c:Z` was wrapped as `//(...)`, which fontoxpath runs
+// from every node in the document. When each union branch is a plain path whose first step
+// is a bare name test (no axis, no predicate), `//(P)` is the union over every node n of
+// n/child::P1/rest, which is (descendant::P1)/rest from the document: the same nodes, in
+// document order, about 7x faster (0.35 ms to 0.05 ms a context on the example invoice).
+// Anything else (a predicate on the first step, position() or last() anywhere, an operator
+// or a space outside brackets, an attribute or function first) keeps the `//(...)` form.
+const FIRST_STEP = /^(?:\*|[A-Za-z_][\w.-]*:\*|[A-Za-z_][\w.-]*(?::[A-Za-z_][\w.-]*)?)(?=\/|$)/;
+export function descendantContext(context) {
+  const c = context.trim();
+  if (/position\(\)|last\(\)|\(:|\$/.test(c)) return null;
+  // Split on "|" outside brackets and strings; within a branch, outside brackets, only a
+  // path may remain: no space, operator or multiplication.
+  const branches = [];
+  let depth = 0;
+  let quote = "";
+  let start = 0;
+  for (let i = 0; i <= c.length; i++) {
+    const ch = c[i];
+    if (quote) { if (ch === quote) quote = ""; continue; }
+    if (ch === "'" || ch === '"') { quote = ch; continue; }
+    if (ch !== undefined && "([{".includes(ch)) { depth++; continue; }
+    if (ch !== undefined && ")]}".includes(ch)) { depth--; continue; }
+    if (depth) continue;
+    if (ch === "|" || ch === undefined) { branches.push(c.slice(start, i).trim()); start = i + 1; }
+  }
+  if (quote || depth) return null;
+  for (const b of branches) {
+    if (!FIRST_STEP.test(b)) return null;
+    let d = 0;
+    let q = "";
+    for (let i = 0; i < b.length; i++) {
+      const ch = b[i];
+      if (q) { if (ch === q) q = ""; continue; }
+      if (ch === "'" || ch === '"') { q = ch; continue; }
+      if ("([{".includes(ch)) d++;
+      else if (")]}".includes(ch)) d--;
+      else if (d === 0 && (/[\s=<>!+,]/.test(ch) || (ch === "*" && !/[/:]/.test(b[i - 1] ?? "/")))) return null;
+    }
+  }
+  return branches.map((b) => `descendant::${b}`).join(" | ");
+}
+
+// The expression that selects a rule's context nodes from the document.
+export function contextSelect(context) {
+  if (context.startsWith("/") || rootedContext(context)) return context;
+  return descendantContext(context) ?? `//(${context})`;
+}
+
 // XPath's whitespace is #x20, #x9, #xD and #xA only (XML 1.0 S; F&O 3.1 normalize-space,
 // and XSD regex \s). fontoxpath 3.34 implements normalize-space, and \s in replace() and
 // tokenize() patterns, with JavaScript's \s, which also takes U+00A0, U+2003, U+FEFF and
@@ -295,7 +386,7 @@ export function createPlainRunner({ fontoxpath, parseXml, xmlWhitespace = true }
       const seen = new Set(); // within a pattern, the first rule that matches a node owns it
       for (const rule of pattern.rules) {
         const context = ws(rule.context);
-        const select = context.startsWith("/") ? context : `//(${context})`;
+        const select = contextSelect(context);
         let nodes;
         try {
           nodes = evaluateXPathToNodes(select, doc, null, null, xpath);
