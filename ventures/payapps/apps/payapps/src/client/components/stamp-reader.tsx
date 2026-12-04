@@ -3,7 +3,7 @@
 // form's "Returned" and "GC's action" with them. Nothing is saved until the user presses Save, and
 // the words each value came from are shown so the user can check them against the file.
 
-import { readStamp, type StampReading } from "@shared/submittal-stamp";
+import type { StampReading } from "@shared/submittal-stamp";
 import { SUBMITTAL_ACTION_LABELS, type SubmittalAction } from "@shared/submittals";
 import { useQuery } from "@tanstack/react-query";
 import { useRef, useState } from "react";
@@ -47,6 +47,8 @@ export function StampReader(props: {
     setError("");
     setReading(null);
     try {
+      // The PDF reader loads on the first stamp read, not with the submittal log.
+      const { readStamp } = await import("@shared/submittal-stamp");
       const r = await readStamp(new Uint8Array(await bytes()), {
         today: props.today,
         submittedOn: props.submittedOn,
