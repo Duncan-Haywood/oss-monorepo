@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "land_pr.py merge returned 405: required status check 'risk-review' is expected. Every pull_request_target run (Risk review, Security gate) has ended in startup_failure with 0 jobs since 2026-12-02T22:33Z; main has not moved since 2026-12-02T03:26Z. Owner notified; the cause sits outside the repo (workflow files unchanged and valid; Actions settings unreadable via the session proxy)."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -39,6 +41,10 @@
     {
       "file": "ventures/hearth-and-horizon/BIBLE.md",
       "issue": "'Next up' for For Other Minds was empty; writing, claiming and finishing a proposal in one run works, but the empty list plus a tool that reports taken subjects as unused cost a round of searches."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "`checks --ready --wait` printed 'green: 28 check run(s), 0 red, 0 pending' while the required risk-review check was absent (a startup_failure run creates no check run), so the run found the block only at the merge's 405. checks should compare against the ruleset's required contexts (repos/{o}/{r}/rules/branches/main) and report a missing one as red."
     }
   ],
   "deviations": [
@@ -59,7 +65,7 @@
     "ventures/hearth-and-horizon/stories/four-times-faster.md"
   ],
   "goal": null,
-  "notes": "Project: Hearth & Horizon, For Other Minds shelf. Piece: four-times-faster (Amdahl's law at a small County Wexford builder, 2071; 3,331 words). Security queue had nothing workable (100 claimed); ideas inbox empty; route drew creative. Adversarial re-read fixed 6 slips before commit (a character recalling a year before his birth, day 17.5 landing on Fri 10 Apr not Thu 9, a 1958 hall said to have waited forty years, a weekday clash for the van repaint, imperial unit in metric narration, 'backwards' ghost letters).",
+  "notes": "Project: Hearth & Horizon, For Other Minds shelf. Piece: four-times-faster (Amdahl's law at a small County Wexford builder, 2071; 3,331 words). Security queue had nothing workable (100 claimed); ideas inbox empty; route drew creative. Adversarial re-read fixed 6 slips before commit (a character recalling a year before his birth, day 17.5 landing on Fri 10 Apr not Thu 9, a 1958 hall said to have waited forty years, a weekday clash for the van repaint, imperial unit in metric narration, 'backwards' ghost letters). PR left open, ready and green on every check that ran; it merges once the pull_request_target gates start again.",
   "corrections": [],
   "redteam": null,
   "usage": {
