@@ -26,17 +26,23 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 4,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "Merge refused (HTTP 405): required checks risk-review, security-scan, adversarial-gate never reported. Every pull_request_target run repo-wide has ended in startup_failure (0 jobs) since ~2026-12-02T22:35Z (last 600 runs). Workflow files are unchanged since 2026-12-02T02:17Z and pull_request workflows pass, so the cause looks like a settings/account problem; the actions/permissions API is blocked by the proxy. Owner notified. No PR has merged since 2026-12-02T22:00Z; main is at 2026-12-02T03:26Z."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "CLAUDE.md says `roadmap_claim.py <app> --claim N` or `--slug`; `--slug X --claim` without N errors (argparse wants a number), and `--slug` alone prints the open-claims list without saying plainly that this run's claim was recorded."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "Covers stalled PRs but not the case where every pull_request_target workflow hits startup_failure, so required checks never report; I diagnosed it by hand from actions/runs?event=pull_request_target."
     }
   ],
   "deviations": [
