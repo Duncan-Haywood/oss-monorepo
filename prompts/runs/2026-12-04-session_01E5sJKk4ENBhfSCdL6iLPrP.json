@@ -1,0 +1,146 @@
+{
+  "date": "2026-12-04",
+  "session": "https://claude.ai/code/session_01E5sJKk4ENBhfSCdL6iLPrP",
+  "track": "creative",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-04T12:10:13Z",
+  "ended": "2026-12-04T12:13:59Z",
+  "wall_minutes": 3.91,
+  "tokens_in": 2194263,
+  "tokens_out": 16954,
+  "cost_usd": 1.3291,
+  "tool_calls": 32,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21558",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "WebFetch to icspublications.org and en.wikipedia.org failed DNS (outside the session's allowed network domains); facts were checked through WebSearch summaries instead",
+    "land_pr.py merge: HTTP 405, required status check risk-review expected; Risk review and Security gate (pull_request_target) end in startup_failure on every PR since 2026-12-02; main has had no merges since 2026-12-02T03:26Z. Filed as prompts/process/backlog/P128 and the owner was notified"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "ventures/hearth-and-horizon/BIBLE.md",
+      "issue": "'Claim before you draft' asks for a Next-up proposal with a Drafting marker, but the Little Lamps Next-up list was empty and roadmap_claim.py --slug already claims the work; I used the claim branch and an early draft PR instead of a proposal entry"
+    },
+    {
+      "file": "prompts/creative/prompt-0.md",
+      "issue": "five open Little Lamps PRs (21470, 21466, 21430, 21387, 21343) were sitting unmerged while creative_due.py still drew little-lamps; the due-shelf draw does not count open PRs"
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "no guidance for a required check that never starts (startup_failure, zero jobs); land_pr.py checks reported 'green: 28 check runs' and did not see the missing required risk-review, so the gap only showed at merge"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/goals.md",
+      "why": "No blog post: the deliverable is a story on the Stories shelf, and a post per story would be the thin-post pattern the owner asked to fold (2026-11-24)",
+      "did": "story only, with sourcing in the PR body and the grown-ups' note",
+      "result": "tests pass"
+    },
+    {
+      "file": "prompts/creative/prompt-0.md",
+      "why": "audio over the 400 MB cap (581 MB)",
+      "did": "text and pages only, no audio",
+      "result": "story listed without audio"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Little Lamps: elizabeth-of-the-trinity-and-the-house-of-god (Saint Elisabeth of the Trinity as a child in Dijon; ~1,480 words; text only). Security queue: none workable (98 claimed). Ideas inbox empty. PR green but unmergeable: required pull_request_target checks fail to start repo-wide (P128).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "3889da3c-556e-51ab-876a-28517c4daec8",
+    "transcripts": 1,
+    "first": "2026-12-04T12:10:13Z",
+    "last": "2026-12-04T12:14:07Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 29,
+        "input": 57,
+        "output": 16954,
+        "thinking": 4471,
+        "cache_read": 2123576,
+        "cache_write_5m": 0,
+        "cache_write_1h": 70630,
+        "api_equivalent_usd": 1.3291,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 29,
+      "input": 57,
+      "output": 16954,
+      "thinking": 4471,
+      "cache_read": 2123576,
+      "cache_write_5m": 0,
+      "cache_write_1h": 70630,
+      "api_equivalent_usd": 1.3291,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.968,
+    "tool_calls": 32,
+    "tools": {
+      "Bash": 23,
+      "WebSearch": 5,
+      "WebFetch": 2,
+      "ToolSearch": 1,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 3.91,
+      "active_minutes": 3.91,
+      "model_minutes": 2.72,
+      "tool_minutes": 1.19,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "researching sources and writing a 1,500-word illustrated-free children's story with notes",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 225.7,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
