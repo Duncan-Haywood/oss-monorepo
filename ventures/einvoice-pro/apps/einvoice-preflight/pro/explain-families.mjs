@@ -18,7 +18,7 @@
 /** Rule-id prefixes this module may explain (other ids never reach the patterns). */
 const FAMILY_RULE = /^(UBL-CR|UBL-SR|UBL-DT|CII-SR|CII-DT|BR-DEC)-\d+$/;
 
-/** A name we are willing to quote back: letters, digits, spaces, @, slashes, hyphens, brackets; short. */
+/** A name we are willing to quote back: letters, digits, spaces, at signs, slashes, hyphens, brackets; short. */
 const SAFE_NAME = /^[@A-Za-z][A-Za-z0-9 @()/\-]{0,119}$/;
 
 /** Severities that do not reject the invoice on their own (report.mjs's NON_BLOCKING). */
