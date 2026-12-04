@@ -193,8 +193,7 @@ class ScanCache:
     of the repository ran for more than 10 minutes (perf 2026-12-03). A cache lives
     for one scan only: the files it holds must not change while it is in use."""
     has_mjs_tests: dict[Path, bool] = field(default_factory=dict)
-    venture_texts: dict[Path, tuple[dict[Path, str], set[Path]]] = field(default_factory=dict)
-    venture_refs: dict[tuple[Path, str], list[Path]] = field(default_factory=dict)
+    venture_index: dict[Path, tuple[set[Path], dict[str, list[Path]]]] = field(default_factory=dict)
     vitest: dict[Path, list[tuple[Path, frozenset[str]]]] = field(default_factory=dict)
 
 
@@ -271,6 +270,27 @@ def suite_for(path: Path, repo: Path = REPO,
 VENTURE_SCAN = (".mjs", ".js", ".cjs", ".ts", ".html")
 
 
+# A name after a quote or slash, ending at a quote, backtick, `?` or `#`: the same
+# references the per-name pattern `["'`/]<name>["'`?#]` finds, collected in one pass.
+REF_TOKEN = re.compile(r"""["'`/]([^"'`/?#\s]+)(?=["'`?#])""")
+
+
+def _venture_index(vdir: Path) -> tuple[set[Path], dict[str, list[Path]]]:
+    """(the venture's *.test.mjs files, {basename: files that reference it}).
+
+    Built in one read of the venture. One regex per name over every file cost about
+    40 s per scan of einvoice-preflight (~1,500 files) even with each name cached, and
+    13 s per file without a cache, so `targets --under ventures/einvoice-preflight`
+    ran 10+ minutes with no output (doc_friction 2026-12-01)."""
+    files = [f for f in vdir.rglob("*") if f.suffix in VENTURE_SCAN and f.is_file()
+             and "node_modules" not in f.parts]
+    referrers: dict[str, list[Path]] = {}
+    for f in files:
+        for name in set(REF_TOKEN.findall(f.read_text(encoding="utf-8", errors="replace"))):
+            referrers.setdefault(name, []).append(f)
+    return {f for f in files if f.name.endswith(".test.mjs")}, referrers
+
+
 def venture_guards(path: Path, vdir: Path, repo: Path = REPO,
                    cache: ScanCache | None = None) -> list[str]:
     """The venture's *.test.mjs files that reach `path`, directly or through other files.
@@ -283,31 +303,17 @@ def venture_guards(path: Path, vdir: Path, repo: Path = REPO,
     imports, readFileSync, script tags), which over-includes rather than misses; an empty
     result, or one that is every suite anyway, falls back to the glob.
     """
-    if cache is not None and vdir in cache.venture_texts:
-        texts, tests = cache.venture_texts[vdir]
+    if cache is not None and vdir in cache.venture_index:
+        tests, referrers = cache.venture_index[vdir]
     else:
-        files = [f for f in vdir.rglob("*") if f.suffix in VENTURE_SCAN and f.is_file()
-                 and "node_modules" not in f.parts]
-        texts = {f: f.read_text(encoding="utf-8", errors="replace") for f in files}
-        tests = {f for f in files if f.name.endswith(".test.mjs")}
+        tests, referrers = _venture_index(vdir)
         if cache is not None:
-            cache.venture_texts[vdir] = (texts, tests)
-
-    def referrers(name: str) -> list[Path]:
-        # The files that name `name` depend on the name alone, so a scan asks once.
-        key = (vdir, name)
-        if cache is not None and key in cache.venture_refs:
-            return cache.venture_refs[key]
-        ref = re.compile(r"""["'`/]""" + re.escape(name) + r"""["'`?#]""")
-        got = [f for f, text in texts.items() if ref.search(text)]
-        if cache is not None:
-            cache.venture_refs[key] = got
-        return got
+            cache.venture_index[vdir] = (tests, referrers)
 
     # The closure is the same whatever order the frontier is walked in.
     reached, frontier, hit = {path}, [path], set()
     while frontier:
-        for f in referrers(frontier.pop().name):
+        for f in referrers.get(frontier.pop().name, ()):
             if f in reached:
                 continue
             reached.add(f)

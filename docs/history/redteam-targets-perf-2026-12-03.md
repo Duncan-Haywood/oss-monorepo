@@ -69,11 +69,15 @@ asked about, then ran one regex per reached name over all of them. With no
 
 ## Not changed (ranked, for the next run)
 
-1. Whole-repo `targets` still takes about 100 s. Most of what is left is the
-   per-name regex in `venture_guards` over large ventures. An inverted index of
-   quoted basenames per file would make that a lookup, but the loose
-   `["'`/]name["'`?#]` match has edge cases (names inside longer paths) that an
-   index would have to reproduce exactly.
+1. Done 2026-12-04, landed with this change (re-land of PR #21471): `venture_guards`
+   reads an inverted index (`_venture_index`, one `REF_TOKEN` pass per file) instead of
+   one regex per name. The token pattern stops at the same delimiters as the old
+   per-name match, so a name inside a longer path (`a/b.mjs`) or followed by `?` or
+   `#` is found the same way; `test_venture_index_reads_query_hash_template_and_path_references`
+   pins those cases. Old vs new `suite_for` on 408 files across four ventures:
+   identical. Whole-repo `targets`: 103 s to 6.7 s;
+   `targets --under ventures/einvoice-preflight`: 41 s to 1.1 s (and over an hour
+   before PR #21471: ~13 s per file for ~400 files, the 2026-12-01 friction report).
 2. `test_promptctl.RepositoryTest` (3.3 s) runs the real router and validator on
    purpose. Leave it.
 3. The `targets --probe` loop calls `suite_for` without the cache. It is bounded by

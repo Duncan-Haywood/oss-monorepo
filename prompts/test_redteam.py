@@ -98,7 +98,28 @@ class SuiteForTest(unittest.TestCase):
             for name in ("lone.mjs", "calc.mjs", "wrap.mjs", "other.mjs", "calc.mjs"):
                 self.assertEqual(redteam.suite_for(app / name, repo, cache),
                                  redteam.suite_for(app / name, repo), name)
-            self.assertEqual(list(cache.venture_texts), [repo / "ventures" / "v"])
+            self.assertEqual(list(cache.venture_index), [repo / "ventures" / "v"])
+
+    def test_venture_index_reads_query_hash_template_and_path_references(self):
+        # The one-pass index must find what the old per-name regex found:
+        # a name after a quote or slash, ending at a quote, backtick, ? or #.
+        with tempfile.TemporaryDirectory() as d:
+            repo = Path(d)
+            app = repo / "ventures" / "w" / "app"
+            app.mkdir(parents=True)
+            for name in ("a.mjs", "b.mjs", "c.mjs", "d.mjs"):
+                (app / name).write_text("export const x = 1;\n")
+            (app / "q.test.mjs").write_text('import "./a.mjs?v=2";\n')
+            (app / "h.test.mjs").write_text('fetch("/static/b.mjs#top");\n')
+            (app / "t.test.mjs").write_text("load(`app/c.mjs`);\n")
+            (app / "n.test.mjs").write_text('import "./notd.mjs"; // d.mjs bare\n')
+            (app / "z.test.mjs").write_text("export {};\n")
+            for name, want in (("a.mjs", "q"), ("b.mjs", "h"), ("c.mjs", "t")):
+                argv, _ = redteam.suite_for(app / name, repo)
+                self.assertEqual(argv, ["node", "--test", f"ventures/w/app/{want}.test.mjs"])
+            # notd.mjs and a bare d.mjs in a comment are not references to d.mjs.
+            argv, _ = redteam.suite_for(app / "d.mjs", repo)
+            self.assertEqual(argv, ["node", "--test", "ventures/w/**/*.test.mjs"])
 
 
 
@@ -119,6 +140,7 @@ def _running(pid: int) -> bool:
 
 
 class CampaignTest(unittest.TestCase):
+
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
