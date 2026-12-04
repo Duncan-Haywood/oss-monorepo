@@ -32,7 +32,8 @@
   "errors": [
     "First roadmap_claim.py call used `--claim` with no value (argparse error); re-ran with `--slug` only.",
     "First exactness guard (dyadic prices) never fired because lumber prices are decimal cents (7.72); switched to an integer-cents table.",
-    "First push missed payapps' vendored copy of the takeoff engine; payapps CI's takeoff-vendor-parity test went red. Fixed with apps/payapps/scripts/sync-takeoff.mjs."
+    "First push missed payapps' vendored copy of the takeoff engine; payapps CI's takeoff-vendor-parity test went red. Fixed with apps/payapps/scripts/sync-takeoff.mjs.",
+    "payapps CI then failed test/worker/digest.test.ts 'lists last week's weekdays without a daily report': a date time bomb (the GET /digest preview reads the real clock against fixed November report dates), red for any payapps-touching PR from 2026-12-04. Fixed in this PR with vi.setSystemTime(2026-11-23)."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -61,6 +62,12 @@
       "why": "The per-file and suite numbers are noisy at this size (suite wall 77.5 vs 78.9 s, noise), so I measured the metric as exactStock's summed time over the whole suite with a timing wrapper, plus interleaved per-file runs.",
       "did": "timing wrapper, two interleaved suite runs each",
       "result": "5.68 s -> 5.07 s mean, -11%"
+    },
+    {
+      "file": "prompts/perf/prompt-0.md",
+      "why": "A perf PR is not the usual place for a payapps test fix, but the date time bomb blocked this PR's required check and every other payapps PR.",
+      "did": "pinned Date in that one test, 14/14 digest tests pass locally",
+      "result": "see PR checks"
     }
   ],
   "writeups": [
