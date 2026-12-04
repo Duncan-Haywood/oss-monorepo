@@ -311,6 +311,12 @@
         "issue": "layoutTrim split each wall's net baseboard length evenly over the runs its doors leave, ignoring the door offsets the takeoff plan carries; even halves pack better than the real pieces, so the sample house ordered 25 baseboard boards where its real runs need 26 (and splices were miscounted on walls with a door near a corner). Reproduced with samplePlan(); fixed with baseRuns() using offsets, even split kept only for a hand-made door list without offsets.",
         "patched": true,
         "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21524"
+      },
+      {
+        "file": "ventures/payapps/apps/payapps/test/worker/digest.test.ts",
+        "issue": "Time bomb: the weekly-digest daily-gaps test seeded fixed November daily reports, then read the preview through GET /digest, which uses the wall clock; from 2026-12-01 'last week' no longer covered those dates and payapps CI went red on every PR (expected [] to deeply equal [school]). Fixed by reading previewDigest as of the same 2026-11-23 date the send uses.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21524"
       }
     ]
   },
