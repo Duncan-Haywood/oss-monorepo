@@ -238,5 +238,44 @@ class Friction(unittest.TestCase):
         self.assertIn("No doc friction", ohp.render_friction([], 3))
 
 
+class Retry(unittest.TestCase):
+    """get() retries a timeout or a 5xx (stalled_prs.py gave up on one, 2026-12-01/02), never a 4xx."""
+
+    def opener(self, *outcomes):
+        import io
+        calls = []
+
+        def open_(req, timeout):
+            calls.append(req.full_url)
+            out = outcomes[len(calls) - 1]
+            if isinstance(out, Exception):
+                raise out
+            return io.BytesIO(out)
+        return open_, calls
+
+    def test_a_timeout_then_an_answer_returns_the_answer(self):
+        open_, calls = self.opener(TimeoutError("The read operation timed out"), b'{"ok": 1}')
+        waits = []
+        self.assertEqual(ohp.get("/x", opener=open_, sleep=waits.append), {"ok": 1})
+        self.assertEqual((len(calls), waits), (2, [2]))
+
+    def test_gives_up_after_the_last_retry(self):
+        import urllib.error
+        err = urllib.error.HTTPError("u", 502, "Bad Gateway", {}, None)
+        open_, calls = self.opener(err, err, err)
+        waits = []
+        with self.assertRaises(urllib.error.HTTPError):
+            ohp.get("/x", opener=open_, sleep=waits.append)
+        self.assertEqual((len(calls), waits), (3, list(ohp.RETRY_WAITS)))
+
+    def test_a_rate_limit_or_404_is_not_retried(self):
+        import urllib.error
+        for code in (403, 404, 429):
+            open_, calls = self.opener(urllib.error.HTTPError("u", code, "no", {}, None))
+            with self.assertRaises(urllib.error.HTTPError):
+                ohp.get("/x", opener=open_, sleep=lambda s: self.fail("slept"))
+            self.assertEqual(len(calls), 1, code)
+
+
 if __name__ == "__main__":
     unittest.main()
