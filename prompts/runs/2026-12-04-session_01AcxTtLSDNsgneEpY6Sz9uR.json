@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "land_pr.py merge: HTTP 405, required status check risk-review expected; every pull_request_target run has ended startup_failure since 2026-12-02 ~22:35 UTC (diagnosed in PR #21421: GitHub blocks pull_request_target by default from 2026-12-02; owner must allow it in the Actions event policy). PR left open and green on 28 check runs."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -39,6 +41,10 @@
     {
       "file": "prompts/creative/prompt-0.md",
       "issue": "Says most PRs carry a new post while CLAUDE.md (owner 2026-11-24) asks for consolidated posts, not a post per PR; a creative story PR has no obvious post to write."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "`checks --ready --wait` printed 'green: 28 check run(s), 0 red, 0 pending' although the three required gates never reported; the merge then 405'd. PR #21413 fixes this but cannot merge during the outage, and the diagnosis note (PR #21421) is not on main either, so each run rediscovers the outage from the Actions API."
     }
   ],
   "deviations": [
@@ -53,7 +59,7 @@
     "ventures/hearth-and-horizon/stories/thirty-parts-in-a-million.md"
   ],
   "goal": null,
-  "notes": "Project: Hearth & Horizon (science fiction shelf). Piece: thirty-parts-in-a-million, 5,343 words, text only (audio 581 MB of 400 MB cap). New subject: salt iodisation, urinary iodine survey, newborn TSH, potassium iodate dosing. Weekdays, Easter/Lent, binomial (6 of 41 at 3%: ~1 in 750), KIO3 dose and intake model checked in code; adversarial re-read fixed 3 Apr wrongly placed in Holy Week, an unverifiable claim about iodised salt in every Portuguese kitchen, and an invented Figueira factory reference. Security queue: none to take (98 claimed). Ideas inbox empty.",
+  "notes": "Project: Hearth & Horizon (science fiction shelf). Piece: thirty-parts-in-a-million, 5,343 words, text only (audio 581 MB of 400 MB cap). New subject: salt iodisation, urinary iodine survey, newborn TSH, potassium iodate dosing. Weekdays, Easter/Lent, binomial (6 of 41 at 3%: ~1 in 750), KIO3 dose and intake model checked in code; adversarial re-read fixed 3 Apr wrongly placed in Holy Week, an unverifiable claim about iodised salt in every Portuguese kitchen, and an invented Figueira factory reference. Security queue: none to take (98 claimed). Ideas inbox empty. Not merged: blocked by the pull_request_target outage, no merges to main since 2026-12-02 03:26 UTC.",
   "corrections": [],
   "redteam": null,
   "usage": {
