@@ -197,6 +197,22 @@ class CampaignTest(unittest.TestCase):
         (unit / "b.test.ts").write_text('import { b } from "@src/b";\n')
         self.assertEqual(redteam.suite_for(app / "src" / "b.ts", self.repo)[0][-1:],
                          ["test/unit/b.test.ts"])
+        # A suite that reaches a file through a module re-exporting it runs too, however
+        # many hops (payapps' cash-report.ts imports and re-exports pay-dates.ts, whose
+        # behaviour cash-report.test.ts still tests: red team 2026-12-05). A module that
+        # only uses what it imports, or re-exports something else, does not count.
+        (app / "src" / "pd.ts").write_text("export const pd = 1 > 0;\n")
+        (app / "src" / "pd.test.ts").write_text('import "./pd";\n')
+        (app / "src" / "cash.ts").write_text(
+            'import { pd, type T } from "./pd";\nexport { pd };\nexport const c = pd;\n')
+        (app / "src" / "hub.ts").write_text('export * from "./cash";\n')
+        (app / "src" / "uses.ts").write_text(
+            'import { pd } from "./pd";\nimport { o } from "./o";\nexport { o };\nexport const u = pd;\n')
+        (app / "src" / "cash.test.ts").write_text('import { pd } from "./cash";\n')
+        (unit / "hub.test.ts").write_text('import { pd } from "@src/hub";\n')
+        (unit / "uses.test.ts").write_text('import { u } from "@src/uses";\n')
+        self.assertEqual(redteam.suite_for(app / "src" / "pd.ts", self.repo)[0][-3:],
+                         ["src/pd.test.ts", "src/cash.test.ts", "test/unit/hub.test.ts"])
 
     def test_typescript_declarations_are_not_mutated(self):
         ts = "export type N = Array<1>;\ninterface P { n: 1 }\nexport const g = (a: number) => a > 2;\n"

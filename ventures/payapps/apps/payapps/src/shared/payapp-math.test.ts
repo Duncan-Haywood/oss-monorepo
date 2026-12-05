@@ -247,6 +247,12 @@ describe("computeApplications", () => {
   it("returns an empty list for a project without pay applications", () => {
     expect(computeApplications(project, sov, [], [])).toEqual([]);
   });
+
+  it("lists continuation-sheet lines by sort order, whatever order they are stored in", () => {
+    // Red team 2026-12-05: sorting by `a.sortOrder + b.sortOrder` escaped.
+    const [first] = computeApplications(project, [...sov].reverse(), [co1], [p1, p2]);
+    expect(first?.lines.map((l) => l.sovLineId)).toEqual(["L1", "L2"]);
+  });
 });
 
 describe("mid-job start (opening application)", () => {
