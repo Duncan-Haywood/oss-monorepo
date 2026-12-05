@@ -28,8 +28,12 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    {
+      "what": "land_pr.py merge returned HTTP 405: required check risk-review never reported. Every pull_request_target run (Risk review, Security gate) has ended in startup_failure since ~2026-12-02 23:00 UTC; main has had no merge since 2026-12-02 03:26 UTC. Already reported in PR #21621 / #21421 with the owner notified; PR #21654 is green on all 29 runnable checks and left open to land when the gates start again."
+    }
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -39,9 +43,20 @@
     {
       "file": "platform/security/risk_review.py",
       "issue": "Flags 'guarantee' on a line whose only change was 'a event' -> 'an event' inside an existing 'not a guarantee' disclaimer; a disclaimer negation trips the trust-claim check."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "'Every session lands its own work' cannot be met while pull_request_target is blocked; land_pr.py checks reported 'green' (29 runs) without flagging that the required gates had startup_failure, so the outage only surfaced at merge (PR #21593 proposes exactly this)."
     }
   ],
-  "deviations": [],
+  "deviations": [
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "why": "Merge blocked by the known gate outage (owner action needed).",
+      "did": "Left PR #21654 open and green; did not send a duplicate owner notification since PR #21621 already notified the owner today.",
+      "result": "Work waits on the gate outage."
+    }
+  ],
   "writeups": [
     "docs/posts/2026-12-05-quality-audit-round-149.md"
   ],
