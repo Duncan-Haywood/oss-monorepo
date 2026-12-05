@@ -79,3 +79,13 @@ test('the guide carries the standard no-warranty disclaimer', () => {
 test('the guide links back to the calculator', () => {
   assert.match(guide, /href="\.\/">/);
 });
+
+// Quality round 124 (portfolio/quality/audits/2026-11-30-str-occupancy-tax-calculator.json):
+// the guide said "just over half" for a 45% share, and that a 1099-K reports tax remitted.
+test("the guide's 'half' wording matches the engine's host share of the year's tax", () => {
+  const r = calculateTax(WORKED_EXAMPLE);
+  const share = r.hostMustRemit / r.totalTax;
+  assert.match(guide, share < 0.5 ? /just under half/ : /just over half/);
+  assert.ok(guide.includes(`about ${Math.round(share * 100)}%`));
+  assert.doesNotMatch(guide, /1099-K report what it paid you and what\s+it remitted/);
+});

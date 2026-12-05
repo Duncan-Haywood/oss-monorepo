@@ -154,7 +154,7 @@
       </dl>
       <hr>
       <h2>Same SKU, three ways the cash lands</h2>
-      <table>
+      <table class="stack">
         <thead>
           <tr>
             <th scope="col">Path</th>
@@ -227,7 +227,7 @@
     ];
     const money = (value) => {
       const sign = value < 0 ? "-" : "";
-      return `${sign}$${Math.abs(value).toFixed(2)}`;
+      return `${sign}$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     };
 
     function readInput() {

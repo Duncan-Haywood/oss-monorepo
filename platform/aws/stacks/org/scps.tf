@@ -37,10 +37,23 @@ locals {
           "securityhub:DisableSecurityHub",
           "securityhub:DisassociateFromAdministratorAccount",
           "access-analyzer:DeleteAnalyzer",
-          "s3:PutAccountPublicAccessBlock",
           "ec2:DisableEbsEncryptionByDefault",
         ]
         Resource = "*"
+      },
+      {
+        # The account-level S3 Block Public Access setting has one API for on
+        # and off, so the deny must spare the role that turns it on
+        # (modules/account-baseline, applied through ci_member_role). Without
+        # this the first baseline apply was refused in every member account
+        # (run 45925800126).
+        Sid      = "KeepS3BlockPublicAccess"
+        Effect   = "Deny"
+        Action   = ["s3:PutAccountPublicAccessBlock"]
+        Resource = "*"
+        Condition = {
+          ArnNotLike = { "aws:PrincipalArn" = local.ci_member_role }
+        }
       },
       {
         Sid      = "NoRootUser"
@@ -99,6 +112,10 @@ locals {
     }]
   }
 
+  # The same global-service list exempts the single-account boundary's region
+  # rule (single.tf), so both modes exempt the same services.
+  global_service_actions = local.region_deny.Statement[0].NotAction
+
   # Commitments and purchases are the owner's decisions (CLAUDE.md, "Flag the
   # owner only when ... moving money"). Marketplace subscriptions include the
   # Claude Platform on AWS sign-up, so only the owner's SSO role may make them.
@@ -143,16 +160,20 @@ locals {
 }
 
 resource "aws_organizations_policy" "scp" {
-  for_each    = local.scps
+  for_each    = { for k, v in local.scps : k => v if local.org }
   name        = each.key
   description = each.value.description
   type        = "SERVICE_CONTROL_POLICY"
   content     = jsonencode(each.value.doc)
+
+  # Without this the policies are created alongside the Organization and AWS
+  # answers AWSOrganizationsNotInUseException (first apply, run 45922964617).
+  depends_on = [aws_organizations_organization.this]
 }
 
 resource "aws_organizations_policy_attachment" "scp" {
   for_each = {
-    for pair in setproduct(keys(local.scps), tolist(local.ous)) :
+    for pair in setproduct(keys(local.scps), tolist(local.org_ous)) :
     "${pair[0]}/${pair[1]}" => { policy = pair[0], ou = pair[1] }
   }
   policy_id = aws_organizations_policy.scp[each.value.policy].id

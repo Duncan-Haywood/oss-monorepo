@@ -3,6 +3,7 @@ title: "What matching the house costs on a small shed"
 date: 2026-10-30
 tags: [shed-designer, siding, cost]
 description: "On one 8x12 shed, painted fiber cement lap siding to match a HardieBoard house costs $350 more than T1-11 panels, and a prehung door costs $298 more."
+folded_into: writing/lap-siding-on-a-small-shed/
 ---
 
 The owners who walked through the [shed designer](https://duncan-haywood.github.io/oss-monorepo/shed-designer/) this week want the shed to match their house: asphalt shingles, and horizontal lap siding painted like their HardieBoard. They also want to spend about $2,000. So we made siding, roofing, the door and the windows choices in the design search, and asked what each one costs.

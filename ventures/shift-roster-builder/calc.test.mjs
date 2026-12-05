@@ -527,6 +527,41 @@ test("daily overtime: California 8/12 pays 1.5x over 8 and 2x over 12, and weekl
   assert.equal(w.otHours, 5);
 });
 
+test("daily overtime splits an overnight shift at midnight, as the timesheet does (quality audit round 84)", () => {
+  const staff = staffOf("Ana, 20, 60, 0, any");
+  const opts = { dailyOtAfter: 8, minRestHours: 0 };
+  // Sat 8pm-6am: 4 h Saturday + 6 h Sunday, no day over 8, so no overtime (was 2 OT h, $220, before 2026-11-27)
+  const sat = buildRoster(staff, slotsOf("Sat, 20, 6, 1, x"), opts);
+  assert.equal(sat.otHours, 0);
+  assert.equal(sat.cost, 20 * 10);
+  // Mon 2pm-6am: 10 h Monday (2 OT) + 6 h Tuesday
+  const mon = buildRoster(staff, slotsOf("Mon, 14, 6, 1, x"), opts);
+  assert.equal(mon.otHours, 2);
+  assert.equal(mon.cost, 20 * (14 + 2 * 1.5));
+  // an unpaid hour comes off both parts in proportion: 15 paid h, Monday 9.375 -> 1.375 OT
+  const meal = buildRoster(staff, slotsOf("Mon, 14, 6, 1, x"), { ...opts, mealAfter: 5, mealMin: 60 });
+  assert.ok(Math.abs(meal.otHours - 1.375) < 1e-9);
+  // the tail adds to the next day's own shift: Fri 8pm-6am + Sat 8am-2pm = Fri 4 h, Sat 12 h -> 4 OT
+  const two = buildRoster(staff, slotsOf("Fri, 20, 6, 1, x\nSat, 8, 14, 1, y"), opts);
+  assert.equal(two.otHours, 4);
+  // Sunday night's tail stays on Sunday (the week's last day): 10 h, 2 OT
+  assert.equal(buildRoster(staff, slotsOf("Sun, 20, 6, 1, x"), opts).otHours, 2);
+});
+
+test("defaults: weekly overtime starts after 40 h, and a meal comes off only shifts longer than mealAfter (re-audit 2026-11-28)", () => {
+  // FLSA 29 USC 207(a)(1): over 40 h in the workweek. Mon-Thu 10 h + Fri 1 h = 41 h at $20 with no options:
+  // 40 x $20 + 1 x $30 = $830. A seeded otAfter 41 left every calc.test.mjs test green before this one.
+  const staff = staffOf("Ana, 20, 60, 0, any");
+  const week = buildRoster(staff, slotsOf("Mon-Thu, 8, 18, 1, x\nFri, 8, 9, 1, y"), {});
+  assert.equal(week.otHours, 1);
+  assert.equal(week.cost, 830);
+  // California Labor Code 512(a): a meal period is owed for a work period of *more than* five hours, so an exactly
+  // 5 h shift keeps all 5 paid hours and a 5 h 1 min shift loses its 30 unpaid minutes.
+  const opts = { mealAfter: 5, mealMin: 30 };
+  assert.equal(buildRoster(staff, slotsOf("Mon, 9, 14, 1, x"), opts).cost, 100);
+  assert.equal(buildRoster(staff, slotsOf("Mon, 9am, 2:01pm, 1, x"), opts).cost, 20 * (301 - 30) / 60);
+});
+
 test("daily overtime steers the search to split a long day across two people", () => {
   const staff = staffOf("Ana, 20, 40, 0, any\nBen, 20, 40, 0, any");
   const slots = slotsOf("Mon, 6, 14, 1, a\nMon, 14, 22, 1, b");
@@ -1406,6 +1441,30 @@ test("age: 15 applies the federal youth-hour limits as hard rules", () => {
   assert.equal(r.assignments.filter((a) => a.person === "Kit").length, 0);
   assert.equal(parseStaff("Name, Wage\nTy, 12, , , age: 12").errors.length, 1);
   assert.equal(parseStaff("Name, Wage\nTy, 12, , , age: old").errors.length, 1);
+});
+
+test("age: 15 in a school week may work 8 h on Saturday and Sunday, 3 h Monday to Friday (29 CFR 570.35(a)(2))", () => {
+  const { staff, notes } = parseStaff("Name, Wage\nKit, 12, 40, , age: 15\nJo, 12, 40, , age: 15, daily: 5");
+  const [kit, jo] = staff;
+  assert.equal(kit.maxDaily, 3);
+  assert.equal(kit.weekendDaily, 8);
+  assert.equal(jo.weekendDaily, 5); // their own daily: cell is tighter than the federal 8 h
+  assert.match(notes[0], /Saturday and Sunday allow 8 h/);
+  const has = (r, day) => r.assignments.some((a) => a.person === "Kit" && a.slot.day === day);
+  // 6 h on Saturday and on Sunday: allowed (the audit's case, left open before the fix); 6 h on Monday: not
+  const r = buildRoster([kit], parseShifts("Sat, 9am, 3pm, 1\nSun, 10am, 4pm, 1\nMon, 9am, 3pm, 1").slots);
+  assert.ok(has(r, 5), "Saturday 6 h shift should be covered");
+  assert.ok(has(r, 6), "Sunday 6 h shift should be covered");
+  assert.ok(!has(r, 0), "Monday 6 h school-day shift must stay open");
+  // 9 h on Saturday is over the 8 h non-school-day cap
+  assert.ok(!has(buildRoster([kit], parseShifts("Sat, 9am, 6pm, 1").slots), 5));
+  // summer weeks: 8 h every day, no separate weekend figure
+  assert.equal(parseStaff("Name, Wage\nVic, 12, , , age: 15 summer").staff[0].weekendDaily, undefined);
+  // a non-summer school break: 8 h days and 40 h, but the evening limit stays 7pm (9pm only 1 June to Labor Day, 570.35(b))
+  const br = parseStaff("Name, Wage\nBo, 12, , , age: 15 break").staff[0];
+  assert.equal(br.maxDaily, 8);
+  assert.equal(br.maxHours, 40);
+  assert.deepEqual(br.days[2], [[420, 1140]]);
 });
 
 import { parseTimeOffRequest, addTimeOff } from "./calc.mjs";

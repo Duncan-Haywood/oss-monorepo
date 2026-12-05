@@ -65,6 +65,7 @@ import {
   indexNowKeyFileName,
   renderSitemapIndex,
   renderVentureSitemap,
+  sitemapPages,
   searchTokens,
   searchVariants,
   searchScore,
@@ -141,7 +142,7 @@ import {
   isNodeOnlyScript,
   CATCH_ALL_MAX,
 } from './build.mjs';
-import { IN_DEVELOPMENT, LIVE_PRODUCTS } from './company.mjs';
+import { IN_DEVELOPMENT, LIVE_PRODUCTS, OPEN_FREE } from './company.mjs';
 import { LATE_NAV_DIRS, SITE_NAV, HEADER_MARKER, VENTURE_CHROME_CSS } from './site-nav.mjs';
 import { APP_DIRS } from './cloudflare/router.mjs';
 import { productSitemapPaths } from './products.mjs';
@@ -153,8 +154,10 @@ import { STORIES_PATH, STORY_VENTURES } from './stories.mjs';
 import { ASSISTANT_VOICE_CSS } from './assistant.mjs';
 import { STICKY_FIT_CSS } from './sticky-fit.mjs';
 import { AGENT_POSTS_DIR, loadPosts } from './writing.mjs';
+import { isRedirectPage } from './check.mjs';
 import { renderSocialCard, SOCIAL_CARD_WIDTH, SOCIAL_CARD_HEIGHT, offlineBundleSizeLabel } from './offline.mjs';
-import { renderCard } from './sharecard.mjs';
+import { mapLimit } from './share.mjs';
+import { Worker } from 'node:worker_threads';
 import { EMBED_QUERY_PARAM, DEFAULT_EMBED_HEIGHT } from './embed.mjs';
 import { decodeEntities } from './entities.mjs';
 import { formatCount } from './count.mjs';
@@ -300,6 +303,36 @@ function childSite() {
   return childBuilt;
 }
 
+// Draw share cards on a pool of worker threads with the build's own card
+// worker (share-worker.mjs), and return the PNGs in input order. Only the
+// thread differs from calling `renderCard` here: same function, same options.
+const CARD_WORKER = new URL('./share-worker.mjs', import.meta.url);
+async function renderCardsOnWorkers(optionsList) {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'pages-cards-'));
+  try {
+    const jobs = optionsList.map((options, i) => ({ file: path.join(dir, `${i}.png`), options }));
+    const queue = [...jobs];
+    const threads = Math.max(1, Math.min(jobs.length, os.availableParallelism()));
+    await Promise.all(Array.from({ length: threads }, () => new Promise((resolve, reject) => {
+      const worker = new Worker(CARD_WORKER, { execArgv: [] });
+      const next = () => {
+        const job = queue.shift();
+        if (job) worker.postMessage(job);
+        else worker.terminate().then(() => resolve(), reject);
+      };
+      worker.on('message', (msg) => {
+        if (msg?.error) worker.terminate().finally(() => reject(new Error(msg.error)));
+        else next();
+      });
+      worker.on('error', reject);
+      next();
+    })));
+    return await Promise.all(jobs.map((job) => fs.readFile(job.file)));
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+}
+
 // The shared build is read-only once `site()` resolves: no test writes into
 // it (the ones that need a writable tree make their own). So about thirty
 // tests that each re-walked the whole output and re-read every page can share
@@ -369,7 +402,20 @@ function offOriginResources(html) {
       .filter((href) => /^https?:\/\//.test(href)),
   ];}
 
-const exists = (target) => fs.access(target).then(() => true, () => false);
+const existsUncached = (target) => fs.access(target).then(() => true, () => false);
+// Under the shared build, which no test writes into (see `readText`), a path's
+// existence cannot change, so each path is checked once. 'relative links
+// inside each tool resolve' alone made 149k sequential fs.access calls for
+// 7.5k distinct paths, 5 s of the suite's long pole
+// (docs/history/pages-test-perf-2026-11-25-exists-memo.md). Every other path is
+// checked fresh, as before.
+const existsMemo = new Map();
+/** True when `target` exists; memoised only under the shared build. */
+function exists(target) {
+  if (typeof target !== 'string' || !underShared(target)) return existsUncached(target);
+  if (!existsMemo.has(target)) existsMemo.set(target, existsUncached(target));
+  return existsMemo.get(target);
+}
 
 /** The path component of a base URL, without the leading slash. */
 const pathOf = (baseUrl) => new URL(baseUrl).pathname.replace(/^\//, '');
@@ -592,9 +638,7 @@ test('relative links inside each tool resolve', async () => {
         // writes after this build.
         const target = path.relative(outDir, hrefTarget(ref, file, outDir)).split(path.sep)[0];
         if (LATE_NAV_DIRS.includes(target)) continue;
-        try {
-          await fs.access(hrefTarget(ref, file, outDir));
-        } catch {
+        if (!(await exists(hrefTarget(ref, file, outDir)))) {
           broken.push(`${path.relative(outDir, file)} -> ${ref}`);
         }
       }
@@ -879,6 +923,18 @@ test('a generated sitemap lists served URLs: directories, no .html', () => {
   assert.ok(!xml.includes('index.html'), 'index.html is served as its directory');
 });
 
+test('a venture sitemap leaves out the pages that say noindex', async () => {
+  // A sample report and an admin screen were listed in 11 venture sitemaps
+  // while refusing to be indexed (2026-11-27).
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'sitemap-pages-'));
+  await fs.mkdir(path.join(dir, 'guides'));
+  await fs.writeFile(path.join(dir, 'index.html'), '<title>Tool</title>');
+  await fs.writeFile(path.join(dir, 'sample-report.html'), '<meta name="robots" content="noindex"><title>Sample</title>');
+  await fs.writeFile(path.join(dir, 'admin.html'), '<meta content="noindex, nofollow" name="robots">');
+  await fs.writeFile(path.join(dir, 'guides', 'index.html'), '<meta name="robots" content="index, follow">');
+  assert.deepEqual(await sitemapPages(dir), ['guides/index.html', 'index.html']);
+});
+
 test('pageUrlPath maps a published file to the URL it is served at', () => {
   assert.equal(pageUrlPath('tool', 'index.html'), 'tool/');
   assert.equal(pageUrlPath('tool', 'compare.html'), 'tool/compare');
@@ -1000,8 +1056,8 @@ test('llms-full.txt keeps each tool on one line, so no description leaks into pr
   const { surfaces } = await site();
   const bullets = (await read('llms-full.txt')).split('\n').filter((line) => line.startsWith('- ['));
 
-  // Sixteen trailing bullets (the first links the other llms file) under "Optional" describe the site's own surfaces
-  // rather than a tool — About, the legal pages, the hardware designs page, the online sellers and e-invoicing industry pages, open custom development, Ask, updates, the changelog and the work queue, the comparison
+  // Seventeen trailing bullets (the first links the other llms file) under "Optional" describe the site's own surfaces
+  // rather than a tool — About, the legal pages, Pricing and the Refund Policy, the hardware designs page, the online sellers and e-invoicing industry pages, open custom development, Ask, updates, the changelog and the work queue, the comparison
   // index, the guides index, catalog.json, the agent CLI, the sitemap and the
   // Atom feed, plus the agent-to-agent blog once `docs/agent-posts/` has a
   // post. Above the tools, one bullet per audience page; below them, one per
@@ -1011,9 +1067,9 @@ test('llms-full.txt keeps each tool on one line, so no description leaks into pr
   const agentBlog = loadPosts(undefined, AGENT_POSTS_DIR).length ? 1 : 0;
   // Plus one per tool that calls the network, under "Tools that call the network".
   const network = externalCallExceptions(surfaces).length;
-  // Plus one per live product under "Products" (company.mjs); products in
-  // development are bold, not linked, so they are not "- [" bullets.
-  assert.equal(bullets.length, surfaces.length + 16 + audiences + topics + agentBlog + network + LIVE_PRODUCTS.length);
+  // Plus one per live or open-free product under "Products" (company.mjs);
+  // products in development are bold, not linked, so they are not "- [" bullets.
+  assert.equal(bullets.length, surfaces.length + 17 + audiences + topics + agentBlog + network + LIVE_PRODUCTS.length + OPEN_FREE.length);
   for (const bullet of bullets) {
     assert.match(bullet, /^- \[[^\]]+\]\(https?:\/\/[^)]+\): \S/, `malformed bullet: ${bullet}`);
   }
@@ -1744,13 +1800,16 @@ test('categories route each slug shape somewhere sensible', () => {
   assert.equal(categoryFor('einvoice-preflight').id, 'evidence');
   assert.equal(categoryFor('something-brand-new').id, 'more');
   assert.equal(categoryFor('changepoint-detector').id, 'research-algorithms');
+  for (const slug of ['machine-shop-guides', 'cnc-machining-quote-calculator', 'dxf-nesting']) {
+    assert.equal(categoryFor(slug).id, 'job-shops');
+  }
   for (const slug of ['open-floor-robots', 'open-robot-mower', 'open-tennis-robots']) {
     assert.equal(categoryFor(slug).id, 'open-hardware');
   }
 });
 
 test('every category names a distinct share-card file and accent colour', () => {
-  assert.equal(ALL_CATEGORIES.length, 21, 'the twenty named sections (personal-tax and household joined 2026-11-17, bookkeeping, sales and imports 2026-11-21) plus the catch-all');
+  assert.equal(ALL_CATEGORIES.length, 23, 'the twenty-two named sections (personal-tax and household joined 2026-11-17, bookkeeping, sales and imports 2026-11-21, job-shops 2026-11-28, made-to-order 2026-12-01) plus the catch-all');
   const files = ALL_CATEGORIES.map((category) => socialCardFileFor(category.id));
   assert.equal(new Set(files).size, files.length, 'no two categories share a card file');
   const accents = ALL_CATEGORIES.map((category) => category.accent);
@@ -2327,7 +2386,18 @@ test('every published venture page routes back to the hub', async () => {
   const { outDir, surfaces } = await site();
   const pages = (await listFiles(outDir))
     .filter((f) => f.endsWith('.html'))
-    .filter((f) => path.dirname(f) !== outDir); // the hub and 404 are the destination
+    .filter((f) => path.dirname(f) !== outDir) // the hub and 404 are the destination
+    // PayApps' own marketing site (payapps-site.mjs): a product's site with its own header and
+    // footer, copied in without the catalogue chrome on purpose.
+    .filter((f) => !path.relative(outDir, f).startsWith(`payapps${path.sep}`))
+    // Seller Books' marketing site (seller-books-site.mjs), the same kind of product site.
+    .filter((f) => !path.relative(outDir, f).startsWith(`seller-books${path.sep}`))
+    // Residential Takeoff's paid app (residential-takeoff-app.mjs), the same arrangement.
+    .filter((f) => !path.relative(outDir, f).startsWith(`residential-takeoff${path.sep}`))
+    // Job Shop Quote's (jobshop-site.mjs), the same arrangement.
+    .filter((f) => !path.relative(outDir, f).startsWith(`jobshop${path.sep}`))
+    // CMMC Workspace's own marketing site (cmmc-site.mjs), likewise.
+    .filter((f) => !path.relative(outDir, f).startsWith(`cmmc${path.sep}`));
 
   assert.ok(pages.length > surfaces.length, 'deep SEO pages are included, not just landing pages');
 
@@ -2353,7 +2423,7 @@ test('every injected link resolves to a page that exists', async () => {
       const resolved = path.resolve(path.dirname(file), ref);
       const target = ref.endsWith('/') ? path.join(resolved, 'index.html') : resolved;
       assert.ok(
-        await fs.stat(target).then(() => true, () => false),
+        await exists(target),
         `${path.relative(outDir, file)} points at ${ref}, which is not published`,
       );
     }
@@ -2385,6 +2455,15 @@ test('wrapping a page twice does not stack two navigation bars', () => {
   assert.equal(twice, once);
   assert.equal(once.match(/<nav class="pf-chrome pf-chrome-top"/g).length, 1);
   assert.equal(once.match(/<aside class="pf-chrome pf-chrome-foot"/g).length, 1);
+});
+
+test('a tool page loads the shared chrome script deferred, as every other page does', () => {
+  // Parser-blocking here cost first paint 52 ms and blocking time 48 ms on a
+  // throttled phone (docs/history/pf-site-defer-perf-2026-11-30.md).
+  const page = '<html><head></head><body><h1>Tool</h1></body></html>';
+  const out = injectChrome(page, { slug: 'x', toRoot: '../', total: 2, related: [] });
+  const tags = [...out.matchAll(/<script\b[^>]*\bsrc="[^"]*\bpf-site\.js"[^>]*>/g)].map((m) => m[0]);
+  assert.deepEqual(tags, [`<script src="../${CHROME_MODULE_FILE}" data-pf-slug="x" defer>`]);
 });
 
 test('the header fits itself inline, before the page below it is laid out', () => {
@@ -2696,6 +2775,8 @@ test('every published page names a canonical that resolves to its own URL', asyn
       assert.match(html, /<meta name="robots" content="noindex">/, `${relative}: no canonical and not noindex`);
       continue;
     }
+    // A folded post's old URL is a redirect to the page that absorbed it (check.mjs, isRedirectPage).
+    if (isRedirectPage(html, canonical[1])) continue;
     const pageUrl = new URL(servedPath(relative), BASE).href;
     if (new URL(canonical[1], pageUrl).href !== pageUrl) wrong.push(`${relative} -> ${canonical[1]}`);
   }
@@ -3059,7 +3140,7 @@ test('the chrome counts locally, honours opt-out, and asks for nothing off-origi
   assert.ok(script.includes("localStorage.getItem('portfolio-hub-optout')"), 'the hub opt-out applies here too');
   assert.ok(script.includes('doNotTrack') && script.includes('globalPrivacyControl'));
   assert.ok(script.includes("bump('tool_viewed:'+slug)"));
-  assert.match(chrome, /<script src="\.\.\/pf-site\.js" data-pf-slug="etsy-profit-calculator">/);
+  assert.match(chrome, /<script src="\.\.\/pf-site\.js" data-pf-slug="etsy-profit-calculator" defer>/);
   assert.ok(!/fetch\(|XMLHttpRequest|navigator\.sendBeacon/.test(script), 'nothing is transmitted');
   assert.ok(!/fetch\(|XMLHttpRequest|navigator\.sendBeacon/.test(chrome), 'nothing is transmitted');
 
@@ -3754,11 +3835,7 @@ test('the worker and manifest resolve from a page at any depth', async () => {
     ].filter(Boolean);
     for (const ref of refs) {
       const target = path.resolve(path.dirname(page), ref);
-      try {
-        await fs.access(target);
-      } catch {
-        broken.push(`${path.relative(outDir, page)} -> ${ref}`);
-      }
+      if (!(await exists(target))) broken.push(`${path.relative(outDir, page)} -> ${ref}`);
     }
   }
   assert.deepEqual(broken, [], `unreachable offline assets: ${broken.slice(0, 5).join(', ')}`);
@@ -3876,12 +3953,23 @@ test("a category's offline bundle stays small enough to fetch on mobile data", a
   // not the uncompressed size on disk -- now per category, which is bounded
   // by how many tools share a niche rather than by the catalog's total size.
   const { outDir, offline } = await site();
+  // Each asset is gzipped once, however many bundles list it, and several at
+  // a time: zlib's async gzip runs on the libuv pool, so awaiting one file
+  // after another used one of its four threads (5.7 s of a warm run,
+  // docs/history/pages-test-perf-2026-11-30-off-thread-cards-and-gzip.md).
+  // The sizes summed are the same numbers as before.
+  const sizes = new Map();
+  const unique = [...new Set([...offline.shared, ...offline.categories.flatMap((c) => c.assets)])]
+    .filter((asset) => !asset.endsWith('/'));
+  await mapLimit(unique, 8, async (asset) => {
+    const buf = await fs.readFile(path.join(outDir, asset));
+    sizes.set(asset, (await gzip(buf, { level: 9 })).length);
+  });
   const gzipBytesOf = async (assets) => {
     let bytes = 0;
     for (const asset of assets) {
       if (asset.endsWith('/')) continue;
-      const buf = await fs.readFile(path.join(outDir, asset));
-      bytes += (await gzip(buf, { level: 9 })).length;
+      bytes += sizes.get(asset);
     }
     return bytes;
   };
@@ -3904,7 +3992,7 @@ test("a category's offline bundle stays small enough to fetch on mobile data", a
   }
 });
 
-test('the offline bundle leaves out Node-only eval/ and build-*.mjs scripts, keeps browser modules', async () => {
+test('the offline bundle leaves out Node-only eval/, build-*.mjs, *.test.mjs and server.mjs scripts, keeps browser modules', async () => {
   assert.equal(isNodeOnlyScript('eval/nav-xsd-diff.mjs'), true);
   assert.equal(isNodeOnlyScript('eval/sub/x.js'), true);
   assert.equal(isNodeOnlyScript('build-nav-schema.mjs'), true);
@@ -3912,9 +4000,15 @@ test('the offline bundle leaves out Node-only eval/ and build-*.mjs scripts, kee
   assert.equal(isNodeOnlyScript('src/build-x.mjs'), false);
   assert.equal(isNodeOnlyScript('builder.mjs'), false);
   assert.equal(isNodeOnlyScript('eval/data.json'), false);
+  assert.equal(isNodeOnlyScript('audit.test.mjs'), true);
+  assert.equal(isNodeOnlyScript('test/sub.test.js'), true);
+  assert.equal(isNodeOnlyScript('latest.mjs'), false);
+  assert.equal(isNodeOnlyScript('server.mjs'), true);
+  assert.equal(isNodeOnlyScript('src/server.mjs'), false);
+  assert.equal(isNodeOnlyScript('observer.mjs'), false);
   const { offline } = await site();
   const all = offline.categories.flatMap((c) => c.assets);
-  assert.ok(!all.some((a) => /^[^/]+\/(eval\/.*|build-[^/]+)\.m?js$/.test(a)), 'a Node-only script is in an offline bundle');
+  assert.ok(!all.some((a) => /^[^/]+\/(eval\/.*|build-[^/]+)\.m?js$/.test(a) || /\.test\.m?js$/.test(a) || /^[^/]+\/server\.mjs$/.test(a)), 'a Node-only script is in an offline bundle');
   assert.ok(all.includes('einvoice-preflight/hu-xsd.mjs'), 'a browser module went missing from the offline bundle');
 });
 
@@ -4603,8 +4697,16 @@ test('a sideways-scrolling box is given keyboard access, and only when it scroll
 
   // `role="region"` on a <table> replaces its table semantics, so a screen
   // reader stops announcing rows and columns. The tab stop is the whole fix.
-  assert.ok(!/setAttribute\('role'/.test(pass),
+  // The one role writer allowed is the phone-card labeller (stack-labels.mjs),
+  // which puts table/row/cell roles back where `display:block` drops them, and
+  // only where the venture set none.
+  assert.ok(!/['"]region['"]/.test(pass),
     'the pass overrides the role of the box it makes focusable');
+  const roleWriters = pass.match(/setAttribute\('role'[^)]*\)/g) || [];
+  assert.deepEqual(roleWriters, ["setAttribute('role',role)"],
+    'only the phone-card labeller may set a role, and only through stackRole');
+  assert.match(pass, /stackRole=function\(el,role\)\{if\(!el\.hasAttribute\('role'\)\)/,
+    'the labeller must never replace a role the page set');
 
   // The pass is one file now, so what each page has to carry is the tag that
   // loads it. A page that lost the tag loses keyboard access to every wide
@@ -5173,12 +5275,29 @@ test('a tool or category with a documented external-call exception gets the exce
   const exceptions = externalCallExceptions(surfaces);
   assert.ok(exceptions.length > 0, 'expected at least one externalCallExceptions entry to exercise this test');
 
-  for (const ex of exceptions) {
+  // Every expected card is drawn up front on a pool of worker threads, by the
+  // same share-worker.mjs the build draws with, then compared in the same
+  // order as before. Drawn one by one on this thread they took 9 to 13 s
+  // while three cores sat idle
+  // (docs/history/pages-test-perf-2026-11-30-off-thread-cards-and-gzip.md).
+  const toolOptions = exceptions.map((ex) => {
     const surface = surfaces.find((s) => s.slug === ex.slug);
     const options = toolCardOptions(surface, { baseUrl: BASE });
     assert.equal(options.footer, CARD_FOOTER_EXCEPTION);
-    const withExceptionFooter = renderCard(options);
-    const withDefaultFooter = renderCard({ ...options, footer: CARD_FOOTER });
+    return { surface, options };
+  });
+  const categories = groupByCategory(surfaces).map(({ category, items }) => {
+    const expectedFooter = externalCallExceptions(items).length ? CARD_FOOTER_EXCEPTION : CARD_FOOTER;
+    return { category, options: categoryCardOptions(category, { footer: expectedFooter, baseUrl: BASE }) };
+  });
+  const drawn = await renderCardsOnWorkers([
+    ...toolOptions.flatMap(({ options }) => [options, { ...options, footer: CARD_FOOTER }]),
+    ...categories.map(({ options }) => options),
+  ]);
+
+  for (const [i, { surface }] of toolOptions.entries()) {
+    const withExceptionFooter = drawn[2 * i];
+    const withDefaultFooter = drawn[2 * i + 1];
     const actual = await fs.readFile(path.join(outDir, toolCardFileFor(surface.slug)));
     assert.ok(
       actual.equals(withExceptionFooter),
@@ -5190,9 +5309,8 @@ test('a tool or category with a documented external-call exception gets the exce
     );
   }
 
-  for (const { category, items } of groupByCategory(surfaces)) {
-    const expectedFooter = externalCallExceptions(items).length ? CARD_FOOTER_EXCEPTION : CARD_FOOTER;
-    const expected = renderCard(categoryCardOptions(category, { footer: expectedFooter, baseUrl: BASE }));
+  for (const [i, { category }] of categories.entries()) {
+    const expected = drawn[2 * toolOptions.length + i];
     const actual = await fs.readFile(path.join(outDir, socialCardFileFor(category.id)));
     assert.ok(actual.equals(expected), `${category.id}'s share card footer does not match its exceptions`);
   }
@@ -5237,6 +5355,11 @@ test('llms.txt leads with the company, its products and industries, and puts the
   for (const p of LIVE_PRODUCTS) {
     assert.ok(quote.includes(p.name), `the summary names live product ${p.name}`);
     assert.ok(llms.includes(`- [${p.name}](${BASE}${p.path}): `), `${p.name} is linked under Products`);
+  }
+  for (const p of OPEN_FREE) {
+    assert.ok(quote.includes(p.name), `the summary names open product ${p.name}`);
+    assert.ok(llms.includes(`- [${p.name}](${p.url}): `), `${p.name} is linked under Products`);
+    assert.match(p.summary, /not on sale yet/, `${p.name}: says paid plans are not on sale`);
   }
   const full = renderLlmsTxt(surfaces, BASE, [], [], { full: true });
   for (const [name] of IN_DEVELOPMENT) {
@@ -5298,6 +5421,8 @@ test('the About page ships, carries the disclaimer, and states the real catalogu
   assert.match(about, /one owner and a team of AI agents/);
   for (const p of LIVE_PRODUCTS) assert.ok(about.includes(`href="${BASE}${p.path}"`), `About links live product ${p.name}`);
   for (const [name] of IN_DEVELOPMENT) assert.ok(about.includes(`<strong>${name}</strong>`), `About lists ${name} as in development`);
+  for (const p of OPEN_FREE) assert.ok(about.includes(`href="${p.url.replace(/&/g, '&amp;')}"`), `About links open product ${p.name}`);
+  assert.match(about, /Open on a free plan/);
   assert.match(about, /None of them takes payment or sign-ups yet/);
   assert.match(about, new RegExp(`${formatCount(surfaces.length)} free calculators`));
   // The copy-paste boilerplate: its numbers come from `surfaces`, so they
@@ -5475,6 +5600,8 @@ test('the hub sitemap holds the hub, the product pages, the Tools index, the cat
     `${BASE}privacy/`,
     `${BASE}terms/`,
     `${BASE}cookies/`,
+    `${BASE}refunds/`,
+    `${BASE}pricing/`,
     `${BASE}ask/`,
     `${BASE}custom-development/`,
     // The construction industry landing page (industry-construction.mjs).
@@ -5522,18 +5649,18 @@ test('tools whose audience browses a section are filed in it', async () => {
     // Whatnot livestream payout is the same marketplace-seller job; slug starts
     // with the storefront name the marketplace rule now catches.
     'whatnot-seller-payout': ['marketplace', null],
-    'notary-trip-quote': ['services', null],
-    'booth-rent-vs-commission': ['services', null],
-    'translator-project-quote': ['services', null],
+    'notary-trip-quote': ['services', 'services-other'],
+    'booth-rent-vs-commission': ['services', 'services-other'],
+    'translator-project-quote': ['services', 'services-other'],
     // Parked under "Marketplace seller tools" from 2026-10-11 while `services`
     // and `backoffice` were near their offline-bundle ceiling; the breadcrumb
     // on a driving school's page read "Marketplace seller tools" (polish,
     // 2026-11-17). Each is back in the section its reader browses.
-    'driving-school-profit-calculator': ['services', null],
-    'barbershop-chair-profit-calculator': ['services', null],
-    'axe-throwing-bar-profit-calculator': ['services', null],
-    'tournament-pairing-manager': ['services', null],
-    'bail-bond-agency-exposure-calculator': ['services', null],
+    'driving-school-profit-calculator': ['services', 'services-other'],
+    'barbershop-chair-profit-calculator': ['services', 'services-other'],
+    'axe-throwing-bar-profit-calculator': ['services', 'services-other'],
+    'tournament-pairing-manager': ['services', 'services-other'],
+    'bail-bond-agency-exposure-calculator': ['services', 'services-other'],
     'commercial-lease-abstract-reader': ['backoffice', null],
     'severance-package-calculator': ['backoffice', null],
     'payment-processor-fee-comparison-calculator': ['backoffice', null],

@@ -15,6 +15,8 @@ const SKIP_DIRS = new Set(['node_modules', 'test', 'tests', '.git', 'fixtures', 
 export const ALLOW = {
   'babysitting-business-kit/admin.html': 'noindex status page of a self-hosted server, opened by its operator',
   'error-keeper/dashboard.html': 'the app dashboard, reached after setup rather than from the landing page',
+  'machine-shop-guides/cmmc-level-1-vs-level-2.html': 'redirect page to /cmmc/ (moved.mjs, 2026-11-28); kept so old links and search results land on the survivor',
+  'machine-shop-guides/how-to-submit-sprs-score.html': 'redirect page to /cmmc/ (moved.mjs, 2026-11-28); kept so old links and search results land on the survivor',
   'shed-designer/hoa-packet.html': "opened by the 'HOA packet' button with the design in the URL hash; a bare link shows an empty packet",
 };
 

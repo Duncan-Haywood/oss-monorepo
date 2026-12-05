@@ -101,10 +101,13 @@ function parseValue(s, i) {
   if (c === "$" || c === "*") return [null, i + 1];
   if (c === ".") {
     const j = s.indexOf(".", i + 1);
+    // indexOf's -1 would send the reader back to the start of the data, forever.
+    if (j < 0) throw new Error("unterminated enumeration in STEP data");
     return [{ e: s.slice(i + 1, j) }, j + 1];
   }
   if (c === '"') {
     const j = s.indexOf('"', i + 1);
+    if (j < 0) throw new Error("unterminated binary in STEP data");
     return [{ bin: s.slice(i + 1, j) }, j + 1];
   }
   if (/[A-Za-z_]/.test(c)) {
@@ -169,6 +172,8 @@ export function parseStep(text) {
       ent = { type: v.type, args: v.args };
       re.lastIndex = next;
     }
+    // Each entity must end past its own "#id=": anything else would re-read it forever.
+    if (re.lastIndex <= m.index) throw new Error(`entity #${id} could not be read`);
     ents.set(id, ent);
     if (body.slice(re.lastIndex, re.lastIndex + 40).match(/^\s*ENDSEC\b/)) break;
   }
@@ -700,12 +705,13 @@ export function parseStl(input) {
     const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
     const n = dv.getUint32(80, true);
     if (84 + n * 50 > bytes.length) throw new Error(`binary STL says ${n} triangles but the file is too short`);
+    if (!n) throw new Error("binary STL has no triangles (or this is not an STL file)");
     const out = new Float64Array(n * 9);
     for (let t = 0; t < n; t++) {
       const o = 84 + t * 50 + 12;
       for (let j = 0; j < 9; j++) out[t * 9 + j] = dv.getFloat32(o + j * 4, true);
     }
-    return out;
+    return finiteCorners(out);
   }
   const text = new TextDecoder().decode(bytes);
   const nums = [];
@@ -713,25 +719,89 @@ export function parseStl(input) {
   let m;
   while ((m = re.exec(text))) nums.push(+m[1], +m[2], +m[3]);
   if (!nums.length || nums.length % 9) throw new Error("ASCII STL has no complete triangles");
-  return Float64Array.from(nums);
+  return finiteCorners(Float64Array.from(nums));
+}
+
+// A NaN corner slips past every min and max, and an infinite one turns the size
+// into NaN: either way the page would print a size the file does not hold.
+function finiteCorners(tris) {
+  for (let i = 0; i < tris.length; i++) {
+    if (!Number.isFinite(tris[i])) throw new Error(`STL triangle ${Math.floor(i / 9) + 1} has a coordinate that is not a finite number; the file is damaged`);
+  }
+  return tris;
+}
+
+/**
+ * Weld a triangle soup: an id per distinct vertex. Two corners are one vertex
+ * when their coordinates compare equal as numbers (0 and -0 are one vertex,
+ * every NaN is one value): the rule the `${x},${y},${z}` string key gave,
+ * found with an open-addressing table on the float bits instead of building
+ * a string per corner (239 ms of a 180k-triangle read, 2026-11-26).
+ * Returns the vertex id of each corner and the first corner of each vertex.
+ */
+function weldVertices(tris) {
+  const corners = tris.length / 3;
+  let cap = 16;
+  while (cap < corners * 2) cap *= 2;
+  const mask = cap - 1;
+  const table = new Int32Array(cap).fill(-1); // slot -> vertex id
+  const first = []; // vertex id -> first corner index
+  const ids = new Int32Array(corners);
+  const f = new Float64Array(3), w = new Uint32Array(f.buffer);
+  const eq = (a, b) => a === b || (a !== a && b !== b);
+  for (let c = 0; c < corners; c++) {
+    const o = c * 3;
+    for (let j = 0; j < 3; j++) {
+      const x = tris[o + j];
+      f[j] = x === 0 ? 0 : x !== x ? NaN : x; // one bit pattern for 0 and for NaN
+    }
+    let h = 0x811c9dc5;
+    for (let j = 0; j < 6; j++) h = Math.imul(h ^ w[j], 0x01000193);
+    h ^= h >>> 15;
+    let slot = h & mask, id = -1;
+    for (;;) {
+      const v = table[slot];
+      if (v < 0) break;
+      const q = first[v] * 3;
+      if (eq(tris[q], f[0]) && eq(tris[q + 1], f[1]) && eq(tris[q + 2], f[2])) { id = v; break; }
+      slot = (slot + 1) & mask;
+    }
+    if (id < 0) {
+      id = first.length;
+      first.push(c);
+      table[slot] = id;
+    }
+    ids[c] = id;
+  }
+  return { ids, first };
 }
 
 /** Volume, area, closed check and primitives for a mesh. STL has no units: `mmPerUnit` is the user's answer. */
 export function stlPrimitives(tris, mmPerUnit = 1) {
   const n = tris.length / 9;
-  const points = [];
+  // A closed mesh lists each vertex about six times. The box and the round
+  // envelope are a min and a max over points, so each distinct vertex is kept
+  // once (same answer, about a sixth of the work in every frame tried), and
+  // edges are counted by vertex id rather than by a joined coordinate string.
+  // Vertex ids come from weldVertices (float-bit hash, same equality as the
+  // old string key).
   let vol = 0, area = 0;
   const normals = new Map();
-  const edgeUse = new Map();
-  const key = (i) => `${tris[i]},${tris[i + 1]},${tris[i + 2]}`;
+  const { ids, first } = weldVertices(tris);
+  const points = first.map((c) => ({ p: [tris[c * 3] * mmPerUnit, tris[c * 3 + 1] * mmPerUnit, tris[c * 3 + 2] * mmPerUnit], exact: true }));
+  // each triangle side as lo * V + hi (exact below 2^53), sorted and counted in runs
+  const nv = first.length;
+  const edges = new Float64Array(n * 3);
   for (let t = 0; t < n; t++) {
     const o = t * 9;
-    const a = [tris[o], tris[o + 1], tris[o + 2]].map((x) => x * mmPerUnit);
-    const b = [tris[o + 3], tris[o + 4], tris[o + 5]].map((x) => x * mmPerUnit);
-    const c = [tris[o + 6], tris[o + 7], tris[o + 8]].map((x) => x * mmPerUnit);
-    points.push({ p: a, exact: true }, { p: b, exact: true }, { p: c, exact: true });
-    vol += dot(a, cross(b, c)) / 6;
-    const nn = cross(sub(b, a), sub(c, a));
+    const ax = tris[o] * mmPerUnit, ay = tris[o + 1] * mmPerUnit, az = tris[o + 2] * mmPerUnit;
+    const bx = tris[o + 3] * mmPerUnit, by = tris[o + 4] * mmPerUnit, bz = tris[o + 5] * mmPerUnit;
+    const cx = tris[o + 6] * mmPerUnit, cy = tris[o + 7] * mmPerUnit, cz = tris[o + 8] * mmPerUnit;
+    // dot(a, cross(b, c)) / 6, term for term
+    vol += (ax * (by * cz - bz * cy) + ay * (bz * cx - bx * cz) + az * (bx * cy - by * cx)) / 6;
+    // cross(sub(b, a), sub(c, a))
+    const ux = bx - ax, uy = by - ay, uz = bz - az, vx = cx - ax, vy = cy - ay, vz = cz - az;
+    const nn = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
     const ar = norm(nn) / 2;
     area += ar;
     const un = unit(nn);
@@ -742,14 +812,19 @@ export function stlPrimitives(tris, mmPerUnit = 1) {
       const cur = normals.get(kk);
       if (cur) cur.w += ar; else normals.set(kk, { d, w: ar });
     }
-    const ks = [key(o), key(o + 3), key(o + 6)];
-    for (const [i, j] of [[0, 1], [1, 2], [2, 0]]) {
-      const e = ks[i] < ks[j] ? ks[i] + "|" + ks[j] : ks[j] + "|" + ks[i];
-      edgeUse.set(e, (edgeUse.get(e) || 0) + 1);
-    }
+    const ia = ids[t * 3], ib = ids[t * 3 + 1], ic = ids[t * 3 + 2];
+    edges[t * 3] = ia < ib ? ia * nv + ib : ib * nv + ia;
+    edges[t * 3 + 1] = ib < ic ? ib * nv + ic : ic * nv + ib;
+    edges[t * 3 + 2] = ic < ia ? ic * nv + ia : ia * nv + ic;
   }
+  edges.sort();
   let open = 0;
-  for (const v of edgeUse.values()) if (v !== 2) open++;
+  for (let i = 0; i < edges.length;) {
+    let j = i + 1;
+    while (j < edges.length && edges[j] === edges[i]) j++;
+    if (j - i !== 2) open++; // an edge is closed when exactly two triangle sides use it
+    i = j;
+  }
   const planeNormals = [...normals.values()].sort((x, y) => y.w - x.w).slice(0, 24).map((x) => x.d);
   const warnings = [];
   if (open) warnings.push(`The mesh has ${open} edge${open === 1 ? "" : "s"} not shared by exactly two triangles, so it is not closed; the volume and weight may be wrong.`);
@@ -967,6 +1042,7 @@ export function readPart(bytes, name = "", { mmPerUnit = 1 } = {}) {
   const oriented = orientedBox(prims);
   const env = roundEnvelopes(prims, oriented.frame, oriented.box);
   const size = dims(oriented.box);
+  if (!size.every(Number.isFinite) || !env.every(Number.isFinite)) throw new Error("The file has a coordinate that is not a finite number, so no size can be read from it.");
   const edgeSize = oriented.box.edgeMax.map((x, i) => x - oriented.box.edgeMin[i]);
   const gap = Math.max(...size.map((s, i) => s - edgeSize[i]));
   return {

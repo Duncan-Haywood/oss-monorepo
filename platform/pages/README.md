@@ -476,6 +476,22 @@ advice, the 1099-K threshold cited to irs.gov and no scare copy. When
 `business.mjs` (home, `/products/`, the `industries/` index) lands, the
 product data should come from there.
 
+### The product box under customer posts (`writing/<slug>/`)
+
+A post filed under "For your business" ends with a box for the product it is
+about, between the article and the related posts (`renderProductBox` in
+`writing.mjs`). The line comes from the post's tags (`lineForTags` in
+`business.mjs`): the first tag that is a line's id, one of its free tools, or
+one of its `aliases` (the venture's slug, such as `payapps` or `cmmc`). An
+open app gets "Start free in <app>" with `from=blog` in the sign-up link; a
+line still being built gets its first free tool and an early-access email; the
+live one opens on this site. The text is the line's `product` sentence and its
+`STATUS` note, so the box says nothing `/products/` does not. A customer post
+that names no line, and any post about how a thing was built (not filed under
+"For your business"), gets no box. Tests: `product-box.test.mjs`. Before
+2026-12-01 a post page ended with related posts only, and of the 277 customer
+posts, a reader reached the paid product only where its writer linked it.
+
 ### The contents index
 
 Grouping alone does not shorten the page. The hub is **36,400px — 43 screens —
@@ -1677,6 +1693,16 @@ It loads **every** built page — 440 of them, the SEO articles included, not ju
 the 164 tool front pages — at a desktop and a phone viewport, and runs axe-core's
 WCAG 2.1 A and AA rules. Exit status is non-zero on any violation.
 
+**Result panels.** A page is measured as it loads, and most tools hide their
+answer until a button is pressed, so the panels where colour bugs live were
+never read. `CLICK='#load-ok,#load-example,#example'` presses each listed
+selector that is present and visible on a page, then measures that page again;
+findings new after the click are labelled `+click(<selector>)`. Pages without
+any of the selectors are measured once, as before. A one-page fixture with a
+`#ccc` answer revealed by `#load-example` passes without `CLICK` and fails
+(1.6:1) with it (2026-11-27). Point `DIST` at a folder and serve it to check
+pages without a full build: `DIST=ventures ONLY_SLUGS=<slug>`.
+
 A tool that calculates correctly and paints the answer in near-white on
 near-white is working software and a broken product, and until this existed
 nothing here could tell the difference. What the first run found, on
@@ -2058,6 +2084,58 @@ not yet in `browser_checks.py` (control-plane CI, its own PR).
 node platform/pages/ask-voice-icon.mjs
 ```
 
+### Probing the paid bets' front doors on a phone
+
+`phone-probe-check.mjs` loads every page of the construction front doors
+(`front-doors.json` tools mapped to `construction`, plus `pay-app-guides` and
+`pay-application-generator`) at 390x844, loads the example and works it out
+where the page has a button for it, and exits 1 listing each page that:
+scrolls sideways; has a block that needs a sideways swipe (a table hiding
+its answer columns inside a scroller, which `sideways.mjs` cannot see because
+the scroller contains the overflow); has a form field under 16 px; or has a
+stacked table row taller than the screen. Nav strips are skipped; a scroller
+meant to scroll opts out with `data-phone-scroll-ok`. Rules in `phone-probe.mjs`
+(tested by `phone-probe.test.mjs`). It reads a built site because the
+input-zoom floor lives in the shared chrome, and builds only what it needs:
+
+```
+node platform/pages/build.mjs --only=$(node platform/pages/phone-probe-check.mjs --list) --out=/tmp/pp   # ~2 min
+DIST=/tmp/pp node platform/pages/phone-probe-check.mjs                    # 495 pages, ~70 s
+DIST=/tmp/pp node platform/pages/phone-probe-check.mjs --widths 320,390 --all --slugs pay-app-guides
+node platform/pages/phone-probe-check.mjs --industry all --list             # every bet's doors
+```
+
+First reading, 2026-11-26: 0 sideways pages, 0 small fields, 0 tall rows,
+126 swipes over 495 pages (`docs/reports/polish-2026-11-26-phone-probe.md`).
+2026-11-27: 0 failures of any kind over the same 495 pages at 390 px
+(`docs/reports/polish-2026-11-27-input-grids-stack.md`); 320 px still finds 21.
+Not in CI (Playwright).
+
+The probe sees only what a page prints at its defaults and its example, so
+the money rule has a static half that runs with the site tests:
+`raw-money-format.mjs` fails `raw-money-format.test.mjs` on any
+`` `$${x.toFixed(2)}` `` (or `£`, `€`, any digit count) in a front-door
+tool's source. Format with
+`toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })`;
+a line that must stay raw (a sample CSV row the parser reads) carries
+`raw-amount-ok`. `node platform/pages/raw-money-format.mjs --all` counts the
+rest of `ventures/` (660 in 227 files on 2026-11-26, none of them front doors).
+
+Fixing the read-only ones: `stack-overflowing.mjs` takes the probe's
+`at load: div.pf-table-scroll` pages, finds each table that overflows on the
+built page, matches it to its source by header text and adds `class="stack"`
+(cards on a phone, labels from `stack-labels.mjs`). It skips any table a
+script fills (no body cells, or an `id` on the table or `<tbody>`), since those
+would get no labels, and reports what it skipped:
+
+```
+grep 'at load: div.pf-table-scroll' probe.txt | cut -d' ' -f1 | sort -u > pages.txt
+DIST=/tmp/pp node platform/pages/stack-overflowing.mjs pages.txt --dry
+```
+
+2026-11-26: it stacked 42 guide-page tables; construction swipes 128 to 84
+(`docs/reports/polish-2026-11-26-flat-rate-tables-stack.md`).
+
 ### Checking a stuck result card fits the window
 
 Most calculators keep their result in a `position: sticky` card beside a long
@@ -2091,8 +2169,8 @@ one browser, and `--all` prints every page's first-card top and the px it has
 to spare at each width, a before/after table without a hand-written probe.
 Same `DIST` / `PLAYWRIGHT` variables as `sideways.mjs`, plus `WIDTHS` (or
 `WIDTH`), `HEIGHT`, `ALL=1` and `ONLY_SLUGS` (`for-retirees,for-parents`). Not
-in CI (Playwright); waiting with `framerate` for the control-plane PR that
-registers browser checks.
+in CI (Playwright); waiting to be registered in `browser_checks.CHECKS`
+(`framerate` was registered on 2026-11-26).
 
 ```
 node platform/pages/fold-check.mjs

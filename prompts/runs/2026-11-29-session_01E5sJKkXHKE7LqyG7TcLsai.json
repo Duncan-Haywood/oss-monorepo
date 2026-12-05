@@ -1,0 +1,286 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01E5sJKkXHKE7LqyG7TcLsai",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T15:18:21Z",
+  "ended": "2026-11-29T15:19:21Z",
+  "wall_minutes": 9.48,
+  "tokens_in": 4777777,
+  "tokens_out": 24616,
+  "cost_usd": 2.2243,
+  "tool_calls": 52,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20428",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "`redteam.py targets --under` a worker service path (services/payapps/calendar-feed.ts) lists 0 guarded files: payapps' vitest worker suite is not a campaign target, so the new feed's route/service logic cannot be mutated; the prompt does not say that worker-pool suites are excluded."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "why": "Ran one campaign (8 mutants) rather than two or three: the hunt turned up a 14-file class of real defects, and fixing it plus a lint and dogfood guard was worth more than more mutants.",
+      "did": "one campaign, three real defects fixed across 14 ventures, lint added",
+      "result": "catch rate 50% -> 100% on the target; lint clean on the tree, flags all 14 originals"
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "No new blog post: a red-team fix of ICS escaping is not something a customer searches for, and writing goes to consolidated posts.",
+      "did": "wrote the outcome in the PR body and this record",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Guard added: platform/ci/check_ics_newline_escape.py (+ test_check_ics_newline_escape.py, 5 tests), run by unwired_checks.py; first run flagged 14 escapers in 13 ventures, now clean. Dogfood: ics-calendar-check/dogfood.test.mjs CRLF case fails on old ai-bookkeeper/einvoice-preflight escapers, passes now. Verification: payapps deadline-calendar.test.ts 13/13; run_venture_tests.py on 14 changed ventures: 14 run, 0 failed (einvoice-pro billing/admin-metrics steps not run, untouched). Hand-mutated second `alarmDays: 30,` copy (line 162): caught. CI changed-ventures first went red on pay-app-guides (stale nav from two parallel front-door PRs, red on main); fixed with node nav.mjs in this PR, 499/499.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/deadline-calendar.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/deadline-calendar.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 646873484,
+        "commit": "aade3b7f4",
+        "sites": 70,
+        "baseline_seconds": 0.8,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/deadline-calendar.ts",
+            "line": 58,
+            "col": 32,
+            "operator": "const-plus-one",
+            "before": "export const LEGAL_ALARM_DAYS = 14;",
+            "after": "export const LEGAL_ALARM_DAYS = 15;",
+            "line_text": "export const LEGAL_ALARM_DAYS = 14;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/deadline-calendar.ts",
+            "line": 119,
+            "col": 27,
+            "operator": "neq-flip",
+            "before": ".filter((s) => s !== null)",
+            "after": ".filter((s) => s === null)",
+            "line_text": "          .filter((s) => s !== null)",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/deadline-calendar.ts",
+            "line": 149,
+            "col": 17,
+            "operator": "const-plus-one",
+            "before": "alarmDays: 30,",
+            "after": "alarmDays: 31,",
+            "line_text": "      alarmDays: 30,",
+            "caught": false,
+            "seconds": 0.7,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "insurance/document expiry alarm (30 days) was never asserted; the test now checks alarmDays for both copies of `alarmDays: 30,` (lines 149 and 162)"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/deadline-calendar.ts",
+            "line": 214,
+            "col": 18,
+            "operator": "or-to-and",
+            "before": "if (!it.dueOn || it.completedOn || it.acceptedOn) continue;",
+            "after": "if (!it.dueOn && it.completedOn || it.acceptedOn) continue;",
+            "line_text": "    if (!it.dueOn || it.completedOn || it.acceptedOn) continue;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/deadline-calendar.ts",
+            "line": 227,
+            "col": 31,
+            "operator": "or-to-and",
+            "before": "if (!it.dueOn || it.sentOn || it.acceptedOn || it.waivedNote) continue;",
+            "after": "if (!it.dueOn || it.sentOn && it.acceptedOn || it.waivedNote) continue;",
+            "line_text": "    if (!it.dueOn || it.sentOn || it.acceptedOn || it.waivedNote) continue;",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "no close-out item that was sent but not yet accepted; added clo_sent, which must be left out"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/deadline-calendar.ts",
+            "line": 253,
+            "col": 15,
+            "operator": "const-plus-one",
+            "before": "? -1",
+            "after": "? -2",
+            "line_text": "            ? -1",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "sort comparator: only the sign is used, so -2 orders exactly as -1"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/deadline-calendar.ts",
+            "line": 281,
+            "col": 30,
+            "operator": "le-to-lt",
+            "before": "if (enc.encode(line).length <= 75) return line;",
+            "after": "if (enc.encode(line).length < 75) return line;",
+            "line_text": "  if (enc.encode(line).length <= 75) return line;",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "a line of exactly 75 octets: with `<` it enters the loop, but the first part's limit is 75 so it ends as one part, identical output"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/deadline-calendar.ts",
+            "line": 288,
+            "col": 21,
+            "operator": "gt-to-ge",
+            "before": "if (curBytes + b > limit) {",
+            "after": "if (curBytes + b >= limit) {",
+            "line_text": "    if (curBytes + b > limit) {",
+            "caught": false,
+            "seconds": 0.7,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "fold test used 2-octet \u00e9 with an 8-octet prefix, so the first break fell at 74 under both `>` and `>=`; new ASCII test requires the first part to be exactly 75 octets and continuations 1+74"
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/payapps/apps/payapps/src/shared/deadline-calendar.ts",
+        "issue": "icsText stripped CR (\\u000d) with the other control characters before the newline step, so a lone CR in a description, title or name (old Mac line ends) was deleted and the two lines ran together ('first\\rsecond' -> 'firstsecond'); the `\\r` branch of the newline regex was dead. Fixed by keeping CR out of the strip class; test added.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20428"
+      },
+      {
+        "file": "ventures/ai-bookkeeper/calendar.mjs (+12 other ventures, 14 escapers)",
+        "issue": "iCalendar TEXT escapers replaced only /\\n/g, so a CR from CRLF or a lone CR stayed raw inside SUMMARY/DESCRIPTION; ics-calendar-check reports 'Line is not a valid property' and calendar apps drop the event. Reproduced with bookkeeper toIcs title 'Pay\\r\\nrent'. Fixed in all 14 (ai-bookkeeper, babysitting-business-kit, coi-expiry-gap-checker, einvoice-preflight, einvoice-pro, insurance-denial-appeal-builder, meeting-action-items, saas-renewal-planner, secret-santa-draw, shift-roster-builder x2, state-residency-day-counter, vegetable-garden-planting-calendar, wedding-day-timeline-builder); lint platform/ci/check_ics_newline_escape.py and a dogfood case in ics-calendar-check guard the class.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20428"
+      },
+      {
+        "file": "ventures/secret-santa-draw/calc.mjs",
+        "issue": "its ICS escaper's class /[\\;,]/ is just [;,] in JS, so a backslash in a name or note was never doubled (RFC 5545 3.3.11) and 'a\\nb' typed literally became a line break. Fixed to /[\\\\;,]/.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20428"
+      },
+      {
+        "file": "ventures/pay-app-guides/{siteline-alternatives,low-voltage-contractor-billing}.html",
+        "issue": "red on main: PRs #20407 and #20414 merged in parallel, each regenerated the all-guides list without the other's page, so page.test.mjs 'every page is in the all-guides list' failed and blocked changed-ventures on every payapps PR. Fixed by `node nav.mjs`.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20428"
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "3fe3a81b-ce6a-5e57-84c6-5dade4a35195",
+    "transcripts": 1,
+    "first": "2026-11-29T15:18:21Z",
+    "last": "2026-11-29T15:27:50Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 50,
+        "input": 98,
+        "output": 24616,
+        "thinking": 5899,
+        "cache_read": 4678190,
+        "cache_write_5m": 0,
+        "cache_write_1h": 99489,
+        "api_equivalent_usd": 2.2243,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 50,
+      "input": 98,
+      "output": 24616,
+      "thinking": 5899,
+      "cache_read": 4678190,
+      "cache_write_5m": 0,
+      "cache_write_1h": 99489,
+      "api_equivalent_usd": 2.2243,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.979,
+    "tool_calls": 52,
+    "tools": {
+      "Bash": 48,
+      "Write": 2,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 9.48,
+      "active_minutes": 9.48,
+      "model_minutes": 5.17,
+      "tool_minutes": 4.32,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "senior engineer: mutation triage, 14-file escaping fix with tests, a new lint",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 179.8,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

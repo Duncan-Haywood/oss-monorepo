@@ -38,12 +38,12 @@
     }
   },
   "counts": {
-    "ventures": 1443,
+    "ventures": 1450,
     "by_vertical": {
-      "construction": 165,
-      "manufacturing-engineering": 8,
-      "online-sellers": 105,
-      "eu-einvoicing-accounting": 12,
+      "construction": 167,
+      "manufacturing-engineering": 10,
+      "online-sellers": 106,
+      "eu-einvoicing-accounting": 13,
       "nonprofits": 10,
       "freelancers": 156,
       "landlords": 37,
@@ -52,20 +52,20 @@
       "consumer": 91,
       "hardware-open-designs": 4,
       "research-tool": 49,
-      "other": 478
+      "other": 479
     },
     "front_doors_by_bet": {
-      "payapps": 154,
-      "jobshop-quote": 10,
-      "einvoice": 12,
-      "cmmc": 2,
-      "seller-books": 105,
-      "residential-takeoff": 11,
+      "payapps": 155,
+      "jobshop-quote": 11,
+      "einvoice": 13,
+      "cmmc": 3,
+      "seller-books": 106,
+      "residential-takeoff": 12,
       "grants": 9
     },
     "by_status": {
-      "front-door": 303,
-      "frozen": 1140
+      "front-door": 309,
+      "frozen": 1141
     }
   },
   "ventures": [
@@ -1944,10 +1944,18 @@
       "status": "frozen"
     },
     {
+      "venture": "cmmc",
+      "vertical": "manufacturing-engineering",
+      "rule": "slug",
+      "site_category": "more",
+      "front_door_for": "cmmc",
+      "status": "front-door"
+    },
+    {
       "venture": "cnc-machining-quote-calculator",
       "vertical": "manufacturing-engineering",
       "rule": "slug",
-      "site_category": "services",
+      "site_category": "job-shops",
       "front_door_for": "jobshop-quote",
       "status": "front-door"
     },
@@ -2923,7 +2931,7 @@
       "venture": "dxf-nesting",
       "vertical": "manufacturing-engineering",
       "rule": "slug",
-      "site_category": "services",
+      "site_category": "job-shops",
       "front_door_for": "jobshop-quote",
       "status": "front-door"
     },
@@ -3063,6 +3071,14 @@
       "front_door_for": "einvoice",
       "status": "front-door",
       "why": "the free validator the e-invoice bet (#3) is imported from"
+    },
+    {
+      "venture": "einvoice-pro",
+      "vertical": "eu-einvoicing-accounting",
+      "rule": "slug",
+      "site_category": "evidence",
+      "front_door_for": "einvoice",
+      "status": "front-door"
     },
     {
       "venture": "eitc-calculator",
@@ -5315,6 +5331,14 @@
       "why": "a job shop's scheduling problem; its users are the quoting bet's buyers"
     },
     {
+      "venture": "jobshop-quote",
+      "vertical": "manufacturing-engineering",
+      "rule": "description",
+      "site_category": "more",
+      "front_door_for": "jobshop-quote",
+      "status": "front-door"
+    },
+    {
       "venture": "json-ld-rich-result-validator",
       "vertical": "other",
       "rule": "category:ci",
@@ -5534,7 +5558,7 @@
       "venture": "laser-cutting-engraving-job-price-calculator",
       "vertical": "manufacturing-engineering",
       "rule": "slug",
-      "site_category": "services",
+      "site_category": "job-shops",
       "front_door_for": "jobshop-quote",
       "status": "front-door"
     },
@@ -5830,7 +5854,7 @@
       "venture": "machine-shop-guides",
       "vertical": "manufacturing-engineering",
       "rule": "slug",
-      "site_category": "services",
+      "site_category": "job-shops",
       "front_door_for": "jobshop-quote",
       "status": "front-door"
     },
@@ -6899,6 +6923,14 @@
       "status": "frozen"
     },
     {
+      "venture": "payapps",
+      "vertical": "construction",
+      "rule": "slug",
+      "site_category": "more",
+      "front_door_for": "payapps",
+      "status": "front-door"
+    },
+    {
       "venture": "payment-processor-fee-comparison-calculator",
       "vertical": "other",
       "rule": "fallback",
@@ -7055,6 +7087,14 @@
       "vertical": "local-services",
       "rule": "slug",
       "site_category": "services",
+      "front_door_for": null,
+      "status": "frozen"
+    },
+    {
+      "venture": "for-leya",
+      "vertical": "other",
+      "rule": "fallback",
+      "site_category": "made-to-order",
       "front_door_for": null,
       "status": "frozen"
     },
@@ -7342,7 +7382,7 @@
       "venture": "powder-coating-job-price-calculator",
       "vertical": "manufacturing-engineering",
       "rule": "slug",
-      "site_category": "services",
+      "site_category": "job-shops",
       "front_door_for": "jobshop-quote",
       "status": "front-door"
     },
@@ -8008,6 +8048,14 @@
       "rule": "slug",
       "site_category": "marketplace",
       "front_door_for": "seller-books",
+      "status": "front-door"
+    },
+    {
+      "venture": "residential-takeoff",
+      "vertical": "construction",
+      "rule": "slug",
+      "site_category": "more",
+      "front_door_for": "residential-takeoff",
       "status": "front-door"
     },
     {
@@ -8722,6 +8770,14 @@
       "site_category": "logistics",
       "front_door_for": null,
       "status": "frozen"
+    },
+    {
+      "venture": "seller-books",
+      "vertical": "online-sellers",
+      "rule": "description",
+      "site_category": "more",
+      "front_door_for": "seller-books",
+      "status": "front-door"
     },
     {
       "venture": "seller-net-sheet",

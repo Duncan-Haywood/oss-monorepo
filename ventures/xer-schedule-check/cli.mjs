@@ -234,6 +234,14 @@ for (const f of new Set(VALUED)) {
   const v = opt(f);
   if (args.includes(f) && (v === undefined || v.startsWith("--"))) { console.error(`xer-schedule-check: ${f} needs a value`); process.exit(2); }
 }
+// count flags take a whole number: `--paths five` read as NaN gave every
+// float path, `--paths 0` none, and `--seed x` a risk run with seed null that
+// cannot be repeated (red team 2026-11-26); the web page clamps its own inputs
+const WHOLE = { "--paths": 1, "--crew": 1, "--max-runs": 1, "--seed": -Infinity };
+for (const [f, min] of Object.entries(WHOLE)) {
+  const v = opt(f);
+  if (v !== undefined && !(/^-?\d+$/.test(v) && Number(v) >= min)) { console.error(`xer-schedule-check: ${f} takes a whole number${min > -Infinity ? ` of at least ${min}` : ""} (got ${v})`); process.exit(2); }
+}
 // flags whose value may be left out: what follows is their value unless it is
 // a file on disk (so `--risk 1000 schedule.xer` and `--risk schedule.xer` both
 // read schedule.xer), and is never taken for the schedule
@@ -631,14 +639,14 @@ if (args.includes("--json")) {
   console.log(`${p.name}  (${/^MSPDI/.test(p.version || "") ? "Microsoft Project XML" + p.version.slice(5) : "P6 " + p.version}; data date ${p.dataDate}; forecast finish ${p.finish}${p.mustFinish ? `; must finish by ${p.mustFinish}` : ""})`);
   console.log(`${p.open} open of ${p.activities} activities, ${p.relationships} relationships`);
   for (const w of report.warnings) console.log(`WARNING: ${w}`);
-  console.log(`DCMA 14-point: ${report.passed} of 14 pass`);
+  console.log(`DCMA 14-point: ${report.passed} of ${report.measured} pass${report.notMeasured.length ? ` (${report.notMeasured.length} not measurable on this file: point${report.notMeasured.length === 1 ? "" : "s"} ${report.notMeasured.join(", ")})` : ""}`);
   const b = report.baseline;
   console.log(b && b.source === "file"
     ? `Missed tasks and BEI against the baseline file: ${b.matched} of ${b.activities} activities matched by activity ID, ${b.due} due by the data date.\n`
     : "Missed tasks and BEI use this file's planned dates (no --baseline given): late work not yet started is not counted.\n");
   for (const c of report.checks) {
     const v = c.value === null ? "n/a" : `${typeof c.value === "number" ? (Math.abs(c.value) < 10 ? Math.round(c.value * 1000) / 1000 : Math.round(c.value * 10) / 10) : c.value}${c.unit ? " " + c.unit : ""}`;
-    console.log(`${c.pass ? "PASS" : "FAIL"}  ${String(c.id).padStart(2)}. ${c.name.padEnd(36)} ${v.padEnd(22)} (${c.threshold})${c.total ? `  ${c.count}/${c.total}` : ""}`);
+    console.log(`${c.na ? "N/A " : c.pass ? "PASS" : "FAIL"}  ${String(c.id).padStart(2)}. ${c.name.padEnd(36)} ${v.padEnd(22)} (${c.threshold})${c.total ? `  ${c.count}/${c.total}` : ""}`);
   }
   console.log("");
   for (const e of report.extra) console.log(`${e.pass ? "ok  " : "warn"}  ${e.name}: ${e.count}`);

@@ -4,6 +4,7 @@ seo_title: "Flooring now prices into the framing budget"
 date: 2026-11-05
 tags: [construction, wall-framing-takeoff, budget]
 description: "Plank, tile and carpet orders join the wall-framing-takeoff budget with a labor rate, and a bug that dropped them when sheathing nailers were added is fixed."
+folded_into: writing/flooring-takeoff-plank-boxes-tile-grout-and-carpet-from-the-roll/
 ---
 
 The wall-framing takeoff could already count flooring: plank boxes, tile with thinset and grout, carpet strips with pad and tack strip. Until today those counts sat beside the budget instead of inside it.

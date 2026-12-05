@@ -62,7 +62,9 @@ All in [`calc.mjs`](calc.mjs), pure functions with no dependencies:
   worksheet — the same always-on-disclosure pattern this portfolio's
   `quarterly-estimated-tax-calendar` uses, so the output can never be
   mistaken for a completed determination.
-- **`toCsv`** — the reconciled worksheet as an exportable CSV.
+- **`toCsv`** — the reconciled worksheet as an exportable CSV, ending with
+  a Schedule C block (`scheduleCLines`) a preparer can key from: line 1,
+  line 2, line 4, line 10 and Part V, per the Instructions for Schedule C.
 
 [`share.mjs`](share.mjs) encodes the row list into a URL fragment for the
 **Copy share link** button, and decodes one back on load. Unlike this
@@ -115,6 +117,6 @@ happened yet — see `kill_criteria` in `VENTURE.yaml`.
 From quality round 106 ([audit](../../portfolio/quality/audits/2026-11-23-1099k-reconciliation-worksheet.json)). Fixed in that round: the loss finding now says a personal-item loss is not deductible (Schedule 1 lines 8z/24z), and the FAQ no longer says the full Box 1a need not be reported. Still open:
 
 - No way to mark a row as personal items, reimbursements, gifts or a 1099-K received in error, so the worksheet still computes a business result for them.
-- The CSV has no Schedule C line mapping, and its TOTAL line does not add up when one row's adjustments exceed its Box 1a.
-- No test checks the combined costs total or any CSV cell value (three seeded bugs survived).
-- "1,200" and negative values from a share link or browser storage silently become 0.
+- Negative values from a share link or browser storage silently become 0.
+
+Fixed on 2026-11-29 (quality fix session): the CSV ends with a Schedule C block (line 1 gross receipts at the full box 1a total, line 2 refunds, line 4 COGS, line 10 fees, Part V/line 27a shipping, and the marketplace-remitted sales tax named as inside line 1 rather than assigned a line); the TOTAL line now foots, because adjusted receipts are no longer floored at zero (an impossible row shows its negative figure and the high finding); the TOTAL line fills every column; tests now pin the combined costs and every CSV cell (the three surviving mutants are caught); "1,200" and "$1,200.50" are read as amounts.

@@ -1,0 +1,125 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01E5sJKjb2Fxnp763js9Cioa",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T23:09:59Z",
+  "ended": "2026-11-30T23:13:28Z",
+  "wall_minutes": 3.66,
+  "tokens_in": 2073562,
+  "tokens_out": 10080,
+  "cost_usd": 1.1988,
+  "tool_calls": 26,
+  "task": "einvoice-pro digest-final-invoice-jobs: the client summary email counts final invoices to check",
+  "projects": [
+    "einvoice-pro"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20838",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 1,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [],
+  "deviations": [
+    {
+      "file": "prompts/goals.md",
+      "why": "\"Write about the work\": no post. The change is one line in an opt-in account email; a customer post about it would be thin, and the owner asked for consolidated posts rather than one per PR.",
+      "did": "Documented it in pro/README.md \"The client summary email\" and the ROADMAP Done list instead.",
+      "result": "No post this run."
+    }
+  ],
+  "writeups": [
+    "ventures/einvoice-pro/apps/einvoice-preflight/pro/README.md (The client summary email, extended)",
+    "ventures/einvoice-pro/apps/einvoice-preflight/ROADMAP.md (Done entry)"
+  ],
+  "goal": "bet #3 accountant client dashboard: the summary email reports the final-invoice deduction checks the dashboard already shows",
+  "notes": "Security queue: nothing to take (exit 3). Ideas inbox empty. roadmap_claim --bets: no free Next items; took a 'Not done' gap from einvoice-preflight's 2026-11-30 ROADMAP entry. Local: node --test pro/digest.test.mjs pro/dashboard.test.mjs 13/13 pass; run_venture_tests.py einvoice-pro: 2964 tests, 0 failed (154 skipped for optional npm deps; billing/admin-metrics TS steps left to CI).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "6dc3d336-8d38-54fb-94aa-c597b0857d6d",
+    "transcripts": 1,
+    "first": "2026-11-30T23:09:59Z",
+    "last": "2026-11-30T23:13:39Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 25,
+        "input": 49,
+        "output": 10080,
+        "thinking": 1786,
+        "cache_read": 1998864,
+        "cache_write_5m": 0,
+        "cache_write_1h": 74649,
+        "api_equivalent_usd": 1.1988,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 25,
+      "input": 49,
+      "output": 10080,
+      "thinking": 1786,
+      "cache_read": 1998864,
+      "cache_write_5m": 0,
+      "cache_write_1h": 74649,
+      "api_equivalent_usd": 1.1988,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.964,
+    "tool_calls": 26,
+    "tools": {
+      "Bash": 26
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 3.66,
+      "active_minutes": 3.66,
+      "model_minutes": 1.6,
+      "tool_minutes": 2.05,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 2.0,
+      "basis": "small i18n email change with test and docs",
+      "rate_usd_per_hour": 100.0,
+      "usd": 200.0
+    },
+    "leverage": 166.8,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

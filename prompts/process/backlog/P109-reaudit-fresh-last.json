@@ -1,0 +1,31 @@
+{
+  "id": "P109",
+  "title": "quality_audit.py reaudit led with subjects whose latest audit is a same-day re-audit",
+  "status": "done",
+  "owner": "agent",
+  "effect": 2,
+  "cost": 1,
+  "problem": "A re-audit that fixes defects in its own PR records fix_prs, so reaudit_due offers it again at once, high fixes first; re-checking an hours-old fix is low value.",
+  "evidence": [
+    "prompts/runs 2026-11-28T12:30, 15:13, 16:26: top reaudit rows were same-day re-audits (ids-model-check, retail-pilot-intel), skipped by hand",
+    "2026-11-28: 12 of the first 40 --paid rows are re-audits from the last 3 days"
+  ],
+  "change": "In the reaudit listing, put subjects whose latest audit is a re-audit from the last 3 days last, with a note; counts unchanged.",
+  "touches": [
+    "platform/ci/quality_metrics.py",
+    "platform/ci/test_quality_metrics.py"
+  ],
+  "metric": "quality run records naming reaudit's ordering in doc_friction, per 7 days",
+  "baseline": "3 on 2026-11-28",
+  "opened": "2026-11-28",
+  "source": "process run (critique, doc friction by file)",
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20217",
+  "result": null,
+  "history": [
+    {
+      "date": "2026-11-28",
+      "status": "done",
+      "note": "fresh_reaudit() rows sort after the rest and say so; reaudit_due's counts and ranking are unchanged."
+    }
+  ]
+}

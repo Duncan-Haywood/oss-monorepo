@@ -29,6 +29,7 @@
 
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { REPO_URL, withSiteHeader, renderSiteFooterNav } from './site-nav.mjs';
 import { EMBED_QUERY_PARAM, DEFAULT_EMBED_HEIGHT } from './embed.mjs';
 
@@ -426,7 +427,10 @@ export async function buildLab(outDir) {
   return EXPERIMENTS;
 }
 
-const invokedDirectly = process.argv[1] && import.meta.url.endsWith(path.basename(process.argv[1]));
+// The whole path, not the file name: `endsWith(basename(argv[1]))` also matched
+// any entry script whose name ends the same way (a `b.mjs` that imports the
+// builder wrote platform/pages/dist/lab/ on every build, 2026-11-30).
+const invokedDirectly = Boolean(process.argv[1]) && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
 if (invokedDirectly) {
   const arg = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.split('=')[1];
   const out = arg('out') ?? path.join(path.dirname(new URL(import.meta.url).pathname), 'dist');

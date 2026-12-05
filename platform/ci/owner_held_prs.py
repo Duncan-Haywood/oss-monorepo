@@ -92,6 +92,17 @@ def get(path: str):
         return json.load(r)
 
 
+def unreadable_hint(e: Exception, runner=None) -> str:
+    """What to do when GitHub could not be read. A 403 or 429 is nearly always the shared
+    token's hourly REST budget, and "list open PRs by hand" then fails too (stalled_prs.py
+    doc_friction, three runs on 2026-12-01): say when it resets instead."""
+    code = getattr(e, "code", None)
+    if code in (403, 429) or "rate limit" in str(e).lower():
+        import land_pr
+        return land_pr.rate_limit_hint(runner or land_pr.subprocess.run, pushed=False).strip()
+    return "list open PRs by hand"
+
+
 def pages(path: str, limit: int = 30) -> list:
     out: list = []
     sep = "&" if "?" in path else "?"
@@ -409,7 +420,7 @@ def main(argv: list[str] | None = None) -> int:
         rows = held(prs, lambda n: pages(f"/repos/{REPO}/pulls/{n}/files", limit=30), rules,
                     GitMain())
     except Exception as e:  # network, proxy, rate limit
-        print(f"owner_held_prs: could not read GitHub ({e}); search open PRs by hand", file=sys.stderr)
+        print(f"owner_held_prs: could not read GitHub ({e}); {unreadable_hint(e)}", file=sys.stderr)
         return 2
     if args.grep:
         g = args.grep.lower()

@@ -29,7 +29,7 @@ locals {
           Action    = ["s3:*", "kms:*", "secretsmanager:*", "sqs:*"]
           Resource  = "*"
           Condition = {
-            StringNotEqualsIfExists = { "aws:PrincipalOrgID" = aws_organizations_organization.this.id }
+            StringNotEqualsIfExists = { "aws:PrincipalOrgID" = try(aws_organizations_organization.this[0].id, "") }
             BoolIfExists            = { "aws:PrincipalIsAWSService" = "false" }
           }
         }]
@@ -48,7 +48,7 @@ locals {
           Action    = "sts:AssumeRoleWithWebIdentity"
           Resource  = "*"
           Condition = {
-            StringLike = { "token.actions.githubusercontent.com:sub" = ["repo:${var.public_repository}:*"] }
+            StringLike = { "token.actions.githubusercontent.com:sub" = local.public_subject_patterns }
           }
         }]
       }
@@ -57,7 +57,7 @@ locals {
 }
 
 resource "aws_organizations_policy" "rcp" {
-  for_each    = local.rcps
+  for_each    = { for k, v in local.rcps : k => v if local.org }
   name        = each.key
   description = each.value.description
   type        = "RESOURCE_CONTROL_POLICY"
@@ -67,9 +67,25 @@ resource "aws_organizations_policy" "rcp" {
 }
 
 resource "aws_organizations_policy_attachment" "rcp" {
-  for_each = merge([
+  for_each = local.org ? merge([
     for name, rcp in local.rcps : { for ou in rcp.ous : "${name}/${ou}" => { policy = name, ou = ou } }
-  ]...)
+  ]...) : {}
   policy_id = aws_organizations_policy.rcp[each.value.policy].id
   target_id = aws_organizations_organizational_unit.this[each.value.ou].id
+}
+
+# The Deny must name both subject forms GitHub issues for the public repository:
+# by name, and the immutable form with numeric IDs (repo:OWNER@ID/REPO@ID:...),
+# which this repository issues since 2026-11 (CloudTrail, first apply).
+locals {
+  public_subject_repos = [
+    var.public_repository,
+    "${split("/", var.public_repository)[0]}@${var.public_repository_owner_id}/${split("/", var.public_repository)[1]}@${var.public_repository_id}",
+  ]
+  # The last pattern matches any ID-qualified subject that carries the public
+  # repository's numeric ID, so a renamed repository (or owner) cannot slip
+  # past the Deny. In a Deny a wider pattern only refuses more.
+  public_subject_patterns = concat([for r in local.public_subject_repos : "repo:${r}:*"], [
+    "repo:*/*@${var.public_repository_id}:*",
+  ])
 }

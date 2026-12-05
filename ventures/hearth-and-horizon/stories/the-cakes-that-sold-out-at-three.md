@@ -64,7 +64,7 @@ On the Tuesday afternoon Clerk asked Ruth to come and look, because she was the 
 
 "I'll want a cup of tea myself," said Ruth, sitting down in the office with her coat on. She was seventy-three, and had run the cake stall for twenty-two years, and before that had been a school cook in the town for thirty. "Go on."
 
-"The teas are a clock," said Clerk. "Not a clock of the time, a clock of the people. On every fair day since 2048 the café's sales have had about the same shape. About an eighth of the day's teas sell between ten and eleven. Half of them have sold by one. By three, five in every six have sold. The last hour is only a sixteenth or so: a few people coming in at four out of the dark, and the helpers' tea at the end."
+"The teas are a clock," said Clerk. "Not a clock of the time, a clock of the people. On every fair day since 2048 the café's sales have had about the same shape. About an eighth of the day's teas sell between ten and eleven. Half of them have sold by one. By three, five in every six have sold. The last hour is only a sixteenth or so: a few people coming in at four as it gets dark, and the helpers' tea at the end."
 
 "That's right," said Ruth. "It goes quiet after half three. People want to be home before it's dark."
 
@@ -136,7 +136,7 @@ Father Tom Ashdown, who chaired the committee because the parish priest chaired 
 
 "I have," said Clerk. "That's fair. If I price the leftovers at nothing, at what they fetch for the lunch club, then a cake over costs the whole eight pounds, and short is only one and a half times as bad as over. The order comes down to about a hundred and forty-six. You'd still have leftovers more years than not. About thirteen, on an average year."
 
-"I don't want twelve."
+"I don't want thirteen."
 
 "Then the answer is a hundred and twenty," said Clerk, "and we turn away about twenty-three people every year, and we lose about a hundred pounds a year on the cakes we didn't have, even with the leftovers priced at nothing. I can make either argument. They're both true. They're about different things."
 
@@ -210,7 +210,7 @@ At twenty to four a man Ruth didn't know came to the stall in a wet-weather coat
 
 He bought one, and the little girl carried it to the door on her own, holding the box flat in front of her with her arms straight, the way children carry things they have been told are precious.
 
-At five o'clock the hall lights went up full for the clearing up, and Ruth counted the boxes. There were seven. A hundred and forty-three cakes sold, twenty-one of them after three o'clock, when in other years there would have been none to sell.
+At five o'clock the hall lights went up full for the clearing up, and Ruth counted the boxes. There were seven. A hundred and forty-three cakes sold, twenty-one of them after three o'clock, when last year there had been none to sell.
 
 She told Clerk, on her phone, standing by the stall with her coat on.
 

@@ -97,3 +97,9 @@ test("the worked example in the page script matches calc.mjs's own arithmetic", 
   assert.match(html, /els\.separationType\.value = "voluntary"/);
   assert.match(html, /els\.separationDate\.value = "2026-10-01"/);
 });
+
+test("FAQ no longer tells unlisted-state readers that no statute exists", () => {
+  const html = page("index.html");
+  assert.doesNotMatch(html, /no state-specific final-paycheck-timing statute was found/);
+  assert.match(html, /Oregon \(end of the first business day after a discharge\)/);
+});

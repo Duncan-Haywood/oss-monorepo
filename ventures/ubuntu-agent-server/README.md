@@ -384,8 +384,11 @@ instead of directly on the host — real isolation uniformly across all four
 tools, including the two above whose own sandbox story is weaker. **This is
 the least-tested part of the whole system** — the image has never actually
 been built or run, only reviewed by hand. Off by default; the direct-exec
-path is the one worth trusting first. Known rough edge if you turn it on:
-Antigravity's keyring-based credential storage may not survive being
+path is the one worth trusting first. The image does not include the
+Antigravity CLI (its only installer is a remote script piped into a shell, with no
+pinned version or checksum), so
+Antigravity issues fail in Docker mode with "agy CLI not found". Another
+rough edge if you add it: Antigravity's keyring-based credential storage may not survive being
 mounted into a container at all (a flat-file credential mount, which is
 what's implemented, assumes the credentials aren't keyring-only) — if only
 that tool fails in Docker mode, that's the first thing to suspect.
@@ -509,12 +512,15 @@ tests/                              unit tests for agent_runner.py's pure logic 
   called Betterleaks has emerged) and no specific version could be
   confidently verified as current. Worth revisiting which secret scanner
   this should be in a few months.
-- The Docker sandboxing path (`use_docker_sandbox`) has a real fix baked in
-  for a bug that would otherwise bite: containers run as root, so files
-  written into the bind-mounted workspace would be root-owned on the host,
-  breaking the git operations that run afterward as `agent_user` — a
-  throwaway `docker run ... chown` fixes ownership back after each
-  container run.
+- The Docker sandboxing path (`use_docker_sandbox`) runs containers as an
+  unprivileged `agent` user, not root: the image is built with
+  agent_user's uid/gid (`--build-arg AGENT_UID/AGENT_GID`) and
+  `docker run` passes `--user <uid>:<gid>`, so files written into the
+  bind-mounted workspace stay owned by agent_user on the host and the git
+  operations that run afterward work without a root `chown`. The image
+  runs `apt-get upgrade` and is built with `--pull`, so each `make
+  provision` picks up Debian's security fixes, and deletes npm once the
+  CLIs are installed (rebuild the image to update them).
 - **None of `agent_runner.py`, the runner scripts, or the Docker image have
   executed against a real repo yet** — no box to run them on. Logic has
   been traced by hand, not exercised. Treat `dry_run: true` as

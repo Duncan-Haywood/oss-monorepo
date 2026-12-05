@@ -90,7 +90,7 @@
     <p class="stats" id="stats"></p>
     <p class="empty" id="empty">No platforms added yet — add one above, or load the example.</p>
     <div style="overflow:auto">
-    <table id="results-table" hidden>
+    <table class="stack" id="results-table" hidden>
       <thead><tr><th>Platform</th><th>Box 1a</th><th>Non-income adj.</th><th>Adjusted receipts</th><th>Costs</th><th>Est. net profit</th><th></th></tr></thead>
       <tbody id="results-body"></tbody>
       <tfoot id="results-foot"></tfoot>
@@ -103,9 +103,11 @@
   <section class="card">
     <h2>What this does and doesn't do</h2>
     <p>Box 1a of each 1099-K is a <strong>gross</strong> figure — before
-    refunds, fees, discounts, or any sales tax the marketplace itself
-    collected and remitted for you are backed out, per the IRS's own General
-    Instructions for Forms 1099-K. This worksheet backs those out, then
+    refunds, fees or discounts are backed out, per the IRS's own General
+    Instructions for Forms 1099-K — and on many marketplaces it also
+    includes the sales tax the marketplace itself collected and remitted for
+    you (the platforms' own 1099-K help pages say so; the IRS instructions
+    do not mention sales tax). This worksheet backs those out, then
     subtracts the costs you enter (fees, cost of goods sold, shipping) to
     estimate net profit. It does <strong>not</strong> know about your
     1099-NEC, W-2, or other income, does <strong>not</strong> determine your

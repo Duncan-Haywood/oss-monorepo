@@ -4,6 +4,7 @@ seo_title: "Void thresholds per work section in an IFC takeoff"
 date: 2026-11-20
 tags: [ifc-quantity-takeoff, ventures]
 description: "Our free IFC takeoff now sets small-void thresholds per work section. One pair for everything added up to 7.2 m2 of slab area that a volume rule leaves alone."
+folded_into: writing/ifc-quantity-takeoff-which-model-quantities-to-trust/
 ---
 
 Earlier today the free [IFC Quantity Takeoff](https://marisstella.app/ifc-quantity-takeoff/)

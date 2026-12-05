@@ -1,0 +1,369 @@
+{
+  "id": "TP-003",
+  "name": "Oversized cotton poplin shirt",
+  "category": "top",
+  "occasion": [
+    "day",
+    "work",
+    "travel",
+    "resort"
+  ],
+  "description": "Generously cut button-front shirt in crisp long-staple cotton poplin with dropped shoulders, a classic collar on a stand and a deep curved shirttail. One chest pocket, back yoke with a centre box pleat, long sleeves with sleeve placket and two-position cuffs. Built with flat-felled seams like a good men's shirt.",
+  "design_details": [
+    "Dropped shoulder sitting ~6 cm below the natural shoulder point, armhole seam flat-felled and topstitched at 6 mm",
+    "Classic point collar 7 cm points on a 3.5 cm stand, fused with a soft woven cotton interfacing",
+    "3.5 cm front placket on the left (button side), seven 11 mm buttons plus one on the stand, one spare",
+    "Single patch pocket on the wearer's left chest with a pointed base and 2.5 cm self-hem",
+    "Double back yoke with a 4 cm CB box pleat and a hanger loop",
+    "Deep curved shirttail hem, back 6 cm longer than front, side-seam triangle gussets for reinforcement"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M86 56 L42 244 L76 252 L94 128 Z\" fill=\"#fff\"/><path d=\"M 214 56 L 258 244 L 224 252 L 206 128 Z\" fill=\"#fff\"/><path d=\"M42 244 L40 272 L74 280 L76 252 Z\" fill=\"#fff\"/><path d=\"M 258 244 L 260 272 L 226 280 L 224 252 Z\" fill=\"#fff\"/><path d=\"M44 258 L76 266 M256 258 L224 266\" stroke-width=\"0.6\"/><circle cx=\"52\" cy=\"264\" r=\"1.8\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"248\" cy=\"264\" r=\"1.8\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M70 236 L68 250 M230 236 L232 250\" stroke-width=\"0.8\"/><path d=\"M128 34 L86 56 C88 80 90 104 94 128 L92 268 C96 282 106 294 122 299 C136 303 164 303 178 299 C194 294 204 282 208 268 L206 128 C210 104 212 80 214 56 L172 34 Z\" fill=\"#fff\"/><path d=\"M128 34 Q150 44 172 34 L172 27 Q150 37 128 27 Z\" fill=\"#fff\"/><path d=\"M128 34 L134 64 L150 46 L166 64 L172 34 Q150 44 128 34 Z\" fill=\"#fff\"/><path d=\"M146 46 L146 302 M154 46 L154 302\" stroke-width=\"1\"/><path d=\"M143 50 L143 300\" stroke-dasharray=\"2 2\" stroke-width=\"0.7\"/><circle cx=\"150\" cy=\"70\" r=\"2.5\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"104\" r=\"2.5\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"138\" r=\"2.5\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"172\" r=\"2.5\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"206\" r=\"2.5\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"240\" r=\"2.5\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"274\" r=\"2.5\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M162 92 L188 92 L188 120 L175 126 L162 120 Z\" fill=\"#fff\" stroke-width=\"1.1\"/><path d=\"M162 96 L188 96\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M95 272 C99 283 108 292 123 296 C137 299 163 299 177 296 C192 292 201 283 205 272\" stroke-dasharray=\"2 2\" stroke-width=\"0.9\"/><path d=\"M86 56 C88 80 90 104 94 128 M214 56 C212 80 210 104 206 128\" stroke-width=\"0.9\"/><path d=\"M90 58 C92 82 94 104 98 128 M210 58 C208 82 206 104 202 128\" stroke-dasharray=\"2 2\" stroke-width=\"0.7\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M86 56 L42 244 L76 252 L94 128 Z\" fill=\"#fff\"/><path d=\"M 214 56 L 258 244 L 224 252 L 206 128 Z\" fill=\"#fff\"/><path d=\"M42 244 L40 272 L74 280 L76 252 Z\" fill=\"#fff\"/><path d=\"M 258 244 L 260 272 L 226 280 L 224 252 Z\" fill=\"#fff\"/><path d=\"M44 258 L76 266 M256 258 L224 266\" stroke-width=\"0.6\"/><path d=\"M70 236 L68 250 M230 236 L232 250\" stroke-width=\"0.8\"/><path d=\"M128 34 L86 56 C88 80 90 104 94 128 L92 268 C96 282 106 294 122 299 C136 303 164 303 178 299 C194 294 204 282 208 268 L206 128 C210 104 212 80 214 56 L172 34 Q150 42 128 34 Z\" fill=\"#fff\"/><path d=\"M128 34 Q150 42 172 34 L172 27 Q150 35 128 27 Z\" fill=\"#fff\"/><path d=\"M88 76 Q150 84 212 76\" stroke-width=\"1.2\"/><path d=\"M88 80 Q150 88 212 80\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M140 82 L138 120 M160 82 L162 120 M150 82 L150 118\" stroke-width=\"0.8\"/><path d=\"M150 118 L150 300\" stroke-width=\"0.4\"/><path d=\"M95 272 C99 283 108 292 123 296 C137 299 163 299 177 296 C192 292 201 283 205 272\" stroke-dasharray=\"2 2\" stroke-width=\"0.9\"/><path d=\"M86 56 C88 80 90 104 94 128 M214 56 C212 80 210 104 206 128\" stroke-width=\"0.9\"/><circle cx=\"150\" cy=\"30\" r=\"1.8\" fill=\"#fff\" stroke-width=\"1\"/></svg>",
+    "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M60 40 L240 40 L240 300 L60 300 Z\" fill=\"#fff\"/><path d=\"M90 70 L210 70 L210 200 L150 228 L90 200 Z\" fill=\"#fff\" stroke-width=\"1.5\"/><path d=\"M96 70 L96 198 L150 222 L204 198 L204 70\" stroke-dasharray=\"2 2\" stroke-width=\"0.9\"/><path d=\"M90 92 L210 92\" stroke-width=\"1.1\"/><path d=\"M90 86 L210 86\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M120 300 L180 300 L150 260 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M60 292 L240 292\" stroke-dasharray=\"2 2\" stroke-width=\"0.9\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL",
+    "XXL"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Two-ply cotton poplin",
+      "composition": "100% long-staple cotton (2/100s x 2/100s or similar)",
+      "weight": "~110-120 gsm",
+      "width_cm": 150,
+      "consumption": 2.7,
+      "unit": "m",
+      "est_cost_per_unit": [
+        12,
+        28
+      ],
+      "alternatives": [
+        "Cotton oxford 2-ply for a softer, heavier shirt",
+        "Cotton-linen blend for summer",
+        "Organic cotton poplin"
+      ],
+      "notes": "Oversized body and long sleeves; consumption allows for pattern-matching stripes (add 0.3 m for stripes or checks). Pre-shrink: wash and press before cutting at atelier level."
+    },
+    {
+      "role": "interfacing",
+      "name": "Woven cotton fusible, shirt weight",
+      "composition": "100% cotton",
+      "weight": "~80-100 gsm",
+      "width_cm": 112,
+      "consumption": 0.35,
+      "unit": "m",
+      "est_cost_per_unit": [
+        6,
+        14
+      ],
+      "notes": "Collar, stand, cuffs; placket uses self-fabric only."
+    }
+  ],
+  "trims": [
+    {
+      "name": "Mother-of-pearl buttons",
+      "spec": "11 mm (18L), 2-hole, 2 mm thick; 9 mm for collar points if button-down option",
+      "qty": 13,
+      "placement": "7 front, 1 stand, 2 each cuff (two-position), 1 spare",
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Cotton-wrapped polyester or long-staple cotton (Tex 18-24), colour matched",
+      "qty": 1,
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label, printed care/content label at left side seam",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Cutting",
+      "spec": "Straight grain throughout; yoke and pocket stripe-matched where applicable. Collar and cuffs cut with interfacing fused before trimming."
+    },
+    {
+      "area": "Seams",
+      "spec": "Flat-felled seams at armholes, side seams and sleeve seams, 6 mm twin rows or single-needle felled; yoke shoulder seams enclosed by burrito method."
+    },
+    {
+      "area": "Collar",
+      "spec": "Two-piece collar on stand, collar topstitched 4 mm from edge, stand edge-stitched 1.5 mm; collar points trimmed and turned sharp, optional removable stays pocket."
+    },
+    {
+      "area": "Front placket",
+      "spec": "Folded-on button side placket 3.5 cm, edge-stitched both edges; buttonhole side self-facing 3 cm folded back, unfused."
+    },
+    {
+      "area": "Sleeves",
+      "spec": "Tower (gauntlet) sleeve placket 14 cm with one button; two pleats into a 6.5 cm cuff, cuff with two buttons for adjustment."
+    },
+    {
+      "area": "Hem",
+      "spec": "6 mm double-turned narrow hem following the curve; triangle gussets at side-seam hem point."
+    },
+    {
+      "area": "Stitching",
+      "spec": "16-18 SPI for a fine shirt finish, size 70/10 needle; buttonholes 18-20 mm, cut after stitching, buttons cross-stitched with a short shank."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Chest",
+      "how": "Across front 2.5 cm below underarm, buttoned, doubled",
+      "base": 128,
+      "tol": 1.5,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Waist",
+      "how": "40 cm below HPS, buttoned, doubled",
+      "base": 126,
+      "tol": 1.5,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "Hem width",
+      "how": "Across hem at side seams, buttoned, doubled",
+      "base": 128,
+      "tol": 1.5,
+      "grade": 4
+    },
+    {
+      "code": "D",
+      "name": "CB length",
+      "how": "CB collar seam to lowest point of hem",
+      "base": 78,
+      "tol": 1,
+      "grade": 1
+    },
+    {
+      "code": "E",
+      "name": "Shoulder width",
+      "how": "Dropped shoulder seam to dropped shoulder seam across yoke",
+      "base": 52,
+      "tol": 1,
+      "grade": 1.5
+    },
+    {
+      "code": "F",
+      "name": "Sleeve length",
+      "how": "Dropped shoulder seam to cuff edge",
+      "base": 54,
+      "tol": 1,
+      "grade": 0.8
+    },
+    {
+      "code": "G",
+      "name": "Cuff circumference",
+      "how": "Cuff buttoned at outer button, centre of button to end of buttonhole",
+      "base": 23,
+      "tol": 0.5,
+      "grade": 0.5
+    },
+    {
+      "code": "H",
+      "name": "Collar stand length",
+      "how": "Buttoned, centre of button to end of buttonhole",
+      "base": 39,
+      "tol": 0.5,
+      "grade": 1
+    },
+    {
+      "code": "J",
+      "name": "Bicep",
+      "how": "2.5 cm below armhole, across sleeve, doubled",
+      "base": 44,
+      "tol": 1,
+      "grade": 1.5
+    },
+    {
+      "code": "K",
+      "name": "Front length",
+      "how": "HPS to lowest point of front hem",
+      "base": 74,
+      "tol": 1,
+      "grade": 1
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "length",
+      "label": "Length",
+      "default": "hip",
+      "choices": [
+        {
+          "id": "cropped",
+          "label": "Cropped (high hip)",
+          "instructions": "Shorten 12 cm; reduce shirttail curve depth to 3 cm.",
+          "pom_delta": {
+            "D": -12,
+            "K": -12
+          },
+          "material_delta": -0.25
+        },
+        {
+          "id": "hip",
+          "label": "Below hip (base)"
+        },
+        {
+          "id": "dress",
+          "label": "Shirt-dress length",
+          "instructions": "Lengthen 24 cm, add 4 cm flare per side below hip; side vents 10 cm.",
+          "pom_delta": {
+            "D": 24,
+            "K": 24,
+            "C": 16
+          },
+          "material_delta": 0.6,
+          "labour_delta_minutes": 15
+        }
+      ]
+    },
+    {
+      "id": "fit",
+      "label": "Volume",
+      "default": "oversized",
+      "choices": [
+        {
+          "id": "relaxed",
+          "label": "Relaxed (-16 cm)",
+          "instructions": "Take 4 cm off each side seam, raise drop shoulder 3 cm.",
+          "pom_delta": {
+            "A": -16,
+            "B": -16,
+            "C": -16,
+            "E": -6,
+            "J": -4
+          },
+          "material_delta": -0.2
+        },
+        {
+          "id": "oversized",
+          "label": "Oversized (base, ~36 cm ease at chest)"
+        }
+      ]
+    },
+    {
+      "id": "collar",
+      "label": "Collar",
+      "default": "point",
+      "choices": [
+        {
+          "id": "point",
+          "label": "Point collar on stand (base)"
+        },
+        {
+          "id": "band",
+          "label": "Band collar",
+          "instructions": "Omit collar, keep 3.5 cm stand.",
+          "material_delta": -0.05,
+          "labour_delta_minutes": -12
+        },
+        {
+          "id": "camp",
+          "label": "Camp (revere) collar",
+          "instructions": "One-piece collar, fronts faced to roll open; top button omitted.",
+          "material_delta": 0.1,
+          "labour_delta_minutes": 5
+        }
+      ]
+    },
+    {
+      "id": "placket",
+      "label": "Placket",
+      "default": "visible",
+      "choices": [
+        {
+          "id": "visible",
+          "label": "Visible button placket (base)"
+        },
+        {
+          "id": "concealed",
+          "label": "Concealed fly front",
+          "instructions": "Add 3 cm fly; buttonholes on underlayer; tack between buttons.",
+          "material_delta": 0.1,
+          "labour_delta_minutes": 25
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "White",
+    "Pale blue",
+    "Blue-white stripe",
+    "Ecru",
+    "Black"
+  ],
+  "mtm_measurements": [
+    "Chest",
+    "Waist",
+    "Hip",
+    "Shoulder width",
+    "Nape to desired hem",
+    "Arm length (shoulder point to wrist)",
+    "Bicep",
+    "Wrist",
+    "Neck (base)",
+    "Height"
+  ],
+  "labour_minutes": [
+    120,
+    170
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Straightforward for a shirtmaker; flat-felled seams by hand-guided single needle. Fitting usually only for sleeve length and volume since the cut is oversized."
+    },
+    "mtm_factory": {
+      "notes": "Best route: shirt MTM factories are very efficient at this. Specify 16+ SPI, single-needle felled seams and real MOP buttons."
+    },
+    "bulk_factory": {
+      "notes": "Standard shirt line; use a twin-needle feller. Approve collar point symmetry and stripe matching on the size set.",
+      "moq": [
+        50,
+        200
+      ]
+    }
+  },
+  "qc": [
+    "Collar points symmetrical within 2 mm, no bubbling from fusing after a test wash",
+    "Felled seams flat, even width, no skipped stitches",
+    "Stripes matched at yoke, pocket and placket within 2 mm (striped colourways)",
+    "Box pleat centred at CB within 0.3 cm, hanger loop secure",
+    "Buttonholes clean-cut, buttons shanked and aligned with holes",
+    "Measurements within tolerance on POM A-K after one wash test on a sample"
+  ],
+  "care": "Machine wash 40 C, gentle spin; hang to dry; iron hot while slightly damp.",
+  "labels": "Main woven label at CB yoke inside; care/content label at left side seam 10 cm above hem.",
+  "packaging": "Folded on a shirt board with tissue in collar, top button fastened; or on a hanger.",
+  "inspiration": {
+    "source": "generic archetype",
+    "ip_notes": "Oversized poplin shirt is a generic staple borrowed from menswear. Plain buttons, no embroidered logo, signature placket stitching or branded stripe."
+  },
+  "open_questions": [
+    "Wash-test the chosen poplin for shrinkage (2-3% is common for cotton) before finalising lengths."
+  ]
+}

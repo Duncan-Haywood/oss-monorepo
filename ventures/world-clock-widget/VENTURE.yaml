@@ -11,7 +11,8 @@ owner: duncan
 # account nor a runner, so it is the one that actually reaches users today.
 # site/solar.mjs is a direct port of Sources/WorldClockCore/SolarCalculator.swift
 # and site/solar.test.mjs re-asserts that suite's own reference values, so the
-# two cannot silently disagree about a sunrise.
+# two cannot silently disagree about a sunrise; site/solar-reference.test.mjs
+# checks every city against the independent NOAA equations to 1.5 minutes.
 product_lines:
   - id: web
     surface: site/index.html
@@ -22,7 +23,10 @@ product_lines:
     status: blocked-on-owner
     note: >-
       Needs an Apple Developer account and App Store Connect listing to reach
-      anyone. Queued as an owner action; the code is complete and tested.
+      anyone. Queued as an owner action. WorldClockCore builds and its tests
+      run on Linux CI; the SwiftUI app and WidgetKit extension have never been
+      compiled or run (no Xcode toolchain here or in CI), so they are written,
+      not verified (README, "Known limitations"; quality audit 2026-11-09).
 
 hypotheses:
   - claim: People who work or have family across time zones want a widget that's information-dense by default (time + sunrise/sunset for several cities), not a single minimalist clock face.

@@ -2,7 +2,7 @@
 
 Every regulatory statement on these pages traces to one of the sources below.
 Checked on **24 November 2026**. Rules change; re-check before relying on a
-page, and update the date here and on `cmmc-level-1-vs-level-2.html` when you do.
+page, and update the date here and on the pages that carry a status date when you do (the Level 1 vs Level 2 and SPRS submission guides moved to `/cmmc/` on 2026-11-28, `moved.mjs`; their sections below record what those copies rested on).
 
 ## How they were checked, and what was not
 
@@ -14,15 +14,19 @@ official domains where possible. Two items are **transcribed rather than
 re-read** and are the first thing a session with access should verify:
 
 1. **Annex A point values** (`sprs-data.mjs`). Transcribed from the DoD
-   Assessment Methodology v1.2.1 Annex A. Internal check: the 109 scored
-   values sum to 313, so an all-unmet score is 110 − 313 = −203, which matches
-   the −203 to 110 range in the DoD CIO briefing "CMMC Alignment to NIST
-   Standards". A single wrong weight would break that sum unless offset by
-   another error; `sprs.test.mjs` asserts it.
+   Assessment Methodology v1.2.1 Annex A and first checked only by the sum
+   (109 scored values add to 313, so all-unmet is −203). **Verified 25 Nov 2026
+   against the regulation:** ecfr.gov answered that day, and 32 CFR
+   170.24(c)(2)(i)(B)(1)–(4) lists by number every 5-point requirement (23
+   basic, 19 derived, plus 3.5.3 and 3.13.11 at 5 or 3) and every 3-point one
+   (7 basic, 7 derived), the rest being 1. All 110 values in `sprs-data.mjs`
+   match; `sprs.test.mjs` pins them to those lists. The Methodology PDF itself
+   (acq.osd.mil) still was not opened.
 2. **The 32 CFR 170.21(a)(2)(iii) list** of requirements that may never be
-   on a POA&M. Encoded on 25 Nov 2026 (`POAM_PROHIBITED` in `sprs-data.mjs`)
-   from search excerpts of the eCFR page, not a direct read; see the row
-   below. Re-read (A)-(F) on the eCFR page when it is reachable.
+   on a POA&M. Encoded from search excerpts, then **read directly** on the
+   eCFR renderer API on 25 Nov 2026
+   (`/api/renderer/v1/content/enhanced/current/title-32?part=170&section=170.21`):
+   (A)-(F) are the six in `POAM_PROHIBITED`, titles identical.
 
 ## Sources
 
@@ -35,7 +39,7 @@ re-read** and are the first thing a session with access should verify:
 | Level 1: 15 FAR 52.204-21 requirements, annual self-assessment and affirmation, results in SPRS, no POA&M | 32 CFR 170.15, <https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/subpart-D/section-170.15>; DoW CIO "About CMMC", <https://dodcio.defense.gov/cmmc/About/> |
 | Level 2 (Self): triennial, annual affirmation, SPRS, artifacts kept six years | 32 CFR 170.16, <https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/subpart-D/section-170.16> |
 | Phase 1 began 10 Nov 2025 with the DFARS rule | DFARS Case 2019-D041 final rule, Federal Register, 10 Sep 2025, <https://www.federalregister.gov/documents/2025/09/10/2025-17359/defense-federal-acquisition-regulation-supplement-assessing-contractor-implementation-of> |
-| Phase 2 (planned 10 Nov 2026) suspended 13 Jul 2026; L1 (Self) and L2 (Self) remain; no C3PAO/DIBCAC requirements during suspension; DFARS 252.204-7012 continues; class deviation 2026-O0025 Rev. 3; Task Force RFI comments due 14 Aug 2026 | Department of War release, 13 Jul 2026, <https://www.war.gov/News/Releases/Release/Article/4542329/forging-the-arsenal-of-freedom-department-of-war-suspends-cmmc-phase-ii-require/>; DoW CIO implementing memo, <https://dowcio.war.gov/Portals/0/Documents/Library/ImplementingSuspensionCMMC-PhaseII.pdf>; deviation memo, <https://www.acq.osd.mil/dpap/dars/classdev/DFARS_RFO/Part-240/2026-O0025_Rev3_TAB_A_Deviation_Memo.pdf>; SBA Office of Advocacy, 20 Jul 2026, <https://advocacy.sba.gov/2026/07/20/dow-requests-information-for-cmmc-reform-task-force/> |
+| Phase 2 (planned 10 Nov 2026) suspended 13 Jul 2026; L1 (Self) and L2 (Self) remain; no C3PAO/DIBCAC requirements during suspension; DFARS 252.204-7012 continues; class deviation 2026-O0025 Rev. 3; Task Force RFI comments due 14 Aug 2026 | Department of War release, 13 Jul 2026, <https://www.war.gov/News/Releases/Release/Article/4542563/forging-the-arsenal-of-freedom-department-of-war-suspends-cmmc-phase-ii-require/>; DoW CIO implementing memo, <https://dowcio.war.gov/Portals/0/Documents/Library/ImplementingSuspensionCMMC-PhaseII.pdf>; deviation memo, <https://www.acq.osd.mil/dpap/dars/classdev/DFARS_RFO/Part-240/2026-O0025_Rev3_TAB_A_Deviation_Memo.pdf>; SBA Office of Advocacy, 20 Jul 2026, <https://advocacy.sba.gov/2026/07/20/dow-requests-information-for-cmmc-reform-task-force/> |
 | No announced Phase 2 restart date as of 24 Nov 2026 | Absence of evidence: no official or secondary source found in searches on 24 Nov 2026. Re-check. |
 | SPRS assessment no more than three years old | DFARS 252.204-7019 / 252.204-7020, <https://www.ecfr.gov/current/title-48/chapter-2/subchapter-H/part-252/subpart-252.2/section-252.204-7019> |
 | 3.12.2 and 3.12.4 requirement wording; requirement labels | NIST SP 800-171 Rev. 2, <https://csrc.nist.gov/pubs/sp/800/171/r2/upd1/final> (labels in `sprs-data.mjs` are paraphrases) |
@@ -118,3 +122,131 @@ assessed against Rev. 2, so Rev. 3 text was not substituted.
 | The questions, their order and the tie-breaks (a security tool that holds CUI is a CUI Asset; a security tool is never out of scope; an asset that could reach CUI with no written policy is "not resolved", not a CRMA; unanswered counts in scope) | Ours, read from table 3 ("Assets that fall into any in-scope asset category cannot be considered an Out-of-Scope Asset"; the CRMA definition's "because of security policy, procedures, and practices in place"). The rule gives categories, not a decision tree. |
 | DoD's CMMC Level 2 Scoping Guide (appendix A to part 170, paragraph (f)) | **Not read** in the building session; the page says it adds detail the page does not reproduce. |
 | Which shop assets usually fall where (CNC controllers as OT, CMM as test equipment) | Our reading of the rule's list, phrased "most" and left to the shop: the "Cannot be fully secured" box decides, and unticking it makes a controller an ordinary CUI Asset. |
+
+## CMMC affirmation due dates (`cmmc-affirmation-dates.html`, `affirm.mjs`), 26 Nov 2026
+
+| Statement | Source |
+|---|---|
+| Affirmation "after every assessment, including POA&M closeout, and annually thereafter", entered in SPRS (the `affirm` quote) | 32 CFR 170.22(a), <https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/subpart-D/section-170.22>. **Not re-read in this session** (ecfr.gov, govinfo.gov, federalregister.gov and law.cornell.edu were all refused by the proxy on 26 Nov 2026). The four strings in `QUOTES` are copied from the CMMC workspace's affirmation schedule (`private-monorepo/apps/cmmc/src/shared/affirmation.ts`), whose session recorded them as read on eCFR on 25 Nov 2026; the same wording is quoted in `docs/posts/2026-11-25-cmmc-level-1-self-assessment-checklist.md`. Re-check them against eCFR when it answers. `page.test.mjs` checks every `<q>` on the page is one of them. |
+| Level 1 self-assessment "on an annual basis" (the `l1` quote) | 32 CFR 170.15(a)(1), same note |
+| Level 2 self-assessment "every three years"; closeout "within 180 days" of the Conditional Level 2 (Self) status date (the `l2self` and `closeout` quotes) | 32 CFR 170.16(a)(1) and (a)(1)(ii)(B), same note |
+| Level 2 (C3PAO): certification assessment every three years; C3PAO posts results in eMASS, which sends them to SPRS; POA&M closeout assessment by a C3PAO within 180 days of the Conditional status date, or the Conditional status expires; affirmation at each assessment and annually | 32 CFR 170.17, <https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/subpart-D/section-170.17>, and the final rule, 89 FR 83092 (15 Oct 2024), <https://www.federalregister.gov/documents/2024/10/15/2024-22905/cybersecurity-maturity-model-certification-cmmc-program>, **through web-search excerpts only** (restricted to ecfr.gov, law.cornell.edu, govinfo.gov, federalregister.gov) on 26 Nov 2026. The page summarises these and quotes none of them. |
+| "Assessment will lapse upon failure to annually affirm" | The final rule's summary table (89 FR 83092), search excerpt, 26 Nov 2026; paraphrased on the page. |
+| Three years counted from the status date, not a closeout | Final-rule preamble, search excerpt: "CMMC Status date is not based on the date of a POA&M closeout assessment"; the workspace's schedule applies the same reading to 170.16(a)(1). |
+| 29 February rolls to 28 February a year on | A choice, not a rule: a reminder a day early is safe, a day late is not. |
+
+
+## CMMC flow-down to subcontractors (`cmmc-subcontractor-flow-down.html`), 27 Nov 2026
+
+Both texts were read directly on the eCFR versioner API on 27 Nov 2026 (the API
+needs `Accept-Encoding: gzip`, or it answers 406), tags stripped and saved as
+plain text in `fixtures/flow-down/`. `page.test.mjs` fails if any `<q>` on the
+page is not found word for word in them.
+
+- 32 CFR 170.23, Application to subcontractors:
+  `https://www.ecfr.gov/api/versioner/v1/full/2026-11-01/title-32.xml?part=170&section=170.23`,
+  saved as `fixtures/flow-down/32-cfr-170.23.txt` (sha256 `ae1f0211...4c24a5`). Paragraphs (a)(1)-(4) and (b).
+- DFARS 252.204-7021, Contractor Compliance With the Cybersecurity Maturity
+  Model Certification Level Requirements (NOV 2025), 90 FR 43575, 10 Sept 2025:
+  `https://www.ecfr.gov/api/versioner/v1/full/2026-11-01/title-48.xml?part=252&section=252.204-7021`,
+  saved as `fixtures/flow-down/dfars-252.204-7021.txt` (sha256 `b79ef71c...07abc`). Used: (a) "Current",
+  (d)(1)(ii), (d)(4), (d)(5), (e)(1), (f)(1) (COTS excluded), (f)(2).
+- Phase 2 status on the page is the 24 Nov 2026 check above, not re-read:
+  `dodcio.defense.gov/CMMC/` answered 403 through the proxy on 27 Nov 2026.
+- The machine-shop examples (outside processes, overflow machining, labs,
+  material) are our reading of how the rule applies, not quotes; the page tells
+  the reader that the marking and the prime's guidance decide what is CUI.
+
+## CMMC cost (`cmmc-cost.html`, `cost.mjs`), 27 Nov 2026
+
+- **Source:** the CMMC Program final rule, 89 FR 83092 (15 Oct 2024), regulatory impact analysis,
+  "Small Entities" and "Other Than Small Entities" estimates for Level 1 (Self), Level 2 (Self) and
+  Level 2 (C3PAO), pages 83179-83187. **Read directly** on 27 Nov 2026 from govinfo
+  (`https://www.govinfo.gov/content/pkg/FR-2024-10-15/html/2024-22905.htm`; federalregister.gov's
+  full-text URL answered with a bot check). The relevant lines are saved, tags stripped, in
+  `fixtures/cost/89-fr-83092-cost.txt`; `cost.test.mjs` finds every hour, rate, stated total and
+  quoted sentence in that file.
+- **Totals (small business):** Level 1 (Self) $5,977 a year; Level 2 (Self) $34,277 plus two
+  affirmations of $1,459, $37,196 over three years; Level 2 (C3PAO) $101,752 (C3PAO $31,234, 3
+  people for 120 hours) plus two affirmations, $104,670. Recomputing the rule's lines gives these to
+  within a few dollars of rounding.
+- **One inconsistency in the rule:** the other-than-small Level 2 (C3PAO) reaffirmation lists the
+  IT4 line as 8 hours but prices it at $1,560 (16 hours) and totals $2,712; `cost.mjs` uses 16.
+- **What it leaves out, quoted:** implementation, maintenance and POA&M remediation of the Level 1
+  and 2 requirements; the estimate assumes a first-attempt pass.
+- The rate tables (TR15OC24.010, .011) are images in the rule; the rates used are the ones printed
+  inline on each line.
+- The Cyber AB marketplace link (`https://cyberab.org/Catalog`) answered 200 on 27 Nov 2026.
+
+## CUI markings (`cui-markings.html`, `cui.mjs`), 28 Nov 2026
+
+Every meaning on the page and in the checker is one of the 28 strings in `QUOTES` (`cui.mjs`), each
+checked by script as a verbatim substring of its source file (tags stripped, entities decoded,
+whitespace collapsed); `cui.test.mjs` pins their hash, and checks every `<q>` on the page is one of them.
+
+| Source | Where it was read |
+|---|---|
+| 32 CFR 2002.20 Marking | eCFR versioner, `title-32.xml?part=2002&section=2002.20` at date 2026-11-01 (the server answers 406 unless the request allows gzip) |
+| 32 CFR 2002.4 Definitions | same, `section=2002.4` |
+| DFARS 252.204-7012 | same, `title-48.xml?part=252&section=252.204-7012` |
+| CUI Registry, Controlled Technical Information (banner `CUI//SP-CTI`; page last reviewed 8 May 2025) | <https://www.archives.gov/cui/registry/category-detail/controlled-technical-info.html> |
+| CUI Registry, Export Controlled (`CUI//SP-EXPT`, or `CUI`/`CUI//EXPT` for Basic authorities) | <https://www.archives.gov/cui/registry/category-detail/export-control.html> |
+| CUI Registry, General Proprietary Business Information (`CUI//SP-PROPIN`, `CUI//PROPIN`) | <https://www.archives.gov/cui/registry/category-detail/proprietary-business-info.html> |
+| CUI Registry, Limited Dissemination Controls (NOFORN/NF, FED ONLY, FEDCON, NOCON, DL ONLY, RELIDO, REL TO, DISPLAY ONLY; page last reviewed 14 Jul 2025) | <https://www.archives.gov/cui/registry/limited-dissemination> |
+
+SHA-256 of each file as fetched, in the same order:
+
+    2002.20   3cd860d36683d64f7df7afc398e4677c387483d5367fd4db1067831d07122714
+    2002.4    134b57a637f416e17bb50d13e0d2bb2d54d46bf5e7bc428b04971d31a7cf7dcb
+    7012      4801cdb4381ed1a10352a3213abf95aacf9a1a96e461081efbb8599a29a428c5
+    cti       0cded5fde3ff7f4764f0c4db5585463c383891fad96da3a4f3b1b89a1069c420
+    expt      5f36950bc9a35ee36d3057819d590ad0ce87cc7d9fd68fd12528bc1d5bfe2cc6
+    propin    6c416ec6dd00ae4b85dab2a7c1a2b8fc13a2413be876fb7b8d1508a418032bc0
+    ldc       7633ce00c6b3d3c01434277e25b8c5d7c731debc2cdb89b534d287981740f0ce
+
+Not read, and so not relied on: DoDI 5200.48 (DoD's CUI instruction, 403 at esd.whs.mil) and DoDI
+5230.24 (distribution statements). The page says statements B to F "limit distribution" without
+giving each letter's audience, and names "Controlled by" from 2002.20(d) only; the CUI Category,
+POC and decontrol lines are read when present but not said to be required. "FOUO" and "SBU" as
+examples of legacy markings are our reading of 2002.4's definition of legacy material. The
+treat-as-CUI rule for statements B to F is ours, from 252.204-7012's definition of controlled
+technical information and the Registry's CTI description; the page says so and asks the buyer.
+
+## SPRS submission guide (`how-to-submit-sprs-score.html`), 28 Nov 2026
+
+Every step on the page comes from SPRS's own public pages and PDFs, fetched directly from
+`www.sprs.csd.disa.mil` on 28 Nov 2026 (the proxy let them through; dodcio.defense.gov and ecfr.gov
+were refused the same day). Text was read with `pdftotext -layout`; button and status names are
+copied as printed. The files are not committed (DoD publications, but no need to mirror them);
+their sha256 (first 16 hex) are recorded so a later run can tell whether a guide changed.
+
+| Fact on the page | Source (sha256, first 16 hex) |
+|---|---|
+| PIEE needs SAM registration with an EBPOC, the CAGE in the PIEE vendor group structure, at least one CAM per CAGE ("typically" the EBPOC or a designee); no PKI certificate for vendors; SPRS tile "visible, but not active" until the CAM approves; status under My Account → Manage Roles; the Support Role request is also reviewed by the SPRS program office and "can take multiple business days" | Access Instructions, <https://www.sprs.csd.disa.mil/access.htm> (`56384e0c45830fe9`) |
+| Cyber Vendor User (view/enter/edit/delete NIST and CMMC, all CAGEs in the hierarchy) vs Contractor/Vendor (Support Role) (view only); existing-user steps (My Account → Add Additional Roles … Location Code / CAGE … Justification, Summary, Agreement); new-user steps (New User → Getting Started Help → Register → Vendor → authentication method …); a sole CAM asking for their own access emails the DISA service desk address quoted on the page | SPRS Vendor Cyber Reports Access, Release V4.0, Dec 2024, <https://www.sprs.csd.disa.mil/pdf/SPRS_Access_CyberReports.pdf> (`98c73b0ef4b0fe81`) |
+| SPRS stores the NIST module's fields (assessment date, score, scope, plan of action completion date, included CAGEs, SSP name, version, date, confidence level); "The NIST SP 800-171 Basic Assessment cannot be performed in SPRS …" (quoted); assessment-method questions to the program office, contracts representative or DCMA | SPRS NIST SP 800-171 page, <https://www.sprs.csd.disa.mil/nistsp.htm> (`215a36654cd8e296`) |
+| Run Cyber Reports; first CAGE is the profile's, bracketed one the HLO; asterisk = Cyber Vendor User; Add New Assessment; hierarchy from SAM, fixed by the EBPOC, "typically flow to SPRS within 48 hours"; 10-character DoD UID, SB/SM/SH; methodology and SSP "should be completed prior"; pencil icon edits; only Basic is vendor-maintained; red after three years | NIST SP 800-171 Quick Entry Guide, Version 4.0, May 2024, <https://www.sprs.csd.disa.mil/pdf/NISTSP800-171QuickEntryGuide.pdf> (`23d7f1b7446fe480`) |
+| Level 1: Add New Level 1 CMMC Self-Assessment; Continue to Affirmation; FAR 52.204-21 compliance required for a "Final Level 1 Self-Assessment"; Transfer to AO; Affirm; expires to "No CMMC Status (Expired Assessment)" after 1 year; Final is "the only CMMC Status Type that will be visible to Government Personnel" | CMMC Level 1 Self-Assessment Quick Entry Guide, Version 4.0, Dec 2024, <https://www.sprs.csd.disa.mil/pdf/CMMCQuickEntryGuide.pdf> (`99876f9d3cb41fca`) |
+| Level 2: CMMC Level 2 (Self) tab; Requirement Objectives; compliance status per requirement; Save and Continue by family; answers complete before continuing; scope, employee count, CAGEs (Open CAGE Hierarchy or comma list); only 88–109 (Conditional) and 110 (Final) can be affirmed; non-POA&M requirement → "No CMMC Status regardless of score" (quoted); Conditional valid 180 days, Final valid 3 years with annual affirmations | CMMC Level 2 Self-Assessment Quick Entry Guide, Version 4.0, Feb 2025, <https://www.sprs.csd.disa.mil/pdf/CMMCL2SelfQuickEntryGuide.pdf> (`e43f4b6457fcfd47`) |
+| AO definition quoted from 32 CFR 170 (as the tutorial quotes it); AO needs PIEE with Cyber Vendor User; Pending Affirmation; details pulled from PIEE; Continue to Affirmation → certify → Affirm; CMMC UID assigned; Level 2 annual affirmation from the Affirm button in the Affirmation Expiration Date column; "60-days prior" stated for C3PAO/DIBCAC records (the page says so and no more) | Affirming Official for CMMC tutorial transcript, <https://www.sprs.csd.disa.mil/pdf/training/AffirmingOfficialTutorialforCMMC-Transcript.pdf> (`8ccf392aac3ce96a`) |
+| CMMC questions to the DoD CIO mailbox; SPRS stores CMMC Level 1 and Level 2 results | SPRS CMMC page, <https://www.sprs.csd.disa.mil/cmmc.htm> (`8bdb055d241eecb9`) |
+| -7019(b) current assessment "not more than 3 years old unless a lesser time is specified in the solicitation" as a condition of award; -7020(g)(2) no covered subcontract unless the sub completed at least a Basic assessment within the last 3 years | The eCFR extracts in `ventures/cmmc/apps/cmmc-site/fixtures/dfars/dfars-252.204-7019.txt` and `-7020.txt` (2026-11-01 point in time; hashes pinned there) |
+
+Our own wording, not from SPRS: the order of the steps, the "short list", and the advice to request the role weeks ahead.
+
+## ISO 9001 internal audit checklist (2026-11-28)
+
+| Claim | Source and status |
+|---|---|
+| The 47 clause numbers and headings of ISO 9001:2015, clauses 4 to 10 | CMMC Workspace's clause library (`ventures/cmmc/apps/cmmc/src/shared/quality/iso9001.ts`), checked there on 2026-11-26 against the contents page of ISO 9001:2015(E), fifth edition, in the publisher-licensed preview (that app's docs/SOURCES.md, "ISO 9001"). No requirement text is reproduced. |
+| Clause 9.2 asks for an audit programme at planned intervals and auditors chosen for objectivity and impartiality; nonconformities lead to corrective action under 10.2 | Paraphrased in our words from the clause structure as commonly cited; the standard is paywalled and was not re-read in the building session. Re-check against a licensed copy. |
+| Major / minor / observation / opportunity for improvement | Not in the standard: registrar and customer practice, and the four grades CMMC Workspace's Audits tab records (`internal-audits.ts`, pinned by `audit.test.mjs`). The page says the standard does not grade findings. |
+| "Four audits a year" | Offered as one workable pattern, not as a requirement or a measured norm; ISO 9001 sets no interval. |
+
+## Certificate of conformance template (added 28 November 2026)
+
+| Fact | Source |
+|---|---|
+| FAR 52.246-15 (Apr 1984): the certificate's wording in (d), the CAO's written authorization and no shipment before it in (a), the government's inspection right kept in (a), rejection within a reasonable time in (c) | GSA's published FAR source, <https://raw.githubusercontent.com/GSA/GSA-Acquisition-FAR/master/dita/52.246-15.dita>, fetched 28 Nov 2026 (`acquisition.gov` and `ecfr.gov` refused by the session's proxy). Saved as `fixtures/coc/far-52.246-15.dita.txt`; sha256 first 16 hex `4992431fd3c44e62`, the same file the RFQ review row above recorded on 25 Nov 2026. `coc.test.mjs` finds every fixed fragment of `FAR_FRAGMENTS` in it in order, and every `FAR_QUOTES` sentence word for word; `page.test.mjs` checks every `<q>` on the page is one of them. |
+| The shop statement | Job Shop Quote's `CONFORMANCE_STATEMENT` (`ventures/jobshop-quote/apps/jobshop-quote/src/shared/shipment.ts`); our own wording, not a regulation. |
+| What a C of C usually lists, the C of C vs mill test report distinction, who signs | Our summary of common practice, stated on the page as such; no buyer's or standard's text is quoted. AS9100 and AS9102 are SAE/IAQG standards and are not reproduced. |

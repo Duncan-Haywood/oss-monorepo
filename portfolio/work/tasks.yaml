@@ -382,15 +382,70 @@ tasks:
       the scan workflow; new findings above the baseline land in the queue
       that .github/workflows/security-alert-queue.yml already keeps, as files.
     hours: 4
-    status: open
+    status: done
     added: 2026-11-24
     notes: >-
       Half done 2026-11-24: .github/rulesets/main.json requires
       `security-scan` and `adversarial-gate` (and Code Owner review is off;
       the adversarial gate replaced it, docs/security/agent-hardening.md).
       The file takes effect only when an admin applies it (nothing in the
-      repo holds an admin token, on purpose). Left: a scheduled full-repo run
-      of scan.py whose findings go to the alert queue as files.
+      repo holds an admin token, on purpose). Pipeline done 2026-11-27:
+      .github/workflows/priv-security-scan-repo.yml runs `scan.py repo
+      --sarif` and uploads the blocking findings to code scanning, which
+      priv-security-alert-queue.yml already mirrors to the `security-alerts`
+      branch as files; an alert file from it says to accept a false
+      positive in baseline.yaml, so it closes with no owner step. Manual
+      only until scan-repo-baseline lands (121 blocking findings on the
+      first reading would flood the queue).
+
+  - id: scan-repo-baseline
+    direction: security-first
+    title: Triage the first full-repo security reading into fixes and baseline.yaml entries, then schedule the scan weekly
+    done_when: >-
+      Each blocking finding in docs/reports/2026-11-27-full-repo-security-scan.md
+      is fixed, or accepted in platform/security/baseline.yaml with a
+      specific path, the fingerprint where one exists and a real reason (a
+      fixture key, a sample page); `scan.py repo` over a fresh checkout then
+      reports 0 blocking for gitleaks and semgrep, a CI reading covers the
+      other tools, and priv-security-scan-repo.yml gets back its
+      `schedule: cron "29 7 * * 1"`.
+    hours: 6
+    status: done
+    added: 2026-11-27
+    notes: >-
+      Split by tool so each is one PR: (1) gitleaks, done 2026-11-28: all
+      97 matches in 54 files opened by hand and none is a live credential
+      (test placeholders, synthetic AKIA ids, RFC 7515/7519 and jwt.io
+      example tokens, DKIM public keys, citation keys in statistical
+      engines, file hashes, the public IndexNow key, one vendor's published
+      demo JWT in research data); 96 fingerprinted entries in baseline.yaml
+      clear them (`scan.py repo --tools gitleaks` then reports 0 blocking).
+      (2) semgrep, done (PRs 19952, 19962), 24: js-child-process-dynamic in the
+      platform/ci page checkers and a few ventures, py-shell-injection in
+      run_workflow_locally.py and runner_probe.py, js-tls-verify-off in
+      status-keeper/certs.mjs; fix the real ones. (3) run the workflow once
+      (workflow_dispatch, needs a person or a session that can dispatch) to
+      read checkov, trivy, zizmor and osv on a runner. baseline.yaml
+      changes go in a PR of their own (the adversarial gate reads it from
+      main). (3) done 2026-11-28 in a cloud session instead (checkov needs
+      python3.12): 276 blocking, the venture npm lockfiles patched (PR
+      20020) to 142; what is left (research/CAD requirements pins, 4
+      dangerous-triggers and 5 github-app zizmor findings, one Azure
+      template) has a recommendation each in
+      docs/reports/2026-11-28-full-repo-scan-osv-trivy-zizmor.md; checkov 0
+      blocking. Item 3 (github-app token scoping) done 2026-11-28;
+      items 2 and 4 accepted in baseline.yaml in a separate PR; item 1
+      (requirements pins, osv) left: osv's API was refused by this
+      session's proxy.
+      Item 1 done 2026-11-28: osv's offline database (the
+      osv-vulnerabilities bucket answers where api.osv.dev and api.deps.dev
+      do not) and pip's own resolution (Python 3.11 wheels) of all 20 files
+      against PyPI's advisory data: the one real finding was pyarrow 20.0.0
+      pinned directly (now 23.0.1); pip resolves Pillow 13.0.0 and certifi
+      2026.11.20 already, so the 9.5.0 / 2026.7.22 readings came from
+      deps.dev's resolver; floors keep it there. Repo-wide osv (no-resolve,
+      offline) is 0 blocking; the weekly cron is back
+      (docs/reports/2026-11-28-full-repo-scan-osv-trivy-zizmor.md, part 4).
 
   - id: aws-org-baseline
     direction: security-first
@@ -567,6 +622,317 @@ tasks:
       Left: Grant Autopilot (private repo session), apply + cutover once the account exists, then
       the wrangler/workflow removal PRs.
 
+  - id: products-to-public-repo
+    direction: paid-bets
+    title: Keep paid products in this repository under an all-rights-reserved licence and move the private apps here
+    done_when: >-
+      (1) a PR adds the all-rights-reserved notice to ALLOWED_LICENCES in
+      platform/security/risk_review.py (a gate change, merged on its own
+      first); (2) a template notice at portfolio/monetization/licences/
+      ALL-RIGHTS-RESERVED, and ventures/<slug>/LICENSE switched to it for the
+      proprietary track, keeping each one's published-MIT/FSL note; (3) a
+      pre-publication audit script (secrets, personal data, client data,
+      internal hostnames, security notes) run on each private app, output in
+      the PR; (4) each private app and packages/* copied into the tree, one PR
+      each, with CI ported and the private copy removed; (5) payments infra,
+      secrets inventory and owner checklists stay in private-monorepo, and
+      the CLAUDE.md files, transition.py MOVED and goals.md say where things
+      are.
+    hours: 40
+    status: open
+    added: 2026-11-26
+    notes: >-
+      Owner, 2026-11-26 (LICENSING_TRANSITION.md, "Superseded, 2026-11-26").
+      Publishing private code cannot be undone: audit before every copy.
+      Progress: (1) done, PR 19538. (2) 16 of 21 products relicensed by
+      portfolio/monetization/relicense_arr.py (2026-11-27); left are the six
+      that offer self-hosting (shift-roster-builder, league-schedule-generator,
+      babysitting-business-kit, quick-pick-survey, einvoice-preflight,
+      changepoint-detector's repo watch): owner, 2026-11-27, drop those
+      offers, then relicense. `relicense_arr.py --residue <slug>` lists them.
+      Step 3 done 2026-11-27: platform/security/prepub_audit.py; PayApps,
+      payapps-site and packages/ audited with 0 block findings
+      (docs/reports/2026-11-27-prepub-audit-payapps.md).
+      Watch: the payments account's OIDC trust is private-monorepo only, so
+      a product's payments/webhook deploy either stays there or the trust is
+      redesigned in its own reviewed PR; private apps use a pnpm workspace
+      and packages/ (billing, admin-metrics, trust-page, lien-waivers,
+      qbo-sync, cad-features) that move with them.
+      Step (1) landed in PR 19538. Moved under paid-bets 2026-11-27: the
+      owner chose this over fixing private-monorepo ("migrate this to public
+      oss one instead", 2026-11-27), and it gives every bet free Actions
+      minutes and a clone no scheduled run is refused. Subtasks:
+      public-repo-audit, then move-payapps-public.
+  - id: public-repo-audit
+    direction: paid-bets
+    title: Pre-publication audit script for a private app (step 3 of products-to-public-repo)
+    done_when: >-
+      platform/security/prepub_audit.py, run against a directory of a
+      private-monorepo clone, reports likely secrets, personal data (emails,
+      phone numbers, names outside the operator's), client or customer data,
+      internal hostnames and account ids, and security notes, with a nonzero
+      exit on any finding; tests with planted examples; its output on
+      apps/payapps and the packages PayApps imports, in the PR.
+    hours: 6
+    status: done
+    added: 2026-11-27
+    pr: 19563
+  - id: move-payapps-public
+    direction: paid-bets
+    title: Move PayApps and the packages it imports into this repository (step 4 of products-to-public-repo)
+    done_when: >-
+      ventures/payapps/ holds the app under the all-rights-reserved notice,
+      with the packages it imports, its CI ported to this repository's
+      workflows and passing, the audit's clean output in the PR, and the
+      deploy path written down (which secrets the public repository's
+      environment needs, and whether payments stay behind in private-monorepo,
+      per this task's parent notes). The private copy is removed in a
+      private-monorepo PR once the public one deploys.
+    hours: 12
+    status: done
+    pr: 20182
+    added: 2026-11-27
+    notes: >-
+      Part 1 done 2026-11-27: ventures/payapps holds the app, the site and the
+      four packages (private-monorepo 03e2e560), all rights reserved, with
+      .github/workflows/payapps-ci.yml and the audit in
+      docs/reports/2026-11-27-move-payapps-public.md. Left (ventures/payapps/DEPLOY.md,
+      "Then"): port payapps-deploy.yml as priv-payapps-deploy.yml in its own
+      PR, deploy once, then remove the private copy and repoint models.yaml,
+      bets.md and roadmap_claim.py. Until then private-monorepo is where runs
+      build; the public copy is the source (below).
+      Closed 2026-11-28: the copy, audit, CI and deploy path are done, and every private commit
+      is in the public copy (checked at private 1ee07fc); the sync script that would have
+      reverted public work was deleted. Removing the private copy is now one task for all six,
+      retire-private-copies.
+  - id: move-jobshop-quote-public
+    direction: paid-bets
+    title: "Move Job Shop Quote and the packages it imports into this repository (step 4 of products-to-public-repo, bet #2)"
+    done_when: >-
+      ventures/jobshop-quote/ holds the app and its site under the
+      all-rights-reserved notice, with the packages they import, CI ported
+      to this repository's workflows and passing, the audit's output in the
+      PR, and the deploy path written down; the private copy is removed in
+      a private-monorepo PR once the public one deploys.
+    hours: 10
+    status: done
+    pr: 20182
+    added: 2026-11-27
+    notes: >-
+      Part 1 (copy, audit, CI) in PR 19594, from private 28895f0c
+      (docs/reports/2026-11-27-move-jobshop-quote-public.md). Next: the
+      Playwright job, priv-jobshop-quote-deploy.yml after PayApps' deploy
+      port shows the pattern, then the private copy removed.
+      Closed 2026-11-28: the copy, audit, CI and deploy path are done, and every private commit
+      is in the public copy (checked at private 1ee07fc); the sync script that would have
+      reverted public work was deleted. Removing the private copy is now one task for all six,
+      retire-private-copies.
+  - id: move-einvoice-pro-public
+    direction: paid-bets
+    title: "Move E-invoice Fix & Explain (bet #3) and the packages it imports into this repository (step 4 of products-to-public-repo)"
+    done_when: >-
+      ventures/einvoice-pro/ holds the paid edition and its site under the
+      all-rights-reserved notice, with the packages it imports, its CI ported
+      and passing (CodeQL gate included), the audit's output in the PR, and
+      the deploy path written down. The private copy is removed in a
+      private-monorepo PR once the public one deploys.
+    hours: 10
+    status: done
+    pr: 20182
+    added: 2026-11-27
+    notes: >-
+      Part 1 (2026-11-27): ventures/einvoice-pro holds apps/einvoice-preflight,
+      apps/einvoice-site, packages/billing and packages/admin-metrics
+      (private-monorepo a1531806), with .github/workflows/einvoice-pro-ci.yml
+      and docs/reports/2026-11-27-move-einvoice-pro-public.md. It takes over
+      PRs #19574 and #19575, which copied to top-level apps/ (the layout main
+      dropped when PayApps landed in ventures/payapps) and stalled on CodeQL.
+      Left (ventures/einvoice-pro/DEPLOY.md, "Then"): priv-einvoice-pro-deploy.yml
+      in its own PR, deploy once, repoint bets.md, models.yaml and
+      roadmap_claim.py, remove the private copy.
+      Closed 2026-11-28: the copy, audit, CI and deploy path are done, and every private commit
+      is in the public copy (checked at private 1ee07fc); the sync script that would have
+      reverted public work was deleted. Removing the private copy is now one task for all six,
+      retire-private-copies.
+  - id: move-wall-framing-takeoff-public
+    direction: paid-bets
+    title: "Move Residential Takeoff, the paid Wall Framing Takeoff (bet #6), into this repository (step 4 of products-to-public-repo)"
+    done_when: >-
+      ventures/residential-takeoff/ holds the paid edition under the
+      all-rights-reserved notice, its tests run in ventures-tests.yml and
+      pass, the audit's output is in the PR, and where the paid page is
+      served and how it checks out (Paddle, not the licence-key draft) is
+      written down. The private copy is removed in a private-monorepo PR.
+    hours: 6
+    status: done
+    pr: 20182
+    added: 2026-11-27
+    notes: >-
+      Part 1 done 2026-11-27: ventures/residential-takeoff/apps/wall-framing-takeoff
+      from private-monorepo 71e2b6c, audit block 0, 1,329 tests via
+      run_venture_tests.py, 16 inherited-key lookups guarded
+      (docs/reports/2026-11-27-move-wall-framing-takeoff-public.md). Left:
+      hosting (likely the estimating module in PayApps), Paddle checkout,
+      models.yaml repoint, private copy removed.
+      Closed 2026-11-28: the copy, audit, CI and deploy path are done, and every private commit
+      is in the public copy (checked at private 1ee07fc); the sync script that would have
+      reverted public work was deleted. Removing the private copy is now one task for all six,
+      retire-private-copies.
+  - id: move-seller-books-public
+    direction: paid-bets
+    title: "Move Seller Books (bet #5) and the packages it imports into this repository (step 4 of products-to-public-repo)"
+    done_when: >-
+      ventures/seller-books/ holds the app and its marketing site under the
+      all-rights-reserved notice, with the packages it imports, its CI ported
+      to this repository's workflows and passing, the audit's clean output in
+      the PR, and the deploy path written down. The private copy is removed
+      in a private-monorepo PR once the public one deploys.
+    hours: 8
+    status: done
+    pr: 20182
+    added: 2026-11-27
+    notes: >-
+      Part 1 done 2026-11-27: ventures/seller-books holds apps/seller-books,
+      apps/seller-books-site, packages/billing and packages/admin-metrics
+      (private-monorepo 5d974943), all rights reserved, with
+      .github/workflows/seller-books-ci.yml and the audit in
+      docs/reports/2026-11-27-move-seller-books-public.md. Left
+      (ventures/seller-books/DEPLOY.md, "Not yet"): an allowlist PR and then
+      priv-seller-books-deploy.yml, then remove the private copy and repoint
+      models.yaml, bets.md and roadmap_claim.py. The launch review is done
+      (2026-11-27, private-monorepo PR 486, synced here:
+      apps/seller-books/docs/LAUNCH-REVIEW.md), so the first deploy may open
+      sign-ups.
+      Closed 2026-11-28: the copy, audit, CI and deploy path are done, and every private commit
+      is in the public copy (checked at private 1ee07fc); the sync script that would have
+      reverted public work was deleted. Removing the private copy is now one task for all six,
+      retire-private-copies.
+  - id: move-cmmc-public
+    direction: paid-bets
+    title: "Move CMMC Workspace and the packages it imports into this repository (step 4 of products-to-public-repo, bet #4)"
+    done_when: >-
+      ventures/cmmc/ holds the app and its site under the all-rights-reserved
+      notice, with the packages they import, CI ported to this repository's
+      workflows and passing, the audit's output in the PR, and the deploy
+      path written down; the private copy is removed in a private-monorepo
+      PR once the public one deploys.
+    hours: 8
+    status: done
+    pr: 20182
+    added: 2026-11-27
+    notes: >-
+      Part 1 (copy, audit, CI) from private 5f0757c7
+      (docs/reports/2026-11-27-move-cmmc-public.md). Next:
+      priv-cmmc-deploy.yml after PayApps' deploy port shows the pattern, a
+      deploy for apps/cmmc-site, then the private copy removed.
+      Closed 2026-11-28: the copy, audit, CI and deploy path are done, and every private commit
+      is in the public copy (checked at private 1ee07fc); the sync script that would have
+      reverted public work was deleted. Removing the private copy is now one task for all six,
+      retire-private-copies.
+  - id: retire-private-copies
+    direction: paid-bets
+    title: Delete the six moved apps' stale copies from private-monorepo (one PR there)
+    done_when: >-
+      A private-monorepo PR removes apps/payapps, payapps-site, jobshop-quote,
+      jobshop-site, einvoice-preflight, einvoice-site, seller-books,
+      seller-books-site, cmmc, cmmc-site and wall-framing-takeoff, their
+      *-ci.yml and *-deploy.yml workflows, and their CLAUDE.md sections,
+      leaving a MOVED.md pointer to ventures/; the lockfile is regenerated,
+      admin-deploy.yml no longer builds from apps/payapps, and the remaining
+      apps (grants, admin) and packages/ still pass their CI.
+    hours: 3
+    status: done
+    added: 2026-11-28
+    pr: private-monorepo#490
+    notes: >-
+      Split from the six move-*-public tasks (all done 2026-11-28). The
+      private copies are 120 to 340 files behind the public ones and no
+      private commit has landed since 1ee07fc (2026-11-27), so they are a
+      trap, not a backup: a run that clones private-monorepo for grants could
+      edit them. Coupling found: admin-deploy.yml runs steps with
+      working-directory apps/payapps (lines 120 and 133); packages/billing,
+      admin-metrics, lien-waivers and trust-page name the moved apps in
+      comments or profiles; pnpm-workspace.yaml globs apps/*. Reach the repo
+      with add_repo (access push), per .github/prompts/cloud-session.md.
+      Done 2026-11-28 (private-monorepo PR 490): the eleven apps, twelve
+      workflows, their CLAUDE.md sections and the Seller Books trust profile
+      deleted, MOVED.md added; admin-deploy.yml and set-admins.yml take
+      wrangler from apps/grants; lockfile regenerated; the secrets inventory
+      retires the 19 secrets only the deleted workflows read (owner: delete
+      each once the public deploy has its copy). grants keeps one
+      failing unit test (pages.smoke dashboard) that fails on 1ee07fc too.
+
+  - id: inboxes-without-owner
+    direction: paid-bets
+    title: Turn the agent inboxes on with no owner-pasted secrets
+    done_when: >-
+      The email deploy generates MAIL_AGENT_TOKEN, MAIL_READ_TOKEN,
+      MAIL_OWNER_TOKEN and MAIL_UNSUBSCRIBE_SECRET itself and stores them where
+      the worker and agent sessions read them (AWS Secrets Manager under the
+      email stack, or Worker secrets on the first deploy), and takes the
+      forward address from the variable the AWS bootstrap already asks for
+      (AWS_BUDGET_ALERT_EMAIL), so platform/email/README.md "Owner steps"
+      lists nothing but what a provider forces. Paddle's domain review needs
+      working support and privacy addresses.
+    hours: 8
+    status: open
+    added: 2026-11-27
+    notes: >-
+      Owner, 2026-11-27: "i shouldn't be in the loop for this". Replaces the
+      ledger row agent-inboxes-secrets. The Cloudflare route also needs token
+      permissions only the owner can grant, so the SES route (aws-ses-email)
+      is the one with no owner step, and the owner chose it the same day
+      ("all iac stuff instead we will do on aws instead once we fully move";
+      asks.yaml, aws-turnover).
+      Progress 2026-11-27: the AWS half is built and tested.
+      platform/email/aws/dynamo-store.mjs (PR 19582; the store contract and
+      the whole service and CLI suites pass on it), aws/lambda.mjs (SES receipts, daily purge and
+      digest, agent API), and stacks/email-ops/inboxes.tf, which generates the
+      four secrets with random_password into one Secrets Manager secret and
+      takes the owner's address as var.owner_alert_email. Left: (1) the apply
+      passes TF_VAR_owner_alert_email from vars.AWS_BUDGET_ALERT_EMAIL once
+      email-ops applies from CI (stacks/github-oidc, "Not yet CI-ready");
+      (2) a way for agent sessions to read the agent token without a person
+      (an OIDC workflow that runs cli.mjs, or a session role); (3) the apply
+      itself, after aws-turnover steps 1-4.
+  - id: paddle-key-check
+    direction: paid-bets
+    title: Report whether each Paddle key is the right kind, without printing it
+    done_when: >-
+      A step in every deploy that syncs a catalog prints, for the key it was
+      given: live, sandbox or legacy-format (a key without the pdl_ prefix,
+      which cannot carry permissions or an expiry), and which of the
+      catalog's calls (list and create products and prices) answer 403, with
+      a tested pure classifier in packages/billing. Nothing of the key past
+      its public prefix is printed.
+    hours: 4
+    status: done
+    pr: https://github.com/Duncan-Haywood/private-monorepo/pull/458
+    added: 2026-11-27
+    notes: >-
+      Done 2026-11-27 (private PR #458): packages/billing/src/paddle-key.ts
+      classifies the key's shape and probes the four catalog calls without
+      writing; scripts/paddle-catalog.ts prints the report first, so all six
+      catalog-syncing deploys show it on their next run. Private PR 459: no
+      answer from Paddle is no longer reported as "accepted", and the manual
+      paddle-key-check workflow checks all six apps' secrets in one run.
+      The answer for the recorded key arrives in the next run that gets a
+      runner (private-ci-codebuild-cutover). Owner, 2026-11-27: "there is a key is it the right type or no?" No run
+      has been able to tell: the catalog sync landed 2026-11-25, after
+      private-monorepo Actions stopped starting jobs. The recorded key is
+      grants' BILLING_API_KEY; payapps-deploy reads PAYAPPS_BILLING_API_KEY.
+  - id: private-ci-codebuild-cutover
+    direction: paid-bets
+    title: Point private-monorepo CI at the CodeBuild runners and redeploy PayApps
+    done_when: >-
+      `platform/aws/github/configure.sh --private-ci` has set CODEBUILD_RUNNER,
+      a private-monorepo CI run gets a runner, payapps-deploy has run to the
+      end and GET /api/health answers on the deployed URL, with the run ids
+      in the PR's run record.
+    hours: 2
+    status: open
+    added: 2026-11-27
+    blocked_on: aws-turnover steps 1-4 (owner, in progress 2026-11-27)
   - id: aws-client-accounts
     direction: aws-consolidation
     title: Vend one AWS account per client project and report its cost for cost-plus billing
@@ -723,11 +1089,17 @@ tasks:
       check on a real finding; owner-escalation items are labelled on the PR;
       tests cover a clean PR, a finding, and each escalation trigger.
     hours: 12
-    status: open
+    status: done
     added: 2026-11-24
     notes: >-
       Owner, 2026-11-24: "can we instead have maybe a review process on cysec
       and legal risks instead?" The script and process landed with this task
-      (docs/security/risk-review.md); this task automates it. The workflow
-      calls a paid model API, so it is a priv- workflow and the owner switches
-      its key on once.
+      (docs/security/risk-review.md); this task automates it. Closed
+      2026-11-27 as built in a different shape, so `workctl next` stops
+      ranking it first: .github/workflows/priv-risk-review.yml runs main's
+      risk_review.py --gate on every PR as the required `risk-review` check
+      (blocking, no approval path); the AI reviewer that is not the author
+      is `adversarial-llm` in priv-security-gate.yml (Claude on AWS, OIDC,
+      for control-plane and high-risk PRs). Owner-escalation labels were
+      dropped: the owner said the same day nothing waits on their review.
+      A per-check LLM answer on every PR, if wanted, is a new task.

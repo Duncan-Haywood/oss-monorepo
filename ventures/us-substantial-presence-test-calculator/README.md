@@ -30,6 +30,14 @@ Each stay is expanded to a day set; days marked `exempt` (or `medical`, `crew`, 
 
 No network call, no account, no analytics vendor. Anonymous feature counts (`count_run`, `example_loaded`) live in local storage only and can be switched off on the page; Do Not Track and Global Privacy Control are honoured.
 
+## Known gaps
+
+From the [2026-11-30 quality audit](../../portfolio/quality/audits/2026-11-30-us-substantial-presence-test-calculator.json):
+
+- **The green card test** is not covered; this tool answers only the substantial presence test.
+- **Exempt-individual year limits** (5 calendar years for students, 2 of the last 6 for teachers and trainees) are not checked: a stay marked exempt is trusted.
+- **Residency end date, the first-year choice and dual-status years** are not modelled.
+
 ## Licence
 
 FSL-1.1-MIT, no warranty. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.

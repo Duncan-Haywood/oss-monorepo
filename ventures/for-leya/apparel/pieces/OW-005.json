@@ -1,0 +1,424 @@
+{
+  "id": "OW-005",
+  "name": "Cropped boucle jacket",
+  "category": "outerwear",
+  "occasion": [
+    "work",
+    "day",
+    "cocktail"
+  ],
+  "description": "Short, boxy collarless jacket in wool-blend boucle with a round neck, centre-front buttons, princess seams and two patch pockets. Edges are finished simply with a narrow self-fabric binding instead of braid or fringe. Lined in silk or cupro, lightly structured.",
+  "design_details": [
+    "Round collarless neckline, 2 cm below base of neck at CF",
+    "Edge-to-edge-plus-overlap front: 1.5 cm overlap, five 18 mm buttons with machine keyhole or bound buttonholes",
+    "Front and back princess seams from the armhole for a neat boxy fit",
+    "Two patch pockets at hip, top edge bound to match the jacket edges",
+    "Two-piece set-in sleeves, full length, no cuff vent",
+    "Neck, fronts, hem and pocket tops finished with 0.8 cm self-fabric or matte silk binding (plain, no braid, chain or fringe)",
+    "Cropped length to high hip"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M130 58 L98 70 C106 94 106 96 108 126 L106 250 Q150 250 194 250 L192 126 C194 96 194 94 202 70 L170 58 Q150 58 130 58 Z\" fill=\"#fff\"/><path d=\"M98 70 C88 120 72 214 68 304 L94 306 C98 236 106 156 108 126 C104 96 104 90 98 70 Z\" fill=\"#fff\"/><path d=\"M 202 70 C 212 120 228 214 232 304 L 206 306 C 202 236 194 156 192 126 C 196 96 196 90 202 70 Z\" fill=\"#fff\"/><path d=\"M70 294 L94 296\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M 230 294 L 206 296\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M84 128 C82 200 84 260 86 305\" stroke-width=\"0.9\"/><path d=\"M 216 128 C 218 200 216 260 214 305\" stroke-width=\"0.9\"/><path d=\"M130 58 C132 88 168 88 170 58\" fill=\"#fff\"/><path d=\"M134 60 C137 84 163 84 166 60\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M150 80 L150 251\"/><path d=\"M146 84 L146 247 M154 84 L154 247\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"104\" r=\"3.5\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"136\" r=\"3.5\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"168\" r=\"3.5\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"200\" r=\"3.5\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"232\" r=\"3.5\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M116 128 C121 170 121 210 120 251\" stroke-width=\"0.9\"/><path d=\"M184 128 C179 170 179 210 180 251\" stroke-width=\"0.9\"/><path d=\"M108 246 L192 246\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M114 196 L138 196 L138 232 L114 232 Z\" fill=\"#fff\"/><path d=\"M162 196 L186 196 L186 232 L162 232 Z\" fill=\"#fff\"/><path d=\"M114 200 L138 200 M162 200 L186 200\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M130 58 L98 70 C106 94 106 96 108 126 L106 250 Q150 250 194 250 L192 126 C194 96 194 94 202 70 L170 58 Q150 58 130 58 Z\" fill=\"#fff\"/><path d=\"M98 70 C88 120 72 214 68 304 L94 306 C98 236 106 156 108 126 C104 96 104 90 98 70 Z\" fill=\"#fff\"/><path d=\"M 202 70 C 212 120 228 214 232 304 L 206 306 C 202 236 194 156 192 126 C 196 96 196 90 202 70 Z\" fill=\"#fff\"/><path d=\"M70 294 L94 296\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M 230 294 L 206 296\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M84 128 C82 200 84 260 86 305\" stroke-width=\"0.9\"/><path d=\"M 216 128 C 218 200 216 260 214 305\" stroke-width=\"0.9\"/><path d=\"M130 58 Q150 64 170 58\" stroke-width=\"0.9\"/><path d=\"M131 62 Q150 68 169 62\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M150 64 L150 251\" stroke-width=\"0.9\"/><path d=\"M114 128 C119 170 119 210 118 251\" stroke-width=\"0.9\"/><path d=\"M186 128 C181 170 181 210 182 251\" stroke-width=\"0.9\"/><path d=\"M108 246 L192 246\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Wool-blend boucle",
+      "composition": "~70% wool, 20% mohair or alpaca, 10% polyamide binder",
+      "weight": "~350-450 gsm",
+      "width_cm": 145,
+      "consumption": 1.7,
+      "unit": "m",
+      "est_cost_per_unit": [
+        28,
+        65
+      ],
+      "alternatives": [
+        "100% wool boucle (softer, frays more)",
+        "Cotton-blend boucle (spring weight)",
+        "Wool tweed (plainer surface)"
+      ],
+      "notes": "Loose weave frays: overlock or fuse edges on cutting. Includes binding strips cut on bias and ~10% waste."
+    },
+    {
+      "role": "lining",
+      "name": "Silk crepe de chine or cupro lining",
+      "composition": "100% silk or 100% cupro",
+      "weight": "~60-90 gsm",
+      "width_cm": 140,
+      "consumption": 1.4,
+      "unit": "m",
+      "est_cost_per_unit": [
+        9,
+        30
+      ],
+      "notes": "Low end cupro, high end silk crepe de chine."
+    },
+    {
+      "role": "interfacing",
+      "name": "Lightweight knit fusible + silk organza stay",
+      "composition": "Polyester tricot fusible; silk organza",
+      "width_cm": 140,
+      "consumption": 0.8,
+      "unit": "m",
+      "est_cost_per_unit": [
+        5,
+        18
+      ],
+      "notes": "Fuse fronts and facings lightly to stabilise boucle; organza stays at neckline and armholes."
+    }
+  ],
+  "trims": [
+    {
+      "name": "Front buttons",
+      "spec": "18 mm plain buttons: horn, corozo, or fabric-covered; no logos or crests",
+      "qty": 6,
+      "placement": "5 front, 1 spare",
+      "est_cost_each": [
+        0.8,
+        5
+      ]
+    },
+    {
+      "name": "Shoulder pads",
+      "spec": "0.5 cm raglan-style soft pads",
+      "qty": 2,
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Hem weight tape",
+      "spec": "Optional: plain 0.5 cm lead-free weight tape along lining hem",
+      "qty": 1,
+      "placement": "Inside hem",
+      "est_cost_each": [
+        1,
+        4
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Polyester core-spun Tex 30; silk for hand finishing",
+      "qty": 1,
+      "est_cost_each": [
+        2,
+        5
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label, care label",
+      "qty": 2,
+      "est_cost_each": [
+        0.5,
+        2
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Cutting",
+      "spec": "Single layer; match any slub or colour stripe across fronts. Stay-stitch neck and armholes immediately; overlock all cut edges before handling."
+    },
+    {
+      "area": "Stabilising",
+      "spec": "Light knit fusible on fronts and facings; silk organza tape at neckline, armholes and front edges, eased slightly at neck."
+    },
+    {
+      "area": "Seams",
+      "spec": "1.5 cm seams pressed open over a seam roll with a press cloth (avoid flattening loops). 10 SPI, 90/14 needle, walking foot."
+    },
+    {
+      "area": "Edges",
+      "spec": "Bind neck, fronts and hem with 0.8 cm finished self-fabric bias (or matte silk) applied by machine on face, turned and hand-slipped on the inside. Corners mitred."
+    },
+    {
+      "area": "Pockets",
+      "spec": "Patch pockets 13 x 15 cm, lined, bound top edge; slip-stitched on by hand (atelier) or edge-stitched 0.2 cm (factory)."
+    },
+    {
+      "area": "Sleeves",
+      "spec": "Two-piece sleeve, ease 2.5 cm, sleeve head wadding strip; hem 3 cm with lining hand-felled."
+    },
+    {
+      "area": "Lining",
+      "spec": "Full lining with 1.5 cm CB pleat; hand-felled to binding at neck and fronts, machine-bagged at hem with 1 cm jump. Optional quilting of lining to shell at 6 cm intervals (atelier) to stop boucle sagging."
+    },
+    {
+      "area": "Buttonholes",
+      "spec": "Bound buttonholes in lining-backed boucle (atelier) or machine keyhole with gimp (factory)."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Chest",
+      "how": "Across front 2.5 cm below armhole, buttoned, doubled",
+      "base": 98,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Waist",
+      "how": "40 cm below HPS, buttoned, doubled",
+      "base": 92,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "Hem",
+      "how": "Across hem, buttoned, doubled",
+      "base": 94,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "D",
+      "name": "CB length",
+      "how": "CB neck seam to hem",
+      "base": 50,
+      "tol": 0.8,
+      "grade": 1
+    },
+    {
+      "code": "E",
+      "name": "Across shoulder",
+      "how": "Shoulder point to shoulder point",
+      "base": 38,
+      "tol": 0.5,
+      "grade": 1
+    },
+    {
+      "code": "F",
+      "name": "Sleeve length",
+      "how": "Shoulder point to cuff edge",
+      "base": 59,
+      "tol": 0.8,
+      "grade": 0.8
+    },
+    {
+      "code": "G",
+      "name": "Bicep",
+      "how": "2.5 cm below armhole, doubled",
+      "base": 31,
+      "tol": 0.6,
+      "grade": 1.2
+    },
+    {
+      "code": "H",
+      "name": "Cuff opening",
+      "how": "Across cuff, doubled",
+      "base": 24,
+      "tol": 0.5,
+      "grade": 0.6
+    },
+    {
+      "code": "J",
+      "name": "Front neck drop",
+      "how": "HPS level to CF neckline",
+      "base": 9,
+      "tol": 0.4,
+      "grade": 0.3
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "length",
+      "label": "Length",
+      "default": "cropped",
+      "choices": [
+        {
+          "id": "cropped",
+          "label": "Cropped, high hip (base)"
+        },
+        {
+          "id": "waist",
+          "label": "Waist length",
+          "instructions": "Shorten 6 cm; move pockets up 5 cm and reduce to 11 x 12 cm.",
+          "pom_delta": {
+            "D": -6
+          },
+          "material_delta": -0.1,
+          "labour_delta_minutes": -5
+        },
+        {
+          "id": "hip",
+          "label": "Hip length",
+          "instructions": "Lengthen 10 cm; four pockets (two chest, two hip).",
+          "pom_delta": {
+            "D": 10,
+            "C": 4
+          },
+          "material_delta": 0.25,
+          "labour_delta_minutes": 30
+        }
+      ]
+    },
+    {
+      "id": "neckline",
+      "label": "Neckline",
+      "default": "round",
+      "choices": [
+        {
+          "id": "round",
+          "label": "Round, collarless (base)"
+        },
+        {
+          "id": "v",
+          "label": "Shallow V",
+          "instructions": "Redraw neckline to V at first button; first button drops 6 cm; four buttons.",
+          "pom_delta": {
+            "J": 6
+          }
+        },
+        {
+          "id": "notch",
+          "label": "Small notch collar",
+          "instructions": "Add 4 cm collar and small lapel; fused undercollar.",
+          "material_delta": 0.15,
+          "labour_delta_minutes": 45
+        }
+      ]
+    },
+    {
+      "id": "sleeve",
+      "label": "Sleeve",
+      "default": "full",
+      "choices": [
+        {
+          "id": "full",
+          "label": "Full length (base)"
+        },
+        {
+          "id": "three_quarter",
+          "label": "Bracelet / three-quarter",
+          "instructions": "Shorten 12 cm; bind cuff edge to match.",
+          "pom_delta": {
+            "F": -12,
+            "H": 2
+          },
+          "material_delta": -0.1,
+          "labour_delta_minutes": 10
+        }
+      ]
+    },
+    {
+      "id": "edge",
+      "label": "Edge finish",
+      "default": "self_binding",
+      "choices": [
+        {
+          "id": "self_binding",
+          "label": "Self-fabric binding (base)"
+        },
+        {
+          "id": "silk_binding",
+          "label": "Contrast matte silk binding",
+          "instructions": "Bind in 0.8 cm matte silk crepe in a tonal or contrast colour.",
+          "cost_delta": [
+            6,
+            15
+          ]
+        },
+        {
+          "id": "clean",
+          "label": "Clean faced edge",
+          "instructions": "Face edges with fused self facing, understitch; no visible binding.",
+          "labour_delta_minutes": -20
+        }
+      ]
+    },
+    {
+      "id": "fit",
+      "label": "Fit",
+      "default": "boxy",
+      "choices": [
+        {
+          "id": "boxy",
+          "label": "Boxy (base, ~10 cm chest ease)"
+        },
+        {
+          "id": "shaped",
+          "label": "Shaped at waist",
+          "instructions": "Take 3 cm out of each princess seam at waist, graded out at hem by 2 cm.",
+          "pom_delta": {
+            "B": -8,
+            "C": -4
+          }
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Ivory",
+    "Black/white",
+    "Navy",
+    "Pale pink",
+    "Oatmeal"
+  ],
+  "mtm_measurements": [
+    "Full bust",
+    "Waist",
+    "High hip",
+    "Across back",
+    "Across front",
+    "Shoulder slope",
+    "Neck circumference at base",
+    "Arm length shoulder point to wrist",
+    "Bicep",
+    "Nape to desired hem",
+    "Height"
+  ],
+  "labour_minutes": [
+    300,
+    440
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Couture-style route: toile in calico, fitting in the boucle before binding. Hand-felled lining and optional quilting of lining to shell give the drape and justify the time."
+    },
+    "mtm_factory": {
+      "notes": "Needs a factory comfortable with loose-weave fabric; ask how they stabilise edges. Expect machine binding with hand-felled inside."
+    },
+    "bulk_factory": {
+      "notes": "Boucle frays and stretches on the line; require overlock-on-cut and fusing before sewing. Approve binding width consistency on the size set.",
+      "moq": [
+        40,
+        120
+      ]
+    }
+  },
+  "qc": [
+    "Binding even 0.8 cm all round, mitres neat, no twist or puckering",
+    "Neckline sits flat at the base of neck without gaping; not stretched",
+    "Fronts hang straight and meet; hem level; pockets level and symmetrical within 0.3 cm",
+    "No pulled loops or snags on the face; press marks absent",
+    "Buttonholes clean, aligned with buttons",
+    "Lining free of drag; jacket not distorted by lining",
+    "Measurements within tolerance on POM A-J"
+  ],
+  "care": "Dry clean only. Store folded or on a padded hanger; pick snagged loops through to the back rather than cutting.",
+  "labels": "Woven main label at CB neck facing; care/content label (shell, lining and interlining fibres, country of origin, RN/CA no. where required) in left inside lining seam.",
+  "packaging": "Folded with tissue between layers, or on a padded hanger in a breathable bag.",
+  "inspiration": {
+    "source": "generic archetype",
+    "ip_notes": "Collarless boxy boucle jacket is a generic silhouette. Deliberately avoids signature trims: no braid or chain trim, no fringed edges, no chain hem weight, no logo or lion/crest buttons, no interlocking motifs. Plain buttons, simple self or silk binding, patch pockets of our own proportions."
+  },
+  "open_questions": [
+    "Boucle choice: open boucles fray badly; confirm with a swatch washed/steamed test",
+    "Whether the client wants the optional quilted lining for shape retention"
+  ]
+}

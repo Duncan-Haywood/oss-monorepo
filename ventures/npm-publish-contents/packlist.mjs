@@ -1012,7 +1012,7 @@ export function analyze({ packageJson, files, ignoreFiles = new Map(), compare =
   });
   for (const u of result.ctx.unread) errors.push(`${u} is in the file list but its contents were not given, so it was read as empty.`);
   if (pkg.bundleDependencies || pkg.bundledDependencies) errors.push("bundleDependencies are packed too; this tool does not walk node_modules, so they are not listed.");
-  if (pkg.workspaces) errors.push("This package.json declares workspaces; npm leaves workspace folders out of the root tarball and this tool does not model that.");
+  if (pkg.workspaces) errors.push("This package.json declares workspaces. `npm pack` and `npm publish` at the root pack workspace folders like any other folder (they are in the list above unless `files` or an ignore file leaves them out); each workspace is published on its own with `npm publish -w <name>`.");
   if (pkg.directories && pkg.directories.bin && !pkg.bin) errors.push("directories.bin is set: npm adds every file in it as a bin (and forces it in); this tool does not expand it.");
 
   let comparison = null;

@@ -22,12 +22,12 @@ without a sales team, Margin, Time = time to first dollar.
 
 | # | Bet | Customer | WTP | Size | Dist | Margin | Time | Total | Where it is built |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | **Pay-app billing → contractor suite** | specialty subcontractors, small GCs | 4 | 5 | 4 | 5 | 4 | 22 | new `private-monorepo/apps/payapps` |
-| 2 | **AI RFQ-to-quote for job shops** | CNC and fabrication shops | 5 | 3 | 3 | 4 | 4 | 19 | new `private-monorepo/apps/jobshop-quote` |
-| 3 | **E-invoice fix-and-explain** | DE/FR SMEs, their accountants, small invoicing vendors | 3 | 5 | 4 | 5 | 4 | 21 | `einvoice-preflight` imported to private |
-| 4 | **CMMC L1/L2 + ISO 9001 workspace** | small defense/aerospace shops | 4 | 5 | 3 | 4 | 3 | 19 | new `private-monorepo/apps/cmmc` |
-| 5 | **Reseller profit and Schedule C books** | multi-platform resellers | 4 | 4 | 5 | 4 | 4 | 21 | new `private-monorepo/apps/seller-books` |
-| 6 | **Residential takeoff (roof, siding, framing lists from PDFs)** | remodelers, roofers, framers | 4 | 4 | 3 | 3 | 4 | 18 | `private-monorepo/apps/wall-framing-takeoff` |
+| 1 | **Pay-app billing → contractor suite** | specialty subcontractors, small GCs | 4 | 5 | 4 | 5 | 4 | 22 | `ventures/payapps/apps/payapps` (moved from private-monorepo 2026-11-27) |
+| 2 | **AI RFQ-to-quote for job shops** | CNC and fabrication shops | 5 | 3 | 3 | 4 | 4 | 19 | `ventures/jobshop-quote/apps/jobshop-quote` (moved 2026-11-27, PR #19594) |
+| 3 | **E-invoice fix-and-explain** | DE/FR SMEs, their accountants, small invoicing vendors | 3 | 5 | 4 | 5 | 4 | 21 | `ventures/einvoice-pro/apps/einvoice-preflight` (moved 2026-11-27, PR #19635's copy; deploy workflow `priv-einvoice-pro-deploy.yml`, manual dispatch) |
+| 4 | **CMMC L1/L2 + ISO 9001 workspace** | small defense/aerospace shops | 4 | 5 | 3 | 4 | 3 | 19 | `ventures/cmmc/apps/cmmc` (moved 2026-11-27, PR #19689; deploys on merge, PR #19821) |
+| 5 | **Reseller profit and Schedule C books** | multi-platform resellers | 4 | 4 | 5 | 4 | 4 | 21 | `ventures/seller-books/apps/seller-books` (moved 2026-11-27, PR #19618) |
+| 6 | **Residential takeoff (roof, siding, framing lists from PDFs)** | remodelers, roofers, framers | 4 | 4 | 3 | 3 | 4 | 18 | `ventures/residential-takeoff/apps/wall-framing-takeoff` (moved from private-monorepo 2026-11-27; served dark at `/residential-takeoff/` since 2026-11-27, not on sale) |
 | 7 | **Grant Autopilot** (live) | small nonprofits | 4 | 3 | 3 | 3 | 3 | 16 | `private-monorepo/apps/grants` |
 
 Why this order rather than by total: #1, #2 and #4 are SMBs at $99–$300+ a
@@ -48,6 +48,11 @@ SMBs; revisit as a research-derived product).
 
 ## The evidence
 
+Each bet's **Growth path** is a plan, not evidence: the topics a run opens
+with `python3 platform/ci/roadmap_claim.py <app> --slug` when the ROADMAP's Next list has nothing
+free. `roadmap_claim.py --bets` lists them with the claims already on each, leaving out any
+marked "(built: <where>)", which the run that finds a topic shipped adds.
+
 ### 1. Pay-app billing for subcontractors, the wedge into a contractor suite
 
 - **Job:** trade subs (electrical, mechanical, drywall, concrete) prepare
@@ -65,15 +70,37 @@ SMBs; revisit as a research-derived product).
 - **WTP:** Siteline raised [$18.4M](https://www.businesswire.com/news/home/20220224005099/en/Siteline-Raises-$18.4M-to-Reimagine-Construction-Finance).
 - **Size:** NAHB: [1.9M+ specialty-trade independent contractors, 79% of
   specialty-trade establishments](https://eyeonhousing.org/2025/08/most-home-builders-are-small-businesses/);
-  employer establishments are an estimate of about 500k (official 2022 count
-  not pulled: Census EC2223BASIC).
+  Census County Business Patterns 2022: [510,803 specialty trade contractor
+  employer establishments, NAICS 238](https://www2.census.gov/programs-surveys/cbp/datasets/2022/cbp22us.zip),
+  461,711 of them under 20 employees (electrical, plumbing and HVAC, 2382,
+  199,350; building finishing, 2383, 127,033; foundation, structure and
+  exterior, 2381, 104,432); plus 251,634 building contractors (236). Read
+  2026-11-27 with `python3 portfolio/smb/cbp_counts.py 238 2381 2382 2383 236`;
+  `--by-state` ranks states (CA 52,631, FL 44,445, TX 34,243).
 - **Distribution:** QuickBooks App Store; search ("AIA billing software",
   "G702 template"); free G702/G703 templates as the front door; trade
   associations.
+- **A named outbound list:** Washington publishes every public-works
+  subcontractor's prevailing-wage intent as open data ([L&I, `t9je-9qwa`](https://data.wa.gov/d/t9je-9qwa)).
+  In the year to 2026-11-30, 6,969 subcontractors filed; 3,537 filed on two
+  or more jobs with an active business registration, 2,135 of them on a
+  subcontract of $50,000+ (`node ventures/sales-agent/sources/wa-public-works.mjs --summary`;
+  counts only, the list stays outside the repository).
 - **Second wedge:** CoConstruct is being folded into Buildertrend, with
   [no new CoConstruct projects after 31 Mar 2027](https://coconstruct.com/migration).
+- **Certified payroll, a paid add-on subs already buy:** standalone tools
+  charge $49–$175/mo (PaidReady [$49/mo](https://www.getapp.com/all-software/a/paidready/),
+  Certified Payroll WH-347 [$79/mo](https://www.saasworthy.com/product/certified-payroll-wh-347/pricing),
+  Points North for ADP [$175/mo + $7.50/report](https://apps.adp.com/en-us/apps/253943/points-north-certified-payroll-reporting-for-run-powered-by-adp/configure));
+  Miter (construction payroll) raised a [$40M Series B, Sep 2026](https://www.constructiondive.com/press-release/20260930-miter-the-ai-platform-for-construction-raises-40-million-for-the-built-w/).
+  Davis-Bacon covers [$217B a year and 1.2M workers](https://www.federalregister.gov/documents/2023/08/23/2023-17221/updating-the-davis-bacon-and-related-acts-regulations),
+  and NY (from 1 Jan 2026), NJ (Aug 2024), WA, IL and CA now want the
+  payroll filed in a state system. Read 2026-11-27; detail and the state
+  ranking in `docs/reports/2026-11-27-state-certified-payroll-filing-systems.md`.
 - **Wedge:** pay apps + retainage + lien waivers + change orders at about
   $99–249/mo (estimate), growing into job costing, RFIs and estimating.
+- **Growth path:** job costing, RFIs, estimating, subcontractor compliance
+  documents, GC portal exports.
 - **Risks:** Procore and Trimble hold the GC side and its portals; formats vary
   by GC; QuickBooks sync is needed from day one.
 
@@ -89,12 +116,46 @@ SMBs; revisit as a research-derived product).
   JobBOSS² [about $3,000/yr](https://softwareconnect.com/manufacturing-estimating-quoting);
   ProShop [$650–715/mo](https://www.g2.com/products/proshop/pricing);
   Paperless Parts raised [$30M Series B](https://www.businesswire.com/news/home/20210913005163/en/Paperless-Parts-Announces-30M-Series-B-Funding-Led-by-OpenView-Partners).
-- **Size:** about [20,138 machine shops, NAICS 332710](https://www.naics.com/naics-code-description/?code=332710)
-  (third-party, year not stated); fabricators add more (count not found).
+- **Size:** Census County Business Patterns 2022: [17,433 machine shop
+  employer establishments, NAICS 332710](https://www2.census.gov/programs-surveys/cbp/datasets/2022/cbp22us.zip),
+  14,619 under 20 employees (a third-party page said
+  [20,138](https://www.naics.com/naics-code-description/?code=332710), year not
+  stated). Fabricators add 3,430 structural (332312) and 4,605 sheet metal
+  (332322) shops. Read 2026-11-27 with
+  `python3 portfolio/smb/cbp_counts.py 332710 332312 332322`; top states CA
+  2,257, TX 1,326, OH 1,141, MI 926, PA 925.
 - **Distribution:** search ("machine shop quoting software"), Practical
   Machinist, r/Machinists, ERP integrations.
 - **Wedge:** email or drawing in, priced quote out, learning each shop's rates,
   at about $199/mo. Ship narrow and soon: funded rivals are arriving.
+- **Growth path:** quote follow-up and win rates, won quote to job traveler,
+  QuickBooks invoicing, material price lists, first article inspection.
+- **First article (added 2026-11-28, explore run):** aerospace and defense
+  buyers require an AS9102 first article inspection report, and listing and
+  numbering (ballooning) each drawing characteristic for its Form 3 is the slow
+  step. Separate tools charge for it: 1factory from $30 per user per month,
+  with PDF auto-ballooning and AS9102 reports in a $75 per user tier
+  ([Capterra](https://www.capterra.com/p/151002/1factory/pricing/), a 5-user
+  minimum per [1factory's pricing page](https://www.1factory.com/pricing.html));
+  InspectionXpert from $125/mo
+  ([Slashdot](https://slashdot.org/software/p/InspectionXpert/)); High QA from
+  $25/mo ([Software Advice](https://www.softwareadvice.com/product/502087-High-QA-Inspection-Manager));
+  Net-Inspect up to $500/mo ([G2](https://www.g2.com/products/net-inspect/discuss)).
+  All aggregator figures, read through search on 2026-11-28; the vendors'
+  own pages could not be fetched from the session, so re-check before
+  pricing. Nearly 30,000 AS9100-family certified sites are under ANAB-overseen
+  certification ([ANAB](https://blog.ansi.org/anab/as9100-certification-aerospace-qms/));
+  no US count was found. The same shops buy bets #2 and #4, so this is a
+  module of Job Shop Quote rather than a new bet: part 1 (a Form 3 draft
+  from the drawing's text, CSV) shipped 2026-11-28 in the app's ROADMAP.
+- **Launch:** the launch review OPERATOR.md asks for is done (2026-11-27,
+  private-monorepo#482, `apps/jobshop-quote/docs/LAUNCH-REVIEW.md`): paid
+  plans keep 42–53% at their full AI ceiling, the legal pages match the code,
+  and the global AI cap is $30 a day for launch. An agent may now run
+  `jobshop-quote-deploy` and open sign-ups (Actions runners permitting);
+  checkout stays dark until Paddle verification. Bet #4 has its review (below) and #5 its own
+  (`ventures/seller-books/apps/seller-books/docs/LAUNCH-REVIEW.md`); #3 its own too (PR #19794,
+  `ventures/einvoice-pro/apps/einvoice-preflight/docs/LAUNCH-REVIEW.md`).
 
 ### 3. E-invoice fix-and-explain
 
@@ -111,6 +172,8 @@ SMBs; revisit as a research-derived product).
   German, French or Dutch, with a safely corrected file; a per-client plan for
   accountants at about €19–49/mo (estimate) and a metered API for small
   invoicing vendors.
+- **Growth path:** accountant client dashboard, metered validation API,
+  PDF to ZUGFeRD conversion, Polish KSeF.
 - **Risks:** accounting software building it in; liability if a passed invoice
   is wrong (say exactly what was checked).
 
@@ -120,13 +183,32 @@ SMBs; revisit as a research-derived product).
   Phase 2 [suspended 13 Jul 2026](https://smallgovcon.com/statutes-and-regulations/breakingdepartment-of-war-suspends-introduction-of-phase-two-of-cmmc/)
   but [L1/L2 self-assessments remain required](https://www.wiley.law/alert-DOD-Pauses-CMMC-2-0-Implementation-A-Big-Deal-with-Little-Immediate-Impact).
 - **Size:** DoD estimates [337,968 affected contractors, 229,818 small](https://www.venable.com/insights/publications/2025/09/the-cybersecurity-maturity-model-certification-is).
+  Of the machine shops among them, few sell to DoD directly: USAspending shows **432 distinct
+  small-business recipients** of DoD prime contracts coded NAICS 332710 active in FY2025 (1,205
+  contracts, median total award about $30k; Defense Logistics Agency and Navy place 9 in 10), 981
+  over FY2021–FY2025, and 729 in FY2025 with structural and sheet-metal fabrication (332312,
+  332322) added. Set against the 14,619 machine shops under 20 employees (bet #2), most defense
+  machining reaches small shops as subcontracts, so **the buyer reached is the sub a prime flows
+  CMMC down to**, not the prime. Contract NAICS, primes only, FY2026 incomplete (90-day DoD
+  delay). Read 2026-11-27 with `python3 portfolio/smb/dod_awards.py 332710 --fy 2025 --small`;
+  `docs/reports/2026-11-27-dod-machine-shop-prime-contracts.md`.
 - **Prices:** FutureFeed [$99/$399/mo](https://futurefeed.co/pricing); PreVeil Pass
   [$450/mo for 3 users](https://www.preveil.com/preveil-pass/); consultants charge
   [$3k–25k for the SSP and POA&M](https://secureframe.com/hub/cmmc/certification-cost).
 - **Wedge:** SSP + POA&M + SPRS score for the 110 NIST SP 800-171 controls,
   for the same machine shops as #2.
+- **Growth path:** evidence per control, policy templates, ISO 9001 document
+  control, AS9100 additions, supplier flow-down.
 - **Risks:** policy swings; never claim certification (not a C3PAO); customers
   expect strong handling of their documents.
+- **Launch:** the launch review OPERATOR.md asks for is done (2026-11-27,
+  `ventures/cmmc/apps/cmmc/docs/LAUNCH-REVIEW.md`): paid plans keep 59–69% at
+  a re-derived worst case (20k tokens in per draft, Opus prices), the legal
+  pages now cover ISO 9001 and computed dates and match the code, and a
+  service-wide AI cap of $1.50 a day keeps the free plan inside the venture's
+  $50 budget. It deployed on 2026-11-27, open on free Level 1 (PR #19783), and
+  redeploys on every merge that touches `ventures/cmmc` (PR #19821,
+  `ventures/cmmc/DEPLOY.md`); checkout stays dark until Paddle verification.
 
 ### 5. Reseller profit and Schedule C books
 
@@ -138,6 +220,8 @@ SMBs; revisit as a research-derived product).
 - **Wedge:** payout CSVs from eBay, Poshmark, Mercari, Whatnot and Depop in;
   fees split out, cost of goods and mileage tracked, a Schedule C-ready P&L out.
   No bank feed needed, so no Plaid minimum.
+- **Growth path:** inventory and cost of goods, mileage log, quarterly
+  estimated tax, more sales platforms.
 - **Do not market on 1099-K fear:** the federal threshold is back at
   [$20,000 and 200 transactions](https://irs.gov/newsroom/irs-issues-faqs-on-form-1099-k-threshold-under-the-one-big-beautiful-bill-dollar-limit-reverts-to-20000)
   (some states are lower).
@@ -151,6 +235,8 @@ SMBs; revisit as a research-derived product).
 - **Size:** [128,187 residential remodeler establishments (2022)](https://eyeonhousing.org/2025/07/residential-remodelers-outnumber-single-family-builders-in-the-u-s/).
 - **Wedge:** a roofing/siding or framing material list from a PDF plan set.
   Crowded and well funded; becomes the estimating module of #1.
+- **Growth path:** waste factors, supplier price lists, siding lists,
+  hand-off to estimating in #1.
 
 ### 7. Grant Autopilot
 
@@ -158,6 +244,9 @@ SMBs; revisit as a research-derived product).
   reviewers call it "pricey, especially for small nonprofits"
   ([Capterra](https://www.capterra.com/p/233384/Instrumentl/reviews/)). Low end crowded
   ($29–89 AI writers). Finish the paid path; no large new build.
+- **Growth path:** checkout and plan limits, deadline reminders (built:
+  deadline emails at 14/7/3/1 days, award report reminders at 30/14/3, digest
+  and calendar feed; four runs checked, 2026-12-01), report drafting.
 
 ### Evidence for "not now" (short)
 
@@ -173,6 +262,124 @@ SMBs; revisit as a research-derived product).
 - **Photo culling:** Aftershoot [nearly 250,000 photographers](https://www.slrlounge.com/aftershoot-new-campaign-2026/), prices falling to about $10/mo.
 - **Multicam sync:** free in DaVinci Resolve; PluralEyes [ended support 2024](https://support.maxon.net/hc/en-us/articles/7389361453340).
 - **Qualitative coding:** strong (Dovetail [$63M raised](https://techcrunch.com/?p=2259520)), but not SMB buyers.
+
+- **Screened 2026-11-27, not ranked:** *Practice management for small
+  architecture and engineering firms* (time, billing, project budgets): real
+  WTP (Monograph [about $25–55/user/mo](https://www.cloudwards.net/monograph-review/),
+  Capterra [from $60/user/mo](https://www.capterra.com/p/178124/Monograph/reviews/Capterra___3424150/);
+  BQE Core quote-only), but crowded (Monograph, BQE, Deltek Ajera) and no
+  wedge we hold that rivals lack; Census counts could not be read from the
+  session. *Safety programs for small contractors* (toolbox talks,
+  inspections): SafetyCulture has a free tier and paid plans around
+  [$24/user/mo](https://safetyculture.com/apps/construction-safety-software),
+  so prices are anchored low; better as a module of #1 (daily reports
+  already exist) than a bet.
+
+- **Screened 2026-11-27, not ranked (score 15):** *FSMA 204 food
+  traceability for small food manufacturers and distributors* (lot codes,
+  Critical Tracking Events and Key Data Elements for foods on FDA's Food
+  Traceability List, and the 24-hour sortable spreadsheet FDA can ask for).
+  WTP 2, Size 4, Dist 3, Margin 4, Time 2.
+  - **Deadline:** the rule's original date was 20 Jan 2026; FDA
+    [proposed 20 Jul 2028](https://www.govinfo.gov/content/pkg/FR-2025-08-07/html/2025-14967.htm)
+    (90 FR, 7 Aug 2025, "ACTION: Proposed rule"), and FDA's
+    [rule page](https://www.fda.gov/food/food-safety-modernization-act-fsma/fsma-final-rule-requirements-additional-traceability-records-certain-foods)
+    says the Continuing Appropriations ... Act of 2026 "directed FDA not to
+    enforce the Food Traceability Rule prior to that same date". So
+    federal demand is about 20 months off. Retailers move earlier:
+    Kroger required an EDI 856 ASN with traceability data from suppliers by
+    [30 Jun 2025](https://www.food-safety.com/articles/9322-krogers-traceability-policy-goes-beyond-fsma-204-by-including-all-foods),
+    for all foods, not just the list.
+  - **Size:** Census County Business Patterns 2022, read with
+    `python3 portfolio/smb/cbp_counts.py 311 4244`: 30,503 food
+    manufacturing establishments (NAICS 311; 20,796 under 20 employees)
+    and 34,852 grocery wholesalers (4244; 27,268 under 20). Not every one
+    handles a listed food. Farms selling at most $25,000 a year and some
+    direct-to-consumer and on-farm-packaged food are exempt
+    ([21 CFR 1.1305](https://www.ecfr.gov/current/title-21/section-1.1305),
+    read from the eCFR API).
+  - **Prices anchor low:** ReposiTrak sells to suppliers "for as low as $49
+    per month" (its March 2025 Business Wire release; seen in a search
+    excerpt, the page answered 403) and had
+    [4,000 suppliers by Oct 2024](https://www.food-safety.com/articles/9812-repositrak-traceability-network-grows-to-4-000-suppliers-furthering-fsma-204-compliance).
+    The retailers choose that network, so suppliers join it rather than
+    shop around. ReciPal lot tracing
+    [$50/mo](https://www.recipal.com/blog/resources/best-food-traceability-software)
+    (vendor's own roundup, Oct 2026); Wherefour from
+    [$600/mo](https://softwareconnect.com/food-traceability/trustproduce)
+    (aggregator). Wholechain's [pricing page](https://wholechain.com/pricing)
+    lists tiers with no prices.
+  - **Why not now:** the low end is a retailer-backed network at $49, the
+    hard date is 2028, and we have no foothold with food buyers. Look again
+    in early 2028, or if a food manufacturer becomes a customer of #2 or #4
+    (lot traceability can sit next to ISO 9001 document control).
+- **Screened 2026-11-27, not ranked (score 14):** *Welding procedure and
+  welder-qualification records* (WPS, PQR, WPQ and continuity logs under
+  AWS D1.1 and ASME IX) for fabrication shops, the same buyers as #2 and #4.
+  - **Prices anchor low:** aggregator listings, not vendor pages, read in a
+    2026-11-27 search: weldXpert from
+    [€60/mo flat](https://www.capterra.com/p/10047360/weldXpert/), WeldNote from
+    [€50/user/mo](https://www.capterra.com/p/150411/WeldNote/) (SourceForge says $50),
+    TWI's Welding Qualifier quote-only by licence and codes
+    ([TWI price sheet](https://www.twi-global.com/locations/middle-east/technical-services/twi-software/twi-software-images/welding-qualifier-info-pricing.pdf)).
+    Continuity alerts are already a standard feature.
+  - **Size not pinned:** no count of AWS Certified Welding Fabricator
+    facilities was found ([AWS CWF](https://www.aws.org/Businesses/facility-accreditation/cwf/)
+    publishes a list, not a total); the Census CBP host was refused through
+    this session's proxy, so `cbp_counts.py 332` is the next reading.
+  - **Why not now:** a $50–60 a month ceiling set by several incumbents, and a
+    records job that sits naturally inside #4's ISO 9001 document control.
+    Revisit as a #4 module if a shop on #2 or #4 asks for welder continuity.
+- **Screened 2026-12-01, not ranked (score 17):** *Inspection reports for
+  small fire-protection contractors* (NFPA 25 sprinkler and NFPA 72 alarm
+  inspection, testing and maintenance reports, the deficiency list, and a
+  quote for the repairs). WTP 4, Size 3, Dist 3, Margin 4, Time 3.
+  - **The gap:** Inspect Point's own
+    [pricing page](https://www.inspectpoint.com/pricing) (read 2026-12-01)
+    publishes no prices. It says its plans "start at three technicians, or
+    at one or two technicians running 400 or more inspections a year". So
+    the leading inspection-only tool turns away the smallest shops. Its
+    Gold plan adds proposals built from deficiencies; Platinum adds service
+    work orders. ServiceTrade's
+    [pricing page](https://servicetrade.com/pricing/) also has no prices,
+    and puts inspection workflows and its Brycer integration in the Premium
+    tier, above Select.
+  - **Prices (aggregators, not vendor pages):** Fitgap lists Inspect Point
+    Silver at [$99 per tech a month and Gold at $119](https://us.fitgap.com/products/041165/inspect-point),
+    both billed yearly. Software Advice lists
+    [from $1,308 a year](https://www.softwareadvice.com/cmms/inspect-point-profile/).
+    Both figures come from search excerpts; fetched on 2026-12-01, the Fitgap
+    page answered 410 and Software Advice 403, so re-check before pricing
+    against them. Fitgap's two-tech minimum disagrees with the vendor's
+    three; trust the vendor.
+  - **Why the job repeats:** NFPA 25 sets inspection and test intervals
+    from weekly to five-yearly and makes the owner keep records of every
+    activity: what was done, by whom, how often, the result and the date
+    ([NFSA, "The Basics of NFPA 25 Record Keeping"](https://nfsa.org/2021/03/08/the-basics-of-nfpa-25-record-keeping/)).
+    The contractor's report is the owner's record, so the same buildings
+    come back every quarter or year.
+  - **A toll on distribution:** many fire marshals take these reports only
+    through The Compliance Engine (Brycer). Contractors pay a filing fee
+    for each report, and San Diego says the amount shows only after a
+    contractor registers
+    ([San Diego Fire-Rescue](https://www.sandiego.gov/fire/community-risk-reduction/fire-protection-systems/compliance-engine);
+    [Arlington, VA](https://www.arlingtonva.us/Government/Departments/Fire/Office-of-the-Fire-Marshal/Inspections-Permits/Brycer-TCE-Fire-Protection-System-Reporting)).
+    A tool for these shops has to file there or export something that can
+    be filed, and Inspect Point and ServiceTrade both already connect to it.
+  - **Size not pinned:** sprinkler contractors sit inside NAICS 238220
+    (plumbing and HVAC) and alarm contractors inside 238210 (electrical)
+    and 561621 (security systems). County Business Patterns 2022, read with
+    `python3 portfolio/smb/cbp_counts.py 238220 238210 561621`, gives
+    109,601, 81,842 and 7,042 employer establishments, but no count of the
+    fire-protection share. No NFSA or AFSA member count was found. The next
+    reading is the Economic Census product lines for fire sprinkler work.
+  - **Why not a separate bet:** the buyer is a trade subcontractor that #1
+    already serves (PayApps has a fire sprinkler billing page, PR #19915),
+    and a deficiency-to-quote-to-invoice path fits the suite. Build it as a
+    #1 module aimed at one- and two-tech shops: recurring inspections per
+    building on a calendar, NFPA 25 and 72 report forms, deficiencies that
+    become a change order or quote, and a filing export. Start only after
+    #1 has paying customers, or if a fire-protection sub asks.
 
 ## Hardware (long term, not a ranked bet)
 

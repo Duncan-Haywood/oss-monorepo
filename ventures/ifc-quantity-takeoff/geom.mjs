@@ -125,9 +125,11 @@ function scaleOf(faces) {
 }
 
 /** Keeps the part of a convex polyhedron where n.x <= k. */
-export function clipPoly(faces, n, k) {
+export function clipPoly(faces, n, k, scale) {
   if (!faces.length) return faces;
-  const eps = EPS_REL * (scaleOf(faces) * norm(n) + Math.abs(k) + 1);
+  // scale, when given, is scaleOf(faces): clipByPlanes passes it on while
+  // the planes before left the faces untouched
+  const eps = EPS_REL * ((scale ?? scaleOf(faces)) * norm(n) + Math.abs(k) + 1);
   // Most planes miss the polyhedron (every point inside: the faces come back
   // as they are) or leave nothing of it (every point beyond: none). Telling
   // so from the points alone saves building a copy that would be thrown
@@ -200,11 +202,103 @@ export function polyPlanes(faces) {
   return planes;
 }
 
-export const clipByPlanes = (faces, planes) => {
-  let f = faces;
-  for (const [n, k] of planes) { f = clipPoly(f, n, k); if (!f.length) break; }
+export const clipByPlanes = (faces, planes, from = 0, scale = scaleOf(faces)) => {
+  let f = faces, s = scale;
+  for (let i = from; i < planes.length; i++) {
+    const [n, k] = planes[i];
+    const g = clipPoly(f, n, k, s);
+    if (!g.length) return g;
+    if (g !== f) { f = g; s = scaleOf(g); }
+  }
   return f;
 };
+
+/**
+ * What clipByPlanesBoxed needs of some faces, worked once per body piece:
+ * the box [xmin, ymin, zmin, xmax, ymax, zmax] of their points (null when
+ * there are none or one is not finite), scaleOf(faces) and the distinct
+ * point arrays' coordinates (faces share their corners).
+ */
+export function clipBounds(faces) {
+  const b = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
+  const seen = new Set();
+  for (const f of faces) for (const p of f) {
+    if (seen.has(p)) continue;
+    seen.add(p);
+    for (let j = 0; j < 3; j++) {
+      if (p[j] < b[j]) b[j] = p[j];
+      if (p[j] > b[j + 3]) b[j + 3] = p[j];
+    }
+  }
+  if (!b.every(Number.isFinite)) return null;
+  const xyz = new Float64Array(3 * seen.size);
+  let i = 0;
+  for (const p of seen) { xyz[i++] = p[0]; xyz[i++] = p[1]; xyz[i++] = p[2]; }
+  return { box: b, scale: Math.max(0, -b[0], b[3], -b[1], b[4], -b[2], b[5]), xyz };
+}
+
+/**
+ * clipByPlanes(faces, planes), the same answer, with the faces'
+ * clipBounds known. clipPoly returns its faces untouched when every point
+ * is within eps of the inside (hi <= eps) and nothing when every point is
+ * more than eps beyond (lo > eps). Per plane the box bounds n.p - k first,
+ * and settles it when the bound clears eps by far more than rounding; else
+ * lo and hi are taken as clipPoly takes them (dot(n, p) - k, the same
+ * operations in the same order) over the distinct points, which give the
+ * same minimum and maximum as every corner of every face. Only a plane
+ * that really cuts hands over to clipByPlanes from that plane on, with the
+ * faces as they are (every plane before left them untouched). scaleOf's
+ * largest |coordinate| is the box's, so eps is clipPoly's own.
+ * subtractCutters met 5.3 million (body piece, opening) pairs on
+ * ISSUE_098_R8, 93% of them disjoint (docs/history/ifc-takeoff-perf-2026-11-26.md).
+ */
+export function clipByPlanesBoxed(faces, bounds, planes) {
+  if (!bounds) return clipByPlanes(faces, planes);
+  const { box, scale: s, xyz } = bounds;
+  for (let i = 0; i < planes.length; i++) {
+    const [n, k] = planes[i];
+    const eps = EPS_REL * (s * norm(n) + Math.abs(k) + 1);
+    // rounding in dot(n, p) - k and in these sums is far below 1e-12 of this
+    const slack = 1e-12 * (s * (Math.abs(n[0]) + Math.abs(n[1]) + Math.abs(n[2])) + Math.abs(k));
+    let lo = -k, hi = -k;
+    for (let j = 0; j < 3; j++) {
+      if (n[j] >= 0) { lo += n[j] * box[j]; hi += n[j] * box[j + 3]; } else { lo += n[j] * box[j + 3]; hi += n[j] * box[j]; }
+    }
+    if (lo - slack > eps) return [];
+    if (hi + slack <= eps) continue;
+    const n0 = n[0], n1 = n[1], n2 = n[2];
+    lo = Infinity; hi = -Infinity;
+    for (let p = 0; p < xyz.length; p += 3) {
+      const d = n0 * xyz[p] + n1 * xyz[p + 1] + n2 * xyz[p + 2] - k;
+      if (d < lo) lo = d;
+      if (d > hi) hi = d;
+    }
+    if (hi <= eps) continue;
+    if (lo > eps) return [];
+    // This plane cuts. If a later plane has every point beyond it, nothing
+    // is left: each point a cut makes lies between two points before it,
+    // so it stays beyond that plane too (the slack covers the rounding of
+    // a few cuts), and its scale, hence its eps, is no larger.
+    for (let j = i + 1; j < planes.length; j++) if (allBeyond(planes[j], box, s, xyz)) return [];
+    return clipByPlanes(faces, planes, i, s);
+  }
+  return faces;
+}
+
+/** Whether every point is more than clipPoly's eps, and the rounding slack, beyond the plane. */
+function allBeyond([n, k], box, s, xyz) {
+  const eps = EPS_REL * (s * norm(n) + Math.abs(k) + 1);
+  const slack = 1e-12 * (s * (Math.abs(n[0]) + Math.abs(n[1]) + Math.abs(n[2])) + Math.abs(k));
+  let lo = -k, hi = -k;
+  for (let j = 0; j < 3; j++) {
+    if (n[j] >= 0) { lo += n[j] * box[j]; hi += n[j] * box[j + 3]; } else { lo += n[j] * box[j + 3]; hi += n[j] * box[j]; }
+  }
+  if (lo - slack > eps) return true;
+  if (hi - slack <= eps) return false;
+  const n0 = n[0], n1 = n[1], n2 = n[2];
+  for (let p = 0; p < xyz.length; p += 3) if (n0 * xyz[p] + n1 * xyz[p + 1] + n2 * xyz[p + 2] - k - slack <= eps) return false;
+  return true;
+}
 
 function transformPoly(faces, m) {
   const flip = det(m) < 0;
@@ -228,6 +322,44 @@ function transformPoly(faces, m) {
 // plan rectangle are known (solidPoints, solidExtent). Ported from PR #18042.
 
 const solid = (terms = [], mesh = 0, notes = [], shells = mesh ? null : []) => ({ terms, mesh, notes, shells });
+
+/**
+ * Points that bound a revolved area: every profile corner turned about the
+ * axis (point p, unit direction d) through `ang` radians in `steps` equal
+ * turns, its distance from the axis scaled by 1 / cos(half a turn): the
+ * polygon through those points has each side tangent to the arc at its
+ * middle, so it encloses the arc and overshoots by at most 1 / cos(half a
+ * turn) - 1 of the radius (0.12% at the default 64 turns a circle). One loop
+ * per corner, for `loose`.
+ */
+export function revolvedHull(loops, p, d, ang, steps = Math.max(4, Math.ceil(Math.abs(ang) / (Math.PI / 32)))) {
+  const u = unit(d) ?? [0, 0, 1];
+  const half = Math.abs(ang) / steps / 2;
+  const k = 1 / Math.cos(half);
+  const out = [];
+  for (const l of loops) for (const q of l.pts) {
+    const v = [q[0] - p[0], q[1] - p[1], (q[2] ?? 0) - p[2]];
+    const along = mulS(u, dot(v, u));
+    const rad = [v[0] - along[0], v[1] - along[1], v[2] - along[2]];
+    const side = cross(u, rad);
+    const arc = [];
+    for (let i = 0; i <= steps; i++) {
+      const t = (ang * i) / steps, c = Math.cos(t), s = Math.sin(t);
+      arc.push([0, 1, 2].map((j) => p[j] + along[j] + k * (rad[j] * c + side[j] * s)));
+    }
+    out.push(arc);
+  }
+  return out;
+}
+
+/** A CSG primitive: its volume, and the corners of its box [x0, y0, z0, x1, y1, z1] placed by m as loose points. */
+function csgBox(volume, b, m) {
+  const out = solid([], volume * Math.abs(det(m)));
+  const corners = [];
+  for (const x of [b[0], b[3]]) for (const y of [b[1], b[4]]) for (const z of [b[2], b[5]]) corners.push([x, y, z]);
+  out.loose = transformPoly([corners], m);
+  return out;
+}
 
 export function solidVolume(s) {
   let v = s.mesh;
@@ -1025,8 +1157,9 @@ function guard(terms) {
 function subtractCutters(a, cutters, what) {
   const terms = a.terms.slice();
   for (const t of a.terms) {
+    const bounds = clipBounds(t.faces);
     for (const c of cutters) {
-      const f = clipByPlanes(t.faces, c.planes);
+      const f = clipByPlanesBoxed(t.faces, bounds, c.planes);
       if (f.length) terms.push({ s: -t.s * c.s, faces: f });
     }
   }
@@ -1673,7 +1806,11 @@ export class Geometry {
           const r = norm(cross(d, rel));
           v += l.s * Math.abs(A) * r * ang;
         }
-        return solid([], Math.abs(v) * Math.abs(det(a[1] ? this.placement(a[1]) : IDENTITY)));
+        const m = a[1] ? this.placement(a[1]) : IDENTITY;
+        // no faces, so its points say where it is: each profile corner's arc
+        const out = solid([], Math.abs(v) * Math.abs(det(m)));
+        out.loose = transformPoly(revolvedHull(loops, p, d, ang), m);
+        return out;
       }
       case "IFCCSGSOLID":
         return this.item(a[0], depth + 1);
@@ -1682,12 +1819,21 @@ export class Geometry {
         const x = this.num(a[1]), y = this.num(a[2]), z = this.num(a[3]);
         return solid([{ s: 1, faces: transformPoly(prism([[0, 0], [x, 0], [x, y], [0, y]], [0, 0, z]), m) }]);
       }
-      case "IFCRIGHTCIRCULARCYLINDER":
-        return solid([], Math.PI * this.num(a[2]) ** 2 * this.num(a[1]));
-      case "IFCSPHERE":
-        return solid([], (4 / 3) * Math.PI * this.num(a[1]) ** 3);
-      case "IFCRIGHTCIRCULARCONE":
-        return solid([], (Math.PI / 3) * this.num(a[2]) ** 2 * this.num(a[1]));
+      // CSG primitives: volume by formula; their box (about Position, the
+      // axis along z from 0 to Height, a sphere about its centre) as loose
+      // corners so the body has a place (uniformat, rooms)
+      case "IFCRIGHTCIRCULARCYLINDER": {
+        const h = this.num(a[1]), r = this.num(a[2]);
+        return csgBox(Math.PI * r ** 2 * h, [-r, -r, 0, r, r, h], a[0] ? this.placement(a[0]) : IDENTITY);
+      }
+      case "IFCSPHERE": {
+        const r = this.num(a[1]);
+        return csgBox((4 / 3) * Math.PI * r ** 3, [-r, -r, -r, r, r, r], a[0] ? this.placement(a[0]) : IDENTITY);
+      }
+      case "IFCRIGHTCIRCULARCONE": {
+        const h = this.num(a[1]), r = this.num(a[2]);
+        return csgBox((Math.PI / 3) * r ** 2 * h, [-r, -r, 0, r, r, h], a[0] ? this.placement(a[0]) : IDENTITY);
+      }
       default:
         throw new Unresolved(`body ${e.type}`);
     }

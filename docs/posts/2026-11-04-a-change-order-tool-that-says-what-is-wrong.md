@@ -3,6 +3,7 @@ title: "A change-order tool that says what is wrong"
 date: 2026-11-04
 description: "Two wall-framing takeoff tools crashed with raw errors on a bad budget or window list. They now name the problem."
 tags: [wall-framing-takeoff, construction, testing]
+folded_into: writing/how-accurate-is-a-framing-takeoff-what-the-tests-check/
 ---
 
 # A change-order tool that says what is wrong

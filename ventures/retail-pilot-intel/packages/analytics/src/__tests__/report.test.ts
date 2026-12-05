@@ -48,6 +48,17 @@ test("dailySummary sums revenue_cents from sale_events and rounds revenue_per_en
   });
 });
 
+// 1000 / 3 rounds the same up or down; a half-cent case tells Math.round from
+// Math.floor (quality re-audit 2026-11-28: that mutant survived twice).
+test("dailySummary rounds revenue_per_entrant_cents half up, as the fixture day's 103800 / 47 = 2208.51 -> 2209", () => {
+  withTempDb((dbPath) => {
+    const db = openDb(dbPath);
+    insertAggregate(db, aggregateEvent({ event_id: "e1", metric: "entry", value: 47, bucket_start: "2026-08-19T09:00:00Z" }));
+    insertSale(db, saleEvent({ event_id: "s1", closed_at: "2026-08-19T09:00:00Z", total_cents: 103800 }));
+    assert.equal(dailySummary(dbPath, "2026-08-19").revenue_per_entrant_cents, 2209);
+  });
+});
+
 test("dailySummary treats a sale with null total_cents as zero revenue, not NaN", () => {
   withTempDb((dbPath) => {
     const db = openDb(dbPath);
@@ -159,6 +170,19 @@ test("localDayBoundsUtc gives the Rome trading day in UTC, 23 h and 25 h on DST 
   assert.throws(() => localDayBoundsUtc("2026-08-19", "Mars/Olympus"), RangeError);
 });
 
+// Expected values from Python's zoneinfo (first instant whose local date is
+// the day), not from this code. In these zones the spring change skips
+// midnight, so the day starts at 01:00 local; the 2026-11-28 audit found the
+// old code started it an hour early, inside the previous day.
+test("localDayBoundsUtc handles a DST change that skips or repeats midnight", () => {
+  // Havana 2026-03-08: 00:00 CST -> 01:00 CDT (05:00Z); a 23 h day.
+  assert.deepEqual(localDayBoundsUtc("2026-03-08", "America/Havana"), ["2026-03-08T05:00:00.000Z", "2026-03-09T04:00:00.000Z"]);
+  // Havana 2026-11-01: 01:00 CDT -> 00:00 CST, midnight happens twice; the day starts at the first.
+  assert.deepEqual(localDayBoundsUtc("2026-11-01", "America/Havana"), ["2026-11-01T04:00:00.000Z", "2026-11-02T05:00:00.000Z"]);
+  // Santiago 2026-09-06: 00:00 -04 -> 01:00 -03 (04:00Z).
+  assert.deepEqual(localDayBoundsUtc("2026-09-06", "America/Santiago"), ["2026-09-06T04:00:00.000Z", "2026-09-07T03:00:00.000Z"]);
+});
+
 test("localIsoDate reads the calendar day in the store's zone", () => {
   assert.equal(localIsoDate(new Date("2026-08-19T22:30:00Z")), "2026-08-20");
   assert.equal(localIsoDate(new Date("2026-08-19T21:59:59Z")), "2026-08-19");
@@ -232,5 +256,27 @@ test("latestDayWithActivity reports the Rome day of the last event, per store", 
     assert.equal(latestDayWithActivity(dbPath, { storeId: "a" }), "2026-08-20");
     assert.equal(latestDayWithActivity(dbPath, { storeId: "a", timeZone: "UTC" }), "2026-08-19");
     assert.equal(latestDayWithActivity(dbPath), "2026-08-25");
+  });
+});
+
+// Quality audit 2026-11-19, defect 6: `pnpm bootstrap` wrote only stub events,
+// which the report rightly leaves out, so its smoke test printed all zeros.
+test("dailySummary counts stub sample events only when includeSynthetic is set", () => {
+  withTempDb((dbPath) => {
+    const db = openDb(dbPath);
+    insertAggregate(db, stubAggregateEvent({ value: 1, bucket_start: "2026-08-19T09:00:00Z" }));
+    insertSale(db, stubSaleEvent({ closed_at: "2026-08-19T09:30:00Z", total_cents: 28500 }));
+
+    const real = dailySummary(dbPath, "2026-08-19");
+    assert.equal(real.entries, 0);
+    assert.equal(real.purchases, 0);
+    assert.equal(real.revenue_cents, 0);
+
+    const smoke = dailySummary(dbPath, "2026-08-19", { includeSynthetic: true });
+    assert.equal(smoke.store_id, "store-1");
+    assert.equal(smoke.entries, 1);
+    assert.equal(smoke.purchases, 1);
+    assert.equal(smoke.revenue_cents, 28500);
+    assert.equal(smoke.conversion_rate, 1);
   });
 });

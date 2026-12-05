@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from datetime import date
 from decimal import Decimal, ROUND_HALF_UP, localcontext
 from typing import Any
@@ -18,6 +19,7 @@ from .means import inspect_payment_means
 from .period import inspect_invoice_period
 from .reference import inspect_commercial_references
 from .remittance import inspect_payment_remittance
+from .de_profile import inspect_german_einvoice_profile
 from .tax import inspect_tax_exemption
 from .taxcurrency import inspect_accounting_currency_tax
 from .lineext import inspect_line_extension
@@ -57,8 +59,11 @@ def check_invoice(invoice: Any) -> list[dict[str, str]]:
 def _check_invoice(invoice: Any) -> list[dict[str, str]]:
     errors: list[dict[str, str]] = []
 
-    def fail(rule: str, message: str, fix: str, path: str = "") -> None:
-        errors.append({"rule": rule, "message": message, "fix": fix, "path": path})
+    def fail(rule: str, message: str, fix: str, path: str = "", severity: str | None = None) -> None:
+        finding = {"rule": rule, "message": message, "fix": fix, "path": path}
+        if severity:
+            finding["severity"] = severity
+        errors.append(finding)
 
     if not isinstance(invoice, dict):
         return [{"rule": "INV-001", "message": "Invoice must be a JSON object.", "fix": "Provide the invoice object at the document root.", "path": ""}]
@@ -76,7 +81,8 @@ def _check_invoice(invoice: Any) -> list[dict[str, str]]:
             fail("INV-020", "Due date is not an ISO date.", "Use YYYY-MM-DD, for example 2026-09-23.", "/due_date")
         if due_date is not None and issue_date is not None and due_date < issue_date:
             fail("INV-021", "Due date is earlier than the issue date.", "Set due date to the issue date or a later date.", "/due_date")
-    if not isinstance(invoice.get("currency"), str) or len(invoice.get("currency", "")) != 3 or not invoice.get("currency", "").isupper():
+    # ISO 4217 alpha-3 is three ASCII letters (BR-CL-04); str.isupper() let "E1R" and "ÉUR" through.
+    if not isinstance(invoice.get("currency"), str) or not re.fullmatch(r"[A-Z]{3}", invoice["currency"]):
         fail("INV-004", "Currency is not a three-letter uppercase code.", "Use an ISO-style code such as EUR or GBP.", "/currency")
     for party_name in ("supplier", "customer"):
         party = invoice.get(party_name)
@@ -125,6 +131,10 @@ def _check_invoice(invoice: Any) -> list[dict[str, str]]:
         fail(finding["rule"], finding["message"], finding["fix"], finding["path"])
     for finding in inspect_payment_remittance(invoice):
         fail(finding["rule"], finding["message"], finding["fix"], finding["path"])
+    # INV-067 (a warning, 2026-11-30): German MINIMUM / BASIC WL (de_profile.py, de-profile.mjs).
+    # The CLI lists a warning without failing the file (cli.py, NON_BLOCKING).
+    for finding in inspect_german_einvoice_profile(invoice):
+        fail(finding["rule"], finding["message"], finding["fix"], finding["path"], finding["severity"])
     for finding in inspect_document_type(invoice):
         fail(finding["rule"], finding["message"], finding["fix"], finding["path"])
     for finding in inspect_tax_exemption(invoice):

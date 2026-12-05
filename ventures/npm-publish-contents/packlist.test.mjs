@@ -110,3 +110,12 @@ test("CSV cells that look like formulas are defused", () => {
   assert.match(csv, /^"'=HYPERLINK\(1\)\.js",yes/m);
   assert.match(csv, /^"'-x\.js",yes/m);
 });
+
+test("workspaces: npm packs workspace folders at the root (npm 10 pack --dry-run), and the note says so", () => {
+  const pkg = { name: "root", version: "1.0.0", workspaces: ["packages/*"] };
+  assert.deepEqual(pack(["packages/p/index.js", "packages/p/package.json"], {}, pkg), ["package.json", "packages/p/index.js", "packages/p/package.json"]);
+  const r = analyze({ packageJson: pkg, files: ["packages/p/index.js", "packages/p/package.json"] });
+  const note = JSON.stringify(r);
+  assert.doesNotMatch(note, /leaves workspace folders out/);
+  assert.match(note, /pack workspace folders like any other folder/);
+});

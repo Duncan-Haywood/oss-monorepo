@@ -36,18 +36,37 @@ def subject_slug(subject: str) -> str:
     return re.sub(r"[^a-z0-9._-]+", "-", subject.lower()).strip("-.")[:80] or "subject"
 
 
-def live_claims(repo: str = ROOT, now: float | None = None) -> dict[str, tuple[int, str]] | None:
-    """{subject slug: (claim time, message)} for claims younger than STALE_HOURS; None if origin is unreadable."""
-    ls = rc.git(repo, "ls-remote", "origin", f"refs/heads/{rc.PREFIX}{APP}/*")
+def reaudit_slug(subject: str) -> str:
+    """The roadmap_claim slug re-audit sessions used by hand: `ventures/jobshop-quote` -> `jobshop-quote-reaudit`."""
+    return subject_slug(subject.rstrip("/").rsplit("/", 1)[-1]) + "-reaudit"
+
+
+def live_claims(repo: str = ROOT, now: float | None = None, app: str = APP) -> dict[str, tuple[int, str]] | None:
+    """{subject slug: (claim time, message)} for claims younger than STALE_HOURS; None if origin is unreadable.
+
+    `app` reads another claim namespace: before `reaudit` read claims, re-audit sessions claimed with
+    `roadmap_claim.py quality --slug <name>-reaudit` (claim/quality/jobshop-quote-reaudit, 2026-12-01)."""
+    ls = rc.git(repo, "ls-remote", "origin", f"refs/heads/{rc.PREFIX}{app}/*")
     if ls.returncode != 0:
         return None
-    claims = rc.parse_claims(ls.stdout, APP)
-    info = rc.claim_info(repo, APP, claims)
+    claims = rc.parse_claims(ls.stdout, app)
+    try:
+        info = rc.claim_info(repo, app, claims)
+    except rc.ClaimsUnreadable:
+        return None
     now = time.time() if now is None else now
     return {s: v for s, v in info.items() if v[0] and now - v[0] < STALE_HOURS * 3600}
 
 
 def claim(subject: str, note: str = "", release: bool = False, repo: str = ROOT, now: float | None = None) -> int:
+    try:
+        return _claim(subject, note, release, repo, now)
+    except rc.ClaimsUnreadable as e:
+        print(f"CLAIMS UNREADABLE: {e}. Nothing was claimed.")
+        return 2
+
+
+def _claim(subject: str, note: str, release: bool, repo: str, now: float | None) -> int:
     slug = subject_slug(subject)
     ls = rc.git(repo, "ls-remote", "origin", f"refs/heads/{rc.PREFIX}{APP}/*")
     if ls.returncode != 0:
@@ -55,12 +74,11 @@ def claim(subject: str, note: str = "", release: bool = False, repo: str = ROOT,
         return 2
     claims = rc.parse_claims(ls.stdout, APP)
     if release:
-        if slug not in claims:
+        if slug not in rc.unreleased(claims, rc.claim_info(repo, APP, claims)):
             print(f"no claim on {subject}")
             return 2
         gen, sha = claims[slug]
-        ref = rc.ref_name(APP, slug, gen)
-        r = rc.git(repo, "push", "-q", f"--force-with-lease={ref}:{sha}", "origin", f":{ref}")
+        r = rc.release_ref(repo, rc.ref_name(APP, slug, gen), sha)
         print("released" if r.returncode == 0 else f"release failed: {r.stderr.strip()}")
         return 0 if r.returncode == 0 else 2
     now = time.time() if now is None else now

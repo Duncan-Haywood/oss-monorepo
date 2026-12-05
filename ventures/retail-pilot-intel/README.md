@@ -89,7 +89,7 @@ docker/                 nginx config for private docs serve
 
 ## What to build first (ROI)
 
-For the Italy leather boutique pilot, delivery order follows **profit impact per euro of build**, not sensor count. **Start at ranks 1–3** (door+POS, desirability gap, upsell) — they typically pay back a Core subscription with one extra sale/month at pilot AOV.
+For the Italy leather boutique pilot, delivery order follows **profit impact per euro of build**, not sensor count. **Start at ranks 1–3** (door+POS, desirability gap, upsell) — at the pilot assumptions (€180 to €450 order value, 55% to 70% margin) covering a Core subscription takes about 0.5 to 2.5 extra sales a month.
 
 1. **Door + POS join** — conversion % and revenue per entrant (ranks 1, 4, 5)
 2. **SKU desirability gap + upsell** — margin, cash recovery, and AOV (ranks 2–3)
@@ -115,12 +115,18 @@ Full matrix with scores, monthly € math, and payback: `pnpm docs:dev` → **RO
 From the quality audit of 2026-11-19 ([`portfolio/quality/audits/2026-11-19-retail-pilot-intel.json`](../../portfolio/quality/audits/2026-11-19-retail-pilot-intel.json)):
 
 - Fixed since the audit: daily KPIs now use the store's local day (Europe/Rome by default, `--tz` to change; 23 h and 25 h on clock-change days) and one store at a time (`--store ID` on `report` and `serve-kpis`). A database holding two stores, or one day's sales in two currencies, gets an error (HTTP 409 from the KPI API) instead of a summed number. Hourly buckets are still not built.
-- A basket whose discount or refund line is rejected is still imported at full price (`packages/pos/src/importer.ts`).
-- `pnpm bootstrap` prints an all-zero report, because its sample events are marked synthetic and left out.
+- Fixed since the audit: a negative `unit_price_cents` line is a discount and is netted into its receipt's total; a receipt with any rejected row is reported and not imported (it used to be stored at full price without its bad discount line); a receipt with a negative net total is a refund and is reported, not imported. Revenue is net of in-basket discounts, not of later refunds.
+- Fixed since the audit: `pnpm bootstrap` reports its sample entry and sale (`report --include-synthetic`, labelled as a pipeline check); real reports and the KPI API still leave synthetic events out.
+- Fixed since the audit: the sales pages count gross profit, not revenue. At the pilot assumptions (€180 to €450 order value, 55% to 70% margin) one sale earns €99 to €315, so Core (€149 to €249 a month) takes about 0.5 to 2.5 extra sales a month (`apps/docs/test/pricing-claims.test.mjs`).
 - The door camera is a stub; SKU gap, upsell and experiments are demo data only.
-- The ROI page's "one extra sale a month pays for Core" uses gross revenue; at a 55% margin and the lowest order value, one sale earns about €99 against a €149 to €249 fee.
-- Italian workplace camera rules (Statuto dei Lavoratori, art. 4) are not covered on the privacy page.
+- Fixed 2026-12-01: the privacy page covers Italian workplace camera rules (Statuto dei Lavoratori, art. 4: union agreement or Ispettorato authorisation before a camera that can see staff), guarded by `apps/docs/test/privacy-page.test.mjs`.
+
+From the re-audit of 2026-11-28 ([`portfolio/quality/audits/2026-11-28-retail-pilot-intel-reaudit.json`](../../portfolio/quality/audits/2026-11-28-retail-pilot-intel-reaudit.json)):
+
+- Fixed in the same PR: a POS `closed_at` with no UTC offset is read as the store's wall-clock time (Europe/Rome; `--tz` or `STORE_TZ` on the POS CLI), not the importing server's zone; a currency that is not a three-letter ISO 4217 code is rejected instead of becoming EUR.
+- Fixed in the re-audit of 2026-12-01: a semicolon- or tab-delimited export (and Excel's byte-order mark) imports; a header without the required columns gets one issue naming them instead of every row reported "missing"; a malformed JSON file in the inbox is named, left in place and the rest still sync; a day whose clocks change at midnight (Havana, Santiago) starts at the jump, as Python's zoneinfo says.
+- Still open: headers must be the English names above and amounts integer cents, so an Italian till's own headers and euro decimals ("285,00") still need mapping before import.
 
 ## License
 
-FSL-1.1-MIT — see [`LICENSE`](LICENSE).
+All rights reserved — see [`LICENSE`](LICENSE).

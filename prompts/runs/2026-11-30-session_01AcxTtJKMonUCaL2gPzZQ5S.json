@@ -1,0 +1,138 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01AcxTtJKMonUCaL2gPzZQ5S",
+  "track": "security",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T18:06:36Z",
+  "ended": "2026-11-30T18:43:53Z",
+  "wall_minutes": 37.46,
+  "tokens_in": 3469240,
+  "tokens_out": 15600,
+  "cost_usd": 1.5015,
+  "tool_calls": 45,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20767",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "docker build could not run: no Docker daemon in the cloud container (/var/run/docker.sock missing)"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/security/prompt-0.md",
+      "issue": "Says nothing about base-image swaps needing a baseline PR first: security-scan's finding key includes a fingerprint of image+pkg, so any new FROM ref makes its known findings 'new' and blocks unless main's baseline already accepts them. Learned from scan.py and PR #20678's history; cost a detour."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "Cloud sessions may push only the one session branch, so a two-PR sequence (baseline first, then fix) has to reuse the branch after the first merge; not mentioned anywhere."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/security/prompt-0.md",
+      "why": "Two PRs instead of one: the gate reads main's baseline, so the fingerprint-tied acceptances for the new digest had to land first.",
+      "did": "PR #20758 (baseline, merged) then PR #20767 (Dockerfile + test) from the same branch.",
+      "result": "Local verdict() against main's baseline: 0 blocking."
+    },
+    {
+      "file": "prompts/goals.md",
+      "why": "No post: a base-image security fix has no reader-facing story (prompt-0 says security fixes rarely carry one).",
+      "did": "none",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Claimed #1808 batch (#1808-#1823). Trivy v0.76.2 on node:22-alpine@sha256:1314fb30: 10 fixable highs, all npm-bundled (deleted by the Dockerfile); no OS highs. New test fails 2/3 on old Dockerfile. photo-nutrition-agent suite: 45 tests ok.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "28ec3f22-70e1-5300-980f-84720ee417c7",
+    "transcripts": 1,
+    "first": "2026-11-30T18:06:36Z",
+    "last": "2026-11-30T18:44:03Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 44,
+        "input": 85,
+        "output": 15600,
+        "thinking": 2674,
+        "cache_read": 3405657,
+        "cache_write_5m": 0,
+        "cache_write_1h": 63498,
+        "api_equivalent_usd": 1.5015,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 44,
+      "input": 85,
+      "output": 15600,
+      "thinking": 2674,
+      "cache_read": 3405657,
+      "cache_write_5m": 0,
+      "cache_write_1h": 63498,
+      "api_equivalent_usd": 1.5015,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.982,
+    "tool_calls": 45,
+    "tools": {
+      "Bash": 43,
+      "Write": 2
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 37.46,
+      "active_minutes": 37.46,
+      "model_minutes": 3.36,
+      "tool_minutes": 34.11,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 2.0,
+      "basis": "image swap, scan, baseline and test for an engineer familiar with the gate",
+      "rate_usd_per_hour": 100.0,
+      "usd": 200.0
+    },
+    "leverage": 133.2,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
