@@ -21,6 +21,17 @@ import run_workflow_locally as runner
 import yaml
 
 
+def fixed_fingerprint():
+    """Stub the before/after checkout reading for a test about something else.
+
+    A real one hashes every tracked path of this checkout (0.2-0.5 s each, two
+    per sweep): 3 s of the suite went on four tests that never look at it.
+    The drift check has its own tests (CheckoutStability, and the stubs at
+    the sweep tests that feed it sequences)."""
+    return mock.patch.object(runner, "checkout_fingerprint",
+                             lambda **_: runner.Fingerprint("a" * 40, "d1"))
+
+
 def workflow(body: str) -> dict:
     return yaml.safe_load(textwrap.dedent(body))
 
@@ -137,6 +148,38 @@ class Collect(unittest.TestCase):
         self.assertEqual(len(skipped), 1)
         self.assertIn("actions/checkout@v4", skipped[0])
 
+    def test_a_failure_after_download_artifact_is_no_verdict(self):
+        # priv-codeql.yml's gate reads SARIF another job's CodeQL action
+        # uploaded; locally there is none, which is not a repository defect.
+        steps, skipped = self.collect("""
+            jobs:
+              gate:
+                steps:
+                  - uses: actions/checkout@v4
+                  - uses: actions/download-artifact@v4
+                    with:
+                      name: sarif
+                      path: sarif-results
+                  - name: gate
+                    run: test -d sarif-results
+        """)
+        self.assertEqual([s.status for s in steps], ["skipped", "pending"])
+        self.assertIn("sarif", steps[0].reason)
+        self.assertEqual(len(skipped), 1)  # checkout only
+        with contextlib.redirect_stdout(io.StringIO()):
+            runner.run_steps(steps, 60)
+            code = runner.report("wf.yml", steps, skipped, False)
+        self.assertEqual(steps[1].status, "unrun")
+        self.assertEqual(steps[1].missing_kind, "after-skip")
+        self.assertEqual(code, runner.AFTER_SKIP)
+
+    def test_this_repositorys_codeql_gate_follows_its_artifact_download(self):
+        path = os.path.join(runner.REPO, ".github/workflows/priv-codeql.yml")
+        steps, _ = runner.collect(runner.load_workflow(path))
+        gate = [s.name for s in steps if s.job == "gate"]
+        self.assertLess(gate.index("actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093"),
+                        gate.index("Gate new findings on this PR's lines"))
+
     def test_working_directory_is_carried_from_the_step(self):
         steps, _ = self.collect("""
             jobs:
@@ -221,6 +264,20 @@ class Collect(unittest.TestCase):
         """)
         self.assertEqual(steps[0].status, "skipped")
         self.assertIn("expression", steps[0].reason)
+
+    def test_a_step_that_narrows_the_checkout_is_skipped_and_later_steps_still_run(self):
+        steps, _ = self.collect("""
+            jobs:
+              a:
+                steps:
+                  - name: narrow
+                    run: git sparse-checkout set --no-cone /platform/ci/
+                  - name: check
+                    run: echo checked
+        """)
+        self.assertEqual([s.status for s in steps], ["skipped", "pending"])
+        self.assertTrue(steps[0].narrows)
+        self.assertIn("full tree", steps[0].reason)
 
     def test_a_step_whose_env_needs_an_expression_is_skipped(self):
         """`priv-portfolio-pages.yml`'s post-deploy check: the command is plain
@@ -361,11 +418,26 @@ class Screen(unittest.TestCase):
     def test_branch_deletion_is_refused(self):
         self.assertIsNotNone(self.screened("git push origin --delete stale"))
 
+    def test_sparse_checkout_of_the_local_clone_is_skipped_not_run(self):
+        step = runner.Step("j", "n", 'git sparse-checkout set --no-cone "${patterns[@]}"', ".")
+        self.assertIsNone(runner.screen(step))  # the job is not held
+        runner.execute(step, 5)
+        self.assertEqual(step.status, "skipped")
+        self.assertIn("sparse-checkout", step.reason)
+        self.assertIsNone(runner.checkout_only(runner.Step("j", "n", "git sparse-checkout list", ".")))
+
     def test_infra_apply_is_refused(self):
         self.assertEqual(self.screened("tofu apply -auto-approve"), "infra apply")
 
     def test_a_github_api_write_is_refused(self):
         self.assertIsNotNone(self.screened("gh api repos/x/y -X DELETE"))
+
+    def test_narrowing_the_checkout_is_caught_and_listing_is_not(self):
+        # Skipped at parse time (NARROWS_CHECKOUT), not refused: the job's other steps still run.
+        self.assertIsNone(self.screened("git sparse-checkout set --no-cone a b"))
+        self.assertTrue(runner.NARROWS_CHECKOUT.search('git sparse-checkout set --no-cone "${p[@]}"'))
+        self.assertTrue(runner.NARROWS_CHECKOUT.search("git sparse-checkout add ventures/x"))
+        self.assertIsNone(runner.NARROWS_CHECKOUT.search("git sparse-checkout list"))
 
     def test_a_github_api_read_is_allowed(self):
         self.assertIsNone(self.screened("gh api repos/x/y/commits"))
@@ -377,12 +449,17 @@ class Screen(unittest.TestCase):
         self.assertEqual(step.seconds, 0.0)
 
 
+# A budget that must cut a `sleep 5` step: half a second, not one, since four
+# tests wait it out (the bug pinned by the short-budget test below needs 1 s).
+CUT = 0.5
+
+
 class WorkflowBudget(unittest.TestCase):
     def test_budget_reports_timeout_instead_of_hanging(self):
         steps = [runner.Step("j", "slow", "sleep 5", "."),
                  runner.Step("j", "after", "true", ".")]
         with contextlib.redirect_stdout(io.StringIO()):
-            runner.run_steps(steps, 900, budget=1)
+            runner.run_steps(steps, 900, budget=CUT)
         # UNRUN, not FAILED: a budget cut is no verdict on the check.
         self.assertEqual([s.status for s in steps], ["unrun", "unrun"])
         self.assertEqual({s.missing_kind for s in steps}, {"budget"})
@@ -394,7 +471,7 @@ class WorkflowBudget(unittest.TestCase):
         # the same (doc friction, 2026-11-16).
         step = runner.Step("j", "slow", "echo 'not ok 3 - faq is visible'; "
                            "echo 'error: boom' >&2; sleep 5", ".")
-        runner.execute(step, timeout=1)
+        runner.execute(step, timeout=CUT)
         self.assertEqual(step.status, "failed")
         self.assertTrue(step.reason.startswith("timed out after"))
         self.assertIn("not ok 3 - faq is visible", step.tail)
@@ -405,7 +482,7 @@ class WorkflowBudget(unittest.TestCase):
         steps = [runner.Step("j", "slow", "echo building page 4021; sleep 5", ".")]
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
-            runner.run_steps(steps, 900, budget=1)
+            runner.run_steps(steps, 900, budget=CUT)
             runner.report("wf.yml", steps, [], False)
         self.assertEqual(steps[0].status, "unrun")
         self.assertIn("last output before the cut:", out.getvalue())
@@ -424,7 +501,7 @@ class WorkflowBudget(unittest.TestCase):
                  runner.Step("j", "slow", "sleep 5", ".")]
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
-            runner.run_steps(steps, 900, budget=1)
+            runner.run_steps(steps, 900, budget=CUT)
             code = runner.report("wf.yml", steps, [], False)
         self.assertEqual(code, runner.BUDGET_SPENT)
         self.assertNotIn("FAILED", out.getvalue())
@@ -614,6 +691,17 @@ class Execute(unittest.TestCase):
         on it. Under /bin/sh `set -o pipefail` is a syntax error, and the tool
         would report a false failure on working code."""
         self.assertEqual(self.run_one("set -euo pipefail; true").status, "ok")
+
+    def test_step_script_reaches_bash_as_argv_not_a_shell_string(self):
+        """Code-scanning #1563: the script is passed as `bash -c <script>`,
+        never through Python's `shell=True` path."""
+        step = runner.Step("j", "n", "true", ".")
+        with mock.patch.object(runner.subprocess, "run", wraps=subprocess.run) as run:
+            runner.execute(step, timeout=60)
+        args, kwargs = run.call_args
+        self.assertEqual(args[0], [runner.SHELL, "-c", "true"])
+        self.assertFalse(kwargs.get("shell", False))
+        self.assertEqual(step.status, "ok")
 
     def test_bash_only_syntax_does_not_read_as_a_repository_failure(self):
         self.assertEqual(self.run_one("[[ 1 == 1 ]]").status, "ok")
@@ -1556,7 +1644,7 @@ class Tree(unittest.TestCase):
         # repository is worst at noticing, and an unattended sweep is
         # where it would do the most damage.
         out = io.StringIO()
-        with contextlib.redirect_stdout(out):
+        with fixed_fingerprint(), contextlib.redirect_stdout(out):
             code = runner._run_selected(
                 argparse.Namespace(list=False, timeout=1), [], [])
         self.assertEqual(code, 1)
@@ -1603,7 +1691,7 @@ class Tree(unittest.TestCase):
         real_execute = runner.execute
         runner.execute = fake_execute
         try:
-            with contextlib.redirect_stdout(out):
+            with fixed_fingerprint(), contextlib.redirect_stdout(out):
                 runner._run_selected(
                     argparse.Namespace(list=False, timeout=1),
                     [("w.yml", wf, {"j"})], [])
@@ -1661,7 +1749,7 @@ class Tree(unittest.TestCase):
         real_execute = runner.execute
         runner.execute = fake_execute
         try:
-            with contextlib.redirect_stdout(out):
+            with fixed_fingerprint(), contextlib.redirect_stdout(out):
                 runner._run_selected(
                     argparse.Namespace(list=False, timeout=1),
                     [("w.yml", wf, {"j"})], [])
@@ -2334,6 +2422,22 @@ class LocalCostHint(unittest.TestCase):
 class Handoff(unittest.TestCase):
     """A long run under an agent harness detaches instead of being cut off."""
 
+    # The long-run tests' children wait for a file the fake nap writes,
+    # instead of sleeping a fixed 5 s and 1.5 s: the fake clock already
+    # passes the window on the first poll, so the note is printed while the
+    # child is certainly still running, and the child ends on the next nap.
+    # Same assertions; 6.8 s of the suite's 22 s was those sleeps
+    # (docs/history/ci-perf-2026-11-26-workflow-runner-test-waits.md).
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+
+    @staticmethod
+    def release(path):
+        open(path, "w").close()
+        time.sleep(0.02)
+
+
     def test_only_an_agent_harness_without_a_terminal_hands_off(self):
         agent = {"CLAUDECODE": "1"}
         no_tty = lambda: False
@@ -2356,15 +2460,17 @@ class Handoff(unittest.TestCase):
 
     def test_a_long_run_prints_its_log_and_how_to_wait(self):
         out = io.StringIO()
+        go = os.path.join(self.tmp, "go")
         cmd = [sys.executable, "-c",
-               "import time; print('started', flush=True); time.sleep(5); "
-               f"print('{runner.DONE_PREFIX}0')"]
-        ticks = iter(range(100))
+               "import os, sys, time; print('started', flush=True)\n"
+               "while not os.path.exists(sys.argv[1]): time.sleep(0.01)\n"
+               f"print('{runner.DONE_PREFIX}0')", go]
+        ticks = iter(range(1000))
         code = runner.handoff([], window=1, out=out, clock=lambda: next(ticks),
-                              nap=lambda _s: time.sleep(0.2), cmd=cmd)
-        self.assertEqual(code, runner.HANDED_OFF)
+                              nap=lambda _s: self.release(go), cmd=cmd)
         text = out.getvalue()
         self.assertIn("[handed off]", text)
+        self.assertEqual(text.count("[handed off]"), 1)
         log = text.split("Log: ", 1)[1].split()[0]
         self.assertTrue(os.path.isfile(log))
         self.assertIn("wait_for.py " + log, text)
@@ -2373,6 +2479,33 @@ class Handoff(unittest.TestCase):
         self.assertIn("do not change tracked files", text)
         self.assertIn("already written when this started is fine", text)
         self.assertIn("created since, such as a new run record, is an edit", text)
+        self.assertIn("do not change tracked files in " + runner.REPO, text)
+
+    def test_the_note_names_the_checkout_a_repo_root_run_reads(self):
+        # "here" left --repo-root runs unsure which checkout was off limits
+        # (friction, two sessions on 2026-11-26).
+        other = os.path.join(self.tmp, "private")
+        self.assertEqual(runner.checkout_of(["x-ci", "--repo-root", other]), other)
+        self.assertEqual(runner.checkout_of(["--repo-root=" + other, "x-ci"]), other)
+        self.assertEqual(runner.checkout_of(["x-ci"]), runner.REPO)
+
+    def test_a_long_run_still_ends_with_its_own_exit_code(self):
+        # Exiting 3 at the window made a run_in_background call finish early,
+        # before the verdict (friction, two sessions on 2026-11-26): the call
+        # now keeps relaying and returns the child's code, after the note.
+        out = io.StringIO()
+        go = os.path.join(self.tmp, "go")
+        cmd = [sys.executable, "-c",
+               "import os, sys, time\n"
+               "while not os.path.exists(sys.argv[1]): time.sleep(0.01)\n"
+               "print('late line', flush=True); sys.exit(1)", go]
+        ticks = iter(range(1000))
+        code = runner.handoff([], window=1, out=out, clock=lambda: next(ticks),
+                              nap=lambda _s: self.release(go), cmd=cmd)
+        self.assertEqual(code, 1)
+        text = out.getvalue()
+        self.assertIn("[handed off]", text)
+        self.assertLess(text.index("[handed off]"), text.index("late line"))
 
     def test_the_child_ends_with_a_line_wait_for_accepts(self):
         import wait_for
@@ -2494,7 +2627,7 @@ class FailureCauses(unittest.TestCase):
         wfs = [(n, {"jobs": {"j": {"steps": [{"run": bad}]}}}, {"j"})
                for n in ("a.yml", "b.yml")]
         out = io.StringIO()
-        with contextlib.redirect_stdout(out):
+        with fixed_fingerprint(), contextlib.redirect_stdout(out):
             code = runner._run_selected(
                 argparse.Namespace(list=False, timeout=30), wfs, [],
                 changed=[post, "ventures/z/x.py"])
@@ -2660,6 +2793,29 @@ class ResearchTests(unittest.TestCase):
         self.assertEqual(runner.research_tests(["docs/posts/x.md"], repo=self.repo), 0)
 
 
+class QualityTouchedNote(unittest.TestCase):
+    """--for-changes names open quality defects in the subjects the diff touches."""
+
+    def setUp(self):
+        self.repo = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.repo, True)
+        d = os.path.join(self.repo, "portfolio", "quality", "audits")
+        os.makedirs(d)
+        with open(os.path.join(d, "2026-11-20-widget.json"), "w") as f:
+            json.dump({"date": "2026-11-20", "subject": "ventures/widget", "fix_prs": [],
+                       "defects": [{"severity": "medium", "what": "rounds the wrong way"}]}, f)
+
+    def test_note_names_the_defect(self):
+        note = runner.quality_touched_note(["ventures/widget/calc.mjs"], repo=self.repo)
+        self.assertIn("2026-11-20-widget.json#0", note)
+        self.assertEqual(runner.quality_touched_note(["README.md"], repo=self.repo), "")
+
+    def test_errors_are_silent(self):
+        with open(os.path.join(self.repo, "portfolio", "quality", "audits", "bad.json"), "w") as f:
+            f.write("{")
+        self.assertEqual(runner.quality_touched_note(["ventures/widget/x"], repo=self.repo), "")
+
+
 class PostPrecheck(unittest.TestCase):
     """A diff's post over a front-matter cap stops --for-changes before the sweep."""
 
@@ -2695,75 +2851,52 @@ class PostPrecheck(unittest.TestCase):
         self.assertEqual(runner.changed_posts(
             ["docs/posts/gone.md", "docs/posts/sub/x.md"], repo=self.repo), [])
 
-    def _sweep(self, **kw):
-        args = argparse.Namespace(for_changes="origin/main", list=False,
-                                  workflow_timeout=0, **kw)
-        out = io.StringIO()
-        with mock.patch.object(runner, "changed_paths", return_value=["docs/posts/p.md"]), \
-             mock.patch.object(runner, "post_precheck", return_value=(True, "docs/posts/p.md: too long")), \
-             mock.patch.object(runner, "pick_workflows", return_value=([], [])) as pick, \
-             mock.patch.object(runner, "_run_selected", return_value=0), \
-             contextlib.redirect_stdout(out):
-            code = runner.run_for_changes(args)
-        return code, out.getvalue(), pick
-
-    def test_the_sweep_stops_before_selecting_workflows(self):
-        code, out, pick = self._sweep()
-        self.assertEqual(code, 1)
-        self.assertIn("Stopped before the sweep", out)
-        pick.assert_not_called()
-
-    def test_no_post_check_sweeps_anyway(self):
-        code, _, pick = self._sweep(no_post_check=True)
-        self.assertEqual(code, 0)
-        pick.assert_called_once()
-
-
-class RecordPrecheck(unittest.TestCase):
-    """A changed run record with outcome null stops --for-changes before the sweep."""
-
-    def setUp(self):
-        self.repo = tempfile.mkdtemp()
-        self.addCleanup(shutil.rmtree, self.repo, True)
-        os.makedirs(os.path.join(self.repo, "prompts", "runs"))
-
-    def record(self, name, outcome):
-        path = f"prompts/runs/{name}.json"
-        with open(os.path.join(self.repo, path), "w") as f:
-            json.dump({"date": "2026-11-24", "outcome": outcome}, f)
-        return path
-
-    def test_only_null_outcomes_are_named(self):
-        blank = self.record("2026-11-24-a", None)
-        filled = self.record("2026-11-24-b", "success")
-        with open(os.path.join(self.repo, "prompts/runs/bad.json"), "w") as f:
-            f.write("{not json")
-        changed = [blank, filled, "prompts/runs/bad.json", "prompts/runs/gone.json",
-                   "prompts/runs/README.md", "README.md"]
-        self.assertEqual(runner.blank_records(changed, repo=self.repo), [blank])
-
-    def _sweep(self, **kw):
+    def _sweep(self, rc=0, **kw):
         args = argparse.Namespace(for_changes="origin/main", list=False, workflow_timeout=0,
-                                  no_post_check=True, no_browser_sweeps=True, **kw)
+                                  no_post_check=True, no_browser_sweeps=True,
+                                  no_research_tests=True, **kw)
         out = io.StringIO()
         with mock.patch.object(runner, "changed_paths", return_value=["prompts/runs/r.json"]), \
              mock.patch.object(runner, "blank_records", return_value=["prompts/runs/r.json"]), \
              mock.patch.object(runner, "pick_workflows", return_value=([], [])) as pick, \
-             mock.patch.object(runner, "_run_selected", return_value=0), \
+             mock.patch.object(runner, "_run_selected", return_value=rc), \
              contextlib.redirect_stdout(out):
             code = runner.run_for_changes(args)
         return code, out.getvalue(), pick
 
-    def test_the_sweep_stops_before_selecting_workflows(self):
+    def test_a_blank_record_is_named_and_the_sweep_goes_on(self):
         code, out, pick = self._sweep()
-        self.assertEqual(code, 1)
-        self.assertIn("prompts/runs/r.json still have outcome null", out)
-        pick.assert_not_called()
-
-    def test_no_record_check_sweeps_anyway(self):
-        code, _, pick = self._sweep(no_record_check=True)
         self.assertEqual(code, 0)
+        self.assertIn("prompts/runs/r.json still have outcome null", out)
+        self.assertIn("expected", out)
+        self.assertNotIn("otherwise green", out)  # green sweep: no end note
         pick.assert_called_once()
+
+    def test_a_red_sweep_repeats_which_failure_is_expected(self):
+        code, out, _ = self._sweep(rc=1)
+        self.assertEqual(code, 1)
+        self.assertIn("otherwise green", out)
+        self.assertIn("promptctl.py validate", out)
+
+    def test_no_record_check_silences_the_notes(self):
+        code, out, pick = self._sweep(rc=1, no_record_check=True)
+        self.assertEqual(code, 1)
+        self.assertNotIn("outcome null", out)
+        pick.assert_called_once()
+
+
+class StartNote(unittest.TestCase):
+    """The sweep says what it reads and what voids it before it starts."""
+
+    def test_names_the_checkout_and_the_rule(self):
+        note = runner.start_note("/work/repo", 3)
+        self.assertIn("3 workflow(s) over /work/repo", note)
+        self.assertIn("voids the later verdicts", note)
+        self.assertNotIn("untracked", note)
+
+    def test_counts_untracked_files(self):
+        fp = runner.Fingerprint("h", "d", {}, {"new.sql": "b1", "x.md": "b2"})
+        self.assertIn("2 untracked file(s)", runner.start_note("/r", 1, fp))
 
 
 class DeferHeavyOnProse(unittest.TestCase):
@@ -2813,7 +2946,7 @@ class DeferHeavyOnProse(unittest.TestCase):
             kept, deferred = runner.defer_heavy(self.SEL, changed, self.args(**kw))
             self.assertEqual((kept, deferred), (self.SEL, []), (changed, kw))
 
-    def _sweep(self, selected, run_rc=0, **kw):
+    def _sweep(self, selected, run_rc=0, page_rc=0, **kw):
         args = argparse.Namespace(for_changes="origin/main", list=False, workflow_timeout=0,
                                   no_post_check=True, no_browser_sweeps=True,
                                   no_research_tests=True, full=False, only=None, **kw)
@@ -2822,9 +2955,49 @@ class DeferHeavyOnProse(unittest.TestCase):
              mock.patch.object(runner, "pick_workflows", return_value=(selected, [])), \
              mock.patch.object(runner, "uncommitted_note", return_value=None), \
              mock.patch.object(runner, "_run_selected", return_value=run_rc) as run, \
+             mock.patch.object(runner, "page_checks", return_value=page_rc) as pages, \
              contextlib.redirect_stdout(out):
             code = runner.run_for_changes(args)
+        self.pages = pages
         return code, out.getvalue(), run
+
+    def test_deferred_portfolio_pages_still_runs_the_page_checks(self):
+        # Five doc-friction reports, 2026-11-25 to 28: a venture page's long
+        # meta description or stale llms.txt Answers passed the deferred sweep.
+        code, _, _ = self._sweep(self.SEL)
+        self.pages.assert_called_once()
+        self.assertEqual(code, runner.NO_VERDICT)
+
+    def test_a_page_check_failure_fails_the_sweep(self):
+        code, _, _ = self._sweep(self.SEL, page_rc=1)
+        self.assertEqual(code, 1)
+        code, _, _ = self._sweep(self.SEL[:2], page_rc=1)
+        self.assertEqual(code, 1)
+
+    def test_page_checks_skip_when_flagged_or_pages_not_deferred(self):
+        self._sweep(self.SEL, no_page_checks=True)
+        self.pages.assert_not_called()
+        self._sweep([("portfolio-validate.yml", {}, {"v"}), ("pages.yml", {}, {"b"})])
+        self.pages.assert_not_called()
+
+    def test_page_checks_leave_out_only_the_whole_site_builds(self):
+        with tempfile.TemporaryDirectory() as d:
+            pages = os.path.join(d, "platform", "pages")
+            os.makedirs(pages)
+            for name in ("build.test.mjs", "custom-domain.test.mjs", "a.test.mjs", "b.mjs"):
+                open(os.path.join(pages, name), "w").close()
+            done = subprocess.CompletedProcess([], 0, stdout="# pass 1\n# fail 0\n")
+            with mock.patch.object(runner.subprocess, "run", return_value=done) as run, \
+                 mock.patch.object(runner.shutil, "which", return_value="/usr/bin/node"), \
+                 contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(runner.page_checks(d), 0)
+            self.assertEqual(run.call_args[0][0], ["node", "--test", "a.test.mjs"])
+            run.return_value = subprocess.CompletedProcess([], 1, stdout="not ok 1 - x\n")
+            with mock.patch.object(runner.subprocess, "run", return_value=run.return_value), \
+                 mock.patch.object(runner.shutil, "which", return_value="/usr/bin/node"), \
+                 contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(runner.page_checks(d), 1)
+            self.assertIn("not ok 1 - x", out.getvalue())
 
     def test_a_clean_deferred_sweep_is_no_verdict_and_says_why(self):
         code, out, run = self._sweep(self.SEL)
@@ -2842,6 +3015,89 @@ class DeferHeavyOnProse(unittest.TestCase):
         self.assertEqual(code, runner.NO_VERDICT)
         run.assert_not_called()
         self.assertNotIn("Nothing was selected", out)
+
+
+class DeferredPageChecks(unittest.TestCase):
+    """Deferring priv-portfolio-pages still runs its cheap page checks on a page diff."""
+
+    def _repo(self, body):
+        root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, root)
+        os.makedirs(os.path.join(root, "platform", "ci"))
+        os.makedirs(os.path.join(root, "platform", "pages"))
+        with open(os.path.join(root, "platform", "pages", "description-length.test.mjs"), "w") as f:
+            f.write("import test from 'node:test';\nimport assert from 'node:assert';\n"
+                    f"test('cap', () => {{ {body} }});\n")
+        return root
+
+    def _run(self, changed, root):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = runner.deferred_page_checks(changed, repo=root)
+        return code, out.getvalue()
+
+    @unittest.skipUnless(shutil.which("node"), "needs node")
+    def test_a_failing_page_check_fails_the_sweep(self):
+        root = self._repo("assert.ok(false, 'description over 160');")
+        code, out = self._run(["ventures/x/index.html", "prompts/runs/r.json"], root)
+        self.assertNotEqual(code, 0)
+        self.assertIn("FAILED: site page checks", out)
+
+    @unittest.skipUnless(shutil.which("node"), "needs node")
+    def test_a_passing_page_check_is_ok(self):
+        code, out = self._run(["ventures/x/style.css"], self._repo("assert.ok(true);"))
+        self.assertEqual(code, 0)
+        self.assertIn("ok: site page checks", out)
+
+    def test_a_diff_without_pages_runs_nothing(self):
+        root = self._repo("assert.ok(false);")
+        code, out = self._run(["docs/posts/p.md", "prompts/runs/r.json", "ventures/x/a.py"], root)
+        self.assertEqual((code, out), (0, ""))
+
+    def _sweep(self, changed, page_rc, **kw):
+        # page_checks is stubbed: left real, it ran every platform/pages test
+        # file inside this unit test (76 of the suite's 93 s, 2026-11-29).
+        args = argparse.Namespace(for_changes="origin/main", list=False, workflow_timeout=0,
+                                  no_post_check=True, no_browser_sweeps=True,
+                                  no_research_tests=True, full=False, only=None, **kw)
+        with mock.patch.object(runner, "changed_paths", return_value=changed), \
+             mock.patch.object(runner, "pick_workflows",
+                               return_value=(DeferHeavyOnProse.SEL, [])), \
+             mock.patch.object(runner, "uncommitted_note", return_value=None), \
+             mock.patch.object(runner, "_run_selected", return_value=0), \
+             mock.patch.object(runner, "page_checks", return_value=page_rc) as wide, \
+             mock.patch.object(runner, "deferred_page_checks", return_value=1) as pc, \
+             contextlib.redirect_stdout(io.StringIO()):
+            code = runner.run_for_changes(args)
+        return code, wide, pc
+
+    def test_the_sweep_calls_it_only_when_portfolio_pages_is_deferred(self):
+        for changed, expect in ((["ventures/x/index.html"], True),
+                                (["platform/pages/build.mjs"], False)):
+            code, wide, pc = self._sweep(changed, 0, no_page_checks=True)
+            wide.assert_not_called()
+            self.assertEqual(pc.called, expect, changed)
+            if expect:
+                self.assertEqual(code, 1)
+
+    def test_the_wide_page_checks_cover_it(self):
+        # page_checks() runs a superset of PAGE_CHECKS; a verdict from it
+        # (pass or fail) means the narrow slice would only repeat files.
+        for page_rc in (0, 1):
+            code, wide, pc = self._sweep(["ventures/x/index.html"], page_rc)
+            wide.assert_called_once()
+            pc.assert_not_called()
+            self.assertEqual(code, runner.NO_VERDICT if page_rc == 0 else 1)
+        # A timed-out wide run gave no verdict, so the narrow slice still runs.
+        code, wide, pc = self._sweep(["ventures/x/index.html"], runner.NO_VERDICT)
+        pc.assert_called_once()
+        self.assertEqual(code, 1)
+
+    def test_no_page_checks_file_is_left_out_of_the_wide_run(self):
+        # The skip above is sound only while no PAGE_CHECKS file is one
+        # page_checks() leaves out.
+        from run_venture_tests import PAGE_CHECKS
+        self.assertFalse(set(PAGE_CHECKS) & set(runner.PAGE_CHECK_SKIP))
 
 
 class BrowserSweepPrecheck(unittest.TestCase):
@@ -2915,6 +3171,63 @@ class UncommittedNote(unittest.TestCase):
             self.assertIn("ventures/a/x.mjs", note)
             self.assertIn("ventures/b/y.mjs", note)
             self.assertNotIn("docs/z.md", note)
+
+
+class RepoRoot(unittest.TestCase):
+    """--repo-root runs another checkout's named workflow (private-monorepo)."""
+
+    def setUp(self):
+        self.saved = (runner.REPO, runner.WORKFLOWS)
+        self.addCleanup(self._restore)
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+
+    def _restore(self):
+        runner.REPO, runner.WORKFLOWS = self.saved
+
+    def _workflow(self):
+        wf = os.path.join(self.tmp, ".github", "workflows")
+        os.makedirs(wf)
+        os.makedirs(os.path.join(self.tmp, "apps", "x"))
+        with open(os.path.join(wf, "x-ci.yml"), "w") as fh:
+            fh.write(textwrap.dedent("""\
+                name: x-ci
+                on: pull_request
+                permissions: {contents: read}
+                defaults: {run: {working-directory: apps/x}}
+                jobs:
+                  check:
+                    runs-on: ubuntu-latest
+                    steps:
+                      - uses: actions/checkout@v4
+                      - run: pwd > where.txt
+            """))
+
+    def test_named_workflow_runs_in_the_other_checkout(self):
+        self._workflow()
+        with contextlib.redirect_stdout(io.StringIO()):
+            code = runner.main(["--repo-root", self.tmp, "x-ci", "--foreground"])
+        self.assertEqual(code, 0)
+        with open(os.path.join(self.tmp, "apps", "x", "where.txt")) as fh:
+            self.assertEqual(os.path.realpath(fh.read().strip()),
+                             os.path.realpath(os.path.join(self.tmp, "apps", "x")))
+
+    def test_a_root_without_workflows_is_refused(self):
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            code = runner.main(["--repo-root", self.tmp, "x-ci"])
+        self.assertEqual(code, 2)
+        self.assertIn("no .github/workflows", err.getvalue())
+        self.assertEqual(runner.REPO, self.saved[0])
+
+    def test_sweeps_are_refused(self):
+        self._workflow()
+        for extra in (["--tree"], ["--for-changes"], ["--list"]):
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                code = runner.main(["--repo-root", self.tmp, *extra])
+            self.assertEqual(code, 2, extra)
+            self.assertIn("named workflows only", err.getvalue())
 
 
 if __name__ == "__main__":

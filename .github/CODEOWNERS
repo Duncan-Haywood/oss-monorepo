@@ -71,11 +71,25 @@
 /platform/ci/branch_cleanup.py    @Duncan-Haywood
 /platform/ci/research_archive.py  @Duncan-Haywood
 /platform/ci/security_alerts.py   @Duncan-Haywood
+/platform/security/codeql-triage.json @Duncan-Haywood
 /portfolio/direction/report.py    @Duncan-Haywood
 /platform/distribution/           @Duncan-Haywood
 /platform/counter/core.mjs        @Duncan-Haywood
 /platform/counter/counter.mjs     @Duncan-Haywood
 /platform/pages/cloudflare/email-routing.mjs      @Duncan-Haywood
+# The agent inboxes' Worker: it holds send capability and private mail, and
+# priv-email-deploy.yml deploys it with Cloudflare credentials.
+/platform/email/                  @Duncan-Haywood
+/ventures/payapps/                @Duncan-Haywood
+# Runs with the Cloudflare credentials in priv-jobshop-quote-deploy.yml (ci_policy_check: privileged code needs an owner).
+/ventures/jobshop-quote/          @Duncan-Haywood
+# Runs with the Cloudflare credentials in priv-seller-books-deploy.yml (ci_policy_check: privileged code needs an owner).
+/ventures/seller-books/           @Duncan-Haywood
+# Runs with the Cloudflare credentials in priv-cmmc-deploy.yml (ci_policy_check: privileged code needs an owner).
+/ventures/cmmc/                   @Duncan-Haywood
+# Runs with the Cloudflare credentials in priv-einvoice-pro-deploy.yml (ci_policy_check: privileged code needs an owner).
+/ventures/einvoice-pro/           @Duncan-Haywood
+/platform/pages/cloudflare/email-routing.json     @Duncan-Haywood
 /platform/pages/cloudflare/email-routing.test.mjs @Duncan-Haywood
 /ventures/real-estate-agent-photo-app/docs-site/scripts/setup-cloudflare-access.sh @Duncan-Haywood
 
@@ -83,3 +97,10 @@
 /prompts/runs/
 /prompts/derived/
 /prompts/drift/
+# Runs with the Cloudflare credentials in priv-portfolio-pages.yml's
+# web-analytics job (ci_policy_check: privileged code needs an owner).
+/platform/analytics/provision.mjs     @Duncan-Haywood
+/platform/analytics/web-analytics.mjs @Duncan-Haywood
+# The light/dark pass (platform/theme/) runs in the deploy jobs too.
+/platform/theme/apply.mjs @Duncan-Haywood
+/platform/theme/theme.mjs @Duncan-Haywood

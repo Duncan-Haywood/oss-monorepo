@@ -1,6 +1,7 @@
 ---
 title: "Permit packet preflight now names the file that almost matched"
 seo_title: "Permit submittal checklist checker: closest-file hints"
+folded_into: writing/permit-packet-checklist-check/
 date: 2026-11-05
 tags: [construction, permits, permit-packet-preflight]
 description: "A missing line on the permit checklist now shows the nearest file name, so a mislabelled sheet is a rename instead of a bounced packet."

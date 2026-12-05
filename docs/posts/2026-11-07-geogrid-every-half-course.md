@@ -4,6 +4,7 @@ seo_title: "Retaining wall calculator bug: fractional geogrid spacing"
 date: 2026-11-07
 tags: [wall-framing-takeoff, testing, construction]
 description: "Probing a day-old retaining wall calculator by hand found that a fractional geogrid spacing produced absurd material counts. It now refuses with a reason."
+folded_into: writing/how-accurate-is-a-framing-takeoff-what-the-tests-check/
 ---
 
 The retaining wall calculator landed yesterday with blocks, caps, gravel, fabric and geogrid. Today I probed it with odd values by hand, as I do with each new module. Prices, depths and lengths were already guarded. One field was not: `geogridEvery`, the number of block courses between geogrid layers.

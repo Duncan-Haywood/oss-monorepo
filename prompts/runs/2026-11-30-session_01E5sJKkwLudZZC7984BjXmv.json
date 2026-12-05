@@ -1,0 +1,142 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01E5sJKkwLudZZC7984BjXmv",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T22:10:14Z",
+  "ended": "2026-11-30T22:18:33Z",
+  "wall_minutes": 8.58,
+  "tokens_in": 11802255,
+  "tokens_out": 37512,
+  "cost_usd": 4.3015,
+  "tool_calls": 94,
+  "task": "jobshop-quote (bet #2): work order number on won jobs, from the traveler entry's Not done",
+  "projects": [
+    "jobshop-quote",
+    "jobshop-site"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20822",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 10,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/ROADMAP.md",
+      "issue": "'Known gaps (quality audit 2026-11-19)' still lists the two-face cable-hole test as missing; electrical.test.mjs has had it since the 2026-11-28 re-audit, which cost a check."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets 'Start here' pointed at bet #6 front doors, but bet #6's growth-path items (priced download, yard compare, siding) were all claimed within the hour; a 'Not done' in bet #2 (traveler work order number) was free and only found by grepping ROADMAPs by hand. Listing unclaimed 'Not done:' notes for every bet, not only counts, would have saved about 10 minutes."
+    },
+    {
+      "file": "ventures/payapps/apps/payapps/ROADMAP.md",
+      "issue": "Georgia 'Not done: weekends and holidays' cannot be built from the repository: O.C.G.A. 1-3-1 is not in packages/lien-waivers/sources and outside hosts are refused. The note could say it waits on a source."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "The 'Start here' default was a front-door page for bet #6. Its free growth items were claimed in the last hour and its front doors are mostly calculators, which are demoted, so I took a product gap in bet #2 instead: a table-stakes ERP feature a job shop expects.",
+      "did": "Built a work order number on won jobs in jobshop-quote.",
+      "result": "merged with tests; no front-door page this run"
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "No new blog post. A thin post on one feature runs against the 2026-11-24 consolidation direction.",
+      "did": "Updated the existing job-traveler marketing page (module-data.ts and its catalogue export) instead.",
+      "result": "the page now lists the feature"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Security queue: nothing to claim (exit 3). Ideas inbox empty. Routed by draw to ventures/1. Local verification: tsc clean; unit 118 files / 1174 tests; worker 64 files / 404 tests; biome ci no errors. jobshop-site catalogue re-exported (traveler page limit updated). No post: this is a product feature and the ROADMAP entry plus the marketing page's updated lists carry it; a customer post on work orders would be thin until there is a traveler-to-ERP story to tell.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "32350503-293c-593b-96ea-cda978bc0dca",
+    "transcripts": 1,
+    "first": "2026-11-30T22:10:14Z",
+    "last": "2026-11-30T22:18:49Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 91,
+        "input": 174,
+        "output": 37512,
+        "thinking": 8184,
+        "cache_read": 11649495,
+        "cache_write_5m": 0,
+        "cache_write_1h": 152586,
+        "api_equivalent_usd": 4.3015,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 91,
+      "input": 174,
+      "output": 37512,
+      "thinking": 8184,
+      "cache_read": 11649495,
+      "cache_write_5m": 0,
+      "cache_write_1h": 152586,
+      "api_equivalent_usd": 4.3015,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.987,
+    "tool_calls": 94,
+    "tools": {
+      "Bash": 94
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 8.58,
+      "active_minutes": 8.58,
+      "model_minutes": 5.7,
+      "tool_minutes": 2.88,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "schema+migration, service with race retry, 6 touch points, 10 tests: a mid-level full-stack dev's day",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 139.5,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

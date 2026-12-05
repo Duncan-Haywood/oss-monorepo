@@ -129,7 +129,77 @@ class Verdicts(unittest.TestCase):
             if spec["kind"] == "go":
                 self.assertRegex(spec["go_sum"], r"^h1:[A-Za-z0-9+/]{43}=$")
                 self.assertRegex(spec["version"], r"^v\d+\.\d+\.\d+$")
-        self.assertEqual(scan.load_baseline(), [])
+        # Every accepted finding names a known tool, one exact rule, a specific path and a reason.
+        for e in scan.load_baseline():
+            self.assertIn(e.get("tool"), tools, e)
+            self.assertNotIn(e.get("rule"), (None, "", "*"), e)
+            self.assertNotIn(str(e.get("path", "")).strip("*/"), ("", "."), e)
+            self.assertGreater(len(str(e.get("reason", ""))), 40, e)
+            # A reason that quotes the flagged literal raises the alert again on
+            # this file (an insecure-websocket URL: code-scanning #1804).
+            self.assertNotIn("ws:/" + "/", str(e.get("reason", "")), e)
+
+
+class BaselineDuplicateKeys(unittest.TestCase):
+    """P117: a merge resolution that fuses two appended entries must fail loudly."""
+
+    def write(self, text):
+        d = tempfile.mkdtemp()
+        p = Path(d) / "baseline.yaml"
+        p.write_text(text, encoding="utf-8")
+        return p
+
+    def test_fused_entry_raises(self):
+        p = self.write("accepted:\n- tool: trivy-image\n  rule: CVE-1\n  path: a\n"
+                       "  tool: trivy-image\n  rule: CVE-2\n  path: b\n")
+        with self.assertRaisesRegex(Exception, "duplicate key 'tool'"):
+            scan.load_baseline(p)
+
+    def test_separate_entries_load(self):
+        p = self.write("accepted:\n- tool: trivy-image\n  rule: CVE-1\n- tool: trivy-image\n  rule: CVE-2\n")
+        self.assertEqual([e["rule"] for e in scan.load_baseline(p)], ["CVE-1", "CVE-2"])
+
+
+class Sarif(unittest.TestCase):
+    """The full-repo reading goes to code scanning, then to the session queue."""
+
+    def test_one_run_per_tool_with_its_own_category(self):
+        doc = scan.sarif([F(rule="a", sev="critical"), F(rule="a", sev="high", h="y"), F(tool="gitleaks", rule="k", path="b.env")],
+                         {"semgrep": "1.184.0", "gitleaks": "v8.30.1", "checkov": "3.4.3"})
+        self.assertEqual(doc["version"], "2.1.0")
+        runs = {r["tool"]["driver"]["name"]: r for r in doc["runs"]}
+        self.assertEqual(set(runs), {"semgrep", "gitleaks", "checkov"})
+        self.assertEqual(len({r["automationDetails"]["id"] for r in doc["runs"]}), 3)
+        # A tool that ran clean still gets an empty run, so its fixed alerts close.
+        self.assertEqual(runs["checkov"]["results"], [])
+        sem = runs["semgrep"]
+        self.assertEqual(len(sem["results"]), 2)
+        self.assertEqual(len(sem["tool"]["driver"]["rules"]), 1)
+        self.assertEqual(sem["tool"]["driver"]["rules"][0]["properties"]["security-severity"], "9.5")
+        r0 = sem["results"][0]
+        self.assertEqual(r0["level"], "error")
+        self.assertEqual(r0["locations"][0]["physicalLocation"]["artifactLocation"]["uri"], "a.py")
+        self.assertEqual(r0["locations"][0]["physicalLocation"]["region"]["startLine"], 1)
+        self.assertEqual(r0["partialFingerprints"], {"scanLineHash/v1": "x"})
+
+    def test_gitleaks_message_stays_redacted(self):
+        fake = "AKIA" + "Q" * 16  # built at run time so the tree holds no key-shaped literal
+        found = scan.parse_gitleaks([{"File": "/scan-root/x.env", "StartLine": 2, "RuleID": "aws-access-token",
+                                      "Description": "AWS key", "Secret": fake, "Match": fake}], ROOT)
+        text = json.dumps(scan.sarif(found))
+        self.assertNotIn(fake, text)
+        self.assertIn("secret redacted", text)
+
+    def test_cli_writes_sarif_of_blocking_findings_only(self):
+        found = {"status": {"semgrep": "ok: 2 finding(s)", "osv-scanner": "ERROR: network"},
+                 "findings": [F(rule="bad"), F(rule="minor", sev="low")]}
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(scan, "scan_repo", return_value=found), \
+                mock.patch.dict("os.environ", {"GITHUB_STEP_SUMMARY": ""}), mock.patch("sys.stdout"):
+            out = Path(tmp)
+            self.assertEqual(scan.main(["repo", "--root", tmp, "--tools-dir", tmp, "--out", tmp, "--sarif", str(out / "s.sarif")]), 0)
+            doc = json.loads((out / "s.sarif").read_text())
+        self.assertEqual([r["tool"]["driver"]["name"] for r in doc["runs"]], ["semgrep"])  # osv did not run: no run, its alerts stay
+        self.assertEqual([x["ruleId"] for x in doc["runs"][0]["results"]], ["bad"])
 
 
 class Staging(unittest.TestCase):
@@ -182,16 +252,22 @@ class ToolFailureIsNotClean(unittest.TestCase):
 
 
 class Applicable(unittest.TestCase):
-    def test_a_docs_pr_needs_only_gitleaks(self):
+    def test_a_docs_pr_needs_gitleaks_and_the_registry_rules(self):
         tools = scan.load_tools()
-        self.assertEqual(scan.applicable(tools, ["docs/posts/a.md"]), {"gitleaks"})
+        self.assertEqual(scan.applicable(tools, ["docs/posts/a.md"]), {"gitleaks", "semgrep-registry"})
         self.assertIn("zizmor", scan.applicable(tools, [".github/workflows/x.yml"]))
         self.assertIn("checkov", scan.applicable(tools, ["platform/aws/stacks/x/main.tf"]))
         self.assertIn("liability-audit", scan.applicable(tools, ["ventures/x/index.html"]))
 
 
-if __name__ == "__main__":
-    unittest.main()
+
+    def test_registry_rules_see_the_files_the_full_scan_flagged(self):
+        # The full-repo reading scans every file; these paths drew alerts there that
+        # their own PRs never scanned (#1804-#1807, 2026-11-30).
+        tools = scan.load_tools()
+        for path in ("prompts/runs/2026-11-30-session_x.json", "platform/security/baseline.yaml",
+                     "platform/security/codeql-triage.json", "docs/reports/x.md"):
+            self.assertIn("semgrep-registry", scan.applicable(tools, [path]), path)
 
 
 class ConcatenatedJson(unittest.TestCase):
@@ -207,3 +283,63 @@ class ConcatenatedJson(unittest.TestCase):
     def test_garbage_still_raises(self):
         with self.assertRaises(ValueError):
             scan._loads_concatenated('{"a": 1} not-json')
+
+
+class ContainerImages(unittest.TestCase):
+    def test_dockerfile_refs_skip_stages_scratch_and_variables(self):
+        text = ("ARG BASE=python\nFROM --platform=linux/amd64 node:22@sha256:abc AS build\nFROM build AS test\n"
+                "FROM ${BASE}:3.12\nFROM scratch\nfrom python:3.12-slim\n")
+        refs = scan.image_refs("app/Dockerfile", text)
+        self.assertEqual(refs, ["node:22@sha256:abc", "python:3.12-slim"])
+        unpinned = scan.unpinned_images("app/Dockerfile", refs)
+        self.assertEqual([(f.rule, f.severity) for f in unpinned], [("image-not-pinned-by-digest", "medium")])
+        self.assertIn("python:3.12-slim", unpinned[0].message)
+
+    def test_compose_refs(self):
+        text = "services:\n  db:\n    image: postgres:16\n  app:\n    image: \"${APP_IMAGE}\"\n  c:\n    image: 'redis:7' # cache\n"
+        self.assertEqual(scan.image_refs("docker-compose.override.yml", text), ["postgres:16", "redis:7"])
+
+    def test_parser_on_real_trivy_output(self):
+        got = scan.parse_trivy_image(load("trivy-image.json"), "alpine:3.18.0", "app/Dockerfile")
+        self.assertEqual(len(got), 3)
+        self.assertEqual(got[0].severity, "critical")
+        self.assertTrue(all(f.path == "app/Dockerfile" and f.tool == "trivy-image" for f in got))
+        self.assertIn("fixed in", got[0].message)
+        # Same package and image on both sides of a PR gives the same key, so it is not "new".
+        again = scan.parse_trivy_image(load("trivy-image.json"), "alpine:3.18.0", "app/Dockerfile")
+        self.assertEqual(scan.new_findings(again, got), [])
+
+    def test_unfetchable_image_is_a_finding_not_a_clean_scan(self):
+        with tempfile.TemporaryDirectory() as t:
+            root, work = Path(t, "tree"), Path(t, "work")
+            (root / "app").mkdir(parents=True)
+            work.mkdir()
+            (root / "app" / "Dockerfile").write_text("FROM demo/app:latest\nFROM alpine:3.18.0@sha256:abc\n")
+
+            def fake_run(argv, **kw):
+                image = argv[-1]
+                if image.startswith("demo/"):
+                    return subprocess.CompletedProcess(argv, 1, stdout="", stderr="FATAL unable to find the specified image")
+                Path(argv[argv.index("--output") + 1]).write_text(json.dumps(load("trivy-image.json")))
+                return subprocess.CompletedProcess(argv, 0, stdout="", stderr="")
+
+            with mock.patch.object(scan, "run", side_effect=fake_run):
+                got = scan.scan_images(Path("/bin/trivy"), root, None, scan.load_tools()["trivy-image"]["paths"], work)
+        rules = sorted({f.rule for f in got})
+        self.assertIn("image-not-scanned", rules)
+        self.assertIn("image-not-pinned-by-digest", rules)
+        self.assertIn("CVE-2022-48174", rules)
+        nf = next(f for f in got if f.rule == "image-not-scanned")
+        self.assertIn("demo/app:latest", nf.message)
+
+    def test_applicable_and_not_required(self):
+        tools = scan.load_tools()
+        self.assertIn("trivy-image", scan.applicable(tools, ["ventures/x/Dockerfile"]))
+        self.assertIn("trivy-image", scan.applicable(tools, ["ventures/x/docker-compose.yml"]))
+        self.assertNotIn("trivy-image", scan.applicable(tools, ["ventures/x/main.tf"]))
+        self.assertFalse(tools["trivy-image"]["required"])
+        self.assertEqual(tools["trivy-image"]["go_sum"], tools["trivy-config"]["go_sum"])
+
+
+if __name__ == "__main__":
+    unittest.main()

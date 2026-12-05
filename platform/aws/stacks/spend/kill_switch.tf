@@ -18,9 +18,10 @@ data "aws_iam_policy_document" "lambda_trust" {
 }
 
 resource "aws_iam_role" "kill_switch" {
-  name               = "spend-kill-switch"
-  path               = "/spend-guard/"
-  assume_role_policy = data.aws_iam_policy_document.lambda_trust.json
+  name                 = "spend-kill-switch"
+  path                 = "/spend-guard/"
+  assume_role_policy   = data.aws_iam_policy_document.lambda_trust.json
+  permissions_boundary = local.boundary
 }
 
 resource "aws_cloudwatch_log_group" "kill_switch" {
@@ -74,15 +75,19 @@ resource "aws_lambda_function" "kill_switch" {
   handler          = "handler.lambda_handler"
   filename         = data.archive_file.kill_switch.output_path
   source_code_hash = data.archive_file.kill_switch.output_base64sha256
-  timeout          = 300
-  memory_size      = 256
-  kms_key_arn      = aws_kms_key.topics.arn
+  # Two regions of sweeping per account.
+  timeout     = 600
+  memory_size = 256
+  kms_key_arn = aws_kms_key.topics.arn
 
   environment {
     variables = {
       ACCOUNTS    = jsonencode(local.accounts)
       TARGET_ROLE = "spend-guard/spend-kill-switch-target"
       DRY_RUN     = var.kill_switch_dry_run ? "1" : "0"
+      # Budget notifications stop only these; the rest alert (README.md).
+      KILL_ON_BUDGET = jsonencode(local.kill_accounts)
+      REGIONS        = join(",", var.kill_switch_regions)
     }
   }
 

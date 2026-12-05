@@ -1,0 +1,19 @@
+The validated modules search provides access to the official validation information of all cryptographic modules that have been tested and validated under the Cryptographic Module Validation Program as meeting requirements for FIPS 140-1, FIPS 140-2, and FIPS 140-3.
+The search results list all issued validation certificates that meet the supplied search criteria and provide a link to view more detailed information about each certificate.
+The Certificate Detail listing provides the detailed module information including algorithm implementation references to the CAVP algorithm validation, Security Policies, original certificate images or reference to the consolidated validation lists, and vendor product links if provided.
+If a validation certificate is marked as revoked, the module validation is no longer valid and may not be referenced to demonstrate compliance to the 140 standards.
+If a validation certificate is marked as historical, Federal Agencies should not include these in new systems but can be procured for legacy systems.
+This does not mean that the overall FIPS-140 certificates for these modules have been revoked, rather it indicates that the certificates and the documentation posted with them are either more than 5 years old, or were moved to the Historical list because of programmatic transitions.
+In these cases, the certificates have not been updated to reflect latest guidance and/or transitions, and may not accurately reflect how the module can be used in FIPS mode.
+In some cases, a module may use functionality from another module (bound module) that will be referenced in the binding module's certificate.
+The movement to the Historical list of the binding module will coincide with the sunset date of the bound module, regardless of its own sunset date.
+Agencies may make a risk determination on whether to continue using the modules on the Historical list based on their own assessment of where and how the module is used.
+For more information on Historical or Revoked validations, please review related information in the FIPS 140-3 Management Manual.
+It is important to note that validation certificates are issued for cryptographic modules.
+A module may either be an embedded component of a product or application, or a complete product in and of itself.
+If the cryptographic module is a component of a larger product or application, one should contact the product or application vendor in order to determine what products utilize an embedded validated cryptographic module.
+There are inevitably a larger number of security products available which use a validated cryptographic module than the number of modules which are found in this list.
+In addition, it is possible that other vendors, who are not found in this list, might incorporate a validated cryptographic module from this list into their own products.
+Module descriptions were provided by the vendors, and their contents have not been verified for accuracy by NIST or CSE.
+The descriptions do not imply endorsement by the U.S. or Canadian Governments or NIST.
+Additionally, the descriptions may not necessarily reflect the capabilities of the modules when operated in the FIPS-approved mode.

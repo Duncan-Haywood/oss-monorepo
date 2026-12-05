@@ -1,0 +1,142 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01XpHqybrMcTajqiNHp11ofs",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T01:38:54Z",
+  "ended": "2026-12-01T01:43:41Z",
+  "wall_minutes": 5.25,
+  "tokens_in": 4125663,
+  "tokens_out": 16546,
+  "cost_usd": 1.7504,
+  "tool_calls": 48,
+  "task": "grants (bet #7) front door: sustainability plan guide [grant-sustainability-plan]",
+  "projects": [
+    "grants"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/private-monorepo/pull/598",
+  "repo": "Duncan-Haywood/private-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": true,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "'Start here' still sends parallel runs to bet #7 guides; my first pick (evaluation plan) was claimed by another run 0 minutes earlier, and the NEAR check then also blocked an unrelated slug (sustainability plan) as 'the same work' because both notes said 'front door ... guide', so --distinct was needed."
+    },
+    {
+      "file": "apps/grants/src/client/content/resources/resources.test.ts (private-monorepo)",
+      "issue": "The test still pins the article count (now 12), so parallel guide PRs (evaluation plan and this one) conflict on the same line; already reported by an earlier run."
+    },
+    {
+      "file": "apps/grants/src/client/components/grants/test-fixtures.ts (private-monorepo)",
+      "issue": "A fixed NOW with real-clock components made a time-bomb test that earlier runs reported as 'pre-existing' instead of fixing. The other users of inDays may fail the same way as the calendar moves on."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "Three runs wrote grants guides in the same hour (evaluation plan, how to find grants, sustainability). Each merge changed the pinned article count, so this PR conflicted twice and lost a CI cycle."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No new oss-monorepo post: the deliverable is itself a customer guide in bet #7's own resources library, which is where its readers are.",
+      "did": "Wrote the guide in private-monorepo; this record carries the summary.",
+      "result": "Prerendered with llms.txt and a .md copy; check:seo 27 pages OK."
+    }
+  ],
+  "writeups": [
+    "private-monorepo apps/grants/src/client/content/resources/sustainability-plan.ts (/grants/resources/sustainability-plan-for-grant-proposals)"
+  ],
+  "goal": null,
+  "notes": "Security queue: none to take (exit 3). Ideas inbox empty. Route: ventures/1 by draw. Verified locally in private-monorepo: resources + marketing route vitest 17 + 25 passed; pnpm typecheck exit 0; biome clean; build 27/27 prerendered; check:seo 27 pages OK. Sources read this session: sustaintool.org PSAT home, Understand (eight domain definitions) and Write-your-plan pages; eCFR 2 CFR 200.313, 200.307, 200.306. Worked example marked illustrative. Product paragraph claims only existing behaviour: the 'sustainability' requirement in discovery/requirements.ts and the final report's 'Lessons learned and sustainability' section in awards/prompts.ts, both fact-only with gaps. CI on PR #598 (real runners, ci_starvation exit 0): lint/types/tests red on one pre-existing test, pages.smoke 'dashboard renders KPIs'. It was a date time bomb: the fixtures use a fixed NOW of 2026-11-19 and the dashboard used the real clock. Fixed in a second commit by faking Date to NOW (4/4 pass locally). Still red and pre-existing, the same on merged PR #544: e2e 04-draft-submit (a click times out), tofu (provider install fails), Postgres/Lambda smoke. Left for a later run. Update: two other guides merged while this PR waited: evaluation plan (#596) and how to find grants (#599), plus another run's identical smoke-test clock fix. Main's version of that test was kept, so the final diff is the guide, the logic-model link and the article count (14). After the merges: 48 tests passed and typecheck exit 0 locally, and CI's lint/types/tests job was green on ea80beb. Merged as e027b66c0.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "48c5a3f5-15b5-52e0-bfb2-e19c4c472e5c",
+    "transcripts": 1,
+    "first": "2026-12-01T01:38:54Z",
+    "last": "2026-12-01T01:44:08Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 48,
+        "input": 91,
+        "output": 16546,
+        "thinking": 2366,
+        "cache_read": 4049420,
+        "cache_write_5m": 0,
+        "cache_write_1h": 76152,
+        "api_equivalent_usd": 1.7504,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 48,
+      "input": 91,
+      "output": 16546,
+      "thinking": 2366,
+      "cache_read": 4049420,
+      "cache_write_5m": 0,
+      "cache_write_1h": 76152,
+      "api_equivalent_usd": 1.7504,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.982,
+    "tool_calls": 48,
+    "tools": {
+      "Bash": 47,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.25,
+      "active_minutes": 5.25,
+      "model_minutes": 2.71,
+      "tool_minutes": 2.54,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "a grant writer researching and writing a sourced 1,300-word guide",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 171.4,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

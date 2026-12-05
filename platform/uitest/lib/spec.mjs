@@ -14,6 +14,8 @@
 // Flags override the file, and `--url URL --goal "..."` alone is a complete
 // spec, so a one-off check needs no file at all.
 
+import { parseCommand } from './server.mjs';
+
 export class SpecError extends Error {
   constructor(message) { super(message); this.name = 'SpecError'; }
 }
@@ -108,6 +110,7 @@ export function validate(spec) {
   const problems = [];
   if (spec.serve && spec.start) problems.push('give "serve" (a static directory) or "start" (a command), not both');
   if (spec.start && !spec.waitFor && !spec.baseUrl) problems.push('"start" needs "waitFor" or "baseUrl" so the run knows when the app is up');
+  if (spec.start) { try { parseCommand(spec.start); } catch (err) { problems.push(err.message); } }
   if (!spec.baseUrl && !spec.serve && !spec.start) problems.push('nothing to test: give a baseUrl (--url), a directory to serve (--serve), or a command to start (--start)');
   if (spec.baseUrl) {
     try {

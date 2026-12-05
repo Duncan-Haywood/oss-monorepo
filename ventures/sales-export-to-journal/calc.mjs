@@ -2,7 +2,7 @@
 // platforms wrote it (AdSense, Airbnb, Amazon, eBay, Etsy, Fiverr, Gumroad, KDP, Ko-fi/Buy Me a Coffee/Teachable, Paddle, Patreon/Lemon Squeezy, PayPal, Shopify, Square, Stripe, Upwork) by running each
 // platform's own reader over it and keeping the one that understands the most rows, then hands back
 // that engine's journals. The readers are unmodified copies of the per-platform tools in this
-// portfolio, so a fix to one is a copy away from the hub; detect.test.mjs feeds every engine's own
+// portfolio, kept byte-identical by copy-engines.mjs (engines.test.mjs fails on drift); detect.test.mjs feeds every engine's own
 // sample report to the hub and fails if the wrong platform wins.
 import * as adsense from "./engines/adsense.mjs";
 import * as airbnb from "./engines/airbnb.mjs";
@@ -60,7 +60,7 @@ const SIGNATURES = {
   paypal: ["balance impact", "transaction id,item title"],
   shopify: ["payout status", "automatic payout"],
   square: ["total collected", "gross sales"],
-  stripe: ["automatic_payout_id", "reporting_category", "balance_transaction_id"],
+  stripe: ["automatic_payout_id", "reporting_category", "balance_transaction_id", "transfer date (utc)", "available on (utc)"],
   upwork: ["ref id", "amount in local currency"],
 };
 // The boost scales with the file. Scores grow ten points a row, and a reader that half-understands
@@ -94,9 +94,12 @@ export function detect(text, opts = {}) {
   }).sort((a, b) => b.score - a.score);
   const best = ranked[0];
   if (!best || best.score <= 0) return { id: null, ranked, confident: false };
-  const runnerUp = ranked[1];
-  return { id: best.id, ranked, confident: !runnerUp || runnerUp.score < best.score * 0.6 };
+  return { id: best.id, ranked, confident: confidentLead(ranked) };
 }
+
+// Confident when the runner-up scores under 60% of the winner; closer than that, the page says
+// "close" and asks the user to confirm the platform.
+export const confidentLead = (ranked) => !ranked[1] || ranked[1].score < ranked[0].score * 0.6;
 
 // Run the reader for `id`, or the detected one. `mapping` is parsed by that platform's own parser.
 export function convert(text, opts = {}) {

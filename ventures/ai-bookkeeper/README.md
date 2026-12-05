@@ -115,30 +115,33 @@ merchants a month, and a card paid from checking. Months are imported one at a
 time. Before each month, every earlier line is confirmed with its true account,
 as a person clearing the queue would. Auto-post is at 0.85.
 
+<!-- benchmark:start (generated: node eval/benchmark.mjs --readme) -->
 | month | lines | posted alone | wrong of those | transfers | review suggestions right | no suggestion |
 |---|---|---|---|---|---|---|
-| 01 | 247 | 0.0% | 0 | 10 (0 wrong) | 133/133 (100.0%) | 42.1% |
-| 02 | 239 | 7.5% | 0 | 10 (0 wrong) | 167/175 (95.4%) | 15.1% |
-| 03 | 242 | 23.6% | 0 | 10 (0 wrong) | 130/155 (83.9%) | 8.3% |
-| 04 | 244 | 44.3% | 0 | 10 (0 wrong) | 91/109 (83.5%) | 7.0% |
-| 05 | 234 | 54.7% | 1 (0.8%) | 10 (0 wrong) | 68/79 (86.1%) | 7.3% |
-| 06 | 240 | 58.3% | 0 | 10 (0 wrong) | 61/73 (83.6%) | 7.1% |
-| 07 | 245 | 57.6% | 0 | 10 (0 wrong) | 69/79 (87.3%) | 6.1% |
-| 08 | 240 | 60.4% | 0 | 10 (0 wrong) | 56/67 (83.6%) | 7.5% |
-| 09 | 232 | 65.1% | 0 | 10 (0 wrong) | 49/59 (83.1%) | 5.2% |
-| 10 | 240 | 65.8% | 0 | 10 (0 wrong) | 51/62 (82.3%) | 4.2% |
-| 11 | 248 | 65.3% | 0 | 10 (0 wrong) | 52/59 (88.1%) | 6.9% |
-| 12 | 241 | 69.3% | 0 | 10 (0 wrong) | 45/55 (81.8%) | 3.7% |
+| 01 | 247 | 0.0% | 0 | 10 (0 wrong) | 167/177 (94.4%) | 24.3% |
+| 02 | 237 | 7.6% | 0 | 10 (0 wrong) | 181/187 (96.8%) | 9.3% |
+| 03 | 242 | 23.6% | 0 | 10 (0 wrong) | 142/161 (88.2%) | 5.8% |
+| 04 | 244 | 43.9% | 0 | 10 (0 wrong) | 102/116 (87.9%) | 4.5% |
+| 05 | 234 | 54.7% | 1 (0.8%) | 10 (0 wrong) | 77/84 (91.7%) | 5.1% |
+| 06 | 240 | 58.3% | 0 | 10 (0 wrong) | 65/77 (84.4%) | 5.4% |
+| 07 | 244 | 57.8% | 0 | 10 (0 wrong) | 74/83 (89.2%) | 4.1% |
+| 08 | 240 | 60.4% | 0 | 10 (0 wrong) | 61/73 (83.6%) | 5.0% |
+| 09 | 232 | 65.1% | 0 | 10 (0 wrong) | 53/64 (82.8%) | 3.0% |
+| 10 | 239 | 65.3% | 0 | 10 (0 wrong) | 57/70 (81.4%) | 1.3% |
+| 11 | 247 | 65.2% | 0 | 10 (0 wrong) | 57/64 (89.1%) | 4.9% |
+| 12 | 241 | 69.3% | 0 | 10 (0 wrong) | 48/57 (84.2%) | 2.9% |
 
-Over months 4 to 12, 1,300 of 2,164 lines posted alone (60.1%), and 1 of those
-1,300 went to the wrong account. 90 transfer lines were paired, none wrongly.
-542 of 642 review suggestions were right (84.4%), and 132 lines (6.1%) had no
-suggestion. In total: 5 seeds, 2,892 lines, about one second.
+Over months 4 to 12, 1,296 of 2,161 lines posted alone (60.0%), and 1 of those
+1,296 went to the wrong account. 90 transfer lines were paired, none wrongly.
+594 of 688 review suggestions were right (86.3%), and 87 lines (4.0%) had no
+suggestion. Month 1, with nothing learned yet, had 167 of 177 built-in suggestions right
+(94.4%). In total: 5 seeds, 2,887 lines, about one second.
+<!-- benchmark:end -->
 `engine.test.mjs` pins the headline on seed 1.
 
 **Read this with care.** The data is synthetic, and the same person wrote the
-generator and the built-in keywords. So month 1's 100% (133 of 133 built-in
-suggestions right) flatters the keywords and says nothing about real banks.
+generator and the built-in keywords. So month 1's score on built-in
+suggestions (above) flatters the keywords and says nothing about real banks.
 The learning numbers are the honest part: they measure how fast memory and the
 classifier pick up a business's own payees through messy descriptions.
 That 60% is held down by the payees deliberately filed two ways and by the
@@ -3482,7 +3485,7 @@ verifying its output before relying on it**, and for meeting any obligation it
 helps you prepare for. To the maximum extent permitted by law, the authors
 accept no liability for any loss or damage arising from its use.
 
-FSL-1.1-MIT licence (`LICENSE`).
+all-rights-reserved notice (`LICENSE`).
 
 ### Section 179 taxable-income limit (engine)
 
@@ -3576,7 +3579,7 @@ one per customer, part-payments, the `--min` cut); on the page (2026-10-22): und
 - Sales tax return property test, 2026-10-27 (`salestaxreturn-property.test.mjs`, 2 tests, made-up ledgers only): 150 seeded ledgers of invoices and credit notes with up to three jurisdictions, at monthly, quarterly and annual frequency; total tax equals the signed tax lines typed in, payable is tax less discount, and period totals match their rows. Every state's due-day rule gives a due date after the period that lands on a business day once moved. It passed first time; a flipped credit-note sign made it fail. It checks no state's real dates (state tax sites refused the session's proxy).
 - Hawaii semiannual sales tax (GET) return, 2026-10-28 (`salestaxreturn.test.mjs`, 1 test): the worksheet already gave calendar halves (Jan-Jun, Jul-Dec) due the 20th after, i.e. Jul 20 and Jan 20; the code comment calling this "not modelled" was stale and is fixed. Source is one 2026 third-party guide (trykintsugi.com) plus a 2009 bill that moved the date from month end to the 20th; HRS 237-30 and tax.hawaii.gov were not read, so check your own notice.
 - Annualized income check, 2026-10-30 (no code logic changed): the Schedule AI percentages (22.5, 45, 67.5, 90%) were matched to a search excerpt of the 2024 federal Form 2210, and the factors (4, 2.4, 1.5, 1) to Alabama and Iowa Schedule AI forms and a tax guide; the federal factors line and the second set of periods remain unread (irs.gov blocked). The worksheet's warning now says so.
-- Form 2210 read and the penalty added, 2026-11-11 (`annualized.mjs`, `penalty2210.mjs`, `annualized.test.mjs` +5 tests, `penalty2210.test.mjs` 7 tests). irs.gov answered from the session, so the 2025 Form 2210 and its instructions were read with pdftotext (the form's own text, not an excerpt). Schedule AI checked line by line: line 2 factors 4, 2.4, 1.5, 1 and line 20 percentages 22.5 to 90% as coded; the "second set of periods" (2/28, 4/30, 7/31, 11/30) is for estates and trusts only, so not modelling it is right for a sole proprietor. One real difference: Part II (self-employment tax) has its own lines, and line 28 is zero when the *period's* net earnings are under $400, where the old shortcut taxed the annualized figure (a $300 first quarter, annualized to $1,108 of earnings, was charged about $170 of SE tax). Part II now runs line by line (line 29 reproduces the printed $44,025 / $73,375 / $117,400 / $176,100 from the 2025 wage base; lines 32 and 34 the printed 0.496 ... 0.029). New: the underpayment penalty itself (Part III Section A lines 10 to 18 and the instructions' penalty worksheet), for the regular and the annualized installments, at the IRS quarterly underpayment rates read from irs.gov/payments/quarterly-interest-rates (2025 all 7%; 2026 Q1 7%, Q2 6%, Q3 7%, Q4 7%; 2027 Q1 not out, last rate used with a warning). The tests reproduce the instructions' Examples 1, 3 and 4 and Table 2's day counts. Example (4,000 earned by February, 100,000 by November 2025, single, 20,000 paid January 15): regular-method penalty 602.92, Schedule AI 37.28, both checked by hand. The CLI and page show both and say when box C lowers it; the page takes dated estimates. Not modelled: box D (actual withholding dates), the January 31 file-and-pay rule, waivers.
+- Form 2210 read and the penalty added, 2026-11-11 (`annualized.mjs`, `penalty2210.mjs`, `annualized.test.mjs` +5 tests, `penalty2210.test.mjs` 7 tests). irs.gov answered from the session, so the 2025 Form 2210 and its instructions were read with pdftotext (the form's own text, not an excerpt). Schedule AI checked line by line: line 2 factors 4, 2.4, 1.5, 1 and line 20 percentages 22.5 to 90% as coded; the "second set of periods" (2/28, 4/30, 7/31, 11/30) is for estates and trusts only, so not modelling it is right for a sole proprietor. One real difference: Part II (self-employment tax) has its own lines, and line 28 is zero when the *period's* net earnings are under $400, where the old shortcut taxed the annualized figure (a $300 first quarter, annualized to $1,108 of earnings, was charged about $170 of SE tax). Part II now runs line by line (line 29 reproduces the printed $44,025 / $73,375 / $117,400 / $176,100 from the 2025 wage base; lines 32 and 34 the printed 0.496 ... 0.029). New: the underpayment penalty itself (Part III Section A lines 10 to 18 and the instructions' penalty worksheet), for the regular and the annualized installments, at the IRS quarterly underpayment rates read from irs.gov/payments/quarterly-interest-rates (2025 all 7%; 2026 Q1 7%, Q2 6%, Q3 7%, Q4 7%; 2027 Q1 8%, added 2026-11-30 from IR-2026-144, before which the last rate was used with a warning; `python3 platform/ci/check_irs_underpayment_rates.py` compares the table with irs.gov). The tests reproduce the instructions' Examples 1, 3 and 4 and Table 2's day counts. Example (4,000 earned by February, 100,000 by November 2025, single, 20,000 paid January 15): regular-method penalty 602.92, Schedule AI 37.28, both checked by hand. The CLI and page show both and say when box C lowers it; the page takes dated estimates. Not modelled: box D (actual withholding dates), the January 31 file-and-pay rule, waivers.
 - Box D and the 2026 draft Form 2210, 2026-11-11 (`penalty2210.mjs`, `annualized.mjs`, `annualized-boxd.test.mjs` 6 tests). Box D (withholding treated as paid on the dates it was actually withheld, instructions "Line 11") is now modelled: pass dated withholding (`withheld: [{ date, cents }]`, CLI `--withheld DATE:$`, page "Tax withheld, with dates") and the penalty is figured with and without it, regular and annualized, and the result says whether to check box D. Withholding still never goes on the worksheet's line 1b. Worked example (made-up books: 80,000 earned in January 2025, 12,000 withheld, no estimates): the default quarter-a-date spread gives a 285.25 penalty; the same 12,000 withheld on February 15 gives 52.15 with box D; withheld on December 15 it would give 686.65 with box D, so leave it unchecked and the even spread hides the late withholding. The 2026 form: irs.gov posted an early-release draft (irs-dft/f2210--dft.pdf, "Form 2210 (2026) Created 4/16/26"), read with pdftotext and diffed line by line against the 2025 form. Schedule AI is the same apart from the years, line 29 ($46,125, $76,875, $123,000, $184,500: the 2026 wage base $184,500 prorated, an IRS-printed check of `SS_WAGE_BASE[2026]` that SSA pages could not give from here) and a new line 9b "Additional deductions"; Part III dates 4/15/26, 6/15/26, 9/15/26, 1/15/27; Part I line 3 is renamed "Refundable credits and other adjustments". The draft instructions posted with it are still the 2025 text, so line 9b's contents are unprinted; the 2025 instructions put the Schedule 1-A deductions (tips, overtime, car-loan interest, senior) in the line 14 adjustment. The senior deduction is taken; tips, overtime and car-loan interest are not, and every result says so. Each year's result now names the form it follows (2025 final, 2026 draft, later years unread). Not modelled still: the January 31 file-and-pay rule, waivers.
 - January 31 file-and-pay rule, 2026-11-11 (`penalty2210.mjs`, `annualized.mjs`, CLI `--paid-with-return DATE:$`, page "Tax paid with the return"; `penalty2210.test.mjs` +2 tests, `annualized.test.mjs` +1). From the 2025 instructions, "Line 11" (pdftotext of irs.gov/pub/irs-pdf/i2210.pdf): "If you file your return and pay the tax due by January 31, 2026, include on line 11, column (d), the amount of tax you pay with your tax return. In this case, you won't owe a penalty for the payment due on January 15, 2026." A payment marked `withReturn: true` dated after the January due date and by January 31 now goes in column (d); the worksheet applies what is left of it, after column (d), to earlier columns only (line 1b), never to (d) a second time. Filed February 2 it is an ordinary payment dated the filing day (Table 1), 18 days late on the January installment. Example (60,000 earned evenly through 2025, single, nothing else paid, 12,000 paid January 30): 349.80 as a plain late payment, 341.98 marked as paid with a return. The January 31 date moves past a weekend or DC holiday since 2026-11-14 (`fileAndPayDeadline` in `taxforms.mjs`; IRC 7503, "the last day prescribed ... for performing any act", applied to IRC 6654(h)): for tax year 2025 the last day is Monday, February 2, 2026, which secondary tax calendars also give; the 2025 Form 1040-ES itself was not read (irs.gov refused the session). 2024 stays January 31, 2025 (a Friday); 2026 moves to February 1, 2027. Pinned in `estimated-due-dates.test.mjs` and `penalty2210.test.mjs` (a February 2, 2026 payment owes nothing; February 3 is 19 days late). Also fixed: the missing-rate warning printed "7.000000000000001%". Open question for a reader who prepares returns: the instructions' "Do not enter any withheld federal income tax ... on line 1b" means a later column's withholding, which Section A line 14 uses for an earlier column's shortfall, never stops that earlier column's days, so with even withholding a shortfall in column (a) runs to April 15 while column (b) also shows its own full shortfall. This follows the text as printed, unchecked against the IRS's own computation or IRC 6654(b)(3)'s crediting order.
 
@@ -3597,3 +3600,5 @@ A bank CSV whose date column is headed `Time`, `Timestamp`, `Date/Time` or `Date
 `platform-exports-privacy.test.mjs` (5 tests, made-up rows, layouts from memory like the readers it covers) reads a Gumroad, Paddle, Patreon, Ko-fi and Lemon Squeezy export carrying a buyer name and email and asserts neither reaches a row description, which feeds the categorizer, payee memory and the CSV/QBO exports. All five passed with no code change; the test guards the property. Square's export was not added (its layout is covered in `square-export-net.test.mjs`). No real export seen.
 
 2026-11-08, `salestax return` filing notes for AZ and IN (`stateFilingNote`, `salestaxreturn.test.mjs`, 53 pass): Arizona's date stays the statutory 20th, with a note that ADOR's due-dates page lists later month-end paper and electronic deadlines and that one guide says penalties still run from the 20th; Indiana's 30th stays, with a note that guides conflict (20th for larger monthly filers). Kansas's 25th was confirmed by search excerpt of a KDOR notice, no change. Sources were search excerpts only: every state tax site (tn.gov, azdor.gov, in.gov, tax.nd.gov and others) is refused by the session proxy, so no page was read. Also tried and refused by the session's permission classifier: fetching strangers' real Wells Fargo exports from public GitHub repos (personal data); that route was not worked around, so Wells Fargo stays unmeasured on a real file.
+
+**Checkout moved to Paddle (2026-11-25).** The pack's Buy button now opens Paddle's overlay checkout, and its licence key is an Ed25519-signed token a separate billing Worker issues from Paddle's webhook and the page checks offline (`paddle.mjs`, a synced copy of `platform/billing/client.mjs`; `checkout.mjs` is generated from `platform/billing/catalogue.mjs`). The old Lemon Squeezy validate call is gone. It stays dark until the owner deploys that Worker and sets the catalogue's price id, client-side token and public key (`platform/billing/README.md`).

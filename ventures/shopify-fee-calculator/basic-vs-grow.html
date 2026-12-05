@@ -94,7 +94,7 @@
     </div>
     <p id="headline" class="hero">Calculating…</p>
     <p id="detail" class="note"></p>
-    <table>
+    <table class="stack">
       <thead>
         <tr>
           <th>Plan</th>
@@ -156,7 +156,7 @@
     import { comparePlans, upgradeBreakEvenOrders } from "./calc.mjs";
 
     const money = (value) => {
-      const format = (value) => `$${value.toFixed(2)}`;
+      const format = (value) => `$${value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
       const text = format(Math.abs(value));
       return value < 0 && /[1-9]/.test(text) ? `-${text}` : text;
     };

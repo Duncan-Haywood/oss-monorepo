@@ -45,7 +45,8 @@ class Offenders(unittest.TestCase):
             self.assertEqual(check.main(["--root", root]), 2)
 
     def test_repository_is_clean(self):
-        self.assertEqual(check.offenders(check.ROOT), [])
+        # main() as the unwired check runs it, so unwired_checks.COVERED_BY_TREE_TEST skips that second scan.
+        self.assertEqual(check.main([]), 0)
 
 
 if __name__ == "__main__":

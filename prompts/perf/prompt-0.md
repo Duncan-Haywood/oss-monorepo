@@ -32,22 +32,57 @@ setting, a library choice, a clone or an algorithm, never in a slow language.
 
 ## Where to look, in order
 
-1. **Open perf items** in the process backlog: `python3 prompts/promptctl.py
-   backlog`, titles starting `perf:`. Search open PRs for the item's id first.
-   Only items whose `touches` are all in the owner-only core of
-   `.github/CODEOWNERS` (`priv-*` workflows, the gate and review scripts) wait
-   for the owner. Since 2026-11-24 every other workflow and CI change lands
-   after the `ci-policy` check and the risk review
-   (`docs/security/risk-review.md`). If every perf item is owner-only, skip
-   to 2 to 4 for a landable one, or take a venture slice instead.
+Fetch `origin/main` before any sweep (`python3 platform/ci/fetch_ref.py main`):
+a clone hours stale once sent a run to a page another perf run had fixed the
+day before.
+
+1. **Open perf items**: `python3 prompts/promptctl.py backlog --title perf:`
+   prints the agent-workable ones (search open PRs for the id first) or one
+   line saying there are none. On 2026-11-26 there were none: P063, P064 and
+   P086 are owner rows, and thirty-odd runs from 2026-11-20 to 25 reported
+   re-checking them for nothing. Since 2026-11-24 only `priv-*` workflows and
+   the gate scripts in `.github/CODEOWNERS` wait for the owner; other
+   workflow changes land after `ci-policy` and the risk review. A
+   for-profit product's front door (item 4, `transition.py`) is often the
+   quicker target.
 2. **A fresh reading of the runner pool**:
-   `python3 platform/ci/ci_profile.py --runs 600 --top 25`. Take the largest
+   `python3 platform/ci/ci_profile.py --runs 600 --top 25`. It lists only
+   workflows an agent may change (the `priv-*` rows that topped it for a week
+   get one summary line; `--all` lists them) and caches the reading for an
+   hour, so `--steps 25` afterwards costs no API calls. Take the largest
    consumer nobody is working on. Checkout share, queue time and jobs per PR
    head are the pool-wide numbers to move.
 3. **The slowest local step an agent session waits on**: the Pages build and
    its tests (`platform/pages`), a venture's test suite, the session gate.
-4. **What visitors wait on**: page weight, scripts and images on the built
-   site (`node platform/pages/build.mjs --out=<dir>`, then measure `<dir>`).
+   `run_venture_tests.py --times 15` ranks suites from
+   `venture_suite_times.json` (its `taken` date says how stale; suites added
+   since are missing, so `--write-times` refreshes it), and
+   `suite_file_times.py <slug>` times one suite's files and lists the earlier
+   perf passes on it: a suite with several passes is tight loops by now
+   (league and shift-roster were dead ends), an untouched one is the cheaper win.
+4. **What visitors wait on.** Weight first, without a full build:
+   `node platform/perf/module-weight.mjs ventures/<slug>` and
+   `module-exclusive.mjs ventures/<slug>/index.html` (or an `<entry>.mjs`)
+   answer in seconds. A bet's Vite app (`ventures/<bet>`) is read from its
+   built `dist/`: run its `vite build` first (payapps' app page: 113 kB gz).
+   `node platform/perf/route-closure.mjs <dist>/client/assets` then lists each lazy
+   route's full download (entry included) and which chunks it adds: a page
+   that imports another page for one helper shows up there.
+   Weight is often not the lever, so measure the wait itself: a CPU profile
+   of load and of the first action on a realistic large input (a tool whose
+   first click runs every engine is compute-bound; count calls before
+   trusting a 4x-throttled profile's self time, which inflates one-off set-up),
+   and `platform/perf/revalidate-serve.mjs` for request chains the live
+   site's `max-age=0` makes slow (a Web Worker's module graph is not covered
+   by the page's modulepreload links). `node platform/pages/page-bench.mjs
+   --pages=<a>,<b>` takes the before and after on a built site (median
+   DOMContentLoaded, LCP, blocking, requests; header has its options).
+   A bet's Cloudflare Worker cold start: copy its built `dist/` aside, rebuild,
+   then `node platform/perf/worker-startup.mjs <before dir> <after dir>`
+   (interleaved `wrangler check startup` next to a do-nothing floor). Don't run
+   `wrangler check startup -c <copy>` from the app's directory: there it
+   profiles the app's own current `dist/` and ignores `-c` (2026-11-28,
+   `cmmc-worker-cold-start-perf-2026-11-28.md`).
 
 ## How to work
 

@@ -1,0 +1,384 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01E5sJKin6VE4NTD61yoNsJB",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T23:18:27Z",
+  "ended": "2026-11-30T23:19:47Z",
+  "wall_minutes": 5.59,
+  "tokens_in": 2571407,
+  "tokens_out": 11605,
+  "cost_usd": 1.1965,
+  "tool_calls": 35,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20840",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "first vitest call without --config ran the worker (miniflare) config and failed on missing Cloudflare auth; reran with vitest.unit.config.ts",
+    "biome format flagged the long regex line; fixed with biome format --write"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "redteam.py rerun leaves caught_after_fix null when the fix rewrites the mutated line; the prompt covers this but the tool could print 'line changed' more prominently in the summary"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "no blog post: a red-team fix to a default due date gives customers nothing new to read; the change is described in the product's own UI hint and module text",
+      "did": "updated in-product text instead",
+      "result": "text matches behaviour"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Target: jobshop-quote qbd-iif.ts and qbo-invoice.ts (bet #2, QuickBooks export landed in PR #20817). 16 seeded, 12 caught (75%); after the fix 16/16. Guard added (4b): the Windows-1252 encoder is now compared byte by byte with the platform TextDecoder, so any wrong or missing table entry fails CI. Verified: run_venture_tests jobshop-quote ok; vitest unit 1181 passed; worker quickbooks 23 passed; tsc clean.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/qbd-iif.ts",
+        "test": "/home/user/oss-monorepo/ventures/jobshop-quote/apps/jobshop-quote/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/qbd-iif.test.ts  (in ventures/jobshop-quote/apps/jobshop-quote)",
+        "seed": 552944695,
+        "commit": "5603d845b",
+        "sites": 61,
+        "baseline_seconds": 0.5,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/qbd-iif.ts",
+            "line": 23,
+            "col": 61,
+            "operator": "const-plus-one",
+            "before": "export const QBD_LIMITS = { customer: 41, item: 31, account: 31, docNumber: 11 } as const;",
+            "after": "export const QBD_LIMITS = { customer: 41, item: 31, account: 32, docNumber: 11 } as const;",
+            "line_text": "export const QBD_LIMITS = { customer: 41, item: 31, account: 31, docNumber: 11 } as const;",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "no test pinned the 31-character account limit; added income and receivables account at 32 (refused) and 31 (kept)"
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/qbd-iif.ts",
+            "line": 125,
+            "col": 27,
+            "operator": "const-plus-one",
+            "before": "const doc = block[0]?.[7] ?? \"\";",
+            "after": "const doc = block[0]?.[8] ?? \"\";",
+            "line_text": "    const doc = block[0]?.[7] ?? \"\";",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/qbd-iif.ts",
+            "line": 135,
+            "col": 23,
+            "operator": "eq-flip",
+            "before": "if (inv.lines.length === 0) throw new Error(\"an invoice needs a line\");",
+            "after": "if (inv.lines.length !== 0) throw new Error(\"an invoice needs a line\");",
+            "line_text": "  if (inv.lines.length === 0) throw new Error(\"an invoice needs a line\");",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/qbd-iif.ts",
+            "line": 135,
+            "col": 27,
+            "operator": "const-plus-one",
+            "before": "if (inv.lines.length === 0) throw new Error(\"an invoice needs a line\");",
+            "after": "if (inv.lines.length === 1) throw new Error(\"an invoice needs a line\");",
+            "line_text": "  if (inv.lines.length === 0) throw new Error(\"an invoice needs a line\");",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/qbd-iif.ts",
+            "line": 148,
+            "col": 14,
+            "operator": "const-plus-one",
+            "before": "let total = 0;",
+            "after": "let total = 1;",
+            "line_text": "  let total = 0;",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/qbd-iif.ts",
+            "line": 165,
+            "col": 36,
+            "operator": "const-plus-one",
+            "before": "iifField(l.description).slice(0, 4000),",
+            "after": "iifField(l.description).slice(1, 4000),",
+            "line_text": "      iifField(l.description).slice(0, 4000),",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/qbd-iif.ts",
+            "line": 197,
+            "col": 2,
+            "operator": "const-plus-one",
+            "before": "8224: 0x86,",
+            "after": "8225: 0x86,",
+            "line_text": "  8224: 0x86,",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "the 0x80-0x9F table was spot-checked on four characters; a test now compares every byte 0x80-0xFF with TextDecoder('windows-1252')"
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/qbd-iif.ts",
+            "line": 212,
+            "col": 2,
+            "operator": "const-plus-one",
+            "before": "732: 0x98,",
+            "after": "733: 0x98,",
+            "line_text": "  732: 0x98,",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "same: the full-table test against the platform decoder covers the tilde (0x98)"
+          }
+        ]
+      },
+      {
+        "target": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/qbo-invoice.ts",
+        "test": "/home/user/oss-monorepo/ventures/jobshop-quote/apps/jobshop-quote/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/qbo-invoice.test.ts  (in ventures/jobshop-quote/apps/jobshop-quote)",
+        "seed": 135362594,
+        "commit": "5603d845b",
+        "sites": 86,
+        "baseline_seconds": 0.5,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/qbo-invoice.ts",
+            "line": 65,
+            "col": 62,
+            "operator": "const-plus-one",
+            "before": "export function qboDocNumber(quoteNumber: number, revNumber = 1): string {",
+            "after": "export function qboDocNumber(quoteNumber: number, revNumber = 2): string {",
+            "line_text": "export function qboDocNumber(quoteNumber: number, revNumber = 1): string {",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/qbo-invoice.ts",
+            "line": 125,
+            "col": 24,
+            "operator": "eq-flip",
+            "before": "if (breaks.length === 0) {",
+            "after": "if (breaks.length !== 0) {",
+            "line_text": "      if (breaks.length === 0) {",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/qbo-invoice.ts",
+            "line": 134,
+            "col": 21,
+            "operator": "const-plus-one",
+            "before": "if (quantity === 0) {",
+            "after": "if (quantity === 1) {",
+            "line_text": "    if (quantity === 0) {",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/qbo-invoice.ts",
+            "line": 138,
+            "col": 44,
+            "operator": "eq-flip",
+            "before": "const b = breaks.find((x) => x.quantity === quantity);",
+            "after": "const b = breaks.find((x) => x.quantity !== quantity);",
+            "line_text": "    const b = breaks.find((x) => x.quantity === quantity);",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/qbo-invoice.ts",
+            "line": 170,
+            "col": 21,
+            "operator": "const-plus-one",
+            "before": "if (out.length === 0)",
+            "after": "if (out.length === 1)",
+            "line_text": "  if (out.length === 0)",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/qbo-invoice.ts",
+            "line": 223,
+            "col": 37,
+            "operator": "const-plus-one",
+            "before": "return Number.isInteger(n) && n >= 0 && n <= 365 ? n : 30;",
+            "after": "return Number.isInteger(n) && n >= 1 && n <= 365 ? n : 30;",
+            "line_text": "  return Number.isInteger(n) && n >= 0 && n <= 365 ? n : 30;",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Net 0 was untested; added Net 0 -> 0 and the 365/366 edges [rerun: line changed; triage by hand]; rerun reported the line changed (the fix rewrote it), so the mutant (n >= 1) was re-applied by hand to the new line: the Net N test fails with it"
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/qbo-invoice.ts",
+            "line": 232,
+            "col": 70,
+            "operator": "neq-flip",
+            "before": "if (!m || Number.isNaN(t) || new Date(t).toISOString().slice(0, 10) !== day) {",
+            "after": "if (!m || Number.isNaN(t) || new Date(t).toISOString().slice(0, 10) === day) {",
+            "line_text": "  if (!m || Number.isNaN(t) || new Date(t).toISOString().slice(0, 10) !== day) {",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/qbo-invoice.ts",
+            "line": 263,
+            "col": 38,
+            "operator": "and-to-or",
+            "before": "const safe = /^[=+\\-@\\t\\r]/.test(v) && !/^-?\\d+(\\.\\d+)?$/.test(v) ? `'${v}` : v;",
+            "after": "const safe = /^[=+\\-@\\t\\r]/.test(v) || !/^-?\\d+(\\.\\d+)?$/.test(v) ? `'${v}` : v;",
+            "line_text": "  const safe = /^[=+\\-@\\t\\r]/.test(v) && !/^-?\\d+(\\.\\d+)?$/.test(v) ? `'${v}` : v;",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/qbo-invoice.ts",
+        "issue": "dueDaysFromTerms read quote terms of 'Due on receipt', 'COD' or 'Cash in advance' as Net 30, so the QuickBooks Online send, import CSV and Desktop IIF dated the invoice due 30 days out for a shop whose terms say pay on receipt (dueDaysFromTerms('Due on receipt') === 30, and a test pinned it). Now 0 days; Net N still wins; words that merely contain 'cod' are not COD.",
+        "patched": true
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "77f113e3-354f-575c-a0c2-a82cf268f968",
+    "transcripts": 1,
+    "first": "2026-11-30T23:18:27Z",
+    "last": "2026-11-30T23:24:02Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 35,
+        "input": 69,
+        "output": 11605,
+        "thinking": 1315,
+        "cache_read": 2513664,
+        "cache_write_5m": 0,
+        "cache_write_1h": 57674,
+        "api_equivalent_usd": 1.1965,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 35,
+      "input": 69,
+      "output": 11605,
+      "thinking": 1315,
+      "cache_read": 2513664,
+      "cache_write_5m": 0,
+      "cache_write_1h": 57674,
+      "api_equivalent_usd": 1.1965,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.978,
+    "tool_calls": 35,
+    "tools": {
+      "Bash": 35
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.59,
+      "active_minutes": 5.59,
+      "model_minutes": 1.83,
+      "tool_minutes": 3.76,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "engineer reading a new export, seeding faults, writing four tests and a terms fix",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 250.7,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

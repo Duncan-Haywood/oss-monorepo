@@ -1,4 +1,5 @@
 ---
+folded_into: writing/landscape-material-takeoff-fence-pavers-retaining-wall-mulch/
 title: "How many cubic yards of mulch, topsoil or gravel do you order?"
 date: 2026-11-08
 tags: [landscaping, calculators, wall-framing-takeoff]

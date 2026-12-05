@@ -4,6 +4,7 @@ seo_title: "A Revit wall split at a level was counted twice in an IFC takeoff"
 date: 2026-11-24
 tags: [ifc-quantity-takeoff, ventures, bim, revit, tekla]
 description: "Two IFC stored-quantity faults traced to the file: a split wall's whole figure on one piece, and a plate's NetArea that is every face of its body."
+folded_into: writing/ifc-quantity-takeoff-which-model-quantities-to-trust/
 ---
 
 [IFC Quantity Takeoff](https://marisstella.app/ifc-quantity-takeoff/) builds a

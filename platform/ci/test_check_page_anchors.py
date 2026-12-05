@@ -23,3 +23,18 @@ def test_main_exit_codes(tmp_path):
     assert c.main(["--root", str(tmp_path)]) == 1
     (tmp_path / "a.html").write_text('<a href="#x">x</a><p id="x"></p>')
     assert c.main(["--root", str(tmp_path)]) == 0
+
+
+def test_hint_is_a_necessary_condition_for_href():
+    # missing() skips HREF (and IDS) on a page HREF_HINT does not match, so
+    # every HREF match must contain a HREF_HINT match.
+    for html in ['<a href="#a">', "<A HREF = '#B'>", '<a href=\n"#c">', '<a\thref\t=\t"#d">',
+                 '<a href="#">', 'x href="#e"', '<a href="/p#f">', '<a href=#g>']:
+        for m in c.HREF.finditer(html):
+            assert c.HREF_HINT.search(m.group()), html
+        assert bool(c.HREF.search(html)) <= bool(c.HREF_HINT.search(html)), html
+
+
+def test_page_without_in_page_links_reports_nothing():
+    assert c.missing('<p id="a">no links</p><svg fill="#fff"></svg>') == []
+    assert c.missing('<a href="/x#y">elsewhere</a>') == []

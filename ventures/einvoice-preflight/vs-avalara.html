@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e551b'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EE%3C/text%3E%3C/svg%3E"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>This checker vs. Avalara | E-invoice Preflight</title>
-<meta name="description" content="Avalara is a cloud tax-compliance platform covering calculation, returns filing, exemption certificates, and e-invoicing, sold as an ongoing account. This is a free, local, no-account preflight checker that validates one JSON, UBL, CII, or Factur-X invoice's fields and arithmetic before submission.">
+<meta name="description" content="Avalara is a cloud tax-compliance platform sold as an ongoing account. This is a free, local, no-account check of one invoice's fields and arithmetic.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://example.invalid/einvoice-preflight/vs-avalara.html">
 <meta property="og:type" content="website">
@@ -70,7 +70,8 @@
 </p>
 <p class="fine">This tool needs no account and no sign-in: it is a static page, the checks run in your browser (or locally via the CLI), and once the page has loaded it keeps working with the connection off.</p>
 </section>
-<section>
+<p class="note paid-edition">A paid edition is in development: each failed rule explained in plain German, French, Dutch or English, a safely corrected file that lists every change, and a workspace for accountants with many clients. Nothing is on sale yet and there is no price to promise. <a href="https://marisstella.app/industries/eu-e-invoicing/">Ask for early access</a>.</p>
+<section id="faq">
 <h2>Common questions</h2>
 <h3>Should I use this checker or Avalara?</h3>
 <p>They do different jobs, and a business that files real returns will likely end up using something like Avalara alongside a tool like this one, not instead of it. Avalara is a cloud tax-compliance platform founded in 2004, covering sales and use tax calculation, returns filing, exemption certificate management, VAT/GST, and e-invoicing across many countries, sold as an ongoing subscription account and integrated into ERP, accounting, and ecommerce systems. This checker does one narrower thing: it reads a single JSON, UBL, CII (XRechnung), or Factur-X/ZUGFeRD PDF invoice you drop into the browser or pipe through the CLI, and reports which specific fields, totals, VAT arithmetic, or payment instructions would fail — with a rule ID and a plain-language fix — before you submit it anywhere. It runs free, keeps no account, submits nothing to a tax authority or exchange network, and uploads nothing you drop. A business that needs to calculate tax across jurisdictions, file returns, manage exemption certificates, or route e-invoices through a compliance network needs Avalara or a comparable platform; a developer, bookkeeper, or ERP integrator who wants an instant, local answer to "would this specific invoice file pass" before it reaches that network is in the right place here.</p>

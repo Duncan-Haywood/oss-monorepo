@@ -118,6 +118,7 @@ resource "aws_iam_role" "plan" {
   description          = "Assumed by the management account's github-plan role for tofu plan"
   assume_role_policy   = data.aws_iam_policy_document.plan_trust.json
   max_session_duration = 3600
+  permissions_boundary = var.permissions_boundary_arn
 }
 
 resource "aws_iam_role_policy_attachment" "plan_readonly" {
@@ -135,12 +136,21 @@ resource "aws_iam_role_policy" "plan_deny_data" {
 
 # --- Role the spend kill switch (stacks/spend) assumes -----------------------
 
+# The management account's root as principal, narrowed to the one role by
+# aws:PrincipalArn: IAM refuses a trust policy naming a role that does not
+# exist yet (MalformedPolicyDocument, apply run 45929949287), and
+# spend-kill-switch is created by stacks/spend, which applies after this.
 data "aws_iam_policy_document" "kill_switch_trust" {
   statement {
     actions = ["sts:AssumeRole"]
     principals {
       type        = "AWS"
-      identifiers = ["arn:${data.aws_partition.this.partition}:iam::${var.management_account_id}:role/spend-guard/spend-kill-switch"]
+      identifiers = ["arn:${data.aws_partition.this.partition}:iam::${var.management_account_id}:root"]
+    }
+    condition {
+      test     = "ArnEquals"
+      variable = "aws:PrincipalArn"
+      values   = ["arn:${data.aws_partition.this.partition}:iam::${var.management_account_id}:role/spend-guard/spend-kill-switch"]
     }
   }
 }
@@ -160,7 +170,11 @@ data "aws_iam_policy_document" "kill_switch" {
       "ecs:DescribeServices",
       "ecs:ListTagsForResource",
       "rds:DescribeDBInstances",
+      "rds:DescribeDBClusters",
       "rds:ListTagsForResource",
+      "autoscaling:DescribeAutoScalingGroups",
+      "lambda:ListEventSourceMappings",
+      "sagemaker:ListEndpoints",
       "iam:ListRoles",
       "iam:ListRoleTags",
       "iam:ListUsers",
@@ -188,6 +202,12 @@ data "aws_iam_policy_document" "kill_switch" {
       "ecs:UntagResource",
       "rds:StopDBInstance",
       "rds:StartDBInstance",
+      "rds:StopDBCluster",
+      "rds:StartDBCluster",
+      "autoscaling:UpdateAutoScalingGroup",
+      "autoscaling:CreateOrUpdateTags",
+      "autoscaling:DeleteTags",
+      "lambda:UpdateEventSourceMapping",
       "rds:AddTagsToResource",
       "rds:RemoveTagsFromResource",
       "ses:PutAccountSendingAttributes",
@@ -220,6 +240,7 @@ resource "aws_iam_role" "kill_switch" {
   description          = "Assumed by the management account's spend kill switch"
   assume_role_policy   = data.aws_iam_policy_document.kill_switch_trust.json
   max_session_duration = 3600
+  permissions_boundary = var.permissions_boundary_arn
 }
 
 resource "aws_iam_role_policy" "kill_switch" {

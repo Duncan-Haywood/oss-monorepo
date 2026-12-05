@@ -52,7 +52,7 @@ Owner, once (AWS forces these; nothing else needs a console):
    role the provider assumes; the apply role must be allowed to assume it (or be it).
 
 Conventions this stack follows (from the foundation stacks): every IAM role and Lambda is named
-`saas-starter-*` (payments: `saas-starter-payments-*`); every role carries
+`saas-starter-*` (payments: `payments-*`, the payments apply role's IAM scope in `stacks/github-oidc`); every role carries
 `permissions_boundary_arn`; the payments half is a sub-stack that only the private repository
 applies.
 
@@ -67,7 +67,7 @@ Then, in order:
 | 5. Check | anyone | Paddle's "send test notification" → the consumer log shows `outcome: ignored` (test events carry no `customData`); the DLQ stays empty. |
 | 6. Products | CI | add one module call per product (below); merge. |
 
-The role name `saas-starter-payments-paddle-webhook` is the contract between the two stacks
+The role name `payments-paddle-webhook` is the contract between the two stacks
 (`payments_sender_role_name` here = `app-paddle-webhook.role_name` there); change both or neither.
 
 ## Adding a product (one module call + a handler)
@@ -112,6 +112,18 @@ the same pool's native client with a custom-scheme callback (e.g. `grants://auth
 the system browser (ASWebAuthenticationSession / Custom Tabs), so neither ships a secret.
 `__migrate` and `__scheduled` are top-level invocation fields that API Gateway never produces,
 so an HTTP request cannot trigger them.
+
+## Static sites, public or behind a sign-in gate (`runtime/src/site.mjs`)
+
+For a product that is a folder of built files (a Next.js `output: "export"`, a Vite `dist`): `node runtime/build.mjs
+site <name> <dir>` bundles the starter's site app with the files beside it, and the stack makes one `app-service` call
+with `vars`: `GATE_EMAILS` (comma-separated; empty = public), `ROBOTS = "noindex"`, `SPA` (fallback file) and
+`NOT_FOUND`. With a gate, `/auth/login` signs in through the product's Cognito pool (code + PKCE), POSTs the ID token
+to `/api/session` (route behind the JWT authorizer, so the token is checked by API Gateway), and the app sets a
+12-hour HMAC-signed `__Host-` cookie; the key is a row in the product's own database (`runtime/site-migrations`), so
+nothing leaves the VPC and no secret enters state. Set the pool to `self_sign_up = false`, `mfa = "ON"` and create
+the allowed accounts with `aws cognito-idp admin-create-user`. It replaces Cloudflare Pages + Access. Checked by
+`runtime/test/site.test.mjs` and, in Chromium, `runtime/test/site-browser.check.mjs`. First user: `stacks/listing-lens`.
 
 ## Moving a Workers product (Grant Autopilot first)
 

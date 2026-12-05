@@ -3,16 +3,12 @@
 // + line charges - line allowances, rounded to cents; VAT is worked out per
 // rate on the summed taxable amount, not per line. Mirrors
 // src/einvoice_preflight/linenet.py.
-import { parseDecimal } from "./numbers.mjs";
+import { parseDecimal, roundHalfUpToCents } from "./numbers.mjs";
 
 // numbers.mjs: the same reading as the CLI (no 0x64, no 1e400).
 const parseNumber = parseDecimal;
 
-export function roundCents(value) {
-  if (!Number.isFinite(value)) return null;
-  const sign = value < 0 ? -1 : 1;
-  return (sign * Math.round(Number((Math.abs(value) * 100).toPrecision(15)))) / 100;
-}
+export const roundCents = roundHalfUpToCents;
 
 // A negative invoice (EN 16931 allows one; the Peppol BIS 3.0 example
 // "base-negative-inv-correction" is one) states a negative net and gross, and

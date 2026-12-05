@@ -3,6 +3,7 @@ title: A freight line our e-invoice checker never read
 date: 2026-10-25
 description: "Two valid ZUGFeRD EXTENDED sample invoices drew false arithmetic errors: our checker never read their freight charge, a CII element only EXTENDED uses."
 tags: [einvoice-preflight, e-invoicing, testing, real-data]
+folded_into: writing/how-we-test-an-e-invoice-validator-official-examples-real-pdfs-and-slow-phones/
 ---
 
 Running einvoice-preflight over the public ZUGFeRD corpus, two EXTENDED-profile

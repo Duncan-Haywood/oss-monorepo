@@ -1,0 +1,138 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01EhTJVMC9qiYUww3iTeveSW",
+  "track": "perf",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T12:56:39Z",
+  "ended": "2026-11-30T13:17:59Z",
+  "wall_minutes": 21.59,
+  "tokens_in": 6957171,
+  "tokens_out": 26940,
+  "cost_usd": 2.8262,
+  "tool_calls": 70,
+  "task": "perf: make the two slowest unwired suites in ventures-tests hermetic (no network)",
+  "projects": [
+    "platform/ci"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20683",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 0,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/perf/prompt-0.md",
+      "issue": "Item 3's run_venture_tests.py --times table (taken 2026-11-28) pointed at residential-takeoff and einvoice-pro suites that perf runs had already done on 11-29/30; slug_dupe found both. Checking slug_dupe <slug> perf before the table would have saved two lookups."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--release of a mistaken claim (seller-books-app-first-load-perf, already landed as #19885 under another slug) failed: the branch delete push got HTTP 403 from the proxy. The stale claim branch stays until it ages out."
+    },
+    {
+      "file": "prompts/perf/prompt-0.md",
+      "issue": "ci_profile's per-step totals hide that the ventures-tests 'node --test in each touched venture' step is mostly the unwired pass (~90 s of a 97 s step when the touched suites took 3.5 s); only the job log shows it. Worth a line in item 2."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "No post in docs/posts/: a test-hermeticity fix in platform/ci tells a reader outside the repo nothing new; the agent doc in docs/history carries it.",
+      "did": "history doc only",
+      "result": "write-up exists for the next perf run"
+    }
+  ],
+  "writeups": [
+    "docs/history/ci-perf-2026-11-30-unwired-hermetic-probes.md"
+  ],
+  "goal": null,
+  "notes": "Metric: wall time of the unwired suites in the ventures-tests step. test_roadmap_claim + test_security_next under python3.12 -m unittest: 48.7/49.2/49.5 s before vs 17.2/17.9/18.1 s after (mean 49.1 -> 17.8, -64%), interleaved on the same 4-core container, 93 tests OK each run. Whole unwired pass (unwired_checks.run_everything, 339 items, jobs=6, per-item timing wrapper): wall 92.8/94.8 before vs 87.8/90.3 after (mean 93.8 -> 89.1, -5%); serial sum 555 -> 526 s; all green. Before = git show HEAD: copies of the two test files. Causes: ClaimRaceTest never set ROADMAP_CLAIM_PROBE=off, so egress_line curled 3 canary hosts per listing; security_next tests ran fetch_queue_and_main -> fetch_ref against the real origin (3.6 s each, moved origin/main). Offline rerun (proxies at 127.0.0.1:9) found one more network item, check_irs_underpayment_rates.py, deliberate and already proxy-skipped; listed as a reliability risk. Security queue: 245 alerts, all claimed (exit 3). risk_review: nothing triggered.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "480e5504-3821-501f-804c-ccdb5aaab066",
+    "transcripts": 1,
+    "first": "2026-11-30T12:56:39Z",
+    "last": "2026-11-30T13:18:15Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 68,
+        "input": 127,
+        "output": 26940,
+        "thinking": 6959,
+        "cache_read": 6842233,
+        "cache_write_5m": 0,
+        "cache_write_1h": 114811,
+        "api_equivalent_usd": 2.8262,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 68,
+      "input": 127,
+      "output": 26940,
+      "thinking": 6959,
+      "cache_read": 6842233,
+      "cache_write_5m": 0,
+      "cache_write_1h": 114811,
+      "api_equivalent_usd": 2.8262,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.983,
+    "tool_calls": 70,
+    "tools": {
+      "Bash": 69,
+      "Edit": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 21.59,
+      "active_minutes": 21.59,
+      "model_minutes": 4.33,
+      "tool_minutes": 17.26,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "profile the CI job log and 339 items, find two network leaks, fix, interleaved benchmark, write-up",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 106.1,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

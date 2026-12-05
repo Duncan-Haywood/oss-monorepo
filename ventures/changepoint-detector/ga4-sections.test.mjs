@@ -33,7 +33,7 @@ function standIn({ helpDarkOn = '9999-12-31', pageCap = 10000, today = TODAY } =
       const send = (status, body) => { res.writeHead(status, { 'content-type': 'application/json' }); res.end(JSON.stringify(body)); };
       const body = JSON.parse(raw);
       calls.push(body);
-      if (req.headers.authorization !== 'Bearer ya29.ok') return send(401, { error: { code: 401, message: 'bad token' } });
+      if (req.headers.authorization !== 'Bearer fake-access-token') return send(401, { error: { code: 401, message: 'bad token' } });
       const resolve = (s) => (s === 'today' ? today : /^\d+daysAgo$/.test(s) ? addDays(today, -parseInt(s, 10)) : s);
       const a = resolve(body.dateRanges[0].startDate), b = resolve(body.dateRanges[0].endDate);
       const days = []; for (let d = a; d <= b; d = addDays(d, 1)) days.push(d);
@@ -54,7 +54,7 @@ function standIn({ helpDarkOn = '9999-12-31', pageCap = 10000, today = TODAY } =
   });
   return new Promise((resolve) => server.listen(0, '127.0.0.1', () => {
     const base = `http://127.0.0.1:${server.address().port}`;
-    resolve({ calls, env: { GA4_API_BASE: base, GA4_ACCESS_TOKEN: 'ya29.ok' }, close: () => new Promise((r) => server.close(r)) });
+    resolve({ calls, env: { GA4_API_BASE: base, GA4_ACCESS_TOKEN: 'fake-access-token' }, close: () => new Promise((r) => server.close(r)) });
   }));
 }
 

@@ -1,4 +1,5 @@
 ---
+folded_into: writing/door-and-window-schedule-from-a-floor-plan/
 title: "A door and window schedule from the framing plan"
 seo_title: "Door and window schedule generator from a wall framing plan"
 date: 2026-11-03

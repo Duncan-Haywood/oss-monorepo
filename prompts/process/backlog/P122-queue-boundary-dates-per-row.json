@@ -1,0 +1,26 @@
+{
+  "id": "P122",
+  "title": "quality_audit.py queue read every shallow boundary twice per shown row",
+  "status": "done",
+  "owner": "agent",
+  "effect": 3,
+  "cost": 1,
+  "problem": "quality_metrics._boundary_dates ran `git log -1` and `git merge-base` for every entry in .git/shallow, and changes_since calls it once per shown queue row (plus once for deepen_for). P121's --depth=1 claim fetches made each fetched claim commit a shallow boundary, so a clone that has read claims carries dozens to hundreds of them, and the per-row cost grew with every claim read.",
+  "evidence": [
+    "doc_friction on platform/ci/quality_audit.py, 2026-12-01 (sessions 01E5sJKk3hd9r5b1GQiKU7vh, 01EhTJVKhi2idMB373MJQaVN, 01EhTJVNSqQY7QPSNZEpx9M6): queue outlasted the 120 s tool timeout",
+    "process run 2026-12-01 (this PR), cProfile of `quality_audit.py queue --paid` on main after P121: 48.0 s total, 32.2 s in 9 calls to _boundary_dates over 51 boundaries",
+    "after one roadmap_claim --slug call in the same clone .git/shallow held 143 entries, 120 of them claim/process and claim/quality-fix commits (git for-each-ref --points-at)"
+  ],
+  "change": "Memoize _boundary_dates per (git function, ref, boundary set): one pass per run, and a deepen that rewrites .git/shallow is read afresh. Regression test: ChangesSinceTest.test_boundary_dates_are_read_once_per_boundary_set (fails without the fix).",
+  "touches": [
+    "platform/ci/quality_metrics.py",
+    "platform/ci/test_quality_metrics.py"
+  ],
+  "metric": "wall time of `quality_audit.py queue --paid` in a cloud clone that has read claims; friction reports naming queue slowness after this merges",
+  "baseline": "48.0 s before, 12.1 s after, same seed and byte-identical output (2026-12-01, 51 boundaries)",
+  "opened": "2026-12-01",
+  "source": null,
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21055",
+  "result": null,
+  "history": []
+}

@@ -4,6 +4,7 @@ seo_title: "IfcSegmentedReferenceCurve cant: reading it, checked"
 date: 2026-11-23
 tags: [ifc-quantity-takeoff, ventures]
 description: "The takeoff now reads rail cant. On buildingSMART's sample it matches the worked text to 1e-17 m. IfcOpenShell's elevation is 100 times the text's."
+folded_into: writing/ifc-quantity-takeoff-which-model-quantities-to-trust/
 ---
 
 [IFC Quantity Takeoff](https://marisstella.app/ifc-quantity-takeoff/) reads

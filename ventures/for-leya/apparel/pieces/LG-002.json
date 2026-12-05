@@ -1,0 +1,389 @@
+{
+ "id": "LG-002",
+ "name": "Silk pyjama trouser",
+ "category": "lounge",
+ "occasion": [
+  "lounge",
+  "travel"
+ ],
+ "description": "Straight, easy-fitting pyjama trouser in silk crepe de chine with a gathered elastic waist and an inner silk drawcord. French-seamed throughout so the inside is as clean as the outside, with side-seam pockets and a deep turned hem. Pairs with any silk pyjama top in the wardrobe or wears alone as a travel trouser.",
+ "design_details": [
+  "4 cm self-fabric waistband casing with 3.5 cm soft brushed elastic, evenly gathered",
+  "Silk rouleau drawcord threaded through the casing, exiting through two hand-worked or metal-backed eyelets at CF",
+  "Straight leg, slight taper from knee is an option; no front crease",
+  "Side-seam pockets in self fabric, opening 15 cm, bar-tacked top and bottom",
+  "All seams French (side, inseam) or flat-felled (crotch) so no raw edge shows",
+  "4 cm double-turned hem, blind-stitched by machine or slip-stitched by hand",
+  "Small hanging loop at CB waist inside casing seam"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M90 50 L210 50 L224 376 L156 376 L150 156 L144 376 L76 376 Z\" fill=\"#fff\"/><path d=\"M92 30 L208 30 L210 50 L90 50 Z\" fill=\"#fff\"/><path d=\"M98 34 L98 50\" stroke-width=\"0.8\"/><path d=\"M106 34 L106 50\" stroke-width=\"0.8\"/><path d=\"M114 34 L114 50\" stroke-width=\"0.8\"/><path d=\"M122 34 L122 50\" stroke-width=\"0.8\"/><path d=\"M130 34 L130 50\" stroke-width=\"0.8\"/><path d=\"M138 34 L138 50\" stroke-width=\"0.8\"/><path d=\"M146 34 L146 50\" stroke-width=\"0.8\"/><path d=\"M154 34 L154 50\" stroke-width=\"0.8\"/><path d=\"M162 34 L162 50\" stroke-width=\"0.8\"/><path d=\"M170 34 L170 50\" stroke-width=\"0.8\"/><path d=\"M178 34 L178 50\" stroke-width=\"0.8\"/><path d=\"M186 34 L186 50\" stroke-width=\"0.8\"/><path d=\"M194 34 L194 50\" stroke-width=\"0.8\"/><path d=\"M202 34 L202 50\" stroke-width=\"0.8\"/><path d=\"M92 36 L208 36 M91 45 L209 45\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><circle cx=\"144\" cy=\"40\" r=\"2\" stroke-width=\"1\"/><circle cx=\"156\" cy=\"40\" r=\"2\" stroke-width=\"1\"/><path d=\"M144 42 C142 60 138 70 136 82 M156 42 C158 60 162 70 164 82\" stroke-width=\"1.2\"/><path d=\"M150 50 L150 156\" stroke-width=\"0.8\"/><path d=\"M93 62 L96 112 M207 62 L204 112\" stroke-width=\"1.2\"/><path d=\"M91 62 L98 62 M93 112 L100 112 M202 62 L209 62 M200 112 L207 112\" stroke-width=\"2\"/><path d=\"M77 364 L144 364 M156 364 L223 364\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M90 50 L210 50 L224 376 L156 376 L150 166 L144 376 L76 376 Z\" fill=\"#fff\"/><path d=\"M92 26 L208 26 L210 50 L90 50 Z\" fill=\"#fff\"/><path d=\"M98 30 L98 50\" stroke-width=\"0.8\"/><path d=\"M106 30 L106 50\" stroke-width=\"0.8\"/><path d=\"M114 30 L114 50\" stroke-width=\"0.8\"/><path d=\"M122 30 L122 50\" stroke-width=\"0.8\"/><path d=\"M130 30 L130 50\" stroke-width=\"0.8\"/><path d=\"M138 30 L138 50\" stroke-width=\"0.8\"/><path d=\"M146 30 L146 50\" stroke-width=\"0.8\"/><path d=\"M154 30 L154 50\" stroke-width=\"0.8\"/><path d=\"M162 30 L162 50\" stroke-width=\"0.8\"/><path d=\"M170 30 L170 50\" stroke-width=\"0.8\"/><path d=\"M178 30 L178 50\" stroke-width=\"0.8\"/><path d=\"M186 30 L186 50\" stroke-width=\"0.8\"/><path d=\"M194 30 L194 50\" stroke-width=\"0.8\"/><path d=\"M202 30 L202 50\" stroke-width=\"0.8\"/><path d=\"M92 32 L208 32 M91 44 L209 44\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M150 50 L150 166\" stroke-width=\"0.8\"/><rect x=\"146\" y=\"35\" width=\"8\" height=\"6\" rx=\"1\" stroke-width=\"1\"/><path d=\"M77 364 L144 364 M156 364 L223 364\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/></svg>",
+  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M40 60 L260 60 L260 150 L40 150 Z\" fill=\"#fff\"/><path d=\"M40 105 L260 105\" stroke-width=\"0.8\"/><path d=\"M40 70 L260 70 M40 140 L260 140\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M50 62 L50 148\" stroke-width=\"0.6\"/><path d=\"M62 62 L62 148\" stroke-width=\"0.6\"/><path d=\"M74 62 L74 148\" stroke-width=\"0.6\"/><path d=\"M86 62 L86 148\" stroke-width=\"0.6\"/><path d=\"M98 62 L98 148\" stroke-width=\"0.6\"/><path d=\"M110 62 L110 148\" stroke-width=\"0.6\"/><path d=\"M122 62 L122 148\" stroke-width=\"0.6\"/><path d=\"M134 62 L134 148\" stroke-width=\"0.6\"/><path d=\"M146 62 L146 148\" stroke-width=\"0.6\"/><path d=\"M158 62 L158 148\" stroke-width=\"0.6\"/><path d=\"M170 62 L170 148\" stroke-width=\"0.6\"/><path d=\"M182 62 L182 148\" stroke-width=\"0.6\"/><path d=\"M194 62 L194 148\" stroke-width=\"0.6\"/><path d=\"M206 62 L206 148\" stroke-width=\"0.6\"/><path d=\"M218 62 L218 148\" stroke-width=\"0.6\"/><path d=\"M230 62 L230 148\" stroke-width=\"0.6\"/><path d=\"M242 62 L242 148\" stroke-width=\"0.6\"/><path d=\"M254 62 L254 148\" stroke-width=\"0.6\"/><circle cx=\"135\" cy=\"128\" r=\"5\" stroke-width=\"1.2\"/><circle cx=\"165\" cy=\"128\" r=\"5\" stroke-width=\"1.2\"/><path d=\"M135 133 C132 190 126 230 120 280 M165 133 C168 190 174 230 180 280\" stroke-width=\"2.5\"/><path d=\"M116 280 L124 300 M176 280 L184 300\" stroke-width=\"1.2\"/><path d=\"M60 200 L60 340 L100 340\" stroke-width=\"1.2\"/><path d=\"M64 200 L64 336\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M54 210 L70 210 M54 320 L70 320\" stroke-width=\"2.5\"/></svg>"
+ },
+ "base_size": "M (UK 12 / US 8 / EU 40)",
+ "size_range": [
+  "XS",
+  "S",
+  "M",
+  "L",
+  "XL"
+ ],
+ "materials": [
+  {
+   "role": "shell",
+   "name": "Silk crepe de chine",
+   "composition": "100% mulberry silk",
+   "weight": "16-18 momme (~70-78 gsm)",
+   "width_cm": 114,
+   "consumption": 2.6,
+   "unit": "m",
+   "est_cost_per_unit": [
+    22,
+    42
+   ],
+   "alternatives": [
+    "19 momme silk charmeuse (shinier, slips more on the body)",
+    "Silk habotai 12 momme (lighter, cheaper, creases more)",
+    "Washed sandwashed silk for a matte, machine-washable finish"
+   ],
+   "notes": "Straight grain, two legs cut side by side on 114 cm width at base length 104 cm outseam; includes pocket bags in self, waistband and 8% cutting waste. Above size L allow 2.9 m."
+  }
+ ],
+ "trims": [
+  {
+   "name": "Waistband elastic",
+   "spec": "35 mm soft woven or brushed-back knitted elastic, latex-free polyester/elastane",
+   "qty": 0.75,
+   "placement": "Waist casing, cut to client waist minus 8-10%",
+   "est_cost_each": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "Eyelets",
+   "spec": "5 mm two-part brass eyelets, matt finish, with silk organza patch behind; or hand-worked buttonhole-stitch eyelets",
+   "qty": 2,
+   "placement": "CF waistband, 6 cm apart",
+   "est_cost_each": [
+    0.1,
+    0.5
+   ]
+  },
+  {
+   "name": "Thread",
+   "spec": "Silk or fine polyester Tex 18-24, colour matched",
+   "qty": 1,
+   "est_cost_each": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "Labels",
+   "spec": "Woven main label at CB casing seam, printed care/content label at left side seam",
+   "qty": 2,
+   "est_cost_each": [
+    0.3,
+    1.2
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Cutting",
+   "spec": "Straight grain, single ply on a paper underlay to stop silk shifting; weights not pins. Notch knee, pocket placement and CF/CB."
+  },
+  {
+   "area": "Pockets",
+   "spec": "Self-fabric pocket bags joined to front and back side seam allowances with 6 mm French-enclosed seams; pocket bag edges French seamed; opening bar-tacked 8 mm top and bottom."
+  },
+  {
+   "area": "Side seams and inseams",
+   "spec": "1 cm French seam (5 mm then 5 mm), pressed toward back."
+  },
+  {
+   "area": "Crotch",
+   "spec": "Front and back rise joined with 1 cm flat-felled seam for strength at the stress point; second row of stitching through crotch curve."
+  },
+  {
+   "area": "Waistband",
+   "spec": "Folded self-fabric casing 4 cm finished, eyelets set before folding with organza patch behind; casing edge-stitched 3 mm top and bottom; elastic inserted, ends lapped 2 cm and box-stitched; elastic stitched-in-the-ditch at side seams to stop twisting; gathers distributed evenly."
+  },
+  {
+   "area": "Drawcord",
+   "spec": "Bias rouleau 6 mm finished, 120 cm long, ends knotted and tucked; threaded through casing, tacked at CB so it cannot pull out."
+  },
+  {
+   "area": "Hem",
+   "spec": "4 cm double-turned (1 cm + 4 cm), blind-stitched; levelled on the client measurement, not off the pattern."
+  },
+  {
+   "area": "Stitching",
+   "spec": "12-14 SPI, 60/8-70/10 microtex needle, light presser foot pressure, silk-setting iron with press cloth."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Waist relaxed",
+   "how": "Top edge of waistband, unstretched, doubled",
+   "base": 70,
+   "tol": 1.5,
+   "grade": 4
+  },
+  {
+   "code": "B",
+   "name": "Waist stretched",
+   "how": "Top edge of waistband fully stretched, doubled",
+   "base": 112,
+   "tol": 2,
+   "grade": 4
+  },
+  {
+   "code": "C",
+   "name": "Hip",
+   "how": "Across 20 cm below top of waistband, doubled",
+   "base": 112,
+   "tol": 1.5,
+   "grade": 4
+  },
+  {
+   "code": "D",
+   "name": "Front rise",
+   "how": "Top of waistband at CF to crotch seam",
+   "base": 30,
+   "tol": 0.7,
+   "grade": 0.6
+  },
+  {
+   "code": "E",
+   "name": "Back rise",
+   "how": "Top of waistband at CB to crotch seam",
+   "base": 38,
+   "tol": 0.7,
+   "grade": 0.6
+  },
+  {
+   "code": "F",
+   "name": "Thigh",
+   "how": "Across 2.5 cm below crotch, doubled",
+   "base": 66,
+   "tol": 1,
+   "grade": 2.5
+  },
+  {
+   "code": "G",
+   "name": "Leg opening",
+   "how": "Across hem, doubled",
+   "base": 50,
+   "tol": 1,
+   "grade": 1.5
+  },
+  {
+   "code": "H",
+   "name": "Inseam",
+   "how": "Crotch seam to hem along inside leg",
+   "base": 76,
+   "tol": 1,
+   "grade": 0
+  },
+  {
+   "code": "I",
+   "name": "Outseam",
+   "how": "Top of waistband to hem along side seam",
+   "base": 104,
+   "tol": 1,
+   "grade": 0.6
+  },
+  {
+   "code": "J",
+   "name": "Pocket opening",
+   "how": "Between bar-tacks",
+   "base": 15,
+   "tol": 0.5,
+   "grade": 0
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "length",
+   "label": "Length",
+   "default": "full",
+   "choices": [
+    {
+     "id": "cropped",
+     "label": "Cropped (ankle bone, 7/8)",
+     "instructions": "Shorten 10 cm at the lengthen/shorten line below knee; true leg opening.",
+     "pom_delta": {
+      "H": -10,
+      "I": -10,
+      "G": -2
+     },
+     "material_delta": -0.2
+    },
+    {
+     "id": "full",
+     "label": "Full length, skimming top of foot (base)"
+    },
+    {
+     "id": "pooled",
+     "label": "Long, pooling at the floor",
+     "instructions": "Lengthen 6 cm below knee; widen leg opening 2 cm.",
+     "pom_delta": {
+      "H": 6,
+      "I": 6,
+      "G": 2
+     },
+     "material_delta": 0.15
+    }
+   ]
+  },
+  {
+   "id": "leg",
+   "label": "Leg shape",
+   "default": "straight",
+   "choices": [
+    {
+     "id": "tapered",
+     "label": "Gently tapered",
+     "instructions": "Take 1.5 cm off each side of the leg (inseam and outseam) from knee to hem, blending to nil at crotch level.",
+     "pom_delta": {
+      "G": -6
+     }
+    },
+    {
+     "id": "straight",
+     "label": "Straight (base)"
+    },
+    {
+     "id": "wide",
+     "label": "Wide palazzo",
+     "instructions": "Slash-spread leg 3 cm at outseam and 3 cm at inseam, from hip to hem; may need 150 cm width or a side panel in larger sizes.",
+     "pom_delta": {
+      "F": 6,
+      "G": 12
+     },
+     "material_delta": 0.5,
+     "labour_delta_minutes": 5
+    }
+   ]
+  },
+  {
+   "id": "waist",
+   "label": "Waist finish",
+   "default": "elastic_drawcord",
+   "choices": [
+    {
+     "id": "elastic_drawcord",
+     "label": "Elastic and drawcord (base)"
+    },
+    {
+     "id": "elastic_only",
+     "label": "Elastic only, no drawcord",
+     "instructions": "Omit eyelets and rouleau.",
+     "labour_delta_minutes": -10,
+     "cost_delta": [
+      0,
+      0
+     ]
+    },
+    {
+     "id": "flat_front",
+     "label": "Flat front with elastic back only",
+     "instructions": "Front waistband interfaced flat with fusible silk-compatible knit interfacing; elastic in back casing only, lapped and stitched at side seams; add 18 cm side-seam invisible zip or keep pull-on with stretch allowance checked on the client hip.",
+     "pom_delta": {
+      "A": 4,
+      "B": -10
+     },
+     "labour_delta_minutes": 25,
+     "cost_delta": [
+      1,
+      3
+     ]
+    }
+   ]
+  },
+  {
+   "id": "piping",
+   "label": "Contrast piping",
+   "default": "none",
+   "choices": [
+    {
+     "id": "none",
+     "label": "None (base)"
+    },
+    {
+     "id": "side_piping",
+     "label": "Contrast silk piping down outseam and around hem",
+     "instructions": "2 mm silk bias piping with fine cord inserted in outseam (seam changes to piped plain seam, overlocked or bound with silk bias inside) and at hem edge.",
+     "material_delta": 0,
+     "labour_delta_minutes": 30,
+     "cost_delta": [
+      8,
+      18
+     ]
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Ivory",
+  "Black",
+  "Navy",
+  "Sage",
+  "Blush",
+  "Chocolate"
+ ],
+ "mtm_measurements": [
+  "Natural waist (where the waistband will sit)",
+  "High hip",
+  "Full hip",
+  "Thigh at fullest",
+  "Crotch depth (seated, waist to chair)",
+  "Total crotch length (CF waist through legs to CB waist)",
+  "Outside leg, waist to floor (barefoot)",
+  "Inside leg, crotch to floor (barefoot)",
+  "Preferred finished length (barefoot or with slippers)"
+ ],
+ "labour_minutes": [
+  70,
+  110
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Straightforward for any dressmaker used to silk; one fitting in a cotton toile to set rise and length is enough. Silk satin shows every needle mark: new 60/8-70/10 microtex needles, test seam on offcut, no pins in the face."
+  },
+  "mtm_factory": {
+   "notes": "Good fit for an MTM factory with a lingerie or sleepwear line; rise and crotch length are the two measurements to adjust from the client data. Confirm French seams, not overlock, in the order."
+  },
+  "bulk_factory": {
+   "notes": "Simple in bulk, but specify French seams and a silk-capable line; many sleepwear factories default to overlocked seams. Expect 3-5% fabric reject on crepe de chine for slubs and shading.",
+   "moq": [
+    30,
+    100
+   ]
+  }
+ },
+ "qc": [
+  "No raw edge visible inside: all side seams and inseams French, crotch flat-felled",
+  "Elastic not twisted; gathers even within 1 cm repeat around the casing",
+  "Drawcord tacked at CB; cannot be pulled out",
+  "Pocket bar-tacks secure, no puckering at pocket ends",
+  "Legs equal length within 0.5 cm; hems level",
+  "No needle holes, pulls, water spots or shine from pressing on the face",
+  "Measurements within tolerance on POM A-J"
+ ],
+ "care": "Hand wash cold with silk detergent or dry clean; do not wring; dry flat or on a hanger out of sun; cool iron on reverse with a press cloth.",
+ "labels": "Woven main label at CB inside casing seam; care/content label (100% silk, country of origin, RN/CA no. where required) at left side seam 10 cm below waist.",
+ "packaging": "Folded in thirds lengthwise over acid-free tissue, in a cotton dust bag.",
+ "inspiration": {
+  "source": "generic archetype",
+  "ip_notes": "The drawstring pyjama trouser is a centuries-old generic garment. No contrast-piping colour combination or monogram is borrowed from any brand; piping is offered only as a client-chosen plain colour."
+ },
+ "open_questions": [
+  "Matte crepe de chine versus satin charmeuse: client preference on sheen and how much the trouser should slide.",
+  "Whether the client wants a matching top (TP or LG range) cut from the same fabric lot to avoid shade difference."
+ ]
+}

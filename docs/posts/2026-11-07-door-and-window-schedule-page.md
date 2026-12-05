@@ -1,4 +1,5 @@
 ---
+folded_into: writing/door-and-window-schedule-from-a-floor-plan/
 title: "A door and window schedule from typed walls, in the browser"
 seo_title: "Building a door and window schedule page from typed walls"
 date: 2026-11-07

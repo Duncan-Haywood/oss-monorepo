@@ -202,7 +202,7 @@
       <hr>
       <h2>Same volume, every plan</h2>
       <p id="planHeadline" class="note">Enter monthly orders to compare plans.</p>
-      <table>
+      <table class="stack">
         <thead>
           <tr>
             <th>Plan</th>
@@ -442,7 +442,7 @@
     import { whereToSellUrl } from "./to-where-to-sell.mjs";
 
     const money = (value) => {
-      const format = (value) => `$${value.toFixed(2)}`;
+      const format = (value) => `$${value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
       const text = format(Math.abs(value));
       return value < 0 && /[1-9]/.test(text) ? `-${text}` : text;
     };

@@ -4,6 +4,7 @@ seo_title: "Rebar hook angle and tail from an IFC model's bars"
 date: 2026-11-23
 tags: [ifc-quantity-takeoff, ventures]
 description: "Reading hooks from Tekla and Revit bars: 45 of 45 named hook angles match the drawn bend once ends are matched either way round."
+folded_into: writing/ifc-quantity-takeoff-which-model-quantities-to-trust/
 ---
 
 The bar schedule in [IFC Quantity Takeoff](https://marisstella.app/ifc-quantity-takeoff/)

@@ -92,6 +92,10 @@ def is_gate_path(path: str) -> bool:
 ALLOWED_LICENCES = [
     ("MIT", r"Permission is hereby granted, free of charge"),
     ("FSL-1.1-MIT", r"Functional Source License, Version 1\.1, MIT Future License"),
+    # All rights reserved, for the paid products (owner, 2026-11-26: "just all
+    # rights reserved license"; portfolio/monetization/LICENSING_TRANSITION.md).
+    # Template: portfolio/monetization/licences/ALL-RIGHTS-RESERVED.
+    ("LicenseRef-AllRightsReserved", r"All rights reserved\.[\s\S]*Publishing it\s+grants no licence\."),
 ]
 
 # Lines that must stay in the risk-review workflow: they are what make it
@@ -135,6 +139,14 @@ class Check:
     paths: str | None = None  # regex on changed path
     added: str | None = None  # regex on added lines (case-insensitive)
     added_paths: str | None = None  # limit `added` to paths matching this
+    skip_paths: str | None = None  # paths `added` never reads (tests: they ship nothing)
+    markup_added: str | None = None  # replaces `added` on markup files, whose words are prose
+
+
+MARKUP = r"\.(html?|md)$"
+# Test files and fixtures run in CI but collect, store and send nothing.
+TEST_PATHS = (r"(^|/)(tests?|__tests__|fixtures?)/|\.(test|spec)\.[a-z]+$"
+              r"|(^|/)test_[^/]*\.py$|_test\.py$")
 
 
 CHECKS = [
@@ -156,7 +168,13 @@ CHECKS = [
           paths=r"\.(tf|tofu|hcl)$|(^|/)wrangler\.(toml|jsonc?)$|(^|/)Dockerfile$|(^|/)docker-compose[^/]*\.ya?ml$|(^|/)fly\.toml$|(^|/)render\.yaml$|^\.github/rulesets/"),
     Check("C-auth-payments", "cyber", "Auth, session or payment code changed",
           "Webhook signatures verified; secrets read from the runtime, never the repository; no secret reachable from code agents can change in this public repository (docs/reports/2026-10-30-billing-plan.md); authorisation checked server-side.",
-          added=r"\b(paddle|stripe|webhook|checkout|password|session|jwt|oauth|api[_-]?key|bearer)\b",
+          # "session" and "checkout" are written in their code shapes: the bare
+          # words fired on "cloud session", "per session" and "git/sparse
+          # checkout" in CI tools and content pages (43 and 5 run records'
+          # doc_friction, 2026-11-24 to 2026-12-01).
+          added=r"\b(paddle|stripe|webhook|(?<!git )(?<!sparse )(?<!sparse-)(?<!actions/)checkout|password|jwt|oauth|api[_-]?key|bearer)\b"
+                r"|\bsession(?=\s*(=(?!=)|\(|\[))|(?<=\.)session\b|\bsession_?(id|token|key|secret|cookie|store)\b"
+                r"|(?<=[\"'])session(?=[\"'])|\b(get|create|destroy|set)_?session\b|\bsessionStorage\b|\b(express|iron|cookie)-session\b",
           added_paths=r"\.(m?js|ts|tsx|py|rs|go)$"),
     Check("C-injection", "cyber", "Risky sinks added",
           "Each new eval/exec/innerHTML/shell call: is any part of its input user-controlled? Escape, parameterise or remove.",
@@ -164,7 +182,12 @@ CHECKS = [
           added_paths=r"\.(m?js|ts|tsx|jsx|py|html)$"),
     Check("C-outbound", "cyber", "New outbound hosts",
           "Each new host the code calls: needed, HTTPS, no personal data sent without the privacy line saying so, and listed where the venture lists its external calls.",
-          added=r"https?://(?!example\.(com|org|invalid)|localhost|127\.0\.0\.1)[a-z0-9.-]+\.[a-z]{2,}",
+          # Namespace and vocabulary URIs (JSON-LD @context, xmlns) name a
+          # vocabulary, not a host the code calls (33 run records name this
+          # check, same window). Test files stay in: they run in CI.
+          added=r"https?://(?!example\.(com|org|invalid)|localhost|127\.0\.0\.1"
+                r"|((www\.)?schema\.org|www\.w3\.org|schemas\.(microsoft|openxmlformats|xmlsoap)\.(com|org)"
+                r"|standards\.buildingsmart\.org|purl\.org|json-schema\.org)(?![a-z0-9.@-]))[a-z0-9.-]+\.[a-z]{2,}",
           added_paths=r"\.(m?js|ts|tsx|py)$"),
     # --- legal -------------------------------------------------------------
     Check("L-licence", "legal", "Licence text changed",
@@ -176,14 +199,28 @@ CHECKS = [
     Check("L-privacy", "legal", "Personal data, tracking or forms changed",
           "What personal data is collected, why, for how long, and does the privacy line say so? Consent where the law needs it (GDPR, PECR, CCPA); no IPs or raw user agents stored in this public repository.",
           added=r"\b(email|phone|address|date of birth|ssn|social security|ip address|localStorage|cookie|analytics|beacon|tracking|<form\b|type=\"email\"|type=\"tel\")",
-          added_paths=r"\.(m?js|ts|tsx|html|py)$"),
+          added_paths=r"\.(m?js|ts|tsx|html|py)$",
+          # In a page, "email", "address" and "cookies" are prose (the shared
+          # privacy line says "No accounts, cookies or analytics vendor"); what
+          # collects or stores data is markup and script. Replayed over the 100
+          # merges to f5daecd6b this fired on 36, mostly page prose and tests
+          # (60+ run records' doc_friction, 2026-11-25 to 2026-12-01).
+          skip_paths=TEST_PATHS,
+          markup_added=r"<form\b|<input\b[^>]*\btype=[\"']?(email|tel)\b|\bautocomplete=[\"']?(email|tel|street-address|address-line\d|postal-code|bday)"
+                       r"|\b(localStorage|sessionStorage|indexedDB)\b|document\.cookie|sendBeacon"
+                       r"|\b(gtag|googletagmanager|google-analytics|plausible|posthog|mixpanel|hotjar|fbq)\b|segment\.(com|io)|clarity\.ms"),
     Check("L-claims", "legal", "Marketing or trust claims added",
           "Every claim backed by a file; no fake reviews, testimonials, user counts or ratings; no 'certified', 'SOC 2 compliant', 'guaranteed' or '#1' without evidence (Hard limits, honest marketing).",
           added=r"\b(guarantee[ds]?|#1|number one|best[- ]in[- ]class|certified|soc ?2 (compliant|certified)|hipaa compliant|gdpr compliant|trusted by|testimonial|\d[\d,]* (users|customers|businesses)|5[- ]star|rated)\b",
           added_paths=r"\.(html|md|mjs|json|txt)$"),
     Check("L-email", "legal", "Email sending or outreach changed",
           "CAN-SPAM, GDPR and PECR: sender identified, working one-click unsubscribe honoured everywhere, no deceptive subjects, opt-in for consumer marketing, no bought or scraped lists (goals.md, pivot point 7).",
-          added=r"\b(unsubscribe|newsletter|outbound|cold email|sendEmail|send_email|SES|Resend|mailing list|drip|nurture|list-unsubscribe)\b"),
+          # "outbound" and "drip" only as outreach phrases: alone they fired on
+          # run records and roofing "drip edge" pages (33 and 9 run records).
+          # SES and Resend match case-sensitively: "ses" is French for "its"
+          # and "resend" an English verb (3 of 4 hits in the same replay).
+          added=r"\b(unsubscribe|newsletter|outbound (e-?mails?|messages?|campaigns?|sequences?|sales|outreach)|cold (e-?mail|outreach)|sendEmail|send_email|(?-i:SES)(v2)?(Client)?|client-sesv?2?|(?-i:Resend)|resend\.emails|RESEND_API_KEY|mailing list"
+                r"|drip[- ](campaigns?|e-?mails?|sequences?|series|marketing)|nurture|list-unsubscribe)\b"),
     Check("L-advice", "legal", "Regulated-advice surface changed",
           "Tax, legal, medical, financial or safety output carries the disclaimer from PRODUCT_PLAYBOOK.md §5b and does not present itself as professional advice.",
           paths=r"(tax|legal|lawyer|medical|health|dosage|mortgage|loan|invest|retire|insurance|payroll|lien|contract|osha|safety)[^/]*/.*\.(html|mjs)$"),
@@ -206,11 +243,16 @@ def parse_unified_diff(text: str) -> dict[str, FileDiff]:
     files: dict[str, FileDiff] = {}
     cur: FileDiff | None = None
     old_line = 0
+    # The ---/+++ file headers come only between `diff --git` and the first
+    # `@@`. Inside a hunk, "+++x" is an added "++x" and "---x" a removed "--x":
+    # skipping those let `++<secret>` and `-- <guardrail>` lines past the gate.
+    in_hunk = False
     for line in text.splitlines():
         if line.startswith("diff --git "):
             m = re.match(r"diff --git a/(.+?) b/(.+)$", line)
             path = m.group(2) if m else line.split()[-1]
             cur = files.setdefault(path, FileDiff(path))
+            in_hunk = False
             continue
         if cur is None:
             continue
@@ -221,7 +263,8 @@ def parse_unified_diff(text: str) -> dict[str, FileDiff]:
         elif line.startswith("@@"):
             m = re.match(r"@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@", line)
             old_line = int(m.group(1)) if m else 0
-        elif line.startswith("+++") or line.startswith("---"):
+            in_hunk = True
+        elif not in_hunk and (line.startswith("+++") or line.startswith("---")):
             continue
         elif line.startswith("+"):
             cur.added.append(line[1:])
@@ -310,7 +353,7 @@ def gate_weakenings(path: str, base: str | None, head: str | None) -> list[str]:
         if path == ".github/CODEOWNERS":
             gone = _owned_patterns(base) - _owned_patterns(head)
             return [f"no longer owned: {', '.join(sorted(gone))}"] if gone else []
-        if path.startswith(".github/rulesets/"):
+        if path.startswith(".github/rulesets/") and path.endswith(".json"):
             bt, bc, be = _ruleset_facts(base)
             ht, hc, he = _ruleset_facts(head)
             out = []
@@ -333,6 +376,22 @@ def gate_weakenings(path: str, base: str | None, head: str | None) -> list[str]:
     return []
 
 
+def matched_terms(pattern: str, lines: list[str], limit: int = 3) -> list[str]:
+    """The distinct words a keyword check matched in a file's added lines, so a
+    reader can tell `"session": "s"` or "git checkout" from payment code at a
+    glance instead of opening the diff (run records 2026-11-28 report the same
+    keyword hits several times)."""
+    out: list[str] = []
+    for line in lines:
+        for m in re.finditer(pattern, line, re.I):
+            word = m.group(0).strip().lower()[:40]
+            if word and word not in out:
+                out.append(word)
+                if len(out) >= limit:
+                    return out
+    return out
+
+
 def review(files: dict[str, FileDiff], base_text=lambda path: None, rules=None,
            head_text=lambda path: None) -> dict:
     if rules is None:
@@ -340,18 +399,23 @@ def review(files: dict[str, FileDiff], base_text=lambda path: None, rules=None,
     triggered = []
     for c in CHECKS:
         hit_paths = []
+        terms: dict[str, list[str]] = {}
         for f in files.values():
             if c.paths and re.search(c.paths, f.path, re.I):
                 hit_paths.append(f.path)
             elif c.added and not f.path.startswith("platform/security/") and (
                 not c.added_paths or re.search(c.added_paths, f.path, re.I)
-            ):
+            ) and not (c.skip_paths and re.search(c.skip_paths, f.path, re.I)):
                 # platform/security/ holds the patterns themselves.
-                if any(re.search(c.added, line, re.I) for line in f.added):
+                pattern = c.markup_added if c.markup_added and re.search(MARKUP, f.path, re.I) else c.added
+                found = matched_terms(pattern, f.added)
+                if found:
                     hit_paths.append(f.path)
+                    terms[f.path] = found
         if hit_paths:
             triggered.append({"id": c.id, "lens": c.lens, "title": c.title,
-                              "question": c.question, "paths": sorted(set(hit_paths))})
+                              "question": c.question, "paths": sorted(set(hit_paths)),
+                              "terms": terms})
 
     escalate = []
     secrets = find_secrets(files)
@@ -412,7 +476,12 @@ def render(result: dict) -> str:
             continue
         out.append(f"### {lens.capitalize()}")
         for c in rows:
-            shown = ", ".join(f"`{p}`" for p in c["paths"][:6])
+            terms = c.get("terms") or {}
+
+            def label(p):
+                words = ", ".join('"' + t + '"' for t in terms.get(p, []))
+                return f"`{p}` on {words}" if words else f"`{p}`"
+            shown = ", ".join(label(p) for p in c["paths"][:6])
             more = f" and {len(c['paths']) - 6} more" if len(c["paths"]) > 6 else ""
             out.append(f"- [ ] **{c['title']}** ({shown}{more}). {c['question']}")
         out.append("")
@@ -420,7 +489,78 @@ def render(result: dict) -> str:
 
 
 def git(*args: str) -> str:
-    return subprocess.run(["git", *args], capture_output=True, text=True, check=True).stdout
+    # errors="replace": a diff adding Latin-1 or binary fixtures must still get a
+    # checklist (P089); ASCII secret patterns match the same either way.
+    return subprocess.run(["git", *args], capture_output=True, text=True,
+                          encoding="utf-8", errors="replace", check=True).stdout
+
+
+def stale_base_warning(base: str, head: str, merge_base: str, nfiles: int) -> str | None:
+    """Say so when the diff is likely inflated by a stale --base.
+
+    A branch that merged a newer main than the local `base` ref diffs main's
+    own changes too: hundreds of files and false gate blocks (2026-11-25 run
+    records). The sign is a merge on the branch whose merged-in parent `base`
+    does not contain."""
+    merges = git("rev-list", "--merges", f"{merge_base}..{head}").split()
+    for m in merges:
+        parents = git("rev-list", "--parents", "-n", "1", m).split()[2:]
+        for p in parents:
+            if subprocess.run(["git", "merge-base", "--is-ancestor", p, base],
+                              capture_output=True).returncode != 0:
+                return (f"warning: {head} merged {p[:12]} (in {m[:12]}), which {base} does not contain, "
+                        f"so these {nfiles} file(s) may include another branch's or a newer main's changes. "
+                        f"If it was main: `python3 platform/ci/fetch_ref.py main` and rerun, or pass --base {p[:12]}.")
+    shallow = git("rev-parse", "--is-shallow-repository").strip() == "true"
+    if shallow and nfiles > 150:
+        return (f"warning: {nfiles} changed files in a shallow clone; if that is more than this branch "
+                f"changed, {base} is stale: `python3 platform/ci/fetch_ref.py main` and rerun, or pass --base HEAD~<n>.")
+    return None
+
+
+def find_merge_base(base: str, head: str, fetch: bool = True) -> str | None:
+    """The merge base of base and head, deepening a shallow clone to find it.
+
+    A cloud session's clone is shallow, so the default origin/main often shares
+    no commit with HEAD; 13 run records on 2026-11-25 lost a step to it and
+    reran with --base HEAD~<n>. When base names a remote branch, fetch deeper
+    (as CLAUDE.md suggests by hand) until the two histories meet."""
+    def mb():
+        try:
+            return git("merge-base", base, head).strip()
+        except subprocess.CalledProcessError:
+            return None
+    found = mb()
+    if found or not fetch:
+        return found
+    remote, _, branch = base.partition("/")
+    if (not branch or remote not in git("remote").split()
+            or git("rev-parse", "--is-shallow-repository").strip() != "true"):
+        return None
+    for depth in (40, 200, 500):
+        print(f"no merge base between {base} and {head} in this shallow clone; "
+              f"running `git fetch --deepen={depth} {remote} {branch}`", file=sys.stderr)
+        if subprocess.run(["git", "fetch", "--quiet", f"--deepen={depth}", remote, branch]).returncode:
+            return None
+        found = mb()
+        if found:
+            return found
+    return None
+
+
+def uncommitted_note(head: str) -> str | None:
+    """Work not yet committed is not in the diff (a run reported '0 changed
+    file(s)' before committing)."""
+    if head != "HEAD":
+        return None
+    try:
+        dirty = [l for l in git("status", "--porcelain").splitlines() if l.strip()]
+    except subprocess.CalledProcessError:
+        return None
+    if not dirty:
+        return None
+    return (f"note: {len(dirty)} uncommitted path(s) are not in this review, which diffs commits only; "
+            f"commit them and rerun.")
 
 
 def main(argv=None) -> int:
@@ -430,8 +570,14 @@ def main(argv=None) -> int:
     ap.add_argument("--head", default="HEAD")
     ap.add_argument("--strict", action="store_true", help="exit 1 when a likely secret is added")
     ap.add_argument("--gate", action="store_true", help="CI verdict: exit 1 on anything blocked")
+    ap.add_argument("--no-fetch", action="store_true",
+                    help="do not deepen a shallow clone to find the merge base")
     args = ap.parse_args(argv)
-    merge_base = git("merge-base", args.base, args.head).strip()
+    merge_base = find_merge_base(args.base, args.head, fetch=not (args.gate or args.no_fetch))
+    if not merge_base:
+        print(f"no merge base between {args.base} and {args.head} (a shallow clone?): "
+              f"`git fetch --deepen=500 origin main`, or pass --base HEAD~<n>", file=sys.stderr)
+        return 2
     diff = git("diff", "-U0", "--no-color", "--no-renames", f"{merge_base}...{args.head}")
 
     def base_text(path):
@@ -446,7 +592,15 @@ def main(argv=None) -> int:
         except subprocess.CalledProcessError:
             return None
 
-    result = review(parse_unified_diff(diff), base_text, head_text=head_text)
+    files = parse_unified_diff(diff)
+    if not args.gate:
+        warning = stale_base_warning(args.base, args.head, merge_base, len(files))
+        if warning:
+            print(warning, file=sys.stderr)
+        note = uncommitted_note(args.head)
+        if note:
+            print(note, file=sys.stderr)
+    result = review(files, base_text, head_text=head_text)
     text = render(result)
     print(json.dumps(result, indent=2) if args.json else text, end="" if not args.json else "\n")
     if args.gate:

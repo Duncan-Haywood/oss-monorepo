@@ -15,7 +15,7 @@ from einvoice_preflight.remittance import (
 from einvoice_preflight.ubl import parse_ubl_invoice
 
 
-def _invoice(iban=None, remittance=None):
+def _invoice(account=None, remittance=None):
     invoice = {
         "invoice_number": "INV-1",
         "issue_date": "2026-08-24",
@@ -26,8 +26,8 @@ def _invoice(iban=None, remittance=None):
         "totals": {"net": 200, "tax": 38, "gross": 238},
     }
     payment = {}
-    if iban is not None:
-        payment["iban"] = iban
+    if account is not None:
+        payment["iban"] = account
     if remittance is not None:
         payment["remittance"] = remittance
     if payment:
@@ -196,6 +196,27 @@ class RemittanceInvoiceIntegrationTest(unittest.TestCase):
             report = output.getvalue()
             self.assertIn("INV-031", report)
             self.assertNotIn("RF18539007547035", report)
+
+
+class BelgianStructuredCommunicationTests(unittest.TestCase):
+    def test_check_digits(self) -> None:
+        from einvoice_preflight.remittance import belgian_structured_check, classify_belgian_structured
+        self.assertEqual(belgian_structured_check("1234567890"), "02")
+        self.assertEqual(belgian_structured_check("0000000097"), "97")
+        self.assertEqual(classify_belgian_structured("+++123/4567/89002+++"), "ok")
+        self.assertEqual(classify_belgian_structured("***123/4567/89002***"), "ok")
+        self.assertEqual(classify_belgian_structured("123/4567/89002"), "ok")
+        self.assertEqual(classify_belgian_structured("+++123/4567/89020+++"), "checksum")
+        self.assertEqual(classify_belgian_structured("+++123/4567/8900+++"), "length")
+        self.assertIsNone(classify_belgian_structured("123456789002"))
+
+    def test_findings_match_the_js_checker(self) -> None:
+        from einvoice_preflight.remittance import inspect_payment_remittance
+        bad = inspect_payment_remittance({"payment": {"iban": "BE71096123456769", "remittance": "+++123/4567/89020+++"}})
+        self.assertEqual([f["rule"] for f in bad], ["INV-031"])
+        self.assertIn("need 02, not 20", bad[0]["message"])
+        self.assertNotIn("123/4567", bad[0]["message"])
+        self.assertEqual(inspect_payment_remittance({"payment": {"iban": "BE71096123456769", "remittance": "+++123/4567/89002+++"}}), [])
 
 
 if __name__ == "__main__":

@@ -211,7 +211,7 @@ export const BLOCKS = {
   piers: { name: 'concrete pier in a 12" form tube', plural: 'concrete piers in 12" form tubes', h: 4, along: 10.2, across: 10.2, item: 'concreteBag', pier: true, tubeIn: 11.5, footIn: 16, footThick: 6 },
 };
 
-const classic = () => ({ ...defaultDesign(), foundation: 'gravel', pad: 'full', wallHeight: 96, pitch: 6, skidSize: '4x6', roofType: 'ridgeBoard', sidingColor: 'natural', polkaDots: false, maxPeak: 0, ventHeight: 12, autoWall: false, autoPitch: false, autoOverhang: false, rafterSeat: 'birdsmouth', maxFootprint: 0, roofColor: 'charcoal', trimColor: 'white', glitter: false, interior: 'none' });
+const classic = () => ({ ...defaultDesign(), foundation: 'blocks', pad: 'full', wallHeight: 96, pitch: 6, skidSize: '4x6', roofType: 'ridgeBoard', sidingColor: 'natural', polkaDots: false, maxPeak: 0, ventHeight: 12, autoWall: false, autoPitch: false, autoOverhang: false, rafterSeat: 'birdsmouth', maxFootprint: 0, roofColor: 'charcoal', trimColor: 'white', glitter: false, interior: 'none' });
 
 /**
  * Site plan extras that `normalize` fills in (not `defaultDesign`, so the
@@ -553,6 +553,10 @@ export function autoStudSpacing(d) {
  * Sized to the load rather than to a house rule of thumb.
  * @param {Partial<Design>} d @param {Opening} op
  */
+/** Wood siding that is not a lap product with its own clearance (lap.mjs): IRC R317.1 item 5's 6" applies. */
+export const PANEL_CLEARANCE_TYPES = ['T1-11', 'LP SmartSide', 'LP SmartSide 7/16', 'board and batten'];
+export const PANEL_CLEARANCE = 6;
+
 export function headerFor(d, op) {
   if (op.header) return op.header;
   const w = headerLoadPlf(d, op.wall);
@@ -1492,7 +1496,7 @@ function buildFramed(d, lapNailers, deferPeak = false) {
   if (!connector && !truss && !gam && D * steepT > rd / 3 + 1e-9) {
     warnings.push(`The birdsmouth${salt ? ' on the steep front rafters' : ''} is ${(D * steepT).toFixed(2)}" deep, more than a third of the ${d.rafterSize} rafter; a deeper rafter or lower pitch keeps more wood over the wall.`);
   }
-  const rafterCut = ceil16(((lean ? W + o : r) + o) / cos + rd * Math.tan(Math.atan(t)));
+  const rafterCut = ceil16(((lean ? W + o : r) + o) / cos + rd * t);
   /** A side's rafter cut length (a saltbox's two sides differ). @param {boolean} back */
   const rafterCutS = (back) => (lean || !salt ? rafterCut : ceil16((runS(back) + o) / slope(back).cos + rd * slope(back).t));
   // The end rafters sit over the gable walls. An inner rafter (and the tie
@@ -2593,6 +2597,13 @@ function buildFramed(d, lapNailers, deferPeak = false) {
   }
   if (d.siding && d.studSpacing > 16 && (d.sidingType === 'T1-11' || d.sidingType === 'LP SmartSide')) {
     warnings.push(`${d.sidingType === 'T1-11' ? 'T1-11' : 'LP SmartSide 3/8"'} panels are rated for studs at 16" on centre; at ${d.studSpacing}" use the 7/16" LP panel, lap siding over OSB, or studs at 16".`);
+  }
+  // Panel and board siding are wood too: IRC 2021 R317.1 item 5 wants 6" between wood siding and the ground unless
+  // the wood is naturally durable or preservative-treated, and LP's panel instructions ask for 6" to grade
+  // (quality audit 2026-12-01, defect 1: T1-11 sat 5-1/2" up on five presets with no word).
+  if (d.siding && !lapSpec && PANEL_CLEARANCE_TYPES.includes(d.sidingType) && sidingBottom < PANEL_CLEARANCE - 1e-9) {
+    const what = d.sidingType === 'board and batten' ? 'board-and-batten siding' : `${d.sidingType.startsWith('LP') ? 'LP SmartSide' : 'T1-11'} panel siding`;
+    warnings.push(`The ${what} starts ${fmtIn(sidingBottom)} above the ground; IRC R317.1 asks for at least ${fmtIn(PANEL_CLEARANCE)} between wood siding and the ground unless the wood is treated or naturally durable${d.sidingType.startsWith('LP') ? ", and LP's instructions ask for 6\" to grade" : ''}. ${floorless ? 'With no floor the walls sit on the timbers, low to the gravel; a framed floor on blocks lifts the siding clear.' : 'Set the skids on taller blocks or use deeper skids.'}`);
   }
   if (lapSpec && sidingBottom < lapSpec.clearance - 1e-9) {
     warnings.push(`The lap siding starts ${fmtIn(sidingBottom)} above the ground; the ${lapSpec.source} ask for at least ${fmtIn(lapSpec.clearance)}. ${floorless ? 'With no floor the walls sit on the timbers, low to the gravel; a framed floor on blocks lifts the siding clear.' : 'Set the skids on taller blocks or use deeper skids.'}`);

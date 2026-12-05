@@ -1,0 +1,464 @@
+{
+ "id": "TR-003",
+ "name": "Silk palazzo trouser",
+ "category": "trouser",
+ "occasion": [
+  "evening",
+  "resort",
+  "cocktail",
+  "day"
+ ],
+ "description": "High-rise, floor-skimming palazzo trouser in heavy silk crepe, falling wide and straight from the hip. Two deep front pleats per side give movement; a contoured 4 cm waistband and an invisible left side zip keep the line clean. In-seam side pockets, half-lined front legs to stop cling.",
+ "design_details": [
+  "High rise: waistband sits at the natural waist, 32 cm front rise",
+  "Two forward-facing front pleats per side, 3 cm and 2.5 cm deep, stitched down 3.5 cm from the waistband",
+  "Wide straight leg from hip to floor, leg opening ~ 120 cm circumference per leg",
+  "4 cm contoured waistband, interfaced with silk organza and a light woven fusible, closing with a 22 cm invisible left side zip and hook-and-bar",
+  "In-seam side pockets, 16 cm opening, pocket bags in self silk so nothing shadows through",
+  "French seams on inseam and CB; side seams pressed open with silk-bound edges at the pockets; 4 cm hand-finished hem"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M208 26 L234 90 246 132 286 388 154 388 150 132 146 388 14 388 54 132 66 90 92 26 Z\" fill=\"#fff\"/><path d=\"M86.3 40 L213.7 40\"/><path d=\"M92.8 29 L207.2 29\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M89.5 37 L210.5 37\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M150 40 L150 132\" stroke-width=\"1\"/><path d=\"M130 40 L128 100\" stroke-width=\"1\"/><path d=\"M127 40 L127 52\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M114 40 L112 88\" stroke-width=\"1\"/><path d=\"M111 40 L111 52\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M170 40 L172 100\" stroke-width=\"1\"/><path d=\"M173 40 L173 52\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M186 40 L188 88\" stroke-width=\"1\"/><path d=\"M189 40 L189 52\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M88.1 48 L82.1 48\" stroke-width=\"1.4\"/><path d=\"M67 104 L61 104\" stroke-width=\"1.4\"/><path d=\"M211.9 48 L217.9 48\" stroke-width=\"1.4\"/><path d=\"M233 104 L239 104\" stroke-width=\"1.4\"/><path d=\"M88.1 48 Q83.7 76 68 104\" stroke-width=\"0.8\" stroke-dasharray=\"2 2\"/><path d=\"M211.9 48 Q216.3 76 232 104\" stroke-width=\"0.8\" stroke-dasharray=\"2 2\"/><path d=\"M100.5 150 L80 387\" stroke-width=\"0.7\"/><path d=\"M199.5 150 L220 387\" stroke-width=\"0.7\"/><path d=\"M15.9 376 L146.2 376\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M284.1 376 L153.8 376\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M208 26 L234 90 246 132 286 388 154 388 150 132 146 388 14 388 54 132 66 90 92 26 Z\" fill=\"#fff\"/><path d=\"M86.3 40 L213.7 40\"/><path d=\"M92.8 29 L207.2 29\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M89.5 37 L210.5 37\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M150 40 L150 132\" stroke-width=\"1\"/><path d=\"M117.5 40 L120 76 L122.5 40\" stroke-width=\"1\"/><path d=\"M177.5 40 L180 76 L182.5 40\" stroke-width=\"1\"/><path d=\"M94.4 30 L69.4 92\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M66.4 92 L73.4 92\" stroke-width=\"1.2\"/><path d=\"M88.1 48 L82.1 48\" stroke-width=\"1.4\"/><path d=\"M67 104 L61 104\" stroke-width=\"1.4\"/><path d=\"M211.9 48 L217.9 48\" stroke-width=\"1.4\"/><path d=\"M233 104 L239 104\" stroke-width=\"1.4\"/><path d=\"M15.9 376 L146.2 376\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M284.1 376 L153.8 376\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/></svg>"
+ },
+ "base_size": "M (UK 12 / US 8 / EU 40)",
+ "size_range": [
+  "XS",
+  "S",
+  "M",
+  "L",
+  "XL"
+ ],
+ "materials": [
+  {
+   "role": "shell",
+   "name": "Heavy silk crepe (crepe marocain or 4-ply crepe)",
+   "composition": "100% mulberry silk",
+   "weight": "30-40 momme (~130-170 gsm)",
+   "width_cm": 114,
+   "consumption": 3.2,
+   "unit": "m",
+   "est_cost_per_unit": [
+    38,
+    75
+   ],
+   "alternatives": [
+    "Silk double georgette (lighter, more fluid, needs full lining)",
+    "Sand-washed silk charmeuse 22 momme",
+    "Triacetate crepe for a washable travel version"
+   ],
+   "notes": "Two very wide legs at 114 cm width: each leg panel needs nearly full width. 3.2 m includes 10% waste and pocket bags in self. Cut single ply with pattern weights; silk crepe walks under pins."
+  },
+  {
+   "role": "half lining",
+   "name": "Silk habotai",
+   "composition": "100% silk",
+   "weight": "8 momme",
+   "width_cm": 114,
+   "consumption": 1.3,
+   "unit": "m",
+   "est_cost_per_unit": [
+    10,
+    18
+   ],
+   "alternatives": [
+    "Cupro (Bemberg) lining"
+   ],
+   "notes": "Front-leg half lining to knee, attached at the waistband only."
+  },
+  {
+   "role": "waistband interfacing",
+   "name": "Silk organza plus light woven fusible",
+   "composition": "100% silk organza / polyester woven fusible",
+   "weight": "~35 gsm organza",
+   "width_cm": 140,
+   "consumption": 0.15,
+   "unit": "m",
+   "est_cost_per_unit": [
+    12,
+    22
+   ]
+  }
+ ],
+ "trims": [
+  {
+   "name": "Invisible zip",
+   "spec": "22 cm, #3 coil, fine tape, colour matched",
+   "qty": 1,
+   "placement": "Left side seam",
+   "est_cost_each": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "Hook and bar",
+   "spec": "Small trouser hook-and-bar, flat",
+   "qty": 1,
+   "placement": "Waistband left side",
+   "est_cost_each": [
+    0.3,
+    1
+   ]
+  },
+  {
+   "name": "Stay tape",
+   "spec": "Silk organza selvedge strip or 1 cm fusible stay",
+   "qty": 1,
+   "placement": "Pocket openings and zip",
+   "est_cost_each": [
+    0.5,
+    1.5
+   ]
+  },
+  {
+   "name": "Thread",
+   "spec": "Silk Tex 30 or fine polyester Tex 18-24, colour matched",
+   "qty": 1,
+   "est_cost_each": [
+    1.5,
+    4
+   ]
+  },
+  {
+   "name": "Labels",
+   "spec": "Woven main label on waistband facing; printed care/content label at left side seam",
+   "qty": 2,
+   "est_cost_each": [
+    0.3,
+    1.2
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Cutting",
+   "spec": "Straight grain, single ply, on paper underlay if the crepe is very mobile. Allow all panels to relax 12 h after cutting before sewing. Pleats and pocket notches marked with tailor's tacks."
+  },
+  {
+   "area": "Pleats",
+   "spec": "Two forward-facing pleats per side (3 cm and 2.5 cm intake), folded along grain, stitched down 3.5 cm from the waist seam on the inside, then pressed lightly as soft pleats (not knife-pressed) below."
+  },
+  {
+   "area": "Side seams and pockets",
+   "spec": "In-seam pockets: self pocket bags with 1 cm organza stay on the front opening edge. Side seams 1.5 cm, pressed open, edges silk-bound or narrow overlocked; pocket bag edges French seamed."
+  },
+  {
+   "area": "Inseam and crotch",
+   "spec": "Inseam 1 cm French seam. Crotch curve stitched twice in the lower curve, trimmed and overlocked or bound. CB seam 2 cm with outlet at the waist."
+  },
+  {
+   "area": "Half lining",
+   "spec": "Front legs lined to 5 cm below knee in silk habotai, attached into the waist seam with pleats matched, hemmed separately with a 1 cm rolled hem."
+  },
+  {
+   "area": "Zip",
+   "spec": "Invisible zip set in the left side seam with organza stay; lining slipstitched by hand to the zip tape."
+  },
+  {
+   "area": "Waistband",
+   "spec": "Contoured 4 cm waistband in two pieces (outer and facing), outer backed with organza and fused with a light woven fusible, facing in self. Understitched at top edge, stitch-in-the-ditch to finish."
+  },
+  {
+   "area": "Hem",
+   "spec": "Hang 24 h before levelling. 4 cm hem, edge turned 5 mm and hand slip-stitched. Hem set to clear the floor by 1 cm in the client's shoes."
+  },
+  {
+   "area": "Stitching",
+   "spec": "12-14 SPI, 70/10 microtex needle, tissue under feed dogs if seams pucker."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Waist",
+   "how": "Along top edge of waistband, closed, doubled",
+   "base": 72,
+   "tol": 1,
+   "grade": 4
+  },
+  {
+   "code": "B",
+   "name": "Hip",
+   "how": "20 cm below waistband top, pleats closed, doubled",
+   "base": 104,
+   "tol": 1.5,
+   "grade": 4
+  },
+  {
+   "code": "C",
+   "name": "Front rise",
+   "how": "Waistband top at CF to crotch junction",
+   "base": 32,
+   "tol": 0.5,
+   "grade": 0.6
+  },
+  {
+   "code": "D",
+   "name": "Back rise",
+   "how": "Waistband top at CB to crotch junction",
+   "base": 41,
+   "tol": 0.5,
+   "grade": 0.8
+  },
+  {
+   "code": "E",
+   "name": "Thigh",
+   "how": "2.5 cm below crotch junction, doubled",
+   "base": 76,
+   "tol": 1.5,
+   "grade": 2
+  },
+  {
+   "code": "F",
+   "name": "Leg opening",
+   "how": "Across hem edge, doubled",
+   "base": 120,
+   "tol": 2,
+   "grade": 2
+  },
+  {
+   "code": "G",
+   "name": "Inseam",
+   "how": "Crotch junction to hem",
+   "base": 80,
+   "tol": 1,
+   "grade": 0.5
+  },
+  {
+   "code": "H",
+   "name": "Outseam",
+   "how": "Waistband top to hem along side seam",
+   "base": 112,
+   "tol": 1,
+   "grade": 1
+  },
+  {
+   "code": "I",
+   "name": "Waistband height",
+   "how": "At CF",
+   "base": 4,
+   "tol": 0.2,
+   "grade": 0
+  },
+  {
+   "code": "J",
+   "name": "Pocket opening",
+   "how": "Along side seam, bar tack to bar tack",
+   "base": 16,
+   "tol": 0.5,
+   "grade": 0
+  },
+  {
+   "code": "K",
+   "name": "Zip opening",
+   "how": "Waistband top to zip bottom stop",
+   "base": 22,
+   "tol": 0.5,
+   "grade": 0
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "length",
+   "label": "Length",
+   "default": "floor",
+   "choices": [
+    {
+     "id": "ankle",
+     "label": "Ankle grazing (flat shoes)",
+     "instructions": "Shorten 8 cm parallel to hem; check leg opening stays proportional.",
+     "pom_delta": {
+      "G": -8,
+      "H": -8
+     },
+     "material_delta": -0.2
+    },
+    {
+     "id": "floor",
+     "label": "Floor skimming in a 7-9 cm heel (base)"
+    },
+    {
+     "id": "pool",
+     "label": "Long, covering the shoe in a 10 cm heel",
+     "instructions": "Lengthen 4 cm; hem front 1 cm shorter than back so it does not catch.",
+     "pom_delta": {
+      "G": 4,
+      "H": 4
+     },
+     "material_delta": 0.1,
+     "labour_delta_minutes": 10
+    }
+   ]
+  },
+  {
+   "id": "width",
+   "label": "Leg width",
+   "default": "wide",
+   "choices": [
+    {
+     "id": "wide_leg",
+     "label": "Wide-leg (narrower, ~95 cm leg opening)",
+     "instructions": "Remove 6 cm from each leg below the hip, split between inseam and outseam.",
+     "pom_delta": {
+      "F": -25,
+      "E": -6
+     },
+     "material_delta": -0.4
+    },
+    {
+     "id": "wide",
+     "label": "Palazzo (base, ~120 cm leg opening)"
+    },
+    {
+     "id": "extra",
+     "label": "Extra full (~150 cm leg opening, godet-like)",
+     "instructions": "Slash-and-spread each leg from hip to hem by 15 cm; requires 140 cm fabric or a side panel.",
+     "pom_delta": {
+      "F": 30,
+      "E": 4
+     },
+     "material_delta": 0.8,
+     "labour_delta_minutes": 20
+    }
+   ]
+  },
+  {
+   "id": "waist",
+   "label": "Waist treatment",
+   "default": "flat_band",
+   "choices": [
+    {
+     "id": "flat_band",
+     "label": "Contoured flat waistband with side zip (base)"
+    },
+    {
+     "id": "back_elastic",
+     "label": "Flat front, elasticated back waistband",
+     "instructions": "Back waistband 1.5x waist length with 3 cm soft elastic; no zip; front band flat and interfaced.",
+     "labour_delta_minutes": -10,
+     "cost_delta": [
+      1,
+      3
+     ]
+    },
+    {
+     "id": "sash",
+     "label": "Self tie sash with belt loops",
+     "instructions": "Add 5 thread or self loops and a 4 cm x 180 cm bias-cut self sash, ends slip-stitched closed.",
+     "material_delta": 0.5,
+     "labour_delta_minutes": 30
+    }
+   ]
+  },
+  {
+   "id": "lining",
+   "label": "Lining",
+   "default": "half_front",
+   "choices": [
+    {
+     "id": "none",
+     "label": "Unlined",
+     "instructions": "Omit lining; increase seam finishing to French seams throughout.",
+     "labour_delta_minutes": -25
+    },
+    {
+     "id": "half_front",
+     "label": "Half-lined front legs (base)"
+    },
+    {
+     "id": "full",
+     "label": "Fully lined, silk habotai",
+     "instructions": "Full lining front and back to 3 cm above hem, attached at waist and free-hanging with French tacks at side seams.",
+     "labour_delta_minutes": 45,
+     "cost_delta": [
+      15,
+      30
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pleats",
+   "label": "Front pleats",
+   "default": "double",
+   "choices": [
+    {
+     "id": "double",
+     "label": "Two pleats per side (base)"
+    },
+    {
+     "id": "flat",
+     "label": "Flat front with darts",
+     "instructions": "Replace pleats with one 10 cm dart per side; reduce front hip width by pleat intake below the dart.",
+     "pom_delta": {
+      "E": -6
+     },
+     "material_delta": -0.1,
+     "labour_delta_minutes": -10
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Ivory",
+  "Black",
+  "Sand",
+  "Cobalt",
+  "Chocolate"
+ ],
+ "mtm_measurements": [
+  "Natural waist",
+  "Waist at intended rise (measured where the waistband will sit)",
+  "High hip (10 cm below waist)",
+  "Full hip",
+  "Upper thigh (2.5 cm below crotch)",
+  "Knee",
+  "Calf",
+  "Ankle",
+  "Seated crotch depth (side waist to chair seat)",
+  "Total crotch length (CF waist through legs to CB waist)",
+  "Outseam from waist to desired hem, with intended shoes on",
+  "Inseam",
+  "Height",
+  "Heel height of the shoes usually worn with this piece"
+ ],
+ "labour_minutes": [
+  170,
+  250
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Ideal route: silk crepe at this width is unforgiving. One toile in viscose crepe to check rise and hem length in the client's shoes; final hem after a 24 h hang."
+  },
+  "mtm_factory": {
+   "notes": "Needs a factory used to silk; ask for photos of French-seamed silk trousers. Supply client heel height with the order; hem is levelled after hang, adding a day."
+  },
+  "bulk_factory": {
+   "notes": "Silk crepe is slow and high reject in bulk. Plan 6-8% fabric reject allowance and a shading check across rolls since each leg is almost full width.",
+   "moq": [
+    30,
+    80
+   ]
+  }
+ },
+ "qc": [
+  "Hem level within 0.5 cm on the form after 24 h hang; legs equal length within 0.3 cm",
+  "Pleats symmetric, intake within 0.3 cm of spec, stitched-down length equal both sides",
+  "No seam puckering on French seams; no needle holes or snags on face",
+  "Pocket openings lie flat and do not gape when the pocket is empty",
+  "Lining hangs free and does not show below shell at any point",
+  "Measurements within tolerance on POM A-K"
+ ],
+ "care": "Dry clean recommended; or hand wash cold with silk detergent, roll in a towel, never wring; cool iron on reverse with a press cloth.",
+ "labels": "Main woven label at CB waistband facing; care/content label (shell and lining fibre content, country of origin, RN/CA no. where required) at left side seam inside the lining.",
+ "packaging": "Hung full length from the waistband on a clip hanger in a breathable garment bag; if folded, roll in tissue to avoid hard creases.",
+ "inspiration": {
+  "source": "generic archetype",
+  "ip_notes": "The wide palazzo trouser is a generic 1930s/1970s silhouette. Plain solid silk, no printed motifs, logos, branded waistband hardware or signature trims."
+ },
+ "open_questions": [
+  "Silk crepe weight: 30 momme drapes more, 40 momme hangs straighter and is less sheer; the client should see swatches in both.",
+  "Whether to buy 140 cm width fabric (where available) to avoid piecing on the extra-full option."
+ ]
+}

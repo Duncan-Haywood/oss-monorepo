@@ -37,6 +37,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import subprocess
 import re
 import sys
 from pathlib import Path
@@ -77,9 +78,17 @@ OVERRIDES: dict[str, dict[str, str]] = {
         "model": "subscription",
         "why": "60+ countries of e-invoice rules that change every quarter; the cost is keeping them current",
     },
+    "residential-takeoff": {
+        "model": "subscription",
+        "why": "billed as a subscription for framing, roofing and siding lists (models.yaml, bet #6); the takeoff runs in the browser, so no file in the tree says so",
+    },
     "local-site-studio": {
         "model": "subscription",
         "why": "hosted sites for local businesses (hosting, domain, edits) are a monthly cost per customer",
+    },
+    "photo-editing": {
+        "model": "subscription",
+        "why": "the cull and pipeline run on the user's machine and stay free; the paid part is hosted proofing galleries, which have a per-user storage cost (models.yaml, 2026-11-25)",
     },
     "changepoint-detector": {
         "model": "one-off",
@@ -105,7 +114,7 @@ MOVED: dict[str, dict[str, str]] = {
         "status": "moving",
         "where": "free edition frozen 2026-11-24; import to private-monorepo apps/einvoice-preflight is next",
         "free_tag": "einvoice-preflight-free-v1",
-        "paid_page": "https://marisstella.app/industries/e-invoicing/",
+        "paid_page": "https://marisstella.app/industries/eu-e-invoicing/",
     },
 }
 MOVE_STATUSES = ("moving", "moved")
@@ -153,7 +162,23 @@ def nested_licences(venture: Path) -> list[str]:
         for name in files:
             if THIRD_PARTY_LICENCE.match(name) and not name.endswith(SOURCE_EXT):
                 found.append(str(Path(root, name).relative_to(ROOT)))
-    return sorted(found)
+    return sorted(set(found) - git_ignored(found))
+
+
+def git_ignored(paths: list[str]) -> set[str]:
+    """The paths git ignores. Data a test fetches (a venture's ci-fetch.sh,
+    e.g. ids-model-check's CC BY-ND IDS pairs under eval/IDS/) is gitignored
+    and never ships, but its LICENSE sat in the tree and made the committed
+    transition.json look stale after a local or CI test run (2026-11-25).
+    Fail-soft: no git, nothing filtered."""
+    if not paths:
+        return set()
+    try:
+        proc = subprocess.run(["git", "check-ignore", "--stdin"], input="\n".join(paths),
+                              capture_output=True, text=True, cwd=ROOT, timeout=20)
+    except (OSError, subprocess.SubprocessError):
+        return set()
+    return set(proc.stdout.split())
 
 
 def read_list(path: Path, key: str) -> list[str]:

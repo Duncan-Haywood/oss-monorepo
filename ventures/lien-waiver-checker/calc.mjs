@@ -11,7 +11,10 @@ export const WAIVER_TYPES = {
 };
 
 // States whose statutes are commonly cited as prescribing waiver form or wording. A pointer to go and check, not a list to rely on.
-export const FORM_STATES = { CA: "California", TX: "Texas", FL: "Florida", GA: "Georgia", MI: "Michigan", NV: "Nevada", AZ: "Arizona", UT: "Utah" };
+// WY and MO added 2026-11-25 from the statutes read for pay-app-guides/lien-waiver-forms-by-state.html.
+export const FORM_STATES = { CA: "California", TX: "Texas", FL: "Florida", GA: "Georgia", MI: "Michigan", NV: "Nevada", AZ: "Arizona", UT: "Utah", WY: "Wyoming", MO: "Missouri" };
+// Where a state's form covers only some waivers, say so (RSMo § 429.016.27).
+const FORM_SCOPE = { MO: " Missouri's statutory form covers unconditional final waivers on residential property only." };
 
 // The four states whose statutory form text was read on the legislature's own site (2026-11-25) and is
 // printed word for word by PayApps. Each entry quotes the statute's own enforceability rule.
@@ -237,10 +240,10 @@ export function analyze(rawText, settings = {}) {
     findings.push(f("statutory-form", "info", `${FORM_STATES[settings.state]} sets the waiver wording by statute (${verified.cite})`,
       `Under ${verified.cite}, ${verified.rule}.`,
       "Compare the waiver with the statute's form for this kind of payment, clause by clause, and ask for the statutory form if it differs."));
-  } else if (settings.state && FORM_STATES[settings.state]) {
+  } else if (settings.state && Object.hasOwn(FORM_STATES, settings.state)) {
     findings.push(f("statutory-form", "info", `${FORM_STATES[settings.state]} is a state that is commonly cited as prescribing waiver wording`,
-      "Where a statute prescribes the form, a waiver that does not follow it can be unenforceable, which can cut either way for you.",
-      "Check the current statute or ask your attorney whether this state's statutory form should be used instead."));
+      "Where a statute prescribes the form, a waiver that does not follow it can be unenforceable, which can cut either way for you." + (Object.hasOwn(FORM_SCOPE, settings.state) ? FORM_SCOPE[settings.state] : ""),
+      "Check the current statute (the statutory lien waiver forms by state guide links each one) or ask your attorney whether this state's statutory form should be used instead."));
   }
 
   const order = { high: 0, medium: 1, info: 2 };

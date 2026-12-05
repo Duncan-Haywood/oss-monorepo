@@ -11,16 +11,14 @@
 //
 //   node platform/pages/description-length.mjs           # report
 //   node platform/pages/description-length.mjs --write   # rewrite the baseline
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { decode, REPO } from './title-length.mjs';
+import { decode, htmlPages, REPO } from './title-length.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const BASELINE_PATH = join(HERE, 'description-length-baseline.json');
 export const MAX = 160;
-const SKIP = new Set(['node_modules', '.next', '.git']);
 
 // Length a reader sees, or null when the page has no description or is noindex.
 export function descriptionLength(htmlText) {
@@ -31,36 +29,12 @@ export function descriptionLength(htmlText) {
   return t ? [...t].length : null;
 }
 
-function* pages(dir) {
-  for (const e of readdirSync(dir, { withFileTypes: true })) {
-    if (SKIP.has(e.name)) continue;
-    const p = join(dir, e.name);
-    if (e.isDirectory()) yield* pages(p);
-    else if (e.isFile() && e.name.endsWith('.html')) yield p;
-  }
-}
-
-// Git-ignored files under `root` (pages a venture's own tests generate, such as
-// shed-designer's lumber pages): a fresh checkout and CI never have them, so a
-// local run must not count them. Empty when git is unavailable.
-function ignored(root) {
-  try {
-    const out = execFileSync('git', ['ls-files', '--others', '--ignored', '--exclude-standard', '-z', '--', '.'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 });
-    return new Set(out.split('\0').filter(Boolean).map((p) => join(root, p)));
-  } catch {
-    return new Set();
-  }
-}
-
-// { 'ventures/x/page.html': length } for every venture page over MAX.
-export function scan(root = join(REPO, 'ventures'), max = MAX) {
+// { 'ventures/x/page.html': length } for every venture page over `max`, as
+// measured by `measure` (og-description-length.mjs passes its own).
+export function scan(root = join(REPO, 'ventures'), max = MAX, measure = descriptionLength) {
   const out = {};
-  const skip = ignored(root);
-  for (const f of pages(root)) {
-    if (skip.has(f)) continue;
-    const text = readFileSync(f, 'utf8');
-    if (!/<html/i.test(text)) continue;
-    const n = descriptionLength(text);
+  for (const [f, text] of htmlPages(root)) {
+    const n = measure(text);
     if (n !== null && n > max) out[relative(REPO, f).split('\\').join('/')] = n;
   }
   return out;

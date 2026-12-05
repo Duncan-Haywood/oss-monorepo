@@ -19,6 +19,16 @@ name: CodeQL
 #     in the log, which agent sessions can read (they cannot read alerts).
 #     The `code_scanning` rule in .github/rulesets/main.json is GitHub's own
 #     half of the same gate.
+#   * venture fast lane (2026-12-01): a PR whose every change is inside
+#     `ventures/<slug>/` (plus the generated indexes and run record such a PR
+#     carries) analyses javascript-typescript and python over the touched
+#     venture folders and the ventures that import them, not the whole
+#     monorepo; `actions` and every other PR, push and schedule stay full.
+#     All three categories still upload, so the `code_scanning` rule and the
+#     gate below see results as before. Whole-repo analysis took 25 + 15 min
+#     on a one-venture PR (#20872) and held its merge for ~35 min. What stays
+#     covered and what moves to the post-merge run:
+#     platform/security/codeql_scope.py.
 #
 # Advanced setup, not default setup: default setup has no step where the gate
 # can run, and the two cannot both be on. Free for a public repository;
@@ -59,11 +69,29 @@ jobs:
           # A PR checks out its merge commit; depth 2 brings the base parent,
           # which the gate diffs against.
           fetch-depth: 2
+      # Stdlib-only script, no install, no network; on anything but a
+      # pull_request the unchanged config is used. The scoped copy is written
+      # inside the workspace because codeql-action refuses a config file
+      # outside it.
+      - name: Scope the analysis (venture fast lane)
+        id: scope
+        env:
+          LANGUAGE: ${{ matrix.language }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          cfg=./.github/codeql/codeql-config.yml
+          if [ "$EVENT" = pull_request ]; then
+            out=./.github/codeql/codeql-config.pull-request.yml
+            python3 platform/security/codeql_scope.py --language "$LANGUAGE" \
+              --base HEAD^1 --config "$cfg" --out "$out"
+            cfg="$out"
+          fi
+          echo "config=$cfg" >> "$GITHUB_OUTPUT"
       - uses: github/codeql-action/init@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
         with:
           languages: ${{ matrix.language }}
           build-mode: none
-          config-file: ./.github/codeql/codeql-config.yml
+          config-file: ${{ steps.scope.outputs.config }}
       - uses: github/codeql-action/analyze@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
         with:
           category: /language:${{ matrix.language }}
@@ -77,8 +105,8 @@ jobs:
           retention-days: 3
 
   # The gate runs repository code, so it runs in its own job without
-  # security-events: write (least privilege; the analysis job above runs only
-  # pinned CodeQL actions).
+  # security-events: write (least privilege; the analysis job above runs
+  # pinned CodeQL actions and one stdlib script that only writes a config).
   gate:
     name: codeql gate (${{ matrix.language }})
     if: github.event_name == 'pull_request'

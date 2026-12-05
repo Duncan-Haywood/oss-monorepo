@@ -55,15 +55,16 @@ products:
     billing: subscription
     stage: built-dark
     next: >-
-      Agent step (2026-11-24, backlog P072): this pack's checkout.mjs
-      calls Lemon Squeezy's licence validate endpoint, but the owner's
-      rail is Paddle (goals.md, "The provider is Paddle"), so no owner
-      step can switch it on. Rewire the paid path to Paddle with
-      private-monorepo apps/grants/src/worker/ports/billing/paddle.ts as
-      the reference (Paddle has no public licence-key check, so
-      entitlement needs a small webhook-fed worker), bill it as
-      `billing` says, keep it dark until the owner sets the price id,
-      then set next_owner: true. The yearly licence is the recurring
+      Rewired to Paddle 2026-11-25 (platform/billing: overlay checkout,
+      webhook-fed Ed25519 licence keys from a billing Worker, offline
+      unlock; no Paddle API key anywhere). Owner, once for all packs
+      (platform/billing/README.md, "Going live"): deploy the billing
+      Worker on its own account, create the Paddle
+      product and price, a client-side token, a notification destination
+      for transaction.completed, run keygen.mjs, set the two Worker
+      secrets, fill catalogue.mjs and run sync.mjs. Agent next: the
+      Paddle catalogue as code so the product and price come from a
+      script. The yearly licence is the recurring
       form; the app:wall-framing-takeoff bet (private repo) is the
       subscription that leads the queue, so do this row after it or fold
       it in. Before 2026-11-24:
@@ -113,15 +114,16 @@ products:
       when rewiring, or say here why a one-off fits.
     stage: built-dark
     next: >-
-      Agent step (2026-11-24, backlog P072): this pack's checkout.mjs
-      calls Lemon Squeezy's licence validate endpoint, but the owner's
-      rail is Paddle (goals.md, "The provider is Paddle"), so no owner
-      step can switch it on. Rewire the paid path to Paddle with
-      private-monorepo apps/grants/src/worker/ports/billing/paddle.ts as
-      the reference (Paddle has no public licence-key check, so
-      entitlement needs a small webhook-fed worker), bill it as
-      `billing` says, keep it dark until the owner sets the price id,
-      then set next_owner: true. Before 2026-11-24:
+      Rewired to Paddle 2026-11-25 (platform/billing: overlay checkout,
+      webhook-fed Ed25519 licence keys from a billing Worker, offline
+      unlock; no Paddle API key anywhere). Owner, once for all packs
+      (platform/billing/README.md, "Going live"): deploy the billing
+      Worker on its own account, create the Paddle
+      product and price, a client-side token, a notification destination
+      for transaction.completed, run keygen.mjs, set the two Worker
+      secrets, fill catalogue.mjs and run sync.mjs. Agent next: the
+      Paddle catalogue as code so the product and price come from a
+      script. Before 2026-11-25:
       Built 2026-11-02 and dark: the branded season print pack (cover with
       logo, full schedule, one page per team, notes page; `printpack.mjs`,
       tested for escaping, bye rows and the logo/colour allow-lists) behind
@@ -170,15 +172,16 @@ products:
       pack into a monthly plan.
     stage: built-dark
     next: >-
-      Agent step (2026-11-24, backlog P072): this pack's checkout.mjs
-      calls Lemon Squeezy's licence validate endpoint, but the owner's
-      rail is Paddle (goals.md, "The provider is Paddle"), so no owner
-      step can switch it on. Rewire the paid path to Paddle with
-      private-monorepo apps/grants/src/worker/ports/billing/paddle.ts as
-      the reference (Paddle has no public licence-key check, so
-      entitlement needs a small webhook-fed worker), bill it as
-      `billing` says, keep it dark until the owner sets the price id,
-      then set next_owner: true. Before 2026-11-24:
+      Rewired to Paddle 2026-11-25 (platform/billing: overlay checkout,
+      webhook-fed Ed25519 licence keys from a billing Worker, offline
+      unlock; no Paddle API key anywhere). Owner, once for all packs
+      (platform/billing/README.md, "Going live"): deploy the billing
+      Worker on its own account, create the Paddle
+      product and price, a client-side token, a notification destination
+      for transaction.completed, run keygen.mjs, set the two Worker
+      secrets, fill catalogue.mjs and run sync.mjs. Agent next: the
+      Paddle catalogue as code so the product and price come from a
+      script. Before 2026-11-25:
       Built 2026-11-02 and dark (staffpack.mjs, licence.mjs, checkout.mjs;
       card hidden until CHECKOUT_URL is set). Owner: one merchant-of-record
       product serves all three dark paid paths. Untested: a real checkout and
@@ -216,15 +219,16 @@ products:
       customer packs may fit a monthly plan, unexplored.
     stage: built-dark
     next: >-
-      Agent step (2026-11-24, backlog P072): this pack's checkout.mjs
-      calls Lemon Squeezy's licence validate endpoint, but the owner's
-      rail is Paddle (goals.md, "The provider is Paddle"), so no owner
-      step can switch it on. Rewire the paid path to Paddle with
-      private-monorepo apps/grants/src/worker/ports/billing/paddle.ts as
-      the reference (Paddle has no public licence-key check, so
-      entitlement needs a small webhook-fed worker), bill it as
-      `billing` says, keep it dark until the owner sets the price id,
-      then set next_owner: true. Before 2026-11-24:
+      Rewired to Paddle 2026-11-25 (platform/billing: overlay checkout,
+      webhook-fed Ed25519 licence keys from a billing Worker, offline
+      unlock; no Paddle API key anywhere). Owner, once for all packs
+      (platform/billing/README.md, "Going live"): deploy the billing
+      Worker on its own account, create the Paddle
+      product and price, a client-side token, a notification destination
+      for transaction.completed, run keygen.mjs, set the two Worker
+      secrets, fill catalogue.mjs and run sync.mjs. Agent next: the
+      Paddle catalogue as code so the product and price come from a
+      script. Before 2026-11-25:
       Built 2026-11-02 and dark (buildpack.mjs, licence.mjs, checkout.mjs;
       card hidden until CHECKOUT_URL is set; opened in headless Chromium with
       the card forced visible: five drawings, escaped letterhead, no console
@@ -307,16 +311,17 @@ products:
       which leads the queue.
     stage: built-dark
     next: >-
-      Agent step (2026-11-24, backlog P072): this pack's checkout.mjs
-      calls Lemon Squeezy's licence validate endpoint, but the owner's
-      rail is Paddle (goals.md, "The provider is Paddle"), so no owner
-      step can switch it on. Rewire the paid path to Paddle with
-      private-monorepo apps/grants/src/worker/ports/billing/paddle.ts as
-      the reference (Paddle has no public licence-key check, so
-      entitlement needs a small webhook-fed worker), bill it as
-      `billing` says, keep it dark until the owner sets the price id,
-      then set next_owner: true. Do the app:einvoice-preflight bet
-      first; this pack may fold into it rather than being rewired.
+      Rewired to Paddle 2026-11-25 (platform/billing: overlay checkout,
+      webhook-fed Ed25519 licence keys from a billing Worker, offline
+      unlock; no Paddle API key anywhere). Owner, once for all packs
+      (platform/billing/README.md, "Going live"): deploy the billing
+      Worker on its own account, create the Paddle
+      product and price, a client-side token, a notification destination
+      for transaction.completed, run keygen.mjs, set the two Worker
+      secrets, fill catalogue.mjs and run sync.mjs. Agent next: the
+      Paddle catalogue as code so the product and price come from a
+      script. Do the app:einvoice-preflight bet
+      first; this pack may fold into it.
       Before 2026-11-24:
       Built 2026-11-03 and dark: `auditpack.mjs` (tested for escaping, the
       logo/colour allow-lists, empty and all-pass runs; the committed
@@ -422,15 +427,16 @@ products:
       monitoring feature first.
     stage: built-dark
     next: >-
-      Agent step (2026-11-24, backlog P072): this pack's checkout.mjs
-      calls Lemon Squeezy's licence validate endpoint, but the owner's
-      rail is Paddle (goals.md, "The provider is Paddle"), so no owner
-      step can switch it on. Rewire the paid path to Paddle with
-      private-monorepo apps/grants/src/worker/ports/billing/paddle.ts as
-      the reference (Paddle has no public licence-key check, so
-      entitlement needs a small webhook-fed worker), bill it as
-      `billing` says, keep it dark until the owner sets the price id,
-      then set next_owner: true. Before 2026-11-24:
+      Rewired to Paddle 2026-11-25 (platform/billing: overlay checkout,
+      webhook-fed Ed25519 licence keys from a billing Worker, offline
+      unlock; no Paddle API key anywhere). Owner, once for all packs
+      (platform/billing/README.md, "Going live"): deploy the billing
+      Worker on its own account, create the Paddle
+      product and price, a client-side token, a notification destination
+      for transaction.completed, run keygen.mjs, set the two Worker
+      secrets, fill catalogue.mjs and run sync.mjs. Agent next: the
+      Paddle catalogue as code so the product and price come from a
+      script. Before 2026-11-25:
       Built 2026-11-02 and dark: report.mjs (title block with logo, the
       page's chart, the reading, change and segment tables, fixed
       assumptions statement, "does not show what caused the change"),
@@ -618,7 +624,7 @@ products:
   # sets each product's price ids in owner-only config. Cost drivers are the
   # things that scale with customers; their unit costs are not measured yet.
   # ---------------------------------------------------------------------------
-  - app: private-monorepo/apps/payapps
+  - app: ventures/payapps/apps/payapps
     bet: 1
     buyer: specialty-trade subcontractors (electrical, mechanical, drywall, concrete) and small GCs who bill monthly AIA-style pay applications
     liability: medium
@@ -679,7 +685,7 @@ products:
         read: 2026-11-24
     stage: built-dark
     next: >-
-      The tiers are code in private-monorepo/apps/payapps/src/shared/plans.ts
+      The tiers are code in ventures/payapps/apps/payapps/src/shared/plans.ts
       (PR #37), with a Free plan of 1 active job and 1 user as the default, the
       Paddle catalogue as code (billing/paddle-catalog.json) and a 40%-margin
       test; checkout, portal and the signed webhook are built and dark. Next for
@@ -687,7 +693,7 @@ products:
       the owner's Paddle secrets (apps/payapps/docs/BILLING.md, "Turning it on").
     next_owner: false
 
-  - app: private-monorepo/apps/jobshop-quote
+  - app: ventures/jobshop-quote/apps/jobshop-quote
     bet: 2
     buyer: CNC machining and metal fabrication job shops whose owner or estimator quotes RFQs by hand
     liability: medium
@@ -701,7 +707,7 @@ products:
     tiers:
       - name: Shop
         price: $199 a month
-        includes: 1 estimator, a monthly RFQ allowance, quote PDFs, rate calibration
+        includes: 3 users, 125 RFQs a month (AI reads), quote PDFs, STEP/DXF geometry
         status: proposal
         why: >-
           QuotedPart lists $199 a month a shop; matching it keeps the comparison
@@ -709,7 +715,7 @@ products:
           a month) sit above.
       - name: Shop Plus
         price: $399 a month
-        includes: 3 estimators, a larger RFQ allowance, STEP geometry, won/lost analytics
+        includes: 10 users, 300 RFQs a month (AI reads), everything in Shop
         status: proposal
         why: >-
           Still well under ProShop's $650 to $715; the allowance covers the model
@@ -735,15 +741,17 @@ products:
         price: $650 to $715 a month
         source: https://www.g2.com/products/proshop/pricing
         read: 2026-11-24
-    stage: planned
+    stage: built-dark
     next: >-
-      Build milestone (1) of the jobshop-quote flagship row (bet 1's scaffold,
-      apps/grants as template): shop profile and the feature-based quote engine
-      with tests. Measure the model cost per RFQ on public sample drawings
-      before fixing the RFQ allowance.
+      Billing is built and dark (private PR 101, 2026-11-25): Early access
+      free (40 RFQs, 3 users), Shop $199 (125 RFQs, 3 users), Shop Plus $399
+      (300 RFQs, 10 users); an RFQ counts on the AI's first read and the plan
+      sets the shop's monthly AI ceiling. Next: the deploy pipeline (ROADMAP
+      item 3, which runs the Paddle catalog sync), then measure the real model
+      cost per RFQ from llm_calls before taking money.
     next_owner: false
 
-  - app: private-monorepo/apps/einvoice-preflight
+  - app: ventures/einvoice-pro/apps/einvoice-preflight
     bet: 3
     buyer: German and French SMEs facing the 2027-28 e-invoicing mandates, their accountants, and small invoicing-software vendors
     liability: medium
@@ -803,7 +811,7 @@ products:
       einvoice-preflight, audit pack) is the free edition's old one-off offer.
     next_owner: false
 
-  - app: private-monorepo/apps/cmmc
+  - app: ventures/cmmc/apps/cmmc
     bet: 4
     buyer: small US defense and aerospace suppliers (often machine shops) that must self-assess against CMMC Level 1 or 2
     liability: high
@@ -818,17 +826,19 @@ products:
     price_hypothesis: "about $99 to $399 a month (FutureFeed's range; untested)"
     tiers:
       - name: Level 1
-        price: $49 a month
-        includes: the 15 Level 1 requirements, annual affirmation record, one user
+        price: free
+        includes: the 15 Level 1 requirements, one user, 10 AI drafts a month, 250 MB of evidence
         status: proposal
         why: >-
-          Below FutureFeed's $99 entry; Level 1 is a short checklist, and the
-          cheap tier is the upgrade path to Level 2.
+          Built dark in private PR 156 (2026-11-25). Changed from the $49 proposal: Level 1 is 15 safeguards and a
+          pass/fail result, so as a free plan it is the front door this row
+          asks for, and recording Level 2 is the upgrade path.
       - name: Level 2
         price: $249 a month
-        includes: 110 requirements, SPRS score, SSP and POA&M documents, 3 users
+        includes: 110 requirements, SPRS score, SSP and POA&M documents, 3 users, 150 AI drafts a month, 10 GB of evidence
         status: proposal
         why: >-
+          Built dark in private PR 156 (2026-11-25).
           Under FutureFeed's $399 and PreVeil Pass's $450 for 3 users, and a
           fraction of a $3k to $25k consultant SSP within a year.
       - name: Level 2 + Quality
@@ -836,6 +846,9 @@ products:
         includes: Level 2 plus ISO 9001 / AS9100 clause checklist and shared evidence
         status: proposal
         why: >-
+          Built dark in private PR 156 as "Level 2 Team" (10 users, 400 drafts,
+          50 GB); renamed back when the quality checklist exists, since a plan
+          lists only what the app does today.
           FutureFeed's top listed price; the quality checklist is what the same
           machine shops (bet 2's buyers) also maintain.
     cost_drivers:
@@ -858,15 +871,15 @@ products:
         price: $3,000 to $25,000
         source: https://secureframe.com/hub/cmmc/certification-cost
         read: 2026-11-24
-    stage: planned
+    stage: built-dark
     next: >-
-      Milestone (1) of the cmmc flagship row: the 110 requirements from NIST's
-      public text and the SPRS scoring with tests, in private-monorepo/apps/cmmc.
-      Write the liability notes (no certification claim, no CUI) into the app's
-      terms before any paid path.
+      Billing part 2 in private-monorepo/apps/cmmc/ROADMAP.md: terms, privacy
+      and refund pages carrying the liability notes (no certification claim,
+      no CUI), before Paddle is turned on. Plans, checkout (dark), limits and
+      the Billing tab shipped in private PR 156.
     next_owner: false
 
-  - app: private-monorepo/apps/seller-books
+  - app: ventures/seller-books/apps/seller-books
     bet: 5
     buyer: multi-platform resellers (eBay, Poshmark, Mercari, Whatnot, Depop) who file a Schedule C
     liability: medium
@@ -878,25 +891,36 @@ products:
     first_offer: multi-platform import with a Schedule C-mapped P&L export
     price_hypothesis: "about $10 to $20 a month (bets.md wedge price; untested)"
     tiers:
-      - name: Hobby
-        price: $12 a month
-        includes: 2 platforms, cost of goods, P&L
+      # Replaced 2026-11-26 with the tiers built in apps/seller-books/src/shared/plans.ts, which
+      # follow the marketing site's proposal (seller-books-site docs/PRICING.md: price on orders
+      # a month, the value and cost driver). The earlier Hobby $12 / Pro $24 / Business $49 rows
+      # were superseded by that proposal on 2026-11-24.
+      - name: Free
+        price: $0
+        includes: 1 platform, 1 user, up to 25 orders a month (hard cap)
         status: proposal
         why: >-
-          Between Seller Ledger's $10 and $20 plans; a hobby seller's books need
-          little, and the cost per user is near zero.
-      - name: Pro
-        price: $24 a month
-        includes: every supported platform, mileage log, Schedule C export, accountant CSV
+          A seller sees their own profit before paying; the cap is low enough
+          that it is not a Side hustle substitute.
+      - name: Side hustle
+        price: $15 a month or $150 a year
+        includes: 2 platforms, about 100 orders a month (never blocking), cost of goods, Schedule C worksheet
         status: proposal
         why: >-
-          Under A2X's $29 for a single channel, for all channels at once.
+          Inside the $10 to $20 wedge (Seller Ledger $10 / $20); Paddle's $0.50
+          fixed fee is the largest cost, so the annual plan matters.
+      - name: Full time
+        price: $35 a month or $350 a year
+        includes: all 6 platforms, about 600 orders a month
+        status: proposal
+        why: >-
+          Multi-platform is the pain; A2X charges $29 a month per channel.
       - name: Business
-        price: $49 a month
-        includes: high volume, 3 users, inventory by location
+        price: $69 a month or $690 a year
+        includes: all 6 platforms, about 2,500 orders a month, 4 users
         status: proposal
         why: >-
-          At Seller Ledger's $50 top plan, inside Link My Books' $21 to $136 range.
+          Within Link My Books' $21 to $136 range, for sellers with a helper or bookkeeper.
     cost_drivers:
       - storage of imported CSVs and the ledger (small per user)
       - upkeep when a marketplace changes its export format (agent time)
@@ -916,14 +940,16 @@ products:
         price: about $21 to $136 a month
         source: https://www.capterra.com/p/184768/Link-My-Books/pricing/
         read: 2026-11-24
-    stage: planned
+    stage: built-dark
     next: >-
-      Milestone (1) of the seller-books flagship row: import ventures/reseller-books'
-      engines into private-monorepo/apps/seller-books and add accounts with saved,
-      deduplicated imports.
+      Paid plans, limits and Paddle checkout are built and dark (private PR 202,
+      2026-11-26; apps/seller-books/docs/BILLING.md): Free (1 platform, 25
+      orders a month) plus the site's Side hustle $15, Full time $35 and
+      Business $69 tiers. Before a sale: legal pages and a seller-books-deploy
+      workflow with the Paddle catalog sync, then the owner's Paddle secrets.
     next_owner: false
 
-  - app: private-monorepo/apps/wall-framing-takeoff
+  - app: ventures/residential-takeoff/apps/wall-framing-takeoff
     bet: 6
     buyer: residential remodelers, roofers and framers who take off materials from PDF plan sets
     liability: medium

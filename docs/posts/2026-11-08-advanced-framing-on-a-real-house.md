@@ -3,6 +3,7 @@ title: "Advanced framing on a real house: the saving held at about 27%"
 date: 2026-11-08
 tags: [construction, wall-framing-takeoff, lumber]
 description: "The advanced-framing bench, run on a real Revit house instead of invented plans: all three details plus 24 in spacing cut the lumber order 24 to 28% per floor."
+folded_into: writing/advanced-framing-takeoff-24-inch-studs-two-stud-corners-ladder-tees-single-top-plate/
 ---
 
 Advanced framing means two-stud corners, ladder blocking at tees, a single top plate where framing stacks, and studs at 24 in instead of 16 in. Our earlier measurement of what that saves used invented and generated houses. A builder could fairly say a made-up house proves nothing.
