@@ -73,6 +73,37 @@ a system security plan, a POA&M for anything still open, an SPRS score, and an a
 renewed every year. The [CMMC workspace](https://marisstella.app/cmmc/) keeps those in one place.
 It is free to start on Level 1. It certifies no one: only an authorized C3PAO can.
 
+## What the prime asks you, and where the answer lives
+
+A shop that gets CMMC through a prime meets it first as a questionnaire, usually once a year
+and again before a new order. The questions follow the clauses the prime has to flow down. DFARS
+252.204-7021 makes the prime check each sub's CMMC status, and 252.204-7019 and -7020 make SPRS
+the place the score sits. 252.204-7012 brings in the FedRAMP Moderate rule for cloud services that
+hold CUI, under (b)(2)(ii)(D), and the 72-hour incident report under (c). Paragraph (f) of 7021
+asks whether you pass the same clause on to your own platers and heat treaters. So the prime
+asks for:
+
+- your legal name and CAGE code;
+- your CMMC level, status (Final or Conditional) and CMMC Status Date;
+- the date of your latest affirmation in SPRS and who made it;
+- your SPRS score (Level 2) and when your next affirmation and assessment fall due;
+- any open POA&M items and the date they close;
+- which cloud services hold CUI and how each meets FedRAMP Moderate;
+- whether you can file an incident report on DIBNet within 72 hours, with a current medium
+  assurance certificate;
+- whether you flow the clause down to your own suppliers and check their status before award.
+
+None of these are new facts. They sit in the affirmation record, the POA&M, the provider list,
+the incident response plan and the supplier list, and the work is gathering them without getting
+one wrong. Since 1 December 2026 the CMMC workspace gathers them on its Affirmations tab. Each
+question shows the answer from your records and the tab it came from. Where nothing is recorded
+it says "not recorded" and what to add, and it never fills in a guess. It flags the answers to
+check before you send: an SPRS score that differs from the score the workspace computes today, an
+overdue affirmation, a cloud service holding CUI with no FedRAMP basis on file, an expired
+certificate, a supplier with a gap. The prime gets a Word file with the questions and answers.
+You keep a CSV with the sources and to-dos. SPRS is still the record the prime checks, so the two
+should agree before you send.
+
 The orders themselves are small and frequent, so a shop wins by quoting fast.
 [Job Shop Quote](https://marisstella.app/jobshop/) turns an RFQ email and drawing into a quote
 priced from your own rate card.
