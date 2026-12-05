@@ -1,0 +1,523 @@
+{
+  "date": "2026-12-05",
+  "session": "https://claude.ai/code/session_01AcxTtJ2GQh2WmjC67RYEvy",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-05T16:06:02Z",
+  "ended": "2026-12-05T16:07:19Z",
+  "wall_minutes": 7.83,
+  "tokens_in": 5371120,
+  "tokens_out": 25437,
+  "cost_usd": 2.593,
+  "tool_calls": 52,
+  "task": "redteam: payapps billing (paddle-webhook, lien-waiver ms-dates, cost-model); purple-fix Haiku 5.5 long-prompt pricing in 7 price tables",
+  "projects": [
+    "ventures/payapps",
+    "ventures/cmmc",
+    "ventures/jobshop-quote",
+    "ventures/seller-books",
+    "ventures/einvoice-pro",
+    "platform/ci"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21670",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 11,
+  "outcome": "success",
+  "errors": [
+    {
+      "what": "First expected value for merchantFeeMicros(1) was 510,000 (wrong arithmetic; real is 500,500), and a 0.1x cache-read assertion was wrong for Opus/Sonnet 5.5 (0.05x)",
+      "fix": "corrected the tests before committing"
+    },
+    {
+      "what": "`python3 -m unittest platform/ci/test_check_llm_price_tables.py` errored on the import path",
+      "fix": "ran it as a script (5/5 OK), as unwired_checks does"
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "Step 1 says to pick a target from files changed in the last 3 days on main via `git log --since=3.days`, but the clone is shallow (one commit), so the command prints nothing; I picked by bet rank instead."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "Most PRs carry a new post (goals.md, 'Write about the work'). This one fixes internal AI-spend metering, which no customer sees, so there is no honest customer-facing post in it; the PR body and this record hold the write-up.",
+      "did": "No blog post; documented in the PR body and the record",
+      "result": "Run shipped the fix and a CI guard"
+    }
+  ],
+  "writeups": [],
+  "goal": "$10k MRR: accurate AI cost metering keeps paid plans above their margin floor and daily caps honest",
+  "notes": "Verified the price table against the claude-api skill's cached list prices (2026-11-03): Opus 5.5 $4/$20, Sonnet 5.5 $2/$10, Haiku 5.5 $0.10/$0.50 up to a 100K-token prompt and $0.50/$2.50 above. Guard added: platform/ci/check_llm_price_tables.py (7 tables, 0 disagreements on its first run; it would have flagged a fix that reached only some copies). Campaigns: 24 seeded, 22 caught before, 24 after.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/payapps/packages/billing/src/paddle-webhook.ts",
+        "test": "node --test src/**/*.test.ts  (in ventures/payapps/packages/billing)",
+        "seed": 203875088,
+        "commit": "6aa46378f",
+        "sites": 38,
+        "baseline_seconds": 1.9,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/packages/billing/src/paddle-webhook.ts",
+            "line": 113,
+            "col": 21,
+            "operator": "neq-flip",
+            "before": "if (current.active !== want.active) {",
+            "after": "if (current.active === want.active) {",
+            "line_text": "  if (current.active !== want.active) {",
+            "caught": true,
+            "seconds": 1.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/paddle-webhook.ts",
+            "line": 142,
+            "col": 43,
+            "operator": "gt-to-ge",
+            "before": "return typeof v === \"string\" && v.length > 20 && v.startsWith(\"pdl_ntfset_\") && !/\\s/.test(v);",
+            "after": "return typeof v === \"string\" && v.length >= 20 && v.startsWith(\"pdl_ntfset_\") && !/\\s/.test(v);",
+            "line_text": "  return typeof v === \"string\" && v.length > 20 && v.startsWith(\"pdl_ntfset_\") && !/\\s/.test(v);",
+            "caught": true,
+            "seconds": 1.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/paddle-webhook.ts",
+            "line": 142,
+            "col": 79,
+            "operator": "and-to-or",
+            "before": "return typeof v === \"string\" && v.length > 20 && v.startsWith(\"pdl_ntfset_\") && !/\\s/.test(v);",
+            "after": "return typeof v === \"string\" && v.length > 20 && v.startsWith(\"pdl_ntfset_\") || !/\\s/.test(v);",
+            "line_text": "  return typeof v === \"string\" && v.length > 20 && v.startsWith(\"pdl_ntfset_\") && !/\\s/.test(v);",
+            "caught": true,
+            "seconds": 1.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/paddle-webhook.ts",
+            "line": 149,
+            "col": 15,
+            "operator": "neq-flip",
+            "before": "if (typeof v !== \"string\") return `a ${typeof v}`;",
+            "after": "if (typeof v === \"string\") return `a ${typeof v}`;",
+            "line_text": "  if (typeof v !== \"string\") return `a ${typeof v}`;",
+            "caught": true,
+            "seconds": 1.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/paddle-webhook.ts",
+            "line": 180,
+            "col": 26,
+            "operator": "eq-flip",
+            "before": "const perm = method === \"GET\" ? \"notification_setting.read\" : \"notification_setting.write\";",
+            "after": "const perm = method !== \"GET\" ? \"notification_setting.read\" : \"notification_setting.write\";",
+            "line_text": "      const perm = method === \"GET\" ? \"notification_setting.read\" : \"notification_setting.write\";",
+            "caught": true,
+            "seconds": 1.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/paddle-webhook.ts",
+            "line": 192,
+            "col": 38,
+            "operator": "const-plus-one",
+            "before": "for (let page = 0; next && page < 20; page++) {",
+            "after": "for (let page = 0; next && page < 21; page++) {",
+            "line_text": "    for (let page = 0; next && page < 20; page++) {",
+            "caught": true,
+            "seconds": 1.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/paddle-webhook.ts",
+            "line": 238,
+            "col": 32,
+            "operator": "eq-flip",
+            "before": "if (opts.apply && action.kind === \"update\") after = await client.update(action.id, action.body);",
+            "after": "if (opts.apply && action.kind !== \"update\") after = await client.update(action.id, action.body);",
+            "line_text": "  if (opts.apply && action.kind === \"update\") after = await client.update(action.id, action.body);",
+            "caught": true,
+            "seconds": 1.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/paddle-webhook.ts",
+            "line": 255,
+            "col": 38,
+            "operator": "eq-flip",
+            "before": "active: opts.apply || action.kind === \"none\" ? want.active : (existing?.active ?? false),",
+            "after": "active: opts.apply || action.kind !== \"none\" ? want.active : (existing?.active ?? false),",
+            "line_text": "    active: opts.apply || action.kind === \"none\" ? want.active : (existing?.active ?? false),",
+            "caught": true,
+            "seconds": 1.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/packages/lien-waivers/src/ms-dates.ts",
+        "test": "node --test test/**/*.test.ts  (in ventures/payapps/packages/lien-waivers)",
+        "seed": 701793041,
+        "commit": "6aa46378f",
+        "sites": 96,
+        "baseline_seconds": 2.0,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/ms-dates.ts",
+            "line": 39,
+            "col": 9,
+            "operator": "const-plus-one",
+            "before": "return 1 + ((weekday - first + 7) % 7) + (nth - 1) * 7;",
+            "after": "return 2 + ((weekday - first + 7) % 7) + (nth - 1) * 7;",
+            "line_text": "  return 1 + ((weekday - first + 7) % 7) + (nth - 1) * 7;",
+            "caught": true,
+            "seconds": 2.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/ms-dates.ts",
+            "line": 39,
+            "col": 48,
+            "operator": "minus-to-plus",
+            "before": "return 1 + ((weekday - first + 7) % 7) + (nth - 1) * 7;",
+            "after": "return 1 + ((weekday - first + 7) % 7) + (nth + 1) * 7;",
+            "line_text": "  return 1 + ((weekday - first + 7) % 7) + (nth - 1) * 7;",
+            "caught": true,
+            "seconds": 1.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/ms-dates.ts",
+            "line": 58,
+            "col": 25,
+            "operator": "const-plus-one",
+            "before": "[2, nthWeekday(y, 2, 1, 3), \"Washington's birthday\"],",
+            "after": "[2, nthWeekday(y, 2, 2, 3), \"Washington's birthday\"],",
+            "line_text": "    [2, nthWeekday(y, 2, 1, 3), \"Washington's birthday\"],",
+            "caught": true,
+            "seconds": 2.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/ms-dates.ts",
+            "line": 65,
+            "col": 5,
+            "operator": "const-plus-one",
+            "before": "[12, 25, \"Christmas Day\"],",
+            "after": "[13, 25, \"Christmas Day\"],",
+            "line_text": "    [12, 25, \"Christmas Day\"],",
+            "caught": true,
+            "seconds": 2.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/ms-dates.ts",
+            "line": 81,
+            "col": 41,
+            "operator": "const-plus-one",
+            "before": "else if (new Date(h).getUTCDay() === 0 && h + DAY_MS === t) found.push(`${name} (observed)`);",
+            "after": "else if (new Date(h).getUTCDay() === 1 && h + DAY_MS === t) found.push(`${name} (observed)`);",
+            "line_text": "    else if (new Date(h).getUTCDay() === 0 && h + DAY_MS === t) found.push(`${name} (observed)`);",
+            "caught": true,
+            "seconds": 2.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/ms-dates.ts",
+            "line": 81,
+            "col": 43,
+            "operator": "and-to-or",
+            "before": "else if (new Date(h).getUTCDay() === 0 && h + DAY_MS === t) found.push(`${name} (observed)`);",
+            "after": "else if (new Date(h).getUTCDay() === 0 || h + DAY_MS === t) found.push(`${name} (observed)`);",
+            "line_text": "    else if (new Date(h).getUTCDay() === 0 && h + DAY_MS === t) found.push(`${name} (observed)`);",
+            "caught": true,
+            "seconds": 3.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/ms-dates.ts",
+            "line": 115,
+            "col": 34,
+            "operator": "plus-to-minus",
+            "before": "const calendarEnd = isoOf(start + days * DAY_MS);",
+            "after": "const calendarEnd = isoOf(start - days * DAY_MS);",
+            "line_text": "  const calendarEnd = isoOf(start + days * DAY_MS);",
+            "caught": true,
+            "seconds": 2.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/ms-dates.ts",
+            "line": 127,
+            "col": 22,
+            "operator": "const-plus-one",
+            "before": "else counted += 1;",
+            "after": "else counted += 2;",
+            "line_text": "      else counted += 1;",
+            "caught": true,
+            "seconds": 2.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/packages/billing/src/cost-model.ts",
+        "test": "node --test src/**/*.test.ts  (in ventures/payapps/packages/billing)",
+        "seed": 902593245,
+        "commit": "6aa46378f",
+        "sites": 36,
+        "baseline_seconds": 2.0,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/packages/billing/src/cost-model.ts",
+            "line": 38,
+            "col": 18,
+            "operator": "const-plus-one",
+            "before": "inputPerMTok: 2,",
+            "after": "inputPerMTok: 3,",
+            "line_text": "    inputPerMTok: 2,",
+            "caught": true,
+            "seconds": 1.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/cost-model.ts",
+            "line": 39,
+            "col": 19,
+            "operator": "const-plus-one",
+            "before": "outputPerMTok: 10,",
+            "after": "outputPerMTok: 11,",
+            "line_text": "    outputPerMTok: 10,",
+            "caught": false,
+            "seconds": 1.9,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "No test read the Sonnet 5.5 row of MODEL_PRICES; added a Sonnet 5.5 assertion to pricing.test.ts (\"prices tokens per model\")."
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/cost-model.ts",
+            "line": 80,
+            "col": 21,
+            "operator": "times-to-div",
+            "before": "u.outputTokens * p.outputPerMTok +",
+            "after": "u.outputTokens / p.outputPerMTok +",
+            "line_text": "      u.outputTokens * p.outputPerMTok +",
+            "caught": true,
+            "seconds": 2.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/cost-model.ts",
+            "line": 124,
+            "col": 90,
+            "operator": "const-plus-one",
+            "before": "export const PADDLE_FEES: MerchantFees = { provider: \"paddle\", percent: 0.05, fixedCents: 50 };",
+            "after": "export const PADDLE_FEES: MerchantFees = { provider: \"paddle\", percent: 0.05, fixedCents: 51 };",
+            "line_text": "export const PADDLE_FEES: MerchantFees = { provider: \"paddle\", percent: 0.05, fixedCents: 50 };",
+            "caught": true,
+            "seconds": 1.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/cost-model.ts",
+            "line": 130,
+            "col": 21,
+            "operator": "const-plus-one",
+            "before": "if (chargeCents <= 0) return 0;",
+            "after": "if (chargeCents <= 1) return 0;",
+            "line_text": "  if (chargeCents <= 0) return 0;",
+            "caught": false,
+            "seconds": 1.8,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "No test charged 1 cent; added merchantFeeMicros(1) and a negative charge to pricing.test.ts."
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/cost-model.ts",
+            "line": 131,
+            "col": 47,
+            "operator": "times-to-div",
+            "before": "return Math.round(centsToMicros(chargeCents) * fees.percent + centsToMicros(fees.fixedCents));",
+            "after": "return Math.round(centsToMicros(chargeCents) / fees.percent + centsToMicros(fees.fixedCents));",
+            "line_text": "  return Math.round(centsToMicros(chargeCents) * fees.percent + centsToMicros(fees.fixedCents));",
+            "caught": true,
+            "seconds": 1.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/cost-model.ts",
+            "line": 164,
+            "col": 68,
+            "operator": "div-to-times",
+            "before": "const fee = Math.round(merchantFeeMicros(charge.cents, opts.fees) / months);",
+            "after": "const fee = Math.round(merchantFeeMicros(charge.cents, opts.fees) * months);",
+            "line_text": "  const fee = Math.round(merchantFeeMicros(charge.cents, opts.fees) / months);",
+            "caught": true,
+            "seconds": 2.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/cost-model.ts",
+            "line": 173,
+            "col": 66,
+            "operator": "plus-to-minus",
+            "before": "totalMicros: costs.variableMicros + costs.hostingMicros + fee + reserve,",
+            "after": "totalMicros: costs.variableMicros + costs.hostingMicros + fee - reserve,",
+            "line_text": "    totalMicros: costs.variableMicros + costs.hostingMicros + fee + reserve,",
+            "caught": true,
+            "seconds": 1.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/payapps/packages/billing/src/cost-model.ts",
+        "issue": "llmCostMicros (and the app-level costMicros spend meters in ventures/cmmc and ventures/jobshop-quote workers, src/worker/ports/llm-pricing.ts) priced every Claude Haiku 5.5 call on the <=100K-prompt rate card ($0.10/$0.50 per MTok). Prompts over 100K tokens (input + cache read + cache write) are billed at $0.50/$2.50, so a long-prompt call metered at one fifth of its cost; the existing test even asserted the short-card figure (735,000 micros) for a 3M-token prompt (real: 3,675,000). Repro: llmCostMicros(tokens(60000,10000,20000,20001),'claude-haiku-5-5') returned 13,700 micros, list price 68,501. Same bug in all five copies of packages/billing (payapps, cmmc, seller-books, einvoice-pro, jobshop-quote).",
+        "patched": true
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "3f16f7d7-8d18-5235-9861-fa869b1db015",
+    "transcripts": 1,
+    "first": "2026-12-05T16:06:02Z",
+    "last": "2026-12-05T16:13:51Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 47,
+        "input": 90,
+        "output": 25437,
+        "thinking": 3667,
+        "cache_read": 5241588,
+        "cache_write_5m": 0,
+        "cache_write_1h": 129442,
+        "api_equivalent_usd": 2.593,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 47,
+      "input": 90,
+      "output": 25437,
+      "thinking": 3667,
+      "cache_read": 5241588,
+      "cache_write_5m": 0,
+      "cache_write_1h": 129442,
+      "api_equivalent_usd": 2.593,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.976,
+    "tool_calls": 52,
+    "tools": {
+      "Bash": 48,
+      "Write": 2,
+      "Skill": 1,
+      "Edit": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.83,
+      "active_minutes": 7.83,
+      "model_minutes": 4.87,
+      "tool_minutes": 2.96,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 2,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "senior engineer: trace pricing defect across 7 copies, write tests and CI check",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 154.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
