@@ -70,10 +70,15 @@ class Unwired(unittest.TestCase):
             return p, 0, ""
 
         def suite(p):
-            calls["n"] += 1
             seen.append(("suite", p))
-            # The first call times out; the solo re-run passes.
-            return p, (u.main_health.TIMED_OUT if calls["n"] == 1 else 0), ""
+            # test_b.py's first call times out; its solo re-run passes. Keyed
+            # on the name, not the first call overall: portfolio/d/test_d.py
+            # shares this runner, and under load the pool sometimes calls it
+            # first (red in 2 of 8 unwired-pool runs, 2026-12-03).
+            if p == "test_b.py":
+                calls["n"] += 1
+                return p, (u.main_health.TIMED_OUT if calls["n"] == 1 else 0), ""
+            return p, 0, ""
 
         def node(p):
             seen.append(("node", p))

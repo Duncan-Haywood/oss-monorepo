@@ -85,6 +85,14 @@ class Selector(unittest.TestCase):
         (Path(self.root) / "platform/ci/check_posts.py").write_text("x = 2  # now reads reports\n")
         self.assertTrue(self.sel(["docs/reports/a.md"])("check_posts.py"))
 
+    def test_stale_names_the_items_the_map_cannot_answer_for(self):
+        (Path(self.root) / "platform/ci/check_posts.py").write_text("x = 2\n")
+        needed = self.sel(["docs/reports/a.md"])
+        self.assertTrue(needed.stale("check_posts.py"))      # edited since the trace
+        self.assertTrue(needed.stale("check_added_later.py"))  # not in the map
+        self.assertFalse(needed.stale("check_reports.py"))   # runs, but on its reads
+        self.assertFalse(needed.stale("check_git.py"))
+
     def test_code_or_an_empty_change_runs_everything(self):
         for changed in (["platform/ci/check_posts.py"], ["docs/reports/a.md", ".github/workflows/x.yml"],
                         ["pyproject.toml"], ["portfolio/ledger/thing.py"],
@@ -119,6 +127,21 @@ class RunEverything(unittest.TestCase):
         self.assertEqual([r[0] for r in results], ["check_a.py"])
         self.assertEqual(ran, ["check_a.py"])
         self.assertEqual(not_run, ["check_b.py"])
+
+
+    def test_stale_lists_the_kept_items_the_map_cannot_answer_for(self):
+        def fake(path, *a):
+            return Path(path).name, 0, "ok"
+        needed = lambda name: name != "check_b.py"  # noqa: E731
+        needed.stale = lambda name: name == "check_c.py"
+        checks = [Path("/x/check_a.py"), Path("/x/check_b.py"), Path("/x/check_c.py")]
+        with mock.patch.object(unwired_checks, "unwired", return_value=checks), \
+                mock.patch.object(unwired_checks.main_health, "run", side_effect=fake), \
+                mock.patch.object(unwired_checks.main_health, "label", side_effect=lambda p: Path(p).name), \
+                mock.patch.object(ur, "selector", return_value=needed):
+            stale = []
+            unwired_checks.run_everything(checks_only=True, changed=["docs/reports/a.md"], stale=stale)
+        self.assertEqual(stale, ["check_c.py"])
 
 
 class TheMap(unittest.TestCase):

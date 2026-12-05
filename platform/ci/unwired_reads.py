@@ -117,12 +117,22 @@ def selector(changed, data=None, root=ROOT):
     items = data["items"]
 
     def needed(name):
-        entry = items.get(name)
-        if not entry or sha(Path(root) / entry.get("path", "")) != entry.get("sha256"):
+        if is_stale(items, name, root):
             return True
-        reads = set(entry.get("reads") or ["*"])
+        reads = set(items[name].get("reads") or ["*"])
         return any(touches(reads, p) for p in changed)
+    needed.stale = lambda name: is_stale(items, name, root)
     return needed
+
+
+def is_stale(items, name, root=ROOT):
+    """True when the map cannot answer for `name`: added since the trace, or its
+    source edited since. Such an item runs on every change, so a map that has
+    gone stale quietly turns the skip back into "run everything" (2026-12-03:
+    97 of 344 items, a week after the trace;
+    docs/history/ci-perf-2026-12-03-unwired-reads-refresh.md)."""
+    entry = items.get(name)
+    return not entry or sha(Path(root) / entry.get("path", "")) != entry.get("sha256")
 
 
 # ---- regenerating the map -------------------------------------------------
@@ -241,7 +251,10 @@ def main(argv=None):
         print("everything runs (a code path changed, or no map)")
         return 0
     run = [n for n in data["items"] if needed(n)]
-    print(f"{len(run)} of {len(data['items'])} mapped items run:")
+    stale = [n for n in data["items"] if needed.stale(n)]
+    print(f"{len(run)} of {len(data['items'])} mapped items run"
+          + (f", {len(stale)} of them whatever changed, since their source was edited "
+             f"after the trace of {data.get('taken')} (`trace` refreshes the map)" if stale else "") + ":")
     for n in run:
         print(f"  {n}")
     return 0

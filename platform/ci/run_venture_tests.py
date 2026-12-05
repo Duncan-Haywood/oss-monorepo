@@ -1256,8 +1256,8 @@ def main(argv):
         # path (unwired_reads.py; 72 of 150 main commits on 2026-11-26 changed
         # only docs/reports/ and a run record).
         changed = since_paths(args.since) if args.since.strip("0 ") else None
-        not_run = []
-        results = unwired_checks.run_everything(changed=changed, not_run=not_run)
+        not_run, stale = [], []
+        results = unwired_checks.run_everything(changed=changed, not_run=not_run, stale=stale)
         bad = unwired_checks.report(results)
         unwired_red = bool(bad)
         if bad:
@@ -1273,7 +1273,9 @@ def main(argv):
                                           f"{' '.join(n for n, _ in skips)})" if skips else "")
               + (f"; {len(not_run)} not run, since they read none of the {len(changed or [])} changed "
                  f"path(s) (platform/ci/{unwired_reads.READS_FILE.name}, traced "
-                 f"{(unwired_reads.load() or {}).get('taken')})" if not_run else ""))
+                 f"{(unwired_reads.load() or {}).get('taken')})" if not_run else "")
+              + (f"; {len(stale)} ran because the map is stale for them (added or edited since "
+                 f"the trace; `python3 platform/ci/unwired_reads.py trace` refreshes it)" if stale else ""))
     elif tree is not None:
         unwired_red = finish_tree_checks(tree)
     return 1 if failed or lint or unwired_red or unknown or page_red else 0
