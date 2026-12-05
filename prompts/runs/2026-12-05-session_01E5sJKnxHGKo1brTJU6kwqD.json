@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-05",
+  "session": "https://claude.ai/code/session_01E5sJKnxHGKo1brTJU6kwqD",
+  "track": "perf",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [],
+  "started": null,
+  "ended": "2026-12-05T01:32:38Z",
+  "wall_minutes": null,
+  "tokens_in": null,
+  "tokens_out": null,
+  "cost_usd": null,
+  "tool_calls": null,
+  "task": "perf: re-land PR #21282 (red-team targets per-scan index)",
+  "projects": [
+    "prompts"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21615",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": false,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 0,
+  "outcome": "partial",
+  "errors": [
+    "Merging is blocked repo-wide: required pull_request_target gates end in startup_failure since 2026-12-02 (PR #21608); PR #21615 left open, ready, to land when that is fixed."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/perf/prompt-0.md",
+      "issue": "'Where to look' sends a run straight to profiling; slug_dupe.py comes only from CLAUDE.md 'Duplicate PRs'. I profiled, found and fixed the 16 s prompts test, then found PR #21282 had done the same three days earlier. Suggest: check open perf PRs (title search 'perf:') before profiling a target."
+    },
+    {
+      "file": "prompt.md",
+      "issue": "Nothing in the start-of-run steps says merges are down; a run only learns that main has not moved since 2026-12-02 after building. A one-line 'is main moving?' check (last commit date on main) near step 0 would save the build-then-cannot-merge pattern during outages."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "Every session lands its own work: merging is impossible while the required gates fail to start (PR #21608).",
+      "did": "Opened PR #21615 ready with verification; did not merge; did not re-notify the owner because PR #21608's run notified them about an hour earlier.",
+      "result": "PR queued behind the outage."
+    },
+    {
+      "file": "prompts/goals.md",
+      "why": "Write about the work: no new post; the finding is an internal test-suite speed-up already written up in docs/history.",
+      "did": "Extended docs/history/redteam-targets-perf-2026-12-02.md with a re-land section and re-measured numbers.",
+      "result": "write-up current"
+    }
+  ],
+  "writeups": [
+    "docs/history/redteam-targets-perf-2026-12-02.md"
+  ],
+  "goal": null,
+  "notes": "Metric: prompts unittest suite wall time, `python3 -m unittest discover -s prompts`, same container, main 6aa46378f: 31.3 s before -> 15.5 s after (200 tests OK). uninstalled_apps(): 15.4 s -> 0.5 s, identical result. vitest_guards old vs new on all 1,893 .ts files of 6 vitest apps: 0 differences. `redteam.py targets`: 12.2 s after (old stopped after minutes). Work is PR #21282's, re-landed unchanged on today's main; my own independent version of the vitest half was discarded in its favour. Security queue: 104 alerts, all claimed (exit 3). Ideas inbox empty.",
+  "corrections": [],
+  "redteam": null
+}
