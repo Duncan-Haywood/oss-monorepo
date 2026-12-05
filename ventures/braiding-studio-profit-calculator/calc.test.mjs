@@ -175,3 +175,13 @@ test("csv has a header and one row per volume", () => {
   assert.equal(lines.length, 6);
   assert.match(lines[0], /^volume_pct,/);
 });
+
+test("headline revenue includes retail at its price, break-even booked divides by the show rate, a halved no-show rate is worth half the year's cost (round 145 survivors)", () => {
+  const r = plan(sampleInput());
+  // 11 booked x 0.9 show = 9.9 completed; services 0.9 x (4x250 + 4x120 + 3x90) = 1575; retail 9.9 x 15% x $18 = 26.73
+  assert.equal(r.season.revenue, 1601.73);
+  // 3.6 completed styles break even; booked = completed / show rate = 3.6 / 0.9 = 4
+  assert.equal(r.season.breakEven.owner.booked, 4);
+  // 8,091.98 a year of no-show margin, halved
+  assert.match(r.advice.join(" "), /halves them is worth about \$4,045\.99 a year/);
+});

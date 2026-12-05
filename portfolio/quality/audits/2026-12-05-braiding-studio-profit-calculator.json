@@ -1,0 +1,251 @@
+{
+ "date": "2026-12-05",
+ "subject": "ventures/braiding-studio-profit-calculator",
+ "stratum": "venture",
+ "seed": "2026-12-05-e-eeab",
+ "round": 145,
+ "auditor": "agent session (Claude), see run record",
+ "status": "audited",
+ "professional": "a beauty-business consultant / salon accountant who prices services and advises studio owners on commission vs booth rent; first checks: is margin computed on price (not markup), are no-shows and the owner's own time costed, is the commission-vs-booth-rent comparison on the same bookings, and are fixed costs spread per chair correctly",
+ "scores": {
+  "correctness": 3,
+  "completeness": 3,
+  "verification": 2,
+  "craft": 3,
+  "claims": 3,
+  "fitness": 3,
+  "domain": 3
+ },
+ "evidence": {
+  "correctness": "Ran calc.mjs on the sample input and on a second owner week typed into the page (6 knotless @ $280/300 min/$40, 3 cornrows @ $140, 0 twists, 15% no-show, $900/mo rent, $2,400 equipment over 6 yr, $150/mo other, 20% retail attach, 45% commission + 8% payroll, $350 booth rent). Recomputed by hand from first principles (not from the author's tests): weekly fixed = 900*12/52 + 2400/6/52 + 150*12/52 = 250.00; service revenue 0.85*2100 = 1785; supplies 234.60; retail margin 7.65*0.2*11 = 16.83; owner net 1317.23, after 37.5 h at $25 = 379.73; employ net 1785*(1-0.45*1.08)-234.60+16.83-250 = 449.72; rent net 100.00; equal commission (1-(350+234.6-16.83)/1785)/1.08 = 63.1%. All matched the page to the cent. Sample input: braid line cost 5h*25/0.9 + 35 + 183.46/9.9 = 192.42, target price 192.42/0.65 = 296.03 (margin-on-price, standard formula) matched; no-show lost margin 155.61/wk matched. No wrong number found in 6 recomputed outputs.",
+  "completeness": "Every feature the README and page list worked end to end in Playwright: three services, no-show loading, per-style cost/profit/margin, per chair hour, target price (owner and employed), break-even completed and booked, no-show cost week/year and halving value, three chair modes, equal booth rent and equal commission, volume table, CSV download, share link (hash carries braidQty=6), usage opt-out. No stubs or TODOs; all 7 sibling links resolve to existing ventures.",
+  "verification": "`cd ventures/braiding-studio-profit-calculator && node --test`: 32 tests, 32 pass. Five seeded mutants via quality_mutate.py: 2 caught (no-show labor loading, retail in no-show loss), 3 survived: headline revenue using retail cost instead of price (calc.mjs:73), break-even booked multiplied instead of divided by the show rate (calc.mjs:130), and the deposit 'halves no-shows' value not halved (calc.mjs:164). Two survivors change numbers printed in the first advice line and the break-even line, so the tests would not catch a real bug in headline outputs.",
+  "craft": "Read calc.mjs (208 lines), index.html, usage.mjs, calc.test.mjs, page.test.mjs. Pure, small, readable module with input validation and plain errors; share link whitelists keys. Defects: a blank field silently becomes the example value (readInput defaults, calc.mjs:23-31) so clearing the knotless price recomputed with $250 and no message (observed in Playwright); dead CSS row classes copied from a trucking/HOS tool (index.html:33-35); usd() duplicated between calc.mjs:134 and index.html:153; CSV filename has a space ('braiding studio-chair-week.csv', index.html:193).",
+  "claims": "Checked: 'nothing is uploaded' (page.test asserts no fetch/XHR/beacon; Playwright walk showed no errors and no requests beyond the page's own files); disclaimer 'No warranty ... not legal, tax, or financial advice' present (index.html:137); usage tracking present and local-only with opt-out that deletes counts (usage.mjs:68-74, verified localStorage after opt-out held only the opt-out flag); 'Not modelled' list on page, README and FAQ agree; tips excluded (no tip key in SHARE_KEYS); llms.txt URLs rewritten at deploy (served-copy: no placeholder left). Minor wording drift: 'spread over the cuts that did show' (index.html:111) is barbershop copy.",
+  "fitness": "Walked an owner's real week through the page at 390 px (no horizontal scroll, no console errors): prices, no-show cost, break-even and the braid/employ/rent comparison came out in one click and were right. Gaps a user would hit: the volume table shows 125%/150% rows at 125% and 143.8% chair utilization with profit figures and no flag that the chair cannot hold them (calc.mjs:171-177); a service with 0 bookings still shows a loss row loaded with a fixed-cost share (twists -$9.50, -10.6%). The decision (raise prices, employ vs rent) can be made.",
+  "domain": "Compared with standard salon/service-business costing: margin computed on price (cost/(1-m)) is correct; owner time charged for the full booked slot including no-shows is the right conservative treatment; employer burden applied on commission; booth renter keeps retail and buys supplies (industry norm); equal-rent / equal-commission points solved correctly. Departures a consultant would note, all stated as not modelled except the first: an employed commission braider must be paid at least minimum wage for hours worked (FLSA) including idle no-show time, which the employ mode never checks; card processing fees (~3%) and kept no-show deposits are left out."
+ },
+ "checks": [
+  {
+   "dimension": "correctness",
+   "what": "Owner/employ/rent weekly net for a second, author-unseen owner week typed into the page",
+   "method": "hand computation from first principles (fixed 250.00, SR 1785, supplies 234.60, retail 16.83, 37.5 h at $25, eff. commission 48.6%)",
+   "command": "NODE_PATH=$(npm root -g) node /tmp/claude-0/-home-user-oss-monorepo/f8d805ff-b25b-5136-9955-43e7a443a398/scratchpad/braiding/walk.cjs",
+   "expected": "owner net 1317.23, after pay 379.73, employ 449.72, rent 100.00",
+   "observed": "$1,317.23, $379.73, $449.72, $100.00",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "Equal booth-rent commission for the same week",
+   "method": "hand algebra: solve SR*(1-c*1.08)-supplies+retail = 350 for c",
+   "command": "NODE_PATH=$(npm root -g) node /tmp/claude-0/-home-user-oss-monorepo/f8d805ff-b25b-5136-9955-43e7a443a398/scratchpad/braiding/walk.cjs",
+   "expected": "63.1% (and equal rent 699.72)",
+   "observed": "63.1%, $699.72",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "Knotless line cost and target-margin price on the sample input",
+   "method": "hand computation: 5 h * $25 / 0.9 + $35 + 183.46/9.9 = 192.42; price for 35% margin on price = 192.42/0.65 (standard margin-on-price formula)",
+   "command": "node /tmp/claude-0/-home-user-oss-monorepo/f8d805ff-b25b-5136-9955-43e7a443a398/scratchpad/braiding/probe.mjs",
+   "expected": "cost 192.42, target 296.03",
+   "observed": "192.42, 296.03",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "Weekly no-show lost margin on the sample input",
+   "method": "hand computation: 0.1*(4*216.65 + 4*109.65 + 3*83.65), retail margin 0.15*11 = 1.65 per style",
+   "command": "node /tmp/claude-0/-home-user-oss-monorepo/f8d805ff-b25b-5136-9955-43e7a443a398/scratchpad/braiding/probe.mjs",
+   "expected": "155.61 /wk, 8,091.98 /yr",
+   "observed": "155.61, 8091.98",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "Headline revenue including retail on the sample input",
+   "method": "hand computation: 0.9*1750 + 9.9*0.15*18 = 1575 + 26.73",
+   "command": "node /tmp/claude-0/-home-user-oss-monorepo/f8d805ff-b25b-5136-9955-43e7a443a398/scratchpad/braiding/probe.mjs",
+   "expected": "1,601.73",
+   "observed": "1601.73",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "Break-even completed and booked services, sample input",
+   "method": "hand computation: contribution 159.09-19.27+1.65-90.91 = 50.56; 183.46/50.56 = 3.63; /0.9 = 4.03",
+   "command": "node /tmp/claude-0/-home-user-oss-monorepo/f8d805ff-b25b-5136-9955-43e7a443a398/scratchpad/braiding/probe.mjs",
+   "expected": "3.6 completed, 4.0 booked",
+   "observed": "3.6, 4",
+   "result": "pass"
+  },
+  {
+   "dimension": "verification",
+   "what": "test suite",
+   "method": "run",
+   "command": "cd ventures/braiding-studio-profit-calculator && node --test",
+   "expected": "all pass",
+   "observed": "32/32 pass",
+   "result": "pass"
+  },
+  {
+   "dimension": "craft",
+   "what": "blank knotless price field",
+   "method": "Playwright: clear #braidPrice, click Work out the chair",
+   "command": "NODE_PATH=$(npm root -g) node /tmp/claude-0/-home-user-oss-monorepo/f8d805ff-b25b-5136-9955-43e7a443a398/scratchpad/braiding/walk.cjs",
+   "expected": "an error asking for the price",
+   "observed": "recomputed silently with $250 (status '$226.73 after your pay')",
+   "result": "fail"
+  },
+  {
+   "dimension": "fitness",
+   "what": "volume table rows beyond the chair's hours",
+   "method": "Playwright: read #rows for the second week",
+   "command": "NODE_PATH=$(npm root -g) node /tmp/claude-0/-home-user-oss-monorepo/f8d805ff-b25b-5136-9955-43e7a443a398/scratchpad/braiding/walk.cjs",
+   "expected": "rows over 100% utilization flagged or capped",
+   "observed": "125% and 143.8% utilization rows show $589.64 and $718.68 owner profit with no flag",
+   "result": "fail"
+  },
+  {
+   "dimension": "claims",
+   "what": "disclaimer, no-upload and local usage tracking with deleting opt-out",
+   "method": "page text + Playwright localStorage after #optout + usage.mjs:68-74",
+   "command": "NODE_PATH=$(npm root -g) node /tmp/claude-0/-home-user-oss-monorepo/f8d805ff-b25b-5136-9955-43e7a443a398/scratchpad/braiding/walk.cjs",
+   "expected": "disclaimer present; counts deleted, opt-out flag kept; no network calls",
+   "observed": "footer disclaimer present; localStorage holds only the opt-out flag; no console errors",
+   "result": "pass"
+  },
+  {
+   "dimension": "claims",
+   "what": "llms.txt and canonical hosts as shipped",
+   "method": "served-copy build rewrite",
+   "command": "node platform/pages/served-copy.mjs braiding-studio-profit-calculator",
+   "expected": "no placeholder or retired origin",
+   "observed": "none left",
+   "result": "pass"
+  },
+  {
+   "dimension": "completeness",
+   "what": "CSV download and share link",
+   "method": "Playwright click #download and #share",
+   "command": "NODE_PATH=$(npm root -g) node /tmp/claude-0/-home-user-oss-monorepo/f8d805ff-b25b-5136-9955-43e7a443a398/scratchpad/braiding/walk.cjs",
+   "expected": "CSV with header + 5 rows; URL hash carries inputs",
+   "observed": "CSV header + rows (file named 'braiding studio-chair-week.csv'); hash contains braidQty=6",
+   "result": "pass"
+  },
+  {
+   "dimension": "claims",
+   "what": "page method text matches the trade",
+   "method": "read index.html:111",
+   "command": "sed -n 111p ventures/braiding-studio-profit-calculator/index.html",
+   "expected": "braiding wording",
+   "observed": "'spread over the cuts that did show' (barbershop copy)",
+   "result": "partial"
+  }
+ ],
+ "mutations": [
+  {
+   "where": "calc.mjs:73",
+   "change": "completed * (v.retailAttachPct / 100) * v.retailPrice -> completed * (v.retailAttachPct / 100) * v.retailCost",
+   "caught": false,
+   "test_cmd": "node --test"
+  },
+  {
+   "where": "calc.mjs:130",
+   "change": "booked: round1(fixed / contribution / keep) -> booked: round1(fixed / contribution * keep)",
+   "caught": false,
+   "test_cmd": "node --test"
+  },
+  {
+   "where": "calc.mjs:83",
+   "change": "const labor = ((min / 60) * v.ownerRate) / keep; -> const labor = ((min / 60) * v.ownerRate);",
+   "caught": true,
+   "test_cmd": "node --test"
+  },
+  {
+   "where": "calc.mjs:70",
+   "change": "noShowLoss += q * (1 - keep) * (price - mat + rm); -> noShowLoss += q * (1 - keep) * (price - mat);",
+   "caught": true,
+   "test_cmd": "node --test"
+  },
+  {
+   "where": "calc.mjs:164",
+   "change": "worth about ${usd(season.noShowCostYear / 2)} -> worth about ${usd(season.noShowCostYear)}",
+   "caught": false,
+   "test_cmd": "node --test"
+  }
+ ],
+ "defects": [
+  {
+   "severity": "medium",
+   "what": "Headline revenue (retail revenue term) and break-even booked count are untested: mutants retailPrice->retailCost and /keep->*keep both survive 32 green tests",
+   "where": "ventures/braiding-studio-profit-calculator/calc.mjs:73",
+   "category": "untested-core",
+   "origin": "tests",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21639"
+  },
+  {
+   "severity": "medium",
+   "what": "A blank numeric field silently takes the example value (e.g. a cleared knotless price becomes $250) and the page recomputes with no message",
+   "where": "ventures/braiding-studio-profit-calculator/calc.mjs:23",
+   "category": "input-handling",
+   "origin": "implementation"
+  },
+  {
+   "severity": "medium",
+   "what": "Volume table prints profit for 125% and 150% volume even when booked hours exceed the chair's open hours (125%, 143.8% utilization) with no flag or cap",
+   "where": "ventures/braiding-studio-profit-calculator/calc.mjs:171",
+   "category": "logic-error",
+   "origin": "implementation"
+  },
+  {
+   "severity": "low",
+   "what": "Break-even booked count (calc.mjs:130) and the deposit-halving value (calc.mjs:164) have no assertion",
+   "where": "ventures/braiding-studio-profit-calculator/calc.test.mjs:105",
+   "category": "untested-core",
+   "origin": "tests",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21639"
+  },
+  {
+   "severity": "low",
+   "what": "Employ mode never checks the commission against minimum wage for the braider's hours (FLSA requires it for commissioned employees, idle no-show time included); not listed under Not modelled",
+   "where": "ventures/braiding-studio-profit-calculator/calc.mjs:105",
+   "category": "scope-gap",
+   "origin": "spec"
+  },
+  {
+   "severity": "low",
+   "what": "A service with 0 bookings still shows a per-style loss row loaded with a fixed-cost share (twists -$9.50, -10.6%)",
+   "where": "ventures/braiding-studio-profit-calculator/calc.mjs:82",
+   "category": "logic-error",
+   "origin": "implementation"
+  },
+  {
+   "severity": "low",
+   "what": "Method text says no-show time is 'spread over the cuts that did show' (barbershop copy)",
+   "where": "ventures/braiding-studio-profit-calculator/index.html:111",
+   "category": "stale-docs",
+   "origin": "maintenance",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21639"
+  },
+  {
+   "severity": "low",
+   "what": "Dead CSS row classes (drive, break, dwell, off, restart) copied from another tool",
+   "where": "ventures/braiding-studio-profit-calculator/index.html:33",
+   "category": "code-craft",
+   "origin": "implementation",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21639"
+  },
+  {
+   "severity": "low",
+   "what": "CSV download filename contains a space: 'braiding studio-chair-week.csv'",
+   "where": "ventures/braiding-studio-profit-calculator/index.html:193",
+   "category": "code-craft",
+   "origin": "implementation",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21639"
+  }
+ ],
+ "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21639"],
+ "verdict": "A small, correct braiding-chair calculator: six outputs recomputed by hand on two different weeks (including one typed into the page in Playwright) matched to the cent, margin is computed on price, no-shows load the owner's time, and the braid/employ/rent comparison and its break-even points are solved correctly. It misses the bar on verification only: 3 of 5 seeded mutants survived, two of them in numbers on the first advice and break-even lines. A blank field silently becomes the example value and the volume table shows profit for weeks the chair cannot hold. Finished (completeness 3), does not meet the bar (verification 2)."
+}
