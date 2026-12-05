@@ -338,7 +338,7 @@ decisions:
   exposure: none
   opened: "2026-12-05"
   action: >-
-    Since about 2026-12-02 22:33 UTC every pull_request_target workflow run
+    Merges and deploys are both stopped. Since about 2026-12-02 22:33 UTC every pull_request_target workflow run
     (Risk review, Security gate) ends in startup_failure with no job
     started, while pull_request workflows run normally. The required
     `risk-review` check therefore never arrives and every merge is refused
@@ -349,6 +349,12 @@ decisions:
     allowed-actions list, the policy for workflows from outside
     collaborators, or Actions billing. Open a failed run on github.com (it
     shows the startup error) and fix the setting it names.
+    Second, separate fix: the scheduled Portfolio Pages deploy fails at
+    "Deploy the shard Worker" with Cloudflare "Invalid access token
+    [code: 9109]" (run of 2026-12-05 09:44 UTC), so marisstella.app was last
+    built about 2026-12-02. Create a new Cloudflare API token (Workers,
+    Pages, R2 and D1 edit on the account) and replace the repository secret
+    `CLOUDFLARE_API_TOKEN` (and the `CLOUDFLAREAPITOKEN` fallback if used).
   unlocks:
     - >-
       Every open pull request can merge again; merging publishes to
@@ -357,29 +363,6 @@ decisions:
   note: >-
     Added 2026-12-05 by the payapps redteam run, which also made
     `land_pr.py checks` report a startup_failure workflow as red instead of
-    green. Remove once a Risk review run on a pull request succeeds.
+    green. Remove once a Risk review run on a pull request succeeds and a
+    scheduled Portfolio Pages run deploys.
 
-- id: cloudflare-deploy-token-invalid
-  asks: []
-  prs: []
-  gates: deployment
-  exposure: credential
-  opened: "2026-12-05"
-  action: >-
-    The scheduled Portfolio Pages deploy fails at "Deploy the shard Worker":
-    Cloudflare answers "Authentication error [code: 10000]" and "Invalid
-    access token [code: 9109]" (run of 2026-12-05 09:44 UTC). The live site
-    was last built 81.6 h before 2026-12-05 12:19 UTC (check_site_fresh),
-    so marisstella.app has not updated since about 2026-12-02. Create a new
-    Cloudflare API token with the scopes the workflow needs (Workers
-    Scripts, Pages, R2 and D1 edit on the account) and replace the
-    repository secret `CLOUDFLARE_API_TOKEN` (and the `CLOUDFLAREAPITOKEN`
-    fallback, if it is used).
-  unlocks:
-    - >-
-      Deploys resume: every product page, the paid checkout pages and the
-      SEO pages go live again on the three-hourly schedule and on merge.
-  blocked_by: []
-  note: >-
-    Added 2026-12-05 by the payapps redteam run (changed-ventures went red on
-    check_site_fresh). Remove once a scheduled Portfolio Pages run deploys.
