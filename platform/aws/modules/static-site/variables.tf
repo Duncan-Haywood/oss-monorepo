@@ -102,6 +102,7 @@ variable "publisher" {
     role_name                = string
     oidc_provider_arn        = string
     subject                  = string
+    extra_subjects           = optional(list(string), [])
     permissions_boundary_arn = optional(string)
   })
   default = null

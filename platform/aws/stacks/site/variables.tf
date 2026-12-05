@@ -100,3 +100,9 @@ variable "edge_origin_verify_value" {
   default     = null
   sensitive   = true
 }
+
+variable "github_repository_id_form" {
+  description = "The repository in GitHub's immutable OIDC subject form, owner@id/name@id (docs/reports/2026-11-26-github-oidc-subject-form.md). Null trusts the name form only."
+  type        = string
+  default     = "Duncan-Haywood@49566815/oss-monorepo@1315497858"
+}

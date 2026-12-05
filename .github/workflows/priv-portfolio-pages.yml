@@ -669,10 +669,8 @@ jobs:
         run: wrangler deploy
         working-directory: platform/pages/cloudflare
 
-      - name: Verify the published site answers
-        env:
-          PAGE_URL: ${{ needs.gate.outputs.base }}
-        run: bash platform/pages/verify-live.sh "$PAGE_URL"
+      # Since the 2026-12-05 cutover marisstella.app is served by CloudFront,
+      # so the live check runs in deploy-aws; here it would race that publish.
 
       # Announcing is a courtesy to search engines, not part of publishing:
       # a refusal (IndexNow answers 403 SiteVerificationNotCompleted while it
@@ -691,6 +689,73 @@ jobs:
             "${EXIT_NO_EGRESS}") echo "::notice::This runner has no egress to api.indexnow.org; nothing was submitted." ;;
             *) echo "::error::IndexNow refused the submission -- see the log above."; exit "${status}" ;;
           esac
+
+  deploy-aws:
+    needs: [gate, build]
+    if: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.PAGES_ENABLED != 'false' && needs.gate.outputs.cloudflare == 'true' }}
+    concurrency:
+      group: aws-site-deploy
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    timeout-minutes: 20
+    # The site stack's outputs (platform/aws/stacks/site, applied 2026-12-05).
+    # Not secrets: the role is assumable only through GitHub OIDC from this
+    # repository's aws-prod environment on main.
+    env:
+      AWS_SITE_PUBLISH_ROLE_ARN: arn:aws:iam::177785032115:role/site-publish
+      AWS_SITE_BUCKET: marisstella-site-177785032115
+      AWS_SITE_DISTRIBUTION_ID: E24ZN0F2I9NEKN
+      AWS_SITE_VERIFY_URL: https://marisstella.app/
+    environment:
+      name: aws-prod
+      url: https://marisstella.app/
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "22"
+
+      - name: Fetch the built site
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: site
+          path: ${{ runner.temp }}/site-artifact
+
+      - name: Unpack the built site
+        run: |
+          mkdir -p "$RUNNER_TEMP/site"
+          tar -xf "$RUNNER_TEMP/site-artifact/site.tar" -C "$RUNNER_TEMP/site"
+
+      - name: Install the publisher (pinned, lockfile)
+        run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: platform/aws/stacks/site/deploy
+
+      - name: Assume the publish role (GitHub OIDC, no keys)
+        uses: aws-actions/configure-aws-credentials@61815dcd50bd041e203e49132bacad1fd04d2708 # v5.1.1
+        with:
+          role-to-assume: ${{ env.AWS_SITE_PUBLISH_ROLE_ARN }}
+          role-session-name: site-publish-${{ github.run_id }}
+          role-duration-seconds: 3600
+          aws-region: us-east-1
+
+      - name: Publish to S3 and invalidate CloudFront
+        env:
+          BUCKET: ${{ env.AWS_SITE_BUCKET }}
+          DISTRIBUTION: ${{ env.AWS_SITE_DISTRIBUTION_ID }}
+        run: node platform/aws/stacks/site/deploy/publish.mjs --dir "$RUNNER_TEMP/site" --bucket "$BUCKET" --distribution "$DISTRIBUTION"
+
+      - name: Verify the published site answers
+        env:
+          PAGE_URL: ${{ env.AWS_SITE_VERIFY_URL }}
+        run: |
+          bash platform/pages/verify-live.sh "$PAGE_URL"
+          python3 platform/ci/check_site_fresh.py --url "$PAGE_URL"
 
   deploy:
     needs: [gate, build, deploy-cloudflare]

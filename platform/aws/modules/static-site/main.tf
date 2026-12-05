@@ -568,7 +568,7 @@ locals {
       Condition = {
         StringEquals = {
           "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
-          "token.actions.githubusercontent.com:sub" = var.publisher.subject
+          "token.actions.githubusercontent.com:sub" = concat([var.publisher.subject], var.publisher.extra_subjects)
         }
       }
     }]
