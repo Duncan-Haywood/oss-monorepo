@@ -1,0 +1,144 @@
+{
+  "date": "2026-12-05",
+  "session": "https://claude.ai/code/session_01AcxTtJW12gSmY9of692Uqp",
+  "track": "perf",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-05T10:06:47Z",
+  "ended": "2026-12-05T10:13:19Z",
+  "wall_minutes": 14.0,
+  "tokens_in": 3976362,
+  "tokens_out": 24939,
+  "cost_usd": 1.8454,
+  "tool_calls": 54,
+  "task": "perf: Pages site build inspection artifact upload",
+  "projects": [
+    "platform/ci"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21651",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": 0,
+  "review_findings": null,
+  "tests_added": 0,
+  "outcome": "success",
+  "errors": [
+    {
+      "what": "First fix (upload-artifact compression-level 1) gave no gain on CI (15 s step, 93.8 MB); I wrongly read the step as network-bound",
+      "fixed": "Measured a solid tar.xz instead; it showed the bottleneck was per-file zipping of 22k files"
+    },
+    {
+      "what": "pip install zstandard to measure zstd --long locally was denied by the auto-mode classifier",
+      "fixed": "Used xz -1 -T0 (also large-window), which is what shipped"
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/perf/prompt-0.md",
+      "issue": "Item 1 (backlog) had nothing workable as it predicted, and 17 perf PRs were already open, so checking for duplicates took longer than the reading that found the target; ci_profile --steps was the fastest way to a fresh target."
+    },
+    {
+      "file": "platform/ci/ci_profile.py",
+      "issue": "--steps reported a 12 s median for the upload step where 25 runs' API step times gave 15 s; it reads a different (300-run) window from --top's 600, which is easy to miss."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No post in docs/posts/: a 9 s CI step saving is too small for a reader post. The agent doc docs/history/ci-perf-2026-12-05-pages-artifact-zip-level.md carries the finding (pack many files before upload-artifact).",
+      "did": "history write-up only",
+      "result": "finding recorded for the next perf run"
+    }
+  ],
+  "writeups": [
+    "docs/history/ci-perf-2026-12-05-pages-artifact-zip-level.md"
+  ],
+  "goal": "CI runner pool time (perf track)",
+  "notes": "Metric: duration of pages.yml 'Upload the built site for inspection' step (+ new pack step), from GitHub API step started_at/completed_at. Before: median 15 s over the last 25 successful runs (range 10-20), artifact 86.0 MB. Attempt 1 (compression-level 1): 15 s, 93.8 MB, no gain. After (solid tar | xz -T0 -1, upload with compression-level 0): pack 5 s + upload 1 s = 6 s on run 47508589011, artifact 54.3 MB, 21,822 files on extraction. ~9 s x ~26 jobs/h = ~4 job-min/h saved, plus 37% less artifact storage. Single after-sample; the next perf run can re-read it with ci_profile --steps.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "c2c5a6bd-ea8b-5f8e-b462-a24705364de2",
+    "transcripts": 1,
+    "first": "2026-12-05T10:06:47Z",
+    "last": "2026-12-05T10:20:47Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 52,
+        "input": 98,
+        "output": 24939,
+        "thinking": 5037,
+        "cache_read": 3905630,
+        "cache_write_5m": 0,
+        "cache_write_1h": 70634,
+        "api_equivalent_usd": 1.8454,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 52,
+      "input": 98,
+      "output": 24939,
+      "thinking": 5037,
+      "cache_read": 3905630,
+      "cache_write_5m": 0,
+      "cache_write_1h": 70634,
+      "api_equivalent_usd": 1.8454,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.982,
+    "tool_calls": 54,
+    "tools": {
+      "Bash": 50,
+      "Edit": 2,
+      "Write": 2
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 14.0,
+      "active_minutes": 14.0,
+      "model_minutes": 5.1,
+      "tool_minutes": 8.9,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 2.0,
+      "basis": "measuring CI step timings, three local compression experiments, two CI iterations and a write-up",
+      "rate_usd_per_hour": 100.0,
+      "usd": 200.0
+    },
+    "leverage": 108.4,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
