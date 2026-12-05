@@ -63,7 +63,7 @@
   ],
   "writeups": [],
   "goal": "$10k MRR: accurate AI cost metering keeps paid plans above their margin floor and daily caps honest",
-  "notes": "Verified the price table against the claude-api skill's cached list prices (2026-11-03): Opus 5.5 $4/$20, Sonnet 5.5 $2/$10, Haiku 5.5 $0.10/$0.50 up to a 100K-token prompt and $0.50/$2.50 above. Guard added: platform/ci/check_llm_price_tables.py (7 tables, 0 disagreements on its first run; it would have flagged a fix that reached only some copies). Campaigns: 24 seeded, 22 caught before, 24 after. Also found: check_site_fresh.py reports the live site at marisstella.app last built 85.6 h ago (commit aa37078725dc): deploys are failing or paused. Out of this run's scope; flagged to the owner.",
+  "notes": "Verified the price table against the claude-api skill's cached list prices (2026-11-03): Opus 5.5 $4/$20, Sonnet 5.5 $2/$10, Haiku 5.5 $0.10/$0.50 up to a 100K-token prompt and $0.50/$2.50 above. Guard added: platform/ci/check_llm_price_tables.py (7 tables, 0 disagreements on its first run; it would have flagged a fix that reached only some copies). Campaigns: 24 seeded, 22 caught before, 24 after. Also found: check_site_fresh.py reports the live site at marisstella.app last built 85.6 h ago (commit aa37078725dc): deploys are failing or paused. Cause: the deploy-cloudflare job's Cloudflare API token is rejected (Invalid access token, code 9109; run 47537921225). A secret only the owner holds; flagged by push notification.",
   "corrections": [],
   "redteam": {
     "campaigns": [
