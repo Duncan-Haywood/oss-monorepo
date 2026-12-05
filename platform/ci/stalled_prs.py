@@ -29,6 +29,14 @@ This prints those PRs, sorted into the buckets land-your-work.md uses:
   * **landed**: every file it changes is on main already, and at least
     LANDED_SHARE of them byte for byte: the work merged by another route;
     confirm and close it with that evidence;
+  * **gates missing**: green on every check run it has, but a required check
+    in `.github/rulesets/main.json` (`risk-review`, `security-scan`,
+    `adversarial-gate`) never reported on the head, so the merge answers 405.
+    From 2026-12-02 every `pull_request_target` run ended in `startup_failure`
+    and this tool listed about a hundred such PRs as "ready": each session
+    that took one hit the 405 and re-diagnosed it. A failed startup can't be
+    re-run; once the gate workflows start again, a real push (merging main
+    in) fires them;
   * **blocked**: its title or body names a blocker ("parked", "do not merge",
     "waiting on the owner", "[in progress]"): left open on purpose.
 
@@ -95,7 +103,7 @@ BLOCKER = re.compile(
     r"|waiting (?:on|for) the owner|blocked (?:on|by)\b|needs the owner",
     re.I)
 
-ORDER = ["landed", "obsolete", "ready", "unknown merge", "orphan draft", "unfinished", "red", "conflicted", "no checks", "pending", "blocked"]
+ORDER = ["landed", "obsolete", "ready", "unknown merge", "gates missing", "orphan draft", "unfinished", "red", "conflicted", "no checks", "pending", "blocked"]
 WHAT = {
     "landed": ("its files are on main already (column: identical/total): read the few that "
                "differ, then close with that evidence; supersede_check.py is the full check "
@@ -105,6 +113,10 @@ WHAT = {
                  "re-land any live part on today's main as a new PR, or close it with that evidence"),
     "ready": ("read the diff (scope, disclaimer, usage tracking), then merge; "
               "a head quiet for days: merge main in first so CI runs on today's tree"),
+    "gates missing": ("green, but a required gate never reported on the head (column: missing), "
+                      "so the merge would 405: if the latest pull_request_target runs end in "
+                      "startup_failure the gates are down repo-wide (leave it, the owner must fix "
+                      "it); otherwise merge main in and push, which fires them"),
     "orphan draft": "mark ready, merge main in, verify, merge; or close with a reason",
     "unfinished": ("its session died mid-run (run record outcome null): finish what the "
                    "record's track and the last commits name, fill the record, then land; "
@@ -131,6 +143,26 @@ def checks_state(runs: list[dict]) -> str:
         return "pending"
     bad = {"failure", "timed_out", "cancelled", "action_required", "startup_failure", "stale"}
     return "red" if any(r.get("conclusion") in bad for r in runs) else "green"
+
+
+RULESET = Path(__file__).resolve().parents[2] / ".github" / "rulesets" / "main.json"
+
+
+def required_checks(path: Path = RULESET) -> list[str]:
+    """The required status check names in the committed main ruleset (empty
+    when the file is missing or unreadable: then no PR is held back)."""
+    try:
+        rules = json.loads(path.read_text(encoding="utf-8")).get("rules", [])
+    except (OSError, ValueError):
+        return []
+    return [c["context"] for r in rules if r.get("type") == "required_status_checks"
+            for c in r.get("parameters", {}).get("required_status_checks", []) if c.get("context")]
+
+
+def missing_gates(runs: list[dict], required: list[str]) -> list[str]:
+    """The required check names with no check run on this head."""
+    have = {r.get("name") for r in runs}
+    return [name for name in required if name not in have]
 
 
 def classify(pr: dict, checks: str, head_time: dt.datetime, now: dt.datetime) -> str | None:
@@ -245,7 +277,8 @@ def settled_detail(number: int, detail_of, nap=time.sleep, tries: int = MERGEABL
 
 
 def stalled(prs: list[dict], files_of, detail_of, checks_of, head_time_of, rules,
-            now: dt.datetime, record_of=None, main_blob=None, nap=time.sleep) -> list[dict]:
+            now: dt.datetime, record_of=None, main_blob=None, nap=time.sleep,
+            required: list[str] = ()) -> list[dict]:
     """Rows for the same-repo open PRs that touch no owned path and are not
     moving, in ORDER then oldest first. `record_of(path, sha)` returns a run
     record's JSON at that commit; without it no PR is marked unfinished."""
@@ -259,6 +292,7 @@ def stalled(prs: list[dict], files_of, detail_of, checks_of, head_time_of, rules
         pr, files = item
         sha = pr["head"]["sha"]
         head_time = head_time_of(sha)
+        missing: list[str] = []
         quiet_h = (now - head_time).total_seconds() / 3600
         if pr.get("draft"):  # a draft's bucket needs neither checks nor mergeability
             bucket = classify(pr, "none", head_time, now)
@@ -266,8 +300,12 @@ def stalled(prs: list[dict], files_of, detail_of, checks_of, head_time_of, rules
             return None  # still moving: skip the costlier calls
         else:
             detail = settled_detail(pr["number"], detail_of, nap)
-            bucket = classify(detail, checks_state(checks_of(sha)), head_time, now)
-            if bucket == "ready" and detail.get("mergeable") is None:
+            runs = checks_of(sha)
+            bucket = classify(detail, checks_state(runs), head_time, now)
+            missing = missing_gates(runs, list(required)) if bucket == "ready" else []
+            if missing:
+                bucket = "gates missing"
+            elif bucket == "ready" and detail.get("mergeable") is None:
                 bucket = "unknown merge"
         if bucket is None:
             return None
@@ -290,6 +328,7 @@ def stalled(prs: list[dict], files_of, detail_of, checks_of, head_time_of, rules
                 "draft": bool(pr.get("draft")), "created_at": pr.get("created_at", ""),
                 "quiet_hours": round(quiet_h, 1), "branch": pr["head"].get("ref", ""),
                 **({"record": record} if record else {}),
+                **({"missing": missing} if bucket == "gates missing" else {}),
                 **({"on_main": f"{counts[0]}/{counts[1]}"} if counts else {}),
                 **({"gone": f"{gone[0]}/{gone[1]}"} if gone else {})}
 
@@ -318,6 +357,8 @@ def render(rows: list[dict]) -> str:
                 title += f" ({r['on_main']} identical on main)"
             elif bucket == "obsolete":
                 title += f" ({r['gone']} edited files gone from main)"
+            elif bucket == "gates missing":
+                title += f" (missing: {', '.join(r['missing'])})"
             out.append(f"| #{r['number']} | {quiet} | {title} |")
         out.append("")
     return "\n".join(out)
@@ -345,6 +386,7 @@ def main(argv: list[str] | None = None) -> int:
             record_of=lambda path, sha: json.loads(base64.b64decode(
                 ohp.get(f"/repos/{repo}/contents/{path}?ref={sha}")["content"])),
             main_blob=blobs.get if blobs else None,
+            required=required_checks(),
         )
     except Exception as e:  # network, proxy, rate limit
         print(f"stalled_prs: could not read GitHub ({e}); {ohp.unreadable_hint(e)}", file=sys.stderr)
