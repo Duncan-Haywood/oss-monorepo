@@ -1,0 +1,258 @@
+{
+  "date": "2026-12-05",
+  "subject": "ventures/datadog-bill-estimator",
+  "stratum": "venture",
+  "seed": "2026-12-05-o-6f7b",
+  "drawn_by": "sample",
+  "auditor": "agent session (Claude), see run record",
+  "status": "audited",
+  "professional": "a senior FinOps / observability engineer who reconciles Datadog invoices against usage for platform teams",
+  "scores": {
+    "correctness": 2,
+    "completeness": 3,
+    "verification": 2,
+    "craft": 3,
+    "claims": 2,
+    "fitness": 2,
+    "domain": 2
+  },
+  "evidence": {
+    "correctness": "Ran `node cli.mjs estimate ex.csv` on the page's own worked example (50 Pro hosts, 900 containers, 12,000 custom metrics, 2,000 GB ingested, 800M indexed at 15 days, 20 APM hosts, 200k API and 20k browser synthetic runs, monthly billing): $4,514.00. Recomputed by hand from Datadog's list pricing page (datadoghq.com/pricing/list, fetched 2026-12-05) and the billing docs (containers: 'you can monitor 5 or 10 containers free for each host license', Pro 5 / Enterprise 10): $4,872.00, so the tool is $358 (7.3%) low. Three causes: the container allotment is 10 per host for every plan (Pro is 5: 250 not 500 free, +$250 at $1), log indexing is always charged at the annual rate ($1.70 vs month-to-month $2.04 at 15 days: +$272), and the 'month-to-month' synthetics prices are the on-demand ones ($7.20/$18 vs $6/$15: -$84), and the container month-to-month price is $1.20 where Datadog lists $1 (-$80 here, though the allotment error dominates). With annual billing the tool gives $4,020 vs $4,270 by hand ($250 low, all from the container allotment). The headline constants are right: Infra Pro $15/$18, Enterprise $23/$27, APM $31/$36, custom metrics $5 per 100 = $0.05, log ingestion $0.10/GB, annual index rates $1.06/$1.27/$1.70/$2.50, synthetics annual $5/$12; custom-metric allotment 100 Pro / 200 Enterprise pooled matches the custom-metrics billing doc. A wrong number on the default plan with the shipped example scores 2.",
+    "completeness": "Every README/page feature exercised: `template`, `estimate` from a file and from stdin (`-`), `--set`, `--json`, `--budget` (exit 1 over, 0 under), `--prices`/`--assume` (cli.test.mjs plus a manual run), bad input exits 2 (comma number, negative, blank `--set` values all rejected with a line-numbered message), seven levers ranked with an assumption beside each and a not-additive note, browser form, CSV paste, worked example, editable price and assumption tables (read from index.html source). No stubs, TODOs or dead links; served-copy.mjs reports no placeholder origins in llms.txt/sitemap/robots.",
+    "verification": "`node --test` in the subject root: 26 tests, 26 pass, 0 fail. Four mutants via quality_mutate.py: containersPerHost 10 -> 5 caught (but only because engine.test.mjs:30 asserts the wrong 10-per-Pro-host value: the 'mutant' is the correct rule); customMetricsPerEnterpriseHost 200 -> 100 survived; synthetics API annual $5 -> $6 survived; retention lever > -> >= survived (equivalent: a zero saving is filtered out). Of the three non-equivalent mutants, two survive, and the one caught is caught by a test that pins a wrong expectation. No test checks a price constant against a cited source.",
+    "craft": "Read engine.mjs (223 lines), cli.mjs (104), index.html script, the three test files. Small, pure, zero-dependency engine shared by CLI and page (no copied engine); levers computed by re-running the same estimate, which keeps them consistent. Defects: normalizeUsage/estimateBill do not validate numbers, so the engine returns negative totals for negative input (`estimateBill({infra_pro_hosts:-5,containers:-3})` total -3) and string-concatenates a string host count (`{infra_pro_hosts:'10'}` reports '1000 included with 100 host(s)'); the browser's readUsage (index.html:162) uses `Number(v) || 0`, which lets a typed -5 through to the engine; billing choice is ignored for log indexing (engine.mjs:140-142).",
+    "claims": "Backed: list prices editable and dated ('early 2025', engine.mjs:11, shown on page and CLI), link to datadoghq.com/pricing, no-warranty block, 'not affiliated with or endorsed by Datadog, Inc.' on both pages and README, 'not a bill reader', contract/discount/host-metering limits stated, privacy claim (no network in engine/cli; usage.mjs is opt-out counting, disclosed). Not backed or wrong: the price table labels the $1.20 container and $7.20/$18 synthetics columns 'Month-to-month' though those are not Datadog's month-to-month list prices; the as-of string says 'annual billing' even on monthly estimates; how-to page line 43 'about 17% on those lines' holds only for Infra Pro (15/18 = 16.7%; Enterprise 14.8%, APM 13.9%); line 37 'usually the biggest single cut' and line 54 'in roughly that order of surprise' have no source. llms.txt is accurate.",
+    "fitness": "Job: an SRE lead whose Datadog invoice jumped wants a ballpark and the lever to pull first. Walked the worked example: the ranking (flex/archive, annual commitment, exclusion filters, retention) is plausible and the CI budget gate works. But the ballpark is 6-7% low on a Pro account because of the container allotment, and common big lines are absent: APM ingested/indexed spans beyond the per-host allotment, RUM sessions, Flex Logs at its actual rate (a $0.30 blended assumption stands in), on-demand hourly container pricing, and the 99th-percentile host count is left to the user. Useful for a first ranking, not for a number to give finance.",
+    "domain": "Compared with Datadog's list pricing page and billing docs (hosts: 'maximum count (high-water mark) of the lower 99 percent' of hourly usage; containers 5/10 per host averaged; custom metrics 100/200 per host pooled, hourly average). Departs: container allotment not plan-specific; month-to-month vs on-demand conflated (Datadog lists three columns, the tool models two and fills 'monthly' from both); log indexing ignores the billing column; APM span allotments and overage not modelled; p99 host metering not explained at the input. Lever logic (exclusion filters vs dropping at the agent, retention, archive rehydration, tag cardinality) matches standard practice."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "Worked example (page EXAMPLE), monthly billing, total",
+      "method": "Hand arithmetic from datadoghq.com/pricing/list (fetched 2026-12-05) month-to-month column and docs.datadoghq.com billing/containers (Pro 5 free per host): 50x18 + (900-250)x1 + (12000-5000)x0.05 + 2000x0.10 + 800x2.04 + 20x36 + 20x6 + 20x15",
+      "command": "node cli.mjs estimate scratchpad/ex.csv",
+      "expected": "$4,872.00",
+      "observed": "$4,514.00",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Same example, annual billing, total",
+      "method": "Hand arithmetic from the annual column: 750 + 650 + 350 + 200 + 1,360 + 620 + 100 + 240",
+      "command": "node cli.mjs estimate scratchpad/ex.csv --set billing=annual",
+      "expected": "$4,270.00",
+      "observed": "$4,020.00",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Container line for 50 Pro hosts and 900 containers, annual",
+      "method": "Datadog container billing doc: 5 free per Pro host license, $1 per container per month",
+      "command": "node cli.mjs estimate scratchpad/ex.csv --set billing=annual",
+      "expected": "650 billable, $650.00 (250 included)",
+      "observed": "400 billable, $400.00 (500 included)",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Log indexing 800M events, 15-day retention, month-to-month",
+      "method": "Pricing list: 15-day indexing $2.04 per 1M month-to-month ($1.70 annual)",
+      "command": "node cli.mjs estimate scratchpad/ex.csv",
+      "expected": "$1,632.00",
+      "observed": "$1,360.00",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Host, APM, custom metric, ingest constants and 10 Pro hosts + 100M indexed, monthly: infra line",
+      "method": "Pricing list: Infra Pro $15 annual / $18 month-to-month; APM $31/$36; custom metrics $5 per 100; ingest $0.10/GB; annual index $1.06/1.27/1.70/2.50",
+      "command": "echo -e 'infra_pro_hosts,10\\nlogs_indexed_million,100\\nbilling,monthly' | node cli.mjs estimate -",
+      "expected": "infra $180.00; custom metric $0.05 each; APM $36 (example: $720 for 20)",
+      "observed": "infra $180.00; custom metrics $350.00 for 7,000 billable; APM $720.00",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Custom metric allotment pooled, 100 per Pro host",
+      "method": "docs.datadoghq.com/account_management/billing/custom_metrics: 'Pro: 100 ... per host', counted across the infrastructure",
+      "command": "node cli.mjs estimate scratchpad/ex.csv",
+      "expected": "5,000 included, 7,000 billable x $0.05 = $350.00",
+      "observed": "5000 included, $350.00",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Synthetics month-to-month price, 200k API + 20k browser runs",
+      "method": "Pricing list month-to-month: API $6 per 10k, browser $15 per 1k (on-demand $7.20/$18)",
+      "command": "node cli.mjs estimate scratchpad/ex.csv",
+      "expected": "$120.00 + $300.00",
+      "observed": "$144.00 + $360.00",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "How-to page arithmetic: exclusion filter 30% of 800M at 15-day; 15->7 day cut 'about a quarter'",
+      "method": "Hand: 240 x 1.70 = 408; 1.27/1.70 = 0.747",
+      "command": "node cli.mjs estimate scratchpad/ex.csv",
+      "expected": "$408.00; ~25% cut",
+      "observed": "$408.00 lever; 25.3%",
+      "result": "pass"
+    },
+    {
+      "dimension": "verification",
+      "what": "Test suite",
+      "method": "run",
+      "command": "node --test",
+      "expected": "green",
+      "observed": "26 pass, 0 fail",
+      "result": "pass"
+    },
+    {
+      "dimension": "completeness",
+      "what": "Input handling: comma number, negative, blank via CLI",
+      "method": "run",
+      "command": "node cli.mjs estimate scratchpad/ex.csv --set containers=1,200 ; --set infra_pro_hosts=-5 ; --set infra_pro_hosts=",
+      "expected": "exit 2 with a message",
+      "observed": "exit 2, line-numbered message each",
+      "result": "pass"
+    },
+    {
+      "dimension": "craft",
+      "what": "Engine rejects negative / string input",
+      "method": "run",
+      "command": "node -e \"import('./engine.mjs').then(m=>console.log(m.estimateBill({infra_pro_hosts:-5,containers:-3}).total))\"",
+      "expected": "error or clamp to 0",
+      "observed": "-3 (negative line items); string '10' hosts gives '1000 included with 100 host(s)'",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "Non-affiliation, no-warranty, as-of date, pricing link",
+      "method": "read index.html:124, how-to footer, README, engine.mjs:11",
+      "command": "grep -n 'affiliated\\|warranty\\|early 2025' index.html how-to-reduce-your-datadog-bill.html README.md",
+      "expected": "present",
+      "observed": "present on both pages and README",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "'about 17%' annual vs month-to-month saving on host lines",
+      "method": "Pricing list: 15/18, 23/27, 31/36",
+      "command": "python3 -c \"print(1-15/18,1-23/27,1-31/36)\"",
+      "expected": "14-17% depending on product",
+      "observed": "page says about 17% for all host lines",
+      "result": "partial"
+    },
+    {
+      "dimension": "claims",
+      "what": "Price table columns labelled Month-to-month",
+      "method": "Pricing list month-to-month column",
+      "command": "grep -n 'monthly:' engine.mjs",
+      "expected": "container $1, synthetics $6/$15",
+      "observed": "$1.20, $7.20, $18 (on-demand or unlisted)",
+      "result": "fail"
+    },
+    {
+      "dimension": "completeness",
+      "what": "Served copy has no placeholder origins",
+      "method": "run",
+      "command": "node platform/pages/served-copy.mjs datadog-bill-estimator",
+      "expected": "clean",
+      "observed": "no placeholder or retired origin left",
+      "result": "pass"
+    }
+  ],
+  "mutations": [
+    {
+      "where": "engine.mjs:35",
+      "change": "customMetricsPerEnterpriseHost: 200 -> customMetricsPerEnterpriseHost: 100",
+      "caught": false,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "engine.mjs:27",
+      "change": "syntheticsApiPer10k annual: 5 -> annual: 6",
+      "caught": false,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "engine.mjs:173",
+      "change": "logs_retention_days > A.retentionTargetDays -> >= (equivalent mutant: zero saving is filtered)",
+      "caught": false,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "engine.mjs:33",
+      "change": "containersPerHost: 10, -> containersPerHost: 5, (this is the correct Pro value; caught by a test pinning the wrong one)",
+      "caught": true,
+      "test_cmd": "node --test"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "high",
+      "what": "Container allotment is 10 free per host for every plan; Datadog gives 5 per Infrastructure Pro host and 10 per Enterprise host. The default (Pro) estimate is low by $1 x 5 x hosts once containers exceed the allotment: $250/month on the page's own worked example. engine.test.mjs:30 pins the wrong value.",
+      "where": "ventures/datadog-bill-estimator/engine.mjs:33",
+      "category": "domain-rule",
+      "origin": "spec"
+    },
+    {
+      "severity": "medium",
+      "what": "Log indexing is always priced at the annual rate; Datadog's month-to-month rates are $1.27/$1.52/$2.04/$3.00 (3/7/15/30 days). Monthly-billing estimates understate indexing by ~20% ($272 on the example) and the annual-commitment lever is understated by the same amount.",
+      "where": "ventures/datadog-bill-estimator/engine.mjs:141",
+      "category": "source-data",
+      "origin": "spec"
+    },
+    {
+      "severity": "medium",
+      "what": "The 'monthly' (labelled Month-to-month) column mixes in on-demand prices: synthetics $7.20/$18 are on-demand (month-to-month is $6/$15), and containers $1.20 is not a listed price (month-to-month is $1; on-demand is $0.002 per container-hour).",
+      "where": "ventures/datadog-bill-estimator/engine.mjs:27",
+      "category": "source-data",
+      "origin": "spec"
+    },
+    {
+      "severity": "medium",
+      "what": "Common large bill lines not modelled: APM ingested/indexed spans beyond the per-host allotment, RUM sessions, Flex Logs at its listed rate (a $0.30 blended assumption stands in), on-demand hourly metering; the host input does not explain the 99th-percentile high-water-mark count Datadog bills.",
+      "where": "ventures/datadog-bill-estimator/engine.mjs:52",
+      "category": "scope-gap",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "No numeric validation in the engine or the browser: index.html passes a typed negative through (`Number(v) || 0`), producing negative line items and totals; a string host count is concatenated ('10' -> '1000 included with 100 host(s)').",
+      "where": "ventures/datadog-bill-estimator/index.html:162",
+      "category": "input-handling",
+      "origin": "implementation"
+    },
+    {
+      "severity": "low",
+      "what": "Price constants and the Enterprise allowance are untested: mutating the Enterprise custom-metric allotment or the synthetics API price leaves all 26 tests green; no test ties a constant to a cited source.",
+      "where": "ventures/datadog-bill-estimator/engine.test.mjs:26",
+      "category": "untested-core",
+      "origin": "tests"
+    },
+    {
+      "severity": "low",
+      "what": "'at list prices about 17% on those lines' is true only for Infra Pro (16.7%); Enterprise is 14.8% and APM 13.9%.",
+      "where": "ventures/datadog-bill-estimator/how-to-reduce-your-datadog-bill.html:43",
+      "category": "overclaim",
+      "origin": "claims"
+    },
+    {
+      "severity": "low",
+      "what": "Unsourced generalisations: tag trimming 'is usually the biggest single cut' (line 37) and 'log indexing, custom metrics and host counts, in roughly that order of surprise' (line 54, also in the FAQ JSON-LD).",
+      "where": "ventures/datadog-bill-estimator/how-to-reduce-your-datadog-bill.html:37",
+      "category": "overclaim",
+      "origin": "claims"
+    },
+    {
+      "severity": "low",
+      "what": "PRICES_AS_OF says 'annual billing' and is printed under monthly-billing estimates too; the 'early 2025' date was never refreshed (the annual values still match the list page on 2026-12-05).",
+      "where": "ventures/datadog-bill-estimator/engine.mjs:11",
+      "category": "stale-docs",
+      "origin": "maintenance"
+    }
+  ],
+  "fix_prs": [],
+  "verdict": "Does not meet the bar (correctness 2, claims 2, verification 2; median 2), though it is finished (completeness 3). The headline rates are right against Datadog's list page fetched 2026-12-05 (Infra Pro $15/$18, Enterprise $23/$27, APM $31/$36, custom metrics $5 per 100 with a pooled 100/200 per-host allotment, ingest $0.10/GB, annual indexing $1.06-$2.50, synthetics annual $5/$12), the CLI, budget gate and lever ranking all work, and the pages carry an as-of date, disclaimer and non-affiliation notice. But the shipped worked example comes out $358 (7.3%) low on monthly billing and $250 low on annual: the container allotment is 10 per host where Pro gives 5, log indexing ignores the month-to-month column, and the 'month-to-month' synthetics and container prices are on-demand or unlisted. Two of three meaningful seeded mutants survive, and the one caught is caught by a test that pins the wrong allotment. APM span, RUM and Flex pricing are not modelled. Scores: correctness 2, completeness 3, verification 2, craft 3, claims 2, fitness 2, domain 2."
+}
