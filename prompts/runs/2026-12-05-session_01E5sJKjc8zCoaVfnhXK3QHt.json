@@ -26,15 +26,19 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 5,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     {
       "what": "I ran `git checkout -- ventures/seller-books` meaning only to check status; the auto-mode classifier denied it, which kept the run's fixes. No harm done.",
       "impact": "none"
+    },
+    {
+      "what": "land_pr.py merge returned 405: required check risk-review never reported. Every pull_request_target run (Risk review, Security gate) has ended startup_failure since 2026-12-02T22:35Z; main has been frozen since 2026-12-02 03:26 (PR #21421, owner ask allow-pull-request-target).",
+      "impact": "PR #21657 is green on all 27 checks that ran but cannot merge until the owner allows pull_request_target"
     }
   ],
   "integrity_issues": [],
@@ -42,6 +46,10 @@
     {
       "file": "prompts/redteam/prompt-0.md",
       "issue": "Step 1's targeting advice uses `git log --since=3.days --name-only origin/main`, but cloud clones are shallow and the command lists nothing. `git show --stat <sha>` per recent commit worked instead."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "'Every session lands its own work' assumes the merge gates run. A 3-day pull_request_target outage (PR #21421) is only found after a run has built, pushed and waited for CI. Neither security_next nor route mentions the freeze."
     }
   ],
   "deviations": [
