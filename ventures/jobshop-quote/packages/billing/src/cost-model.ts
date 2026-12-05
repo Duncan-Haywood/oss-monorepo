@@ -22,6 +22,11 @@ export interface ModelPrice {
   cacheReadPerMTok: number;
   /** 5-minute TTL writes = 1.25× input. */
   cacheWritePerMTok: number;
+  /**
+   * A second rate card for long prompts: when the prompt (uncached input + cache reads + cache
+   * writes) is longer than `aboveTokens`, every token of the call is billed at `rates` instead.
+   */
+  longPrompt?: { aboveTokens: number; rates: Omit<ModelPrice, "longPrompt"> };
 }
 
 export const DEFAULT_MODEL = "claude-opus-5-5";
@@ -45,6 +50,16 @@ export const MODEL_PRICES: Record<string, ModelPrice> = {
     outputPerMTok: 0.5,
     cacheReadPerMTok: 0.01,
     cacheWritePerMTok: 0.125,
+    // Prompts over 100K tokens use a 5x card: $0.50 / $2.50, cache read 0.1x, write 1.25x.
+    longPrompt: {
+      aboveTokens: 100_000,
+      rates: {
+        inputPerMTok: 0.5,
+        outputPerMTok: 2.5,
+        cacheReadPerMTok: 0.05,
+        cacheWritePerMTok: 0.625,
+      },
+    },
   },
 };
 
@@ -73,7 +88,11 @@ export function llmCostMicros(
   model = DEFAULT_MODEL,
   prices: Record<string, ModelPrice> = MODEL_PRICES,
 ): number {
-  const p = prices[model] ?? prices[DEFAULT_MODEL] ?? (MODEL_PRICES[DEFAULT_MODEL] as ModelPrice);
+  const card =
+    prices[model] ?? prices[DEFAULT_MODEL] ?? (MODEL_PRICES[DEFAULT_MODEL] as ModelPrice);
+  const promptTokens = u.inputTokens + u.cacheReadTokens + u.cacheWriteTokens;
+  const p =
+    card.longPrompt && promptTokens > card.longPrompt.aboveTokens ? card.longPrompt.rates : card;
   // tokens × $/MTok = micro-USD
   return Math.round(
     u.inputTokens * p.inputPerMTok +
