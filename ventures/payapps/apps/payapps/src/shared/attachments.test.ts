@@ -1,6 +1,9 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   ATTACHMENT_TYPES,
+  attachmentDisposition,
   attachmentProblem,
   cameraPhotoName,
   cleanFileName,
@@ -10,7 +13,11 @@ import {
   formatBytes,
   jpegName,
   MAX_ATTACHMENT_BYTES,
+  MAX_ATTACHMENTS_PER_CERTIFICATE,
   MAX_ATTACHMENTS_PER_CHANGE_ORDER,
+  MAX_ATTACHMENTS_PER_CLOSEOUT_ITEM,
+  MAX_ATTACHMENTS_PER_COMPANY_DOCUMENT,
+  MAX_ATTACHMENTS_PER_DAILY_REPORT,
   MAX_ATTACHMENTS_PER_PAY_APP,
   MAX_CONVERTED_PIXELS,
   MAX_FILE_NAME_LENGTH,
@@ -31,6 +38,88 @@ describe("cleanFileName", () => {
     const out = cleanFileName(`${"x".repeat(300)}.xlsx`);
     expect(out.length).toBe(MAX_FILE_NAME_LENGTH);
     expect(out.endsWith(".xlsx")).toBe(true);
+  });
+});
+
+describe("names with emoji and other characters outside the basic plane", () => {
+  const wellFormed = (s: string) => {
+    expect(() => encodeURIComponent(s)).not.toThrow();
+  };
+
+  it("never cuts an emoji in half when it shortens a long name", () => {
+    // Before 2026-12-05 the cut could land inside an emoji's surrogate pair: the name was stored
+    // with half a character, and every download of the file threw URIError (a 500).
+    for (let n = 110; n <= 120; n++) {
+      const out = cleanFileName(`${"a".repeat(n)}\u{1F600}${"b".repeat(20)}.pdf`);
+      wellFormed(out);
+      expect(out.length).toBeLessThanOrEqual(MAX_FILE_NAME_LENGTH);
+      expect(out.endsWith(".pdf")).toBe(true);
+    }
+    expect(cleanFileName("Site walk \u{1F477}.jpg")).toBe("Site walk \u{1F477}.jpg");
+  });
+
+  it("drops a lone surrogate from an uploaded name", () => {
+    expect(cleanFileName("a\uD83D b.pdf")).toBe("a b.pdf");
+    expect(cleanFileName("a\uDE00.pdf")).toBe("a.pdf");
+  });
+
+  it("builds a download header even for a name stored before the fix", () => {
+    const cd = attachmentDisposition("Photo \uD83D.jpg");
+    expect(cd).toBe("attachment; filename=\"Photo _.jpg\"; filename*=UTF-8''Photo%20%EF%BF%BD.jpg");
+    expect(attachmentDisposition("Fa\u00e7ade \u{1F477}.jpg")).toBe(
+      "attachment; filename=\"Fa_ade __.jpg\"; filename*=UTF-8''Fa%C3%A7ade%20%F0%9F%91%B7.jpg",
+    );
+  });
+});
+
+describe("download headers for uploaded files", () => {
+  it("come from attachmentDisposition in every Worker route, never a hand-built filename*", () => {
+    // Twelve routes each built the header by hand with encodeURIComponent(row.fileName); a new
+    // route copying that pattern would bring back the URIError on a name with half an emoji.
+    const dir = fileURLToPath(new URL("../worker/", import.meta.url));
+    const offenders = readdirSync(dir, { recursive: true, encoding: "utf8" })
+      .filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts"))
+      .filter((f) => /filename\*=/.test(readFileSync(`${dir}${f}`, "utf8")));
+    expect(offenders).toEqual([]);
+  });
+});
+
+describe("extensionOf", () => {
+  it("reads an extension of letters and any digits, up to eight characters", () => {
+    expect(extensionOf("backup.7z")).toBe("7z");
+    expect(extensionOf("scan.mp4")).toBe("mp4");
+    expect(extensionOf("x.abcdefgh")).toBe("abcdefgh");
+    expect(extensionOf("x.abcdefghi")).toBe("");
+    // A long name keeps a digit extension when shortened.
+    expect(cleanFileName(`${"x".repeat(300)}.mp3`).endsWith(".mp3")).toBe(true);
+  });
+});
+
+describe("file caps the product pages state", () => {
+  const read = (rel: string) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), "utf8");
+  const stated = (text: string, re: RegExp) => {
+    const counts = [...text.matchAll(re)].map((m) => Number(m[1]));
+    expect(counts.length).toBeGreaterThan(0);
+    return [...new Set(counts)];
+  };
+
+  it("match the code, so the page never promises more files than the app keeps", () => {
+    const seo = read("../../../payapps-site/src/site/seo.ts");
+    expect(stated(seo, /certificates of insurance[^\n]*?with up to (\d+) files each/g)).toEqual([
+      MAX_ATTACHMENTS_PER_CERTIFICATE,
+    ]);
+    const pages = read("../../../payapps-site/src/site/pages.ts");
+    expect(stated(pages, /Each document keeps up to (\d+) files/g)).toEqual([
+      MAX_ATTACHMENTS_PER_COMPANY_DOCUMENT,
+    ]);
+    const daily = read("../../docs/DAILY-REPORTS.md");
+    expect(stated(daily, /up to (\d+) files per report/g)).toEqual([
+      MAX_ATTACHMENTS_PER_DAILY_REPORT,
+    ]);
+  });
+
+  it("keeps room for an O&M manual sent as one PDF per piece of equipment", () => {
+    expect(MAX_ATTACHMENTS_PER_CLOSEOUT_ITEM).toBe(30);
   });
 });
 

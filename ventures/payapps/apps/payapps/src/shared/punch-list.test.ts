@@ -209,6 +209,32 @@ describe("parsePastedPunchList", () => {
     expect(parsePastedPunchList("\n \n")).toEqual([]);
   });
 
+  it("keeps a quantity or a spec section at the front of an item", () => {
+    // Before 2026-12-05 every leading number of up to five digits was read as list numbering, so
+    // "12 LF base missing" was saved as "LF base missing" and the quantity was lost.
+    expect(parsePastedPunchList("12 LF base missing at lobby\n3 cracked tiles at entry")).toEqual([
+      { location: null, description: "12 LF base missing at lobby" },
+      { location: null, description: "3 cracked tiles at entry" },
+    ]);
+    expect(parsePastedPunchList("087100 Door hardware - adjust closer")).toEqual([
+      { location: "087100 Door hardware", description: "adjust closer" },
+    ]);
+    expect(parsePastedPunchList("081416: Adjust hardware")).toEqual([
+      { location: "081416", description: "Adjust hardware" },
+    ]);
+    expect(parsePastedPunchList("#087100 Adjust closer")).toEqual([
+      { location: null, description: "#087100 Adjust closer" },
+    ]);
+  });
+
+  it("drops a bare number when it counts the items", () => {
+    expect(parsePastedPunchList("1 Clean fixtures\n2 Label panel LP-2\n3 Seal RTU-1")).toEqual([
+      { location: null, description: "Clean fixtures" },
+      { location: null, description: "Label panel LP-2" },
+      { location: null, description: "Seal RTU-1" },
+    ]);
+  });
+
   it("keeps hyphenated words and times whole", () => {
     expect(parsePastedPunchList("Re-caulk window W-3")).toEqual([
       { location: null, description: "Re-caulk window W-3" },

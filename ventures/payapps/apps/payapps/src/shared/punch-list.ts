@@ -223,8 +223,23 @@ export const PUNCH_LIST_ANCHOR = "punch-list";
 const PASTE_LOCATION_MAX = 60;
 
 /**
+ * Drops a list number from the front of a pasted line. A marked number ("1.", "2)", "#3", "P-004")
+ * always goes. A bare number goes only when it is the item's place in the list ("1 Clean fixtures"
+ * as the first item): otherwise it is a quantity ("12 LF base missing", "3 cracked tiles") and
+ * stays. Numbers of six digits or more stay too: "087100 Adjust door closer" is a spec section.
+ */
+function dropNumbering(line: string, position: number): string {
+  const marked = /^(?:(?:p-?|#)\d{1,5}\s*[.)\]:-]?|\d{1,5}\s*[.)\]:-])\s+/i.exec(line);
+  if (marked) return line.slice(marked[0].length).trim();
+  const bare = /^(\d{1,5})\s+/.exec(line);
+  if (bare && Number(bare[1]) === position) return line.slice(bare[0].length).trim();
+  return line.trim();
+}
+
+/**
  * Reads a punch list pasted from the GC's email or walk-through notes: one item per line, a leading
- * number ("1.", "2)", "#3", "P-004") dropped, and a location split off when the line has one before
+ * number ("1.", "2)", "#3", "P-004") dropped (a bare quantity kept: dropNumbering), and a
+ * location split off when the line has one before
  * a tab, " - ", " – " or ": " ("Room 104 - missing cover plate"). Blank lines are skipped. Nothing
  * is guessed beyond that: a line with no separator is all item, no location.
  */
@@ -234,7 +249,7 @@ export function parsePastedPunchList(
   const out: { location: string | null; description: string }[] = [];
   for (const raw of text.split(/\r?\n/)) {
     let line = raw.trim().replace(/^[-*•]\s+/, "");
-    line = line.replace(/^(?:p-?|#)?\d{1,5}\s*[.)\]:-]?\s+/i, "").trim();
+    line = dropNumbering(line, out.length + 1);
     if (!line) continue;
     const m = /^(.+?)(?:\t+|\s+[-–—]\s+|:\s+)(.+)$/.exec(line);
     const loc = m?.[1]?.trim();
