@@ -16,6 +16,8 @@ repository and not for sale yet:
 [early access](https://marisstella.app/industries/eu-e-invoicing/). Why and how:
 `portfolio/monetization/LICENSING_TRANSITION.md`.
 
+**A new rule takes a claimed id** (`python3 platform/ci/rule_id_claim.py INV --claim`, or `XR`): parallel runs grepping main for the highest INV number gave two different rules one id in open PRs (INV-079 in #21268 and #21616, INV-080 in #21332 and #21445, 2026-12-05). The tool counts ids on main, in open PRs and in claim branches.
+
 **A fix to the checker or engine here goes to the paid edition too** (`ventures/einvoice-pro/apps/einvoice-preflight`, in the same PR): the paid copy is what a customer pays for, and fixes made only here left it behind (2026-11-30: INV-069, FR-009 and FR-010 were in the free checker only). `python3 platform/ci/edition_drift.py --diff origin/main` names a changed file whose paid twin your branch did not touch; `--slug einvoice-preflight` lists everything still to port. Page-only changes (builders the paid edition does not serve) need no port.
 
 This free local CLI also checks a small, transparent JSON, UBL XML,
