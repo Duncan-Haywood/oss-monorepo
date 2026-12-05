@@ -4432,6 +4432,20 @@ nothing to copy. No customers yet. Paid plans are dark
   sum by one net amount (the G701 form states "increased" or "decreased by"), and the G702 summary
   lists change orders, not their lines; additions less deductions give the same line 2 either way.
 - **Material price escalation front door** (2026-12-01, material-price-escalation): `pay-app-guides/material-price-escalation.html` and `escalation.mjs` work an escalation clause per material (threshold paid on the excess or in full, two-way, cap on increases, markup on a net increase, notice date) and draft the change order request; the approved result goes into PayApps as an ordinary change order line or deduction. Not done: escalation inside the app (a saved clause per job and a monthly index check), if contractors ask.
+- State bond claims, Mississippi (2026-12-05, state-bond-claims-ar-ms-tn, every plan). Miss. Code
+  Ann. § 31-5-51 read in 2024 House Bill 1060 and § 31-5-53 in 2004 House Bill 1581, both reprinted
+  in full on billstatus.ls.state.ms.us (the code itself is only on a commercial host, which refused
+  the proxy); excerpts appended to `ventures/pay-app-guides/sources/state-bond-claims.txt`. A sub's
+  sub or sub's supplier notifies the contractor within 90 days of its last day (§ 31-5-51(3)),
+  everyone sues within one year of their own last day (§ 31-5-53(b)); `remoteTier` quotes
+  § 31-5-51(4)'s list of protected persons, which stops at the sub's sub. Forty-one states and D.C.
+  in `STATE_BOND_RULES`; test in `src/shared/state-bond.test.ts` (worked dates, first tier, remote
+  note); the hub table, its FAQ, the new state page, llms.txt, llms-answers, the construction page
+  and the customer post gain the row. Not done: Tennessee (T.C.A. §§ 12-4-201 to -206) and Arkansas
+  (Ark. Code §§ 22-9-401 to -405, amended 2021): neither legislature prints its code and Justia,
+  FindLaw, Casetext and Lexis refused or rate-limited the proxy, so not written from summaries. Also
+  open: the 2024 bill's threshold change in § 31-5-51(5) not confirmed as enacted (the notes do not
+  state a threshold).
 
 ## Next (suite, by promise)
 

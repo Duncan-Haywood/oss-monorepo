@@ -23,7 +23,7 @@ const dueOf = (r: ReturnType<typeof checked>, citation: string) =>
   r.steps.find((s) => s.citation === citation)?.dueOn;
 
 describe("state bond claims", () => {
-  it("covers the forty states and the District read, each with a statute link on its legislature's site", () => {
+  it("covers the forty-one states and the District read, each with a statute link on its legislature's site", () => {
     expect(STATE_BOND_STATES).toEqual([
       "AK",
       "AL",
@@ -45,6 +45,7 @@ describe("state bond claims", () => {
       "MI",
       "MN",
       "MO",
+      "MS",
       "MT",
       "NC",
       "ND",
@@ -70,7 +71,7 @@ describe("state bond claims", () => {
     for (const s of STATE_BOND_STATES) {
       const rule = STATE_BOND_RULES[s];
       expect(rule?.url).toMatch(/^https:\/\//);
-      expect(["2026-11-27", "2026-11-28", "2026-11-29", "2026-12-01"]).toContain(rule?.checkedOn);
+      expect(["2026-11-27", "2026-11-28", "2026-11-29", "2026-12-01", "2026-12-05"]).toContain(rule?.checkedOn);
     }
   });
 
@@ -556,6 +557,29 @@ describe("state bond claims", () => {
     expect(notes).toMatch(/\$25,000/);
     expect(notes).toMatch(/State is paid first/);
     expect(STATE_BOND_RULES.HI?.url).toMatch(/^https:\/\/data\.capitol\.hawaii\.gov\//);
+  });
+
+  it("Mississippi: a sub's sub notifies the contractor within 90 days; one year to sue, from your own last day", () => {
+    const ms = checked("MS", "second");
+    // 10 July + 90 days = Thursday 8 October 2026. One year on, 10 July 2027, is a Saturday, so
+    // Friday 9 July 2027.
+    expect(ms.steps.map((s) => s.citation)).toEqual([
+      "Miss. Code Ann. § 31-5-51(3)",
+      "Miss. Code Ann. § 31-5-53(b)",
+    ]);
+    expect(dueOf(ms, "Miss. Code Ann. § 31-5-51(3)")).toBe("2026-10-08");
+    expect(dueOf(ms, "Miss. Code Ann. § 31-5-53(b)")).toBe("2027-07-09");
+    expect(ms.steps[0]?.act).toMatch(/certified mail, return receipt requested/);
+    // A first-tier sub has no notice to give, only the suit.
+    expect(checked("MS", "first").steps.map((s) => s.citation)).toEqual([
+      "Miss. Code Ann. § 31-5-53(b)",
+    ]);
+    // Below a sub's sub, the statute's own list of protected persons stops.
+    expect(checked("MS", "remote").notes.join(" ")).toMatch(/Sub-subcontractors and material suppliers of those subcontractors/);
+    const notes = STATE_BOND_RULES.MS?.notes.join(" ") ?? "";
+    expect(notes).toMatch(/unpaid 90 days after your last day/);
+    expect(notes).toMatch(/and not later/);
+    expect(STATE_BOND_RULES.MS?.url).toMatch(/^https:\/\/billstatus\.ls\.state\.ms\.us\//);
   });
 
   it("Rhode Island: 90-day notice for a sub's sub, two years to sue", () => {

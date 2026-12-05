@@ -8,7 +8,7 @@
 //    dates PayApps counts here: the 90-day notice a second-tier claimant gives the prime, and the
 //    one-year limit on the suit. They take the lien deadline's place on the job page, the cash page
 //    and the weekly email. State and local jobs have each state's own bond law ("little Miller
-//    Act"): there it shows no lien date, and lists the bond claim steps in the forty states
+//    Act"): there it shows no lien date, and lists the bond claim steps in the forty-one states
 //    and the District of Columbia of STATE_BOND_RULES (stateBondClaim, at the end of this file) on
 //    the job page. Kentucky is the exception: a lien on the funds the public body owes the
 //    contractor (KRS 376.210), whose steps take the bond's place (`remedy`, `security`).
@@ -1128,6 +1128,20 @@ export const STATE_BOND_RULES                                = {
       "The payment bond is required on construction contracts over $25,000, for 100% of the price, unless the policy board's rules say otherwise (§ 103D-324(a)). If it cannot pay every claim, the State is paid first and claimants share the rest pro rata (§ 103D-324(d)). Anyone may get a certified copy of the bond from the State for the cost of copying and postage (§ 103D-325(b)).",
     ],
   },
+  MS: {
+    name: "Mississippi",
+    law: "Miss. Code Ann. §§ 31-5-51, 31-5-53",
+    url: "https://billstatus.ls.state.ms.us/documents/2024/pdf/HB/1000-1099/HB1060PS.pdf",
+    checkedOn: "2026-12-05",
+    remoteTier:
+      'Mississippi\'s bond protects only "Subcontractors and material suppliers of the contractor", "Sub-subcontractors and material suppliers of those subcontractors" and laborers on the site (§ 31-5-51(4)). If you contracted further down the chain than a sub of the GC\'s own sub, the bond does not reach you on its face, and a construction attorney can say.',
+    notes: [
+      "A suit may be brought once you are unpaid 90 days after your last day, for the amount due and unpaid when you sue, provided the public authority or its architect or engineers approved the work where approval is required, or are withholding it because of the contractor's unreasonable acts (§ 31-5-51(2)). If the amount is subject to conditions in your contract, the suit is put on hold until they are met.",
+      "Only a claimant in contract with a subcontractor, and not with the contractor, gives the notice: written, to the contractor within 90 days from your last day, stating with substantial accuracy the amount claimed and who you worked for. Deliver it in person or mail it certified, return receipt requested, to the contractor or the surety at any place it keeps an office or does business; without it you cannot sue (§ 31-5-51(3)).",
+      "The suit limit is one year after your own last day, \"and not later\" (§ 31-5-53(b)), brought in the county where the contract or part of it was performed, or where the principal or the surety can be served (§ 31-5-53(c)).",
+      "Text read from the Legislature's own bill texts, which reprint each section in full: § 31-5-51 in 2024 House Bill 1060 and § 31-5-53 in 2004 House Bill 1581 (as sent to the Governor). A later amendment to either section would not show there; the bond threshold in § 31-5-51(5) was the subject of that 2024 bill, so ask the public body whether your contract carries a payment bond.",
+    ],
+  },
   NM: {
     name: "New Mexico",
     law: "NMSA 1978, §§ 13-4-18, 13-4-19",
@@ -2228,6 +2242,31 @@ function stateBondSteps(state        , d          )                  {
           null,
           null,
           "the final settlement of the prime contract",
+        ),
+      ];
+    case "MS":
+      return [
+        step(
+          {
+            who: "not-prime",
+            act: "Give the contractor written notice of your claim, in person or by certified mail, return receipt requested",
+            citation: "Miss. Code Ann. § 31-5-51(3)",
+            rule: `within 90 days from ${LAST}`,
+          },
+          L,
+          days(90),
+          LAST,
+        ),
+        step(
+          {
+            who: "all",
+            act: "Bring suit on the payment bond",
+            citation: "Miss. Code Ann. § 31-5-53(b)",
+            rule: `within one year after ${LAST}`,
+          },
+          L,
+          addOneYear,
+          LAST,
         ),
       ];
     case "NM":
