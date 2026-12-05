@@ -28,21 +28,34 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "land_pr.py merge 21649 returned HTTP 405: required check risk-review never reported. Every pull_request_target run (Risk review, Security gate) has ended startup_failure since 2026-12-02T22:33Z; main has had no merge since 2026-12-02 03:26 UTC. Known: PR #21421 and owner ask allow-pull-request-target in portfolio/ledger/asks.yaml."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/check_posts.py",
       "issue": "Title cap (110) is easy to miss by one character; the round-post title shape in earlier posts runs close to it. Cost one re-run, nothing more."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "'Every session lands its own work' cannot be met while the pull_request_target gates fail at startup; neither CLAUDE.md nor land-your-work.md mentions the outage, so I spent about 10 minutes rediscovering it from the API before finding PR #21421."
     }
   ],
-  "deviations": [],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "Could not merge: the required risk-review check cannot start (pull_request_target blocked repo-wide). I did not swap the gate or bypass it.",
+      "did": "Left PR #21649 open and green on all 26 runs that do start; recorded the blocker.",
+      "result": "PR waits for the owner's Actions event-policy change."
+    }
+  ],
   "writeups": [
     "docs/posts/2026-12-05-quality-audit-round-148.md"
   ],
   "goal": null,
-  "notes": "Security queue: 90 queued, all claimed (exit 3). Ideas inbox empty. Routed quality/0 (draw). Mode: sample. Seed 2026-12-05-h-53ba, round 148. Subjects: ventures/swim-lesson-pool-rental-profit-calculator (C3 Co3 V2 Cr3 Cl2 F3 D3, not at bar), ventures/employment-contract-checker (C2 Co3 V2 Cr2 Cl3 F2 D2, not at bar). Share meeting bar this round 0/2; all sample rounds 43/470 (7%-12%). Fixes in the same PR 21649: contract checker governing-law check (high: in-state law always flagged foreign, Object.values(string) regex; 'State of X' read as 'State'), swim README target-price overclaim, swim break-even test with cancellations (mutant now caught). Audited both subjects myself (small) rather than with subagents; all recomputations were run by me.",
+  "notes": "Security queue: 90 queued, all claimed (exit 3). Ideas inbox empty. Routed quality/0 (draw). Mode: sample. Seed 2026-12-05-h-53ba, round 148. Subjects: ventures/swim-lesson-pool-rental-profit-calculator (C3 Co3 V2 Cr3 Cl2 F3 D3, not at bar), ventures/employment-contract-checker (C2 Co3 V2 Cr2 Cl3 F2 D2, not at bar). Share meeting bar this round 0/2; all sample rounds 43/470 (7%-12%). Fixes in the same PR 21649: contract checker governing-law check (high: in-state law always flagged foreign, Object.values(string) regex; 'State of X' read as 'State'), swim README target-price overclaim, swim break-even test with cancellations (mutant now caught). Audited both subjects myself (small) rather than with subagents; all recomputations were run by me. Merge blocked: required gates fail at startup since 2026-12-02 (PR #21421); PR left open and green.",
   "corrections": [],
   "redteam": null,
   "usage": {
