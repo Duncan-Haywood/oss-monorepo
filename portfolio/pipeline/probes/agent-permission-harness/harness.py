@@ -237,6 +237,9 @@ class Job:
     inherited_permissions: bool
     steps: list
     line: int
+    # defaults.run.working-directory (the job's, else the workflow's): where a
+    # `run:` step resolves a relative script path when the step names none.
+    run_dir: str | None = None
 
 
 @dataclass
@@ -289,6 +292,12 @@ def parse_workflow(path: Path, repo_root: Path) -> WorkflowFile | None:
     wf.triggers = _normalise_triggers(on_value)
     wf.top_permissions = data.get("permissions")
 
+    def _run_dir(block) -> str | None:
+        run = (block.get("defaults") or {}).get("run") if isinstance(block, dict) else None
+        wd = run.get("working-directory") if isinstance(run, dict) else None
+        return wd if isinstance(wd, str) else None
+
+    top_run_dir = _run_dir(data)
     jobs = data.get("jobs") or {}
     if isinstance(jobs, dict):
         for job_name, job in jobs.items():
@@ -302,6 +311,7 @@ def parse_workflow(path: Path, repo_root: Path) -> WorkflowFile | None:
                     inherited_permissions=not has_own,
                     steps=job.get("steps") or [],
                     line=wf.lines.get(("jobs", job_name), 0),
+                    run_dir=_run_dir(job) or top_run_dir,
                 )
             )
     return wf
@@ -392,8 +402,17 @@ def rule_missing_referenced_script(wf: WorkflowFile, repo_root: Path) -> list[Fi
             run = step.get("run")
             if not isinstance(run, str):
                 continue
+            # A relative path resolves against the step's working-directory (or the
+            # job's defaults.run one), as the runner does. An expression there
+            # cannot be resolved statically, so only the literal root is tried.
+            wd = step.get("working-directory") or job.run_dir
+            base = wd.strip("/") if isinstance(wd, str) and "${{" not in wd else ""
             for match in dict.fromkeys(SCRIPT_REFERENCE.findall(run)):
-                if (repo_root / match).exists() or _tracked_in_sparse(repo_root, match):
+                candidates = [match] + ([f"{base}/{match}"] if base and base != "." else [])
+                if any(
+                    (repo_root / c).exists() or _tracked_in_sparse(repo_root, c)
+                    for c in candidates
+                ):
                     continue
                 guarded = any(token in run for token in SILENCING)
                 line = wf.lines.get(("jobs", job.name, "steps", index, "run"))

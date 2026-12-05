@@ -120,7 +120,11 @@ jobs:
           cache: pnpm
           cache-dependency-path: ventures/payapps/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium
+      # Headless shell only, and apt only when the shell is missing a system library: about 16 of
+      # the ~19 s `playwright install --with-deps chromium` took, and its slow-mirror tail
+      # (docs/history/payapps-e2e-browser-install-perf-2026-12-04.md).
+      - name: Install the Chromium headless shell
+        run: bash scripts/ci-install-chromium.sh
       # The migrated local D1 that scripts/e2e-server.sh builds (113 migrations, ~45 s of the
       # job) and copies in when its key matches; wrangler still checks the copy. Read on every
       # run, saved from main only, so a pull request never writes what main reads
