@@ -1,0 +1,188 @@
+{
+  "date": "2026-12-05",
+  "subject": "ventures/trial-conversion-timing-analyzer",
+  "stratum": "venture",
+  "seed": "2026-12-05-f-b5c4",
+  "drawn_by": "sample",
+  "auditor": "agent session (Claude), see run record",
+  "status": "audited",
+  "professional": "a statistician / growth analyst who runs trial-length analyses for SaaS companies. First checks: are open trials censored rather than counted as failures, are the day-of-trial shares and the 'lost under a shorter trial' counts right, and is the 'timing moved' verdict a real test or a threshold that fires on noise.",
+  "scores": {
+    "correctness": 2,
+    "completeness": 3,
+    "verification": 2,
+    "craft": 3,
+    "claims": 2,
+    "fitness": 3,
+    "domain": 2
+  },
+  "evidence": {
+    "correctness": "Independent python implementation (/tmp/claude-0/-home-user-oss-monorepo/a223ccc1-b31d-5626-b619-765c58a64d6e/scratchpad/trial/gen.py) on a 60-trial seeded dataset vs the shipped calc.mjs (/tmp/claude-0/-home-user-oss-monorepo/a223ccc1-b31d-5626-b619-765c58a64d6e/scratchpad/trial/run.mjs): n 59 finished, 17 conversions, rate 0.2881, median day 5, p90 day 13, last-two-days share 0.3529, lost share after day 7 0.4706 (13.56 per 100 trials, $3,538.98 at $29 x 9 months), after day 10 0.3529, hold-out fit 10 conv 40% / test 7 conv 57.1%: all identical. But that dataset was drawn from ONE stationary distribution and the tool called it 'unstable: Timing moved, so do not lean on an older average.' Simulation /tmp/claude-0/-home-user-oss-monorepo/a223ccc1-b31d-5626-b619-765c58a64d6e/scratchpad/trial/fp.mjs (400 stationary datasets per size, same day-of-trial distribution throughout) found the verdict fires on 31% (60 trials), 44% (100), 41% (200), 25% (400) of datasets: a fixed 15-point gap with no sampling-error allowance. The verdict is an output a founder acts on, so correctness is capped at 2.",
+    "completeness": "README/page features checked end to end: paste/upload parse (ISO dates, timestamps, quoted cells, never/blank), finished-trial filter with a warning, minimum 30 trials / 8 conversions refusal, conversion-by-day curve, deadline flag, shorter-trial table with 80% bootstrap range, pull-forward slider, hold-out, CSV export: all present and run. No stubs or TODOs.",
+    "verification": "`node --test '*.test.mjs'`: 30/30 pass in 2.1 s. Seeded 4 mutants with quality_mutate.py: hold-out threshold 0.15->0.25 SURVIVED; last-two-days window L-1 -> L-2 SURVIVED; maturity filter start+L -> start+L-1 caught; pull-forward (1-pull) -> (1-pull/2) caught. 2 of 4 survived, including the one on the verdict the page leads with.",
+    "craft": "calc.mjs (251 lines) read in full: pure functions, seeded RNG, stack-overflow-safe reductions, input validation; usage.mjs guards blocked storage and honours DNT/GPC. Defects: meanDaysToPay computed per scenario and never shown or exported (dead output); conversions after day L are counted as 'lost' under every shorter trial (a 20-day reactivation is 100% 'lost' at T=1..13), only mitigated by a warning.",
+    "claims": "README, llms.txt, page lead and FAQ checked. Backed: nothing uploaded (page.test.mjs asserts no fetch/XHR; script imports only local files), disclaimer and no-warranty footer present, 'unverified against a published dataset' stated honestly, minimum-data rules match MIN_TRIALS/MIN_CONVERSIONS. Not backed: 'a hold-out check that says when your conversion timing has moved' (README, VENTURE.yaml, page FAQ) - on stationary data it says so 25-44% of the time at the sizes the tool is aimed at. Served page https://marisstella.app/trial-conversion-timing-analyzer/ returned 200 and its llms.txt carries the rewritten marisstella.app host (source llms.txt's github.io host is source-only, not filed).",
+    "fitness": "Walked the job of a founder with a few hundred trials (VENTURE.yaml's first visitor): export start/first-paid dates, paste, read the curve, median/p90, and what a 7-day trial would have lost with a range. That job completes and the numbers are right. The trust pill is the weak part: a third of honest datasets get a red 'timing unstable' banner telling the founder not to rely on the result.",
+    "domain": "Against standard practice for comparing two proportions (two-proportion z-test / Fisher exact; e.g. Agresti, Categorical Data Analysis, ch. 3): the hold-out uses a raw 15-point gap with no allowance for n, which a statistician would reject. Censoring open trials by window maturity is correct practice. Bootstrap of the late share resamples trials (correct unit). Day convention (day 0 = start day, last two days = L-1 and L) matches how billing systems date a trial ending at start+L. Post-trial conversions treated as losses under a shorter trial departs from how reactivations behave."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "rate, median, p90 on a 60-trial seeded dataset, L=14, as-of = latest date",
+      "method": "independent python implementation (linear-interpolated quantiles)",
+      "command": "python3 /tmp/claude-0/-home-user-oss-monorepo/a223ccc1-b31d-5626-b619-765c58a64d6e/scratchpad/trial/gen.py; node /tmp/claude-0/-home-user-oss-monorepo/a223ccc1-b31d-5626-b619-765c58a64d6e/scratchpad/trial/run.mjs /tmp/claude-0/-home-user-oss-monorepo/a223ccc1-b31d-5626-b619-765c58a64d6e/scratchpad/trial/d.csv",
+      "expected": "n 59, conv 17, rate 0.28814, median 5, p90 13",
+      "observed": "n 59, conv 17, rate 0.288135..., median 5, p90 13",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "share of conversions after day 7 and 10, lost per 100 trials and value at $29 x 9",
+      "method": "independent python count",
+      "command": "python3 /tmp/claude-0/-home-user-oss-monorepo/a223ccc1-b31d-5626-b619-765c58a64d6e/scratchpad/trial/gen.py; node /tmp/claude-0/-home-user-oss-monorepo/a223ccc1-b31d-5626-b619-765c58a64d6e/scratchpad/trial/run.mjs /tmp/claude-0/-home-user-oss-monorepo/a223ccc1-b31d-5626-b619-765c58a64d6e/scratchpad/trial/d.csv",
+      "expected": "T7 0.47059, 13.559, $3,538.98; T10 0.35294, 10.169, $2,654.24",
+      "observed": "T7 0.470588, 13.5593, 3538.98; T10 0.352941, 10.1695, 2654.24",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "last-two-days share and hold-out late shares",
+      "method": "independent python count; first 75% by start date vs last 25%, probe day 7",
+      "command": "python3 /tmp/claude-0/-home-user-oss-monorepo/a223ccc1-b31d-5626-b619-765c58a64d6e/scratchpad/trial/gen.py; node /tmp/claude-0/-home-user-oss-monorepo/a223ccc1-b31d-5626-b619-765c58a64d6e/scratchpad/trial/run.mjs /tmp/claude-0/-home-user-oss-monorepo/a223ccc1-b31d-5626-b619-765c58a64d6e/scratchpad/trial/d.csv",
+      "expected": "lastTwo 0.35294; fit 10 conv 0.40, test 7 conv 0.5714",
+      "observed": "lastTwo 0.352941; fit 10 0.4, test 7 0.571429",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "hold-out verdict on stationary data (no timing change)",
+      "method": "simulation: 400 datasets per size from one day-of-trial distribution; a sound test should flag ~5%",
+      "command": "node /tmp/claude-0/-home-user-oss-monorepo/a223ccc1-b31d-5626-b619-765c58a64d6e/scratchpad/trial/fp.mjs",
+      "expected": "about 5% unstable",
+      "observed": "31% (60 trials), 44% (100), 41% (200), 25% (400), 0% (2000)",
+      "result": "fail"
+    },
+    {
+      "dimension": "completeness",
+      "what": "parser edge cases: timestamp, quoted cells, US date, 'never', paid before start, 2026-02-30",
+      "method": "run parseRows on a crafted paste",
+      "command": "node -e (parseRows on 6 crafted rows)",
+      "expected": "2 rows kept, 2 skipped as bad dates, 1 skipped as backwards",
+      "observed": "2 rows, warnings '2 row(s) skipped' and '1 row(s) skipped: paid before the trial started'",
+      "result": "pass"
+    },
+    {
+      "dimension": "completeness",
+      "what": "refuses fewer than 30 finished trials",
+      "method": "run analyze on 29 trials",
+      "command": "node -e (analyze 29 rows)",
+      "expected": "error naming 30",
+      "observed": "Only 29 finished trials. At least 30 are needed...",
+      "result": "pass"
+    },
+    {
+      "dimension": "verification",
+      "what": "test suite",
+      "method": "run it",
+      "command": "cd ventures/trial-conversion-timing-analyzer && node --test '*.test.mjs'",
+      "expected": "green",
+      "observed": "30 pass, 0 fail, 2.1 s",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "'a hold-out check that says when your conversion timing has moved'",
+      "method": "against the stationary simulation above",
+      "command": "node /tmp/claude-0/-home-user-oss-monorepo/a223ccc1-b31d-5626-b619-765c58a64d6e/scratchpad/trial/fp.mjs",
+      "expected": "flags moves, rarely flags noise",
+      "observed": "flags noise on 25-44% of datasets of 100-400 trials",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "nothing uploaded, disclaimer present, served page live",
+      "method": "page.test.mjs assertions; curl served page and llms.txt",
+      "command": "curl -s -o /dev/null -w '%{http_code}' https://marisstella.app/trial-conversion-timing-analyzer/; curl -s .../llms.txt",
+      "expected": "200; marisstella.app host; no fetch in page",
+      "observed": "200; llms.txt lists https://marisstella.app/trial-conversion-timing-analyzer/; tests green",
+      "result": "pass"
+    },
+    {
+      "dimension": "domain",
+      "what": "post-trial (reactivation) conversions under a shorter trial",
+      "method": "10 conversions all on day 20 of a 14-day trial",
+      "command": "node -e (analyze, conversions at day 20)",
+      "expected": "not counted as lost by shortening the trial, or reported apart",
+      "observed": "lostShare 1.0 at every T from 1 to 13, plus a warning",
+      "result": "partial"
+    }
+  ],
+  "mutations": [
+    {
+      "where": "calc.mjs:211",
+      "change": "if (holdout && holdout.gap > 0.15) -> if (holdout && holdout.gap > 0.25)",
+      "caught": false,
+      "test_cmd": "node --test calc.test.mjs page.test.mjs usage.test.mjs"
+    },
+    {
+      "where": "calc.mjs:133",
+      "change": "const lastTwo = conv.filter((d) => d >= L - 1 && d <= L) -> const lastTwo = conv.filter((d) => d >= L - 2 && d <= L)",
+      "caught": false,
+      "test_cmd": "node --test calc.test.mjs page.test.mjs usage.test.mjs"
+    },
+    {
+      "where": "calc.mjs:98",
+      "change": "const matured = rows.filter((r) => r.start + L <= asOf); -> const matured = rows.filter((r) => r.start + L - 1 <= asOf);",
+      "caught": true,
+      "test_cmd": "node --test calc.test.mjs page.test.mjs usage.test.mjs"
+    },
+    {
+      "where": "calc.mjs:176",
+      "change": "const netLost = worst * (1 - pull); -> const netLost = worst * (1 - pull / 2);",
+      "caught": true,
+      "test_cmd": "node --test calc.test.mjs page.test.mjs usage.test.mjs"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "high",
+      "what": "The hold-out 'unstable: timing moved, do not lean on an older average' verdict uses a raw 15-point gap with no sampling-error allowance and fires on 25-44% of stationary datasets of 100-400 trials (the sizes the tool targets).",
+      "where": "ventures/trial-conversion-timing-analyzer/calc.mjs:211",
+      "category": "domain-rule",
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21640"
+    },
+    {
+      "severity": "medium",
+      "what": "No test pins the hold-out threshold or the last-two-days window: both seeded mutants survived.",
+      "where": "ventures/trial-conversion-timing-analyzer/calc.test.mjs:106",
+      "category": "untested-core",
+      "origin": "tests",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21640"
+    },
+    {
+      "severity": "medium",
+      "what": "README, VENTURE.yaml and the page FAQ claim the hold-out 'says when your conversion timing has moved'; on the evidence above it mostly reports noise at typical sizes.",
+      "where": "ventures/trial-conversion-timing-analyzer/README.md:9",
+      "category": "overclaim",
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21640"
+    },
+    {
+      "severity": "low",
+      "what": "Conversions after day L (reactivations) are counted as lost under every shorter trial (lostShare 1.0 for a day-20 payer at T=1..13); only a warning mitigates it.",
+      "where": "ventures/trial-conversion-timing-analyzer/calc.mjs:173",
+      "category": "scope-gap",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "meanDaysToPay is computed for every scenario and never shown or exported.",
+      "where": "ventures/trial-conversion-timing-analyzer/calc.mjs:178",
+      "category": "code-craft",
+      "origin": "implementation"
+    }
+  ],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21640"],
+  "verdict": "Not at the bar. The arithmetic is right: an independent python implementation reproduced the rate, median, p90, deadline share, shorter-trial losses, dollar values and hold-out shares exactly, open trials are censored correctly, and the page is honest about what it cannot see. What fails is the verdict it leads with: the 'timing unstable' banner is a raw 15-point gap with no allowance for sample size, so on data with no change at all it tells 25-44% of founders with 100-400 trials that their timing moved. Two of four seeded mutants (that threshold and the last-two-days window) survived the tests. This round's fix (same PR) adds a two-proportion z-test next to the gap (false alarms 4-7% on the same simulation) and tests for both mutants; a later round re-audits."
+}
