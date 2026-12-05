@@ -22,6 +22,7 @@ const po = (over: Partial<JobCostQboPoLineDto>): JobCostQboPoLineDto => ({
   txnDate: "2026-09-12",
   docNumber: "1001",
   vendor: "Graybar Electric",
+  savedAs: null,
   account: "Switchgear materials",
   description: null,
   amountCents: 1_800_000,

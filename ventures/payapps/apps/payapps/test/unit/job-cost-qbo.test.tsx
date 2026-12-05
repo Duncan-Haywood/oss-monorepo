@@ -25,6 +25,7 @@ const line = (over: Partial<JobCostQboLineDto>): JobCostQboLineDto => ({
   txnDate: "2026-10-03",
   docNumber: "INV-7781",
   vendor: "Graybar Electric",
+  savedAs: null,
   account: "Job Materials",
   description: null,
   amountCents: 125_040,
@@ -159,4 +160,36 @@ it("links a job by class, offering the job's invoice class first", async () => {
   expect(JSON.parse(String((put?.[1] as RequestInit | undefined)?.body))).toEqual({
     classId: "k2",
   });
+});
+
+it("says which name a renamed or merged vendor is imported under", async () => {
+  const renamed: JobCostQboLinesDto = {
+    ...lines,
+    lines: [
+      line({ vendor: "abc supply, inc.", savedAs: "ABC Supply" }),
+      line({
+        source: "9130:Bill:147:1",
+        vendor: "Graybar Electric Co",
+        savedAs: "Graybar",
+        imported: { entryId: "jce_2", projectId: "prj_1", thisJob: true, amountCents: 125_040 },
+      }),
+    ],
+  };
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string) =>
+      url.includes("/lines?")
+        ? Response.json(renamed)
+        : Response.json({ available: true, reason: null, link: renamed.link }),
+    ),
+  );
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <CostsFromQuickBooks d={d} base="/x" onSaved={async () => {}} />
+    </QueryClientProvider>,
+  );
+  fireEvent.click(await screen.findByRole("button", { name: "Read from QuickBooks" }));
+  expect(await screen.findByText("Imported as ABC Supply, the name on your jobs")).toBeTruthy();
+  // An imported line keeps its saved name already: no note.
+  expect(screen.queryByText(/Imported as Graybar/)).toBeNull();
 });
