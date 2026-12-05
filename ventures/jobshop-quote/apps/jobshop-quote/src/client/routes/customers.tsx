@@ -28,13 +28,18 @@ export function CustomersPage() {
   const role = useOrg(orgId).data?.role;
   const shopDayOf = useShopDay(orgId);
   const [query, setQuery] = useState("");
+  const [noAddressOnly, setNoAddressOnly] = useState(false);
   const [openKey, setOpenKey] = useState<string | null>(null);
   const list = useQuery({
     queryKey: customersKey(orgId),
     queryFn: () => api<CustomersDto>(orgApi(orgId, "/customers")),
   });
   const all = list.data?.customers ?? [];
-  const shown = useMemo(() => filterCustomers(all, query), [all, query]);
+  const shown = useMemo(
+    () => filterCustomers(all, query, noAddressOnly),
+    [all, query, noAddressOnly],
+  );
+  const noAddress = all.filter((c) => c.billTo.length === 0).length;
   return (
     <Card
       title="Customers"
@@ -49,6 +54,16 @@ export function CustomersPage() {
               aria-label="Search customers"
               className="w-64"
             />
+            {(noAddress > 0 || noAddressOnly) && (
+              <label className="flex items-center gap-2 text-sm text-stone-700">
+                <input
+                  type="checkbox"
+                  checked={noAddressOnly}
+                  onChange={(e) => setNoAddressOnly(e.target.checked)}
+                />
+                Only the {noAddress} with no address
+              </label>
+            )}
             <a
               href={orgApi(orgId, "/customers/customers.csv")}
               download
@@ -83,7 +98,11 @@ export function CustomersPage() {
         </p>
       )}
       {all.length > 0 && shown.length === 0 && (
-        <p className="text-sm text-stone-600">No customer matches "{query.trim()}".</p>
+        <p className="text-sm text-stone-600">
+          {query.trim()
+            ? `No customer${noAddressOnly ? " without an address" : ""} matches "${query.trim()}".`
+            : "Every customer has an address saved."}
+        </p>
       )}
       {shown.length > 0 && (
         <div className="overflow-x-auto">

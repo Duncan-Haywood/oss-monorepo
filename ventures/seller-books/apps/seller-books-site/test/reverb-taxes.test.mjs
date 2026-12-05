@@ -119,7 +119,7 @@ describe("the Reverb taxes page", () => {
     );
     assert.doesNotMatch(sellerList, /"reverb"/);
     const sc = appFile("src/worker/services/books/schedule-c.ts");
-    assert.match(sc, /add\("27a:postage", s\.shippingLabelCents\)/);
+    assert.match(sc, /add\("27b:postage", s\.shippingLabelCents\)/);
     assert.match(sc, /f\.kind === "advertising" \? "8" : "10"/);
     const test = appFile("test/unit/mapped-import.test.ts");
     assert.match(test, /reverb-orders-like\.csv/);

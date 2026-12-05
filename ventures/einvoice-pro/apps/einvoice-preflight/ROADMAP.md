@@ -8,6 +8,22 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- Payment terms past year 9999 ported from the free edition (2026-12-01, port-terms; free PR #21116): a
+  `payment.terms_days` so large the issue date plus it falls after 9999-12-31 (or past what a JS Date holds)
+  now returns INV-054 telling the user to correct `terms_days`, instead of "Set due_date to NaN-NaN-NaN" or a
+  five-digit year the checker itself rejects; an expected date before year 1000 keeps four year digits. Ported
+  with the red team's tests (`terms.test.mjs`, the ABA prefix and DK/LI bank-code boundaries in `bic.test.mjs`,
+  an array period in `period.test.mjs`); `edition_drift.py --slug einvoice-preflight` now reports no drift.
+- Mixed 7 % and 19 % rates and INV-078 (2026-12-02, e-rechnung-mehrere-steuersaetze): the free German front-door
+  page `ventures/einvoice-preflight/e-rechnung-mehrere-steuersaetze.html` (one VAT breakdown row per rate; a discount
+  or shipping charge on the whole invoice split between the rates; a bookshop invoice changed 14 ways,
+  `steuersaetze-bench.mjs`, bound by `steuersaetze.test.mjs`). The measurement found the rate written as 0.07, a 5 %
+  rate and a blended 12.66 % line passing every check, built-in and official: `tax.mjs` `inspectGermanVatRates` now
+  warns (INV-078) on a German seller's S rate other than 7 or 19 (5 and 16 in the second half of 2020), in both
+  editions, explained in EN/DE/FR/NL in the paid catalogue. Not done: code AA for the reduced rate (BR-CL-17/18) is
+  caught only by the official rules; a discount or shipping booked at one rate passes everything; the Python CLI does
+  not report INV-078; native German read of the page.
+
 - Facture électronique pour les experts-comptables (2026-12-01, facture-electronique-expert-comptable): a French
   front-door page for the bet's paying buyer, `facture-electronique-expert-comptable.html` in the free edition,
   the counterpart of `e-rechnung-steuerberater.html`. `expert-comptable-bench.mjs` reruns the five French benches
@@ -29,8 +45,6 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   EN/DE/FR/NL explanations in the paid catalogue. Not done: Z with an exemption reason (BR-Z-10) and O beside other
   categories (BR-O-02/-11/-12) are still caught only by the official rules; a VATEX code that contradicts the reason
   text (education code, medical reason) is caught by nothing; native German read of the page.
-
-
 - Rent and standing invoices (2026-12-01, e-rechnung-vermietung): German front-door page
   `ventures/einvoice-preflight/e-rechnung-vermietung.html` for landlords and property managers (exempt residential
   letting vs. commercial rent with the § 9 option, the Dauerrechnung, the lease as attachment), bound by its test to
@@ -62,6 +76,19 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   sitemap, llms.txt/llms-answers.txt; the customer rules post gained a section. Not done: the built-in rules miss a
   ZUGFeRD file with no VAT ID and no tax number (only the official BR-CO-26/BR-S-02 catch it); the statute and BMF
   FAQ were not re-read on 2026-12-01 (both refused the session), so the page cites the 2026-11-28 reading.
+- Rabatt in der E-Rechnung (2026-12-01, e-rechnung-rabatt): a German front-door page in the free edition,
+  `e-rechnung-rabatt.html`, for a discount or charge on the whole invoice (BG-20/BG-21). `rabatt-bench.mjs` takes the
+  creator's example with a 20.00 EUR allowance at 19 % and changes one thing at a time, in UBL and CII (14 variants):
+  four correct forms and a discount line with quantity -1 pass; the official rules refuse eight (BR-33/BR-CO-21,
+  BR-CL-19, BR-32, BR-CO-11, BR-CO-13/15, BR-S-08/09/BR-CO-17, BR-27); a percentage that does not match the amount
+  passes them all and only INV-051 sees it. Fix found by the bench: the CII reader (both editions' `cii.mjs`) dropped
+  ReasonCode, BasisAmount and CalculationPercent, so a CII allowance with only code 95 got a false INV-052 and a
+  wrong percentage went unflagged; it now reads them as `ubl.mjs` does. The page's test binds every row. Linked from
+  the German checker and the Skonto page, sitemap, llms.txt/llms-answers.txt; the customer rules post gained a
+  section. Not done: the built-in rules still miss a word in the code field (BR-CL-19), an allowance with no VAT
+  category (BR-32) and a missing allowance total (BR-CO-11), which only the official rules catch; line-level
+  discounts (BG-27) are not measured; the Python reader already merged ReasonCode into the reason but has no
+  base/percent check for CII either (not checked).
 - Peppol Netherlands rules explained without a model (2026-12-01, peppol-nl-rule-pages): NL-R-001 to -009,
   the rules OpenPeppol runs for a seller with a Dutch address, gained free rule pages in EN/DE/FR/NL
   (`ventures/einvoice-preflight/rules/data/peppol-nl.json`) and `pro/explain-catalog-official.mjs` now holds 215

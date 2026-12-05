@@ -161,3 +161,12 @@ test("parseIsoDate matches Python's date.fromisoformat on odd input", () => {
   assert.equal(parseIsoDate("0050-02-29"), null);
   assert.equal(parseIsoDate("2024-02-29").toISOString().slice(0, 10), "2024-02-29");
 });
+
+// Ported from the free edition (ventures/einvoice-preflight), free/paid drift 2026-12-01.
+// Red team 2026-12-01: an array period is "not an object", not "missing both dates".
+test("array period is reported as not an object", () => {
+  const findings = inspectInvoicePeriod({ period: ["2026-07-01", "2026-07-31"] });
+  assert.equal(findings.length, 1);
+  assert.equal(findings[0].rule, "INV-042");
+  assert.match(findings[0].message, /not an object/);
+});

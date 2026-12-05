@@ -12,6 +12,8 @@
 // owner to confirm on the live pages.
 // 2026-11-26: Mercari's fee page (article 169) and report article (541) rendered in a browser; its selling fee
 // is recorded below with the verbatim sentence. eBay's help pages still answer with a bot check.
+// 2026-12-02: eBay's selling fees page (id 4822) and reconciliation page (id 4847) opened from the build
+// environment; the most-categories rate and the per-order fee are recorded below with their verbatim sentences.
 import type { FeeKind, Platform } from "@shared/enums";
 
 export interface FeeRule {
@@ -45,8 +47,26 @@ export const FEE_SOURCES: PlatformFeeSource[] = [
       "advertising",
       "other",
     ],
-    rules: [],
-    note: "The Transaction report itemises each order's final value fee (variable and fixed parts) and other fees; promoted-listing fees arrive as separate “Other fee” rows.",
+    // Recorded for reference only: the importer still takes every fee from the report's own columns.
+    rules: [
+      {
+        kind: "final_value",
+        description:
+          "13.6% final value fee on the total amount of the sale up to $7,500 per item in most categories (2.35% above; some categories differ)",
+        quote: "13.6% on total amount of the sale up to $7,500 calculated per item",
+        url: "https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822",
+        checkedOn: "2026-12-02",
+      },
+      {
+        kind: "per_order",
+        description: "Per-order fee of $0.30 on orders of $10.00 or less, $0.40 above",
+        quote:
+          "For orders $10.00 or less the per order fee is $0.30, for orders over $10.00 the per order fee is $0.40.",
+        url: "https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822",
+        checkedOn: "2026-12-02",
+      },
+    ],
+    note: "The Transaction report itemises each order's final value fee (variable and fixed parts) and other fees; promoted-listing fees arrive as separate “Other fee” rows. Claim and Payment dispute rows can be charges or credits (reconciliation help page id 4847, read 2026-12-02): a credit to the seller reverses the return rather than adding one. eBay's fee credits page (id 4128) answered with a bot check on 2026-12-02, so which fees come back on a refund is taken from the report's columns only.",
   },
   {
     platform: "poshmark",

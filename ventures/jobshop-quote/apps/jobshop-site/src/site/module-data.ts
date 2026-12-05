@@ -97,6 +97,7 @@ export const MODULES: readonly ModuleData[] = [
       { label: "How to quote anodizing", path: "/how-to-quote-anodizing" },
       { label: "How to quote plating", path: "/how-to-quote-plating" },
       { label: "How to quote passivation", path: "/how-to-quote-passivation" },
+      { label: "How to quote black oxide", path: "/how-to-quote-black-oxide" },
       { label: "How to quote cylindrical grinding", path: "/how-to-quote-cylindrical-grinding" },
       { label: "How to quote deburring", path: "/how-to-quote-deburring" },
       { label: "How to quote gear hobbing", path: "/how-to-quote-gear-hobbing" },
@@ -225,6 +226,7 @@ export const MODULES: readonly ModuleData[] = [
       '"Quoted before: N earlier quotes" on each line and on the RFQ review: quote number, customer, date, status, PO or loss reason, revision, unit price at each break, material and operations',
       "\"Use these inputs\" copies an earlier line's cost inputs onto a draft and re-prices it from today's rates",
       '"Use clocked cycle times" does the same with the cycle times the floor actually ran at on a won job: each finished, clocked operation\'s time less its quoted setup, over the parts started',
+      "\"Use average of N jobs\" pools the part's last five won, clocked jobs: each operation's clocked minutes less each job's quoted setup, over all their parts started, counting only jobs that ran the same step on the same machine at the same revision",
       'An optional shop setting pre-fills each new line whose part number and revision match a won quote, labelled "Pre-filled from Q-1001"',
       "Routings: save a line's operations and finishing as a named routing with a part family, apply or append it on any line, edit it on its own page",
       "Up to three routings suggested from the line's material and description, each with the evidence it rests on from your own earlier lines",
@@ -232,6 +234,7 @@ export const MODULES: readonly ModuleData[] = [
     limits: [
       "Routings hold operations and times, never prices: a routing always prices at today's rate card",
       "Suggestions come only from your shop's own records, so a new shop has none until it has quoted",
+      "Clocked cycle times take the quoted setup as right: one job's clock cannot split a long setup from slow cycles, and clocked times do not yet update saved routings",
     ],
     guides: [
       { label: "How to quote a CNC machining job", path: "/how-to-quote-cnc-machining" },
@@ -597,7 +600,7 @@ export const MODULES: readonly ModuleData[] = [
       "On the RFQ review, the tightest tolerance of each part shown with its band (close, tight, precision) and its full zone in inches and millimetres, when it is tighter than ±.005 in",
       "What to check before pricing for each band: finish passes and gauging, or grinding, honing or a CMM",
       "Reads ±, +/-, +-, one-sided limits (+.002/-.000), inches, mm and µm (comma decimals too), and limit dimensions written as two sizes (.4995/.5000, 12.000-12.010 mm)",
-      "ISO 2768 classes read at the size written beside them (Ø80 ISO 2768-f) from ISO 2768-1 table 1, or with no size written at each untoleranced dimension in a metric drawing PDF's text, else at the part's own sizes measured from its CAD file (the box's sides and hole diameters), naming the tightest and loosest, else at the 6-30 mm value, and ISO 286 fits written with their size (Ø40 H7, 20H7) read at that size from ISO 286-1 (IT5 to IT11, up to 500 mm), naming the range used",
+      "ISO 2768 classes read at the size written beside them (Ø80 ISO 2768-f) from ISO 2768-1 table 1, or with no size written at each untoleranced dimension in a metric drawing PDF's text (radii and chamfers on table 2), else at the part's own sizes measured from its CAD file (the box's sides and hole diameters), naming the tightest and loosest, else at the 6-30 mm value, and ISO 286 fits written with their size (Ø40 H7, 20H7) read at that size from ISO 286-1 (IT5 to IT11, up to 500 mm), naming the range used",
       "Skips angles, threads (M6x1) and roughness grades (N7), and follows the estimator's edits to the part's text",
       'The same note on the quote line, under "Operations" where the cycle times are set',
     ],

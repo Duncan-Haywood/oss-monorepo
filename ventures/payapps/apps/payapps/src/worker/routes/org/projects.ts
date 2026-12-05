@@ -10,6 +10,7 @@ import {
   changeOrderSentSchema,
   dailyReportBackupSchema,
   delayBackupSchema,
+  flClaimOfLienPdfSchema,
   flFirstFurnishedSchema,
   flNoticeDeliveredSchema,
   flNoticeSendSchema,
@@ -96,6 +97,7 @@ import {
 } from "../../services/payapps/change-orders";
 import { loadDailyReportDocument } from "../../services/payapps/daily-reports";
 import { loadChangeOrderRequest } from "../../services/payapps/documents";
+import { flClaimOfLienDraft, renderFlClaimOfLien } from "../../services/payapps/fl-claim-of-lien";
 import {
   addFlNoticeFile,
   deleteFlNoticeFile,
@@ -1118,6 +1120,31 @@ routes.post(
       headers: {
         "Content-Type": "application/pdf",
         "Content-Disposition": `attachment; filename="${file}"`,
+        "Cache-Control": "no-store",
+      },
+    });
+  },
+);
+
+// Florida's Claim of Lien (§ 713.08) drafted from the job (Crew and up to print; nothing is saved).
+routes.get("/:projectId/notices/fl/claim-of-lien", async (c) =>
+  c.json(await flClaimOfLienDraft(c.var.ctx, c.var.tenant.orgId, c.req.param("projectId"))),
+);
+
+routes.post(
+  "/:projectId/notices/fl/claim-of-lien.pdf",
+  validate("json", flClaimOfLienPdfSchema),
+  async (c) => {
+    const { document, sample } = await renderFlClaimOfLien(
+      c.var.ctx,
+      c.var.tenant.orgId,
+      c.req.param("projectId"),
+      c.req.valid("json"),
+    );
+    return new Response(noticePdf(document, { sample }).slice().buffer, {
+      headers: {
+        "Content-Type": "application/pdf",
+        "Content-Disposition": 'attachment; filename="florida-claim-of-lien.pdf"',
         "Cache-Control": "no-store",
       },
     });

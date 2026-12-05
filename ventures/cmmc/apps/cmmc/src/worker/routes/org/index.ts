@@ -47,6 +47,7 @@ import {
   scoreLevel1,
   scoreLevel2,
 } from "@shared/controls";
+import { customerAnswersCsv, customerAnswersMarkdown } from "@shared/customer-answers";
 import {
   DOC_KIND_LABEL,
   DOC_KINDS,
@@ -178,6 +179,14 @@ import {
   SUPPLIER_STATUSES,
   suppliersCsv,
 } from "@shared/suppliers";
+import {
+  AUTHENTIC,
+  HOW_FOUND,
+  SUSPECT_DISPOSITIONS,
+  SUSPECT_REF_MAX,
+  SUSPECT_SHORT_MAX,
+  SUSPECT_TEXT_MAX,
+} from "@shared/suspect-parts";
 import { and, desc, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
@@ -238,6 +247,7 @@ import {
   updateControl,
 } from "../../services/controls";
 import { applyImport, previewImport } from "../../services/controls/import";
+import { customerAnswersFor } from "../../services/customer-answers";
 import {
   controlledCopyFiles,
   createDocument,
@@ -421,6 +431,13 @@ import {
   setReviewPolicy,
   updateReceipt,
 } from "../../services/suppliers/receipts";
+import {
+  createSuspect,
+  deleteSuspect,
+  suspectCsvFor,
+  suspectList,
+  updateSuspect,
+} from "../../services/suspect-parts";
 import type { AppEnv } from "../../types";
 
 const text = (max: number) => z.string().max(max);
@@ -1262,6 +1279,62 @@ routes.delete("/supplier-receipts/:id", requireRole("editor"), async (c) => {
   return c.json({ ok: true });
 });
 
+// ---- Suspect and counterfeit parts (AS9100D 8.1.4, FAR 52.246-26) ----
+// Every member reads on every plan; editors record on the Level 2 + Quality plan
+// (services/suspect-parts); only admins delete, since a deleted row is a record gone.
+const suspectBody = z.object({
+  ref: text(SUSPECT_REF_MAX).optional(),
+  awareOn: date,
+  item: z.string().min(1).max(SUSPECT_SHORT_MAX),
+  supplier: text(SUSPECT_SHORT_MAX).optional(),
+  poRef: text(SUSPECT_REF_MAX).optional(),
+  lot: text(SUSPECT_SHORT_MAX).optional(),
+  quantity: text(SUSPECT_REF_MAX).optional(),
+  electronic: z.boolean().optional(),
+  howFound: z.enum(HOW_FOUND).optional(),
+  why: z.string().min(1).max(SUSPECT_TEXT_MAX),
+  quarantine: text(SUSPECT_SHORT_MAX).optional(),
+  notifiedOn: isoDay,
+  gidepOn: isoDay,
+  noGidepReason: text(SUSPECT_TEXT_MAX).optional(),
+  instructions: text(SUSPECT_SHORT_MAX).optional(),
+  authentic: z.enum(AUTHENTIC).optional(),
+  disposition: z.enum(SUSPECT_DISPOSITIONS).nullable().optional(),
+  closedOn: isoDay,
+  notes: text(SUSPECT_TEXT_MAX).optional(),
+});
+routes.get("/suspect-parts", async (c) => c.json(await suspectList(c.var.ctx, c.var.tenant.orgId)));
+routes.get("/suspect-parts/export.csv", async (c) => {
+  const csv = await suspectCsvFor(c.var.ctx, c.var.tenant.orgId);
+  return new Response(csv, {
+    headers: {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": 'attachment; filename="suspect-parts-register.csv"',
+      "Cache-Control": "private, no-store",
+    },
+  });
+});
+routes.post("/suspect-parts", requireRole("editor"), validate("json", suspectBody), async (c) => {
+  const t = c.var.tenant;
+  return c.json(await createSuspect(c.var.ctx, t.orgId, t.userId, c.req.valid("json")), 201);
+});
+routes.patch(
+  "/suspect-parts/:id",
+  requireRole("editor"),
+  validate("json", suspectBody.partial()),
+  async (c) => {
+    const t = c.var.tenant;
+    return c.json(
+      await updateSuspect(c.var.ctx, t.orgId, t.userId, c.req.param("id"), c.req.valid("json")),
+    );
+  },
+);
+routes.delete("/suspect-parts/:id", requireRole("admin"), async (c) => {
+  const t = c.var.tenant;
+  await deleteSuspect(c.var.ctx, t.orgId, t.userId, c.req.param("id"));
+  return c.json({ ok: true });
+});
+
 // ---- Cyber incidents (IR.L2-3.6.1, 3.6.2; DFARS 252.204-7012 (c) to (m)) ----
 // On every plan (services/incidents says why). Every member reads; editors record; only admins delete,
 // since a deleted incident is evidence gone. Times are instants (ISO 8601 UTC); the browser converts.
@@ -1790,6 +1863,35 @@ routes.get("/ssp/download.docx", validate("query", levelQuery), async (c) => {
 });
 
 // ---- SPRS affirmations (32 CFR 170.22): a record of what the affirming official entered ----
+// Answers to a prime's CMMC supplier questionnaire, from the workspace's own records
+// (services/customer-answers). Every member may read them, like the tabs they come from.
+routes.get("/customer-answers", async (c) =>
+  c.json(await customerAnswersFor(c.var.ctx, c.var.tenant.orgId)),
+);
+routes.get("/customer-answers.csv", async (c) => {
+  const csv = customerAnswersCsv(await customerAnswersFor(c.var.ctx, c.var.tenant.orgId));
+  return new Response(csv, {
+    headers: {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": 'attachment; filename="cmmc-supplier-answers.csv"',
+      "Cache-Control": "private, no-store",
+    },
+  });
+});
+routes.get("/customer-answers.docx", async (c) => {
+  const a = await customerAnswersFor(c.var.ctx, c.var.tenant.orgId);
+  const docx = markdownToDocx(customerAnswersMarkdown(a, a.orgName), {
+    title: "CMMC supplier information",
+    footerNote: `As of ${a.today}`,
+  });
+  return new Response(docx as BodyInit, {
+    headers: {
+      "Content-Type": DOCX_MIME,
+      "Content-Disposition": 'attachment; filename="cmmc-supplier-answers.docx"',
+      "Cache-Control": "private, no-store",
+    },
+  });
+});
 routes.get("/affirmations", async (c) =>
   c.json(await listAffirmations(c.var.ctx, c.var.tenant.orgId)),
 );

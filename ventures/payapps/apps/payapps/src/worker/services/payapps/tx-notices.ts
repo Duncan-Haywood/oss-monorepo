@@ -122,12 +122,16 @@ export async function txAppBalances(ctx: AppContext, orgId: string, projectId: s
   const b = await loadBundle(ctx, orgId, projectId);
   const computed = new Map(b.computed.map((c) => [c.periodId, c]));
   let retainageHeldCents = 0;
+  // The contract sum to date on the latest sent pay app (G702 line 3): the Florida claim of lien's
+  // "total value" (fl-claim-of-lien.ts).
+  let contractSumToDateCents = 0;
   let latest = 0;
   for (const a of b.payApps) {
     const c = computed.get(a.id);
     if (c && a.status !== "draft" && a.number > latest) {
       latest = a.number;
       retainageHeldCents = c.summary.totalRetainageCents;
+      contractSumToDateCents = c.summary.contractSumToDateCents;
     }
   }
   const balances = b.payApps.flatMap((a) => {
@@ -153,7 +157,7 @@ export async function txAppBalances(ctx: AppContext, orgId: string, projectId: s
     (s, a) => s + (a.sent && a.remainingCents > 0 ? a.remainingCents : 0),
     0,
   );
-  return { balances, retainageHeldCents, outstandingCents };
+  return { balances, retainageHeldCents, contractSumToDateCents, outstandingCents };
 }
 
 const retainageDatesOf = (p: {

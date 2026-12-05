@@ -431,5 +431,24 @@ Xero expects codes, and the new layouts are from the vendors' documented columns
 download. **Correctness and verification stay at 2; claims rises to 3** because #20976 fixed
 the overclaims. The converter misses the bar until a later round re-scores the fixes.
 
+## Fix, 2026-12-02: Print Atelier pays the artist one number
+
+The re-audit's first open defect was two card-fee models. The storefront economics, checkout
+and the projections page took a flat 3% of the print price; Stripe Connect and the checkout's
+fee line took Stripe's standard US card rate, 2.9% + $0.30. The same $45 print with $18
+fulfilment and $0.35 of AI paid the artist **$7.59** on one page and **$7.51** on another.
+
+By hand at 2.9% + $0.30: 45 x 0.029 + 0.30 = 1.605, so $1.61; 45 - 1.61 - 18 - 0.35 = $25.04
+net; 30% of that is **$7.51**. That is now the only answer. `src/lib/marketplace.ts` holds the
+rate once (`STRIPE_CARD_RATE`, `STRIPE_CARD_FIXED`, `stripeCardFee`), and every money path uses
+it. Checkout charges the $0.30 once per session and spreads it over the prints in it, so two
+prints pay $2.91 in fees, not $3.22. A new test pins the three paths to the same artist share; a
+seeded change that charges the $0.30 per print fails it. Twelve pinned figures in the old tests
+moved by the fixed fee (an $85 print now pays the artist $16.16, not $16.23), and the tests now
+say why.
+
+**Still open for Print Atelier:** TIFF masters, bleed and colour-profile checks and the missing
+print sizes; no paid tier a customer can reach. A later round re-scores the fix.
+
 *These are the repository's own audits of its own work, by the same kind of agent that wrote
 it. Every check row, command and seeded bug is in the linked JSON files.*
