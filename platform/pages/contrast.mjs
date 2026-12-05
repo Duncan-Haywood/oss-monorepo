@@ -264,7 +264,9 @@ async function pressAll(page) {
 // whole site (~15,000 pages x 4 runs) took about 4.5 h one at a time and every
 // nightly hit the harness's 45-minute timeout having reported nothing.
 // docs/history/contrast-check-perf-2026-12-05.md has the readings.
-const CONCURRENCY = Math.max(1, Number(process.env.CONCURRENCY) || Math.min(8, os.availableParallelism() * 2));
+// Four by default: on a 4-core box 4 tabs and 8 measured the same (25 s for
+// 200 page-runs either way), and fewer tabs hold less renderer memory.
+const CONCURRENCY = Math.max(1, Number(process.env.CONCURRENCY) || Math.min(4, os.availableParallelism()));
 
 // SHARD=i/k measures the i-th of k interleaved slices of the page list
 // (1-based), so k jobs together read every page exactly once. Unlike
@@ -337,19 +339,39 @@ async function checkOne(page, relative, viewport, into) {
   if (checked % 100 === 0) console.log(`  ...${checked}/${pages.length * RUNS.length}`);
 }
 
+// A renderer that crashes (or a tab that closes) fails every later goto in
+// that tab with "Page crashed": a full-size shard on 2026-12-05 lost 753 of its
+// 9,976 page-runs that way, all after one crash each in a few tabs, and the
+// one-tab loop before it would have lost the rest of the run. So a dead tab is
+// replaced and the page it failed on is measured once more in the new one; the
+// count is printed. A page that crashes its fresh tab too is still reported as
+// load-failed.
+const DEAD_TAB = /Page crashed|Target (page, context or browser )?(has been )?closed|has been closed/i;
+let recovered = 0;
+
 for (const [r, viewport] of RUNS.entries()) {
   let next = 0;
+  const open = () => browser.newPage({
+    viewport: { width: viewport.width, height: viewport.height },
+    colorScheme: viewport.scheme,
+    reducedMotion: 'reduce',
+  });
   const worker = async () => {
-    const page = await browser.newPage({
-      viewport: { width: viewport.width, height: viewport.height },
-      colorScheme: viewport.scheme,
-      reducedMotion: 'reduce',
-    });
+    let page = await open();
     while (next < pages.length) {
       const n = next++;
       await checkOne(page, pages[n], viewport, slots[r][n]);
+      const last = slots[r][n].at(-1);
+      if (last?.rule === 'load-failed' && (page.isClosed() || DEAD_TAB.test(last.why))) {
+        await page.close().catch(() => {});
+        page = await open();
+        slots[r][n].length = 0;
+        checked--;
+        recovered++;
+        await checkOne(page, pages[n], viewport, slots[r][n]);
+      }
     }
-    await page.close();
+    await page.close().catch(() => {});
   };
   await Promise.all(Array.from({ length: Math.min(CONCURRENCY, pages.length) }, worker));
 }
@@ -366,6 +388,7 @@ const dismissedLine = dismissed
   ? `${dismissed} colour finding(s) inside sticky or scrolling panels passed when re-measured and are not counted.`
   : '';
 if (dismissedLine) console.log(`\n${dismissedLine}`);
+if (recovered) console.log(`${recovered} page-run(s) hit a crashed or closed tab; each was measured again in a fresh tab.`);
 if (CLICKS.length) console.log(`CLICK=${CLICKS.join(',')}: pressed on ${clicked} page run(s), each measured again after the click.`);
 
 if (findings.length === 0) {
