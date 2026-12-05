@@ -3,16 +3,16 @@
  "source": "Cloudflare GraphQL Analytics API (httpRequests1dGroups, httpRequestsAdaptiveGroups, workersInvocationsAdaptive, rumPageloadEventsAdaptiveGroups) via platform/counter/pull-cloudflare.mjs",
  "zone": "marisstella.app",
  "last_pull": {
-  "on": "2026-12-04",
+  "on": "2026-12-05",
   "window": [
-   "2026-11-20",
-   "2026-12-03"
+   "2026-11-21",
+   "2026-12-04"
   ],
   "days_pulled": 0,
   "errors": [
    "zone: zone lookup for marisstella.app answered 403 with no zone (the token needs Zone: Read, or set CLOUDFLARE_ZONE_ID)",
    "workersInvocationsAdaptive: GraphQL answered 401: Authentication error",
-   "rumPageloadEventsAdaptiveGroups 2026-11-20: GraphQL answered 401: Authentication error"
+   "rumPageloadEventsAdaptiveGroups 2026-11-21: GraphQL answered 401: Authentication error"
   ]
  },
  "days": {
