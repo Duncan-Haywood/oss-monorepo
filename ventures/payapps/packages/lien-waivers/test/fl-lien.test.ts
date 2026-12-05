@@ -169,6 +169,21 @@ test("FL claim of lien refuses a missing owner, a bad amount, unpaid over total,
   assert.ok(renderNotice(f, { ...DATA, amountUnpaid: "$186,400.00" }).ok);
 });
 
+test("FL claim of lien reports a bad amount and dates out of order together, with no false unpaid-over-total", () => {
+  // A total of $0.00 is refused; the unpaid amount is then not compared with it (48,250 > 0 would
+  // add a second, misleading money error), and the date order is still checked in the same pass.
+  const r = renderNotice(flClaimOfLien(), {
+    ...DATA,
+    totalValue: "$0.00",
+    lastFurnishedOn: "2026-02-01",
+  });
+  assert.equal(r.ok, false);
+  assert.deepEqual(!r.ok && r.errors.map((e) => `${e.field}:${e.code}`), [
+    "totalValue:INVALID_MONEY",
+    "lastFurnishedOn:INVALID_DATE",
+  ]);
+});
+
 test("FL claim of lien dates: 90 days to record, 15 days after recording to serve, calendar days", () => {
   assert.equal(flLienRecordBy("2026-09-18"), "2026-12-17");
   // Across a leap day and a year end; a Saturday 90th day is not moved.
