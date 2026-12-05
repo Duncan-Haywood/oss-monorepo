@@ -210,9 +210,6 @@ class AttachAndReportTest(unittest.TestCase):
             runcost.human_equivalent({"totals": {}}, 1, "  ", PRICING)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class ToolTimeTest(unittest.TestCase):
     """Where tool time went: categories, overlap split, waste, public-safe helper names."""
@@ -292,3 +289,7 @@ class ToolTimeTest(unittest.TestCase):
         self.assertEqual(r["helpers"]["land_pr.py checks"]["minutes_per_call"], 10.0)
         self.assertEqual(r["tool_calls_all_runs"]["Bash"], 9)
         self.assertEqual(r["waste"]["failed"]["minutes"], 2)
+
+
+if __name__ == "__main__":
+    unittest.main()
