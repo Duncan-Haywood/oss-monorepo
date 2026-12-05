@@ -627,6 +627,9 @@ def foreign_subject(subject: str, app: str | None, apps: dict[str, str]) -> bool
     return other != app and apps[other] != mine
 
 
+_MAIN_FETCHED: set[tuple[str, str]] = set()
+
+
 def merged_claims(repo: str, info: dict[str, tuple[int, str]], branch: str = "main",
                   app: str | None = None) -> dict[str, str]:
     """{slug: subject} for claims whose slug a commit on origin/<branch> names since the claim.
@@ -648,10 +651,14 @@ def merged_claims(repo: str, info: dict[str, tuple[int, str]], branch: str = "ma
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import io
     import fetch_ref
-    try:  # at least a day, as the old 200 commits gave; older history the clone has stays
-        fetch_ref.fetch_ref(branch, cwd=repo, out=io.StringIO(), timeout=120)
-    except subprocess.TimeoutExpired:
-        pass  # read what the clone has
+    # Once per process: --bets calls this for each of six bets, and each fetch cost about 2 s
+    # for a main that had not moved (process run 2026-12-02, cProfile: 13 s of 64 s).
+    if (str(repo), branch) not in _MAIN_FETCHED:
+        _MAIN_FETCHED.add((str(repo), branch))
+        try:  # at least a day, as the old 200 commits gave; older history the clone has stays
+            fetch_ref.fetch_ref(branch, cwd=repo, out=io.StringIO(), timeout=120)
+        except subprocess.TimeoutExpired:
+            pass  # read what the clone has
     log = git(repo, "log", f"refs/remotes/origin/{branch}", f"--since={min(stamps) - 3600}",
               "--format=%ct%x09%s")
     if log.returncode != 0:
@@ -1718,17 +1725,28 @@ def reland_claims(repo: Path, now: float, stale_s: float = 6 * 3600) -> set[int]
     ls = git(str(repo), "ls-remote", "origin", f"refs/heads/{PREFIX}*")
     if ls.returncode != 0:
         return set()
-    out: set[int] = set()
+    refs = {}  # sha -> (PR number, ref, slug)
     for line in ls.stdout.splitlines():
         sha, _, ref = line.partition("\t")
         m = RELAND_SLUG.match(ref.rsplit("/", 1)[-1])
-        if not m or int(m.group(1)) in out:
-            continue
-        git(str(repo), "fetch", "-q", "--no-tags", "--depth=1", "origin", f"+{ref}:{CACHE}reland/{m.group(0)}")
-        r = git(str(repo), "log", "-1", "--format=%ct%x09%s", sha)
-        ts, _, msg = r.stdout.strip().partition("\t")
-        if ts.isdigit() and now - int(ts) < stale_s and not msg.startswith(RELEASED):
-            out.add(int(m.group(1)))
+        if m:
+            refs[sha] = (int(m.group(1)), ref, m.group(0))
+    if not refs:
+        return set()
+    # One fetch for every re-land claim, not one per claim: 19 claims cost 14 s of a 64 s
+    # --bets one at a time (process run 2026-12-02, cProfile). A ref deleted since ls-remote
+    # fails the batch, so that case falls back to one fetch each.
+    specs = [f"+{ref}:{CACHE}reland/{slug}" for _, ref, slug in refs.values()]
+    if git(str(repo), "fetch", "-q", "--no-tags", "--depth=1", "origin", *specs).returncode != 0:
+        for spec in specs:
+            git(str(repo), "fetch", "-q", "--no-tags", "--depth=1", "origin", spec)
+    r = git(str(repo), "log", "--no-walk=unsorted", "--ignore-missing", "--format=%H%x09%ct%x09%s", *refs)
+    out: set[int] = set()
+    for line in r.stdout.splitlines():
+        sha, _, rest = line.partition("\t")
+        ts, _, msg = rest.partition("\t")
+        if sha in refs and ts.isdigit() and now - int(ts) < stale_s and not msg.startswith(RELEASED):
+            out.add(refs[sha][0])
     return out
 
 
@@ -2181,6 +2199,7 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def _main(argv: list[str] | None = None) -> int:
+    _MAIN_FETCHED.clear()  # once per command, not once per process (tests call _main often)
     ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     ap.add_argument("app", nargs="?", help="app directory under apps/, e.g. payapps")
     ap.add_argument("--repo", default=DEFAULT_REPO)
