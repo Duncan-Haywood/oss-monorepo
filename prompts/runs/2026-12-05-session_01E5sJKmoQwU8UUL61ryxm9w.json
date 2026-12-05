@@ -28,9 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "payapps CI red from two real-clock test date bombs (not this change); fixed in the same PR"
+    "payapps CI red from two real-clock test date bombs (not this change); fixed in the same PR",
+    "Merge refused (HTTP 405, required risk-review expected): every pull_request_target run (Risk review, Security gate) has ended in startup_failure since 2026-12-02 ~23:00 UTC; main frozen at 6aa46378f (2026-12-02 03:26). Known outage, see PR #21621 and #21421; needs the owner."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -41,6 +42,10 @@
     {
       "file": "platform/security/risk_review.py",
       "issue": "Two false positives on a Playwright test script: 'eval(' matched page.$eval( and 'address' matched server.address()."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets did not say main has been frozen for three days by the gate outage, so this run built and verified a PR that cannot merge. PR #21593 (GATE DOWN in land_pr checks) is not merged, for the same reason."
     }
   ],
   "deviations": [
@@ -62,7 +67,7 @@
     "ventures/residential-takeoff/apps/wall-framing-takeoff/llms.txt"
   ],
   "goal": null,
-  "notes": "Security queue: 90 alerts, all claimed (exit 3). No ideas or requests. Deploy red for cmmc and seller-books is being handled by PR #21641 (updated 7 min before this run, checks green), so this run left it alone. CI on the PR went red on payapps: two worker tests that read the real clock (digest preview; GA affidavit 'in 7 days' fails when the 7th day is a weekend). Fixed both in this PR; 799/799 worker tests pass locally.",
+  "notes": "Security queue: 90 alerts, all claimed (exit 3). No ideas or requests. Deploy red for cmmc and seller-books is being handled by PR #21641 (updated 7 min before this run, checks green), so this run left it alone. CI on the PR went red on payapps: two worker tests that read the real clock (digest preview; GA affidavit 'in 7 days' fails when the 7th day is a weekend). Fixed both in this PR; 799/799 worker tests pass locally. PR #21643 is ready and green on 32 check runs but cannot merge until the gate outage clears. Any run may merge it then (claim reland-21480). Afterwards close PR #21480 as superseded.",
   "corrections": [],
   "redteam": null,
   "usage": {
