@@ -13,6 +13,18 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- ISO 9001 risk register template (2026-12-03, iso-9001-risk-register-template, marketing site):
+  `/iso-9001-risk-register-template` and a free `iso-9001-risk-register-template.xlsx`, the front door for the ISO
+  9001 checklist's 6.1 row (which asks for "a risk and opportunity register with the actions taken and how their
+  effect is checked"): a Register sheet of 300 rows (risk or opportunity, process, where it comes from under 4.1/4.2,
+  likelihood and impact 1-5 with a worked-out Score and Rating, a response that must fit the type, action, owner,
+  due, status, accepted by, how the effect was checked, Effective?, last reviewed, and a Check naming the first of
+  15 gaps), Settings (review every 12 months, High from 15, Medium from 8: our defaults, ISO sets none), a Summary
+  ("Ready for the management review?", 9.3.2 e) and a Read me that also covers the AS9100D 8.1.1 fields. Clause
+  numbers only, no ISO text. Linked from home and what it does. Test: `apps/cmmc-site/test/iso-risk-register.test.mjs`
+  (22 rows recalculated in LibreOffice, plus clean and blank workbooks). Not done: an in-app risks and
+  opportunities register (rows, review reminders, a management review input that fills itself); today the file is
+  evidence on the 6.1 row. Build it if shops ask, or when the Quality plan sells.
 - Suspect and counterfeit parts register (2026-12-01, suspect-parts-register, Level 2 + Quality to record, readable
   on every plan): the in-app side of the AS9100D 8.1.4 row, which until now pointed at the Suppliers tab with nothing
   there for it, and the app home for the free counterfeit parts register on the marketing site (counterfeit-parts-

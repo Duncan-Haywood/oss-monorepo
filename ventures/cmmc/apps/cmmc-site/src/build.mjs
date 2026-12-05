@@ -25,6 +25,7 @@ import { browserCrmModules, CRM_PATH, CRM_SCRIPT, EXAMPLE_CSV } from "./crm-read
 import { buildDocumentListWorkbook, DOC_LIST_FILE } from "./document-master-list.mjs";
 import { buildGaugeLogWorkbook, GAUGE_LOG_FILE } from "./gauge-log.mjs";
 import { buildIncidentPlanWorkbook, IR_PLAN_FILE } from "./incident-plan.mjs";
+import { buildIsoRiskWorkbook, IRR_FILE } from "./iso-risk-register.mjs";
 import { launchFromEnv, launchState, signinUrl, signupUrl } from "./launch.mjs";
 import { buildLeastPrivilegeWorkbook, LP_FILE } from "./least-privilege.mjs";
 import { BANNER_PATH, BANNER_SCRIPT } from "./login-banner.mjs";
@@ -430,6 +431,7 @@ export function build({
   files[COUNTERFEIT_FILE] = buildCounterfeitWorkbook();
   files[MR_FILE] = buildManagementReviewWorkbook();
   files[QO_FILE] = buildQualityObjectivesWorkbook();
+  files[IRR_FILE] = buildIsoRiskWorkbook();
   files[DOC_LIST_FILE] = buildDocumentListWorkbook();
   files[SUPPLIER_LIST_FILE] = buildSupplierListWorkbook();
   files[VISITOR_LOG_FILE] = buildVisitorLogWorkbook();

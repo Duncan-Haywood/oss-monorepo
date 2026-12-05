@@ -20,6 +20,7 @@ import { COUNTERFEIT_FILE } from "../src/counterfeit-parts.mjs";
 import { DOC_LIST_FILE } from "../src/document-master-list.mjs";
 import { GAUGE_LOG_FILE } from "../src/gauge-log.mjs";
 import { IR_PLAN_FILE } from "../src/incident-plan.mjs";
+import { IRR_FILE } from "../src/iso-risk-register.mjs";
 import { APP_URL, launchState } from "../src/launch.mjs";
 import { LP_FILE } from "../src/least-privilege.mjs";
 import { MAINTENANCE_FILE } from "../src/maintenance-log.mjs";
@@ -181,6 +182,7 @@ for (const [mode, launch] of MODES) {
       `/${COUNTERFEIT_FILE}`,
       `/${MR_FILE}`,
       `/${QO_FILE}`,
+      `/${IRR_FILE}`,
       `/${DOC_LIST_FILE}`,
       `/${SUPPLIER_LIST_FILE}`,
       `/${TRAINING_FILE}`,
