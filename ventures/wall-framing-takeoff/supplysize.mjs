@@ -159,16 +159,37 @@ export function normInv(q) {
 
 const isNum = (/** @type {any} */ x) => typeof x === "number" && Number.isFinite(x);
 
+const PLAN_KEYS = ["fixtureTypes", "segments", "material", "customBores", "staticPsi", "meterLossPsi", "minPsi", "maxVelocityFps", "quantile", "tempF", "roughnessFt"];
+const SEGMENT_KEYS = ["id", "parent", "lengthFt", "riseFt", "fittingsFt", "fixtures", "minSize"];
+const FIXTURE_KEYS = ["name", "gpm", "p", "minutesPerUse", "usesPerPeakHour"];
+
+/**
+ * Name every key that is not a field, so a typo ("minsize") or a field that
+ * does not exist ("maxSize") is refused instead of silently ignored
+ * (quality audit 2026-11-28-wall-framing-takeoff-reaudit, defect 1).
+ * @param {object} o @param {string[]} allowed @param {string} where @param {string[]} e
+ */
+function unknownKeys(o, allowed, where, e) {
+  for (const k of Object.keys(o)) {
+    if (allowed.includes(k)) continue;
+    const near = allowed.find((a) => a.toLowerCase() === k.toLowerCase());
+    const shown = k.length > 40 ? `${k.slice(0, 40)}...` : k;
+    e.push(`${where}: ${shown} is not a field${near ? ` (did you mean ${near}?)` : ""}; fields are ${allowed.join(", ")}.`);
+  }
+}
+
 /** @param {any} d */
 export function validateSupply(d) {
   const e = [];
   if (d == null || typeof d !== "object" || Array.isArray(d)) return ["The supply plan is an object."];
+  unknownKeys(d, PLAN_KEYS, "Supply plan", e);
   const ft = d.fixtureTypes;
   if (ft == null || typeof ft !== "object" || Array.isArray(ft) || Object.keys(ft).length === 0) e.push("fixtureTypes is an object with at least one fixture type.");
   else for (const [k, t] of Object.entries(ft)) {
     if (k.length > 40) { e.push(`Fixture type id "${k.slice(0, 40)}..." is longer than 40 characters.`); continue; }
     if (t == null || typeof t !== "object" || Array.isArray(t)) { e.push(`Fixture type ${k} is an object.`); continue; }
     const a = /** @type {any} */ (t);
+    unknownKeys(a, FIXTURE_KEYS, `Fixture type ${k}`, e);
     if (a.name != null && (typeof a.name !== "string" || a.name.length > 80)) e.push(`Fixture type ${k}: name is text up to 80 characters.`);
     if (!(isNum(a.gpm) && a.gpm > 0 && a.gpm <= 100)) e.push(`Fixture type ${k}: gpm (flow while running) must be more than 0 and at most 100.`);
     else if (Math.abs(a.gpm * 100 - Math.round(a.gpm * 100)) > 1e-6) e.push(`Fixture type ${k}: type gpm to the hundredth (e.g. 2.2 or 1.75).`);
@@ -205,6 +226,7 @@ export function validateSupply(d) {
     if (typeof s.id !== "string" || !s.id || s.id.length > 40) { e.push(`${n}: id is text of 1 to 40 characters.`); return; }
     if (ids.has(s.id)) e.push(`${n}: id is used twice.`);
     ids.add(s.id);
+    unknownKeys(s, SEGMENT_KEYS, n, e);
     if (!(isNum(s.lengthFt) && s.lengthFt >= 0 && s.lengthFt <= 2000)) e.push(`${n}: lengthFt must be 0 to 2000.`);
     if (s.riseFt != null && !(isNum(s.riseFt) && s.riseFt >= -100 && s.riseFt <= 100)) e.push(`${n}: riseFt must be -100 to 100 (negative runs downhill).`);
     if (s.fittingsFt != null && !(isNum(s.fittingsFt) && s.fittingsFt >= 0 && s.fittingsFt <= 2000)) e.push(`${n}: fittingsFt (equivalent length of fittings and valves) must be 0 to 2000.`);

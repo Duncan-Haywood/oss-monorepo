@@ -55,6 +55,19 @@ workflow names (unwired_checks.py; `--no-unwired` skips them): 30 of 60 ran in
 no PR before 2026-11-12, and one let a stray `</head>` reach main (#15195);
 since 2026-11-13 also the unwired platform/ci unit tests and `doc_index.py check`
 (71 of 121 test files ran in no workflow; test_doc_index.py had been red for days).
+A named local run (slugs or `--changed`) runs the unwired check_*.py scripts
+too, cut to the paths changed since origin/main, in a thread beside the suites
+(2026-11-28: three sessions passed here and failed CI on one of them).
+
+A named local run also runs the package-manager test steps (`pnpm test:unit`, vitest, typecheck)
+a venture's own workflow runs, installing the workspace first when it has no node_modules
+(js_commands, 2026-12-01; `--no-js` skips them). Steps it leaves out (browser end-to-end, or all
+of them when the registry is unreachable) are named on the line, which says PART rather than ok:
+payapps' "ok, 10 tests" once hid its 1,956 vitest tests (js_run_elsewhere, 2026-11-27).
+
+A named local run also runs platform/pages/typecheck.mjs over the ventures with a `// @ts-check`
+file, CI's tsc step, and `biome ci` over the changed files of a venture whose workflow lints
+with Biome (`--no-typecheck` skips both): each once went red only in CI (2026-11-28, -29).
 
 Exit 0 when every suite passes (ventures with no tests are skipped), else 1.
 """
@@ -63,6 +76,7 @@ import functools
 import importlib.util
 import os
 import re
+import shutil
 import signal
 import subprocess
 import sys
@@ -87,13 +101,22 @@ SUITE_TIMEOUT = 1200
 TIMES_FILE = ROOT / "platform" / "ci" / "venture_suite_times.json"
 ON_ACTIONS = os.environ.get("GITHUB_ACTIONS") == "true"
 # Site-builder checks that read every venture's hand-written HTML. They run in
-# portfolio-pages.yml, not in a venture's own suite, so a session checking its
+# priv-portfolio-pages.yml, not in a venture's own suite, so a session checking its
 # venture locally never saw them: editing a visible FAQ answer without its
 # FAQPage JSON-LD twin passed `run_venture_tests.py <slug>` and went red in CI
 # (four run records 2026-11-17/18 name faq-visible.test.mjs as a CI-only
 # failure). Together they take about 3 s, so a named local run includes them.
+# llms-answers.test.mjs (0.2 s) fails when a page's FAQ changed and the
+# product's llms.txt Answers were not regenerated: PR #19965 merged that way and
+# left main red for later venture runs (five run records, 2026-11-28).
+# title-length, description-length and og-description-length (the length
+# ratchets, under 1 s each): PR #20062 merged an SPRS page over both
+# and left main red, and a run record (2026-11-28T07:14) names a 180-character
+# description that passed locally and failed CI.
 PAGES = ROOT / "platform" / "pages"
-PAGE_CHECKS = ("faq-visible.test.mjs", "secondary-schema.test.mjs", "css-lint.test.mjs")
+PAGE_CHECKS = ("faq-visible.test.mjs", "secondary-schema.test.mjs", "css-lint.test.mjs",
+               "llms-answers.test.mjs", "title-length.test.mjs", "description-length.test.mjs",
+               "og-description-length.test.mjs")
 
 
 def git(*args):
@@ -167,6 +190,161 @@ def python_run_elsewhere(slug):
     """[(workflow name, command)] for steps that run the venture's Python tests."""
     return [(wf.name, cmds[0]) for wf, steps in _workflow_steps(WORKFLOWS)
             if (cmds := test_commands(slug, wf, steps))]
+
+
+# Package-manager test steps (`pnpm test:unit`, `npm run test`, vitest, playwright) a venture's own
+# workflow runs. This runner never runs them: `run_venture_tests.py payapps` printed "ok, 10 tests"
+# for its top-level *.test.mjs while the 1,384 vitest unit and 572 worker tests ran only in
+# payapps-ci.yml (run-record doc friction 2026-11-27, four sessions, after the pnpm workspaces
+# payapps, jobshop-quote, seller-books and cmmc moved in).
+# `node --test` of *.test.ts/.js counts too: a venture with its own workflow gets only its *.test.mjs
+# here (own_workflow_slugs), so einvoice-pro's billing and admin-metrics .ts tests ran only there.
+JS_TEST = re.compile(r"\b(?:pnpm|npm|yarn)\b[^#\n]*\btest(?::[\w-]+)?\b|\bvitest\b|\bplaywright\s+test\b"
+                     r"|\bnode\s+--test\b[^#\n]*\.test\.(?:ts|mts|cts|js|cjs)\b")
+RUN_LINE = re.compile(r"^(\s*)-?\s*run:\s*(.*)$")
+
+
+def _js_test_steps(text):
+    """[(command, the lines around it)] for each package-manager test step, `run: |` blocks included."""
+    lines = text.splitlines()
+    out = []
+    for i, line in enumerate(lines):
+        m = RUN_LINE.match(line)
+        if not m:
+            continue
+        body = [m.group(2)]
+        if m.group(2).strip() in ("|", ">", "|-", ">-"):
+            body = []
+            for nxt in lines[i + 1:]:
+                if nxt.strip() and len(nxt) - len(nxt.lstrip()) <= len(m.group(1)):
+                    break
+                body.append(nxt)
+        cmds = [b.strip() for b in body if JS_TEST.search(b) and not re.search(r"\binstall\b", b)]
+        if cmds:
+            out.append((" && ".join(cmds), " ".join(lines[max(0, i - 3):i + 2])))
+    return out
+
+
+@functools.lru_cache(maxsize=None)
+def js_run_elsewhere(slug):
+    """[(workflow name, command)] for the pnpm/npm/vitest/playwright test steps of the venture's own
+    workflows (see test_commands for which steps count), which a named local run cannot stand in for."""
+    out = []
+    for wf in sorted(WORKFLOWS.glob("*.y*ml")):
+        if wf.name == "ventures-tests.yml":
+            continue
+        text = wf.read_text()
+        if f"ventures/{slug}" not in text and not wf.name.startswith((f"{slug}-", f"{slug}.")):
+            continue
+        out += [(wf.name, cmd) for cmd in test_commands(slug, wf, _js_test_steps(text))]
+    return out
+
+
+def js_note(slug, ran=frozenset(), why=""):
+    """'; NOT run here: ...' for a named run's line, or '' when every such step ran.
+
+    `ran` holds the (workflow, command) pairs js_commands ran; `why` says why the others did not."""
+    steps = [s for s in js_run_elsewhere(slug) if s not in ran]
+    if not steps:
+        return ""
+    by_wf = {}
+    for w, c in steps:
+        by_wf.setdefault(w, []).append(c)
+    parts = []
+    for w, cmds in by_wf.items():
+        uniq = list(dict.fromkeys(cmds))
+        shown = ", ".join(f"`{c}`" for c in uniq[:3]) + (f" +{len(uniq) - 3} more" if len(uniq) > 3 else "")
+        parts.append(f"{len(cmds)} step(s) of {w} ({shown}; "
+                     f"python3 platform/ci/run_workflow_locally.py {w})")
+    return "; NOT run here" + (f" ({why})" if why else "") + ": " + "; ".join(parts)
+
+
+# A named local run also runs those package-manager test steps (vitest unit and worker suites,
+# typecheck, `node --test` of .ts files), installing the workspace first when it has no
+# node_modules (`pnpm install --frozen-lockfile`, about 7 s for seller-books, 2026-12-01). Until
+# then it printed PART and named them, and runs read that as done: payapps' 2,106 vitest tests,
+# cmmc's unit and worker suites and seller-books' were run by hand or not at all (run-record doc
+# friction 2026-11-30 and 12-01, three sessions; one PR went red in CI on them). Browser
+# end-to-end steps stay CI's: they need a build, a browser download and a running server.
+JS_LOCAL_SKIP = re.compile(r"\bplaywright\b|\btest:e2e\b|\be2e\b")
+LOCKFILES = (("pnpm-lock.yaml", ["pnpm", "install", "--frozen-lockfile"]),
+             ("package-lock.json", ["npm", "ci"]))
+# An install that could not reach the registry says nothing about the change: the steps are named
+# as not run (PART), not failed. A lockfile out of step with package.json fails, as it does in CI.
+INSTALL_UNREACHABLE = re.compile(r"ECONNREFUSED|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|ECONNRESET|"
+                                 r"ERR_PNPM_(?:META_)?FETCH|\b403 Forbidden\b|\bproxy\b.*\brefused\b")
+
+
+def _workspace_install(cwd, slug):
+    """(argv, workspace dir) installing the nearest lockfile's workspace at or above `cwd`, inside
+    the venture; None when there is none or it already has node_modules."""
+    top = (VENTURES / slug).resolve()
+    d = Path(cwd)
+    while True:
+        for lock, argv in LOCKFILES:
+            if (d / lock).is_file():
+                return None if (d / "node_modules").is_dir() else (argv, d)
+        if d.resolve() == top or top not in d.resolve().parents:
+            return None
+        d = d.parent
+
+
+def js_commands(slug):
+    """([(argv, cwd, env, workflow name, (workflow, command))], [install argv, dir]) for the
+    package-manager test steps of the venture's own workflows a local run can run (JS_LOCAL_SKIP
+    aside), each with the working directory and env Actions gives it."""
+    import run_workflow_locally as rwl  # PyYAML: only local runs get here
+    wanted = {}
+    for w, c in js_run_elsewhere(slug):
+        if not JS_LOCAL_SKIP.search(c):
+            wanted.setdefault(w, set()).add(c)
+    out, installs, seen = [], [], set()
+    for name, cmds in wanted.items():
+        found, _ = rwl.collect(rwl.load_workflow(str(WORKFLOWS / name)))
+        for step in found:
+            if step.status == "skipped":
+                continue
+            key = " && ".join(b.strip() for b in step.run.splitlines()
+                              if JS_TEST.search(b) and not re.search(r"\binstall\b", b))
+            cwd = ROOT / step.workdir
+            if key not in cmds or (step.run, cwd) in seen or not cwd.is_dir():
+                continue
+            seen.add((step.run, cwd))
+            inst = _workspace_install(cwd, slug)
+            if inst and inst not in installs:
+                installs.append(inst)
+            out.append((["bash", "-ec", step.run], cwd, {"CI": "true", **step.env}, name, (name, key)))
+    return out, installs
+
+
+def run_js(slug, timeout):
+    """(ok, output, ran, why) for the steps js_commands finds: `ran` is the (workflow, command)
+    pairs that ran, `why` the reason the rest did not (no pnpm here, the registry unreachable)."""
+    steps, installs = js_commands(slug)
+    if not steps:
+        return True, "", set(), ""
+    start, outs = time.monotonic(), []
+    for argv, d in installs:
+        if not shutil.which(argv[0]):
+            return True, "", set(), f"no {argv[0]} on PATH"
+        ok, out = run_one(argv, d, min(timeout, FETCH_TIMEOUT))
+        outs.append(f"$ {' '.join(argv)} (in {d.relative_to(ROOT)})\n{out}")
+        if not ok:
+            if INSTALL_UNREACHABLE.search(out):
+                return True, "\n".join(outs), set(), f"`{' '.join(argv)}` could not reach the registry"
+            outs[-1] = outs[-1].replace("\n", f"{STEP_FAILED}\n", 1)
+            return False, "\n".join(outs), set(), "the install failed"
+    ok, ran = True, set()
+    for argv, cwd, env, wf, pair in steps:
+        if PROGRESS:
+            print(f"...  {slug}: {step_label(argv, cwd, slug, wf)} started", flush=True)
+        left = max(1, timeout - (time.monotonic() - start))
+        one_ok, out = run_one(argv, cwd, left, env)
+        head = f"$ {argv[-1]} (in {Path(cwd).relative_to(ROOT)}, from .github/workflows/{wf})"
+        outs.append(f"{head}{'' if one_ok else STEP_FAILED}\n{out}")
+        ok = ok and one_ok
+        ran.add(pair)
+    return ok, "\n".join(outs), ran, ""
 
 
 def elsewhere_commands(slug):
@@ -285,6 +463,7 @@ def clear_workflow_caches():
     """Forget what the workflows said (tests rewrite them between calls)."""
     python_run_elsewhere.cache_clear()
     _workflow_steps.cache_clear()
+    js_run_elsewhere.cache_clear()
 
 
 def python_test_dirs(slug):
@@ -350,6 +529,65 @@ def since_slugs(base):
     if not ON_ACTIONS:
         paths += git("ls-files", "--others", "--exclude-standard", "--", "ventures").splitlines()
     return with_dependents(slugs_in(paths))
+
+
+def since_paths(base):
+    """Every repo-relative path changed since `base`, the way since_slugs reads
+    ventures/: the working tree against base, plus untracked files locally.
+    None (so every unwired item runs) when git cannot answer."""
+    try:
+        paths = git("diff", "--name-only", "--no-renames", base).splitlines()
+        if not ON_ACTIONS:
+            paths += git("ls-files", "--others", "--exclude-standard").splitlines()
+    except (subprocess.CalledProcessError, OSError):
+        return None
+    return sorted(set(paths))
+
+
+def start_tree_checks(base_ref="origin/main"):
+    """Start the unwired check_*.py scripts in a thread; finish_tree_checks
+    reports them. Cut to the paths changed since the merge base with base_ref
+    (unwired_reads.py; every check when git cannot answer)."""
+    import unwired_checks
+    found = subprocess.run(["git", "merge-base", base_ref, "HEAD"], cwd=ROOT,
+                           capture_output=True, text=True)
+    changed = since_paths(found.stdout.strip()) if found.returncode == 0 and found.stdout.strip() else None
+    box = {"not_run": []}
+
+    def work():
+        try:
+            box["results"] = unwired_checks.run_everything(
+                checks_only=True, jobs=os.cpu_count() or 2,
+                changed=changed or None, not_run=box["not_run"])
+        except Exception as exc:  # report, never hide the suites' result
+            box["error"] = f"{type(exc).__name__}: {exc}"
+
+    box["thread"] = threading.Thread(target=work, daemon=True)
+    box["thread"].start()
+    return box
+
+
+def finish_tree_checks(box):
+    """Wait for start_tree_checks, print its summary; True when one is red."""
+    import unwired_checks
+    box["thread"].join()
+    if "error" in box:
+        print(f"FAIL unwired tree checks did not run ({box['error']}): "
+              "python3 platform/ci/unwired_checks.py", flush=True)
+        return True
+    results = box["results"]
+    bad = unwired_checks.report(results)
+    if bad:
+        print(bad)
+    skips = unwired_checks.skipped(results)
+    print(f"{'FAIL' if bad else 'ok  '} unwired tree checks: "
+          f"{sum(rc == 0 for _, rc, _ in results) - len(skips)}/{len(results)} pass"
+          + (f", {len(skips)} skipped" if skips else "")
+          + (f", {len(box['not_run'])} read no changed path" if box["not_run"] else "")
+          + "; the unwired unit tests CI also runs were not (the full set, about 90 s: "
+          "python3 platform/ci/unwired_checks.py; --no-unwired skips these while iterating)",
+          flush=True)
+    return bool(bad)
 
 
 def changed_slugs(base_ref="origin/main"):
@@ -480,7 +718,12 @@ def run_one(argv, cwd, timeout, env=None):
             os.killpg(p.pid, signal.SIGKILL)
             p.wait()
             break
-        time.sleep(0.2)
+        # Wake as soon as the suite exits, not on the next 0.2 s tick: a
+        # plain sleep added up to 0.2 s to every suite (perf 2026-11-27).
+        try:
+            p.wait(timeout=0.2)
+        except subprocess.TimeoutExpired:
+            pass
     reader.join()
     out = "".join(lines) + note
     if note:
@@ -501,15 +744,40 @@ PROGRESS = False
 def step_label(argv, cwd, slug, wf):
     if wf:
         return f"{argv[-1]} (from .github/workflows/{wf})"
+    if argv[0] == "sh":
+        return " ".join(argv)
     name = "node --test" if argv[0] == "node" else "python3 -m unittest"
     return f"{name} in {Path(cwd).relative_to(VENTURES / slug)}"
 
 
-def run(slug, elsewhere=False):
+# A venture whose tests need data it may not commit (a licence that forbids
+# redistribution, or sheer size) fetches it with this script, run from the
+# venture's directory before its suites. Before 2026-11-25 such tests skipped
+# in CI: ids-model-check's 334 buildingSMART IDS test pairs (CC BY-ND) and its
+# BCF 2.1 schema check never ran there, so engine faults they catch reached
+# main (red-team record 2026-11-16, defect 1). A failed fetch fails the
+# venture: a green run with those tests silently skipped is what this ends.
+FETCH_SCRIPT = "ci-fetch.sh"
+FETCH_TIMEOUT = 300
+
+
+def fetch_command(slug):
+    """[(argv, cwd, None, None)] for the venture's ci-fetch.sh, or []."""
+    venture = VENTURES / slug
+    return [(["sh", FETCH_SCRIPT], venture, None, None)] if (venture / FETCH_SCRIPT).is_file() else []
+
+
+# slug -> (the (workflow, command) pairs run_js ran, why the rest did not), for main's line.
+JS_RESULT = {}
+
+
+def run(slug, elsewhere=False, js=False):
     start = time.monotonic()
     cmds = [(argv, cwd, None, None) for argv, cwd in commands(slug)]
     if elsewhere:
         cmds += elsewhere_commands(slug)
+    if cmds:
+        cmds = fetch_command(slug) + cmds
     ok, outs = True, []
     for i, (argv, cwd, env, wf) in enumerate(cmds, 1):
         left = max(1, SUITE_TIMEOUT - (time.monotonic() - start))
@@ -519,6 +787,9 @@ def run(slug, elsewhere=False):
         if wf:
             one_ok, out = run_elsewhere_step(argv, cwd, env, left)
             out = f"$ {argv[-1]} (in {Path(cwd).relative_to(ROOT)}, from .github/workflows/{wf})\n{out}"
+        elif argv == ["sh", FETCH_SCRIPT]:
+            one_ok, out = run_one(argv, cwd, min(left, FETCH_TIMEOUT))
+            out = f"$ sh {FETCH_SCRIPT} (fetches the data its tests need)\n{out}"
         else:
             one_ok, out = run_one(argv, cwd, left)
             if len(cmds) > 1:
@@ -529,6 +800,12 @@ def run(slug, elsewhere=False):
             out = f"{head}{STEP_FAILED}\n{rest}"
         ok = ok and one_ok
         outs.append(out)
+    if js and js_run_elsewhere(slug):
+        one_ok, out, ran, why = run_js(slug, max(1, SUITE_TIMEOUT - (time.monotonic() - start)))
+        JS_RESULT[slug] = (ran, why)
+        ok = ok and one_ok
+        if out:
+            outs.append(out)
     return slug, ok, "\n".join(outs), time.monotonic() - start
 
 
@@ -565,6 +842,7 @@ RAN_TOTALS = (
     re.compile(r"^Ran (\d+) tests? in ", re.M),                          # unittest
     re.compile(r"^=+ .*?\b(\d+) passed\b.* in [\d.]+s", re.M),         # pytest
     re.compile(r"^(?:# |\u2139 )tests (\d+)$", re.M),                    # node --test (TAP, spec)
+    re.compile(r"^\s*Tests\s+\d.*\((\d+)\)\s*$", re.M),                   # vitest ("Tests  5 passed (5)")
 )
 
 
@@ -653,7 +931,74 @@ def page_checks(slugs):
     return True, ok, out
 
 
-def slowest_table(times, n, passes=None):
+def _has_ts_check(slug):
+    """Whether a venture has a .js/.mjs file that may opt in with `// @ts-check`
+    (typecheck.mjs makes the exact call; this only spares node a start)."""
+    root = VENTURES / slug
+    if not root.is_dir() or (root / "tsconfig.json").exists():
+        return False
+    for dirpath, dirs, files in os.walk(root):
+        dirs[:] = [d for d in dirs if d not in ("node_modules", "dist") and not d.startswith(".")]
+        for name in files:
+            if name.endswith((".js", ".mjs")):
+                try:
+                    with open(os.path.join(dirpath, name), encoding="utf-8", errors="replace") as fh:
+                        if "@ts-check" in fh.read(4096):
+                            return True
+                except OSError:
+                    continue
+    return False
+
+
+def type_check(slugs):
+    """Run platform/pages/typecheck.mjs over the named ventures that have an
+    opted-in file, as ventures-tests.yml's changed-ventures job does. Before
+    2026-11-28 a local pass skipped it, so a TS diagnostic went red only in CI
+    (three run records that day). Returns (ran, ok, out)."""
+    script = PAGES / "typecheck.mjs"
+    picked = [s for s in slugs if _has_ts_check(s)]
+    if not script.is_file() or not picked:
+        return False, True, ""
+    ok, out = run_one(["node", str(script), *picked], ROOT, SUITE_TIMEOUT)
+    return True, ok, out
+
+
+def biome_check(slugs, base_ref="origin/main"):
+    """`biome ci` over the named ventures' changed files, as their own
+    workflows lint them (venture_lint.py). A local pass skipped it, so a
+    lint finding first went red in CI (three run records, 2026-11-29).
+    Returns (ran, rc, out): rc 0 clean, 1 a finding, 2 Biome did not start."""
+    import io
+    import venture_lint
+    found = subprocess.run(["git", "merge-base", base_ref, "HEAD"], cwd=ROOT,
+                           capture_output=True, text=True)
+    base = found.stdout.strip()
+    if found.returncode != 0 or not base:
+        return False, 0, ""
+    paths = [p for p in (since_paths(base) or [])
+             if any(p.startswith(f"ventures/{s}/") for s in slugs)]
+    if not paths or not venture_lint.groups(paths, venture_lint.lint_roots()):
+        return False, 0, ""
+    buf = io.StringIO()
+    rc = venture_lint.lint(paths, out=lambda line: print(line, file=buf))
+    return True, rc, buf.getvalue()
+
+
+STALE_DAYS = 7
+
+
+def staleness(taken, now=None):
+    """Days since the times file was taken, or None if `taken` is unreadable."""
+    import datetime
+    try:
+        when = datetime.datetime.strptime(taken, "%Y-%m-%dT%H:%MZ").replace(tzinfo=datetime.timezone.utc)
+    except (TypeError, ValueError):
+        return None
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    return (now - when).days
+
+
+def slowest_table(times, n, passes=None, taken=None):
     """The n slowest suites as a Markdown table. Perf runs re-timed suites by
     hand because no list of suite times existed (doc friction 2026-11-11);
     `--slowest 30` over every venture makes that one command.
@@ -667,8 +1012,19 @@ def slowest_table(times, n, passes=None):
     if passes is None:
         return "\n".join(["| venture | seconds |", "|---|---:|",
                           *(f"| {slug} | {secs:.1f} |" for slug, secs in rows)])
+    # A perf write-up dated after the timing means the suite has probably
+    # changed since: its seconds are a pre-fix number (doc friction
+    # 2026-11-25..28: a ten-day-old file put suites with 6-12 perf passes on
+    # top, so the ranking pointed at dead ends).
+    day = (taken or "")[:10]
+
+    def latest(slug):
+        if not passes(slug):
+            return ""
+        last = passes(slug)[0][0]
+        return f"{last} (after timing: re-time)" if day and last > day else last
     return "\n".join(["| venture | seconds | perf write-ups | latest |", "|---|---:|---:|---|",
-                      *(f"| {slug} | {secs:.1f} | {len(passes(slug))} | {passes(slug)[0][0] if passes(slug) else ''} |"
+                      *(f"| {slug} | {secs:.1f} | {len(passes(slug))} | {latest(slug)} |"
                         for slug, secs in rows)])
 
 
@@ -723,12 +1079,20 @@ def main(argv):
                     help="print the N slowest suites from that file and exit (no run)")
     ap.add_argument("--no-elsewhere", action="store_true",
                     help="skip the Python test steps a named venture's own workflow runs")
+    ap.add_argument("--no-js", action="store_true",
+                    help="skip the pnpm/npm test steps (vitest, typecheck, node --test of .ts) a "
+                    "named venture's own workflow runs, which a named local run otherwise runs, "
+                    "installing the workspace first if it has no node_modules")
     ap.add_argument("--no-page-checks", action="store_true",
                     help="skip the platform/pages checks that scan venture HTML (PAGE_CHECKS), "
                     "which a named local run otherwise adds")
+    ap.add_argument("--no-typecheck", action="store_true",
+                    help="skip platform/pages/typecheck.mjs over the named ventures' // @ts-check "
+                    "files and `biome ci` over their changed files (venture_lint.py), which a "
+                    "named local run otherwise adds (CI runs each as its own step)")
     ap.add_argument("--no-unwired", action="store_true",
-                    help="with --since, skip the check_*.py scripts, unit tests and doc_index check "
-                    "no workflow runs (unwired_checks.py)")
+                    help="skip the check_*.py scripts (and, with --since, the unit tests and "
+                    "doc_index check) no workflow runs (unwired_checks.py)")
     args = ap.parse_args(argv)
     if args.times:
         data = load_times()
@@ -737,10 +1101,17 @@ def main(argv):
             return 1
         print(f"{len(data['seconds'])} suites timed {data.get('taken')} at {data.get('commit')} "
               f"({data.get('jobs')} jobs on {data.get('cpus')} cores)")
+        age = staleness(data.get("taken"))
+        if age is not None and age >= STALE_DAYS:
+            print(f"STALE: taken {age} days ago. Refresh one suite with "
+                  "`run_venture_tests.py --write-times <slug>` (keeps the other rows), "
+                  "or all with `--write-times` and no slugs (~25 min on 4 cores, 2026-11-28; run_in_background).")
         print(slowest_table(data["seconds"], args.times, passes=functools.lru_cache(None)(
-            suite_file_times.perf_history)))
+            suite_file_times.perf_history), taken=data.get("taken")))
         print("\nTimes are relative (suites ran in parallel). Which file is slow, timed alone: "
               "python3 platform/ci/suite_file_times.py <slug>")
+        print("Not timed here: the pnpm/npm suites ventures run in workflows of their own (payapps, "
+              "jobshop-quote, seller-books, cmmc ...); python3 platform/ci/ci_profile.py --top ranks those jobs.")
         return 0
 
     if args.since is not None and args.since.strip("0 "):
@@ -771,8 +1142,11 @@ def main(argv):
         print("note: no python3 here has PyYAML, so own-workflow Python tests are not run "
               "(python3 platform/ci/pyenv.py yaml installs it)", flush=True)
         elsewhere = False
+    js = elsewhere and not args.no_js
+    JS_RESULT.clear()
     runs_here = {s for s in slugs if has_tests(s)
-                 or (elsewhere and (VENTURES / s).is_dir() and elsewhere_commands(s))}
+                 or (elsewhere and (VENTURES / s).is_dir() and elsewhere_commands(s))
+                 or (js and (VENTURES / s).is_dir() and js_run_elsewhere(s))}
     if named:
         for slug in slugs:
             if slug not in runs_here:
@@ -783,20 +1157,38 @@ def main(argv):
 
     global PROGRESS
     PROGRESS = bool(args.slugs or args.changed) and not ON_ACTIONS
+    # A named local run also runs the unwired tree checks (check_*.py) CI's
+    # changed-ventures job runs, beside the suites: three sessions on
+    # 2026-11-28 passed here and failed CI on check_cli_entry.py or
+    # check_smooth_scroll.py, because this printed a note instead (doc
+    # friction). Checks only, cut to the changed paths: on 4 cores a 7 s
+    # suite (xer-schedule-check) became a 34 s run; `--no-unwired` skips them
+    # while iterating.
+    tree = None
+    if named and args.since is None and not args.no_unwired and not ON_ACTIONS:
+        tree = start_tree_checks()
     failed, partial, times = [], [], {}
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
         # Printed as each finishes, so one slow suite does not hide the rest.
-        for future in as_completed([pool.submit(run, s, elsewhere) for s in slugs]):
+        for future in as_completed([pool.submit(run, s, elsewhere, js) for s in slugs]):
             slug, ok, out, secs = future.result()
             times[slug] = secs
             also = sorted({c[-1] for c in elsewhere_commands(slug)}) if elsewhere else []
             unrun = sorted({w for w, _ in python_run_elsewhere(slug)}) if no_yaml else []
-            if unrun:
+            # A session checking its own work reads "ok" as the CI pass; on CI (--since) those
+            # workflows run on their own, so the note is left off there.
+            ran_js, why_js = JS_RESULT.get(slug, (set(), ""))
+            if slug in JS_RESULT and not why_js:
+                why_js = "browser end-to-end steps are left to CI"
+            jsn = js_note(slug, ran_js, why_js) if PROGRESS else ""
+            if unrun or jsn:
                 partial.append(slug)
-            print(f"{('PART' if unrun else 'ok  ') if ok else 'FAIL'} {slug} ({secs:.1f}s{ran_note(out)})"
+            js_wfs = sorted({w for w, _ in ran_js})
+            print(f"{('PART' if unrun or jsn else 'ok  ') if ok else 'FAIL'} {slug} ({secs:.1f}s{ran_note(out)})"
                   + (f" incl. Python steps of {', '.join(also)}" if also else "")
+                  + (f" incl. {len(ran_js)} pnpm/npm test step(s) of {', '.join(js_wfs)}" if ran_js else "")
                   + (f"; Python steps of {', '.join(unrun)} NOT run (no PyYAML)" if unrun else "")
-                  + skipped_note(out), flush=True)
+                  + jsn + skipped_note(out), flush=True)
             if not ok:
                 failed.append(slug)
                 if ON_ACTIONS:
@@ -811,8 +1203,8 @@ def main(argv):
         print(f"suite times written to {out}")
     print(f"{len(slugs)} suites run, {len(failed)} failed"
           + (f": {' '.join(sorted(failed))}" if failed else "")
-          + (f"; {len(partial)} only partly run (own-workflow Python steps need PyYAML): "
-             f"{' '.join(sorted(partial))}" if partial else ""))
+          + (f"; {len(partial)} only partly run (own-workflow steps not run here, named on their "
+             f"lines): {' '.join(sorted(partial))}" if partial else ""))
     unknown = [s for s in (lint_slugs_named if args.slugs else []) if not (VENTURES / s).is_dir()]
     if unknown:
         print(f"error: no such venture: {' '.join(unknown)} (pass the folder name under ventures/)")
@@ -828,7 +1220,7 @@ def main(argv):
                 print(f"::error file={rel},line={line},title=inherited key::{lookup} needs Object.hasOwn")
     # Local runs that name ventures, including `--since` under
     # run_workflow_locally.py --for-changes (which skipped them on a venture
-    # FAQ edit, friction 2026-11-18). On Actions, portfolio-pages.yml runs them.
+    # FAQ edit, friction 2026-11-18). On Actions, priv-portfolio-pages.yml runs them.
     page_red = False
     if named and not ON_ACTIONS and not args.no_page_checks:
         ran, ok, out = page_checks(lint_slugs)
@@ -838,12 +1230,34 @@ def main(argv):
                   f"{', '.join(PAGE_CHECKS)})", flush=True)
             if not ok:
                 print(failures(out))
+    # The changed-ventures job's tsc step (ventures-tests.yml); on Actions it
+    # is a step of its own.
+    if named and not ON_ACTIONS and not args.no_typecheck:
+        ran, ok, out = type_check(lint_slugs)
+        if ran:
+            page_red = page_red or not ok
+            print(f"{'ok  ' if ok else 'FAIL'} // @ts-check files (platform/pages/typecheck.mjs)",
+                  flush=True)
+            if not ok:
+                print(out[-3000:])
+    # The venture workflows' `pnpm exec biome ci` step, over the changed files.
+    if named and not ON_ACTIONS and not args.no_typecheck:
+        ran, rc, out = biome_check(lint_slugs)
+        if ran:
+            page_red = page_red or rc == 1
+            print(out.rstrip(), flush=True)
     # `--since` is CI's mode (ventures-tests.yml): also run the tree checks no
     # workflow names, which no PR ran before 2026-11-12 (unwired_checks.py).
     unwired_red = False
     if args.since is not None and not args.no_unwired:
         import unwired_checks
-        results = unwired_checks.run_everything()
+        import unwired_reads
+        # A change with no code in it runs only the items that read a changed
+        # path (unwired_reads.py; 72 of 150 main commits on 2026-11-26 changed
+        # only docs/reports/ and a run record).
+        changed = since_paths(args.since) if args.since.strip("0 ") else None
+        not_run = []
+        results = unwired_checks.run_everything(changed=changed, not_run=not_run)
         bad = unwired_checks.report(results)
         unwired_red = bool(bad)
         if bad:
@@ -856,13 +1270,12 @@ def main(argv):
         skips = unwired_checks.skipped(results)
         print(f"{sum(rc == 0 for _, rc, _ in results) - len(skips)}/{len(results)} unwired tree "
               f"checks and tests pass" + (f", {len(skips)} skipped (missing pytest or a package: "
-                                          f"{' '.join(n for n, _ in skips)})" if skips else ""))
-    elif named and not args.no_unwired:
-        # A local named pass is not CI's pass: the changed-ventures job also runs
-        # these (friction 2026-11-18: a new platform/ file passed here, failed CI).
-        # About 90 s, so they are named rather than run.
-        print("note: the unwired tree checks CI also runs were not run (about 90 s): "
-              "python3 platform/ci/unwired_checks.py", flush=True)
+                                          f"{' '.join(n for n, _ in skips)})" if skips else "")
+              + (f"; {len(not_run)} not run, since they read none of the {len(changed or [])} changed "
+                 f"path(s) (platform/ci/{unwired_reads.READS_FILE.name}, traced "
+                 f"{(unwired_reads.load() or {}).get('taken')})" if not_run else ""))
+    elif tree is not None:
+        unwired_red = finish_tree_checks(tree)
     return 1 if failed or lint or unwired_red or unknown or page_red else 0
 
 

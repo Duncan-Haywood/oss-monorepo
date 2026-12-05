@@ -10,7 +10,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import crypto from "node:crypto";
-import { checkFacturaeSignature, FACTURAE_POLICY, FACTURAE_POLICY_V30 } from "./facturae-signature.mjs";
+import { checkFacturaeSignature, FACTURAE_POLICY, FACTURAE_POLICY_V30, parseTime } from "./facturae-signature.mjs";
 import { sha1, sha384, sha512, verifyRsaPkcs1, parseDnString, sameDn, readX509 } from "./xmldsig.mjs";
 import { parseXmlDom, canonicalize, childElements } from "./c14n.mjs";
 import { checkFacturae } from "./facturae.mjs";
@@ -307,4 +307,12 @@ test("mangling any signature field reports instead of throwing", () => {
     assert.doesNotThrow(() => checkFacturaeSignature(bad));
     assert.ok(checkFacturaeSignature(bad).findings.length > 0);
   }
+});
+
+test("a signing time keeps a two-digit year as written instead of reading it as 19xx", () => {
+  assert.equal(parseTime("2026-03-01T10:00:00Z").toISOString(), "2026-03-01T10:00:00.000Z");
+  assert.equal(parseTime("2026-03-01T10:00:00+01:00").toISOString(), "2026-03-01T09:00:00.000Z");
+  assert.equal(parseTime("0026-03-01T10:00:00Z").getUTCFullYear(), 26);
+  assert.equal(parseTime("2028-02-29T00:00:00Z").toISOString(), "2028-02-29T00:00:00.000Z");
+  assert.equal(parseTime("not a time"), null);
 });

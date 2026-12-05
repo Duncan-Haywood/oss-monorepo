@@ -37,7 +37,11 @@ def parse_terms_days(value: Any) -> int | None:
         return None
     if isinstance(value, str):
         compact = value.strip()
-        if compact.isdigit():
+        if compact.isascii() and compact.isdigit():
+            # Past float range JS reads Infinity and rejects it; mirror that
+            # before int(), which refuses strings over 4300 digits.
+            if float(compact) == float("inf"):
+                return None
             days = int(compact)
             return days if days >= 1 else None
         return None
@@ -72,7 +76,16 @@ def inspect_payment_terms(invoice: dict[str, Any]) -> list[dict[str, str]]:
     due = parse_iso_date(invoice.get("due_date"))
     if issue is None or due is None:
         return []
-    expected = issue + timedelta(days=days)
+    try:
+        expected = issue + timedelta(days=days)
+    except OverflowError:
+        # Past date.max (9999-12-31): no due date can match, and naming one is impossible.
+        return [_finding(
+            "INV-054",
+            "Payment due date does not match the issue date plus the stated terms days.",
+            "Correct payment.terms_days: the issue date plus that many days falls after year 9999.",
+            "/due_date",
+        )]
     if due != expected:
         return [_finding(
             "INV-054",

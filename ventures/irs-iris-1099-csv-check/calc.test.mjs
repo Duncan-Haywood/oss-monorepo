@@ -18,7 +18,7 @@ test("the clean sample has no errors or warnings", () => {
 
 test("the broken sample trips the headline faults", () => {
   const c = codes(validate(sampleBrokenFile()));
-  for (const want of ["recipient-ssn", "recipient-tin", "recipient-name", "state", "money-format", "zip-zero", "name-chars", "dup-recipient", "below-threshold"]) assert.ok(c.includes(want), want);
+  for (const want of ["recipient-ssn", "recipient-tin", "recipient-name", "state", "money-format", "zip-zero", "field-chars", "dup-recipient", "below-threshold"]) assert.ok(c.includes(want), want);
 });
 
 test("parseCsv handles quotes and tracks start lines", () => {

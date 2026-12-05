@@ -543,7 +543,7 @@ and honour Do Not Track.
 **Best-effort hosting, no SLA.** Free and experimental; may be slow, broken, moved, or taken offline
 without notice.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).
 
 ## What you use today, and what this does differently
@@ -2031,7 +2031,7 @@ Monthly short-term resident departures from Australia, 1976-01 to 2017-06 (498 m
 
 A real series with a dated cause: the British army's monthly death rate from disease in the Crimea, April 1854 to March 1856 (Nightingale's figures, `data/nightingale-disease.csv`, source in `data/SOURCE.md`). The Sanitary Commission reached the Crimea in March 1855 and deaths fell from there. Run with `node cli.mjs --model mean --min-segment 3`:
 
-- PELT cuts four steps: up at 1854-08 and 1854-12, **down at 1855-03** (826 to 269 per 1,000, 80% Bayesian probability within 3 points), and down again at 1855-07. The first fall is dated to the month of the Commission.
+- PELT cuts four steps: up at 1854-08 and 1854-12, **down at 1855-03** (826 to 269 per 1,000, 80% peak Bayesian probability at one point within 3 points), and down again at 1855-07. The first fall is dated to the month of the Commission.
 - With `--log` the fall is dated 1855-04 (one month late) and the tool reports three cuts from 1855-04 to 1856-01 as "one fall from 6.57 to 1.89", which is the right reading: the decline is a ramp, not a step.
 - The warning that the series is autocorrelated (rho about 0.95) fires, as it should, and `--slope-breaks` refuses at 24 points (needs 40).
 
@@ -4833,7 +4833,7 @@ emails its owner. Tests: `watch.test.mjs` (12; a local HTTP server stands in for
 chat service was called).
 
 **Self-deploy.** `sh deploy/make-watch-repo.sh <folder>` (or the `curl ... | sh -s -- <folder>` line in
-the script's header, which needs no clone) writes the engine, `watch.mjs`, the MIT licence, a README and
+the script's header, which needs no clone) writes the engine, `watch.mjs`, the FSL-1.1-MIT licence, a README and
 `.github/workflows/watch-metric.yml`: a daily run that reads the `METRIC_CSV` variable (a file in the
 repository or an https link, such as a published Google Sheet's CSV), posts to the `WATCH_WEBHOOK_URL`
 secret if set, and commits `watch-state.json` back. Nothing in it calls anything the owner runs. The
@@ -10909,3 +10909,149 @@ Also corrected on the page and in `llms.txt` (not part of this round): the trust
 NBER's 16 turns "with no false turn", true of 6-month phases only; under the 3-month default monthly composites
 have used since "P3 and the heavy-late warning together", it also dates the 2002-03 soft patch. The note now says
 so, as the CLI's already did.
+
+## A second make: the Philadelphia Fed's coincident index misses 1980 and dates 2008-09 four months late (2026-11-24, pre-registered; U1 fails, U2 and U3 pass, nothing ships)
+
+The open item from the two vintage rounds: a second make, "a state coincident index against its state's dated
+recessions". What this session could reach set the shape. stlouisfed.org and philadelphiafed.org refuse its proxy,
+and GitHub code search found no public file of dated state recessions (Owyang-Piger-Wall or Hamilton-Owyang dates,
+FRED-SD; Ahn and Eo's 2026 FEDS note has state recession probabilities as figures only). It did find five public
+copies of the Philadelphia Fed's US coincident index (USPHCI), saved on different dates, and one of California's
+(CAPHCI). USPHCI is the national index of the same maker and method as the 50 state indexes: a dynamic factor
+model of payroll employment, the unemployment rate, manufacturing hours and wage and salary disbursements,
+re-estimated each month so its history revises. It is a composite we did not build, so this round scores the
+shipped one-column `--turns` default (monthly, 6-month phases, big move 5%, the path `turnsResult` runs) on it
+against NBER's 12 turns since 1979, with the four older copies as vintages. California is printed with no bar.
+Rules and bars in the header of `eval/turns-usphci.mjs`, committed before it first ran (commit "pre-register the
+second-make round"); output `eval/turns-usphci.out.txt` (0.3 s); test `turns-usphci.test.mjs`; data and checks in
+`data/SOURCE.md`, "USPHCI".
+
+| NBER turn | USPHCI dates it | months off |
+|---|---|---|
+| peak 1980-01 | not dated | (next peak 1981-07) |
+| trough 1980-07 | not dated | |
+| peak 1981-07 | 1981-07 | 0 (1-2 late on older copies) |
+| trough 1982-11 | 1982-11 | 0 |
+| peak 1990-07 | 1990-10 | +3 |
+| trough 1991-03 | 1991-05 | +2 |
+| peak 2001-03 | 2001-05 | +2 |
+| trough 2001-11 | 2001-12 | +1 |
+| peak 2007-12 | 2008-04 | **+4** |
+| trough 2009-06 | 2009-10 | **+4** |
+| peak 2020-02 | 2020-02 | 0 |
+| trough 2020-04 | 2020-04 | 0 |
+
+| bar | result | |
+|---|---|---|
+| U1 at least 10 of 12 within 3 months, at most 2 false turns | 8 of 12, no false turn | **fails** |
+| U2 F1 at least +0.15 over random cuts, p <= 0.05 | 0.917 against 0.260, p < 0.001 | **passes** |
+| U3 the eight matched turns matched on all five copies, dated month moving at most 3 | spread 2 (1981-07), 0 elsewhere | **passes** |
+
+What it shows:
+
+- **The expectation was wrong where it mattered.** Written beforehand: the index leans on payrolls and the
+  unemployment rate, so the troughs after the jobless recoveries (1991, 2001) might come late, as payrolls as
+  published dated 2001's in 2003. They do not: 1991-05 and 2001-12, two months and one. On this make the
+  jobless-recovery lag of the FRED-MD vintage round does not appear.
+- **The 1980 recession is too short and too shallow for the one-column rule.** The index fell 0.6% from 1980-01 to
+  1980-07, and its own contraction ran four months (1980-03 to 1980-07, 1.0%): under the 6-month phase minimum and
+  far under the 5% move that keeps a short phase. With 3-month phases (the composite default, printed with no bar)
+  it is dated 1980-03 peak and 1980-07 trough and the count is 10 of 12, still with no false turn. That is a look
+  after the result, not a pass: whether a published composite fed in as one column should take the 3-month default
+  needs its own pre-registered round on a make not seen here.
+- **2008-09 is late at both ends, by the same four months.** The index rose 0.4% from 2007-12 to its 2008-04 peak
+  and fell 0.5% more from 2009-06 to its 2009-10 trough. Wages and salaries kept the index up into 2008 and the
+  unemployment rate, which peaked at 10% in 2009-10, held it down after NBER's trough. These are the index's own
+  turning points, not the rule's: every copy has them.
+- **Revisions did not move the dates.** The five copies (through 2021-12, 2023-05, 2023-10, 2024-10 and 2026-07)
+  differ by a median 0.01 to 0.015 percentage points of monthly growth (at most 0.46), and the dated months agree
+  on every turn but the 1981 peak (1981-07 to 1981-09). Five copies over four and a half years are not a full
+  vintage archive, but on this make the dates were stable where FRED-MD's three-series composite moved by four
+  months.
+- **California, printed with no bar.** CAPHCI dates 10 of the 12 national turns within 4 months, misses 1980 the
+  same way, and adds a 1991-10 to 1992-06 second dip with no national turn near it (California's early-1990s
+  defence and aerospace cuts are the usual account; no state dating in reach confirms it). That is what a state
+  dating would have to score, and why national dates are not its labels.
+
+Read it for what it is: one maker's national index, 12 turns, five copies. U1 failed, so as the header said
+nothing in the CLI, page or `llms.txt` changes. What a user should take from it: run `--turns` on a published
+coincident index and the dates are the index's own; a mild, short recession like 1980 needs `--min-phase 3` to be
+seen, and an index that carries the unemployment rate will put a trough where unemployment peaked. Next, if this
+line continues: a pre-registered round on whether a published composite should default to 3-month phases, on a
+make not seen here (the Conference Board's coincident index, or another country's composite with an official
+dating committee, e.g. CEPR's euro-area dates); a state dating to score CAPHCI against.
+
+## Japan's coincident index: 3-month phases add false turns and no match, and a short-phase bug in the dater fixed (2026-11-24, pre-registered; J1 and J2 fail, J3 and J4 pass, nothing ships from the round; the fix ships)
+
+The open item from "A second make": on the Philadelphia Fed's index, 3-month phases dated the 1980 recession that
+the one-column default (6 months) missed. That was a look after the result. This round asked it beforehand, on a
+make not seen before: the Cabinet Office of Japan's coincident composite index (CI 一致指数, 2020 = 100), scored
+against the Cabinet Office's own reference dates (ESRI 景気基準日付), 1985-01 to 2026-08, with an older copy of
+the index (to 2024-07) as a vintage. esri.cao.go.jp, e-stat.go.jp, the Conference Board, CEPR and dbnomics all
+refused this session's proxy; two public copies of the CI and two independent public transcriptions of ESRI's
+dates (which agree on every date) were found by GitHub code search (`data/SOURCE.md`, "Japan CI"). Rules and bars
+in the header of `eval/turns-jp-ci.mjs`, committed before it first ran (commit "pre-register the Japan CI
+3-month-phase round"); output `eval/turns-jp-ci.out.txt` (0.4 s); test `turns-jp-ci.test.mjs`.
+
+| bar | registered run (dater as it was) | after the fix below |
+|---|---|---|
+| J1 3-month phases: at least 12 of 14 within 3 months, at most 2 false | 11 of 14, 10 false: **fails** | 11, 9 false: **fails** |
+| J2 3-month phases beat 6: +1 match, at most +1 false, F1 no lower | +0, +4, 0.650 vs 0.722: **fails** | +0, +2, 0.650 vs 0.684: **fails** |
+| J3 3-month phases beyond chance: +0.15 F1, p <= 0.05 | +0.272, p 0.0002: **passes** | same: **passes** |
+| J4 the 2024-07 copy dates the same matched turns, moving <= 3 | 1997-05 moves 3, the rest 0: **passes** | same: **passes** |
+
+What it shows:
+
+- **The expectation written beforehand held.** Every ESRI contraction since 1985 ran 8 months or more (2012-03 to
+  2012-11 is the shortest), so 6-month phases already see them all, and 3-month phases have nothing to add. What
+  they do add is turns ESRI did not date: a 1995-04 to 1995-07 pause (2.0% down) and, before the fix, a 2022-08
+  to 2023-01 dip. The 1980 gain on the Philadelphia Fed's index was one short, shallow recession, not a reason to
+  change how a one-column composite is dated. As the header said, nothing changes in the CLI, page or `llms.txt`;
+  `--min-phase 3` stays an option a user can choose for an index whose recessions are known to be short.
+- **Both arms match 11 of 14, and the misses are the index's own.** The troughs are close (2009-03, 2012-03,
+  2012-11 and 2020-05 to the month). Three peaks come early: 1991-02 dated 1990-10 (4 months), 2008-02 dated
+  2007-05 (9) and 2018-10 dated 2017-12 (10). The CI was at 124.4 in 2017-12 and 122.0 in 2018-10, and at 123.4 in
+  2007-05 against 121.5 in 2008-02: the index had stopped rising well before the month ESRI chose, which is the
+  sense in which ESRI's peaks are a judgment on many series and not the CI's high.
+- **Turns ESRI did not date.** With the shipped rule: 2014-03 to 2015-12 (the index fell after April 2014's
+  consumption-tax rise; ESRI's list has no turn there), 2021-04 to 2021-09 (a 5-month, 5.4% fall, kept by the
+  5% big-move exception; with `--big-move off` it goes) and a 2022-08 peak. Those are the false turns the J1 bar
+  counted. The March 2011 earthquake drop (110.0 to 100.9 in two months) is inside a longer phase and dates
+  nothing.
+- **The vintages agree.** The copy saved to 2024-07 has monthly growth a median 0.105 points away from the
+  current one (the CI is re-estimated as its components and seasonal factors revise), and every matched turn is
+  dated in the same month on both but 1997-05 (1997-06 on the current copy, 1997-03 on the older).
+
+**The fix.** The registered run dated a 2005-04 peak (117.2) before the 2009-03 trough, although the index rose to
+123.4 in 2007-05. The cause was in `turning-points.mjs`: when a phase was shorter than the minimum, `enforceOnce`
+always dropped that phase's own two ends. Here the candidates were 2005-04 peak, 2007-03 trough, 2007-05 peak;
+the 2-month 2007-03 to 2007-05 phase went, and with it the higher peak. The module's header already described the
+right rule ("a short phase loses its two ends' weaker turn pair") and its rule 2 keeps the higher of two peaks;
+the code did not. Now a short phase a to b drops the pair before b when b beats the turn of its kind before a,
+the pair after a when a beats the turn of its kind after b, the smaller move when both, and a and b themselves
+otherwise. Alternation holds in every case. A first attempt (move every turn to the extreme between its
+neighbours) was rejected before it shipped: on GDPC1 it moved the 1969Q3 peak to 1970Q3, a higher quarter inside
+the 1969-70 recession, and lost a recession NBER dates.
+
+Every earlier turn round (19) was rerun with the fix (all `eval/turns-*.out.txt` regenerated in this commit; the five that do
+not change are Iran, payrolls, USPHCI, GDPC1-lag and the tolerant-vintage one).
+No pre-registered verdict moved in any of them. The figures that did move, old to new:
+
+- BBQ round: real consumption 7 of 16 matched, 0 false, F1 0.640 (was 6, 1, 0.560); quarterly industrial
+  production 11 of 12, F1 0.889 (was 10, 0.815); D2's mean excess +0.392 (was +0.363), D3's +0.436 (was +0.407);
+  the GDP rows are unchanged, so D1 still fails at 0.781, and GDPC1's dates are unchanged (19 of 24).
+- The shipped composite (README "A composite of NBER's monthly indicators") still dates 16 of 16 with no false
+  turn. Its single lines moved: real income less transfers 10 of 16 (was 12), real sales 12 (was 10), payrolls,
+  industrial production and employment unchanged; the trust note's "one series alone missed 2 to 7" still holds.
+- Simulated makes: the heavy-late warning's gain on fired draws +0.078 (was +0.072); P3 with the warning beats
+  the 6-month rule by +0.015 to +0.053 F1 on the five makes (was +0.016 to +0.055; `llms.txt` updated), and the
+  primary gain is +0.029 (was +0.032). Agency, SaaS and shop make figures moved by 0.001 to 0.002.
+- Real-time replays: 5 retracted episodes on the primary replay (was 4, bar 6) and the 0-5 month survival 61.9%
+  (was 65.0%); the MAD-weights round's 6-month arm now also shows 7 false episodes (was 6; M3 failed before and
+  still fails); on the FRED-MD vintages the 6-month phases' median delay is now 34.5 months, the same as the
+  3-month primary's (it was 70, which README "Turns on real vintages" printed as worse; no bar rested on it).
+
+Next, if this line continues: an index whose dating committee is known to call short recessions (CEPR's euro-area
+dates have a 2-quarter 2011-13 double dip), to see whether there 3-month phases earn their false turns.
+
+**Checkout moved to Paddle (2026-11-25).** The pack's Buy button now opens Paddle's overlay checkout, and its licence key is an Ed25519-signed token a separate billing Worker issues from Paddle's webhook and the page checks offline (`paddle.mjs`, a synced copy of `platform/billing/client.mjs`; `checkout.mjs` is generated from `platform/billing/catalogue.mjs`). The old Lemon Squeezy validate call is gone. It stays dark until the owner deploys that Worker and sets the catalogue's price id, client-side token and public key (`platform/billing/README.md`).

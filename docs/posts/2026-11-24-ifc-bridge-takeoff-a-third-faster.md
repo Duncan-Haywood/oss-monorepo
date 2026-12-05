@@ -4,6 +4,7 @@ seo_title: "Making an IFC bridge takeoff a third faster in JavaScript"
 date: 2026-11-24
 tags: [ifc-quantity-takeoff, ifc, performance, profiling, nodejs, ventures]
 description: "Profiling the free IFC takeoff on a public IFC 4.3 bridge: the time went to string keys and small arrays, not geometry. 17.6 s to 11.5 s, same output."
+folded_into: writing/ifc-quantity-takeoff-which-model-quantities-to-trust/
 ---
 
 The [IFC quantity takeoff](https://marisstella.app/ifc-quantity-takeoff/)

@@ -1,0 +1,64 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01AcxTtJu27X8nN6eJpLMBtX",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [],
+  "started": null,
+  "ended": "2026-11-30T02:13:22Z",
+  "wall_minutes": null,
+  "tokens_in": null,
+  "tokens_out": null,
+  "cost_usd": null,
+  "tool_calls": null,
+  "task": "bet #6 front door: fold 17 thin ifc-quantity-takeoff posts into one for-customers guide [ifc-quantity-takeoff-fold]",
+  "projects": [
+    "ifc-quantity-takeoff",
+    "residential-takeoff"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20543",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 0,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "For an app in this repo (ventures/ifc-quantity-takeoff) it exits 2 with 'clone private-monorepo first' unless --repo /home/user/oss-monorepo is passed; CLAUDE.md's claim instruction doesn't say so"
+    },
+    {
+      "file": "platform/pages/writing.mjs",
+      "issue": "description (160) and seo_title (70) limits only surface as a thrown error from fold-candidates/build; a one-line note in the fold guidance would save a round trip"
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets said no bet has a free ungated item; every payapps Next item says 'if contractors ask', so front-door work was the only sensible pick and the 67 merged payapps front doors had left few search gaps (checked certified payroll: covered)"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "platform/pages/fold-candidates.mjs",
+      "why": "It suggested folding the 6 'bim'-tagged posts into a bridge alignment post, which would mix steel paint and wall areas into a bridge page",
+      "did": "wrote one new customer guide gathering all 17 thin posts by trade",
+      "result": "fold-candidates reports 0 thin of 36 live posts for ifc-quantity-takeoff"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-30-ifc-quantity-takeoff-which-model-quantities-to-trust.md"
+  ],
+  "goal": "north star $10k MRR: SEO consolidation on a bet #6 front door",
+  "notes": "Security queue: none to take (exit 3). Ideas inbox empty. Probed the live payapps app: /api/health ok, sign-up page renders (no test account created on production). Re-ran node cli.mjs samples/sample-office.ifc --check and the BoQ for the post's figures. check_post_frontmatter ok (7504 posts); doc-refs-ci and price-claims-ci exit 0 locally; site build (node build.mjs --out=<tmp> --audio-cdn) + check.mjs: \"looks publishable: 1439 products, 55 category pages, 14476 pages, no dead links\", exit 0; new page built and an old post redirects to it.",
+  "corrections": [],
+  "redteam": null
+}

@@ -55,8 +55,8 @@ td button{padding:.1rem .45rem;font-size:.8rem}
 kbd{border:1px solid var(--line);border-radius:4px;padding:0 .3rem;font-size:.82rem;background:var(--card)}
 small{color:var(--mut)}
 </style>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PDF Plan Takeoff","url":"https://marisstella.app/pdf-plan-takeoff/","applicationCategory":"BusinessApplication","operatingSystem":"Any (runs in the browser)","description":"Measures lengths, areas and counts on a vector construction drawing PDF in the browser, snapping to the drawn line work. Reads every view's printed scale note, checks the notes against the sheet's dimension strings, flags a set printed at half size, and exports the takeoff as CSV. Nothing is uploaded.","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://opensource.org/licenses/MIT"}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How is this different from Bluebeam, PlanSwift or On-Screen Takeoff?", "acceptedAnswer": {"@type": "Answer", "text": "Those are full estimating desktops with a license fee per seat; most read the scale only when you set it per page. This is a free browser tool for the measuring step: it reads the scale notes for you, checks them against the dimensions, and exports a CSV you can paste into the estimate you already keep. It does not price, assemble or keep a project database."}}, {"@type": "Question", "name": "Does it work on scanned drawings?", "acceptedAnswer": {"@type": "Answer", "text": "It shows a rasterised sheet's line work and you can measure on it after calibrating with two clicks on a known dimension, but snapping and the scale check need the vector line work and text that a CAD or BIM export has. JPEG-compressed scans are read with the browser's own image decoder."}}, {"@type": "Question", "name": "Is my drawing uploaded?", "acceptedAnswer": {"@type": "Answer", "text": "No. The PDF is read by code running in this tab; nothing is sent anywhere."}}, {"@type": "Question", "name": "Can I run it on my own machine?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It is MIT licensed and has no dependencies: node cli.mjs set.pdf prints every sheet's scale notes and the dimension check. Source on GitHub."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PDF Plan Takeoff","url":"https://marisstella.app/pdf-plan-takeoff/","applicationCategory":"BusinessApplication","operatingSystem":"Any (runs in the browser)","description":"Measures lengths, areas and counts on a vector construction drawing PDF in the browser, snapping to the drawn line work. Reads every view's printed scale note, checks the notes against the sheet's dimension strings, flags a set printed at half size, and exports the takeoff as CSV. Nothing is uploaded.","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://spdx.org/licenses/FSL-1.1-MIT.html"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How is this different from Bluebeam, PlanSwift or On-Screen Takeoff?", "acceptedAnswer": {"@type": "Answer", "text": "Those are full estimating desktops with a license fee per seat; most read the scale only when you set it per page. This is a free browser tool for the measuring step: it reads the scale notes for you, checks them against the dimensions, and exports a CSV you can paste into the estimate you already keep. It does not price, assemble or keep a project database."}}, {"@type": "Question", "name": "Does it work on scanned drawings?", "acceptedAnswer": {"@type": "Answer", "text": "It shows a rasterised sheet's line work and you can measure on it after calibrating with two clicks on a known dimension, but snapping and the scale check need the vector line work and text that a CAD or BIM export has. JPEG-compressed scans are read with the browser's own image decoder."}}, {"@type": "Question", "name": "Is my drawing uploaded?", "acceptedAnswer": {"@type": "Answer", "text": "No. The PDF is read by code running in this tab; nothing is sent anywhere."}}, {"@type": "Question", "name": "Can I run it on my own machine?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It is FSL-1.1-MIT licensed and has no dependencies: node cli.mjs set.pdf prints every sheet's scale notes and the dimension check. Source on GitHub."}}]}</script>
 </head>
 <body>
 <main>
@@ -106,7 +106,8 @@ small{color:var(--mut)}
       </div>
     </div>
   </div>
-  <div class="row" style="margin-top:1rem"><h2 style="margin:0">Takeoff</h2><button type="button" id="csv" disabled>Download CSV</button><button type="button" class="secondary" id="clear" disabled>Clear all</button></div>
+  <div class="row" style="margin-top:1rem"><h2 style="margin:0">Takeoff</h2><button type="button" id="csv" disabled>Download CSV</button><button type="button" class="secondary" id="wallsDxf" disabled title="Length measurements labelled Walls, Doors and Windows on this sheet, as a DXF in real inches for the residential takeoff">Walls to framing takeoff (DXF)</button><button type="button" class="secondary" id="clear" disabled>Clear all</button></div>
+  <p class="note" id="wallsNote">For a framing material list: measure the wall runs with the length tool under a label with "Walls" in it (click around corners in one run), each door and window across its opening under "Doors" or "Windows", then download the DXF and open it in the <a href="../residential-takeoff/">residential takeoff</a>, which counts studs, plates, headers and sheathing from it.</p>
   <div class="tablewrap"><table><thead><tr><th>#</th><th>Sheet</th><th>Label</th><th>Type</th><th>Quantity</th><th>Scale</th><th></th></tr></thead><tbody id="rows"><tr><td colspan="7" class="note">No measurements yet.</td></tr></tbody></table></div>
 </section>
 
@@ -127,7 +128,7 @@ small{color:var(--mut)}
 <h3>Is my drawing uploaded?</h3>
 <p>No. The PDF is read by code running in this tab; nothing is sent anywhere.</p>
 <h3>Can I run it on my own machine?</h3>
-<p>Yes. It is MIT licensed and has no dependencies: <code>node cli.mjs set.pdf</code> prints every sheet's scale notes and the dimension check. Source on <a href="https://github.com/duncan-haywood/oss-monorepo/tree/main/ventures/pdf-plan-takeoff">GitHub</a>.</p>
+<p>Yes. It is FSL-1.1-MIT licensed and has no dependencies: <code>node cli.mjs set.pdf</code> prints every sheet's scale notes and the dimension check. Source on <a href="https://github.com/duncan-haywood/oss-monorepo/tree/main/ventures/pdf-plan-takeoff">GitHub</a>.</p>
 
 <p>Related: the <a href="../drawing-set-index/">drawing set index</a>, the <a href="../ifc-quantity-takeoff/">IFC quantity takeoff</a> for BIM models, and the <a href="../wall-framing-takeoff/">wall framing takeoff</a>.</p>
 <p><small id="usage"></small> <button type="button" class="secondary" id="optout" style="font-size:.8rem;padding:.2rem .5rem">Turn usage counting off</button></p>
@@ -137,7 +138,7 @@ small{color:var(--mut)}
 import { readSheets } from "./geometry.mjs";
 import { inflate } from "./inflate-browser.mjs";
 import { scaleNotes, assignScale, sheetVerdict, parseFeetInches, formatFeetInches } from "./scale.mjs";
-import { SnapIndex, valueOf, takeoffCsv, polylineLength } from "./measure.mjs";
+import { SnapIndex, valueOf, takeoffCsv, polylineLength, wallsDxf } from "./measure.mjs";
 import { roomAt, loadImagesNear } from "./rooms.mjs";
 import { samplePdf } from "./sample.mjs";
 import { record, setUsageOptOut, usageOptedOut } from "./usage.mjs";
@@ -485,6 +486,7 @@ function save() {
 function renderRows() {
   save();
   $("#csv").disabled = $("#clear").disabled = !measurements.length;
+  $("#wallsDxf").disabled = !measurements.some((m) => m.type === "length");
   if (!measurements.length) { $("#rows").innerHTML = `<tr><td colspan="7" class="note">No measurements yet.</td></tr>`; return; }
   $("#rows").innerHTML = measurements.map((m, i) => {
     const v = valueOf(m);
@@ -496,6 +498,15 @@ $("#csv").addEventListener("click", () => {
   const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([takeoffCsv(measurements)], { type: "text/csv;charset=utf-8" })), download: `${baseName}-takeoff.csv` });
   document.body.append(a); a.click(); a.remove();
   record("csv_downloaded");
+});
+$("#wallsDxf").addEventListener("click", () => {
+  const r = wallsDxf(measurements, { page: page ? page.page : undefined });
+  if (!r.ok) { $("#wallsNote").textContent = r.error; return; }
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([r.dxf], { type: "application/dxf" })), download: `${baseName}-walls.dxf` });
+  document.body.append(a); a.click(); a.remove();
+  const k = r.skipped, left = [k.otherPage && `${k.otherPage} on another sheet`, k.otherScale && `${k.otherScale} at another scale`, k.noScale && `${k.noScale} with no scale`].filter(Boolean);
+  $("#wallsNote").textContent = `Sheet ${r.page}: ${r.walls} wall run${r.walls === 1 ? "" : "s"}, ${r.doors} door${r.doors === 1 ? "" : "s"}, ${r.windows} window${r.windows === 1 ? "" : "s"} written${left.length ? `; left out: ${left.join(", ")}` : ""}. Open the file in the residential takeoff (../residential-takeoff/, "Open plan file"). Lengths are the lines you clicked: on a wall drawn with two face lines, click one face all the way round.`;
+  record("walls_dxf_downloaded");
 });
 $("#clear").addEventListener("click", () => { if (confirm("Delete every measurement?")) { measurements = []; renderRows(); draw(); } });
 

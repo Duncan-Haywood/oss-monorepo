@@ -3,9 +3,23 @@
 Check an IFC building model against a buildingSMART **Information Delivery
 Specification (IDS 1.0)** file, in the browser or on the command line, and get
 every failing element with the reason, plus a BCF issue list your BIM tool can
-open. MIT licensed, no dependencies, nothing uploaded.
+open. All rights reserved, no dependencies, nothing uploaded.
 
 **Live tool:** https://marisstella.app/ids-model-check/
+
+**Start here.** This README is long because it records how each feature was
+checked; most readers need three things:
+
+- Check a model in the browser: open the live tool, drop the `.ifc` (or
+  `.ifcxml`, `.ifczip`) and the `.ids`, read the failures, export BCF.
+- Check a model in CI: `node cli.mjs model.ifc spec.ids` (Node 20+) exits 1 on
+  a fail; `--bcf out.bcfzip`, `--junit report.xml` and `--html report.html`
+  write the results ("Run it"; for a GitHub Action or GitLab job, "On every commit" below).
+- Write or fix the IDS itself: the IDS editor (`editor.html`), or
+  `node cli.mjs --audit spec.ids` and `--fix` ("Run it").
+
+Then "Limitations" says what it does not check, and "How it was checked" holds
+the evidence for every number on this page.
 
 - **334 of 334** of buildingSMART's own IDS test pairs scored right (suite commit
   `870f9c4`, 2026-09-25; see "How it was checked").
@@ -637,6 +651,21 @@ with one systematic fault gives one line:
   IFC4X3's comparison on IFC2X3 and IFC4 models too and says so as a
   `context-origin` note when only that one fails (0 of the 102 public
   originals; the seeded copies all do).
+- **Cycles of wholes (2026-11-24,
+  [eval/decomposition-cycles-2026-11-24.md](eval/decomposition-cycles-2026-11-24.md)).**
+  Two records that are each other's parts (an assembly holding an assembly
+  that holds it, a port nesting the element it belongs to, two tasks nesting
+  each other) break no WHERE rule and no inverse count in any of the three
+  schemas, and `ifcopenshell.validate` 0.9.0 passes them; IfcTester 0.9.0's
+  partOf check climbs such a chain with no memory of where it has been and
+  never returns. Seeded into the same 102 public files four ways (187 seeds),
+  the schema caught every spatial and containment cycle only because the whole
+  already had a parent, and caught 0 of 28 assembly cycles and 3 of 6 nest
+  cycles. The conformance pass now reports a `decomposition-cycle` for every
+  loop through aggregation, nesting, containment, groups, voids and fills
+  (187 of 187 seeds, 0 of the 102 originals), and a failing IDS row on an
+  element in or below the loop carries a note saying so. A partOf facet here
+  no longer lists an element as its own whole when the walk comes back to it.
 - **Where it shows:** `node cli.mjs --conformance MODEL.ifc [--json]` (exit 1 on
   any fault, with the outside-schema notes and duplicate GlobalIds). It is also
   a model warning in every check of a STEP file up to 40 MB, on the page (a
@@ -1839,7 +1868,9 @@ text is now copied in runs. Every report is identical.
 1. **buildingSMART's test suite.** `eval/fetch-testcases.sh` sparse-clones
    `github.com/buildingSMART/IDS` at commit `870f9c4` and
    `node eval/run-testcases.mjs` scores every pair: `pass-*` must pass,
-   `fail-*` and `invalid-*` must not. Result, 2026-11-16:
+   `fail-*` and `invalid-*` must not. Since 2026-11-25 CI fetches the pairs
+   (`ci-fetch.sh`, run by `platform/ci/run_venture_tests.py`), so
+   `engine.test.mjs` scores them on every change. Result, 2026-11-16:
 
    | facet | right |
    | --- | --- |
@@ -2193,7 +2224,11 @@ faster than IfcTester; its point is needing no install.
   reference and complex properties are not supported (fail). With a
   `dataType`, only values of that type are compared. Measures are converted to
   SI from the property's unit or the project unit before comparing (SI prefixes,
-  squared and cubed units, conversion-based units such as feet, Celsius offset;
+  squared and cubed units, conversion-based units such as feet, Celsius offset,
+  and offset units such as Fahrenheit, where SI = (value - ConversionOffset) x
+  factor and a 1.8 temperature factor is read as IFC4's own Fahrenheit example,
+  so 77 F = 298.15 K; IfcTester 0.9.0.post1 reads that 77 F as 138.6, and this
+  checker read it as -688.8 until the 2026-11-28 quality re-audit;
   derived units are taken as SI).
 - **Bounded properties:** a single IDS value must equal the lower bound, the
   upper bound or the set point; a range restriction needs both bounds inside
@@ -2364,4 +2399,4 @@ judgment of the architect, engineer or BIM manager responsible for the model.
 
 ## License
 
-MIT, see `LICENSE`.
+All rights reserved, see `LICENSE`.

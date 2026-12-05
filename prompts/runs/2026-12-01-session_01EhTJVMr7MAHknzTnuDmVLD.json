@@ -1,0 +1,152 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01EhTJVMr7MAHknzTnuDmVLD",
+  "track": "security",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T20:56:15Z",
+  "ended": "2026-12-01T20:58:58Z",
+  "wall_minutes": 24.42,
+  "tokens_in": 2372466,
+  "tokens_out": 10041,
+  "cost_usd": 1.1164,
+  "tool_calls": 32,
+  "task": "security alerts #1864-#1868, #1872, #1874 (GHSA-37g9-w4hg-h9qr, ws 8.21.0/8.22.0)",
+  "projects": [
+    "ventures/ai-first-markets",
+    "ventures/cmmc",
+    "ventures/jobshop-quote",
+    "ventures/seller-books",
+    "ventures/real-estate-agent-photo-app"
+  ],
+  "pr": 21172,
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 0,
+  "outcome": "success",
+  "errors": [
+    {
+      "what": "GitHub REST budget for the shared token was spent mid-run; PR open waited ~20 min for the reset",
+      "fix": "waited with wait_for.py --until rate_limit"
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/security_next.py",
+      "issue": "--claim batched #1864-#1868 but another run held #1869-#1871 and #1873; #1873 and #1874 are the same seller-books lockfile split across two runs, so one file fix is claimed by two sessions"
+    },
+    {
+      "file": "platform/ci/security_next.py",
+      "issue": "#1867 was claimed by this run (security-fix/code-scanning-1867 pushed by --claim) yet PR #21174 from another run fixed it too; the claim did not stop the duplicate, which cost two merge-conflict rounds"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/security/prompt-0.md",
+      "why": "step 3 test: lockfile-only dependency override, no product or CI code changed",
+      "did": "verified with pnpm --frozen-lockfile and grep of resolved ws versions instead",
+      "result": "lockfiles consistent; CI runs the venture suites"
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "no post: a dependency security fix has nothing for a customer reader (security/prompt-0 says these rarely carry one)",
+      "did": "no writeup",
+      "result": "n/a"
+    },
+    {
+      "file": "prompts/security/prompt-0.md",
+      "why": "fixed seller-books #1873 implicitly, whose claim another run holds, because it is the same lockfile as my #1874 and a partial fix would leave the file vulnerable",
+      "did": "overrode ws in the whole file",
+      "result": "#21173 landed first; took its cmmc and seller-books files in the merge"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "ws pinned exactly by miniflare (8.21.0) and @cloudflare/vite-plugin (8.22.0); override ws ^8.23.0 (pnpm-workspace.yaml overrides / npm overrides). pnpm install --frozen-lockfile --lockfile-only passes in cmmc, jobshop-quote, seller-books. risk_review: nothing blocked. PR #21173 (another run) landed the same fix for cmmc, seller-books and payapps first; the merge of main took its version of those files, and PR #21174 then landed jobshop-quote (alert #1867, which this run had also claimed), so this PR's net change is ai-first-markets and real-estate docs-site (#1864, #1872).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "e964a20d-131f-5bd3-87f3-342596fe9b03",
+    "transcripts": 1,
+    "first": "2026-12-01T20:56:15Z",
+    "last": "2026-12-01T21:20:40Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 32,
+        "input": 61,
+        "output": 10041,
+        "thinking": 1869,
+        "cache_read": 2315890,
+        "cache_write_5m": 0,
+        "cache_write_1h": 56515,
+        "api_equivalent_usd": 1.1164,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 32,
+      "input": 61,
+      "output": 10041,
+      "thinking": 1869,
+      "cache_read": 2315890,
+      "cache_write_5m": 0,
+      "cache_write_1h": 56515,
+      "api_equivalent_usd": 1.1164,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.976,
+    "tool_calls": 32,
+    "tools": {
+      "Bash": 32
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 24.42,
+      "active_minutes": 24.42,
+      "model_minutes": 2.05,
+      "tool_minutes": 22.36,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 1.0,
+      "basis": "bump a transitive dep via overrides in 5 projects, regen and check lockfiles",
+      "rate_usd_per_hour": 100.0,
+      "usd": 100.0
+    },
+    "leverage": 89.6,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

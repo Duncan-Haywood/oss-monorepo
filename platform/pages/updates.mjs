@@ -246,9 +246,11 @@ function historyStart(root) {
 }
 
 /** Everything the two pages read, in one object (the tests build their own). */
-export function loadUpdates(root = DEFAULT_ROOT, { published = new Set(), researchSlugs = new Set(), titles = new Map(), now = Date.now() } = {}) {
+// `merges`, when given, is `loadMerges(root, CHANGELOG_MERGES)` already read
+// (build.mjs starts that git log early, off the main thread, with loadMergesAsync).
+export function loadUpdates(root = DEFAULT_ROOT, { published = new Set(), researchSlugs = new Set(), titles = new Map(), now = Date.now(), merges: loaded } = {}) {
   const goals = existsSync(path.join(root, 'prompts', 'goals.md')) ? readFileSync(path.join(root, 'prompts', 'goals.md'), 'utf8') : null;
-  const merges = loadMerges(root, CHANGELOG_MERGES);
+  const merges = loaded === undefined ? loadMerges(root, CHANGELOG_MERGES) : loaded;
   return {
     now,
     // History may end inside the window: a shallow checkout, or the merge cap.
@@ -393,7 +395,7 @@ ${body}
 <footer>
   <p>Generated on every publish from the <a href="${REPO_URL}">repository</a>: merge history, research logs, run records and the
   owner's goals file. Nothing on this page is typed by hand. Provided as-is, with no warranty of accuracy or completeness,
-  and not advice of any kind. MIT-licensed, like everything here.</p>
+  and not advice of any kind. FSL-1.1-MIT-licensed, like the tools.</p>
   ${renderSiteFooterNav({ toRoot })}
 </footer>
 </div>
@@ -753,8 +755,8 @@ ${processHtml}`,
 }
 
 /** Write `updates/` and `changelog/` into outDir. */
-export async function buildUpdates(outDir, baseUrl = '', { root = DEFAULT_ROOT, published, researchSlugs, titles, socialCard = '', now } = {}) {
-  const data = loadUpdates(root, { published, researchSlugs, titles, now });
+export async function buildUpdates(outDir, baseUrl = '', { root = DEFAULT_ROOT, published, researchSlugs, titles, socialCard = '', now, merges } = {}) {
+  const data = loadUpdates(root, { published, researchSlugs, titles, now, merges: await merges });
   const updatesDir = path.join(outDir, UPDATES_PATH);
   const changelogDir = path.join(outDir, CHANGELOG_PATH);
   await fs.mkdir(updatesDir, { recursive: true });

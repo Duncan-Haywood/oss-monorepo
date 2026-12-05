@@ -1,0 +1,137 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01AcxTtHFwuM6hgoF6JHcZBh",
+  "track": "review",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T16:07:03Z",
+  "ended": "2026-11-30T16:16:02Z",
+  "wall_minutes": 9.15,
+  "tokens_in": 2686793,
+  "tokens_out": 12003,
+  "cost_usd": 1.3461,
+  "tool_calls": 34,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20727",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/review/prompt-1.md",
+      "issue": "Step 5 points at measure's friction-by-file, but most of the day's top clusters (CLAUDE.md gh api, roadmap_claim --repo, claimed ports, edition_drift UTF-8) were already fixed on main by process runs; checking git log for each cluster first took about ten calls. A 'fixed since' marker in the friction report would save that."
+    },
+    {
+      "file": "platform/ci/wait_for.py",
+      "issue": "Default 100 s gave up on derive build (about 4 min); --timeout 540 in one call worked, as its own message says."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/review/prompt-1.md",
+      "why": "Scheduled run: took the reduced pass (steps 1, 3, 7, 8 and one step-5 fix); skipped the audit, drift report and a new candidate.",
+      "did": "Measured, decided candidates, one tested tool+prompt fix, logged E133 with E132's result.",
+      "result": "Landed in one PR."
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "No new or extended post: a review run changes the prompt system; its write-up is the experiments.md entry (E133), as earlier reviews did.",
+      "did": "Logged in prompts/experiments.md.",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "prompts/experiments.md (E133)"
+  ],
+  "goal": null,
+  "notes": "derive fetch --limit 300 && build: 11,966 records, 1 of 300 PRs not fetched. measure --section candidates: process 2 vs 1 and review 2 vs 1 keep collecting. validate ok; python3 -m unittest discover -s prompts: 193 OK; prompts.test_redteam 33 OK (one new).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "87ef0b3d-fd5c-5d3c-a564-2ea35c3d48fc",
+    "transcripts": 1,
+    "first": "2026-11-30T16:07:03Z",
+    "last": "2026-11-30T16:16:13Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 33,
+        "input": 62,
+        "output": 12003,
+        "thinking": 2527,
+        "cache_read": 2613850,
+        "cache_write_5m": 0,
+        "cache_write_1h": 72881,
+        "api_equivalent_usd": 1.3461,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 33,
+      "input": 62,
+      "output": 12003,
+      "thinking": 2527,
+      "cache_read": 2613850,
+      "cache_write_5m": 0,
+      "cache_write_1h": 72881,
+      "api_equivalent_usd": 1.3461,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.973,
+    "tool_calls": 34,
+    "tools": {
+      "Bash": 34
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 9.15,
+      "active_minutes": 9.15,
+      "model_minutes": 2.73,
+      "tool_minutes": 6.43,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 1.5,
+      "basis": "an engineer triaging a day of friction reports and making one small tested tool fix",
+      "rate_usd_per_hour": 100.0,
+      "usd": 150.0
+    },
+    "leverage": 111.4,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

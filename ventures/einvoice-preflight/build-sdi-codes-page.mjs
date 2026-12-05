@@ -32,7 +32,7 @@ export function renderPage() {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e551b'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EE%3C/text%3E%3C/svg%3E">
 <title>SdI error codes: every FatturaPA rejection code (00001-00477)</title>
-<meta name="description" content="All ${count} error codes in an Italian SdI rejection receipt (ricevuta di scarto), from the Agenzia delle Entrate's specification 1.9, in English: what each means, how to fix it, and whether a file-only check can catch it first.">
+<meta name="description" content="All ${count} Italian SdI rejection codes (ricevuta di scarto) from specification 1.9, in English: what each means, how to fix it, and whether a file check catches it.">
 <link rel="canonical" href="https://example.invalid/einvoice-preflight/sdi-error-codes.html">
 <meta property="og:title" content="SdI error codes explained: every FatturaPA rejection code">
 <meta property="og:description" content="What each SdI rejection code means, how to fix it, and which ones a free offline checker catches before you send.">
@@ -46,7 +46,7 @@ export function renderPage() {
 </header>
 ${GROUPS.map(([title, test]) => `<section>
 <h2>${title}</h2>
-<div class="table-wrap"><table>
+<div class="table-wrap"><table class="stack">
 <thead><tr><th>Code</th><th>What SdI refused</th><th>How to fix it</th><th>Caught offline?</th></tr></thead>
 <tbody>
 ${rows(test)}
@@ -58,14 +58,14 @@ ${rows(test)}
 <p>A receipt's <code>Hash</code> is the SHA-256 of the file SdI received. The checker compares it with the invoice you drop beside it, so you know whether you are looking at exactly the file SdI saw.</p>
 <p class="note">Rule ids such as IT-003 are this tool's own, listed in the <a href="italy-sdi-e-invoice-mandate.html">Italy page</a> and the <a href="what-does-this-e-invoice-error-code-mean.html">rule reference</a>. Tested on 33 public SdI receipts and notices: the Agenzia's example messages and the receipts AgID's EeISI project received in 2019, including a real 00305 rejection that the checker reproduces on the rejected file.</p>
 </section>
-<section>
+<section id="faq">
 <h2>Common questions</h2>
 ${FAQ.map(([q, a]) => `<h3>${q}</h3>\n<p>${a}</p>`).join("\n")}
 </section>
 <footer>
 <p><strong>No warranty.</strong> This tool is provided free and as-is, without warranty of any kind, express or implied. It is not legal, tax, financial, or accounting advice, and it does not replace a qualified professional. <strong>You are responsible for reviewing and verifying its output before relying on it</strong>, and for meeting any obligation it helps you prepare for. To the maximum extent permitted by law, the authors accept no liability for any loss or damage arising from its use.</p>
 <p><strong>Nothing leaves your browser.</strong> The explanations paraphrase the Italian text of specification 1.9; the Agenzia delle Entrate's own documents (agenziaentrate.gov.it) are the authority, and SdI alone decides whether a file is accepted.</p>
-<p class="support">Free and open source. The <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> is optional and never changes what the tool does.</p>
+<p class="support">Free to use and source available. The <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> is optional and never changes what the tool does.</p>
 </footer>
 </main></body></html>
 `;

@@ -4,14 +4,18 @@
 Run with: python3 -m unittest portfolio/router/test_allocate.py
 (or: cd portfolio/router && python3 -m unittest test_allocate)
 """
-import copy
 import json
+import pickle
 import tempfile
 import unittest
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from allocate import (
+    bet_side_note,
     claim_note,
+    load_bet_sides,
+    title_bets,
     claims_by_venture,
     deepen_to_window,
     recent_commits,
@@ -53,14 +57,15 @@ def load_ventures(*args, **kwargs):
     Twelve tests loaded the real tree, ~10 s each without libyaml (the CI
     runner's case). Calls with the default tree share one parse and get a deep
     copy, so a test that mutates its list cannot leak into another; calls with
-    their own directory still parse fresh.
+    their own directory still parse fresh. The copy is a pickle round trip,
+    about ten times cheaper than deepcopy (2 s of the module's 8 s, 2026-11-25).
     """
     global _REAL_VENTURES
     if args and args[0] != VENTURES_DIR or kwargs:
         return _load_ventures(*args, **kwargs)
     if _REAL_VENTURES is None:
-        _REAL_VENTURES = _load_ventures(VENTURES_DIR)
-    return copy.deepcopy(_REAL_VENTURES)
+        _REAL_VENTURES = pickle.dumps(_load_ventures(VENTURES_DIR), pickle.HIGHEST_PROTOCOL)
+    return pickle.loads(_REAL_VENTURES)
 
 
 def make(
@@ -522,6 +527,37 @@ class MeritTests(unittest.TestCase):
         self.assertTrue(all("merit" in item for item in queue))
 
 
+class ParsedYamlMemoTests(unittest.TestCase):
+    """_load_yaml parses each distinct text once but hands every caller its own objects."""
+
+    def test_fresh_objects_per_call_and_edits_reparse(self):
+        import allocate
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "VENTURE.yaml"
+            path.write_text("name: memo-probe\nkill_criteria:\n  - one\nwhen: 2026-11-25\n")
+            first = allocate._load_yaml(path)
+            first["kill_criteria"].append("leaked")
+            second = allocate._load_yaml(path)
+            self.assertEqual(second["kill_criteria"], ["one"])
+            self.assertIsNot(first, second)
+            self.assertEqual(type(second["when"]).__name__, "date")
+            path.write_text("name: memo-probe-2\n")
+            self.assertEqual(allocate._load_yaml(path), {"name": "memo-probe-2"})
+            path.write_text("")
+            self.assertEqual(allocate._load_yaml(path), {})
+
+    def test_memo_gives_the_same_ventures_as_a_cold_parse(self):
+        import allocate
+        warm = _load_ventures(VENTURES_DIR)
+        saved = dict(allocate._PARSED)
+        allocate._PARSED.clear()
+        try:
+            cold = _load_ventures(VENTURES_DIR)
+        finally:
+            allocate._PARSED.update(saved)
+        self.assertEqual(warm, cold)
+
+
 class LoadRealVenturesTests(unittest.TestCase):
     """Sanity check against the real repo layout, not just synthetic data."""
 
@@ -534,7 +570,9 @@ class LoadRealVenturesTests(unittest.TestCase):
             and (p / "VENTURE.yaml").is_file()
             and not (p / "NOT-A-VENTURE").is_file()
         }
-        self.assertEqual({v.name for v in ventures}, expected_dirs)
+        # Paid bets built only in private-monorepo come from their flagship `app:`.
+        app_only = {v.name for v in ventures if v.flagship_app and v.name not in expected_dirs}
+        self.assertEqual({v.name for v in ventures} - app_only, expected_dirs)
         self.assertTrue(ventures, "expected at least one venture with a VENTURE.yaml")
 
     def test_ranking_real_ventures_does_not_raise(self):
@@ -871,6 +909,38 @@ class FlagshipTests(unittest.TestCase):
             p.write_text("flagships:\n  - venture: a\n    next: do a\n  - venture: b\n")
             self.assertEqual(load_flagships(p), {"a": (0, "do a"), "b": (1, "")})
 
+    def test_bet_with_only_an_app_gets_a_deepen_row_pointing_at_it(self):
+        """A paid bet built only in private-monorepo (2026-11-24 ranking) has no
+        VENTURE.yaml here; its row is still routed, at its rank, to its `app:`."""
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "ventures" / "old-tool").mkdir(parents=True)
+            (root / "ventures" / "old-tool" / "VENTURE.yaml").write_text("name: old-tool\nstage: prototype\n")
+            (root / "ledger").mkdir()
+            flags = root / "flagships.yaml"
+            flags.write_text("flagships:\n"
+                             "  - venture: payapps\n    bet: 1\n    app: private-monorepo/apps/payapps\n"
+                             "    next: build pay apps\n"
+                             "  - venture: old-tool\n    demoted: no bet\n    next: old work\n")
+            vs = _load_ventures(root / "ventures", root / "ledger", root / "scores.json", flags)
+            by = {v.name: v for v in vs}
+            self.assertEqual(by["payapps"].flagship_rank, 0)
+            self.assertEqual(by["payapps"].flagship_app, "private-monorepo/apps/payapps")
+            self.assertIsNone(by["old-tool"].flagship_app)
+            self.assertEqual([v.name for v in rank(vs)][:2], ["payapps", "old-tool"])
+            task = next_task(by["payapps"])
+            self.assertTrue(task.startswith("Deepen (flagship 1): Work in private-monorepo/apps/payapps"))
+            self.assertIn("build pay apps", task)
+            self.assertIn("attach private-monorepo", task)
+            # Moved to this repository (PayApps, 2026-11-27): no private clone to attach.
+            flags.write_text(flags.read_text().replace("private-monorepo/apps/payapps",
+                                                       "ventures/payapps/apps/payapps"))
+            vs = _load_ventures(root / "ventures", root / "ledger", root / "scores.json", flags)
+            task = next_task({v.name: v for v in vs}["payapps"])
+            self.assertTrue(task.startswith("Deepen (flagship 1): Work in ventures/payapps/apps/payapps in this repository"))
+            self.assertIn("roadmap_claim.py payapps", task)
+            self.assertNotIn("attach private-monorepo", task)
+
     def test_every_listed_flagship_is_a_real_routable_venture(self):
         names = {v.name for v in load_ventures()}
         listed = load_flagships(FLAGSHIPS_PATH)
@@ -982,6 +1052,38 @@ class StartHereTests(unittest.TestCase):
         self.assertEqual(start_here(queue, stalled, now=now), (1, "a"))
         self.assertIsNone(start_here(queue, live, now=now))
         self.assertIn("older open PRs: #17310", claim_note(stalled["a"], now=now))
+
+    def test_bet_side_note_groups_live_prs_by_surface(self):
+        # 2026-11-25: six open PRs worked bet 1's guides while its row (payapps)
+        # looked free, because none of their titles named "payapps".
+        from datetime import datetime, timezone
+        now = datetime(2026, 11, 25, 10, 0, tzinfo=timezone.utc)
+        sides = {"payapps": (1, ["pay-application-generator", "pay-app-guides"]),
+                 "jobshop-quote": (2, ["machine-shop-guides"]),
+                 "cmmc": (4, ["machine-shop-guides"])}
+        prs = [(18915, "pay-app-guides: cash forecast (bet #1 front door) + post", "2026-11-25T09:00:00Z"),
+               (18927, "docs: PayApps opening balance (private PRs 71, 72) agent doc (bet #1)", "2026-11-25T09:50:00Z"),
+               (18790, "pay-app-guides: Texas waivers", "2026-11-25T01:00:00Z"),
+               (18934, "machine-shop-guides: FAI checker (bets #2/#4 front door) + post", "2026-11-25T09:30:00Z"),
+               (18931, "quality fix: lawn-care-bid-calculator", "2026-11-25T09:40:00Z")]
+        note = bet_side_note("payapps", sides, prs, now=now)
+        self.assertIn("bet 1 live PRs", note)
+        self.assertIn("pay-app-guides #18915 (1h)", note)
+        self.assertIn("the app #18927 (0h)", note)
+        self.assertNotIn("18790", note)  # older than CLAIM_FRESH_HOURS
+        self.assertNotIn("18934", note)
+        self.assertIn("none on pay-application-generator", note)
+        self.assertIn("machine-shop-guides #18934", bet_side_note("cmmc", sides, prs, now=now))
+        self.assertEqual(bet_side_note("ai-bookkeeper", sides, prs, now=now), "")
+        self.assertEqual(bet_side_note("payapps", sides, None, now=now), "")
+        self.assertEqual(title_bets("x (bets #2/#4 front door)"), {2, 4})
+        self.assertEqual(title_bets("x (bet #1) and bets #3 and #5"), {1, 3, 5})
+        self.assertEqual(title_bets("alphabet #9"), set())
+
+    def test_every_bet_row_loads_its_front_doors(self):
+        sides = load_bet_sides()
+        self.assertIn("pay-app-guides", sides["payapps"][1])
+        self.assertEqual(sides["payapps"][0], 1)
 
     def test_session_spreads_concurrent_runs_over_free_rows(self):
         from datetime import datetime, timezone
@@ -1207,7 +1309,7 @@ class DateGateTests(unittest.TestCase):
         self.assertEqual(refused_rows(rows, probe=probe),
                          {"hf": ["huggingface.co"], "px": ["raw.pixls.us"]})
         self.assertEqual(len(asked), len(set(asked)))
-        self.assertFalse(any("legacy.org" in u for u in asked))  # `next:` prose is not probed
+        self.assertNotIn("legacy.org", {urlsplit(u).hostname for u in asked})  # `next:` prose is not probed
         self.assertEqual(refused_rows([row("gh", [], "nothing hosted")], probe=probe), {})
 
     def test_no_outside_input_buildable_skips_stale_hosts(self):
@@ -1442,7 +1544,7 @@ class ClaimCheckTest(unittest.TestCase):
         self.assertEqual(self.decide(prs, "x", mine=8)["verdict"], "HOLD")
 
     def test_mine_is_found_by_branch(self):
-        prs = [self.pr(2, "x: mine", "2026-11-12T14:05:00Z", branch="claude/me"),
+        prs = [self.pr(2, "x: claim", "2026-11-12T14:05:00Z", branch="claude/me"),
                self.pr(1, "x: theirs", "2026-11-12T14:00:00Z")]
         r = self.decide(prs, "x", branch="claude/me")
         self.assertEqual(r["mine"]["number"], 2)
@@ -1512,8 +1614,30 @@ class ClaimCheckTest(unittest.TestCase):
         r = self.decide(prs, "changepoint-detector", mine=15411, item="round 10 on NAB real series")
         self.assertEqual(r["verdict"], "HOLD")
         self.assertEqual([x["number"] for x in r["sharing"]], [15407])
-        # Without --item the check stays slug-only.
-        self.assertEqual(self.decide(prs, "changepoint-detector", mine=15411)["verdict"], "YIELD")
+        # Without --item, my own title names the item, so #15407 still shares.
+        r = self.decide(prs, "changepoint-detector", mine=15411)
+        self.assertEqual((r["verdict"], r["item_source"]), ("HOLD", "title"))
+        self.assertEqual([x["number"] for x in r["sharing"]], [15407])
+
+    def test_bare_title_without_item_stays_slug_only(self):
+        prs = [self.pr(1, "x: deferred revenue", "2026-11-12T14:00:00Z"),
+               self.pr(2, "x: claim (WIP)", "2026-11-12T14:05:00Z")]
+        r = self.decide(prs, "x", mine=2)
+        self.assertEqual((r["verdict"], r["item_source"]), ("YIELD", None))
+
+    def test_title_item_still_yields_to_the_same_item(self):
+        # 2026-11-24: #18645 (windows) made a later photo-editing session on another
+        # item YIELD on a bare check; a same-item title must still block.
+        prs = [self.pr(18645, "photo-editing: windows check for cull", "2026-11-12T14:00:00Z"),
+               self.pr(18650, "photo-editing: Lightroom keyword list", "2026-11-12T14:05:00Z"),
+               self.pr(18651, "photo-editing: windows check, second pass", "2026-11-12T14:06:00Z")]
+        self.assertEqual(self.decide(prs, "photo-editing", mine=18650)["verdict"], "HOLD")
+        r = self.decide(prs, "photo-editing", mine=18651)
+        self.assertEqual(r["verdict"], "YIELD")
+        self.assertEqual([x["number"] for x in r["older"]], [18645])
+        from claim_check import report
+        lines = report(self.decide(prs, "photo-editing", mine=18650), "photo-editing", self.NOW, 24)
+        self.assertIn("Item read from your PR title", lines[0])
 
     def test_item_still_yields_to_the_same_item_or_a_bare_claim(self):
         same = [self.pr(1, "x: deferred revenue register", "2026-11-12T14:00:00Z"),
@@ -1620,12 +1744,13 @@ class ClaimCheckTest(unittest.TestCase):
         lines = report(r, "open-tennis-robots", now, 24, "edge-time drop fit")
         self.assertTrue(any(l.startswith("LANDED:") for l in lines), lines)
         self.assertTrue(any("#16574 (merged 2026-11-16T12:59:41Z, 5 min ago)" in l for l in lines), lines)
-        # A merge on another item, or a slug-only check, never blocks: busy flagships land daily.
+        # A merge on another item never blocks: busy flagships land daily.
         other = decide(mine, "open-tennis-robots", mine=16579, now=now, item="hopper refill alarm",
                        merged=merged[:1])
         self.assertEqual(other["verdict"], "HOLD")
-        self.assertEqual(decide(mine, "open-tennis-robots", mine=16579, now=now,
-                                merged=merged)["verdict"], "HOLD")
+        # Without --item, my title (it names the edge-time fit) catches the #16574 merge too.
+        bare = decide(mine, "open-tennis-robots", mine=16579, now=now, merged=merged)
+        self.assertEqual((bare["verdict"], bare["item_source"]), ("LANDED", "title"))
 
     def test_merges_the_clone_already_holds_and_one_word_overlaps_do_not_land(self):
         from datetime import datetime, timezone

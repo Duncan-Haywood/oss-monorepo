@@ -4,6 +4,7 @@ seo_title: "Construction schedule risk calculator: P50, P80, P90 dates"
 date: 2026-10-31
 description: "Type a best and worst case for uncertain activities on the schedule page and get P50, P80 and P90 finish dates and the chance of the contract date."
 tags: [wall-framing-takeoff, construction]
+folded_into: writing/new-home-construction-schedule-critical-path-crews-weather-and-cash/
 ---
 
 # How late could the build finish?

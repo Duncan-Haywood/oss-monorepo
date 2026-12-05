@@ -4,6 +4,7 @@ seo_title: "Cutting stock solver change shifts a lumber order by a few dollars"
 date: 2026-11-09
 tags: [wall-framing-takeoff, testing, cutting-stock]
 description: "Five speedups to the whole-house lumber order changed which boards a small sample job rounds to; the committed sample bid page still showed the old order."
+folded_into: writing/how-accurate-is-a-framing-takeoff-what-the-tests-check/
 ---
 
 The wall framing takeoff orders studs and plates with a column-generation

@@ -1,0 +1,386 @@
+{
+  "id": "BG-002",
+  "name": "East-west leather shoulder bag",
+  "category": "bag",
+  "occasion": [
+    "day",
+    "work",
+    "travel",
+    "evening"
+  ],
+  "description": "Long, slim east-west shoulder bag, 30 x 13 x 7 cm, with softly rounded corners, a top zip and an adjustable 2.5 cm shoulder strap on side D-rings. Lightly structured so it keeps its line under the arm but stays soft to hold. Back slip pocket for a phone; leather-lined.",
+  "design_details": [
+    "Long low body with 2.5 cm corner radii and a 7 cm gusset running round sides and base",
+    "Full-length top zip set between two narrow top panels, leather pull at the right end",
+    "Adjustable 2.5 cm shoulder strap with a pin buckle, clipped to D-rings on leather tabs at each end",
+    "Back full-width flat slip pocket with painted top edge",
+    "Gusset seams turned (sewn wrong side out) with a 3 mm topstitch line on the face",
+    "Strap and tab edges sanded and painted"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M30 222 C34 20 266 20 270 222 L256 222 C252 40 48 40 44 222 Z\" fill=\"#fff\"/><path d=\"M37 222 C41 30 259 30 263 222\" stroke-dasharray=\"2 2\" stroke-width=\"0.9\"/><rect x=\"30\" y=\"156\" width=\"28\" height=\"10\" rx=\"2\" fill=\"#fff\"/><path d=\"M44 156 L44 166\" stroke-width=\"1\"/><path d=\"M30 228 C28 220 46 220 44 228 M256 228 C254 220 272 220 270 228\" stroke-width=\"1.6\"/><path d=\"M48 230 L252 230 C264 230 270 236 270 248 L270 316 C270 328 262 334 250 334 L50 334 C38 334 30 328 30 316 L30 248 C30 236 36 230 48 230 Z\" fill=\"#fff\"/><path d=\"M50 236 L250 236 C259 236 264 240 264 249 L264 315 C264 324 259 328 249 328 L51 328 C41 328 36 324 36 315 L36 249 C36 240 41 236 50 236 Z\" stroke-dasharray=\"2 2\" stroke-width=\"0.9\"/><rect x=\"28\" y=\"226\" width=\"18\" height=\"20\" rx=\"2\" fill=\"#fff\"/><rect x=\"254\" y=\"226\" width=\"18\" height=\"20\" rx=\"2\" fill=\"#fff\"/><rect x=\"31\" y=\"229\" width=\"12\" height=\"14\" rx=\"1\" stroke-dasharray=\"2 2\" stroke-width=\"0.9\"/><rect x=\"257\" y=\"229\" width=\"12\" height=\"14\" rx=\"1\" stroke-dasharray=\"2 2\" stroke-width=\"0.9\"/><path d=\"M248 230 L248 238 M244 238 L252 238 L252 254 L244 254 Z\" stroke-width=\"1\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M30 222 C34 20 266 20 270 222 L256 222 C252 40 48 40 44 222 Z\" fill=\"#fff\"/><path d=\"M37 222 C41 30 259 30 263 222\" stroke-dasharray=\"2 2\" stroke-width=\"0.9\"/><rect x=\"30\" y=\"156\" width=\"28\" height=\"10\" rx=\"2\" fill=\"#fff\"/><path d=\"M44 156 L44 166\" stroke-width=\"1\"/><path d=\"M30 228 C28 220 46 220 44 228 M256 228 C254 220 272 220 270 228\" stroke-width=\"1.6\"/><path d=\"M48 230 L252 230 C264 230 270 236 270 248 L270 316 C270 328 262 334 250 334 L50 334 C38 334 30 328 30 316 L30 248 C30 236 36 230 48 230 Z\" fill=\"#fff\"/><path d=\"M50 236 L250 236 C259 236 264 240 264 249 L264 315 C264 324 259 328 249 328 L51 328 C41 328 36 324 36 315 L36 249 C36 240 41 236 50 236 Z\" stroke-dasharray=\"2 2\" stroke-width=\"0.9\"/><path d=\"M44 252 L256 252 L256 318 C256 322 254 324 250 324 L50 324 C46 324 44 322 44 318 Z\" fill=\"#fff\"/><path d=\"M48 256 L48 320 L252 320 L252 256\" stroke-dasharray=\"2 2\" stroke-width=\"0.9\"/><path d=\"M46 255 L254 255\" stroke-width=\"0.6\"/><rect x=\"28\" y=\"226\" width=\"18\" height=\"20\" rx=\"2\" fill=\"#fff\"/><rect x=\"254\" y=\"226\" width=\"18\" height=\"20\" rx=\"2\" fill=\"#fff\"/><rect x=\"31\" y=\"229\" width=\"12\" height=\"14\" rx=\"1\" stroke-dasharray=\"2 2\" stroke-width=\"0.9\"/><rect x=\"257\" y=\"229\" width=\"12\" height=\"14\" rx=\"1\" stroke-dasharray=\"2 2\" stroke-width=\"0.9\"/></svg>",
+    "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M143 222 L143 40 M157 222 L157 40\" stroke-width=\"1.5\"/><path d=\"M150 218 L150 44\" stroke-dasharray=\"2 2\" stroke-width=\"0.9\"/><path d=\"M144 220 C144 230 156 230 156 220\" stroke-width=\"1.6\"/><path d=\"M141 210 L159 210 L159 222 L141 222 Z\" fill=\"#fff\"/><path d=\"M122 230 L178 230 L178 318 C178 328 172 334 162 334 L138 334 C128 334 122 328 122 318 Z\" fill=\"#fff\"/><path d=\"M128 236 L172 236 L172 316 C172 324 168 328 160 328 L140 328 C132 328 128 324 128 316 Z\" stroke-dasharray=\"2 2\" stroke-width=\"0.9\"/><rect x=\"142\" y=\"226\" width=\"16\" height=\"20\" rx=\"2\" fill=\"#fff\"/><rect x=\"145\" y=\"229\" width=\"10\" height=\"14\" rx=\"1\" stroke-dasharray=\"2 2\" stroke-width=\"0.9\"/><path d=\"M126 232 L174 232\" stroke-width=\"0.8\"/></svg>"
+  },
+  "base_size": "ONE",
+  "size_range": [
+    "ONE"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Full-grain calf, smooth or fine grain",
+      "composition": "Chrome-tanned calfskin",
+      "weight": "1.1-1.3 mm",
+      "consumption": 6.0,
+      "unit": "sq_ft",
+      "est_cost_per_unit": [
+        7,
+        15
+      ],
+      "alternatives": [
+        "Calf suede body with smooth strap",
+        "Vegetable-tanned calf"
+      ],
+      "notes": "Front, back, gusset strip, top panels, pocket, tabs and a 120 cm strap cut along the backbone; ~30% waste."
+    },
+    {
+      "role": "lining",
+      "name": "Goatskin lining",
+      "composition": "Chrome-tanned goatskin",
+      "weight": "0.6 mm",
+      "consumption": 3.0,
+      "unit": "sq_ft",
+      "est_cost_per_unit": [
+        3,
+        7
+      ],
+      "alternatives": [
+        "Cotton twill lining"
+      ]
+    },
+    {
+      "role": "reinforcement",
+      "name": "Salpa and fusible non-woven",
+      "composition": "Salpa 0.6 mm on body; 1.0 mm board in base of gusset; polyester fusible",
+      "consumption": 2.0,
+      "unit": "sq_ft",
+      "est_cost_per_unit": [
+        1,
+        4
+      ]
+    }
+  ],
+  "trims": [
+    {
+      "name": "Zip",
+      "spec": "#5 metal teeth, 28 cm, with leather pull",
+      "qty": 1,
+      "placement": "Top",
+      "est_cost_each": [
+        3,
+        7
+      ]
+    },
+    {
+      "name": "D-rings",
+      "spec": "25 mm, plated brass or zinc alloy, unbranded",
+      "qty": 2,
+      "placement": "End tabs",
+      "est_cost_each": [
+        0.5,
+        2
+      ]
+    },
+    {
+      "name": "Snap hooks",
+      "spec": "25 mm swivel, matching finish",
+      "qty": 2,
+      "placement": "Strap ends",
+      "est_cost_each": [
+        1,
+        4
+      ]
+    },
+    {
+      "name": "Pin buckle and keeper",
+      "spec": "25 mm, matching finish",
+      "qty": 1,
+      "placement": "Strap",
+      "est_cost_each": [
+        1,
+        4
+      ]
+    },
+    {
+      "name": "Edge paint and thread",
+      "spec": "Water-based edge paint; bonded nylon Tex 70",
+      "qty": 1,
+      "est_cost_each": [
+        1.5,
+        4
+      ]
+    },
+    {
+      "name": "Dust bag",
+      "spec": "Cotton flannel, drawstring",
+      "qty": 1,
+      "est_cost_each": [
+        2,
+        5
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Cutting",
+      "spec": "Front and back from the same skin for match; strap along the backbone in one piece where possible, otherwise a skived, stitched join hidden under the buckle."
+    },
+    {
+      "area": "Reinforcement",
+      "spec": "Salpa on front, back and gusset; 1.0 mm board in the base section of the gusset only, so the ends stay soft."
+    },
+    {
+      "area": "Top",
+      "spec": "Zip set between two 2 cm top panels, folded edges topstitched 3 mm; pull tab painted and stitched to the zip slider."
+    },
+    {
+      "area": "Body",
+      "spec": "Front and back joined to the gusset strip wrong side out and turned; seams pressed and topstitched 3 mm on the face for a crisp line."
+    },
+    {
+      "area": "Lining",
+      "spec": "Goatskin lining with one zip pocket and one slip pocket, dropped in and joined at the zip tape."
+    },
+    {
+      "area": "Strap and tabs",
+      "spec": "Strap two layers bonded with a nylon tape core, 2.5 cm wide, edges sanded and painted in three coats; seven holes 2.5 cm apart; tabs folded through D-rings and stitched into the gusset end seams with a box stitch."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Width",
+      "how": "End to end along the base",
+      "base": 30,
+      "tol": 0.5,
+      "grade": 0
+    },
+    {
+      "code": "B",
+      "name": "Height",
+      "how": "Base to top edge at centre",
+      "base": 13,
+      "tol": 0.3,
+      "grade": 0
+    },
+    {
+      "code": "C",
+      "name": "Depth (gusset)",
+      "how": "Across the base, front to back",
+      "base": 7,
+      "tol": 0.3,
+      "grade": 0
+    },
+    {
+      "code": "D",
+      "name": "Strap drop",
+      "how": "Top edge of bag to inside of strap at its highest, middle hole",
+      "base": 24,
+      "tol": 1,
+      "grade": 0
+    },
+    {
+      "code": "E",
+      "name": "Strap width",
+      "how": "Across the strap",
+      "base": 2.5,
+      "tol": 0.1,
+      "grade": 0
+    },
+    {
+      "code": "F",
+      "name": "Zip opening",
+      "how": "Open length of zip, stop to stop",
+      "base": 26,
+      "tol": 0.5,
+      "grade": 0
+    },
+    {
+      "code": "G",
+      "name": "Corner radius",
+      "how": "Radius at each front corner",
+      "base": 2.5,
+      "tol": 0.2,
+      "grade": 0
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "size",
+      "label": "Size",
+      "default": "base",
+      "choices": [
+        {
+          "id": "small",
+          "label": "Small (25 x 11 x 6 cm)",
+          "instructions": "Reduce pattern; zip 21 cm.",
+          "pom_delta": {
+            "A": -5,
+            "B": -2,
+            "C": -1,
+            "F": -5
+          },
+          "material_delta": -1.0,
+          "labour_delta_minutes": -20
+        },
+        {
+          "id": "base",
+          "label": "Base (30 x 13 x 7 cm)"
+        },
+        {
+          "id": "large",
+          "label": "Large (36 x 15 x 8 cm)",
+          "instructions": "Increase pattern; zip 32 cm; 1.5 mm board in the base.",
+          "pom_delta": {
+            "A": 6,
+            "B": 2,
+            "C": 1,
+            "F": 6
+          },
+          "material_delta": 1.2,
+          "labour_delta_minutes": 30
+        }
+      ]
+    },
+    {
+      "id": "strap",
+      "label": "Strap",
+      "default": "adjustable",
+      "choices": [
+        {
+          "id": "adjustable",
+          "label": "Adjustable shoulder strap (base)"
+        },
+        {
+          "id": "fixed_short",
+          "label": "Fixed short shoulder strap",
+          "instructions": "Strap stitched to tabs at fixed length, no buckle; drop set from client's measurement. Saves buckle and keeper.",
+          "pom_delta": {
+            "D": -2
+          },
+          "labour_delta_minutes": -15
+        },
+        {
+          "id": "crossbody",
+          "label": "Additional long crossbody strap",
+          "instructions": "Second strap, 2 cm wide, 55 cm drop, adjustable, same hardware.",
+          "material_delta": 1.2,
+          "labour_delta_minutes": 50,
+          "cost_delta": [
+            5,
+            14
+          ]
+        }
+      ]
+    },
+    {
+      "id": "closure",
+      "label": "Closure",
+      "default": "zip",
+      "choices": [
+        {
+          "id": "zip",
+          "label": "Top zip (base)"
+        },
+        {
+          "id": "magnetic",
+          "label": "Open top with hidden magnet",
+          "instructions": "Replace zip and top panels with turned top edges and a sewn-in magnetic snap in the lining at centre.",
+          "labour_delta_minutes": -15
+        },
+        {
+          "id": "flap",
+          "label": "Plain half flap",
+          "instructions": "Add a 7 cm deep plain flap cut on the back panel, rounded corners matching the body, hidden magnetic snap; no turnlock or ornament.",
+          "material_delta": 0.8,
+          "labour_delta_minutes": 40,
+          "cost_delta": [
+            1,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hardware",
+      "label": "Hardware finish",
+      "default": "gold",
+      "choices": [
+        {
+          "id": "gold",
+          "label": "Brushed pale gold (base)"
+        },
+        {
+          "id": "palladium",
+          "label": "Palladium / silver"
+        },
+        {
+          "id": "gunmetal",
+          "label": "Gunmetal"
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Black",
+    "Espresso",
+    "Tan",
+    "Taupe",
+    "Burgundy",
+    "Bone"
+  ],
+  "mtm_measurements": [
+    "Height",
+    "Preferred strap drop measured from shoulder to where the bag should sit under the arm",
+    "Arm/shoulder circumference with a coat on (strap must clear)",
+    "Items to carry (phone, glasses case, wallet) with dimensions"
+  ],
+  "labour_minutes": [
+    360,
+    540
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "A one-day to two-day make for a leather-goods workshop; confirm strap drop with a paper strap on the client before cutting."
+    },
+    "mtm_factory": {
+      "notes": "Fixed pattern in three sizes; strap length and hole positions set from the client's drop."
+    },
+    "bulk_factory": {
+      "notes": "Simple to produce; the risk is the zip ends looking bulky at the rounded corners, so approve the first sample for that.",
+      "moq": [
+        30,
+        100
+      ]
+    }
+  },
+  "qc": [
+    "Corners evenly rounded and mirror-matched; no puckering where the gusset turns",
+    "Zip runs end to end without catching the lining; ends neatly closed",
+    "Strap edges smooth with no cracks or bubbles in edge paint; holes evenly spaced",
+    "Tabs box-stitched; strap holds 6 kg static load",
+    "Body keeps its shape empty, with no collapse at the top",
+    "Front, back and strap colour and grain matched"
+  ],
+  "care": "Wipe with a dry soft cloth; condition twice a year; store stuffed in its dust bag with the strap unclipped and laid flat.",
+  "labels": "Blind-embossed private label inside the lining slip pocket; materials and origin on a small tab in the lining seam.",
+  "packaging": "Stuffed with acid-free tissue, strap coiled in a separate tissue wrap, in a dust bag and box.",
+  "inspiration": {
+    "source": "generic archetype",
+    "ip_notes": "Plain east-west zip-top shoulder bag is a generic form. Not a short-strap flap bag with a logo clasp (avoids the baguette look), no saddle-curve body, no woven or quilted surface, no monogram canvas or logo hardware; the optional flap is plain with a hidden magnet."
+  },
+  "open_questions": [
+    "Smooth calf or fine grain: smooth shows scratches on an under-arm bag sooner."
+  ]
+}

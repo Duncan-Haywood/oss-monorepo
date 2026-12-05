@@ -3,6 +3,7 @@ title: "One in eight stored IFC volumes disagrees with the model's geometry"
 date: 2026-11-19
 tags: [ifc-quantity-takeoff, ventures]
 description: "We recomputed 5,495 stored GrossVolumes from the geometry of 8 public IFC models. 690 disagreed, and for 144 the stored figure was provably wrong."
+folded_into: writing/ifc-quantity-takeoff-which-model-quantities-to-trust/
 ---
 
 An IFC model describes each wall twice. Once as geometry: a profile extruded

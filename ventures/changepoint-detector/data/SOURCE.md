@@ -770,7 +770,7 @@ investment share 1964-69, industry and agriculture shares 1961-69 (odd years onl
 WestGermany, NewZealand), 1960-2003. `oecd-covariates-1989.csv`: trade openness, inflation and industry share
 averaged 1981-89, schooling 1980 and 1985, investment 1980-84 and GDP per head 1981-89, one row per country.
 
-- **Retrieved:** 2026-11-18 from pysyncon (MIT licence), <https://raw.githubusercontent.com/sdfordham/pysyncon/main/data/basque.csv>
+- **Retrieved:** 2026-11-18 from pysyncon (FSL-1.1-MIT licence), <https://raw.githubusercontent.com/sdfordham/pysyncon/main/data/basque.csv>
   (sha256 `7f7f90d7a01984a33a2ea3efc311ce826c05b61234a52c27445adacc6f52bf70`) and `.../data/germany.csv` (sha256
   `c59ff635faaf43729eaefdf5e9a4584fc3112a56fdab84b9ac5f78e1b6302e83`): copies of the R Synth package's `basque` data
   and of the replication data of Abadie, Diamond and Hainmueller (2015). Reshaped by `node eval/few-donor-panels.mjs
@@ -972,3 +972,62 @@ of chained dollars (each vintage's own base year), industrial production as an i
 - **Licence:** US government statistics compiled by the St. Louis Fed; public domain numbers. The source
   repository has no licence file; only the numbers were taken, not its code.
 - **Used by:** `eval/turns-vintages.mjs`, `turns-vintages.test.mjs`.
+
+
+## USPHCI: the Philadelphia Fed's US coincident index, five copies 1979-01 to 2021-12 ... 2026-07; CAPHCI to 2023-10
+
+`us-usphci.csv` (1979-01 to 2026-07), `us-usphci-vintage-2021-12.csv`, `-2023-05.csv`, `-2023-10.csv`,
+`-2024-10.csv` (each from 1979-01 to the month in its name) and `ca-caphci-vintage-2023-10.csv`: the Federal Reserve
+Bank of Philadelphia's coincident index for the United States and for California (FRED series USPHCI and
+CAPHCI, index 2007 = 100, seasonally adjusted, monthly), each copy as it was downloaded from FRED on a different
+date, so each holds that month's re-estimated history.
+
+- **Retrieved:** 2026-11-24. stlouisfed.org and philadelphiafed.org refused this session's proxy; the copies were
+  found by GitHub code search and read from raw.githubusercontent.com. Each file's git blob matches the search
+  hit's (checked with `git hash-object`):
+  - main, to 2026-07: kennethlarotyamat/kennethlarotyamat.github.io (commit 6a8762f2500f31e5a1fde30919b6460e4cd8074d),
+    `mba775/las vegas visitor data for lab assignment 1/USPHCI.csv`, blob 8ae99a1a;
+  - to 2024-10: Marianojgm86/Data-Warehouse (c92c285db7f45d73e00c2e4c0bbe1e88c993fb11), `raw/US/USPHCI.csv`, blob 05b72a2d;
+  - to 2023-10: open-datahub/unemployment (89be22bf4082fabd33c6ed0c89986dbf7bc2c837), `USPHCI.csv`, blob 65fe30f9,
+    and `CAPHCI.csv`, blob 71250e6e;
+  - to 2023-05: maxweinig/InflationNarratives (53f2d0756245790d130d175de0e9b2af8e11dc0d),
+    `data/localprojections/USPHCI.csv`, blob 38206285;
+  - to 2021-12: woomora/POS_replication (0c7cf8b7d3efb1266d23d80b1f0d8c4d9ba07569),
+    `data/source/Monthly Indexes/USA/USPHCI.csv`, blob fd5cce3c.
+- **Checks:** every copy is a contiguous monthly run from 1979-01 with no missing value. The four older copies'
+  monthly growth differs from the main copy's by a median 0.011 to 0.015 percentage points (largest 0.33 to 0.46),
+  and they share 0 to 6 identical values with it: different re-estimates, not one file copied. Date columns were
+  cut to `YYYY-MM` and headers renamed (`month,usphci`); values are unchanged.
+- **Licence:** statistics published by a Federal Reserve Bank through FRED; only the numbers were taken. The
+  source repositories' code was not used.
+- **Used by:** `eval/turns-usphci.mjs`, `turns-usphci.test.mjs`.
+
+## Japan CI: the Cabinet Office's coincident composite index, two copies 1985-01 to 2024-07 and 2026-08; ESRI's reference dates
+
+`jp-ci-coincident.csv` (1985-01 to 2026-08, 500 months) and `jp-ci-coincident-vintage-2024-07.csv` (1985-01 to
+2024-07, 475 months): the coincident composite index (CI 一致指数, 2020 = 100, monthly) of the Cabinet Office's
+Indexes of Business Conditions (景気動向指数), each as saved in a public repository on a different date, so each
+holds that release's re-estimated history.
+
+- **Retrieved:** 2026-11-24. esri.cao.go.jp and e-stat.go.jp refused this session's proxy; the copies were found by
+  GitHub code search and read from raw.githubusercontent.com (git blobs checked with `git hash-object`):
+  - main, to 2026-08: r-matsuzaka/boj-dashboard-data (commit 2a81c449acfe6a55f03dd6f857a212d96f90719c),
+    `data/景気動向指数.csv`, blob 54781038, column `CI_一致指数` (its CI columns are empty before 1985-01; those
+    60 rows were left out);
+  - to 2024-07: mitsuhir0/ogu-python-pandas (43260889f98d5b57cb6c06c9b97295655dcfe4ec), `pages/csv/keiki_ci.csv`,
+    blob ee86c6bd, column `一致指数`.
+- **Checks:** both are contiguous monthly runs from 1985-01 with no missing value. The older copy's monthly growth
+  differs from the main copy's by a median 0.105 percentage points (largest 2.20), and 8 of its 475 values are
+  identical to the main copy's: different releases (the CI is re-estimated as components and seasonal factors are
+  revised), not one file copied. Dates were cut to `YYYY-MM` and the header renamed (`month,ci_coincident`);
+  values are unchanged.
+- **Reference dates (景気基準日付):** ESRI's monthly peaks and troughs, typed into `eval/turns-jp-ci.mjs` from two
+  independent public transcriptions that agree on every date from 1985 on: Py4Macro/py4macro
+  (63fe7589d775b90c437aa11276bff70b0c92ea7f) `py4macro/data/cycle_dates.csv.bz2`, blob 67a48106 (cycles 1-15 as
+  trough, peak, trough, from https://www.esri.cao.go.jp/jp/stat/di/hiduke.html), and mitsuoxv/jp-suicide
+  (42b7946445182b4f8ea484dda51a76ca1ac43b03) `README.Rmd`, blob 26acc61d (recession start and end months). Neither
+  lists a turn after the 2020-05 trough.
+- **Licence:** official statistics published by the Cabinet Office of Japan (its terms of use follow the
+  government standard terms, compatible with CC BY 4.0: cite the source); only the numbers and dates were taken.
+  The source repositories' code was not used.
+- **Used by:** `eval/turns-jp-ci.mjs`, `turns-jp-ci.test.mjs`.

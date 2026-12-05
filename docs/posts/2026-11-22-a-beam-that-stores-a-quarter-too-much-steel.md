@@ -4,6 +4,7 @@ seo_title: "A beam storing a quarter too much steel: IFC quantity guides"
 date: 2026-11-22
 tags: [ifc-quantity-takeoff, ventures]
 description: "Writing how-to guides for the free IFC takeoff turned up a missed check: a member's stored volume against its own length times section. Now caught."
+folded_into: writing/ifc-quantity-takeoff-which-model-quantities-to-trust/
 ---
 
 [IFC Quantity Takeoff](https://marisstella.app/ifc-quantity-takeoff/) reads a

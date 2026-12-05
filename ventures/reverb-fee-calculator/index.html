@@ -123,7 +123,7 @@
   <section class="compare" id="offer-compare">
     <h2>Offer versus list, Reverb versus eBay</h2>
     <p id="compareVerdict" class="verdict"></p>
-    <table>
+    <table class="stack">
       <thead>
         <tr>
           <th scope="col">Path</th>
@@ -140,7 +140,7 @@
   <section class="compare" id="offer-ladder">
     <h2>Offer ladder: what each lowball leaves you</h2>
     <p id="ladderVerdict" class="verdict"></p>
-    <table>
+    <table class="stack">
       <thead>
         <tr>
           <th scope="col">Offer</th>
@@ -160,7 +160,7 @@
     <label>Offers <textarea id="inboxText" rows="5" spellcheck="false" style="width:100%;font-family:monospace"></textarea></label>
     <p id="inboxVerdict" class="verdict"></p>
     <p id="inboxErrors" class="error" hidden></p>
-    <table>
+    <table class="stack">
       <thead>
         <tr>
           <th scope="col">Item</th>
@@ -177,7 +177,7 @@
   <section class="compare" id="wait-compare">
     <h2>Take the offer now, or wait for a better one?</h2>
     <p id="waitVerdict" class="verdict"></p>
-    <table>
+    <table class="stack">
       <thead>
         <tr>
           <th scope="col">Path</th>
@@ -194,7 +194,7 @@
   <section class="compare" id="shipping-compare">
     <h2>Buyer-pays, include shipping, absorb the label, or pickup</h2>
     <p id="shippingVerdict" class="verdict"></p>
-    <table>
+    <table class="stack">
       <thead>
         <tr>
           <th scope="col">Path</th>
@@ -212,7 +212,7 @@
   <section class="compare" id="safe-shipping-compare">
     <h2>Your own label or Reverb Safe Shipping</h2>
     <p id="safeShippingVerdict" class="verdict"></p>
-    <table>
+    <table class="stack">
       <thead>
         <tr>
           <th scope="col">Path</th>
@@ -230,7 +230,7 @@
   <section class="compare" id="consignment-compare">
     <h2>List it yourself, consign at the shop, or take their cash</h2>
     <p id="consignmentVerdict" class="verdict"></p>
-    <table>
+    <table class="stack">
       <thead>
         <tr>
           <th scope="col">Path</th>
@@ -248,7 +248,7 @@
   <section class="compare" id="bump-compare">
     <h2>Pay for a bump, or take the offer</h2>
     <p id="bumpVerdict" class="verdict"></p>
-    <table>
+    <table class="stack">
       <thead>
         <tr>
           <th scope="col">Path</th>
@@ -266,7 +266,7 @@
   <section class="compare" id="return-compare">
     <h2>Take the return, or refund part of it and let them keep it</h2>
     <p id="returnVerdict" class="verdict"></p>
-    <table>
+    <table class="stack">
       <thead>
         <tr>
           <th scope="col">Path</th>
@@ -378,7 +378,7 @@
     <p><strong>No warranty.</strong> This tool is provided free and as-is, without warranty of any kind, express or implied. It is not tax, financial, or business advice, and it does not replace a qualified professional. <strong>You are responsible for reviewing and verifying its output before relying on it</strong>, and for meeting any obligation it helps you prepare for. To the maximum extent permitted by law, the authors accept no liability for any loss or damage arising from its use.</p>
     <p><strong>Best-effort hosting, no SLA.</strong> These tools are free, experimental, and may be slow, broken, moved, or taken offline without notice. We do not promise uptime, backups of anything you type, or that a URL will keep working. Do not use this as a system of record. If a tool needs to survive, export your inputs and run it yourself.</p>
     <p>Comparing Reverb to other channels on the same item? The <a id="whereToSellLink" href="../where-to-sell-calculator/">where-to-sell calculator</a> ranks Reverb against eBay, Etsy, Amazon and your own store side by side — it opens with this item's price, shipping and cost already filled in and Reverb switched on, no retyping. It can also hand numbers the other way, into this page. For a plain headline-fee ranking of the general marketplaces instead, the <a href="../marketplace-fee-compare/">marketplace fee compare</a> does it from one set of inputs.</p>
-    <p>Free and open source. If it stopped you from taking a $720 offer that left $73 on the table, the <a href="LICENSE">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> is optional and never changes what the tool does. MIT licensed.</p>
+    <p>Free to use and source available. If it stopped you from taking a $720 offer that left $73 on the table, the <a href="LICENSE">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> is optional and never changes what the tool does. FSL-1.1-MIT licensed.</p>
   </footer>
   <script type="module">
     import { INPUT_FIELDS, REVERB_DEFAULTS, compareOfferToList, compareReverbToEbay, calculateEbaySale, offerThatMatchesEbayList, offerLadder, counterOfferMessage, compareWaitForBetterOffer, waitForBetterOfferNote, compareShippingPaths, compareSafeShipping, compareConsignment, consignmentNote, compareBump, compareReturnResolution, returnResolutionNote } from './calc.mjs';
@@ -389,7 +389,7 @@
 
     const field = id => document.getElementById(id);
     const money = (value) => {
-      const format = (value) => `$${value.toFixed(2)}`;
+      const format = (value) => `$${value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
       const text = format(Math.abs(value));
       return value < 0 && /[1-9]/.test(text) ? `-${text}` : text;
     };
@@ -486,8 +486,8 @@
 
       const offerBeatsEbayList = offer.offer.profit > vsEbay.ebay.profit;
       document.getElementById('compareVerdict').textContent = offerBeatsEbayList
-        ? `The $${Number(inputs.offerPrice).toFixed(2)} Reverb offer still beats eBay at your $${Number(inputs.price).toFixed(2)} list on these inputs.`
-        : `The $${Number(inputs.offerPrice).toFixed(2)} Reverb offer leaves less than eBay at your list. The crossover offer is ${money(match.offerPrice)}.`;
+        ? `The $${Number(inputs.offerPrice).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Reverb offer still beats eBay at your $${Number(inputs.price).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} list on these inputs.`
+        : `The $${Number(inputs.offerPrice).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Reverb offer leaves less than eBay at your list. The crossover offer is ${money(match.offerPrice)}.`;
 
       const wait = compareWaitForBetterOffer(inputs);
       const waitBest = Math.max(...wait.rows.map(row => row.expectedProfit));

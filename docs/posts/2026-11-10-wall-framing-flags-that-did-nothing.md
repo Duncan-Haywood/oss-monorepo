@@ -4,6 +4,7 @@ seo_title: "Wall framing takeoff CLI now refuses options that do nothing"
 date: 2026-11-10
 tags: [wall-framing-takeoff, cli, construction, testing]
 description: "Drawing-only options on a plan JSON, and --swing without --sensitivity, were silently ignored. The CLI now says so."
+folded_into: writing/how-accurate-is-a-framing-takeoff-what-the-tests-check/
 ---
 
 Running the wall-framing takeoff CLI on its sample plan with odd flags turned

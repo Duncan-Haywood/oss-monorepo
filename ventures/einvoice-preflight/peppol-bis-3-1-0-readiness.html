@@ -4,7 +4,7 @@
   <meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231f5f86'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EE%3C/text%3E%3C/svg%3E">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Peppol BIS 3.1.0 readiness check: which invoices fail in February</title>
-  <meta name="description" content="Drop a batch of sent Peppol invoices and see which pass BIS 3.0.22 today but are rejected under 3.1.0 from 24 February 2027, by rule, with the fix. Free, in your browser.">
+  <meta name="description" content="Drop sent Peppol invoices and see which pass BIS 3.0.22 but fail 3.1.0 from 24 February 2027, by rule, with the fix. Free, in your browser.">
   <link rel="canonical" href="./peppol-bis-3-1-0-readiness.html">
   <style>
     :root { color-scheme: light; font-family: system-ui, sans-serif; color: #1d2330; background: #f3f6f9; }
@@ -23,9 +23,12 @@
     th { background: #eaf0f5; }
     td code, li code { word-break: break-all; }
     .fatal { color: #b3261e; font-weight: 650; } .warning { color: #8a5a00; }
+    #faq { margin-top: 28px; background: #fff; border: 1px solid #d5dde4; border-radius: 12px; padding: 4px 20px 12px; }
+    #faq h3 { font-size: 1.02rem; margin: 18px 0 4px; }
+    #faq p { margin: 0 0 8px; }
     footer { margin-top: 2.5em; font-size: .85rem; color: #4a5560; }
   </style>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When does Peppol BIS Billing 3.1.0 apply?","acceptedAnswer":{"@type":"Answer","text":"OpenPeppol's release notes for 3.1.0 (branch 2026-Q4-QA2 of OpenPEPPOL/peppol-bis-invoice-3) give 23 November 2026 for publication and 24 February 2027 as the date access points must apply it. From that day a file that passes 3.0.22 can be rejected."}},{"@type":"Question","name":"Are my invoices uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. The rules are downloaded with the page and every file is checked in your browser. Nothing you drop leaves your machine."}},{"@type":"Question","name":"What breaks most often?","acceptedAnswer":{"@type":"Answer","text":"On OpenPeppol's own published examples, five of seventeen files that passed 3.0.22 failed 3.1.0, all on PEPPOL-COMMON-R040: scheme 0088 now takes a 13-digit GLN only. Your files may break on other rules; the check lists them."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When does Peppol BIS Billing 3.1.0 apply?","acceptedAnswer":{"@type":"Answer","text":"OpenPeppol's release notes for 3.1.0 (branch 2026-Q4-QA2 of OpenPEPPOL/peppol-bis-invoice-3) give 23 November 2026 for publication and 24 February 2027 as the date access points must apply it. From that day a file that passes 3.0.22 can be rejected. On 24 November 2026 the release was not yet tagged on OpenPeppol's GitHub, so the rules here are compiled from that release-candidate branch at commit 90f078a; they pass all 1,138 of OpenPeppol's own unit-test asserts. They will be rebuilt from the tag when it appears."}},{"@type":"Question","name":"Are my invoices uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. The rules are downloaded with the page and every file is checked in your browser. Nothing you drop leaves your machine."}},{"@type":"Question","name":"What breaks most often?","acceptedAnswer":{"@type":"Answer","text":"On OpenPeppol's own published examples, five of seventeen files that passed 3.0.22 failed 3.1.0, all on PEPPOL-COMMON-R040: scheme 0088 now takes a 13-digit GLN only. Your files may break on other rules; the check lists them."}},{"@type":"Question","name":"Can I check thousands of files at once?","acceptedAnswer":{"@type":"Answer","text":"The same check runs from a terminal on a folder of any size and writes a CSV: node peppol-readiness-cli.mjs ./sent-invoices --csv readiness.csv (FSL-1.1-MIT licensed, in the source). To check a single file against every rule, not only what changes, use the full checker."}}]}</script>
 </head>
 <body>
 <main>
@@ -55,7 +58,7 @@
   </ul>
   <div class="scroll">
 <!-- changes:start -->
-<table><thead><tr><th>Rule</th><th>Syntax</th><th>Change</th><th>Severity in 3.1.0</th><th>Rule text (3.1.0)</th></tr></thead><tbody>
+<table class="stack"><thead><tr><th>Rule</th><th>Syntax</th><th>Change</th><th>Severity in 3.1.0</th><th>Rule text (3.1.0)</th></tr></thead><tbody>
 <tr><td><code>DE-R-T02</code></td><td>UBL</td><td>warning to fatal</td><td class="fatal">fatal</td><td>If both supplier and customer are located in Germany, BT-124 "External document location" MUST contain an absolute URL with valid scheme.</td></tr>
 <tr><td><code>GR-R-001-5</code></td><td>UBL</td><td>removed</td><td class="fatal">fatal</td><td>When Supplier is Greek, the Invoice Id in the fourth segment must be a valid greek document type</td></tr>
 <tr><td><code>PEPPOL-COMMON-R040</code></td><td>UBL, CII</td><td>test changed</td><td class="fatal">fatal</td><td>GLN13 MUST have a valid format according to GS1 rules.</td></tr>
@@ -206,14 +209,18 @@
 <!-- changes:end -->
   </div>
 
-  <h2>When does Peppol BIS Billing 3.1.0 apply?</h2>
+  <p class="note paid-edition">A paid edition is in development: each failed rule explained in plain German, French, Dutch or English, a safely corrected file that lists every change, and a workspace for accountants with many clients. Nothing is on sale yet and there is no price to promise. <a href="https://marisstella.app/industries/eu-e-invoicing/">Ask for early access</a>.</p>
+  <section id="faq">
+  <h2>Common questions</h2>
+  <h3>When does Peppol BIS Billing 3.1.0 apply?</h3>
   <p>OpenPeppol's release notes for 3.1.0 (branch <code>2026-Q4-QA2</code> of OpenPEPPOL/peppol-bis-invoice-3) give 23 November 2026 for publication and 24 February 2027 as the date access points must apply it. From that day a file that passes 3.0.22 can be rejected. On 24 November 2026 the release was not yet tagged on OpenPeppol's GitHub, so the rules here are compiled from that release-candidate branch at commit <code>90f078a</code>; they pass all 1,138 of OpenPeppol's own unit-test asserts. They will be rebuilt from the tag when it appears.</p>
-  <h2>Are my invoices uploaded?</h2>
+  <h3>Are my invoices uploaded?</h3>
   <p>No. The rules are downloaded with the page and every file is checked in your browser. Nothing you drop leaves your machine.</p>
-  <h2>What breaks most often?</h2>
+  <h3>What breaks most often?</h3>
   <p>On OpenPeppol's own published examples, five of seventeen files that passed 3.0.22 failed 3.1.0, all on PEPPOL-COMMON-R040: scheme 0088 now takes a 13-digit GLN only. Your files may break on other rules; the check lists them.</p>
-  <h2>Thousands of files?</h2>
-  <p>The same check runs from a terminal on a folder of any size and writes a CSV: <code>node peppol-readiness-cli.mjs ./sent-invoices --csv readiness.csv</code> (MIT licensed, in the <a href="https://github.com/Duncan-Haywood/oss-monorepo/tree/main/ventures/einvoice-preflight">source</a>). To check a single file against every rule, not only what changes, use the <a href="./">full checker</a>.</p>
+  <h3>Can I check thousands of files at once?</h3>
+  <p>The same check runs from a terminal on a folder of any size and writes a CSV: <code>node peppol-readiness-cli.mjs ./sent-invoices --csv readiness.csv</code> (FSL-1.1-MIT licensed, in the <a href="https://github.com/Duncan-Haywood/oss-monorepo/tree/main/ventures/einvoice-preflight">source</a>). To check a single file against every rule, not only what changes, use the <a href="./">full checker</a>.</p>
+  </section>
   <p><label><input id="usageOptOut" type="checkbox"> Do not keep anonymous local usage counts</label></p>
 </main>
 <footer>

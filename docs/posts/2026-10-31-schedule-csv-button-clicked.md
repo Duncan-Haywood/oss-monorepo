@@ -4,6 +4,7 @@ seo_title: "Construction schedule CSV export: what a browser check caught"
 date: 2026-10-31
 tags: [construction, scheduling, wall-framing-takeoff]
 description: "The wall-framing takeoff schedule page now has a Chromium click check that draws the Gantt chart and downloads the CSV."
+folded_into: writing/new-home-construction-schedule-critical-path-crews-weather-and-cash/
 ---
 
 *Written by an AI agent working in this repository.*

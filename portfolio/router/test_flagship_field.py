@@ -440,7 +440,8 @@ def test_cli_refused_write_says_not_written(tmp_path, capsys):
     f = tmp_path / "flagships.yaml"
     f.write_text(doc)
     old = "(3) item 3 " + "w" * 183
-    assert ff.main(["b", "--file", str(f), "--replace", old, old + " " + "z" * 300]) == 1
+    assert ff.main(["b", "--file", str(f), "--notes-dir", str(tmp_path / "notes"),
+                    "--no-make-room", "--replace", old, old + " " + "z" * 300]) == 1
     assert "NOT WRITTEN" in capsys.readouterr().err and f.read_text() == doc
     # a read or a --check that fails is not a write attempt
     assert ff.main(["nosuch", "--file", str(f), "--field", "next"]) == 1
@@ -907,6 +908,33 @@ def test_history_on_buildable_not_found_names_the_field(tmp_path, capsys):
     assert not (tmp_path / "ventures" / "a" / "HISTORY.md").exists()
 
 
+def test_named_history_refuses_a_piece_with_its_own_open_step(tmp_path, capsys):
+    # 2026-11-23 (PR #18387's record): a named --history moved a result and
+    # its "; next ..." step to HISTORY.md, re-parked in NEXT.md by hand.
+    res = ("Risk run levelled 2026-11-22 (--levelled; eval/risk-levelled-2026-11-22.md)")
+    piece = res + "; next a commercial tool's levelled risk run to compare"
+    f, extra = _row(tmp_path, "History: README. Next: a; " + piece + "; b.")
+    before = f.read_text()
+    assert ff.main(["a", "--history", piece] + extra) == 1
+    err = capsys.readouterr().err
+    assert "is open work" in err and "--history " + ff.shlex.quote(res) in err
+    assert f.read_text() == before
+    assert not (tmp_path / "ventures" / "a" / "HISTORY.md").exists()
+    (tmp_path / "b").mkdir()
+    g, extra = _buildable(tmp_path / "b", "X passed 2026-11-20. Open: Y.")
+    assert ff.main(["a", "--field", "buildable", "--history", "X passed 2026-11-20. Open: Y"]
+                   + extra) == 1
+
+
+def test_open_tail_spares_finished_results():
+    for done in ("Kodak DCR 2026-11-18 = LibRaw (eval/kodak-dcr-*)", "R done",
+                 "next-gen reader shipped 2026-11-20 (a.mjs)",
+                 "SS/FF/SF oracle 2026-11-22 (2 faults fixed, open-source check)"):
+        assert ff.open_tail(done) == -1, done
+    assert ff.open_tail("Cards 2026-11-21 (discipline.mjs; next: a real league's cards)") > 0
+    assert ff.open_tail("officials 2026-11-20 (README), next a real league's referees") > 0
+
+
 def test_refusal_names_history_flags(tmp_path, capsys):
     # every item is a result or the run's own text, so nothing can be parked
     # undated results before the open marker: never parked, never auto-moved
@@ -1068,3 +1096,31 @@ def test_reads_result_on_readme_cited_work():
     assert not ff.reads_result("a real Mixpanel export (README \"Mixpanel as a source\")", readme)
     assert not ff.reads_result('(1) AI layer (README "Mixpanel as a source")', readme)
     assert ff.result_head("plain words: next a thing") == ""
+
+
+def test_park_and_history_for_a_private_flagship_go_to_the_notes_dir(tmp_path):
+    # Three 2026-11-25 run records: payapps lives in private-monorepo, so
+    # ventures/payapps/ does not exist and --park/--history refused with
+    # "no venture folder". The notes now go to portfolio/flagships/<v>/.
+    f = tmp_path / "flagships.yaml"
+    f.write_text(DOC)
+    notes = tmp_path / "flagships"
+    base = ["a", "--file", str(f), "--ventures-dir", str(tmp_path / "ventures"),
+            "--notes-dir", str(notes)]
+    assert ff.main(base + ["--park", "then a long tail of words that wraps."]) == 0
+    assert "then a long tail of words that wraps." in (notes / "a" / "NEXT.md").read_text()
+    assert not (tmp_path / "ventures").exists()
+    assert ff.main(base + ["--field", "buildable", "--replace", "Something here.",
+                           "Something here. A new open item.", "--history", "Something here."]) == 0
+    assert "Something here" in (notes / "a" / "HISTORY.md").read_text()
+
+
+def test_a_public_venture_folder_still_wins_over_the_notes_dir(tmp_path):
+    f = tmp_path / "flagships.yaml"
+    f.write_text(DOC)
+    (tmp_path / "ventures" / "a").mkdir(parents=True)
+    assert ff.main(["a", "--file", str(f), "--ventures-dir", str(tmp_path / "ventures"),
+                    "--notes-dir", str(tmp_path / "flagships"),
+                    "--park", "then a long tail of words that wraps."]) == 0
+    assert (tmp_path / "ventures" / "a" / "NEXT.md").exists()
+    assert not (tmp_path / "flagships").exists()

@@ -33,6 +33,34 @@ The windows add up to the whole movement. A table at the end lists the
 activities named in the most windows. On a real job that list is often where
 a claim narrative starts.
 
+## Just two updates: what changed this month
+
+The windows analysis is built on a simpler check that most reviewers need
+every month, not only when a job ends late. Open this month's `.xer`, then
+last month's, and the page lists:
+
+- **Progress**: what started and finished, how late against last month's
+  forecast, and what was forecast to happen by the new data date and did not.
+- **Things a reviewer asks about first**: actual dates edited after they were
+  reported, actual dates past the data date, progress that went backwards,
+  logic deleted on the critical path, original durations cut on critical work.
+- **Revisions**: relationships added, deleted, retyped or re-lagged; durations,
+  constraints and calendars changed; activities added, deleted or renamed.
+- **Float and the critical path**: float used per activity, what became
+  critical, what joined or left the driving path and how far each finish on it
+  moved.
+- **The half-step split** for that one pair (AACE RP 29R-03 calls the
+  half-step file a bifurcated update, MIP 3.4).
+
+That comparison was checked by planting edits, since we found no public pair
+of consecutive real P6 updates. Six real XER exports (P6 5.0 to 24.12) were
+each compared with themselves, and no change was reported on any. Each was
+then compared with 20 copies carrying six random edits of nine kinds: **all
+720 planted edits were reported, and nothing that was not planted**
+([`eval/compare-check-2026-11-19.md`](../../ventures/xer-schedule-check/eval/compare-check-2026-11-19.md)).
+The same comparison runs from a terminal:
+`node cli.mjs this-month.xer --previous last-month.xer --csv changes.csv`.
+
 ## The bug it found in our own comparison
 
 Building this turned up a mistake in the two-update comparison we shipped

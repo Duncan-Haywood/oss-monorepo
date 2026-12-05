@@ -49,7 +49,7 @@ It runs over a virtual tree, so the page needs no file system.
   name at any depth, lines are trimmed at both ends. Braces, classes (with POSIX classes), escapes and `**` follow
   minimatch 9.0.9, including its fast paths. Extglobs (`+(a|b)`, `!(x)`) are translated plainly and the rule is
   flagged as approximate.
-- Not modelled, and said so in the report: `bundleDependencies`, workspaces, `directories.bin`, symbolic links
+- Not modelled, and said so in the report: `bundleDependencies`, `directories.bin`, symbolic links. A `workspaces` field gets a note: npm packs workspace folders at the root like any other folder, which the file list already shows
   (npm does not pack them; the CLI lists the ones it skipped).
 
 ## How it was checked
@@ -95,6 +95,6 @@ Provided free and as-is, without warranty of any kind. Not legal, security or pr
 reads file names, not contents. Check the real list with `npm pack --dry-run` before you publish. Not affiliated
 with or endorsed by npm, Inc. or the npm CLI maintainers; npm is a trademark of npm, Inc.
 
-MIT licensed. The engine is written from the behaviour of npm-packlist and ignore-walk (ISC, npm, Inc.), minimatch
+FSL-1.1-MIT licensed. The engine is written from the behaviour of npm-packlist and ignore-walk (ISC, npm, Inc.), minimatch
 (ISC, Isaac Z. Schlueter) and brace-expansion (MIT, Julian Gruber); the brace-expansion algorithm follows that
 module's structure.

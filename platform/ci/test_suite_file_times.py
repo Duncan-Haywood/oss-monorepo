@@ -92,6 +92,20 @@ class TestFileTimes(unittest.TestCase):
         (h / "ci-perf-2026-11-17-z.md").write_text("intro\n# Perf, 2026-11-17: demo, carry-over\nbody")
         self.assertEqual(sft.perf_history("demo", h), [("2026-11-17", "ci-perf-2026-11-17-z.md")])
 
+    def test_perf_history_reads_venture_named_test_writeups(self):
+        h = self.root / "history"
+        h.mkdir()
+        (h / "demo-tests-perf-2026-11-28.md").write_text("# Demo suite\nfaster")
+        (h / "demo-ocr-tests-perf-2026-11-30.md").write_text("# Demo OCR suite")
+        (h / "demo-page-perf-2026-11-29.md").write_text("# Demo page weight")  # a page, not the suite
+        (h / "demo-pro-tests-perf-2026-11-27.md").write_text("# Pro suite")  # another venture
+        (h / "demolition-tests-perf-2026-11-26.md").write_text("# other")
+        self.assertEqual(sft.perf_history("demo", h, others={"demo-pro", "demolition"}),
+                         [("2026-11-30", "demo-ocr-tests-perf-2026-11-30.md"),
+                          ("2026-11-28", "demo-tests-perf-2026-11-28.md")])
+        self.assertEqual(sft.perf_history("demo-pro", h, others={"demo", "demolition"}),
+                         [("2026-11-27", "demo-pro-tests-perf-2026-11-27.md")])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -210,7 +210,7 @@ test('the skid-on-blocks and soil checks are the hand calculation', () => {
   assert.ok(Math.abs(rows.find((x) => x.member === 'Skids on blocks').ratio - Math.max(bending, shear, sk.ratios.deflection, sk.ratios.bearing)) < 1e-9);
   assert.ok(Math.abs(rows.find((x) => x.member === 'Blocks on the soil').ratio - soil) < 1e-9);
   // On gravel the skid bears along its length: no rows.
-  assert.equal(skidOnBlocks(buildShed(PRESETS['8x12 classic']())), null);
+  assert.equal(skidOnBlocks(buildShed({ ...PRESETS['8x12 classic'](), foundation: 'gravel' })), null);
 });
 
 // The starter once set its blocks straight on the ground: about 1,970 psf on
@@ -333,7 +333,8 @@ test('self-weight is the drawn volume at the NDS density', () => {
 // walls and the roof's rise, uplift over the roof plan (8 ft + two 12"
 // overhangs), about the leeward skid; the weight acts half the skid spread in.
 test('the anchorage check is the hand calculation, and an unanchored shed tips', () => {
-  const s = buildShed({ ...PRESETS['8x12 classic'](), anchors: 'none' });
+  // Skids straight on the gravel (the preset sat there until 2026-12-01), so the wall face starts at the skid's foot.
+  const s = buildShed({ ...PRESETS['8x12 classic'](), foundation: 'gravel', anchors: 'none' });
   const k = s.dims;
   const wall = k.plateTop / 12, rise = (k.ridgeTop - k.plateTop) / 12;
   const M = 20 * 12 * (wall * wall / 2 + rise * (wall + rise / 2));
@@ -349,7 +350,7 @@ test('the anchorage check is the hand calculation, and an unanchored shed tips',
   assert.ok(Math.abs(a.tipsAtPsf - 20 / a.ratio) < 1e-9);
   assert.match(anchorageText(s), /needs anchors: ground anchors or straps that hold about \d+ lb at each windward corner/);
   // At 5 psf the weight holds it; the build steps only ask for anchors when they are needed.
-  const calm = buildShed({ ...PRESETS['8x12 classic'](), windLoad: 5, anchors: 'none' });
+  const calm = buildShed({ ...PRESETS['8x12 classic'](), foundation: 'gravel', windLoad: 5, anchors: 'none' });
   assert.ok(anchorage(calm).ratio < 1);
   assert.match(anchorageText(calm), /holds it down with \d+% to spare/);
   const steps = (sh) => JSON.stringify(buildInstructions(sh, estimate(sh)));

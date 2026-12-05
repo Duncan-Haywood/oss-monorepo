@@ -3,6 +3,7 @@ title: "A 1.3-inch gap behind a shed siding joint"
 date: 2026-10-30
 tags: [shed-designer, siding, framing]
 description: "A fuzz-tested shed had a T1-11 panel joint between a ridge-beam post and a window king, 1.3 inches apart. The nailer is now ripped to fit."
+folded_into: writing/reading-the-shed-instructions-like-a-carpenter/
 ---
 
 The [shed designer](https://monorepo-projects-site.duncan-andrew-haywood.workers.dev/shed-designer/) puts every 4 ft T1-11 panel joint on wood. Where an opening's king stud or cripples leave one panel edge bare, it adds a siding nailer, and if the gap is narrower than a stud it rips the nailer to fit. That ripping only looked at the member on the nailer's right.
