@@ -11,8 +11,14 @@ Drop an `.ifc` (IFC2X3, IFC4 or IFC4X3). You get:
 - **A bill of quantities** grouped by class, type, storey, material,
   classification code or **Uniformat II element** (an elemental estimate:
   A1010 Standard Foundations, B2010 Exterior Walls, C1010 Partitions ...): count, volume (m3), area (m2), length (m) and weight
-  (kg) per line. Type a rate on a line (per each, m3, m2, m or kg) and the page
-  prices it and totals the priced lines. Download as CSV.
+  (kg) per line, and for steel a **coating area** (m2): every outside face
+  of each steel beam, column, member, plate, pile, railing or stair flight,
+  ends and edges included, the area a painter, galvaniser or fire-protection
+  applicator prices (hollow sections' insides in a column of their own; on 8
+  public models 797 of 825 steel parts, matching published section tables:
+  [eval/coating-area-2026-11-24.md](eval/coating-area-2026-11-24.md)). Type a rate on a line (per each, m3, m2, m, kg or
+  "m2 coat") and the page prices it and totals the priced lines. Download as
+  CSV.
 - **A room schedule.** Every room (IfcSpace) measured from its own solid:
   floor area and perimeter cut 1 cm above its floor, height, wall area
   (perimeter x height, before doors and windows), volume, each checked
@@ -42,6 +48,52 @@ Drop an `.ifc` (IFC2X3, IFC4 or IFC4X3). You get:
   [eval/member-length-section-2026-11-22.md](eval/member-length-section-2026-11-22.md):
   no public model has the fault, the sample office's IPE 200 does). Where the
   stored figure is the wrong one, the bill of quantities uses the computed one.
+- **Figures in doubt** (2026-11-23,
+  [eval/in-doubt-2026-11-23.md](eval/in-doubt-2026-11-23.md)). Where the
+  figure a line sums disagrees with the geometry and no cause is named, the
+  line says how many such figures it holds and what the stored and the
+  geometry figures sum to (six CSV columns), and a choice on the page
+  (`--unexplained geometry` on the CLI) sums the geometry for those rows
+  instead of the stored figure. Looking for them found ARK_NUS skolebygg's two
+  slabs laid to falls whose stored volume is their area x the nominal 250 mm x
+  1000 (`nominal-slip`): 6,415 m3 of concrete not in the model, 43% of its
+  bill, now summed from the geometry. On 11 of 15 public models nothing the
+  BoQ sums is in doubt; on the other four, 3 volumes and 13 areas are (5 volumes before the fix).
+  2026-11-24 ([eval/split-held-2026-11-24.md](eval/split-held-2026-11-24.md)):
+  two more causes named. `split-held`: a Revit wall split at a level stores
+  the whole wall on one piece and nothing on the other (an `IfcWall` under the
+  same Tag); the pieces' bodies sum to it to 1e-4. It found HHS construction's
+  BoQ counting 129.17 m2 of wall area and 11.18 m3 of concrete twice.
+  `whole-surface`: Tekla writes a plate's NetArea as every face of its body
+  (its paint area: 28.30 m2 on a 12.88 m2 plate), so the BoQ sums the plan.
+  2026-11-24 ([eval/coating-area-2026-11-24.md](eval/coating-area-2026-11-24.md)):
+  that skin is now a BoQ column for every steel part, from its faces, else
+  its extruded profile's outline (filleted, mapped and clipped members), else
+  a stored OuterSurfaceArea: 797 of 825 steel parts on 8 models, 3,116 m2;
+  310UC96.8 1.794 m2/m against the table's 1.79. Stored skins agree within
+  2% for 185 of 295; ArchiCAD's flat bars store the two wide faces only.
+  Now 13 of 15 models have nothing in doubt; 1 volume and 6 areas remain.
+  2026-11-24 ([eval/coped-coating-2026-11-24.md](eval/coped-coating-2026-11-24.md)):
+  coped members (an extrusion less faceted cut-outs) coated from their faces
+  by `boundaryArea`, which counts a face up and a face down on one plane (a
+  cope flush with a flange) where one area vector per plane cancelled them:
+  825 of 825 steel parts, 3,338 m2. On the 11 coped parts whose volume
+  IfcOpenShell agrees with, faces agree to 1e-5 m2; on the other 17 its
+  boolean is off (Monte Carlo volume), and a Crofton line count agrees with
+  every area within 1.4σ. Clipped members now take their faces too
+  (IfcOpenShell's 3 of 3; Tekla's stored 7.58268 m2 on a clipped deck beam).
+  Later that day ([eval/net-on-a-face-2026-11-24.md](eval/net-on-a-face-2026-11-24.md)):
+  `net-on-a-face`, a holed Revit wall whose GrossSideArea is its longer face
+  with the openings taken out (five walls in two models, to 1e-5). It named
+  three of ARK_NUS's last unexplained areas; 1 volume and 3 areas remain
+  (ARK_NUS #1167770, 2.04%, and schependomlaan's three zinc copings).
+  Then ([eval/signed-faces-2026-11-24.md](eval/signed-faces-2026-11-24.md)):
+  those copings are a brick band extruded along its run, and ArchiCAD stores
+  its flat underside (groove left out) as GrossArea. A body built as a signed
+  sum of pieces now has its faces read plane by plane with the pieces' signs,
+  so shared faces cancel; the underside matches to 1e-9 and is named
+  `a-body-face`. 0 areas and 1 volume remain in doubt; 14 of 15 models have
+  nothing in doubt. BoQ totals unchanged on all 15.
 
 **Guides** (2026-11-22, worked examples on the sample office, every number
 checked against the engine by `guides.test.mjs`):
@@ -108,6 +160,17 @@ checked against the engine by `guides.test.mjs`):
   material and one layer set renamed, no element re-assigned; on Aalseth's
   last step 30 material changes read as 14 swap lines
   ([eval/revision-diff-materials-2026-11-23.md](eval/revision-diff-materials-2026-11-23.md)).
+- **Rooms compared too** (2026-11-23). Rooms (IfcSpace) are matched by
+  GlobalId, then by number, name and storey, and listed as added, removed or
+  changed: number, name, description, storey or type; a single-value
+  property added, removed or given another value; floor area, perimeter,
+  net wall area or volume past 0.5%; or the count of doors and windows in
+  its walls. Scored on 20 edits made through Archicad 27 with a written list
+  of what each had to add (EngiWorld, MIT): before, the report missed all 44
+  listed rooms and 42 room notes; now 87 of 87 listed additions (rooms,
+  doors, windows, walls) and 42 of 42 notes, plus 14 rooms whose walls
+  gained the new door or window
+  ([eval/engiworld-archicad-diff-2026-11-23.md](eval/engiworld-archicad-diff-2026-11-23.md)).
 - **Faulty units repaired, and said so.** A unit named INCH, FOOT, SQUARE
   FOOT and so on whose declared factor is not that unit (a 2014 Revit export
   declares its inch as 3.6576 m, 144 inches, which makes every volume 3
@@ -204,6 +267,12 @@ this tool says which they are
   (512 members). Where a steel exporter stores a weight, that figure agrees
   with it for 230 of 233
   ([eval/member-length-weight-2026-11-22.md](eval/member-length-weight-2026-11-22.md)).
+  Known gap (quality re-audit 2026-12-01): the extent is taken normal to the
+  profile plane, so a member extruded obliquely (a raking column whose
+  profile lies flat and whose extrusion leans) reads its vertical rise, not
+  its length along the member: 8 ft for a 10 ft member leaning at 0.8, and
+  its cross-section is the flat profile, not the cut square to the member.
+  Volume and steel weight are right; a per-metre rate is low by the lean.
 - **Why NetVolumes miss (2026-11-21).** Unexplained NetVolumes fell from 233
   to 83 of 6,405: 120 Tekla steel parts store volume (and weight) from the
   section without its root fillets or with round tubes as 8- or 16-sided
@@ -665,7 +734,8 @@ the 17), and 14 exterior-flagged walls standing wholly under the roof
 ## Geometry it reads
 
 Extruded area solids (rectangle, rounded and hollow rectangle, circle and hollow
-circle, ellipse, I, L, T, U, C and Z shapes with root radii, arbitrary outlines
+circle, ellipse, I, L, T, U, C and Z shapes with root radii and, on I, L, T, U and Z, toe
+(edge) radii (eval/edge-radii-2026-11-24.md), arbitrary outlines
 from polylines, indexed poly curves with arcs, composite and trimmed curves,
 derived/mirrored and composite profiles); half-space, boxed half-space and
 polygonal-bounded half-space clips; boolean difference, union and intersection;
@@ -717,7 +787,14 @@ third of its area, `bulgeVolume`), so the mesh's inscribed shortfall no longer
 reaches the figure
 ([eval/curved-sag-2026-11-23.md](eval/curved-sag-2026-11-23.md)): 4 of those 5
 now agree within 0.012%, and every brep read on FM_ARC_DigitalHub agrees with
-IfcOpenShell within 0.1%.
+IfcOpenShell within 0.1%. The fifth, kleine_Wohnung #207997, is a cone
+frustum whose side faces are polynomial cubics standing up to 0.042 mm inside
+the circular edges that bound them. This tool reads the faces (within
+0.0007% of their exact volume), and IfcOpenShell reads the circles. Since
+2026-11-23 such a brep carries a note naming the distance and the most it can
+move the volume, and the comparison calls it `surface-off-edges`
+([eval/off-edges-2026-11-23.md](eval/off-edges-2026-11-23.md)). No
+unexplained disagreement is left on either model.
 A plane
 cuts it by summing, over its faces fanned into triangles, the edge each
 triangle leaves in the plane (`shellSection`): concave faces, holes and voids
@@ -747,9 +824,47 @@ the end. ([eval/linear-placement-2026-11-22.md](eval/linear-placement-2026-11-22
 Kerbs, barriers and ditches swept as an `IfcFixedReferenceSweptAreaSolid`
 along those curves are sliced the same way, the profile square to the 3D
 tangent with its x axis held toward FixedReference (2026-11-22).
-Not read yet: cant (`IfcSegmentedReferenceCurve`), spirals other than the
-clothoid, `IfcPolynomialCurve` and offset curves as directrices; the
-element on such a placement is "not read", and the rest of the file is.
+**Cant on rail alignments (2026-11-23).** Track parts placed on an
+`IfcSegmentedReferenceCurve` (the alignment with its cant over the gradient
+curve) are raised by the deviating elevation and rolled about the tangent by
+the cross slope, so a sleeper or slab on a canted curve is placed and boxed
+tilted, its high side on the high rail; lofted track beds roll with it. Each
+cant segment moves from its placement to the next by its parent curve's own
+function, as buildingSMART's `segmented-reference-curve` sample text works it
+(a cosine run-in, a constant stretch, a linear run-out); horizontal cosine
+transition spirals (`IfcCosineSpiral`) are read too. On that sample: the
+elevation and its slope match the text's formulas to 1e-17 m, the roll
+matches IfcOpenShell 0.9 to under 0.0001 degree, and the plan ends 2.4e-9 m
+from where the file places its next segment (IfcOpenShell: 5e-7 m).
+IfcOpenShell 0.9's elevation change is exactly 100 times the text's (L, the
+segment length, once too often): -7.92 m at the end where the file's own
+EndPoint says 0, so here the sample text wins
+([eval/cant-2026-11-23.md](eval/cant-2026-11-23.md)).
+**A second exporter: BridgeLink PGSuper (2026-11-24).** Three WSDOT
+PGSuper 8 bridges (the I-405/SR 167 flyover, 24 girders on a 324 m curve and
+a crest; two 5-girder spans) read in full, deck and railings included, where
+before the flyover's BoQ had no deck. Parabolic vertical curves written as
+`IfcPolynomialCurve` are read, and PGSuper's own way of writing the vertical
+is read from the file's placements, segment by segment: lengths as horizontal
+runs, parabolas carrying their start grade on a level RefDirection (turned
+onto it, as IfcOpenShell 0.9 does, each parabola tilts by its grade and the
+profile jumps 9 m), line grades written as sines. The elevations then match
+the file's own semantic vertical alignment to 3e-11 m at every metre. Its
+decks and railings are drawn in absolute elevation on a curve that adds it
+again (25 m over the girders as written, IfcOpenShell too); they are moved
+down onto the curve, with a note, and then sit a 7 to 20 cm haunch over the
+girder tops. Volumes match an independent integral (semantic grades and
+curvature, Pappus) to 3e-5 on the flyover's deck and 1.4e-4 on its railings.
+A lofted deck's plan area is now its top seen from above: the flyover's
+reads 3,399 m2 (a mid-depth plane cut caught 179), and Viadotto's identical
+314.2 m2 spans, which the cut read anywhere from 275.6 to 312.6 m2, all read
+314.2 m2. IfcOpenShell 0.9 crashes on the flyover's deck, railings and
+gradient curve
+([eval/pgsuper-bridges-2026-11-24.md](eval/pgsuper-bridges-2026-11-24.md)).
+Not read yet: spirals other than the clothoid and the cosine (sine and
+polynomial spirals), a polynomial curve with z coefficients, and offset
+curves as directrices; the element on such a placement is "not read", and
+the rest of the file is.
 
 **Reinforcing bars and grid placements (2026-11-22).** A bar swept as a disk
 along an `IfcIndexedPolyCurve` of line and arc segments (how bars, stirrups
@@ -802,6 +917,8 @@ node cli.mjs model.ifc --rows elements.csv     # every element
 node cli.mjs model.ifc --rooms rooms.csv       # room schedule: floor area, perimeter, height, wall area gross and net, volume
 node cli.mjs model.ifc --by space,class        # BoQ room by room
 node cli.mjs model.ifc --check                 # stored vs computed summary
+node cli.mjs model.ifc --unexplained geometry  # sum the geometry where stored and computed disagree for no known cause
+node eval/in-doubt.mjs a.ifc b.ifc             # how much of each BoQ rests on figures in doubt
 node cli.mjs model.ifc --voids-up-to 0.5,0.05  # leave in openings up to 0.5 m2 (areas) / 0.05 m3 (volumes)
 node cli.mjs model.ifc --voids-up-to "0,0;walls=0.5,0.05;slabs=0,0.05"  # per work section (walls, slabs, coverings, frames, other)
 node cli.mjs new.ifc --compare old.ifc         # change in the BoQ since old.ifc, CSV to stdout
@@ -843,4 +960,4 @@ software vendor.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Support the work: https://github.com/sponsors/Duncan-Haywood
+All rights reserved, see [LICENSE](LICENSE). Support the work: https://github.com/sponsors/Duncan-Haywood

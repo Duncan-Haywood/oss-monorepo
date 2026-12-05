@@ -3,6 +3,7 @@ title: "Straighten a crooked plan scan before you trace it"
 date: 2026-10-29
 description: "The wall-framing plan sketch can now turn a tilted scan or photo level (or plumb) from two clicks, so walls you trace come out square."
 tags: [wall-framing-takeoff, sketch, construction]
+folded_into: writing/draw-or-trace-a-floor-plan-for-a-framing-takeoff/
 ---
 
 # Straighten a crooked plan scan before you trace it

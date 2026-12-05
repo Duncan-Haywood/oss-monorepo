@@ -1,0 +1,141 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01EhTJVMchTpQTZLvpjSayps",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T07:56:41Z",
+  "ended": "2026-11-29T08:01:53Z",
+  "wall_minutes": 5.36,
+  "tokens_in": 4827842,
+  "tokens_out": 22273,
+  "cost_usd": 2.3445,
+  "tool_calls": 49,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20342",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "wbdg.org (the VA real-sheet PDF) answered 403 through the proxy, so the real-sheet bench could not be re-run"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "It listed payapps #25 (state bond claims) as the only free item, but docs/reports/2026-11-29-state-statute-hosts.md already says every remaining state's statute host is blocked. The listing could flag items whose remaining work is source-blocked."
+    },
+    {
+      "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/ROADMAP.md",
+      "issue": "The item's trailing 'if people use it' gate made roadmap_claim mark the whole item 'waits on demand', although its 'Next:' steps were ungated."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "Bet #1's only free item was source-blocked and bets #2-5 had no free items, so I took bet #6's ungated real-sheet follow-up.",
+      "did": "Moved the face check inside the wall pairing.",
+      "result": "Merged with tests; real-sheet re-bench left for a run that can reach wbdg.org."
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "No blog post: an internal algorithm fix to a product that is not on sale gives no customer-facing story. The write-up extends the existing agent doc.",
+      "did": "Extended docs/plan-pdf-real-sheet.md with a follow-up section.",
+      "result": "ok"
+    }
+  ],
+  "writeups": [
+    "ventures/residential-takeoff/apps/wall-framing-takeoff/docs/plan-pdf-real-sheet.md (extended)"
+  ],
+  "goal": null,
+  "notes": "Security queue: none to take (exit 3). Ideas inbox empty. Local: run_venture_tests residential-takeoff, 1411 pass, typecheck ok. New test fails 2/3 on the old code.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "8397f8cc-1345-5c98-94d9-2138a145573e",
+    "transcripts": 1,
+    "first": "2026-11-29T07:56:41Z",
+    "last": "2026-11-29T08:02:02Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 46,
+        "input": 93,
+        "output": 22273,
+        "thinking": 6477,
+        "cache_read": 4708123,
+        "cache_write_5m": 0,
+        "cache_write_1h": 119626,
+        "api_equivalent_usd": 2.3445,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 46,
+      "input": 93,
+      "output": 22273,
+      "thinking": 6477,
+      "cache_read": 4708123,
+      "cache_write_5m": 0,
+      "cache_write_1h": 119626,
+      "api_equivalent_usd": 2.3445,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.975,
+    "tool_calls": 49,
+    "tools": {
+      "Bash": 47,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.36,
+      "active_minutes": 5.36,
+      "model_minutes": 3.6,
+      "tool_minutes": 1.76,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "an engineer reading the pairing code, writing the reproduction and the fix",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 128.0,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

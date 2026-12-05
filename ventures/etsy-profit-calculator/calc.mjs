@@ -5,6 +5,12 @@
 // Fees for Selling on Etsy" (United States: 3% + $0.25 USD).
 export const ETSY_US_FEES = { listingFee: 0.2, transactionRate: 6.5, paymentRate: 3, paymentFixed: 0.25 };
 
+// Etsy caps the Offsite Ads fee per attributed order: "The Offsite Ad fee
+// will never exceed $100 for an order" (Help Center, "What are the Fees and
+// Taxes for Selling on Etsy?", read 2026-11-26). Without the cap a $1,000
+// order at 15% showed $150 (quality audit 2026-11-26-etsy-profit-calculator).
+export const OFFSITE_AD_FEE_CAP = 100;
+
 export function calculateOrder(input) {
   const number = (value, name) => {
     const result = Number(value);
@@ -28,7 +34,7 @@ export function calculateOrder(input) {
     listing: listingFee,
     transaction: revenue * transactionRate / 100,
     payment: revenue * paymentRate / 100 + paymentFixed,
-    offsiteAd: revenue * offsiteAdRate / 100,
+    offsiteAd: Math.min(revenue * offsiteAdRate / 100, OFFSITE_AD_FEE_CAP),
   };
   // Cash the seller lays out to make and ship the order. Marketplace
   // fees are deducted from proceeds, not paid up front, so they stay
@@ -105,6 +111,9 @@ export function maxAffordableOffsiteRate(input, minProfit = 0) {
   // No revenue for a percentage fee to sit on, so the rate cannot move
   // profit at all. The floor is already met above, so every rate clears it.
   if (organic.revenue <= 0) return Infinity;
+  // The fee stops at OFFSITE_AD_FEE_CAP, so an order with at least that much
+  // headroom over the floor clears it at every rate.
+  if (organic.profit - floor >= OFFSITE_AD_FEE_CAP) return Infinity;
   const rate = (organic.profit - floor) / organic.revenue * 100;
   if (!Number.isFinite(rate)) return null;
   return Math.max(0, rate);
@@ -116,7 +125,7 @@ export function offsiteAdsNote(rows, maxRate) {
   }
   const money = (value) => {
     const sign = value < 0 ? '−' : '';
-    return `${sign}$${Math.abs(value).toFixed(2)}`;
+    return `${sign}$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   };
   const organic = rows.find((row) => row.offsiteAdRate === 0);
   if (!organic) throw new Error('Offsite Ads comparison is missing the organic row');
@@ -434,7 +443,7 @@ export function personalizationNote(comparison) {
   }
   const money = (value) => {
     const sign = value < 0 ? '−' : '';
-    return `${sign}$${Math.abs(value).toFixed(2)}`;
+    return `${sign}$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   };
   const extras = [];
   if (comparison.extraMaterialCost > 0) extras.push(`${money(comparison.extraMaterialCost)} extra materials`);
@@ -551,7 +560,7 @@ export function etsyAdsNote(comparison) {
   }
   const money = (value) => {
     const sign = value < 0 ? '−' : '';
-    return `${sign}$${Math.abs(value).toFixed(2)}`;
+    return `${sign}$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   };
   const pct = (value) => `${Number(value).toFixed(2)}%`;
   const gap = money(Math.abs(comparison.extraKept));
@@ -958,7 +967,7 @@ export function starSellerNote(comparison) {
   }
   const money = (value) => {
     const sign = value < 0 ? '−' : '';
-    return `${sign}$${Math.abs(value).toFixed(2)}`;
+    return `${sign}$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   };
   const pct = (value) => `${Number(value).toFixed(1)}%`;
   const extras = [];
@@ -1133,7 +1142,7 @@ export function compareShopSale(input = {}) {
   };
   const dollar = {
     id: 'dollar',
-    label: `$${roundMoney(saleDollar).toFixed(2)} off`,
+    label: `$${roundMoney(saleDollar).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} off`,
     price: roundMoney(dollarPrice),
     discount: roundMoney(listPrice - dollarPrice),
     fees: dollarFees,
@@ -1176,7 +1185,7 @@ export function shopSaleNote(comparison) {
   }
   const money = (value) => {
     const sign = value < 0 ? '−' : '';
-    return `${sign}$${Math.abs(value).toFixed(2)}`;
+    return `${sign}$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   };
   const pct = (value) => `${Number(value).toFixed(1)}%`;
   const listed = `A packed full-price sale leaves ${money(comparison.asListed.profit)}.`;
@@ -1321,11 +1330,11 @@ export function freeShippingNote(comparison) {
   }
   const money = (value) => {
     const sign = value < 0 ? '−' : '';
-    return `${sign}$${Math.abs(value).toFixed(2)}`;
+    return `${sign}$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   };
   const signed = (value) => {
     if (Math.abs(value) <= 1e-9) return '$0.00';
-    return `${value < 0 && Math.abs(value).toFixed(2) !== '0.00' ? '−' : '+'}$${Math.abs(value).toFixed(2)}`;
+    return `${value < 0 && Math.abs(value).toFixed(2) !== '0.00' ? '−' : '+'}$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   };
   const charged = `Charging ${money(comparison.charged.shippingCharged)} shipping on a ${money(comparison.charged.price)} item leaves ${money(comparison.charged.profit)} per order.`;
   const eat = ` Free shipping at the same item price leaves ${money(comparison.eatLabel.profit)} (${signed(comparison.eatLabelDelta)}).`;
@@ -1350,7 +1359,7 @@ export function productionPartnerNote(comparison) {
   }
   const money = (value) => {
     const sign = value < 0 ? '−' : '';
-    return `${sign}$${Math.abs(value).toFixed(2)}`;
+    return `${sign}$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   };
   const perUnitGap = money(Math.abs(comparison.perUnitDelta));
   const ahead = comparison.perUnitDelta >= 0 ? 'more' : 'less';
@@ -1369,12 +1378,29 @@ export function productionPartnerNote(comparison) {
 
 const RENEWAL_SALES_SCENARIOS = [0, 1, 2, 5, 10, 20];
 
-// Etsy charges the listing fee when the listing is published or auto-renews,
-// not once per sale. The order calculator subtracts that fee from every order,
-// which overstates cost on a listing that sells more than once and hides the
-// fee entirely on a listing that sells nothing. This function keeps the same
-// per-order stack, then allocates the listing fee across the sales expected
-// in one renewal window. It does not decide whether auto-renew should stay on.
+// Listing fees in one renewal window for a listing on auto-renew. Etsy Help
+// Center, "Fees and Listing Multiple Quantities" (read 2026-11-27): a sale
+// from a listing with stock left auto-renews it for $0.20, and each extra
+// unit sold is another $0.20; a quantity-1 listing that sells out is renewed
+// for $0.20 to sell again. "How to Renew or Hide Your Listings": a listing
+// that reaches four months unsold renews for $0.20. So each sale carries its
+// own listing fee, and the timer only adds a fee across gaps longer than the
+// window. With n sales spread evenly over the window, each gap is
+// window / n long and holds ceil(1 / n) - 1 expiry renewals before its sale.
+// The quality audit of 2026-11-26 found the earlier version split one fee
+// across every sale in the window ($0.10 a sale at two sales), understating
+// listing cost.
+export function listingFeesInWindow(listingFee, expectedSales) {
+  if (expectedSales === 0) return listingFee;
+  if (expectedSales >= 1) return listingFee * expectedSales;
+  return listingFee * expectedSales * Math.ceil(1 / expectedSales - 1e-9);
+}
+
+// Same per-order fee stack as the order calculator, then the listing fees a
+// window of expected sales really incurs (above). The order calculator's one
+// fee per order is right whenever the listing sells at least once per window;
+// what it misses is the renewal a window with no sale still pays.
+// It does not decide whether auto-renew should stay on.
 export function calculateListingRenewal(input = {}) {
   const listingFee = nonNegativeNumber(input.listingFee, 'Listing fee', 0.2);
   const renewalMonths = Number(input.renewalMonths ?? 4);
@@ -1385,41 +1411,52 @@ export function calculateListingRenewal(input = {}) {
 
   const withoutListing = calculateOrder({ ...input, listingFee: 0 });
   const withPerOrderListing = calculateOrder({ ...input, listingFee });
-  const listingPerSale = expectedSales === 0 ? null : listingFee / expectedSales;
+  const contribution = withoutListing.profit;
+  const listingFeesInPeriod = listingFeesInWindow(listingFee, expectedSales);
+  const listingPerSale = expectedSales === 0 ? null : listingFeesInPeriod / expectedSales;
   const withAllocatedListing = listingPerSale === null
     ? null
     : calculateOrder({ ...input, listingFee: listingPerSale });
   const renewalsPerYear = 12 / renewalMonths;
-  const annualListingCost = listingFee * renewalsPerYear;
-  const salesToRecover = withoutListing.profit > 0 ? Math.ceil(listingFee / withoutListing.profit) : null;
-  const periodProfitAfterListing = expectedSales * withoutListing.profit - listingFee;
+  const annualListingCost = listingFeesInPeriod * renewalsPerYear;
+  // Each sale pays its own renewal, so a sale covers listing cost only when
+  // its contribution covers the fee; more sales cannot make up a shortfall.
+  const salesToRecover = contribution > 0 && contribution >= listingFee ? 1 : null;
+  const periodProfitAfterListing = expectedSales * contribution - listingFeesInPeriod;
   const annualSales = expectedSales * renewalsPerYear;
-  const annualProfitAfterListing = annualSales * withoutListing.profit - annualListingCost;
-  const overstatedInPeriod = expectedSales > 1 ? listingFee * (expectedSales - 1) : 0;
+  const annualProfitAfterListing = annualSales * contribution - annualListingCost;
+  // Listing cost the order calculator's one-fee-per-order view leaves out:
+  // expiry renewals in windows without a sale.
+  const missedByPerOrder = Math.max(0, listingFeesInPeriod - listingFee * expectedSales);
 
   return {
     listingFee,
     renewalMonths,
     expectedSales,
     renewalsPerYear,
+    listingFeesInPeriod,
     annualListingCost,
     listingPerSale,
-    contributionExListing: withoutListing.profit,
+    contributionExListing: contribution,
     revenue: withoutListing.revenue,
     profitIfChargedEveryOrder: withPerOrderListing.profit,
     profitIfAllocated: withAllocatedListing ? withAllocatedListing.profit : null,
     salesToRecover,
     periodProfitAfterListing,
     annualProfitAfterListing,
-    overstatedInPeriod,
+    missedByPerOrder,
     coversListing: periodProfitAfterListing >= 0,
     unpaidRenewal: expectedSales === 0,
-    scenarios: RENEWAL_SALES_SCENARIOS.map((sales) => ({
-      sales,
-      listingPerSale: sales === 0 ? null : listingFee / sales,
-      periodProfitAfterListing: sales * withoutListing.profit - listingFee,
-      periodProfitIfListingPerOrder: sales * (withoutListing.profit - listingFee),
-    })),
+    scenarios: RENEWAL_SALES_SCENARIOS.map((sales) => {
+      const fees = listingFeesInWindow(listingFee, sales);
+      return {
+        sales,
+        listingFees: fees,
+        listingPerSale: sales === 0 ? null : fees / sales,
+        periodProfitAfterListing: sales * contribution - fees,
+        periodProfitIfListingPerOrder: sales * (contribution - listingFee),
+      };
+    }),
   };
 }
 
@@ -1429,22 +1466,20 @@ export function listingRenewalNote(result) {
   }
   const money = (value) => {
     const sign = value < 0 ? '−' : '';
-    return `${sign}$${Math.abs(value).toFixed(2)}`;
+    return `${sign}$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   };
   if (result.unpaidRenewal) {
     return `Auto-renew still charges ${money(result.listingFee)} even if nothing sells. Treating the listing fee as a per-order cost hides that ${money(result.listingFee)} until an order is calculated. Annual listing cost at a ${result.renewalMonths}-month window is ${money(result.annualListingCost)}.`;
   }
-  const leftover = `${result.expectedSales} sales in ${result.renewalMonths} months leave ${money(result.periodProfitAfterListing)} after the listing fee.`;
-  const allocated = result.listingPerSale === null ? '' : ` Listing cost per sale is ${money(result.listingPerSale)}.`;
+  const leftover = `${result.expectedSales} sale${result.expectedSales === 1 ? '' : 's'} in ${result.renewalMonths} months pay ${money(result.listingFeesInPeriod)} in listing fees and leave ${money(result.periodProfitAfterListing)} after them.`;
+  const allocated = result.listingPerSale === null ? '' : ` Listing cost per sale is ${money(result.listingPerSale)}: each sale auto-renews the listing.`;
   const recover = result.salesToRecover === null
-    ? ' This order does not recover the listing fee.'
-    : result.salesToRecover === 1
-      ? ' 1 sale recovers the listing fee from leftover contribution.'
-      : ` ${result.salesToRecover} sales recover the listing fee from leftover contribution.`;
-  const overstated = result.overstatedInPeriod > 0
-    ? ` Charging the full listing fee on every order overstates listing cost by ${money(result.overstatedInPeriod)} across ${result.expectedSales} sales.`
+    ? ' Each sale contributes less than its own renewal fee, so more sales do not recover it.'
+    : ' Each sale covers its own renewal fee from leftover contribution.';
+  const missed = result.missedByPerOrder > 0
+    ? ` Charging one listing fee per order misses ${money(result.missedByPerOrder)} of renewals in months without a sale.`
     : '';
-  return `${leftover}${allocated}${recover}${overstated}`;
+  return `${leftover}${allocated}${recover}${missed}`;
 }
 
 /**
@@ -1737,7 +1772,7 @@ export function etsyLabelsNote(comparison) {
   }
   const money = (value) => {
     const sign = value < 0 ? '−' : '';
-    return `${sign}$${Math.abs(value).toFixed(2)}`;
+    return `${sign}$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   };
   const { etsy, third, postageOnly } = comparison;
   const etsyLine = `The ${money(etsy.labelCost)} Etsy label at a ${etsy.claimRatePercent}% item-not-received claim rate expects ${money(etsy.expectedProfit)} after the typed claim mix — a claim on that path leaves ${money(etsy.claimProfit)}.`;

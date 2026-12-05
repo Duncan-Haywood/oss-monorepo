@@ -18,12 +18,17 @@ const GUIDES = [
   "how-to-write-a-monthly-construction-schedule-narrative.html",
   "how-to-convert-an-xer-file-to-excel.html",
   "how-to-find-critical-path-drag-in-a-p6-schedule.html",
+  "how-to-find-redundant-logic-in-a-p6-schedule.html",
   "how-to-assess-a-schedule-against-the-gao-schedule-assessment-guide.html",
   "how-to-run-a-collapsed-as-built-delay-analysis.html",
   "how-to-run-an-as-planned-vs-as-built-schedule-analysis.html",
   "how-to-run-a-time-impact-analysis-on-a-p6-schedule.html",
   "how-to-split-concurrent-delay-between-owner-and-contractor.html",
   "how-to-run-a-monte-carlo-schedule-risk-analysis-on-a-p6-schedule.html",
+  "how-to-convert-p6-xml-to-xer.html",
+  "how-to-review-the-calendars-in-a-p6-schedule.html",
+  "how-to-check-a-p6-schedule-against-the-contract-specification.html",
+  "how-to-break-down-a-dcma-assessment-by-subcontractor.html",
 ];
 
 test("every guide is linked from the tool page, the sitemap and llms.txt", () => {
@@ -57,7 +62,7 @@ test("each guide: canonical, title and description lengths, FAQ markup equals th
 
 test("the buttons the guides name exist on the tool page", () => {
   const index = page("index.html");
-  for (const label of ["Load an example schedule", "Load an example pair of updates", "Download for Microsoft Project (.xml)", "write activity code descriptions too", "Download for Excel (.xlsx)", "Run collapsed as-built", "Compare plan with as-built", "Example delay list", "Example fragnet", "Example with owner and contractor delays", "Run time impact analysis", "Printable exhibit (HTML)", "Impacted schedule (XER)", "without expected finish dates", "Finish date risk (Monte Carlo)", "Run the risk analysis"]) {
+  for (const label of ["Review the calendars", "Download findings (CSV)", "Load an example schedule", "Load an example pair of updates", "Download for Microsoft Project (.xml)", "write activity code descriptions too", "Download for Excel (.xlsx)", "Run collapsed as-built", "Compare plan with as-built", "Example delay list", "Example fragnet", "Example with owner and contractor delays", "Run time impact analysis", "Printable exhibit (HTML)", "Impacted schedule (XER)", "without expected finish dates", "Finish date risk (Monte Carlo)", "Run the risk analysis", "Check against the specification", "Save rules (JSON)", "Download results (CSV)", "Rules from your contract", "Break down the 14 points"]) {
     assert.ok(index.includes(label), label);
   }
 });

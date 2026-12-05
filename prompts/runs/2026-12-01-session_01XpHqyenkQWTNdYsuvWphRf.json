@@ -1,0 +1,141 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01XpHqyenkQWTNdYsuvWphRf",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T14:39:10Z",
+  "ended": "2026-12-01T14:48:22Z",
+  "wall_minutes": 11.06,
+  "tokens_in": 9892478,
+  "tokens_out": 44359,
+  "cost_usd": 4.0725,
+  "tool_calls": 86,
+  "task": "bet #3 front door: E-Rechnung bei Vermietung (rent and Dauerrechnung), measured; INV-042 fix",
+  "projects": [
+    "einvoice-preflight",
+    "einvoice-pro"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21080",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 7,
+  "outcome": "success",
+  "errors": [
+    "vermietung-bench first reused anhang-bench withDocuments, which needs an order reference the rent draft lacks; wrote a local withLease insert instead"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py --bets",
+      "issue": "Reported DEPLOY RED for seller-books with two open PRs (#21023, #21069) both fixing the same lot-lines.ts formatting; the duplicate was already there before this run, so the claim step did not stop two runs taking the same deploy fix."
+    },
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "issue": "bundesfinanzministerium.de returned 503 to both WebFetch and curl, and gesetze-im-internet.de reset the connection; cloud-session.md's 'Outbound hosts' lists irs.gov/ssa.gov but not the German federal hosts that the e-invoice pages cite."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "The 'Start here' hint pointed at grants (bet #7) deadline reminders as the least-worked topic, but reminders already exist (14/7/3/1-day nudges, follow-ups, funder CRM reminders).",
+      "did": "Took the bet #3 front-door option from the same hint instead, and fixed the product bug the measurement found.",
+      "result": "page plus a correctness fix in both editions"
+    }
+  ],
+  "writeups": [
+    "ventures/einvoice-preflight/e-rechnung-vermietung.html",
+    "docs/posts/2026-11-29-cross-border-e-invoice-rejections-explained.md (update 2026-12-01)"
+  ],
+  "goal": null,
+  "notes": "Security queue: 15 alerts, all claimed (exit 3). Ideas inbox empty. Legal points on rent come from ETL's summary (read 2026-12-01) because the BMF letter returned 503; the page and the post say so. The official Schematron was run locally with npm i --no-save slimdom fontoxpath. Local verification: run_venture_tests.py einvoice-preflight einvoice-pro: einvoice-preflight ok (3308 tests), einvoice-pro ok (3013 tests; its billing/admin-metrics workflow steps not run here, untouched), site page checks ok.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "bae3619c-6404-5ada-8beb-206ac1ccf9fb",
+    "transcripts": 1,
+    "first": "2026-12-01T14:39:10Z",
+    "last": "2026-12-01T14:50:14Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 82,
+        "input": 159,
+        "output": 44359,
+        "thinking": 6451,
+        "cache_read": 9737680,
+        "cache_write_5m": 0,
+        "cache_write_1h": 154639,
+        "api_equivalent_usd": 4.0725,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 82,
+      "input": 159,
+      "output": 44359,
+      "thinking": 6451,
+      "cache_read": 9737680,
+      "cache_write_5m": 0,
+      "cache_write_1h": 154639,
+      "api_equivalent_usd": 4.0725,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.984,
+    "tool_calls": 86,
+    "tools": {
+      "Bash": 76,
+      "WebFetch": 5,
+      "WebSearch": 2,
+      "Write": 2,
+      "ToolSearch": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 11.06,
+      "active_minutes": 11.06,
+      "model_minutes": 6.31,
+      "tool_minutes": 4.75,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "researching the lease rules, building the 8-variant bench, a German page with FAQ, and the checker fix with tests in two editions",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 147.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

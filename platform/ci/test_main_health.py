@@ -63,6 +63,39 @@ class UnitTestJobs(unittest.TestCase):
         self.assertFalse(mh.is_skip(0, "Ran 3 tests OK"))
 
 
+class RunNamedTests(unittest.TestCase):
+    """`main_health.py test_x.py` runs one file as CI does, from any directory."""
+
+    def _run(self, *names):
+        import contextlib
+        import io
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc = mh.main(list(names))
+        return rc, out.getvalue()
+
+    def test_bare_name_resolves_to_platform_ci_and_passes(self):
+        rc, out = self._run("test_ci_starvation.py")
+        self.assertEqual(rc, 0, out)
+        self.assertIn("ok   test_ci_starvation.py", out)
+
+    def test_failing_file_exits_1_with_its_output(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "test_red.py"
+            f.write_text("import unittest\nclass T(unittest.TestCase):\n"
+                         "    def test_x(self):\n        self.assertEqual(1, 2, 'seeded')\n")
+            rc, out = self._run(str(f))
+        self.assertEqual(rc, 1)
+        self.assertIn("seeded", out)
+        self.assertIn("FAIL", out)
+
+    def test_missing_file_is_red(self):
+        rc, out = self._run("test_no_such_file_here.py")
+        self.assertEqual(rc, 1)
+        self.assertIn("no such test file", out)
+
+
 class PendingRecords(unittest.TestCase):
     """The session's own unfilled run record is PEND, not a red check (2026-11-15)."""
     NAME = "prompts/promptctl.py"
@@ -111,6 +144,33 @@ class RunCapturesBothStreams(unittest.TestCase):
         self.assertEqual((name, rc), ("check_two_streams.py", 3))
         self.assertIn("to-out", text)
         self.assertIn("to-err", text)
+
+
+class ProxyRefusal(unittest.TestCase):
+    REFUSED = ("irs.gov not read (<urlopen error Tunnel connection failed: 403 Forbidden "
+               "(agent proxy: no rule or network setting allows this host)>); nothing concluded")
+
+    def test_proxy_refusal_is_a_named_skip(self):
+        name, rc, text = mh.proxy_skip("check_x.py", 2, self.REFUSED)
+        self.assertEqual((name, rc), ("check_x.py", 0))
+        self.assertTrue(mh.is_skip(rc, text))
+        self.assertIn("exit 2 not counted", text)
+        self.assertIn("irs.gov not read", text)
+
+    def test_other_failures_and_passes_untouched(self):
+        for rc, text in ((1, "mismatch: 2027-1 table 0.07, irs.gov 0.08"),
+                         (2, "irs.gov not read (HTTP Error 503); nothing concluded"),
+                         (0, self.REFUSED), (mh.TIMED_OUT, self.REFUSED)):
+            self.assertEqual(mh.proxy_skip("c.py", rc, text), ("c.py", rc, text))
+
+    def test_run_applies_it(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            script = Path(d) / "check_refused.py"
+            script.write_text(f"import sys\nprint({self.REFUSED!r})\nsys.exit(2)\n")
+            name, rc, text = mh.run(script)
+        self.assertEqual((name, rc), ("check_refused.py", 0))
+        self.assertTrue(mh.is_skip(rc, text))
 
 
 class MainVerdict(unittest.TestCase):

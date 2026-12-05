@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { stripeCardFee } from "@/lib/marketplace";
 
 export default function FinancialProjections() {
   const [printPrice, setPrintPrice] = useState(85);
@@ -11,10 +12,10 @@ export default function FinancialProjections() {
   const [cac, setCac] = useState(12);
 
   const unitEconomics = useMemo(() => {
-    const processing = printPrice * 0.03;
+    const processing = stripeCardFee(printPrice);
     const netProfit = printPrice - processing - podCost;
-    const artistShare = netProfit * 0.3;
-    const platformShare = netProfit * 0.7;
+    const artistShare = Math.max(netProfit, 0) * 0.3;
+    const platformShare = netProfit - artistShare;
     const margin = (netProfit / printPrice) * 100;
     return { processing, netProfit, artistShare, platformShare, margin };
   }, [printPrice, podCost]);
@@ -103,7 +104,7 @@ export default function FinancialProjections() {
               <span>Sale Price</span><span>${printPrice.toFixed(2)}</span>
             </div>
             <div className="flex justify-between text-red-600 dark:text-red-400">
-              <span>Payment Processing (3%)</span><span>-${unitEconomics.processing.toFixed(2)}</span>
+              <span>Card processing (2.9% + $0.30)</span><span>-${unitEconomics.processing.toFixed(2)}</span>
             </div>
             <div className="flex justify-between text-red-600 dark:text-red-400">
               <span>POD + Shipping</span><span>-${podCost.toFixed(2)}</span>
@@ -180,7 +181,7 @@ export default function FinancialProjections() {
 
       <section className="text-sm text-gray-600 dark:text-gray-400 border-t pt-4">
         <p>
-          Assumptions: 70/30 platform/artist split on net profit; 3% payment processing; ad-driven prints assume 1.2 prints per acquired buyer;
+          Assumptions: 70/30 platform/artist split on net profit; 2.9% + $0.30 card processing (Stripe standard US rate); ad-driven prints assume 1.2 prints per acquired buyer;
           organic prints from artist catalog sales only. Does not include fixed costs (hosting, AI compute, salaries) — typically $8–15k/mo at base case scale.
         </p>
       </section>

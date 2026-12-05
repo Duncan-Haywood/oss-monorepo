@@ -2,6 +2,7 @@
 title: "Six public P6 schedules, one command: the XER test files are now a script"
 date: 2026-11-22
 tags: [process, scheduling, xer-schedule-check, reproducibility]
+folded_into: writing/scoring-a-p6-engine-against-338-public-p6-probe-files/
 description: "Runs on the XER checker rebuilt the same four git clones from a table each time. A 5-second script now fetches the six test schedules at their pinned commits."
 ---
 

@@ -1,0 +1,137 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01AcxTtHwpGixRT5ZgHx7PGn",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T10:07:01Z",
+  "ended": "2026-12-01T10:12:49Z",
+  "wall_minutes": 13.99,
+  "tokens_in": 4399674,
+  "tokens_out": 22204,
+  "cost_usd": 2.0671,
+  "tool_calls": 49,
+  "task": "bet #6 residential-takeoff: count the rake overhang's nails and hangers (ROADMAP 'not done' from rake-overhang-framing)",
+  "projects": [
+    "residential-takeoff"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21008",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 7,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompt.md",
+      "issue": "The security queue had 16 alerts, all claimed by other runs, so step 0 cost one call and nothing more. Fine as it is."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "The first `open` hit the GitHub REST rate limit (403, core remaining 0, about 8 min to reset). The fleet's shared token runs out mid-hour, and land_pr gives no hint to wait for the reset."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "No new or extended blog post: the slice adds nail and hanger counts to an existing takeoff and changes no figure quoted on a guide page (the counts are opt-in and the board totals are unchanged).",
+      "did": "Updated the README, llms.txt and the ROADMAP Done entry instead",
+      "result": "Shipped the product slice. Writing is left for a run with new data to report."
+    },
+    {
+      "file": "ventures/residential-takeoff/apps/wall-framing-takeoff (free edition copy)",
+      "why": "fasteners.mjs is a byte copy of the frozen free edition. Free tools get no new depth, so only the paid copy changed.",
+      "did": "Changed the paid edition only, which leaves one more module diverged",
+      "result": "The paid suite passes. The free edition's files are untouched."
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Deploy red on payapps (bet #1): PR #20995 by another run was in progress (checks queued), so it was left to that run. Local verification: node --test '*.test.mjs' in the paid app gave 1723 tests, 1721 pass, 0 fail. The new rake-fasteners.test.mjs passes 7 of 7. risk_review.py: nothing triggered.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "5521c65c-1be0-5492-9f5e-a38c55083e48",
+    "transcripts": 1,
+    "first": "2026-12-01T10:07:01Z",
+    "last": "2026-12-01T10:21:00Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 46,
+        "input": 87,
+        "output": 22204,
+        "thinking": 4006,
+        "cache_read": 4304360,
+        "cache_write_5m": 0,
+        "cache_write_1h": 95227,
+        "api_equivalent_usd": 2.0671,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 46,
+      "input": 87,
+      "output": 22204,
+      "thinking": 4006,
+      "cache_read": 4304360,
+      "cache_write_5m": 0,
+      "cache_write_1h": 95227,
+      "api_equivalent_usd": 2.0671,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.978,
+    "tool_calls": 49,
+    "tools": {
+      "Bash": 49
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 13.99,
+      "active_minutes": 13.99,
+      "model_minutes": 4.4,
+      "tool_minutes": 9.59,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "a developer adding two opt-in counts, budget line, page controls and hand tests to an existing module",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 145.1,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

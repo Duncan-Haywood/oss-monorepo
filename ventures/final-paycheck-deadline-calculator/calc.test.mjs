@@ -188,3 +188,39 @@ test("a separation date of 30 February gives no deadline rather than one compute
   const ok = finalPaycheckDeadline({ state: "CA", separationType: "involuntary", separationDate: "2024-02-29" });
   assert.equal(ok.deadlineDate.toISOString().slice(0, 10), "2024-02-29");
 });
+
+// Quality audit 2026-11-30: the "Other" fallback was presented as the law for
+// unlisted states, several of which are stricter than the next payday.
+test("unlisted state (e.g. Oregon) gets a high-severity 'not modelled' warning naming the stricter rules", () => {
+  const r = finalPaycheckDeadline({
+    state: "OR", separationType: "involuntary",
+    separationDate: "2026-11-20", nextPaydayDate: "2026-12-04",
+  });
+  const high = r.findings.filter((f) => f.severity === "high").map((f) => f.title + " " + f.detail).join(" | ");
+  assert.match(high, /not modelled/);
+  assert.match(high, /ORS 652\.140/);
+  assert.doesNotMatch(r.citation, /No state-specific statute found/);
+});
+
+test("unlisted state never says vacation payout is not required, and names NE, LA and ND", () => {
+  const r = finalPaycheckDeadline({ state: "OTHER", separationType: "voluntary", separationDate: "2026-11-20" });
+  const text = r.findings.map((f) => f.title + " " + f.detail).join(" | ");
+  assert.doesNotMatch(text, /does not require accrued unused vacation/);
+  assert.match(text, /Nebraska/);
+  assert.match(text, /Louisiana/);
+  assert.match(text, /North Dakota/);
+});
+
+test("use-it-or-lose-it forfeiture bar is stated for CA and CO only, not MA or IL", () => {
+  const ptoText = (state) => finalPaycheckDeadline({ state, separationType: "involuntary", separationDate: "2026-10-01" })
+    .findings.filter((f) => /vacation/.test(f.title)).map((f) => f.detail).join(" ");
+  assert.match(ptoText("CA"), /cannot be forfeited/);
+  assert.match(ptoText("CO"), /cannot be forfeited/);
+  assert.doesNotMatch(ptoText("MA"), /cannot be forfeited/);
+  assert.doesNotMatch(ptoText("IL"), /cannot be forfeited/);
+});
+
+test("California results name the Lab. Code 203 waiting-time penalty", () => {
+  const r = finalPaycheckDeadline({ state: "CA", separationType: "involuntary", separationDate: "2026-10-01" });
+  assert.ok(r.findings.some((f) => /§ 203/.test(f.detail) && /30 days/.test(f.detail)));
+});

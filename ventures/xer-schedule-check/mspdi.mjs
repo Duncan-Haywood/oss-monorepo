@@ -72,6 +72,7 @@
 //   WBSMEMO on its WBS node), one per "[Topic]" section as msproject.mjs
 //   writes them, else one entry under the topic "Notes" (notebook.mjs).
 
+import { isPmxml, parsePmxml } from "./pmxml.mjs";
 import { parseXer } from "./xer.mjs";
 import { parseNotes, memoHtml } from "./notebook.mjs";
 
@@ -482,6 +483,10 @@ export function parseMspdi(text, { textUdf, interim = "keep", skipFields = [] } 
     sched_retained_logic: "Y",
     sched_progress_override: "N",
     sched_use_project_end_date_for_float: "Y",
+    // "Calculate multiple critical paths": a task with no successor gets its
+    // early finish as its late finish, as P6's "make open-ended activities
+    // critical" does
+    sched_open_critical_flag: val(proj, "MultipleCriticalPaths") === "1" ? "Y" : "N",
   }];
 
   // tasks
@@ -929,10 +934,12 @@ export function interimPairs(input) {
   return out;
 }
 
-// An XML file (after a BOM and white space) is MSPDI; anything else is read as XER.
+// An XML file (after a BOM and white space) is P6 XML when its root is
+// <APIBusinessObjects> (pmxml.mjs), else MSPDI; anything else is read as XER.
 export function isXml(text) {
   return /^\uFEFF?\s*</.test(text);
 }
 export function parseSchedule(text, opts = {}) {
-  return isXml(text) ? parseMspdi(text, opts) : parseXer(text);
+  if (!isXml(text)) return parseXer(text);
+  return isPmxml(text) ? parsePmxml(text) : parseMspdi(text, opts);
 }

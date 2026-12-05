@@ -1,0 +1,384 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01AcxTtKSYBgxUiTtwqfDN22",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T06:07:18Z",
+  "ended": "2026-11-30T06:09:30Z",
+  "wall_minutes": 4.42,
+  "tokens_in": 2403857,
+  "tokens_out": 10387,
+  "cost_usd": 1.212,
+  "tool_calls": 34,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20587",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "targets under payapps listed only package files until pnpm install; the hint said so, cost ~10 s, fine"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "why": "step 4b asks for a guard that runs without a red-team run; the new vitest cases run in ventures CI on every PR, and no class-level lint fit four unrelated boundary gaps",
+      "did": "added the four guard tests only",
+      "result": "all four gaps caught on rerun"
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "no post written: a red-team run on test coverage has nothing customer-facing to say",
+      "did": "run record only",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Campaign 1 ny-cpr.ts 3/8 caught -> 7/7 non-equivalent after fix. Campaign 2 job-cost.ts 8/8. Local: vitest ny-cpr.test.ts 13 passed 1 skipped (XSD test needs NY_CPR_XSD); biome check clean. Guard added: 4 vitest cases in ny-cpr.test.ts.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/ny-cpr.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/ny-cpr.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 401527735,
+        "commit": "8f68beea8",
+        "sites": 120,
+        "baseline_seconds": 0.5,
+        "baseline_skipped": 1,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/ny-cpr.ts",
+            "line": 328,
+            "col": 37,
+            "operator": "or-to-and",
+            "before": "const middleName = ny.middleName || w.middleInitial;",
+            "after": "const middleName = ny.middleName && w.middleInitial;",
+            "line_text": "    const middleName = ny.middleName || w.middleInitial;",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "middle initial fallback untested; new test checks the WH-347 initial reaches <middleName>"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/ny-cpr.ts",
+            "line": 335,
+            "col": 26,
+            "operator": "const-plus-one",
+            "before": "if (ssnLast4 && !/^\\d{4}$/.test(ssnLast4)) {",
+            "after": "if (ssnLast4 && !/^\\d{5}$/.test(ssnLast4)) {",
+            "line_text": "    if (ssnLast4 && !/^\\d{4}$/.test(ssnLast4)) {",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/ny-cpr.ts",
+            "line": 357,
+            "col": 53,
+            "operator": "const-plus-one",
+            "before": "tooLong(who, \"second address line\", ny.address2, 42);",
+            "after": "tooLong(who, \"second address line\", ny.address2, 43);",
+            "line_text": "    tooLong(who, \"second address line\", ny.address2, 42);",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "address2 42-char limit untested; new boundary test 42 ok / 43 error"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/ny-cpr.ts",
+            "line": 414,
+            "col": 71,
+            "operator": "minus-to-plus",
+            "before": "const otherRest = Math.max(0, w.otherCents - ny.disabilityPflCents - ny.duesCents);",
+            "after": "const otherRest = Math.max(0, w.otherCents - ny.disabilityPflCents + ny.duesCents);",
+            "line_text": "    const otherRest = Math.max(0, w.otherCents - ny.disabilityPflCents - ny.duesCents);",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/ny-cpr.ts",
+            "line": 443,
+            "col": 14,
+            "operator": "le-to-lt",
+            "before": "if (c <= 0) return;",
+            "after": "if (c < 0) return;",
+            "line_text": "        if (c <= 0) return;",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "zero fringe credit would emit a zero-rate supplement; new test asserts Johnson's zero annuity credit adds none"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/ny-cpr.ts",
+            "line": 481,
+            "col": 37,
+            "operator": "const-plus-one",
+            "before": "const netCents = cw?.netCents ?? 0;",
+            "after": "const netCents = cw?.netCents ?? 1;",
+            "line_text": "    const netCents = cw?.netCents ?? 0;",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "cw is computeCertifiedPayroll(payroll).workers[wi], which pushes one entry per input worker (certified-payroll.ts:244,399), so the ?? fallback is unreachable"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/ny-cpr.ts",
+            "line": 485,
+            "col": 19,
+            "operator": "const-plus-one",
+            "before": "if (netCents < 0) err(who, \"Net pay is below zero\");",
+            "after": "if (netCents < 1) err(who, \"Net pay is below zero\");",
+            "line_text": "    if (netCents < 0) err(who, \"Net pay is below zero\");",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "net-pay floor untested at the boundary; new test: net 0 allowed, net -1 an error"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/ny-cpr.ts",
+            "line": 635,
+            "col": 87,
+            "operator": "const-plus-one",
+            "before": "return { ...w, stateTaxCents: 0, localTaxCents: 0, disabilityPflCents: 0, duesCents: 0 };",
+            "after": "return { ...w, stateTaxCents: 0, localTaxCents: 0, disabilityPflCents: 0, duesCents: 1 };",
+            "line_text": "  return { ...w, stateTaxCents: 0, localTaxCents: 0, disabilityPflCents: 0, duesCents: 0 };",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/job-cost.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/job-cost.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 209876349,
+        "commit": "8f68beea8",
+        "sites": 225,
+        "baseline_seconds": 0.5,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/job-cost.ts",
+            "line": 286,
+            "col": 38,
+            "operator": "const-plus-one",
+            "before": "const inv = invoiced.get(c.id) ?? 0;",
+            "after": "const inv = invoiced.get(c.id) ?? 1;",
+            "line_text": "    const inv = invoiced.get(c.id) ?? 0;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/job-cost.ts",
+            "line": 371,
+            "col": 53,
+            "operator": "minus-to-plus",
+            "before": "const vsBudget = hasBudget && eac !== null ? eac - (l.budgetCents as number) : null;",
+            "after": "const vsBudget = hasBudget && eac !== null ? eac + (l.budgetCents as number) : null;",
+            "line_text": "    const vsBudget = hasBudget && eac !== null ? eac - (l.budgetCents as number) : null;",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/job-cost.ts",
+            "line": 401,
+            "col": 52,
+            "operator": "minus-to-plus",
+            "before": "remainingCostCents: eac === null ? null : eac - cost,",
+            "after": "remainingCostCents: eac === null ? null : eac + cost,",
+            "line_text": "      remainingCostCents: eac === null ? null : eac - cost,",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/job-cost.ts",
+            "line": 489,
+            "col": 63,
+            "operator": "eq-flip",
+            "before": "costToCompleteLines: lines.filter((l) => l.estimateBasis === \"cost_to_complete\").length,",
+            "after": "costToCompleteLines: lines.filter((l) => l.estimateBasis !== \"cost_to_complete\").length,",
+            "line_text": "      costToCompleteLines: lines.filter((l) => l.estimateBasis === \"cost_to_complete\").length,",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/job-cost.ts",
+            "line": 524,
+            "col": 20,
+            "operator": "lt-to-le",
+            "before": "for (let i = 0; i < line.length; i++) {",
+            "after": "for (let i = 0; i <= line.length; i++) {",
+            "line_text": "  for (let i = 0; i < line.length; i++) {",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/job-cost.ts",
+            "line": 565,
+            "col": 8,
+            "operator": "eq-flip",
+            "before": "if (t === \"\") return \"other\";",
+            "after": "if (t !== \"\") return \"other\";",
+            "line_text": "  if (t === \"\") return \"other\";",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/job-cost.ts",
+            "line": 586,
+            "col": 26,
+            "operator": "const-plus-one",
+            "before": "if (rows.length === 0 && errors.length === 0 && /[a-z]/i.test(dateCell)) return;",
+            "after": "if (rows.length === 1 && errors.length === 0 && /[a-z]/i.test(dateCell)) return;",
+            "line_text": "      if (rows.length === 0 && errors.length === 0 && /[a-z]/i.test(dateCell)) return;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/job-cost.ts",
+            "line": 588,
+            "col": 17,
+            "operator": "const-plus-one",
+            "before": "row: i + 1,",
+            "after": "row: i + 2,",
+            "line_text": "        row: i + 1,",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": []
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "c0001696-42b9-5a7d-9ad4-b8eb7c1bf893",
+    "transcripts": 1,
+    "first": "2026-11-30T06:07:18Z",
+    "last": "2026-11-30T06:11:43Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 32,
+        "input": 63,
+        "output": 10387,
+        "thinking": 2285,
+        "cache_read": 2336707,
+        "cache_write_5m": 0,
+        "cache_write_1h": 67087,
+        "api_equivalent_usd": 1.212,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 32,
+      "input": 63,
+      "output": 10387,
+      "thinking": 2285,
+      "cache_read": 2336707,
+      "cache_write_5m": 0,
+      "cache_write_1h": 67087,
+      "api_equivalent_usd": 1.212,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.972,
+    "tool_calls": 34,
+    "tools": {
+      "Bash": 31,
+      "Edit": 1,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 4.42,
+      "active_minutes": 4.42,
+      "model_minutes": 2.06,
+      "tool_minutes": 2.36,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 1.5,
+      "basis": "seed, triage and write 4 boundary tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 150.0
+    },
+    "leverage": 123.8,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

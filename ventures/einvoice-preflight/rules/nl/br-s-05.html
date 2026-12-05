@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="nl"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BR-S-05: Een regel met normaal tarief heeft een btw-tarief van nul</title>
+<meta name="description" content="BR-S-05: Een regel met btw-categorie S (normaal tarief) moet in het btw-tarief van het gefactureerde artikel (BT-152) een tarief boven nul hebben. Een tarief…">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/rules/nl/br-s-05">
+<link rel="alternate" hreflang="en" href="https://example.invalid/einvoice-preflight/rules/en/br-s-05">
+<link rel="alternate" hreflang="de" href="https://example.invalid/einvoice-preflight/rules/de/br-s-05">
+<link rel="alternate" hreflang="fr" href="https://example.invalid/einvoice-preflight/rules/fr/br-s-05">
+<link rel="alternate" hreflang="nl" href="https://example.invalid/einvoice-preflight/rules/nl/br-s-05">
+<link rel="alternate" hreflang="x-default" href="https://example.invalid/einvoice-preflight/rules/en/br-s-05">
+<meta property="og:title" content="BR-S-05: Een regel met normaal tarief heeft een btw-tarief van nul">
+<meta property="og:description" content="BR-S-05: Een regel met btw-categorie S (normaal tarief) moet in het btw-tarief van het gefactureerde artikel (BT-152) een tarief boven nul hebben. Een tarief…">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Wat betekent BR-S-05?","acceptedAnswer":{"@type":"Answer","text":"Een regel met btw-categorie S (normaal tarief) moet in het btw-tarief van het gefactureerde artikel (BT-152) een tarief boven nul hebben. Een tarief van 0 hoort bij een andere categorie: nultarief (Z), vrijgesteld (E), verlegd (AE), intracommunautaire levering (K) of uitvoer (G)."}},{"@type":"Question","name":"Hoe los ik BR-S-05 op?","acceptedAnswer":{"@type":"Answer","text":"Schrijf bij een belaste regel het tarief als gewoon percentage (bijvoorbeeld 21 of 6) in cbc:Percent (UBL) of ram:RateApplicablePercent (CII). Bij een regel zonder btw wijzigt u de categoriecode in de code die van toepassing is (vraag uw belastingadviseur welke) en geeft u tarief 0. Bouw de btw-uitsplitsing opnieuw op zodat elke categorie en elk tarief van de regels een eigen regel heeft."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{margin:0}main{max-width:860px;margin:auto;padding:1.5rem 16px}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem;margin:0}h1{font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.12;margin:.3rem 0 .6rem}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1rem 1.2rem;margin:1rem 0}h2{margin:.2rem 0 .6rem;font-size:1.2rem}blockquote{margin:.4rem 0;padding:.5rem .8rem;border-left:4px solid #0b5f8a;background:#f5f8fb}dl{display:grid;grid-template-columns:max-content 1fr;gap:.3rem 1rem;margin:.6rem 0 0}dt{font-weight:600}dd{margin:0}pre{background:#15202b;color:#f1f5f9;padding:.8rem;border-radius:10px;overflow-x:auto;font-size:.85rem}pre .ln{display:block;padding-left:calc((var(--i) + 2) * 1ch);text-indent:calc((var(--i) + 2) * -1ch)}@media (max-width:700px){pre{white-space:pre-wrap;overflow-wrap:anywhere}}.note,footer{color:#3d4f5f;font-size:.88rem}.cta{background:#fffaf0;border-color:#e2c48a}.button{display:inline-block;background:#0b5f8a;color:#fff;padding:.5rem .9rem;border-radius:8px;text-decoration:none;font-weight:600}.state{display:inline-block;font-size:.78rem;font-weight:700;background:#fde7b0;color:#5b3d00;border-radius:999px;padding:.1rem .6rem}nav.langs a{margin-right:.8rem}ul.rules{columns:2 260px;padding-left:1.1rem}ul.rules li{margin:.2rem 0;break-inside:avoid}</style>
+</head><body><main>
+<header>
+<p class="eyebrow">E-factuurregel uitgelegd · EN 16931</p>
+<h1>BR-S-05: Een regel met normaal tarief heeft een btw-tarief van nul</h1>
+<nav class="langs" aria-label="Andere talen"><a href="../en/br-s-05.html" hreflang="en" lang="en">English</a><a href="../de/br-s-05.html" hreflang="de" lang="de">Deutsch</a><a href="../fr/br-s-05.html" hreflang="fr" lang="fr">Français</a><a href="index.html">Alle regels</a></nav>
+</header>
+<section>
+<h2>Officiële melding</h2>
+<blockquote lang="en">In an Invoice line (BG-25) where the Invoiced item VAT category code (BT-151) is &quot;Standard rated&quot; the Invoiced item VAT rate (BT-152) shall be greater than zero.</blockquote>
+<dl>
+<dt>Ernst</dt><dd>Fout (de factuur wordt geweigerd)</dd>
+<dt>Gecontroleerd in</dt><dd>UBL, CII</dd>
+<dt>Bedrijfstermen</dt><dd>BG-25, BT-151, BT-152</dd>
+</dl>
+</section>
+<section>
+<h2>Wat betekent BR-S-05?</h2>
+<p>Een regel met btw-categorie S (normaal tarief) moet in het btw-tarief van het gefactureerde artikel (BT-152) een tarief boven nul hebben. Een tarief van 0 hoort bij een andere categorie: nultarief (Z), vrijgesteld (E), verlegd (AE), intracommunautaire levering (K) of uitvoer (G).</p>
+<h2>Gebruikelijke oorzaken</h2>
+<ul>
+<li>De software zet elke regel standaard op categorie S en zet bij onbelaste artikelen alleen het tarief op 0.</li>
+<li>Het tariefveld is leeg, wat de regel niet als groter dan nul aanvaardt.</li>
+<li>Het tarief is als breuk (0.19) of met een procentteken in het verkeerde veld geschreven; een breuk komt door deze regel maar is het verkeerde tarief.</li>
+</ul>
+</section>
+<section>
+<h2>Hoe los ik BR-S-05 op?</h2>
+<ol>
+<li>Schrijf bij een belaste regel het tarief als gewoon percentage (bijvoorbeeld 21 of 6) in cbc:Percent (UBL) of ram:RateApplicablePercent (CII).</li>
+<li>Bij een regel zonder btw wijzigt u de categoriecode in de code die van toepassing is (vraag uw belastingadviseur welke) en geeft u tarief 0.</li>
+<li>Bouw de btw-uitsplitsing opnieuw op zodat elke categorie en elk tarief van de regels een eigen regel heeft.</li>
+</ol>
+<h2>Gecorrigeerde XML (minimaal voorbeeld van ons)</h2>
+<p><strong>UBL</strong></p>
+<pre><code><span class="ln" style="--i:0">&lt;cac:ClassifiedTaxCategory&gt;</span><span class="ln" style="--i:2">  &lt;cbc:ID&gt;S<wbr>&lt;/cbc:ID&gt;</span><span class="ln" style="--i:2">  &lt;cbc:Percent&gt;19<wbr>&lt;/cbc:Percent&gt;</span><span class="ln" style="--i:2">  &lt;cac:TaxScheme&gt;</span><span class="ln" style="--i:4">    &lt;cbc:ID&gt;VAT<wbr>&lt;/cbc:ID&gt;</span><span class="ln" style="--i:2">  &lt;/cac:TaxScheme&gt;</span><span class="ln" style="--i:0">&lt;/cac:ClassifiedTaxCategory&gt;</span></code></pre>
+<p class="note">Alleen voorbeeldwaarden. Vervang of vul de elementen in uw bestand aan; de volgorde van de elementen ligt in beide syntaxen vast.</p>
+</section>
+<section>
+<h2>Controleer uw bestand gratis</h2>
+<p>De gratis controle voert de officiële regels voor EN 16931, XRechnung en Peppol uit in uw browser. Uw bestand wordt niet geüpload.</p>
+<p><a class="button" href="../../index.html">Open de gratis controle</a></p>
+</section>
+<section class="cta">
+<p><span class="state">In ontwikkeling — vroege toegang</span></p>
+<h2>Controleren en uitleggen, voor boekhouders en factuurteams</h2>
+<p>Een betaalde dienst die elke geschonden regel in gewoon Nederlands, Duits, Frans of Engels uitlegt en een gecorrigeerd bestand voorstelt, is in ontwikkeling. <a href="https://example.invalid/industries/eu-e-invoicing/">Vroege toegang</a></p>
+</section>
+<section>
+<h2>Bron</h2>
+<p>Regel-ID en officiële melding uit: CEN/TC 434 EN 16931 validation artefacts, validation-1.3.17 (EUPL-1.2), gecompileerd uit upstream-commit 6e35e0a. De uitleg, oorzaken, oplossing en XML op deze pagina zijn van ons, niet van de uitgever van de regel. <a href="https://github.com/ConnectingEurope/eInvoicing-EN16931/tree/validation-1.3.17" rel="noopener">CEN/TC 434 EN 16931 validation artefacts validation-1.3.17</a></p>
+</section>
+<footer>
+<p><strong>Geen fiscaal of juridisch advies.</strong> Deze pagina legt uit wat een validatieregel controleert en hoe een bestand die regel doorstaat. Ze zegt niet welke btw-behandeling op uw verkoop van toepassing is; vraag dat aan uw boekhouder of belastingadviseur. <strong>Zonder garantie (no warranty):</strong> gratis en zoals het is; controleer het resultaat voordat u erop vertrouwt.</p>
+<p>Onze code en uitleg vallen onder de licentie FSL-1.1-MIT. Officiële regelmeldingen worden geciteerd onder de licentie van hun uitgever (EUPL-1.2, Apache-2.0, MPL-2.0), die op elke pagina wordt genoemd.</p>
+</footer>
+</main></body></html>

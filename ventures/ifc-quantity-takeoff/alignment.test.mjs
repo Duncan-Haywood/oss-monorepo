@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { parseStep } from "./step.mjs";
-import { Geometry, Unresolved, apply } from "./geom.mjs";
+import { Geometry, Unresolved, apply, shellPlanArea } from "./geom.mjs";
 import { AlignmentReader } from "./alignment.mjs";
 import { takeoff } from "./qto.mjs";
 
@@ -121,7 +121,7 @@ test("a curve it cannot draw: the cached CartesianPosition stands in, else the e
   const pre = `#1=IFCCARTESIANPOINT((0.,0.,0.));
 #2=IFCAXIS2PLACEMENT3D(#1,$,$);
 #3=IFCLOCALPLACEMENT($,#2);
-#4=IFCSEGMENTEDREFERENCECURVE((),.F.,$,$);
+#4=IFCOFFSETCURVEBYDISTANCES($,(),$);
 #5=IFCPOINTBYDISTANCEEXPRESSION(IFCLENGTHMEASURE(10.),0.,0.,$,#4);
 #6=IFCAXIS2PLACEMENTLINEAR(#5,$,$);
 #7=IFCCARTESIANPOINT((4.,5.,6.));
@@ -148,7 +148,7 @@ ${box(40, 10)}
   assert.equal(col.computed.status, "ok");
   assert.ok(Math.abs(col.computed.gross - 2) < 1e-9);
   assert.equal(beam.computed.status, "not read");
-  assert.match(beam.computed.reason, /^placement: basis curve IFCSEGMENTEDREFERENCECURVE/);
+  assert.match(beam.computed.reason, /^placement: basis curve IFCOFFSETCURVEBYDISTANCES/);
 });
 
 // IfcSectionedSolidHorizontal: lofted between cross-sections along the directrix
@@ -198,4 +198,203 @@ ${loft("#52", [a, b], [0, 25])}`;
   assert.ok(Math.abs(s.mesh / want - 1) < 1e-9, `volume ${s.mesh} vs ${want}`);
   assert.equal(s.notes.length, 1);
   assert.match(s.notes[0], /5\.000 m past the end of its directrix/);
+});
+
+// Cant: an IfcSegmentedReferenceCurve over a level, straight 200 m track.
+// The right rail rises 0 to 0.15 m over 80 m on a cosine run-in (D(s) =
+// L/A0 + L/A1 cos(pi s/L), as buildingSMART's sample text writes it), holds
+// 0.15 m for 40 m (an IfcLine), and runs out linearly over 80 m (a clothoid,
+// L times whose curvature is linear). Railhead distance 1.5 m: the full
+// cant's roll is atan(0.15 / 1.5), its centreline raised half the cant.
+const roll = Math.atan(0.15 / 1.5);
+const CANT = `
+#1=IFCCARTESIANPOINT((0.,0.));
+#2=IFCDIRECTION((1.,0.));
+#3=IFCAXIS2PLACEMENT2D(#1,#2);
+#4=IFCVECTOR(#2,1.);
+#5=IFCLINE(#1,#4);
+#6=IFCCURVESEGMENT(.CONTINUOUS.,#3,IFCLENGTHMEASURE(0.),IFCLENGTHMEASURE(200.),#5);
+#7=IFCCOMPOSITECURVE((#6),.F.);
+#8=IFCCURVESEGMENT(.CONTINUOUS.,#3,IFCLENGTHMEASURE(0.),IFCLENGTHMEASURE(200.),#5);
+#9=IFCGRADIENTCURVE((#8),.F.,#7,$);
+#10=IFCDIRECTION((1.,0.,0.));
+#11=IFCDIRECTION((0.,0.,1.));
+#12=IFCDIRECTION((0.,${Math.sin(roll)},${Math.cos(roll)}));
+#13=IFCCARTESIANPOINT((0.,0.,0.));
+#14=IFCAXIS2PLACEMENT3D(#13,#11,#10);
+#15=IFCCOSINESPIRAL(#3,${-80 / 0.0375},${80 / 0.0375});
+#16=IFCCURVESEGMENT(.CONTINUOUS.,#14,IFCLENGTHMEASURE(0.),IFCLENGTHMEASURE(80.),#15);
+#17=IFCCARTESIANPOINT((80.,0.075,0.));
+#18=IFCAXIS2PLACEMENT3D(#17,#12,#10);
+#19=IFCCURVESEGMENT(.CONTINUOUS.,#18,IFCLENGTHMEASURE(0.),IFCLENGTHMEASURE(40.),#5);
+#20=IFCCARTESIANPOINT((120.,0.075,0.));
+#21=IFCAXIS2PLACEMENT3D(#20,#12,#10);
+#22=IFCCLOTHOID(#3,500.);
+#23=IFCCURVESEGMENT(.CONTINUOUS.,#21,IFCLENGTHMEASURE(0.),IFCLENGTHMEASURE(80.),#22);
+#24=IFCCARTESIANPOINT((200.,0.,0.));
+#25=IFCAXIS2PLACEMENT3D(#24,#11,#10);
+#26=IFCSEGMENTEDREFERENCECURVE((#16,#19,#23),.F.,#9,#25);
+`;
+
+test("cant: elevation, slope and roll follow each segment's function between its placement and the next", () => {
+  const A = new AlignmentReader(new Geometry(parseStep(file(CANT))));
+  const B = A.basis(26);
+  assert.equal(B.length, 200);
+  const D = (s) => 0.0375 - 0.0375 * Math.cos((Math.PI * s) / 80);
+  for (const s of [0, 10, 20, 40, 60, 80]) {
+    const c = B.cant(s);
+    assert.ok(Math.abs(c.y - D(s)) < 1e-12, `D(${s}) ${c.y} vs ${D(s)}`);
+    // theta moves linearly with D (the sample text), so the roll does too
+    assert.ok(Math.abs(c.roll - (roll * D(s)) / 0.075) < 1e-12, `roll at ${s}`);
+  }
+  assert.ok(Math.abs(B.cant(40).dy - (0.0375 * Math.PI) / 80) < 1e-7, "slope at the run-in's middle");
+  // the constant stretch on an IfcLine: no change
+  for (const s of [80, 100, 120]) { assert.ok(Math.abs(B.cant(s).y - 0.075) < 1e-12); assert.ok(Math.abs(B.cant(s).roll - roll) < 1e-12); }
+  // the clothoid run-out: linear to the EndPoint
+  for (const s of [130, 160, 190, 200]) assert.ok(Math.abs(B.cant(s).y - 0.075 * (1 - (s - 120) / 80)) < 1e-12, `run-out at ${s}`);
+  assert.ok(Math.abs(B.cant(160).dy + 0.075 / 80) < 1e-9, "run-out slope");
+  // the 3D frame: raised by D, rolled about the tangent, the high (right) rail up
+  near(B.frame(100).p, [100, 0, 0.075], 1e-12, "raised centreline");
+});
+
+test("cant: a linear placement's offsets and axes turn with the roll, and a sleeper on it is boxed tilted", () => {
+  const sleeper = (id, d) => `
+#${id}=IFCPOINTBYDISTANCEEXPRESSION(IFCLENGTHMEASURE(${d}),0.,0.,$,#26);
+#${id + 1}=IFCAXIS2PLACEMENTLINEAR(#${id},$,$);
+#${id + 2}=IFCLINEARPLACEMENT($,#${id + 1},$);
+#${id + 3}=IFCEXTRUDEDAREASOLID(#901,#902,#11,0.2);
+#${id + 4}=IFCSHAPEREPRESENTATION($,'Body','SweptSolid',(#${id + 3}));
+#${id + 5}=IFCPRODUCTDEFINITIONSHAPE($,$,(#${id + 4}));
+#${id + 6}=IFCBEAM('${id}vctVUKr0kugbFTf53O',$,'sleeper',$,$,#${id + 2},#${id + 5},$,$);`;
+  const ifc = file(`${CANT}
+#900=IFCCARTESIANPOINT((0.,0.));
+#901=IFCRECTANGLEPROFILEDEF(.AREA.,$,$,0.25,2.6);
+#902=IFCAXIS2PLACEMENT3D(#13,$,$);
+${sleeper(1000, 100)}
+${sleeper(1100, 0)}`);
+  const geo = new Geometry(parseStep(ifc));
+  const M = geo.objectPlacement(1002);
+  // 0.75 m to the left drops by 0.75 sin(roll); 1 m up leans to the left
+  near(apply(M, [0, 0.75, 0]), [100, 0.75 * Math.cos(roll), 0.075 - 0.75 * Math.sin(roll)], 1e-12, "left rail");
+  near(apply(M, [0, 0, 1]), [100, Math.sin(roll), 0.075 + Math.cos(roll)], 1e-12, "up");
+  const { rows } = takeoff(parseStep(ifc));
+  const on = rows.find((r) => r.id === 1006), off = rows.find((r) => r.id === 1106);
+  for (const r of [on, off]) { assert.equal(r.computed.status, "ok"); assert.ok(Math.abs(r.computed.gross - 0.25 * 2.6 * 0.2) < 1e-9); }
+  // the box: where the rolled 2.6 m sleeper reaches (its low end at the left rail), and a level one at the start
+  const sn = Math.sin(roll), cs = Math.cos(roll);
+  near(on.box, [99.875, -1.3 * cs, 0.075 - 1.3 * sn, 100.125, 1.3 * cs + 0.2 * sn, 0.075 + 1.3 * sn + 0.2 * cs], 1e-9, "tilted sleeper box");
+  near(off.box, [-0.125, -1.3, 0, 0.125, 1.3, 0.2], 1e-9, "level sleeper box");
+});
+
+// IfcPolynomialCurve and the PGSuper vertical (eval/pgsuper-bridges-2026-11-24.md)
+test("polynomial curve: a parabola's point at an arc length, by inverting the arc length integral", () => {
+  const c = -0.000375, g0 = 0.04;
+  const body = `#1=IFCCARTESIANPOINT((0.,0.));
+#2=IFCDIRECTION((1.,0.));
+#3=IFCAXIS2PLACEMENT2D(#1,#2);
+#4=IFCPOLYNOMIALCURVE(#3,(0.,1.),(0.,${g0},${c}),$);`;
+  const A = new AlignmentReader(new Geometry(parseStep(file(body))));
+  const P = A.parent(4);
+  // arc length of y = g0 u + c u^2 from 0 to 80, in closed form
+  const S = (u) => { const t = g0 + 2 * c * u; return (t * Math.hypot(1, t) + Math.asinh(t)) / (4 * c); };
+  const s = S(80) - S(0);
+  near(P.at(s).p, [80, g0 * 80 + c * 6400], 1e-9, "end of the arc");
+  const t = P.at(s).t, slope = g0 + 2 * c * 80;
+  assert.ok(Math.abs(t[1] / t[0] - slope) < 1e-9, `tangent ${t}`);
+  assert.ok(Math.abs(P.param(80) - s) < 1e-9, "parameter value to arc length");
+  // z coefficients are a 3D curve the alignment reader does not draw
+  const z = new AlignmentReader(new Geometry(parseStep(file(body.replace("$);", "(0.,1.));")))));
+  assert.throws(() => z.parent(4), /z coefficients/);
+});
+
+test("PGSuper's vertical: a level parabola carrying its grade, lines graded by their sine, lengths as horizontal runs", () => {
+  // from elevation 10: an 80 m parabola from +4% to -2%, then two 60 m lines
+  // at -2%, then the zero-length closing segment PGSuper places at the last
+  // one's start (so the last line takes the reading the first one showed)
+  const c = (-0.02 - 0.04) / (2 * 80), z1 = 10 + 0.04 * 80 + c * 6400, gl = -0.02;
+  const PV = `
+#30=IFCCARTESIANPOINT((0.,10.));
+#31=IFCAXIS2PLACEMENT2D(#30,#2);
+#32=IFCAXIS2PLACEMENT2D(#1,#2);
+#33=IFCPOLYNOMIALCURVE(#32,(0.,1.),(0.,0.04,${c}),$);
+#34=IFCCURVESEGMENT(.CONTSAMEGRADIENT.,#31,IFCLENGTHMEASURE(0.),IFCLENGTHMEASURE(80.),#33);
+#35=IFCCARTESIANPOINT((80.,${z1}));
+#36=IFCDIRECTION((${Math.sqrt(1 - gl * gl)},${gl}));
+#37=IFCAXIS2PLACEMENT2D(#35,#36);
+#38=IFCLINE(#1,#4);
+#39=IFCCURVESEGMENT(.CONTSAMEGRADIENT.,#37,IFCLENGTHMEASURE(0.),IFCLENGTHMEASURE(60.),#38);
+#42=IFCCARTESIANPOINT((140.,${z1 + gl * 60}));
+#43=IFCAXIS2PLACEMENT2D(#42,#36);
+#44=IFCCURVESEGMENT(.CONTSAMEGRADIENT.,#43,IFCLENGTHMEASURE(0.),IFCLENGTHMEASURE(60.),#38);
+#40=IFCCURVESEGMENT(.CONTSAMEGRADIENT.,#43,IFCLENGTHMEASURE(0.),IFCLENGTHMEASURE(0.),#38);
+#41=IFCGRADIENTCURVE((#34,#39,#44,#40),.F.,#18,$);
+`;
+  const A = new AlignmentReader(new Geometry(parseStep(file(H + PV))));
+  const B = A.basis(41);
+  const want = (x) => (x <= 80 ? 10 + 0.04 * x + c * x * x : z1 + gl * (x - 80));
+  for (const x of [0, 20, 40, 79.9, 80, 120, 199]) assert.ok(Math.abs(B.frame(x).p[2] - want(x)) < 1e-9, `z at ${x}: ${B.frame(x).p[2]} vs ${want(x)}`);
+  assert.ok(Math.abs(B.frame(40).g - (0.04 + 2 * c * 40)) < 1e-9, "grade on the parabola");
+  assert.equal(A.levelled, 1);
+  assert.equal(A.runs, 3);
+  // the IFC text's reading (a curve length, turned onto RefDirection) is kept where it meets the placements: V above
+  const A2 = new AlignmentReader(new Geometry(parseStep(file(H + V))));
+  assert.ok(Math.abs(A2.basis(26).frame(150).p[2] - (10 + g2 * 150)) < 1e-9);
+  assert.equal(A2.runs ?? 0, 0);
+  assert.equal(A2.levelled ?? 0, 0);
+});
+
+test("PGSuper's decks: cross-sections in absolute elevation on a gradient curve are moved down onto it", () => {
+  const c = (-0.02 - 0.04) / (2 * 80);
+  const z = (x) => 10 + 0.04 * x + c * x * x;
+  const PV = `
+#30=IFCCARTESIANPOINT((0.,10.));
+#31=IFCAXIS2PLACEMENT2D(#30,#2);
+#32=IFCAXIS2PLACEMENT2D(#1,#2);
+#33=IFCPOLYNOMIALCURVE(#32,(0.,1.),(0.,0.04,${c}),$);
+#34=IFCCURVESEGMENT(.CONTSAMEGRADIENT.,#31,IFCLENGTHMEASURE(0.),IFCLENGTHMEASURE(80.),#33);
+#35=IFCCARTESIANPOINT((80.,${z(80)}));
+#36=IFCDIRECTION((${Math.sqrt(1 - 0.02 * 0.02)},-0.02));
+#37=IFCAXIS2PLACEMENT2D(#35,#36);
+#38=IFCLINE(#1,#4);
+#39=IFCCURVESEGMENT(.CONTSAMEGRADIENT.,#37,IFCLENGTHMEASURE(0.),IFCLENGTHMEASURE(120.),#38);
+#41=IFCGRADIENTCURVE((#34,#39),.F.,#18,$);
+`;
+  const deck = rect(8, 0.3).map(([x, y]) => [x, y - 0.3]);
+  const at = (d) => deck.map(([x, y]) => [x, y + z(d)]);
+  const rel = new Geometry(parseStep(file(H + PV + loft("#41", [deck, deck], [20, 60])))).item(1800);
+  const abs = new Geometry(parseStep(file(H + PV + loft("#41", [at(20), at(60)], [20, 60])))).item(1800);
+  assert.ok(Math.abs(abs.mesh / rel.mesh - 1) < 1e-12, `volume ${abs.mesh} vs ${rel.mesh}`);
+  assert.ok(abs.notes.some((n) => /absolute elevation \(10\.\d\d to 11\.\d\d m\)/.test(n)), abs.notes.join("; "));
+  assert.ok(!rel.notes.some((n) => /absolute elevation/.test(n)), rel.notes.join("; "));
+});
+
+test("sectioned solid: a section whose points meet (a haunch run to zero) is paired as written", () => {
+  const a = [[-1, 0], [-0.2, -0.1], [0.2, -0.1], [1, 0], [1, 1], [-1, 1]];
+  const b = [[-1, 0], [-0.2, 0], [-0.2 + 1e-12, 0], [1, 0], [1, 1], [-1, 1]];
+  const area = (p) => Math.abs(p.reduce((s, q, i) => { const r = p[(i + 1) % p.length]; return s + q[0] * r[1] - r[0] * q[1]; }, 0)) / 2;
+  const mid = a.map((p, i) => [(p[0] + b[i][0]) / 2, (p[1] + b[i][1]) / 2]);
+  const want = (20 / 6) * (area(a) + 4 * area(mid) + area(b));
+  const body = `#50=IFCCARTESIANPOINT((0.,0.,0.));
+#51=IFCCARTESIANPOINT((20.,0.,0.));
+#52=IFCPOLYLINE((#50,#51));
+${loft("#52", [a, b], [0, 20])}`;
+  const s = new Geometry(parseStep(file(body))).item(1800);
+  assert.ok(Math.abs(s.mesh / want - 1) < 1e-9, `volume ${s.mesh} vs ${want}`);
+  assert.ok(s.notes.some((n) => /paired on their points as written/.test(n)), s.notes.join("; "));
+});
+
+test("a lofted deck's plan area is its top seen from above, crowned and climbing", () => {
+  // a 2 m wide deck, crowned 0.05 m, 1 m deep under the crown, climbing 0.4 m over 30 m
+  const crowned = [[-1, 0], [1, 0], [1, 0.95], [0, 1], [-1, 0.95]];
+  const body = `#50=IFCCARTESIANPOINT((0.,0.,0.));
+#51=IFCCARTESIANPOINT((30.,0.,0.4));
+#52=IFCPOLYLINE((#50,#51));
+${loft("#52", [crowned, crowned], [0, Math.hypot(30, 0.4)])}`;
+  const s = new Geometry(parseStep(file(body))).item(1800);
+  assert.equal(s.lofted, true);
+  // the top (2 m x 30 m in plan, crown and climb whatever they are), plus the
+  // far end face: square to the climbing tangent, it looks up by sin(climb)
+  const plan = shellPlanArea(s, [0, 0, 1]);
+  const want = 60 + 1.95 * (0.4 / Math.hypot(30, 0.4));
+  assert.ok(Math.abs(plan - want) < 1e-9, `plan ${plan} vs ${want}`);
 });

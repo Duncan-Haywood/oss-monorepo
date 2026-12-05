@@ -6,6 +6,34 @@ HOH_OK = "hoh: [[17700, 0.10], [67450, 0.12], [105700, 0.22], [201750, 0.24], [2
 SINGLE_OK = "single: [[12400, 0.10], [50400, 0.12], [105700, 0.22], [201775, 0.24], [256225, 0.32], [640600, 0.35]]"
 
 
+SB_2025 = """single: { std: D(15750), b: [[D(11925), 0.1], [D(48475), 0.12], [D(103350), 0.22], [D(197300), 0.24],
+  [D(250525), 0.32], [D(626350), 0.35], [Infinity, 0.37]] },
+hoh: { std: D(23625), b: [[D(17000), 0.1], [D(64850), 0.12], [D(103350), 0.22], [D(197300), 0.24],
+  [D(250500), 0.32], [D(626350), 0.35], [Infinity, 0.37]] },"""
+
+
+class WholeTables(unittest.TestCase):
+    def test_pinned_tables_pass_in_every_spelling(self):
+        self.assertEqual(c.check_whole_tables(SB_2025), [])
+        cents = "[[1240000, 0.1], [5040000, 0.12], [10570000, 0.22], [20177500, 0.24], [25622500, 0.32], [64060000, 0.35], [Infinity, 0.37]]"
+        self.assertEqual(c.check_whole_tables(cents), [])
+        under = "[[12_400, 0.10], [50_400, 0.12], [105_700, 0.22], [201_775, 0.24], [256_225, 0.32], [640_600, 0.35], [Infinity, 0.37]]"
+        self.assertEqual(c.check_whole_tables(under), [])
+
+    def test_one_cent_slip_the_presence_test_misses_is_caught(self):
+        """The 2026-11-29 seller-books mutant: 626,350 is still in the file (hoh), so check_text sees nothing."""
+        bad = SB_2025.replace("D(626350), 0.35], [Infinity, 0.37]] },\nhoh", "D(626351), 0.35], [Infinity, 0.37]] },\nhoh")
+        self.assertNotEqual(bad, SB_2025)
+        self.assertEqual(c.check_text(bad), [])
+        found = c.check_whole_tables(bad)
+        self.assertEqual([f["bounds"][-1] for f in found], [626351])
+        self.assertEqual(found[0]["line"], 1)
+
+    def test_other_rate_schedules_are_left_alone(self):
+        trust = "[[3300, 0.10], [11700, 0.24], [16000, 0.35], [Infinity, 0.37]]"
+        self.assertEqual(c.check_whole_tables(trust), [])
+
+
 class CheckText(unittest.TestCase):
     def test_correct_tables_pass(self):
         self.assertEqual(c.check_text(SINGLE_OK + "\n" + HOH_OK), [])

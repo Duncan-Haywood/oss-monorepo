@@ -15,9 +15,33 @@
 //   direction of travel at SegmentStart sit on Placement. Only the parent's
 //   own shape matters, so where an exporter put the parent curve is ignored.
 // - Parent curves: IfcLine, IfcCircle, IfcClothoid (tangent angle
-//   s^2 / (2 A |A|) from the inflection point), IfcPolyline.
+//   s^2 / (2 A |A|) from the inflection point), IfcCosineSpiral (curvature
+//   1/A1 cos(pi s / L) + 1/A0, L the IfcCurveSegment's length: a 300 to
+//   1000 m transition ends where buildingSMART's sample places the next
+//   segment, to 5e-7 m), IfcPolyline, IfcPolynomialCurve in the plane
+//   (PGSuper's parabolic vertical curves; arc length inverted numerically).
+// - Vertical segment lengths written as horizontal runs (PGSuper) as well as
+//   lengths along the curve (the IFC text; Viadotto Acerno), and parabolas
+//   whose start grade is in the polynomial on a level RefDirection (PGSuper):
+//   each segment is read the way the next segment's placement shows
+//   (readVertical).
 // - IfcCompositeCurve of IfcCurveSegment (the horizontal), IfcGradientCurve
 //   (horizontal + vertical), IfcPolyline as a bare basis curve.
+// - IfcSegmentedReferenceCurve (cant) over a gradient curve: each segment's
+//   Placement holds (distance along, deviating elevation) in its Location and
+//   the cross slope in its Axis (theta = atan2(Axis z, Axis y), roll
+//   pi/2 - theta, positive when the right rail is the high one, so the frame's
+//   z leans to the left). Between one segment's placement and the next (or
+//   EndPoint) the elevation and theta move by the parent curve's own
+//   function: buildingSMART's sample text (IFC4.3.x-sample-models,
+//   segmented-reference-curve/README.md) gives a cosine parent
+//   D(s) = L/A0 + L/A1 cos(pi s / L), L times its curvature; a clothoid's L
+//   times its curvature is linear (a linear cant run-off). Read here as
+//   w(s) = (f(s) - f(0)) / (f(L) - f(0)), elevation y0 + (y1 - y0) w and
+//   theta t0 + (t1 - t0) w, which is the sample's text exactly and stays
+//   joined to the next placement for any parent; a parent whose function
+//   does not change (a line: constant cant) moves linearly. The elevation's
+//   slope adds to the gradient. eval/cant-2026-11-23.md.
 // - The frame at a station: x along the curve's tangent (with its gradient),
 //   y level to the left, z perpendicular to the tangent in the vertical plane
 //   through it: the frame IfcPointByDistanceExpression's offsets are measured
@@ -25,8 +49,10 @@
 //   This is also IfcOpenShell 0.8's reading (eval/linear-placement-*.md).
 //
 // What is not (each throws Unresolved, so the element is "not read" and the
-// rest of the file still is): IfcSegmentedReferenceCurve (cant), spirals
-// other than the clothoid, IfcPolynomialCurve, IfcOffsetCurveByDistances.
+// rest of the file still is): spirals other than the clothoid and the
+// cosine (sine, polynomial spirals), a polynomial curve with z
+// coefficients, IfcOffsetCurveByDistances, a segmented reference curve over anything but
+// a gradient or composite curve.
 
 const GAUSS = [
   [-0.906179845938664, 0.236926885056189],
@@ -62,6 +88,13 @@ function planeFrame(o, d) {
 const onFrame = (F, p) => [F.o[0] + p[0] * F.x[0] + p[1] * F.y[0], F.o[1] + p[0] * F.x[1] + p[1] * F.y[1]];
 const dirOnFrame = (F, t) => [t[0] * F.x[0] + t[1] * F.y[0], t[0] * F.x[1] + t[1] * F.y[1]];
 
+/** the level-left and up axes of a station's frame turned by a cant's roll about the tangent (z toward the left for a positive roll) */
+function rolled(Y, Z, roll) {
+  if (!roll) return [Y, Z];
+  const c = Math.cos(roll), s = Math.sin(roll);
+  return [[0, 1, 2].map((i) => c * Y[i] - s * Z[i]), [0, 1, 2].map((i) => c * Z[i] + s * Y[i])];
+}
+
 export class AlignmentReader {
   /** @param {import("./geom.mjs").Geometry} geo for get/num/point/dir and the plane-angle unit */
   constructor(geo) {
@@ -83,8 +116,13 @@ export class AlignmentReader {
     return planeFrame([o[0], o[1]], [x[0] / n, x[1] / n]);
   }
 
-  /** a parent curve's point and unit tangent at arc length s (and how a parameter value maps to s) */
-  parent(ref) {
+  /**
+   * a parent curve's point and unit tangent at arc length s (and how a
+   * parameter value maps to s); L is the curve segment's length, which the
+   * IFC 4.3 spirals other than the clothoid are written against. `fn`, where
+   * given, is L times the curvature at s: the function a cant segment reads.
+   */
+  parent(ref, L = 1) {
     const g = this.geo;
     const e = g.get(ref);
     if (!e) this.fail("missing parent curve");
@@ -96,7 +134,7 @@ export class AlignmentReader {
         const mag = v ? Math.abs(g.num(v.args[1]) ?? 1) || 1 : 1;
         const n = Math.hypot(d[0], d[1]) || 1;
         const t = [d[0] / n, d[1] / n];
-        return { at: (s) => ({ p: [p[0] + s * t[0], p[1] + s * t[1]], t }), param: (u) => u * mag };
+        return { at: (s) => ({ p: [p[0] + s * t[0], p[1] + s * t[1]], t }), param: (u) => u * mag, fn: () => 0, dfn: () => 0 };
       }
       case "IFCCIRCLE": {
         const F = this.place2(e.args[0]);
@@ -125,11 +163,72 @@ export class AlignmentReader {
             return { p: onFrame(F, [x, y]), t: dirOnFrame(F, [Math.cos(th), Math.sin(th)]) };
           },
           param: (u) => u,
+          fn: (s) => (L * s) / (A * Math.abs(A)),
+          dfn: () => L / (A * Math.abs(A)),
+        };
+      }
+      case "IFCCOSINESPIRAL": {
+        // IfcCosineSpiral(Position, CosineTerm A1, ConstantTerm A0):
+        // curvature 1/A1 cos(pi s / L) + 1/A0, so the tangent turns through
+        // s/A0 + L/(pi A1) sin(pi s / L)
+        const F = this.place2(e.args[0]);
+        const A1 = g.num(e.args[1]), A0 = g.num(e.args[2]);
+        if (!A1) this.fail("cosine spiral with no cosine term");
+        // a zero-length closing segment (exporters write one at the end) has no shape to draw
+        if (!(L > 0)) return { at: () => ({ p: onFrame(F, [0, 0]), t: F.x }), param: (u) => u, fn: () => 0, dfn: () => 0 };
+        const c0 = A0 ? 1 / A0 : 0;
+        const theta = (s) => s * c0 + (L / (Math.PI * A1)) * Math.sin((Math.PI * s) / L);
+        return {
+          at: (s) => {
+            const n = Math.max(8, Math.ceil(Math.abs(theta(s)) * 16 + Math.abs(s) / 10));
+            const x = integrate((u) => Math.cos(theta(u)), 0, s, n);
+            const y = integrate((u) => Math.sin(theta(u)), 0, s, n);
+            const th = theta(s);
+            return { p: onFrame(F, [x, y]), t: dirOnFrame(F, [Math.cos(th), Math.sin(th)]) };
+          },
+          param: (u) => u,
+          fn: (s) => L * c0 + (L / A1) * Math.cos((Math.PI * s) / L),
+          dfn: (s) => -(Math.PI / A1) * Math.sin((Math.PI * s) / L),
         };
       }
       case "IFCPOLYLINE": {
         const pl = this.polyline(e);
         return { at: pl.at, param: (u) => pl.paramToLength(u) };
+      }
+      case "IFCPOLYNOMIALCURVE": {
+        // IfcPolynomialCurve(Position, CoefficientsX, CoefficientsY,
+        // CoefficientsZ): x(u) = sum CoefficientsX[i] u^i, likewise y. How
+        // PGSuper writes a parabolic vertical curve: x = u, y = g0 u + c u^2.
+        // An IfcLengthMeasure on the curve segment is arc length, so s maps
+        // to u by inverting the arc length integral (Newton on |P'(u)|).
+        const F = this.place2(e.args[0]);
+        const coef = (v) => (Array.isArray(v) ? v.map((c) => g.num(c) ?? c) : []);
+        const cx = coef(e.args[1]), cy = coef(e.args[2]), cz = coef(e.args[3]);
+        if (cz.some((c) => c)) this.fail("polynomial curve with z coefficients");
+        if (!cx.length && !cy.length) this.fail("polynomial curve with no coefficients");
+        const val = (c, u) => { let r = 0; for (let i = c.length - 1; i >= 0; i--) r = r * u + c[i]; return r; };
+        const der = (c, u) => { let r = 0; for (let i = c.length - 1; i >= 1; i--) r = r * u + i * c[i]; return r; };
+        const speed = (u) => Math.hypot(der(cx, u), der(cy, u));
+        const S = (u) => (u === 0 ? 0 : integrate(speed, 0, u, Math.max(2, Math.ceil(Math.abs(u) / 20))));
+        const U = (s) => {
+          let u = s / (speed(0) || 1);
+          for (let i = 0; i < 30; i++) {
+            const v = speed(u);
+            if (!(v > 1e-12)) this.fail("polynomial curve with a stationary point");
+            const du = (S(u) - s) / v;
+            u -= du;
+            if (Math.abs(du) < 1e-11 * (1 + Math.abs(u))) break;
+          }
+          return u;
+        };
+        return {
+          at: (s) => {
+            const u = U(s);
+            const dx = der(cx, u), dy = der(cy, u), n = Math.hypot(dx, dy) || 1;
+            return { p: onFrame(F, [val(cx, u), val(cy, u)]), t: dirOnFrame(F, [dx / n, dy / n]) };
+          },
+          param: (u) => S(u),
+        };
       }
       default:
         this.fail(`alignment segment ${e.type}`);
@@ -162,13 +261,17 @@ export class AlignmentReader {
     return { length: cum[cum.length - 1], at, paramToLength };
   }
 
-  /** IfcCurveSegment -> { length, at(u) } with u from 0 to |SegmentLength| */
-  segment(ref) {
+  /**
+   * IfcCurveSegment -> { length, at(u) } with u from 0 to |SegmentLength|.
+   * `level` keeps the parent's own direction instead of turning its start
+   * tangent onto Placement's RefDirection (readVertical says when).
+   */
+  segment(ref, level = false) {
     const g = this.geo;
     const e = g.get(ref);
     if (!e || e.type !== "IFCCURVESEGMENT") this.fail(`composite curve part ${e ? e.type : "missing"}`);
-    const P = this.place2(e.args[1]);
-    const par = this.parent(e.args[4]);
+    let P = this.place2(e.args[1]);
+    const par = this.parent(e.args[4], Math.abs(g.num(e.args[3]) ?? 0));
     const toS = (v) => {
       const n = g.num(v) ?? 0;
       return typedName(v) === "IFCPARAMETERVALUE" ? par.param(n) : n;
@@ -178,6 +281,7 @@ export class AlignmentReader {
     const sign = L < 0 ? -1 : 1;
     const start = par.at(s0);
     const t0 = [start.t[0] * sign, start.t[1] * sign];
+    if (level) P = planeFrame(P.o, t0);
     // the parent's frame at the start, in the direction of travel
     const inv = (q) => {
       const d = [q[0] - start.p[0], q[1] - start.p[1]];
@@ -194,17 +298,120 @@ export class AlignmentReader {
     };
   }
 
+  /**
+   * A gradient curve's vertical segments, read the way the file's own
+   * placements show. Two things are settled per segment, by which reading
+   * puts its end on the next segment's Placement:
+   *
+   * - Length. The IFC 4.3 text makes an IfcLengthMeasure a length along the
+   *   parent curve, and Viadotto Acerno's vertical is written that way (a
+   *   134.0706 m line at -1.3% starts the next segment 134.0593 m on), but
+   *   BridgeLink PGSuper 8 writes the horizontal run: its 260.4303 m line at
+   *   +2.993% starts the next segment exactly 260.4303 m on, which read as a
+   *   curve length leaves a 0.117 m gap. A "run" segment is lengthened to the
+   *   arc that covers that run.
+   * - Turn. A segment is normally turned so its parent's start tangent lies
+   *   along Placement's RefDirection (IfcOpenShell 0.9 reads it so too).
+   *   PGSuper writes its parabolas as y = g0 u + c u^2 (the start grade in
+   *   the polynomial) on a level RefDirection, so turning them tilts each
+   *   parabola by its start grade: a 304.8 m crest misses the next segment by
+   *   11 m and the profile jumps. Read untilted ("level"), the same parabola
+   *   ends on the next placement to 1e-9 m and on the elevation and grade the
+   *   file's IfcAlignmentVerticalSegment gives (eval/pgsuper-bridges-2026-11-24.md).
+   *
+   * The readings are tried in the order (turned, arc), (turned, run),
+   * (level, arc), (level, run); the first that meets the next placement
+   * is taken (its point; RefDirection is what is in question). A segment none settles (the last, or
+   * PGSuper's zero-length closing segment, which it places at the last
+   * segment's start) takes the reading its own parent type showed elsewhere
+   * in the curve, else (turned, arc). `this.runs` and `this.levelled` count
+   * the segments read the other way.
+   */
+  readVertical(refs, parts) {
+    const g = this.geo;
+    const placeOf = (r) => this.place2(g.get(r).args[1]);
+    const kind = (r) => g.get(g.get(r).args[4])?.type;
+    const runLength = (seg) => {
+      const run = seg.length, x0 = seg.at(0).p[0];
+      // the arc length whose end lies `run` further along x (x rises with s on a vertical)
+      let lo = run, hi = run * 1.01 + 1e-6;
+      for (let i = 0; i < 40 && seg.at(hi).p[0] - x0 < run; i++) hi *= 2;
+      for (let i = 0; i < 80 && hi - lo > 1e-12 * (1 + hi); i++) {
+        const m = (lo + hi) / 2;
+        if (seg.at(m).p[0] - x0 < run) lo = m; else hi = m;
+      }
+      return (lo + hi) / 2;
+    };
+    const ORDER = [["turned", "arc"], ["turned", "run"], ["turned", "sine"], ["level", "arc"], ["level", "run"]];
+    const variant = (k, [turn, len]) => {
+      if (len === "sine") {
+        // a line whose RefDirection's vertical component is the grade itself:
+        // PGSuper writes grade g as the unit direction (sqrt(1 - g^2), g) and
+        // means a rise of g over the horizontal run (7.79468 m = 260.4303 m x
+        // 0.02993 on the flyover, the StartGradient its
+        // IfcAlignmentVerticalSegment gives). Read as a run along that
+        // direction the line ends L g^3 / 2 high (3.4 mm there, 17 mm on
+        // Br1's 274 m at 5%); read along the curve it ends L g^2 / 2 short.
+        const e = g.get(refs[k]);
+        if (g.get(e.args[4])?.type !== "IFCLINE") return null;
+        const P = this.place2(e.args[1]);
+        const run = parts[k].length, sine = P.x[1]; // place2 made it unit: the sine of the line's angle
+        if (!(P.x[0] > 0)) return null;
+        const n = Math.hypot(1, sine), t = [1 / n, sine / n];
+        return { length: run * n, at: (u) => ({ p: [P.o[0] + u * t[0], P.o[1] + u * t[1]], t }) };
+      }
+      const seg = turn === "level" ? this.segment(refs[k], true) : parts[k];
+      return { ...seg, length: len === "run" ? runLength(seg) : seg.length };
+    };
+    const readings = parts.map((part, k) => {
+      if (!(part.length > 0) || k + 1 >= parts.length) return undefined;
+      const N = placeOf(refs[k + 1]);
+      const tol = 1e-4 + 1e-8 * part.length;
+      for (const r of ORDER) {
+        const v = variant(k, r);
+        if (!v) continue;
+        const end = v.at(v.length);
+        // the point only: PGSuper's level RefDirection on a parabola is not
+        // the tangent the line before it ends on
+        if (Math.hypot(end.p[0] - N.o[0], end.p[1] - N.o[1]) <= tol) return r;
+      }
+      return undefined;
+    });
+    const usual = {};
+    readings.forEach((r, k) => {
+      if (!r) return;
+      const t = kind(refs[k]);
+      (usual[t] ??= {})[r.join()] = (usual[t]?.[r.join()] ?? 0) + 1;
+    });
+    for (let k = 0; k < parts.length; k++) {
+      if (!(parts[k].length > 0)) continue;
+      let r = readings[k];
+      if (!r) {
+        const seen = Object.entries(usual[kind(refs[k])] ?? {}).sort((a, b) => b[1] - a[1])[0];
+        r = seen ? seen[0].split(",") : ORDER[0];
+      }
+      if (r[0] === "turned" && r[1] === "arc") continue;
+      const v = variant(k, r);
+      if (!v) continue;
+      parts[k] = v;
+      if (r[1] !== "arc") this.runs = (this.runs || 0) + 1;
+      if (r[0] === "level") this.levelled = (this.levelled || 0) + 1;
+    }
+  }
+
   /** a horizontal or vertical curve made of segments, by arc length */
-  composite(ref) {
+  composite(ref, vertical = false) {
     const g = this.geo;
     const e = g.get(ref);
     if (!e) this.fail("missing composite curve");
     if (e.type === "IFCPOLYLINE") return this.polyline(e);
     if (e.type !== "IFCCOMPOSITECURVE" && e.type !== "IFCGRADIENTCURVE") this.fail(`basis curve ${e.type}`);
+    const refs = e.args[0] || [];
+    const parts = refs.map((r) => this.segment(r));
+    if (vertical) this.readVertical(refs, parts);
     const segs = [];
     let cum = 0;
-    for (const r of e.args[0] || []) {
-      const s = this.segment(r);
+    for (const s of parts) {
       segs.push({ start: cum, ...s });
       cum += s.length;
     }
@@ -238,7 +445,7 @@ export class AlignmentReader {
     let out;
     if (e.type === "IFCGRADIENTCURVE") {
       const H = this.composite(e.args[2]);
-      const V = this.composite(ref); // its own Segments are the vertical, in (distance, elevation)
+      const V = this.composite(ref, true); // its own Segments are the vertical, in (distance, elevation)
       const elevation = (d) => {
         // the vertical is drawn against distance along: find u with x(u) = d
         let lo = 0, hi = V.length;
@@ -254,6 +461,8 @@ export class AlignmentReader {
         return { z: q.p[1], g: slope(q) };
       };
       out = { kind: "gradient", length: H.length, frame: (d) => { const h = H.at(d); const v = elevation(d); return { p: [h.p[0], h.p[1], v.z], t: h.t, g: v.g }; } };
+    } else if (e.type === "IFCSEGMENTEDREFERENCECURVE") {
+      out = this.segmentedReference(e);
     } else if (e.type === "IFCCOMPOSITECURVE" || e.type === "IFCPOLYLINE") {
       const H = this.composite(ref);
       out = { kind: e.type === "IFCPOLYLINE" ? "polyline" : "horizontal", length: H.length, frame: (d) => { const h = H.at(d); return { p: [h.p[0], h.p[1], h.z ?? 0], t: h.t, g: h.g ?? 0 }; } };
@@ -262,6 +471,73 @@ export class AlignmentReader {
     }
     this.cache.set(ref, out);
     return out;
+  }
+
+  /**
+   * IfcSegmentedReferenceCurve(Segments, SelfIntersect, BaseCurve, EndPoint)
+   * -> the base curve's frame raised by the deviating elevation, with the
+   * cant's roll (see the head of this file).
+   */
+  segmentedReference(e) {
+    const g = this.geo;
+    const [segRefs, , baseRef, endRef] = e.args;
+    if (!baseRef) this.fail("segmented reference curve with no base curve");
+    const base = this.basis(baseRef.ref ?? baseRef);
+    const knot = (ref) => {
+      const pl = g.get(ref);
+      if (!pl) return null;
+      const o = g.point(pl.args[0]);
+      // a 2D placement (the sample's own closing segment is one) holds no cross slope: level
+      if (pl.type === "IFCAXIS2PLACEMENT2D") return { d: o[0], y: o[1], roll: 0 };
+      if (pl.type !== "IFCAXIS2PLACEMENT3D") this.fail(`cant placement ${pl.type}`);
+      const ax = g.dir(pl.args[1], [0, 0, 1]);
+      // roll: pi/2 - atan2(Axis z, Axis y)
+      return { d: o[0], y: o[1], roll: Math.atan2(ax[1], ax[2]) };
+    };
+    const segs = [];
+    let cum = 0;
+    for (const r of segRefs || []) {
+      const se = g.get(r);
+      if (!se || se.type !== "IFCCURVESEGMENT") this.fail(`cant segment ${se ? se.type : "missing"}`);
+      const L = Math.abs(g.num(se.args[3]) ?? 0);
+      const par = this.parent(se.args[4], L);
+      if (!par.fn) this.fail(`cant parent curve ${g.get(se.args[4])?.type}`);
+      const s0 = g.num(se.args[2]) ?? 0;
+      segs.push({ start: cum, L, k: knot(se.args[1]) ?? { d: cum, y: 0, roll: 0 }, s0, fn: par.fn, dfn: par.dfn, sign: (g.num(se.args[3]) ?? 0) < 0 ? -1 : 1 });
+      cum += L;
+    }
+    if (!segs.length) this.fail("segmented reference curve with no segments");
+    const endK = endRef ? knot(endRef) : null;
+    for (let i = 0; i < segs.length; i++) segs[i].next = i + 1 < segs.length ? segs[i + 1].k : endK ?? segs[i].k;
+    const real = segs.filter((s) => s.L > 0);
+    if (!real.length) this.fail("segmented reference curve of zero length");
+    // the share w of the way from this placement to the next at u along, and dw/du
+    const share = (sg, u) => {
+      const f = (x) => sg.fn(sg.s0 + sg.sign * x);
+      const f0 = f(0), f1 = f(sg.L);
+      if (Math.abs(f1 - f0) < 1e-12) return { w: u / sg.L, dw: 1 / sg.L };
+      return { w: (f(u) - f0) / (f1 - f0), dw: (sg.sign * sg.dfn(sg.s0 + sg.sign * u)) / (f1 - f0) };
+    };
+    const cant = (d) => {
+      let k = 0;
+      while (k < real.length - 1 && d > real[k].start + real[k].L) k++;
+      const sg = real[k];
+      const u = Math.min(sg.L, Math.max(0, d - sg.start));
+      const { w, dw: dwIn } = share(sg, u);
+      // past either end the cant holds its end value
+      const dw = d - sg.start < 0 || d - sg.start > sg.L ? 0 : dwIn;
+      return { y: sg.k.y + (sg.next.y - sg.k.y) * w, dy: (sg.next.y - sg.k.y) * dw, roll: sg.k.roll + (sg.next.roll - sg.k.roll) * w };
+    };
+    return {
+      kind: "cant",
+      length: base.length,
+      cant,
+      frame: (d) => {
+        const f = base.frame(d);
+        const c = cant(d);
+        return { p: [f.p[0], f.p[1], f.p[2] + c.y], t: f.t, g: (f.g ?? 0) + c.dy, roll: c.roll };
+      },
+    };
   }
 
   /** IfcAxis2PlacementLinear -> 3x4 matrix (row-major, as geom.mjs) in the basis curve's coordinates */
@@ -281,7 +557,8 @@ export class AlignmentReader {
     // the vertical plane through it (IfcPointByDistanceExpression,
     // OffsetVertical), so a vertical offset on a 1.3% grade leans 1.3%
     const gr = f.g ?? 0, c = 1 / Math.hypot(1, gr);
-    const X = [tx[0] * c, tx[1] * c, gr * c], Y = [left[0], left[1], 0], Z = [-gr * tx[0] * c, -gr * tx[1] * c, c];
+    const X = [tx[0] * c, tx[1] * c, gr * c];
+    const [Y, Z] = rolled([left[0], left[1], 0], [-gr * tx[0] * c, -gr * tx[1] * c, c], f.roll);
     // OffsetLongitudinal is a straight step along that tangent after the
     // other two offsets, not a further distance along the curve
     const ol = g.num(lat) ?? 0, ov = g.num(vert) ?? 0, og = g.num(lon) ?? 0;
@@ -344,8 +621,53 @@ export function sectionedSolidHorizontal(A, e, loopsOf) {
     if (p.length > 1 && Math.hypot(f[0] - z[0], f[1] - z[1]) < 1e-12) p.pop();
     return { s: l.s, pts: p };
   }));
+  const counts = (ss) => ss.map((s) => s.map((l) => l.pts.length).join(","));
+  if (new Set(counts(sections)).size > 1) {
+    // a section where two points meet (PGSuper's Br1 deck at station 616.015,
+    // where the girder haunches run to zero depth: four pairs 1e-12 to 3e-9 m
+    // apart) loses them to the repeated-point filter, and the sections no
+    // longer pair point for point. Pair them on the points as written: a
+    // zero-length edge lofts to faces of no area.
+    const raw = secRefs.map((r) => {
+      const pd = g.get(r);
+      const c = pd?.type === "IFCARBITRARYCLOSEDPROFILEDEF" ? g.get(pd.args[2]) : null;
+      if (c?.type !== "IFCPOLYLINE") return null;
+      const p = (c.args[0] || []).map((q) => g.point(q));
+      const f = p[0], z = p[p.length - 1];
+      if (p.length > 1 && Math.hypot(f[0] - z[0], f[1] - z[1]) < 1e-12) p.pop();
+      return p;
+    });
+    if (raw.every((p) => p && p.length === raw[0].length) && sections.every((s) => s.length === 1)) {
+      for (let i = 0; i < sections.length; i++) sections[i] = [{ s: sections[i][0].s, pts: raw[i].map((q) => [q[0], q[1]]) }];
+      notes.push("cross-sections paired on their points as written (repeated points kept)");
+    }
+  }
   const shape = sections[0].map((l) => l.pts.length).join(",");
   for (const s of sections) if (s.map((l) => l.pts.length).join(",") !== shape) A.fail("sectioned solid: cross-sections with different point counts");
+
+  // Cross-sections drawn in absolute elevation on a gradient curve, which adds
+  // the elevation again: BridgeLink PGSuper 8.0.3's decks and railings (the
+  // I-405/SR 167 flyover's deck section at station 387 spans y 27.06 to 28.54
+  // where the curve is at 27.8 m; read as written it floats 25 m over its
+  // girders, which are placed on their own 3D polylines, and IfcOpenShell 0.9
+  // draws it there too). Taken as such when every section's middle lies
+  // within 3 m of the curve's elevation at its station and the curve is more
+  // than 6 m from zero there, where a section drawn relative to the curve
+  // (a deck within a few metres of its profile grade line) cannot be; each
+  // section is then moved down by the curve's elevation at its station, and
+  // the solid says so (eval/pgsuper-bridges-2026-11-24.md).
+  if (B.kind === "gradient") {
+    const off = stations.map((st, i) => {
+      const ys = sections[i].flatMap((l) => l.pts.map((q) => q[1] + st.vert));
+      const mid = (Math.min(...ys) + Math.max(...ys)) / 2;
+      return { z: B.frame(st.d).p[2], mid };
+    });
+    if (off.every((o) => Math.abs(o.z) > 6 && Math.abs(o.mid - o.z) < 3)) {
+      for (let i = 0; i < sections.length; i++) sections[i] = sections[i].map((l) => ({ s: l.s, pts: l.pts.map((q) => [q[0], q[1] - off[i].z]) }));
+      const z = off.map((o) => o.z);
+      notes.push(`cross-sections drawn in absolute elevation (${Math.min(...z).toFixed(2)} to ${Math.max(...z).toFixed(2)} m) on a gradient curve that adds it again: moved down onto the curve`);
+    }
+  }
 
   // every slice: station d, its frame, and the profile there
   const slices = [];
@@ -357,14 +679,14 @@ export function sectionedSolidHorizontal(A, e, loopsOf) {
     // the station's frame (axis2Linear): profile x along the level y axis,
     // profile y along z, square to the tangent in its vertical plane
     const gr = f.g ?? 0, c = 1 / Math.hypot(1, gr);
-    const Z = [-gr * f.t[0] * c, -gr * f.t[1] * c, c];
+    const [Y, Z] = rolled([left[0], left[1], 0], [-gr * f.t[0] * c, -gr * f.t[1] * c, c], f.roll);
     const loops = sections[i].map((l, k) => ({
       s: l.s,
       pts: l.pts.map((p, j) => {
         const q = t ? sections[i + 1][k].pts[j] : p;
         const x = p[0] + t * (q[0] - p[0]), y = p[1] + t * (q[1] - p[1]);
         const side = lat + SIGN_X * x, up = vert + y;
-        return [f.p[0] + side * left[0] + up * Z[0], f.p[1] + side * left[1] + up * Z[1], f.p[2] + up * Z[2]];
+        return [f.p[0] + side * Y[0] + up * Z[0], f.p[1] + side * Y[1] + up * Z[1], f.p[2] + side * Y[2] + up * Z[2]];
       }),
     }));
     return loops;

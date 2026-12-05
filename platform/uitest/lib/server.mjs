@@ -5,7 +5,7 @@
 import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
 import { readFile, stat } from 'node:fs/promises';
-import { join, resolve, extname, sep } from 'node:path';
+import { join, resolve, extname, sep, relative, isAbsolute } from 'node:path';
 
 export const MIME = {
   '.html': 'text/html; charset=utf-8', '.htm': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -30,12 +30,22 @@ export async function serveStatic(dir, { port = 0 } = {}) {
   const root = resolve(dir);
   if (!(await stat(root).catch(() => null))?.isDirectory()) throw new Error(`--serve: ${dir} is not a directory`);
   const server = createServer(async (req, res) => {
-    let file = safePath(root, req.url || '/');
-    if (!file) { res.writeHead(403).end(); return; }
+    const full = safePath(root, req.url || '/');
+    if (!full) { res.writeHead(403).end(); return; }
+    // Checked again where the file is read: the resolved path must not climb out of root.
+    const rel = relative(root, full);
+    if (rel === '..' || rel.startsWith('..' + sep) || isAbsolute(rel)) { res.writeHead(403).end(); return; }
+    let file = full;
     try {
       const s = await stat(file).catch(() => null);
       if (s?.isDirectory()) {
-        if (!req.url.split('?')[0].endsWith('/')) { res.writeHead(301, { location: req.url.replace(/^([^?]*)/, '$1/') }).end(); return; }
+        const [pathname] = req.url.split('?');
+        if (!pathname.endsWith('/')) {
+          // Relative to the request (`./name/`), so the redirect stays on this server whatever the path holds.
+          const query = req.url.slice(pathname.length);
+          res.writeHead(301, { location: `./${pathname.slice(pathname.lastIndexOf('/') + 1)}/${query}` }).end();
+          return;
+        }
         file = join(file, 'index.html');
       } else if (!s && !extname(file)) {
         // Pretty URLs: /pricing -> /pricing.html when it exists.
@@ -68,15 +78,75 @@ export async function waitForUrl(url, { timeoutMs = 60000, intervalMs = 500, fet
   throw new Error(`${url} did not come up within ${Math.round(timeoutMs / 1000)}s (last: ${last})`);
 }
 
-/** Run the app's start command in its own process group; resolves to { close, output }. */
+/**
+ * Split a start command into argv the way a POSIX shell would for a plain
+ * command: whitespace separates words, '...' is literal, "..." allows \" and
+ * \\, a backslash escapes the next character, and leading NAME=value words
+ * become environment variables. Shell syntax (pipes, &&, ;, redirects, $
+ * expansion, backticks, subshells) is refused rather than run, so the command
+ * never reaches a shell: wrap anything more in a package.json script.
+ * An array is taken as argv already split.
+ */
+export function parseCommand(cmd) {
+  if (Array.isArray(cmd)) {
+    if (!cmd.length || !cmd.every(a => typeof a === 'string')) throw new Error('start: an argv array needs at least one string');
+    return { file: cmd[0], args: cmd.slice(1), env: {} };
+  }
+  const words = [];
+  let word = null;
+  const text = String(cmd);
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c === "'") {
+      const end = text.indexOf("'", i + 1);
+      if (end < 0) throw new Error(`start: unterminated ' in ${JSON.stringify(text)}`);
+      word = (word ?? '') + text.slice(i + 1, end);
+      i = end;
+    } else if (c === '"') {
+      let j = i + 1, out = '';
+      for (; j < text.length && text[j] !== '"'; j++) {
+        if (text[j] === '\\' && (text[j + 1] === '"' || text[j + 1] === '\\')) out += text[++j];
+        else if (text[j] === '$' || text[j] === '`') throw new Error(`start: ${text[j]} expansion needs a shell; put the command in a package.json script and start that`);
+        else out += text[j];
+      }
+      if (j >= text.length) throw new Error(`start: unterminated " in ${JSON.stringify(text)}`);
+      word = (word ?? '') + out;
+      i = j;
+    } else if (c === '\\') {
+      if (i + 1 >= text.length) throw new Error('start: trailing backslash');
+      word = (word ?? '') + text[++i];
+    } else if (c === ' ' || c === '\t') {
+      if (word !== null) words.push(word);
+      word = null;
+    } else if ('|&;<>()`$\n\r'.includes(c)) {
+      throw new Error(`start: ${JSON.stringify(c)} is shell syntax and the start command runs without a shell; put it in a package.json script (e.g. "npm run dev") and start that`);
+    } else {
+      word = (word ?? '') + c;
+    }
+  }
+  if (word !== null) words.push(word);
+  const env = {};
+  while (words.length && /^[A-Za-z_][A-Za-z0-9_]*=/.test(words[0])) {
+    const w = words.shift();
+    const eq = w.indexOf('=');
+    env[w.slice(0, eq)] = w.slice(eq + 1);
+  }
+  if (!words.length) throw new Error(`start: no command in ${JSON.stringify(text)}`);
+  return { file: words[0], args: words.slice(1), env };
+}
+
+/** Run the app's start command (no shell) in its own process group; resolves to { close, output }. */
 export function startCommand(cmd, { cwd = process.cwd(), env = process.env } = {}) {
-  const child = spawn(cmd, { shell: true, cwd, env, detached: process.platform !== 'win32', stdio: ['ignore', 'pipe', 'pipe'] });
+  const argv = parseCommand(cmd);
+  const child = spawn(argv.file, argv.args, { shell: false, cwd, env: { ...env, ...argv.env }, detached: process.platform !== 'win32', stdio: ['ignore', 'pipe', 'pipe'] });
   const output = [];
   const keep = chunk => { output.push(String(chunk)); if (output.length > 200) output.shift(); };
   child.stdout.on('data', keep);
   child.stderr.on('data', keep);
   let exited = false;
   child.on('exit', () => { exited = true; });
+  // A missing program (ENOENT) emits 'error', never 'exit'.
+  child.on('error', err => { exited = true; keep(`could not start ${argv.file}: ${err.message}\n`); });
   return {
     isAlive: () => !exited,
     output: () => output.join('').slice(-4000),

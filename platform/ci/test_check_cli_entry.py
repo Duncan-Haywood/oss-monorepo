@@ -69,7 +69,8 @@ class TestCheckCliEntry(unittest.TestCase):
         self.assertEqual(run("robust.mjs"), "ran")
 
     def test_repository_is_clean(self):
-        self.assertEqual(cce.findings(cce.ROOT), [])
+        # main() as the unwired check runs it, so unwired_checks.COVERED_BY_TREE_TEST skips that second scan.
+        self.assertEqual(cce.main([]), 0)
 
 
 if __name__ == "__main__":

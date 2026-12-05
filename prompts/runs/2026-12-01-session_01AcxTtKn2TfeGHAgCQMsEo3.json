@@ -1,0 +1,137 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01AcxTtKn2TfeGHAgCQMsEo3",
+  "track": "process",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T22:07:27Z",
+  "ended": "2026-12-01T22:12:45Z",
+  "wall_minutes": 13.46,
+  "tokens_in": 3217681,
+  "tokens_out": 19116,
+  "cost_usd": 1.6051,
+  "tool_calls": 41,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21195",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    {
+      "what": "shared GitHub REST budget exhausted (0 left) at PR open",
+      "fix": "waited for the 22:20 UTC reset with wait_for.py, then reopened"
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/migration_regen.py",
+      "issue": "Defaulted to /home/user/private-monorepo after the bets moved into this repo's ventures/, so venture runs here (e.g. the one behind PR #21175) did not find it and resolved drizzle clashes by hand; fixed in this PR."
+    },
+    {
+      "file": "platform/ci/migration_regen.py",
+      "issue": "Its fetch used `--depth=50`, which CLAUDE.md warns cuts a shallow clone's history; switched to fetch_ref.py."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/goals.md",
+      "why": "No post: this is an agent-tooling fix with no reader-facing angle.",
+      "did": "Pointer in ventures/CLAUDE.md and the tool's docstring instead.",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "ventures/CLAUDE.md (migration clash pointer)",
+    "platform/ci/migration_regen.py docstring"
+  ],
+  "goal": null,
+  "notes": "Security queue: 13 queued, all claimed (exit 3). IDEAS empty. Route: process/1 (draw). Backlog: no agent-owned workable item, so Critique from friction_rank (--live --ungated --days 3, cluster 13: migration numbers) plus run-record evidence (seller-books 0022, 0027-0029; payapps 0110; one 0061 of unknown app). Claimed slug migration-clash-autodetect. main_health.py: 368/368 pass. Verification: test_migration_regen 12 pass (3 new); real-repo no-arg run ok; fake seller-books 0029 clash detected; history 2420 commits before and after the fetch; promptctl validate ok; risk_review nothing blocked. Backlog ids touched: none (friction cluster, not a backlog row).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "d3bd025d-2364-56f1-bef7-a887a9208672",
+    "transcripts": 1,
+    "first": "2026-12-01T22:07:27Z",
+    "last": "2026-12-01T22:20:55Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 39,
+        "input": 74,
+        "output": 19116,
+        "thinking": 4720,
+        "cache_read": 3143382,
+        "cache_write_5m": 0,
+        "cache_write_1h": 74225,
+        "api_equivalent_usd": 1.6051,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 39,
+      "input": 74,
+      "output": 19116,
+      "thinking": 4720,
+      "cache_read": 3143382,
+      "cache_write_5m": 0,
+      "cache_write_1h": 74225,
+      "api_equivalent_usd": 1.6051,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.977,
+    "tool_calls": 41,
+    "tools": {
+      "Bash": 41
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 13.46,
+      "active_minutes": 13.46,
+      "model_minutes": 3.85,
+      "tool_minutes": 9.61,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 2.0,
+      "basis": "read tool + logs, extend CLI and tests, docs",
+      "rate_usd_per_hour": 100.0,
+      "usd": 200.0
+    },
+    "leverage": 124.6,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

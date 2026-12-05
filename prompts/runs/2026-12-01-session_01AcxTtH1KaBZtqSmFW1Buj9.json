@@ -1,0 +1,136 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01AcxTtH1KaBZtqSmFW1Buj9",
+  "track": "perf",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T10:06:52Z",
+  "ended": "2026-12-01T10:20:28Z",
+  "wall_minutes": 13.81,
+  "tokens_in": 5798386,
+  "tokens_out": 27333,
+  "cost_usd": 2.4007,
+  "tool_calls": 64,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21005",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "Claimed ai-bookkeeper-tests-perf before choosing the target, then switched to sibling-links; claimed sibling-links-sparse-perf, released the first and amended the commit title.",
+    "GitHub REST rate limit hit (0/15000) right after ci_profile.py --runs 600; waited about 3 min for the reset with wait_for.py --until."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/sparse_checkout_verify.py",
+      "issue": "Cone mode only; Sibling links uses a non-cone pattern, so same-answers had to be verified by hand (strace read set, sparse worktree, cmp of a full surveyTools dump)."
+    },
+    {
+      "file": "prompts/perf/prompt-0.md",
+      "issue": "Item 2 (pool reading) still mostly lands on priv-* workflows (CI policy, Conflict markers top checkout share); the open ones left are small. ci_profile.py --runs 600 also used up the shared API rate limit for this session."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/perf/prompt-0.md",
+      "why": "North-star note prefers a for-profit product target; the bet front doors and suites have many recent perf passes (payapps, seller-books, jobshop, cmmc, einvoice) and ai-bookkeeper's suite timed flat (top file 3.6 s).",
+      "did": "Took the largest open item from the runner-pool reading (Sibling links, 78% checkout) instead.",
+      "result": "Checkout 35 s -> 6 s per run, output byte-identical."
+    }
+  ],
+  "writeups": [
+    "docs/history/ci-perf-2026-12-01-sibling-links-sparse.md",
+    "docs/posts/2026-10-20-we-almost-rewrote-it-in-rust.md (new 2026-12-01 section)"
+  ],
+  "goal": null,
+  "notes": "Metric: Sibling links job checkout time. Before: 35.5 s and 34.3 s; after: 6.2 s and 6.2 s. Each time is a fresh git clone --filter=blob:none --no-checkout --depth=1 from GitHub, then git checkout with the workflow's sparse pattern (45,629 -> 5,227 files, 650 -> 110 MB). Pool reading (ci_profile --runs 600, 2026-12-01 09:32-10:08 UTC): Sibling links median job 45 s, 78% checkout. Same answers: surveyTools() dump for 1,440 tools byte-identical (cmp); --check, --json and the text report identical; unit tests 21/21 in the sparse tree. Local run_workflow_locally: sibling-links-ci, workflow-self-audit and yaml-values-ci pass (uses: steps not run).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "43f5d95f-36ae-5e05-9011-ad1f387a10ec",
+    "transcripts": 1,
+    "first": "2026-12-01T10:06:52Z",
+    "last": "2026-12-01T10:20:41Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 64,
+        "input": 119,
+        "output": 27333,
+        "thinking": 6152,
+        "cache_read": 5709303,
+        "cache_write_5m": 0,
+        "cache_write_1h": 88964,
+        "api_equivalent_usd": 2.4007,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 64,
+      "input": 119,
+      "output": 27333,
+      "thinking": 6152,
+      "cache_read": 5709303,
+      "cache_write_5m": 0,
+      "cache_write_1h": 88964,
+      "api_equivalent_usd": 2.4007,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.985,
+    "tool_calls": 64,
+    "tools": {
+      "Bash": 63,
+      "Edit": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 13.81,
+      "active_minutes": 13.81,
+      "model_minutes": 5.67,
+      "tool_minutes": 8.14,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 2.0,
+      "basis": "trace a CI job's reads, write and verify a sparse pattern, time clones, write up",
+      "rate_usd_per_hour": 100.0,
+      "usd": 200.0
+    },
+    "leverage": 83.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

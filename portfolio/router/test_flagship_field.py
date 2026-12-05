@@ -440,7 +440,8 @@ def test_cli_refused_write_says_not_written(tmp_path, capsys):
     f = tmp_path / "flagships.yaml"
     f.write_text(doc)
     old = "(3) item 3 " + "w" * 183
-    assert ff.main(["b", "--file", str(f), "--replace", old, old + " " + "z" * 300]) == 1
+    assert ff.main(["b", "--file", str(f), "--notes-dir", str(tmp_path / "notes"),
+                    "--no-make-room", "--replace", old, old + " " + "z" * 300]) == 1
     assert "NOT WRITTEN" in capsys.readouterr().err and f.read_text() == doc
     # a read or a --check that fails is not a write attempt
     assert ff.main(["nosuch", "--file", str(f), "--field", "next"]) == 1
@@ -856,10 +857,82 @@ def test_history_alone_and_dry_run(tmp_path, capsys):
     assert ff.read_value(f.read_text(), "a", "next") == "History: README. Next: a; b."
 
 
-def test_history_on_another_field_is_a_usage_error(tmp_path):
+def test_park_on_buildable_is_a_usage_error(tmp_path):
     f, extra = _row(tmp_path, "History: README. Next: a.")
     with pytest.raises(SystemExit):
-        ff.main(["a", "--field", "buildable", "--history", "a"] + extra)
+        ff.main(["a", "--field", "buildable", "--park", "a"] + extra)
+    with pytest.raises(SystemExit):
+        ff.main(["a", "--field", "why", "--history", "a"] + extra)
+
+
+def _buildable(tmp_path, value):
+    f, extra = _row(tmp_path, "History: README. Next: a.")
+    f.write_text(f.read_text() + "    buildable: >-\n      " + value + "\n")
+    return f, extra
+
+
+def test_history_on_buildable_frees_room_for_a_new_item(tmp_path, capsys):
+    # 2026-11-21..23: rows at 584-596 of 600, filled with results; a run's new
+    # item was refused and it could only cut its own text.
+    done = "Old reader all read, spent (eval/old-2026-11-17.md)"
+    value = "Corpus: bash eval/fetch.sh " + "x" * 480 + ". " + done + ". Tail item."
+    assert len(value) < ff.FLAGSHIP_BUILDABLE_MAX
+    f, extra = _buildable(tmp_path, value)
+    item = "Tail item; new item " + "n" * 60
+    before = f.read_text()
+    assert ff.main(["a", "--field", "buildable", "--replace", "Tail item", item] + extra) == 1
+    err = capsys.readouterr().err
+    assert "--field buildable --history" in err and f.read_text() == before
+    rc = ff.main(["a", "--field", "buildable", "--replace", "Tail item", item,
+                  "--history", done, "--dry-run"] + extra)
+    assert rc == 0 and f.read_text() == before
+    assert "1 to HISTORY.md" in capsys.readouterr().out
+    rc = ff.main(["a", "--field", "buildable", "--replace", "Tail item", item,
+                  "--history", done] + extra)
+    assert rc == 0
+    got = ff.read_value(f.read_text(), "a", "buildable")
+    assert done not in got and item in got and len(got) <= ff.FLAGSHIP_BUILDABLE_MAX
+    assert ff.read_value(f.read_text(), "a", "next") == "History: README. Next: a."
+    hist = (tmp_path / "ventures" / "a" / "HISTORY.md").read_text()
+    assert done in hist and "`buildable:`" in hist
+    assert "moved 1 result(s)" in capsys.readouterr().out
+
+
+def test_history_on_buildable_not_found_names_the_field(tmp_path, capsys):
+    f, extra = _buildable(tmp_path, "Only item.")
+    before = f.read_text()
+    assert ff.main(["a", "--field", "buildable", "--history", "absent"] + extra) == 1
+    err = capsys.readouterr().err
+    assert "not found in `buildable:`" in err and "--field buildable" in err
+    assert f.read_text() == before
+    assert not (tmp_path / "ventures" / "a" / "HISTORY.md").exists()
+
+
+def test_named_history_refuses_a_piece_with_its_own_open_step(tmp_path, capsys):
+    # 2026-11-23 (PR #18387's record): a named --history moved a result and
+    # its "; next ..." step to HISTORY.md, re-parked in NEXT.md by hand.
+    res = ("Risk run levelled 2026-11-22 (--levelled; eval/risk-levelled-2026-11-22.md)")
+    piece = res + "; next a commercial tool's levelled risk run to compare"
+    f, extra = _row(tmp_path, "History: README. Next: a; " + piece + "; b.")
+    before = f.read_text()
+    assert ff.main(["a", "--history", piece] + extra) == 1
+    err = capsys.readouterr().err
+    assert "is open work" in err and "--history " + ff.shlex.quote(res) in err
+    assert f.read_text() == before
+    assert not (tmp_path / "ventures" / "a" / "HISTORY.md").exists()
+    (tmp_path / "b").mkdir()
+    g, extra = _buildable(tmp_path / "b", "X passed 2026-11-20. Open: Y.")
+    assert ff.main(["a", "--field", "buildable", "--history", "X passed 2026-11-20. Open: Y"]
+                   + extra) == 1
+
+
+def test_open_tail_spares_finished_results():
+    for done in ("Kodak DCR 2026-11-18 = LibRaw (eval/kodak-dcr-*)", "R done",
+                 "next-gen reader shipped 2026-11-20 (a.mjs)",
+                 "SS/FF/SF oracle 2026-11-22 (2 faults fixed, open-source check)"):
+        assert ff.open_tail(done) == -1, done
+    assert ff.open_tail("Cards 2026-11-21 (discipline.mjs; next: a real league's cards)") > 0
+    assert ff.open_tail("officials 2026-11-20 (README), next a real league's referees") > 0
 
 
 def test_refusal_names_history_flags(tmp_path, capsys):
@@ -988,3 +1061,66 @@ def test_named_history_survives_the_automatic_archive(tmp_path, capsys):
     assert mine not in got
     assert mine in hist  # the named piece, not only the automatic ones
     assert "Result 0 2026-11-10" in hist and "Result 0" not in got
+
+
+def test_park_moves_a_dated_result_and_keeps_its_open_tail(tmp_path, capsys):
+    # PR #18514's record: the park filed "closed-eye flag 2026-11-24 (...):
+    # next Nikon AF grids, a real card, a Lightroom read" whole in NEXT.md,
+    # a result to the open list and the row's next steps out of the row.
+    tail = "next Nikon AF grids, a real card of 500+ raws with picks, a Lightroom read"
+    res = ("on-device closed-eye flag 2026-11-24 (1 closed face flagged, "
+           "eval/cull-closed-eyes-*; next a real blink set)")
+    assert ff.result_head(res + ": " + tail) == res
+    assert ff.reads_result(res) and not ff.is_result(res)
+    row = "History: README. Next: " + "; ".join(["x" * 190] * 9) + "; AF points; " + res + ": " + tail + "."
+    doc = DOC.replace("    next: >-\n      Only b.\n", "".join(ff.wrap("next", row)))
+    f = tmp_path / "flagships.yaml"
+    f.write_text(doc)
+    (tmp_path / "ventures" / "b").mkdir(parents=True)
+    base = ["b", "--file", str(f), "--ventures-dir", str(tmp_path / "ventures")]
+    new = "AF points; DNGs developed in-page 2026-11-24 (32 of 32, eval/raw-*) " + "d" * 60
+    assert ff.main(base + ["--replace", "AF points", new]) == 0
+    got = ff.read_value(f.read_text(), "b", "next")
+    assert tail in got and res not in got and "; next Nikon" in got
+    assert res in (tmp_path / "ventures" / "b" / "HISTORY.md").read_text()
+    assert not (tmp_path / "ventures" / "b" / "NEXT.md").exists()
+
+
+def test_reads_result_on_readme_cited_work():
+    # PR #18513's record: five shipped sources, each citing its README
+    # section, were parked to NEXT.md as an open item.
+    item = 'Plausible, Mixpanel (README "Mixpanel as a source"), Matomo'
+    readme = "# x\n\n## Mixpanel as a source\n\ntext\n"
+    assert ff.reads_result(item, readme)
+    assert not ff.reads_result(item, "# x\n")                    # no such section yet
+    assert not ff.reads_result("a real Mixpanel export (README \"Mixpanel as a source\")", readme)
+    assert not ff.reads_result('(1) AI layer (README "Mixpanel as a source")', readme)
+    assert ff.result_head("plain words: next a thing") == ""
+
+
+def test_park_and_history_for_a_private_flagship_go_to_the_notes_dir(tmp_path):
+    # Three 2026-11-25 run records: payapps lives in private-monorepo, so
+    # ventures/payapps/ does not exist and --park/--history refused with
+    # "no venture folder". The notes now go to portfolio/flagships/<v>/.
+    f = tmp_path / "flagships.yaml"
+    f.write_text(DOC)
+    notes = tmp_path / "flagships"
+    base = ["a", "--file", str(f), "--ventures-dir", str(tmp_path / "ventures"),
+            "--notes-dir", str(notes)]
+    assert ff.main(base + ["--park", "then a long tail of words that wraps."]) == 0
+    assert "then a long tail of words that wraps." in (notes / "a" / "NEXT.md").read_text()
+    assert not (tmp_path / "ventures").exists()
+    assert ff.main(base + ["--field", "buildable", "--replace", "Something here.",
+                           "Something here. A new open item.", "--history", "Something here."]) == 0
+    assert "Something here" in (notes / "a" / "HISTORY.md").read_text()
+
+
+def test_a_public_venture_folder_still_wins_over_the_notes_dir(tmp_path):
+    f = tmp_path / "flagships.yaml"
+    f.write_text(DOC)
+    (tmp_path / "ventures" / "a").mkdir(parents=True)
+    assert ff.main(["a", "--file", str(f), "--ventures-dir", str(tmp_path / "ventures"),
+                    "--notes-dir", str(tmp_path / "flagships"),
+                    "--park", "then a long tail of words that wraps."]) == 0
+    assert (tmp_path / "ventures" / "a" / "NEXT.md").exists()
+    assert not (tmp_path / "flagships").exists()

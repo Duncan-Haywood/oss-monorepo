@@ -3,6 +3,7 @@ title: "A concrete calculator that orders in quarter yards"
 date: 2026-10-31
 tags: [wall-framing-takeoff, concrete, foundation]
 description: "Slab, footing strip or piers in; cubic yards, a ready-mix order and bag counts out. A 12 x 12 ft slab at 4 in is 1.78 yd and an order of 2."
+folded_into: writing/foundation-takeoff-footings-stem-wall-slab-rebar-and-ready-mix/
 ---
 
 A 12 x 12 ft slab 4 in thick is 48 cu ft, 1.78 cu yd. Add 10% for uneven subgrade and leftovers and it is 1.96, so the order is 2 yd of ready-mix, because plants sell by the quarter yard, or 88 bags of 80 lb mix at the 0.6 cu ft label yield.

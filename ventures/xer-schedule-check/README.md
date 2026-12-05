@@ -5,7 +5,7 @@ schedule assessment** with every activity behind each failing point, a critical
 path recomputed from the logic, the critical path test, and the faults the 14
 points miss: logic loops, out-of-sequence progress, open finishes, expected
 finish dates that hide delay, and stored
-float that no longer matches the logic. MIT licensed, no dependencies, nothing
+float that no longer matches the logic. All rights reserved, no dependencies, nothing
 uploaded.
 
 It also **converts an XER to Microsoft Project XML** for someone with Project
@@ -35,6 +35,8 @@ P6 files sent through Project and back (`eval/p6xer-check-2026-11-21.md`,
 original XER too and a P6 file's user-defined fields come back with their own
 types, text UDFs as text UDFs rather than codes
 (`eval/udf-types-from-2026-11-22.md`, `eval/udf-type-hints-2026-11-22.md`).
+
+It also **reads P6 XML** (the export of P6 EPPM, Oracle Primavera Cloud and P6's Primavera PM (XML)) wherever it takes an XER, and **converts P6 XML to an XER** (`pmxml.mjs`; six public files written as P6 XML schedule the same as their XERs on 21,441 of 21,441 activities, and MPXJ reads the converted XERs as it reads the originals, `eval/pmxml-2026-11-23.md`).
 
 **Live tool:** https://marisstella.app/xer-schedule-check/
 
@@ -143,6 +145,31 @@ path. The windows add up to the whole movement; the activities named in the
 most windows are listed first. The contemporaneous-period analysis a claims
 consultant bills for, as a first pass from the files alone; who is responsible
 for each delay stays the analyst's call. `node cli.mjs --windows *.xer`.
+
+**Gains and nine more kinds of change in the windows** (2026-11-24): the
+windows analysis was checked on late starts, gains, early finishes,
+constraints, inserted activities, deleted and retyped links, calendar swaps
+and duration cuts, one planted per window on series made from the six public
+files: 80 of 80 planted windows split exactly, on the right side, and named.
+Two fixes came out of it. A window that recovered time now names the work
+that recovered it (work under way now forecast to finish earlier, marked as a
+gain and kept out of the "named in the most windows" list); before, 0 of 9
+gains were named. And revisions are named when they touch the half-step
+schedule's driving path as well as the paths at either end of the window, since
+progress can move the path mid-window (a deleted link that pulled the finish
+in 2.9 days had been missed) (eval/windows-kinds-check-2026-11-24.md).
+
+**Several kinds of change in one window** (2026-11-24): the same check with
+a progress change and one or two revisions planted together in each window,
+the revisions picked on the path the earlier changes left. 149 of 149 planted
+windows split exactly (84 of them holding two or three changes); 238 of 241
+changes named on their own side, none on the wrong one. Of the 3 not named,
+2 moved nothing; the third is a limit: a duration cut that drove the finish
+only on a path an earlier revision in the same window opened, so it is on
+none of the start, half-step or end paths the drivers are read from (its 0.3
+days still land on the revision side). Also found: planting a "gain" on work
+with an expected finish date, or whose finish an FF predecessor holds, gains
+nothing, and the tool rightly names nothing (eval/windows-mixed-check-2026-11-24.md).
 
 **Written review** (2026-11-19): one document for the contractor, built from
 the assessment and, when loaded, the comparison: a summary (forecast against
@@ -334,7 +361,10 @@ equipment) kept as the spreadsheet the site team already has, one row per
 constraint, pasted or opened as a CSV. Columns are found by name (activity
 ID, constraint, type, owner, need by, expected, cleared, notes; only the
 activity column is required, and a row may name several activities); dates
-read as typed (2026-04-14, 4/14/2026, 14-Apr-26, an Excel day number). Each
+read as typed (2026-04-14, 4/14/2026, 14-Apr-26, an Excel day number;
+slash dates take one order for the whole log, day first when any of them has
+a day over 12, so a UK log's 03/12/2026 is 3 December, and a log mixing both
+orders gets a warning). Each
 row gets the date the schedule needs it by (the activity's remaining early
 start, or now for work under way), the latest start before a deadline moves,
 the working days to spare, and a status: **overdue** (open, its promised
@@ -528,6 +558,45 @@ other activity named either way (eval/evm-series-check-2026-11-20.md).
 `status.mjs` now posts cost and units with the work it statuses (at the
 planned rate; `overruns` plants a cost factor), so the example series and
 generated series carry actuals.
+
+## Resource-dependent activities on their crews' calendars (2026-11-24)
+
+A resource-dependent activity in P6 (activity type "Resource Dependent",
+`TT_Rsrc`) is not scheduled on its own calendar: each labour or equipment
+assignment runs on its resource's calendar, for its own remaining units over
+units per hour, from the activity's start plus the assignment's lag. A crew
+on a ten-hour day, a weekend crew or a crane with its own holidays then moves
+the activity's dates and everything after it. The engine used to schedule
+these on the activity calendar like any other activity.
+
+Now it schedules each assignment the way P6 23.12 does on 338 public probe
+files: the activity starts at its own calendar's next opening, runs to the
+latest assignment finish, and when a crew's start lands off the activity
+calendar the remaining work moves to the next opening and every assignment
+runs again from there. Finish-to-finish and start-to-finish requirements end
+an assignment at its resource's last close before the requirement; late dates
+mirror it; float stays on the activity calendar. Material assignments do not
+drive. It is on in every report that recomputes dates (critical path, float
+checks, risk, time impact, drag); `variant: { rsrcDep: false }` in `cpm.mjs`
+gives the old reading.
+
+Checked against P6's own values on the probe files (`node eval/p6-probes.mjs
+DIR/p6-probes`, P6's import laid over each file): **3,730 of 5,199** rows
+match P6 on all six values, up from 2,953; resource-dependent rows 468 of 936,
+up from 156; 799 rows fixed and 22 made worse. The six real P6 files stay at
+19,908 of 19,935. The rules were fitted on the probes, so this is not a
+held-out score, and no public real file has crews on other hours than their
+activities. What is left: `eval/p6-probes-rd-2026-11-24.md`, "What is left".
+
+**Progress override and links out of work under way (2026-11-24).** Under
+progress override P6 lays a successor of work under way by an SS or SF link
+from the data date itself, the lag not yet spent run on from there, not
+from the predecessor's restart (a data date at Fri 17:00: the successor
+starts Fri 17:00 on its own 24-hour calendar, not Mon 08:00), and the
+started predecessor's free float no longer stops at that successor. The
+engine does the same now: **3,822 of 5,199** probe rows match on all six
+values (92 fixed, 0 made worse), the six real files unchanged
+(`eval/po-ss-data-date-2026-11-24.md`, `po-data-date.test.mjs`).
 
 ## Schedule health trend across updates (2026-11-22)
 
@@ -893,6 +962,35 @@ its planted days. Seed 1 on five files: 50/50 and 50/50. The files' own Planned 
 adds up on 6/6. 6 unit tests in `asplanned.test.mjs`; the guide's worked example is checked against
 the engine in `guides.test.mjs`.
 
+## Calendar review: holidays, hours per day and working weeks (2026-11-23)
+
+`calreview.mjs`, `--calendars [--csv calendars.csv] [--no-what-if]`, and the page's **Review the
+calendars**: every work calendar in the file, read for the faults that move dates without
+showing in any logic, float or DCMA check. A holiday list that stops before the work does (a
+calendar with holidays in earlier years and none in a year its open work covers by 60 days or
+more) is a fault, with a what-if that copies the calendar's last listed year of holidays into
+each missing year by date and reschedules, to say how far the finish moves. Hours per Day stored
+against the hours the working days hold (P6 shows days as hours over that figure, so a 9-hour
+calendar labelled 8 shows a 10-day activity that takes 8.9 of its days) is a fault; Hours per
+Week the same way, as a note. To check: a calendar named for another week ("5 Day Workweek"
+working seven), a calendar with no holiday that works fewer than seven days, open critical work
+on seven-day calendars. Notes: duplicates (same week and exceptions under two names), unused
+calendars. A holiday on a day the week does not work is not counted. CSV: one row per activity.
+
+On the six public P6 files three have holidays that run out (the airport terminal's only
+calendar in use stops at 2010 for 2012-13 work; the sample file's at 2013 for 2021 work; the
+hotel's "HBTF # 2 - all days" at 2010 for 29 activities into 2013), each worth 2 working days on
+the finish in the what-if; the hotel's "Standard 5 Day Workweek" works seven 9-hour days and says
+8 hours a day, and its "HCRA - Global" calendar carries 1,103 open activities with no holiday.
+
+Checked (`eval/calendar-review-check.mjs`, `eval/calendar-review-2026-11-23.md`): every year of
+holidays inside a used calendar's open work deleted in turn is named, calendar and year, **16 of
+16**; a year before the data date deleted raises nothing new 33 of 33; Hours per Day +1 h named
+12 of 12 and set to the true hours quiet 12 of 12; renamed for the wrong days named 12 of 12 and
+for the right days quiet 12 of 12. Where a deleted year made the finish early (7 cases, 1 to 8
+working days), the what-if came within a day of the real holidays' finish in 4 and missed by
+3, 4 and 6 days where the year it copied from had a different list.
+
 ## GAO Schedule Assessment Guide scorecard (2026-11-23)
 
 `gao.mjs`, `--gao [--baseline baseline.xer] [--csv gao.csv] [--html gao.html]`, and the page's
@@ -925,6 +1023,162 @@ fault of each new kind planted at random per seed (5 seeds; 2 on the 16,000-acti
 the planted activity named under its own test **129 of 129** times; what each file scores is in
 the note. The guide page's worked example is the engine's own output on the built-in example
 (`guides.test.mjs`).
+
+## P6 XML: read it, and convert it to an XER (2026-11-23)
+
+`pmxml.mjs`, the page (any file input takes a P6 XML file; **Download as P6 XER (.xer)**), CLI
+`node cli.mjs schedule.xml --to-xer schedule.xer`. P6 EPPM, Oracle Primavera Cloud and P6
+Professional's Primavera PM (XML) export write P6 XML (root `<APIBusinessObjects>`); many owners,
+lenders and subcontractors receive that instead of an XER, and many review tools, claims
+consultants and older P6 installs want an XER. The reader maps P6's API objects (Activity,
+Relationship, WBS, Calendar with its StandardWorkWeek and HolidayOrExceptions, ScheduleOptions,
+Resource, ResourceRate, ResourceAssignment, ActivityCodeType/ActivityCode, UDFType/UDF,
+ActivityNote) to XER's tables, field names and value forms, so the DCMA and GAO checks, the
+Gantt chart, comparisons, windows, risk, levelling, TIA, the Excel and Project converters and
+the redundant-logic cleaned file all run on it unchanged. P6 writes a work period's last minute
+(11:59 for a period that ends at noon); it is read as the period's end. P6 XML has no total
+float, so the stored-float check says it has nothing to compare; baseline projects in the file
+are named and not read.
+
+Checked (eval/pmxml-2026-11-23.md): the six public XERs written as P6 XML by MPXJ read back with
+every activity, calendar, WBS path and all 56,666 relationships the same, and the recomputed
+schedule equal on 21,441 / 21,441 activities; written back as XERs they schedule the same again
+(21,441 / 21,441), and MPXJ reads those XERs as it reads the originals (239,338 / 239,338 fields).
+On a public file P6 itself wrote (EC00850, 33 activities, 24 assignments), 32 / 32 open activities'
+early start, early finish and late finish equal P6's stored dates. Not yet: a P6 import of a
+converted file, a large real P6 XML export. Guide: `how-to-convert-p6-xml-to-xer.html`.
+
+## Progress review: does the claimed percent match the dates? (2026-11-23)
+
+`progress.mjs`, `--progress [--csv progress.csv] [--ahead-points 30] [--rate-factor 1.5]
+[--overrun-factor 1.5]`, and the page's **Review progress**: P6 keeps a physical or units percent
+complete apart from the remaining duration that sets the forecast finish, so an update can claim
+80% a quarter of the way through an activity's time, or 20% after a month while promising to
+finish next week. Per activity (working days on its own calendar from actual start to the data
+date), it lists progress claimed 30+ points ahead of the share of time spent; remaining durations
+shorter than a straight line at the pace so far (1.5 times and 5 working days); work started 5+
+days with 0%; activities forecast at 1.5 times their original duration; in-progress work with no
+remaining duration or at 100%; progress on work not started; finished work left below 100%
+physical. The pace checks apply to physical and units percent only (a duration percent is the
+durations). An owner's reviewer reads this before approving a pay application on the update.
+
+Checked (eval/progress-review-2026-11-23.md, `eval/progress-check.mjs`): on the public hospital
+file, 1,628 of 2,495 activities in progress keep a remaining duration shorter than their units pace
+(median 72 working days early) and 62 are in progress with no remaining duration; 230 of 230
+planted defects named with their kind on three seeds, with no unplanted activity's flags changed.
+The thresholds are review conventions, not a standard, and are options.
+
+## Contract specification check (2026-11-24)
+
+Every contract with a CPM schedule has a scheduling section (CSI 01 32 16, UFGS 01 32 01.00 10
+on US federal work, a state DOT's progress-schedule article) that says what the baseline and
+each update must look like. The owner's reviewer checks each submittal against that list before
+accepting it. The numbers differ contract by contract, so `spec.mjs` builds none in: the reviewer
+types them from their own contract (a rule left blank is not checked), saves them as a small JSON
+rules file, and runs every update against the same file. The rules it can check:
+
+- longest original duration in working days on the activity's own calendar (open work;
+  milestones, level of effort and WBS summaries left out), with words that exempt an activity
+  by ID or name (procurement, submittals, curing);
+- longest lag, no leads, no start-to-finish links;
+- which P6 constraint types are allowed, and the most open activities that may carry one;
+- one start and one finish activity only;
+- largest stored total float on open work;
+- activity code types every activity must carry (by the code type's name);
+- shortest activity name, and no two activities with the same name in one WBS;
+- every activity resource-loaded, every activity cost-loaded, the budget summing to the contract
+  value within a tolerance, and no activity holding more than a set share of the budget;
+- named contract milestones present as milestones (an ordinary activity with the name is
+  pointed out);
+- retained logic, the activity count, and the submittal's data date.
+
+Each rule comes back met or not met (or a note when the file cannot answer it, such as a float
+rule on a file with no stored float), with every activity or relationship behind a miss. On the
+page: **Check against the specification**, **Save rules (JSON)**, **Load rules**, and the CSV.
+CLI: `node cli.mjs schedule.xer --spec rules.json [--csv spec.csv] [--json] [--project CODE]`,
+which exits 1 when a rule is not met, so a folder of updates can be screened in a script.
+
+**How it was checked** (eval/spec-check-2026-11-24.md): on the six public XERs, each rule's
+count of failures recounted straight from the raw tables, without the scheduling model: 64 of 64
+counts agree; 508 ms on the 16,146-activity CCA file. 16 unit tests pin each rule's edges
+(`spec.test.mjs`). Not yet checked against a real contract's specification and a reviewer's own
+read of the same submittal.
+
+## DCMA by WBS, area or subcontractor: the ribbon view (2026-11-24)
+
+One project-wide DCMA score tells an owner's rep the schedule fails, not
+**whose** work fails. Schedule-analysis seats sell a "ribbon" view for that:
+the 14 points broken down by WBS node or activity code. Now this tool has it
+(`ribbon.mjs`, the page's "DCMA by WBS, area or subcontractor", CLI
+`--ribbon [wbs|CODE TYPE] [--level N] [--csv out.csv]`): one row per WBS node
+or per value of an activity code (responsibility, area, trade,
+subcontractor), points 1 to 11 scored on that group's own activities against
+the same thresholds, worst first, with a CSV to send each party its row.
+Relationship points (leads, lags, relationship types) count a link under its
+successor. Points 12 to 14 measure the whole network and are not broken
+down.
+
+Checked: `ribbon.test.mjs` (a two-subcontractor fixture scored by WBS, WBS
+level 2 and code, by name or id; the project row equals the project-wide
+checks; CSV and HTML escaping) and `eval/ribbon-check.mjs` on the six public
+files (eval/ribbon-check-2026-11-24.md): 58 groupings, every point's group
+counts add up to the project's, and all 34,287 findings land in the same
+group when attributed a second way, by their activity ID text. On the hotel
+file by Responsibility, the aluminium subcontractor's 60 activities fail 5
+points where the project fails 5 too, but for different reasons (35.9%
+lagged links); on the CCA hospital file by division, Fire Protection and
+Telecom have 92.7% and 98.3% of their open activities on negative float,
+which the project-wide figure hides.
+
+## Make open-ended activities critical (2026-11-24)
+
+P6's schedule option **Make open-ended activities critical** (`sched_open_critical_flag` in the
+XER's SCHEDOPTIONS) and Microsoft Project's **Calculate multiple critical paths**
+(`<MultipleCriticalPaths>` in Project XML) do the same thing: an activity with no successor
+gets its early finish as its late finish, so it has no float, and neither has the chain that
+drives it. The file's flag was read but not applied until now, so a schedule saved with the
+option on showed the open ends' float running to the project finish where P6 shows zero. Now the
+backward pass applies it (`cpm.mjs`), the Project XML reader takes it from
+`MultipleCriticalPaths`, the XER-to-Project converter writes it, and the Project-to-XER
+converter carries it to P6.
+
+Checked: `open-critical.test.mjs` (a side chain with 24 h of float goes to 0 with the option on,
+no early date moves, an open end that is already late keeps its negative float, and the flag
+survives XER to Project XML to XER). None of the six public XERs sets the option, so
+`eval/open-critical.mjs` turns it on in a copy (eval/open-critical-2026-11-24.md): no early date
+moves and no float grows on any of 19,841 open activities; with the flag off every date and
+float is what the file's own setting gives. What it would show: 14,541 activities lose float
+and 628 more become critical (817 to 1,445), from 137 open ends. A reviewer who sees a file
+with the flag on now gets the same critical count P6 does; one who sees it off can read the
+eval's numbers as what open ends are hiding.
+
+## Redundant logic: links that can never drive (2026-11-23)
+
+`redundant.mjs`, `--redundant [--csv links.csv] [--cleaned out.xer] [--include-check]`, and the
+page's **Find redundant logic**: relationships another chain of links already implies, so they
+can never drive their successor whatever the durations become. They inflate the link count a DCMA
+or GAO reviewer reads as "well linked", clutter a hand trace of the driving path, and become the
+only, untested tie when the activity carrying the real logic is deleted later. Acumen Fuse reports
+redundant logic as a quality metric; P6 and Microsoft Project do not.
+
+How: each activity is a start and a finish event with finish >= start (a duration can shrink to
+zero); each link is a lower bound between two events with its lag (FS finish to start, SS, FF,
+SF). A link is redundant when the longest other path between its two events carries at least its
+lag. One longest-path pass per source event, bounded by the furthest target in topological order,
+takes CCA's 43,084 links in 0.4 s. Sure when the lags compare exactly (the link a zero lag or a
+lead against non-negative lags, or every non-zero lag on one lag calendar); otherwise "check".
+Paths never run through started work, links into it are not candidates; of two identical links
+one is kept. Links whose other path has less lag are listed apart as lag-carrying. `--cleaned`
+(and the page's **Download XER without them**) writes the file less the sure links' TASKPRED rows,
+every other line byte for byte.
+
+Checked (eval/redundant-logic-2026-11-23.md, `eval/redundant-check.mjs`): on the six public files,
+deleting every sure link at once (12,283 of CCA's 35,272 open links; 585 of hotel's 7,586; 51, 11,
+4, 0 on the others) changes no early or late date, total or free float on any activity, under the
+file's durations and five random sets; deleting the lag-carrying links instead moves up to 6,476
+activities, so the comparison sees change. 240 of 240 planted links (a duplicate, an A -> C over
+A -> B -> C) named. Not yet compared with Acumen Fuse's count on the same file, nor imported into
+P6 after deletion. Guide: `how-to-find-redundant-logic-in-a-p6-schedule.html`.
 
 ## Critical path drag and drag cost (2026-11-22)
 
@@ -965,7 +1219,7 @@ event graph on it (start and finish of each activity, FS/SS/FF/SF links between 
 finds the minimum cut by max flow, shortens the cut together by the least working time that wins
 what the step can (up to a day), and reschedules to measure the gain. A cut may also give back time
 bought at an earlier step (Phillips and Dessouky's un-crashing). Rates CSV: `activity_id,
-max_shorten_days, cost_per_day`; without one each task may lose 25% of its remaining duration at 1
+max_shorten_days, cost_per_day` (headers are read by name, in any order: a "crash cost" column is the cost, and a bare "days" column the room); without one each task may lose 25% of its remaining duration at 1
 per day, so the cost counts activity-days shortened. With `--drag-cost` it stops where a day costs
 more to win than a day of finish is worth. Milestones, mandatory constraints and expected-finish
 activities are never shortened.
@@ -1034,12 +1288,15 @@ button drifts. Search impressions not measured yet.
 | Paid Project-to-P6 converters, or importing the .mpp into P6 (needs a P6 seat and Project installed on the same machine), or retyping the schedule | Get a Project plan into P6 for an owner or GC who asks for an XER | An XER P6's import takes, straight from the Project XML in a browser tab, free, nothing uploaded: every id renumbered, every field P6 20.12 writes, one project node, Number, Cost and Date columns as named P6 user-defined fields, Project's scheduling options so P6's first run gives Project's dates, task notes as P6 notebook entries under their topics, cost resources and fixed costs as P6 expenses, deadlines as finish-on-or-before constraints on request (so P6's float counts down to them as Project's slack does), and a list of what is not carried (elapsed lags, splits) |
 | Accelerating by hand: pick the longest critical activity, add overtime, reschedule in P6 and see; or a paid tool that computes drag (Spider Project) | Trial and error in a P6 seat; most crews shorten an activity that a parallel path then caps | Drag and drag cost for every longest-path activity and lag from the XER, free in the browser: how many days each one really holds the finish, what that costs per your daily rate, which parallel path takes over, and reverse drag flagged |
 | Crashing by hand: add overtime to the longest critical activity, reschedule, repeat; or the time-cost trade-off in a textbook spreadsheet that ignores P6 calendars and SS/FF links | Finds the obvious single activities; misses that parallel chains must be shortened together and pays twice for time a later step makes useless | The cheapest set to shorten together at each step from the XER, rescheduled on P6's own rules, with time bought earlier given back when it stops helping, priced from your rates and stopped where a day costs more than it saves |
+| Acumen Fuse's redundant-logic metric (per-seat licence), or tracing links by hand in P6's relationship tab | Counts or finds links that repeat other logic; by hand, one activity at a time | Every redundant link in the XER with the chain that implies it, sure or to check by lag calendar, proved by deleting them and rescheduling (no date or float moved on six public files), and the XER back without them, free in the browser |
 | A narrative written by hand each month from P6 layouts and last month's report | Whatever the scheduler copies across; slow, and easy to miss a change the owner's reviewer will find | The draft narrative from the two XERs: status, critical path, work done and missed, every change with a fill-in for its reason, float, next period, free and in the browser |
 | Paid XER viewers (desktop readers sold per seat or per year) or asking the contractor for a PDF of their layout | Show the activities and bars from an XER without P6; a PDF is whatever layout the contractor chose | The WBS tree and bars in a browser tab, free, with level of effort and WBS summary dates as P6 gives them (305 of 305 on the public files), the baseline bar and finish variance per activity, critical or longest-path colouring, printable and as CSV |
 | A schedule-quality trend from a paid analytics subscription, or a spreadsheet of each month's DCMA scores kept by hand | Per-update quality scores and float trends, per project or per seat, or whatever the scheduler copies across | The DCMA points, critical counts and driving-path churn for every update at once, BEI against the first update rather than the planned dates P6 resets, what newly fails each month by activity, and the activities losing float with months to zero, free in the browser |
 | An as-planned vs as-built exhibit made by hand (baseline and final update printed side by side, a critical path picked by eye, bars coloured in Excel), or billed by a claims consultant | Shows the plan beside the record; the path and the attribution are argued about because nobody can see how they were picked | The as-built critical path found from the actual dates (a model that lands every activity on them), the plan beside actual activity by activity, and the delay split into late starts, longer durations and planned gaps used up that add up exactly to the delay, free in the browser |
 | A collapsed as-built built by hand by a claims consultant (actual durations typed in, "as-built lags" set link by link until the dates line up, delays deleted, rescheduled in P6), billed by the hour | A model that may or may not reproduce the as-built dates, often not shown; a week of expert time per analysis | The model from the final XER in seconds, with a count of how many activities it lands on their as-built dates; the but-for finish by party and by event and the concurrent days; every as-built gap listed; the model and the collapsed schedule as XERs to check in P6 |
+| Checking a submittal against the contract's scheduling section by hand (a P6 layout filtered per requirement), or a paid analytics product's custom metric library | An afternoon per update for whoever holds P6; the paid products set custom thresholds per seat | Type the limits from the contract once (durations, lags, constraints allowed, required codes, cost loading to the contract value, milestones), save them as a rules file, and get met / not met with every activity behind a miss for each update, free in the browser |
 | A GAO Schedule Assessment Guide review done by hand (layouts filtered practice by practice), or a paid analytics product's GAO metric library | An auditor's or scheduler's afternoon per update; a per-seat licence | The ten practices scored from the XER, every test with its threshold and the activities behind each failure, practice 10 against the real baseline file, a printable scorecard and CSV, free in the browser |
+| Paid P6 XML to XER converters, or importing the XML into a P6 database and exporting an XER (needs a P6 seat) | Get an EPPM or Primavera Cloud export into the XER a reviewer or claims tool asks for | The XER straight from the P6 XML in a browser tab, free, nothing uploaded, and every check on this page runs on the XML itself; checked against MPXJ on six public files (239,338 of 239,338 fields read the same) |
 | Paid schedule-analysis products (Deltek Acumen Fuse, SmartPM, Schedule Analyzer and similar) | Full schedule analytics, desktop or subscription, licence per seat | Free, nothing to install, the file never leaves the browser (owners' schedules are often confidential) |
 | P6 Professional's own schedule check | Built into P6 for people who hold a P6 licence | Works for the many who receive XER files without a P6 seat: owners, lenders, subcontractors, claims consultants |
 | Open-source XER libraries and checkers (Python packages, local web apps) | A parser or a few checks; you install and run them | All 14 points plus a critical path test on a recomputed schedule, measured against P6's own numbers, in a page |
@@ -1128,8 +1385,14 @@ project's updates for delay claims; a collapsed as-built or as-planned vs as-bui
   activities (not complete, not level of effort or WBS summary), durations and
   float in working days of each activity's own calendar. The critical path test
   delays an open activity on the driving path by 600 working days and
-  recomputes. Missed tasks and BEI use P6's planned dates as the baseline (a
-  single XER rarely carries the baseline project; the page says so). P6 resets
+  recomputes. Missed tasks and BEI are scored against a baseline project's XER
+  when one is given (`--baseline baseline.xer`, or the page's Baseline project
+  input): each activity's baseline finish (its actual finish there, else its
+  early finish, else its planned finish; `baselineFinishes`, the same rule
+  GAO practice 10 uses), matched by activity ID, with activities added since
+  the baseline left out (`dcma-baseline.test.mjs`). Without one they fall back
+  on P6's planned dates (a single XER rarely carries the baseline project;
+  the page and the CLI say which was used). P6 resets
   a not-started activity's planned dates to its early dates whenever it
   schedules (on the CCA sample all 11,775 not-started activities have planned
   finish equal to early finish), so overdue work that has not started is never
@@ -1523,6 +1786,40 @@ run as a formula in Excel or Sheets.
   planted links added after the run named, 0 false listings). They also close
   the last finished-node residual: CFNS103317C0's stored late date contradicts
   the relationship date P6 wrote on its own link, which the engine matches.
+  **Links with a started end** (2026-11-24,
+  `eval/relationship-dates-started-2026-11-24.md`): where either end is in
+  progress or the predecessor finished, P6 writes both dates with only the lag
+  still unspent at the data date (less the work since the predecessor's actual
+  finish, FS and FF, or actual start, SS). `arls` agrees on **11,610 of
+  11,610** such links (9,716 more than were checked before), so a lag edited
+  on work under way is listed too: with the old lag exactly when some was
+  unspent (173 of 173 planted), or, when P6's dates show none left, as "at
+  most" the work already spent (12 of 12 bounds hold); 195 planted changes
+  that leave nothing unspent either way move no date and are not listed, and
+  nothing unplanted is.
+- **SF links and P6 23.12's probe files** (2026-11-24,
+  `eval/p6-probes-2026-11-24.md`, `eval/p6-probes.mjs`): the three SF links in
+  the P6 files decode too (`aref` = predecessor early start + lag less the
+  successor's duration; `arls` = successor late finish - lag - the
+  predecessor's duration), so `arls` now agrees on **40,478 of 40,478**
+  unstarted links and 11,611 of 11,611 started ones. A second P6 oracle: 338
+  public synthetic probe files (danafitkowski/cpp-cpm-engine, MIT), each
+  scheduled in P6 Professional 23.12.1 by their author with P6's six values
+  per activity recorded. The engine matches **2,953 of 5,199** rows on all six
+  (2,929 before one new rule: an SF link into a started successor holds As
+  Late As Possible work by the SF lag still unspent from the predecessor's
+  actual start; under progress override it holds only work not yet started).
+  The probes isolate hard cases, so the share is not the engine's accuracy
+  on real files (those are unchanged at 19,908 of 19,935). What they show is
+  the largest gap: resource-dependent activities were scheduled on the activity
+  calendar, not the resources' (156 of 936 such rows matched). **Since
+  2026-11-24 they run on their crews' calendars** (section "Resource-dependent
+  activities on their crews' calendars"; `eval/p6-probes-rd-2026-11-24.md`):
+  with P6's own import laid over each probe file, **3,730 of 5,199** rows match
+  (468 of 936 resource-dependent ones), 799 fixed and 22 made worse, the real
+  files unchanged. With SS and SF successors of work under way laid from the
+  data date under progress override (`eval/po-ss-data-date-2026-11-24.md`):
+  **3,822 of 5,199**, 92 more fixed, none made worse.
 - **Free float against P6** (`eval/free-float-2026-11-19.md`,
   `eval/free-float-expected-2026-11-20.md`): the same files,
   **19,820 of 19,822 (99.99%)** equal P6's stored free float (19,810 before
@@ -1583,8 +1880,16 @@ run as a formula in Excel or Sheets.
   status date, and a comparison across renumbered rows. These files are small
   test projects; no real construction schedule from Project has been read yet.
 - **Not checked**: no file used progress override, start or smallest float, the
-  successor or 24-hour lag calendar, or mandatory constraints, and no unit test
-  covers them yet.
+  successor or 24-hour lag calendar, or mandatory constraints. Progress
+  override has one unit test (an SF link out of started work,
+  `engine.test.mjs`). Start float and the SF backward lag have hand-worked
+  unit tests (`cpm-mutants.test.mjs`, added after the 2026-11-28 re-audit
+  found seeded bugs in both passing every test), smallest float too; the
+  successor and 24-hour lag calendars and mandatory constraints have none.
+- **DCMA thresholds**: points 6, 7, 13 and 14 are pinned on both sides of
+  their line in `dcma-thresholds.test.mjs`; point 12's 600-day pass margin is
+  pinned by a path that carries only 590 of the 600 days and fails
+  (`cpm-mutants.test.mjs`).
   An independent DCMA implementation was not run side by side.
 
 ## Limits
@@ -1592,7 +1897,7 @@ run as a formula in Excel or Sheets.
 Screening metrics, not a verdict: a schedule can pass all fourteen and still be
 unrealistic, and some failures are justified. Expected finish dates are
 checked on one public file only (23 activities; the rule is read from the
-durations P6 stored, not from a second P6 run). Not modelled: "make open-ended activities critical"; time impact analysis models the delay but not its cause, entitlement or apportionment, and is checked against planted fragnets, not a real TIA exhibit; multiple float
+durations P6 stored, not from a second P6 run). Not modelled: time impact analysis models the delay but not its cause, entitlement or apportionment, and is checked against planted fragnets, not a real TIA exhibit; multiple float
 paths follow P6's "free float" style but are not compared with P6's own (no
 public file stores them), and P6's "total float" option is not offered (resource levelling is the separate `level.mjs` step; the checks always
 use the unlevelled dates; it is a serial pass like P6's, not P6's code, so its
@@ -1604,6 +1909,12 @@ values) downloads as a CSV from the page or `node cli.mjs file.xer --schedule ou
 
 ## Files
 
+`spec.mjs` is the contract specification check (`specCheck`, `parseRules`, `rulesJson`, `specText`,
+`specCsv`, `specTableHtml`, `RULES`); `eval/spec-check.mjs` recounts each rule from the raw tables.
+`progress.mjs` is the progress review (`progressReview`, `progressText`, `progressCsv`,
+`progressTableHtml`); `eval/progress-check.mjs` plants progress defects in the public files.
+`calreview.mjs` is the calendar review (`calendarReview`, `calendarText`, `calendarCsv`,
+`calendarTableHtml`); `eval/calendar-review-check.mjs` plants calendar faults in the public files.
 `samples/make-example.mjs` writes `example.mjs`, an invented office fit-out
 schedule with deliberate faults, used by the page's example button and the
 tests; `node samples/make-example.mjs office-fitout.xer` also writes it as an
@@ -1623,6 +1934,8 @@ Project XML, `eval/p6xer-mpxj.py` compares MPXJ's reading of the XML and the XER
 `eval/excel-check.py` reads it back with openpyxl against its own XER reader.
 `drag.mjs` computes critical path drag and drag cost (`dragAnalysis`; `node cli.mjs file.xer --drag [--drag-cost N]`);
 `eval/drag-check.mjs` runs it on the public files with a shorten-by-drag consistency check.
+`redundant.mjs` finds relationships another path already implies (`redundantLogic`, `dropLinksText`; `node cli.mjs file.xer --redundant [--cleaned out.xer]`);
+`eval/redundant-check.mjs` deletes them on the public files and reschedules, with random durations, a control and plants.
 `crash.mjs` finds the cheapest set of activities to shorten together, step by step (`crashAnalysis`; `node cli.mjs file.xer --crash [--crash-target D] [--crash-data rates.csv]`);
 `eval/crash-check.mjs` runs it on the public files with a replay check; `eval/crash-oracle.mjs`, `eval/crash-oracle-links.mjs` (SS/FF/SF links and lags) and `eval/crash-bridge.mjs` score it against brute force.
 `asplanned.mjs` lays a baseline beside the as-built along the as-built critical path (`asPlannedVsAsBuilt`; `node cli.mjs final.xer --as-planned baseline.xer`);
