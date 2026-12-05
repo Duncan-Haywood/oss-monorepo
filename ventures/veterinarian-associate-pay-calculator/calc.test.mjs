@@ -92,3 +92,13 @@ test("csv has a header and one row per scenario", () => {
   const r = analyze(sampleInput());
   assert.equal(reportCsv(r).trim().split("\n").length, 1 + r.scenarios.length);
 });
+
+test("a crossover that lands exactly on a grid point is still found", () => {
+  // Salary $150,000 vs greater of $100,000 or 20%: equal at 0.20w = 150,000,
+  // w = $750,000, a multiple of the $500 grid step at hi = $2,000,000.
+  const a = { mode: "salary", base: 150000, pct: 0, excl: 0, threshold: 0, signOn: 0, other: 0 };
+  const b = { mode: "greater", base: 100000, pct: 20, excl: 0, threshold: 0, signOn: 0, other: 0 };
+  assert.deepEqual(crossovers(a, b, 3, 2000000), [750000]);
+  // Touching without crossing is not a crossover.
+  assert.deepEqual(crossovers(a, a, 3, 2000000), []);
+});

@@ -99,3 +99,26 @@ test("every default parses", () => {
   parseInputs(SHARED_DEFAULTS, w);
   assert.deepEqual(w, []);
 });
+
+test("buy year 1 matches a hand calculation (IRS Pub 946 Table A-1, 20% in year 1)", () => {
+  // cost 210,000; ITC 63,000; basis 178,500; dep 35,700; savings 18,900 - O&M 1,500
+  const f = flows(ex(), "buy");
+  assert.equal(Math.round(f[1] * 100) / 100, 84243);
+  // year 2: depreciation 32% of 178,500
+  const g = flows(ex({ macrs: false }), "buy");
+  assert.ok(Math.abs((f[2] - g[2]) - 0.21 * 178500 * 0.32) < 0.01);
+});
+
+test("a rebate reduces the credit base and the depreciable basis", () => {
+  const f = flows(ex({ stateIncent: 50000 }), "buy");
+  // cost 160,000 net: ITC 48,000; basis 136,000; dep 27,200
+  // year 1 = 17,400 - 0.21*(17,400 - 27,200) + 48,000 = 67,458
+  assert.equal(Math.round(f[1] * 100) / 100, 67458);
+  assert.equal(f[0], -160000);
+});
+
+test("PPA year 1 is taxed at the owner's rate", () => {
+  // 135,000 kWh x (0.14 - 0.105) x (1 - 0.21) = 3,732.75
+  const f = flows(ex(), "ppa");
+  assert.equal(Math.round(f[1] * 100) / 100, 3732.75);
+});

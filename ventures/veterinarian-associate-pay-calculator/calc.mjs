@@ -60,15 +60,26 @@ export function productionForCash(o, target) {
 export function crossovers(a, b, stayYears, hi) {
   const out = [];
   const steps = 4000;
-  let prev = null;
+  let last = null; // last grid point where the offers differ
+  let tieFrom = null; // first grid point of a run where they are equal
   for (let i = 0; i <= steps; i++) {
     const w = (hi * i) / steps;
     const d = totalComp(a, w, stayYears) - totalComp(b, w, stayYears);
-    if (prev !== null && prev.d !== 0 && ((prev.d < 0) !== (d < 0)) && d !== 0) {
-      const t = Math.abs(prev.d) / (Math.abs(prev.d) + Math.abs(d));
-      out.push(prev.w + t * (w - prev.w));
+    if (d === 0) {
+      // A crossing can land exactly on a grid point (round contract numbers
+      // often do); remember it and decide once the sign is known again.
+      if (tieFrom === null) tieFrom = w;
+      continue;
     }
-    prev = { w, d };
+    if (last !== null && (last.d < 0) !== (d < 0)) {
+      if (tieFrom !== null) out.push(tieFrom);
+      else {
+        const t = Math.abs(last.d) / (Math.abs(last.d) + Math.abs(d));
+        out.push(last.w + t * (w - last.w));
+      }
+    }
+    tieFrom = null;
+    last = { w, d };
   }
   return out;
 }
