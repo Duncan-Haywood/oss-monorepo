@@ -29,7 +29,7 @@ import {
 import { CAD_UNITS, type GeometryFeatures } from "./geometry";
 import { MAX_PRICE_AGE_DAYS_LIMIT } from "./material-price";
 import type { MaterialImpact } from "./material-price-impact";
-import type { ClockedCycle } from "./op-time";
+import type { ClockedAverage, ClockedCycle } from "./op-time";
 import type { QuoteChanges } from "./quote-diff";
 import type { PrefillSource } from "./repeat-parts";
 import { MAX_ALLOWED_SENDERS, type RefusedSender } from "./sender-allowlist";
@@ -944,8 +944,10 @@ export const copyLineFromSchema = z
      * "clocked": each operation's cycle time is the one the floor ran at on that won job (its
      * clocked minutes less the quoted setup, over the parts started; shared/op-time.ts), where the
      * operation is done and clocked; the rest copy as quoted. 409 when no operation has one.
+     * "averaged": each operation's cycle time pooled over the part's last few won, clocked jobs
+     * that ran the same step (shared/op-time.ts, `averagedClockedCycles`); 409 when none has one.
      */
-    cycleTimes: z.enum(["quoted", "clocked"]).default("quoted"),
+    cycleTimes: z.enum(["quoted", "clocked", "averaged"]).default("quoted"),
   })
   .strict();
 
@@ -980,9 +982,16 @@ export interface PartHistoryItemDto {
      * none (shared/op-time.ts, `clockedCycle`); null on a quote that was not won.
      */
     clocked: ClockedCycle | null;
+    /**
+     * This operation's cycle time averaged over the part's recent won, clocked jobs that ran the
+     * same step (same position, same machine, same or unknown revision), or null when none did.
+     */
+    averaged: ClockedAverage;
   }[];
   /** Operations with a clocked cycle time ("Use clocked cycle times" needs at least one). */
   clockedOps: number;
+  /** The most jobs any operation's average pooled ("Use average of N jobs" shows from 2). */
+  averagedJobs: number;
   material: string | null;
   poNumber: string | null;
   lostReason: string | null;
