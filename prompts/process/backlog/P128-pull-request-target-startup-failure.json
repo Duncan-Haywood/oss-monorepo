@@ -3,7 +3,7 @@
   "title": "Required pull_request_target checks (Risk review, Security gate) fail at startup on every PR, so nothing can merge",
   "status": "open",
   "owner": "owner",
-  "effect": 5,
+  "effect": 3,
   "cost": 1,
   "problem": "Since 2026-12-02 22:33 UTC (the last successful Risk review run), every run of priv-risk-review.yml and priv-security-gate.yml ends in startup_failure with 0 jobs and no message. Both are the only workflows on pull_request_target; every pull_request workflow on the same PRs starts and passes. Branch protection requires risk-review, so merges return 405 ('3 of 6 required status checks are expected'). main's newest commit is 2026-12-02 03:26 UTC. The workflow YAML parses, and the run's jobs list is empty. Agents cannot read Settings > Actions through the session proxy (403 on actions/permissions), so they can't find the cause.",
   "evidence": [
