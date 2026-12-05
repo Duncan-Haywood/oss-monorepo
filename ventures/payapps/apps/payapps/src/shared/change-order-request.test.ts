@@ -166,6 +166,9 @@ describe("rfiBackup, changeOrderFileName and scheduleText", () => {
       base({ project: { ...base().project, number: null } }),
     );
     expect(changeOrderFileName(noNumber)).toBe("co-co2-riverside-clinic.pdf");
+    // A blank number is no number (red team 2026-12-05): the job name, as on the PDF's own header.
+    const blank = buildChangeOrderRequest(base({ project: { ...base().project, number: "  " } }));
+    expect(changeOrderFileName(blank)).toBe("co-co2-riverside-clinic.pdf");
   });
 
   it("states the contract time asked for", () => {

@@ -1,6 +1,8 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { applicationPdf, PENCIL_DRAFT_MARK } from "@worker/services/export/application-pdf";
 import { continuationCsv, csvCell, summaryCsv } from "@worker/services/export/csv";
-import { attentionLine, exportFileName, fmtAmount } from "@worker/services/export/model";
+import { attentionLine, exportFileName, fmtAmount, fmtPct } from "@worker/services/export/model";
 import { fitText, textWidth, toPdfText, wrapText } from "@worker/services/export/pdf";
 import { describe, expect, it } from "vitest";
 import { sampleDocument } from "./fixtures";
@@ -110,5 +112,51 @@ describe("model helpers", () => {
     expect(fmtAmount(-123_456)).toBe("(1,234.56)");
     expect(fmtAmount(5)).toBe("0.05");
     expect(exportFileName(sampleDocument(), "pdf")).toBe("p-101-payapp-1.pdf");
+  });
+
+  // Red team 2026-12-05: zero is not a negative, digits 2-9 survive the file name, a blank number
+  // falls back to the job name like every other export, and a null percentage prints nothing.
+  it("prints zero without parentheses and percentages from basis points", () => {
+    expect(fmtAmount(0)).toBe("0.00");
+    expect(fmtAmount(100_000_00)).toBe("100,000.00");
+    expect(fmtPct(null)).toBe("");
+    expect(fmtPct(1_000)).toBe("10.00%");
+    expect(fmtPct(525)).toBe("5.25%");
+  });
+
+  it("keeps every digit of the job number and falls back to the name when it is blank", () => {
+    const doc = sampleDocument();
+    const numbered = { ...doc, project: { ...doc.project, number: "2026-0789" } };
+    expect(exportFileName(numbered, "pdf")).toBe("2026-0789-payapp-1.pdf");
+    for (const number of ["", "   ", null]) {
+      const d = { ...doc, project: { ...doc.project, number } };
+      expect(exportFileName(d, "csv")).toBe("example-clinic-tenant-improvement-payapp-1.csv");
+    }
+  });
+});
+
+// The class behind the blank-number file names (red team 2026-12-05): an optional project field is
+// "" as often as null, so `number ?? name` keeps the "". Every file name and header must use `||`.
+describe("project number fallbacks", () => {
+  it("never falls back from a project number to its name with ??", () => {
+    const root = new URL("../../src/", import.meta.url).pathname;
+    const offenders: string[] = [];
+    const walk = (dir: string) => {
+      for (const e of readdirSync(dir, { withFileTypes: true })) {
+        const p = join(dir, e.name);
+        if (e.isDirectory()) walk(p);
+        else if (/\.(ts|tsx|mjs)$/.test(e.name) && !/\.test\./.test(e.name)) {
+          readFileSync(p, "utf8")
+            .split("\n")
+            .forEach((line, i) => {
+              if (/project\??\.number\s*\?\?\s*[\w.?]*\.name\b/.test(line)) {
+                offenders.push(`${p.slice(root.length)}:${i + 1}`);
+              }
+            });
+        }
+      }
+    };
+    walk(root);
+    expect(offenders).toEqual([]);
   });
 });
