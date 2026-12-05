@@ -1,0 +1,398 @@
+{
+  "date": "2026-12-05",
+  "session": "https://claude.ai/code/session_01AcxTtLZ39Q1sUJjqxcCuec",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-05T06:06:48Z",
+  "ended": "2026-12-05T06:09:05Z",
+  "wall_minutes": 17.2,
+  "tokens_in": 11152290,
+  "tokens_out": 54185,
+  "cost_usd": 4.4527,
+  "tool_calls": 97,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21635",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "Wrote a lint test fixture with a wrong relative import (../export/csv from worker/); caught by the test itself and fixed.",
+    "First widened lint took 12 s (vs 1.8 s); profiled and brought to ~2.9 s with literal prefilters and an import cache."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "Step 1 says a pnpm venture's files join targets only after `pnpm install`; the cmmc paid-app files (69) were invisible until I installed, and `targets --under ventures/cmmc` listed only the free site. Worth saying up front that the bet apps need the install."
+    },
+    {
+      "file": "platform/ci/check_csv_formula_guard.py",
+      "issue": "Its docstring said exporters were found by `toCsv`/`*Csv` names but not that only .mjs files were read; the gap was invisible from the docs and from the green check."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No blog post: the work is a CI hardening and two test gaps, nothing a customer reads; the agent-facing write-up is the lint's docstring (dated paragraph) and the PR body.",
+      "did": "Documented in check_csv_formula_guard.py's docstring.",
+      "result": "Next run sees why .ts files are read and how to mark an importer-only file."
+    }
+  ],
+  "writeups": [
+    "platform/ci/check_csv_formula_guard.py docstring (2026-12-05 paragraph)"
+  ],
+  "goal": null,
+  "notes": "Guard added (step 4b): check_csv_formula_guard.py now covers TypeScript exporters, which run in CI via unwired_checks/portfolio-validate. First run: 34 TS exporters newly visible; 29 already guarded through aliases/wrappers/delegation, 4 deliberate (csv-safe marked), 1 real defect (print-atelier feed quoting).",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/cmmc/apps/cmmc/src/shared/customer-answers.ts",
+        "test": "/home/user/oss-monorepo/ventures/cmmc/apps/cmmc/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/customer-answers.test.ts src/client/views/CustomerAnswers.test.tsx  (in ventures/cmmc/apps/cmmc)",
+        "seed": 120865685,
+        "commit": "6aa46378f",
+        "sites": 77,
+        "baseline_seconds": 1.0,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/cmmc/apps/cmmc/src/shared/customer-answers.ts",
+            "line": 86,
+            "col": 51,
+            "operator": "lt-to-le",
+            "before": "a.affirmedOn === b.affirmedOn ? 0 : a.affirmedOn < b.affirmedOn ? -1 : 1;",
+            "after": "a.affirmedOn === b.affirmedOn ? 0 : a.affirmedOn <= b.affirmedOn ? -1 : 1;",
+            "line_text": "  a.affirmedOn === b.affirmedOn ? 0 : a.affirmedOn < b.affirmedOn ? -1 : 1;",
+            "caught": false,
+            "seconds": 1.0,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "The === test before it already returns 0 for equal dates, so < and <= only ever compare unequal strings: same order."
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc/src/shared/customer-answers.ts",
+            "line": 114,
+            "col": 22,
+            "operator": "const-plus-one",
+            "before": "const atLevel = (l: 1 | 2) => input.affirmations.filter((a) => a.level === l).sort(byAffirmed);",
+            "after": "const atLevel = (l: 2 | 2) => input.affirmations.filter((a) => a.level === l).sort(byAffirmed);",
+            "line_text": "  const atLevel = (l: 1 | 2) => input.affirmations.filter((a) => a.level === l).sort(byAffirmed);",
+            "caught": false,
+            "seconds": 1.0,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "Changes a TypeScript type annotation only (1 | 2 -> 2 | 2); types are erased at runtime, and typecheck is not part of the suite. The body is unchanged."
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc/src/shared/customer-answers.ts",
+            "line": 115,
+            "col": 78,
+            "operator": "const-plus-one",
+            "before": "const mine = atLevel(level).length ? atLevel(level) : atLevel(level === 2 ? 1 : 2);",
+            "after": "const mine = atLevel(level).length ? atLevel(level) : atLevel(level === 2 ? 2 : 2);",
+            "line_text": "  const mine = atLevel(level).length ? atLevel(level) : atLevel(level === 2 ? 1 : 2);",
+            "caught": false,
+            "seconds": 1.0,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "No test had a Level 2 workspace whose only affirmation is Level 1; added 'falls back to the other level's affirmation...'."
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc/src/shared/customer-answers.ts",
+            "line": 168,
+            "col": 27,
+            "operator": "const-plus-one",
+            "before": "const scored = atLevel(2).filter((a) => a.sprsScore !== null);",
+            "after": "const scored = atLevel(3).filter((a) => a.sprsScore !== null);",
+            "line_text": "    const scored = atLevel(2).filter((a) => a.sprsScore !== null);",
+            "caught": true,
+            "seconds": 1.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc/src/shared/customer-answers.ts",
+            "line": 185,
+            "col": 52,
+            "operator": "and-to-or",
+            "before": "const differs = input.workspaceScore !== null && input.workspaceScore !== s.sprsScore;",
+            "after": "const differs = input.workspaceScore !== null || input.workspaceScore !== s.sprsScore;",
+            "line_text": "      const differs = input.workspaceScore !== null && input.workspaceScore !== s.sprsScore;",
+            "caught": true,
+            "seconds": 1.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc/src/shared/customer-answers.ts",
+            "line": 224,
+            "col": 11,
+            "operator": "and-to-or",
+            "before": "last && last.level === 2 && last.cmmcStatus === \"conditional\"",
+            "after": "last || last.level === 2 && last.cmmcStatus === \"conditional\"",
+            "line_text": "      last && last.level === 2 && last.cmmcStatus === \"conditional\"",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc/src/shared/customer-answers.ts",
+            "line": 225,
+            "col": 50,
+            "operator": "const-plus-one",
+            "before": "? affirmationSchedule(input.affirmations, 2, today).deadlines.find(",
+            "after": "? affirmationSchedule(input.affirmations, 3, today).deadlines.find(",
+            "line_text": "        ? affirmationSchedule(input.affirmations, 2, today).deadlines.find(",
+            "caught": true,
+            "seconds": 0.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc/src/shared/customer-answers.ts",
+            "line": 320,
+            "col": 18,
+            "operator": "or-to-and",
+            "before": ": !reporter || cert === \"unnamed\" || cert === \"expired\" || !p.approvedOn",
+            "after": ": !reporter && cert === \"unnamed\" || cert === \"expired\" || !p.approvedOn",
+            "line_text": "      : !reporter || cert === \"unnamed\" || cert === \"expired\" || !p.approvedOn",
+            "caught": false,
+            "seconds": 1.1,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "The incident fix text was only tested with no plan or an expired certificate; added a test that misses one part of the plan at a time."
+          }
+        ]
+      },
+      {
+        "target": "ventures/cmmc/apps/cmmc/src/shared/calibration.ts",
+        "test": "/home/user/oss-monorepo/ventures/cmmc/apps/cmmc/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/calibration.test.ts src/shared/gauges-import.test.ts test/unit/gauge-log-import.test.ts  (in ventures/cmmc/apps/cmmc)",
+        "seed": 167788084,
+        "commit": "6aa46378f",
+        "sites": 68,
+        "baseline_seconds": 0.9,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/cmmc/apps/cmmc/src/shared/calibration.ts",
+            "line": 113,
+            "col": 34,
+            "operator": "const-plus-one",
+            "before": "export const MAX_GAUGES_PER_ORG = 2000;",
+            "after": "export const MAX_GAUGES_PER_ORG = 2001;",
+            "line_text": "export const MAX_GAUGES_PER_ORG = 2000;",
+            "caught": false,
+            "seconds": 0.8,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "A shop-facing cap quoted in the worker's and importer's error messages; no test pinned it. Added 'limits: keeps the published caps'."
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc/src/shared/calibration.ts",
+            "line": 116,
+            "col": 28,
+            "operator": "const-plus-one",
+            "before": "export const CAL_TEXT_MAX = 4000;",
+            "after": "export const CAL_TEXT_MAX = 4001;",
+            "line_text": "export const CAL_TEXT_MAX = 4000;",
+            "caught": false,
+            "seconds": 0.9,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "A shop-facing cap quoted in the worker's and importer's error messages; no test pinned it. Added 'limits: keeps the published caps'."
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc/src/shared/calibration.ts",
+            "line": 197,
+            "col": 17,
+            "operator": "eq-flip",
+            "before": "return current === \"out_of_service\" ? \"active\" : current;",
+            "after": "return current !== \"out_of_service\" ? \"active\" : current;",
+            "line_text": "  return current === \"out_of_service\" ? \"active\" : current;",
+            "caught": true,
+            "seconds": 0.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc/src/shared/calibration.ts",
+            "line": 279,
+            "col": 11,
+            "operator": "and-to-or",
+            "before": "if (last && g.status === \"active\") {",
+            "after": "if (last || g.status === \"active\") {",
+            "line_text": "  if (last && g.status === \"active\") {",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc/src/shared/calibration.ts",
+            "line": 312,
+            "col": 13,
+            "operator": "const-plus-one",
+            "before": "current: 0,",
+            "after": "current: 1,",
+            "line_text": "    current: 0,",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc/src/shared/calibration.ts",
+            "line": 316,
+            "col": 24,
+            "operator": "const-plus-one",
+            "before": "openOutOfTolerance: 0,",
+            "after": "openOutOfTolerance: 1,",
+            "line_text": "    openOutOfTolerance: 0,",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc/src/shared/calibration.ts",
+            "line": 324,
+            "col": 15,
+            "operator": "eq-flip",
+            "before": "else if (s === \"never\") out.never++;",
+            "after": "else if (s !== \"never\") out.never++;",
+            "line_text": "    else if (s === \"never\") out.never++;",
+            "caught": false,
+            "seconds": 0.8,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Escaped by coincidence: the fixture had one never-calibrated and one retired gauge, so the swapped test still counted 1. Added a fixture with two out-of-use gauges and none never calibrated."
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc/src/shared/calibration.ts",
+            "line": 345,
+            "col": 26,
+            "operator": "const-plus-one",
+            "before": "const rank = { overdue: 0, due_soon: 1, never: 2 } as const;",
+            "after": "const rank = { overdue: 1, due_soon: 1, never: 2 } as const;",
+            "line_text": "  const rank = { overdue: 0, due_soon: 1, never: 2 } as const;",
+            "caught": false,
+            "seconds": 0.7,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "calState makes overdue mean dueOn <= today and due_soon mean dueOn > today, so with overdue and due_soon tied the dueOn tiebreak puts every overdue gauge first anyway: same order."
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "platform/ci/check_csv_formula_guard.py",
+        "issue": "Read only .mjs files for CSV exporters, so no TypeScript exporter in the paid apps (cmmc, payapps, jobshop-quote, seller-books) was ever checked for a formula-injection guard. Now reads .ts/.tsx/.js and follows aliases, regex-constant guards, wrappers, re-exports, callbacks and delegation; `// csv-safe: <reason>` marks deliberate importer-only files.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21635"
+      },
+      {
+        "file": "ventures/print-atelier/src/lib/ad-catalog.ts",
+        "issue": "serializeMetaCatalogFeedCsv wrote brand, link and custom labels unquoted and quoted the category without doubling quotes, so a comma in a brand shifted every later column of the Meta/Merchant feed.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21635"
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "1002b619-3c04-5c24-a775-04d785a21162",
+    "transcripts": 1,
+    "first": "2026-12-05T06:06:48Z",
+    "last": "2026-12-05T06:24:00Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 94,
+        "input": 176,
+        "output": 54185,
+        "thinking": 14669,
+        "cache_read": 11006236,
+        "cache_write_5m": 0,
+        "cache_write_1h": 145878,
+        "api_equivalent_usd": 4.4527,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 94,
+      "input": 176,
+      "output": 54185,
+      "thinking": 14669,
+      "cache_read": 11006236,
+      "cache_write_5m": 0,
+      "cache_write_1h": 145878,
+      "api_equivalent_usd": 4.4527,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.987,
+    "tool_calls": 97,
+    "tools": {
+      "Bash": 96,
+      "Edit": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 17.2,
+      "active_minutes": 17.2,
+      "model_minutes": 10.25,
+      "tool_minutes": 6.95,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 5.0,
+      "basis": "senior engineer: two mutation triages with tests, widening and profiling a CI lint across 34 TS exporters, one product fix",
+      "rate_usd_per_hour": 100.0,
+      "usd": 500.0
+    },
+    "leverage": 112.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
