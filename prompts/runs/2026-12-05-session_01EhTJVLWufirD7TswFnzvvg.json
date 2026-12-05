@@ -31,7 +31,9 @@
   "review_findings": null,
   "tests_added": 11,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "CI payapps job red at first: digest.test.ts and ga-affidavit.test.ts fail on main from 2026-12-05 (they read the real clock); fixed by carrying PR #21650's test hunks"
+  ],
   "integrity_issues": [],
   "doc_friction": [],
   "deviations": [
@@ -40,6 +42,12 @@
       "why": "No post: a red-team fix to a default guess in five exports is too small for a customer post, and the CLAUDE.md writing rule asks for consolidated posts rather than one per PR",
       "did": "PR body and record carry the write-up",
       "result": "n/a"
+    },
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "why": "Main's payapps job was red from two date-dependent worker tests (digest.test.ts, ga-affidavit.test.ts). PR #21650 fixes them, but it has been ready and green for 9 h without merging, and this session does not merge another session's PR",
+      "did": "Carried #21650's two test-only hunks into this PR byte for byte (credited in the commit). #21650 will merge cleanly over them",
+      "result": "Both suites pass locally (21 tests)"
     }
   ],
   "writeups": [],
