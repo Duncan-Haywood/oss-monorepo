@@ -106,6 +106,7 @@ export const GROUPS = [
     ["how-much-siding.html", "Siding boards and waste, counted"],
     ["how-much-house-wrap.html", "House wrap rolls, counted"],
     ["how-many-rolls-of-underlayment.html", "Underlayment and ice shield rolls, counted"],
+    ["how-many-roofing-nails.html", "Roofing nails per square, counted"],
     ["how-much-step-flashing.html", "Step flashing pieces, counted"],
     ["how-much-soffit-and-fascia.html", "Soffit panels and fascia boards, counted"],
     ["how-much-drip-edge-starter-and-ridge-cap.html", "Drip edge, starter and ridge cap, counted"],
