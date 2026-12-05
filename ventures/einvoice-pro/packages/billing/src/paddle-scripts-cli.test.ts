@@ -14,6 +14,8 @@ describe("paddle-checkout-page CLI", () => {
       ["--app", "payapps"],
       ["--app-url", "https://payapps.example.test"],
       ["--app", "Bad App", "--app-url", "https://payapps.example.test"],
+      // One past the 32-character cap on an app id (red-team run, 2026-12-04).
+      ["--app", `a${"b".repeat(32)}`, "--app-url", "https://payapps.example.test"],
     ]) {
       const r = run(args);
       assert.equal(r.code, 2, `args ${JSON.stringify(args)}: ${r.err}`);
@@ -26,6 +28,9 @@ describe("paddle-checkout-page CLI", () => {
     for (const args of [
       ["--app", "payapps", "--app-url", "https://payapps.example.test"],
       ["--app-url", "https://payapps.example.test", "--apply", "--app", "payapps"],
+      // Every digit and the 32-character maximum are valid in an app id (red-team run, 2026-12-04).
+      ["--app", "app-0123456789", "--app-url", "https://payapps.example.test"],
+      ["--app", `a${"b".repeat(31)}`, "--app-url", "https://payapps.example.test"],
     ]) {
       const r = run(args);
       assert.equal(r.code, 2, r.err);
