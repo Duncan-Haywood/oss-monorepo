@@ -20,7 +20,8 @@ really hit**, which used to take a spreadsheet and a guess.
 - Crossovers are found on a fine grid and interpolated. No benchmark or market-rate data is embedded.
 
 Not modelled: benefits beyond the amount entered, malpractice tail, ownership tracks, taxes, clawbacks,
-restrictive covenants.
+restrictive covenants, per-pay-period payment and negative accrual
+(greater-of is taken on the year's total).
 
 ## Run
 
