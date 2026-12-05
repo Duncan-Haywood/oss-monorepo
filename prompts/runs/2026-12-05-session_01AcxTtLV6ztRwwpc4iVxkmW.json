@@ -30,7 +30,7 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 0,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     {
       "what": "First per-file timing ran concurrently with a full suite run, inflating both; the full-suite number was re-taken uncontended.",
@@ -48,13 +48,20 @@
       "issue": "Item 3 points at suite_file_times.py, which times each file alone. Here the cost was scheduling: the longest file started late and ran alone. A hint to compare wall time with summed file time / workers, and to log each file's start and end with an --import hook when they differ, would have found it sooner."
     }
   ],
-  "deviations": [],
+  "deviations": [
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "why": "changed-ventures was red only on check_site_fresh.py (live site 77.5 h stale: Cloudflare token rejected, an owner step documented in PR #21621, PR #21608 and others); all 3 venture suites in that job passed, so merged with --allow-red changed-ventures.",
+      "did": "--allow-red changed-ventures",
+      "result": null
+    }
+  ],
   "writeups": [
     "docs/history/einvoice-preflight-tests-perf-2026-12-05.md",
     "docs/posts/2026-10-20-we-almost-rewrote-it-in-rust.md (section 2026-12-05)"
   ],
   "goal": "Shorter CI wait on the bet #3 product's PRs",
-  "notes": "Metric: wall time of `node --test` in ventures/einvoice-preflight (2,919 tests), 4-core container, interleaved runs. Before: concurrency 3 (default) 120/129 s, concurrency 4 115/115 s. After split: c3 115/108/119 s, c4 102/100 s. Net ~124 s -> ~101 s (-19%), same 2919 tests / 2902 pass / 0 fail / 17 skipped. CI reading before: ci_profile.py --runs 600 --steps 25, browser-test step median 114 s over 6 runs (10.9 job-min). Cause found with a per-file start/end timeline: rules/rules.test.mjs (48-52 s) started at 62 s and ran alone to 114 s. Fix: its last six claim tests moved verbatim into four rules-claims-*.test.mjs files (set-identical test blocks checked by script) plus --test-concurrency=$(nproc) in the workflow. Engine is 76% of CPU; PR #21598/#21614 are on it.",
+  "notes": "Metric: wall time of `node --test` in ventures/einvoice-preflight (2,919 tests). CI reading before: ci_profile.py --runs 600 --steps 25, browser-test step median 114 s (6 runs). Cause: a per-file start/end timeline (--import hook) showed rules/rules.test.mjs (48-52 s) starting at 62 s and running alone to 114 s while every other file was done at 80 s. Kept: its last six claim tests moved verbatim into four rules-claims-*.test.mjs files (old and new test blocks identical as sets, checked by script). Local 4-core container, interleaved: default concurrency 3, before 120/129 s, after 115/108/119 s (~124 -> ~114 s); all runs 2919 tests, 0 fail, 17 skipped. Reverted: --test-concurrency=$(nproc). It won locally (split + c4: 102/100 s), but on GitHub's runner the two runs took 159/160 s, with the sum of per-test durations 364/367 s against 142-273 s for eight baseline runs (overlap ratio 2.3 against ~1.45): each test slowed by as much as the extra worker gained. CI's effect of the split alone is within runner noise (97-169 s for unchanged code). Engine is 76% of CPU; PR #21598 and PR #21614 are on it.",
   "corrections": [],
   "redteam": null,
   "usage": {

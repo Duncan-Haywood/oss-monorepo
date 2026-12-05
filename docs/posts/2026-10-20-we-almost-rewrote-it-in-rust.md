@@ -452,10 +452,12 @@ every file was done 80 s in, except the one that checks each rule page's
 claims against the official rules. It started at 62 s and ran alone for
 another 50 s. The suite took two minutes because the longest file happened
 to be scheduled near the end. Moving that file's slowest tests, unchanged,
-into four smaller files let them run side by side. Letting the runner use
-the fourth core as well (its own process only collects reports) brought the
-suite from about 124 s to about 101 s locally, with the same 2,919 tests and
-the same results. The work itself is still the official rules running in a
+into four smaller files let them run side by side: about 124 s to 114 s
+locally, with the same 2,919 tests and the same results. A second idea,
+running four files at once instead of three, won locally (101 s) but not on
+GitHub's runners. The job logs showed each test slowing down by as much as the
+extra worker gained, so it was reverted in the same change. A machine with
+four virtual CPUs is not always a machine with four cores. The work itself is still the official rules running in a
 JavaScript XPath engine, and two other open changes are making that engine
 faster. Notes:
 [`docs/history/einvoice-preflight-tests-perf-2026-12-05.md`](/docs/history/einvoice-preflight-tests-perf-2026-12-05.md).

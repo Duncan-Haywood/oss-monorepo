@@ -1,4 +1,4 @@
-# einvoice-preflight browser suite: split the 50 s rules file, use every core (2026-12-05)
+# einvoice-preflight browser suite: split the 50 s rules file (2026-12-05)
 
 Perf track, version 0. einvoice-preflight is bet 3 in `portfolio/monetization/bets.md`,
 and its `browser-test` job (`node --test` over ~330 files) runs on most of the
@@ -50,8 +50,9 @@ compile cache keys on its identity. First run 900 to 751 ms, steady state unchan
    `rules-claims-peppol-nl.test.mjs` (NL-R). The fixtures they share (the engine,
    `byId`, the failing XRechnung example, `fired`, `part`) move to
    `rules/claims-kit.mjs`, which the runner's file patterns do not pick up.
-2. `.github/workflows/einvoice-preflight-ci.yml`: `node --test --test-concurrency="$(nproc)"`.
-   The files are CPU-bound, and the parent runner process only collects reports.
+2. Tried and reverted in the same PR: `--test-concurrency="$(nproc)"` in
+   `.github/workflows/einvoice-preflight-ci.yml`. It won locally (below) but not on
+   GitHub's runner (see "CI"). The workflow keeps Node's default and says why.
 
 ## Verification
 
@@ -71,11 +72,29 @@ Runs were interleaved, so load on the container affected both sides alike:
 | before (one rules file) | 120, 129 s | 115, 115 s |
 | after (split) | 115, 108, 119 s | **102, 100 s** |
 
-So **about 124 s to about 101 s (−19%)** with both changes. Either change alone
-gains little. Without the split, concurrency 4 still waits for the late
-50 s file. Without the extra worker, the split suite is CPU-bound on three
-workers. This PR's own `browser-test` job gives the CI number, which goes in
-the PR body.
+Locally, the split alone took concurrency 3 from about 124 s to about 114 s. The split
+plus a fourth worker reached about 101 s. Without the split, a fourth worker
+still waits for the late 50 s file.
+
+## CI
+
+GitHub's `browser-test` times swing widely for the same code: 97 to 169 s for the
+eight runs before this PR on 2026-12-05. To see past that, I compared the wall time
+with the sum of the top-level test durations in each job log (the TAP `duration_ms`
+lines). That ratio is how much the files overlapped:
+
+| run | concurrency | wall | sum of tests | ratio |
+|---|---|---:|---:|---:|
+| eight runs before this PR | 3 (default) | 97 to 169 s | 142 to 273 s | 1.44 to 1.72 |
+| this PR, split + `$(nproc)` (two pushes) | 4 | 159, 160 s | 364, 367 s | 2.29, 2.30 |
+
+The fourth worker raised the overlap from about 1.45 to 2.3, but each test took about
+as much longer. On a runner whose base speed matched the slowest baseline run (159 s,
+ratio 1.72), wall time was unchanged. The runner's four vCPUs evidently do not behave
+like the container's four cores. So the flag is reverted. The split stays: it only
+changes which tests share a file, and with three workers it no longer leaves one file
+running alone at the end. Its own CI effect is lost in the noise above. Locally it was
+about 124 to 114 s at the default concurrency.
 
 ## Not changed, ranked for the next run
 
@@ -91,6 +110,7 @@ the PR body.
 4. **Per-process warm-up**, ~1 s per file that loads a rule set (66 files). The
    XPath parse (`prsc`) is about a third of a first run. fontoxpath accepts
    XQueryX in place of a string, but whether that is cheaper to load is unmeasured.
-5. The same `cores - 1` default applies to every `node --test` in `run_venture_tests.py`
+5. Do not retry `--test-concurrency=$(nproc)` on GitHub's standard runners without
+   the sum-of-tests check above. The same `cores - 1` default applies to every `node --test` in `run_venture_tests.py`
    (the `ventures tests` job). There several suites can run at once, so the right
    setting depends on how many ventures a PR touches. Measure before changing it.
