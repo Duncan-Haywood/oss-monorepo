@@ -39,6 +39,10 @@ class Unwired(unittest.TestCase):
         # and with a leftover local build it failed a sweep CI never fails.
         self.assertNotIn("check_orphan_pages.py", [p.name for p in u.unwired()])
 
+    def test_a_check_of_the_live_site_is_left_out(self):
+        # A stale deploy (expired token, 2026-12-02) turned every platform/ PR red.
+        self.assertNotIn("check_site_fresh.py", [p.name for p in u.unwired()])
+
     def test_main_exits_1_when_any_is_red_and_0_when_all_pass(self):
         """The exit code is the whole contract run_venture_tests.py and CI read."""
         cases = {

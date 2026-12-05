@@ -607,6 +607,14 @@
    "by": "security_next.py stale_claims (security-next-stale-claims)",
    "at": "2026-12-02T01:13:45Z",
    "note": "claims older than 6 h that no open PR names, and no post-scan merged fix names, are offered again; 2026-12-02 the queue's top two (#1838 critical, #1758) were such claims"
+  },
+  {
+   "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/ROADMAP.md",
+   "match": "two-face cable-hole",
+   "verdict": "fixed",
+   "by": "ROADMAP.md 'Known gaps (quality audit 2026-11-19)': 'Closed: two-face outlet cable holes'",
+   "at": "2026-12-05T01:09:38Z",
+   "note": "the gap list already marks it closed (electrical.test.mjs, 2026-11-28)"
   }
  ]
 }
