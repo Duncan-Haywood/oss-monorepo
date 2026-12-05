@@ -40,7 +40,7 @@ The reviewer is a bookkeeper who reconciles eBay seller Transaction reports to p
 **Fixed in this round:**
 
 - Items are keyed by Item ID plus custom label. Each variation is now its own row with its own cost. A cost typed against the listing title still applies to every variation.
-- The same engine is vendored into [Reseller Books](https://marisstella.app/reseller-books/), the paid multi-marketplace bookkeeping product, so its eBay channel and inventory matching get the fix too.
+- The same engine is vendored into [Reseller Books](https://marisstella.app/reseller-books/), the free multi-marketplace books tool, so its eBay channel and inventory matching get the fix too.
 - The table and the downloaded CSV show the cost that was actually used. Before, the CSV left the cost blank when it had been matched by label or item number.
 - New tests pin the hand-worked report: totals, take rate, the split of a two-item order's label and ad fee, a partial refund and a dispute. All three surviving mutants now fail a test (full-refund threshold, disputes in the take rate, even split of order costs).
 
