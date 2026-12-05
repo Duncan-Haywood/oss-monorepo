@@ -1,7 +1,7 @@
 ---
 kind: note
 date: 2026-12-05
-subjects: [ci, process]
+subjects: [ci]
 ---
 # Duplicate PRs in the frozen merge queue (2026-12-05)
 
