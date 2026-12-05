@@ -1,0 +1,131 @@
+{
+  "date": "2026-12-05",
+  "session": "https://claude.ai/code/session_01E5sJKmoAZd1v1VXiP5ngW4",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-05T11:08:47Z",
+  "ended": "2026-12-05T11:14:38Z",
+  "wall_minutes": 6.01,
+  "tokens_in": 5593986,
+  "tokens_out": 59011,
+  "cost_usd": 3.7054,
+  "tool_calls": 79,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21654",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/security_next.py",
+      "issue": "90 alerts queued, all 90 claimed by other runs; nothing workable (expected result, noted only because the queue is fully claimed rather than empty)."
+    },
+    {
+      "file": "platform/security/risk_review.py",
+      "issue": "Flags 'guarantee' on a line whose only change was 'a event' -> 'an event' inside an existing 'not a guarantee' disclaimer; a disclaimer negation trips the trust-claim check."
+    }
+  ],
+  "deviations": [],
+  "writeups": [
+    "docs/posts/2026-12-05-quality-audit-round-149.md"
+  ],
+  "goal": null,
+  "notes": "Mode sample, seed 2026-12-05-i-0e3f, round 149. Subjects: ventures/collision-shop-drp-profit-calculator (C3 Co3 V2 Cr3 Cl3 F2 D2, no bar), ventures/error-tracking-pricing-calculator (C2 Co3 V2 Cr2 Cl2 F2 D1, no bar). Share meeting bar: 0 of 2 this round; 43 of 470 overall sampled (Wilson 7%-12%). One auditor agent per subject; I re-ran one correctness check from each (DRP defaults 673/28110.40/31415.60/3305.20/26/52; Sentry $47, Honeybadger $96 at 120k) and both matched. Fix PR: #21654 (same PR) fixes DRP defects 1,3 and error-tracking defects 3,4,6,7,8,9,10, each with a test; burden mutant re-run via quality_mutate now caught. Remaining defects moved to each README's Known gaps. Vendor pricing pages unreachable from the session (proxy 403), so price-table correctness unverified.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "18aff1a9-3d00-5a2b-ac61-89caae1aa38b",
+    "transcripts": 3,
+    "first": "2026-12-05T11:08:47Z",
+    "last": "2026-12-05T11:14:47Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 77,
+        "input": 153,
+        "output": 59011,
+        "thinking": 13972,
+        "cache_read": 5349370,
+        "cache_write_5m": 167018,
+        "cache_write_1h": 77445,
+        "api_equivalent_usd": 3.7054,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 77,
+      "input": 153,
+      "output": 59011,
+      "thinking": 13972,
+      "cache_read": 5349370,
+      "cache_write_5m": 167018,
+      "cache_write_1h": 77445,
+      "api_equivalent_usd": 3.7054,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.956,
+    "tool_calls": 79,
+    "tools": {
+      "Bash": 69,
+      "Agent": 2,
+      "Write": 2,
+      "SubagentHandback": 2,
+      "ReadNotifications": 1,
+      "Edit": 1,
+      "ToolSearch": 1,
+      "WebFetch": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 6.01,
+      "active_minutes": 3.35,
+      "model_minutes": 2.79,
+      "tool_minutes": 0.57,
+      "waiting_on_human_minutes": 2.65,
+      "human_prompts": 3,
+      "stalls": 0,
+      "subagent_minutes": 6.16
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 5.0,
+      "basis": "two tool audits with hand recomputation (~2h each) plus fixes and tests (~1h)",
+      "rate_usd_per_hour": 100.0,
+      "usd": 500.0
+    },
+    "leverage": 134.9,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
