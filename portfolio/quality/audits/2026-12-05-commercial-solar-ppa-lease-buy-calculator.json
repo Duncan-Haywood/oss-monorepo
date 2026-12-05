@@ -1,0 +1,220 @@
+{
+  "date": "2026-12-05",
+  "subject": "ventures/commercial-solar-ppa-lease-buy-calculator",
+  "stratum": "venture",
+  "seed": "2026-12-05-l-5b6c",
+  "drawn_by": "sample",
+  "auditor": "agent session (Claude), see run record",
+  "status": "audited",
+  "professional": "a commercial solar finance analyst or CPA advising a taxable business on the ITC; they check first that the credit base, basis reduction, MACRS/bonus schedule and rebate tax treatment are right and that PPA/lease payments are deducted",
+  "scores": {
+    "correctness": 2,
+    "completeness": 3,
+    "verification": 1,
+    "craft": 3,
+    "claims": 3,
+    "fitness": 2,
+    "domain": 2
+  },
+  "evidence": {
+    "correctness": "Recomputed independently: example buy year 1 84,243 by hand (ITC, IRC 50(c)(3) half-credit basis cut, Pub 946 Table A-1 20%), buy NPV 58,301.74 / IRR 12.096% / payback 7.347 yr, PPA year 1 3,732.75 and NPV 64,623.96, lease year 1 3,081, loan payment 23,056.87 by annuity formula, break-even PPA 0.110226 in closed form: all match to the cent. One wrong result on a typed input: a $50,000 rebate leaves the ITC and depreciable basis on gross cost and is not taxed (year 1 still 84,243), overstating buy by $10.5k-$15k. Held at 2 because a professional with any rebate hits it at once.",
+    "completeness": "Every claimed feature worked in Playwright (chromium, 390px, page.route): three options on one cash-flow basis, NPV, payback, IRR on buying, break-even PPA rate, 0/2/4/6% sensitivity, CSV download (header + 26 years + NPV), example button, input validation message, usage opt-out. No stubs or dead links; no console errors.",
+    "verification": "node --test: 24/24 pass. quality_mutate.py: 4 of 4 mutants survived (basis reduction removed, PPA tax removed, inverter year 12->13, MACRS years swapped). Tests check shape and zero-tax paths, not the tax engine.",
+    "craft": "Read calc.mjs (177 lines), index.html, usage.mjs, tests. Small, pure, readable engine with range-checked parsing, guarded localStorage, escaped output. Minor: misleading comment at calc.mjs:88, unused firstYearBase, inverter year and O&M escalation hard-coded constants.",
+    "claims": "README, llms.txt and page claims checked against code: all features exist; 'Not modelled' list is honest; disclaimer and no-advice footer present; usage events named match record() calls; served-copy shows no stale hosts. The rebate field implies a correct tax treatment it does not get (counted under correctness).",
+    "fitness": "Walked the facility manager's job: typed three quotes, got a ranking (PPA $64,624 vs buy $58,302 vs lease $57,106), break-even $0.110/kWh and CSV. Usable for a first screen; a CPA would need rebate tax treatment, bonus depreciation and FMV buyout before relying on it.",
+    "domain": "Against IRC 48/48E practice, IRC 50(c)(3), IRS Pub 946: MACRS 5-yr half-year table and 50% ITC basis reduction correct; deductible PPA/lease payments and taxed avoided cost correct. Departs on rebate/grant treatment, no bonus depreciation, ITC assumed fully usable in year 1, inverter expensed, buyout not depreciated, no placed-in-service/PW&A note."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "Buy year-1 after-tax cash flow, example (100 kW, $2.10/W, 1,350 kWh/kW, $0.14, 30% ITC, 21% tax, MACRS)",
+      "method": "hand: ITC 0.30x210,000=63,000; basis 210,000-31,500=178,500 (IRC 50(c)(3)); MACRS yr1 20% (IRS Pub 946 Table A-1)=35,700; savings 18,900 - O&M 1,500; tax on (17,400-35,700)=-3,843; 17,400+3,843+63,000",
+      "command": "node -e 'import(\"./calc.mjs\").then(m=>m.analyze(m.EXAMPLE_SHARED))' (scratchpad solar/)",
+      "expected": "84,243.00",
+      "observed": "84,243.00",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Buy NPV at 8%, IRR and payback over 25 years",
+      "method": "independent Python model, standard NPV sum and bisection IRR, linear-interpolated payback",
+      "command": "python3 scratchpad solar/ref.py (independent model)",
+      "expected": "NPV 58,301.74; IRR 12.096%; payback 7.347 yr",
+      "observed": "NPV 58,301.74; IRR 12.096%; payback 7.347 yr",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "PPA year 1 and NPV (0.105 $/kWh, 2.5% escalator, 20-yr term, 10% buyout)",
+      "method": "hand: 135,000 kWh x (0.14-0.105) x (1-0.21)=3,732.75; independent model for NPV",
+      "command": "python3 scratchpad solar/ref.py (independent model)",
+      "expected": "3,732.75; NPV 64,623.96",
+      "observed": "3,732.75; NPV 64,623.96",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Lease year 1 ($1,250/mo)",
+      "method": "hand: (18,900-15,000) x 0.79",
+      "command": "node -e 'import(\"./calc.mjs\").then(m=>m.analyze(m.EXAMPLE_SHARED))' (scratchpad solar/)",
+      "expected": "3,081.00",
+      "observed": "3,081.00",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Level loan payment, 210,000 at 7% for 15 yr",
+      "method": "standard annuity formula P r/(1-(1+r)^-n)",
+      "command": "flows(financed 100) minus flows(financed 0), tax 0",
+      "expected": "23,056.87",
+      "observed": "23,056.87",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "MACRS 5-year percentages",
+      "method": "IRS Pub 946 Table A-1 half-year: 20, 32, 19.2, 11.52, 11.52, 5.76",
+      "command": "read calc.mjs:8",
+      "expected": "0.2,0.32,0.192,0.1152,0.1152,0.0576",
+      "observed": "same",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Break-even PPA starting rate",
+      "method": "PPA NPV is linear in rate: solved in closed form from two NPVs",
+      "command": "python3 scratchpad solar/ref.py (independent model)",
+      "expected": "0.110226",
+      "observed": "0.110226 (page shows $0.110/kWh)",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "$50,000 upfront rebate: ITC and depreciable basis",
+      "method": "IRS: a non-taxable rebate reduces the credit and depreciable basis; a taxable one is income. Either way after-tax buy value must fall by more than the cash",
+      "command": "flows(stateIncent 50000,'buy')",
+      "expected": "year 1 below 84,243 (ITC on 160,000 = 48,000) or rebate taxed",
+      "observed": "year 1 84,243.00 (ITC still 63,000 on gross cost; rebate untaxed)",
+      "result": "fail"
+    },
+    {
+      "dimension": "completeness",
+      "what": "Page walk: example, compare, side-by-side, break-even, sensitivity, CSV, bad input",
+      "method": "Playwright chromium 390px, files served via page.route",
+      "command": "node scratchpad solar/walk.js",
+      "expected": "all render, CSV 28 lines, bad input warns",
+      "observed": "all render, CSV header+26 years+NPV, 'System size (kW DC) must be a number from 0.1 to 100000.', no console errors, no horizontal scroll",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "Disclaimer and usage tracking",
+      "method": "README/CLAUDE.md requirement",
+      "command": "Playwright + grep usage.mjs",
+      "expected": "no-warranty footer; local-only counts honoring DNT with opt-out",
+      "observed": "footer present; localStorage counts analysis_run 2, report_downloaded 1, example_loaded 1; DNT/GPC honoured (usage.mjs:34); no network calls",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "llms.txt and canonical hosts as served",
+      "method": "platform/pages/served-copy.mjs",
+      "command": "node platform/pages/served-copy.mjs commercial-solar-ppa-lease-buy-calculator",
+      "expected": "no placeholder origin",
+      "observed": "none left",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "README 'Not modelled' list and 'a tax rate of 0 ignores the credit' match code",
+      "method": "read calc.mjs:101,108,123-126,164",
+      "command": "read",
+      "expected": "as stated",
+      "observed": "as stated; buyout gets no depreciation as README says",
+      "result": "pass"
+    },
+    {
+      "dimension": "verification",
+      "what": "Test suite",
+      "method": "node --test",
+      "command": "node --test",
+      "expected": "green",
+      "observed": "24/24 pass",
+      "result": "pass"
+    }
+  ],
+  "mutations": [
+    {
+      "where": "calc.mjs:102",
+      "change": "const basis = cost - 0.5 * itc; -> const basis = cost;",
+      "caught": false,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:125",
+      "change": "out[y] = pre - tax * pre; -> out[y] = pre;",
+      "caught": false,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:10",
+      "change": "export const INVERTER_YEAR = 12; -> export const INVERTER_YEAR = 13;",
+      "caught": false,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:8",
+      "change": "0.1152, 0.1152, 0.0576 -> 0.1152, 0.0576, 0.1152",
+      "caught": false,
+      "test_cmd": "node --test"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "high",
+      "what": "The 'Upfront rebate or grant' is subtracted from cash but not from the ITC base or depreciable basis, and is not taxed as income: with a $50,000 rebate the credit stays 63,000 (30% of gross 210,000) and year 1 is unchanged at 84,243. A non-taxable rebate should cut the credit to 48,000 and the basis; a taxable grant should be taxed. Either way buying is overstated by $10.5k-$15k+, enough to flip the example's PPA-vs-buy ranking.",
+      "where": "ventures/commercial-solar-ppa-lease-buy-calculator/calc.mjs:101",
+      "category": "domain-rule",
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21664"
+    },
+    {
+      "severity": "medium",
+      "what": "Tests do not pin the tax engine: four seeded mutants survive (no ITC basis reduction, PPA/lease payments untaxed, inverter in year 13, MACRS years 5 and 6 swapped). No test asserts a taxed year-1 PPA/lease flow or a depreciation year.",
+      "where": "ventures/commercial-solar-ppa-lease-buy-calculator/calc.test.mjs:30",
+      "category": "untested-core",
+      "origin": "tests"
+    },
+    {
+      "severity": "medium",
+      "what": "Bonus depreciation is not modelled (README lists it as excluded), yet 100% bonus depreciation was restored for property acquired after 2025-01-19 and is what a CPA would test first for a taxable buyer; the MACRS toggle is the only depreciation choice.",
+      "where": "ventures/commercial-solar-ppa-lease-buy-calculator/calc.mjs:108",
+      "category": "scope-gap",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "The 30% ITC default and the 'Not decided' text give no date: under the 2025 law change solar placed in service after 2027 needs construction begun by 2026-07-04, and projects over 1 MW AC need prevailing wage and apprenticeship for 30% (else 6%). The field says only 'type what your tax advisor says'.",
+      "where": "ventures/commercial-solar-ppa-lease-buy-calculator/index.html:84",
+      "category": "source-data",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "After a PPA/lease buyout the owned system gets no depreciation of the buyout price and no inverter replacement; the year-12 inverter on the buy path is expensed in full rather than capitalised. Stated in part in README; small bias.",
+      "where": "ventures/commercial-solar-ppa-lease-buy-calculator/calc.mjs:123",
+      "category": "domain-rule",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "Misleading comment ('cost ... after tax' on a function returning pre-tax savings and O&M) and an unused summarize parameter firstYearBase.",
+      "where": "ventures/commercial-solar-ppa-lease-buy-calculator/calc.mjs:88",
+      "category": "code-craft",
+      "origin": "implementation"
+    }
+  ],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21664"],
+  "verdict": "A tidy, finished buyer-side comparison whose core arithmetic is right: six outputs recomputed independently (by hand, Pub 946, annuity and NPV formulas) match to the cent. It misses the bar on two gates: an upfront rebate is not removed from the ITC or depreciable basis nor taxed, overstating buying by $10k+ on a $50k rebate, and the tests let all four seeded tax-engine bugs survive. Adding the rebate rule, bonus depreciation and tax-path tests would bring it to a 3."
+}
