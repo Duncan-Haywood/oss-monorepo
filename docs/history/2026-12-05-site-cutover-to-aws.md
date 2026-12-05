@@ -83,7 +83,11 @@ yet.
 - `stacks/site` and `stacks/dns` are not in CI's apply list and keep their
   state in the shared-infra bucket; moving them under `priv-aws-apply.yml`
   needs `stacks/github-oidc` applied (the site apply roles).
-- SES: the `marisstella.app` identity in the apps account is not verified
-  (its DKIM records are not in Cloudflare); email keeps its current sender.
+- SES: the `marisstella.app` identity in the apps account had failed
+  verification (its DKIM records were never in Cloudflare). This run added
+  them (three DKIM CNAMEs, and MX plus SPF for `bounce.marisstella.app`, by
+  API, not yet in a stack). If SES does not pick them up on its own, re-start
+  the identity's verification. Email keeps its current sender until SES
+  production access.
 - The paid apps' own moves (`apps.d`), and private-monorepo's CI runners
   (the owner's one console click on the CodeConnections connection).
