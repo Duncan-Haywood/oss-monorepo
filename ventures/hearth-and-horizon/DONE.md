@@ -601,6 +601,7 @@ calculation. `node bible_done.mjs` moves new Done entries here.
   finish in 5.4. The lead carpenter asks who will show them the job. With his
   ramp-up figures the first week gets slower, and the gain by the deadline is
   under two carpenter-days; deferring the store room and one Saturday does it.
+- *(Done: The Tenth Is Not the First, Aspen Bluff, Saskatchewan, 2026-12-02.)* **The tenth is not the first**  Wright's law: a Saskatchewan modular-classroom maker's estimating agent prices six classrooms at the average of the nine it has built and loses the tender by 7%; the production lead's board of hours per unit falls about a fifth with each doubling. Its overcorrection cuts the whole price by the labour ratio, and timber does not learn.
 
 ## Little Lamps
 
