@@ -10,7 +10,7 @@ After using this, you can **tell which of three commercial solar quotes is worth
 
 All options are measured against doing nothing (paying the utility). Year `y` production is `kW x yield x (1 - degradation)^(y-1)`; avoided cost is production x utility rate escalated at the rate you enter.
 
-- **Buy**: price minus an upfront rebate, optionally financed with a level-payment loan. Operations and maintenance (grows 2% a year), an inverter replacement in year 12, the tax credit (year 1, reduces the depreciable basis by half the credit) and optional 5-year MACRS depreciation. Savings and costs are taxed at your rate; a tax rate of 0 ignores the credit and depreciation.
+- **Buy**: price minus an upfront rebate (treated as non-taxable, so it also reduces the credit base and the depreciable basis), optionally financed with a level-payment loan. Operations and maintenance (grows 2% a year), an inverter replacement in year 12, the tax credit (year 1, reduces the depreciable basis by half the credit) and optional 5-year MACRS depreciation. Savings and costs are taxed at your rate; a tax rate of 0 ignores the credit and depreciation.
 - **PPA**: you pay production x a starting rate that escalates; the provider owns the system and the credits.
 - **Lease**: 12 monthly payments a year, escalating; same ownership assumption.
 - After a PPA or lease term shorter than the analysis, you buy the system out at a percentage of installed cost and run it yourself (O&M applies, no depreciation).

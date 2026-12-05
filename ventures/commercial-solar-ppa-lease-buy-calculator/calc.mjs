@@ -85,7 +85,7 @@ export function flows(v, option, over = {}) {
   const rate = (y) => p.util * Math.pow(1 + p.utilEsc / 100, y - 1);
   const om = (y) => p.om * p.kw * Math.pow(1 + OM_ESCALATION, y - 1);
   const owned = (y) => {
-    // cost of running a system you own in year y, after tax, with no purchase price attached
+    // pre-tax bill savings and O&M of a system you own in year y, with no purchase price attached
     const s = prod(y) * rate(y);
     const o = om(y);
     return { s, o };
@@ -98,8 +98,11 @@ export function flows(v, option, over = {}) {
     const pmt = loan > 0 ? annuity(loan, p.apr / 100, Math.min(p.loanYears, H)) : 0;
     const n = Math.min(p.loanYears, H);
     let bal = loan;
-    const itc = tax > 0 ? (p.itc / 100) * cost : 0;
-    const basis = cost - 0.5 * itc;
+    // A non-taxable rebate or grant comes out of the credit base and the
+    // depreciable basis (IRC 50(c), Form 3468 instructions); the basis is then
+    // cut by half the credit for energy property.
+    const itc = tax > 0 ? (p.itc / 100) * (cost - p.stateIncent) : 0;
+    const basis = cost - p.stateIncent - 0.5 * itc;
     for (let y = 1; y <= H; y++) {
       const { s, o } = owned(y);
       const inv = y === INVERTER_YEAR ? p.inverter * p.kw : 0;
