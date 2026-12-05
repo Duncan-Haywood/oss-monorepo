@@ -61,7 +61,7 @@
 </div>
 <h2 style="margin-top:22px">2. Workers</h2>
 <p class="note">Hours are for this project. "Other jobs" is the hours the same person worked elsewhere that week, which only matters for the 40-hour overtime line. ID is the last four digits only.</p>
-<div class="scroll"><table class="w" id="workers"><thead><tr>
+<div class="scroll"><table class="w stack fields" id="workers"><thead><tr>
 <th scope="col">Name</th><th scope="col">ID last 4</th><th scope="col">Classification</th>
 <th scope="col">Mon</th><th scope="col">Tue</th><th scope="col">Wed</th><th scope="col">Thu</th><th scope="col">Fri</th><th scope="col">Sat</th><th scope="col">Sun</th>
 <th scope="col">Other jobs</th><th scope="col">WD base $/hr</th><th scope="col">WD fringe $/hr</th><th scope="col">Base paid</th><th scope="col">Fringe to plan</th><th scope="col">Fringe in cash</th><th scope="col">FICA</th><th scope="col">Withheld</th><th scope="col">Other ded.</th><th scope="col"><span class="visually">Remove</span></th>
@@ -82,7 +82,7 @@
 <h2>Weekly payroll</h2>
 <div id="hdrOut" class="note"></div>
 <div id="advice"></div>
-<div class="scroll"><table id="out"><thead><tr><th scope="col">Name (ID)</th><th scope="col">Classification</th><th scope="col" class="num">Mon</th><th scope="col" class="num">Tue</th><th scope="col" class="num">Wed</th><th scope="col" class="num">Thu</th><th scope="col" class="num">Fri</th><th scope="col" class="num">Sat</th><th scope="col" class="num">Sun</th><th scope="col" class="num">Hours</th><th scope="col" class="num">OT</th><th scope="col" class="num">Rate paid</th><th scope="col" class="num">Gross</th><th scope="col" class="num">Deductions</th><th scope="col" class="num">Net</th><th scope="col">Check</th></tr></thead><tbody id="outBody"></tbody><tfoot id="outFoot"></tfoot></table></div>
+<div class="scroll"><table id="out" class="stack"><thead><tr><th scope="col">Name (ID)</th><th scope="col">Classification</th><th scope="col" class="num">Mon</th><th scope="col" class="num">Tue</th><th scope="col" class="num">Wed</th><th scope="col" class="num">Thu</th><th scope="col" class="num">Fri</th><th scope="col" class="num">Sat</th><th scope="col" class="num">Sun</th><th scope="col" class="num">Hours</th><th scope="col" class="num">OT</th><th scope="col" class="num">Rate paid</th><th scope="col" class="num">Gross</th><th scope="col" class="num">Deductions</th><th scope="col" class="num">Net</th><th scope="col">Check</th></tr></thead><tbody id="outBody"></tbody><tfoot id="outFoot"></tfoot></table></div>
 <p class="noprint"><button type="button" id="print" class="secondary">Print</button><button type="button" id="csv" class="secondary">Download CSV</button></p>
 <p class="note">Rate paid is base plus cash fringe plus plan fringe per hour.</p>
 <h3>Draft statement of compliance</h3>
@@ -109,17 +109,18 @@
 <p><strong>No warranty.</strong> This tool is provided free and as-is, without warranty of any kind, express or implied. It is not legal, tax, payroll, or compliance advice, and it does not replace a qualified professional or the official form. <strong>You are responsible for reviewing and verifying its output</strong> and for every certified payroll you sign and submit.</p>
 <p><strong>Best-effort hosting, no SLA.</strong> These tools are free, experimental, and may be slow, broken, moved, or taken offline without notice. Nothing you enter is saved by this tool; do not use it as a system of record.</p>
 <p><strong>Nothing leaves your browser.</strong> Names, IDs, rates and hours stay on this device and are never put in a link. Usage counts are anonymous tallies of which features were used, stored locally, and never include your numbers. Do Not Track and Global Privacy Control are honoured.</p>
+<p>Filing every week for a whole crew? PayApps, our hosted pay-app billing for subcontractors, prints the WH-347 for a job (both pages, the statement of compliance in the form's own words) and fills the week from a by-day time report. It is <strong>open now</strong>, free on one job, no card; the job's crew, rates and fringe plans stay as a draft in your browser, so next week starts from this one. <a href="https://payapps.marisstella.app/?signup&amp;from=certified-payroll-calculator%2Fwh347-report">Start free in PayApps</a>.</p>
 <p>Related: <a href="./">one-worker overtime and apprentice-ratio check</a>, <a href="../overtime-pay-calculator/">overtime pay calculator</a>, <a href="../contractor-bid-readiness/">contractor bid readiness</a>.</p>
-<p>Free and open source. The <a href="LICENSE" rel="noopener">code is under an MIT licence</a>; <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">GitHub Sponsors</a> is optional and never changes what the tool does.</p>
+<p>Free to use and source available. The <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a>; <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">GitHub Sponsors</a> is optional and never changes what the tool does.</p>
 </footer>
 
 <script type="module">
 import { buildReport, toCsv, parsePaste, sampleReport, DAYS } from "./wh347.mjs";
 import { buildCompliance } from "./compliance.mjs";
-import { recordUsage, readOptOut, writeOptOut } from "./usage.mjs";
+import { recordUsage, readOptOut, writeOptOut, usageStorage } from "./usage.mjs";
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const usd = (x) => (x < 0 ? "-$" : "$") + Math.abs(x).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const usd = (x) => ((t) => (x < 0 && /[1-9∞]/.test(t) ? "-$" : "$") + t)(Math.abs(x).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 const COLS = ["name", "idLast4", "classification", ...DAYS, "otherHours", "requiredBase", "requiredFringe", "actualBase", "planFringe", "cashFringe", "fica", "withholding", "otherDeductions"];
 const WIDE = new Set(["name", "classification"]);
 const body = $("#body"), status = $("#status"), report = $("#report");
@@ -132,7 +133,7 @@ function addRow(w = {}) {
     const di = DAYS.indexOf(k);
     const v = di >= 0 ? (days[di] ?? w[k] ?? "") : (w[k] ?? "");
     const num = !["name", "idLast4", "classification"].includes(k);
-    return `<td><input data-k="${k}" aria-label="${k}" class="${WIDE.has(k) ? "wide" : di >= 0 ? "day" : ""}" ${num ? 'inputmode="decimal"' : k === "idLast4" ? 'inputmode="numeric" maxlength="4"' : ""} value="${esc(v)}" autocomplete="off"></td>`;
+    return `<td><input data-k="${k}" aria-label="${k}" class="${WIDE.has(k) ? "wide" : di >= 0 ? "day" : ""}" ${num ? 'inputmode="decimal"' : k === "idLast4" ? 'inputmode="numeric" maxlength="4"' : k === "name" ? 'placeholder="Worker name"' : ""} value="${esc(v)}" autocomplete="off"></td>`;
   }).join("") + '<td><button type="button" class="secondary rm" aria-label="Remove this worker">x</button></td>';
   tr.querySelector(".rm").addEventListener("click", () => tr.remove());
   body.appendChild(tr);
@@ -171,7 +172,7 @@ function run() {
   report.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   return true;
 }
-const track = (e) => { try { recordUsage(localStorage, false, e); } catch { /* optional */ } };
+const track = (e) => { try { recordUsage(usageStorage(), false, e); } catch { /* optional */ } };
 $("#add").addEventListener("click", () => addRow());
 $("#build").addEventListener("click", () => { if (run()) track("report_built"); });
 $("#example").addEventListener("click", () => { load(sampleReport()); if (run()) track("wh347_example_loaded"); });
@@ -190,7 +191,7 @@ $("#csv").addEventListener("click", () => {
   track("wh347_csv_downloaded");
 });
 try { $("#usageOptOut").checked = readOptOut(); } catch { /* optional */ }
-$("#usageOptOut").addEventListener("change", (e) => { try { writeOptOut(localStorage, e.target.checked); } catch { /* optional */ } });
+$("#usageOptOut").addEventListener("change", (e) => { try { writeOptOut(usageStorage(), e.target.checked); } catch { /* optional */ } });
 addRow();
 </script>
 </body>

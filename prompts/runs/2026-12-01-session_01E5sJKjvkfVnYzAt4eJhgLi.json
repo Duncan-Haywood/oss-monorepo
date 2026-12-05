@@ -1,0 +1,517 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01E5sJKjvkfVnYzAt4eJhgLi",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T08:18:33Z",
+  "ended": "2026-12-01T08:22:43Z",
+  "wall_minutes": 7.32,
+  "tokens_in": 2919740,
+  "tokens_out": 14824,
+  "cost_usd": 1.3876,
+  "tool_calls": 39,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20982",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "GitHub REST rate limit exhausted mid-run while polling checks; waited for the reset."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "cmmc-site targets (sprs.mjs, poam-rules.mjs and others) all probe >20s because their only guard is the full site build, so bet #4 cannot be mutation-tested under the default probe. The targets listing does not say this until each file is probed."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No new blog post. A red-team fix to CSV export precision has no customer-facing story worth a post, and the 2026-11-24 direction is to consolidate posts, not add thin ones.",
+      "did": "Wrote the findings into the PR body and this record.",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Guard added: plainDecimal round-trip test over readNumber in rate-card-import.test.ts covers every exporter that formats reals. The sweep found no other copies of the lossy toFixed(12) pattern. Full jobshop-quote unit suite 1220/1220, tsc clean, biome clean. Also fixed two failures already red on main in the jobshop-site CI job: unsorted imports in src/site/pages.ts, and a catalogue-export that went stale after the legal pages (PR #20933). After those fixes jobshop-site passes 281/281 locally.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/tolerance.ts",
+        "test": "/home/user/oss-monorepo/ventures/jobshop-quote/apps/jobshop-quote/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/tolerance.test.ts test/unit/site-cylindrical-grinding-example.test.ts test/unit/site-grinding-example.test.ts test/unit/site-tolerance-example.test.ts  (in ventures/jobshop-quote/apps/jobshop-quote)",
+        "seed": 573273894,
+        "commit": "6cdce9679",
+        "sites": 237,
+        "baseline_seconds": 0.5,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/tolerance.ts",
+            "line": 86,
+            "col": 2,
+            "operator": "const-plus-one",
+            "before": "6: [6, 8, 9, 11, 13, 16, 19, 22, 25, 29, 32, 36, 40],",
+            "after": "7: [6, 8, 9, 11, 13, 16, 19, 22, 25, 29, 32, 36, 40],",
+            "line_text": "  6: [6, 8, 9, 11, 13, 16, 19, 22, 25, 29, 32, 36, 40],",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/tolerance.ts",
+            "line": 87,
+            "col": 2,
+            "operator": "const-plus-one",
+            "before": "7: [10, 12, 15, 18, 21, 25, 30, 35, 40, 46, 52, 57, 63],",
+            "after": "8: [10, 12, 15, 18, 21, 25, 30, 35, 40, 46, 52, 57, 63],",
+            "line_text": "  7: [10, 12, 15, 18, 21, 25, 30, 35, 40, 46, 52, 57, 63],",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/tolerance.ts",
+            "line": 87,
+            "col": 26,
+            "operator": "const-plus-one",
+            "before": "7: [10, 12, 15, 18, 21, 25, 30, 35, 40, 46, 52, 57, 63],",
+            "after": "7: [10, 12, 15, 18, 21, 26, 30, 35, 40, 46, 52, 57, 63],",
+            "line_text": "  7: [10, 12, 15, 18, 21, 25, 30, 35, 40, 46, 52, 57, 63],",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/tolerance.ts",
+            "line": 89,
+            "col": 58,
+            "operator": "const-plus-one",
+            "before": "9: [25, 30, 36, 43, 52, 62, 74, 87, 100, 115, 130, 140, 155],",
+            "after": "9: [25, 30, 36, 43, 52, 62, 74, 87, 100, 115, 130, 140, 156],",
+            "line_text": "  9: [25, 30, 36, 43, 52, 62, 74, 87, 100, 115, 130, 140, 155],",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/tolerance.ts",
+            "line": 90,
+            "col": 62,
+            "operator": "const-plus-one",
+            "before": "10: [40, 48, 58, 70, 84, 100, 120, 140, 160, 185, 210, 230, 250],",
+            "after": "10: [40, 48, 58, 70, 84, 100, 120, 140, 160, 185, 210, 230, 251],",
+            "line_text": "  10: [40, 48, 58, 70, 84, 100, 120, 140, 160, 185, 210, 230, 250],",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/tolerance.ts",
+            "line": 140,
+            "col": 8,
+            "operator": "eq-flip",
+            "before": "if (u === \"\u00b0\" || u === \"deg\") return \"angle\";",
+            "after": "if (u !== \"\u00b0\" || u === \"deg\") return \"angle\";",
+            "line_text": "  if (u === \"\u00b0\" || u === \"deg\") return \"angle\";",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/tolerance.ts",
+            "line": 233,
+            "col": 45,
+            "operator": "max-to-min",
+            "before": "if (rawSize && /ISO\\s*$/i.test(src.slice(Math.max(0, at - 6), at))) {",
+            "after": "if (rawSize && /ISO\\s*$/i.test(src.slice(Math.min(0, at - 6), at))) {",
+            "line_text": "    if (rawSize && /ISO\\s*$/i.test(src.slice(Math.max(0, at - 6), at))) {",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/tolerance.ts",
+            "line": 276,
+            "col": 25,
+            "operator": "minus-to-plus",
+            "before": "if (!(hi > lo) || hi - lo > Math.max(hi * 0.05, 0.1)) continue;",
+            "after": "if (!(hi > lo) || hi + lo > Math.max(hi * 0.05, 0.1)) continue;",
+            "line_text": "    if (!(hi > lo) || hi - lo > Math.max(hi * 0.05, 0.1)) continue;",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/material-rate-import.ts",
+        "test": "/home/user/oss-monorepo/ventures/jobshop-quote/apps/jobshop-quote/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/material-rate-import.test.ts src/shared/rate-card-workbook.test.ts  (in ventures/jobshop-quote/apps/jobshop-quote)",
+        "seed": 341729551,
+        "commit": "6cdce9679",
+        "sites": 100,
+        "baseline_seconds": 0.8,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/material-rate-import.ts",
+            "line": 138,
+            "col": 82,
+            "operator": "const-plus-one",
+            "before": "return { field: \"value\", label: \"Drill feed (mm/min, as in/min)\", factor: 1 / MM_PER_IN };",
+            "after": "return { field: \"value\", label: \"Drill feed (mm/min, as in/min)\", factor: 2 / MM_PER_IN };",
+            "line_text": "        return { field: \"value\", label: \"Drill feed (mm/min, as in/min)\", factor: 1 / MM_PER_IN };",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/material-rate-import.ts",
+            "line": 167,
+            "col": 45,
+            "operator": "and-to-or",
+            "before": "if (/material|\\balloy\\b|\\bgrade\\b/.test(h) && !/removal|\\brate\\b|feed|\\bmrr\\b/.test(h))",
+            "after": "if (/material|\\balloy\\b|\\bgrade\\b/.test(h) || !/removal|\\brate\\b|feed|\\bmrr\\b/.test(h))",
+            "line_text": "  if (/material|\\balloy\\b|\\bgrade\\b/.test(h) && !/removal|\\brate\\b|feed|\\bmrr\\b/.test(h))",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/material-rate-import.ts",
+            "line": 287,
+            "col": 33,
+            "operator": "const-plus-one",
+            "before": "} else if (out.rows.length === 0 && out.errors.length === 0) {",
+            "after": "} else if (out.rows.length === 1 && out.errors.length === 0) {",
+            "line_text": "  } else if (out.rows.length === 0 && out.errors.length === 0) {",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/material-rate-import.ts",
+            "line": 388,
+            "col": 14,
+            "operator": "eq-flip",
+            "before": "if (value === undefined) {",
+            "after": "if (value !== undefined) {",
+            "line_text": "    if (value === undefined) {",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/material-rate-import.ts",
+            "line": 413,
+            "col": 40,
+            "operator": "const-plus-one",
+            "before": "const issue = parsed.error.issues[0];",
+            "after": "const issue = parsed.error.issues[1];",
+            "line_text": "      const issue = parsed.error.issues[0];",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/material-rate-import.ts",
+            "line": 441,
+            "col": 52,
+            "operator": "const-plus-one",
+            "before": "n == null ? \"\" : /e/i.test(String(n)) ? n.toFixed(12).replace(/\\.?0+$/, \"\") : String(n);",
+            "after": "n == null ? \"\" : /e/i.test(String(n)) ? n.toFixed(13).replace(/\\.?0+$/, \"\") : String(n);",
+            "line_text": "  n == null ? \"\" : /e/i.test(String(n)) ? n.toFixed(12).replace(/\\.?0+$/, \"\") : String(n);",
+            "caught": false,
+            "seconds": 0.8,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Export of exponent-form (tiny) rates was only exercised by no test; it also exposed the real defect below. New tests pin the exact digits; the helper is now plainDecimal. [rerun: line changed; triage by hand] Triaged by hand: the fix replaced the line; the old mutant (toFixed(13)) gives \"0.0000001234568\" for 1.2345678e-7, which the new test (expects \"0.00000012345678\") fails, as it failed the unmutated toFixed(12) before the fix."
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/material-rate-import.ts",
+            "line": 445,
+            "col": 7,
+            "operator": "eq-flip",
+            "before": "kind === \"removal-rates\" ? card.removalRates.length : card.drillFeeds.length;",
+            "after": "kind !== \"removal-rates\" ? card.removalRates.length : card.drillFeeds.length;",
+            "line_text": "  kind === \"removal-rates\" ? card.removalRates.length : card.drillFeeds.length;",
+            "caught": false,
+            "seconds": 0.9,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "materialRateCount had no test; added one per kind."
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/material-rate-import.ts",
+            "line": 458,
+            "col": 37,
+            "operator": "and-to-or",
+            "before": ".filter((r) => r.m !== undefined && r.mat !== undefined)",
+            "after": ".filter((r) => r.m !== undefined || r.mat !== undefined)",
+            "line_text": "    .filter((r) => r.m !== undefined && r.mat !== undefined)",
+            "caught": false,
+            "seconds": 0.9,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "No test had a rate whose machine or material was deleted; added one."
+          }
+        ]
+      },
+      {
+        "target": "ventures/jobshop-quote/apps/jobshop-quote/src/worker/ports/budgeted-llm.ts",
+        "test": "/home/user/oss-monorepo/ventures/jobshop-quote/apps/jobshop-quote/node_modules/.bin/vitest run --config vitest.unit.config.ts src/worker/services/guards/llm-budget.test.ts  (in ventures/jobshop-quote/apps/jobshop-quote)",
+        "seed": 1004953799,
+        "commit": "6cdce9679",
+        "sites": 0,
+        "baseline_seconds": 0.8,
+        "baseline_skipped": 0,
+        "mutants": []
+      },
+      {
+        "target": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/follow-up.ts",
+        "test": "/home/user/oss-monorepo/ventures/jobshop-quote/apps/jobshop-quote/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/follow-up.test.ts src/shared/two-digit-year.test.ts  (in ventures/jobshop-quote/apps/jobshop-quote)",
+        "seed": 331659279,
+        "commit": "6cdce9679",
+        "sites": 56,
+        "baseline_seconds": 0.9,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/follow-up.ts",
+            "line": 27,
+            "col": 32,
+            "operator": "const-plus-one",
+            "before": "const DAY_RE = /^\\d{4}-\\d{2}-\\d{2}$/;",
+            "after": "const DAY_RE = /^\\d{4}-\\d{2}-\\d{3}$/;",
+            "line_text": "const DAY_RE = /^\\d{4}-\\d{2}-\\d{2}$/;",
+            "caught": true,
+            "seconds": 0.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/follow-up.ts",
+            "line": 49,
+            "col": 32,
+            "operator": "const-plus-one",
+            "before": "return w === 6 ? addDays(day, 2) : w === 0 ? addDays(day, 1) : day;",
+            "after": "return w === 6 ? addDays(day, 3) : w === 0 ? addDays(day, 1) : day;",
+            "line_text": "  return w === 6 ? addDays(day, 2) : w === 0 ? addDays(day, 1) : day;",
+            "caught": true,
+            "seconds": 0.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/follow-up.ts",
+            "line": 57,
+            "col": 54,
+            "operator": "le-to-lt",
+            "before": "if (!Number.isInteger(followUpDays) || followUpDays <= 0) return null;",
+            "after": "if (!Number.isInteger(followUpDays) || followUpDays < 0) return null;",
+            "line_text": "  if (!Number.isInteger(followUpDays) || followUpDays <= 0) return null;",
+            "caught": true,
+            "seconds": 0.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/follow-up.ts",
+            "line": 66,
+            "col": 18,
+            "operator": "eq-flip",
+            "before": "return q.status === \"sent\" && q.followUpOn !== null && q.followUpOn <= today;",
+            "after": "return q.status !== \"sent\" && q.followUpOn !== null && q.followUpOn <= today;",
+            "line_text": "  return q.status === \"sent\" && q.followUpOn !== null && q.followUpOn <= today;",
+            "caught": true,
+            "seconds": 0.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/follow-up.ts",
+            "line": 66,
+            "col": 29,
+            "operator": "and-to-or",
+            "before": "return q.status === \"sent\" && q.followUpOn !== null && q.followUpOn <= today;",
+            "after": "return q.status === \"sent\" || q.followUpOn !== null && q.followUpOn <= today;",
+            "line_text": "  return q.status === \"sent\" && q.followUpOn !== null && q.followUpOn <= today;",
+            "caught": true,
+            "seconds": 0.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/follow-up.ts",
+            "line": 143,
+            "col": 23,
+            "operator": "const-plus-one",
+            "before": "const first = sorted[0];",
+            "after": "const first = sorted[1];",
+            "line_text": "  const first = sorted[0];",
+            "caught": true,
+            "seconds": 0.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/follow-up.ts",
+            "line": 149,
+            "col": 18,
+            "operator": "eq-flip",
+            "before": "sorted.length === 1",
+            "after": "sorted.length !== 1",
+            "line_text": "    sorted.length === 1",
+            "caught": true,
+            "seconds": 0.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/follow-up.ts",
+            "line": 164,
+            "col": 37,
+            "operator": "const-plus-one",
+            "before": "return { subject: oneLine(subject, 160), text };",
+            "after": "return { subject: oneLine(subject, 161), text };",
+            "line_text": "  return { subject: oneLine(subject, 160), text };",
+            "caught": false,
+            "seconds": 0.9,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "Unreachable: the longest subject is \"Follow up on Q-<n> Rev <r> for \" plus a company capped at 60 chars by oneLine, well under 160, so 160 vs 161 never changes output."
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/material-rate-import.ts",
+        "issue": "CSV export of removal rates, drill feeds, cut speeds and rate-card reals wrote exponent-form numbers with toFixed(12), rounding a tiny value (1.2345678e-7 -> 0.000000123457), so the exported sheet re-imported as a change nobody made, against the export's 'reads back as no change' promise. Same copy in cut-speed-import.ts and rate-card-import.ts. Fixed with one lossless plainDecimal helper used by all three, with a readNumber round-trip test.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20982"
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "574823f3-ad22-5c32-82c4-6c2ee0bd961a",
+    "transcripts": 1,
+    "first": "2026-12-01T08:18:33Z",
+    "last": "2026-12-01T08:25:52Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 38,
+        "input": 74,
+        "output": 14824,
+        "thinking": 2769,
+        "cache_read": 2854677,
+        "cache_write_5m": 0,
+        "cache_write_1h": 64989,
+        "api_equivalent_usd": 1.3876,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 38,
+      "input": 74,
+      "output": 14824,
+      "thinking": 2769,
+      "cache_read": 2854677,
+      "cache_write_5m": 0,
+      "cache_write_1h": 64989,
+      "api_equivalent_usd": 1.3876,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.978,
+    "tool_calls": 39,
+    "tools": {
+      "Bash": 39
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.32,
+      "active_minutes": 7.32,
+      "model_minutes": 2.31,
+      "tool_minutes": 5.02,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 2.0,
+      "basis": "engineer seeding mutants, writing 4 tests and a formatting fix",
+      "rate_usd_per_hour": 100.0,
+      "usd": 200.0
+    },
+    "leverage": 144.1,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

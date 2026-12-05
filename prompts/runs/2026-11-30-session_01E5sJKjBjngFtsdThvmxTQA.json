@@ -1,0 +1,139 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01E5sJKjBjngFtsdThvmxTQA",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T12:12:13Z",
+  "ended": "2026-11-30T12:18:48Z",
+  "wall_minutes": 6.74,
+  "tokens_in": 4408264,
+  "tokens_out": 18647,
+  "cost_usd": 2.0774,
+  "tool_calls": 44,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20668",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "invoice-template.test.mjs failed once when the whole pay-app-guides suite ran in parallel (soffice conversion clash); passes alone 6/6, untouched by this change"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "CLAUDE.md",
+      "issue": "says to use the GitHub MCP create_pull_request/merge_pull_request tools; ToolSearch found none in this session, so gh api REST (pulls endpoint) was used instead, which worked"
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py --bets",
+      "issue": "every bet reports 0 free ungated Next items and front-door pages are saturated by parallel runs; finding an unduplicated page took ~10 tool calls of listing pages and slug_dupe checks"
+    },
+    {
+      "file": "portfolio/smb/cbp_counts.py",
+      "issue": "Census host refused by the proxy (403), so no establishment count could be quoted, as in parts 6 and 7 of the trade pages"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "no new post: the deliverable is itself a customer-facing search page for the bet #1 product line, and the owner asks for consolidated posts over new short ones",
+      "did": "shipped the landing page plus llms.txt entries instead of a blog post",
+      "result": "page live on merge"
+    }
+  ],
+  "writeups": [
+    "ventures/pay-app-guides/insulation-contractor-billing.html (customer-facing front-door page); README.md trade pages row extended (part 8)"
+  ],
+  "goal": null,
+  "notes": "Security queue: 245 alerts all claimed (exit 3). Ideas inbox empty. Routed ventures/1. Bet #1 PayApps has no free ungated item, so did front-door work: trade page for insulation/firestop subs (claim/payapps/insulation-contractor-billing). Tests: pay-app-guides 533/534 (1 soffice flake, passes alone), platform/pages 39/39, 390px render no overflow.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "ddaa06c8-0ca1-5c9d-b8c3-10a987720979",
+    "transcripts": 1,
+    "first": "2026-11-30T12:12:13Z",
+    "last": "2026-11-30T12:18:58Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 43,
+        "input": 83,
+        "output": 18647,
+        "thinking": 3292,
+        "cache_read": 4302736,
+        "cache_write_5m": 0,
+        "cache_write_1h": 105445,
+        "api_equivalent_usd": 2.0774,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 43,
+      "input": 83,
+      "output": 18647,
+      "thinking": 3292,
+      "cache_read": 4302736,
+      "cache_write_5m": 0,
+      "cache_write_1h": 105445,
+      "api_equivalent_usd": 2.0774,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.976,
+    "tool_calls": 44,
+    "tools": {
+      "Bash": 42,
+      "Read": 1,
+      "ToolSearch": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 6.74,
+      "active_minutes": 6.74,
+      "model_minutes": 2.93,
+      "tool_minutes": 3.81,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "writing and wiring one trade landing page with SOV and FAQ, by a construction billing writer",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 144.4,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

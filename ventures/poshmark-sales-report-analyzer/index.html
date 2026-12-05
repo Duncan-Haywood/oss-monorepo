@@ -35,7 +35,7 @@
     th { font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; color: #4c5a68; }
     .finding { border-bottom: 1px solid #ece7f2; padding: 12px 0; }
     .finding:last-child { border-bottom: 0; }
-    .finding h4 { margin: 0 0 4px; font-size: .98rem; }
+    .finding h3 { margin: 0 0 4px; font-size: .98rem; }
     .pill { display: inline-block; font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; margin-right: 8px; }
     .pill.high { background: #fde8e8; color: #9a3412; }
     .pill.medium { background: #fdf0d5; color: #7c5e10; }
@@ -47,6 +47,15 @@
     td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
     td.heat { text-align: center; font-variant-numeric: tabular-nums; font-size: .82rem; padding: 6px 4px; }
     </style>
+  <!-- select-track:start -->
+  <style>
+    /* A grid whose longest drop-down choice is wider than its column gets columns wide enough for
+       it, so the choice reads in full instead of being cut under the arrow. Written by
+       platform/pages/select-track.mjs (docs/reports/polish-2026-11-14-select-track.md); re-run it
+       after changing the options. */
+    @media (min-width: 740px) { div.grid:has(#feemode) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 409px), 1fr)); } }
+  </style>
+  <!-- select-track:end -->
 </head>
 <body>
   <header>
@@ -89,13 +98,13 @@
     <p class="stats" id="report-stats"></p>
     <div id="report-findings"></div>
     <h3>By brand</h3>
-    <div class="scroll"><table><thead><tr><th scope="col">Group</th><th class="n" scope="col">Sales</th><th class="n" scope="col">Sale price</th><th class="n" scope="col">Poshmark fee</th><th class="n" scope="col">Fee rate</th><th class="n" scope="col">Payout</th><th class="n" scope="col">Cost</th><th class="n" scope="col">Profit</th><th class="n" scope="col">Margin</th><th class="n" scope="col">Avg days</th></tr></thead><tbody id="by-brand"></tbody></table></div>
+    <div class="scroll"><table class="stack"><thead><tr><th scope="col">Group</th><th class="n" scope="col">Sales</th><th class="n" scope="col">Sale price</th><th class="n" scope="col">Poshmark fee</th><th class="n" scope="col">Fee rate</th><th class="n" scope="col">Payout</th><th class="n" scope="col">Cost</th><th class="n" scope="col">Profit</th><th class="n" scope="col">Margin</th><th class="n" scope="col">Avg days</th></tr></thead><tbody id="by-brand"></tbody></table></div>
     <h3>By month</h3>
-    <div class="scroll"><table><thead><tr><th scope="col">Group</th><th class="n" scope="col">Sales</th><th class="n" scope="col">Sale price</th><th class="n" scope="col">Poshmark fee</th><th class="n" scope="col">Fee rate</th><th class="n" scope="col">Payout</th><th class="n" scope="col">Cost</th><th class="n" scope="col">Profit</th><th class="n" scope="col">Margin</th><th class="n" scope="col">Avg days</th></tr></thead><tbody id="by-month"></tbody></table></div>
+    <div class="scroll"><table class="stack"><thead><tr><th scope="col">Group</th><th class="n" scope="col">Sales</th><th class="n" scope="col">Sale price</th><th class="n" scope="col">Poshmark fee</th><th class="n" scope="col">Fee rate</th><th class="n" scope="col">Payout</th><th class="n" scope="col">Cost</th><th class="n" scope="col">Profit</th><th class="n" scope="col">Margin</th><th class="n" scope="col">Avg days</th></tr></thead><tbody id="by-month"></tbody></table></div>
     <h3 id="worst-title">Ten worst items</h3>
-    <div class="scroll"><table><thead><tr><th scope="col">Sold</th><th scope="col">Item</th><th scope="col">Brand</th><th class="n" scope="col">Sale price</th><th class="n" scope="col">Fee</th><th class="n" scope="col">Fee rate</th><th class="n" scope="col">Shipping deduction</th><th class="n" scope="col">Payout</th><th class="n" scope="col">Cost</th><th class="n" scope="col">Profit</th><th class="n" scope="col">Days to sell</th></tr></thead><tbody id="worst"></tbody></table></div>
+    <div class="scroll"><table class="stack"><thead><tr><th scope="col">Sold</th><th scope="col">Item</th><th scope="col">Brand</th><th class="n" scope="col">Sale price</th><th class="n" scope="col">Fee</th><th class="n" scope="col">Fee rate</th><th class="n" scope="col">Shipping deduction</th><th class="n" scope="col">Payout</th><th class="n" scope="col">Cost</th><th class="n" scope="col">Profit</th><th class="n" scope="col">Days to sell</th></tr></thead><tbody id="worst"></tbody></table></div>
     <h3 id="best-title">Ten best items</h3>
-    <div class="scroll"><table><thead><tr><th scope="col">Sold</th><th scope="col">Item</th><th scope="col">Brand</th><th class="n" scope="col">Sale price</th><th class="n" scope="col">Fee</th><th class="n" scope="col">Fee rate</th><th class="n" scope="col">Shipping deduction</th><th class="n" scope="col">Payout</th><th class="n" scope="col">Cost</th><th class="n" scope="col">Profit</th><th class="n" scope="col">Days to sell</th></tr></thead><tbody id="best"></tbody></table></div>
+    <div class="scroll"><table class="stack"><thead><tr><th scope="col">Sold</th><th scope="col">Item</th><th scope="col">Brand</th><th class="n" scope="col">Sale price</th><th class="n" scope="col">Fee</th><th class="n" scope="col">Fee rate</th><th class="n" scope="col">Shipping deduction</th><th class="n" scope="col">Payout</th><th class="n" scope="col">Cost</th><th class="n" scope="col">Profit</th><th class="n" scope="col">Days to sell</th></tr></thead><tbody id="best"></tbody></table></div>
     <p class="note" id="skipped"></p>
     <label for="summary">Copyable summary</label>
     <textarea id="summary" readonly spellcheck="false"></textarea>
@@ -139,12 +148,12 @@
     <p>Everything runs in your browser. Your file is never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>csv_analyzed</code>, <code>example_loaded</code>) are counted only in local storage on your device. The counts can be deleted with the button below. Do Not Track and Global Privacy Control are honoured.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Pricing one sale rather than a history? See the <a href="../poshmark-fee-calculator/">Poshmark fee calculator</a> for the $14.75 break-even price and offer comparison.</p>
-    <p>Sell on more than one marketplace? <a href="../reseller-books/">Reseller Books</a> reads this report together with the others into one monthly profit and loss.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p>Sell on more than one marketplace? <a href="../reseller-books/">Reseller Books</a> reads this report together with the others into one monthly profit and loss, in your browser. To keep the books month after month, with cost of goods, mileage and a Schedule C worksheet, <a href="https://seller-books.marisstella.app/signup?from=poshmark-sales-report-analyzer">Seller Books</a> is free on one platform (no card).</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
-    import { parseCsv, detectDelimiter, decodeBuffer, normalizeRows, analyze, summaryText, sampleCsv, money, pct, dateStr } from "./calc.mjs";
+    import { parseCsv, detectDelimiter, decodeBuffer, normalizeRows, analyze, summaryText, sampleCsv, money, pct, dateStr, detectDecimalComma } from "./calc.mjs";
     import { record, setUsageOptOut, usageOptedOut } from "./usage.mjs";
 
     const $ = (sel) => document.querySelector(sel);
@@ -156,7 +165,7 @@
 
     function run(text) {
       const delim = detectDelimiter(text);
-      const n = normalizeRows(parseCsv(text, delim), { decimalComma: delim === ";", feeMode: $("#feemode").value });
+      const n = normalizeRows(parseCsv(text, delim), { decimalComma: detectDecimalComma(parseCsv(text, delim), delim), feeMode: $("#feemode").value });
       if (n.error) { status.textContent = n.error; report.hidden = true; return false; }
       const day = (id) => { const v = $(id).value; return v ? Date.parse(v + "T00:00:00Z") : null; };
       const r = analyze(n.items, { costList: $("#costlist").value, from: day("#from"), to: day("#to") });
@@ -164,7 +173,7 @@
       last = r;
       const s = r.summary, cur = n.currency ? `${esc(n.currency)} ` : "";
       $("#report-stats").innerHTML = `${s.items} sales across ${s.brands} brand(s), ${dateStr(s.from)} to ${dateStr(s.to)}. Sales ${cur}${money(s.price)}, Poshmark fees ${cur}${money(s.fee)} (<strong>${ratePct(s.feeRate)} effective</strong>), shipping deductions ${cur}${money(s.shippingLoss)}, payout ${cur}${money(s.payout)}` + (s.costedItems ? `, cost ${cur}${money(s.cost)} on ${s.costedItems} item(s), <strong>profit ${cur}${money(s.profit)}</strong>${s.margin === null ? "" : ` (${pct(s.margin)} of sale price)`}.` : ". <strong>No costs supplied, so these are payouts, not profit.</strong>") + (s.avgDays === null ? "" : ` Days to sell: average ${s.avgDays.toFixed(0)}, median ${s.medianDays.toFixed(0)}.`);
-      $("#report-findings").innerHTML = r.findings.map((f) => `<div class="finding"><h4><span class="pill ${f.severity}">${f.severity}</span>${esc(f.title)}</h4><p>${esc(f.detail)}</p></div>`).join("");
+      $("#report-findings").innerHTML = r.findings.map((f) => `<div class="finding"><h3><span class="pill ${f.severity}">${f.severity}</span>${esc(f.title)}</h3><p>${esc(f.detail)}</p></div>`).join("");
       const grp = (rows) => rows.map((g) => `<tr><th scope="row">${esc(g.label)}</th><td class="n">${g.items}</td><td class="n">${money(g.price)}</td><td class="n">${money(g.fee)}</td><td class="n">${ratePct(g.feeRate)}</td><td class="n">${money(g.payout)}</td><td class="n">${g.costedItems ? money(g.cost) : "–"}</td><td class="n">${opt(g.profit)}</td><td class="n">${g.margin === null ? "–" : pct(g.margin)}</td><td class="n">${g.avgDays === null ? "–" : g.avgDays.toFixed(0)}</td></tr>`).join("");
       $("#by-brand").innerHTML = grp(r.byBrand);
       $("#by-month").innerHTML = grp(r.byMonth);

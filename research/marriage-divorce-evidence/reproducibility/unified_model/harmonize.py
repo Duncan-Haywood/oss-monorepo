@@ -13,7 +13,7 @@ Each survey is read through its lens's committed builder (the lens decides the s
 and outcome; this file only maps names and codes), so nothing about a sample is re-derived here:
   NSFG 1995-2023      nsfg_pooled_first_marriage/harmonise.py build()
   NLSY79              nlsy79_full/build_first_marriages.py -> first_marriages.csv
-  NLSY97              nlsy97_first_marriage/build_marriages.py build() -> marriages.pkl
+  NLSY97              nlsy97_first_marriage/build_marriages.py build()
   SIPP retrospective  sipp_marital_history/build_retro.py -> retro.parquet
   SIPP couples        sipp_marital_history/train_prospective.py couples()
   Canada GSS          canada_gss_family/harmonise.py first_marriages()
@@ -27,6 +27,10 @@ wedding: yes", i.e. education code 3 or 4); a nominal input stores the allowed s
 non-Hispanic" = White, Asian or Other). The imputer draws within those bounds.
 
 Usage: python3 -I harmonize.py OUT_DIR   (paths to raw/lens outputs: see PATHS / environment)
+
+A saved lens table (NLSY97_MARRIAGES, CANADA_FIRST_MARRIAGES) is read only as Parquet or CSV, never
+as a pickle: unpickling a file runs whatever code it carries, and these paths come from the
+environment. Leave one unset and the lens's builder runs instead (NLSY97 from NLSY97_WORK).
 """
 from pathlib import Path
 import json, os, sys
@@ -43,6 +47,7 @@ PATHS = dict(
     nlsy79=os.environ.get('NLSY79_FIRST_MARRIAGES', ''),
     nlsy79_work=os.environ.get('NLSY79_WORK', ''),
     nlsy97=os.environ.get('NLSY97_MARRIAGES', ''),
+    nlsy97_work=os.environ.get('NLSY97_WORK', ''),
     sipp_retro=os.environ.get('SIPP_RETRO', ''),
     sipp_work=os.environ.get('SIPP_WORK', ''),
     canada=os.environ.get('CANADA_FIRST_MARRIAGES', ''),
@@ -50,6 +55,21 @@ PATHS = dict(
     hcmst_raw=os.environ.get('HCMST_RAW', ''),
     la_raw=os.environ.get('LA_RAW', ''),
 )
+
+
+def read_table(path):
+    """A saved person-level table, from Parquet or CSV only. Pickles are refused: loading one
+    executes code embedded in the file (code-scanning alerts #1594 and #1595)."""
+    path = Path(path)
+    suffix = path.suffix.lower()
+    if suffix == '.parquet':
+        return pd.read_parquet(path)
+    if suffix == '.csv':
+        return pd.read_csv(path, low_memory=False)
+    raise ValueError(f'{path}: expected a .parquet or .csv table (pickles are not loaded); '
+                     'save the lens output with DataFrame.to_parquet, or leave the variable unset '
+                     'so the lens builder runs')
+
 
 # ----------------------------------------------------------------------------- the inputs
 # kind: num (continuous), ord (ordered integer codes 0..K-1), bin (0/1), nom (unordered levels).
@@ -253,7 +273,11 @@ def nlsy79():
 
 # ----------------------------------------------------------------------------- NLSY97
 def nlsy97():
-    m = pd.read_pickle(PATHS['nlsy97'])
+    if PATHS['nlsy97']:
+        m = read_table(PATHS['nlsy97'])
+    else:
+        sys.path.insert(0, str(REPRO / 'nlsy97_first_marriage'))
+        m = __import__('build_marriages').build(PATHS['nlsy97_work'])
     m = m[~m.same_sex_marriage].reset_index(drop=True)        # excluded by the lens
     n = len(m)
     F = Frame('nlsy97', n)
@@ -361,7 +385,7 @@ def sipp_couples():
 # ----------------------------------------------------------------------------- Canada
 def canada():
     sys.path.insert(0, str(REPRO / 'canada_gss_family'))
-    p = pd.read_pickle(PATHS['canada'])[0] if PATHS['canada'] else __import__('harmonise').first_marriages()[0]
+    p = read_table(PATHS['canada']) if PATHS['canada'] else __import__('harmonise').first_marriages()[0]
     n = len(p)
     F = Frame('canada_gss', n)
     F.set('age_at_marriage', p.age_at_marriage)

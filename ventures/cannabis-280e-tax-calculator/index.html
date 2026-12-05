@@ -88,14 +88,19 @@
     <p>Everything runs in your browser. The figures you enter are never uploaded; there are no accounts, cookies, or analytics vendors, and the tool makes no network calls. Anonymous feature events (<code>estimate_shown</code>, <code>example_loaded</code>) are counted only in local storage and can be deleted with the button below. Do Not Track and Global Privacy Control are honoured.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related tools: <a href="../quarterly-estimated-tax-calendar/">Quarterly Estimated Tax Calendar</a> and <a href="../estimated-tax-penalty-calculator/">Estimated Tax Penalty Calculator</a>.</p>
-    <p class="support">Free and open source. If this saved you an afternoon, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this saved you an afternoon, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
   <script type="module">
     import { estimate, opexSensitivity, EXAMPLE } from "./tax.mjs";
     import { record, setUsageOptOut, usageOptedOut } from "./usage.mjs";
     const $ = (s) => document.querySelector(s);
     const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-    const money = (n) => "$" + n.toLocaleString("en-US", { maximumFractionDigits: 0 });
+    const money = (n) => {
+      const format = (n) => "$" + n.toLocaleString("en-US", { maximumFractionDigits: 0 });
+      if (!(Number(n) < 0)) return format(n);
+      const text = format(Math.abs(n));
+      return /[1-9]/.test(text) ? `-${text}` : text;
+    };
     const read = () => ({ receipts: $("#receipts").value, cogs: $("#cogs").value || 0, opex: $("#opex").value || 0,
       fedRatePct: $("#fed").value, stateRatePct: $("#state").value || 0, reclass: $("#reclass").value || 0,
       applies: $("#applies").checked, stateConforms: $("#conforms").checked });

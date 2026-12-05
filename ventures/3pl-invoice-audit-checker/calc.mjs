@@ -151,7 +151,7 @@ export function parseInvoiceCsv(text) {
   if (head.some((h) => HEADER_ALIASES.description.includes(h)) && head.some((h, i) => i > 0 && [...HEADER_ALIASES.qty, ...HEADER_ALIASES.rate, ...HEADER_ALIASES.amount].includes(h))) {
     map = {};
     for (const [key, names] of Object.entries(HEADER_ALIASES)) {
-      const idx = head.findIndex((h) => names.includes(h));
+      const idx = (names.map((n) => head.indexOf(n)).find((i) => i >= 0) ?? -1);
       if (idx >= 0) map[key] = idx;
     }
     if (map.description === undefined || map.amount === undefined) throw new Error('The header row needs at least description and amount columns.');
@@ -314,22 +314,8 @@ export function auditInvoice(rawInput) {
 
   const owed = (l) => cents(l.amount - l.overcharge);
 
-  // Pass 2: account minimum.
-  const owedExMinimum = lines.filter((l) => l.category !== 'minimum' && l.amount > 0).reduce((s, l) => s + owed(l), 0);
-  for (const line of lines.filter((l) => l.category === 'minimum' && !l.duplicate && l.amount > 0 && card.accountMinimum > 0 && l.status !== 'overcharge')) {
-    const topUp = Math.max(0, card.accountMinimum - owedExMinimum);
-    line.contractRate = card.accountMinimum;
-    line.expectedAmount = cents(topUp);
-    const proof = [contractProof('minimum'), 'The rest of the same invoice (sum of the other charges)'];
-    if (topUp === 0) {
-      addIssue(line, 'minimum', line.amount, `Other charges come to ${fmt(cents(owedExMinimum))}, already over the ${fmt(card.accountMinimum)} minimum, so nothing is owed on top.`, proof);
-    } else if (line.amount - topUp > 0.005) {
-      addIssue(line, 'minimum_excess', line.amount - topUp, `Only ${fmt(cents(topUp))} is needed to reach the ${fmt(card.accountMinimum)} minimum.`, proof);
-    }
-    finalize(line);
-  }
-
-  // Pass 3: surcharges on the corrected base.
+  // Pass 2: surcharges on the corrected base. Runs before the minimum, so the minimum is judged
+  // on corrected surcharges too (the minimum is never in the surcharge base).
   const base = lines.filter((l) => BASE_CATEGORIES.has(l.category) && !l.duplicate && l.amount > 0).reduce((s, l) => s + owed(l), 0);
   for (const line of lines.filter((l) => (l.category === 'fuel' || l.category === 'handling') && !l.duplicate && l.amount > 0 && card[CATEGORIES[l.category].card] > 0 && l.status !== 'overcharge')) {
     const pct = card[CATEGORIES[line.category].card];
@@ -343,6 +329,21 @@ export function auditInvoice(rawInput) {
         [contractProof(line.category), CATEGORIES[line.category].recordName]);
       finalize(line);
     }
+  }
+
+  // Pass 3: account minimum, on every other charge as corrected.
+  const owedExMinimum = lines.filter((l) => l.category !== 'minimum' && l.amount > 0).reduce((s, l) => s + owed(l), 0);
+  for (const line of lines.filter((l) => l.category === 'minimum' && !l.duplicate && l.amount > 0 && card.accountMinimum > 0 && l.status !== 'overcharge')) {
+    const topUp = Math.max(0, card.accountMinimum - owedExMinimum);
+    line.contractRate = card.accountMinimum;
+    line.expectedAmount = cents(topUp);
+    const proof = [contractProof('minimum'), 'The rest of the same invoice (sum of the other charges)'];
+    if (topUp === 0) {
+      addIssue(line, 'minimum', line.amount, `Other charges come to ${fmt(cents(owedExMinimum))}, already over the ${fmt(card.accountMinimum)} minimum, so nothing is owed on top.`, proof);
+    } else if (line.amount - topUp > 0.005) {
+      addIssue(line, 'minimum_excess', line.amount - topUp, `Only ${fmt(cents(topUp))} is needed to reach the ${fmt(card.accountMinimum)} minimum.`, proof);
+    }
+    finalize(line);
   }
 
   const unverified = [];
@@ -376,6 +377,11 @@ export function auditInvoice(rawInput) {
 }
 
 function fmt(n) {
+  // The sign goes outside the symbol, and only on a nonzero amount: -$9.24, never $-9.24.
+  if (Number(n) < 0) {
+    const text = fmt(Math.abs(n));
+    return /[1-9]/.test(text) ? `-${text}` : text;
+  }
   const r = Math.round(n * 10000) / 10000;
   const decimals = Math.max(2, (String(r).split('.')[1] || '').length);
   return '$' + r.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
@@ -389,7 +395,12 @@ export function disputeNote(result, opts = {}) {
   const vendor = String(o.threePl || '').trim() || 'your billing team';
   const inv = String(o.invoiceNumber || '').trim();
   const brand = String(o.brand || '').trim();
-  const money2 = (n) => '$' + cents(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const money2 = (n) => {
+    const format = (n) => '$' + cents(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    if (!(Number(n) < 0)) return format(n);
+    const text = format(Math.abs(n));
+    return /[1-9]/.test(text) ? `-${text}` : text;
+  };
   const out = [];
   out.push(`Subject: Billing dispute${inv ? ` for invoice ${inv}` : ''}: ${money2(result.totals.recoverable)} to review`);
   out.push('');
@@ -420,7 +431,7 @@ export function disputeNote(result, opts = {}) {
 
 const csvCell = (v) => {
   let s = v === null || v === undefined ? '' : String(v);
-  if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+  if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = `'${s}`;
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 

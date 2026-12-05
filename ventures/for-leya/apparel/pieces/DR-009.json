@@ -1,0 +1,403 @@
+{
+ "id": "DR-009",
+ "name": "Tiered silk chiffon ruffle maxi dress",
+ "category": "dress",
+ "occasion": [
+  "evening",
+  "resort",
+  "day"
+ ],
+ "description": "Floor-length dress in double-layer silk chiffon with a V neckline, flutter sleeves and three gathered tiers falling from a natural waist. Each tier is gathered 1.5 times onto the one above, giving volume at the hem without bulk at the waist. Lined with a silk crepe de chine slip to the knee; left side invisible zip.",
+ "design_details": [
+  "V neckline 14 cm deep at front, deeper 19 cm V at back; bodice self-lined in double chiffon",
+  "Flutter sleeves cut as circles from the shoulder, single layer, 3 mm rolled hem",
+  "Natural waist seam; skirt in three tiers of increasing depth (22, 25, 34 cm finished at base size)",
+  "Gather ratio 1.5:1 at every tier join, gathers evenly spaced and stayed with a narrow silk bias strip",
+  "Tier hems and dress hem 3 mm hand or machine rolled",
+  "Silk crepe de chine underslip to the knee, attached at the waist seam",
+  "25 cm invisible zip in the left side seam"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M92 268 L64 372 C80 368 90 380 104 374 C118 382 130 372 144 378 C158 384 170 372 184 378 C198 382 210 370 222 376 C228 372 232 374 236 372 L208 268 Z\" fill=\"#fff\"/><path d=\"M104 192 L88 272 C100 268 110 278 122 273 C134 279 146 270 158 276 C170 280 182 270 194 275 C202 278 208 270 212 272 L196 192 Z\" fill=\"#fff\"/><path d=\"M114 130 L102 196 C112 192 120 200 130 196 C140 201 150 193 160 198 C170 202 180 194 190 198 C194 196 196 196 198 196 L186 130 Z\" fill=\"#fff\"/><path d=\"M134 34 L112 42 C112 60 111 76 110 88 L114 130 L186 130 L190 88 C189 76 188 60 188 42 L166 34 L150 90 Z\" fill=\"#fff\"/><path d=\"M112 42 C98 50 90 70 84 96 C90 92 94 100 100 96 C104 102 108 96 110 88 C111 72 112 58 112 42 Z\" fill=\"#fff\"/><path d=\"M188 42 C202 50 210 70 216 96 C210 92 206 100 200 96 C196 102 192 96 190 88 C189 72 188 58 188 42 Z\" fill=\"#fff\"/><path d=\"M137 38 L150 82 L163 38\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><path d=\"M114 130 L186 130\" stroke-width=\"1.2\"/><path d=\"M118 132 L118 139 M124 132 L124 139 M130 132 L130 139 M135 132 L135 139 M141 132 L141 139 M147 132 L147 139 M153 132 L153 139 M159 132 L159 139 M165 132 L165 139 M170 132 L170 139 M176 132 L176 139 M182 132 L182 139\" stroke-width=\"0.7\"/><path d=\"M108 197 L108 204 M114 197 L114 204 M120 197 L120 204 M126 197 L126 204 M132 197 L132 204 M138 197 L138 204 M144 197 L144 204 M150 197 L150 204 M156 197 L156 204 M162 197 L162 204 M168 197 L168 204 M174 197 L174 204 M180 197 L180 204 M186 197 L186 204 M192 197 L192 204\" stroke-width=\"0.7\"/><path d=\"M94 275 L94 282 M100 275 L100 282 M106 275 L106 282 M113 275 L113 282 M119 275 L119 282 M125 275 L125 282 M131 275 L131 282 M138 275 L138 282 M144 275 L144 282 M150 275 L150 282 M156 275 L156 282 M162 275 L162 282 M169 275 L169 282 M175 275 L175 282 M181 275 L181 282 M187 275 L187 282 M194 275 L194 282 M200 275 L200 282 M206 275 L206 282\" stroke-width=\"0.7\"/><path d=\"M70 366 C120 376 180 376 230 366\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M92 268 L64 372 C80 368 90 380 104 374 C118 382 130 372 144 378 C158 384 170 372 184 378 C198 382 210 370 222 376 C228 372 232 374 236 372 L208 268 Z\" fill=\"#fff\"/><path d=\"M104 192 L88 272 C100 268 110 278 122 273 C134 279 146 270 158 276 C170 280 182 270 194 275 C202 278 208 270 212 272 L196 192 Z\" fill=\"#fff\"/><path d=\"M114 130 L102 196 C112 192 120 200 130 196 C140 201 150 193 160 198 C170 202 180 194 190 198 C194 196 196 196 198 196 L186 130 Z\" fill=\"#fff\"/><path d=\"M134 34 L112 42 C112 60 111 76 110 88 L114 130 L186 130 L190 88 C189 76 188 60 188 42 L166 34 L150 112 Z\" fill=\"#fff\"/><path d=\"M112 42 C98 50 90 70 84 96 C90 92 94 100 100 96 C104 102 108 96 110 88 C111 72 112 58 112 42 Z\" fill=\"#fff\"/><path d=\"M188 42 C202 50 210 70 216 96 C210 92 206 100 200 96 C196 102 192 96 190 88 C189 72 188 58 188 42 Z\" fill=\"#fff\"/><path d=\"M137 38 L150 104 L163 38\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><path d=\"M114 130 L186 130\" stroke-width=\"1.2\"/><path d=\"M150 112 L150 130\" stroke-width=\"0.8\"/><path d=\"M118 132 L118 139 M124 132 L124 139 M130 132 L130 139 M135 132 L135 139 M141 132 L141 139 M147 132 L147 139 M153 132 L153 139 M159 132 L159 139 M165 132 L165 139 M170 132 L170 139 M176 132 L176 139 M182 132 L182 139\" stroke-width=\"0.7\"/><path d=\"M108 197 L108 204 M114 197 L114 204 M120 197 L120 204 M126 197 L126 204 M132 197 L132 204 M138 197 L138 204 M144 197 L144 204 M150 197 L150 204 M156 197 L156 204 M162 197 L162 204 M168 197 L168 204 M174 197 L174 204 M180 197 L180 204 M186 197 L186 204 M192 197 L192 204\" stroke-width=\"0.7\"/><path d=\"M94 275 L94 282 M100 275 L100 282 M106 275 L106 282 M113 275 L113 282 M119 275 L119 282 M125 275 L125 282 M131 275 L131 282 M138 275 L138 282 M144 275 L144 282 M150 275 L150 282 M156 275 L156 282 M162 275 L162 282 M169 275 L169 282 M175 275 L175 282 M181 275 L181 282 M187 275 L187 282 M194 275 L194 282 M200 275 L200 282 M206 275 L206 282\" stroke-width=\"0.7\"/><path d=\"M70 366 C120 376 180 376 230 366\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/></svg>"
+ },
+ "base_size": "M (UK 12 / US 8 / EU 40)",
+ "size_range": [
+  "XS",
+  "S",
+  "M",
+  "L",
+  "XL"
+ ],
+ "materials": [
+  {
+   "role": "shell",
+   "name": "Silk chiffon",
+   "composition": "100% mulberry silk",
+   "weight": "6 momme (~26 gsm)",
+   "width_cm": 140,
+   "consumption": 5.4,
+   "unit": "m",
+   "est_cost_per_unit": [
+    18,
+    32
+   ],
+   "alternatives": [
+    "Silk georgette 8 momme (less sheer, easier to sew)",
+    "Polyester chiffon for a washable resort version"
+   ],
+   "notes": "Tiers cut on the cross grain in full widths. Cut between tissue paper or on a gelatin-stabilised table; chiffon shifts badly."
+  },
+  {
+   "role": "lining",
+   "name": "Silk crepe de chine",
+   "composition": "100% silk",
+   "weight": "12 momme (~50 gsm)",
+   "width_cm": 114,
+   "consumption": 1.6,
+   "unit": "m",
+   "est_cost_per_unit": [
+    18,
+    32
+   ],
+   "alternatives": [
+    "Silk habotai 8 momme"
+   ],
+   "notes": "Underslip to the knee and bodice backing behind the double chiffon if the client wants it opaque."
+  }
+ ],
+ "trims": [
+  {
+   "name": "Invisible zip",
+   "spec": "25 cm, coil no. 3, lightweight tape, colour-matched",
+   "qty": 1,
+   "est_cost_each": [
+    1.5,
+    3.5
+   ],
+   "placement": "Left side seam"
+  },
+  {
+   "name": "Silk bias stay",
+   "spec": "1 cm silk habotai bias strip, metres",
+   "qty": 6,
+   "est_cost_each": [
+    0.5,
+    1.2
+   ],
+   "placement": "Tier joins and waist seam"
+  },
+  {
+   "name": "Hook and eye",
+   "spec": "Size 0, hand-sewn",
+   "qty": 1,
+   "est_cost_each": [
+    0.1,
+    0.3
+   ],
+   "placement": "Top of zip at waist"
+  },
+  {
+   "name": "Thread",
+   "spec": "Fine silk or polyester Tex 16-18, colour matched",
+   "qty": 1,
+   "est_cost_each": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "Labels",
+   "spec": "Woven main label, printed care/content label at left side seam",
+   "qty": 2,
+   "est_cost_each": [
+    0.3,
+    1.2
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Cutting",
+   "spec": "Chiffon single ply between tissue; tiers as cross-grain strips joined with 5 mm French seams. Bodice and sleeves straight grain."
+  },
+  {
+   "area": "Seams",
+   "spec": "All seams 5 mm French seams; no overlocking visible through the sheer fabric."
+  },
+  {
+   "area": "Bodice",
+   "spec": "Double layer, outer and inner chiffon joined at the neckline (understitched by hand) and handled as one at the side seams."
+  },
+  {
+   "area": "Tiers",
+   "spec": "Two rows of long gathering stitch on each tier, drawn to 1/1.5 of length, evenly distributed by quarter marks; joined to the tier above, seam allowance bound in a silk bias stay and pressed up."
+  },
+  {
+   "area": "Waist",
+   "spec": "Skirt gathered to the bodice with the underslip basted in; seam bound in silk bias. Zip set into the left side through bodice and first tier."
+  },
+  {
+   "area": "Sleeves",
+   "spec": "Circular flutter sleeves set between shoulder and a point 6 cm above the underarm, armhole bound with a narrow chiffon bias."
+  },
+  {
+   "area": "Hems",
+   "spec": "Hang 24 h, level, then 3 mm rolled hems on each tier and on the sleeves. Slip hemmed 2 cm double turn."
+  },
+  {
+   "area": "Stitching",
+   "spec": "14-16 SPI, 60/8 microtex needle, straight-stitch plate, fine thread; tissue under the feed dogs where needed."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Bust",
+   "how": "Across front 2.5 cm below underarm, doubled",
+   "base": 94,
+   "tol": 1,
+   "grade": 4
+  },
+  {
+   "code": "B",
+   "name": "Waist",
+   "how": "Along waist seam, doubled",
+   "base": 76,
+   "tol": 1,
+   "grade": 4
+  },
+  {
+   "code": "D",
+   "name": "Front length",
+   "how": "High-point shoulder to hem",
+   "base": 150,
+   "tol": 1.5,
+   "grade": 1.5
+  },
+  {
+   "code": "E",
+   "name": "Hem sweep",
+   "how": "Along bottom tier hem, all round",
+   "base": 540,
+   "tol": 10,
+   "grade": 12
+  },
+  {
+   "code": "F",
+   "name": "Front V depth",
+   "how": "High-point shoulder level to V point",
+   "base": 18,
+   "tol": 0.5,
+   "grade": 0.5
+  },
+  {
+   "code": "G",
+   "name": "Back V depth",
+   "how": "High-point shoulder level to back V point",
+   "base": 26,
+   "tol": 0.5,
+   "grade": 0.5
+  },
+  {
+   "code": "T1",
+   "name": "Tier 1 depth",
+   "how": "Waist seam to tier 1 join at CF",
+   "base": 22,
+   "tol": 0.7,
+   "grade": 0.3
+  },
+  {
+   "code": "T2",
+   "name": "Tier 2 depth",
+   "how": "Tier 1 join to tier 2 join at CF",
+   "base": 25,
+   "tol": 0.7,
+   "grade": 0.3
+  },
+  {
+   "code": "T3",
+   "name": "Tier 3 depth",
+   "how": "Tier 2 join to hem at CF",
+   "base": 34,
+   "tol": 1,
+   "grade": 0.5
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "length",
+   "label": "Length",
+   "default": "floor",
+   "choices": [
+    {
+     "id": "ankle",
+     "label": "Ankle",
+     "instructions": "Shorten bottom tier 8 cm.",
+     "pom_delta": {
+      "D": -8,
+      "T3": -8
+     },
+     "material_delta": -0.3
+    },
+    {
+     "id": "floor",
+     "label": "Floor (base, measured in the client's shoes)"
+    },
+    {
+     "id": "midi_two_tier",
+     "label": "Midi, two tiers",
+     "instructions": "Drop tier 3; deepen tier 2 to 36 cm and gather tier 2 hem sweep to 360 cm.",
+     "pom_delta": {
+      "D": -23,
+      "T2": 11,
+      "T3": -34,
+      "E": -180
+     },
+     "material_delta": -1.8,
+     "labour_delta_minutes": -50
+    }
+   ]
+  },
+  {
+   "id": "sleeve",
+   "label": "Sleeve",
+   "default": "flutter",
+   "choices": [
+    {
+     "id": "strap",
+     "label": "Spaghetti straps",
+     "instructions": "Replace sleeves with 0.5 cm rouleau straps, raise underarm 2 cm, face armhole with chiffon bias.",
+     "material_delta": -0.3,
+     "labour_delta_minutes": -15
+    },
+    {
+     "id": "flutter",
+     "label": "Flutter (base)"
+    },
+    {
+     "id": "long_bishop",
+     "label": "Long bishop sleeve",
+     "instructions": "Full gathered sleeve to wrist, 3 cm cuff with rouleau loop and covered button; single layer chiffon.",
+     "material_delta": 0.9,
+     "labour_delta_minutes": 60,
+     "cost_delta": [
+      1,
+      3
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fullness",
+   "label": "Tier fullness",
+   "default": "standard",
+   "choices": [
+    {
+     "id": "soft",
+     "label": "Softer (1.3:1 gather)",
+     "instructions": "Reduce each tier length to 1.3x the tier above.",
+     "pom_delta": {
+      "E": -160
+     },
+     "material_delta": -1.2,
+     "labour_delta_minutes": -20
+    },
+    {
+     "id": "standard",
+     "label": "Standard 1.5:1 (base)"
+    },
+    {
+     "id": "full",
+     "label": "Fuller (1.8:1 gather)",
+     "instructions": "Increase each tier to 1.8x; widen gather stay and check waist bulk on the toile.",
+     "pom_delta": {
+      "E": 300
+     },
+     "material_delta": 2.2,
+     "labour_delta_minutes": 40
+    }
+   ]
+  },
+  {
+   "id": "lining",
+   "label": "Underslip",
+   "default": "knee",
+   "choices": [
+    {
+     "id": "knee",
+     "label": "Knee-length crepe de chine slip (base)"
+    },
+    {
+     "id": "full",
+     "label": "Full-length slip",
+     "instructions": "Lengthen slip to 15 cm above floor, add 20 cm side slit; bodice backed in crepe de chine.",
+     "material_delta": 0,
+     "labour_delta_minutes": 20,
+     "cost_delta": [
+      15,
+      30
+     ]
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Ivory",
+  "Blush",
+  "Powder blue",
+  "Black",
+  "Terracotta"
+ ],
+ "mtm_measurements": [
+  "Full bust",
+  "Underbust",
+  "Natural waist",
+  "Full hip",
+  "Shoulder width",
+  "Shoulder to bust point",
+  "Neck point to waist (front and back)",
+  "Waist to floor in the shoes to be worn",
+  "Upper arm",
+  "Height"
+ ],
+ "labour_minutes": [
+  270,
+  390
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Good route; most of the time is gathering and rolled hems, which an atelier does by hand with a better result. Toile only the bodice; fit length in the client's shoes."
+  },
+  "mtm_factory": {
+   "notes": "Needs a factory with silk chiffon experience and a rolled-hem machine. Confirm they French-seam rather than overlock; overlocking shows through chiffon."
+  },
+  "bulk_factory": {
+   "notes": "Fabric handling is the bottleneck; budget 6-8% fabric reject. Rolled hems on 5 m of sweep per dress must be inspected on every unit.",
+   "moq": [
+    30,
+    80
+   ]
+  }
+ },
+ "qc": [
+  "Gathers even within each quarter section; no pleats or bunching at tier joins",
+  "All seams French, 5 mm or less, no raw edges or overlock visible through the chiffon",
+  "Rolled hems continuous, no skipped or pulled sections; hem level within 1 cm after hang",
+  "V neck symmetrical within 0.3 cm; double layer does not bubble",
+  "Zip invisible and runs smoothly through the gathered tier join",
+  "No snags or pulled threads on the chiffon",
+  "Measurements within tolerance on POM A-T3"
+ ],
+ "care": "Dry clean only. Steam on low from the inside; do not press tiers flat.",
+ "labels": "Main woven label (soft, damask-type with folded edges) at back waist on the slip; care/content label in the left slip side seam. No labels on the chiffon layer.",
+ "packaging": "Hung by inner hanging loops on a padded hanger, tiers loosely arranged, in a long breathable garment bag.",
+ "inspiration": {
+  "source": "generic archetype",
+  "ip_notes": "Tiered, gathered maxi dresses with flutter sleeves are a generic boho silhouette in wide public use. Solid fabric only; no copyrighted print, lace pattern, branded embroidery or signature trim."
+ },
+ "open_questions": [
+  "Whether the client wants the bodice opaque (adds a crepe de chine backing) or sheer double chiffon only.",
+  "Chiffon weight: 6 momme is the base; 8 momme georgette is easier to sew and less sheer but less floaty."
+ ]
+}

@@ -35,7 +35,7 @@
     th { font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; color: #4c5a68; }
     .finding { border-bottom: 1px solid #ece7f2; padding: 12px 0; }
     .finding:last-child { border-bottom: 0; }
-    .finding h4 { margin: 0 0 4px; font-size: .98rem; }
+    .finding h3 { margin: 0 0 4px; font-size: .98rem; }
     .pill { display: inline-block; font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; margin-right: 8px; }
     .pill.high { background: #fde8e8; color: #9a3412; }
     .pill.medium { background: #fdf0d5; color: #7c5e10; }
@@ -91,19 +91,19 @@
     <h3>Where the money goes</h3>
     <div class="scroll"><table><thead><tr><th scope="col">Line</th><th class="n" scope="col">Amount</th><th class="n" scope="col">% of charges</th></tr></thead><tbody id="waterfall"></tbody></table></div>
     <h3>Effective fee rate by card</h3>
-    <div class="scroll"><table><thead><tr><th scope="col">Card · source</th><th class="n" scope="col">Charges</th><th class="n" scope="col">Amount</th><th class="n" scope="col">Fees</th><th class="n" scope="col">Rate</th></tr></thead><tbody id="cards"></tbody></table></div>
+    <div class="scroll"><table class="stack"><thead><tr><th scope="col">Card · source</th><th class="n" scope="col">Charges</th><th class="n" scope="col">Amount</th><th class="n" scope="col">Fees</th><th class="n" scope="col">Rate</th></tr></thead><tbody id="cards"></tbody></table></div>
     <h3>By payment method name</h3>
-    <div class="scroll"><table><thead><tr><th scope="col">Payment method</th><th class="n" scope="col">Charges</th><th class="n" scope="col">Amount</th><th class="n" scope="col">Fees</th><th class="n" scope="col">Rate</th></tr></thead><tbody id="gateways"></tbody></table></div>
+    <div class="scroll"><table class="stack"><thead><tr><th scope="col">Payment method</th><th class="n" scope="col">Charges</th><th class="n" scope="col">Amount</th><th class="n" scope="col">Fees</th><th class="n" scope="col">Rate</th></tr></thead><tbody id="gateways"></tbody></table></div>
     <h3>Profit by product</h3>
     <p class="note" id="product-note">Sorted by sales after discount. Type a unit cost to fill in profit; figures update as you type. Net includes shipping customers paid you, and excludes sales tax the Orders export reports; shipping you pay is not in either file.</p>
-    <div class="scroll"><table><thead><tr><th scope="col">Product</th><th class="n" scope="col">Units</th><th class="n" scope="col">In refunded orders</th><th class="n" scope="col">Sales after discount</th><th class="n" scope="col">Fees</th><th class="n" scope="col">Refunds and disputes</th><th class="n" scope="col">Net to bank</th><th class="n" scope="col">Unit cost</th><th class="n" scope="col">Profit</th><th class="n" scope="col">Margin</th></tr></thead><tbody id="products"></tbody></table></div>
+    <div class="scroll"><table class="stack"><thead><tr><th scope="col">Product</th><th class="n" scope="col">Units</th><th class="n" scope="col">In refunded orders</th><th class="n" scope="col">Sales after discount</th><th class="n" scope="col">Fees</th><th class="n" scope="col">Refunds and disputes</th><th class="n" scope="col">Net to bank</th><th class="n" scope="col">Unit cost</th><th class="n" scope="col">Profit</th><th class="n" scope="col">Margin</th></tr></thead><tbody id="products"></tbody></table></div>
     <h3>Discount codes</h3>
-    <div class="scroll"><table><thead><tr><th scope="col">Code</th><th class="n" scope="col">Orders</th><th class="n" scope="col">Discount given</th><th class="n" scope="col">% of product sales</th><th class="n" scope="col">Share of all discounts</th><th class="n" scope="col">Net to bank per order</th></tr></thead><tbody id="codes"></tbody></table></div>
+    <div class="scroll"><table class="stack"><thead><tr><th scope="col">Code</th><th class="n" scope="col">Orders</th><th class="n" scope="col">Discount given</th><th class="n" scope="col">% of product sales</th><th class="n" scope="col">Share of all discounts</th><th class="n" scope="col">Net to bank per order</th></tr></thead><tbody id="codes"></tbody></table></div>
     <h3>Net to bank per order</h3>
     <p class="note" id="order-note"></p>
-    <div class="scroll"><table><thead><tr><th scope="col">Order</th><th class="n" scope="col">Charged</th><th class="n" scope="col">Fees</th><th class="n" scope="col">Refunded</th><th class="n" scope="col">Disputed</th><th class="n" scope="col">Net to bank</th><th class="n" scope="col">% of charge</th></tr></thead><tbody id="orders"></tbody></table></div>
+    <div class="scroll"><table class="stack"><thead><tr><th scope="col">Order</th><th class="n" scope="col">Charged</th><th class="n" scope="col">Fees</th><th class="n" scope="col">Refunded</th><th class="n" scope="col">Disputed</th><th class="n" scope="col">Net to bank</th><th class="n" scope="col">% of charge</th></tr></thead><tbody id="orders"></tbody></table></div>
     <h3>By month</h3>
-    <div class="scroll"><table><thead><tr><th scope="col">Month</th><th class="n" scope="col">Charges</th><th class="n" scope="col">Fees</th><th class="n" scope="col">Refunds</th><th class="n" scope="col">Disputes</th><th class="n" scope="col">Adjustments and other</th><th class="n" scope="col">Net</th></tr></thead><tbody id="months"></tbody></table></div>
+    <div class="scroll"><table class="stack"><thead><tr><th scope="col">Month</th><th class="n" scope="col">Charges</th><th class="n" scope="col">Fees</th><th class="n" scope="col">Refunds</th><th class="n" scope="col">Disputes</th><th class="n" scope="col">Adjustments and other</th><th class="n" scope="col">Net</th></tr></thead><tbody id="months"></tbody></table></div>
     <p class="note" id="skipped"></p>
     <p><button type="button" class="secondary" id="download">Download the product table as CSV</button><button type="button" class="secondary" id="download-orders">Download net to bank per order as CSV</button></p>
   </section>
@@ -147,7 +147,7 @@
     <p>Everything runs in your browser. Your files are never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>csv_analyzed</code>, <code>example_loaded</code>) are counted only in local storage on your device. The counts can be deleted with the button below. Do Not Track and Global Privacy Control are honoured.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Pricing a single order instead? The <a href="../shopify-fee-calculator/">Shopify fee calculator</a> works out one order's fees and profit before it sells. Selling on several channels? See the <a href="../marketplace-fee-compare/">marketplace fee comparison</a>. Running out of your best sellers? The <a href="../shopify-inventory-reorder-planner/">inventory reorder planner</a> turns an orders and stock export into reorder points and a dead-stock list.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -168,7 +168,7 @@
       const s = r.summary, t = s.totals;
       $("#report-stats").innerHTML = `${s.firstMonth} to ${s.lastMonth}: <strong>${money(s.charges)}</strong> charged across ${s.orderCount} orders. <strong>${money(s.operating)}</strong> reached your Shopify balance after fees, refunds, disputes and adjustments (${money(s.payouts)} of payouts appear in the file)`
         + (s.profit !== null ? `; after your unit costs${s.allCosted ? "" : " (costed products only)"} that leaves <strong>${money(s.profit)}</strong> (${s.charges ? pct(s.profit / s.charges) : "–"} of charges).` : ".");
-      $("#report-findings").innerHTML = r.findings.map((f) => `<div class="finding"><h4><span class="pill ${f.severity}">${f.severity}</span>${esc(f.title)}</h4><p>${esc(f.detail)}</p></div>`).join("");
+      $("#report-findings").innerHTML = r.findings.map((f) => `<div class="finding"><h3><span class="pill ${f.severity}">${f.severity}</span>${esc(f.title)}</h3><p>${esc(f.detail)}</p></div>`).join("");
       const line = (label, v, bold) => `<tr><th scope="row">${bold ? "<strong>" + label + "</strong>" : label}</th><td class="n${v < 0 ? " neg" : ""}">${bold ? "<strong>" + money(v) + "</strong>" : money(v)}</td><td class="n">${s.charges ? pct(v / s.charges) : "–"}</td></tr>`;
       const opt = (label, v) => (Math.abs(v) >= 0.005 ? line(label, v) : "");
       $("#waterfall").innerHTML = [

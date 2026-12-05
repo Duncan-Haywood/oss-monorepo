@@ -1,0 +1,142 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01EhTJVP5X2zGFxBEsEXFCzu",
+  "track": "perf",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T09:55:40Z",
+  "ended": "2026-12-01T10:13:48Z",
+  "wall_minutes": 25.09,
+  "tokens_in": 8397572,
+  "tokens_out": 39759,
+  "cost_usd": 3.4066,
+  "tool_calls": 81,
+  "task": "perf: residential-takeoff (bet #6) page, off-screen cards skip layout [takeoff-content-visibility]",
+  "projects": [
+    "residential-takeoff",
+    "wall-framing-takeoff"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21009",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 0,
+  "outcome": "success",
+  "errors": [
+    "GitHub REST rate limit (0/15000) hit when opening the PR at 10:13Z; waited for the 10:20Z reset."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/perf/prompt-0.md",
+      "issue": "Item 4 suggests page-bench.mjs for before/after; for a change that cuts layout after DOMContentLoaded its DCL column showed nothing and an 11-run A/B looked like noise. A main-thread trace (sum of Layout/RunTask) and a click-to-next-frame timing were what showed the win. Worth naming traces as the tool for render-cost changes."
+    },
+    {
+      "file": "platform/pages/page-bench.mjs",
+      "issue": "No way to time an interaction (e.g. a button click to next frame) or to sum trace categories; this run wrote both scripts again in the scratchpad (trace.mjs, click.mjs, geom3.mjs)."
+    },
+    {
+      "file": "prompts/perf/prompt-0.md",
+      "issue": "Comparing content-visibility pages by Playwright fullPage or element screenshots gives false diffs (skipped sections and different scroll offsets); comparing every element's getBoundingClientRect after scrolling to the real bottom (re-reading scrollHeight each step) is the reliable 'same page' check."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/perf/prompt-0.md",
+      "why": "No short post in docs/posts/: a one-rule CSS change on a dark page is a history-doc finding, not something a reader of the customer blog needs.",
+      "did": "Wrote docs/history/residential-takeoff-content-visibility-perf-2026-12-01.md only.",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "docs/history/residential-takeoff-content-visibility-perf-2026-12-01.md"
+  ],
+  "goal": "Bet #6 (residential takeoff) page responsiveness: what a remodeler waits on when the takeoff renders and re-runs.",
+  "notes": "Metric: main-thread time on load and per 'Run the takeoff' click, bet #6 app page. How taken: Chromium via Playwright, CPU throttled 4x via CDP, 412x915, page served from a local folder, external hosts aborted. Load: devtools.timeline trace, sum of complete events on the renderer main thread, 5-6 interleaved runs each. Before (edace3254): RunTask median ~1,000 ms (861-1,353), Layout 140-350 ms. After: RunTask ~765 ms (578-857), Layout 68-84 ms. Click: click() to rAF+setTimeout0, 11 fresh loads each: 118 -> 67 ms median (an earlier pair 136 -> 70). page-bench.mjs (7 runs, --latency=150 --down=1600): LCP 348 -> 280, load 1,859 -> 1,759, blocking 487 -> 415, DCL 1,759 -> 1,745 (unchanged). Free copy (ventures/wall-framing-takeoff): RunTask 946-1,053 -> 578-829, Layout 190-255 -> 59-96, click 102 -> 78 ms. Same-page check: every element's getBoundingClientRect identical after scrolling to the bottom at 412 and 1280 px (4,335 and 4,210 elements), rendered #summary/#order/#budget/#cuts/#boards/main HTML identical. Tests: run_venture_tests.py residential-takeoff wall-framing-takeoff, 1,716 + 1,501 tests, 0 failed. Dead end recorded: money() toLocaleString looked like 75 ms at 4x but is 13 us/call x 47 calls in Chrome; the rest is one-off ICU set-up, so not changed. Security queue: 16 alerts, all claimed (exit 3). Ideas inbox empty.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "62c08929-9576-5358-ac45-efa30c09196c",
+    "transcripts": 1,
+    "first": "2026-12-01T09:55:40Z",
+    "last": "2026-12-01T10:20:46Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 79,
+        "input": 148,
+        "output": 39759,
+        "thinking": 10580,
+        "cache_read": 8278016,
+        "cache_write_5m": 0,
+        "cache_write_1h": 119408,
+        "api_equivalent_usd": 3.4066,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 79,
+      "input": 148,
+      "output": 39759,
+      "thinking": 10580,
+      "cache_read": 8278016,
+      "cache_write_5m": 0,
+      "cache_write_1h": 119408,
+      "api_equivalent_usd": 3.4066,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.986,
+    "tool_calls": 81,
+    "tools": {
+      "Bash": 78,
+      "Read": 2,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 25.09,
+      "active_minutes": 25.09,
+      "model_minutes": 6.62,
+      "tool_minutes": 18.48,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "profile, A/B traces, same-page geometry check and write-up for a one-rule CSS perf change on two pages",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 117.4,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

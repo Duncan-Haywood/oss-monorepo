@@ -104,7 +104,9 @@ export function analyze(packages, opts = {}) {
 
   const raises = [5, 10, 15, 20].map((pct) => {
     const extra = revenue * (pct / 100) * (1 - fee);
-    const breakEvenLoss = contribution + extra > 0 ? extra / (contribution + extra) : 0;
+    // At zero or negative contribution every client can leave without lowering it, so the answer is
+    // all of them, never more: extra / (contribution + extra) read 126% here before 2026-11-11.
+    const breakEvenLoss = contribution <= 0 ? (extra > 0 ? 1 : 0) : extra / (contribution + extra);
     const keep = o.retentionIfRaised / 100;
     const newContribution = (revenue * (1 + pct / 100) * (1 - fee) - costs) * keep;
     return { pct, extraPerWeek: extra, breakEvenLoss, atRetention: newContribution - contribution };
@@ -143,12 +145,12 @@ export function reportCsv(r) {
   out.push([]);
   out.push(["Model", "Weekly", "Per hour worked", "Annual"]);
   for (const m of r.models) out.push([m.label, f2(m.weekly), f2(m.perHour), f2(m.annual)]);
-  const q = (c) => { const s = String(c); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const q = (c) => { let s = String(c); if (/^[=+\-@\t\r]/.test(s) && !/^-?\d[\d,.]*$/.test(s)) s = "'" + s; return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }; // formula injection guard (CWE-1236)
   return out.map((row) => row.map(q).join(",")).join("\n") + "\n";
 }
 
-export const money = (v) => (v < 0 ? "-$" : "$") + Math.round(Math.abs(v)).toLocaleString("en-US");
-export const money2 = (v) => (v < 0 ? "-$" : "$") + Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+export const money = (v) => ((t) => (v < 0 && /[1-9∞]/.test(t) ? "-$" : "$") + t)(Math.round(Math.abs(v)).toLocaleString("en-US"));
+export const money2 = (v) => ((t) => (v < 0 && /[1-9∞]/.test(t) ? "-$" : "$") + t)(Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 export const pct = (v, d = 1) => (v * 100).toFixed(d) + "%";
 
 // One pasted line into cells. A line with a tab is a spreadsheet paste: split on tabs only, so

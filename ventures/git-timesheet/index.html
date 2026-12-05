@@ -110,7 +110,7 @@ node cli.mjs --repo . --since 2026-09-01 --max-hours 40   # exit 1 over the cap<
     <p><strong>Best-effort hosting, no SLA.</strong> These tools are free, experimental, and may be slow, broken, moved, or taken offline without notice. We do not promise uptime, backups of anything you type, or that a URL will keep working. Do not use this as a system of record. If a tool needs to survive, get <a href="cli.mjs" rel="noopener">cli.mjs</a> and run it yourself.</p>
     <p>Everything runs in your browser. What you paste is never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>report_run</code>, <code>example_loaded</code>) are counted only in local storage and can be deleted with the button below. Do Not Track and Global Privacy Control are honoured.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
-    <p class="support">Free and open source. If this saved you some digging, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this saved you some digging, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -146,8 +146,13 @@ node cli.mjs --repo . --since 2026-09-01 --max-hours 40   # exit 1 over the cap<
     ].join("\n");
     $("#load-example").addEventListener("click", () => { $("#log").value = EXAMPLE; $("#rate").value = 90; render(); record("example_loaded"); });
     $("#clear").addEventListener("click", () => { $("#log").value = ""; $("#status").textContent = ""; $("#report-card").hidden = true; });
-    $("#copy").addEventListener("click", () => navigator.clipboard?.writeText($("#cmd").textContent));
-    $("#copy-md").addEventListener("click", () => navigator.clipboard?.writeText($("#out").value));
+    // Say whether the copy worked: a refused clipboard used to fail silently.
+    const copyText = async (text, what) => {
+      try { await navigator.clipboard.writeText(text); $("#status").textContent = `${what} copied.`; }
+      catch { $("#status").textContent = `Your browser refused the copy; select the ${what.toLowerCase()} and copy it by hand.`; }
+    };
+    $("#copy").addEventListener("click", () => copyText($("#cmd").textContent, "Command"));
+    $("#copy-md").addEventListener("click", () => copyText($("#out").value, "Markdown"));
     $("#dl-csv").addEventListener("click", () => {
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));

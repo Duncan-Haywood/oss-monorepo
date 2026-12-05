@@ -12,7 +12,7 @@
   <style>
     :root { color-scheme: light; font-family: system-ui, sans-serif; color: #25221f; background: #f8f3eb; }
     body { max-width: 980px; margin: 0 auto; padding: 32px 18px; }
-    header { max-width: 680px; margin-bottom: 26px; } h1 { font-size: clamp(2rem, 6vw, 4rem); line-height: .98; margin: 0 0 12px; letter-spacing: -.06em; } p { line-height: 1.5; }
+    header { max-width: 680px; margin-bottom: 26px; } h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: .98; margin: 0 0 12px; letter-spacing: -.06em; } p { line-height: 1.5; }
     .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, .8fr); gap: 18px; align-items: start; }
     section { background: #fffdf9; border: 1px solid #ded5c8; border-radius: 14px; padding: 20px; box-shadow: 0 8px 24px #40301a0d; } h2 { margin-top: 0; font-size: 1.15rem; }
     .fields { display: grid; grid-template-columns: repeat(2, 1fr); gap: 13px; } label { display: grid; gap: 5px; font-size: .87rem; font-weight: 650; } input { width: 100%; box-sizing: border-box; border: 1px solid #b9ad9f; border-radius: 7px; padding: 10px; font: inherit; background: white; }
@@ -29,10 +29,15 @@
        scrolling inside its own box, dragging the inputs off-screen with it. */
     .layout > * { min-width: 0; }
     @media (max-width: 700px) { section { overflow-x: auto; } table { max-width: 100%; } }
+    /* The intro used to be one 22-link paragraph, about 1,100 px tall on a 390 px phone above the first input. In-page jumps are now a wrapping row of short links and the guides a list near the end. */
+    .pf-jump { --jump-fg: #25221f; --jump-line: #ded5c8; --jump-bg: #fffdf9; --jump-hover: #7e761b; --jump-margin: 4px 0 0; }
+    #guides { margin-top: 18px; } .guides { columns: 2 300px; column-gap: 28px; margin: 0; padding-left: 1.1rem; } .guides li { break-inside: avoid; margin: 0 0 .55rem; line-height: 1.4; }
+    #faq { margin-top: 18px; }
   </style>
+<style>/* hero-fold */ header details.hero-more { margin: 0 0 12px; } header details.hero-more summary { cursor: pointer; font-weight: 600; color: inherit; padding: 4px 0; } header details.hero-more summary:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; border-radius: 4px; } header details.hero-more p { margin: 6px 0 0; }</style>
 </head>
 <body>
-    <header><p>FOR ETSY SELLERS</p><h1>Know what each order really leaves.</h1><p>Enter the fees and costs from your shop to see net profit, margin, return on the cash you put in, and the break-even price before you publish or reprice a listing. Then check whether <a href="#etsy-plus">Etsy Plus credits cover the subscription this month</a>, whether <a href="#personalization">a personalization still pays after extra time and fees</a>, whether <a href="#etsy-ads">on-site Etsy Ads still leave a profit after ACOS</a>, whether <a href="#offsite-ads">Offsite Ads still leave a profit at 12% or 15%</a>, whether <a href="#production-partner">a production-partner quote still pays after you run out of handmade hours</a>, whether <a href="#star-seller">chasing Star Seller still beats staying unsigned</a>, whether <a href="#shop-sale">a 20% shop sale still beats staying full price</a>, whether <a href="#free-shipping">free shipping still leaves a profit</a>, or whether <a href="#etsy-labels">an Etsy shipping label still beats Pirate Ship</a>. Walk the numbers on <a href="is-etsy-plus-worth-it.html">is Etsy Plus worth it</a>, <a href="should-i-charge-for-etsy-personalization.html">should I charge for Etsy personalization</a>, <a href="is-etsy-ads-worth-it.html">is Etsy Ads worth it</a>, <a href="are-etsy-offsite-ads-worth-it.html">are Etsy Offsite Ads worth it</a>, <a href="should-i-use-an-etsy-production-partner.html">should I use an Etsy production partner</a>, <a href="is-etsy-star-seller-worth-it.html">is Etsy Star Seller worth it</a>, <a href="should-i-put-my-etsy-shop-on-sale.html">should I put my Etsy shop on sale</a>, <a href="should-i-offer-free-shipping-on-etsy.html">should I offer free shipping on Etsy</a>, and <a href="should-i-buy-etsy-shipping-labels.html">should I buy Etsy shipping labels</a>. A listing that sells slowly is a different question — <a href="listing-renewal.html">does auto-renew still cover the listing fee</a>. The keep-$X price question is <a href="what-price-keeps-this-etsy-profit.html">what price keeps this leftover after fees</a>. This is not the same job as Etsy's own official fee lookup — <a href="vs-etsys-listing-form-calculator.html">this calculator vs. Etsy's own Profit Calculator</a> says which one to open for which question, and <a href="vs-a-spreadsheet.html">this calculator vs. tracking orders in a spreadsheet</a> covers the fee a hand-typed formula usually misses.</p></header>
+    <header><p>FOR ETSY SELLERS</p><h1>Know what each order really leaves.</h1><p class="answer-source" data-answer-lead>Etsy charges a US seller three fees on a sale: <strong>$0.20</strong> to list the item, a <strong>6.5%</strong> transaction fee on the order total including shipping and gift wrap, and payment processing of <strong>3% + $0.25</strong> per order. On a $30 item with $5 shipping and no sales tax that is about <strong>$3.78</strong>. Offsite Ads, Etsy Ads and shipping labels cost extra when you use them. Source: Etsy Help Center, "Etsy Fee Basics" and "What are Payment Processing Fees for Selling on Etsy". Rechecked as of 2026-11-24; other countries' processing rates differ.</p><details class="hero-more"><summary>What it calculates</summary><p>Enter the fees and costs from your shop to see net profit, margin, return on the cash you put in, and the break-even price before you publish or reprice a listing. Then test the choices that move it, further down this page:</p></details><nav class="pf-jump" aria-label="On this page"><a href="#etsy-plus">Etsy Plus</a><a href="#personalization">Personalization</a><a href="#etsy-ads">Etsy Ads</a><a href="#offsite-ads">Offsite Ads</a><a href="#production-partner">Production partner</a><a href="#star-seller">Star Seller</a><a href="#shop-sale">Shop sale</a><a href="#free-shipping">Free shipping</a><a href="#etsy-labels">Shipping labels</a><a href="#guides">Guides</a></nav></header>
   <main class="layout">
     <section><h2>Order and fee assumptions</h2><div class="fields">
       <label>Item price <input id="price" type="number" min="0" step="0.01" value="30"></label>
@@ -60,7 +65,7 @@
       <label>Value you assign to Plus shop features <input id="otherPlusValue" type="number" min="0" step="0.01" value="0"></label>
     </div>
     <p id="plusVerdict" class="verdict"></p>
-    <table id="plusTable">
+    <table class="stack" id="plusTable">
       <thead><tr><th scope="col">Path</th><th scope="col">Listing fees</th><th scope="col">Ads you pay</th><th scope="col">Plus fee</th><th scope="col">Cash out this month</th><th scope="col">vs staying off</th></tr></thead>
       <tbody id="plusRows"></tbody>
     </table>
@@ -76,7 +81,7 @@
       <label>Custom orders this month <input id="monthlyCustomOrders" type="number" min="0" step="1" value="12"></label>
     </div>
     <p id="personalizationVerdict" class="verdict"></p>
-    <table id="personalizationTable">
+    <table class="stack" id="personalizationTable">
       <thead><tr><th scope="col">Path</th><th scope="col">Item price</th><th scope="col">Fees</th><th scope="col">Extra cash out</th><th scope="col">Kept</th><th scope="col">vs as listed</th></tr></thead>
       <tbody id="personalizationRows"></tbody>
     </table>
@@ -89,7 +94,7 @@
       <label>Etsy Ads ACOS (%) <input id="etsyAdsAcosPct" type="number" min="0" step="0.1" value="12"></label>
     </div>
     <p id="adsVerdict" class="verdict"></p>
-    <table id="adsTable">
+    <table class="stack" id="adsTable">
       <thead><tr><th scope="col">Path</th><th scope="col">Ads on this order</th><th scope="col">Fees</th><th scope="col">Kept</th><th scope="col">vs organic</th></tr></thead>
       <tbody id="adsRows"></tbody>
     </table>
@@ -99,7 +104,7 @@
     <h2>Do Offsite Ads still leave a profit?</h2>
     <p>Offsite Ads are a percentage Etsy takes on the order total when it attributes the sale to Google or social. That is not on-site Etsy Ads — ACOS is a click you buy. Shops under $10,000 in trailing 12-month sales typically pay 15%; shops over that threshold typically pay 12%. The rate in the order form above is your current assumption. This table keeps organic, 12%, and 15% on the same listing. If Offsite Ads is the only reason the order exists, leftover after the fee can still be the right take — as long as you see the number before you ship. This is arithmetic on your inputs, not Etsy's live Offsite Ads schedule and not a recommendation to opt in or out. <a href="are-etsy-offsite-ads-worth-it.html">Are Etsy Offsite Ads worth it?</a></p>
     <p id="offsiteVerdict" class="verdict"></p>
-    <table id="offsiteTable">
+    <table class="stack" id="offsiteTable">
       <thead><tr><th scope="col">Path</th><th scope="col">Offsite fee</th><th scope="col">Kept</th><th scope="col">ROI on cash</th><th scope="col">vs organic</th></tr></thead>
       <tbody id="offsiteRows"></tbody>
     </table>
@@ -117,7 +122,7 @@
       <label>Partner reject rate (%) <input id="partnerRejectRatePercent" type="number" min="0" max="99.9" step="0.1" value="0"></label>
     </div>
     <p id="partnerVerdict" class="verdict"></p>
-    <table id="partnerTable">
+    <table class="stack" id="partnerTable">
       <thead><tr><th scope="col">Path</th><th scope="col">Units</th><th scope="col">Cash out / sale</th><th scope="col">Kept / sale</th><th scope="col">This month</th><th scope="col">vs handmade month</th></tr></thead>
       <tbody id="partnerRows"></tbody>
     </table>
@@ -135,7 +140,7 @@
       <label>Listings in this window <input id="starSellerListings" type="number" min="0" step="1" value="40"></label>
     </div>
     <p id="starVerdict" class="verdict"></p>
-    <table id="starTable">
+    <table class="stack" id="starTable">
       <thead><tr><th scope="col">Path</th><th scope="col">Packed leftover</th><th scope="col">Sell-through</th><th scope="col">Expected / listing</th><th scope="col">Across listings</th><th scope="col">vs unsigned</th></tr></thead>
       <tbody id="starRows"></tbody>
     </table>
@@ -152,7 +157,7 @@
       <label>Listings in this sale <input id="saleListings" type="number" min="0" step="1" value="40"></label>
     </div>
     <p id="saleVerdict" class="verdict"></p>
-    <table id="saleTable">
+    <table class="stack" id="saleTable">
       <thead><tr><th scope="col">Path</th><th scope="col">Packed leftover</th><th scope="col">Sell-through</th><th scope="col">Expected / listing</th><th scope="col">Across listings</th><th scope="col">vs full price</th></tr></thead>
       <tbody id="saleRows"></tbody>
     </table>
@@ -166,7 +171,7 @@
       <label>Orders this month if you charge shipping <input id="monthlyOrders" type="number" min="0" step="1" value="40"></label>
     </div>
     <p id="freeShipVerdict" class="verdict"></p>
-    <table id="freeShipTable">
+    <table class="stack" id="freeShipTable">
       <thead><tr><th scope="col">Path</th><th scope="col">Item + shipping charged</th><th scope="col">Kept / order</th><th scope="col">This month</th><th scope="col">vs charging shipping</th></tr></thead>
       <tbody id="freeShipRows"></tbody>
     </table>
@@ -186,11 +191,29 @@
       <label>Shipments this month <input id="monthlyLabelShipments" type="number" min="1" step="1" value="40"></label>
     </div>
     <p id="labelsVerdict" class="verdict"></p>
-    <table id="labelsTable">
+    <table class="stack" id="labelsTable">
       <thead><tr><th scope="col">Path</th><th scope="col">Label</th><th scope="col">Extra time</th><th scope="col">Packed leftover</th><th scope="col">Expected keep</th><th scope="col">vs Etsy label</th></tr></thead>
       <tbody id="labelsRows"></tbody>
     </table>
     <p id="labelsNote" class="note"></p>
+  </section>
+  <section id="guides">
+    <h2>Questions this answers, one page each</h2>
+    <ul class="guides">
+      <li><a href="is-etsy-plus-worth-it.html">Is Etsy Plus worth it?</a></li>
+      <li><a href="should-i-charge-for-etsy-personalization.html">Should I charge for Etsy personalization?</a></li>
+      <li><a href="is-etsy-ads-worth-it.html">Is Etsy Ads worth it?</a></li>
+      <li><a href="are-etsy-offsite-ads-worth-it.html">Are Etsy Offsite Ads worth it?</a></li>
+      <li><a href="should-i-use-an-etsy-production-partner.html">Should I use an Etsy production partner?</a></li>
+      <li><a href="is-etsy-star-seller-worth-it.html">Is Etsy Star Seller worth it?</a></li>
+      <li><a href="should-i-put-my-etsy-shop-on-sale.html">Should I put my Etsy shop on sale?</a></li>
+      <li><a href="should-i-offer-free-shipping-on-etsy.html">Should I offer free shipping on Etsy?</a></li>
+      <li><a href="should-i-buy-etsy-shipping-labels.html">Should I buy Etsy shipping labels?</a></li>
+      <li><a href="listing-renewal.html">Does auto-renew still cover the listing fee on a slow seller?</a></li>
+      <li><a href="what-price-keeps-this-etsy-profit.html">What price keeps this profit after fees?</a></li>
+      <li><a href="vs-etsys-listing-form-calculator.html">This calculator or Etsy's own Profit Calculator: which to open for which question</a></li>
+      <li><a href="vs-a-spreadsheet.html">This calculator or a spreadsheet: the fee a hand-typed formula usually misses</a></li>
+    </ul>
   </section>
   <section id="faq">
     <h2>Common questions</h2>
@@ -205,6 +228,10 @@
     <h3>Does anything typed into this calculator leave the browser?</h3>
     <p>No. Every figure is computed locally; nothing is sent to a server. Inputs are saved to this browser's local storage so the form survives a reload, and "Copy shareable link" puts them in the URL instead so a specific scenario can be sent to someone else. Anonymous local feature-usage counts are recorded unless "Do not keep anonymous local usage counts" below is checked.</p>
   </section>
+  <section id="true-profit" class="true-profit" style="max-width:960px;margin:28px auto;padding:16px 18px;border:1px solid #d3dce6;border-radius:10px;background:#fff;color:#1d2530;line-height:1.55">
+    <h2 style="margin-top:0">Track true profit across every platform</h2>
+    <p>This page prices one Etsy sale. If you sell on Etsy and anywhere else, the number that matters is profit across all of them: every payout reconciled to its sales, fees split out, cost of goods per item or per lot, and a Schedule C-shaped total for your preparer. <!-- seller-books-cta: generated by reseller-books/seller-books-cta.mjs, do not edit by hand -->That is what <strong>Seller Books</strong> does, hosted. It is <strong>open now</strong>: free for one platform and up to 25 orders a month, no card, with every report (profit by platform and month, the stock report, the Schedule C worksheet); plans for more platforms are not on sale yet. <a href="https://seller-books.marisstella.app/signup?from=etsy-profit-calculator">Start free in Seller Books</a>.<!-- /seller-books-cta --> Free guides now: <a href="../ebay-fee-calculator/how-to-reconcile-marketplace-payouts-to-sales.html">reconcile payouts to sales</a>, <a href="../ebay-fee-calculator/cost-of-goods-sold-for-resellers.html">cost of goods per item and per lot</a>, <a href="../ebay-fee-calculator/schedule-c-worksheet-for-resellers.html">a Schedule C worksheet for resellers</a>. Not tax advice.</p>
+  </section>
   <footer>
     <label><input id="usageOptOut" type="checkbox" style="width:auto"> Do not keep anonymous local usage counts</label>
     <p><strong>No warranty.</strong> This tool is provided free and as-is, without warranty of any kind, express or implied. It is not tax, financial, or business advice, and it does not replace a qualified professional. <strong>You are responsible for reviewing and verifying its output before relying on it</strong>, and for meeting any obligation it helps you prepare for. To the maximum extent permitted by law, the authors accept no liability for any loss or damage arising from its use.</p>
@@ -217,15 +244,15 @@
     <p>Already selling? Drop your Payment Account statement and Sold Order Items into the <a href="../etsy-statement-profit-analyzer/">Etsy statement profit analyzer</a> to see real fees, ads and profit per listing — it runs in your browser and the files never leave it.</p>
     <p>Uploading listings in bulk? The <a href="../etsy-listing-csv-check/">Etsy listing CSV check</a> finds titles over the length limit, too many tags, bad prices and broken image links, with line numbers, before you upload — in your browser, nothing sent anywhere.</p>
     <p>Running Etsy Ads? Drop the ad stats export into the <a href="../etsy-ads-roi-analyzer/">Etsy Ads ROI Analyzer</a> to see which listings lose money after ad spend, computed in your browser.</p>
-    <p>Free and open source. If it stopped you from paying $10 for unused credits, the <a href="LICENSE">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> is optional and never changes what the tool does. MIT licensed.</p>
+    <p>Free to use and source available. If it stopped you from paying $10 for unused credits, the <a href="LICENSE">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> is optional and never changes what the tool does. FSL-1.1-MIT licensed.</p>
   </footer>
   <script type="module">
-    import { calculateOrder, priceForMargin, priceForProfit, compareEtsyPlus, comparePersonalization, personalizationNote, compareEtsyAds, etsyAdsNote, compareOffsiteAdRates, maxAffordableOffsiteRate, offsiteAdsNote, compareProductionPartner, productionPartnerNote, compareStarSeller, starSellerNote, compareShopSale, shopSaleNote, compareFreeShipping, freeShippingNote, compareEtsyLabels, etsyLabelsNote } from './calc.mjs'; import { recordUsage, readOptOut, writeOptOut } from './usage.mjs'; import { encodeInputs, decodeInputs, FIELD_IDS } from './share.mjs'; import { formatOrderSummary } from './summary.mjs'; import { whereToSellUrl } from './to-where-to-sell.mjs';
+    import { calculateOrder, priceForMargin, priceForProfit, compareEtsyPlus, comparePersonalization, personalizationNote, compareEtsyAds, etsyAdsNote, compareOffsiteAdRates, maxAffordableOffsiteRate, offsiteAdsNote, compareProductionPartner, productionPartnerNote, compareStarSeller, starSellerNote, compareShopSale, shopSaleNote, compareFreeShipping, freeShippingNote, compareEtsyLabels, etsyLabelsNote } from './calc.mjs'; import { recordUsage, readOptOut, writeOptOut, usageStorage } from './usage.mjs'; import { encodeInputs, decodeInputs, FIELD_IDS } from './share.mjs'; import { formatOrderSummary } from './summary.mjs'; import { whereToSellUrl } from './to-where-to-sell.mjs';
     const ids = FIELD_IDS;
     const INPUTS_KEY = 'etsy-profit-inputs';
     const field = id => document.getElementById(id);
     const money = (value) => {
-      const format = (value) => `$${value.toFixed(2)}`;
+      const format = (value) => `$${value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
       const text = format(Math.abs(value));
       return value < 0 && /[1-9]/.test(text) ? `-${text}` : text;
     };
@@ -439,7 +466,7 @@
       const comparison = compareShopSale(input);
       const verdict = document.getElementById('saleVerdict');
       if (comparison.winner === 'dollar') {
-        verdict.textContent = `$${comparison.saleDollar.toFixed(2)} off expects ${money(comparison.dollarExtraExpected)} more per listing — ${money(comparison.dollarExtraAcrossListings)} across ${comparison.saleListings} listings.`;
+        verdict.textContent = `$${comparison.saleDollar.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} off expects ${money(comparison.dollarExtraExpected)} more per listing — ${money(comparison.dollarExtraAcrossListings)} across ${comparison.saleListings} listings.`;
       } else if (comparison.winner === 'percent') {
         verdict.textContent = `${comparison.salePercent}% off expects ${money(comparison.percentExtraExpected)} more per listing — ${money(comparison.percentExtraAcrossListings)} across ${comparison.saleListings} listings.`;
       } else if (comparison.winner === 'as_listed') {
@@ -629,7 +656,7 @@
       const target = field('targetMargin').value;
       document.getElementById('targetPrice').textContent = `Charge ${money(priceForMargin(input, target))} to target a ${target}% margin.`;
       const targetProfit = field('targetProfit').value;
-      document.getElementById('targetProfitPrice').textContent = `Charge ${money(priceForProfit(input, targetProfit))} to keep $${Number(targetProfit).toFixed(2)} after fees.`;
+      document.getElementById('targetProfitPrice').textContent = `Charge ${money(priceForProfit(input, targetProfit))} to keep $${Number(targetProfit).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} after fees.`;
       document.getElementById('scenarios').replaceChildren(...[-10, 0, 10].map(delta => {
         const price = Math.max(0, Number(input.price) + delta);
         const scenario = calculateOrder({ ...input, price });
@@ -741,8 +768,8 @@
     {
       const usageControl = document.getElementById('usageOptOut');
       if (usageControl) {
-        usageControl.checked = readOptOut(localStorage);
-        usageControl.addEventListener('change', () => writeOptOut(localStorage, usageControl.checked));
+        usageControl.checked = readOptOut(usageStorage());
+        usageControl.addEventListener('change', () => writeOptOut(usageStorage(), usageControl.checked));
       }
     }
   </script>

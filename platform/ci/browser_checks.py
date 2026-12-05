@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the seven browser checks against a build, and prove what answered.
+"""Run the browser checks (CHECKS, nine since 2026-11-26) against a build, and prove what answered.
 
 Why this exists. `platform/pages/` carries seven checks CI cannot run --
 `journey.mjs` (the customer journey), `sweep.mjs` (does every tool still
@@ -152,7 +152,7 @@ PAGES = os.path.join(REPO_ROOT, "platform", "pages")
 # with twenty to forty numeric fields where the message said "check the
 # highlighted input" and nothing was highlighted. A check nobody runs is the
 # same gate-that-never-opens this file's exit-code handling exists to stop.
-CHECKS = ("sideways", "presets", "roundtrip", "highlight", "contrast", "optout", "sweep", "journey")
+CHECKS = ("sideways", "presets", "roundtrip", "highlight", "contrast", "optout", "framerate", "sweep", "journey")
 
 SENTINEL_NAME = ".browser-checks-sentinel"
 
@@ -217,12 +217,19 @@ class _QuietHandler(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+SERVE_POLL = 0.05
+
+
 def serve(directory: str, port: int):
     """Start a background HTTP server for `directory`. Returns the server."""
     handler = lambda *a, **kw: _QuietHandler(*a, directory=directory, **kw)  # noqa: E731
     httpd = socketserver.ThreadingTCPServer(("127.0.0.1", port), handler)
     httpd.daemon_threads = True
-    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    # serve_forever's default 0.5 s poll is how long shutdown() waits for the
+    # loop to notice; at 0.05 s it is 0.05 s. Idle cost: 20 select() calls a
+    # second. test_browser_checks.py went 8.6 s to 1.0 s (perf run 2026-11-14).
+    threading.Thread(target=httpd.serve_forever, kwargs={"poll_interval": SERVE_POLL},
+                     daemon=True).start()
     return httpd
 
 

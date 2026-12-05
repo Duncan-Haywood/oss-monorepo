@@ -264,7 +264,10 @@ test("the exact bound sees that hours, overlaps and rest force shifts open, and 
   // Hours terms inside the coverage flow (tangent lines under each person's convex hours curve): who can work when is priced with the
   // balance targets, and the gap falls to cents. The same flow without them (flowBalance: false) leaves the older Lagrangian gap.
   assert.ok(r.score - r.optimality.lowerBound < 1, `flow gap ${r.score - r.optimality.lowerBound}`);
-  const old = buildRoster(staff, slots, { exact: true, exactNodes: 20, flowBalance: false, scoreCG: false });
+  const old = buildRoster(staff, slots, { exact: true, exactNodes: 20, flowBalance: false, scoreCG: false, scoreFloor: false });
+  // With the priced clique LP on (cliqueScoreFloor, 2026-11-14) the bound is never lower and never above the roster.
+  const priced = buildRoster(staff, slots, { exact: true, exactNodes: 20, flowBalance: false, scoreCG: false, deferCover: false });
+  assert.ok(priced.optimality.lowerBound <= priced.score + 1e-6 && priced.optimality.lowerBound >= old.optimality.lowerBound - 1e-6);
   assert.ok(old.score - old.optimality.lowerBound > 50);
   // Random tight weeks (caps, overlaps, rest rules all biting): the exact answer still equals brute force.
   let seed = 7;
@@ -284,9 +287,24 @@ test("the exact bound sees that hours, overlaps and rest force shifts open, and 
 
 test("same input gives the same roster", () => {
   const staff = staffOf(sampleStaff()), slots = slotsOf(sampleShifts());
-  const a = buildRoster(staff, slots, {}), b = buildRoster(staff, slots, {});
+  const a = buildRoster(staff, slots, { memo: false }), b = buildRoster(staff, slots, { memo: false }); // two real builds
   assert.deepEqual(a.owner, b.owner);
   assert.equal(a.cost, b.cost);
+});
+
+test("a repeat build of the same input is remembered and returns a copy, not the stored roster", () => {
+  const staff = staffOf(sampleStaff()), slots = slotsOf(sampleShifts());
+  const opts = { exact: false, balance: 31 };
+  const a = buildRoster(staff, slots, opts);
+  a.owner[0] = -99; a.unfilled.length = 0;
+  const b = buildRoster(staff, slots, { ...opts });
+  assert.notEqual(b.owner[0], -99, "a caller's edit must not reach the next caller");
+  assert.deepEqual(b.owner, buildRoster(staff, slots, { ...opts, memo: false }).owner);
+  // An input JSON would misread is built fresh, and a changed option is a different input.
+  assert.notEqual(buildRoster(staff, slots, { ...opts, balance: 0 }).score, undefined);
+  assert.equal(_internals.memoKey([{ s: new Set([1]) }]), null);
+  assert.equal(_internals.memoKey([{ f: () => 1 }]), null);
+  assert.notEqual(_internals.memoKey([{ x: NaN }]), _internals.memoKey([{ x: null }]));
 });
 
 test("the example fills most shifts, beats filling in listed order, and names who is critical", () => {
@@ -507,6 +525,41 @@ test("daily overtime: California 8/12 pays 1.5x over 8 and 2x over 12, and weekl
   const w = buildRoster(staff, one("Mon-Fri", 8, 17), { dailyOtAfter: 8, minRestHours: 0 });
   assert.equal(w.cost, 20 * (40 + 5 * 1.5));
   assert.equal(w.otHours, 5);
+});
+
+test("daily overtime splits an overnight shift at midnight, as the timesheet does (quality audit round 84)", () => {
+  const staff = staffOf("Ana, 20, 60, 0, any");
+  const opts = { dailyOtAfter: 8, minRestHours: 0 };
+  // Sat 8pm-6am: 4 h Saturday + 6 h Sunday, no day over 8, so no overtime (was 2 OT h, $220, before 2026-11-27)
+  const sat = buildRoster(staff, slotsOf("Sat, 20, 6, 1, x"), opts);
+  assert.equal(sat.otHours, 0);
+  assert.equal(sat.cost, 20 * 10);
+  // Mon 2pm-6am: 10 h Monday (2 OT) + 6 h Tuesday
+  const mon = buildRoster(staff, slotsOf("Mon, 14, 6, 1, x"), opts);
+  assert.equal(mon.otHours, 2);
+  assert.equal(mon.cost, 20 * (14 + 2 * 1.5));
+  // an unpaid hour comes off both parts in proportion: 15 paid h, Monday 9.375 -> 1.375 OT
+  const meal = buildRoster(staff, slotsOf("Mon, 14, 6, 1, x"), { ...opts, mealAfter: 5, mealMin: 60 });
+  assert.ok(Math.abs(meal.otHours - 1.375) < 1e-9);
+  // the tail adds to the next day's own shift: Fri 8pm-6am + Sat 8am-2pm = Fri 4 h, Sat 12 h -> 4 OT
+  const two = buildRoster(staff, slotsOf("Fri, 20, 6, 1, x\nSat, 8, 14, 1, y"), opts);
+  assert.equal(two.otHours, 4);
+  // Sunday night's tail stays on Sunday (the week's last day): 10 h, 2 OT
+  assert.equal(buildRoster(staff, slotsOf("Sun, 20, 6, 1, x"), opts).otHours, 2);
+});
+
+test("defaults: weekly overtime starts after 40 h, and a meal comes off only shifts longer than mealAfter (re-audit 2026-11-28)", () => {
+  // FLSA 29 USC 207(a)(1): over 40 h in the workweek. Mon-Thu 10 h + Fri 1 h = 41 h at $20 with no options:
+  // 40 x $20 + 1 x $30 = $830. A seeded otAfter 41 left every calc.test.mjs test green before this one.
+  const staff = staffOf("Ana, 20, 60, 0, any");
+  const week = buildRoster(staff, slotsOf("Mon-Thu, 8, 18, 1, x\nFri, 8, 9, 1, y"), {});
+  assert.equal(week.otHours, 1);
+  assert.equal(week.cost, 830);
+  // California Labor Code 512(a): a meal period is owed for a work period of *more than* five hours, so an exactly
+  // 5 h shift keeps all 5 paid hours and a 5 h 1 min shift loses its 30 unpaid minutes.
+  const opts = { mealAfter: 5, mealMin: 30 };
+  assert.equal(buildRoster(staff, slotsOf("Mon, 9, 14, 1, x"), opts).cost, 100);
+  assert.equal(buildRoster(staff, slotsOf("Mon, 9am, 2:01pm, 1, x"), opts).cost, 20 * (301 - 30) / 60);
 });
 
 test("daily overtime steers the search to split a long day across two people", () => {
@@ -759,6 +812,17 @@ test("dailyLabor: hours and base-wage cost per day, labor share where sales are 
   assert.ok(Math.abs(dailyLabor(b, staff, "").days[0].cost - 88) < 1e-9);
 });
 
+test("dailyLabor: '$2,400' is one day's sales, not two (red team 2026-11-12)", () => {
+  const staff = staffOf("Ann,10,40,0,any");
+  const slots = slotsOf("Mon,8,12,1\nMon,13,17,1\nWed,9,13,1");
+  const r = buildRoster(staff, slots, { minRestHours: 0 });
+  const d = dailyLabor(r, staff, "$2,000 $1,000 $1,000");
+  assert.deepEqual(d.days.slice(0, 3).map((x) => x.sales), [2000, 1000, 1000]);
+  assert.ok(Math.abs(d.days[0].pct - 4) < 1e-9);
+  assert.ok(Math.abs(d.days[2].pct - 4) < 1e-9);
+  assert.deepEqual(dailyLabor(r, staff, "2000,1000;1,000").days.slice(0, 3).map((x) => x.sales), [2000, 1000, 1000]);
+});
+
 test("an unpaid meal break lowers pay on long shifts only, never the hours a person is scheduled", () => {
   const staff = staffOf("Ana, $20, 40");
   const slots = slotsOf("Mon, 9am, 5pm, 1, Open\nTue, 9am, 1pm, 1, Short");
@@ -867,7 +931,7 @@ test("scheduleChanges prices a cancelled shift at its own hours and a flat dolla
 });
 
 test("scheduleChanges leaves out exempt people and says when notice is unknown", () => {
-  const revised = POSTED.replace("Ana,\nWed", "Ana,\nWed").replace("Ben", "Cleo");
+  const revised = POSTED.replace("Ben", "Cleo");
   const a = scheduleChanges(POSTED, revised, { changedAt: 17 * 60 + 2 * 1440 - 60, noticeHours: 48, wages: { Ben: 15, Cleo: 12 }, exempt: ["ben"] });
   assert.equal(a.changes.find((c) => c.person === "Ben").exempt, true);
   assert.equal(a.owed, 12);
@@ -1379,6 +1443,30 @@ test("age: 15 applies the federal youth-hour limits as hard rules", () => {
   assert.equal(parseStaff("Name, Wage\nTy, 12, , , age: old").errors.length, 1);
 });
 
+test("age: 15 in a school week may work 8 h on Saturday and Sunday, 3 h Monday to Friday (29 CFR 570.35(a)(2))", () => {
+  const { staff, notes } = parseStaff("Name, Wage\nKit, 12, 40, , age: 15\nJo, 12, 40, , age: 15, daily: 5");
+  const [kit, jo] = staff;
+  assert.equal(kit.maxDaily, 3);
+  assert.equal(kit.weekendDaily, 8);
+  assert.equal(jo.weekendDaily, 5); // their own daily: cell is tighter than the federal 8 h
+  assert.match(notes[0], /Saturday and Sunday allow 8 h/);
+  const has = (r, day) => r.assignments.some((a) => a.person === "Kit" && a.slot.day === day);
+  // 6 h on Saturday and on Sunday: allowed (the audit's case, left open before the fix); 6 h on Monday: not
+  const r = buildRoster([kit], parseShifts("Sat, 9am, 3pm, 1\nSun, 10am, 4pm, 1\nMon, 9am, 3pm, 1").slots);
+  assert.ok(has(r, 5), "Saturday 6 h shift should be covered");
+  assert.ok(has(r, 6), "Sunday 6 h shift should be covered");
+  assert.ok(!has(r, 0), "Monday 6 h school-day shift must stay open");
+  // 9 h on Saturday is over the 8 h non-school-day cap
+  assert.ok(!has(buildRoster([kit], parseShifts("Sat, 9am, 6pm, 1").slots), 5));
+  // summer weeks: 8 h every day, no separate weekend figure
+  assert.equal(parseStaff("Name, Wage\nVic, 12, , , age: 15 summer").staff[0].weekendDaily, undefined);
+  // a non-summer school break: 8 h days and 40 h, but the evening limit stays 7pm (9pm only 1 June to Labor Day, 570.35(b))
+  const br = parseStaff("Name, Wage\nBo, 12, , , age: 15 break").staff[0];
+  assert.equal(br.maxDaily, 8);
+  assert.equal(br.maxHours, 40);
+  assert.deepEqual(br.days[2], [[420, 1140]]);
+});
+
 import { parseTimeOffRequest, addTimeOff } from "./calc.mjs";
 test("parseTimeOffRequest allows 60 calendar days inclusive, as its message says, and no more", () => {
   assert.deepEqual(parseTimeOffRequest("2026-01-01", "2026-03-01"), { entry: "2026-01-01..2026-03-01" }); // 60 days
@@ -1443,13 +1531,14 @@ test("ownerValid judges a person's shifts in time order, whatever order the slot
   }
 });
 
-test("exact search runs by itself on small weeks and can be switched off", () => {
+test("exact search runs by itself on every week and can be switched off", () => {
   const staff = staffOf("Ana,15,24,0,Mon-Fri 8-18\nBen,12,16,8,Mon-Wed 6-16\nCy,18,40,0,any");
   const small = slotsOf("Mon,8,14,1\nTue,8,16,1\nWed,6,12,2");
   assert.ok(buildRoster(staff, small).optimality, "a 4-shift week is checked without asking");
   assert.equal(buildRoster(staff, small, { exact: false }).optimality, null);
   const big = slotsOf("Mon,8,16,3\nTue,8,16,3\nWed,8,16,3\nThu,8,16,3\nFri,8,16,3");
-  assert.equal(buildRoster(staff, big).optimality, null, "15 shifts is past the automatic limit");
+  assert.ok(buildRoster(staff, big).optimality, "a 15-shift week is checked too (on at every size since 2026-11-12)");
+  assert.equal(buildRoster(staff, big, { exact: false }).optimality, null);
 });
 
 test("exact search treats people who differ only by name as interchangeable: same optimum as brute force, and big twin crews are now proven", () => {
@@ -1599,8 +1688,8 @@ test("reduced-cost fixing keeps the proven optimum and never costs nodes", () =>
 test("coverRepair: exact repair of the open hours covers the sample week's 15-hour optimum that the walk leaves at 16", () => {
   const staff = staffOf(sampleStaff()), slots = slotsOf(sampleShifts());
   const open = (r) => r.unfilled.reduce((a, u) => a + (u.slot.end - u.slot.start) / 60, 0);
-  const off = buildRoster(staff, slots, { minRestHours: 0 });
-  const on = buildRoster(staff, slots, { minRestHours: 0, coverRepair: true });
+  const off = buildRoster(staff, slots, { minRestHours: 0, exact: false });
+  const on = buildRoster(staff, slots, { minRestHours: 0, coverRepair: true, exact: false });
   assert.equal(open(off), 16);
   assert.equal(open(on), 15);
   assert.equal(buildRoster(staff, slots, { minRestHours: 0, exact: true }).unfilled.reduce((a, u) => a + (u.slot.end - u.slot.start) / 60, 0), 15);
@@ -1623,7 +1712,7 @@ test("coverRepair: a node budget ends the search, so the roster does not depend 
   const b = buildRoster(staff, slots, { minRestHours: 0, coverRepair: true, coverRepairMs: 600000 });
   assert.equal(JSON.stringify(a.assignments ?? a.unfilled), JSON.stringify(b.assignments ?? b.unfilled));
   assert.equal(open(a), 15);
-  assert.equal(open(buildRoster(staff, slots, { minRestHours: 0, coverRepair: true, coverRepairNodes: 0 })), 16);
+  assert.equal(open(buildRoster(staff, slots, { minRestHours: 0, coverRepair: true, coverRepairNodes: 0, exact: false })), 16);
 });
 
 test("coverRepair: openShiftWeight prices an open shift in hours, so the repair can trade hours for fewer open shifts", () => {
@@ -1945,4 +2034,30 @@ testSplit("splitCells keeps a quoted thousands comma, reads tabs, and treats a m
   assertSplit.deepEqual(splitCellsForTest("Item\t1,200\t800"), ["Item", "1,200", "800"]);
   assertSplit.deepEqual(splitCellsForTest('17" rims,"say ""hi""",5'), ['17" rims', 'say "hi"', "5"]);
   assertSplit.deepEqual(splitCellsForTest("a, b ,c"), ["a", "b", "c"]);
+});
+
+test("the default time budget starts strictly above 150 shifts (red-team 2026-11-13)", async () => {
+  const { defaultBudgetMs } = await import("./calc.mjs");
+  assert.equal(defaultBudgetMs(149), 0);
+  assert.equal(defaultBudgetMs(150), 0);
+  assert.equal(defaultBudgetMs(151), 20000);
+});
+
+import { parseSiteWage as _psw } from "./calc.mjs";
+test("parseSiteWage: a long run of parts with doubled tabs does not backtrack exponentially (ReDoS)", () => {
+  const spec = "\t AT LEAS" + "T0\t+0\t\tAT LEAS".repeat(40) + "M\t+0";
+  const t0 = performance.now();
+  _psw(spec);
+  assert.ok(performance.now() - t0 < 1000, "parseSiteWage took over a second");
+  const r = _psw("Airport +2 \t +10 %; Downtown min 20.17");
+  assert.deepEqual(r.errors, []);
+  assert.deepEqual(r.rules.map((x) => [x.site, x.add, x.pct, x.min]), [["airport", 2, 10, 0], ["downtown", 0, 0, 20.17]]);
+});
+
+test("a comma-less first shift line is an error, not a silently skipped header", () => {
+  const r = parseShifts("Mon 8am-5pm\nTue, 9:00, 17:00, 1");
+  assert.equal(r.errors.length, 1);
+  assert.match(r.errors[0], /Shift line 1/);
+  // a real header row is still skipped
+  assert.deepEqual(parseShifts("Day, Start, End\nTue, 9:00, 17:00, 1").errors, []);
 });

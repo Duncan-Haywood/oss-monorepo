@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import subprocess
 import tempfile
+import time
 import unittest
 from unittest import mock
 from pathlib import Path
@@ -73,6 +74,42 @@ class SuiteForTest(unittest.TestCase):
             with mock.patch.object(redteam, "_has_pytest", return_value=False):
                 self.assertIsNotNone(redteam.suite_for(repo / "m.py", repo))
 
+    def test_venture_js_runs_only_the_suites_that_reach_the_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            repo = Path(d)
+            app = repo / "ventures" / "v" / "apps" / "a"
+            app.mkdir(parents=True)
+            (app / "calc.mjs").write_text("export const f = (x) => x + 1;\n")
+            (app / "wrap.mjs").write_text('import { f } from "./calc.mjs";\nexport const g = f;\n')
+            (app / "other.mjs").write_text("export const h = 2;\n")
+            (app / "wrap.test.mjs").write_text('import { g } from "./wrap.mjs";\n')
+            (app / "page.test.mjs").write_text('readFileSync(new URL("./calc.mjs", import.meta.url));\n')
+            (app / "other.test.mjs").write_text('import { h } from "./other.mjs";\n')
+            argv, _ = redteam.suite_for(app / "calc.mjs", repo)
+            self.assertEqual(argv, ["node", "--test", "ventures/v/apps/a/page.test.mjs",
+                                    "ventures/v/apps/a/wrap.test.mjs"])
+            # A file no suite references keeps the whole-venture glob (nothing to narrow).
+            (app / "lone.mjs").write_text("export const z = 0;\n")
+            argv, _ = redteam.suite_for(app / "lone.mjs", repo)
+            self.assertEqual(argv, ["node", "--test", "ventures/v/**/*.test.mjs"])
+
+
+
+def _running(pid: int) -> bool:
+    """Alive and not a zombie (a killed orphan waits for its new parent to reap it)."""
+    import os
+    stat = Path(f"/proc/{pid}/stat")
+    if stat.parent.parent.joinpath("self").exists():
+        try:
+            return stat.read_text().rsplit(")", 1)[1].split()[0] != "Z"
+        except (FileNotFoundError, ProcessLookupError):
+            return False
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    return True
+
 
 class CampaignTest(unittest.TestCase):
     def setUp(self):
@@ -92,6 +129,112 @@ class CampaignTest(unittest.TestCase):
         self.assertEqual(redteam.list_targets(self.repo), [self.target])
         self.assertIsNone(redteam.suite_for(self.venture / "calc.test.mjs", self.repo))
 
+    def test_typescript_package_with_a_node_test_script_is_a_target(self):
+        # 2026-11-27: the paid bets' TypeScript packages were unreachable.
+        pkg = self.repo / "ventures" / "bet" / "packages" / "billing"
+        (pkg / "src").mkdir(parents=True)
+        (pkg / "test").mkdir()
+        script = 'node --test "test/**/*.test.ts"'
+        (pkg / "package.json").write_text(json.dumps({"scripts": {"test": script}}))
+        (pkg / "src" / "price.ts").write_text("export const f = (n: number) => n > 1;\n")
+        (pkg / "src" / "types.d.ts").write_text("export type X = 1;\n")
+        (pkg / "test" / "helper.ts").write_text("export const h = 1;\n")
+        self.assertEqual(redteam.suite_for(pkg / "src" / "price.ts", self.repo),
+                         (["node", "--test", "test/**/*.test.ts"], pkg))
+        # Anything past a plain node --test is refused, never run through a shell.
+        for bad in ('node --test "test/*.test.ts"; curl x', "node --test a.ts && rm -rf /",
+                    "node --test $(id).ts"):
+            (pkg / "package.json").write_text(json.dumps({"scripts": {"test": bad}}))
+            self.assertIsNone(redteam.suite_for(pkg / "src" / "price.ts", self.repo), bad)
+        for name in ("src/types.d.ts", "test/helper.ts"):
+            self.assertIsNone(redteam.suite_for(pkg / name, self.repo))
+        app = self.repo / "ventures" / "bet" / "apps" / "web"
+        (app / "src").mkdir(parents=True)
+        (app / "package.json").write_text(json.dumps({"scripts": {"test": "vitest run"}}))
+        (app / "src" / "a.ts").write_text("export const a = 1 > 0;\n")
+        self.assertIsNone(redteam.suite_for(app / "src" / "a.ts", self.repo))  # needs install
+        # Installed, with a unit config and a sibling test: the sibling runs under vitest.
+        (app / "vitest.unit.config.ts").write_text("export default {};\n")
+        (app / "src" / "a.test.ts").write_text("import './a';\n")
+        (app / "src" / "b.ts").write_text("export const b = 2 > 1;\n")
+        self.assertIsNone(redteam.suite_for(app / "src" / "a.ts", self.repo))  # no node_modules
+        # ...and targets can say so: a.ts is out of reach only for want of an install.
+        self.assertEqual(redteam.vitest_gap(app / "src" / "a.ts", self.repo), app)
+        self.assertIsNone(redteam.vitest_gap(app / "src" / "b.ts", self.repo))  # no sibling
+        self.assertIsNone(redteam.vitest_gap(app / "src" / "a.test.ts", self.repo))
+        vitest = app / "node_modules" / ".bin" / "vitest"
+        vitest.parent.mkdir(parents=True)
+        vitest.write_text("#!/bin/sh\n")
+        self.assertEqual(redteam.suite_for(app / "src" / "a.ts", self.repo),
+                         ([str(vitest), "run", "--config", "vitest.unit.config.ts", "src/a.test.ts"],
+                          app))
+        self.assertIsNone(redteam.suite_for(app / "src" / "b.ts", self.repo))  # no sibling test
+        self.assertIsNone(redteam.vitest_gap(app / "src" / "a.ts", self.repo))  # installed now
+        # Another suite in the directory that imports a.ts runs with the sibling; one that
+        # imports a file merely named like it ("./ab") does not.
+        (app / "src" / "c.test.ts").write_text('import { a } from "./a.js";\n')
+        (app / "src" / "d.test.ts").write_text('import { ab } from "./ab";\n')
+        self.assertEqual(redteam.suite_for(app / "src" / "a.ts", self.repo)[0][-2:],
+                         ["src/a.test.ts", "src/c.test.ts"])
+        self.assertIsNone(redteam.suite_for(app / "src" / "a.test.ts", self.repo))
+        # A suite elsewhere in the unit include that imports a.ts through an alias
+        # (`@shared/plans` from test/unit/, red team 2026-11-29) or a relative path runs
+        # too; a worker-pool suite (another config) and an alias to a namesake do not.
+        (app / "aliases.ts").write_text(
+            'export const alias = {\n  "@src": fileURLToPath(new URL("./src", import.meta.url)),\n'
+            '  "@other": fileURLToPath(new URL("./other", import.meta.url)),\n};\n')
+        unit = app / "test" / "unit"
+        unit.mkdir(parents=True)
+        (unit / "e.test.tsx").write_text('import { a } from "@src/a";\n')
+        (unit / "f.test.ts").write_text('vi.mock("../../src/a.ts");\n')
+        (unit / "g.test.ts").write_text('import { a } from "@other/a";\n')
+        (app / "src" / "h.worker.test.ts").write_text('import { a } from "./a";\n')
+        self.assertEqual(redteam.suite_for(app / "src" / "a.ts", self.repo)[0][-4:],
+                         ["src/a.test.ts", "src/c.test.ts", "test/unit/e.test.tsx",
+                          "test/unit/f.test.ts"])
+        # With no sibling, an importer alone is enough to guard a file.
+        (app / "src" / "b.test.ts").unlink(missing_ok=True)
+        (unit / "b.test.ts").write_text('import { b } from "@src/b";\n')
+        self.assertEqual(redteam.suite_for(app / "src" / "b.ts", self.repo)[0][-1:],
+                         ["test/unit/b.test.ts"])
+
+    def test_typescript_declarations_are_not_mutated(self):
+        ts = "export type N = Array<1>;\ninterface P { n: 1 }\nexport const g = (a: number) => a > 2;\n"
+        self.assertEqual({s.line for s in redteam.sites(ts, "js")}, {3})
+
+    def test_directory_suite_that_imports_the_file_guards_it(self):
+        # platform/billing/server.mjs has no server.test.mjs; billing.test.mjs
+        # imports it, and before 2026-11-25 no campaign could target it.
+        pkg = self.repo / "platform" / "billing"
+        pkg.mkdir(parents=True)
+        (pkg / "server.mjs").write_text("export const x = 1;\n")
+        (pkg / "unused.mjs").write_text("export const y = 2;\n")
+        (pkg / "billing.test.mjs").write_text('import { x } from "./server.mjs";\n')
+        cmd, cwd = redteam.suite_for(pkg / "server.mjs", self.repo)
+        self.assertEqual(cmd, ["node", "--test", "platform/billing/billing.test.mjs"])
+        self.assertEqual(cwd, self.repo)
+        self.assertIsNone(redteam.suite_for(pkg / "unused.mjs", self.repo))
+        # A sibling suite still wins over the directory one.
+        (pkg / "server.test.mjs").write_text('import { x } from "./server.mjs";\n')
+        cmd, _ = redteam.suite_for(pkg / "server.mjs", self.repo)
+        self.assertEqual(cmd, ["node", "--test", "platform/billing/server.test.mjs"])
+
+    def test_usage_counter_suite_includes_the_ci_contract(self):
+        # A usage.mjs mutant that CI's usage_contract.mjs rejects is caught;
+        # the venture suite alone used to read it as escaped (2026-11-15).
+        (self.venture / "usage.mjs").write_text("export const x = 1;\n")
+        cmd, _ = redteam.suite_for(self.venture / "usage.mjs", self.repo)
+        self.assertEqual(cmd[0], "node")  # no contract in this repo: suite only
+        ci = self.repo / "platform" / "ci"
+        ci.mkdir(parents=True)
+        (ci / "usage_contract.mjs").write_text("process.exit(1);\n")
+        cmd, _ = redteam.suite_for(self.venture / "usage.mjs", self.repo)
+        self.assertEqual(cmd[:2], ["sh", "-c"])
+        self.assertIn("usage_contract.mjs", cmd[2])
+        self.assertFalse(redteam.run_suite(cmd, self.repo)[0])  # contract red: caught
+        cmd, _ = redteam.suite_for(self.target, self.repo)
+        self.assertEqual(cmd[0], "node")  # other files: unchanged
+
     def test_targets_probe_times_each_suite_once(self):
         from unittest import mock
         import contextlib, io
@@ -105,6 +248,19 @@ class CampaignTest(unittest.TestCase):
             redteam.main(["targets", "--probe", "9"])
         self.assertEqual(sorted(out.getvalue().split("\n")[:2]),
                          ["a.py\t1.5s", "b.py\t1.5s"])
+
+    def test_targets_accepts_target_as_under(self):
+        from unittest import mock
+        import contextlib, io
+        seen = {}
+        def fake(under=None):
+            seen["under"] = under
+            return []
+        with mock.patch.object(redteam, "list_targets", side_effect=fake), \
+                mock.patch.object(redteam, "uninstalled_apps", return_value={}), \
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            redteam.main(["targets", "--target", "prompts/redteam.py", "--probe", "9"])
+        self.assertEqual(seen["under"], "prompts/redteam.py")
 
     def test_random_draw_skips_a_slow_suite(self):
         import contextlib, io
@@ -121,6 +277,15 @@ class CampaignTest(unittest.TestCase):
     def test_targets_under_a_directory(self):
         self.assertEqual(redteam.list_targets(self.repo, under="ventures/"), [self.target])
         self.assertEqual(redteam.list_targets(self.repo, under="platform"), [])
+
+    def test_targets_under_a_single_file(self):
+        # doc_friction 2026-11-25: --under <file> printed "(0 guarded files)"
+        self.assertEqual(redteam.list_targets(self.repo, under="ventures/demo/calc.mjs"),
+                         [self.target])
+        # doc_friction 2026-11-25/26: a name prefix (ventures/x/salestax) printed 0
+        self.assertEqual(redteam.list_targets(self.repo, under="ventures/demo/calc"),
+                         [self.target])
+        self.assertEqual(redteam.list_targets(self.repo, under="ventures/demo/zzz"), [])
 
     def test_campaign_catches_escapes_restores_then_rerun_proves_the_guard(self):
         camp = redteam.campaign(self.target, 10, seed=1, repo=self.repo)
@@ -142,6 +307,89 @@ class CampaignTest(unittest.TestCase):
         self.assertEqual(redteam.tally([rec])["catch_rate_after_fix"], 1.0)
         self.assertEqual(self.target.read_text(), CALC)
 
+    def test_rerun_on_a_red_suite_proves_nothing(self):
+        # A suite red without the mutant (a still-failing new test, an unrelated
+        # break) fails for every mutant too, so it used to mark every gap
+        # caught_after_fix: true (red team 2026-11-10).
+        camp = redteam.campaign(self.target, 10, seed=1, repo=self.repo)
+        record = self.repo / "run.json"
+        record.write_text(json.dumps({"redteam": None}))
+        redteam.add_to_record(record, camp)
+        with (self.venture / "calc.test.mjs").open("a") as fh:
+            fh.write("test('always red', () => { throw new Error('x'); });\n")
+        rec = redteam.rerun(record, repo=self.repo)
+        escaped = [m for m in rec["redteam"]["campaigns"][0]["mutants"] if not m["caught"]]
+        self.assertEqual([m["caught_after_fix"] for m in escaped], [None, None])
+        self.assertTrue(all("red without the mutant" in m["note"] for m in escaped))
+        self.assertEqual(self.target.read_text(), CALC)
+
+    def test_rerun_follows_a_reindented_line(self):
+        # doc_friction 2026-11-25/26: a fix that wrapped the mutated line in a
+        # block re-indented it, and rerun said "line changed; triage by hand".
+        camp = redteam.campaign(self.target, 10, seed=1, repo=self.repo)
+        record = self.repo / "run.json"
+        record.write_text(json.dumps({"redteam": None}))
+        redteam.add_to_record(record, camp)
+        with (self.venture / "calc.test.mjs").open("a") as fh:
+            fh.write(HIGH_TEST)
+        line = "export const isLarge = (n) => n > 100;"
+
+        def escaped_after(source):
+            self.target.write_text(source)
+            rec = redteam.rerun(record, repo=self.repo)
+            self.assertEqual(self.target.read_text(), source)
+            return [m for m in rec["redteam"]["campaigns"][0]["mutants"] if not m["caught"]]
+
+        # Same text, new indentation, one line further down: found and run there.
+        escaped = escaped_after(CALC.replace(line, "// moved\n    " + line))
+        self.assertEqual([m["caught_after_fix"] for m in escaped], [True, True])
+        self.assertTrue(all(m["note"] == "[rerun: re-indented line found at 6]" for m in escaped))
+        # Rewritten text: still left for hand triage.
+        escaped = escaped_after(CALC.replace(line, "  " + line.replace("n > 100", "n>100")))
+        self.assertEqual([m["caught_after_fix"] for m in escaped], [None, None])
+        self.assertTrue(all(m["note"] == "[rerun: line changed; triage by hand]" for m in escaped))
+        # Two re-indented copies: ambiguous, so not guessed.
+        escaped = escaped_after(CALC.replace(line, "  " + line + "\nconst copy = `\n    " + line + "\n`;"))
+        self.assertEqual([m["caught_after_fix"] for m in escaped], [None, None])
+        self.assertTrue(all("2 lines match it ignoring indentation" in m["note"] for m in escaped), [m["note"] for m in escaped])
+
+    def test_rerun_tags_do_not_pile_up(self):
+        # doc_friction 2026-11-26: two reruns on a red suite doubled every escaped
+        # mutant's note; a rerun that then runs the mutant drops the stale tag.
+        camp = redteam.campaign(self.target, 10, seed=1, repo=self.repo)
+        for m in camp["mutants"]:
+            m["note"] = "blue team: boundary"
+        record = self.repo / "run.json"
+        record.write_text(json.dumps({"redteam": None}))
+        redteam.add_to_record(record, camp)
+        test_file = self.venture / "calc.test.mjs"
+        green = test_file.read_text()
+        test_file.write_text(green + "test('always red', () => { throw new Error('x'); });\n")
+        redteam.rerun(record, repo=self.repo)
+        rec = redteam.rerun(record, repo=self.repo)
+        escaped = [m for m in rec["redteam"]["campaigns"][0]["mutants"] if not m["caught"]]
+        self.assertEqual([m["note"].count("[rerun:") for m in escaped], [1, 1])
+        self.assertTrue(all(m["note"].startswith("blue team: boundary [rerun:") for m in escaped))
+        test_file.write_text(green + HIGH_TEST)
+        rec = redteam.rerun(record, repo=self.repo)
+        escaped = [m for m in rec["redteam"]["campaigns"][0]["mutants"] if not m["caught"]]
+        self.assertEqual([m["note"] for m in escaped], ["blue team: boundary"] * 2)
+        self.assertEqual([m["caught_after_fix"] for m in escaped], [True, True])
+
+    def test_timeout_kills_the_suites_children_too(self):
+        # A looping mutant's per-file child outlived `node --test` when only the
+        # parent was killed (red team 2026-11-14): the whole group must go.
+        import os, signal
+        pidfile = self.repo / "child.pid"
+        cmd = ["sh", "-c", f"sh -c 'echo $$ > {pidfile}; while :; do sleep 1; done' & wait"]
+        passed, _ = redteam.run_suite(cmd, self.repo, timeout=1)
+        self.assertFalse(passed)
+        child = int(pidfile.read_text())
+        deadline = time.monotonic() + 2  # SIGKILL lands at once; a fixed 0.5 s sleep only waited
+        while _running(child) and time.monotonic() < deadline:
+            time.sleep(0.02)
+        self.assertFalse(_running(child))
+
     def test_red_baseline_and_dirty_file_are_refused(self):
         self.target.write_text(CALC + "\n")
         with self.assertRaisesRegex(SystemExit, "uncommitted"):
@@ -151,10 +399,66 @@ class CampaignTest(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, "baseline is red"):
             redteam.campaign(self.target, 2, seed=1, repo=self.repo)
 
+    def test_baseline_records_skipped_tests(self):
+        camp = redteam.campaign(self.target, 1, seed=1, repo=self.repo)
+        self.assertEqual(camp["baseline_skipped"], 0)
+        (self.venture / "calc.test.mjs").write_text(
+            CALC_TEST + 'test("needs a dep", { skip: "npm i x" }, () => {});\n')
+        camp = redteam.campaign(self.target, 1, seed=1, repo=self.repo)
+        self.assertEqual(camp["baseline_skipped"], 1)
+
+    def test_skipped_tests_reads_each_runner(self):
+        self.assertEqual(redteam.skipped_tests("# pass 5\n# fail 0\n# skipped 3\n"), 3)
+        self.assertEqual(redteam.skipped_tests("\u2139 pass 5\n\u2139 skipped 2\n"), 2)
+        self.assertEqual(redteam.skipped_tests("== 12 passed, 2 skipped in 0.4s =="), 2)
+        self.assertEqual(redteam.skipped_tests("Ran 9 tests\n\nOK (skipped=4)"), 4)
+        self.assertEqual(redteam.skipped_tests("# pass 5\n# skipped 0\n"), 0)
+        self.assertEqual(redteam.skipped_tests("ok 1 - a skipped-looking name"), 0)
+
     def test_slow_baseline_is_a_timeout_not_a_defect(self):
         with self.assertRaisesRegex(SystemExit, "baseline timed out"):
             with mock.patch.object(redteam, "run_suite", return_value=(False, 5.0)):
                 redteam.campaign(self.target, 2, seed=1, repo=self.repo, timeout=5)
+
+
+class RerunPendingTest(unittest.TestCase):
+    def test_lists_unsettled_escapes_with_their_reason(self):
+        mutants = [
+            {"file": "a.py", "line": 3, "operator": "flip", "caught": True, "note": ""},
+            {"file": "b.py", "line": 4, "operator": "flip", "caught": False,
+             "triage": "equivalent", "caught_after_fix": None, "note": ""},
+            {"file": "c.py", "line": 5, "operator": "neg", "caught": False,
+             "caught_after_fix": True, "note": ""},
+            {"file": "d.py", "line": 6, "operator": "neg", "caught": False,
+             "caught_after_fix": None, "note": "gap [rerun: line changed; triage by hand]"},
+            {"file": "e.py", "line": 7, "operator": "off", "caught": False,
+             "caught_after_fix": None, "note": ""},
+        ]
+        rows = redteam.rerun_pending({"redteam": {"campaigns": [{"mutants": mutants}]}})
+        self.assertEqual(rows, ["d.py:6 neg: line changed; triage by hand",
+                                "e.py:7 off: not re-run"])
+
+    def test_no_redteam_block(self):
+        self.assertEqual(redteam.rerun_pending({}), [])
+
+
+class FreshTest(unittest.TestCase):
+    def test_mutated_before_reads_campaign_targets_and_skips_bad_records(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            runs = Path(tmp)
+            (runs / "a.json").write_text(json.dumps({"redteam": {"campaigns": [
+                {"target": "ventures/x/a.mjs"}, {"target": 3}, "junk"]}}))
+            (runs / "b.json").write_text(json.dumps({"redteam": None, "track": "redteam"}))
+            (runs / "c.json").write_text(json.dumps({"redteam": {"campaigns": None}}))
+            (runs / "d.json").write_text("{not json")
+            (runs / "e.json").write_text(json.dumps([1, 2]))
+            self.assertEqual(redteam.mutated_before(runs), {"ventures/x/a.mjs"})
+
+    def test_drop_mutated_keeps_only_unseen_files(self):
+        repo = Path("/r")
+        files = [repo / "ventures/x/a.mjs", repo / "ventures/x/b.mjs"]
+        self.assertEqual(redteam.drop_mutated(files, {"ventures/x/a.mjs"}, repo),
+                         [repo / "ventures/x/b.mjs"])
 
 
 class RecordPathTest(unittest.TestCase):
@@ -172,6 +476,27 @@ class TallyTest(unittest.TestCase):
         self.assertEqual((t["redteam_runs"], t["catch_rate"]), (0, None))
 
 
+class CampaignSummaryTest(unittest.TestCase):
+    CAMP = {"target": "a.py", "mutants": [
+        {"file": "a.py", "line": 3, "operator": "flip", "before": "x < 1", "after": "x >= 1", "caught": True},
+        {"file": "a.py", "line": 9, "operator": "neg", "before": "return y", "after": "return -y",
+         "caught": False, "triage": None},
+    ]}
+
+    def test_labels_the_campaign_and_lists_each_escape(self):
+        lines = redteam.campaign_summary(self.CAMP)
+        self.assertEqual(lines[0], "this campaign (a.py): 2 seeded, 1 caught, 1 escaped, catch rate 50%")
+        self.assertEqual(lines[1], "  ESCAPED a.py:9 neg: return y  ->  return -y")
+        self.assertEqual(len(lines), 2)
+
+    def test_record_total_is_labelled_and_counts_earlier_campaigns(self):
+        earlier = {"target": "b.py", "mutants": [{"file": "b.py", "line": 1, "caught": True}] * 2}
+        rec = {"redteam": {"campaigns": [earlier, self.CAMP]}}
+        last = redteam.campaign_summary(self.CAMP, rec)[-1]
+        self.assertEqual(last, "whole record (2 campaign(s)): 4 seeded, 3 caught, 1 escaped, "
+                               "1 untriaged, catch rate 75%")
+
+
 class OpenDefects(unittest.TestCase):
     def test_lists_only_unpatched_real_defects_oldest_first(self):
         recs = [
@@ -186,6 +511,42 @@ class OpenDefects(unittest.TestCase):
         found = redteam.open_defects(recs)
         self.assertEqual([(d["record"], d["index"], d["file"]) for d in found],
                          [("a.json", 1, "w.py"), ("b.json", 1, "y.mjs")])
+
+    def test_blocked_entries_listed_apart(self):
+        recs = [("a.json", {"redteam": {"campaigns": [], "real_defects": [
+            {"file": "x.mjs", "issue": "needs data", "blocked": "a help-center eval set"},
+            {"file": "y.mjs", "issue": "workable", "blocked": "  "},
+            {"file": "z.mjs", "issue": "done", "patched": True, "blocked": "old"}]}})]
+        self.assertEqual([d["file"] for d in redteam.open_defects(recs)], ["y.mjs"])
+        parked = redteam.open_defects(recs, blocked=True)
+        self.assertEqual([(d["file"], d["blocked"]) for d in parked],
+                         [("x.mjs", "a help-center eval set")])
+
+
+class SiblingCopiesTest(unittest.TestCase):
+    def test_names_other_ventures_copies(self):
+        with tempfile.TemporaryDirectory() as d:
+            repo = Path(d)
+            for v in ("a", "b", "c"):
+                f = repo / "ventures" / v / "packages" / "billing" / "src" / "grace.ts"
+                f.parent.mkdir(parents=True)
+                f.write_text("x")
+            (repo / "ventures" / "d" / "packages" / "billing" / "src").mkdir(parents=True)
+            target = repo / "ventures" / "a" / "packages" / "billing" / "src" / "grace.ts"
+            sibs = redteam.sibling_copies(target, repo)
+            self.assertEqual([s.relative_to(repo).parts[1] for s in sibs], ["b", "c"])
+            note = redteam.sibling_note(target, repo)
+            self.assertIn("2 sibling copies (b, c)", note)
+            self.assertIn("check_billing_copies.py", note)
+
+    def test_app_file_has_none(self):
+        with tempfile.TemporaryDirectory() as d:
+            repo = Path(d)
+            f = repo / "ventures" / "a" / "apps" / "x" / "src" / "m.ts"
+            f.parent.mkdir(parents=True)
+            f.write_text("x")
+            self.assertEqual(redteam.sibling_copies(f, repo), [])
+            self.assertIsNone(redteam.sibling_note(f, repo))
 
 
 if __name__ == "__main__":

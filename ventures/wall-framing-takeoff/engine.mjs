@@ -1029,6 +1029,9 @@ export function boundedKnapsack(weights, values, bounds, cap) {
   return boundedKnapsackMulti(weights, values, bounds, [cap])[0];
 }
 
+// Scratch for boundedKnapsackMulti's keep rows (see there); grows, never shrinks.
+let keepScratch = new Uint8Array(0);
+
 /**
  * The same knapsack for several capacities at once: one table filled to the largest
  * capacity holds the best value for every smaller one (best[c] is the best within c),
@@ -1036,6 +1039,14 @@ export function boundedKnapsack(weights, values, bounds, cap) {
  * order of `caps`.
  */
 export function boundedKnapsackMulti(weights, values, bounds, caps) {
+  // Every weight is a multiple of g, so only multiples of g are reachable and best[c] is a
+  // step function of floor(c / g): fill the table on weights / g and look each capacity up at
+  // floor(cap / g). The same additions run in the same order, so values and counts are
+  // identical; the table is g times shorter (g is 2 when every piece is a whole number of
+  // eighths and the kerf is 1/8 in, the default).
+  const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+  const g = weights.reduce(gcd, 0) || 1;
+  if (g > 1) return boundedKnapsackMulti(weights.map((w) => w / g), values, bounds, caps.map((c) => Math.floor(c / g)));
   const top = Math.max(...caps);
   const chunks = [];
   weights.forEach((w, i) => {
@@ -1047,22 +1058,35 @@ export function boundedKnapsackMulti(weights, values, bounds, caps) {
     }
   });
   const best = new Float64Array(top + 1);
-  const keep = chunks.map(() => new Uint8Array(top + 1));
-  chunks.forEach((ch, k) => {
-    if (ch.v <= 0) return;
-    for (let c = top; c >= ch.w; c--) {
-      const cand = best[c - ch.w] + ch.v;
+  // The keep rows live in one shared scratch buffer, row k at k * (top + 1), reused across
+  // calls and never cleared: the fill writes every cell c >= w of a row (1 if it improved
+  // best[c], else 0) and the walk back reads only those cells, so stale bytes are never
+  // read. A fresh zeroed Uint8Array per chunk was a third of this function's time.
+  // A chunk with no positive value never improves best[], so it has no row (has[k] = 0).
+  const stride = top + 1;
+  if (keepScratch.length < chunks.length * stride) keepScratch = new Uint8Array(Math.max(chunks.length * stride, keepScratch.length * 2));
+  const keep = keepScratch;
+  const has = chunks.map((ch) => ch.v > 0);
+  for (let k = 0; k < chunks.length; k++) {
+    if (!has[k]) continue;
+    const base = k * stride;
+    const w = chunks[k].w;
+    const v = chunks[k].v;
+    for (let c = top; c >= w; c--) {
+      const cand = best[c - w] + v;
       if (cand > best[c] + 1e-12) {
         best[c] = cand;
-        keep[k][c] = 1;
+        keep[base + c] = 1;
+      } else {
+        keep[base + c] = 0;
       }
     }
-  });
+  }
   return caps.map((cap) => {
     const counts = new Array(weights.length).fill(0);
     let c = cap;
     for (let k = chunks.length - 1; k >= 0; k--) {
-      if (keep[k][c]) {
+      if (has[k] && c >= chunks[k].w && keep[k * stride + c]) {
         counts[chunks[k].i] += chunks[k].n;
         c -= chunks[k].w;
       }
@@ -1105,24 +1129,34 @@ function lpStart(A, b, c, spare) {
   const z = new Float64Array(W);
   for (let j = 0; j < n; j++) z[j] = -b[j];
   const basis = Array.from({ length: m }, (_, r) => n + r);
-  return { m, n, W, T, z, basis, cap: m + spare, nzIdx: new Int32Array(W) };
+  // norm[r] caches lpDualSettle's 1 + |row r|^2 while fresh[r] is 1; a pivot that changes a
+  // row clears its flag (perf, 2026-11-30).
+  return { m, n, W, T, z, basis, cap: m + spare, nzIdx: new Int32Array(W), norm: new Float64Array(m + spare), fresh: new Uint8Array(m + spare) };
 }
 
 function lpPivot(lp, leave, enter) {
-  const { m, W, T, z, nzIdx } = lp;
+  const { m, n, W, T, z, nzIdx, fresh } = lp;
   const pr = T[leave];
   const pv = pr[enter];
   // The pivot row of a cutting-stock tableau is mostly zeros: touch only its nonzero
-  // columns (subtracting f * 0 changes nothing, so the result is identical).
+  // columns (subtracting f * 0 changes nothing, so the result is identical). The spare
+  // slack columns n + m .. W - 2 belong to rows not added yet and are zero in every row
+  // (and in z), so the scan stops at n + m and takes the right-hand side W - 1 on its own.
+  const used = n + m;
   let nz = 0;
-  for (let j = 0; j < W; j++) {
+  for (let j = 0; j < used; j++) {
     if (pr[j] !== 0) { pr[j] /= pv; nzIdx[nz++] = j; }
   }
+  if (pr[W - 1] !== 0) { pr[W - 1] /= pv; nzIdx[nz++] = W - 1; }
+  fresh[leave] = 0;
   for (let r = 0; r < m; r++) {
     if (r === leave) continue;
     const row = T[r];
     const f = row[enter];
-    if (f !== 0) for (let k = 0; k < nz; k++) { const j = nzIdx[k]; row[j] -= f * pr[j]; }
+    if (f !== 0) {
+      fresh[r] = 0;
+      for (let k = 0; k < nz; k++) { const j = nzIdx[k]; row[j] -= f * pr[j]; }
+    }
   }
   const f = z[enter];
   for (let k = 0; k < nz; k++) { const j = nzIdx[k]; z[j] -= f * pr[j]; }
@@ -1175,9 +1209,16 @@ function lpAddRow(lp, counts, c, settle = true) {
   for (let r = 0; r < lp.m; r++) {
     const v = basis[r];
     const f = v < n ? counts[v] : 0;
-    if (f !== 0) { const tr = T[r]; for (let j = 0; j < W; j++) if (tr[j] !== 0) row[j] -= f * tr[j]; }
+    if (f !== 0) {
+      // Columns n + lp.m .. W - 2 are zero in every existing row (see lpPivot).
+      const tr = T[r];
+      const used = n + lp.m;
+      for (let j = 0; j < used; j++) if (tr[j] !== 0) row[j] -= f * tr[j];
+      if (tr[W - 1] !== 0) row[W - 1] -= f * tr[W - 1];
+    }
   }
   T.push(row);
+  lp.fresh[lp.m] = 0;
   basis.push(n + lp.m);
   lp.m++;
   return settle ? lpDualSettle(lp) : true;
@@ -1185,25 +1226,36 @@ function lpAddRow(lp, counts, c, settle = true) {
 
 /** Dual simplex pivots until every right-hand side is nonnegative; false if they did not settle. */
 function lpDualSettle(lp) {
-  const { W, T } = lp;
+  const { n, W, T, norm, fresh } = lp;
   const { z } = lp;
   for (let iter = 0; iter < 20000; iter++) {
+    // Columns n + m .. W - 2 are zero in every row (see lpPivot), so no loop below reads them.
+    const used = n + lp.m;
     let leave = -1;
     let score = 0;
     for (let r = 0; r < lp.m; r++) {
       const v = T[r][W - 1];
       if (v >= -1e-9) continue;
       // Approximate dual steepest edge: infeasibility squared over the row's norm squared.
-      const tr = T[r];
-      let nn = 1;
-      for (let j = 0; j < W - 1; j++) if (tr[j] !== 0) nn += tr[j] * tr[j];
-      const sc = (v * v) / nn;
+      // nn >= 1, so the score is at most v * v: a row whose v * v cannot beat the best so
+      // far is skipped without its norm (the same row wins; perf, 2026-11-30).
+      const v2 = v * v;
+      if (!(v2 > score)) continue;
+      let nn = norm[r];
+      if (!fresh[r]) {
+        const tr = T[r];
+        nn = 1;
+        for (let j = 0; j < used; j++) if (tr[j] !== 0) nn += tr[j] * tr[j];
+        norm[r] = nn;
+        fresh[r] = 1;
+      }
+      const sc = v2 / nn;
       if (sc > score) { score = sc; leave = r; }
     }
     if (leave < 0) return true;
     let enter = -1;
     let best = Infinity;
-    for (let j = 0; j < W - 1; j++) {
+    for (let j = 0; j < used; j++) {
       const a = T[leave][j];
       if (a < -1e-12) {
         const q = Math.max(0, z[j]) / -a;
@@ -1358,6 +1410,48 @@ export function optimizeStock(pieces, stock, kerf = 0.125) {
   const tooLong = items.find((it) => !boards.some((b) => b.cap >= it.w));
   if (tooLong) throw new Error(`a ${formatInches(tooLong.length)} piece is longer than every board listed`);
 
+  const core = solveStockMemo(items, boards);
+  const { bars, method, exactCost, firstBound, lpCost, ffdCost } = core;
+  const cost = costOf(bars, boards);
+  // Ceiling of the LP bound when every price is a whole number: a real order cannot cost less.
+  const bound = boards.every((b) => Number.isInteger(b.price)) ? Math.ceil(firstBound - 1e-6) : firstBound;
+  const refsLeft = items.map((it) => [...it.refs]);
+  const out = bars.map((b) => {
+    const bd = boards[b.board];
+    const cuts = b.pieces.map((i) => ({ length: items[i].length, ref: refsLeft[i].shift() })).sort((x, y) => y.length - x.length);
+    const used = cuts.reduce((s, c) => s + c.length + kerf, 0);
+    return { length: bd.length, price: bd.price, label: bd.label, cuts, offcut: Math.max(0, bd.length - used) };
+  });
+  out.sort((a, b) => b.length - a.length || b.cuts.length - a.cuts.length);
+  return { bars: out, cost, bound: exactCost !== null ? exactCost : bound, lpBound: firstBound, proven: exactCost !== null || cost <= bound + 1e-9, method, ffdCost, lpCost };
+}
+
+// The solver below reads only each item's integer width `w` and demand `d` and each board's
+// integer capacity `cap` and `price`, in order, so its answer (which board each bar is and
+// which item indices it holds) is a pure function of those numbers. A takeoff re-solves the
+// same problem whenever an edit leaves a lumber size's cut list alone (the page recomputes
+// on every keystroke; the mutation sweep test runs ~800 takeoffs of one plan), so recent
+// answers are kept. Entries are frozen and read-only; labels, refs and lengths are mapped
+// on afterwards by the caller. (perf, 2026-11-13)
+const STOCK_MEMO_MAX = 128;
+const stockMemo = new Map();
+function solveStockMemo(items, boards) {
+  const key = `${items.map((it) => `${it.w}x${it.d}`).join(",")}|${boards.map((b) => `${b.cap}@${b.price}`).join(",")}`;
+  const hit = stockMemo.get(key);
+  if (hit) {
+    stockMemo.delete(key);
+    stockMemo.set(key, hit);
+    return hit;
+  }
+  const res = solveStock(items, boards);
+  res.bars.forEach((b) => Object.freeze(b.pieces));
+  Object.freeze(res.bars);
+  stockMemo.set(key, Object.freeze(res));
+  if (stockMemo.size > STOCK_MEMO_MAX) stockMemo.delete(stockMemo.keys().next().value);
+  return res;
+}
+
+function solveStock(items, boards) {
   const first = columnGeneration(items, boards);
   // Sequential rounding: take the whole part of the LP, re-solve what is left.
   const demand = items.map((it) => it.d);
@@ -1420,18 +1514,14 @@ export function optimizeStock(pieces, stock, kerf = 0.125) {
     bars = exact.bars.map((b) => shrink(b, boards));
     method = "exact";
   }
-  const cost = costOf(bars, boards);
-  // Ceiling of the LP bound when every price is a whole number: a real order cannot cost less.
-  const bound = boards.every((b) => Number.isInteger(b.price)) ? Math.ceil(first.bound - 1e-6) : first.bound;
-  const refsLeft = items.map((it) => [...it.refs]);
-  const out = bars.map((b) => {
-    const bd = boards[b.board];
-    const cuts = b.pieces.map((i) => ({ length: items[i].length, ref: refsLeft[i].shift() })).sort((x, y) => y.length - x.length);
-    const used = cuts.reduce((s, c) => s + c.length + kerf, 0);
-    return { length: bd.length, price: bd.price, label: bd.label, cuts, offcut: Math.max(0, bd.length - used) };
-  });
-  out.sort((a, b) => b.length - a.length || b.cuts.length - a.cuts.length);
-  return { bars: out, cost, bound: exact ? exact.cost : bound, lpBound: first.bound, proven: Boolean(exact) || cost <= bound + 1e-9, method, ffdCost, lpCost };
+  return {
+    bars: bars.map((b) => ({ board: b.board, pieces: [...b.pieces] })),
+    method,
+    exactCost: exact ? exact.cost : null,
+    firstBound: first.bound,
+    lpCost,
+    ffdCost,
+  };
 }
 
 /**
@@ -1463,26 +1553,78 @@ export function exactStock(items, boards, workLimit = 3e7) {
     rec(0, boards[k].cap);
   }
   if (pats.length * states > workLimit) return null;
+  // The same counts fit every board at least as long, so each cut shows up once per board
+  // that holds it. Only the cheapest copy (the first one, on a price tie) can win a state:
+  // both reach the same remainder, and the dearer copy is a whole price step behind. The
+  // work limit above still counts every copy, so which instances run is unchanged.
+  // (perf, 2026-11-19: 4.1x fewer patterns on the sheathing tests' walls, 485k to 117k)
+  {
+    const cheapest = new Map();
+    for (const p of pats) {
+      const key = p.counts.join(",");
+      const kept = cheapest.get(key);
+      if (!kept || p.price < kept.price - 1e-12) cheapest.set(key, p);
+    }
+    if (cheapest.size < pats.length) {
+      const keep = new Set(cheapest.values());
+      let o = 0;
+      for (const p of pats) if (keep.has(p)) pats[o++] = p;
+      pats.length = o;
+    }
+  }
   const mult = [];
   let m = 1;
   for (const r of radix) { mult.push(m); m *= r; }
   const patIdx = pats.map((p) => p.counts.reduce((s, v, i) => s + v * mult[i], 0));
+  const P = pats.length;
+  const price = Float64Array.from(pats, (p) => p.price);
+  const step = Int32Array.from(patIdx);
+  // Pattern j fits state d when counts[i] <= d[i] for every item. As bitsets:
+  // fit[i][v] holds the patterns with counts[i] <= v, and a state's fitting set
+  // is the AND over its digits. Digits advance like an odometer, so only the
+  // digits that changed are re-ANDed (suf[i] = fit[i][d[i]] & suf[i + 1]).
+  // Bits are visited lowest first, the same order as a plain j loop, so ties
+  // resolve to the same pattern.
+  const W = (P + 31) >>> 5;
+  const fitOff = [];
+  let fitLen = 0;
+  for (let i = 0; i < n; i++) { fitOff.push(fitLen); fitLen += radix[i] * W; }
+  const fit = new Uint32Array(fitLen);
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < P; j++) {
+      const word = j >>> 5;
+      const bit = (1 << (j & 31)) >>> 0;
+      for (let v = pats[j].counts[i]; v < radix[i]; v++) fit[fitOff[i] + v * W + word] |= bit;
+    }
+  }
+  const suf = new Uint32Array((n + 1) * W);
+  for (let j = 0; j < P; j++) suf[n * W + (j >>> 5)] |= (1 << (j & 31)) >>> 0;
+  const d = new Int32Array(n);
+  for (let i = n - 1; i >= 0; i--) for (let w = 0; w < W; w++) suf[i * W + w] = fit[fitOff[i] + w] & suf[(i + 1) * W + w];
   const f = new Float64Array(states).fill(Infinity);
   const how = new Int32Array(states).fill(-1);
   f[0] = 0;
-  const d = new Array(n).fill(0);
   for (let idx = 1; idx < states; idx++) {
-    let r = idx;
-    for (let i = 0; i < n; i++) { d[i] = r % radix[i]; r = Math.floor(r / radix[i]); }
+    let k = 0;
+    d[0]++;
+    while (d[k] === radix[k]) { d[k] = 0; k++; d[k]++; }
+    for (let i = k; i >= 0; i--) {
+      const fo = fitOff[i] + d[i] * W;
+      const so = i * W;
+      const no = so + W;
+      for (let w = 0; w < W; w++) suf[so + w] = fit[fo + w] & suf[no + w];
+    }
     let best = Infinity;
     let arg = -1;
-    for (let j = 0; j < pats.length; j++) {
-      const pc = pats[j].counts;
-      let ok = true;
-      for (let i = 0; i < n; i++) if (pc[i] > d[i]) { ok = false; break; }
-      if (!ok) continue;
-      const v = pats[j].price + f[idx - patIdx[j]];
-      if (v < best - 1e-12) { best = v; arg = j; }
+    for (let w = 0; w < W; w++) {
+      let b = suf[w];
+      while (b !== 0) {
+        const low = b & -b;
+        const j = (w << 5) + 31 - Math.clz32(low);
+        b ^= low;
+        const v = price[j] + f[idx - step[j]];
+        if (v < best - 1e-12) { best = v; arg = j; }
+      }
     }
     f[idx] = best;
     how[idx] = arg;
@@ -1611,7 +1753,7 @@ function naiveCost(pieces, stock) {
 /** CSV of the order and the cut list, for a lumberyard or a spreadsheet. */
 export function toCsv(result) {
   if (!result.ok) return "";
-  const q = (v) => (/[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
+  const q = (v) => { let s = String(v); if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = "'" + s; return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }; // formula injection guard (CWE-1236): a cell starting = + - @ tab or CR runs as a formula in a spreadsheet
   const rows = [["section", "size", "length_in", "length", "qty", "detail"]];
   for (const o of result.orders) for (const l of o.lines) rows.push(["order", o.size, String(l.length), formatLength(l.length), String(l.qty), l.label || `price ${l.price}`]);
   for (const l of result.culls || []) rows.push(["cull", l.size, String(l.length), formatLength(l.length), String(l.qty), `spare for culls (${(100 * l.pct).toFixed(1)}%)`]);

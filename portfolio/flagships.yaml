@@ -16,8 +16,49 @@
 # tells runs to take it only if they hold such an input. Remove the field when
 # a buildable item is added to `next:`.
 #
+# `not_before: YYYY-MM-DD` marks a row whose only buildable work waits on a date
+# (an upstream tag, a data release). Until then allocate.py ranks it with the
+# inputs_only rows and Start here skips it; from that date it is a Deepen row
+# again with no edit. Delete it if you find an item buildable sooner.
+#
+# Edit a `next:` or `buildable:` with `python3 portfolio/router/flagship_field.py
+# <venture> --replace OLD NEW`: it rewraps safely (a hand wrap after a hyphen
+# reads back as "word- rest", and validate.py rejects it).
+#
+# `buildable: <items a cloud session can do now>` (optional) leads the row's
+# task as "BUILDABLE HERE", so a run need not read every full `next:` to find
+# a tractable item (seven runs on 2026-11-11 did). Name only items checked to
+# need no key, account or person; drop or rewrite it when they land. validate.py
+# caps it at 600 characters (FLAGSHIP_BUILDABLE_MAX): it is not a history log.
+#
+# `hosts: [<url>, ...]` (optional) lists the hosts those items need.
+# `allocate.py --venture <slug>` probes each one (and any host name the row's
+# prose names, and the hosts the scripts `buildable:` names fetch from) and
+# prints which answer from this session now. Write no
+# "X answers 403" or "X serves files" in the prose: reachability changes
+# between sessions, and such notes went stale within a day (13 run reports,
+# 2026-11-13..15).
+#
 # Why depth, argued at more length (an opinion, not a rule):
 # portfolio/opinions/2026-10-20-build-what-an-agent-would-rather-call.md
+#
+# RE-RANKED 2026-11-24 to the paid bets (owner, that day: "we don't invest dev
+# effort in sunken ships. invest in things that have most promise and most
+# value"; north star $10k MRR). The top rows are the bets of
+# portfolio/monetization/bets.md, in its order, each with:
+#   bet: <N>    its rank in bets.md (validate.py: rows 1..N first, in order);
+#   app: private-monorepo/apps/<slug>  where its deepening work happens. Attach
+#               that repository with add_repo (push access). A bet with no
+#               ventures/<slug> directory still gets a Deepen row in
+#               allocate.py from `app:`.
+#   front_door: [<slug>, ...]  optional: the ventures/<slug> folders that are
+#               the bet's public side here (free tool, guides). allocate.py
+#               lists which of them a live open PR is on, so a run whose clone
+#               is refused picks a free one (validate.py: each must exist).
+# Every other row carries `demoted: <reason>` and sits below the bets; it keeps
+# its `next:` for runs that hold one of its inputs, but a free run takes a bet.
+# Change the order with evidence in bets.md, not here. Each bet's paid model is
+# its `app:` row in portfolio/monetization/models.yaml.
 #
 # Chosen 2026-10-20 from an audit of the largest ventures by source size,
 # keeping those whose code works today and whose next step is a hard business
@@ -27,43 +68,206 @@
 # retail-pilot-intel, print-atelier and real-estate-agent-photo-app (mostly
 # plans and demo UI), workflow-audit and marketplace-fee-compare (thin).
 flagships:
-  # Added 2026-10-21 second, on the owner's direction that day: "I want to make
-  # tools that can automate part of the new home construction process in the
-  # us. to drop prices and increase efficiency this is a long standing project
-  # to work on continually." The program is ventures/wall-framing-takeoff/ROADMAP.md.
-  # Moved first on 2026-10-31, on the owner's direction that day to make "deep
-  # tech industrial, energy real estate dev and construction" the overarching
-  # directions (prompts/goals.md, "Direction: industrial, energy and construction").
-  - venture: wall-framing-takeoff
-    inputs_only: >-
-      a real builder's draw schedule, permitted deck plan, architect's DXF,
-      framer's takeoff, plumber's drain runs or sub's bids
+  # Bet 1 in portfolio/monetization/bets.md (2026-11-24 ranking).
+  - venture: payapps
+    bet: 1
+    front_door: [pay-application-generator, pay-app-guides, lien-waiver-checker, mechanics-lien-deadline-calculator]
+    app: ventures/payapps/apps/payapps
     why: >-
-      Wall layout engine (studs on layout, kings, jacks, headers, cripples,
-      plate splices over studs) with a per-wall self-check, and a Gilmore-Gomory
-      cutting-stock order within 0.02% of its LP bound on whole houses; page,
-      CLI and agent engine. First tool of the new-home construction program.
+      Bet 1 (score 22): specialty subcontractors and small GCs prepare monthly AIA
+      G702/G703 pay applications, track retainage, chase lien waivers and change
+      orders, and QuickBooks has no native retainage. Comparables run $39.99 to
+      $199+ a month (PayAppHub, Trimble Pay, SubLien) and suites $49 to $332
+      (bets.md, with sources). The wedge grows into a contractor suite (job costing,
+      RFIs, estimating; bet 6 becomes its estimating module). The owner's favourite
+      vertical.
     next: >-
-      History, dates and how each slice was checked: ventures/wall-framing-
-      takeoff/README.md and ROADMAP.md (recent: whole-house run on the Schultz IFC
-      frames every wood wall on all three floors with `--whole-house`; `--stack`
-      2026-11-08 orders several floors' plans together (run on the Schultz floors
-      2026-11-08: 49 walls, 0.28% less than ordering apart); stepped walls, door
-      and window schedule, wall panels, schedule and cash flow; deck ledger
-      fastener check 2026-11-08; winder support boards 2026-11-08). Wanted, all needing real inputs: a real
-      builder's activity list and draw schedule for `--schedule` (payment lag,
-      retainage); a real permitted deck plan (deck framing, guards and stairs are
-      hand arithmetic only); stair stringer and landing post tables, winder radial
-      supports, lateral-load connector and anchor sizes; a real architect's DXF; a
-      real US wood-framed IFC and a framer's takeoff of the Schultz house to
-      compare with (Window Wall French door 39 in sill is in the model's placement, not the engine, ROADMAP 2026-11-09 later; open: 2nd Floor Int 1 and 3rd Floor Int 9 tees and door-near-
-      end cases, README); a plumber's real drain runs for `--drilling`; a real
-      foundation plan; ceiling steps against a real soffit; trim, drywall and
-      siding against real orders and hangs; bid leveling on real bids and a real
-      sub's labor rates; gable sheathing nested on real sheets; insulation against
-      a real order. Cutting-stock speed is settled for now (exact steepest-edge weights measured, not worth building, ROADMAP 2026-11-09 later). When a slice lands, replace its item here and put its history
-      in the README.
+      Built in ventures/payapps/apps/payapps (moved from private-monorepo 2026-11-27).
+      Landed: (1) jobs with a schedule of values and monthly pay apps with
+      retainage, PDF and CSV in its own layout; (2) change orders; plans and Paddle
+      billing, dark (private-monorepo PR #37: Free 1 active job, Solo $99, Crew
+      $179, Company $249, docs/BILLING.md). Open, in order: (3) lien waivers landed
+      (PRs #38-#41: AZ, NV, TX, UT statutory forms verbatim, others tracked only);
+      next for waivers: CA when leginfo stops 403ing; mid-job start landed
+      (private-monorepo PR #45: the last application made elsewhere carries its
+      number, column D, line 6 and a checked line 5a); next for onboarding: fill
+      that opening from the imported continuation sheet; account email landed
+      (private-monorepo PR #46: verification required on HTTPS, 1-hour single-use
+      password reset, existing-account notice, via Cloudflare Email Service; deploy
+      sets EMAIL_FROM and checks /api/health email:true); durable auth rate limits
+      (PR #49) and partial payments (PR #51: per-check payments, balance aged,
+      paid-short flag) landed; next launch blocker: the deploy workflow (legal pages
+      landed, private-monorepo PR #50); (4) QuickBooks Online invoice export with
+      retainage as its own line, finishing PR #16 (packages/qbo-sync, sandbox only;
+      the owner opens the Intuit developer account); (5) the front door is
+      ventures/pay-application-generator (reads a contractor's own .xlsx
+      continuation sheet and checks its totals; writes the workbook, with its own
+      template page pay-application-template.html and recalc.test.mjs, 2026-11-25)
+      and pay-app-guides (schedule-of-values template); left: link them to the app
+      and its pricing once checkout is live (the marketing site is PR #18); (6) a
+      payapps deploy workflow that runs the Paddle catalog sync. A run that lands a
+      slice replaces its item here.
+  # Bet 2 in portfolio/monetization/bets.md (2026-11-24 ranking).
+  - venture: jobshop-quote
+    bet: 2
+    front_door: [machine-shop-guides, cnc-machining-quote-calculator]
+    app: ventures/jobshop-quote/apps/jobshop-quote
+    why: >-
+      Bet 2 (score 19, ranked up for willingness to pay): CNC and fabrication job
+      shops turn RFQs (drawings, CAD, email) into priced quotes by hand, often hours
+      each. QuotedPart lists $199 a month a shop, ProShop $650 to $715; Forgepoint,
+      CloudNC and Uptool raised money for AI quoting in 2025-26 (bets.md, with
+      sources), so ship narrow and soon. Same buyers as bet 4 (CMMC). The public
+      cnc-machining-quote-calculator is a lead magnet for it. New app.
+    next: >-
+      Built in ventures/jobshop-quote/apps/jobshop-quote (moved from
+      private-monorepo 2026-11-27; live on the free plan at
+      jobshop-quote.marisstella.app and deployed on every merge since). Landed: (1)
+      rate card and pure quote engine, RFQ intake, verified extraction, quote PDF,
+      won/lost log (private-monorepo PR #30, on Haiku); (2) STEP/DXF in through
+      packages/cad-features (PR #29, DXF expansion budget; PR #40): a solid's box
+      sizes the blank, one measured removal rate gives a "Rough from CAD" op,
+      confidence and flags shown; DXF cut, bend and sheet-blank suggestions, drawing
+      PDF text into the part form, routings, win/loss and billing dark landed
+      2026-11-25..26 (ROADMAP "Done"); blank cycle times block pricing and per-line
+      fallout prices the starts (private PR #336, from the 2026-11-26 quality
+      audit). Open, in order: (3) AI reading and inbound RFQ email switched on once
+      the owner sets JOBSHOP_ANTHROPIC_API_KEY (ROADMAP status); (4) title blocks
+      from page images of scanned drawings; (5) won/lost recalibration of rates; (6)
+      parse CAD in a queue consumer, not the upload request. A run that lands a
+      slice replaces its item here.
+  # Bet 3 in portfolio/monetization/bets.md (2026-11-24 ranking).
+  - venture: einvoice-preflight
+    bet: 3
+    front_door: [einvoice-preflight]
+    app: ventures/einvoice-pro/apps/einvoice-preflight
+    why: >-
+      Bet 3 (score 21, hard legal deadlines): Germany requires issuing e-invoices
+      above EUR 800k turnover from 1 Jan 2027 and for everyone from 2028; France's
+      SMEs from 1 Sep 2027 (bets.md, with sources). Validation alone is a commodity;
+      the bet is fix-and-explain. The public engine (EN 16931, XRechnung, Peppol,
+      Factur-X, 60+ countries of rules, cross-checked against Saxon) is the base to
+      import (LICENSING_TRANSITION.md, "How one product moves"). Its public history
+      and open rule items: ventures/einvoice-preflight/README.md and NEXT.md.
+    next: >-
+      Build in ventures/einvoice-pro/apps/einvoice-preflight (moved from
+      private-monorepo 2026-11-27): (1) each failed rule explained in plain German,
+      French and Dutch (what is wrong, where, how to fix), written once per rule,
+      not generated per call; (2) a safe auto-fix for the mechanical failures
+      (rounding, missing codes with one valid value, date formats) that returns a
+      corrected file plus a list of exactly what changed, and refuses to guess
+      amounts or tax; (3) accounts with a client list for accountants (one workspace
+      per client, history of runs); (4) a metered API key for small invoicing
+      vendors; (5) Paddle dark per portfolio/monetization/models.yaml (row app:
+      einvoice-preflight). Keep the rule set current in the app (Peppol BIS 3.1.0
+      rebuild once OpenPeppol tags it: NEXT.md). A run that lands a slice replaces
+      its item here.
+  # Bet 4 in portfolio/monetization/bets.md (2026-11-24 ranking).
+  - venture: cmmc
+    bet: 4
+    front_door: [machine-shop-guides]
+    app: ventures/cmmc/apps/cmmc
+    why: >-
+      Bet 4 (score 19): CMMC Phase 1 took effect 10 Nov 2025 and Level 1/2
+      self-assessments remain required after Phase 2's suspension; the DoD estimates
+      337,968 affected contractors, 229,818 small. FutureFeed lists $99 and $399 a
+      month, PreVeil Pass $450 for 3 users, consultants $3k to $25k for an SSP and
+      POA&M (bets.md, with sources). Same machine shops as bet 2. New app.
+    next: >-
+      Milestones (1) the 110 requirements, objectives and SPRS score, (2) the SSP
+      and POA&M documents, (3) the free Level 1 page and (4) the ISO 9001 clause
+      checklist all landed by 2026-11-25 (ROADMAP.md "Done"); the app moved here
+      from private-monorepo on 2026-11-27 (PR #19689). Next: ventures/cmmc/apps/cmmc/ROADMAP.md
+      "Must do before a public launch" and "Next"; enduring exceptions and
+      temporary deficiencies (32 CFR 170.24(b)(1)) score MET since PR #20112,
+      re-checked in portfolio/quality/audits/2026-11-28-cmmc-reaudit-2.json. The Level 1 library
+      is a second copy of ventures/machine-shop-guides/l1-data.mjs, kept equal by
+      src/shared/controls/level1-parity.test.ts. Never claim certification or
+      C3PAO status, and tell users not to upload CUI. A run that lands a slice
+      replaces its item here.
+  # Bet 5 in portfolio/monetization/bets.md (2026-11-24 ranking).
+  - venture: seller-books
+    bet: 5
+    front_door: [reseller-books]
+    app: ventures/seller-books/apps/seller-books
+    why: >-
+      Bet 5 (score 21, but a $10 to $20 wedge price): multi-platform resellers
+      (eBay, Poshmark, Mercari, Whatnot, Depop) need fees split out, cost of goods
+      and mileage tracked and a Schedule C-ready P&L. A2X lists $29 a month per
+      channel, Seller Ledger $10/$20/$50, Link My Books about $21 to $136 (bets.md,
+      with sources). No bank feed needed. The public reseller-books venture and the
+      payout calculators are its lead magnets and its engine's starting point.
+    next: >-
+      Built in ventures/seller-books/apps/seller-books (moved from private-monorepo
+      2026-11-27, PR #19618). Milestones: (1) accounts and saved imports: payout and
+      order CSVs from eBay, Poshmark, Mercari, Whatnot and Depop parsed into one
+      ledger with fees, shipping and refunds split out, deduplicated across
+      re-uploads (the public engines now read Mercari's Gross Sales Report from its
+      help-centre field list, deduped by Item ID, 2026-11-24; Depop's CSV headers
+      are unpublished, so it needs a real file); (2) inventory with cost of goods
+      matched to sales: the public engine landed it 2026-11-25
+      (reseller-books/inventory.mjs: a sourcing-sheet CSV, FIFO by SKU or title,
+      Schedule C Part III lines 35-42 for one tax year), and the app imports the
+      sourcing sheet since 2026-11-26 (private PR 238: preview, re-import adds only
+      new rows, earlier orders linked by SKU); last year's filed line 41 is line 35,
+      checked against the books, since 2026-11-26 (private PR 369); next, import the
+      public engine's trip log; (3) mileage: the public engine landed it 2026-11-24
+      (reseller-books/trips.mjs, Schedule C line 9 priced by trip date, PR #18743),
+      so the app imports it and adds a saved trip log per account; (4) a Schedule C
+      line-mapped P&L export and a CSV for the accountant; a stock report (aging,
+      sell-through, days to sell by platform, lot payback) landed 2026-11-26
+      (private PR 291); (5) a marketing page that does not sell on 1099-K fear (the
+      federal threshold is back at $20,000 and 200 transactions). A run that lands a
+      slice replaces its item here.
+  # Bet 6 in portfolio/monetization/bets.md (2026-11-24 ranking).
+  - venture: wall-framing-takeoff
+    bet: 6
+    front_door: [wall-framing-takeoff, pdf-plan-takeoff]
+    app: ventures/residential-takeoff/apps/wall-framing-takeoff
+    why: >-
+      Bet 6 (score 18): remodelers, roofers and framers buy takeoff (Togal.AI
+      $249.99 to $299.99 a month, Handoff from $149, Buildxact about $199, roof
+      reports about $13 to $38 each; 128,187 remodeler establishments; bets.md with
+      sources). Imported to private-monorepo (PR #8 there). Its engine frames every
+      wall and orders lumber within 0.02% of the LP bound; it becomes the estimating
+      module of the bet 1 contractor suite. The free edition stays at
+      ventures/wall-framing-takeoff (its real-input items: ROADMAP.md and NEXT.md).
+    next: >-
+      Work in ventures/residential-takeoff/apps/wall-framing-takeoff (moved from
+      private-monorepo 2026-11-27). Milestones: (1) roofing and siding material
+      lists from a PDF plan set: roof planes, pitch, ridge, hip, valley and eave
+      lengths to squares, underlayment, drip edge and starter; wall areas less
+      openings to siding squares and trim, reusing the public pdf-plan-takeoff
+      parser (MIT) for scale and measurement; (2) accounts with saved jobs and a
+      branded bid package across framing, roof and siding; (3) Paddle dark per
+      portfolio/monetization/models.yaml (row app: wall-framing-takeoff); (4) an
+      export the bet 1 app can read as a change order or schedule of values line. A
+      run that lands a slice replaces its item here.
+  # Bet 7 in portfolio/monetization/bets.md (2026-11-24 ranking).
+  - venture: grants
+    bet: 7
+    app: private-monorepo/apps/grants
+    why: >-
+      Bet 7 (score 16, live): Grant Autopilot for small nonprofits, live at
+      marisstella.app/grants, with a cost-plus pricing test and the reference Paddle
+      adapter (apps/grants/src/worker/ports/billing/paddle.ts). Instrumentl lists
+      $299 to $999 a month and reviewers call it pricey for small nonprofits
+      (bets.md, with sources). Finishing its paid path is cheap; no large new build.
+    next: >-
+      Work in private-monorepo/apps/grants (add_repo, push access). Milestones: (1)
+      the Paddle checkout end to end in Paddle's sandbox with webhook-driven plan
+      changes and a test that a lapsed subscription loses paid features; (2) the
+      Paddle catalogue (products, prices) as code with an apply step, so the owner
+      only pastes the API key (goals.md, "Minimise click ops"); (3) onboarding to a
+      first useful draft in one session; (4) a marketing page and llms.txt that say
+      exactly what it does. The owner sets live ids. A run that lands a slice
+      replaces its item here.
   - venture: ai-bookkeeper
+    demoted: >-
+      2026-11-24: no bet. Freelancer and small-business books ranked "not now" in
+      bets.md (QuickBooks Solopreneur $0 to $20, needs a bank feed, search owned by
+      incumbents). Its reconciliation and categorizer engines feed bet 5
+      (seller-books); deepen it only through that.
     why: >-
       A double-entry ledger in integer cents with a four-layer categorizer that
       learns from each filed line (rules, payee memory, naive Bayes, built-in
@@ -73,191 +277,530 @@ flagships:
       IIF journals; page, CLI and agent engine. Learning curve measured on
       synthetic data (README Verification).
     next: >-
-      Tested on fixtures; next are real inputs. Open items, most valuable
-      first: (0) built-in keywords on real bank and card exports (HISTORY); Open Collective books (README): learning 63-87% right from memos, 43-65% from payee names; new-payee guess (README): first-time payees 5-21% to 20-65% right; Mint exports (six held out): first-seen 68.7% right, 15.6% wrong; guess held out on Hack Club (wrong 4% to 25%); record gate (seven sets): off, record caps confidence; card MCC 2026-11-11 (README, Scotland and Toronto): first-seen right 41% to 66% and 62% to 73%; next: one-off local merchants via the AI layer; wanted: a firm's own labelled bank books; (1) the AI layer in
-      fill-only mode on real bank descriptions, more seeds, a bigger model
-      (synthetic so far); (2) the bank readers on real US bank exports (six layouts pinned on made-up rows); (3) a real Stripe, PayPal, eBay, Amazon or Adyen settlement export, and a real 1099-K; (4) a real supplier's terms letter
-      checked against the fee and discount rules, and one named lender's own
-      schedule against the loan register (`loan check`); (5) receipts
-      through real OCR (SROIE totals 76.2%, dates 80.2%, merchants 45.8%;
-      wanted: phone photos, real paper); (6) payroll (941, Schedule B, 940,
-      deposits, `payroll reconcile`): a real Gusto or ADP report; (7) IRIS
-      1099-NEC export done (HISTORY): open: a real upload, 1099-MISC; (8) `salestax
-      return` (page card; no-sales-tax states warn): due dates read from the
-      state's own page for 11 states (README; OH quarterly unsettled); other states from excerpts or memory; open: a real return layout; (8b) `annualized`
-      (Schedule AI): percentages matched to the 2024 form by excerpt
-      2026-10-30, factors to state forms, federal text unread (irs.gov
-      blocked); (9) EITC: built-in 2025 and 2026 schedules (Schedule EIC
-      rows unchecked); 2027 `estimate` takes `--tax-table file.json` until
-      the IRS publishes the figures. A run that lands a slice replaces its
-      item here; keep this under 2,000 characters.
-
+      Tested on fixtures; next are real inputs. Open items, most valuable first: (0)
+      keywords on real exports (HISTORY); Oklahoma cards (README): MCC names 65-70%,
+      keywords agree 93% held out; Open Collective books (README): 63-87% right from
+      memos, 43-65% from payees; new-payee guess (README): first-time payees 5-21%
+      to 20-65% right; Mint held out 68.7% first-seen; YNAB +2 pts; Copilot
+      (README): signs fixed; card MCC (README): first-seen right 41% to 66%
+      (Scotland), 61% to 75% (Toronto), 53% to 88% (Durham, held out); LLC labels
+      (Mercury 90%), transit names (README); (1) AI layer on real lines (README "A
+      year of Toronto"): local Qwen 7B right on 35 of 140, 14B on 24 (abstains 32),
+      rules 43; fill keeps the guess (48 either model); split-category plurality
+      measured, off; next: a hosted model (needs a key), real bank text; (2) bank
+      readers: 63 US exports, Mercury, Monarch, Bluevine lines, card payments, scans
+      (README); open: Relay, a bank scan; (3) Adyen's sample read (README); open: a
+      real merchant's payout export, a real 1099-K; (4) loans: LendingClub rounds
+      payments up (99.97% of 445k, README), `--round up`; open: a lender's full
+      table, a supplier's terms letter; (5) receipts OCR (five-reading vote keeps
+      RapidOCR's total unless arithmetic confirms the majority, CORD train 542/583;
+      page SRD 190/196 (port as lead), page CORD taxes kept (train 205/267),
+      WildReceipt held out 360/405, tax 209/272, Russian slips 203/230, 202/221
+      (RapidOCR), merchant 113/146, page 114 (Cyrillic, bands), SROIE 84.6%, five
+      readings 96.5% held out, dates 94.1%, SRD 93.4%, US 79.6%, tax 74.6%; CLI
+      78.6%, tax 71.9%; CORD photos val 71.4%, train 62.2%, test 57.9%, tax 16/41;
+      open: OCR-bound); (6) payroll (README): two journal layouts read; open: a real
+      Gusto or ADP export; (7) IRIS NEC and MISC rents files on IRS TY2025
+      guidelines (HISTORY): open: a real upload, TY2026 template. A run that lands a
+      slice replaces its item here; keep this under 2,000 characters. More open
+      items: NEXT.md.
+    buildable: >-
+      Receipts, item (5): WildReceipt (eval/wildreceipt.py, Hugging Face
+      kaydee/wildreceipt; Apache-2.0), SRD (eval/srd-fetch.mjs), CORD
+      (eval/cord_images.py); tesseract via apt, RapidOCR via pip. WildReceipt all
+      read, spent (eval/wildreceipt-rescore-2026-11-17.md). Russian slips
+      (cdek-ocr/receipt-ocr-ru, eval/receipt-ocr-ru-2026-11-18.md): all shards read
+      (eval/receipt-ocr-ru-train2-2026-11-18.md); Cyrillic RapidOCR:
+      eval/receipt-ocr-ru-eslav-2026-11-18.md, bands on CLI and page
+      (eval/receipt-ocr-ru-page-*). SROIE (zzzDavid/ICDAR-2019-SROIE) merchants:
+      eval/sroie-five-readings-2026-11-18
+    hosts: [https://huggingface.co/, https://raw.githubusercontent.com/]
   # Added 2026-10-21 third, on the owner's direction that day: "I want to make ai sales agents this is a long term
   # process" (prompts/goals.md, "AI sales agents, a long-term build"). Stages in ventures/sales-agent/ROADMAP.md.
   - venture: sales-agent
+    demoted: >-
+      2026-11-24: no bet; it is the portfolio's own outbound tool (goals.md, the
+      pivot's point 7), worked on when the sales machine for the bets needs it.
+    inputs_only: >-
+      a strong second reader (a person or a hosted model of another family, which needs a key), real
+      outreach replies and call notes, a real mailbox with a Google or Microsoft app, a HubSpot or
+      Pipedrive account, or a real CRM export (four runs on 2026-11-12, PRs 15025, 15116, 15244 and
+      15247, were sent here and found nothing buildable)
     why: >-
       An AI sales agent built in stages with a person approving every outbound message; composes icp-lens,
       sales-cadence-builder, sales-call-notes-desk and deal-keeper as its tools. The hard problems are reading
       real replies reliably, keeping consent records, and earning each step of autonomy with measurements.
     next: >-
-      History and every measurement: README, eval/README and git (inbox agent,
-      daily run, self-host server with TLS and XOAUTH2, research agent, call prep,
-      follow-ups, meeting slots and .ics invites, CRM write-back to
-      Pipedrive/HubSpot against fake servers only; nineteen agent-written reply
-      sets, latest 2026-11-08: false-not-now and wrong-person probe 9/20 before, 15/20 after three narrow changes; false-bounce and false-away probe 9/20 before,
-      16/20 after one veto; all sets other than the 117 real bounces, 11 + 12 real
-      mail-client emails and the 1,857-reply label mix are agent-written). Real
-      people's mail 2026-11-10 (eval/enron.mjs, Enron corpus, 19,153 replies, README):
-      stops 70% wrong; vetoes tuned on one half, held-out half scored once: wrong
-      stops 30 to 13 per 1,000, right 113 to 108. Next: (1) on the Enron halves, a
-      second reader for the labels, the 124 held-out wrong stops left (third-person
-      "no need", Lotus Notes quote headers) on the tuning half only; real
-      opt-out recall set 2026-11-10 (eval/optout-recall.mjs, Enron 2*-f*,
-      README): 103 of 113 caught before, 112 after five patterns, no new wrong
-      stop on either half; open: a second reader for its labels; (2)
-      real replies to outreach and a real rep's call notes to check the reply rules,
-      prep rules and follow-up sorter; (3) M2: score a hosted and a local model
-      with eval/model.mjs on the fresh sets (needs a key), with a set labelled by
-      a person or another model family before any rule change; (4) run the self-
-      host server, OAuth and CRM write-back against a real mailbox, Google or
-      Microsoft app and HubSpot or Pipedrive account (all fakes so far); (5) a
-      real HubSpot or Pipedrive export for the research agent (none found public).
+      History and every measurement: README, eval/README and git (inbox agent, daily
+      run, Today's queue, self-host server with TLS and XOAUTH2, research agent,
+      call prep, follow-ups, meeting slots, CRM write-back against fake servers
+      only; nineteen agent-written reply sets; .eml and .mbox files). Real mail
+      (eval/enron.mjs, Enron): seven blind rule rounds reached the reader's noise;
+      away policy 2026-11-11; "we are not interested" stops as a decline since
+      2026-11-12. Third readers 2026-11-12 (eval/README "A third reader from another
+      model family" and "A 14B local model on the same replies"): Llama 3.1 8B,
+      Qwen2.5 7B and Qwen2.5 14B all agree with the agent readers less than the
+      agents agree with each other (14B 70-75%, kappa 0.56-0.64 vs 81%, 0.71) and
+      all lean toward the rules, so none is an independent reader. Next: (1) a
+      strong second reader from READER.md, a person or a strong model of another
+      family, on the 298 stops (`model-reader.mjs compare`); (2) real replies to
+      outreach and a real rep's call notes to check the reply rules, prep rules and
+      follow-up sorter; (3) M2: Qwen2.5 7B on all 792 replies (alone 86% of fresh vs
+      rules-before-tuning 69%; merged 735/792, 2 false opt-outs) and Qwen2.5 14B on
+      the first 181 (alone 144 vs 136, merged 146 vs 147, 9 false opt-outs vs 6, and
+      on all 792 merged 732 vs the 7B's 735 with 27 false opt-outs alone vs 10; a
+      pre-registered test of letting its closes act alone failed on the 611 it had
+      not been read on: 2 of 7 right, 4 live replies lost); next a hosted model of
+      another family (needs a key), merge limits unchanged. More open items:
+      NEXT.md.
   # Added 2026-10-20 first, on the owner's direction that day for research
   # algorithms as tools (prompts/goals.md). New tools of that kind follow
   # portfolio/research-tools/README.md; this entry deepens the first one.
   - venture: changepoint-detector
+    demoted: >-
+      2026-11-24: no bet; a research-derived tool with no SMB buyer in bets.md.
     why: >-
       PELT and Bayesian online changepoint detection from the papers, exact
       against brute force and a closed-form evidence check, reproducing the
       published Nile 1898 change; page, CLI and agent engine.
     next: >-
-      History and every trial: README and git. Labelled benchmark 2026-11-10 (README, `eval/tcpd.mjs`): 31 Turing Change Point Dataset series, TCPDBench metrics ported (published scores reproduced to 2e-16); BOCPD F1 0.706 and consensus every-setting 0.702 vs best published binseg 0.714 and "no change" 0.663, but the page's default level model 0.477; tier hit rates 39/28/25% now printed under `--consensus`.
-      Held out 2026-11-10 (README "Held out", eval/tcpd-heldout.mjs; the 7 univariate series TCPD does not ship, md5-checked): every-setting consensus F1 0.711 (binseg 0.727, zero 0.639), BOCPD 0.622 (so no BOCPD-led summary), warning beat plain level on 6/6; the page now leads with "Agreed changes". Several columns (README "Several columns at once"/"on the page"): CLI --columns 2026-11-10, F1 0.521 on 3 multi-dim series (bocpd 0.480, zero 0.621); page 2026-11-11. Joint noise floor per column 2026-11-11 (README, eval/tcpd-multi-floor.mjs): pre-registered 'auto' floor now the joint default, mean F1 0.172 to 0.286, white-noise power unchanged in 20/20 cells; ar1 + floor 2 scored 0.564 (not primary). Next, most valuable first: (a) ar1 + floor 2 on fresh multi-column labelled data (a lead, not a finding), a trend term per column; several columns in the branded report landed 2026-11-11 (README "Several columns in the branded report"; open: a print layout past about six columns); (b) Measles answered; (c) panel in Web Workers 2026-11-11 (README); next: main analysis in a worker, CLI panel on worker_threads.
-      Open: (0) smooth series over-cut (TCPD: 406 cuts on US population, 178 on bank); (1) slope-break test dates GDP's 1970s break at 1971Q2, not significantly; wanted: a model that dates and tests the 1976 temperature acceleration, a real step inside a cycle, a cycle check not tied to rho, real documented ramps and close steps; (2) steep-bump clumpy-count cell under-covered (173/217); (3) GARCH segment prune leaves 48% false alarms at n=200; (4) driftWarning fires on real shocks: tell a shape from a shock; (5) holiday list: wanted a shop's counts or a yearly term.
-  - venture: einvoice-preflight
-    why: >-
-      Real EN 16931 validator (JSON, UBL, CII, Factur-X PDF; 54+ rules,
-      XRechnung, Peppol profiles) with a self-hosted API, Docker and Render
-      deploy, ~48 test files, and a regulatory tailwind (EU e-invoicing mandates).
-    next: >-
-      History (country tax-id checks wired into vat.mjs, each pinned on published
-      numbers with the authority's text unread; pages read or from excerpts):
-      README and git. Open: ZATCA rules on a real sandbox invoice and credit or
-      debit note, built-in INV-0xx checks beside PINT/ZATCA sets (INV-024/022/005/017/018 dropped there 2026-11-10; the rest still run); VAT differential vs python-stdnum both ways 2026-11-11 and IBAN structure plus BE/ES/ME/NO check digits 2026-11-10 (README), BE/CZ/RO/IT/LV prefix rules closed 2026-11-10 (README), rest closed (FR letter keys; TR differences are deliberate TCKN acceptance); FatturaPA code lists (TD29, RF20) and
-      tolerances against the primary spec 1.9 text; Portugal's CIUS-PT add-on
-      (AA/RED/INT/NOR fail EU BR-CL-17/18 though AMA's rules admit them: which
-      validator does AT run?); Poland's FA(3) on a KSeF test-environment file and
-      a real correction, advance or settlement file; the rules and a repair on a
-      real ERP or Factur-X export; PINT SG and A-NZ: current releases (billing-1@sg-1/@aunz-1) added and run on OpenPeppol's 40 examples 2026-11-11 (README, eval/phive-corpus.mjs: 0 to 39 pass); open: a real business's PINT file, PINT JP/MY/AE/OM, and the NLCIUS/RO/PT/ZATCA folders of the same corpus scored on CTestFiles good lists;
-      RO_CIUS on a real ANAF file; NLCIUS on a real Dutch file; India's INV-01
-      check on a real IRP payload; mandate dates read from primary sources where
-      pages cite guides (Israel, Denmark, Czech, Latvia; Luxembourg; ato.gov.au
-      403 from cloud); Nigeria, Thailand, Taiwan, Oman, Pakistan and Jordan pages
-      (excerpts; Taiwan, Oman dates disagree); Latin American, Spain and Brazil
-      pages (open: CFDI, NF-e XSD, NFS-e); refresh the Bulgaria page when its
-      draft passes. A run that lands a slice replaces its item here; keep this
-      under 2,000 characters.
-
+      History and every measurement: README and git (TCPD consensus F1 0.702 shipped
+      / 0.711 held out, binseg 0.714/0.727). Next, most valuable first: a real
+      deployer's repository on GitHub Actions (no-terminal set-up from the watch
+      page 2026-11-19, README "Self-deploy with no terminal"; next: its four links
+      tried on a live empty repository) (real shop, README "A real shop's daily
+      series": weekly line ships; revenue deaf at Quiet: shut-Saturday drop heard it
+      both years, failed sim power (README "A shop shut one weekday"); a ramp sim
+      failed (README "round 3"); round 6 2026-11-21: no slow-climb check passes,
+      weekly drift beside daily lifts x1.9 57 to 82 but late (README "round 6");
+      round 7 2026-11-22: on fresh shops weekly drift beside daily hears x1.9 by 8
+      weeks 92 to 131 of 150, --weekly ships (README "Round 7"), in Actions as
+      WATCH_WEEKLY=on 2026-11-22; a growth-pulse check failed (README "Round 8":
+      robust z uncalibrated); --closed ships; a recent-days fill failed 2 rounds
+      (README "A closure in the first week after a step": cost ~4/100, pooled); a
+      closure 1-7 days before a step costs ~1/100 and the 2011-09-01 alert was the
+      holiday's zero (README "A closure in the week before a step")); dark sections
+      2026-11-24 (README "A template-shaped tracking loss") joint drift (measured,
+      not offered). Open: (0) BBQ dater (README "Dated turning points", "BBQ on FRED
+      GDPC1", "BBQ on monthly payrolls"): GDP 0.781, GDPC1 0.792, PAYEMS 0.654/0.731
+      (bigMove) of 0.80; second make 2026-11-24 (README "A second make":
+      Philadelphia Fed USPHCI 8 of 12, misses 1980, 2008-09 4 months late; 5 copies
+      stable; no state dating in reach); 3-month phases on Japan's CI 2026-11-24 add
+      false turns, no match (README "Japan's coincident index"; BBQ short-phase bug
+      fixed); next: a committee that dates short recessions (CEPR euro area);
+      t-walk. More open items: NEXT.md.
   - venture: shift-roster-builder
+    demoted: >-
+      2026-11-24: no bet; free tiers and plans from $2.50 a user a month anchor its
+      market (models.yaml), and it scored below the ranked bets.
+    inputs_only: >-
+      a live deploy with real punches, a real payroll template, a manager's
+      read, real 7shifts, When I Work, Square or Homebase accounts, dated
+      leave records or a site's week of changes; what is left without them is
+      solver tuning past 300 copies that four runs (2026-11-16 to 17) judged
+      too marginal for a run
     why: >-
       Simulated-annealing scheduler over a dollar cost (availability, rest,
       youth labour rules, state overtime presets, roles) with a self-host
       server, .ics feeds and availability intake.
     next: >-
-      Landed work and every measurement are in the README and eval/*-bench.mjs. State: branch-and-price by
-      column generation (bnp.mjs) with a root dive (now backtracking, `diveBacktrack`) proves the least open
-      hours at the HiGHS optimum on every bench and 20-60 person week; the pay bound
-      (scoreBoundByColumnGeneration) proves 12 of 12 pay-gap weeks and 4 of 4 30/40-person weeks to within
-      $0.50; 60-person pay 1 of 2 proven, the other $2.68 open in 300 s. Exact speed-ups 2026-11-11 later
-      (README "Same search, two to three times faster": sparse simplex rows, binary insertSorted, bit-mask
-      validList, same search path bit for bit): 60-person weeks 9-12 s (were 15-23); 80-person weeks, which
-      did not settle the root LP in 120 s before, proven 3 of 3 (HiGHS 1 of 3 in 300 s); 100x280 (the
-      400-copy cap) does not settle the root LP in 180 s, pricing (1.4M oracle nodes a call) is the wall.
-      Next: a faster pricing oracle for 100-person weeks (dominance or labels over days, dual stabilisation,
-      heuristic pricing first and exact last); close the 60-person pay week; buildRoster end to end on
-      40-person weeks with exact on (3-5 min, not re-timed); a real POS hourly export for --from-sales and the
-      page (made-up exports only); a real published-schedule export for --import-shifts.
+      History: README, eval/*. Hub, clock (PINs, geofence), PAY_RULES (NV, 13 meal
+      states), leave accrual (LEAVE_ACCRUAL), fair-workweek log and pay
+      (FAIR_WORKWEEK; team-offer exception, on-call shifts, Oregon's standby list,
+      PHL, LA, NYC, SF, Emeryville, Berkeley, Evanston, LA County presets; next a
+      real site's changes): next live deploy, real punches at a site, a real payroll
+      template via /admin/payroll. Exact side: branch-and-price and column
+      generation prove 20-80 person weeks; the exact check is on by default at every
+      size. Forecast side (--from-sales, eight real files,
+      eval/real-pos-exports.mjs): backtest, closure score, half-life auto, priced
+      cut, tickets, labour standard, shut-door work, multi-file pastes. Posted
+      weeks: reissues hold started and posted shifts; a whole week at the Deputy
+      file's rates (README "A whole week of call-outs at a real roster's rates",
+      2026-11-13): kept reissues cut changes 56-66%, open hours path-dependent both
+      ways. Next: whether a real manager would set keepShift above 1; 350+ copies:
+      cover passes LP-guided; repair flow-bounded, 2x alone, e2e tie (README "under
+      a flow bound"); 2 s reserve at 300+ copies (4 s worse, 1.2 s ties); day sweeps
+      LP-guided, by the open-hours LP when the pay floor is skipped (README "A guide
+      when the pay floor is skipped"); pay floor tries past a spent budget, 4 s
+      (README "The pay floor once the budget is spent"); day sweeps keep 2 s past a
+      spent budget (2 of 11 open hours late; repeat ladders none, README "The day
+      sweeps past a spent budget"); re-run the keep-usual-shifts sweep on real dated
+      leave records; a manager's read on whether the steadier plan is the one they
+      would post. More open items: NEXT.md.
+    buildable: >-
+      Deputy areas as role: cells: developer.deputy.com answers from a cloud session
+      (its llms.txt indexes the V1 resource OpenAPI pages); find how a person's
+      allowed areas (OperationalUnit association) come back from Employee/QUERY or
+      INFO and write role: cells in import-deputy-staff.mjs (time off landed
+      2026-11-19, README "Deputy time off"). Homebase stays account-gated.
   - venture: photo-editing
+    demoted: >-
+      2026-11-24: no bet. AI photo culling ranked "not now" in bets.md (Aftershoot's
+      scale, prices falling to about $10 a month).
+    hosts: [https://raw.pixls.us/, https://github.com/, https://storage.googleapis.com/]
     why: >-
       ShootFlow works end to end on real media: checksum-verified ingest,
       catalog, ffmpeg proxies, LUT-graded masters, reels and carousels.
+    buildable: >-
+      Public samples, no key: github.com/drewnoakes/metadata-extractor-images
+      (sparse checkout; ARW, NEF, ORF, RW2, SRW, PEF, RAF and full-quality CR3 read,
+      eval/*-reader-*.md); raw.pixls.us (CC0, `curl -L`; its CIFF CRWs all read).
+      Interpolated sRGB encode 2026-11-17; a 3-stop lift loses 0 of the screen codes
+      the old one lost 1-39 of (eval/shadow-lift-banding-*). HDR+ bursts
+      (storage.googleapis.com/hdrplusdata; tools/hdrplus_noise_truth.py):
+      tools/hdrplus_ramp_fit.py prep --bucket (3,640 bursts). X-Trans lift settled
+      off. DNG 1.7.1.0 spec PDF: URL in eval/opcode-spec-audit-2026-11-12.md.
     next: >-
-      History and every measurement: README and eval/ (ingest, catalog,
-      proxies, measured analysis with tilt, grain, framing and opt-in face
-      scores, cull with XMP and picks scoring, RAW previews, and a stdlib DNG
-      developer matching LibRaw within one 8-bit step on a real Nikon NEF and
-      Canon CR2). Since 2026-11-10 the pipeline's grade stage develops DNG
-      stills into 16-bit TIFF masters and preview-less DNGs are proxied and
-      scored from a half-size develop (real Nikon sensor DNG end to end in
-      75 s, master bit-identical to `shootflow develop`;
-      eval/pipeline-dng-grade-2026-11-10.md). Next, most valuable first:
-      develop speed, rest of it (optional numpy engine landed 2026-11-10,
-      byte-identical, 31 s to 1.5 s on the 12 MP Nikon, pipeline 74.5 s to
-      7.5 s, README "Speed with numpy"; still pure: the file reader and the
-      lossless-JPEG decoder, unmeasured on a camera-written DNG); grade only the
-      selected shots; a camera- or phone-written DNG with lossless-JPEG tiles
-      (raw.pixls.us and rawsamples.ch 403 from cloud); a trained blink model
-      and a real shoot with a photographer's picks (wanted: a labelled
-      portrait set); photos with a real horizon and human tilt labels.
+      History and every measurement: README, HISTORY.md and eval/ (ingest to
+      masters; DNG developer with DNG-spec colour, DCP tables, tone curves; Canon
+      CR2; camera DNGs match LibRaw to 0.02-0.11 steps; DNG opcodes compared with
+      the 1.7.1.0 text, eval/opcode-spec-audit-2026-11-12.md; WarpRectilinear
+      matches the Leica T's preview to 0.18 px; WarpRectilinear2). Next: the H 25
+      IT8.7-2 card raw to judge the matrices; an iXU180 dark frame or Capture One
+      export to say if IIQ S offset tables apply (LibRaw skips them; the iXU180's
+      5.2% blue gap is them, calibration = LibRaw on 13 more files,
+      eval/phaseone-iiq-calibration-newer-backs-*); Sony's vignetting table vs an
+      evenly lit frame (its JPEG lifts none: eval/sony-vignetting-preview-*);
+      Near-clean leak closed on Bayer 2026-11-19 (k 12,
+      eval/near-clean-gate-2026-11-19.md); X-Trans mpcws read: own ramp failed, Bayer ramp 3 of 4
+      (eval/xtrans-drawn-mpcws-*; next blind 6-body set, raw.pixls.us); D780/D600
+      over-reads (HISTORY.md): next a read kept off grain floors. Browser cull page
+      2026-11-23 (site/cull.html; 520-file card 25.8 s; merges existing sidecars,
+      eval/cull-existing-sidecars-*); DNGs with no JPEG developed in-page 2026-11-24
+      (32 of 32 = shootflow sensels, eval/cull-raw-data-previews-*; next JPEG XL
+      DNGs, raw.pixls.us; HLG Z8 HEVC previews via WebCodecs 2026-11-24, 1 of 143 MB
+      read, eval/cull-hevc-previews-*; BigTIFF and the 2000s Olympus compacts' ORFs
+      developed in-page 2026-11-24, eval/cull-orf-compacts-*); keyword trees, codes,
+      C captions, a loaded Lightroom/Photo Mechanic keyword list resolving names and
+      synonyms to paths 2026-11-24 (ExifTool, eval/cull-keyword-list-*; next
+      Lightroom's own import, needs Lightroom; K autocomplete from the list). Client
+      proofing set 2026-11-25 (zip + offline gallery, hearts pasted back as labels,
+      eval/cull-proofing-set-*); paid next, most valuable: that gallery hosted
+      behind a share link (models.yaml row). More open items: NEXT.md.
   - venture: quick-pick-survey
+    demoted: >-
+      2026-11-24: no bet; not among the candidates bets.md scored as SMB paid
+      products.
+    inputs_only: >-
+      a real survey's answers and answer times ((c), (d11), (bw), (h)) or
+      search-traffic data for (r)
     why: >-
       Next.js + Postgres app with Glicko-2 ranking, adaptive pairing and a
       Davidson-tie Bradley-Terry conjoint fit, simulation-tested, with a
       deploy-to-your-own-Vercel button.
     next: >-
-      History and every measurement: README, docs/INFORMATION-GAIN-SELECTOR.md,
-      docs/CONVERGENCE.md and docs/REAL-RANKINGS.md (survey builder, pooled
-      random-effects ranking with rank ranges, information-gain and staged
-      selectors, pool cap, lapse and repeat-probe studies; PrefLib real
-      rankings 2026-11-10). Switch point by list length 2026-11-10
-      (INFORMATION-GAIN-SELECTOR.md, scripts/couple-bar-sweep.ts): the couple
-      screen's real bar is 8 items under rd 200, not rd 150; the information
-      selector reaches it 4-8 answers sooner at 8-120 items and ranks better, so
-      "staged" now uses it from the first answer up to 120 items (equals the
-      information row on real rankings, all 25 cells). Careless-answer fallback
-      measured 2026-11-11, not shipped (INFORMATION-GAIN-SELECTOR.md,
-      scripts/careless-fallback-sweep.ts; 75 cells, 60 fresh seeds): staged
-      beats shipped by 0.014 mean, trails >0.02 in both seed sets only at 50%
-      random answers on 11 and 30 items; the agreement z-score trips for
-      15-40% of honest respondents, fallback -0.002. Next: a Glicko update with
-      a lapse term (win chance e/2 + (1-e)p) so careless answers stop
-      shrinking rd, measured on the synthetic sweep and the PrefLib rankings
-      before it touches stored ratings; the switch rule above 120 items on the
-      couple bar; then real pairwise answers from a real survey.
+      History, measurements: README, docs/INFORMATION-GAIN-SELECTOR.md,
+      docs/CONVERGENCE.md and docs/REAL-RANKINGS.md. Closed items (insights, staged
+      default, pooled prior, f, g, b, d, d3-d7, d9, panel and later-pass curves) are
+      written up there. site/decide.html (2026-11-14, docs/DECIDE-PAGE.md) weighs
+      criteria by pairwise picks; winner-focused picker and stop (true best 35/60 vs
+      31; "The winner stop"). site/rank.html ranks a list in the browser on the same
+      refit, with team codes; its stop rule rechecks at the person's own EB prior
+      (docs/RANK-PAGE.md "Noisy answerers"). Team combine: 90% rank ranges for this
+      group and wider ("Team ranges"); a top-k link leads with the team top k (k3:
+      model 338/432 right, tally 311). "Find my top k" mode since 2026-11-14
+      (RANK-PAGE.md "Find my top k"): exact shortlist 54/96 vs 25/96 (ordinary,
+      15-30 options, 1.6x picks); since 2026-11-14 (k2) a link carries the mode and
+      k (RANK-PAGE.md "Shortlist links"), the picks page tables it, 3 ready lists
+      link top 3. Decide: DECIDE-PAGE.md. Results at the own prior (RANK-PAGE.md
+      "Honest results for close calls"). Next: (fv) favourite chance overclaims for
+      ordinary answerers on 15 options (one seed set 63% said, 46% right): a sampled
+      posterior; (r) read which draw visits, then (c) the first real survey's
+      answers: msToAnswer against the answer-time model, panelWalkRatio on real
+      times, whether times depend on which slot is clicked (the d9 bound assumes
+      not), whether real people have warm-ups, blocks, slot runs or spread-out
+      carelessness, and how noisy real pairwise answers are
+      (scripts/coin-flip-gate-real.ts --honest-lapse). More open items: NEXT.md.
   - venture: league-schedule-generator
+    demoted: >-
+      2026-11-24: no bet; volunteer buyers with small budgets (models.yaml), not an
+      SMB bet.
     why: >-
       Circle-method round robins with minimal home/away breaks, court and slot
       assignment under rest constraints, blackouts, play-offs, ladders and
       Swiss formats, with a self-hosted league page.
     next: >-
-      Landed work and every measurement are in ventures/league-schedule-generator/README.md and eval/ (multi-division scheduling on shared venues, travel, rainouts and change notices, standings, play-offs, weekly update, clinch watch, overdue scores, remaining-schedule strength, officials, and a per-venue facility booking request via divisionsBookings / CLI --bookings, 2026-11-04; a coach sign-up form CSV loads into the blackout box on both the multi-division and one-division pages, 2026-11-04; the page also downloads the blank per-team sign-up sheet, 2026-11-04; all unit-tested and browser-clicked on made-up leagues only). travel estimated from venue coordinates, 2026-11-04, hand arithmetic only; season facility cost and a fee per team from typed venue rates, 2026-11-04; the rate reader takes a decimal comma and leaves per-season or per-night quotes unpriced, 2026-11-05). random-league check of the report and edit functions (unavailable dates, withdrawals, calendar, deadline, bookings, cost split), 2026-11-05, synthetic only. Duty rota is on the multi-division page, 2026-11-10; printable team sheets with each team's games and duty nights plus the rota page (divisionsTeamSheetsHtml, page button, CLI --team-sheets), 2026-11-10; next there: a real league's rota and a paper print check. Next: a real league's travel times (to check the 1.3 x 40 km/h estimate) and a real league's unavailable-date requests.
+      Landed work and every measurement are in
+      ventures/league-schedule-generator/README.md and eval/ (divisions, venues,
+      rainouts, standings, officials, duty rota, team sheets; carry-over and break
+      floors, frontier picker, blackout fit, WebAssembly step: README 2026-11-11 to
+      2026-11-15 sections; 2026-11-17 shorter seasons with even strength of
+      schedule, eval/seed-balance.txt; 2026-11-18 limits kept exactly, impossible
+      ones named, eval/limit-conflicts.txt; promotion/relegation, play-off results
+      (tests); league page (availability, subs, sign-ups, free agents, waivers,
+      ratings; installs to a phone, opens offline, pwa.mjs; club-site embed,
+      embed.mjs 2026-11-20: README; next: a real league's use, a real
+      Wix/Squarespace paste); 2026-11-19 balanced teams, /join free agents
+      (eval/free-agent-fit.txt), crossover pool seeds (eval/crossover-seeds.txt)).
+      5, 7 on 1x9; 7 on 2x9. Night by night (eval/odd-cyclic.py): 21, 23 on 4x9, 27
+      on 7x6; next: a real club's night on it. Tournaments 2026-11-20
+      (tournament.mjs; results fill pools and bracket, tournament-results.mjs);
+      next: a real tournament. Golf 2026-11-20 (golf.mjs, golf-playoffs.mjs flighted
+      play-offs, golf-league-schedule.html): tee times at share in 71 of 77 seasons,
+      other 6 SAT-proved out (eval/golf-tee-grid.txt); next: a real league's season.
+      Box leagues 2026-11-21 (boxleague.mjs); next: a real club's month. ChessHouse
+      r8 bye fixed 2026-11-23 (weighed in its bracket, byes 40/42); next: a real
+      club's TRF (GitHub search 2026-11-23: only test fixtures). Bowling 22-28 teams
+      2026-11-23: 24x36 26 to 4 off, 26x12, 26x38 even 2026-11-24
+      (eval/bowling-mirror-2026-11-24.txt); open in NEXT.md. Clinch watch, exact
+      magic numbers 2026-11-23 (README); next: a real league's published numbers.
+      Divisions by location 2026-11-24 (regions.mjs, eval/nfl-divisions.txt); next:
+      a real league's grounds. Club ratings 2026-11-24 (season-ratings.mjs, README);
+      next: a real club's box season. More: NEXT.md.
+    buildable: >-
+      Search work in NEXT.md, no outside input: 12 teams below 132 carry-over or
+      124-130 ruled out (eval/window-refill.c); bowling: proved lane minimums for 39
+      of 44 out-of-reach seasons 2026-11-24 (eval/bowling-lane-min-2026-11-24.txt);
+      left a proof for 22x11..30x15 (W=P, CP-SAT bounds weak), 24x11, 28x13 at 3
+      (odd W), 24x24, 26x26, 28x28 (mirror and hinted soft CP-SAT unmoved); 47/49 on
+      8x9 night designs (a split or resumable search). Each is a hard combinatorial
+      search; judge its worth before taking it.
   - venture: open-tennis-robots
+    demoted: >-
+      2026-11-24: no bet. Open hardware is a long-term track, not a ranked bet
+      (bets.md, "Hardware": paper-only first step).
+    buildable: >-
+      CAD and firmware with no outside input (build123d: pypi venv, 2 min). Landed
+      CAD work and every check: cad/README.md (2026-11-21: switches, post wedges,
+      every fastener a joint, nut spanners, idler axles fixed and the spool axle as
+      joints). Every nut a joint; deep sockets and their straight way onto each nut
+      2026-11-22 (cad/README.md). Next CAD: draw the bolts' tails past the nuts.
+      Firmware survey tuning is settled on simulated data (firmware/esp32/README.md,
+      NEXT.md): next information there is a real wheel's tach log.
     why: >-
       Parametric CAD (build123d) generating a collector's DXF/STL/STEP
       package, ballistics and tracking planners, ESP32 firmware and a browser
       simulator. Unbuilt hardware, long payoff.
     next: >-
-      The feeder CAD package (manufacturing/feeder/; history in cad/README.md and git): launcher head,
-      turntable, mast, 2040 base, net frame, hopper, hose with a sliding-sleeve take-up sized over elevation
-      and azimuth, retainer, bracing, launch window, plate clearance, axle squaring. Azimuth drive landed
-      2026-11-10 (`Feeder.azimuth_drive`, cad/README.md "Azimuth drive"): NEMA 17 under the mast plate, m1.5
-      15-tooth pinion, printed 150-tooth PETG sector under a trimmed turntable plate (10:1), sized on the
-      turning inertia measured from the CAD (0.11 kg m^2 level, 0.31 at +45 deg): 30 deg in 1 s at 2.3x
-      pull-out margin, fastest 0.88 s; firmware drives it as a homed step/dir axis (controller.StepperAxis).
-      A new azimuth collision sweep found the turned head cut the hopper's front posts and the mast plate's
-      rear edge: posts moved to y +-245 and the mast plate notched. Next: weigh the head and measure the
-      hose's torque and the stepper's pull-out (needs a person); the home switch's bracket; hang a real hose
-      from a tube; the actuator brackets (shuttle and elevation); the netting trough that rolls balls to the
-      hopper inlet; consider a lower, rear-mounted tub if the 2.3 m rim is too high to fill.
+      History and every measurement: cad/README.md (feeder CAD package, drives,
+      stops, cables, trough, lift, sweeps) and the README ("Running a drill on the
+      machine", "Wheel speed loop"). Power (2026-11-14): fuses, precharge, stepper
+      ENABLE, regen (cad/README.md). Next, needing a person: fill the tub over a
+      bare outlet and count how often balls bridge it, motor off and on; build the
+      boot and one flight and feed it balls from a gutter (a ball half-in when a
+      finger arrives; the inlet turn's friction); tilt a gutter with a ball to
+      measure rolling resistance and count bounce-outs down a net; log a real
+      wheel's tach and the battery current on spin-up and rerun
+      tests/wheel_loop_sweep.py and spinup_ramp_sweep.py with its lag; weigh a
+      launcher wheel for WHEEL_INERTIA_KGM2; weigh the head and measure the hose's
+      torque, the stepper's pull-out, the actuator's real lengths, the column's load
+      on the shuttle and the servo's loaded stroke time and stall current; click the
+      home switch on a printed sector to calibrate AZ_HOME_DEG; push a sector into a
+      stop with a scale; hang a real hose from a tube; bend a built cable loop
+      through the actuator's travel. Drive the collector over scattered balls and
+      log the yoke-lift switches (a false trip raises bump_lift_mm). Scope a real
+      contactor's pull-in and bounce. Wire the RESET latch (2026-11-18,
+      hardware/electronics.md "Reset at the machine") and check a released e-stop
+      stays dark until RESET. Regen (cad/README.md): scope the bus on a 20%
+      slow-down; log a real ESC braking and the battery reading noise. Lift
+      (cad/README.md): weigh a belt and a flight, film the empty strands; drag a
+      capped cleat over a strip; scope the lift shunt on a start and a stall; read
+      the gearmotor's rotor inertia; set a built slip hub with a scale, hold a
+      flight, watch it slip and trip; twist a jaw coupling with a lever and a scale
+      for its stiffness and play. More open items: NEXT.md.
   # Added 2026-11-03 on the owner's direction that day: Gregorian chant and
   # Catholic hymns with EDM, metal, deep house and hard rock, "all male choirs",
   # "would be fun to make as a long term project. also being able to publish to
   # spotify etc." Placed last so it does not displace the construction programme.
   - venture: chant-forge
+    demoted: >-
+      2026-11-24: no bet; a commons project (MIT), not a paid product.
+    hosts: [https://archive.org/]
     why: >-
       Long-term music production programme: public-domain chant (GABC) to MIDI
       men's-choir lines with Latin lyrics, then genre templates, voices,
       mastering checks and a release kit for streaming distribution.
     next: >-
-      Browser studio page (index.html, client-side; headless-Chromium e2e, 38 checks) and the CLI options named below landed 2026-11-03 with tests; details are in git and the README. Open checks that need a person: listen to the studio page and to --stretch, --repeat, --halftime, --fills, --intro, --limit (pumping) and the stems; try --lrc in a real player and --markers/--stems in a DAW; try --cues, RECORDING-GUIDE.md and the --suggest-final E2-E4 range with real singers; check the release kit against a distributor's real upload form; check master-cli against EBU test files and a real mix; verify the per-service playback targets (written from memory) against the services' pages.
-      Next: compare a sample of the files against a pre-1929 scan (notes, not just parse), source the Te Deum and Salve Regina from a pre-1929 book, and read the 11 off-final endings against the book (ROADMAP.md).
+      History and every measurement: README and ROADMAP.md (studio page, CLI
+      options, ep-cli.mjs and the studio page's EP queue build the release folder
+      (to listen), scan-checked corpus, 2,129 notes read by eye, hymns, song
+      sections, breakdown, riser; --a-cappella first verse and a range-checked
+      --key-lift N, eval/key-lift-check.md; per-section singer guidance in --cues;
+      2026-11-17 --organum, a Musica enchiriadis second voice on --repeat passes 2-N
+      (68 of 68 corpus files stay in E2-E4); 2026-11-17: lipShut (dark-vowel m)
+      default; lipHold failed held-out b, opt-in; a slow lip closure failed held-out
+      c (123 to 125 of 144, 3 wanted), opt-in; 2026-11-17: c's cluster-onset -um
+      misses traced to the synthesised murmur's beat phase, not the reader
+      (eval/cluster-um-report.md); longTilt opt-in; 2026-11-19 levelFade, longTilt
+      and nearRelease (a near murmur after the note's end) failed held-out e and f,
+      opt-in; 2026-11-18 murmurSource 'one', then 'match' (opt-in; D3 losses traced
+      to the chorus's frozen phase, eval/murmur-match-check.md)). Open checks that
+      need a person: listen to the studio page, --sing, the options (--stretch,
+      --halftime, --fills, --limit pumping, stems, sections, breakdown, riser, the a
+      cappella verse and whether the key lift sounds like a lift, --organum over a
+      band); the Te Deum/3427/3912/3775 fixes (eval/scan-check-verdicts.md).
+      master-cli passed EBU Tech 3341/3342 from their text; open: the EBU's WAVs
+      (403), Apple/Amazon/Tidal levels. scan.mjs reads rhombi, quilismas,
+      liquescents, lines at true thickness; 3439/3357 were not liquescentTail; staff
+      lines broken by a white gap joined 2026-11-18 (+82 agreeing; held out 0 of 530
+      staves changed, eval/staff-gap-check.md); F clef with a parted stem read on
+      its line 2026-11-19 (+59 agreeing, eval/clef-bridge-check.md); next 652:2's
+      border in the clef search, 3524's stemless cephalicus, 3408's strokes. More
+      open items: NEXT.md.
+    buildable: >-
+      Coda reader, no outside input: E4-quarter murmurs vs a reference in the
+      transition dip (f crun, g flun; hiHold 8 failed on g): reference before
+      TRANSITION; /u/ on C4 quarters (level rule); README "The murmur inside an E4
+      quarter". match murmur (opt-in): its losses are a false /b/ on E2-B2
+      (eval/murmur-labial-check.md); next a burst needing power above 1 kHz. OMR
+      (scan.mjs, archive.org scans): 652 staff 2's clef read off a border
+      (findClef), 3524's stemless cephalicus, 3741's place, 3408's strokes
+      (eval/staff-gap-check.md, What is left).
+  # Added 2026-11-16 (new venture, construction direction): buildingSMART IDS 1.0
+  # checking of IFC models, in a browser tab or CI. Depth: a full IDS engine
+  # scored on buildingSMART's 334 test pairs and cross-checked against IfcTester.
+  - venture: ids-model-check
+    demoted: >-
+      2026-11-24: no bet. IFC/IDS model checking ranked "not now" in bets.md (free
+      ifctester and EUR 15 to 69 add-ins).
+    why: >-
+      Checks IFC2X3/IFC4/IFC4X3 models against IDS 1.0 in the browser with nothing
+      uploaded, or in CI; BCF 2.1, CSV and JSON exports. 334/334 on buildingSMART's
+      test pairs (IfcTester 0.9.0.post1: 312/334); same failing elements as
+      IfcTester on five real models except multiple xs:patterns (XSD: alternatives).
+    buildable: >-
+      Excel2IDS's tool runs here (venv: pip ifctester openpyxl tqdm;
+      EXCEL2IDS_PYTHON=venv/bin/python node eval/excel2ids-sidebyside.mjs, 8 s):
+      rerun it after excel2ids.mjs changes. IfcOpenShell's 294 files swept and set
+      beside IfcTester 2026-11-24 (eval/ifcopenshell-test-files-*); WHERE rules and
+      seeded faults 2026-11-24 (eval/where-rules-*); global RULEs seeded 2026-11-24
+      (eval/where-rules-global-seeds-*); cycles of wholes 2026-11-24
+      (eval/decomposition-cycles-*); next: IfcRelNests self-reference (NEXT.md);
+      IFC5: eval/ifcx-twins.mjs on new IFC5-development files.
+    hosts: [https://github.com]
+    next: >-
+      History and every measurement: README ("How it was checked") and HISTORY.md.
+      Next, most valuable first: bSDD links written offline 2026-11-19 (--link-bsdd,
+      bsdd-suggest.mjs, eval/bsdd-suggest-2026-11-19.md: 619 in 54 public files; 196
+      of 198 match authors' links, 2 author slips; looked up live 2026-11-19,
+      eval/bsdd-suggest-live-2026-11-19.md: 617 of 617 resolve, 77 names bSDD lacks
+      skipped, eval/bsdd-template-sweep.mjs checks all 760 sets; open bSDD items in
+      NEXT.md). attributes and Qto_ quantities 2026-11-21 (copied from
+      BaseQuantities, or measured from geometry with --from-geometry:
+      eval/qto-from-geometry-2026-11-21.md; wall Length/Height from axis + body
+      2026-11-21, 465/492 stored lengths, eval/wall-axis-lengths-2026-11-21.md; brep
+      and no-Axis walls too, 3,247 of 3,312 walls,
+      eval/wall-brep-lengths-2026-11-21.md; clipped walls' Height by authoring tool
+      2026-11-22, 16/16 stored, eval/wall-cut-top-heights-2026-11-22.md; Tekla's cut
+      members by a face-flush box 2026-11-22, 147 more, 147 within 0.1%,
+      eval/tekla-cut-members-2026-11-22.md; member Outer/GrossSurfaceArea by tool
+      2026-11-22, 1,479/1,544, 398/410, eval/member-surfaces-2026-11-22.md; next: a
+      Revit Perimeter, an ARCHICAD or Revit tube's figure; NetWeight/GrossWeight as
+      volume x density 2026-11-22, --densities, 1,152/1,152 Tekla weights,
+      eval/member-weights-2026-11-22.md; next: a Revit/ARCHICAD export storing
+      weights); Revit brep openings (NEXT.md): next a BIM manager's filled table.
+      body-less components by placement point 2026-11-23, 133/139 right,
+      eval/cobie-placement-point-2026-11-23.md; 20 doors with a second room all the
+      file's slip 2026-11-23 (one-side boundaries take geometry's other room,
+      eval/door-extra-room-2026-11-23.md); next: ARK_NUS's 9 in another room, a real
+      owner's COBie QC. Tekla Qto_ psets 2026-11-23
+      (eval/beam-schema-twins-2026-11-23.md,
+      eval/one-member-railings-2026-11-23.md). HTML report: next, a consultant's
+      read. More open items: NEXT.md.
+  # Added 2026-11-19 on its first commit, under the owner's construction
+  # direction (prompts/goals.md, "Direction: industrial, energy and
+  # construction"): a P6 schedule engine is a hard, open-ended engineering
+  # problem with a paid market (schedule analytics, update reviews, claims).
+  - venture: xer-schedule-check
+    demoted: >-
+      2026-11-24: no bet. P6/XER checking ranked "not now" as a standalone bet
+      (about 2k P6 companies); fine later as a module of bet 1.
+    why: >-
+      Reads Primavera P6 XER files in the browser and recomputes the critical path
+      with P6's calendar, link, constraint and progress rules: 19,820 of 19,822
+      open activities equal P6's stored dates and float in six public files (P6
+      5.0 to 24.12). DCMA 14-point assessment with every activity behind each
+      finding and a 600-day critical path test.
+    buildable: >-
+      Test files: bash eval/corpus-fetch.sh DIR [--mpxj] (the six public XERs to
+      DIR/xer, 5 s; --mpxj adds MPXJ junit/data). Constraints log on more planted
+      seeds or files: node eval/constraints-check.mjs (section 4,
+      eval/constraints-slack-2026-11-20.md); P6 probes: eval/p6-probes.mjs
+      (NEXT.md); windows: leave-one-out revision naming (NEXT.md); redundant: node
+      eval/redundant-check.mjs DIR/xer; converter/hand-made XERs: node
+      eval/converter-corpus.mjs; MSPDI: eval/cpm-vs-project.mjs on MPXJ files; XML
+      out: eval/msproject-check.mjs, msproject-mpxj.py (pip mpxj jpype1).
+    hosts: [https://github.com]
+    next: >-
+      History and every measurement: README and eval/. Next, most valuable first:
+      (10) earned value 2026-11-20 (evm.mjs); next a real update series for both.
+      (11) next a real TIA exhibit. (8) MSPDI: resource calendars, Resume, splits
+      read 2026-11-21 (2,446 of 2,491 = Project's, eval/split-tasks-2026-11-21.md);
+      next a Project open of those rows, a P6 import of a curve, timephased late
+      dates. (13) XER to Project XML shipped 2026-11-21; next a Project check. Open
+      ends critical (eval/open-critical-2026-11-24.md); next a P6 file with it on.
+      (14) P6 XML read and to XER 2026-11-23 (pmxml.mjs, eval/pmxml-2026-11-23.md:
+      21,441/21,441 same schedule); next a P6 import of one, a large real P6 XML
+      export. Expenses <-> cost resources and fixed costs 2026-11-21 next a
+      P6-written XER with expenses, a P6 import (category by name?). next: a P6
+      import of the result. next a real scheduler's read. Levelling on P6 resource
+      curves (--curves, eval/level-curves-2026-11-22.md); next a P6-levelled file
+      with a curve. branches in TIA 2026-11-22, next a real TIA exhibit with
+      alternatives.. (16) next a real schedule with its GAO assessment. (17)
+      Collapsed as-built, as-planned vs as-built 2026-11-23 (collapse.mjs,
+      asplanned.mjs; eval/asplanned-check-2026-11-23.md); next a real baseline +
+      final update with a claim's delay list. (18) TIA by party, events step by step
+      in date order and newest first 2026-11-23 (eval/tia-party-check-2026-11-23.md,
+      eval/tia-steps-check-2026-11-23.md); next a real claim's parties and dated
+      event list. (19) Redundant logic 2026-11-23 (redundant.mjs, --redundant;
+      eval/redundant-logic-2026-11-23.md); next a real P6 reschedule with holidays
+      extended. (21) Progress review 2026-11-23 (progress.mjs,
+      eval/progress-review-2026-11-23.md); next a real pay-app review's list. (22)
+      Spec check 2026-11-24 (spec.mjs); next a real contract's spec section. (24)
+      probes: RD early pair next. (23) DCMA per WBS/code 2026-11-24 (ribbon.mjs);
+      next a sub's read. More: NEXT.md. More open items: NEXT.md.
+  # Added 2026-11-19 (PR 17806): the construction direction's first 5D/cost
+  # tool, and the first venture that measures IFC solids. Evidence of depth:
+  # eval/stored-vs-computed-2026-11-19.md (13 public models).
+  - venture: ifc-quantity-takeoff
+    demoted: >-
+      2026-11-24: no bet. IFC tooling ranked "not now" in bets.md; residential
+      takeoff (bet 6) works from PDF plan sets instead.
+    why: >-
+      Bill of quantities from an IFC model in the browser, every element's volume
+      recomputed from its body (signed convex pieces: extrusions, clips incl.
+      Revit's boxed half spaces, booleans, mapped items, breps; openings subtracted
+      exactly) and checked against the stored quantities: 4,863 of 5,495 stored
+      GrossVolumes agree on 13 public models, most of the rest with a named cause
+      (net-as-gross, unit slip, split by level, own dimensions). Areas cut from the
+      same geometry by plane sections, faceted bodies too: 9,420 of 12,130 stored
+      areas agree, all but 358 of the rest named. Paid market: CostX, Cubit,
+      Autodesk Takeoff, Solibri ITO.
+    buildable: >-
+      The 8 public models in eval/areas-vs-stored-2026-11-19.md (sparse clones of
+      opensourceBIM/IFC-files and ThatOpen/engine_web-ifc tests/ifcfiles/public): 14
+      unexplained areas (eval/curved-and-faces-2026-11-22.md, The 14 left); figures
+      in doubt (node eval/in-doubt.mjs): 0 areas left 2026-11-24 (copings'
+      undersides, eval/signed-faces-2026-11-24.md); 1 volume, ARK_NUS #1167770,
+      needs a second Revit join case; revisions: EngiWorld's Archicad gui and
+      cross-software pairs (eval/engiworld-archicad-diff-2026-11-23.md, Left).
+    hosts: [https://github.com]
+    next: >-
+      History and every measurement: README and eval/; search guides 2026-11-22. its
+      misses traced 2026-11-21: overlapping body items joined (a cabinet had counted
+      1.8x its box), 9,310 of 9,312 now enclose the computed volume
+      (eval/item-union-2026-11-21.md; next in NEXT.md). IFC4X3 bridges (Viadotto
+      2026-11-22, 3 PGSuper 2026-11-24: eval/pgsuper-bridges-*), cant 2026-11-23;
+      next a 3rd exporter's bridge (NEXT.md). Bar schedule (rebar.mjs, eval/rebar-*;
+      hooks 2026-11-23, file angles 45/45; drawn as tubes 2026-11-23); next Tekla's
+      E rule (NEXT.md). Coping coated, toe radii drawn 2026-11-24 (NEXT.md). Room
+      schedule 2026-11-21 (eval/rooms-2026-11-21.md); next: HouseZ's 3 openings 0.51
+      m under their room's floor, dental_clinic's 17 ROOF windows (NEXT.md). Next,
+      most valuable first: (1) the covering up-cut rule tested on a second model,
+      the joins rule on an ArchiCAD export with partitions on both faces; (2) method
+      of measurement: small voids left in shipped 2026-11-20 (measure.mjs, page and
+      cli --voids-up-to; 1,099 of 1,136 opening cuts = stored WxH;
+      eval/measure-rules-2026-11-20.md) frames split B1010/B1020/A1010 by the deck
+      they carry 2026-11-20 (level 3 19,767 to 22,546 elements;
+      eval/frames-2026-11-20.md), slabs typed FLOOR read as finishes, sun shades or
+      roofs by name and roof by geometry 2026-11-20 (slabRole, findRoofDecks: 600
+      B1010 slabs to 270 floors, 251 finishes, 18 more roofs; 142 frame members to
+      B1020; eval/slab-roles-2026-11-20.md), slab on grade A1030/G2030, gutters
+      B3010, IsExternal railings B2010 2026-11-20
+      (eval/slab-on-grade-2026-11-20.md), railings by what they stand on 2026-11-20
+      (stair C2010, outside B2010, inside C1010 by the envelope rays: coded 77 to
+      461 of 486; eval/railings-2026-11-20.md), roofs as ray blockers 2026-11-21
+      (knee walls interior, dormers re-read at the top; schependomlaan flag
+      agreement 815 to 853 of 922; eval/roof-blockers-2026-11-21.md), next an
+      estimator's call on insulated walls against a cold roof space. More open
+      items: NEXT.md.

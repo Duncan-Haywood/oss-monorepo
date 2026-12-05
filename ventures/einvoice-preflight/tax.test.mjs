@@ -143,3 +143,43 @@ test("a zero-rated (category Z) line needs no exemption reason; an exempt (E) on
   assert.deepEqual(inspectTaxExemption(doc("Z")), []);
   assert.deepEqual(inspectTaxExemption(doc("E")).map((f) => f.rule), ["INV-035"]);
 });
+
+// Red team 2026-11-30: a non-object invoice (a string pasted as JSON) must not throw.
+test("inspectTaxExemption returns no findings for a non-object invoice", () => {
+  for (const bad of ["invoice", 42, true, []]) assert.deepEqual(inspectTaxExemption(bad), []);
+});
+
+// Red team 2026-11-30: INV-070 (reverse-charge wording with no AE) fired on
+// wording that says the opposite ("no reverse charge") and on an intra-EU supply
+// of goods coded K with VATEX-EU-IC, telling the user to recode a correct K as AE.
+test("INV-070 stays silent on negated reverse-charge wording", async () => {
+  const { inspectReverseChargeCategory } = await import("./tax.mjs");
+  const row = (category, reason, code) => ({ lines: [{ tax_category: category, tax_percent: 0, tax_reason: reason, tax_reason_code: code }] });
+  for (const reason of [
+    "Export outside the EU, no reverse charge",
+    "Not subject to reverse charge",
+    "Kein Reverse-Charge, steuerfreie Ausfuhr",
+    "Exonération, pas d'autoliquidation",
+    "Reverse charge: not applicable",
+    "Geen btw verlegd",
+  ]) assert.deepEqual(inspectReverseChargeCategory(row("E", reason)), [], reason);
+  // Unnegated wording still warns, including after an earlier clause with "no".
+  for (const reason of ["No VAT charged. Reverse charge", "Reverse charge applies", "Autoliquidation - art. 283-2 du CGI"]) {
+    assert.equal(inspectReverseChargeCategory(row("E", reason))[0]?.rule, "INV-070", reason);
+  }
+});
+
+test("INV-070 trusts an explicit non-AE VATEX code over loose reverse-charge wording", async () => {
+  const { inspectReverseChargeCategory } = await import("./tax.mjs");
+  const k = (reason, code) => ({
+    lines: [{ tax_category: "K", tax_percent: 0, net: 100 }],
+    tax_breakdown: [{ tax_category: "K", tax_percent: 0, taxable: 100, tax: 0, exemption_reason: reason, tax_reason_code: code }],
+  });
+  assert.deepEqual(inspectReverseChargeCategory(k("Intra-community supply - reverse charge", "VATEX-EU-IC")), []);
+  assert.deepEqual(inspectReverseChargeCategory(k("Livraison intracommunautaire, autoliquidation", "vatex-eu-ic")), []);
+  // With no code, or with the AE code itself, the wording still decides.
+  assert.equal(inspectReverseChargeCategory(k("Reverse charge", ""))[0]?.rule, "INV-070");
+  assert.equal(inspectReverseChargeCategory(k("Reverse charge", "VATEX-EU-AE"))[0]?.rule, "INV-070");
+  // The document-level reason follows the same rule.
+  assert.deepEqual(inspectReverseChargeCategory({ lines: [{ tax_category: "K" }], tax_exemption_reason: "Intra-EU supply, reverse charge", tax_exemption_reason_code: "VATEX-EU-IC" }), []);
+});

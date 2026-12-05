@@ -6,7 +6,14 @@ Fees equals Net Total), books gross sales, discounts, sales tax and tips (as lia
 income), gift card sales, refunds and Square processing fees separately instead of the net deposit,
 writes one journal per calendar month balanced to a Square clearing account, totals each Deposit ID
 so it can be matched to the bank feed, and can prove a month against a Net Total typed in from
-Square. Money no column explains is journalled to an uncategorised account rather than dropped. The
+Square. Cash, Square gift card and other-tender payments (the Cash, Square Gift Card and Other Tender
+columns) are debited to Cash on Hand, Gift Cards Outstanding and Other Tender Clearing, so Square
+clearing and the Deposit ID totals hold only what Square deposits. A partial refund gives its sales tax
+back out of Sales Tax Payable: Square's export prints the refund as one amount, so the tax inside it
+is apportioned at the row's own rate (tax over net sales, service charges and tax; tips are not
+refunded), and the page lists the amount so it can be checked against Square's Sales Summary.
+`validate(text, { refundTax: "none" })` keeps the refund as one amount. A month whose rows cancel
+in every account writes no journal. Money no column explains is journalled to an uncategorised account rather than dropped. The
 file is read locally and never uploaded.
 
 **Live tool:** https://marisstella.app/square-sales-to-journal/
@@ -32,7 +39,7 @@ node --test ventures/square-sales-to-journal/
 
 ## License
 
-MIT. See `LICENSE`.
+FSL-1.1-MIT. See `LICENSE`.
 
 ## No warranty
 

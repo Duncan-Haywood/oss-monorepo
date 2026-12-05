@@ -1,10 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, existsSync } from "node:fs";
-import { buildSchedule, readSpec, teamSchedule, roundRobin, countBreaks, validateSchedule, dayLabel, parseDate } from "./calc.mjs";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
+import { buildSchedule, readSpec, teamSchedule, roundRobin, countBreaks, validateSchedule, dayLabel, parseDate, dayIso } from "./calc.mjs";
 
 const page = (name) => readFileSync(new URL(`./${name}`, import.meta.url), "utf8");
 const GUIDE = "how-to-make-a-round-robin-schedule.html";
+
+// calc.mjs's feature modules, in the order calc.mjs re-exports them
+const CALC_PARTS = ["dates.mjs", "names.mjs", "schedule.mjs", "rounds.mjs", "share.mjs", "rng.mjs", "officials.mjs", "outputs.mjs", "standings.mjs", "pools.mjs", "pool-play.mjs", "brackets.mjs", "swiss-system.mjs", "americano.mjs", "ladder.mjs"];
 
 test("index page carries the disclaimer, privacy line, and sponsor link", () => {
   const html = page("index.html");
@@ -51,24 +54,77 @@ test("every static input has a label and nothing is sent anywhere", () => {
     assert.ok(/aria-label=/.test(tag) || (id && new RegExp(`<label[^>]*for="${id}"`).test(html)), `unlabelled: ${tag}`);
   }
   assert.doesNotMatch(html, /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|importScripts/);
-  assert.doesNotMatch(page("calc.mjs"), /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|import\(/);
+  for (const f of ["calc.mjs", ...CALC_PARTS]) assert.doesNotMatch(page(f), /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|import\(/, f);
   assert.doesNotMatch(page("usage.mjs"), /fetch\(|XMLHttpRequest|sendBeacon|WebSocket/);
   assert.doesNotMatch(html, /<form[^>]+action=/i);
 });
 
 test("the module scripts import only local files, and the inline script parses", () => {
   const html = page("index.html");
-  assert.deepEqual([...html.matchAll(/from "([^"]+)"/g)].map((m) => m[1]).sort(), ["./calc.mjs", "./checkout.mjs", "./licence.mjs", "./printpack.mjs", "./usage.mjs"]);
+  // since 2026-11-23 the page imports calc.mjs's feature modules itself, not the barrel (which hands in the
+  // season searches as it loads), and only the carry-over search's constants
+  const local = [...new Set([...html.matchAll(/from "([^"]+)"/g)].map((m) => m[1]))].sort();
+  assert.ok(!local.includes("./calc.mjs") && !local.includes("./carryover.mjs") && !local.includes("./nights.mjs"), local.join(" "));
+  for (const f of local) assert.ok([...CALC_PARTS, "swiss.mjs", "carryover-core.mjs", "checkout.mjs", "licence.mjs", "printpack.mjs", "usage.mjs"].includes(f.replace(/^\.\//, "")), f);
+  // divisions.mjs (team duties, team sheets), trf.mjs (Swiss TRF files), and the carry-over search with the
+  // night designs (carryover.mjs, nights.mjs) load on first use, not with the page
+  assert.deepEqual([...html.matchAll(/import\("([^"]+)"\)/g)].map((m) => m[1]).sort(), ["./carryover.mjs", "./divisions.mjs", "./nights.mjs", "./trf.mjs"]);
+  assert.doesNotMatch(html, /^\s*import .* from "\.\/(divisions|trf)\.mjs"/m);
   assert.doesNotMatch(html, /<script[^>]+src=["']https?:/);
-  assert.doesNotMatch(page("calc.mjs"), /^\s*import\s/m);
+  // calc.mjs only re-exports its feature modules (split 2026-11-23) and the Swiss pairer; the feature modules
+  // import each other and sibling modules only (whist designs, the carry-over search, the pairer, the
+  // doubleheader nights), never a package or URL
+  // its only imports: the two season searches it hands to schedule.mjs (useSeasonSearches, 2026-11-23)
+  assert.deepEqual([...page("calc.mjs").matchAll(/^\s*import\b.*from "([^"]+)";$/gm)].map((m) => m[1]), ["./carryover.mjs", "./nights.mjs", "./schedule.mjs"]);
+  assert.deepEqual([...page("calc.mjs").matchAll(/^export \{[^}]+\} from "\.\/([^"]+)";$/gm)].map((m) => m[1]), [...CALC_PARTS, "swiss.mjs"]);
+  const allowed = new Set([...CALC_PARTS, "whist.mjs", "carryover.mjs", "carryover-core.mjs", "swiss.mjs", "nights.mjs", "fields.mjs", "race-exact.mjs"]);
+  for (const f of CALC_PARTS) {
+    for (const m of page(f).matchAll(/^\s*import .* from "([^"]+)"/gm)) assert.ok(allowed.has(m[1].replace(/^\.\//, "")) && m[1].startsWith("./"), `${f} imports ${m[1]}`);
+    assert.ok(!/from "\.\/calc\.mjs"/.test(page(f)), `${f} imports the barrel`);
+  }
+  // swiss.mjs: the whole-round pairer and its matching (blossom.mjs), nothing else
+  assert.doesNotMatch(page("swiss.mjs"), /from "(?!\.\/blossom\.mjs")/);
+  assert.doesNotMatch(page("blossom.mjs"), /\bimport\b|\bfrom "/);
+  assert.doesNotMatch(page("whist.mjs"), /from "(?!\.\/(near-)?whist-bases\.mjs")/);
+  // whist-bases.mjs, near-whist-bases.mjs: generated data only (eval/*-bases-build.mjs), no imports
+  assert.doesNotMatch(page("whist-bases.mjs"), /\bimport\b|\bfrom "/);
+  assert.doesNotMatch(page("near-whist-bases.mjs"), /\bimport\b|\bfrom "/);
+  assert.doesNotMatch(page("nights.mjs"), /from "(?!\.\/(carryover|session-designs|odd-designs)\.mjs")/);
+  // session-designs.mjs and odd-designs.mjs: generated data only (eval/write-*-designs.mjs), no imports
+  assert.doesNotMatch(page("session-designs.mjs"), /\bimport\b|\bfrom "/);
+  assert.doesNotMatch(page("odd-designs.mjs"), /\bimport\b|\bfrom "/);
+  // carryover.mjs and orient.mjs take the seeded generator from rng.mjs, not calc.mjs, so the carry-over
+  // search and calc.mjs no longer import each other (a cycle until 2026-11-23)
+  assert.doesNotMatch(page("carryover.mjs"), /from "(?!\.\/(rng|orient|carryover-core)\.mjs")/);
+  assert.doesNotMatch(page("carryover-core.mjs"), /\bimport\b|\bfrom "/);
+  // orient.mjs: rng.mjs and its generated WebAssembly kernel (wasm/build.sh), nothing else
+  assert.doesNotMatch(page("orient.mjs"), /from "(?!\.\/(rng|wasm\/minplus-wasm)\.mjs")/);
+  assert.match(page("wasm/minplus-wasm.mjs"), /^\/\/ Generated by wasm\/build\.sh[^\n]*\nexport const MINPLUS_WASM = "[A-Za-z0-9+/=]+";\n$/);
   const src = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1];
   assert.doesNotThrow(() => new Function(src.replace(/^\s*import .*$/gm, "")));
 });
 
-test("every name the inline script imports is exported by calc.mjs", async () => {
-  const names = page("index.html").match(/import \{([^}]+)\} from "\.\/calc\.mjs"/)[1].split(",").map((s) => s.trim());
-  const calc = await import("./calc.mjs");
-  for (const name of names) assert.ok(name in calc, name);
+test("every name the inline script takes from an on-demand module is one that module exports", async () => {
+  const html = page("index.html");
+  const mods = { divisionsModule: await import("./divisions.mjs"), trfModule: await import("./trf.mjs") };
+  const uses = { divisionsModule: [], trfModule: [] };
+  for (const m of html.matchAll(/const \{([^}]+)\} = await (divisionsModule|trfModule)\(\)/g)) uses[m[2]].push(...m[1].split(","));
+  for (const m of html.matchAll(/const \{([^}]+)\} = divisions;/g)) uses.divisionsModule.push(...m[1].split(","));
+  uses.divisionsModule.push(...html.match(/function teamDuties\(\{([^}]+)\}\)/)[1].split(","));
+  for (const [mod, names] of Object.entries(uses)) {
+    assert.ok(names.length >= 2, mod);
+    for (const name of names.map((n) => n.trim())) assert.ok(name in mods[mod], `${name} from ${mod}`);
+  }
+});
+
+test("every name the inline script imports is exported by the module it names", async () => {
+  // since 2026-11-23 the page imports calc.mjs's feature modules directly; each name must exist there
+  let count = 0;
+  for (const m of page("index.html").matchAll(/^\s*import \{([^}]+)\} from "\.\/([\w-]+\.mjs)"/gm)) {
+    const mod = await import(`./${m[2]}`);
+    for (const name of m[1].split(",").map((s) => s.trim())) { assert.ok(name in mod, `${name} from ${m[2]}`); count++; }
+  }
+  assert.ok(count > 90, String(count));
 });
 
 test("every element the script looks up exists on the page", () => {
@@ -95,7 +151,7 @@ test("robots, sitemap, README, LICENSE and VENTURE.yaml exist and carry the scre
   assert.match(page("robots.txt"), /Allow: \//);
   assert.match(page("sitemap.xml"), /index\.html/);
   assert.match(page("README.md"), /No warranty/);
-  assert.match(page("LICENSE"), /MIT License/);
+  assert.match(page("LICENSE"), /Functional Source License/);
   const y = page("VENTURE.yaml");
   assert.match(y, /^name: league-schedule-generator$/m);
   assert.match(y, /duplicate_check\.py: closest row was shift-cover-optimizer 0\.11/);
@@ -214,10 +270,11 @@ test("the Swiss guide's worked example matches swissPairings and is linked and i
   assert.equal(swissRounds(6), 3);
   const rows = (round) => round.pairs.map((p, i) => `<tr><td>Board ${i + 1}</td><td>${P[p.white]}</td><td>${P[p.black]}</td></tr>`);
   for (const row of rows(swissPairings(P, [], []))) assert.ok(html.includes(row), row);
-  const done = parseSwissResults("Ana 1 - 0 Dee\nBen 1 - 0 Eli\nCy 0 - 1 Fay", P);
+  const done = parseSwissResults("Ana 1 - 0 Dee\nEli 0 - 1 Ben\nCy 0 - 1 Fay", P);
   const r2 = swissPairings(P, done.games, done.byes);
   for (const row of rows(r2)) assert.ok(html.includes(row), row);
   assert.equal(r2.floaters, 1);
+  assert.deepEqual(r2.clashes, { absolute: 0, strong: 0, mild: 0 });
   assert.match(page("sitemap.xml"), /how-to-run-a-swiss-tournament\.html/);
   assert.match(page("index.html"), /href="\.\/how-to-run-a-swiss-tournament\.html"/);
 });
@@ -396,7 +453,7 @@ test("the courts-and-time-slots guide's worked example matches buildSchedule() a
 test("play-off race table has a copy button wired to raceText", () => {
   const html = page("index.html");
   assert.match(html, /id="copy-race"/);
-  assert.match(html, /import \{[^}]*\braceText\b[^}]*\} from "\.\/calc\.mjs"/);
+  assert.match(html, /import \{[^}]*\braceText\b[^}]*\} from "\.\/standings\.mjs"/);
   assert.match(html, /raceText\(last\.race\.rows, last\.race\.spots\)/);
 });
 
@@ -786,7 +843,7 @@ test("multi-division page: disclaimer, imports, element ids, sitemap and link fr
   assert.match(html, /never uploaded/);
   assert.match(html, /id="optout"/);
   assert.match(html, /<link rel="canonical" href="\.\/multi-division-league-schedule\.html">/);
-  assert.deepEqual([...html.matchAll(/from "([^"]+)"/g)].map((m) => m[1]).sort(), ["./calc.mjs", "./divisions.mjs", "./usage.mjs"]);
+  assert.deepEqual([...html.matchAll(/from "([^"]+)"/g)].map((m) => m[1]).sort(), ["./dates.mjs", "./divisions.mjs", "./usage.mjs"]);
   const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
   for (const m of html.matchAll(/\$\("#([\w-]+)"\)/g)) assert.ok(ids.has(m[1]), m[1]);
   const blocks = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map((m) => JSON.parse(m[1]));
@@ -825,10 +882,15 @@ test("multi-division page: results box feeds divisionsStandings and a CSV downlo
   assert.match(html, /divisionsStandingsCsv\(lastStandings\)/);
 });
 
-test("single-league page: volleyball set-scoring box is passed to both standings calls", () => {
+test("single-league page: volleyball set-scoring box reaches the table, download, race, odds and weekly post", () => {
   const html = page("index.html");
   assert.ok(html.includes('id="setscore"'));
-  assert.equal(html.split('setScoring: $("#setscore").checked').length - 1, 2);
+  // the shared points object (race and odds), both standings calls and the weekly post
+  assert.equal(html.split('setScoring: $("#setscore").checked').length - 1, 4);
+  assert.match(html, /const pts = \{[^}]*setScoring: \$\("#setscore"\)\.checked \}/);
+  assert.match(html, /playoffRace\([^)]*\{ \.\.\.pts,/);
+  assert.match(html, /playoffOdds\([^)]*\{ \.\.\.pts,/);
+  assert.match(html, /weeklyUpdate\(last\.s[^;]*setScoring: \$\("#setscore"\)\.checked/);
 });
 
 test("multi-division page: facility booking button feeds divisionsBookings with the typed game length", () => {
@@ -866,4 +928,199 @@ test("single-league page shows why tied teams are ranked as they are", async () 
   assert.match(html, /import \{ tieBreakNotes,/);
   assert.match(html, /id="tiebreaks"/);
   assert.match(html, /tieBreakNotes\(extra\.table\)/);
+});
+
+test("single-league page: duty box and team sheets reuse the multi-division code through singleAsDivisions (2026-11-13)", () => {
+  const html = page("index.html");
+  for (const id of ["duties", "sheetTitle", "sheetContact", "dl-team-sheets", "dl-duties", "duty-line"]) assert.ok(html.includes(`id="${id}"`), id);
+  // divisions.mjs loads on first use (divisionsModule); teamDuties takes its exports
+  assert.match(html, /const divisionsModule = onDemand\(\(\) => import\("\.\/divisions\.mjs"\)\)/);
+  assert.match(html, /function teamDuties\(\{[^}]*singleAsDivisions[^}]*assignDivisionDuties[^}]*validateDivisionDuties[^}]*\}\)/);
+  assert.match(html, /const \{ divisionsTeamSheetsHtml \} = divisions;/);
+  assert.match(html, /const errors = validateDivisionDuties\(shaped, pd\.duties, result\)/);
+  assert.match(html, /if \(td\.errors\.length\) \{ \$\("#duty-line"\)\.textContent = "Not downloaded/);
+  assert.match(html, /record\("team_sheets_downloaded"\)/);
+});
+
+test("the tennis guide's limits example matches buildSchedule(), keeps every limit and its conflict quote is what the tool says", async () => {
+  const { limitConflicts } = await import("./calc.mjs");
+  const name = "tennis-league-schedule.html";
+  const html = page(name);
+  assert.match(html, /No warranty/);
+  assert.match(html, /github\.com\/sponsors\/Duncan-Haywood/);
+  assert.ok(html.includes(`<link rel="canonical" href="./${name}">`));
+  const ld = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
+  for (const q of ld.mainEntity) assert.ok(html.includes(`<h3>${q.name}</h3>`) && html.includes(`<p>${q.acceptedAnswer.text}</p>`), q.name);
+  const teams = ["Aces", "Baseliners", "Net Rushers", "Topspin", "Love All", "Deuce Crew", "Slice Squad", "Drop Volleys"];
+  const { errors, spec } = readSpec({ teams: teams.join("\n"), start: "2027-04-06", weekdays: ["Tue"], courts: "Court 1\nCourt 2", times: "18:30\n20:00", minutes: 90, timeLimits: html.match(/<pre>(.*?)<\/pre>/s)[1], courtLimits: "Slice Squad: Court 2" });
+  assert.deepEqual(errors, []);
+  const s = buildSchedule(spec);
+  assert.deepEqual(validateSchedule(s).errors, []);
+  assert.deepEqual(s.notices, []);
+  s.rounds.forEach((r) => {
+    const row = `<tr><td>${r.number}</td><td>${dayIso(r.day)}</td><td>${r.matches.map((m) => `${m.homeName} v ${m.awayName} (${m.court} ${m.time})`).join(", ")}</td></tr>`;
+    assert.ok(html.includes(row), row);
+  });
+  const c = limitConflicts([...teams, "Night Owls"], { times: ["18:30", "20:00"], courts: ["Court 1", "Court 2"], timeLimits: { 0: ["18:30"], 3: ["18:30"], 8: ["20:00"] } });
+  assert.ok(c.some((x) => html.includes(`<em>${x.text.replace(/ Give one.*$/, "")}</em>`)));
+  assert.match(page("sitemap.xml"), new RegExp(name));
+  assert.match(page("index.html"), new RegExp(`href="\\./${name}"`));
+});
+
+test("the waiver guide's worked example matches waiverStatus() and is linked and in the sitemap", async () => {
+  const { waiverStatus, recordSignature, rememberVersion } = await import("./waivers.mjs");
+  const html = page("how-to-collect-player-waivers-for-a-rec-league.html");
+  assert.match(html, /No warranty/);
+  assert.match(html, /not legal advice/);
+  assert.match(html, /<link rel="canonical" href="\.\/how-to-collect-player-waivers-for-a-rec-league\.html">/);
+  const ld = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
+  for (const q of ld.mainEntity) assert.ok(html.includes(`<h3>${q.name}</h3>`) && html.includes(`<p>${q.acceptedAnswer.text}</p>`), q.name);
+  const state = { fields: { waiverText: "Play at your own risk." } };
+  rememberVersion(state, 1);
+  recordSignature(state, { team: "Hawks", name: "Ben Ong" }, 2);
+  recordSignature(state, { team: "Hawks", name: "Cara Lee" }, 3);
+  state.fields.waiverText += "\nNo alcohol at the venue.";
+  recordSignature(state, { team: "Hawks", name: "Dev Rao" }, 4);
+  const t = waiverStatus(state, { Hawks: ["Ben", "Cara", "Dev", "Eli"] }, ["Hawks"]).teams[0];
+  const label = new Map([...t.signed.map((x) => [x.entry, "signed"]), ...t.older.map((x) => [x.entry, "signed an earlier version"]), ...t.missing.map((e) => [e, "not signed"])]);
+  for (const e of ["Ben", "Cara", "Dev", "Eli"]) assert.ok(html.includes(`<tr><td>${e}</td><td>${label.get(e)}</td></tr>`), e);
+  assert.match(page("sitemap.xml"), /how-to-collect-player-waivers-for-a-rec-league\.html/);
+  assert.match(page("index.html"), /href="\.\/how-to-collect-player-waivers-for-a-rec-league\.html"/);
+});
+
+test("the sportsmanship guide's worked table matches spiritTable() and is linked and in the sitemap", async () => {
+  const { recordSpirit, spiritTable } = await import("./spirit.mjs");
+  const name = "how-to-run-sportsmanship-ratings-in-a-rec-league.html";
+  const html = page(name);
+  assert.match(html, /No warranty/);
+  assert.ok(html.includes(`<link rel="canonical" href="./${name}">`), name);
+  const ld = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
+  for (const q of ld.mainEntity) assert.ok(html.includes(`<h3>${q.name}</h3>`) && html.includes(`<p>${q.acceptedAnswer.text}</p>`), q.name);
+  const sched = { teams: ["Hawks", "Owls", "Wrens", "Kites"], rounds: [
+    { day: 20400, matches: [{ fixture: "0-1-0", home: 0, away: 1 }, { fixture: "2-3-0", home: 2, away: 3 }] },
+    { day: 20407, matches: [{ fixture: "0-2-0", home: 0, away: 2 }, { fixture: "3-1-0", home: 3, away: 1 }] }] };
+  const sp = {};
+  for (const [f, side, scores] of [["0-1-0", "home", [2, 2, 3, 2, 2]], ["0-1-0", "away", [2, 1, 2, 1, 2]], ["2-3-0", "home", [3, 2, 2, 3, 3]], ["2-3-0", "away", [2, 2, 2, 2, 2]],
+    ["0-2-0", "home", [2, 2, 2, 2, 3]], ["0-2-0", "away", [1, 0, 1, 1, 2]], ["3-1-0", "home", [2, 3, 2, 2, 2]], ["3-1-0", "away", [1, 1, 1, 2, 1]]]) recordSpirit(sp, { fixture: f, side, scores, comment: "" }, "categories", 0);
+  const n = (x) => (Number.isInteger(x) ? String(x) : x.toFixed(2));
+  const rows = spiritTable(sp, sched, "categories");
+  assert.deepEqual(rows.map((r) => r.name), ["Owls", "Wrens", "Kites", "Hawks"]);
+  for (const r of rows) {
+    const tr = `<tr><td>${r.name}</td><td>${r.received}</td><td>${n(r.avg)}</td>${r.cats.map((c) => `<td>${n(c)}</td>`).join("")}<td>${r.low}</td><td>${n(r.avgGiven)}</td></tr>`;
+    assert.ok(html.includes(tr), tr);
+  }
+  assert.ok(page("sitemap.xml").includes(name), name);
+  assert.ok(page("index.html").includes(`href="./${name}"`), name);
+});
+
+test("balanced teams page: disclaimer, private, usage events named, FAQ matches its JSON-LD", () => {
+  const html = page("balanced-teams.html");
+  assert.match(html, /No warranty/);
+  assert.match(html, /not legal or financial advice/i);
+  assert.match(html, /never uploaded/);
+  assert.match(html, /Turn usage counting off/);
+  for (const ev of [...html.matchAll(/record\("([a-z_]+)"\)/g)].map((m) => m[1]).concat([...html.matchAll(/build\("([a-z_]+)"\)/g)].map((m) => m[1]))) {
+    assert.ok(html.includes(`<code>${ev}</code>`), `event ${ev} named in the footer`);
+  }
+  const faq = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
+  for (const q of faq.mainEntity) {
+    assert.ok(html.includes(`<h3>${q.name}</h3>`), q.name);
+    assert.ok(html.includes(`<p>${q.acceptedAnswer.text}</p>`), q.name);
+  }
+  assert.match(html, /<link rel="canonical" href="\.\/balanced-teams\.html">/);
+  assert.match(page("index.html"), /href="\.\/balanced-teams\.html"/);
+});
+
+test("golf page: canonical, FAQ schema, disclaimer, usage counter, linked from the index and sitemap", () => {
+  const name = "golf-league-schedule.html";
+  const html = page(name);
+  assert.match(html, /<link rel="canonical" href="\.\/golf-league-schedule\.html">/);
+  const faq = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
+  assert.equal(faq["@type"], "FAQPage");
+  for (const q of faq.mainEntity) assert.ok(html.includes(`<h3>${q.name}</h3>`), q.name);
+  assert.match(html, /No warranty/);
+  assert.match(html, /not a Handicap Index/);
+  assert.match(html, /from "\.\/usage\.mjs"/);
+  assert.match(html, /from "\.\/golf\.mjs"/);
+  assert.match(page("index.html"), /href="\.\/golf-league-schedule\.html"/);
+  assert.match(page("sitemap.xml"), /golf-league-schedule\.html/);
+  assert.match(page("llms.txt"), /golf-league-schedule\.html/);
+});
+
+test("weekend tournament page: canonical, FAQ schema, disclaimer, usage counter, linked from the index and sitemap", () => {
+  const name = "weekend-tournament-schedule.html";
+  const html = page(name);
+  assert.match(html, /<link rel="canonical" href="\.\/weekend-tournament-schedule\.html">/);
+  const faq = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
+  assert.equal(faq["@type"], "FAQPage");
+  for (const q of faq.mainEntity) assert.ok(html.includes(`<h3>${q.name}</h3>`), q.name);
+  assert.match(html, /No warranty/);
+  assert.match(html, /from "\.\/usage\.mjs"/);
+  assert.match(html, /from "\.\/tournament\.mjs"/);
+  // Results on the day: the box, the options and the module that plays the weekend forward.
+  assert.match(html, /from "\.\/tournament-results\.mjs"/);
+  for (const id of ["results", "pts", "gdcap", "h2h", "applyResults", "resultsCsv", "resultsOut"]) assert.match(html, new RegExp(`id="${id}"`), id);
+  assert.match(page("index.html"), /href="\.\/weekend-tournament-schedule\.html"/);
+  assert.match(page("sitemap.xml"), /weekend-tournament-schedule\.html/);
+  assert.match(page("llms.txt"), /weekend-tournament-schedule\.html/);
+});
+
+test("the one-format pages load neither the season builder nor the carry-over search", () => {
+  // calc.mjs was one 4,195-line file until 2026-11-23, and every page that took one name from it fetched
+  // the whole season builder with the carry-over search behind it: about 200 kB gzip on the Americano
+  // night page, which needs none of it (eval/page-weight.txt). Followed import by import from the page.
+  const reach = (html) => {
+    const seen = new Set();
+    const todo = [...html.matchAll(/^\s*import [^;]*? from "\.\/([^"]+)"/gm)].map((m) => m[1]);
+    while (todo.length) {
+      const f = todo.pop();
+      if (seen.has(f)) continue;
+      seen.add(f);
+      for (const m of page(f).matchAll(/^\s*(?:import|export)\b[^;]*?from\s*"\.\/([\w./-]+\.mjs)"/gm)) todo.push(m[1]);
+    }
+    return seen;
+  };
+  // Every page in the folder but the single-league page, which builds whole seasons. The multi-division
+  // page reached schedule.mjs (and the carry-over search behind it) for seven text parsers until those
+  // moved to fields.mjs on 2026-11-23; divisions.mjs builds its own season and needs none of the rest.
+  const FULL = new Set(["index.html"]);
+  const pages = readdirSync(new URL("./", import.meta.url)).filter((f) => f.endsWith(".html") && !FULL.has(f));
+  let withModules = 0;
+  for (const p of pages) {
+    const mods = reach(page(p));
+    if (mods.size) withModules++;
+    for (const heavy of ["calc.mjs", "schedule.mjs", "carryover.mjs", "nights.mjs"]) assert.ok(!mods.has(heavy), `${p} reaches ${heavy}`);
+  }
+  assert.ok(withModules >= 8, `only ${withModules} pages load modules`);
+  // the single-league page loads the season builder but, since 2026-11-23, not the carry-over search or the
+  // night designs: those are imported the first time a season needs them
+  const single = reach(page("index.html"));
+  assert.ok(single.has("schedule.mjs"));
+  for (const heavy of ["calc.mjs", "carryover.mjs", "nights.mjs", "orient.mjs", "session-designs.mjs", "odd-designs.mjs"]) assert.ok(!single.has(heavy), `index.html reaches ${heavy}`);
+});
+
+test("schedule.mjs builds a plain season alone, and asks for the season searches only when a season needs them", async () => {
+  // a fresh process, so calc.mjs (which hands the searches in as it loads) has not run
+  const { execFileSync } = await import("node:child_process");
+  const script = `
+    const s = await import(${JSON.stringify(new URL("./schedule.mjs", import.meta.url).href)});
+    const base = { teams: ["A","B","C","D","E","F"], start: 20000, weekdays: [2] };
+    const out = { plain: s.buildSchedule(base).rounds.length, ready: s.seasonSearchesReady() };
+    for (const k of ["carryOver", "gamesPerNight"]) {
+      const spec = k === "carryOver" ? { ...base, carryOver: true } : { ...base, gamesPerNight: 2, times: ["18:00", "19:00"] };
+      out[k + "Needs"] = s.needsSeasonSearches(spec);
+      try { s.buildSchedule(spec); out[k] = "built"; } catch (e) { out[k] = /useSeasonSearches/.test(e.message) ? "asked" : e.message; }
+    }
+    const [c, n] = await Promise.all([import(${JSON.stringify(new URL("./carryover.mjs", import.meta.url).href)}), import(${JSON.stringify(new URL("./nights.mjs", import.meta.url).href)})]);
+    s.useSeasonSearches(c, n);
+    out.after = s.buildSchedule({ ...base, carryOver: true }).rounds.length + "/" + s.buildSchedule({ ...base, gamesPerNight: 2, times: ["18:00", "19:00"] }).rounds.length;
+    console.log(JSON.stringify(out));`;
+  const out = JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e", script], { encoding: "utf8" }));
+  assert.equal(out.plain, 5);
+  assert.equal(out.ready, false);
+  assert.deepEqual([out.carryOverNeeds, out.carryOver, out.gamesPerNightNeeds, out.gamesPerNight], [true, "asked", true, "asked"]);
+  assert.equal(out.needsPlain, undefined);
+  // the same seasons as through calc.mjs
+  const spec = { teams: ["A","B","C","D","E","F"], start: 20000, weekdays: [2] };
+  assert.equal(out.after, `${buildSchedule({ ...spec, carryOver: true }).rounds.length}/${buildSchedule({ ...spec, gamesPerNight: 2, times: ["18:00", "19:00"] }).rounds.length}`);
 });

@@ -11,6 +11,7 @@ Written for the Claude Code cloud runner (a Firecracker microVM, see
 docs/reports/claude-code-runner-resources.md), but it runs on any Linux box.
 """
 import argparse
+import glob
 import hashlib
 import json
 import multiprocessing as mp
@@ -43,11 +44,20 @@ def _read(path, default=""):
         return default
 
 
-def _sh(cmd):
+def _sh(*argv):
+    """stdout of one command, run without a shell (code-scanning #1564), or ""."""
     try:
-        return subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=20).stdout.strip()
+        return subprocess.run(list(argv), capture_output=True, text=True, timeout=20).stdout.strip()
     except Exception:
         return ""
+
+
+def _gpu_lines():
+    """NVIDIA device nodes plus lspci's display controllers, as the old
+    `ls /dev/nvidia*; lspci | grep -i -E 'vga|3d|nvidia'` pipeline printed."""
+    nodes = sorted(glob.glob("/dev/nvidia*"))
+    pci = [ln for ln in _sh("lspci").splitlines() if re.search(r"vga|3d|nvidia", ln, re.I)]
+    return "\n".join(nodes + pci)
 
 
 def _bash_mem_limit():
@@ -79,7 +89,7 @@ def specs():
         m = re.search(rf"^{name}:\s*(.+)$", lscpu, re.M)
         return m.group(1).strip() if m else None
 
-    gpu = _sh("ls /dev/nvidia* 2>/dev/null; lspci 2>/dev/null | grep -i -E 'vga|3d|nvidia'")
+    gpu = _gpu_lines()
     return {
         "hostname": socket.gethostname(),
         "kernel": platform.release(),
@@ -113,7 +123,7 @@ def specs():
         "loadavg": _read("/proc/loadavg"),
         "cpu_pressure": _read("/proc/pressure/cpu"),
         "python": platform.python_version(),
-        "node": _sh("node --version") or None,
+        "node": _sh("node", "--version") or None,
     }
 
 

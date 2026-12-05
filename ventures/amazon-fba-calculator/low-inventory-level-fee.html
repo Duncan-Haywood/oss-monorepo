@@ -132,7 +132,7 @@
   </form>
   <p id="summary" class="note"></p>
   <p id="verdict"></p>
-  <table>
+  <table class="stack">
     <thead>
       <tr>
         <th scope="col">Policy</th>
@@ -176,7 +176,7 @@
   </footer>
   <script type="module">
     import { compareLowInventory, lowInventoryNote } from "./calc.mjs";
-    import { recordUsage } from "./usage.mjs";
+    import { recordUsage, usageStorage } from "./usage.mjs";
 
     const ids = [
       "onHandUnits", "soldLast30Days", "soldLast90Days", "monthlyUnits",
@@ -186,7 +186,7 @@
     const flags = ["groceryExempt", "newFnskuExempt"];
     const money = (value) => {
       const sign = value < 0 ? "−" : "";
-      return `${sign}$${Math.abs(value).toFixed(2)}`;
+      return `${sign}$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     };
 
     function update() {
@@ -236,7 +236,7 @@
     [...ids, ...flags].forEach((id) => {
       document.getElementById(id).addEventListener("input", update);
       document.getElementById(id).addEventListener("change", () => {
-        recordUsage(localStorage, false, "low_inventory_compared");
+        recordUsage(usageStorage(), false, "low_inventory_compared");
       });
     });
     update();

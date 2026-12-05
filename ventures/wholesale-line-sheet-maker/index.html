@@ -57,6 +57,15 @@
     @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } body { padding: 16px; } }
     @media print { .noprint { display: none !important; } body { background: #fff; padding: 0; max-width: none; } .card { box-shadow: none; border: 0; padding: 0; margin: 0; } #sheet { border: 0; padding: 0; } tr { break-inside: avoid; } }
   </style>
+  <!-- select-track:start -->
+  <style>
+    /* A grid whose longest drop-down choice is wider than its column gets columns wide enough for
+       it, so the choice reads in full instead of being cut under the arrow. Written by
+       platform/pages/select-track.mjs (docs/reports/polish-2026-11-14-select-track.md); re-run it
+       after changing the options. */
+    @media (min-width: 740px) { div.grid:has(#s-strategy) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); } }
+  </style>
+  <!-- select-track:end -->
 </head>
 <body>
   <header class="noprint">
@@ -205,7 +214,7 @@
     <p>Everything runs in your browser. Your products and prices are never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>product_added</code>, <code>csv_imported</code>, <code>sheet_printed</code>, <code>csv_exported</code>, <code>example_loaded</code>, <code>target_solved</code>) are counted only in local storage on your device, never the content. Turn it off below.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Deciding whether wholesale pays at all? Compare it with direct and consignment in the <a href="../wholesale-vs-retail-pricing-calculator/">wholesale vs retail pricing calculator</a>. Costing a handmade product first? Try the <a href="../candle-batch-cost-calculator/">candle batch cost calculator</a> and the <a href="../etsy-profit-calculator/">Etsy profit calculator</a>. Pricing an opening order on Faire specifically? The <a href="../faire-wholesale-calculator/">Faire wholesale fee calculator</a> does that. Comparing where to sell? See the <a href="../marketplace-fee-compare/">marketplace fee compare</a>. Ready to bill the order? Use the <a href="../invoice-maker/">invoice maker</a>.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">

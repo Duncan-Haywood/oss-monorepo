@@ -44,7 +44,7 @@ test("page documents the model, reconciliation and what it leaves out", () => {
 
 test("page states independence from all four marketplaces and links the single-channel analyzers", () => {
   const html = page("index.html");
-  assert.match(html, /Not affiliated with eBay, Etsy, Poshmark, Whatnot or Shopify/);
+  assert.match(html, /Not affiliated with eBay, Etsy, Poshmark, Mercari, Depop, Whatnot or Shopify/);
   for (const s of ["ebay-transaction-report-analyzer", "etsy-statement-profit-analyzer", "poshmark-sales-report-analyzer", "whatnot-sales-report-analyzer", "shopify-payout-profit-analyzer"]) assert.match(html, new RegExp(`\\.\\./${s}/`));
 });
 
@@ -59,4 +59,13 @@ test("usage events named on the page are the ones the code records", () => {
 test("robots and sitemap let crawlers find the page", () => {
   assert.match(page("robots.txt"), /Allow: \//);
   assert.match(page("sitemap.xml"), /index\.html/);
+});
+
+test("points to the hosted Seller Books app honestly: free plan stated, paid plans not on sale, uploads said", () => {
+  const html = page("index.html");
+  assert.match(html, /href="https:\/\/seller-books\.marisstella\.app\/signup"/);
+  assert.match(html, /one platform and up to 25 orders a month/);
+  assert.match(html, /Paid plans are not on sale yet/);
+  assert.match(html, /uploads the files you import/);
+  assert.doesNotMatch(html.slice(html.indexOf('id="keep-books"')), /\$\d/, "no price on a plan that is not on sale");
 });

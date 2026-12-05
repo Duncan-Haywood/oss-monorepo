@@ -4,6 +4,7 @@ seo_title: "Peppol PINT SG and A-NZ validation: billing-1@sg-1 and @aunz-1"
 date: 2026-11-11
 tags: [einvoice-preflight, testing, peppol]
 description: "OpenPeppol's 40 examples for PINT Singapore 1.4.1 and A-NZ 1.1.3 all failed our e-invoice checker. Four fixes later, 39 pass, and the 40th has a real GST error."
+folded_into: writing/how-we-test-an-e-invoice-validator-official-examples-real-pdfs-and-slow-phones/
 ---
 
 The phive-rules project on GitHub ships the example invoices OpenPeppol publishes for each PINT release, and its own tests run them as files that must pass. So we ran our e-invoice checker over the current Singapore (1.4.1) and Australia/New Zealand (1.1.3) folders: 40 files. **None passed.**

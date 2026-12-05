@@ -11,9 +11,9 @@ import { formatSnapshot } from './lib/observe.mjs';
 import { parseReply, validateAction, ActionError, describeAction, perform } from './lib/actions.mjs';
 import { runAgent, buildPrompt, SYSTEM } from './lib/agent.mjs';
 import { runSteps, toMatcher } from './lib/steps.mjs';
-import { explorePage, sampleValue, pageLinks, clickableButtons } from './lib/explore.mjs';
+import { explorePage, sampleValue, pageLinks, clickableButtons, brokenValues } from './lib/explore.mjs';
 import { judge, exitCode, toJUnit, toMarkdown, summarise } from './lib/report.mjs';
-import { safePath, serveStatic, waitForUrl } from './lib/server.mjs';
+import { safePath, serveStatic, waitForUrl, parseCommand, startCommand } from './lib/server.mjs';
 import { run } from './lib/run.mjs';
 import { fakeDriver, scriptedModel } from './fixtures/fake-driver.mjs';
 
@@ -182,6 +182,21 @@ test('smoke check fills, clicks, and notices a page that never responds', async 
   assert.deepEqual(missing.issues, [{ level: 'fail', message: 'HTTP 404 for http://app.test/missing' }]);
 });
 
+test('smoke check fails a page that answers NaN, and a blank page (audit 2026-11-08 defects 0 and 1)', async () => {
+  const nan = await explorePage(fakeDriver({ nan: true }), 'http://app.test/', { isAllowed: allowAll.isAllowed });
+  assert.deepEqual(nan.issues.map(i => i.level), ['fail']);
+  assert.match(nan.issues[0].message, /shows "NaN"/);
+  const blank = await explorePage(fakeDriver({ blank: true }), 'http://app.test/', { isAllowed: allowAll.isAllowed });
+  assert.deepEqual(blank.issues, [{ level: 'fail', message: 'blank page: no text and no controls at http://app.test/' }]);
+});
+
+test('brokenValues counts only tokens the interaction added', () => {
+  assert.deepEqual(brokenValues('Total: $0', 'Total: $NaN and undefined'), ['NaN', 'undefined']);
+  assert.deepEqual(brokenValues('JavaScript undefined is explained here', 'JavaScript undefined is explained here. Total 4'), []);
+  assert.deepEqual(brokenValues('', 'ratio Infinity, [object Object]'), ['Infinity', '[object Object]']);
+  assert.deepEqual(brokenValues('', 'Infinityville and Number.Infinity'), []);
+});
+
 test('sample values respect type, bounds and field names; risky buttons are left alone', () => {
   assert.equal(sampleValue({ tag: 'input', type: 'number', min: '1', max: '9' }), '5');
   assert.equal(sampleValue({ tag: 'input', type: 'number', min: '100' }), '110');
@@ -337,4 +352,25 @@ test('cli: the numbers --help states match the spec defaults and limits', () => 
   assert.match(help, new RegExp(`--workers N +run up to N scenarios at once \\(default ${d.workers}, max 16\\)`));
   assert.equal(resolveSpec(null, { url: 'http://x', workers: 16 }).workers, 16);
   assert.throws(() => resolveSpec(null, { url: 'http://x', workers: 17 }), SpecError);
+});
+
+test('start commands are split into argv and never reach a shell', async () => {
+  assert.deepEqual(parseCommand('npm run dev'), { file: 'npm', args: ['run', 'dev'], env: {} });
+  assert.deepEqual(parseCommand(`PORT=3000 node "my app/server.js" --name 'a b' c\\ d`),
+    { file: 'node', args: ['my app/server.js', '--name', 'a b', 'c d'], env: { PORT: '3000' } });
+  assert.deepEqual(parseCommand(['node', 'x;y']), { file: 'node', args: ['x;y'], env: {} });
+  assert.deepEqual(parseCommand('node -e "process.exit(3)"').args, ['-e', 'process.exit(3)']);
+  for (const bad of ['npm run build && npm start', 'npm start; touch /tmp/pwned', 'node a | tee log', 'node > out', 'echo $(id)', 'echo `id`', 'echo "$HOME"', '"unterminated', 'X=1'])
+    assert.throws(() => parseCommand(bad), /start:/, bad);
+  assert.throws(() => resolveSpec({ start: 'a && b', waitFor: 'http://127.0.0.1:9/' }, {}), /shell syntax/);
+  // Metacharacters inside a quoted argument are data, not syntax: nothing is executed by a shell.
+  const dir = await mkdtemp(join(tmpdir(), 'uitest-argv-'));
+  const app = startCommand(['node', '-e', 'require("fs").writeFileSync(process.argv[1], "ok")', join(dir, 'x; touch pwned')], { cwd: dir });
+  for (let i = 0; i < 100 && app.isAlive(); i++) await new Promise(r => setTimeout(r, 50));
+  assert.equal(await readFile(join(dir, 'x; touch pwned'), 'utf8'), 'ok');
+  await assert.rejects(readFile(join(dir, 'pwned')));
+  const missing = startCommand('no-such-program-uitest', { cwd: dir });
+  for (let i = 0; i < 100 && missing.isAlive(); i++) await new Promise(r => setTimeout(r, 50));
+  assert.equal(missing.isAlive(), false);
+  assert.match(missing.output(), /could not start no-such-program-uitest/);
 });

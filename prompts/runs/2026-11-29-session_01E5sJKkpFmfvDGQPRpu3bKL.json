@@ -1,0 +1,138 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01E5sJKkpFmfvDGQPRpu3bKL",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T09:09:10Z",
+  "ended": "2026-11-29T09:12:19Z",
+  "wall_minutes": 4.6,
+  "tokens_in": 3300822,
+  "tokens_out": 8126,
+  "cost_usd": 1.5401,
+  "tool_calls": 37,
+  "task": "Re-land stalled bet PR #20159 (seller-books sized fields) on today's main",
+  "projects": [
+    "seller-books"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20358",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 0,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "'Finish first' lists stalled PRs that already have an open re-land PR (#20161 -> #20356, #20292/#20293 -> #20354/#20352); each needed a slug_dupe run to rule out. Listing the re-land next to the original would save that."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "Default is to advance the top bet with new work; roadmap_claim's Finish-first advice and land-your-work.md favour landing finished, stalled bet work first.",
+      "did": "Re-landed PR #20159 instead of starting a new payapps item.",
+      "result": "Finished, verified work reaches main; no new feature this run."
+    },
+    {
+      "file": "prompts/goals.md",
+      "why": "'Write about the work': no new post; a CSS fix re-land has no reader-facing story, and the original PR already wrote docs/reports/polish-2026-11-28-seller-books-sized-fields.md.",
+      "did": "Carried that agent doc in with the re-land.",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "docs/reports/polish-2026-11-28-seller-books-sized-fields.md (carried from PR #20159)"
+  ],
+  "goal": null,
+  "notes": "Security queue empty (security_next --claim exit 3), ideas inbox empty. Routed ventures/1. roadmap_claim --bets 'Finish first' listed 5 stalled bet PRs; #20161, #20292, #20293 already had re-land PRs open today (#20356, #20354, #20352), so took #20159, which had none. Cherry-picked its work commit cleanly onto origin/main (its own run record left out; this record replaces it). Verified here: pnpm typecheck clean; scripts/e2e-run.sh full Playwright suite 26 passed (1.4m), including 21-input-widths at laptop and phone width. risk_review.py: nothing blocked; flagged the spec for 'phone' (a viewport name, no personal data). Diff read by hand: CSS moved into @layer components plus a test that reads element widths; no network, auth or billing code.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "6fed752c-fbda-5e8c-bd93-df66a4e1f660",
+    "transcripts": 1,
+    "first": "2026-11-29T09:09:10Z",
+    "last": "2026-11-29T09:13:46Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 35,
+        "input": 68,
+        "output": 8126,
+        "thinking": 1229,
+        "cache_read": 3208816,
+        "cache_write_5m": 0,
+        "cache_write_1h": 91938,
+        "api_equivalent_usd": 1.5401,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 35,
+      "input": 68,
+      "output": 8126,
+      "thinking": 1229,
+      "cache_read": 3208816,
+      "cache_write_5m": 0,
+      "cache_write_1h": 91938,
+      "api_equivalent_usd": 1.5401,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.972,
+    "tool_calls": 37,
+    "tools": {
+      "Bash": 32,
+      "mcp__github__pull_request_read": 3,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 4.6,
+      "active_minutes": 4.6,
+      "model_minutes": 1.91,
+      "tool_minutes": 2.69,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 1.0,
+      "basis": "re-land, review and run the e2e suite for a small CSS fix",
+      "rate_usd_per_hour": 100.0,
+      "usd": 100.0
+    },
+    "leverage": 64.9,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

@@ -24,9 +24,24 @@ Tyler-LeDuc/leducsystems). Where they differ (`Last Name` with or without `(Surn
 required columns, the 1099-MISC `FATCA Filing Requirements` and `Box 14` columns) every spelling is
 accepted. The old layout is still read as a fallback.
 
-**Unverified:** every other rule (limits, thresholds, accepted values for Name Type, TIN Type and
-the check-box columns, the 100-record file limit) is from memory or from those open-source
-readings. No IRS template or IRIS account was available. See `VENTURE.yaml` for the list.
+**Checked on irs.gov (2026-11-11):** the IRS's own TY2025 IRIS CSV template formatting guidelines
+(irs.gov/pub/irs-efile/ty2025-template-formatting-guidelines.zip, linked from "E-file information
+returns with IRIS") list every column by letter; both layouts above match them, and the 1099-MISC has
+`FATCA Filing Requirements` in AK and no Box 14 column. For tax year 2026 the 1099-MISC reporting
+amounts come from the Instructions for Forms 1099-MISC and 1099-NEC (Rev. December 2026): $2,000 for
+rents, other income, medical payments, crop insurance, 409A deferrals and nonqualified deferred
+compensation; $600 for attorney proceeds and fish for resale; $10 for royalties and substitute
+payments. Earlier years keep the amounts below.
+
+**Checked on irs.gov again (2026-12-01):** the same guidelines' field rules are now applied: Payer TIN
+Type SSN or EIN; Recipient TIN Type SSN, EIN, QI-EIN, ITIN, ATIN or UND when a TIN is given (a blank
+recipient TIN is allowed by the template, so it is a warning about backup withholding, not an error);
+name, address and city characters and lengths (`T_FIELDS` in `calc.mjs`); ZIP digits only, 5, 9 or 12;
+check boxes Y or N; Box 1 filled or Box 2 checked; CF/SF as a state list; Office Code and Form Account
+Number. The pre-2026 1099-MISC amounts were read in the 2025 instructions (box 12 and box 15 from $600).
+
+**Unverified:** the SSN, ITIN and EIN number-range rules, the 100-record upload limit, and whether IRIS
+accepts a given file at all. No IRIS account was available.
 
 ## Template checks
 
@@ -47,10 +62,26 @@ recipients; totals and record counts against numbers you type in.
 
 ## Safe fixes
 
-`repair()` changes only delimiter, header capitals, stray spaces, TIN dashes, state and form
-capitals, a lost ZIP zero in zero-ZIP states, and `$`/commas in amounts, and lists every change.
+`repair()` changes only delimiter, header capitals, stray spaces, TIN format (dashed as the IRS template guidelines require for the row's TIN type), state and form
+capitals, a lost ZIP zero in zero-ZIP states, the dash in a ZIP+4, and `$`/commas in amounts, and lists every change.
 It never changes a name, an address or an amount's value.
 
 ## Run
 
 Open `index.html` through any static server. Tests: `node --test`.
+
+## Known gaps
+
+From the quality audit of 2026-11-12
+([`portfolio/quality/audits/2026-11-12-irs-iris-1099-csv-check.json`](../../portfolio/quality/audits/2026-11-12-irs-iris-1099-csv-check.json))
+and its re-audit of 2026-12-01
+([`portfolio/quality/audits/2026-12-01-irs-iris-1099-csv-check-reaudit.json`](../../portfolio/quality/audits/2026-12-01-irs-iris-1099-csv-check-reaudit.json)).
+The re-audit found the TIN format, QI-EIN/UND and FM/MH/PW fixes in place and the rest open; its fix PR
+closed them (Box 2 alone, CF/SF, name/address/city rules, ZIP, TIN types, MISC box 12/15 amounts, the
+page's provenance note). Still open:
+
+- Tax year 2026 files: the December 2026 instructions describe the 1099-NEC with a box 1a; the checker
+  knows only the TY2025 template. Check for a TY2026 template before the 2027 filing season.
+- The state/payer state number (24 alphanumeric characters), Special Data Entries and payer phone rules
+  in the guidelines are not checked.
+- `calc.mjs` is one 700-line module and `validate()` one 300-line function.

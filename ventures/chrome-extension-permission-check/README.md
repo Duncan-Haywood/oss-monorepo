@@ -9,10 +9,9 @@ matter here:
 **Live tool:** https://marisstella.app/chrome-extension-permission-check/
 
 - **Declared, not used** -- a permission sits in the manifest with no matching
-  API call anywhere in the source you point it at. This is what Chrome Web
-  Store's own troubleshooting documentation calls the single most common
-  review rejection reason ("**Purple Potassium**": excessive or unused
-  permissions).
+  API call anywhere in the source you point it at. Chrome Web Store
+  review rejects this under the violation it calls "**Purple Potassium**"
+  (excessive or unused permissions; see Google's troubleshooting page).
 - **Used, not declared** -- code calls a `chrome.*` API whose permission was
   never added to the manifest. This fails at **runtime**, independent of
   review.
@@ -106,7 +105,7 @@ describe what this tool checks.
 
 ## License
 
-[MIT](LICENSE). Free and open source --
+[FSL-1.1-MIT](LICENSE). Free to use and source available --
 [support](https://github.com/sponsors/Duncan-Haywood) is entirely optional
 and never changes what the tool does.
 

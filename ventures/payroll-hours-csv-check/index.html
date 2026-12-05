@@ -35,7 +35,7 @@
     th { font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; color: #4c5a68; }
     .finding { border-bottom: 1px solid #ece7f2; padding: 12px 0; }
     .finding:last-child { border-bottom: 0; }
-    .finding h4 { margin: 0 0 4px; font-size: .98rem; }
+    .finding h3 { margin: 0 0 4px; font-size: .98rem; }
     .pill { display: inline-block; font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; margin-right: 8px; }
     .pill.high { background: #fde8e8; color: #9a3412; }
     .pill.medium { background: #fdf0d5; color: #7c5e10; }
@@ -49,14 +49,15 @@
     
     textarea.small { min-height: 90px; }
   </style>
+<style>/* hero-fold */ header details.hero-more { margin: 0 0 12px; } header details.hero-more summary { cursor: pointer; font-weight: 600; color: #1f4a5d; padding: 4px 0; } header details.hero-more summary:focus-visible { outline: 3px solid #1f4a5d; outline-offset: 2px; border-radius: 4px; } header details.hero-more p { margin: 6px 0 0; }</style>
 </head>
 <body>
   <header>
     <p class="note">PAYROLL HOURS CSV CHECK · RUNS IN YOUR BROWSER · NOTHING UPLOADED</p>
     <h1>Why do my payroll hours import wrong or get rejected?</h1>
-    <p>Paste or drop your <strong>timesheet or hours CSV</strong> and get every problem <strong>with its line number</strong> before you key or import it into payroll: <strong>8:30 mixed with 8.5</strong>, text like <code>8h</code>, <strong>dates Excel turned into serial numbers</strong> or mixed day-first and month-first, <strong>the same person and day twice</strong>, <strong>hours over 24</strong>, <strong>Start and End times that disagree with the hours typed</strong>, overnight shifts, and names with an unquoted comma that shift the columns. Then <strong>apply the safe fixes</strong> and download a cleaned CSV with every change listed.</p>
-    <p class="note">The file is read in this browser tab and never leaves your device. Independent of any payroll or time-tracking vendor. It checks the sheet, not any one vendor's importer, whose exact columns it does not claim to know.</p>
-    <p class="note"><strong>About pay rules.</strong> Overtime, meal-break, minimum-wage and record-keeping rules depend on where you operate. This tool checks formatting and arithmetic. It never enters, removes or recalculates anyone's pay, and a clean result is not evidence that anyone was paid correctly.</p>
+    <p class="lede">Paste or drop your <strong>timesheet or hours CSV</strong> and get every problem <strong>with its line number</strong> before you key or import it into payroll. Then <strong>apply the safe fixes</strong> and download a cleaned CSV with every change listed.</p>
+    <details class="hero-more"><summary>What it checks</summary><p>It flags <strong>8:30 mixed with 8.5</strong>, text like <code>8h</code>, <strong>dates Excel turned into serial numbers</strong> or mixed day-first and month-first, <strong>the same person and day twice</strong>, <strong>hours over 24</strong>, <strong>Start and End times that disagree with the hours typed</strong>, overnight shifts, and names with an unquoted comma that shift the columns.</p></details>
+    <p class="note">Independent of any payroll or time-tracking vendor. It checks the sheet, not any one vendor's importer, whose exact columns it does not claim to know.</p>
   </header>
 <main>
 
@@ -73,6 +74,7 @@
       <button type="button" class="secondary" id="load-broken">Load an example with errors</button>
       <button type="button" class="secondary" id="clear-all">Clear</button>
     </p>
+    <p class="note"><strong>About pay rules.</strong> Overtime, meal-break, minimum-wage and record-keeping rules depend on where you operate. This tool checks formatting and arithmetic. It never enters, removes or recalculates anyone's pay, and a clean result is not evidence that anyone was paid correctly.</p>
     <p class="note" id="form-status">Choose a file or paste the text, then click Check file.</p>
   </section>
 
@@ -127,7 +129,7 @@
     <p>Everything runs in your browser. Your file is never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>file_checked</code>, <code>example_loaded</code>, <code>fixes_applied</code>) are counted only in local storage on your device. The counts can be deleted with the button below. Do Not Track and Global Privacy Control are honoured.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related tools: the <a href="../overtime-pay-calculator/">overtime pay calculator</a> works out what a week of hours pays, the <a href="../email-list-csv-check/">email list CSV check</a> and the <a href="../quickbooks-import-csv-check/">QuickBooks import CSV check</a> do the same pre-flight for other imports. The <a href="../iban-list-check/">IBAN list check</a> does it for a supplier or payroll bank-detail column. Once payroll has run, the <a href="../payroll-register-to-journal/">payroll register to journal converter</a> turns the register into a pay-run journal. Before you hire, the <a href="../employer-payroll-tax-cost-calculator/">employer payroll tax calculator</a> prices the employer-side taxes and benefits.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -152,7 +154,7 @@
       const s = r.summary;
       const errs = r.findings.filter((x) => x.severity === "error").length, warns = r.findings.filter((x) => x.severity === "warning").length;
       $("#report-stats").innerHTML = `<strong>${errs} error${errs === 1 ? "" : "s"}</strong>, ${warns} warning${warns === 1 ? "" : "s"} · ${s.rows} row${s.rows === 1 ? "" : "s"}, ${s.columns} columns · ${s.employees} employee${s.employees === 1 ? "" : "s"}, ${s.totalHours} hours${s.dateRange ? ", " + s.dateRange : ""}`;
-      $("#report-findings").innerHTML = r.findings.map((f) => `<div class="finding"><h4><span class="pill ${f.severity === "error" ? "high" : f.severity === "warning" ? "medium" : "info"}">${f.severity}</span>${f.line ? `Line ${f.line}: ` : ""}${esc(f.title)}</h4><p>${esc(f.detail)}</p></div>`).join("") || `<p>Nothing flagged.</p>`;
+      $("#report-findings").innerHTML = r.findings.map((f) => `<div class="finding"><h3><span class="pill ${f.severity === "error" ? "high" : f.severity === "warning" ? "medium" : "info"}">${f.severity}</span>${f.line ? `Line ${f.line}: ` : ""}${esc(f.title)}</h3><p>${esc(f.detail)}</p></div>`).join("") || `<p>Nothing flagged.</p>`;
       $("#flagged").innerHTML = s.flagged.slice(0, 500).map((g) => `<tr><td>${g.line}</td><td>${esc(g.who)}</td><td class="n">${g.issues}</td></tr>`).join("") || `<tr><td colspan="3">No rows flagged.</td></tr>`;
       const fix = repair(text);
       fixedText = fix.text;

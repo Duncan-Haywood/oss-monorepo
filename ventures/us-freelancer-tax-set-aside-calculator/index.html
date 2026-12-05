@@ -9,7 +9,7 @@
   <meta property="og:description" content="Self-employment tax, federal tax, QBI and state: how much of each 1099 invoice to set aside.">
   <link rel="canonical" href="./index.html">
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "US Freelancer Tax Set-Aside Calculator", "applicationCategory": "BusinessApplication", "operatingSystem": "Any (web browser)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How much of my 1099 income should I set aside for taxes?", "acceptedAnswer": {"@type": "Answer", "text": "Most freelancers land between 25% and 35% of profit once self-employment tax, federal income tax and state tax are added. Enter your revenue and expenses here for a figure built from the 2026 tables, including what to set aside from your next $1,000 invoice."}}, {"@type": "Question", "name": "How much is self-employment tax?", "acceptedAnswer": {"@type": "Answer", "text": "15.3% of 92.35% of your net profit: 12.4% Social Security up to $184,500 of earnings (less any W-2 wages) plus 2.9% Medicare, with 0.9% more over $200,000 single or $250,000 joint. Half of it is deductible."}}, {"@type": "Question", "name": "What is the QBI deduction?", "acceptedAnswer": {"@type": "Answer", "text": "Most sole proprietors can deduct 20% of qualified business income from taxable income, which lowers federal income tax but not self-employment tax. Above roughly $201,750 single or $403,500 joint of taxable income it is limited by business type and this tool takes none."}}, {"@type": "Question", "name": "When are quarterly estimated taxes due?", "acceptedAnswer": {"@type": "Answer", "text": "April 15, June 15, September 15 and January 15 for the tax year. You generally avoid the underpayment penalty by paying 90% of this year's tax or 100% of last year's (110% if your income was over $150,000)."}}, {"@type": "Question", "name": "Is my data uploaded anywhere?", "acceptedAnswer": {"@type": "Answer", "text": "No. Everything is calculated in your browser and nothing is sent."}}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How much of my 1099 income should I set aside for taxes?", "acceptedAnswer": {"@type": "Answer", "text": "It depends on your profit, filing status and state, which is why a flat 30% rule misleads. On this tool's worked example (single, $100,000 profit, 5% state rate, no other income) it is $27,011.31, 27% of profit, and $351 of the next $1,000. Enter your revenue and expenses for a figure built from the 2026 tables."}}, {"@type": "Question", "name": "How much is self-employment tax?", "acceptedAnswer": {"@type": "Answer", "text": "15.3% of 92.35% of your net profit: 12.4% Social Security up to $184,500 of earnings (less any W-2 wages) plus 2.9% Medicare, with 0.9% more over $200,000 single or $250,000 joint. Half of it is deductible."}}, {"@type": "Question", "name": "What is the QBI deduction?", "acceptedAnswer": {"@type": "Answer", "text": "Most sole proprietors can deduct 20% of qualified business income from taxable income, which lowers federal income tax but not self-employment tax. Above $201,750 single or $403,500 joint of taxable income it phases out over the next $75,000 ($150,000 joint) unless the business pays W-2 wages or holds property; this tool phases it out that way and takes none past $276,750 ($553,500 joint)."}}, {"@type": "Question", "name": "When are quarterly estimated taxes due?", "acceptedAnswer": {"@type": "Answer", "text": "April 15, June 15, September 15 and January 15 for the tax year. You generally avoid the underpayment penalty by paying 90% of this year's tax or 100% of last year's (110% if last year's AGI was over $150,000). If last year's return showed no tax at all, there is no penalty this year."}}, {"@type": "Question", "name": "Is my data uploaded anywhere?", "acceptedAnswer": {"@type": "Answer", "text": "No. Everything is calculated in your browser and nothing is sent."}}]}</script>
   <style>
     :root { font: 16px system-ui, sans-serif; color: #1b1f2a; background: #f3f4f1; }
     body { max-width: 1040px; margin: auto; padding: 28px; }
@@ -64,6 +64,7 @@
       <div><label for="stateRate">State tax, share of profit (%)</label><input id="stateRate" type="text" inputmode="decimal" placeholder="5"></div>
       <div><label for="qbi">20% QBI deduction</label><select id="qbi"><option value="yes">Apply it</option><option value="no">Leave it out</option></select></div>
       <div><label for="priorYearTax">Last year's total tax ($, optional)</label><input id="priorYearTax" type="text" inputmode="decimal" placeholder="for the safe harbor"></div>
+      <div><label for="priorYearAgi">Last year's AGI ($, optional)</label><input id="priorYearAgi" type="text" inputmode="decimal" placeholder="110% rule if over 150000"></div>
     </div>
     <p>
       <button type="button" id="calc">Calculate</button>
@@ -85,21 +86,21 @@
   <section class="card" id="rules">
     <h2>What it does, and what it leaves to you</h2>
     <ul>
-      <li><strong>Covers:</strong> self-employment tax with the Social Security wage base and Additional Medicare Tax, the deduction for half of it, the standard deduction, 2026 brackets for three filing statuses, the 20% QBI deduction below its threshold, a flat state estimate, the marginal set-aside on your next $1,000, and the 1040-ES schedule with the safe harbor.</li>
-      <li><strong>Not decided:</strong> state brackets and local tax, credits (child, education, energy), the self-employed health insurance and retirement deductions, capital gains, itemized deductions, QBI limits for high earners, the home-office and vehicle rules, and whether you owe a penalty. The IRS or your tax professional decide these.</li>
+      <li><strong>Covers:</strong> self-employment tax with the Social Security wage base and Additional Medicare Tax, the deduction for half of it, the standard deduction, 2026 brackets for three filing statuses, the 20% QBI deduction with its 2026 phase-out for high earners, a flat state estimate, the marginal set-aside on your next $1,000, and the 1040-ES schedule with the safe harbor.</li>
+      <li><strong>Not decided:</strong> state brackets and local tax, credits (child, education, energy), the self-employed health insurance and retirement deductions, capital gains, itemized deductions, the QBI wage and property limit (it assumes no employees or equipment), the $400 minimum QBI deduction, the home-office and vehicle rules, and whether you owe a penalty. The IRS or your tax professional decide these.</li>
     </ul>
   </section>
 
   <section class="card" id="faq">
     <h2>Common questions</h2>
     <h3>How much of my 1099 income should I set aside for taxes?</h3>
-    <p>Most freelancers land between 25% and 35% of profit once self-employment tax, federal income tax and state tax are added. Enter your revenue and expenses here for a figure built from the 2026 tables, including what to set aside from your next $1,000 invoice.</p>
+    <p>It depends on your profit, filing status and state, which is why a flat 30% rule misleads. On this tool's worked example (single, $100,000 profit, 5% state rate, no other income) it is $27,011.31, 27% of profit, and $351 of the next $1,000. Enter your revenue and expenses for a figure built from the 2026 tables.</p>
     <h3>How much is self-employment tax?</h3>
     <p>15.3% of 92.35% of your net profit: 12.4% Social Security up to $184,500 of earnings (less any W-2 wages) plus 2.9% Medicare, with 0.9% more over $200,000 single or $250,000 joint. Half of it is deductible.</p>
     <h3>What is the QBI deduction?</h3>
-    <p>Most sole proprietors can deduct 20% of qualified business income from taxable income, which lowers federal income tax but not self-employment tax. Above roughly $201,750 single or $403,500 joint of taxable income it is limited by business type and this tool takes none.</p>
+    <p>Most sole proprietors can deduct 20% of qualified business income from taxable income, which lowers federal income tax but not self-employment tax. Above $201,750 single or $403,500 joint of taxable income it phases out over the next $75,000 ($150,000 joint) unless the business pays W-2 wages or holds property; this tool phases it out that way and takes none past $276,750 ($553,500 joint).</p>
     <h3>When are quarterly estimated taxes due?</h3>
-    <p>April 15, June 15, September 15 and January 15 for the tax year. You generally avoid the underpayment penalty by paying 90% of this year's tax or 100% of last year's (110% if your income was over $150,000).</p>
+    <p>April 15, June 15, September 15 and January 15 for the tax year. You generally avoid the underpayment penalty by paying 90% of this year's tax or 100% of last year's (110% if last year's AGI was over $150,000). If last year's return showed no tax at all, there is no penalty this year.</p>
     <h3>Is my data uploaded anywhere?</h3>
     <p>No. Everything is calculated in your browser and nothing is sent.</p>
   </section>
@@ -111,7 +112,7 @@
     <p>Everything runs in your browser. Your answers are never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>analysis_run</code>, <code>example_loaded</code>, <code>summary_downloaded</code>) are counted only in local storage on your device, never with any of your data, and are switched off by Do Not Track.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related tools: the <a href="../self-employment-tax-calculator/">self-employment tax calculator</a>, the <a href="../quarterly-estimated-tax-calendar/">quarterly estimated tax calendar</a> and the <a href="../estimated-tax-penalty-calculator/">estimated tax penalty calculator</a>. Elsewhere: <a href="../uk-self-employed-tax-set-aside-calculator/">UK</a>, <a href="../ca-self-employed-tax-set-aside-calculator/">Canada</a>, <a href="../au-sole-trader-tax-set-aside-calculator/">Australia</a>.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -121,9 +122,14 @@
     const $ = (sel) => document.querySelector(sel);
     const status = $("#form-status"), report = $("#report");
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-    const cad = (n) => "$" + (Math.round(n * 100) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const cad = (n) => {
+      const format = (n) => "$" + (Math.round(n * 100) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (!(Number(n) < 0)) return format(n);
+      const text = format(Math.abs(n));
+      return /[1-9]/.test(text) ? `-${text}` : text;
+    };
     let last = null;
-    const map = { filingStatus: "filingStatus", revenue: "revenue", expenses: "expenses", w2Wages: "w2Wages", otherIncome: "otherIncome", stateRate: "stateRate", qbi: "qbi", priorYearTax: "priorYearTax" };
+    const map = { filingStatus: "filingStatus", revenue: "revenue", expenses: "expenses", w2Wages: "w2Wages", otherIncome: "otherIncome", stateRate: "stateRate", qbi: "qbi", priorYearTax: "priorYearTax", priorYearAgi: "priorYearAgi" };
     const IDLE = "Enter your revenue, then click Calculate.";
 
     function download(name, body, type) {
@@ -138,7 +144,7 @@
       if (r.errors.length) { report.hidden = true; last = null; status.textContent = r.errors[0]; return false; }
       last = r;
       $("#due").textContent = `Set aside ${cad(r.total)} · ${r.setAsidePct}% of revenue · ${cad(r.quarter)} a quarter`;
-      const rows = [["Net business income", r.net], ["Self-employment tax", r.se.total + r.se.additional], ["QBI deduction", r.qbi], ["Taxable income", r.taxable], ["Federal income tax", r.federal], ["State tax (estimate)", r.state], ["Total to set aside", r.total], ["Left after tax", r.afterTax]];
+      const rows = [["Net business income", r.net], ["Self-employment tax", r.se.total + r.se.additional], ["QBI deduction", r.qbi], ["Taxable income", r.taxable], [r.totalAll > r.total ? "Federal income tax this work adds" : "Federal income tax", r.federal], ["State tax (estimate)", r.state], ["Total to set aside", r.total], ["Left after tax", r.afterTax]];
       $("#rows").innerHTML = rows.map(([k, v], i) => `<tr class="${i === 6 ? "total" : ""}"><td>${esc(k)}</td><td class="n">${cad(v)}</td></tr>`).join("");
       $("#summary").textContent = summaryText(r);
       $("#report-findings").innerHTML = r.findings.map((f) => `<div class="finding"><span class="pill ${f.severity}">${f.severity}</span>${esc(f.title)}</div>`).join("");

@@ -50,7 +50,7 @@ test("every input is labelled and nothing is sent anywhere", () => {
     const id = tag.match(/\sid="([^"]+)"/)?.[1];
     assert.ok(/aria-label=/.test(tag) || (id && html.includes(`for="${id}"`)), `unlabelled: ${tag}`);
   }
-  for (const f of ["index.html", "sim.mjs", "usage.mjs"]) {
+  for (const f of ["index.html", "sim.mjs", "usage.mjs", "drill.mjs"]) {
     assert.doesNotMatch(page(f), /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|importScripts/, f);
   }
   assert.doesNotMatch(html, /<script[^>]+src=["']https?:/);
@@ -58,7 +58,7 @@ test("every input is labelled and nothing is sent anywhere", () => {
 
 test("module script imports only local files and parses", () => {
   const html = page("index.html");
-  assert.deepEqual([...html.matchAll(/from "([^"]+)"/g)].map((m) => m[1]).sort(), ["./sim.mjs", "./usage.mjs"]);
+  assert.deepEqual([...html.matchAll(/from "([^"]+)"/g)].map((m) => m[1]).sort(), ["./drill.mjs", "./sim.mjs", "./usage.mjs"]);
   const src = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1];
   assert.doesNotThrow(() => new Function(src.replace(/^\s*import .*$/gm, "")));
 });
@@ -86,4 +86,16 @@ test("index links one hop to the open-robot-mower sibling", () => {
 
 test("index links one hop to the open-floor-robots sibling", () => {
   assert.match(page("index.html"), /href="\.\.\/open-floor-robots\/"/);
+});
+
+// Quality round 124 (portfolio/quality/audits/2026-11-30-open-tennis-robots.json):
+// after the 2026-11-24 move to FSL-1.1-MIT, four surfaces still said anyone may
+// sell builds "with no royalty and no permission needed".
+test("selling claims match the FSL-1.1-MIT licence", () => {
+  assert.match(page("LICENSE"), /Competing Use/);
+  for (const name of ["index.html", "README.md", "llms.txt", "sell/README.md"]) {
+    const text = page(name);
+    assert.doesNotMatch(text, /no royalty|no permission needed|· MIT LICENCE|Open source under the FSL/, name);
+    if (/\bsell/i.test(text)) assert.match(text, /Competing Use/, name);
+  }
 });
