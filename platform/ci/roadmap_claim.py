@@ -38,6 +38,9 @@ the least-crowded bet's first topic with no live claim. Its front-door tally cou
 merged PRs and open ones (GitHub search, as slug_dupe.py uses), so a bet whose pages are piling up
 in open PRs is not named the least worked. Both picks (the free item and the
 untouched topic) rotate per session among the first three, so parallel runs spread out.
+The front-door pick also says how many topics the bet already holds; `<app> --covered`
+(`--match WORD` narrows) lists them all, claim slugs at any age plus page names from its
+*-site app and any ventures/*-guides naming the bet.
 It then lists the "Not done:" notes past runs left in ROADMAP Done entries (newest first, a
 few per session), saying front doors are crowded when the least-worked bet has CROWDED or more,
 leaving out items a newer Done entry's title or a live or merged claim's slug already names.
@@ -1413,6 +1416,82 @@ def source_stems(app_dir: Path) -> list[str]:
     return sorted(set(out))
 
 
+GUIDES_BETS = re.compile(r"\bbets?\s+#(\d+)(?:\s*(?:,|and)\s*#(\d+))*", re.I)
+
+
+def site_dirs(app_dir: Path, rank: int | None = None) -> list[Path]:
+    """Where a bet's front-door pages live: the *-site apps beside `app_dir`, and any
+    ventures/*-guides whose README's opening names the bet ("bet #1", "bets #2 and #4").
+
+    pay-app-guides (137 pages, bet #1) and machine-shop-guides (bets #2 and #4) sit outside
+    the app's venture; two friction clusters (2026-12) named them as the saturated door.
+    """
+    out = [p for p in app_dir.parent.glob("*-site") if p.is_dir() and p != app_dir]
+    if rank is not None:
+        for g in PUBLIC_ROOT.glob("ventures/*-guides"):
+            readme = g / "README.md"
+            if not readme.is_file():
+                continue
+            head = "\n".join(readme.read_text(encoding="utf-8", errors="replace").splitlines()[:15])
+            nums = {int(n) for m in GUIDES_BETS.finditer(head) for n in re.findall(r"#(\d+)", m.group(0))}
+            if rank in nums:
+                out.append(g)
+    return sorted(set(out))
+
+
+def page_names(site: Path) -> list[str]:
+    """A guides venture's pages are its .html files; a *-site app's are its src/ file names."""
+    if site.name.endswith("-guides"):
+        ls = git(str(site), "ls-files", "*.html")
+        return sorted({Path(f).stem for f in ls.stdout.splitlines()} if ls.returncode == 0 else set())
+    return source_stems(site / "src" if (site / "src").is_dir() else site)
+
+
+def covered_lines(app: str, app_dir: Path, info: dict[str, tuple[int, str]], merged: dict[str, str],
+                  now: float, stale_s: float, match: str | None = None,
+                  rank: int | None = None) -> list[str]:
+    """Every topic `app` already has, compactly: claim slugs (merged, live, stale) and site page names.
+
+    "Start here" names the bet with the fewest front-door PRs this week, a flow; it cannot see
+    the stock. Five run records (2026-12-01..02) found the named site already had 50 to 80
+    pages and spent 10 to 15 minutes of slug_dupe probes and grepping claim branches to find an
+    uncovered search ("a list of the site's served paths plus claimed slugs would save that").
+    Claim branches never expire, so they hold every topic a run took, at any age.
+    """
+    pat = re.compile(match, re.I) if match else None
+
+    def keep(s: str) -> bool:
+        return not pat or bool(pat.search(s))
+
+    groups = {"merged": [], "live": [], "stale, no merge in the clone's history": []}
+    for slug, (ts, _) in sorted(info.items()):
+        if not keep(slug):
+            continue
+        key = ("merged" if slug in merged else "live" if now - ts < stale_s
+               else "stale, no merge in the clone's history")
+        groups[key].append(slug)
+    sites = site_dirs(app_dir, rank)
+    pages = sorted({s for site in sites for s in page_names(site) if keep(s)})
+    where = ", ".join(str(_rel(s)) for s in sites) or "no *-site app or guides venture found"
+    n = sum(map(len, groups.values()))
+    out = [f"{app}: {n} claimed topic(s){f' matching {match!r}' if match else ''} and "
+           f"{len(pages)} site source name(s) ({where}). Pick a search none of these names, "
+           f"then `slug_dupe.py <slug>` (open PRs) and claim it."]
+    for key, slugs in groups.items():
+        if slugs:
+            out.append(f"  {key} ({len(slugs)}): {', '.join(slugs)}")
+    if pages:
+        out.append(f"  site source names ({len(pages)}): {', '.join(pages)}")
+    return out
+
+
+def _rel(p: Path) -> Path:
+    try:
+        return p.resolve().relative_to(PUBLIC_ROOT)
+    except ValueError:
+        return p
+
+
 def topic_claims(topic: str, info: dict[str, tuple[int, str]], merged: dict[str, str], now: float,
                  stale_s: float) -> tuple[list[str], list[str]]:
     """(live, merged) claim slugs sharing the topic's words (all of them, at most two needed)."""
@@ -2139,6 +2218,14 @@ def bets_overview(repo: str, bets_md: Path, stale_s: float, tag: str | None, pro
                   f"search its buyers make (bets.md **Distribution:**) is a good pick there"
                   + (f" (next least worked: {rest})" if rest else "")
                   + ". Check `slug_dupe.py <slug>` first; parallel runs take the same pages.")
+            # The week's PR count is a flow; the named site often already had 50 to 80 pages,
+            # and finding an uncovered search took 10 to 15 minutes (five records, 2026-12-01..02).
+            top_app = next((a for _, r, a in present if r == order[0]), None)
+            if top_app:
+                had = len(growth.get(top_app, ({}, {}))[0])
+                print(f"  Bet #{order[0]} already has {had} claimed topic(s) at any age: "
+                      f"`roadmap_claim.py {top_app} --covered` lists them with its site's page names "
+                      f"in a few lines (`--match WORD` narrows), so pick a search none of them names.")
             print(tally)
             # 80 Seller Books guides and the PayApps site showed no Web Analytics views in 15 days
             # while runs kept adding pages (explore run, 2026-12-01, bet-traffic): which doors draw
@@ -2198,6 +2285,10 @@ def _main(argv: list[str] | None = None) -> int:
                     help="list merged and stale claims one per line, with their notes")
     ap.add_argument("--bets", action="store_true",
                     help="list every ranked bet's app with its free, ungated items and live claims")
+    ap.add_argument("--covered", action="store_true",
+                    help="list every topic the app already has (claim slugs at any age, site page "
+                         "names) in a few lines, to pick a front-door page nobody built")
+    ap.add_argument("--match", metavar="REGEX", help="with --covered: only names matching REGEX")
     ap.add_argument("--no-probe", action="store_true",
                     help="do not probe the hosts items name (offline, or to save the few seconds)")
     ap.add_argument("--bets-md", type=Path, default=BETS_MD, help=argparse.SUPPRESS)
@@ -2258,6 +2349,11 @@ def _main(argv: list[str] | None = None) -> int:
     info = claim_info(a.repo, a.app, claims)
     gens, claims = claims, unreleased(claims, info)  # gens keeps released slugs' generations
     merged = merged_claims(a.repo, info, app=a.app)
+    if a.covered:
+        bets_md = a.bets_md.read_text(encoding="utf-8") if a.bets_md.is_file() else ""
+        rank = next((r for r, _, app in bet_apps(bets_md) if app == a.app), None)
+        print("\n".join(covered_lines(a.app, app_dir, info, merged, now, stale_s, a.match, rank)))
+        return 0
 
     if a.claim == 0 and a.slug:
         # Three runs on 2026-11-26 wrote `--claim 0 --slug X` for a new item; it means --slug alone.
