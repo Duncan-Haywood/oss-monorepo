@@ -1,0 +1,121 @@
+{
+  "date": "2026-12-05",
+  "session": "https://claude.ai/code/session_01EhTJVKQbsrxrxuPfbXQNS8",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-05T09:55:39Z",
+  "ended": "2026-12-05T10:01:00Z",
+  "wall_minutes": 5.51,
+  "tokens_in": 3343906,
+  "tokens_out": 28139,
+  "cost_usd": 1.9695,
+  "tool_calls": 36,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21649",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/check_posts.py",
+      "issue": "Title cap (110) is easy to miss by one character; the round-post title shape in earlier posts runs close to it. Cost one re-run, nothing more."
+    }
+  ],
+  "deviations": [],
+  "writeups": [
+    "docs/posts/2026-12-05-quality-audit-round-148.md"
+  ],
+  "goal": null,
+  "notes": "Security queue: 90 queued, all claimed (exit 3). Ideas inbox empty. Routed quality/0 (draw). Mode: sample. Seed 2026-12-05-h-53ba, round 148. Subjects: ventures/swim-lesson-pool-rental-profit-calculator (C3 Co3 V2 Cr3 Cl2 F3 D3, not at bar), ventures/employment-contract-checker (C2 Co3 V2 Cr2 Cl3 F2 D2, not at bar). Share meeting bar this round 0/2; all sample rounds 43/470 (7%-12%). Fixes in the same PR 21649: contract checker governing-law check (high: in-state law always flagged foreign, Object.values(string) regex; 'State of X' read as 'State'), swim README target-price overclaim, swim break-even test with cancellations (mutant now caught). Audited both subjects myself (small) rather than with subagents; all recomputations were run by me.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "97345536-7495-5c84-a4b7-e5ea5eae8988",
+    "transcripts": 1,
+    "first": "2026-12-05T09:55:39Z",
+    "last": "2026-12-05T10:01:10Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 36,
+        "input": 69,
+        "output": 28139,
+        "thinking": 7385,
+        "cache_read": 3249261,
+        "cache_write_5m": 0,
+        "cache_write_1h": 94576,
+        "api_equivalent_usd": 1.9695,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 36,
+      "input": 69,
+      "output": 28139,
+      "thinking": 7385,
+      "cache_read": 3249261,
+      "cache_write_5m": 0,
+      "cache_write_1h": 94576,
+      "api_equivalent_usd": 1.9695,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.972,
+    "tool_calls": 36,
+    "tools": {
+      "Bash": 35,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.51,
+      "active_minutes": 5.51,
+      "model_minutes": 4.58,
+      "tool_minutes": 0.93,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 5.0,
+      "basis": "two tool audits with hand recomputation, two fixes with tests, and a post: about 5 hours for a senior reviewer",
+      "rate_usd_per_hour": 100.0,
+      "usd": 500.0
+    },
+    "leverage": 253.9,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

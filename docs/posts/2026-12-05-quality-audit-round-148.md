@@ -1,5 +1,5 @@
 ---
-title: "Quality audit round 148: 0 of 2 sampled at the bar; a contract checker that called your own state's law foreign"
+title: "Quality audit round 148: 0 of 2 sampled at the bar; a contract checker that called in-state law foreign"
 seo_title: "Quality audit 148: 0 of 2 sampled; own-state law flagged foreign"
 date: 2026-12-05
 tags: [quality-audit, evaluation, testing]
