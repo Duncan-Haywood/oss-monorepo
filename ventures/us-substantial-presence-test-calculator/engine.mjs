@@ -153,13 +153,12 @@ export function analyze(input = {}) {
   const plannedMeets = meets(withPlanned, p1.days, p2.days);
 
   // The cut-off for the next test year: what this year's days weigh when they become "prior".
-  const nextYear = { sixths: sixthsOf(0, cur.days, p1.days) };
   const nextRoom = maxSafeDays(cur.days, p1.days);
 
   const tripStart = input.tripStart ? String(input.tripStart).trim() : null;
   const trip = tripStart ? latestDeparture(tripStart, roomLeft, year) : null;
 
-  if (resident && cur.days < WEIGHTED_MIN) warnings.push(`You meet the test but were here fewer than ${WEIGHTED_MIN} days in ${year}: the closer connection exception (Form 8840) may apply if your tax home and closer connection were to a foreign country. It is claimed, not automatic.`);
+  if (resident && cur.days < WEIGHTED_MIN) warnings.push(`You meet the test but were here fewer than ${WEIGHTED_MIN} days in ${year}: the closer connection exception (Form 8840) may apply if your tax home and closer connection were to a foreign country. It is claimed, not automatic, and it is not available if your tax home was abroad for only part of the year or you have applied for or taken other steps toward a green card.`);
   if (!resident && (cur.exempt || p1.exempt || p2.exempt)) warnings.push("Exempt days are left out of every count. They are only exempt if you really were an exempt individual; check Pub. 519 and Form 8843.");
   if (resident && firstDay) warnings.push(`If you meet the test, your US residency generally starts on the first day you were present in ${year}${firstDay ? ` (${fromDay(firstDay)})` : ""}; up to 10 days of nominal presence can be ignored if you have a closer connection to a foreign country in that period.`);
 
@@ -178,7 +177,7 @@ const f1 = (n) => (Math.round(n * 10) / 10).toFixed(1);
 export function summarize(r) {
   const line1 = `${r.year}: ${r.cur.days} day${r.cur.days === 1 ? "" : "s"} counted + ${r.p1.days} in ${r.year - 1} ÷ 3 (${f1(r.parts.p1)}) + ${r.p2.days} in ${r.year - 2} ÷ 6 (${f1(r.parts.p2)}) = ${f1(r.weighted)} weighted days against the ${WEIGHTED_MIN} needed.`;
   const verdict = r.resident
-    ? `You meet the substantial presence test for ${r.year}${r.crossing ? `; you crossed it on ${fromDay(r.crossing)}` : ""}.`
+    ? `You meet the substantial presence test for ${r.year}${r.crossing ? `; you ${r.crossing > toDay(r.asOf) ? "cross" : "crossed"} it on ${fromDay(r.crossing)}` : ""}.`
     : !r.meetsCurrent
       ? `You do not meet the test for ${r.year}: fewer than ${DAYS_CURRENT_MIN} days present this year (${r.cur.days}).`
       : `You do not meet the test for ${r.year}: ${f1(WEIGHTED_MIN - r.weighted)} weighted days under ${WEIGHTED_MIN}.`;

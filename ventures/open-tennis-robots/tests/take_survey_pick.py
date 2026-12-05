@@ -41,7 +41,7 @@ wheel and a longer TAKE_SURVEY frame, so a tie keeps the shipped grid).
 
 HELD OUT: wheel lag 0.6 s, seed 31 (neither used by the design set), the same takes, tachs and launchers.
 
-    PYTHONPATH=src:tests:firmware/esp32 python3 tests/take_survey_pick.py --capture rows.jsonl [--lag 0.45] [--seed 29] [--procs 4] [--takes "0.5,1.5,...,0"]
+    PYTHONPATH=src:tests:firmware/esp32 python3 tests/take_survey_pick.py --capture rows.jsonl [--lag 0.45] [--seed 29] [--procs 4] [--takes "0.5,1.5,...,0"] [--tach 1]
     PYTHONPATH=src:tests:firmware/esp32 python3 tests/take_survey_pick.py --score rows.jsonl[.gz] [--procs 4]
     PYTHONPATH=src:tests:firmware/esp32 python3 tests/take_survey_pick.py --score rows.jsonl[.gz] --grids "0,2,3,4,5,6,8;0,1,2,3,4,5,6,7,8"
 
@@ -70,22 +70,32 @@ TACHS = (("capture 1/8 us", {"tach_jitter_us": 0.5, "tach_capture": True, "tach_
          ("jittery 0.5 us", {"tach_jitter_us": 0.5}))
 TACH_PLANT = 1                 # min_fit_heldout.PLANTS[1]: "tach 3 us 10k" (wheel_max_rpm 10000), jitter replaced
 DENSE_US = tuple(range(0, 8001, 250))
+# --feed-jitter MS (2026-11-20, eval/feed-phase-2026-11-20.md): hold each ball a uniform 0..MS ms before it leaves
+# (feeder_sim's feed_jitter_ms), so its contact lands at a random point of the wheels' revolution; 0 is the old sim.
+FEED_JITTER_MS = 0.0
 
 
 def capture(args):
-    ti, ki, li, lag, seed, takes = args
+    ti, ki, li, lag, seed, takes, drill = args
     import min_fit_heldout as h
     import take_misfit_trace as tm
     import take_survey_sweep as tss
     tss.SEED = seed
     tss.TAKES = tuple(tss.TAKES) + tuple((f"halfsine {ms:g} ms", ms, "halfsine") for ms in takes)
     plants = list(h.PLANTS)
-    plants[TACH_PLANT] = (TACHS[ki][0], dict(h.PLANTS[TACH_PLANT][1], **TACHS[ki][1]))
+    extra = {"feed_jitter_ms": FEED_JITTER_MS} if FEED_JITTER_MS else {}
+    plants[TACH_PLANT] = (TACHS[ki][0], dict(h.PLANTS[TACH_PLANT][1], **TACHS[ki][1], **extra))
     h.PLANTS = tuple(plants)
+    if drill:
+        tm.SURVEY_DRILL = drill
     a, r = tm.capture_survey((4 + ti, TACH_PLANT, li, lag))
     if "aborted" not in r:
         r["build"] = [ti, ki, li, lag, seed]
         r["take_ms"] = takes[ti]
+        if drill:
+            r["drill"] = drill
+        if FEED_JITTER_MS:
+            r["feed_jitter_ms"] = FEED_JITTER_MS
         r["board_scores"] = [w["board"] for w in r["wheels"]]
     return (ti, ki, li, lag, seed), r
 
@@ -278,6 +288,9 @@ def main():
             print(f"  {ms:g} ms | " + " | ".join(cells))
         return
     out = sys.argv[sys.argv.index("--capture") + 1]
+    global FEED_JITTER_MS
+    if "--feed-jitter" in sys.argv:
+        FEED_JITTER_MS = float(sys.argv[sys.argv.index("--feed-jitter") + 1])
     lag = float(sys.argv[sys.argv.index("--lag") + 1]) if "--lag" in sys.argv else 0.45
     seed = int(sys.argv[sys.argv.index("--seed") + 1]) if "--seed" in sys.argv else 29
     only = int(sys.argv[sys.argv.index("--only") + 1]) if "--only" in sys.argv else None
@@ -289,9 +302,15 @@ def main():
     takes = (tuple(float(x) for x in sys.argv[sys.argv.index("--takes") + 1].split(","))
              if "--takes" in sys.argv else TAKES_MS)
     grid = [(ti, ki, li, lag, seed) for ki in range(len(TACHS)) for ti in range(len(takes)) for li in range(3)]
+    if "--tach" in sys.argv:            # 2026-11-19: one tach only (tests/take_blind_nine.py's jittery-tach sets)
+        tk = int(sys.argv[sys.argv.index("--tach") + 1])
+        grid = [g for g in grid if g[1] == tk]
     if only:
         grid = grid[:only]
-    grid = [g + (takes,) for g in grid if g not in done]
+    # --drill (2026-11-20, eval/take-straddle-count-2026-11-20.md): the survey drill to run instead of
+    # drill.calibration.json, e.g. drill.survey-long.json (the same twelve shots, twice)
+    drill = sys.argv[sys.argv.index("--drill") + 1] if "--drill" in sys.argv else None
+    grid = [g + (takes, drill) for g in grid if g not in done]
     with multiprocessing.Pool(procs, maxtasksperchild=1) as pool:
         for a, r in pool.imap_unordered(capture, grid):
             if "aborted" in r:

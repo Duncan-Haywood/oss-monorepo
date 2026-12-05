@@ -42,7 +42,7 @@ def run(prs, files=None, checks=None, records=None, main=None):
         head_time_of=lambda sha: NOW - dt.timedelta(hours=by_sha[sha]["_quiet"]),
         rules=RULES, now=NOW,
         record_of=None if records is None else lambda path, sha: records[(path, sha)],
-        main_blob=None if main is None else main.get)
+        main_blob=None if main is None else main.get, nap=lambda s: None)
 
 
 class ChecksState(unittest.TestCase):
@@ -76,7 +76,26 @@ class Buckets(unittest.TestCase):
         self.assertEqual(self.bucket(rows, 2), "pending")
         self.assertEqual(self.bucket(rows, 3), "no checks")
         self.assertEqual(self.bucket(rows, 4), "conflicted")
-        self.assertEqual(self.bucket(rows, 5), "ready", "mergeable None is not yet computed, not a conflict")
+        self.assertEqual(self.bucket(rows, 5), "unknown merge",
+                         "mergeable None is not computed yet: neither a conflict nor safe to call ready")
+
+    def test_null_mergeable_is_asked_again_until_github_answers(self):
+        # 2026-11-19: #17310 read mergeable null once, was listed ready, and was dirty.
+        answers = iter([None, None, False])
+        naps = []
+        got = sp.settled_detail(7, lambda n: {"number": n, "mergeable": next(answers)}, naps.append)
+        self.assertIs(got["mergeable"], False)
+        self.assertEqual(naps, [2.0, 2.0])
+        rows = sp.stalled([pr(8, 5, mergeable=None)], files_of=lambda n: [{"filename": "ventures/x/a.mjs"}],
+                          detail_of=lambda n: dict(pr(8, 5), mergeable=False), checks_of=lambda sha: GREEN,
+                          head_time_of=lambda sha: NOW - dt.timedelta(hours=5), rules=RULES, now=NOW,
+                          nap=lambda s: None)
+        self.assertEqual(rows[0]["bucket"], "conflicted")
+
+    def test_known_mergeable_is_read_once(self):
+        calls = []
+        sp.settled_detail(7, lambda n: calls.append(n) or {"mergeable": True}, lambda s: 1 / 0)
+        self.assertEqual(calls, [7])
 
     def test_named_blocker_is_left_alone(self):
         rows = run([pr(1, 50, title="Parked: x (do not merge as-is)"),
@@ -142,6 +161,25 @@ class Buckets(unittest.TestCase):
         self.assertNotIn("on_main", rows[0])
         self.assertEqual(rows[1]["on_main"], "1/5")
 
+    def test_edits_to_files_main_deleted_are_obsolete(self):
+        # 2026-11-29: #7008 modified 2,777 files, 2,772 of them under the deleted gitops/ tree.
+        files = {1: [{"filename": f"gitops/f{i}", "sha": "a", "status": "modified"} for i in range(3)]
+                    + [{"filename": "ventures/x/new.mjs", "sha": "n", "status": "added"},
+                       {"filename": "ventures/x/a.mjs", "sha": "b", "status": "modified"}],
+                 # #12779: 2 of 219 edited files gone is a live PR, not an obsolete one.
+                 2: [{"filename": "gitops/f0", "sha": "a", "status": "modified"}]
+                    + [{"filename": f"r/f{i}", "sha": "c", "status": "modified"} for i in range(3)],
+                 # Only added files: nothing on main to compare, so not obsolete.
+                 3: [{"filename": "r/new.py", "sha": "d", "status": "added"}]}
+        main = {"ventures/x/a.mjs": "old"} | {f"r/f{i}": "old" for i in range(3)}
+        rows = {r["number"]: r for r in run([pr(1, 72), pr(2, 72), pr(3, 30, draft=True)],
+                                            files=files, main=main)}
+        self.assertEqual((rows[1]["bucket"], rows[1]["gone"]), ("obsolete", "3/4"))
+        self.assertIn("(3/4 edited files gone from main)", sp.render([rows[1]]))
+        self.assertEqual(rows[2]["bucket"], "ready")
+        self.assertNotIn("gone", rows[2])
+        self.assertEqual(rows[3]["bucket"], "orphan draft")
+
     def test_blocked_stays_blocked_and_no_reader_means_no_check(self):
         files = {1: [{"filename": "r/a.py", "sha": "x"}]}
         rows = run([pr(1, 72, title="parked: x")], files=files, main={"r/a.py": "x"})
@@ -163,6 +201,28 @@ class Buckets(unittest.TestCase):
         self.assertIn("| #1 | 3 d |", text)
         self.assertIn("## orphan draft (1)", text)
         self.assertIn("No stalled", sp.render([]))
+
+
+class UnreadableHintTest(unittest.TestCase):
+    """2026-12-01: three runs got "list open PRs by hand" on a 403 that was the shared REST budget."""
+
+    def test_a_403_says_when_the_budget_resets(self):
+        import urllib.error
+        from types import SimpleNamespace
+        from unittest import mock
+        import land_pr
+        e = urllib.error.HTTPError("https://api.github.com/x", 403, "Forbidden", {}, None)
+        runner = lambda *a, **k: SimpleNamespace(returncode=0, stdout='{"remaining": 0, "reset": 1764590400}', stderr="")
+        with mock.patch.object(land_pr.time, "time", return_value=1764590400 - 600):
+            hint = sp.ohp.unreadable_hint(e, runner)
+        self.assertIn("resets at 12:00 UTC", hint)
+        self.assertIn("wait_for.py", hint)
+        self.assertNotIn("branch is pushed", hint)  # a lister pushes nothing
+        self.assertNotIn("by hand", hint)
+
+    def test_other_errors_keep_the_by_hand_hint(self):
+        self.assertEqual(sp.ohp.unreadable_hint(OSError("proxy reset"), lambda *a, **k: self.fail("queried")),
+                         "list open PRs by hand")
 
 
 if __name__ == "__main__":

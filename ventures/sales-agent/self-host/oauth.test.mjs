@@ -25,8 +25,8 @@ function tokenServer({ refresh = "rt-1", expiresIn = 3600 } = {}) {
 }
 
 test("xoauth2 string matches the documented format", () => {
-  // Google's documented example: user=someuser@example.com^Aauth=Bearer ya29.vF9dft4qmTc2Nvb3RlckBhdHRhdmlzdGEuY29tCg^A^A
-  assert.equal(Buffer.from(xoauth2("someuser@example.com", "ya29.vF9dft4qmTc2Nvb3RlckBhdHRhdmlzdGEuY29tCg"), "base64").toString(), "user=someuser@example.com\x01auth=Bearer ya29.vF9dft4qmTc2Nvb3RlckBhdHRhdmlzdGEuY29tCg\x01\x01");
+  // Google's documented layout: user=<mailbox>^Aauth=Bearer <access token>^A^A (a placeholder token, so no scanner reads it as a leaked one)
+  assert.equal(Buffer.from(xoauth2("someuser@example.com", "test-access-token"), "base64").toString(), "user=someuser@example.com\x01auth=Bearer test-access-token\x01\x01");
 });
 
 test("tokenProvider: caches until a minute before expiry, then refreshes once for concurrent callers", async () => {

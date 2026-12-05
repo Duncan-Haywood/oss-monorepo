@@ -1,0 +1,275 @@
+{
+ "date": "2026-11-30",
+ "subject": "ventures/s3-bucket-exposure-check",
+ "stratum": "venture",
+ "seed": "2026-11-30-e-60ff",
+ "drawn_by": "sample",
+ "auditor": "agent session (Claude), quality round 124, see run record",
+ "status": "audited",
+ "professional": "a senior cloud security engineer who audits AWS accounts for public S3 exposure; they check first how AWS actually evaluates an anonymous request (Block Public Access, Object Ownership, bucket policy, bucket vs object ACL, the AllUsers vs AuthenticatedUsers signing rule), whether a failed probe can ever read as clean, and whether the tool handles the buckets most likely to be public (dotted static-website names)",
+ "scores": {
+  "correctness": 2,
+  "completeness": 2,
+  "verification": 1,
+  "craft": 2,
+  "claims": 1,
+  "fitness": 2,
+  "domain": 2
+ },
+ "evidence": {
+  "correctness": "Ran analyze/probe/check on AWS-shaped XML (scratch ex.mjs) and two live runs against nonexistent bucket names (no third-party bucket touched). Recomputed against AWS's ACL overview (fetched): AllUsers READ/WRITE/READ_ACP and canned public-read classify correctly (pass x2), undotted NoSuchBucket correct (pass). Wrong: errors read as clean with exit 0; dotted names always error over virtual-hosted HTTPS and so report 'No exposure found', exit 0 (live: HTTP 503 x2; path-style curl gives NoSuchBucket); canned authenticated-read reports clean; READ_ACP labelled as data read; keys not entity-decoded. 4 pass, 1 partial, 5 fail of 10 correctness checks.",
+  "completeness": "Claimed: anonymous listing check (works), ACL AllUsers check (works only when AllUsers holds READ_ACP), AuthenticatedUsers check (effectively unreachable from unsigned requests), region retry (works on a stub; 301 mutation equivalent), CLI exit-code CI gate (exits 0 on errors), browser run (CORS usually blocks, stated). Two pages and llms.txt present and served.",
+  "verification": "node --test '*.test.mjs': 63/63 pass. 5 mutations via quality_mutate.py: 1 caught (write.length>0 -> >1), 4 survived (WRITE_ACP dropped from write set; ACL NoSuchBucket -> blocked; CLI exit hard-coded 0; 301 -> 302 near-equivalent). No test of the error/incomplete verdict or the exit code.",
+  "craft": "Read analyze.mjs, probe.mjs, check.mjs, index.html script. Small, readable, shared modules, byte-capped reads, timeouts, no throws on network failure. Defects: ok ignores incomplete (analyze.mjs:213), regex XML without entity decoding, permissive name regex, parseArgs silently ignores unknown flags and accepts --timeout NaN.",
+  "claims": "Disclaimer, no-warranty, authorisation warnings and 'evidence, not a determination' present everywhere. But the headline AuthenticatedUsers claim is not achievable with unsigned requests and is unqualified; 'ACL lets anyone read an object by direct URL' contradicts AWS's ACL doc; the clean-report FAQ says 'both requests were cleanly denied' while the tool says that after errors too; guide claims the checker names policy statements. April-2023 BPA default claim correct. Served page/llms.txt origin correct.",
+  "fitness": "Job: a cloud engineer wants an outside-in 'is this bucket public'. Works for an undotted bucket whose listing is public. Misses dotted website buckets (false clean), public-GetObject bucket policies (the dominant modern pattern), AuthenticatedUsers grants, and gives a passing CI exit on outages. Inside-account checks (get-public-access-block, Access Analyzer) or S3Scanner remain the better tool.",
+  "domain": "Right on AuthenticatedUsers meaning, BPA as override, April 2023 defaults, BucketOwnerEnforced advice. Departs from AWS ACL semantics on READ (list only) and READ_ACP/WRITE_ACP, on the signing requirement for AuthenticatedUsers, and on HTTPS addressing for dotted names (path-style needed). Probe framing (GET only, no object bodies, max-keys=10, identifying UA, authorisation warnings) is consistent with S3Scanner/--no-sign-request practice."
+ },
+ "checks": [
+  {
+   "dimension": "correctness",
+   "what": "Bucket ACL granting AllUsers READ, WRITE, READ_ACP with listing open (canned public-read-write plus READ_ACP)",
+   "method": "AWS S3 User Guide, 'Access control list (ACL) overview' (docs.aws.amazon.com/AmazonS3/latest/userguide/acl-overview.html, fetched 2026-11-30): WRITE on a bucket = s3:PutObject incl. overwrite/delete; READ on a bucket = s3:ListBucket; READ_ACP = read bucket ACL, so an anonymous GetBucketAcl succeeds only with READ_ACP",
+   "command": "node /tmp/claude-0/-home-user-oss-monorepo/50c57929-162f-50b3-a610-911f7d36231e/scratchpad/ex.mjs (fake AWS-shaped XML into analyze.buildReport)",
+   "expected": "public-list + public-write-acl [WRITE] + an AllUsers read finding",
+   "observed": "public-list [a.txt, b &amp; c.txt]; public-write-acl [WRITE]; public-read-acl [READ, READ_ACP]",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "Canned ACL authenticated-read (AuthenticatedUsers READ, AllUsers nothing): anonymous listing 403, anonymous GetBucketAcl 403",
+   "method": "AWS S3 User Guide, 'Access control list (ACL) overview' (docs.aws.amazon.com/AmazonS3/latest/userguide/acl-overview.html, fetched 2026-11-30): 'Authenticated Users group ... all requests must be signed (authenticated)'; this tool's requests are unsigned, so the grant is not exercised and the ACL is not readable anonymously",
+   "command": "node /tmp/claude-0/-home-user-oss-monorepo/50c57929-162f-50b3-a610-911f7d36231e/scratchpad/ex.mjs",
+   "expected": "the README/meta claim implies an authenticated-users-grant finding; AWS semantics say an unsigned probe cannot see it",
+   "observed": "findings [], ok:true, listing blocked, acl blocked ('No exposure found')",
+   "result": "fail"
+  },
+  {
+   "dimension": "correctness",
+   "what": "Canned ACL public-read (AllUsers READ only)",
+   "method": "AWS S3 User Guide, 'Access control list (ACL) overview' (docs.aws.amazon.com/AmazonS3/latest/userguide/acl-overview.html, fetched 2026-11-30): bucket READ maps to s3:ListBucket only (not GetObject); GetBucketAcl needs READ_ACP so the anonymous ACL request is denied",
+   "command": "node /tmp/claude-0/-home-user-oss-monorepo/50c57929-162f-50b3-a610-911f7d36231e/scratchpad/ex.mjs",
+   "expected": "listing public, ACL request 403, no object-read claim",
+   "observed": "public-list finding, acl state 'blocked'",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "AllUsers holds READ_ACP only",
+   "method": "AWS S3 User Guide, 'Access control list (ACL) overview' (docs.aws.amazon.com/AmazonS3/latest/userguide/acl-overview.html, fetched 2026-11-30): READ_ACP 'Allows grantee to read the bucket ACL' (not object or listing data)",
+   "command": "node /tmp/claude-0/-home-user-oss-monorepo/50c57929-162f-50b3-a610-911f7d36231e/scratchpad/ex.mjs",
+   "expected": "a finding that the ACL itself is world-readable, not 'read access to the bucket'",
+   "observed": "public-read-acl, severity critical, title 'The bucket ACL grants read access to anyone on the internet'",
+   "result": "partial"
+  },
+  {
+   "dimension": "correctness",
+   "what": "Live run, dotted bucket name qa.audit.nonexistent.7f3c9a21e0 (nonexistent, so no third-party bucket touched)",
+   "method": "AWS S3 bucket naming rules / virtual-hosting docs: buckets with dots cannot be reached over HTTPS virtual-hosted style (wildcard cert *.s3.amazonaws.com); path-style works. Cross-checked: curl https://qa.audit.nonexistent.7f3c9a21e0.s3.amazonaws.com/ -> 000 (TLS fail); curl https://s3.amazonaws.com/qa.audit.nonexistent.7f3c9a21e0/ -> NoSuchBucket",
+   "command": "node check.mjs qa.audit.nonexistent.7f3c9a21e0 --timeout 8000; echo $?",
+   "expected": "'does not exist (NoSuchBucket)' or at least a non-zero/indeterminate result",
+   "observed": "'No exposure found: anonymous listing is blocked and no public ACL grant was found.' + '2 request(s) could not be classified: HTTP 503; HTTP 503', exit 0",
+   "result": "fail"
+  },
+  {
+   "dimension": "correctness",
+   "what": "Live run, undotted nonexistent bucket qa-audit-nonexistent-7f3c9a21e0",
+   "method": "AWS S3 error-code reference: NoSuchBucket (404)",
+   "command": "node check.mjs qa-audit-nonexistent-7f3c9a21e0 --timeout 8000; echo $?",
+   "expected": "NoSuchBucket, exit 0 per README",
+   "observed": "'This bucket name does not exist (NoSuchBucket)', exit 0",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "Both requests fail at the network layer (stubbed fetch throws 'fetch failed')",
+   "method": "the subject's own contract, analyze.mjs header: error is 'Never read as either exposed or safe'",
+   "command": "node /tmp/claude-0/-home-user-oss-monorepo/50c57929-162f-50b3-a610-911f7d36231e/scratchpad/ex.mjs (runCheck with throwing fetchImpl)",
+   "expected": "an indeterminate verdict and a non-zero exit",
+   "observed": "report ok:true, incomplete:true; check.mjs formatText prints 'No exposure found: anonymous listing is blocked'; main exits report.ok ? 0 : 1 -> 0; index.html:193 also prints 'No exposure found -- both requests were cleanly denied.' with a green 'ok' class",
+   "result": "fail"
+  },
+  {
+   "dimension": "correctness",
+   "what": "Listing key containing an XML entity: <Key>b &amp; c.txt</Key>",
+   "method": "XML 1.0 predefined entities: the key name is 'b & c.txt'",
+   "command": "node /tmp/claude-0/-home-user-oss-monorepo/50c57929-162f-50b3-a610-911f7d36231e/scratchpad/ex.mjs",
+   "expected": "b & c.txt",
+   "observed": "b &amp; c.txt (regex extraction, no entity decoding)",
+   "result": "fail"
+  },
+  {
+   "dimension": "correctness",
+   "what": "Bucket-name validation against AWS naming rules",
+   "method": "AWS S3 User Guide 'General purpose bucket naming rules' (relied on from well-known rules, not refetched): no adjacent periods, not IP-address formatted, no 'xn--' prefix, no '-s3alias' suffix",
+   "command": "node /tmp/claude-0/-home-user-oss-monorepo/50c57929-162f-50b3-a610-911f7d36231e/scratchpad/ex.mjs (isValidBucketName)",
+   "expected": "a..b, 192.168.1.1, xn--abc, abc-s3alias rejected",
+   "observed": "all four accepted (true); ab, my-bucket-, My-Bucket correctly rejected",
+   "result": "fail"
+  },
+  {
+   "dimension": "verification",
+   "what": "Test suite",
+   "method": "run",
+   "command": "cd ventures/s3-bucket-exposure-check && node --test '*.test.mjs'",
+   "expected": "green",
+   "observed": "63 tests, 63 pass, 0 fail, 277 ms",
+   "result": "pass"
+  },
+  {
+   "dimension": "claims",
+   "what": "README:59-62 and vs-checking-by-hand.html:23,77: a bucket can block listing while its ACL lets anyone read an object by direct URL",
+   "method": "AWS S3 User Guide, 'Access control list (ACL) overview' (docs.aws.amazon.com/AmazonS3/latest/userguide/acl-overview.html, fetched 2026-11-30): bucket-level READ = ListBucket; object read comes from object ACLs or bucket policy, neither of which this tool checks",
+   "command": "grep -n 'direct URL' README.md *.html",
+   "expected": "claim matches AWS semantics",
+   "observed": "bucket ACL READ cannot grant GetObject; the claim is wrong",
+   "result": "fail"
+  },
+  {
+   "dimension": "claims",
+   "what": "README:5-7, index.html:7,21,25, llms.txt: names whether the ACL grants anything to AuthenticatedUsers",
+   "method": "AWS S3 User Guide, 'Access control list (ACL) overview' (docs.aws.amazon.com/AmazonS3/latest/userguide/acl-overview.html, fetched 2026-11-30) (signed requests required for that group)",
+   "command": "node /tmp/claude-0/-home-user-oss-monorepo/50c57929-162f-50b3-a610-911f7d36231e/scratchpad/ex.mjs (authenticated-read case)",
+   "expected": "detected",
+   "observed": "only detectable when AllUsers also holds READ_ACP; not stated as a limit anywhere",
+   "result": "fail"
+  },
+  {
+   "dimension": "claims",
+   "what": "AWS defaulted new buckets to Block Public Access on (and ACLs disabled) from April 2023 (why-s3-buckets-end-up-public.html)",
+   "method": "AWS News Blog / S3 docs 'Default settings for new S3 buckets' (April 2023 change), relied on from well-known AWS announcements",
+   "command": "grep -n 'April 2023' why-s3-buckets-end-up-public.html",
+   "expected": "April 2023",
+   "observed": "April 2023",
+   "result": "pass"
+  },
+  {
+   "dimension": "claims",
+   "what": "Served page and llms.txt",
+   "method": "load the served copy",
+   "command": "curl -s https://marisstella.app/s3-bucket-exposure-check/llms.txt; node platform/pages/served-copy.mjs s3-bucket-exposure-check",
+   "expected": "live, correct origin, no third-party analytics beacon contradicting 'no analytics vendor'",
+   "observed": "200; llms.txt on marisstella.app; no placeholder origins; no cloudflareinsights beacon in served HTML. llms.txt:5 carries inapplicable boilerplate 'Results are estimates from the numbers typed in, not legal, tax, financial ... advice'",
+   "result": "partial"
+  },
+  {
+   "dimension": "domain",
+   "what": "Safety/legal framing of probes against third-party buckets",
+   "method": "compare with S3Scanner and AWS CLI --no-sign-request practice; authorisation language",
+   "command": "grep -n 'authoris' README.md index.html check.mjs probe.mjs",
+   "expected": "GET-only, no object bodies, authorisation warning on every surface, identifiable User-Agent",
+   "observed": "GET only (probe.mjs:60), max-keys=10, never GetObject, UA names the tool and site (probe.mjs:28), warning in README, CLI header and usage error, page intro, FAQ and footer. No ownership verification (inherent to an outside-in check)",
+   "result": "pass"
+  }
+ ],
+ "mutations": [
+  {
+   "where": "analyze.mjs:56",
+   "change": "new Set(['WRITE', 'WRITE_ACP', 'FULL_CONTROL']) -> new Set(['WRITE', 'FULL_CONTROL'])",
+   "caught": false,
+   "test_cmd": "node --test *.test.mjs"
+  },
+  {
+   "where": "analyze.mjs:126",
+   "change": "ACL NoSuchBucket -> state 'blocked' instead of 'not-found'",
+   "caught": false,
+   "test_cmd": "node --test *.test.mjs"
+  },
+  {
+   "where": "check.mjs:99",
+   "change": "process.exit(report.ok ? 0 : 1); -> process.exit(0);",
+   "caught": false,
+   "test_cmd": "node --test *.test.mjs"
+  },
+  {
+   "where": "analyze.mjs:162",
+   "change": "if (write.length > 0) { -> if (write.length > 1) {",
+   "caught": true,
+   "test_cmd": "node --test *.test.mjs"
+  },
+  {
+   "where": "probe.mjs:132",
+   "change": "first.status === 301 || -> first.status === 302 || (near-equivalent: the regionHint clause still retries)",
+   "caught": false,
+   "test_cmd": "node --test *.test.mjs"
+  }
+ ],
+ "defects": [
+  {
+   "severity": "high",
+   "what": "A run where both requests error (timeout, TLS failure, CORS block, 5xx) is reported as clean: buildReport sets ok = findings.length === 0 regardless of incomplete, the CLI prints 'No exposure found: anonymous listing is blocked' and exits 0, and the page shows a green 'No exposure found -- both requests were cleanly denied.' A CI gate built on the exit code passes on any outage. Contradicts analyze.mjs's own header ('Never read as either exposed or safe').",
+   "where": "ventures/s3-bucket-exposure-check/analyze.mjs:213",
+   "category": "logic-error",
+   "origin": "implementation",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20766"
+  },
+  {
+   "severity": "high",
+   "what": "Dotted bucket names (the classic www.example.com static-website buckets, the most likely to be public) are always probed virtual-hosted-style over HTTPS, which fails certificate validation; combined with the defect above, every dotted bucket reports 'No exposure found', exit 0. Verified live: tool -> HTTP 503 x2, exit 0; path-style curl -> NoSuchBucket. Fix: use path-style (https://s3[.region].amazonaws.com/<bucket>/) when the name contains a dot.",
+   "where": "ventures/s3-bucket-exposure-check/probe.mjs:48",
+   "category": "domain-rule",
+   "origin": "spec",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20766"
+  },
+  {
+   "severity": "high",
+   "what": "README, meta description, JSON-LD, llms.txt and the vs page claim the tool names AuthenticatedUsers grants, but AWS requires signed requests for that group and the tool only sends unsigned ones: the grant is invisible unless AllUsers also holds READ_ACP. A canned authenticated-read bucket reports clean. The limit is not stated anywhere.",
+   "where": "ventures/s3-bucket-exposure-check/README.md:5",
+   "category": "overclaim",
+   "origin": "claims",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20766"
+  },
+  {
+   "severity": "medium",
+   "what": "Claim that a bucket ACL can let anyone 'read ... an object by direct URL' while listing is blocked: per AWS's ACL overview, bucket-level READ is s3:ListBucket only; object reads come from object ACLs or bucket policies, which the tool does not check. The page's comparison table repeats it.",
+   "where": "ventures/s3-bucket-exposure-check/README.md:61",
+   "category": "domain-rule",
+   "origin": "spec",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20766"
+  },
+  {
+   "severity": "medium",
+   "what": "The most common modern public exposure, a bucket policy granting Principal '*' s3:GetObject without s3:ListBucket, gives a clean report. The README limit only mentions policies 'under conditions this tool's plain unsigned request would not trigger', which understates it: an unconditional public GetObject policy is also missed.",
+   "where": "ventures/s3-bucket-exposure-check/README.md:91",
+   "category": "scope-gap",
+   "origin": "spec"
+  },
+  {
+   "severity": "medium",
+   "what": "AllUsers READ_ACP alone is reported as a critical 'grants read access to anyone on the internet' finding; READ_ACP only exposes the ACL document. WRITE_ACP alone is reported as 'anyone can upload, overwrite, or delete objects' (it lets anyone rewrite the ACL, an escalation path, not direct write). Severity and wording conflate them.",
+   "where": "ventures/s3-bucket-exposure-check/analyze.mjs:57",
+   "category": "domain-rule",
+   "origin": "spec"
+  },
+  {
+   "severity": "medium",
+   "what": "Tests miss core behaviour: removing WRITE_ACP from the write set, turning the ACL's NoSuchBucket into 'blocked', and hard-coding the CLI exit to 0 all survive the 63-test suite; no test covers the incomplete/error verdict or exit code.",
+   "where": "ventures/s3-bucket-exposure-check/check.test.mjs:1",
+   "category": "untested-core",
+   "origin": "tests"
+  },
+  {
+   "severity": "low",
+   "what": "Key names are extracted with a regex and not XML-entity-decoded: <Key>b &amp; c.txt</Key> is shown as 'b &amp; c.txt'.",
+   "where": "ventures/s3-bucket-exposure-check/analyze.mjs:61",
+   "category": "input-handling",
+   "origin": "implementation"
+  },
+  {
+   "severity": "low",
+   "what": "Bucket-name regex accepts names AWS forbids (a..b, 192.168.1.1, xn--abc, abc-s3alias).",
+   "where": "ventures/s3-bucket-exposure-check/probe.mjs:39",
+   "category": "input-handling",
+   "origin": "implementation"
+  },
+  {
+   "severity": "low",
+   "what": "Guide says to remove 'the specific ACL grant or bucket policy statement this checker named', but the checker never reads or names a policy statement; the put-bucket-ownership-controls example leaves Rules=[{...}] unquoted (globbed in zsh). llms.txt:5 carries inapplicable 'numbers typed in ... tax, financial' boilerplate.",
+   "where": "ventures/s3-bucket-exposure-check/why-s3-buckets-end-up-public.html:112",
+   "category": "overclaim",
+   "origin": "claims"
+  }
+ ],
+ "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/20766"],
+ "verdict": "A tidy, honestly-disclaimed outside-in S3 check that is right on the simple case (an undotted bucket with public listing or an ACL readable by AllUsers) but cannot be relied on as the CI gate it advertises: any failed request, including every dotted bucket name, prints 'No exposure found' and exits 0; its AuthenticatedUsers detection is mostly unreachable because AWS requires signed requests for that group; and its pages misstate what a bucket-level READ grant allows. Probing is GET-only and framed safely. Tests are broad but 4 of 5 seeded mutations survived. Does not meet the bar."
+}

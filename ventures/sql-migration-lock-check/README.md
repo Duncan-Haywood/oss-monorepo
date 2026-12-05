@@ -38,7 +38,7 @@ another statement in the file:
 
 | Check | Why a statement-at-a-time rule cannot see it |
 |---|---|
-| `no-lock-timeout` | Whether an exclusive-lock statement is protected depends on whether a `SET lock_timeout` appears **above** it and is still in force: `SET LOCAL` ends at `COMMIT`/`ROLLBACK`, a `ROLLBACK` undoes a `SET` made inside the block, and `SET ... = 0`, `TO DEFAULT`, `RESET lock_timeout` and `RESET ALL` turn it off. The statements counted as exclusive: `ALTER TABLE` (except `VALIDATE CONSTRAINT`), `DROP TABLE`/`INDEX`/`VIEW`/`MATERIALIZED VIEW`/`SEQUENCE` (not `DROP INDEX CONCURRENTLY`), `TRUNCATE`, `VACUUM FULL`, `CLUSTER`, `REINDEX` without `CONCURRENTLY`, `REFRESH MATERIALIZED VIEW` without `CONCURRENTLY`, and `LOCK TABLE` with no mode or `IN ACCESS EXCLUSIVE MODE`. |
+| `no-lock-timeout` | Whether an exclusive-lock statement is protected depends on whether a `SET lock_timeout` appears **above** it and is still in force: `SET LOCAL` ends at `COMMIT`/`ROLLBACK`, a `ROLLBACK` undoes a `SET` made inside the block, and `SET ... = 0` (in any unit or spelling: `00`, `'0.0'`, `'0us'`, `'0h'`, and anything under half a millisecond, which PostgreSQL rounds to 0), `TO DEFAULT`, `RESET lock_timeout`, `RESET ALL` and `DISCARD ALL` turn it off. The function form `SELECT set_config('lock_timeout', '3s', false)` counts as `SET` (with `true`, as `SET LOCAL`). A comment above or inside the `SET` does not hide it. The statements counted as exclusive: `ALTER TABLE` (except `VALIDATE CONSTRAINT`), `DROP TABLE`/`INDEX`/`VIEW`/`MATERIALIZED VIEW`/`SEQUENCE` (not `DROP INDEX CONCURRENTLY`), `TRUNCATE`, `VACUUM FULL`, `CLUSTER`, `REINDEX` without `CONCURRENTLY`, `REFRESH MATERIALIZED VIEW` without `CONCURRENTLY`, and `LOCK TABLE` with no mode or `IN ACCESS EXCLUSIVE MODE`. |
 | `validate-in-same-transaction` | `ADD CONSTRAINT ... NOT VALID` and `VALIDATE CONSTRAINT` are each individually correct and idiomatic. Together inside one `BEGIN` block they hold the lock for the whole validation, so the two-step split buys nothing. |
 | `create-index-concurrently-in-tx` | `CREATE INDEX CONCURRENTLY` is the *fix* — unless it sits inside a transaction block, where PostgreSQL refuses it outright. |
 | `set-not-null-full-scan` | On PostgreSQL 12+ this is either a metadata change or a full scan under an exclusive lock, and which one depends entirely on whether something earlier added a **validated** `CHECK`. |
@@ -51,6 +51,31 @@ one already queued, *every later query on that table queues behind it too*. A
 3ms statement takes the table down for as long as one forgotten slow `SELECT`
 runs. `SET lock_timeout = '3s'` converts that from an outage into a migration
 that fails and can be retried.
+
+## DO blocks are read, not skipped
+
+Conditional DDL is idiomatic in hand-written migrations, and drizzle-kit
+wraps every foreign key it generates in one:
+
+```sql
+DO $$ BEGIN
+ ALTER TABLE "posts" ADD CONSTRAINT "posts_user_id_users_id_fk"
+   FOREIGN KEY ("user_id") REFERENCES "public"."users"("id");
+EXCEPTION
+ WHEN duplicate_object THEN null;
+END $$;
+```
+
+The body is a dollar-quoted string, and until 2026-11-20 this tool blanked
+it like any other literal, so that block, a `CREATE INDEX` inside
+`IF NOT EXISTS ... THEN`, or a `DROP COLUMN` with no `lock_timeout` all came
+back `clean`. Now the statements inside a `DO` body are checked at their own
+line numbers, inside the block's single transaction, which is how PostgreSQL
+runs them: `CREATE INDEX CONCURRENTLY` there is reported as the runtime error
+it is, and two exclusive locks there are held together. The new-table rule
+still applies, so a drizzle initial migration that creates `posts` and then
+adds its foreign key stays quiet. Dynamic SQL (`EXECUTE '...'`) is not
+followed.
 
 ## What it deliberately does not flag
 
@@ -138,6 +163,6 @@ usage module.
 
 ## Licence
 
-MIT — see [LICENSE](./LICENSE).
+FSL-1.1-MIT — see [LICENSE](./LICENSE).
 [Sponsorship](https://github.com/sponsors/Duncan-Haywood) is optional and
 never changes what the tool does.

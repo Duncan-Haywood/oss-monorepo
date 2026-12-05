@@ -1,8 +1,52 @@
 # verified-dse: how much of a chip design search can cheap fidelity rungs save, with a guarantee?
 
 Research programme on multi-fidelity, verification-aware design-space search for
-open-source chip flows (Yosys, ABC, OpenROAD) on SKY130. **Status: milestones 1 to 144 done;
+open-source chip flows (Yosys, ABC, OpenROAD) on SKY130. **Status: milestones 1 to 167 done;
 the full list is in [`LOG.md`](LOG.md), newest first. Headline results so far:**
+- **The ladder's edge survives a tool upgrade; tuned recipes do not** (milestone 158): on 27 SKY130 ss designs under Yosys 0.70
+  and 0.71, the clipped ladder beats equal-cost random routing by about 4 points under both (change -0.48, interval -3.05 to
+  +1.78), but a routed-best synthesis sequence carried from one build to the other has 14% mean regret, against 6% for random
+  routing on the new build: [`experiments/tool_build/`](experiments/tool_build/results.txt).
+- **All of that drift is Yosys's; renaming alone moves routing about 2%** (milestone 160, correcting milestone 159): the two
+  builds ran a byte-identical OpenROAD executable, and with it fixed, swapping only Yosys 0.70 for 0.71 reproduces both
+  tables on 90 of 90 sampled points; on points whose mapped netlists differ only in names and order, every routed result
+  still moves (median 1.75%): [`experiments/yosys_swap/`](experiments/yosys_swap/results.txt).
+- **OpenROAD's placement depends on instance names, not netlist order; a canonical form removes it** (milestone 161): with Yosys
+  and OpenROAD fixed, shuffling a mapped netlist's instances or wire declarations changes no result on 90 of 90 points, while
+  renaming every net and instance moves routed area x delay on 90 of 90 (median 2.1%, max 12.5%) from global placement on;
+  renaming by a colour-refinement canonical form makes the result the same for every naming and order on 90 of 90, and 15.8%
+  of same-design sequence pairs differ by less than renaming does: [`experiments/netlist_noise/`](experiments/netlist_noise/results.txt).
+- **The ladder's edge survives netlist naming noise; small per-design results do not** (milestones 162, 162b): on all 27 SKY130 ss designs,
+  averaging routed scores over three namings of every mapped netlist (Yosys's, a canonical form, a random renaming) leaves
+  the clipped ladder's edge over equal-cost random routing at -4.37 points (interval -6.56 to -2.32; +0.33 against Yosys's
+  naming alone; better than random on 24 of 27, sign p 0.00005), but one renaming moves a single design's edge 2.36 points on average and flips its sign on 3 of 27:
+  [`experiments/naming_ladder/`](experiments/naming_ladder/results.txt).
+- **Per-design edges larger than about 3 points survive naming noise; smaller ones are ties** (milestone 163, replay): over 200 draws
+  in which each routed point takes one of its three namings, a design's edge has a median sd of 1.02 points, the 27-design mean stays
+  between -4.78 and -3.62, no design with an edge above 3 points flips sign, and the two that flip in over 20% of draws sit within a
+  point of zero: [`experiments/naming_draws/`](experiments/naming_draws/results.txt).
+- **A whole-table renaming moves a near-zero design's edge up to 3.8 points; five namings leave those designs ties** (milestone 164,
+  flow run, the primary refuted): two fresh random namings of every mapped netlist of the six designs with edges under 3 points fall
+  outside two of milestone 163's per-point sd on 5 of 12, because a naming shared by a whole table moves its points together; averaged
+  over five namings all six stay within 2.1 points of zero with their sign unchanged, and averaging k namings shrinks the noise
+  12 to 21% slower than 1/sqrt(k): [`experiments/naming_more/`](experiments/naming_more/results.txt).
+- **Under the 4-point naming tie rule, the gate-depth guard's evidence holds above the cut and dissolves below it** (milestone 165,
+  replay, four of six predictions held, the primary among them): of 56 blind shifter designs from milestones 118 to 133, 31 are ties
+  (19 of the 44 whose edge is not exactly zero); at 32 gates or more the ladder still wins 11 decided designs and loses 1 (sign p 0.006),
+  but below 32 it wins 5 and loses 8 (p 0.58), so "the ladder loses on shallow amounts" is a few large losses, not a rule, and the
+  guard's random routing there is insurance: [`experiments/tie_rule/`](experiments/tie_rule/results.txt).
+- **The shallow-amount shifters' wins and losses are properties of the designs, not of one netlist naming** (milestone 166, flow run,
+  seven of seven predictions held): two fresh random namings of all 13 decided designs below 32 gates (5,408 place-and-route runs,
+  build A's Yosys 0.70 and OpenROAD 26Q3, controls exact) keep every sign and every class at 4 points averaged over three namings
+  (8 losses +4.55 to +22.48, 5 wins -4.38 to -15.52), though one naming moves a design's edge a median 3.51 points and the 128-bit
+  funnel shifter's by 24.7; below the cut they still split 5 to 8 (p 0.58), so gate depth does not separate them:
+  [`experiments/naming_shifters/`](experiments/naming_shifters/results.txt).
+- **The gate-depth guard's deep-side wins are properties of the designs too** (milestone 167, flow run, seven of seven
+  predictions held): two fresh random namings of all 12 decided designs at 32 gates or more (4,992 place-and-route runs, controls
+  exact) keep every sign and class averaged over three namings (11 wins -5.11 to -19.29, pmul4's loss +16.05; sign p 0.0063), and
+  the ladder still finds the routed-best sequence on all 11 wins under the average; with milestone 166 both sides of the cut are
+  measured under three namings, though decided designs still place the cut anywhere from 19 to 32 gates:
+  [`experiments/naming_above/`](experiments/naming_above/results.txt).
 - **Cheap rungs mis-rank routed area x delay** (generic-gate tau-b median -0.04; the mapped rung is
   nearly exact only at a relaxed clock): [`experiments/rung_bias/`](experiments/rung_bias/results.txt).
 - **Successive halving does not reliably beat random routed search** once budgets exceed a few
@@ -161,6 +205,29 @@ the full list is in [`LOG.md`](LOG.md), newest first. Headline results so far:**
   where the ladder fails (15.64% against 16.63%) and gives up 0.97 where it is perfect. Four of six predictions refuted; the
   probe-guard search for this rule closes here:
   [`experiments/delay_check/`](experiments/delay_check/results.txt).
+- **Where the ladder loses, across both corners (milestone 155, replay of 223 units, four of seven predictions held; the primary
+  failed).** On 183 ladder-branch units its 38 losses to random routing sit where mapped delay ranks routed delay worst (median
+  tau-b 0.015 against 0.160; loser AUC 0.69), ahead of clip share (0.59; 0.67 at ff, 0.51 at tt) but not significantly
+  (difference +0.11, interval -0.03 to +0.24). No flag on either pays: switching flagged units to area-only has 2.81% (oracle)
+  and 2.98% (one 8-point pilot) against SWC's 2.76%:
+  [`experiments/delay_rank/`](experiments/delay_rank/results.txt).
+- **The ladder's ff edge on short add chains is not thinner on the same designs (milestone 154, paired replay of 13 designs run
+  at both ff and tt, five of seven predictions held; the primary failed narrowly).** SWC(1.25) beats equal-cost random routing by
+  1.51 points at ff and 1.50 at tt; milestone 152's thinner 1.05 comes from csum4, which ran only at ff. Across the 26 units the
+  ladder key's rank agreement with routing predicts its edge (Spearman -0.62), carried by mapped delay (-0.58), not mapped area
+  (+0.04, tau-b 0.92 at both corners); the key's tau-b falls 0.44 to 0.36 at ff (interval -0.18 to +0.01):
+  [`experiments/corner_rank/`](experiments/corner_rank/results.txt).
+- **The clip's alpha stays at 1.25 (milestone 153, blind flow run at tt on 13 of milestone 152's designs, six of seven
+  predictions held, the primary among them).** alpha = 1, the best ff alpha on these designs after the fact, has 2.08% mean
+  regret at tt against SWC(1.25)'s 1.69% (interval of the difference -0.05 to +1.01 points); every alpha from 0 to 1 gives the
+  same regret on every design at tt. A design's alpha preference at ff does not carry to tt (Spearman
+  -0.46), and over all 223 ff and tt units 1.25 is the best single alpha (2.58% against 2.73% for 1):
+  [`experiments/addshort_tt/`](experiments/addshort_tt/results.txt).
+- **csum2's area-only miss is rare at ff (milestone 152, blind flow run on 15 fresh short add chains, four of seven predictions
+  held; the primary failed).** No fresh design repeats csum2's miss; area-only ranking (alpha = 0) has 6.15% mean regret against
+  SWC(1.25)'s 7.18% (interval -4.50 to +2.38), but a leave-one-milestone-out alpha over five ff folds still loses to the fixed
+  1.25 (4.04% against 3.66% on 92 designs):
+  [`experiments/addshort_ff/`](experiments/addshort_ff/results.txt).
 - **The clip's alpha should not be taken per corner (milestone 151, replay of 77 ff designs and 118 tt cells, five of seven
   predictions held; the primary failed).** Chosen leave-one-milestone-out at ff over alpha in {0, 0.5, 0.8, 1, 1.25}, the rule
   picks area-only on three folds and has 3.62% against SWC(1.25)'s 2.98%; one design (csum2, 66.6% under area-only) decides it.

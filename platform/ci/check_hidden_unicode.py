@@ -57,11 +57,11 @@ from __future__ import annotations
 
 import argparse
 import re
-import subprocess
 import sys
 import unicodedata
 from collections import Counter
 from pathlib import Path
+from repo_files import ls_files
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BASELINE = Path(__file__).with_name("hidden_unicode_baseline.txt")
@@ -81,11 +81,41 @@ for _cp in (0x115F, 0x1160, 0x3164, 0xFFA0, 0x180E, 0x034F):
 CLASSES[0x00AD] = "soft-hyphen"
 for _cp in range(0xE0000, 0xE0080):
     CLASSES[_cp] = "tag"
+# The rest of Unicode's Default_Ignorable_Code_Point that renders as nothing
+# and has no everyday use (variation selectors stay out: emoji need them).
+# Found by diffing ventures/hidden-unicode-check against the UCD, 2026-11-20.
+for _cp in (0x17B4, 0x17B5, 0x180B, 0x180C, 0x180D, 0x180F,
+            *range(0x206A, 0x2070), *range(0x1BCA0, 0x1BCA4), *range(0x1D173, 0x1D17B)):
+    CLASSES[_cp] = "format-control"
+for _cp in (0x2065, *range(0xFFF0, 0xFFF9), *range(0xE0080, 0xE0100), *range(0xE01F0, 0xE1000)):
+    CLASSES[_cp] = "reserved-ignorable"
 
+# Escapes are left to `re` (raw string) so each range is spelled by code point;
+# \u2066-\u2069 (isolates) sit inside \u2065-\u206f.
 PATTERN = re.compile(
-    "[\u202a-\u202e\u2066-\u2069\u200b-\u200f\u061c\u2060-\u2064\ufeff"
-    "\u115f\u1160\u3164\uffa0\u180e\u034f\u00ad\U000e0000-\U000e007f]"
+    r"[\u202a-\u202e\u200b-\u200f\u061c\u2060-\u2064\ufeff"
+    r"\u115f\u1160\u3164\uffa0\u180e\u034f\u00ad\U000e0000-\U000e007f"
+    r"\u17b4\u17b5\u180b-\u180d\u180f\u2065-\u206f\ufff0-\ufff8"
+    r"\U0001bca0-\U0001bca3\U0001d173-\U0001d17a\U000e0080-\U000e00ff\U000e01f0-\U000e0fff]"
 )
+
+# PATTERN's characters as their UTF-8 bytes, for `scan`'s prefilter (perf,
+# 2026-11-20). On valid UTF-8 a byte match is exactly a PATTERN match: every
+# byte of a multi-byte character is >= 0x80, so deleting the ASCII bytes first
+# leaves each character's bytes whole and in order, and the search runs over the
+# few non-ASCII bytes instead of the whole text (225 M characters in 13,152
+# files on 2026-11-20). test_check_hidden_unicode pins it against PATTERN on
+# every code point.
+UTF8_PATTERN = re.compile(
+    rb"\xc2\xad|\xcd\x8f|\xd8\x9c"
+    rb"|\xe1(?:\x85[\x9f\xa0]|\x9e[\xb4\xb5]|\xa0[\x8b-\x8f])"
+    rb"|\xe2(?:\x80[\x8b-\x8f\xaa-\xae]|\x81[\xa0-\xaf])"
+    rb"|\xe3\x85\xa4"
+    rb"|\xef(?:\xbb\xbf|\xbe\xa0|\xbf[\xb0-\xb8])"
+    rb"|\xf0(?:\x9b\xb2[\xa0-\xa3]|\x9d\x85[\xb3-\xba])"
+    rb"|\xf3\xa0(?:[\x80-\x83][\x80-\xbf]|\x87[\xb0-\xbf]|[\x88-\xbf][\x80-\xbf])"
+)
+_ASCII = bytes(range(128))
 
 # Files an agent loads as instructions, or that steer CI and the agents'
 # own tooling. Mirrors the spirit of .github/CODEOWNERS.
@@ -163,13 +193,20 @@ def findings_in_text(text: str) -> list[tuple[int, int, int, str]]:
     return out
 
 
-def read_text(path: Path) -> str | None:
-    """The file as text, or None for binary and non-UTF-8 files."""
+def read_text(path: Path, candidates_only: bool = False) -> str | None:
+    """The file as text, or None for binary and non-UTF-8 files.
+
+    With `candidates_only`, also None when the file has no PATTERN character at
+    all (so `findings_in_text` would return []), found on the bytes before any
+    decoding: ASCII files and the 99% of non-ASCII text that only has dashes,
+    quotes and accents never reach the str regex (4.7 s to 1.3 s per scan)."""
     try:
         data = path.read_bytes()
     except OSError:
         return None
     if b"\0" in data[:8192]:
+        return None
+    if candidates_only and (data.isascii() or not UTF8_PATTERN.search(data.translate(None, _ASCII))):
         return None
     try:
         return data.decode("utf-8")
@@ -178,16 +215,13 @@ def read_text(path: Path) -> str | None:
 
 
 def tracked_files(root: Path) -> list[str]:
-    listing = subprocess.run(
-        ["git", "ls-files", "-z"], cwd=root, capture_output=True, text=True, check=True
-    ).stdout
-    return [name for name in listing.split("\0") if name]
+    return ls_files(root)
 
 
 def scan(root: Path, names: list[str]) -> dict[str, list[tuple[int, int, int, str]]]:
     found = {}
     for name in names:
-        text = read_text(root / name)
+        text = read_text(root / name, candidates_only=True)
         if text is None:
             continue
         hits = findings_in_text(text)

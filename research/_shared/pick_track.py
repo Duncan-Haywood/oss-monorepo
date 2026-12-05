@@ -2,14 +2,15 @@
 """Draw a research programme or track the way research/PROJECTS.md "Picking work" says.
 
 First, with probability PROGRAMME_SHARE, an open programme from research/PROGRAMMES.md:
-the default since 2026-10-24, so most runs advance one hard question toward a paper.
+the default since 2026-10-24, so most runs advance one hard question toward a paper. Since
+2026-11-24 only programmes whose triage column says `product-linked` or `finish-paper` are
+drawn (owner: "research work gets pivoted into products"; research/CLAUDE.md).
 Otherwise a track, whose run opens a new programme in that area or advances one there.
 
 r < 0.05 is a free-choice run; otherwise track = 1 + floor((r - 0.05) / 0.95 * N), N = len(PREFIX),
 except that with probability FOCUS_SHARE the same position maps onto the FOCUS tracks only, and
-programmes in FOCUS are drawn first that often (owner, 2026-10-31: deep tech industrial, energy,
-real estate development and construction, construction data; widened 2026-11-01 to chips and
-robot co-design; prompts/goals.md, "Direction: research at PhD+ level, aimed at deep tech").
+programmes in FOCUS go first with probability PROGRAMME_FOCUS_SHARE (owner, 2026-11-24:
+construction and manufacturing SMBs first; FOCUS was the 2026-10-31/11-01 deep-tech list).
 Pass a number to map a draw you already have: pick_track.py 0.11
 It starts with LAND FIRST: the open PRs titled research/... (older than 3 h: land,
 finish or close them first; newer: a sibling's live claim); --land prints only that list.
@@ -38,6 +39,7 @@ import re
 import random
 import json
 import subprocess
+import shutil
 import sys
 import time
 import urllib.error
@@ -51,18 +53,24 @@ PREFIX = ["selfrep", "ambient", "chip", "robofab", "simdesign", "garment",
           "infra", "aerolog", "marine", "civ", "heavy"]
 SATURATED = 40
 PROGRAMME_SHARE = 0.65
-# The owner's overarching directions from 2026-10-31: construction and real estate
-# development (house, buildbot, heavy), imaging and sensing (sensing), energy (energy),
-# industrial deep tech (infra) and autonomy (osrobot, aerolog, marine); widened on
-# 2026-11-01 ("phd+ level with applications in deep tech") to chips (chip, eda, accel)
-# and robot co-design (codesign). Half of all track and programme draws go to these
-# first; the rest stay uniform, so about 76% of track draws land here, and no other
-# track is closed.
-FOCUS = ["house", "buildbot", "heavy", "sensing", "energy", "infra", "osrobot", "aerolog", "marine",
-         "chip", "eda", "accel", "codesign"]
+# Owner, 2026-11-24: "research work gets pivoted into products" and "we don't invest dev
+# effort in sunken ships"; construction and manufacturing SMBs are the favourite customers
+# (research/CLAUDE.md, portfolio/monetization/bets.md). FOCUS is now the construction and
+# manufacturing tracks: residential construction (house), site robots (buildbot), heavy
+# equipment (heavy), the site robot's cameras (sensing) and robot manufacturing (robofab).
+# Half of all track draws go to these first; the rest stay uniform, so no track is closed
+# (a run there opens a product-linked programme). The 2026-10-31/11-01 deep-tech list
+# (energy, infra, osrobot, aerolog, marine, chip, eda, accel, codesign) was dropped from
+# FOCUS: its programmes were triaged wound-down or finish-paper on 2026-11-24.
+FOCUS = ["house", "buildbot", "heavy", "sensing", "robofab"]
 FOCUS_SHARE = 0.5
+# Programme draws put the FOCUS programmes first this often ("construction/manufacturing first").
+PROGRAMME_FOCUS_SHARE = 0.75
 # Programmes whose slug does not start with a FOCUS prefix but belong to it.
-FOCUS_PROGRAMMES = {"sim2real-inference", "build-data", "verified-dse", "cell-fidelity"}
+FOCUS_PROGRAMMES = {"build-data"}
+# The triage column of PROGRAMMES.md (2026-11-24). Only DRAWABLE states are drawn.
+TRIAGE_STATES = ("product-linked", "finish-paper", "wound-down")
+DRAWABLE = ("product-linked", "finish-paper")
 RESEARCH = Path(__file__).resolve().parents[1]
 
 
@@ -76,7 +84,7 @@ def pick(r, focus_share=FOCUS_SHARE):
 
 
 def is_focus(slug):
-    """True when programme `slug` belongs to the owner's deep-tech focus (2026-10-31, 2026-11-01)."""
+    """True when programme `slug` is a construction or manufacturing one (owner, 2026-11-24)."""
     return slug in FOCUS_PROGRAMMES or slug.split("-")[0] in FOCUS
 
 
@@ -204,7 +212,7 @@ def recent_programme_commits(slug, hours=6):
 def history_covers(hours):
     """True when origin/main's history in this clone reaches back `hours` (always, unshallowed).
 
-    A --depth=40 fetch reached only ~3 h of main on 2026-11-12, so a "clear in 6h" verdict
+    A 40-commit shallow fetch reached only ~3 h of main on 2026-11-12, so a "clear in 6h" verdict
     read from it was really "clear in 3h"."""
     if not is_shallow():
         return True
@@ -475,10 +483,14 @@ def race_line(slug):
     programme, the 7 same-programme pairs whose sessions overlapped all started 0-2 minutes
     apart (scheduled sessions launch in batches). Until 2026-11-18 this pointer was printed
     only on the 'clear' path, so a draw of an active programme (recent commits) never got it,
-    and the aerolog-scaling pair (#16842, #16843) found the clash at merge time."""
+    and the aerolog-scaling pair (#16842, #16843) found the clash at merge time.
+    The empty-commit recipe is spelled out because research records (2026-11-18T11:39,
+    15:38, 2026-11-19T09:18) said a PR needs a commit and waited ~15 min for a real one."""
     return (f"CLAIM RACE: a sibling started this same minute is invisible to the checks above "
             f"(all 7 same-programme overlaps in a week of research runs started 0-2 min apart). "
-            f"Open your draft PR (title naming {slug}) before any real work, then run "
+            f"Open your draft PR (title naming {slug}) before any real work; with nothing to "
+            f"commit yet, `git commit --allow-empty -m \"research/{slug}: claim\"` and a push "
+            f"are enough (the squash merge drops it). Then run "
             f"`python3 portfolio/router/claim_check.py {slug}`; on YIELD, redraw with "
             f"`python3 research/_shared/pick_track.py --new`")
 
@@ -491,6 +503,39 @@ def programmes():
     text = f.read_text().split("## Open programmes", 1)[-1]
     rows = re.findall(r"^\| *\[?`([\w-]+)`", text, re.M)
     return [(slug, (RESEARCH / slug / "PROPOSAL.md").is_file()) for slug in rows]
+
+
+def triage(text=None):
+    """{slug: state} from the triage column of the "Open programmes" table (2026-11-24).
+
+    The state is the first cell after "Builds on" that is a backticked TRIAGE_STATES value;
+    a row without one is missing from the dict (and so not drawable)."""
+    if text is None:
+        f = RESEARCH / "PROGRAMMES.md"
+        text = f.read_text() if f.is_file() else ""
+    text = text.split("## Open programmes", 1)[-1]
+    out = {}
+    for line in text.splitlines():
+        m = re.match(r"\| *\[?`([\w-]+)`", line)
+        if not m:
+            continue
+        for cell in line.strip().strip("|").split("|")[3:]:
+            s = re.fullmatch(r"\s*`([\w-]+)`\s*", cell)
+            if s and s.group(1) in TRIAGE_STATES:
+                out[m.group(1)] = s.group(1)
+                break
+    return out
+
+
+def drawable(progs, states=None):
+    """The programmes a draw may land on: those triaged product-linked or finish-paper.
+
+    Owner, 2026-11-24: no new effort for programmes with no product case. If the table
+    carries no triage at all (an old checkout), every programme stays drawable."""
+    states = triage() if states is None else states
+    if not states:
+        return list(progs)
+    return [p for p in progs if states.get(p[0]) in DRAWABLE]
 
 
 def track_programmes(t, text=None):
@@ -534,21 +579,45 @@ def last_landed_hours(slug, now=None):
     return max(0.0, ((now or time.time()) - int(parts[1])) / 3600)
 
 
-def contention_lines(slugs, show=5, prs=open_prs_for, recent=recent_programme_commits, last=last_landed_hours):
+def newest_log_date(slug):
+    """The newest `## <YYYY-MM-DD>` heading date in research/<slug>/LOG.md, or None."""
+    top = newest_log_entries(slug, n=1)
+    return top[0].split(": ", 1)[1][:10] if top else None
+
+
+def contention_lines(slugs, show=5, prs=open_prs_for, recent=recent_programme_commits, last=last_landed_hours,
+                     logged=newest_log_date, now=None):
     """The least contended open programmes first: open PRs naming it, then origin/main
     commits touching it in the last 6 h, then the longest since anything landed.
 
     Free choice listed 21 open programmes with no sign of which ones sibling runs were
     on; every one had a LOG.md entry dated that day, so picking took several LOG reads
-    (doc friction 2026-11-16, research/_shared/pick_track.py)."""
+    (doc friction 2026-11-16, research/_shared/pick_track.py).
+
+    When the shallow clone holds no commit for a programme, its newest LOG.md date stands in
+    (as the start of that UTC day, so it errs idle). Before 2026-11-24 an unknown age ranked as
+    idlest, so a track fallback put sensing-selfcal first as "nothing in this clone's history"
+    although its LOG.md had three entries dated that day (doc friction 2026-11-23)."""
+    now = now or time.time()
     rows = []
     for s in slugs:
         n_pr, n_recent, age = len(prs(s)), len(recent(s)), last(s)
-        rows.append(((n_pr, n_recent, -(age if age is not None else 1e9)), s, n_pr, n_recent, age))
+        day = logged(s) if age is None else None
+        if day:
+            try:
+                age = max(0.0, (now - calendar.timegm(time.strptime(day, "%Y-%m-%d"))) / 3600)
+            except ValueError:
+                day = None
+        rows.append(((n_pr, n_recent, -(age if age is not None else 1e9)), s, n_pr, n_recent, age, day))
     rows.sort()
     out = []
-    for _, s, n_pr, n_recent, age in rows[:show]:
-        since = "nothing in this clone's history" if age is None else f"last landed {age:.0f} h ago"
+    for _, s, n_pr, n_recent, age, day in rows[:show]:
+        if day:
+            since = f"no commit in this shallow clone; newest LOG.md entry dated {day}"
+        elif age is None:
+            since = "nothing in this clone's history or LOG.md"
+        else:
+            since = f"last landed {age:.0f} h ago"
         out.append(f"    {s}: {n_pr} open PR(s), {n_recent} commit(s) on main in 6 h, {since}")
     return out
 
@@ -597,7 +666,7 @@ def track_fallback_lines(t, progs_here, down, all_progs=None, claimed=open_prs_f
         else:
             return []
     if all_progs is None:
-        all_progs = [s for s, _ in programmes()]
+        all_progs = [s for s, _ in drawable(programmes())]
     rest = [s for s in all_progs if s not in progs_here and not is_blocked(s) and not claimed(s)]
     rest = [s for s in rest if not unreachable(s)]
     if t != "free" and PREFIX[t - 1] in FOCUS and any(is_focus(s) for s in rest):
@@ -731,7 +800,7 @@ def next_steps(name, width=400):
     return text if len(text) <= width else text[:width].rstrip() + "..."
 
 
-def draw_programme(r, progs, claimed=open_prs_for, focus_share=FOCUS_SHARE, unreachable=unreachable_hosts):
+def draw_programme(r, progs, claimed=open_prs_for, focus_share=PROGRAMME_FOCUS_SHARE, unreachable=unreachable_hosts):
     """(slug, has_proposal, skipped): the drawn programme, redrawn among those no open PR names.
 
     Runs drew a programme two draft PRs already held and picked another by hand (friction
@@ -803,7 +872,9 @@ def chain_line(slug, minimum=CHAIN_MIN, text=None):
     """A cue when the programme's newest milestone number has `minimum`+ sub-steps, else None.
     Why: a research run on 2026-11-18 (PR #17327) found marine-hull's last ten milestones were
     single-knob reruns and the draw gave no sign of a chain past diminishing returns; that day
-    four programmes had 40-89 labels under one number (research_log.py, `chain`)."""
+    four programmes had 40-89 labels under one number (research_log.py, `chain`). It stays quiet
+    when the newest entry is a paper step and names the last one otherwise, since runs had to
+    read LOG.md to learn which paper step it meant (friction_rank.py, 2026-11-19..20)."""
     try:
         from research_log import chain
         if text is None:
@@ -817,11 +888,37 @@ def chain_line(slug, minimum=CHAIN_MIN, text=None):
     if not c or c[1] < minimum:
         return None
     num, n, first, last, d0, d1, since = c
-    paper = ("no LOG heading names a paper step yet" if since is None
-             else f"{since} entries since a LOG heading named a paper step")
+    if since == 0:  # the newest entry is itself a paper step: the cue would be stale
+        return None
+    if since is None:
+        paper = "no LOG heading names a paper step yet"
+    else:
+        from research_log import newest
+        head = newest(text, since + 1)[since][1]
+        head = head if len(head) <= 70 else head[:67].rstrip() + "..."
+        paper = f"{since} entr{'y' if since == 1 else 'ies'} since the last paper step, \"{head}\""
     return (f"CHAIN: milestone {num} has {n} sub-steps ({first}..{last}, {d0}..{d1}); {paper}. "
             "If the recent ones each turn one knob, a paper section or a new question may serve "
             "the programme more (research/PROGRAMMES.md, 'A programme is done when ...'); your call")
+
+
+def tex_line(slug, which=shutil.which):
+    """A cue to start the TeX install early when the drawn programme has a LaTeX paper and
+    this box has no pdflatex, else None. Why: about ten run records (2026-11-12..20) met a
+    missing class (IEEEtran, elsarticle) or rsvg-convert only at the first compile, after
+    installing what research/CLAUDE.md lists; texenv.py installs a set that covers every
+    paper here and checks each class and package the sources name."""
+    paper = RESEARCH / slug / "paper"
+    if which("pdflatex") or not paper.is_dir():
+        return None
+    try:
+        sources = [f for f in paper.iterdir() if f.suffix in (".tex", ".py", ".sh")]
+        if not any("documentclass" in f.read_text(errors="replace") for f in sources):
+            return None
+    except OSError:
+        return None
+    return (f"TeX: research/{slug}/paper is LaTeX and this box has no pdflatex; if the step compiles it, "
+            f"start `python3 research/_shared/texenv.py research/{slug}/paper` with run_in_background now")
 
 
 def post_limits_line():
@@ -858,13 +955,13 @@ if __name__ == "__main__":
             print(f"note: {problem}; the commit checks below read the local origin/main")
     for line in land_first_lines():
         print(line)
-    progs = programmes()
+    progs = drawable(programmes())
     if progs and random.Random(r).random() < PROGRAMME_SHARE:
         slug, has, skipped = draw_programme(r, progs)
         for line in skipped:
             why = "its data host does not answer" if line.endswith("did not answer from this session") else "open PR"
             print(f"redrawn past a programme ({why}): {line}")
-        print(f"draw {r:.3f} -> programme {slug} (research/PROGRAMMES.md)")
+        print(f"draw {r:.3f} -> programme {slug} (research/PROGRAMMES.md, triage: {triage().get(slug, 'none')})")
         landed = recent_landed(slug)
         if landed:
             print("newest commits on origin/main for this programme (fetch origin main first; skip a milestone already here):")
@@ -878,6 +975,9 @@ if __name__ == "__main__":
             cue = chain_line(slug)
             if cue:
                 print(cue)
+            tex = tex_line(slug)
+            if tex:
+                print(tex)
             for line in newest_log_entries(slug):
                 print(f"  LOG.md {line}")
         else:
@@ -891,7 +991,7 @@ if __name__ == "__main__":
     t = pick(r)
     focus = t != "free" and PREFIX[t - 1] in FOCUS
     print(f"draw {r:.3f} -> {'free-choice' if t == 'free' else 'track ' + str(t)}"
-          + (" (a focus track: prompts/goals.md, 'Direction: industrial, energy and construction')" if focus else ""))
+          + (" (a focus track: construction and manufacturing, research/CLAUDE.md, 2026-11-24)" if focus else ""))
     if t != "free" and projects(PREFIX[t - 1])[0] >= SATURATED:
         open_tracks = [i + 1 for i, x in enumerate(PREFIX) if len(list(RESEARCH.glob(x + "-*"))) < SATURATED]
         # A focus draw stays in the focus area when an open focus track is left.
@@ -902,7 +1002,7 @@ if __name__ == "__main__":
             old, t = t, random.Random(r).choice(open_tracks)
             print(f"track {old} has {SATURATED}+ projects; redrawn -> track {t}")
     if t == "free":
-        for line in free_choice_lines(programmes()):
+        for line in free_choice_lines(drawable(programmes())):
             print(line)
     behind = commits_behind()
     if behind:
@@ -912,6 +1012,11 @@ if __name__ == "__main__":
         print(f"track runs open a programme in this area or advance one (research/PROGRAMMES.md); "
               "the listed milestones are raw material, not separate projects")
         progs_here = track_programmes(t)
+        states = triage()
+        down_wound = [s for s in progs_here if states and states.get(s) not in DRAWABLE]
+        if down_wound:
+            print(f"wound down (no new effort; research/PROGRAMMES.md, triage 2026-11-24): {', '.join(down_wound)}")
+            progs_here = [s for s in progs_here if s not in down_wound]
         if progs_here:
             down = {s: unreachable_hosts(s) for s in progs_here if not is_blocked(s)}
             print(f"open programme(s) for track {t}: "
@@ -929,8 +1034,9 @@ if __name__ == "__main__":
                     for line in host_recheck_lines(s):
                         print(f"  {line}")
         else:
-            print(f"no open programme in research/PROGRAMMES.md names track {t} or starts with "
-                  f"`{PREFIX[t - 1]}-`: opening one (a PROPOSAL.md and a table row) is the default")
+            print(f"no drawable programme in research/PROGRAMMES.md names track {t} or starts with "
+                  f"`{PREFIX[t - 1]}-`: opening one (a PROPOSAL.md and a table row, `product-linked`, naming the "
+                  "product and customer it changes; research/CLAUDE.md) is the default")
         n, newest = projects(PREFIX[t - 1])
         shallow = is_shallow()
         label = "some (shallow clone: commit dates are flattened, so this is not newest-first)" if shallow else "newest"

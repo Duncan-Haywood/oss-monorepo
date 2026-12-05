@@ -111,7 +111,7 @@
   or <code>docs/CODEOWNERS</code>, and your tracked files via <code>git ls-files</code>:</p>
   <pre class="cmd"><code>node cli/check.mjs</code></pre>
   <p class="status-note">
-    Get <a href="https://github.com/Duncan-Haywood/monorepo-projects/tree/main/ventures/codeowners-shadow-check" rel="noopener">check.mjs and codeowners.mjs from the repo</a>
+    Get <a href="https://github.com/Duncan-Haywood/oss-monorepo/tree/main/ventures/codeowners-shadow-check" rel="noopener">check.mjs and codeowners.mjs from the repo</a>
     — plain Node, nothing to install, nothing sent anywhere. You do not need the CLI at all: paste your
     CODEOWNERS file and a plain list of paths directly into step 2 below instead.
   </p>
@@ -186,8 +186,9 @@
   }
 
   function render(report) {
-    const dangerCount = report.syntaxErrors.length + report.shadowed.length;
-    const noticeCount = report.unmatched.length + report.uncovered.length;
+    const redundantCount = report.shadowed.filter((s) => s.sameOwners).length;
+    const dangerCount = report.syntaxErrors.length + report.shadowed.length - redundantCount;
+    const noticeCount = report.unmatched.length + report.uncovered.length + redundantCount;
     els.verdict.className = `verdict ${dangerCount > 0 ? 'bad' : 'ok'}`;
     if (dangerCount > 0) {
       els.verdict.textContent = `${dangerCount} danger-level finding(s), ${noticeCount} notice(s).`;
@@ -208,7 +209,12 @@
     }
     for (const s of report.shadowed) {
       const overriders = s.overriddenBy.map((o) => `line ${o.rule.line} ("${o.rule.pattern}", ${o.paths.length} file(s))`).join(', ');
-      findings.push({
+      findings.push(s.sameOwners ? {
+        severity: 'notice',
+        title: `Line ${s.rule.line}: redundant rule ("${s.rule.pattern}")`,
+        detail: `Matched ${s.matchedPathCount} file(s) in your list, but a later rule naming the same owners always overrode it: ${overriders}. No file loses a reviewer; the line can go.`,
+        evidence: s.rule.raw,
+      } : {
         severity: 'danger',
         title: `Line ${s.rule.line}: rule never wins ("${s.rule.pattern}")`,
         detail: `Matched ${s.matchedPathCount} file(s) in your list, but a later rule always overrode it: ${overriders}.`,
@@ -338,9 +344,9 @@
   makes a network request. The page you're reading now only parses text you paste into it locally;
   nothing is uploaded, and no authorisation to check a repository is needed since nothing is fetched
   from GitHub. The only thing stored is an anonymous local count of which features were used and the
-  day — no CODEOWNERS content, no file paths, no account, no tracking cookies, no analytics vendor.
+  day — no CODEOWNERS content, no file paths, no account, no tracking cookies.
   Turn it off with the checkbox above.</p>
-  <p>Free and open source. The <a href="LICENSE" rel="noopener">code is under an MIT licence</a>
+  <p>Free to use and source available. The <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a>
   — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely
   optional and never changes what the tool does.</p>
   <p>Also worth a pass: <a href="../actions-permissions-check/">GitHub Actions permissions checker</a>

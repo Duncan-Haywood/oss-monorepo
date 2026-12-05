@@ -48,6 +48,9 @@ def _bezier_stats(pts: tuple, n: int = 24) -> tuple[float, float, float]:
 
 
 COLLAR_SOCKET_MM = 25.0  # depth of the hose socket in the sleeve take-up's printed collar
+SPIGOT_BOLT_R = 64.0  # M4 ring of the sleeve socket under the shelf (48 until 2026-11-10; the sleeve's wall now sits there)
+SPIGOT_FLANGE = 9.0   # sleeve socket's flange under the shelf (5.0 until 2026-11-20: shorter than the insert)
+SPIGOT_FLANGE_R = SPIGOT_BOLT_R + 10.0
 
 
 _SETTLE_BLOCK = 64
@@ -505,6 +508,13 @@ class Collector:
     motor_face_inset: float = 5.0  # motor output face inside the base edge
     clamp_len: float = 45.0       # printed clamp grips this much gearbox
     clamp_wall: float = 8.0
+    clamp_w: float = 64.0         # clamp width across the motor (x)
+    clamp_bolt_x: float = 25.5    # cap bolts at x = +/- this: an insert pocket 4 mm clear of the motor bore (2026-11-20)
+
+    # M4 heat-set inserts (short, 5.7 mm long). Check your insert's datasheet: most M4 short inserts want a
+    # 5.6 mm hole. The pilots before 2026-11-20 were 4.0-4.4 mm, which no M4 insert fits.
+    insert_hole_d: float = 5.6
+    insert_depth: float = 6.5
 
     # Pickup drum ("ball mower" rod cage). Balls squeeze between rods.
     drum_len: float = 450.0       # inside length between the end discs
@@ -526,11 +536,19 @@ class Collector:
     arm_end_r: float = 20.0
     pivot_x: float = 120.0
     pivot_z: float = 70.0
-    arm_gap: float = 3.0          # spacer between drum cover and arm
+    arm_gap: float = 4.0          # axle spacer length past the cover: the hatch lifts 3 mm off its seat in it
+    pivot_shoulder: float = 40.0  # ISO 7379 8 mm shoulder bolt (M6 thread): the arm and pivot block fit its shoulder
+    pivot_float: float = 0.5      # shoulder left past the stack, so the arm swings once the nut is tight
+    axle_spacer_od: float = 12.0  # 8 mm ID spacer from the arm to the 608's inner race (inner race land ~12.1 mm)
+    rivet_nut_hole_d: float = 7.0  # M5 rivet nut body (the disc holes were 5.5 mm before 2026-11-20)
 
     # Caster at the rear.
     caster_x: float = -225.0
     caster_height: float = 25.0   # bought-in ball caster, mounting face to ground
+    # Its flange (2026-11-21): two M4 holes on this pitch along x, screwed up into heat-set inserts in the caster
+    # adapter's underside. Assumed figures for a two-hole flange caster; set them from the one you buy and rebuild.
+    caster_hole_pitch: float = 38.0
+    caster_flange: tuple[float, float, float] = (50.0, 22.0, 3.0)   # x, y, thickness
 
     # Electronics tray on standoffs.
     tray_t: float = 3.0
@@ -538,6 +556,12 @@ class Collector:
     tray_x1: float = -85.0
     tray_half_w: float = 115.0
     standoff_h: float = 30.0
+    # Raspberry Pi on four M2.5 x 6 mm female-female standoffs (2026-11-21): an M2.5 x 5 up through the tray into
+    # each, an M2.5 x 4 down through the board. The standoff is taken as threaded right through, so each screw may
+    # use half its length; the two tips must not meet.
+    pi_standoff_h: float = 6.0
+    pi_pcb_t: float = 1.6
+    pi_board: tuple[float, float] = (56.0, 85.0)  # x, y: Pi 4/5 board, holes 3.5 mm in from the corner on 49 x 58
 
     # Battery envelope (24 V LiFePO4, 10 Ah class), strapped through base slots.
     battery: tuple[float, float, float] = (80.0, 180.0, 100.0)  # x, y, z
@@ -546,7 +570,32 @@ class Collector:
     # Mast (camera) socket.
     mast_d: float = 20.0
     mast_len: float = 1000.0
-    mast_x: float = -235.0
+    mast_x: float = -225.0        # over the caster: the socket and the caster adapter share one set of bolts
+
+    # Yoke-lift switches, the front bumper (2026-11-21). Each arm carries a cam lobe behind its pivot; a roller-lever
+    # microswitch on a printed tower sits on the horizontal line behind the pivot, its lever in the arm's plane. The
+    # lobe pushes the roller out once the drum has risen `bump_lift_mm` and holds it there for every larger lift (the
+    # azimuth home switch's ramp, `Feeder.home_switch_design`, turned on its side). Switch figures are the same
+    # D2F-L3 class assumptions as the feeder's home switch.
+    bump_lift_mm: float = 10.0        # drum rise at its axle where the switch should click (firmware: forward stops)
+    bump_rest_mm: float = 3.0         # the lobe must not touch the roller below this rise (court bumps, a loose pivot)
+    bump_sw_body: tuple = (12.8, 6.5, 5.8)  # along the lever's sweep (z here), along its travel (x), across (y)
+    bump_sw_hole_pitch: float = 6.5   # its two mounting holes (M2 self-tapping into the tower; assumption)
+    bump_sw_lever_mm: float = 5.0     # body face to the roller's far edge, free (assumption)
+    bump_sw_roller_r: float = 2.4     # roller radius; its axis along y
+    bump_sw_roller_w: float = 3.0     # roller width (inside the arm's 5 mm)
+    bump_sw_pretravel_mm: float = 1.2  # roller travel to the click (assumption)
+    bump_sw_overtravel_mm: float = 1.0  # roller travel past the click before the lever bottoms (assumption)
+    bump_sw_repeat_mm: float = 0.05   # operating-position repeatability at the roller (assumption)
+    bump_sw_op_tol_mm: float = 0.3    # operating-position tolerance part to part, at the roller (assumption)
+    bump_runout_mm: float = 0.3       # the arm's 8.4 mm hole on the 8 mm shoulder (0.2) plus the lobe's cut error
+    bump_free_clear_mm: float = 1.0   # roller's free edge outside the radius the ramp starts from
+    bump_roller_r: float = 50.0       # roller's free near edge, mm from the pivot axis (30 put first touch 0.4 mm up)
+    bump_cam_ramp_deg: float = 45.0   # lobe lead-in against the roller's travel (roller levers take up to about 45)
+    bump_cam_end_deg: float = 45.0    # arm lift (deg) to which the lobe holds the switch closed (past the stop)
+    bump_slot_mm: float = 1.5         # tower's travel either way along x in its base-plate slots, to set the click
+    bump_tower_t: float = 14.0        # tower thickness along y, inboard of the switch
+    bump_tower_len: float = 24.0      # tower length along x (two M4 inserts 12 mm apart)
 
     notes: list[str] = field(default_factory=list)
 
@@ -629,6 +678,156 @@ class Collector:
         tray_ok = self.tray_x0 > self.base_x0 + 10 and self.tray_x1 < -self.motor_d
         if not tray_ok:
             bad.append("electronics tray does not fit between the rear edge and the motors")
+        if abs(self.mast_x - self.caster_x) > 1e-9:
+            bad.append("mast socket and caster adapter share their four bolts: mast_x must equal caster_x")
+        # the caster's inserts: inside the 56 mm adapter by 2 mm, and 2 mm clear of the four M4 x 20 counterbores
+        ins = self.insert_hole_d / 2
+        cx = self.caster_hole_pitch / 2
+        if cx + ins > 28 - 2 or math.hypot(20 - cx, 20) - 4.0 - ins < 2:
+            bad.append("caster flange holes: an insert would break out of the adapter or into an M4 x 20 counterbore")
+        if self.caster_flange[0] < self.caster_hole_pitch + 8:
+            bad.append("caster flange too short for its hole pitch")
+        bore = self.motor_d / 2 + 0.2
+        if self.clamp_bolt_x - self.insert_hole_d / 2 - bore < 3 or self.clamp_w / 2 - self.clamp_bolt_x - self.insert_hole_d / 2 < 2:
+            bad.append("motor clamp cap bolts: under 3 mm of plastic to the motor bore or 2 mm to the clamp's side")
+        if self.arm_gap < self.cover_t + 0.5:
+            bad.append("arm gap: the hatch cover cannot lift clear of the rod clamp ring to come off")
+        if self.pivot_depth < 20:
+            bad.append("pivot block under 20 mm deep: use a longer pivot shoulder bolt")
+        bad += self.check_bump_switch()
+        return bad
+
+    @property
+    def pivot_depth(self) -> float:
+        """Pivot block depth along y: arm plus block fill the shoulder, less the float."""
+        return self.pivot_shoulder - self.pivot_float - self.arm_t
+
+    # ---- yoke-lift switches (2026-11-21) --------------------------------------
+    @property
+    def arm_len(self) -> float:
+        return math.hypot(self.drum_x - self.pivot_x, self.drum_z - self.pivot_z)
+
+    @property
+    def arm_rest_deg(self) -> float:
+        """The pivot-to-axle line's angle above horizontal with the drum on the ground."""
+        return math.degrees(math.atan2(self.drum_z - self.pivot_z, self.drum_x - self.pivot_x))
+
+    def drum_rise_mm(self, lift_deg: float) -> float:
+        """How far the drum's axle rises when the arms turn up by `lift_deg` from rest."""
+        a0 = math.radians(self.arm_rest_deg)
+        return self.arm_len * (math.sin(a0 + math.radians(lift_deg)) - math.sin(a0))
+
+    def lift_for_rise(self, rise_mm: float) -> float:
+        """Arm lift (deg) that raises the axle by `rise_mm`."""
+        a0 = math.radians(self.arm_rest_deg)
+        return math.degrees(math.asin(math.sin(a0) + rise_mm / self.arm_len) - a0)
+
+    def bump_switch_design(self) -> dict:
+        """Where the yoke-lift switch and each arm's cam lobe sit, and when the switch clicks.
+
+        Angles are arm lift from rest. The roller sits on the horizontal line behind the pivot (world angle 180 deg in
+        the x-z plane); as the arm turns up, arm material that sat `lift` degrees above that line comes down onto it.
+        Radii about the pivot: the ramp starts `bump_free_clear_mm` inside the roller's free near edge and rises at
+        `bump_cam_ramp_deg` to the lobe, pretravel plus half the overtravel outside that edge, so the click lands in
+        the middle of the lever's usable travel and stays pressed to `bump_cam_end_deg`. A radial error `d` at the
+        roller moves the click by `d / tan(ramp)` of arc, which the arm turns into axle rise at `arm_len` over the cam
+        radius. As on the feeder's home cam, a round roller is met `rho (1/cos - 1) / tan` of arc early and the ramp
+        is set that much further along."""
+        r_c = self.bump_roller_r
+        r_base = r_c - self.bump_free_clear_mm
+        depth = self.bump_sw_pretravel_mm + self.bump_sw_overtravel_mm / 2
+        r_lobe = r_c + depth
+        tan = math.tan(math.radians(self.bump_cam_ramp_deg))
+        r_mid = (r_base + r_lobe) / 2
+        ramp_deg = math.degrees((r_lobe - r_base) / tan / r_mid)
+        trip = self.lift_for_rise(self.bump_lift_mm)
+        early = math.degrees(self.bump_sw_roller_r * (1 / math.cos(math.radians(self.bump_cam_ramp_deg)) - 1)
+                             / tan / r_mid)
+        ramp0 = trip - math.degrees((r_c + self.bump_sw_pretravel_mm - r_base) / tan / r_mid) + early
+        ramp1 = ramp0 + ramp_deg
+        contact = ramp0 + math.degrees((r_c - r_base) / tan / r_mid) - early
+        tw, rw, hz = self.bump_sw_body
+        r_body_in = r_c + self.bump_sw_lever_mm
+        r_body_out = r_body_in + rw
+        y_mid = self.arm_inner_y + self.arm_t / 2
+        per_mm = lambda d: math.degrees(d / tan / r_c)   # noqa: E731  roller radial mm -> lift deg
+        rise = lambda deg: self.drum_rise_mm(trip + deg) - self.bump_lift_mm   # noqa: E731
+        tol = per_mm(self.bump_sw_op_tol_mm)
+        slot = per_mm(self.bump_slot_mm)
+        return {
+            "r_roller": r_c, "r_base": r_base, "r_lobe": r_lobe, "depth_mm": depth,
+            "r_body_in": r_body_in, "r_body_out": r_body_out, "y_mid": y_mid,
+            "y_tower_face": y_mid - hz / 2,
+            "x_body": self.pivot_x - (r_body_in + r_body_out) / 2,
+            "trip_deg": trip, "ramp0_deg": ramp0, "ramp1_deg": ramp1, "contact_deg": contact,
+            "contact_rise_mm": self.drum_rise_mm(contact), "end_rise_mm": self.drum_rise_mm(self.bump_cam_end_deg),
+            "repeat_rise_mm": rise(per_mm(self.bump_sw_repeat_mm)),
+            "tol_rise_mm": (rise(-tol), rise(tol)),
+            "slot_rise_mm": (rise(-slot), rise(slot)),
+            "travel_window_mm": (self.bump_sw_pretravel_mm + self.bump_runout_mm,
+                                 self.bump_sw_pretravel_mm + self.bump_sw_overtravel_mm - self.bump_runout_mm),
+        }
+
+    def bump_cam_profile(self, step_deg: float = 2.0) -> list[tuple[float, float]]:
+        """The lobe's outline as (radius about the pivot, lift angle) pairs: from inside the pivot boss out along the
+        ramp to the lobe's radius, round the lobe to `bump_cam_end_deg`, and back in round the boss."""
+        h = self.bump_switch_design()
+        r_in = self.arm_end_r - 2.0
+        n = 8
+        pts = [(r_in, h["ramp0_deg"])]
+        pts += [(h["r_base"] + (h["r_lobe"] - h["r_base"]) * k / n,
+                 h["ramp0_deg"] + (h["ramp1_deg"] - h["ramp0_deg"]) * k / n) for k in range(n + 1)]
+        m = max(1, math.ceil((self.bump_cam_end_deg - h["ramp1_deg"]) / step_deg))
+        pts += [(h["r_lobe"], h["ramp1_deg"] + (self.bump_cam_end_deg - h["ramp1_deg"]) * k / m) for k in range(1, m + 1)]
+        pts += [(r_in, self.bump_cam_end_deg - (self.bump_cam_end_deg - h["ramp0_deg"]) * k / m) for k in range(m)]
+        return pts
+
+    def arm_stop_deg(self, step: float = 0.05) -> float:
+        """Arm lift at which the lobe's ramp comes down onto the base plate: the yoke's hard stop. A lobe point drawn
+        at lift k sits (lift - k) degrees below the line behind the pivot once the arm is up by `lift`."""
+        pts = [(r, k) for r, k in self.bump_cam_profile() if r > self.arm_end_r]
+        lift = 0.0
+        while lift < 90.0:
+            low = min(self.pivot_z - r * math.sin(math.radians(lift - k)) for r, k in pts if lift > k)  \
+                if any(lift > k for _, k in pts) else self.pivot_z
+            if low <= self.base_top:
+                return lift
+            lift += step
+        return 90.0
+
+    def check_bump_switch(self) -> list[str]:
+        bad = []
+        h = self.bump_switch_design()
+        lo, hi = h["travel_window_mm"]
+        if not lo <= h["depth_mm"] <= hi:
+            bad.append(f"bump cam depth {h['depth_mm']:.2f} mm is outside the switch's usable travel {lo:.2f}-{hi:.2f} mm")
+        if h["contact_rise_mm"] < self.bump_rest_mm:
+            bad.append(f"bump cam meets the roller at {h['contact_rise_mm']:.1f} mm of drum rise, under "
+                       f"bump_rest_mm {self.bump_rest_mm:g}: the switch would ride the cam at rest")
+        if self.bump_sw_lever_mm < 2 * self.bump_sw_roller_r + 0.2:
+            bad.append("bump switch roller would sit inside the switch body (lever shorter than the roller)")
+        if self.bump_free_clear_mm < self.bump_runout_mm + 0.2:
+            bad.append("bump switch roller could rub the arm before the ramp")
+        if h["r_body_in"] - self.bump_slot_mm < h["r_lobe"] + 1.0:
+            bad.append("bump switch body (at the slots' inner end) comes within 1 mm of the cam lobe")
+        if h["r_base"] - self.bump_slot_mm < self.arm_end_r + 2.0:
+            bad.append("bump cam ramp starts inside the arm's pivot boss: move the roller out")
+        if self.bump_cam_end_deg < h["ramp1_deg"] + 10:
+            bad.append("bump cam lobe is under 10 deg long past its ramp")
+        stop = self.arm_stop_deg()
+        if self.bump_cam_end_deg < stop:
+            bad.append(f"bump cam lobe ends at {self.bump_cam_end_deg:g} deg of lift, before the arm's stop at "
+                       f"{stop:.1f} deg: lifted further, the switch reads clear")
+        if self.bump_sw_roller_w > self.arm_t - 1.0:
+            bad.append("bump switch roller is wider than the arm less 1 mm")
+        tower_x1 = h["x_body"] + self.bump_tower_len / 2 + self.bump_slot_mm
+        if tower_x1 > self.pivot_x - 22 - 1.0:
+            bad.append("bump switch tower (at the slots' front end) comes within 1 mm of the pivot block")
+        if h["y_tower_face"] > self.arm_inner_y - 0.2:
+            bad.append("bump switch body sticks inboard of the arm's plane: the tower would rub the arm")
+        if h["y_tower_face"] - self.bump_tower_t < self.motor_face_y - 0.0 and \
+                h["x_body"] - self.bump_tower_len / 2 - self.bump_slot_mm < self.clamp_w / 2 + 1.0:
+            bad.append("bump switch tower runs into a motor clamp")
         return bad
 
 
@@ -704,6 +903,25 @@ class Feeder:
     drag_coeff: float = 1.2
     design_wind: float = 8.0      # m/s steady (Beaufort 5)
     foot_half_y: float = 1450.0
+    # Levelling feet (2026-11-22, `levelling_foot_design`, `check_levelling_foot`; feeder `foot_block`). Until then the
+    # BOM had an M6 foot with 155 mm of stud screwed straight up into a T-nut in the beam's bottom slot: the stud's tip
+    # can only sit between catching the T-nut and the slot's floor (guide.TNUT, 4 mm of travel), the listed stud would
+    # have run 25 mm past the slot's floor, and 130 mm of bare M6 stood as a cantilever under the wind's side load.
+    # Now a printed block bolts under the beam with two M5 and holds a captive M6 nut low down; the stud travels in
+    # the block's bore above it and a thin jam nut locks it under the block.
+    foot_pad_h: float = 25.0          # swivel pad's height, ground to the stud's root (assumed, typical 40 mm pad)
+    foot_stud_len: float = 80.0       # stud from the pad's root (a stock M6 x 80 foot)
+    foot_block_z: float = 55.0        # block's bottom face over the ground
+    foot_block_wall: float = 5.0      # block under the captive nut: the jam nut clamps it
+    foot_flange_t: float = 6.0        # block's flange under the beam, the M5 x 12's grip
+    foot_screw_dy: float = 30.0       # each M5 along the beam from the stud
+    foot_adjust_mm: float = 12.0      # the feet must reach this far up or down from level ground (assumed: a court's
+    #                                   fall and crown over the 2.9 m between them, and the tyres' squash)
+    foot_wind_share: float = 0.5      # share of the design wind one foot's pad may take sideways: the wheels are not
+    #                                   braked, so the two feet may take it all (assumed, conservative)
+    foot_stud_yield_mpa: float = 320.0   # class 4.8 zinc-plated steel, a typical foot's stud (assumed: read yours)
+    foot_stud_margin: float = 2.0     # yield over the stud's bending stress at the design wind
+    foot_tnut_pull_n: float = 500.0   # allowed pull on one M5 slot-6 T-nut (assumed, conservative: read the sheet)
 
     # Feed: balls queue in a column that drops into the pocket of a sliding
     # shuttle between the head plates; the shuttle carries one ball forward to
@@ -745,6 +963,19 @@ class Feeder:
     sleeve_wall_mm: float = 3.0       # rigid tube wall (assumption: a drain or ducting tube; measure yours)
     sleeve_top_mm: float = 20.0       # outlet to the sleeve's top end (the printed socket under the sloped shelf)
     collar_h_mm: float = 40.0         # printed collar bonded on the hose's top end, slides in the sleeve
+    collar_tab_mm: float = 12.0       # the collar's tab: as tall as this, and reaching this far past the sleeve's slot
+    # Take-up spring and its bracket (2026-11-20; a loose part "on a bracket behind the sleeve" until then). All the
+    # spring's figures are assumptions for a small constant-force spring: check them against the one you buy.
+    cf_band_w: float = 12.7           # band width (1/2 in., a common width for 2-10 N springs)
+    cf_band_t: float = 0.10           # band thickness
+    cf_coil_od: float = 30.0          # the coil's outside diameter with the band wound up
+    cf_spring_id: float = 17.0        # the coil's natural inside diameter (relaxed, off its drum)
+    cf_spool_d: float = 20.0          # printed spool the coil turns on: makers ask 10-20% over the natural ID
+    cf_spool_flange_t: float = 1.5    # the spool's two flanges
+    cf_wraps_left: float = 1.5        # turns kept on the spool at full extension (makers' minimum)
+    cf_band_margin: float = 5.0       # the band's tangent point above the tab's top at the highest pose
+    spring_cheek_t: float = 6.0       # the bracket's two cheeks
+    spring_axle_len: float = 40.0     # M4 axle screw through both cheeks and the spool, nyloc on the far side
     hose_id: float = 72.0
     hose_od: float = 82.0
     hose_min_bend: float = 150.0  # smallest bend radius the hose tolerates
@@ -765,6 +996,16 @@ class Feeder:
     post_front_x: float = -380.0
     post_rear_x: float = -640.0
     shelf_post_y: float = 290.0    # 225 until 2026-11-10 (turned 30 deg at 15-35 deg nose up, the head's plates cut into the front posts); 245 until 2026-11-12 (clear to 31.6 deg only, short of the hard stops' reach)
+    # Post-top wedges (2026-11-21): the posts' tops are cut square and the shelf falls 12 deg, so until now a
+    # post touched the shelf only along its net-side edge (a 4.3 mm gap at the rear edge) and the shelf's M5s,
+    # drilled normal to the plate, met the post's vertical tapped bores 12 deg off. A printed PETG wedge now fills
+    # the gap and the M5s run vertical through a printed taper washer, an oversized shelf hole and the wedge.
+    post_wedge_min_t: float = 3.0     # wedge's thin (net-side) end; the posts are cut this much shorter
+    post_washer_min_t: float = 1.5    # taper washer's thin (uphill) side, under the screw head
+    post_washer_d: float = 12.0       # taper washer's outside diameter (an M5 button head is 9.5 mm)
+    shelf_post_hole: float = 6.6      # shelf hole for the vertical M5: 5 / cos 12 + 5 tan 12 = 6.17 mm, plus 0.4 play
+    print_min_wall: float = 1.2       # thinnest printed section the checks accept, mm (three 0.4 mm perimeters)
+    petg_mu: float = 0.3              # PETG on aluminium (assumed; a dry, clean plate)
     # Hopper frame loads and bracing (all assumptions to replace with a measurement).
     tub_mass_kg: float = 1.6          # empty storage tub
     side_load_g: float = 0.25         # sway load at the shelf as a fraction of the full hopper's weight
@@ -905,6 +1146,18 @@ class Feeder:
     cable_clip_dir_deg: float = 90.0  # head frame: the loop leaves the clip this way (90 = up, toward the ball path)
     cable_clamp_z: float = 420.0      # fixed clamp on the turntable axis, under the mast plate: the twist runs from here
     bearing_bore_d: float = 60.0      # lazy-susan bearing's open centre (assumption: read yours)
+    # The bearing's two rings (2026-11-21, `bearing_design`): two pressed-steel flanges stacked with the balls between,
+    # each flange `bearing_ring_t` thick, its race a band at `bearing_race_r`; each ring has four M5 holes on the bolt
+    # circle and one access hole on it, as a stacked lazy-susan has (all assumptions: read your bearing's drawing).
+    bearing_ring_t: float = 2.0       # flange thickness, mm
+    bearing_race_r: float = 70.5      # race band's centre radius, mm
+    bearing_race_w: float = 5.0       # race band's width, mm
+    bearing_race_gap: float = 0.5     # the race bands' halves stand this far apart (the balls, not drawn, fill it)
+    bearing_bolt_r: float = 60.0      # both rings' bolt circle (fixed ring at 0, 90, 180, 270 deg; turning at 45 + 90k)
+    bearing_access_d: float = 12.0    # access hole in each ring, and in the mast plate under the fixed ring's
+    bearing_access_turn_deg: float = 180.0   # turning ring's access hole, at azimuth 0: over a fixed-ring bolt
+    bearing_access_fixed_deg: float = 225.0  # fixed ring's (and the mast plate's) access hole: under a turning-ring bolt
+    bearing_screw_len: float = 16.0   # M5 button head + nyloc, both rings
     electronics_x: float = -600.0     # ESP32, ESCs and the servo's buck on the deck's M3 grid, behind the battery
     servo_supply_v: float = 6.0       # buck output for the shuttle servo (standard-size servos take 4.8 to 6.8 V)
     servo_stall_v: float = 5.0        # the voltage `servo_stall_nm` is quoted at
@@ -1191,6 +1444,13 @@ class Feeder:
     lift_cap_sweep_clear: float = 1.0  # pad's far corner turns this far inside the finger tips' sweep round a pulley
     lift_cap_pin_x: float = 7.5       # the two M3 through the plate and the cleat, this far off the belt's back
     lift_cap_pin_y: float = 7.0       # and this far either side of the ball line
+    # The caps' M3 joint (2026-11-21, `lift_flight_design`, guide joint "lift flight cap through its cleat"): an ISO
+    # 10642 countersunk screw through the plate (5 mm) and the cleat (3 mm), a washer on the cleat's PU trailing face
+    # and a nyloc. A plain nut on a cleat that creeps under it and flexes round both pulleys every lap is held only by
+    # its preload, and PU gives that up; the nyloc stays put when the preload goes. 8 mm of stack, 0.5 of washer and a
+    # 4 mm nyloc with two threads proud ask for 13.5 mm, so the screw is 14 (12 until 2026-11-21: a nyloc never fit).
+    lift_cap_screw: float = 14.0      # M3 countersunk screw's length, head included (a countersunk is measured overall)
+    lift_cap_csk_d: float = 6.9       # the plate's 90 deg countersink at the face: over the head's 6.72 mm maximum
     lift_stall_factor: float = 2.5    # gearmotor's stall torque over its rated (assumption: read yours); a jam meets it
     lift_cap_allow_mpa: float = 20.0  # bending stress allowed in a printed PETG plate printed flat (assumption)
     # Lift jam cutoff (2026-11-15, `lift_jam_cutoff`, `check_lift_jam`; firmware `controller.LiftRun`, config LIFT_JAM_*;
@@ -1608,7 +1868,50 @@ class Feeder:
     def post_len(self) -> float:
         """Mean post length, deck to shelf underside."""
         xs = (self.post_front_x, self.post_rear_x)
-        return sum(self.shelf_underside_z(x + 10.0) for x in xs) / 2 - (self.rail_top + self.plate_t)
+        return sum(self.post_top_z(x) for x in xs) / 2 - (self.rail_top + self.plate_t)
+
+    def post_top_z(self, x: float) -> float:
+        """A hopper post's square-cut top: the shelf's underside over its net-side edge, less the wedge's thin end."""
+        return self.shelf_underside_z(x + 10.0) - self.post_wedge_min_t
+
+    def post_wedge_rise(self) -> float:
+        """How much thicker a wedge is at its rear (uphill) edge than at its net-side edge: 20 mm of post at the slope."""
+        return 20.0 * math.tan(math.radians(self.shelf_slope_deg))
+
+    def post_screw_stack(self) -> tuple[float, float, float]:
+        """(washer, shelf, wedge) lengths a vertical M5 on the post's centre line passes through, mm."""
+        t = math.tan(math.radians(self.shelf_slope_deg))
+        washer = self.post_washer_min_t + self.post_washer_d / 2 * t
+        shelf = self.plate_t / math.cos(math.radians(self.shelf_slope_deg))
+        wedge = self.post_wedge_min_t + 10.0 * t
+        return washer, shelf, wedge
+
+    def post_shelf_screw_len(self) -> int:
+        """Shortest stock M5 length (5 mm steps) with at least 2 d of thread in the post's tapped bore."""
+        grip = sum(self.post_screw_stack())
+        return int(math.ceil((grip + 10.0) / 5.0) * 5)
+
+    def check_post_wedge(self) -> list[str]:
+        """The shelf meets each post over its whole top, and the vertical M5 through the slope fits."""
+        bad = []
+        s = math.radians(self.shelf_slope_deg)
+        if self.post_wedge_min_t < 2.5 * self.print_min_wall:
+            bad.append(f"post wedge thin end {self.post_wedge_min_t:g} mm is under {2.5 * self.print_min_wall:g} mm "
+                       "(a wall either side of the screw hole's top edge)")
+        if self.post_washer_min_t < self.print_min_wall:
+            bad.append(f"taper washer thin side {self.post_washer_min_t:g} mm is under {self.print_min_wall:g} mm")
+        need = 5.0 / math.cos(s) + self.plate_t * math.tan(s)
+        if self.shelf_post_hole < need + 0.3:
+            bad.append(f"shelf hole {self.shelf_post_hole:g} mm does not pass a vertical M5 through a {self.plate_t:g} mm "
+                       f"plate at {self.shelf_slope_deg:g} deg (needs {need:.2f} + 0.3)")
+        if self.post_washer_d < self.shelf_post_hole + 2 * 2.0:
+            bad.append(f"taper washer {self.post_washer_d:g} mm leaves under 2 mm of seat round the {self.shelf_post_hole:g} mm hole")
+        # the full tub presses on the sloped wedge faces; its downhill share must not slide the shelf on friction alone
+        if math.tan(s) >= self.petg_mu:
+            bad.append(f"at {self.shelf_slope_deg:g} deg the shelf would slide on the wedges (tan {math.tan(s):.2f} >= "
+                       f"mu {self.petg_mu:g}); the screws would carry it in bending")
+        return bad
+
 
     def brace_ends(self, axis: str) -> tuple[tuple[float, float], tuple[float, float]]:
         """Centre-line ends (a, z) of a diagonal in the x-z plane (axis 'x', a = x) or the y-z plane ('y', a = y).
@@ -1852,9 +2155,12 @@ class Feeder:
             bad.append("cheeks reach past the muzzle")
         bad += self.check_feed()
         bad += self.check_hopper_frame()
+        bad += self.check_post_wedge()
         bad += self.check_launch()
         bad += self.check_azimuth()
         bad += self.check_home_switch()
+        bad += self.check_bearing()
+        bad += self.check_levelling_foot()
         bad += self.check_az_stops()
         bad += self.check_cables()
         bad += self.check_deck_cables()
@@ -1872,6 +2178,7 @@ class Feeder:
         bad += self.check_lift_shaft()
         bad += self.check_bearing_fit_ring()
         bad += self.check_agitator()
+        bad += self.check_spring_bracket()
         return bad
 
     # ---- azimuth drive (2026-11-10) -------------------------------------------
@@ -2141,6 +2448,110 @@ class Feeder:
             bad.append("home switch is taller than the bearing gap")
         if abs((self.home_sw_deg - 90.0 + 180) % 360 - 180) < 25:
             bad.append("home switch sits by the pinion")
+        return bad
+
+    # ---- turntable bearing's rings and screws (2026-11-21) ----------------------
+
+    def bearing_design(self) -> dict:
+        """The lazy-susan's two rings and their eight M5 screws. Both rings' screw heads sit in the gap between the
+        flanges: the fixed ring's screws go down through it and the mast plate (nyloc under the plate, head reached
+        through the turning ring's access hole), the turning ring's up through it and the turntable plate (head reached
+        from below through the mast plate's and the fixed ring's access holes, nyloc on the plate). The heads pass
+        each other as the turntable turns, so the gap must hold two heads."""
+        t, d = self.bearing_ring_t, 5
+        gap = self.bearing_h - 2 * t
+        head_k, head_d = 2.75, 9.5                          # ISO 7380 M5 button head, mm
+        nyloc, pitch = 5.0, 0.8                             # DIN 985 M5
+        grip = t + self.plate_t
+        past = self.bearing_screw_len - grip
+        need = nyloc + 2 * pitch
+        # the gap at the heads' radius: between the flanges, inside the race band
+        r_head_out = self.bearing_bolt_r + head_d / 2
+        r_race_in = self.bearing_race_r - self.bearing_race_w / 2
+        return {
+            "gap_mm": gap, "head_pass_mm": gap - 2 * head_k, "grip_mm": grip, "past_mm": past, "need_mm": need,
+            "head_to_race_mm": r_race_in - r_head_out,
+            "access_clear_mm": (self.bearing_access_d - head_d) / 2,
+            "access_to_race_mm": r_race_in - (self.bearing_bolt_r + self.bearing_access_d / 2),
+            "access_to_bore_mm": self.bearing_bolt_r - self.bearing_access_d / 2 - self.bearing_bore_d / 2,
+            "old_past_mm": 12.0 - grip, "old_nut_need_mm": 4.7 + 2 * pitch,   # the M5 x 12 + ISO 4032 nut it replaced
+            "tail_top_z": self.turntable_top + past,
+        }
+
+    def check_bearing(self) -> list[str]:
+        bad = []
+        b = self.bearing_design()
+        if b["head_pass_mm"] < 0.3:
+            bad.append(f"turntable bearing: the two rings' M5 heads pass {b['head_pass_mm']:.2f} mm apart in the "
+                       f"{b['gap_mm']:.1f} mm gap (0.3 needed)")
+        if b["past_mm"] < b["need_mm"]:
+            bad.append(f"turntable bearing: M5 x {self.bearing_screw_len:g} leaves {b['past_mm']:g} mm past the "
+                       f"{b['grip_mm']:g} mm stack, {b['need_mm']:g} needed for the nyloc and two threads")
+        if b["head_to_race_mm"] < 1.0:
+            bad.append("turntable bearing: the screw heads reach the race band")
+        if b["access_clear_mm"] < 0.5:
+            bad.append("turntable bearing: an M5 button head does not pass the access hole")
+        if b["access_to_race_mm"] < 1.0 or b["access_to_bore_mm"] < 1.0:
+            bad.append("turntable bearing: the access hole breaks into the race or the bore")
+        if self.bearing_race_r + self.bearing_race_w / 2 > self.bearing_d / 2 - 0.5:
+            bad.append("turntable bearing: the race band runs off the rings")
+        return bad
+
+    # ---- levelling feet (2026-11-22) -------------------------------------------
+
+    def levelling_foot_design(self) -> dict:
+        """The two levelling feet under the net beam's ends, old mount against new. A swivel pad's ball does not take a
+        moment, so the bare stud between the pad and what holds it is a cantilever loaded by the pad's side force."""
+        d3 = 4.773                                            # M6 coarse minor diameter (ISO 724), mm
+        z_sec = math.pi * d3 ** 3 / 32                        # its section modulus, mm^3
+        pitch, nut_h, jam_h = 1.0, 5.0, 3.2                   # ISO 4032 M6 nut, ISO 4035 thin (jam) nut
+        side_n = self.wind_force_n * self.foot_wind_share
+        tip = self.foot_pad_h + self.foot_stud_len            # the stud's tip over the ground, pad on level ground
+        # old: the stud straight into a T-nut in the beam's bottom slot (the BOM's 155 mm stud, until 2026-11-22)
+        TNUT = (4.0, 8.0)                                     # guide.TNUT (that module needs build123d)
+        old_lever = self.rail_z - self.foot_pad_h + self.foot_adjust_mm
+        old = {"travel_mm": TNUT[1] - TNUT[0], "tip_past_face_mm": self.foot_pad_h + 155.0 - self.rail_z,
+               "lever_mm": old_lever, "stress_mpa": side_n * old_lever / z_sec}
+        # new: the captive nut sits on the block's bottom wall; the stud may rise to the beam's face
+        nut_top = self.foot_block_z + self.foot_block_wall + nut_h
+        down = tip - (nut_top + 2 * pitch)                    # pad can drop this far and the nut still holds
+        up = self.rail_z - tip                                # pad can rise this far before the tip meets the beam
+        lever = self.foot_block_z - self.foot_pad_h + self.foot_adjust_mm   # ground fallen away: the longest
+        bare_min = self.foot_block_z - jam_h - (self.foot_pad_h + self.foot_adjust_mm)   # ground risen: the least
+        col_h = self.rail_z - self.foot_flange_t - self.foot_block_z
+        z_col = (24.0 * 20.0 ** 3 / 12 - math.pi * 6.6 ** 4 / 64) / 10.0   # 20 (x) by 24 mm column less its bore
+        m_root = side_n * (self.rail_z - self.foot_flange_t - self.foot_pad_h + self.foot_adjust_mm)
+        # the flange tips about its edge (10 mm off the screws' line, the beam's face is 20 wide): the two screws pull
+        tnut_n = m_root / 10.0 / 2
+        stress = side_n * lever / z_sec
+        return {"side_n": side_n, "tip_z": tip, "down_mm": down, "up_mm": up, "lever_mm": lever,
+                "bare_min_mm": bare_min, "jam_h_mm": jam_h, "stress_mpa": stress,
+                "margin": self.foot_stud_yield_mpa / stress, "column_h_mm": col_h,
+                "column_mpa": m_root / z_col, "tnut_pull_n": tnut_n, "old": old,
+                "old_margin": self.foot_stud_yield_mpa / old["stress_mpa"]}
+
+    def check_levelling_foot(self) -> list[str]:
+        bad = []
+        f = self.levelling_foot_design()
+        a = self.foot_adjust_mm
+        if f["down_mm"] < a:
+            bad.append(f"levelling foot: the pad drops only {f['down_mm']:.1f} mm before the stud leaves the captive "
+                       f"nut's threads ({a:g} needed)")
+        if f["up_mm"] < a:
+            bad.append(f"levelling foot: the pad rises only {f['up_mm']:.1f} mm before the stud meets the beam ({a:g} "
+                       f"needed)")
+        if f["bare_min_mm"] < f["jam_h_mm"] + 2.0:
+            bad.append("levelling foot: no room for a spanner on the jam nut over the pad at its highest")
+        if f["margin"] < self.foot_stud_margin:
+            bad.append(f"levelling foot: the M6 stud bends at {f['stress_mpa']:.0f} MPa over {f['lever_mm']:.0f} mm at "
+                       f"the design wind, {f['margin']:.2f}x its yield ({self.foot_stud_margin:g} wanted)")
+        if f["column_mpa"] > 10.0:
+            bad.append(f"levelling foot: the printed block's column bends at {f['column_mpa']:.1f} MPa (10 allowed)")
+        if f["tnut_pull_n"] > self.foot_tnut_pull_n:
+            bad.append(f"levelling foot: each M5 T-nut pulls {f['tnut_pull_n']:.0f} N ({self.foot_tnut_pull_n:g} "
+                       f"allowed)")
+        if f["column_h_mm"] < self.foot_block_wall + 10.0:
+            bad.append("levelling foot: the block is too short for its captive nut")
         return bad
 
     # ---- azimuth hard stops (2026-11-12) --------------------------------------
@@ -4156,6 +4567,9 @@ class Feeder:
 
     M3_NUT_AC = 6.4                    # M3 nut across corners
     M3_HOLE = 3.4
+    M3_WASHER_OD = 7.0                 # ISO 7089 M3 washer
+    M3_CSK_HEAD_D = 6.72               # ISO 10642 M3 head diameter, maximum (5.54 minimum, a worn or cheap head)
+    M3_CSK_HEAD_K = 1.86               # its head height, maximum
 
     def lift_flight_design(self) -> dict:
         """A flight's printed cap on its welded cleat, in the flight's own frame: x off the belt's back, z along the
@@ -4193,7 +4607,8 @@ class Feeder:
         z_plate = self.lift_finger_w * self.lift_finger_t ** 2 / 6
         jam_mpa = jam_n * self.lift_finger_l / z_plate
         jam_peel_n = jam_n * self.lift_finger_l / arm
-        nut_low = self.lift_cap_pin_x - self.M3_NUT_AC / 2
+        nut_low = self.lift_cap_pin_x - max(self.M3_NUT_AC, self.M3_WASHER_OD) / 2
+        csk_depth = (self.lift_cap_csk_d - self.M3_HOLE) / 2               # a 90 deg cone: depth = radial step
         return {
             "pad_mm": pad_l, "pad_z": (z_pad1, z_pad0), "cleat_z": (z_cleat0, z_cleat1), "arm_mm": arm,
             "arm_cleat_mm": arm_cleat, "pad_push_n": n_pad, "cleat_push_n": n_cleat,
@@ -4202,6 +4617,9 @@ class Feeder:
             "pin_edge_mm": self.lift_cleat_h - self.lift_cap_pin_x - self.M3_HOLE / 2,
             "pad_gap_mm": self.lift_gap - self.lift_cap_pad_t,
             "cap_len_mm": h - z_pad1,
+            # a 90 deg head in a 90 deg seat sits this far proud of the plate's leading face (negative: under it)
+            "csk_depth_mm": csk_depth, "head_proud_mm": (self.M3_CSK_HEAD_D - self.lift_cap_csk_d) / 2,
+            "screw_past_mm": self.lift_cap_screw - self.lift_finger_t - self.lift_cleat_t,
         }
 
     def check_lift(self) -> list[str]:
@@ -4261,7 +4679,12 @@ class Feeder:
         if f["jam_peel_n"] > self.lift_cleat_weld_n:
             bad.append(f"lift cleat's weld peels at a stalled jam ({f['jam_peel_n']:.0f} N over "
                        f"{self.lift_cleat_weld_n:g} N)")
-        if self.lift_cap_pin_y + self.M3_NUT_AC / 2 > self.lift_belt_w / 2 or self.lift_cap_cheek < 1.5:
+        if f["head_proud_mm"] > 0.0:
+            bad.append(f"lift flight caps' countersinks ({self.lift_cap_csk_d:g} mm) are narrower than an M3 countersunk "
+                       f"head ({self.M3_CSK_HEAD_D:g} mm): it stands {f['head_proud_mm']:.2f} mm proud on the seat's rim")
+        if f["csk_depth_mm"] > self.M3_CSK_HEAD_K or f["csk_depth_mm"] > self.lift_finger_t / 2:
+            bad.append("lift flight caps' countersinks are deeper than the head or half the plate")
+        if self.lift_cap_pin_y + max(self.M3_NUT_AC, self.M3_WASHER_OD) / 2 > self.lift_belt_w / 2 or self.lift_cap_cheek < 1.5:
             bad.append("lift flight caps' screws or cheeks do not fit the cleat's width")
         if self.lift_belt_w / 2 + self.lift_cap_cheek > self.lift_finger_w / 2 + 1e-9:
             bad.append("lift flight caps' cheeks stand outside the plate")
@@ -5410,6 +5833,78 @@ class Feeder:
         if d["root_stress_mpa"] > self.petg_bend_allow_mpa:
             bad.append(f"agitator arm root at the motor's stall: {d['root_stress_mpa']:.1f} MPa, over "
                        f"{self.petg_bend_allow_mpa:g} MPa for printed PETG")
+        return bad
+
+    # ---- take-up spring bracket (2026-11-20) ----------------------------------------
+
+    def shelf_plane_z(self, x: float) -> float:
+        """Underside of the shelf at world x on y = 0 (the plane through the outlet)."""
+        return self.hopper_out_z - (x - self.hopper_out_x) * math.tan(math.radians(self.shelf_slope_deg))
+
+    def spring_bracket_design(self) -> dict | None:
+        """Where the take-up's constant-force spring sits, and what its bracket must clear (None without a sleeve).
+
+        The band hangs straight down from the coil's front tangent to a screw in the rear face of the collar's tab,
+        outside the sleeve (the band is wider than the slot, so it cannot run in it). So the band's line is the tab's
+        rear face, and the coil's centre is a coil radius behind that. The tangent point has to stay above the tab
+        at the collar's highest pose (0 deg elevation) or the band would wrap the tab; the coil then has to fit
+        under the sleeve socket's flange, which sits under the shelf. The coil shrinks as band pays out, so the band
+        leans a little at the lowest pose: reported, not a fault unless it is large. The bracket hangs from the
+        shelf behind the flange on two M4 screws; the axle is an M4 screw through both cheeks and the spool."""
+        t = self.sleeve_take_up_design()
+        if t is None:
+            return None
+        s = math.radians(self.shelf_slope_deg)
+        ox, oz = self.hopper_out_x, self.hopper_out_z
+        bore = self.hose_od + self.sleeve_clear_mm
+        od = bore + 2 * self.sleeve_wall_mm
+        tab_rear_x = ox - (od / 2 + self.collar_tab_mm + 1.0)       # as feeder.take_up_parts draws the tab
+        tab_top = (oz - t["collar_travel"][0] + self.collar_h_mm, oz - t["collar_travel"][1] + self.collar_h_mm)
+        anchor = (tab_top[0] - self.collar_tab_mm / 2, tab_top[1] - self.collar_tab_mm / 2)
+        band_x = tab_rear_x - self.cf_band_t / 2
+        r1 = self.cf_coil_od / 2
+        drum_x, drum_z = band_x - r1, tab_top[0] + self.cf_band_margin
+        r0 = math.sqrt(max(r1 ** 2 - self.cf_band_t * t["stroke_mm"] / math.pi, 0.0))  # coil radius fully out
+        lean = math.degrees(math.atan2(r1 - r0, drum_z - anchor[1]))
+        flange_rear_x = ox - SPIGOT_FLANGE_R * math.cos(s)
+        flange_bottom = self.shelf_plane_z(flange_rear_x) - SPIGOT_FLANGE / math.cos(s)
+        cup_r = od / 2 + 6.0                                          # the socket's cup, as feeder.hopper_spigot
+        spool_w = self.cf_band_w + 2 * self.cf_spool_flange_t + 1.0
+        cheek_in = spool_w / 2 + 0.5
+        outer_w = 2 * (cheek_in + self.spring_cheek_t)
+        band_len = (drum_z - anchor[1]) + self.cf_wraps_left * math.pi * self.cf_spool_d + 20.0
+        # two M4 up through the shelf, behind the flange (insert pocket's edge 2 mm clear), along the coil
+        x_screw_front = flange_rear_x - 2.0 - 2.8
+        screws_x = (x_screw_front, x_screw_front - 14.0)
+        return {"band_x": band_x, "tab_rear_x": tab_rear_x, "tab_top": tab_top, "anchor_z": anchor,
+                "drum_x": drum_x, "drum_z": drum_z, "coil_r": (r1, r0), "lean_deg": lean,
+                "coil_top": drum_z + r1, "flange_rear_x": flange_rear_x, "flange_bottom": flange_bottom,
+                "cup_clear_mm": (ox - cup_r) - band_x, "spool_w": spool_w, "cheek_in": cheek_in,
+                "outer_w": outer_w, "band_len_mm": band_len, "screws_x": screws_x,
+                "pad_bottom": drum_z + r1 + 3.0, "shelf_at_drum": self.shelf_plane_z(drum_x),
+                "axle_spare_mm": self.spring_axle_len - outer_w, "spool_ratio": self.cf_spool_d / self.cf_spring_id,
+                "stroke_mm": t["stroke_mm"]}
+
+    def check_spring_bracket(self) -> list[str]:
+        d = self.spring_bracket_design()
+        if d is None:
+            return []
+        bad = []
+        if d["cup_clear_mm"] < 3.0:
+            bad.append(f"take-up spring's band passes {d['cup_clear_mm']:.1f} mm behind the sleeve socket's cup; 3 wanted")
+        if d["coil_top"] > d["flange_bottom"] - 3.0:
+            bad.append(f"take-up spring's coil reaches {d['coil_top']:.0f} mm, within 3 mm of the socket flange's "
+                       f"underside ({d['flange_bottom']:.0f} mm): lower the outlet's collar travel or use a smaller coil")
+        if d["shelf_at_drum"] - d["pad_bottom"] < 10.0:
+            bad.append("take-up spring bracket's pad over the coil is under 10 mm thick (room for an M4 insert)")
+        if not 1.1 <= d["spool_ratio"] <= 1.2:
+            bad.append(f"take-up spring's spool is {d['spool_ratio']:.2f}x its natural ID; makers ask 1.1-1.2x")
+        if d["lean_deg"] > 2.0:
+            bad.append(f"take-up spring's band leans {d['lean_deg']:.1f} deg at the lowest pose; 2 allowed")
+        need = 5.0 + 2 * 0.7   # M4 nyloc plus two threads (guide.NYLOC_H, PITCH)
+        if d["axle_spare_mm"] < need:
+            bad.append(f"take-up spring's M4 x {self.spring_axle_len:g} axle leaves {d['axle_spare_mm']:.1f} mm past "
+                       f"the {d['outer_w']:.1f} mm cheeks; {need:g} needed for the nyloc and two threads")
         return bad
 
     def check_feed(self) -> list[str]:

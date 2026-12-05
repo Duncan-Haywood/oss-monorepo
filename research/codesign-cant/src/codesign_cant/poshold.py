@@ -29,6 +29,7 @@ YAW_REF_DEG = 30.0                      # yaw steps +-30 deg, four segments of 1
 POS_LO, POS_HI = np.array([-1.0, -1.0, -2.0]), np.array([1.0, 1.0, 0.5])   # log10 outer-loop kp (1/s^2), kd (1/s), ki (1/s^3); ASSUMED (inherited)
 POS_NOISE, VEL_NOISE = 0.02, 0.05       # m, m/s: GNSS-class noise (ASSUMED, inherited)
 OFFSET = 0.5                            # initial horizontal offset, uniform +-m per axis (ASSUMED, inherited)
+PINT_BAND = None                        # m; None: the position integrator always runs (every milestone before 7ad)
 TILT_CMD_MAX = np.deg2rad(20.0)
 CD_A = 1.0                              # drag coefficient on the area in aero.size (ASSUMED, inherited)
 POS_SCALE_M, YAW_SCALE_DEG = 0.10, 10.0  # composite C = sqrt((pos / 0.10 m)^2 + (yaw / 10 deg)^2), one unit = 10 deg of yaw error
@@ -69,7 +70,7 @@ def reference(episodes, seed, steps=None):
     return yaw, gust_n, gyro_n, ang_n, u0, off, pn, vn, wsign
 
 
-def rollout(sz, gains, kappa, episodes=8, seed=0, gust_std=4.0, gust_mean=3.0, plant="wide", couple=True, wind_step=WIND_STEP, sat=None, dist_sign=1.0, lever_scale=1.0, ff=0.0, tau_ff=TAU_FF, ff_mode="cmd", integ_clip=0.3, ffi_clip=1.0, steps=None, diag=None, dead_tilt_deg=60.0, mixer_ideal=False, torque_room=1.0, pos_scale=1.0, mix_mode="hover", tilt_cone=False, tilt_rate=None, perr_max=None, sp_rate=None, trace=None):
+def rollout(sz, gains, kappa, episodes=8, seed=0, gust_std=4.0, gust_mean=3.0, plant="wide", couple=True, wind_step=WIND_STEP, sat=None, dist_sign=1.0, lever_scale=1.0, ff=0.0, tau_ff=TAU_FF, ff_mode="cmd", integ_clip=0.3, ffi_clip=1.0, steps=None, diag=None, dead_tilt_deg=60.0, mixer_ideal=False, torque_room=1.0, pos_scale=1.0, mix_mode="hover", tilt_cone=False, tilt_rate=None, perr_max=None, sp_rate=None, trace=None, acc_cmd=None, lean_exact=False, trace_tilt=None, start_off=None):
     """gains (N,9) physical: attitude PID roll/pitch kp, kd, ki; yaw kp, kd, ki; position kp, kd, ki.
     Hold the origin from a random offset while yaw steps +-30 deg and the mean wind steps at 3 s. Roll and pitch references come from
     the position loop; every torque request passes the attitude-priority mixer with the collective held at hover.
@@ -108,6 +109,15 @@ def rollout(sz, gains, kappa, episodes=8, seed=0, gust_std=4.0, gust_mean=3.0, p
     fast (a speed-limited trajectory generator); the score still measures the distance to the hold point.
     trace (milestone 7y), if a list, receives each step's horizontal position (N, E, 2), NaN once the episode has diverged; inert
     at its default.
+    acc_cmd (milestone 7ah), if given, a horizontal acceleration request (m/s^2, world frame, broadcast to (N, E, 2)) that replaces
+    the position loop's output from the first step: an open-outer-loop acceleration step for identifying the attitude loop's lag.
+    The side-force feed-forward, tilt limit, attitude loop, mixer and plant are untouched; inert at its default.
+    lean_exact (milestone 7ai probe): map the horizontal acceleration request to a tilt reference with arctan(a / g) per axis
+    instead of the small-angle a / g (exact for a request along one body axis); inert at its default.
+    trace_tilt (milestone 7aj), if a list, receives each step's (roll, pitch) angle and (roll, pitch) tilt reference as one
+    (N, E, 4) array, NaN once the episode has diverged; inert at its default.
+    start_off (milestone 7an probe), if given, is each (design, episode)'s initial horizontal offset in m, (N, E, 2) or anything that
+    broadcasts to it, in place of the reference's draws (which are still drawn, so every other random input is unchanged).
     Returns per design: RMS position error (m) over the episode, over the last 3 s (after the wind step), RMS yaw error (deg),
     RMS roll/pitch tracking error (deg), the share of episodes that diverged, and (dead_ep, (N, E)) which ones, with each episode's position RMS (pos_ep, (N, E))."""
     if steps is None:
@@ -117,6 +127,7 @@ def rollout(sz, gains, kappa, episodes=8, seed=0, gust_std=4.0, gust_mean=3.0, p
         steps = int(steps)
         yaw_ref, gust_n, gyro_n, ang_n, u0, off, pn, vn, wsign = reference(episodes, seed, steps)
     N, E = gains.shape[0], episodes
+    off = np.broadcast_to(off[None], (N, E, 2)) if start_off is None else np.broadcast_to(np.asarray(start_off, float), (N, E, 2))
     kp = np.stack([gains[:, 0], gains[:, 0], gains[:, 3]], 1)[:, None, :]
     kd = np.stack([gains[:, 1], gains[:, 1], gains[:, 4]], 1)[:, None, :]
     ki = np.stack([gains[:, 2], gains[:, 2], gains[:, 5]], 1)[:, None, :]
@@ -141,8 +152,8 @@ def rollout(sz, gains, kappa, episodes=8, seed=0, gust_std=4.0, gust_mean=3.0, p
     th_prev = np.zeros((N, E, 3)); om_prev = np.zeros((N, E, 3))
     lag_nom = sz["lag"][:, None, None]; m_nom = sz["mass"][:, None]
     tq_hat = np.zeros((N, E, 3)); f_ff = np.zeros((N, E, 2)); b_ff = (A.DT / np.maximum(np.broadcast_to(np.asarray(tau_ff, float), (N,)), A.DT))[:, None, None]
-    spt = np.zeros((N, E, 2)) + off[None] if sp_rate is not None else None; rp_cmd = np.zeros((N, E, 2))
-    pos = np.zeros((N, E, 2)) + off[None]; vel = np.zeros((N, E, 2)); pint = np.zeros((N, E, 2))
+    spt = np.zeros((N, E, 2)) + off if sp_rate is not None else None; rp_cmd = np.zeros((N, E, 2))
+    pos = np.zeros((N, E, 2)) + off; vel = np.zeros((N, E, 2)); pint = np.zeros((N, E, 2))
     s_ax = np.zeros((N, E, 2)); s_pos = np.zeros((N, E)); s_late = np.zeros((N, E)); s_yaw = np.zeros((N, E)); s_att = np.zeros((N, E))
     n_steps = steps
     alive = np.ones((N, E), bool)
@@ -158,11 +169,17 @@ def rollout(sz, gains, kappa, episodes=8, seed=0, gust_std=4.0, gust_mean=3.0, p
         else:
             ep = -(pos + pn[:, :, t][None])
         ev = vel + vn[:, :, t][None]
-        pint = np.clip(pint + ep * A.DT, -2.0, 2.0)
+        if PINT_BAND is None:
+            pint = np.clip(pint + ep * A.DT, -2.0, 2.0)
+        else:   # milestone 7ad probe: conditional integration, the position integrator only runs while |error| < PINT_BAND
+            inb = np.sqrt((ep ** 2).sum(-1, keepdims=True)) < PINT_BAND
+            pint = np.clip(pint + np.where(inb, ep, 0.0) * A.DT, -2.0, 2.0)
         if perr_max is not None:
             en = np.sqrt((ep ** 2).sum(-1, keepdims=True)); acc = kpp * ep * np.minimum(1.0, perr_max / np.maximum(en, 1e-12)) - kdp * ev + kip * pint
         else:
             acc = kpp * ep - kdp * ev + kip * pint
+        if acc_cmd is not None:
+            acc = np.broadcast_to(np.asarray(acc_cmd, float), (N, E, 2))
         psi = th_prev[:, :, 2] + ang_n[:, 2, t][None]
         c, s_ = np.cos(psi), np.sin(psi)
         ab_x = c * acc[:, :, 0] + s_ * acc[:, :, 1]
@@ -179,7 +196,8 @@ def rollout(sz, gains, kappa, episodes=8, seed=0, gust_std=4.0, gust_mean=3.0, p
             rp_ref = np.stack([-ab_y / A.G, ab_x / A.G], -1)
             rn = np.sqrt((rp_ref ** 2).sum(-1, keepdims=True)); rp_ref = rp_ref * np.minimum(1.0, TILT_CMD_MAX / np.maximum(rn, 1e-12))
         else:
-            rp_ref = np.stack([np.clip(-ab_y / A.G, -TILT_CMD_MAX, TILT_CMD_MAX), np.clip(ab_x / A.G, -TILT_CMD_MAX, TILT_CMD_MAX)], -1)
+            lm = np.arctan if lean_exact else (lambda v: v)
+            rp_ref = np.stack([np.clip(lm(-ab_y / A.G), -TILT_CMD_MAX, TILT_CMD_MAX), np.clip(lm(ab_x / A.G), -TILT_CMD_MAX, TILT_CMD_MAX)], -1)
         if tilt_rate is not None:
             dr = rp_ref - rp_cmd; rp_cmd = np.where(np.abs(dr) <= tilt_rate * A.DT, rp_ref, rp_cmd + np.sign(dr) * tilt_rate * A.DT); rp_ref = rp_cmd
         refv = np.concatenate([rp_ref, np.broadcast_to(yaw_ref[:, t][None, :, None], (N, E, 1))], -1)
@@ -231,6 +249,8 @@ def rollout(sz, gains, kappa, episodes=8, seed=0, gust_std=4.0, gust_mean=3.0, p
         dead = ~alive
         if trace is not None:
             trace.append(np.where(alive[:, :, None], pos, np.nan))
+        if trace_tilt is not None:
+            trace_tilt.append(np.where(alive[:, :, None], np.concatenate([th[:, :, :2], rp_ref], -1), np.nan).astype(np.float32))
         if diag is not None:
             t_dead = np.where(dead & (t_dead < 0), t, t_dead)
         p2 = np.where(dead, DEAD_POS ** 2, (pos ** 2).sum(axis=2))

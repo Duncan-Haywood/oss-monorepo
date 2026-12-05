@@ -4,6 +4,7 @@ seo_title: "Reusing a scratch buffer in a cutting-stock knapsack"
 date: 2026-11-13
 tags: [wall-framing-takeoff, performance, javascript]
 description: "Each takeoff in our framing tool built about 2,000 zeroed typed arrays and threw them away. One reused buffer: 11.6 to 9.8 ms, same answers."
+folded_into: writing/how-a-framing-takeoff-picks-the-cheapest-lumber-order/
 ---
 
 The [wall framing takeoff](https://marisstella.app/wall-framing-takeoff/)

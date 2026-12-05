@@ -85,7 +85,128 @@ export const XRECHNUNG_RULES = {
   "XR-007": "Invoice type code is not one XRechnung allows (BR-DE-17).",
   "XR-008": "Specification identifier is not an XRechnung one (BR-DE-21).",
   "XR-009": "Seller has no VAT identifier or tax number (BR-DE-16).",
+  "XR-012": "Buyer reference is a Leitweg-ID written in a non-standard form (warning).",
+  "XR-013": "Skonto in the payment terms (BT-20) is written in a form no buyer system reads (warning).",
+  "XR-014": "No time of supply: no delivery date (BT-72), invoicing period (BG-14) or period on every line (BG-26) (warning).",
+  "XR-015": "Seller has a tax number but no VAT ID, seller identifier or legal registration (BR-CO-26).",
+  "XR-016": "Seller or buyer address has no street or PO box line (BT-35, BT-50) (warning).",
 };
+
+/** A buyer reference that is a valid Leitweg-ID once a label is dropped or its separators
+ *  are made hyphens, or a run of digits whose MOD 97-10 check passes (a Leitweg-ID with
+ *  its hyphens dropped, or a number that happens to pass: 1 in 97). Neither the EN 16931
+ *  nor the KoSIT XRechnung rules look at the id's form (leitweg-id-bench.mjs), so this is
+ *  the only check that sees it; a warning, since a free-text reference is allowed. */
+export function leitwegFormIssue(value) {
+  const unlabelled = value.replace(/^leitweg[\s-]*(?:id|nr\.?|nummer)?\s*[:.#]?\s*/i, "");
+  const hyphenated = unlabelled.replace(/[\s._/]+/g, "-");
+  if (hyphenated !== value && looksLikeLeitwegId(hyphenated)) {
+    if (!leitwegCheckDigitsValid(hyphenated)) return "XR-002";
+    return unlabelled !== value ? "label" : "separators";
+  }
+  if (/^\d{5,46}$/.test(value) && leitwegCheckDigitsValid(value)) return "no-hyphens";
+  return "";
+}
+
+// Skonto (a cash discount for early payment) in the payment terms (BT-20), the XRechnung way:
+// one line per discount, #SKONTO#TAGE=n#PROZENT=n.nn#, optionally #BASISBETRAG=n.nn#, each line
+// ended by a line break (KoSIT rule BR-DE-18, in plain/xrechnung-ubl.json and -cii.json). It tests
+// only lines that begin with "#", so Skonto written in words, or a line whose leading "#" is
+// missing, passes the official rules and no buyer's system can read it (skonto-bench.mjs).
+export const SKONTO_LINE = /^#SKONTO#TAGE=[0-9]+#PROZENT=[0-9]+\.[0-9]{2}(?:#BASISBETRAG=-?[0-9]+\.[0-9]{2})?#$/;
+
+/** BT-20 text as it should be written into a file: trimmed, and, when any line begins with "#",
+ *  each line trimmed and the text ended by a line break, which BR-DE-18 requires after the last
+ *  Skonto entry. A trim of the whole text alone drops that break and fails a correct line. */
+export function paymentTermsText(raw) {
+  const t = String(raw ?? "").replace(/\r\n?/g, "\n").trim();
+  if (!t) return "";
+  const lines = t.split("\n");
+  if (!lines.some((line) => line.trim().startsWith("#"))) return t;
+  return `${lines.map((line) => line.trim()).join("\n")}\n`;
+}
+
+const decimal2 = (value) => {
+  const v = value.replace(",", ".");
+  const [whole, frac = ""] = v.split(".");
+  return `${whole}.${frac.padEnd(2, "0")}`;
+};
+const SKONTO_LOOSE = /^#?\s*SKONTO\s*#\s*TAGE\s*=\s*(\d+)\s*#\s*PROZENT\s*=\s*(\d+(?:[.,]\d{1,2})?)\s*%?\s*(?:#\s*BASISBETRAG\s*=\s*(-?\d+(?:[.,]\d{1,2})?)\s*)?#?$/i;
+
+/** One Skonto entry in a form that differs from the XRechnung one only in writing (case,
+ *  spaces, a decimal comma, one or no decimals, a "%" sign, a missing "#" at either end),
+ *  rewritten; "" when the entry is not such a slip (its meaning would have to be guessed). */
+export function skontoEntryFixed(entry) {
+  const m = SKONTO_LOOSE.exec(String(entry).trim());
+  if (!m) return "";
+  const base = m[3] === undefined ? "" : `#BASISBETRAG=${decimal2(m[3])}`;
+  return `#SKONTO#TAGE=${Number(m[1])}#PROZENT=${decimal2(m[2])}${base}#`;
+}
+
+/** The whole BT-20 text with every Skonto slip rewritten and the closing line break added;
+ *  null when a line that names Skonto in the structured form cannot be rewritten safely. */
+export function skontoTermsFixed(note) {
+  const lines = String(note ?? "").replace(/\r\n?/g, "\n").split("\n");
+  const out = [];
+  for (const line of lines) {
+    const t = line.trim();
+    if (!/^#?\s*SKONTO\s*#/i.test(t)) {
+      out.push(line);
+      continue;
+    }
+    const entries = t.split(/(?=#\s*SKONTO\s*#)/i).map((e) => e.trim()).filter((e) => e && e !== "#");
+    const fixed = entries.map(skontoEntryFixed);
+    if (fixed.some((e) => !e)) return null;
+    out.push(...fixed);
+  }
+  return paymentTermsText(out.join("\n"));
+}
+
+/** What XR-013 reports about BT-20, or null: "no-hash" when a structured Skonto line lacks its
+ *  leading "#" (BR-DE-18 skips it), "words" when Skonto is written only in words with a
+ *  percentage (no valid line anywhere). `line` is the suggested XRechnung line when the words
+ *  hold exactly one percentage and one number of days. */
+export function skontoTermsIssue(note) {
+  const text = String(note ?? "");
+  if (!/skonto/i.test(text)) return null;
+  const lines = text.replace(/\r\n?/g, "\n").split("\n").map((l) => l.trim()).filter(Boolean);
+  const bare = lines.find((l) => /^SKONTO\s*#/i.test(l));
+  if (bare) return { kind: "no-hash", line: skontoEntryFixed(bare) };
+  if (lines.some((l) => l.startsWith("#"))) return null; // BR-DE-18's own ground
+  const words = lines.find((l) => /skonto/i.test(l) && /\d+(?:[.,]\d+)?\s*%/.test(l));
+  if (!words) return null;
+  const pct = [...words.matchAll(/(\d+(?:[.,]\d{1,2})?)\s*%/g)];
+  const days = [...words.matchAll(/(\d+)\s*(?:Kalender)?tage?n?\b/gi)];
+  const line = pct.length === 1 && days.length === 1 ? `#SKONTO#TAGE=${Number(days[0][1])}#PROZENT=${decimal2(pct[0][1])}#` : "";
+  return { kind: "words", line };
+}
+
+const LEITWEG_FORM = {
+  label: [
+    "Buyer reference holds a Leitweg-ID with a label in front of it; the field should hold the id alone.",
+    "Remove the words before the id (such as \"Leitweg-ID:\") so BT-10 is exactly the id the public body gave you.",
+  ],
+  separators: [
+    "Buyer reference is a Leitweg-ID with spaces, dots or slashes where the hyphens belong.",
+    "Write the id with hyphens between its parts, exactly as the public body gave it to you.",
+  ],
+  "no-hyphens": [
+    "Buyer reference is a run of digits that passes the Leitweg-ID check digits: possibly a Leitweg-ID with its hyphens left out.",
+    "If it is a Leitweg-ID, copy it again with its hyphens; if it is your customer's own reference, ignore this note.",
+  ],
+};
+
+/** Whether the invoice says when the supply took place: BT-72, BG-14, a period (BG-26) on every
+ *  line (the three BR-DE-TMP-32 accepts), or a note naming the Leistungsdatum or -zeitraum. */
+export function timeOfSupplyGiven(invoice) {
+  if (str(invoice.delivery_date)) return true;
+  const period = isObject(invoice.period) ? invoice.period : {};
+  if (str(period.start) || str(period.end)) return true;
+  if (invoice.line_periods) return true;
+  if (Array.isArray(invoice.lines) && invoice.lines.length && invoice.lines.every((l) => isObject(l) && isObject(l.period) && (str(l.period.start) || str(l.period.end)))) return true;
+  const notes = Array.isArray(invoice.notes) ? invoice.notes : [];
+  return notes.some((n) => /leistungs(?:datum|zeitraum|zeitpunkt)|liefer(?:datum|zeitpunkt)/i.test(String(n ?? "")));
+}
 
 export function inspectXrechnungProfile(invoice) {
   if (!isObject(invoice)) return [];
@@ -108,6 +229,18 @@ export function inspectXrechnungProfile(invoice) {
       "Copy the Leitweg-ID again from the buyer's request; a single mistyped character fails the check digits.",
       "/buyer_reference",
     ));
+  } else if (!looksLikeLeitwegId(buyerRef)) {
+    const issue = leitwegFormIssue(buyerRef);
+    if (issue === "XR-002") {
+      findings.push(finding(
+        "XR-002",
+        "Buyer reference holds what looks like a Leitweg-ID, but its two check digits do not match.",
+        "Copy the Leitweg-ID again from the buyer's request, with hyphens and nothing in front of it.",
+        "/buyer_reference",
+      ));
+    } else if (issue) {
+      findings.push({ ...finding("XR-012", ...LEITWEG_FORM[issue], "/buyer_reference"), severity: "warning" });
+    }
   }
 
   const payment = isObject(invoice.payment) ? invoice.payment : null;
@@ -177,6 +310,73 @@ export function inspectXrechnungProfile(invoice) {
       "Add supplier.vat_id (DE + 9 digits) or supplier.tax_number.",
       "/supplier/vat_id",
     ));
+  }
+
+  // BR-CO-26: a tax number (BT-32) alone does not identify the seller in EN 16931, though § 14
+  // Abs. 4 Satz 1 Nr. 2 UStG accepts it. The official rules refuse the file; before 2026-11-30 the
+  // built-in rules let it through (pflichtangaben-bench.mjs). XR-009 covers the file with neither.
+  if (str(supplier.tax_number) && !str(supplier.vat_id) && !supplier.has_party_id
+    && !(isObject(supplier.legal_id) ? str(supplier.legal_id.id) : str(supplier.legal_id)) && !str(supplier.company_id)) {
+    findings.push(finding(
+      "XR-015",
+      "Seller has a tax number (BT-32) but no VAT ID (BT-31), seller identifier (BT-29) or legal registration (BT-30); EN 16931 refuses the file (BR-CO-26). German law accepts the tax number on the invoice, the e-invoice standard does not count it as an identifier.",
+      "Add the seller's legal registration (BT-30, e.g. the Handelsregister number) or a seller identifier (BT-29, e.g. the supplier number the buyer gave you), keeping the tax number.",
+      "/supplier",
+    ));
+  }
+
+  // § 14 Abs. 4 Satz 1 Nr. 1 UStG asks for the full address of both parties; EN 16931 and XRechnung
+  // ask only for city, post code and country (BR-DE-3, -4, -8, -9), so a file with no street passes
+  // every official rule (pflichtangaben-bench.mjs). A PO box line is enough for the address.
+  for (const [role, party] of [["Seller", supplier], ["Buyer", customer]]) {
+    if ((str(party.city) || str(party.postal_code)) && !str(party.street)) {
+      findings.push({
+        ...finding(
+          "XR-016",
+          `${role} address has no street or PO box line (${role === "Seller" ? "BT-35" : "BT-50"}). The official rules let it pass; German law asks for the full address of both parties (§ 14 Abs. 4 Satz 1 Nr. 1 UStG).`,
+          `Add the ${role.toLowerCase()}'s street and house number, or a PO box, in the first address line.`,
+          `/${role === "Seller" ? "supplier" : "customer"}/street`,
+        ),
+        severity: "warning",
+      });
+    }
+  }
+
+  const payTerms = payment ? str(payment.terms_note) || str(payment.terms) : "";
+  const skonto = skontoTermsIssue(payTerms);
+  if (skonto) {
+    const example = skonto.line || "#SKONTO#TAGE=10#PROZENT=2.00#";
+    findings.push({
+      ...finding(
+        "XR-013",
+        skonto.kind === "no-hash"
+          ? "Payment terms (BT-20) hold a Skonto line without its leading \"#\"; the XRechnung rules skip it and no buyer system reads it as a discount."
+          : "Payment terms (BT-20) give Skonto only in words; the XRechnung rules do not check words, so the file passes, but no buyer system can apply the discount.",
+        skonto.kind === "no-hash"
+          ? `Start the line with "#": ${example}, then a line break.`
+          : `Add the machine-readable line ${example} on its own line, ended by a line break; your own wording may stay above it.${skonto.line ? "" : " Put in your own days and percentage."}`,
+        "/payment/terms_note",
+      ),
+      severity: "warning",
+    });
+  }
+
+  // § 14 Abs. 4 Satz 1 Nr. 6 UStG asks for the time of supply. EN 16931 makes BT-72, BG-14 and
+  // BG-26 optional and XRechnung 3.0 asks for them only at "information" level (BR-DE-TMP-32), so a
+  // file with none of them passes every official rule and the preflight's blocking count shows
+  // nothing (e-rechnung-pflichtangaben.html, pflichtangaben-bench.mjs). A warning, not an error: a
+  // note can state it ("Leistungsdatum entspricht Rechnungsdatum"), and a
+  // prepayment invoice (386) bills money received, not a supply.
+  if (!timeOfSupplyGiven(invoice) && str(invoice.document_code) !== "386") {
+    findings.push({
+      ...finding(
+        "XR-014",
+        "No time of supply: the file has no delivery date (BT-72), no invoicing period (BG-14) and no period on every line (BG-26). The official rules pass it with an information note (BR-DE-TMP-32); German law asks for the time of supply on the invoice (§ 14 Abs. 4 Satz 1 Nr. 6 UStG).",
+        "Add the delivery date (BT-72) or the invoicing period (BG-14). If the supply was on the issue date, a note such as \"Leistungsdatum entspricht Rechnungsdatum\" is the usual way to say so.",
+        "/delivery_date",
+      ),
+      severity: "warning",
+    });
   }
 
   return findings;
@@ -271,7 +471,19 @@ export const FRENCH_RULES = {
   "FR-006": "Fixed 40 euro recovery indemnity mention is missing (Code de commerce D441-5).",
   "FR-007": "Early-payment discount (escompte) mention is missing (Code de commerce L441-9).",
   "FR-008": "Category of the operation (goods, services or mixed) is not stated; the reform adds it to the mandatory invoice data.",
+  "FR-009": "A 14-digit SIRET is given as the legal registration id (scheme 0002), where FNFE-MPE's BR-FR-32 accepts only the 9-digit SIREN.",
+  "FR-010": "The document type code (BT-3) is not on the French list; FNFE-MPE's BR-FR-04 rejects it.",
+  "FR-011": "A credit note names the invoice it corrects (BT-25) without that invoice's date (BT-26), which FNFE-MPE's BR-FR-CO-05 requires.",
+  "FR-012": "A corrective invoice (384, 471, 472, 473) names no prior invoice (BT-25), which FNFE-MPE's BR-FR-CO-04 requires.",
 };
+
+// BR-FR-04: the 16 type codes France accepts. 326 and the construction codes 875-877, which XRechnung
+// allows, are rejected (facture-acompte-bench.mjs, 2026-11-29).
+const FR_TYPE_CODES = new Set(["380", "389", "393", "501", "386", "500", "384", "471", "472", "473", "261", "262", "381", "396", "502", "503"]);
+
+// BR-FR-CO-05 and BR-FR-CO-04's type code lists (plain/cius-fr-cii.json, 2026-11-29).
+const FR_CREDIT_CODES = new Set(["261", "381", "396", "502", "503"]);
+const FR_CORRECTIVE_CODES = new Set(["384", "471", "472", "473"]);
 
 function digitsOnly(value) {
   return String(value ?? "").replace(/[\s.\-]/g, "");
@@ -336,7 +548,7 @@ export function inspectFrenchProfile(invoice) {
     findings.push(finding(
       "FR-001",
       "French seller has no SIREN or SIRET (legal registration identifier, BT-30).",
-      "Add supplier.legal_id with the 9-digit SIREN or 14-digit SIRET (scheme 0002). The reform's directory routes on it.",
+      "Add supplier.legal_id with the 9-digit SIREN (scheme 0002; the French rules refuse a SIRET there, BR-FR-32). The reform's directory routes on it.",
       "/supplier/legal_id",
     ));
   }
@@ -344,7 +556,7 @@ export function inspectFrenchProfile(invoice) {
     findings.push(finding(
       "FR-004",
       "French buyer has no SIREN or SIRET (BT-47), so a platform cannot route the invoice to them.",
-      "Add customer.legal_id with the buyer's SIREN or SIRET (scheme 0002); ask them for it, it is on their Kbis.",
+      "Add customer.legal_id with the buyer's 9-digit SIREN (scheme 0002); ask them for it, it is on their Kbis.",
       "/customer/legal_id",
     ));
   }
@@ -360,6 +572,34 @@ export function inspectFrenchProfile(invoice) {
     }
   }
 
+  // BR-FR-32: an id with scheme 0002 is the 9-digit SIREN. A SIRET there passes FR-002 (it is a
+  // real number) but the platforms' rules refuse it; the SIREN is its first 9 digits.
+  // Measured by mentions-2026-bench.mjs (2026-11-28).
+  for (const [role, party, id, path] of [["Seller", supplier, sellerId, "/supplier/legal_id"], ["Buyer", customer, buyerId, "/customer/legal_id"]]) {
+    const raw = party.legal_id;
+    const scheme = isObject(raw) ? str(raw.scheme || raw.scheme_id || raw.schemeID) : "";
+    if (id.length === 14 && siretValid(id) && (!scheme || scheme === "0002") && isFrench(party)) {
+      findings.push(finding(
+        "FR-009",
+        `${role} legal id (${role === "Seller" ? "BT-30" : "BT-47"}) is a 14-digit SIRET; the French rules (BR-FR-32) accept only the 9-digit SIREN there.`,
+        "Give the SIREN, the SIRET's first 9 digits. The establishment's SIRET can go in the party's identifier instead.",
+        path,
+      ));
+    }
+  }
+
+  const typeCode = str(invoice.document_code);
+  if (typeCode && !FR_TYPE_CODES.has(typeCode)) {
+    findings.push(finding(
+      "FR-010",
+      `Document type code ${typeCode} (BT-3) is not one France accepts (BR-FR-04).`,
+      typeCode === "326" || /^87[567]$/.test(typeCode)
+        ? "A deposit invoice is 386 (facture d'acompte); the final invoice is 380 and deducts what was paid (BT-113), naming the deposit invoices (BT-25)."
+        : "Use 380 for an invoice, 381 for a credit note, 386 for a deposit invoice or 384 for a corrected invoice.",
+      "/document_code",
+    ));
+  }
+
   const vat = digitsOnly(str(supplier.vat_id).replace(/^FR/i, ""));
   if (/^FR/i.test(str(supplier.vat_id)) && sellerId && vat.length === 11 && (sirenValid(sellerId) || siretValid(sellerId))) {
     if (vat.slice(2) !== sellerId.slice(0, 9)) {
@@ -370,6 +610,29 @@ export function inspectFrenchProfile(invoice) {
         "/supplier/vat_id",
       ));
     }
+  }
+
+  // The reference to the corrected invoice. A credit note without any BT-25 is INV-033 already;
+  // one with the number but no date passes it and is still refused by BR-FR-CO-05, and a 384
+  // without a reference was seen only by BR-FR-CO-04 (avoir-bench.mjs, 2026-11-29). A credit note
+  // may instead carry the reference on each line, so FR-011 waits when any line has one.
+  const code = str(invoice.document_code).trim();
+  const original = str(invoice.original_invoice).trim();
+  if (FR_CREDIT_CODES.has(code) && original && !str(invoice.original_invoice_date).trim() && !invoice.line_invoice_references) {
+    findings.push(finding(
+      "FR-011",
+      `Credit note ${code} names the corrected invoice (BT-25) without its date (BT-26); the French rules (BR-FR-CO-05) refuse it.`,
+      "Add the corrected invoice's issue date next to its number (CII: InvoiceReferencedDocument/FormattedIssueDateTime; UBL: BillingReference/InvoiceDocumentReference/IssueDate).",
+      "/original_invoice_date",
+    ));
+  }
+  if (FR_CORRECTIVE_CODES.has(code) && !original) {
+    findings.push(finding(
+      "FR-012",
+      `Corrective invoice ${code} names no prior invoice (BT-25); the French rules (BR-FR-CO-04) want exactly one, with its date (BT-26).`,
+      "Add the number and date of the invoice this one corrects, or send an ordinary invoice (380) if it corrects nothing.",
+      "/original_invoice",
+    ));
   }
 
   const isCredit = str(invoice.document_type) === "credit_note";
@@ -399,11 +662,14 @@ export function inspectFrenchProfile(invoice) {
         "/notes",
       ));
     }
-    if (!/livraisons? de biens|prestations? de services?|op[eé]ration mixte|\bgoods\b|\bservices\b|\bmixed\b/i.test(text)) {
+    // The billing mode (BT-23, BR-FR-08) states the category by its letter: B goods, S services,
+    // M both. An invoice that carries one says it in a structured field, so no note is needed.
+    const billingMode = /^[BSM][1-9]$/.test(str(invoice.profile_id).trim());
+    if (!billingMode && !/livraisons? de biens|prestations? de services?|op[eé]ration mixte|\bgoods\b|\bservices\b|\bmixed\b/i.test(text)) {
       findings.push(finding(
         "FR-008",
         "No category of operation (goods, services or mixed) is stated in the notes.",
-        "Add a note such as: Catégorie d'opération : prestation de services (or livraison de biens, or opération mixte). The reform lists it among the invoice data; confirm with your platform whether it wants it as a structured field.",
+        "Set the billing mode (BT-23: B1 goods, S1 services, M1 both, on an ordinary invoice), whose letter states the category, or add a note such as: Catégorie d'opération : prestation de services. The reform lists it among the invoice data.",
         "/notes",
       ));
     }

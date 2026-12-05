@@ -1,0 +1,138 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01EhTJVNPto9czZvDduHSWmd",
+  "track": "polish",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T23:56:18Z",
+  "ended": "2026-11-30T00:06:16Z",
+  "wall_minutes": 10.11,
+  "tokens_in": 4590152,
+  "tokens_out": 20519,
+  "cost_usd": 2.0155,
+  "tool_calls": 56,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20518",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "First e2e run collided with a still-running `pnpm stills` on port 5198; reran after it finished."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/polish_next.py",
+      "issue": "--claim takes only the first open item; claiming items 3 and 4 as well meant importing take() from a Python snippet. A --item N option would help."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "docs/reports/polish-2026-11-29-jobshop-machine-select.md",
+      "why": "Item 1 asked for a per-shop personal-mail domain setting. No shop has asked for one, and it needs a migration plus a form.",
+      "did": "Extended the shared FREE_MAIL_DOMAINS list with 43 regional consumer/ISP domains and carried the setting forward as a narrowed item.",
+      "result": "Common case closed for every shop; tests pass."
+    },
+    {
+      "file": "prompts/polish/prompt-0.md",
+      "why": "No docs/posts post: three small UI fixes are not worth a reader's time on their own.",
+      "did": "Agent note in docs/reports only.",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "docs/reports/polish-2026-11-30-jobshop-op-labels.md"
+  ],
+  "goal": null,
+  "notes": "stills 1 pass (the guard fails on the old layout); unit tests 1076 pass; e2e 01/04/08 pass; jobshop-site 208+13 pass; tsc and biome clean.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "918a319d-676b-5826-beee-ecaf3c929596",
+    "transcripts": 1,
+    "first": "2026-11-29T23:56:18Z",
+    "last": "2026-11-30T00:06:25Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 52,
+        "input": 101,
+        "output": 20519,
+        "thinking": 6142,
+        "cache_read": 4502006,
+        "cache_write_5m": 0,
+        "cache_write_1h": 88045,
+        "api_equivalent_usd": 2.0155,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 52,
+      "input": 101,
+      "output": 20519,
+      "thinking": 6142,
+      "cache_read": 4502006,
+      "cache_write_5m": 0,
+      "cache_write_1h": 88045,
+      "api_equivalent_usd": 2.0155,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.981,
+    "tool_calls": 56,
+    "tools": {
+      "Bash": 50,
+      "Read": 4,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 10.11,
+      "active_minutes": 10.11,
+      "model_minutes": 3.4,
+      "tool_minutes": 6.72,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "three small UI/list fixes with stills guard and test updates",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 148.8,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

@@ -62,8 +62,9 @@ every `.js`/`.ts`/`.jsx`/`.tsx` source file (excluding `.d.ts` declaration
 files). Exits `0` when both files were found and valid JSON, no required
 manifest field is missing, no sample-plugin placeholder is left in place, the
 manifest's version has a matching `versions.json` entry, and no source file
-assigns `innerHTML`/`outerHTML` or calls `insertAdjacentHTML`; `1` otherwise --
-usable directly as a CI gate:
+assigns `innerHTML`/`outerHTML` or calls `insertAdjacentHTML`; `1` otherwise;
+`2` for a usage error (a missing path, `--manifest`/`--versions` with no value
+or naming a file that does not exist) -- usable directly as a CI gate:
 
 ```yaml
 # in your own CI, not this portfolio's -- your compute, your data
@@ -145,7 +146,7 @@ review comments, where every community-plugin submission is reviewed.
 
 ## License
 
-[MIT](LICENSE). Free and open source --
+[FSL-1.1-MIT](LICENSE). Free to use and source available --
 [support](https://github.com/sponsors/Duncan-Haywood) is entirely optional
 and never changes what the tool does.
 

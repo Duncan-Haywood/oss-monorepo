@@ -3,6 +3,7 @@ title: "300 random floors thrown at the floor framing engine"
 date: 2026-11-01
 tags: [wall-framing-takeoff, testing, construction]
 description: A seeded property test now feeds 300 random floors to the framing takeoff's floor engine and checks board lengths, rim coverage and sheet counts.
+folded_into: writing/floor-framing-takeoff-joists-rim-blocking-stairwell-and-subfloor/
 ---
 
 The wall engine already had a seeded fuzz test. The floor engine, which lays joists, rims and subfloor, only had hand-counted cases. `floor-fuzz.test.mjs` closes that gap with 300 seeded random floors (2 to 62 ft wide, joists 2x8 or 2x10, spacing 12 to 24 in, with and without a beam or rim).

@@ -68,13 +68,17 @@ on:
       - "platform/pages/**"
       - "platform/agents/**"
       - "platform/edge/**"
+      - "platform/email/**"
       - "platform/counter/**"
+      - "platform/analytics/**"
+      - "platform/theme/**"
       - "portfolio/router/**"
       - "portfolio/pipeline/**"
       - "portfolio/research/README.md"
       - "portfolio/research/egress-reachability/**"
       - "portfolio/scoring/**"
       - "portfolio/usage/**"
+      - "portfolio/monetization/**"
       - "portfolio/ledger/break-even.md"
       - "portfolio/ledger/break_even.py"
       - "portfolio/ledger/test_break_even.py"
@@ -95,6 +99,10 @@ on:
       - "docs/posts/**"
       - "platform/ci/**"
       - ".github/workflows/**"
+      # Worker configs: cron_budget.py counts their schedules against the plan.
+      - "ventures/**/wrangler*.jsonc"
+      - "ventures/**/wrangler*.toml"
+      - "portfolio/hosting/cloudflare-plan.json"
   pull_request:
     paths:
       - "ventures/**/VENTURE.yaml"
@@ -108,13 +116,17 @@ on:
       - "platform/pages/**"
       - "platform/agents/**"
       - "platform/edge/**"
+      - "platform/email/**"
       - "platform/counter/**"
+      - "platform/analytics/**"
+      - "platform/theme/**"
       - "portfolio/router/**"
       - "portfolio/pipeline/**"
       - "portfolio/research/README.md"
       - "portfolio/research/egress-reachability/**"
       - "portfolio/scoring/**"
       - "portfolio/usage/**"
+      - "portfolio/monetization/**"
       - "portfolio/ledger/break-even.md"
       - "portfolio/ledger/break_even.py"
       - "portfolio/ledger/test_break_even.py"
@@ -135,6 +147,10 @@ on:
       - "docs/posts/**"
       - "platform/ci/**"
       - ".github/workflows/**"
+      # Worker configs: cron_budget.py counts their schedules against the plan.
+      - "ventures/**/wrangler*.jsonc"
+      - "ventures/**/wrangler*.toml"
+      - "portfolio/hosting/cloudflare-plan.json"
   workflow_dispatch:
 
 permissions:
@@ -179,6 +195,16 @@ jobs:
       - name: Validate VENTURE.yaml schema
         run: python3 portfolio/router/validate.py
 
+      # verticals.json maps every venture to a vertical and the paid bet it
+      # feeds. A venture added or moved without `verticals.py --write` left
+      # main red here (jobshop-quote's move, 2026-11-27) because no PR
+      # workflow ran this suite; a new VENTURE.yaml already triggers this job.
+      # The rest of portfolio/monetization's suites (go-live, relicensing,
+      # transition) were unwired too; all of them take about 2 s.
+      - name: Monetization suites (verticals.json is current, go-live, relicensing)
+        working-directory: portfolio/monetization
+        run: python3 -m pytest -q
+
       - name: IndexNow submitter tests
         run: node --test "platform/marketing/*.test.mjs"
 
@@ -192,7 +218,18 @@ jobs:
       # platform/edge is the Cloudflare Worker behind the site's feedback form
       # and page-view counts; it shares platform/counter's rules (core.mjs).
       - name: Site feedback Worker and visit counter
-        run: node --test "platform/edge/*.test.mjs" "platform/counter/*.test.mjs"
+        run: node --test "platform/edge/*.test.mjs" "platform/counter/*.test.mjs" "platform/analytics/*.test.mjs"
+
+      # platform/theme: the light/dark switch every built page gets.
+      - name: Light/dark switch
+        run: node --test "platform/theme/*.test.mjs"
+
+      # platform/email is the agent-managed inboxes' Worker. inboxes.yaml
+      # generates inboxes.json and the Email Routing file; --check fails on drift.
+      - name: Agent inboxes (config, guardrails, store contract, CLI)
+        run: |
+          python3 platform/email/gen_config.py --check
+          node --test "platform/email/*.test.mjs" "platform/email/aws/*.test.mjs" "platform/pages/cloudflare/email-routing.test.mjs"
 
       - name: Check candidate scores agree across yaml, write-ups, and README
         run: python3 portfolio/pipeline/validate_doc_consistency.py
@@ -288,6 +325,17 @@ jobs:
       - name: Usage-state unit tests
         working-directory: platform/ci
         run: python3 -m unittest test_usage_state
+
+      # Cloudflare counts cron triggers per account (Free: 5). Over it, the
+      # last deploy's trigger update fails and nothing earlier says so (P097).
+      # --strict: every configured schedule counts, so the PR adding a sixth fails
+      # here, not the later one that wires its deploy (P098 brought it to 5).
+      - name: Cron triggers fit the Cloudflare plan
+        run: python3 platform/ci/cron_budget.py --strict
+
+      - name: Cron-budget unit tests
+        working-directory: platform/ci
+        run: python3 -m unittest test_cron_budget
 
       - name: Validate workflow files are parseable
         run: python3 platform/ci/validate_workflows.py
@@ -796,7 +844,7 @@ jobs:
         working-directory: platform/ci
         run: python3 -m unittest test_unlanded_work
 
-      # The scheduled half of the same gate: adopt-stranded-branches.yml opens a
+      # The scheduled half of the same gate: priv-adopt-stranded-branches.yml opens a
       # draft PR for each branch whose session died before it could.
       - name: Adopt-stranded-branches tests
         working-directory: platform/ci

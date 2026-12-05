@@ -2703,7 +2703,8 @@ against 138 at whole microseconds. `tests/test_host.py` checks that ten take-bli
 ppm on two sets and 25 on another is not traced. And the deeper finding stands: the survey can only see a take on balls
 whose contact straddles a revolution's edge, a few wheels a drill, so a drill's verdict rests on those few. Next: a
 survey that scores only the wheels where some candidate's parts must straddle (or a model whose take is continuous), and
-the advised instant build.
+the advised instant build (traced 2026-11-19 to the frame's whole-ppm rounding: "The sub-8 advised instant build was the
+frame's rounding").
 
 ## The take survey skips take-blind wheels (2026-11-18, after "Take-blind rows traced"; on by its pre-registered rule)
 
@@ -3405,3 +3406,485 @@ TAKE_SURVEY frame is 26 bytes. Everything is in `eval/take-short-n-2026-11-19.md
 
 **Not known.** All simulated. Whether real contacts are under 3 ms is unmeasured. The large misses left are 1.4-1.9 ms
 takes reading 0.
+
+## Short takes that read 0: no ball saw them (2026-11-19, after "Short takes on a second held-out set"; the bound named in the Pi's advice by its pre-registered rule)
+
+**The item.** Set N's large misses were 1.4-1.9 ms takes reading 0, put down to "the summed curve's shelf hides the
+valley". NEXT.md asked for a check of those builds' curves before any new grid or pick.
+
+**What the curves say.** `tests/take_shelf_bound.py --trace` on the stored dense refits (J to L, M, N): of the 17
+builds at 1-2.5 ms off by more than 1 ms, 11 had no kept wheel whose fit at the true take beat the step's by 20% of
+its squared rms, and 3 had one. There is no valley under the shelf. With one tach pulse a revolution, a take shorter
+than a revolution moves a wheel's fit only when its contact straddles an edge ("Take-blind rows traced"), and those
+builds' balls happened not to. Instant builds' curves are flat to 1.5-2.25 ms on 11 of 30, the same shape, so no grid
+or pick can separate the two from those balls.
+
+**What shipped.** What the balls do give is an upper bound: the first candidate whose mean rms is more than 2% over
+the step's. When the Pi says TAKE_US = 0 it now names it (`host.take_survey_bound`, `TAKE_BOUND_TOL`): "these balls
+cannot tell an instant take from one up to X ms ... more balls narrow it". Chosen on the five stored sets (145 of 145
+told TAKE_US = 0 had the true take at most X), then held out on set O (lag 0.42 s, seed 109, 66 drills, committed
+first in 020e567c9): 47 of 49 within the bound (95.9%, the rule asked 95%) and the bound at 1.5 ms on 4 of 6 instant
+builds (half asked). Both held. The two misses were 2.0 ms takes at a 16-19 ppm step, where a whole ppm is 5-6%; a
+ppm floor on the tolerance is NEXT.md's next test. Set O also had two 5 ms builds told "keep 0" (best fit only 9-22%
+under the step's); they now read "up to 6 ms" and "up to 7 ms". No board number or verdict changed. Everything is in
+`eval/take-bound-o-2026-11-19.md`.
+
+## A ppm floor on the bound (2026-11-19, after "Short takes that read 0: no ball saw them"; shipped by its pre-registered rule)
+
+**The item.** The TAKE_US = 0 bound held on set O by one build; both misses were 2.0 ms takes at a 16-19 ppm step,
+where the frame's whole-ppm rounding is 5-6% and clears the 2% bar alone.
+
+**What shipped.** A candidate now counts as worse than the step only when it is more than 2% and at least 2 ppm over
+it (`host.TAKE_BOUND_FLOOR_PPM`). Chosen on J to L, M, N and O (2 ppm is the smallest floor covering all of O, at a
+looser bound on 3 of 30 instant builds), rule committed in 881d6c775, then held out on set P (lag 0.58 s, seed 113,
+66 drills): 48 of 48 builds told TAKE_US = 0 had the true take within the bound, against 46 of 48 at 2% alone, and the
+bound stayed 1.5 ms on 4 of 6 instant builds. Five of P's bounds moved up 0.5-2.5 ms, none down. Above about 100 ppm
+of step rms nothing changes. Everything is in `eval/take-bound-floor-p-2026-11-19.md`.
+
+## More tach pulses a revolution (2026-11-19, after "A ppm floor on the bound"; tested host-side, closed by its pre-registered rule)
+
+**The item.** With one magnet a revolution a take shorter than a revolution shows only on balls whose contact
+straddles an edge ("Short takes that read 0"). Would two or four magnets multiply the balls that see a 1-2.5 ms take?
+
+**What was built to ask.** `drop_from_commands_steps` takes `per` (periods a revolution) and `angles` (each period's
+share of a revolution): spans stay the real times, each period's speed is its share over its time, and the window and
+anchor stay counted in revolutions; `per=1` is the old fit exactly. `magnet_spacing` learns uneven magnets from a
+steady stretch, each period over the mean of the revolutions either side of it (exact on a linear speed change).
+`tests/tach_pulses_sweep.py` refits the same simulated ball with 1, 2 and 4 magnets (0.5 degree placement error, the
+1/8 us capture tach, the take survey's depth), so the control is identical and only the tach differs; 256 balls.
+
+**What it found.** Four magnets "saw" 46 of 128 short-take balls against 38 (the rule asked twice as many) and the
+per-ball bound held on 81% (it asked 95%), so **the board keeps one pulse a revolution**. Instant balls read off 0
+less often (7 of 32 against 16), and spacing must be learnt: taken as even, four magnets misfit by 1,500-3,200 ppm
+and saw 1 ball. Not asked: the ball's least within 0.5 ms went from 51 to 116 of 224, mostly at 3-6 ms takes and high
+speed, but the step's drop (TAKE_US = 0) got worse, 0.11% to 0.55% mean error (1.12% at 6,500 rpm), because short
+periods resolve the take's shape. Not judged either: with 0.5 us of sensor jitter one magnet saw 9 short-take balls and four 24, with a 3.5 ms median
+bound against none, so a jittery tach is where more magnets would pay. Everything is in
+`eval/tach-pulses-2026-11-19.md`.
+
+**Not known.** Point magnets on a first-order wheel; a real Hall edge's width and hysteresis would move each share
+with speed. Reopening it needs a survey-level test written first and an answer for the step's drop.
+
+
+## One informative wheel, counted by drill (2026-11-19, after "More tach pulses a revolution"; `TAKE_SURVEY_MIN_KEPT` kept at 0 by its pre-registered rule)
+
+**The item.** "The take survey's verdict needs two informative wheels" left the minimum at 0 and asked for drill-level
+counts over more fresh sets: prefixes of one drill are near-repeats, so 12 wrong one-wheel verdicts were two wrong
+drills.
+
+**A scorer fix first.** `tests/take_survey_kept.py` rescored stored rows on the board's grid, which went to nine points
+this morning, so it raised an IndexError on every stored set (seven candidates). It now takes each row's grid from its
+length (`GRIDS`: 7, 8 or 9) and reproduces the earlier held-out file line for line; `tests/test_take_survey_kept.py`
+covers it. `--drills` counts by drill and says what a minimum of two spares (a drill that told a wrong time with no
+minimum and never with it) and silences (a drill whose right advice it removes).
+
+**Design, then held out.** On the thirteen stored sets a one-kept-wheel verdict was wrong in 2 of 16 drills against 10
+of 528 on two or more; the minimum spared 2 and silenced 6. The rule, committed before capture (a9af0c377), asked six
+fresh jittery-tach sets (Q to V, lags 0.34-0.74 s, seeds 401-433, 432 drills) for at least 8 one-wheel drills, a
+wrong share three times the rest's with at least 2 wrong, at most 3 silenced per spared, and no loss at the drill's
+end. Only **6 of 432** drills ever rested a verdict on one kept wheel (1 wrong, against 1 of 149 on two or more), so
+the first clause was void and **`host.TAKE_SURVEY_MIN_KEPT` stays 0**. The other clauses held (1 spared, 0
+silenced, 134 right at the drill's end either way). The wrong one: set U's 6 ms build at 3 us of jitter read 8 ms on
+its one wheel from ball 16 to 19, then nothing at the end. Everything is in
+`eval/take-survey-kept-drills-2026-11-19.md`.
+
+**Not known.** Over all nineteen sets one-wheel verdicts were wrong in 3 of 22 drills and the rest in 11 of 677, the
+direction the minimum assumes, but they occur in about one drill in sixty, so the simulator cannot settle it and it
+barely matters there. A real wheel's blind rows will not tie as exactly, which may make one-wheel verdicts more or less
+common; the question reopens on real logs.
+
+## The sub-8 advised instant build was the frame's rounding (2026-11-19, after "Take-blind rows traced"; guard on by its pre-registered rule)
+
+**The item.** "Take-blind rows traced" left one instant build of 72 advised at 1/8 us (the first held-out capture set's
+launcher 1, 3.5 ms at share 0.57). `TAKE_SURVEY_BLIND = 1.5` later stopped advising it, without saying why.
+
+**A scorer fix first.** `tests/take_survey_blind.py`, `tests/take_survey_trim.py` and `take_misfit_trace.survey_score`
+rescored stored rows on the nine-point grid and raised an IndexError on every set captured with seven candidates.
+`GRIDS` and `grid_for` now live in `tests/take_survey_trim.py`, and each row is scored on its own grid; the blind and
+trim scorers reproduce their stored outputs.
+
+**Why it was advised.** The Pi reads the share from the TAKE_SURVEY frame's rms, sent in whole ppm. At 1/8 us the fit
+floor is a few ppm, so the rounding is a large part of each number: the frame carried 7 ppm for the step and 4 for
+3 ms, 0.571, where the board's own sums give **0.635**. The blind filter moved the rounded 4 to a 5 (0.714); the exact
+share stayed at 0.63. Over 38 stored capture files (5,012 scorings) the rounded and exact shares fall either side of
+0.6 nine times, eight of them within 0.011 of it.
+
+**What shipped.** `host.take_share_bound(rms)`, (min + 0.5) / (step - 0.5), the largest share the frame allows;
+`take_survey_advice` withholds a nonzero contact time when that bound exceeds `TAKE_ADVISE_RATIO`, and says the fits are
+too close to the frame's 1 ppm to tell. Pre-registered (eval/take-share-rounding-2026-11-19.md, committed before the
+capture) on a fresh capture set at 1/8 us (lag 0.57 s, seed 443): every clause held, 53 of 54 spread takes named and
+advised either way, no instant build advised, 0 verdicts changed (as predicted). On the stored sets the guard
+withholds 6 of 1,244 advices the exact share would give and removes the 2 the rounding added
+(`tests/take_share_rounding.py`).
+
+**Not known.** The fresh set shows the guard is free there, not that it helps; that rests on the traced build. Frames
+in tenths of a ppm would remove the cause (a protocol change, not done). A real tach's floor is likelier tens of ppm.
+
+
+## The sub-8 advised instant build, recaptured (2026-11-19, after "The sub-8 advised instant build was the frame's rounding"; the item closed by its pre-registered rule, nothing on the board changed)
+
+**The item.** The section above traced the advised build to the frame's whole-ppm rounding and shipped the share
+guard. A parallel session asked a different question about the same build: does today's tree, with the nine-point
+grid, stretched offsets, blind 1.5 and trim 0, still produce it? The rule was committed before the capture
+(f2e5f923a, eval/take-instant-sub8-2026-11-19.md).
+
+**Recaptured.** The four sub-8 capture sets, recaptured whole on today's tree and scored by the board's frame and
+`host.take_survey_advice` with the share guard (`tests/take_instant_sub8.py --score`):
+
+| set | instant advised (of 18) | spread takes named within 1 ms and advised (of 54), today / stored rows rescored | within 1 ms (of 72) |
+| --- | --- | --- | --- |
+| design (0.3 s, seed 7) | 0 | 37 / 44 | 67 |
+| first held out (0.45 s, seed 11) | 0 | 48 / 42 | 72 |
+| fresh (0.38 s, seed 13) | 0 | 54 / 54 | 68 |
+| third (0.52 s, seed 17) | 0 | 54 / 47 | 67 |
+
+Every clause held. No instant build was advised (0 of 72). The named build now picks 0 ms ("keep TAKE_US = 0", bound
+1.5 ms), and its rms climbs 6, 41, 84 ... 360 ppm across the grid where the stored row was flat to a few ppm. 193 of
+216 spread takes were named and advised against the README's 173 (194 without the guard, so the guard withholds one
+here). The stored row also shows the guard's cause from the other side: the 4 ms candidate won because it was the one
+with no ball where it alone fitted badly. Lone jumps like that (a fit that settled above what its candidate can reach)
+are still on today's rows, but they now sit under rms that climbs steeply with the take.
+
+**The design set's fall, traced in part.** One 3 ms build there read 87 / 59 / 11 ppm on 2026-11-18 and 12 / 8 / 9
+today. Changing one setting at a time on that build: `TAKE_MATCH_SPREAD` False made no difference, and the ball hold's
+gain scale off (`LOOP_BALL_GAIN = False`; "down" since "The ball hold on a wheel faster than told") read
+34 / 34 / 18 / 7, pick 2.9 ms. A paired capture of 96 builds (four sets, jitter 0 and 0.5 us;
+`tests/take_survey_ball_gain.py --compare`) put this in proportion: 66 of 72 named and advised with "down" against 68
+with it off, no instant build advised either way, and shares moving both ways. Two builds in 72 do not justify
+switching the gains off for calibration drills, so `LOOP_BALL_GAIN` stays. The rest of the design set's fall is at
+1-3 us of jitter, which the pair did not capture.
+
+**Not known.** All simulated, and the four sets reuse the stored sets' seeds and lags, so they test the tree, not a new
+plant.
+
+## The take survey's rms in tenths of a ppm (2026-11-19, after "The sub-8 advised instant build was the frame's rounding"; the frame's cause of the guard removed)
+
+**The item.** The share guard (`host.take_share_bound`) withholds a nonzero pick whenever the whole-ppm rounding could
+put the best / step share either side of `TAKE_ADVISE_RATIO`. That section named the fix for the cause: send the rms
+finer. This does it.
+
+**The frame.** TAKE_SURVEY gains a last byte, the rms slots' units per ppm (`protocol.FORMATS`, 27 bytes of payload
+against 26). The board sends 10, tenths of a ppm, unless a candidate's mean rms would reach 65535 tenths (6553.5 ppm:
+a wheel fitting that badly), and then 1, whole ppm, so a bad wheel still reads as a number rather than "none"
+(`LaunchCheck.take_report`). The Pi reads the byte, keeps `rms_ppm` in ppm (now with a decimal) and sets
+`rms_step_ppm` to 0.1; the guard's half-step shrinks from 0.5 to 0.05 ppm and the advice names the step it used. The
+nine-candidate whole-ppm frame of this morning is now the first of `protocol.OLDER_FORMATS` and reads as before, step
+1 ppm, as do the eight- and seven-candidate frames. A Pi from before this change drops the new frame as a wrong
+length (the same break every TAKE_SURVEY change has had): flash the board and update the Pi together.
+`TAKE_BOUND_FLOOR_PPM` (2) stays: it was set on whole-ppm rounding, but lowering it is a change of rule that needs its
+own held-out set.
+
+**What it buys, on every stored set.** `tests/take_share_tenths.py` rescores the 41 stored capture files with survey
+rows (2,964 drills, 2,310 nonzero picks) by the board's `ResidualSurvey` with the shipped trim and blind, and compares
+each verdict with the exact share from the board's sums (`eval/take-share-tenths-2026-11-19.txt`):
+
+| frame | verdicts unlike the exact share | spread takes named within 1 ms and advised (of 2,394) | instant builds advised (of 570) |
+| --- | --- | --- | --- |
+| exact (the board's sums) | 0 | 1,553 | 0 |
+| whole ppm with guard G (until now) | 6 | 1,547 | 0 |
+| tenths with its guard | 1 | 1,552 | 0 |
+
+All six verdicts the whole-ppm guard withheld were right: each named the true take within 1 ms, with exact shares of
+0.590 to 0.599. Five come back in tenths. The one still withheld has an exact share of 0.599 and a tenths bound of
+0.6002. None of the six was a small-rms build: their step rms were 29 to 196 ppm. So the earlier note that rounding
+"hardly matters" at tens of ppm was right about the share itself but not about the guard. The guard bites on shares
+near the margin at any rms, and a whole ppm on a 30 ppm step moves the bound by about 0.035.
+
+**Not known.** All simulated. The 41 files are the stored sets, not a fresh capture, so this checks the arithmetic of
+the frame on known rows rather than a new plant. On a real tach the shares near the margin are what matter, and how
+often a real drill lands within 0.04 of 0.6 is unmeasured.
+
+## The bound's ppm floor on tenths (2026-11-19, after "The take survey's rms in tenths of a ppm"; the floor kept at 2 by its pre-registered rule)
+
+**The item.** `TAKE_BOUND_FLOOR_PPM` (2) was set because whole-ppm rounding cleared the bound's 2% bar alone at a
+16-20 ppm step. The tenths frame removed that rounding, so the floor might no longer be needed.
+
+**Design (all seen).** `tests/take_bound_floor_tenths.py` rescores the stored J-L, M and N dense refits and the O and P
+captures into both frames from their per-wheel scores, using the board's `ResidualSurvey`. Of 242 builds told
+TAKE_US = 0, the true take is at most the bound on 235 at floor 0, 239 at 0.5, 240 at 1 and 242 at 2. The misses
+are real 1.6-3.5 ms takes whose first candidate past them is just over 2%, not rounding. Floor 2 on tenths bounds 27
+of 42 instant builds at 1.5 ms, against 25 on whole ppm. A relative bar alone does no better: 10-12% covers all 242
+but bounds only 24 instant builds at 1.5 ms. The floor is a noise margin, so the design kept it.
+
+**Held out (rule committed before capture; sets W, lag 0.46 s, seed 139, and X, lag 0.38 s, seed 151, 132 drills).**
+97 builds were told TAKE_US = 0, and floor 2 covered 97 of 97, with the bound at 1.5 ms on 9 of 12 instant builds.
+Both clauses held, so the floor stays 2. Every floor from 0 to 2 scored the same on W and X, so these sets confirm the
+floor costs nothing but cannot show it is needed. That evidence is the design's 7 misses. Everything is in
+`eval/take-bound-floor-tenths-2026-11-19.md`.
+
+## The bound's ppm floor on takes near 2 ms (2026-11-19, after "The bound's ppm floor on tenths"; the floor shown needed by its pre-registered rule)
+
+**The item.** W and X could not tell floors 0 to 2 apart: neither had a take near 2 ms whose candidate sat just over
+the 2% bar, the case behind the design sets' seven misses. So two fresh sets aimed at it.
+
+**Held out (rule committed before capture in 2005990fa; sets Y, lag 0.50 s, seed 157, and Z, lag 0.34 s, seed 163;
+takes 1.8-2.2 ms and 0, 72 drills).** 54 builds were told TAKE_US = 0. Floor 0 covered 51 (three Z builds at 1.9, 2.0
+and 2.1 ms bounded at 1.5 ms, step rms 6-8.7 ppm, where 2% is under 0.2 ppm); 1 ppm covered 52; 2 ppm covered 54 of
+54. Both clauses held, so the floor is shown needed and `host.TAKE_BOUND_FLOOR_PPM`'s comment cites Y and Z. Nothing on
+the board changed. The price is tightness on the same small-rms builds: 5 of 12 instant builds bounded at 1.5 ms
+against 8 at floor 0. A floor scaled to the survey's own noise is NEXT.md's next item. Everything is in
+`eval/take-bound-floor-near2-2026-11-19.md`.
+
+## A standard-error floor on the take bound (2026-11-19, after "The bound's ppm floor on takes near 2 ms"; closed on design, nothing changed)
+
+**The item.** The fixed 2 ppm floor is needed but loosens the bound on small-rms instant builds. NEXT.md asked whether
+a floor of k standard errors of the step's rms over the kept wheels, which the board could send, keeps the coverage
+and wins the tightness back.
+
+**Design (all nine stored sets, 393 builds told TAKE_US = 0, 66 instant).** `tests/take_bound_floor_se.py` tried
+three shapes: k step SEs, k paired SEs per candidate, and min(2 ppm, k step SEs). The least k that covers every build
+bounds 24 instant builds at 1.5 ms (step) or none (paired), against the fixed floor's 41. The capped shape at k 2 and
+above is the shipped bound exactly. The instant builds the fixed floor loosens and the real takes floor 0 misses
+overlap on both the 1.5 ms gap (0.2-1.9 against 0.3-1.8 ppm) and the SE (0.9-6.2 against 0.6-8.3 ppm), so no floor
+built from the step's noise separates them. No candidate beat the shipped floor, so no held-out pair was captured.
+`TAKE_BOUND_FLOOR_PPM` stays 2. Everything is in `eval/take-bound-floor-se-2026-11-19.md`.
+
+## The take-blind rule rechecked on the nine-point grid (2026-11-19, after "A standard-error floor on the take bound"; 1.5 kept by its pre-registered rule)
+
+**The item.** `TAKE_SURVEY_BLIND = 1.5` was chosen on the seven-point grid, scored by the old whole-ppm share test.
+The grid now has a 1.5 ms candidate near the step, the frame carries tenths, and the Pi's advice has the rounding
+guard, so the same 1.5 might leave out a different set of wheels.
+
+**Design and held out.** `tests/take_blind_nine.py` rebuilds each capture's frame at several blind values and judges
+it by `host.take_survey_advice`. On the seven stored nine-point sets the rule still pays (jittery tach: 57 of 180
+spread takes named with every wheel kept, 75 at 1.5, 79 at 3), and 3 was held out against 1.5 with the rule
+committed first. Fresh jittery-tach sets AA (lag 0.42 s, seed 167) and AB (lag 0.54 s, seed 173), 66 drills: 22 of
+60 named with every wheel kept, 30 at 1.5, 30 at 3, no instant build misadvised. A tie keeps 1.5, now shown on
+held-out nine-point data. The whole gain is at 2.4-5 ms takes (4 to 12 of 24); the 1.3-2 ms takes read as instant at
+every blind. `tests/take_survey_pick.py --capture` gained `--tach K`. Everything is in
+`eval/take-blind-nine-2026-11-19.md`.
+
+## Straddling wheels vote on the short takes (2026-11-19, after "The take-blind rule rechecked on the nine-point grid"; `host.TAKE_STRADDLE_MARGIN = 2` on by its pre-registered rule)
+
+**The item.** The 1.3-2 ms takes read as instant at every blind value, and no spread of the 1.5 ms candidate's rms
+told an instant build from a 2 ms one ("A standard-error floor on the take bound"), which asked for a per-wheel
+straddle count instead.
+
+**From the rows, no; from the fit, yes.** Counting kept wheels whose row has 1.5 ms better or worse than the step does
+not separate the two (AUC 0.65-0.84 against the sums' 0.92; the best such rule won back 1 of 7 loosened instant
+bounds). Refitting each stored wheel at 1.5 ms with its t0 and revolution edges (the refit matched the board's rms on
+all 5,456 wheels of six sets) does: on wheels whose take, placed at the fitted t0, falls across an edge, 1.3-2.5 ms
+takes voted 119 for 1.5 ms and 7 against, instant builds 6 and 45; on every other kept wheel the vote splits evenly
+(159 / 159, 56 / 57). The sums carry that noise along with the signal.
+
+**What shipped.** `drop_from_commands_steps` returns an eighth field, `edge` (the take's parts at the fitted t0 cross a
+period's edge). `ResidualSurvey.add(got, edge)` counts `straddle_for` and `straddle_against` on kept wheels at
+`controller.TAKE_STRADDLE_US` (1500); the TAKE_SURVEY frame carries both as two more bytes (the Pi reads the older
+frame with `None`). When the sums say TAKE_US = 0 and for - against reaches `host.TAKE_STRADDLE_MARGIN`, the Pi
+advises 1.5 ms and says how many straddling wheels voted each way. `tests/take_straddle_vote.py` scores it.
+
+**Chosen, then held out.** On six stored sets (336 builds) margin 2 was the least with no harm: 160 to 190 of 300 spread
+takes named, no instant build told to set a take, none un-named (margin 1: 233, but one instant build misadvised and
+three short ones un-named). Rule committed in 4e804643d, then scored on AA and AB (never scored for the vote) and fresh
+AC (lag 0.46 s, seed 179) and AD (0.62 s, seed 181), jittery tach, 132 drills: 58 to 71 of 120 named, 0 of 12 instant
+builds misadvised, 0 un-named, and the board's own frame counts equal to the rebuild on AC and AD. Every clause held.
+Everything is in `eval/take-straddle-vote-2026-11-19.md`.
+
+**Not known.** 26 of 36 held-out 1.3-2.1 ms builds still read 0: many drills have one straddling wheel at 1.5 ms or
+none. Simulated only.
+
+**Margin 1, held out on its own (2026-11-19, failed; the margin stays 2).** Pre-registered in e4d48d9f3 on sets no run
+had captured: AE-AH (lags 0.50, 0.58, 0.44, 0.66 s; seeds 191-199) and twelve instant-only captures (seeds 211-271, lag
+0.52 s), 168 builds with 48 instant ones, because a pair's 6 could not see the design's 1-in-36 harm. Margin 1 named 85 of
+120 against margin 2's 72, but told 3 of 48 instant builds to set 1.5 ms (each a 2-1 straddle split) and lost 4 builds
+margin 2 got right against 14 won: two of four clauses failed. Margin 2's second held-out reading: 72 of 120 against off's
+62, 0 of 48 instant builds misadvised (0 of 60 with AA-AD). `tests/take_straddle_vote.py --base 2` counts against the
+shipped margin. Everything is in `eval/take-straddle-margin-one-2026-11-19.md`.
+
+## A second straddle vote at 2.5 ms (2026-11-19, after "Straddling wheels vote on the short takes"; `host.TAKE_STRADDLE_LONG_MARGIN = 2` on by its pre-registered rule)
+
+**The item.** At the 1.5 ms vote's shipped margin, 2.4-3.5 ms builds still often read TAKE_US = 0 (20 of 36 on AA-AD),
+and a 2.8 ms build the 1.5 ms vote named was told 1.5 ms, more than 1 ms off.
+
+**What shipped.** The board already fits every wheel at 2.5 ms, the grid's third candidate, so the same count there
+costs one flag per wheel: `controller.TAKE_STRADDLE_LONG_US` (2500), `ResidualSurvey.long_for` / `long_against`
+(`add(got, edge, edge_long)`), and two more bytes at the end of the TAKE_SURVEY frame (the Pi reads the 1.5-ms-only
+frame with `None`). When the sums say TAKE_US = 0, `host.take_survey_advice` reads the 2.5 ms vote first (a lead of
+`host.TAKE_STRADDLE_LONG_MARGIN`: advise 2.5 ms), then the 1.5 ms vote. On five design builds where both votes led
+by the same count, 2.5 ms was within 1 ms of the true take on all five and 1.5 ms on three.
+`tests/take_straddle_vote.py --long 0,1,2,3` scores it.
+
+**Design, then held out.** At 2.5 ms an instant build's straddling wheel votes "for" about 1 in 14 (1 in 5 at 1.5 ms).
+On all fifteen stored sets with wheel inputs (636 builds) margin 2 named 333 to 356 of 540 spread takes, misadvised no
+instant build of 96 and un-named none; margin 1 misadvised 5. Rule committed in a08ca3779, then scored on fresh AI-AL
+(lags 0.48, 0.56, 0.40, 0.64 s; seeds 277-293) and twelve instant-only captures (seeds 307-373), 168 builds: 70 to 76 of
+120 named, 0 of 48 instant builds misadvised, 0 un-named, the board's own counts equal to the rebuild in every frame.
+Every clause held. Everything is in `eval/take-straddle-long-2026-11-19.md`.
+
+**Not known.** A small gain (6 of 120). 14 of 36 held-out 2.4-3.5 ms builds still read 0, 11 of them with one
+straddling kept wheel at 2.5 ms or none: the one-pulse tach's limit again. Simulated only.
+
+**Replicated (2026-11-19, a second session).** A parallel session built the same vote. On the 162 builds both captured,
+its frames were identical to these, 2.5 ms counts included. Its two extra standard sets (AM, AN) and fourteen fresh
+instant-only seeds (108 builds) give the shipped rule a second held-out reading: 32 to 34 of 60 named, 0 of 48 instant
+builds misadvised, none un-named, board counts equal to the rebuild (`eval/take-straddle-long-2026-11-19.md`,
+"Replicated on 108 more builds").
+
+
+## The straddle vote in the take bound (2026-11-19, after "A second straddle vote at 2.5 ms"; `host.TAKE_BOUND_STRADDLE = True` by its pre-registered rule)
+
+**The item.** The bound the Pi names with "keep TAKE_US = 0" needs its 2 ppm floor (the 2% bar alone missed real 2 ms
+takes), but the floor loosens some instant builds' bound past 1.5 ms. NEXT.md noted that the takes the 2% bar alone
+misses had no wheel straddling at 1.5 ms, so the 1.5 ms vote's counts might say where the floor can go.
+
+**What shipped.** `host.TAKE_BOUND_STRADDLE`: where the frame's 1.5 ms vote has at least one straddling kept wheel and
+`straddle_against` >= `straddle_for`, `take_survey_bound` uses the 2% bar alone; elsewhere (no straddling wheel, a vote
+that favours 1.5 ms, or an older frame without counts) the floor stays. Nothing on the board changed.
+`tests/take_bound_vote.py` scores this and the other rules.
+
+**Design, then held out.** On every stored nine-point set with wheel inputs (912 builds, 641 told TAKE_US = 0, 192
+instant), the 2% bar alone missed 9 real 1.6-3.5 ms takes, none with a straddling wheel; the rule covered all 641 and
+bounded 92 instant builds at 1.5 ms against the floor's 89 (the 2% bar alone: 93). Overriding the rms with the vote (a
+1.5 ms cap where against leads by 1) bounded 99 but missed two 1.6 ms takes; the 2.5 ms vote did not help. Rule committed
+in 8241f30eb, then scored on fresh BA-BD (lags 0.50, 0.58, 0.44, 0.62 s; seeds 509-541) and 64 instant-only seeds
+(547-971), 324 builds: 279 of 279 covered, 85 of 204 instant builds at 1.5 ms against 83, looser on none. Every clause
+held. Everything is in `eval/take-bound-vote-2026-11-19.md`.
+
+**Not known.** A 1% gain. 119 of 204 held-out instant builds are still bounded at 2.5 ms or more because their 1.5 ms
+rms sits within 2% of the step's; 109 of the 204 had no kept wheel straddling at 1.5 ms. Simulated only.
+
+## A straddle margin scaled to the count (2026-11-19, after "The straddle vote in the take bound"; closed on design, nothing changed)
+
+**The item.** On instant builds a straddling wheel votes "for" about 1 time in 5, so a fixed lead of 2 means a 4%
+chance at 2-0 but 1.7% at 4-2, and refuses 4-3 (3.3%). NEXT.md asked whether a margin scaled to the count, a binomial
+tail test, names more short takes.
+
+**What it found.** `tests/take_straddle_scaled.py` scores margins 0-3, the binomial rule at alphas 0.01-0.1, and
+"margin 2 or binomial" on every stored nine-point capture with wheel inputs (78 files, 1302 builds, 402 instant). At
+alpha 0.05 the binomial rule fires on exactly margin 2's splits up to six straddling wheels and first differs at 4-3;
+no build had more than five straddling wheels. So it names the same 595 of 900 spread takes as margin 2 (0 of 402
+instant builds misadvised); lower alphas refuse 2-0 and name 548. The only splits a rule could still win are 2-1 (as
+common on instant builds as on 1.3-2.1 ms ones, 1.5% and 1.7%: margin 1's failure) and 1-0 (3% of instant builds,
+34% at 1.3-2.1 ms). `host.TAKE_STRADDLE_MARGIN` stays 2. Everything is in `eval/take-straddle-scaled-2026-11-19.md`.
+
+**Not known.** No fresh capture: a held-out set from the same drill cannot hold a split the rule treats differently.
+The vote's limit is the straddle count a drill produces, so the next lever is the drill (more balls or more tach
+pulses a revolution), not the vote's threshold. Simulated only.
+
+## Straddling wheels per drill against the survey's length (2026-11-20, after "A straddle margin scaled to the count"; `drill.survey-long.json` recommended by its pre-registered rule)
+
+**The item.** Every straddle rule since "Straddling wheels vote on the short takes" stalled on the count: the twelve-shot
+calibration drill gives a short-take build one or two straddling kept wheels, often none, so the 1.5 ms vote has
+nothing to count. NEXT.md asked for a longer survey, counting straddles per drill before any threshold.
+
+**What changed.** No firmware or `host.py` change. `drill.survey-long.json` is the calibration drill's twelve shots
+twice (24 balls). `tests/take_misfit_trace.py` `SURVEY_DRILL` and `tests/take_survey_pick.py --drill FILE` capture any
+survey drill; `tests/take_straddle_count.py LABEL=FILES ...` prints survey wheels, kept wheels and straddling kept
+wheels per build, by take band, with what the shipped advice names.
+
+**Pre-registered, then captured** (prediction and rule committed in 58748945c before any capture; jittery tach, lag
+0.5 s, three launchers, fresh seeds 9101-9109 for 1.3-2.8 ms takes and 9201-9223 for instant builds, the same builds on
+each drill):
+
+| drill | survey wheels | kept | straddling at 1.5 ms, 1.3-2.1 ms takes | 1.3-2.1 ms named | 2.4-2.8 ms named | instant misadvised |
+| --- | --- | --- | --- | --- | --- | --- |
+| calibration (12 shots) | 22 | 7.7 | 1.58 (max 3) | 17 of 36 | 24 of 24 | 0 of 36 |
+| survey-long (24 shots) | 46 | 14.3 | 2.72 (max 5) | 26 of 36 | 24 of 24 | 0 of 36 |
+
+Paired, the long drill named 9 short-take builds the standard drill missed and lost none. The straddle count grew 1.72x
+for 2.09x the wheels (prediction (a): within 30% of 2x, held); (b) and (c) held; the rule (at least 1.5x as many
+1.3-2.1 ms takes named, no fewer 2.4-2.8 ms, 0 instant misadvised) held at 1.53x, so the README now recommends the long
+drill when the standard survey reads TAKE_US = 0 and a short take is suspected. Everything is in
+`eval/take-straddle-count-2026-11-20.md`.
+
+**Not known.** The 1.5x clause held by one build (26 against 25.5). 1.3 ms takes are still mostly missed. Twice the
+balls and drill time; a real ball wears, so a long survey's late balls may not match its early ones. Simulated only.
+
+## The 36-shot survey drill: the instant set it lacked (2026-11-20, after "Straddling wheels per drill against the survey's length"; not recommended by its pre-registered rule)
+
+**The item.** The triple survey (the calibration drill's twelve shots three times,
+`eval/take-straddle-count-drill-triple-2026-11-20.json`) had been captured on two spread seeds and no instant builds, so
+it could say nothing about false alarms. This run captured the two missing spread seeds (9107, 9109) and the 36-build
+instant set (9201-9223 odd) on the same settings (jittery tach, lag 0.5 s, three launchers).
+
+**Pre-registered, then captured** (rule committed in 908bba03f: recommend the triple after the long drill only if 0 of 36
+instant builds are misadvised, at least 30 of 36 1.3-2.1 ms takes are named, four more than the long drill, and 24 of
+24 2.4-2.8 ms):
+
+| drill | survey wheels | straddling at 1.5 ms, 1.3-2.1 ms takes | 1.3-2.1 ms named | 1.3 ms named | 2.4-2.8 ms named | instant misadvised |
+| --- | --- | --- | --- | --- | --- | --- |
+| survey-long (24 shots) | 46 | 2.72 (max 5) | 26 of 36 | 4 of 12 | 24 of 24 | 0 of 36 |
+| triple (36 shots) | 70 | 3.39 (max 6) | 27 of 36 | 4 of 12 | 24 of 24 | 0 of 36 |
+
+Paired, the triple named one short-take build the long drill missed (a 1.6 ms build) and lost none. The rule failed
+(27, needed 30), so the README says the long drill is as far as the survey should go. Two builds reached 7 straddling
+wheels, where the scaled margin first differs from margin 2; both were already called right, so it changed nothing.
+No firmware or `host.py` change. Everything is in `eval/take-straddle-triple-2026-11-20.md`.
+
+**Not known.** Why 1.3 ms does not move. A guess: the triple repeats the same wheel speeds, so a contact that misses a
+revolution's edge on one pass misses it on the next; a drill with other wheel speeds would test that. Simulated only.
+
+## Where the ball lands in a revolution (2026-11-20, after "The 36-shot survey drill: the instant set it lacked"; the fast drill not shipped by its pre-registered rule)
+
+**What the stored sets hid.** A wheel tells the take survey about a short contact only when the contact falls across a
+tach edge. Refitting the long drill's 96 stored builds showed that which wheels did so was fixed by their place in the
+drill: 18 of 46 places straddled on 0 of 96 builds, a few on 16-28, the same on every seed, launcher and take. In
+`tests/feeder_sim.py` the ball left the moment the shuttle reached the wheels, so a drill's timing fixed where in a
+revolution every contact landed. A real gutter does not place a ball to a tenth of a millisecond in a 10-25 ms
+revolution. The simulator now has `SimFeeder(feed_jitter_ms=)` (each ball held a further uniform 0..N ms, its own
+random stream; 0, the default, reproduces every stored result) and `tests/take_survey_pick.py --feed-jitter MS`.
+
+With a random phase, a shot's expected straddles go with the sum of its wheel speeds, so the lever for short takes is
+faster shots. A fast survey drill (`eval/feed-phase-drill-fast-2026-11-20.json`: the long drill's 24 targets at 34-40
+m/s, 1.43 times the summed wheel speed) was tested against the long drill, rule committed first (6f0ef4de6), 96
+builds each, jittery tach, lag 0.5 s, 26 ms release hold:
+
+| set | straddling, 1.3-2.1 ms builds | 1.3-2.1 ms named | 1.3 ms | 2.4-2.8 ms | instant misadvised |
+| --- | --- | --- | --- | --- | --- |
+| long drill, stored (fixed phase) | 2.72 | 26 of 36 | 4 of 12 | 24 of 24 | 0 of 36 |
+| long drill, random release | 2.44 | 21 of 36 | 5 of 12 | 23 of 24 | 1 of 36 |
+| fast drill, random release | 3.56 | 22 of 36 | 4 of 12 | 24 of 24 | 1 of 36 |
+
+The rule (0 instant misadvised, four more short takes than the long drill) failed, so the long drill stays the
+recommendation and nothing on the board or in `host.py` changed. **Read the survey's earlier numbers with this in
+mind:** on a random release the shipped survey names about 21 of 36 short takes, and it told one instant build in 36
+to set 1.5 ms (a 2-0 straddle vote). The vote still separates (instant builds' straddling wheels 11 for, 79 against);
+two or three balls are just too few for margin 2. Exploratory on the same builds: at margin 3 neither drill misadvises,
+the long drill names 11 short takes and the fast drill 18. That is the next pre-registered test, on fresh seeds.
+Everything is in `eval/feed-phase-2026-11-20.md`. Simulated only.
+
+## Margin 3 with the fast drill, on fresh seeds (2026-11-20, after "Where the ball lands in a revolution"; not shipped by its pre-registered rule)
+
+The previous section's exploratory reading (margin 3 on the 1.5 ms vote stopped the random-release false alarms, and
+the fast drill kept more short takes at margin 3 than the long drill) was tested on fresh seeds, rule committed first
+(2c35c8f6f): 288 builds per drill (spread seeds 9301-9323 odd, takes 1.3-2.8 ms; 108 instant builds, seeds 9401-9471
+odd), jittery tach, lag 0.5 s, `--feed-jitter 26`. The candidate needed at most 1 of 108 instant builds misadvised
+and fewer than the shipped pair, and at most 11 fewer short takes named.
+
+| arm | short named (of 108) | 1.3 ms (of 36) | 2.4-2.8 ms (of 72) | instant misadvised (of 108) |
+| --- | --- | --- | --- | --- |
+| long drill, margin 2 (shipped) | 66 | 18 | 61 | 2 |
+| fast drill, margin 3 (candidate) | 48 | 7 | 65 | 2 |
+| long drill, margin 3 (exploratory) | 37 | 6 | 61 | 0 |
+| fast drill, margin 2 (exploratory) | 75 | 19 | 67 | 2 |
+
+The rule failed (2 false alarms against 2; 48 short takes against the 55 needed), so the long drill and
+`TAKE_STRADDLE_MARGIN = 2` stay. The fast drill's extra straddling balls also make bigger chance runs on instant
+builds: its two false alarms were a 3-0 vote at 1.5 ms, which margin 3 lets through, and a 4-1 vote in the 2.5 ms vote,
+which this margin does not touch. **Numbers to quote for the shipped survey on a random release:** 61% of 1.3-2.1 ms
+takes named, 85% of 2.4-2.8 ms takes (not all, as the fixed-phase sets showed) and about 2% of instant builds told to
+set a take. Exploratory on the same builds: the fast drill at the shipped margins names 9 more short takes and 6 more
+long ones with the same false alarms. That swap, the drill alone, is the next pre-registered test on fresh seeds.
+`tests/take_straddle_count.py` now takes `label@N` for the margin and prints takes named per take;
+`tests/take_misadvised_instant.py` prints a set's misadvised instant builds with their votes. Everything is in
+`eval/feed-phase-margin-2026-11-20.md`. Simulated only.
+
+## The fast survey drill at the shipped margins, on fresh seeds (2026-11-20, after "Margin 3 with the fast drill, on fresh seeds"; not shipped by its pre-registered rule)
+
+The previous section's exploratory row (the fast drill at the shipped margins named more takes with the same false
+alarms) was tested on fresh seeds, rule committed first (b23266baf): 288 builds per drill (spread seeds 9501-9523 odd,
+takes 1.3-2.8 ms; 108 instant builds, seeds 9601-9671 odd), jittery tach, lag 0.5 s, `--feed-jitter 26`, both margins
+at 2. The fast drill (`eval/feed-phase-drill-fast-2026-11-20.json`, the same 24 placements at 34-40 m/s) needed at
+least 4 more short takes, no fewer long ones less one, and no more than one extra false alarm (at most 3 of 108).
+
+| drill | short named (of 108) | 1.3 / 1.6 / 2.0 ms (of 36) | 2.4-2.8 ms (of 72) | instant misadvised (of 108) |
+| --- | --- | --- | --- | --- |
+| long (shipped) | 65 | 15 / 21 / 29 | 62 | 0 |
+| fast (candidate) | 72 | 17 / 25 / 30 | 68 | 2 |
+
+The rule failed on the false alarms (2 against 0, one more allowed), so `drill.survey-long.json` stays recommended. Both
+false alarms were small votes at 1.5 ms (3-1 and 2-0), so a 2.5 ms margin of 3 (`fast@2/3`, exploratory) stops neither.
+Over both fresh test sets (432 builds per drill, pooled after the fact) the fast drill names 147 of 216 short takes
+against 131 and 135 of 144 long ones against 123, and misadvises 4 of 216 instant builds against 2: about 7 more short
+takes named per 100 for about one more false alarm per 100. `tests/take_straddle_count.py` now takes `label@N/L` to set
+the 2.5 ms vote's margin too. Everything is in `eval/feed-phase-drill-2026-11-20.md`. Simulated only.

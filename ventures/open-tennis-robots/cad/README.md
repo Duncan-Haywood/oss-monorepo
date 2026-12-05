@@ -41,6 +41,581 @@ that sits on the base plate must land on a hole in the plate. It also checks
 that the DXFs read back in millimetres, that two builds are byte-identical,
 and that the committed package matches a fresh build.
 
+## Assembly guide (2026-11-20)
+
+`python -m otr_cad collector` also writes `guide/ASSEMBLY.md` and one drawing a
+step (`guide/step_NN.svg`, the step's parts in black over what is built in
+grey), from `otr_cad/guide.py`. The build fails if the guide and the package
+disagree:
+
+- **Fastener stacks.** For each bolted joint, a ring around the bolt's axis is
+  intersected with the placed parts to measure what lies under the head. A
+  nyloc needs its height plus two threads past the stack; a screw into a
+  heat-set insert must reach the insert's whole 5.7 mm and not bottom out in
+  its pocket; a shoulder bolt must be 0-1 mm longer than what swings on it.
+  The table is in the guide.
+- **Tally.** Every placed part goes on in exactly one step, and the steps use
+  every bought line of `bom.csv` to the unit.
+- **Order.** Each part a step adds touches something already built (wheels may
+  sit off the gearmotor face by the shaft's length, which is not modelled).
+- **Hatch.** With the drum hung, the emptying hatch, turned slot-down, lifts
+  3.3 mm out of its seat and rises off the axle spacer without touching
+  anything.
+
+Writing the guide against the model found six things a builder of the v0.2
+package as committed before 2026-11-20 would have hit, all fixed in the same change:
+
+| Found | Was | Now |
+| --- | --- | --- |
+| Heat-set insert holes | 4.0-4.4 mm pilots; an M4 insert wants about 5.6 mm | 5.6 x 6.5 mm pockets (`insert_hole_d`, `insert_depth`), M4 clearance past them |
+| Mast socket and caster adapter | each one's M4 heads landed under the other part, on the same patch of plate | one set of four M4 x 20 from below through adapter (heads in counterbores) and plate into the socket's inserts; `mast_x` = `caster_x` is a design rule |
+| Motor clamp cap bolts | 1.1 mm of plastic between the bolt hole and the motor bore (0.5 mm with an insert) | clamp 64 mm wide, bolts at x = +/-25.5: 4 mm to the bore, 3.7 mm to the side |
+| Yoke pivot | an "M8 x 25" shoulder bolt through a 5 mm arm and a 30 mm block | an 8 mm x 40 mm shoulder bolt (ISO 7379, M6 thread); the block is 34.5 mm deep, so the arm swings with 0.5 mm float |
+| Drum axle | the same 25 mm shoulder bolt with a 3 mm M8 washer stack between arm and cover: the washers (16 mm OD) bore on the turning cover, and nothing clamped the bearing's inner race | an M8 x 30 bolt clamping arm, a 12 mm OD x 7 mm spacer (through the cover's 14 mm hole) and the 608's inner race |
+| Emptying hatch | the axle bolt passed through it, so emptying the drum meant unhanging it | a 14 mm slot from the axle to the rim, and a 4 mm arm gap: turn the drum slot-down, undo six thumb screws, lift the hatch out and up |
+
+Smaller ones: the clamp-ring screws were M4 x 12 with nylocs over an 8 mm stack
+(now M4 x 16); the disc holes for the M5 rivet nuts were 5.5 mm (now 7.0 mm,
+`rivet_nut_hole_d`); the standoffs' screws from below reached 3 mm into the
+standoff (now M3 x 10, 5 mm). The yoke-lift microswitches had no mount in the
+CAD; they have one since 2026-11-21 (next section).
+
+The last two collector fasteners the guide did not measure (2026-11-21) were the
+Raspberry Pi's and the ball caster's: neither the Pi nor the caster's flange was
+drawn, so there was no stack. Both are now, and the collector has 16 measured
+joints (13 before):
+
+| Found | Was | Now |
+| --- | --- | --- |
+| Pi standoffs | "M2.5 x 6 screw + 6 mm standoff" x 4: a female-female standoff has two ends, so four screws held the Pi to its standoffs and nothing held the standoffs to the tray (or the other way round). With the same M2.5 x 6 at both ends, the top one runs 4.4 mm into a 6 mm standoff whose lower 3 mm the tray's screw already fills: the tips meet 1.4 mm before either is tight | four 6 mm brass F-F standoffs drawn on the tray (`pi_standoff`) and the bare board on them (`raspberry_pi`, 1.6 mm). M2.5 x 5 up through the 3 mm tray (2.0 mm into the standoff) and M2.5 x 4 down through the board (2.4 mm): 1.6 mm between the tips. The standoffs go on the tray on the bench (guide step 7), while its underside can be reached |
+| Ball caster | "Ball caster mounting screws, 1, to suit the caster bought", and "drill the caster's own pattern clear of the heads" into a 10 mm PETG block, with no insert and no length | two M4 heat-set inserts in the adapter's underside on the centre line (`caster_hole_pitch`, 38 mm, 6 mm of plastic to the block's edge and 13 mm to the M4 x 20 counterbores; a rule fails a pitch that breaks either) and two M4 x 10 up through a 3 mm flange: 7.0 mm past the flange, between the insert's 5.7 and the 8.5 mm pocket and pilot |
+
+The caster's flange (50 x 22 x 3 mm, two M4 holes on 38 mm) and the standoff
+being threaded right through are assumptions, not a datasheet: measure the
+caster you buy and set `caster_hole_pitch` and `caster_flange` before printing
+the adapter (a 6 mm flange fails the joint check under M4 x 10, so the build
+says when the screw must change). The Pi is drawn as its bare board; its
+connectors are not, so nothing above the board is clash-checked.
+
+Caveats: the bought-in parts are envelopes drawn from `params.py`, so the stack
+check is only as good as those numbers (nut heights are DIN 985; a rivet nut's
+flange is taken as 1 mm). The guide has not been followed by anyone building one.
+
+### Head access on every collector joint (2026-11-21, `guide.access_problems`, `step_access_problems`, `hatch_screw_problems`, `service_access`)
+
+The feeder's joints had a head-access check since 2026-11-20; the collector's
+had none, and each joint was measured at one hole only. Now all 16 collector
+joints are `access` joints, each with every one of its holes (`Joint.holes`)
+and, where it is made on both sides, its mirror through y = 0
+(`Joint.mirror_y`): 76 holes, the same count as the screws the steps hand out
+(a test holds the two equal). For each hole, a cylinder the head's size, 60 mm
+back from its seat (a hex key's reach), is checked three ways:
+
+- **Against the parts it clamps** (`access_problems`, as on the feeder). All
+  pass.
+- **Against what is on the work when its step comes** (`step_access_problems`,
+  new). The work is everything fitted in earlier steps, or only back to the
+  step that starts it for a sub-assembly (the drum cage). A joint marked
+  `bench` is checked against its own step's parts alone, because the guide says
+  to drive it on the bench. Two joints need that: the yoke-lift switch screws
+  (the wheel covers all four heads once it is on) and the Pi standoffs' screws
+  up through the tray (the base plate covers all four). A test drops `bench`
+  from each and checks the build names the wheel and the base plate, so the
+  guide's "on the bench" is a checked instruction, not a hint.
+- **On the finished robot** (`service_access`, a report, not a failure). It
+  writes a "Service access" table into `ASSEMBLY.md` that says what to take off
+  to reach each hidden screw: the switch screws are behind the wheel, the
+  standoff screws behind the base plate, and one of each drum cover's six
+  screws behind the yoke arm.
+
+The last one matters for the hatch, the part a user takes off every time they
+empty the drum. One of its six thumb screws sits behind the yoke arm at the
+drum's drawn angle. The drum turns, so `hatch_screw_window` turns it a degree
+at a time and checks a finger-and-thumb path (`THUMB_GRIP_R`, 20 mm across,
+assumed) for all six screws against everything that does not turn with the
+drum. The arm hides one screw over 24 degrees of every 60. The slot-down turn
+that `hatch_check` lifts the hatch off at is clear by 11 degrees one way and 24
+the other, about 27 mm of rim travel on the 141.5 mm bolt circle.
+`hatch_screw_problems` fails the build if slot-down comes within 3 degrees of
+a hidden screw, so a change to the arm's width or the cover's bolt circle can't
+quietly put a thumb screw behind the arm at the emptying angle. A test turns
+the hatch angle to 60 degrees and checks the build fails.
+
+Not checked here: the nut side of the through-bolts, which has its own check
+since 2026-11-21 ("Spanners on the nuts", below); a hex key's L and the
+swing it needs to turn; and the M2 self-tappers' screwdriver, which is longer
+than 60 mm.
+
+## Yoke-lift switches, the front bumper (2026-11-21)
+
+The drum hangs on two arms; when it meets something it cannot roll over (a
+foot, a net post) it climbs it and the arms turn up. The firmware has had the
+bumper rule since v0.1 (`bumper()` on GPIO 13/14, active low: only reversing
+is allowed while either reads closed), but nothing in the CAD closed those
+switches. Now:
+
+- **A cam lobe on each arm** (`collector.bump_cam_points`, drawn from
+  `Collector.bump_cam_profile`): a fin of the laser-cut arm behind the pivot.
+  As the arm turns up, the fin comes down onto a roller sitting on the
+  horizontal line 50 mm behind the pivot axis. Its 45 deg ramp pushes the
+  roller out 1.7 mm (pretravel 1.2 plus half the 1.0 overtravel, so the click
+  is mid-travel) and its arc holds it there for every larger lift. This is the
+  feeder's azimuth home cam (`Feeder.home_switch_design`) turned on its side.
+- **A printed tower** (`bump_switch_tower`, two of one STL) behind each pivot
+  block, inboard of the arm's plane. A D2F-L3 class roller-lever switch
+  screws to its outboard face with two M2 self-tappers, lever in the arm's
+  plane. Two M4 inserts underneath take M4 x 12 and washers up through **slots**
+  in the base plate, 1.5 mm either way along x, which moves the click by
+  about -7/+7 mm of drum rise: stand the drum on a 10 mm block and slide the
+  tower until it clicks (guide step 12).
+- **Wiring**: common and normally-open to GND and GPIO 13 (left) / 14 (right).
+  The switch closes when the arm lifts, which is what `main.py` reads as the
+  bumper. A cut wire reads as no bump, as it did before; the e-stop chain, not
+  this switch, is the fail-safe stop.
+
+What the build checks (`Collector.check_bump_switch`, `collector.bump_sweep`):
+
+| Check | Number (defaults) |
+| --- | --- |
+| First touch of lobe on roller | 4.2 mm of drum rise (rule: not below `bump_rest_mm`, 3 mm, so court bumps and the pivot's 0.2 mm play ride free) |
+| Click, from the formula | 10.0 mm of drum rise (2.35 deg of arm lift) |
+| Click, measured on the CAD | 10.4 mm: the roller is pushed out by bisection on the solid arm and roller at each lift, and the click is the lift where the push reaches the pretravel (rule: within 1 mm of the design) |
+| Switch part-to-part (0.3 mm at the roller) | -1.5/+1.4 mm of drum rise before the tower is set; repeatability (0.05 mm) 0.24 mm |
+| Push on the lobe | 1.69-1.70 mm from 5 deg of lift to the stop, inside the lever's usable 1.5-1.9 mm |
+| The yoke's stop | the lobe's ramp lands on the base plate at 38.7 deg of lift (131 mm of drum rise); the lobe runs to 45 deg, so the switch reads closed all the way there |
+| Clashes, lift 0 to the stop | none but the lobe on the roller (6 poses) |
+
+The radius took one try to set: with the roller 30 mm from the pivot, 1.2 mm
+of pretravel up a 45 deg ramp is 2.3 deg of arc, which is all of the 2.35 deg
+between rest and a 10 mm rise, so the lobe would have touched the roller
+0.4 mm up and ridden on it at rest. At 50 mm it first touches at 4.2 mm. The
+rule that fails it is `bump_rest_mm`.
+
+Caveats: the switch figures are the same assumptions as the feeder's home
+switch (a D2F-01L3 class part; check yours, and the M2 pitch). Whether 10 mm
+is the right trip is not measured: a drum squeezing a ball between its rods may
+lift by some millimetres (the rods are 3 mm wire and bend a lot over 450 mm, so
+probably little), so the first drive over a scatter of balls should log the
+switch. The M2 heads face the wheel, 13.6 mm
+outboard of them, so no screwdriver reaches them on the robot: the guide fits
+each switch to its tower on the bench first, and a switch is changed by taking
+its tower off from below. Not checked: the lobe's edge wear on the roller.
+
+## Feeder assembly guide (2026-11-20)
+
+`python -m otr_cad feeder` now writes `guide/ASSEMBLY.md` too: 25 steps (base
+frame, feet, wheels, mast, turntable, cheeks, the head on the bench, the hopper,
+the net and trough, the lift and the wiring), one drawing for each step that adds
+parts. The steps and joints are in `otr_cad/feeder_guide.py`; the checks are the
+collector's, shared in `guide.py`, with three more:
+
+- **Placements.** A step can fit one placement of a part (`"lift_pulley[0]"`), so
+  the lift's bottom pulley goes on with the boot and its top one with the head;
+  the tally counts every placement of every placed part once.
+- **T-nuts, tapped holes, through-bolts.** A screw into a T-nut must stand
+  4-8 mm past the extrusion's face (catch the nut, stop short of the slot floor:
+  an assumption, check your profile); a screw into a tapped hole must reach at
+  least its diameter and not pass the thread (`room`); a through-bolt across
+  the open head measures from cheek to cheek through the gap.
+- **Head access.** For the joints marked `access`, a cylinder the head's size
+  running 60 mm back from its seat must miss the parts it clamps: a
+  counterbore closed at the far end fails.
+- **Extrusion end bores.** Every hole over a 2040's end (mast plate, deck,
+  shelf) must sit on one of its two core bores, 10 mm either side of the end's
+  centre; the centre is the web between the cells.
+
+25 joints are measured (24 until the spring bracket joined them later the same day). Writing the guide found the package as committed on
+2026-11-20 could not be built as drawn; all fixed in the same change:
+
+| Found | Was | Now |
+| --- | --- | --- |
+| Holes over the 2040 posts' ends | the mast plate, deck and shelf had one hole at each post's end centre, which is the web between the profile's two core bores: nothing to screw into | two holes per end, over the core bores (`_cores`); 8 M5 x 12 into the mast posts, 16 M5 x 16 into the hopper posts (the shelf's eight are M5 x 25 through a wedge since 2026-11-21, below) |
+| Mast posts to the mast rails | "M5 x 16, posts to rails": a head inside the rail's slot cannot be reached by a key | M5 x 50 up through the rail (drilled 5.5 mm) into the post's core bores, 10 mm of thread |
+| Head pivot | M8 x 110 over a 105 mm cheek-to-cheek stack plus 3.2 mm of washers: 1.8 mm left for a nyloc that needs 10.5 | M8 x 120 |
+| Servo bracket legs | M4 x 30 into a 10 mm insert pocket: bottoms out 15 mm before it clamps | M4 x 12 (legs), M4 x 10 (tabs) |
+| Trough hangers | M5 x 35 through a 6 mm web: 29 mm past the beam's face into a slot about 6 mm deep; and the counterbore stopped 30 mm in, closed behind on the hangers whose saddle sits high | M5 x 12; the counterbore runs out through the hanger |
+| Pole feet | the M5 hole ran across the foot 10 mm above the beam's top, reaching nothing; the pole stands at the beam's end | a tongue inboard of the pole with two counterbored M5 x 12 down into T-nuts in the beam's top slot |
+| Cable clamp | its M5 hole ran blind from the crossbar's face: no screw could be put in | a 6 mm web against the bar and a pocket open on top for the head (M5 x 12 and a T-nut) |
+| Levelling feet | an M10 stud and "M10 T-nut" in a slot-6 profile: an M10 cannot pass a 6.2 mm slot opening | M6 foot, M6 slot-6 T-nut and a jam nut |
+| Heat-set insert pockets | 4.0 mm in the cheek feet, gear sector, feed floor and roof, sleeve socket and agitator mount (the collector's fault of the same day) | 5.6 x 6.5 mm pockets with 4 mm pilots past them (`_insert_cut`) |
+| Azimuth stop blocks | M4 x 10 through the 5 mm plate reached 5 of the insert's 5.7 mm (pocket 6 mm) | pocket and pilot 7.5 mm, M4 x 12 |
+| Sleeve socket | a 5 mm flange cannot hold a 5.7 mm insert; M4 x 10 | 9 mm flange, 8 mm pocket, M4 x 12 |
+| Agitator mount, home switch, azimuth stepper, deck saddles | M4 x 10 (5 mm into a 5.7 mm insert); M3 x 8 with washer and nut over a 7.5 mm stack; M3 x 10 into a NEMA 17's ~4.5 mm threads; M5 x 12 with a nyloc over 6.5 mm | M4 x 12; M3 x 12; M3 x 8; M5 x 16 |
+
+The BOM had its own faults, found by the tally: the 80 mm standoffs were
+listed twice (as the placed `head_standoff` and as a fastener line), so were the
+tub; the standoffs had 4 screws for 8 ends; nothing joined the frame's rails
+(16 M5 x 30 through end-tapped joints now), the cable crossbar's two corner
+brackets, the battery's strap, the camera clamps' pinch screws and nuts for an
+untapped lazy-susan were missing; 8 T-nuts and the "T-nut or tapped end" line
+had no use. All are corrected in `feeder.fasteners` and `COTS_EXTRA`.
+
+Caveats: as for the collector, bought-in parts are envelopes, so the stacks are
+only as good as `params.py`; the T-nut window (4-8 mm), the standoffs' 8 mm of
+thread, a NEMA 17's 4.5 mm and an extrusion's 15 mm end tap are assumptions the
+guide states. The shoulder bolts, the launcher motors' screws and the lift's
+small screws were not checked until 2026-11-21 ("Shoulder bolts, motor and lift
+screws", below), the flight caps' M3s until later that day ("Flight caps' M3
+joint", below). The take-up spring's bracket is in the CAD since 2026-11-20 (below),
+and its two shelf screws are a checked joint. Nobody has built a feeder.
+
+### Take-up spring bracket (2026-11-20, `Feeder.spring_bracket_design`, `check_spring_bracket`, `feeder.spring_parts`)
+
+Until today the take-up's constant-force spring was a loose 50 mm envelope "on a
+bracket behind the sleeve", and step 13 of the guide told the builder to improvise
+one off the rear cross brace or the shelf. Placing it properly turned up three
+constraints the envelope hid:
+
+- **The band cannot run in the sleeve's slot.** The slot is 10 mm wide and a
+  constant-force spring of a few newtons comes with a band about 12.7 mm (1/2 in.)
+  wide. The band hangs outside the sleeve instead, straight down the rear face of
+  the collar's tab, which already reaches 13 mm past the sleeve wall (7 mm past
+  the socket's cup). An M3 x 8 pan head holds its end there.
+- **There are 30 mm of height for the coil.** The band's tangent point must stay
+  above the tab when the collar is at its highest (0 deg elevation: tab top at
+  z 2000.7) or the band would wrap the tab, and the coil must stay under the
+  sleeve socket's 9 mm flange (its underside is at z 2031.2 at the flange's rear
+  edge). The coil's centre goes 5 mm over the tab (z 2005.7) and its top lands at
+  2020.7, 10.5 mm under the flange. That rules out the old 50 mm envelope: at
+  `cf_coil_od=60` the check fires.
+- **The coil's centre is fixed by the band's line.** A coil radius behind the
+  tab's rear face: x -479.1, 79 mm behind the outlet's axis. The coil empties
+  over the 236 mm stroke (0.1 mm band), from 15.0 to 14.75 mm radius, so the band
+  leans 0.06 deg at the lowest pose.
+
+Parts: a printed bracket (two 6 mm cheeks either side of the band, joined by a pad
+under the shelf behind the socket's flange, 1 mm clear of it), two M4 x 12 button
+heads down through two new 4.4 mm shelf holes into heat-set inserts in the pad
+(8 mm pocket; the guide's joint check gives 7.0 mm past the shelf, inside the
+5.7-8 mm window), a printed spool (20 mm hub, 1.18 times an assumed 17 mm natural
+bore, inside the 1.1-1.2 times that spring makers ask for; flanges either side of
+the band) on an M4 x 40 axle through both cheeks with a nyloc (10.3 mm past the
+29.7 mm cheeks, 6.4 needed). The spring's spec now asks for at least 361 mm of
+band: the drop to the lowest anchor plus 1.5 turns left on the spool. The
+bracket, spool and coil left the hose parts' exemption, so the elevation and
+azimuth sweeps check them against the moving head now. The build finds no clash,
+and the bracket clears the agitator's motor mount by about 3 mm in y.
+
+Checks (`check_spring_bracket`, each made to fire by a test): band clear of the
+socket's cup, coil under the flange, the pad thick enough for an insert, the
+spool's size against the coil's bore, the band's lean, the axle's length past
+the nyloc. Assumed and not measured: every spring figure (5 N, 12.7 x 0.1 mm band,
+17 mm bore, 30 mm coil). Check them against the spring you buy and rebuild with
+`--set cf_coil_od=...` and the others. Nobody has hung a spring on one.
+
+### Hopper post wedges (2026-11-21, `Feeder.check_post_wedge`, `feeder.post_wedge_parts`)
+
+The four hopper posts were cut square and the shelf falls 12 deg toward the
+net, so each post met the shelf along its net-side edge only: a 4.25 mm gap at
+its rear edge (20 mm x tan 12 deg), and the guide said "shim it". Worse, the
+shelf's laser holes are normal to the plate, so the two M5s per post ran 12 deg
+off the post's vertical tapped bores: a screw that cannot start in its thread,
+or one that bends as it pulls the shelf down onto the edge.
+
+- **Wedge.** A printed PETG `hopper_post_wedge` (4) on each post's square top:
+  20 x 40 mm, 3.0 mm at the net-side edge rising to 7.25 mm at the rear, two
+  5.5 mm holes over the core bores. The posts are cut 3 mm shorter. Tests move
+  each wedge 0.2 mm into the shelf and into its post: the overlap is the whole
+  20 x 40 mm face less the holes, both ways, so the shelf bears on the full end.
+- **Screws vertical.** The shelf's eight post holes are now 6.6 mm: a vertical
+  M5 through a 5 mm plate at 12 deg needs 5 / cos 12 + 5 tan 12 = 6.17 mm, plus
+  0.4 mm of play. A printed taper washer (`hopper_post_washer`, 8; 12 mm OD,
+  1.5 to 4.05 mm, thin side uphill) under each head squares it to the screw.
+- **Length.** Along the screw: washer 2.78 + shelf 5.11 + wedge 5.13 = 13.0 mm,
+  so **M5 x 25** (was M5 x 16), 12 mm into the post's 15 mm tapped bore. It is a
+  checked joint now ("shelf to hopper post", `access`: nothing above the head
+  within 60 mm); an M5 x 16 here leaves 3 mm of thread and fails. The deck
+  end's M5 x 16 are unchanged. 26 joints are measured.
+- **Rules** (`check_post_wedge`, each tested firing): wedge thin end at least
+  three walls (3.0 mm), washer thin side at least one (1.2 mm), the shelf hole
+  passes the vertical screw, the washer keeps 2 mm of seat round the hole, and
+  tan 12 deg = 0.21 stays under PETG-on-aluminium friction (0.3, assumed), so
+  the tub's weight does not slide the shelf down the wedges and load the
+  screws in bending.
+
+Why a wedge and not a mitred post: a 12 deg mitre on each post still leaves
+the tapped bore 12 deg off a screw normal to the shelf, and a mitre cut to
+length is harder to get right than a square cut and a print. Assumed, not
+measured: the friction figure and PETG's creep under the full tub (print the
+wedges solid). Nobody has built one.
+
+### Shoulder bolts, motor and lift screws (2026-11-21, `guide.Joint` kind `clamp`, `feeder.shoulder_bolt_y`)
+
+The last joints the feeder guide left unchecked: the elevation actuator's two pins,
+the shuttle drive's two pins, the launcher motors' eight screws and the lift
+gearmotor's and spacer's screws. The four shoulder bolts are drawn whole now (head,
+shoulder, thread, nut), so the collision check and the elevation, azimuth and feed
+stroke sweeps see them, and a new joint kind checks a shoulder bolt clamped on a
+part: its shoulder ends on that part's face, the parts riding on it fill it but for
+the designed gaps, and the thread past the shoulder takes its nut (or stays inside
+the insert). 33 joints are measured. What it found, all fixed in the same change:
+
+| Found | Was | Now |
+| --- | --- | --- |
+| Crank pin | "M4 x 30 shoulder bolt + nyloc" through the crank and the rod: the nyloc would go between the rod and the motor plate, where there is 1 mm; and a 5 mm shoulder comes with a 5 mm thread, too short for a nyloc anywhere | M4 shoulder bolt, 5 x 6 mm shoulder, through the crank into a short (4 mm) M4 heat-set insert pressed flush into the rod's crank end, with threadlocker: the crank turns on the shoulder, the thread ends at the rod's inner face |
+| Shuttle pin | M4 x 30 shoulder: the stack from the rod's outer face to the shuttle is 12 mm (rod, 1 mm gap, plate slot, 0.8 mm clearance) | 5 x 12 mm shoulder, which seats on the shuttle's face; its 5 mm thread sits in the 5.7 mm insert |
+| Actuator pins: shoulder size | "M6 shoulder bolt": the M6-thread ISO 7379 size has an 8 mm shoulder, and the actuator's eyes are for M6 (about 6.3 mm) | the 6 mm shoulder size (M5 thread, 9.5 mm); the guard plate's and cheek tab's holes go from 6.4 to 5.5 mm so the shoulder seats on the aluminium |
+| Actuator pins: nut | a nyloc on each: the thread leaves 4.5 mm past a 5 mm plate, a nyloc and two threads need 6.6 | a DIN 439 thin nut (2.7 mm) and threadlocker: 4.3 mm needed, 4.5 there |
+| Actuator pins: the eye | the eyes rode loose on 40 and 30 mm shoulders, free to slide 20-30 mm off the actuator's plane | two printed sleeves on each pin (9 / 22.5 mm and 6.5 / 15 mm) hold the eye on the plane with 0.5 mm of float |
+| Anchor bolt's tail | its thread and nut stand 4.5 mm inboard of the cheek's tab, into the 2.5 mm gap to the guard plate; above about 25 deg the anchor is inside the plate's outline (152 mm^3 clash at +30 and +45 deg once drawn) | a 13 mm arc slot in the guard plate's lower rear edge on the anchor's path round the pivot (`anchor_relief`, the elevation range plus 3 deg each end) |
+| Lift spacer's top ear | the coupling's set-screw window ran through the flange and cut the top ear's whole seat away: that screw clamped nothing | the window starts at the flange's outer face; it still spans the motor hub, the one tightened through it |
+| Lift spacer's ears | M3 x 10 through a 3 mm flange: 7 mm into a 6 mm insert pocket | M3 x 8 (5 mm: a 4 mm insert's length, inside the pocket) |
+| Lift gearmotor's face | M3 x 6 through the 4 mm end wall: 2 mm into the motor's threads | M3 x 8 (4 mm, within an assumed 5 mm thread) |
+
+The launcher motors' M4 x 12 pass: 7 mm into the motor past the 5 mm plate, inside
+an assumed 8 mm mounting thread. Assumed, not measured: the clevis eyes' 8 mm
+thickness (shorten the inner sleeves if yours are thicker), the outrunners' 8 mm
+and the gearmotor's 5 mm thread depths, and the catalogue shoulder-bolt figures
+(`SHOULDER`: read the bolt you buy). The relief takes about 13 x 45 mm out of the
+guard plate's edge, about 38 mm from the bottom wheel's rim. Nobody has built one.
+
+### Flight caps' M3 joint (2026-11-21, `lift_cleat_solid`, `lift_cap_fastener_solid`, `Feeder.lift_flight_design`)
+
+The last fastener the feeder guide did not measure: the two M3 countersunk screws
+that hold each of the 32 printed flight caps to its welded PU cleat (64 in all).
+It could not be measured because the cleat was not drawn: the belt was one swept
+envelope, solid from the belt's back to the finger tips all round the loop, so a
+screw's stack ran from the cap's plate into "belt" for the next 150 mm. Now the
+envelope is cut back to the belt's back round the drawn cap and its cleat is
+drawn there with its two holes, and the guide's stack reader takes each separate
+piece of a part as its own interval (before, one bounding box spanned the
+envelope above and below the drawn flight). Every one of the other 33 joints
+reads exactly as before. 34 joints are measured. What it found, all fixed in the
+same change:
+
+| Found | Was | Now |
+| --- | --- | --- |
+| Countersink | a cone 6.4 mm across at the face and 1.75 mm deep: 81 deg, against a screw head's 90, and narrower than an ISO 10642 M3 head (6.72 mm at most). The head stood 0.16 mm proud under the ball and bore on the seat's rim, a line in PETG that the screw's preload crushes | a 90 deg countersink 6.9 mm across (`lift_cap_csk_d`), 1.75 mm deep: a largest head sits 0.09 mm under the face and bears on the whole cone. Two rules: a countersink narrower than the head, and one deeper than the head or half the plate |
+| Nut | "M3 x 12 countersunk + nut": a plain nut on a PU cleat. The cleat creeps under the nut and flexes round both pulleys every lap (about 3 laps a minute while the lift runs: flights pass at 1.6-1.8 Hz, 32 to a lap), so the preload that holds a plain nut goes. An M3 x 12 leaves 4 mm past the 8 mm of plate and cleat: a plain nut (2.4 mm and two threads) fits, a nyloc (4 mm and two threads) does not | M3 x 14 countersunk, a washer on the cleat's trailing face (spreads the load on the PU) and a nyloc: 5.5 mm past the stack, 5 needed. The washer's 7 mm sits 2.0 mm above the pad (the pad rule now takes the washer, the wider of washer and nut) |
+| Tools | the lift step listed a 3 mm key and an 8 mm spanner | adds the 2 mm key and 5.5 mm spanner the caps take |
+
+The screws, washers and nylocs are also turned round both pulleys with the cap
+in the clearance test (`test_flight_caps_turn_round_both_pulleys_clear`): they
+stay inside the belt's envelope and clear of the boot, the head, the pulleys,
+the spine, the clips, the rods and the base plate at every 15 deg step. The tips
+stand 6 mm behind the cleat, over the loose pad; nothing of them comes more than
+about 27 mm from a pulley's axis, inside the fingers' 30.2 mm sweep. Assumed, not measured: the cleat's 3 mm
+and the head's catalogue figures (read your screws: a cheap head can be as small
+as 5.54 mm and sits deeper), and how fast the PU creeps under a washer. Check the
+nylocs after the first hour of running. Nobody has built one.
+
+### Spanners on the nuts (2026-11-21, `guide.spanner_checks`, `nut_seat`, `spanner_solid`)
+
+The head-access checks look along a screw's axis from its head. The other end of
+a through-bolt was not checked: the nyloc inside the drum, the one inside the
+yoke's pivot block, the nuts under the mast plate and the deck. A spanner does
+not go in along the axis; it lies flat on the nut, its shank runs out sideways
+and a hand holds the end. So the check is a ring spanner and a hand, laid on each
+nut and turned about the bolt 5 degrees at a time, against everything on the
+work when the nut's step comes (a bench step: against that step's own parts):
+
+- the spanner: a ring end 1.65 x across-flats + 1 mm across, a shank
+  0.75 x AF + 3 mm wide and 0.4 x AF + 2 mm thick, and a length by size (5.5 mm
+  85, 7 mm 100, 8 mm 110, 10 mm 130, 13 mm 165), all typical of combination
+  spanners, not a standard's figures;
+- the hand: fingers over the shank's last 35 mm and 20 mm wider than it, then
+  150 mm more of hand and wrist along the shank (the hand comes from outside),
+  standing 25 mm off the spanner's face, away from the work.
+
+A nut passes if some angle takes the spanner and hand: it can be held while a key
+turns the head. A hex head that is itself turned with a spanner (the drum axle's
+M8 and the feeder's head pivot, `Joint.hex_head`) also needs 30 degrees of swing,
+a 12-point ring's step, at its head or at its nut. The guide prints the table
+("Spanners on the nuts"): 3 collector joints (16 nuts) and 7 feeder joints (10 nuts).
+
+What it found:
+
+| Found | Was | Now |
+| --- | --- | --- |
+| Drum axle nut | the guide said "nyloc on the inner race (reach it between the rods)" and listed two 13 mm spanners. The nut is on the drum's axis inside the cage, and a typical 165 mm spanner ends 7 mm past the 158 mm rod circle: the fingers are between the rods. It fits straight down the middle of a gap, a 7-degree window (1-degree steps), and a hand 53 mm across instead of 33 does not fit at all. It cannot be swung | the step asks for a 13 mm spanner 200 mm or longer on the nut, put in straight between two rods, fingers outside the rods, and says to turn the head outside the arm, which swings 330 degrees. With 200 mm the windows triple (248 degrees clear in all at 1-degree steps, 15 contiguous at the worst hole). `DRUM_AXLE_SPANNER`, `Joint.spanner_len` |
+| Stepper driver carrier | four "M3 x 16 screw + nut" down through the 4 mm block and its 6 mm standoffs and the 5 mm deck: 1 mm of thread under the deck for a 2.4 mm nut and two threads. It was not a checked joint | a joint ("driver carrier to deck", 35 feeder joints now) with its four holes: M3 x 20, 5.0 mm past the 15 mm stack, 3.4 needed. The nut under the deck takes a 5.5 mm spanner over 205 degrees, so it can be turned or held. The step lists the spanner |
+
+The other nuts are easy: the rod clamp rings' nylocs (outside the rod circle,
+between it and the disc's rim) 205 degrees, the yoke pivot's M6 90, the home
+switch bracket's M3 145, the head pivot's nyloc 165 (its head 115), the deck
+cable saddles' 225, the elevation pin's and anchor's thin nuts 55 and 85, and
+the flight caps' M3 nyloc on the cleat's back 15: held only, which is what the
+step does (the countersunk head turns with a key).
+
+The levelling feet's jam nuts joined on 2026-11-22 ("Levelling feet", below),
+so every feeder nut is in the table now. The turntable
+bearing's eight M5 screws joined on 2026-11-21 ("Turntable bearing's two rings",
+below). The idler axles and the spool axle joined on
+2026-11-21 (next section). A deep socket on an extension was tried on
+2026-11-22 (next). The bolt's tail past the nut is not drawn, so a ring end is
+assumed to slide over it. The hand is a box. Nobody has built one.
+
+#### A deep socket on an extension (2026-11-22, `guide.socket_checks`, `socket_solid`)
+
+The other way onto a nut: a deep socket goes on along the bolt's axis, the
+bolt's tail runs up inside it, and a ratchet on the end of an extension bar
+turns it from outside the work. For each nut in the spanner table, at every
+hole when its step comes, the check puts a deep socket on the nut, tries the
+bars of a set in turn (0, 50, 75, 100, 150 and 250 mm), and on the shortest bar
+whose socket and bar miss the work (they are round, so a hit is a hit at every
+angle) swings a ratchet and the hand round the bolt 5 degrees at a time. The
+tail past the nut (the bolt's length less the grip and the nut) must fit in the
+socket's bore. Sizes are typical 1/4" drive deep sockets (3/8" for the 13 mm),
+assumed: outside 10 to 18.5 mm, 50 mm long (63 for 13 mm), 38 mm of bore (48);
+bars 10 mm (14); a ratchet head 25 mm across and 14 thick on a 140 mm handle
+(34, 18 and 200). 15 degrees of handle swing turns a nut (a 72-tooth ratchet's
+5 and the hand's play, assumed). The guide prints the table ("A deep socket on
+an extension"); it is a report, not a pass or fail, because the steps ask for
+the spanners.
+
+What it found:
+
+| Nut | Spanner (above) | Deep socket |
+| --- | --- | --- |
+| Drum axle nyloc, inside the drum | held only: a 200 mm spanner in a gap between rods, 15 degrees at the worst hole, short of a ring's 30 | turns it with no bar: the 63 mm socket puts the ratchet's head inside the cage and its 20 mm wide handle out through one gap, which gives exactly the 15 degrees a ratchet needs, at every one of the 18 gaps (the hand, 165 mm out, is outside the cage; the rods stop the handle). Marginal: a ratchet whose handle is 30 mm wide instead of 20 does not fit (test `test_a_wider_handle_cannot_swing_between_the_rods`), and the window is sampled at 5 degrees. The step still turns the head outside the arm, which swings 330 degrees |
+| Flight caps' M3 nyloc on the cleat's back | held, 15 degrees | none: no bar up to 250 mm clears the work. The nut is held with the spanner, as the step says |
+| Levelling foot jam nut | turns all the way round | 26.8 mm of stud past the nut, so a deep socket is needed (a shallow one's bore is under 10 mm); with it, all the way round |
+| The other 12 joints | pass | a bare socket and ratchet, no bar, at every hole; the narrowest arcs are the elevation pin's thin nut 60, the turntable bearing's fixed-ring nuts 95 and the yoke pivot 100 degrees |
+
+So no nut needed an extension: wherever a socket goes on at all, it goes on
+with the ratchet straight on it; tests `SocketTest`. Nobody has built one.
+
+#### The socket's way onto the nut (2026-11-22, `guide.socket_path`, `socket_swept`)
+
+The table above puts the tool on the nut; it did not ask how it got there. Now
+the check also moves it in, in two straight moves from wholly outside the work
+(the bounding box of what is on the machine when the step comes). The last
+move is along the bolt's axis: the socket's mouth starts past the bolt's end
+(the tail and the nut, plus 2 mm) and slides down onto the nut, ratchet and
+hand on it. Before that the tool either comes straight down the axis
+("axis") or slides in sideways along its handle, head first, from outside
+("sideways"; the hand trails, as when you push a ratchet into a gap). The
+tool is round pieces on the axis and boxes along the handle, so each move's
+sweep is exact (a cylinder or box made longer, a cylinder drawn out sideways
+into a slot), not sampled, and a thin plate or rod cannot slip between two
+samples. Handle angles are tried from inside the free arcs of 15 degrees or
+more first.
+
+| Nut | Way on |
+| --- | --- |
+| Drum axle nyloc, inside the drum | sideways, both ends: the ratchet's 34 mm head goes in between two rods (the cover and hatch close the drum's ends, so the axis is blocked). Heads up to 52 mm pass; 54 does not (test `test_a_head_wider_than_the_gap_between_rods_has_no_way_in`). The swing on the nut is the tighter limit: a 44 mm head's 26 mm handle already leaves 5 degrees, short of 15 |
+| Rod clamp rings, yoke pivot, home switch bracket, both elevation eyes, the turntable bearing's fixed-ring nuts | sideways |
+| Head pivot, deck cable saddle, idler axles, spool axle, driver carrier, levelling foot jam nuts, the turning ring's nuts | straight down the axis |
+| Lift flight caps' M3 nyloc | no socket fits (above): held with the spanner |
+
+So every nut a socket fits on, at every hole, has a straight way on.
+Not modelled: curved paths (a "none" would mean no straight way, not no way),
+the bolt's tail (not drawn; taken to go up the bore), the socket held by its
+own on the nut while the ratchet is fitted, and the hand as anything but a
+box.
+
+### Idler axles fixed, and the spool axle (2026-11-21, `feeder.IDLER_AXLE_*`, `idler_axle_spacer`, `guide.Joint.far_last`)
+
+Drawing the idler wheels' axles to check them as joints showed the axle was the
+wrong kind. Each idler wheel turned on an M8 x 60 through **one 608 pressed into a
+22 mm bore in the 5 mm bracket**: a 7 mm bearing seated over 5 mm of its width,
+with the wheel's centre 25.5 mm outboard of the bearing's. The bolt and wheel
+turned together, so that one deep-groove bearing carried the wheel's load as a
+moment as well as a radial force. The made parts alone weigh 45.6 kg (manifest),
+about 110 N a wheel if the four share it evenly, so roughly 2.8 N m on a bearing
+that resists a moment only by tilting through its internal clearance. The wheel
+would wobble, and the press fit in a laser-cut hole is all that held the bearing
+in the plate.
+
+| Found | Was | Now |
+| --- | --- | --- |
+| Idler axle | an M8 x 60 turning in one 608 in the bracket, the wheel's plain 8 mm bore on the bolt | a **fixed** axle: an M8 x 65 hex bolt out through an 8.4 mm hole from the bracket's inside face, a steel 8 x 12 x 2 spacer, the wheel (two 608s and a spacer tube in its hub, as a scooter wheel has), a second spacer and a nyloc. The nyloc clamps the inner races and tube to the bracket, so the bolt stays still and the wheel's two bearings, 40 mm apart, carry the load. The 12 mm spacers touch only the inner races |
+| Bolt length | not measured | a checked joint ("idler axle", both sides, `mirror_y`): bracket 5 + spacer 2 + hub 40 + spacer 2 = 49 mm, 10.5 needed for the nyloc and two threads. An M8 x 60 would leave 11 (0.5 to spare, so a hub 1 mm longer than drawn fails it). M8 x 65 leaves 16 |
+| Bracket bore | 22 mm | 8.4 mm; the BOM loses the two 608s (the wheels bring theirs) and gains four spacers (`idler_axle_spacer`, drawn, so the collision check sees them) |
+| Spool axle | the M4 x 40's nyloc had only its own rule (`check_spring_bracket`) | a checked joint ("take-up spool axle"): cheek 6 + spool 16.7 + cheek 6 with 1 mm of float, 29.7 mm, 10.3 past it, 6.4 needed, the same figures as the rule |
+
+Making the spool axle a joint needed one change to the stack reader. A
+through-bolt's stack runs to `far`, the last part it clamps, and it stopped at the
+first piece of that part. The bracket's two cheeks are one printed part, so the
+stack ended at the near cheek. `Joint.far_last` runs it to the last piece instead
+(a test shows the stack stopping at 6 mm without it). The idler joint uses it too,
+since its far part is the second spacer. Every one of the other 35 joints reads
+exactly as before (compared row by row). **37 joints are measured.**
+
+Spanners: the idler nyloc takes a 13 mm spanner all the way round (360 degrees)
+and its head 225 degrees inside the bracket, under the rail, so either can be
+turned. The spool axle's nyloc takes a 7 mm spanner over 110 degrees on the bench
+before the bracket goes under the shelf. Nine feeder joints are in the spanner
+table now.
+
+Assumed, not measured: the wheel's hub is 40 mm, its tread's width, and carries
+two 608s with a spacer tube between them. Many 150 mm wheels with an 8 mm bore are
+sold that way, but read yours. If the hub has no tube, the nyloc squeezes the two
+inner races together through the balls: snug it until the wheel just turns free,
+or fit a tube. A hub that stands proud of the tread needs a longer bolt (the joint
+check says by how much: `--set wheel_w=...` moves the wheel too, so check the
+hub on the part you buy). Nobody has built one.
+
+### Turntable bearing's two rings (2026-11-21, `Feeder.bearing_design`, `check_bearing`, `feeder.bearing_rings`, `feeder_guide.bearing_access_problems`)
+
+The lazy-susan under the turntable was a solid 150 x 10 mm puck, so its eight M5
+screws could not be checked: the guide said "four M5 x 12 up from under the
+plate, nuts on the ring, through the access hole in the other ring" for the
+fixed ring and "four from above, nuts under the ring" for the turning one. It
+is now drawn as a stacked lazy-susan: two 2 mm steel flanges from the 60 mm bore
+to the 150 mm rim, each with its half of a 5 mm race band at r 70.5 standing
+into the gap (the balls are not drawn: the bands stop 0.5 mm apart), four 5.5 mm
+holes on the 120 mm circle (fixed ring at 0, 90, 180 and 270 deg, turning ring at
+45 deg plus multiples of 90, the plates' holes as they were) and one 12 mm
+access hole on that circle. The fixed ring's is at 225 deg, over a new 12 mm hole
+in the mast plate; the turning ring's at 180 deg at azimuth 0. The turning ring
+turns with the turntable in every sweep (`TURNTABLE_PARTS`).
+
+| Found | Was | Now |
+| --- | --- | --- |
+| Screws too short for their nuts | M5 x 12 through a 2 mm flange and a 5 mm plate leaves 5 mm, and a plain M5 nut (4.7 mm) and two threads need 6.3 | M5 x 16 button heads with nylocs: 9 mm past the 7 mm stack, 6.6 needed. Two joints, 39 measured now |
+| Nuts in the gap | "nuts on the ring" (fixed) and "nuts under the ring" (turning) put both sets of nuts between the flanges. The gap at the bolt circle is the bearing's 10 mm less two flanges, 6 mm: a nut and its tail do not fit, and the turning ring's would hit the fixed ring's as the turntable turns | the heads go in the gap and the nylocs outside: fixed ring's screws down through it and the mast plate, nylocs under the plate; turning ring's up through it and the turntable plate, nylocs on top. The two sets of 2.75 mm button heads pass 0.5 mm apart as the turntable turns (`check_bearing` wants 0.3) |
+| How the heads are reached | not said for the turning ring | one access hole at a time, as a stacked lazy-susan is fitted: the fixed ring's heads with the key through the upper ring's access hole, turned over each in turn; the turning ring's pushed up from under the mast plate through its access hole and the fixed ring's, with plate and ring turned 90 deg between screws. That is only possible before the gear sector goes on (the stops would hold it to +-36 deg), so the old step is split in two: "Turntable bearing", then "Turntable plate and gear sector" (26 steps) |
+| The nylocs on the turntable plate | not drawn | 9 mm tails at r 60, 0.5 mm inside the cheeks' inner faces: a test sweeps the head at the actuator's two limits and level against a 9.2 mm nut-and-tail cylinder at each, no contact |
+
+`bearing_access_problems` turns the upper ring (and the plate, for its screws)
+to each screw and checks a head-sized path 60 mm along the axis past
+everything on the work at that step: clear for all eight; an 8 mm access hole
+fails all eight (test). The spanner table has both joints: the fixed ring's
+nylocs take an 8 mm spanner over 95 degrees under the mast plate (the stepper
+is already hung there), the turning ring's 305 degrees on top. Eleven feeder
+joints are in the spanner table now.
+
+Assumed, not measured: every dimension of the bearing. Round lazy-susans are
+also sold as two concentric rings in one plane with countersunk holes, which
+mount differently; the spec line names the stacked kind and the 6 mm gap it
+needs. If your bearing's gap is under 5.8 mm the two sets of heads touch:
+`check_bearing` says so with `--set bearing_h=...`. Nobody has built one.
+
+### Levelling feet (2026-11-22, `Feeder.levelling_foot_design`, `check_levelling_foot`, `feeder.foot_block`)
+
+The two levelling feet under the net beam's ends were a 40 x 155 mm cylinder
+in the CAD and a BOM line: "M6 levelling foot with a 40 mm rubber pad, 155 mm
+of stud, into an M6 slot-6 T-nut in the beam's bottom slot, with a jam nut".
+Drawing the pad and the stud apart, to make the jam nut a joint, showed that
+mount cannot level anything:
+
+| Found | Was | Now |
+| --- | --- | --- |
+| No travel | a stud screwed up into a T-nut can only sit between catching the nut and the slot's floor: the window the T-nut joints use, 4 to 8 mm past the beam's face, so 4 mm of adjustment in all. A foot must reach a court's fall and crown over the 2.9 m between the two feet and the tyres' squash (12 mm either way assumed, `foot_adjust_mm`) | a printed foot block under each beam end: a 6 mm flange with two M5 x 12 up into T-nuts in the bottom slot (6 mm past the face, mid-window) and a 20 x 24 mm column down to 55 mm over the ground. An M6 nut slides into a slot low in the column from the rear, on a 5 mm wall; the stud screws up through it into a 6.6 mm bore that runs to the beam's face. The pad rises 50 mm or drops 38 mm from level before the stud meets the beam or leaves the nut's threads |
+| The listed stud did not fit | 155 mm of stud on a 25 mm pad (assumed) puts the tip at 180 mm, 25 mm past the beam's face at 155: 17 mm past the slot's floor | an M6 x 80 foot, tip at 105 mm on level ground |
+| The stud bends | a swivel pad's ball takes no moment, so the bare stud between pad and beam is a cantilever. 130 mm of it (142 with the ground fallen 12 mm away), with half the design wind's 69 N on the net at the pad (the wheels are not braked, so the feet may take it all), is 4.9 N m on an M6's 4.77 mm core: 460 MPa, past a class 4.8 stud's 320 | 42 mm of bare stud at worst: 136 MPa, 2.35x yield (`check_levelling_foot` wants 2). The column takes the moment to the flange at 3.0 MPa (10 allowed for PETG), and the flange, tipping about its edge 10 mm from the screws, pulls each T-nut with 235 N (500 allowed, assumed) |
+| The spanner | "13 mm spanner" for an M6 jam nut (10 mm across flats) | 10 mm spanner |
+
+Two joints, 41 measured: "levelling foot block to net beam" (`tnut`, both
+screws of both blocks, the heads reached with the key from below past the
+column) and "levelling foot jam nut", whose stack is the column's 5 mm wall
+between the captive nut and the jam nut (`nut`, ISO 4035 thin nut, 3.2 mm, with
+5.2 needed past the wall: 30 mm of stud there). The spanner table has the jam
+nut: a 10 mm spanner and the hand turn all the way round at both feet, over the
+pad, and there are 14.8 mm of stud between the pad and the block with the
+ground risen 12 mm, so the jam nut always takes a spanner. The captive nut sits
+in its slot (flats 0.15 mm off each wall), so the jam nut is turned alone. The
+block and foot clash with nothing and the pad is on the ground (tests
+`LevellingFootParamsTest`, `LevellingFootCadTest`; each check is made to fire
+on a bad value).
+
+Assumed, not measured: the pad's height, the stud's grade, the share of the
+wind a foot takes, a T-nut's allowed pull, how far a court falls between the
+feet and the slot's depth. A PETG column under the beam's end creeps under a
+steady load; the feet are set "just off the ground", so they carry little
+until the wind blows. Nobody has built one.
+
 ## Changing the design
 
 Edit `otr_cad/params.py`, or override from the command line:

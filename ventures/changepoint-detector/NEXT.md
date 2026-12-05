@@ -42,3 +42,29 @@
 - (2026-11-19) the note quotes it
 - (2026-11-19) slope and pulse shocks 2026-11-18: warning holds 42 of 43 false finds (README "Shocks that are not steps")
 - (2026-11-19) two covariates: harmless one's warning 0 of 170 false finds, 1.27x bias (bar failed)
+- (2026-11-19) JHU state switches to weekly reporting 20 of 27, returns to more days 0 of 8 (README "A provider's own schedule changes")
+- (2026-11-19) lasting moves to more days: cut has the power (8 of 9 cells)
+- (2026-11-19) short returns: a half-share guard clears same-count day shifts (1.00 to 0 false, power kept) but JHU 2 of 8 (README "a real drop in repeats")
+- (2026-11-19) real misses are 1-2 month sparse spells, and shortSpells ships as an opt-in (README "Short sparse spells": S1-S4, Alaska and South Dakota dated)
+- (2026-11-19) NYT rerun: line 3/4 ends, 4/8 unexplained (all 105-372 days; README "The weekday spell score on NYT's state series")
+- (2026-11-19) quoted-tick gate unscorable on 12 Binance pairs (all one-tick)
+- (2026-11-19) AAPL/AMZN/GOOG 28/33, prints 0/34
+- (2026-11-21) counts (moved to HISTORY.md with its shipped result): next a bunched-count ramp cell, real orders (the real shop's new Quiet misses the 2011-09-01 build-up)
+- (2026-11-21) next per-group floors named by a person (needs a set with metric names), SMD 10-min: no rescue, delay 4h to 1h (Round 19)
+- (2026-11-22) --wander gated opt-in 2026-11-21 (README "A wandering level under Middle")
+- (2026-11-23) turn option dropped (README "Iran's dated cycle": random-cut level)
+- (2026-11-23) next a provider that documents its own changes --events and count Middle (pelt + NB) shipped 2026-11-21 (README "A middle setting for over-dispersed counts": 20% falls 115/120 vs Quiet 38, 0.83 false/1,000 days): Middle as count default failed (alerts on growth)
+- (2026-11-24) Plausible, PostHog, Umami (README "Umami as a source"; UTC days cost nothing), Mixpanel (README "Mixpanel as a source"), Matomo (README "Matomo as a source")
+- (2026-11-24) Umami, Plausible, PostHog and GA4 people columns fall less than views, middle default for all four, GA4 watches page views (README "Visitors under a partial snippet loss", "PostHog users and GA4 activeUsers under a snippet loss")
+- (2026-11-24) next a live property
+- (2026-11-24) payroll troughs lag 2001/2009
+
+## From the template-shaped tracking loss (2026-11-24, README "A template-shaped tracking loss")
+
+- Section columns for Plausible (breakdown by `event:page`), Umami and PostHog, so the dark check runs on every web
+  analytics source, not only GA4; the workflow file is 1 character under the watch page's 16,000-character set-up
+  link, so room must be made first (`watch-repo.test.mjs`).
+- A live GA4 property through `--sections` (the `pagePathLevel1` requests are written from the Data API's documented
+  shapes) and a real template loss to replay.
+- Section columns that go dark on purpose (a campaign that ended, a section moved to a new path): a way to say "this
+  one is meant to be gone" short of editing `dark-state.json`.

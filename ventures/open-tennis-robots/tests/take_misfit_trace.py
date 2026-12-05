@@ -192,6 +192,11 @@ def rescore(rows):
 SURVEY_LEVELS = (3, 4, 5)
 
 
+# the survey drill capture_survey runs (2026-11-20: tests/take_survey_pick.py --drill swaps in a longer survey,
+# eval/take-straddle-count-2026-11-20.md)
+SURVEY_DRILL = "drill.calibration.json"
+
+
 def capture_survey(args):
     """One build of take_survey_sweep's survey drill (calibration drill, SURVEY_TAKE on); its take-survey wheels."""
     ti, pi, li, lag = args
@@ -221,7 +226,7 @@ def capture_survey(args):
                       None if res is None else res[4]))
     controller.drop_from_commands_steps = kept
     try:
-        res, _, cut = tss.drill(true, plant, tss.rf_load("drill.calibration.json"), survey=True)
+        res, _, cut = tss.drill(true, plant, tss.rf_load(SURVEY_DRILL), survey=True)
     finally:
         controller.drop_from_commands_steps = steps
     if not res.ok:
@@ -238,10 +243,11 @@ def capture_survey(args):
                   "board_levels": getattr(controller, "TAKE_SURVEY_LEVELS", 3), "wheels": wheels}
 
 
-def survey_score(wheels_rms, trim=None):
+def survey_score(wheels_rms, trim=None, grid=None):
     """The board's own scoring (controller.ResidualSurvey, survey_pick): (least, refined ms, rms per candidate in ppm,
-    best / step share). `trim` None is the board's take-survey trim (controller.TAKE_SURVEY_TRIM)."""
-    rs = controller.ResidualSurvey(PICK_US, getattr(controller, "TAKE_SURVEY_TRIM", None) if trim is None else trim)
+    best / step share). `trim` None is the board's take-survey trim (controller.TAKE_SURVEY_TRIM); `grid` None is the
+    board's grid (a stored row captured on an older grid passes its own, take_survey_trim.grid_for)."""
+    rs = controller.ResidualSurvey(grid or PICK_US, getattr(controller, "TAKE_SURVEY_TRIM", None) if trim is None else trim)
     for got in wheels_rms:
         if got and all(g is not None for g in got):
             rs.add([g * g for g in got])

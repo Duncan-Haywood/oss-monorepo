@@ -1,0 +1,7 @@
+Sale No,Date,Booth,Description,Sold Price,Tag,Sales Tax,Commission,Card Fee,Dealer Net,Status
+M-1041,2026-03-02,B-14,Pyrex mixing bowls,48.00,48.00,3.36,4.80,1.44,41.76,Sold
+M-1057,2026-03-07,B-14,Oak quilt rack,85.50,95.00,5.99,8.55,0.00,76.95,Sold
+M-1063,2026-03-09,B-14,Cast iron skillet,40.00,40.00,2.80,4.00,1.20,34.80,Voided
+M-1078,2026-03-14,B-14,Brass candlesticks (pair),36.00,36.00,2.52,3.60,1.08,31.32,Sold
+M-1102,2026-03-21,B-14,Stoneware crock with lid,108.00,120.00,7.56,10.80,3.24,93.96,Sold
+M-1078R,2026-03-24,B-14,Brass candlesticks returned,-36.00,36.00,-2.52,-3.60,0.00,-32.40,Returned

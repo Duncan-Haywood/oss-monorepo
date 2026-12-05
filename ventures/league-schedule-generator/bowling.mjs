@@ -19,8 +19,13 @@
 // teams are known only on the night. They take a week but do not advance the round robin and are
 // left out of the lane counts.
 
-import { roundRobin, dayLabel, dayIso, csvCell, parseTeams, mulberry32 } from "./calc.mjs";
+import { roundRobin } from "./rounds.mjs";
+import { dayLabel, dayIso } from "./dates.mjs";
+import { csvCell } from "./outputs.mjs";
+import { parseTeams } from "./names.mjs";
+import { mulberry32 } from "./rng.mjs";
 import { LANE_TABLE } from "./bowling-lane-table.mjs";
+import { LANE_NEAR } from "./bowling-lane-near.mjs";
 import { LANE_SHAPES } from "./bowling-avoid-shapes.mjs";
 
 export const VACANCY = "Vacancy";
@@ -30,9 +35,14 @@ export const VACANCY = "Vacancy";
 // order from round 1, as bowlingSchedule() plays it. Only even leagues: an odd league's proof would
 // include the Vacancy's row, which says nothing about the real teams.
 import { OUT_OF_REACH } from "./bowling-proofs.mjs";
+import { LANE_MIN } from "./bowling-lane-min.mjs";
 const outOfReach = new Set(OUT_OF_REACH);
 export function boundOutOfReach(nTeams, rrWeeks) {
   return outOfReach.has(`${nTeams},${rrWeeks}`);
+}
+/** The proved fewest out-of-target counts (offBound) for a season off its bound, or null if not proved. */
+export function laneOffMin(nTeams, rrWeeks) {
+  return LANE_MIN[`${nTeams},${rrWeeks}`] ?? null;
 }
 
 /** Minimum-cost perfect assignment of rows to columns of a square matrix (Hungarian, O(n^3)). */
@@ -48,11 +58,11 @@ export function hungarian(cost) {
     const used = new Array(n + 1).fill(false);
     do {
       used[j0] = true;
-      const i0 = p[j0];
+      const i0 = p[j0], row = cost[i0 - 1], ui = u[i0];
       let delta = INF, j1 = 0;
       for (let j = 1; j <= n; j++) {
         if (used[j]) continue;
-        const cur = cost[i0 - 1][j - 1] - u[i0] - v[j];
+        const cur = row[j - 1] - ui - v[j];
         if (cur < minv[j]) { minv[j] = cur; way[j] = j0; }
         if (minv[j] < delta) { delta = minv[j]; j1 = j; }
       }
@@ -129,7 +139,10 @@ export function assignLanes(rounds, nTeams, nPairs, { mode = "polished", seed = 
   const steps = anneal ? annealStepsFor(plan.length, nPairs) : 0;
   const finish = (p) => (steps > 0 ? cutRepeats(p, nTeams, nPairs, seed, steps, lim) : p);
   if (stored) return finish(polishLanes(stored, nTeams, nPairs, seed, kicks, lim));
-  const polished = polishLanes(plan, nTeams, nPairs, seed, kicks, lim);
+  // No answer at the bound is known, but a stored one closer to it than this search gets
+  // (bowling-lane-near.mjs, 2026-11-23): start from it, and let the walk try to close it further.
+  const near = !ban && nearPlan(rounds, nTeams, nPairs, seed);
+  const polished = polishLanes(near || plan, nTeams, nPairs, seed, kicks, lim);
   if (offBound(polished, nTeams, nPairs, avoid) === 0) return finish(polished);
   // The week re-solves stall a few counts short of the bound on some sizes. A focused walk on the
   // out-of-bounds cells closes most of those; its result is polished again for repeats only (the
@@ -236,6 +249,33 @@ function tablePlan(rounds, nTeams, nPairs, seed, avoid = null) {
     plan.push(wk);
   }
   return offBound(plan, nTeams, nPairs, avoid) === 0 ? plan : null;
+}
+
+// A season no solver has put at the bound yet, but a tabu search (eval/bowling-lane-tabu.c) got
+// closer than the page's own search: LANE_NEAR["teams,weeks"] = { off, code }, code as in LANE_TABLE.
+// Used only if it is a permutation every week and no further off the bound than its recorded `off`,
+// so a stale entry costs speed, never balance; relabelled by the seed like tablePlan.
+function nearPlan(rounds, nTeams, nPairs, seed) {
+  const entry = LANE_NEAR[`${nTeams},${rounds.length}`];
+  if (!entry || entry.code.length !== rounds.length * nPairs) return null;
+  const perm = Array.from({ length: nPairs }, (_, i) => i);
+  if (seed !== 1) {
+    const rnd = mulberry32(seed * 104729 + 3);
+    for (let i = nPairs - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [perm[i], perm[j]] = [perm[j], perm[i]]; }
+  }
+  const plan = [];
+  for (let w = 0; w < rounds.length; w++) {
+    if (rounds[w].length !== nPairs) return null;
+    const seen = new Set();
+    const wk = rounds[w].map(([a, b], m) => {
+      const p = parseInt(entry.code[w * nPairs + m], 36);
+      seen.add(p);
+      return [a, b, perm[p] ?? -1];
+    });
+    if (seen.size !== nPairs || wk.some((m) => !(m[2] >= 0))) return null;
+    plan.push(wk);
+  }
+  return offBound(plan, nTeams, nPairs) <= entry.off ? plan : null;
 }
 
 // Lane limits on a season the search misses (bowling-avoid-shapes.mjs, from
@@ -368,50 +408,67 @@ function walkStepsFor(weeks, nPairs) {
 // the best plan seen is returned.
 const NOISE = 0.2;
 function walkLanes(source, nTeams, nPairs, seed, steps, lim) {
+  // Flat typed arrays and reused move buffers (perf, 2026-11-19): the same moves, ties and random
+  // draws in the same order as the nested-array version, so the same walk.
   const plan = source.map((wk) => wk.map((m) => m.slice()));
-  const W = plan.length, rnd = mulberry32(seed * 7919 + 17);
-  const cnt = Array.from({ length: nTeams }, () => new Array(nPairs).fill(0));
-  const at = Array.from({ length: nTeams }, () => new Array(W).fill(-1)); // team -> week -> match index
-  plan.forEach((wk, w) => wk.forEach(([a, b, p], i) => { cnt[a][p]++; cnt[b][p]++; at[a][w] = i; at[b][w] = i; }));
-  const { lo, hi, ban } = lim;
-  const off = (t, p, c) => Math.max(0, c - hi[t][p]) + Math.max(0, lo[t][p] - c);
-  const move = (t, p, q) => off(t, p, cnt[t][p] - 1) - off(t, p, cnt[t][p]) + off(t, q, cnt[t][q] + 1) - off(t, q, cnt[t][q]);
-  const banned = (t, p) => ban !== null && ban[t][p];
+  const W = plan.length, P = nPairs, T = nTeams, rnd = mulberry32(seed * 7919 + 17);
+  const cnt = new Int32Array(T * P);
+  const at = new Int32Array(T * W).fill(-1); // team * W + week -> match index
+  plan.forEach((wk, w) => wk.forEach(([a, b, p], i) => { cnt[a * P + p]++; cnt[b * P + p]++; at[a * W + w] = i; at[b * W + w] = i; }));
+  const lo = new Int32Array(T * P), hi = new Int32Array(T * P);
+  const ban = lim.ban === null ? null : new Uint8Array(T * P);
+  for (let t = 0; t < T; t++) for (let p = 0; p < P; p++) {
+    lo[t * P + p] = lim.lo[t][p]; hi[t * P + p] = lim.hi[t][p];
+    if (ban !== null && lim.ban[t][p]) ban[t * P + p] = 1;
+  }
+  const off = (i, c) => Math.max(0, c - hi[i]) + Math.max(0, lo[i] - c);
+  const move = (t, p, q) => { const i = t * P + p, k = t * P + q; return off(i, cnt[i] - 1) - off(i, cnt[i]) + off(k, cnt[k] + 1) - off(k, cnt[k]); };
+  const banned = (t, p) => ban !== null && ban[t * P + p] === 1;
   let f = 0;
-  for (let t = 0; t < nTeams; t++) for (let p = 0; p < nPairs; p++) f += off(t, p, cnt[t][p]);
+  for (let i = 0; i < T * P; i++) f += off(i, cnt[i]);
   let best = f, bestPlan = plan.map((wk) => wk.map((m) => m.slice()));
-  const cells = [];
+  // the plan mirrored flat for the step loop: match m of week w is entry w * P + m
+  const ta = new Int32Array(W * P), tb = new Int32Array(W * P), pr = new Int32Array(W * P);
+  plan.forEach((wk, w) => wk.forEach(([a, b, p], m) => { ta[w * P + m] = a; tb[w * P + m] = b; pr[w * P + m] = p; }));
+  const cells = new Int32Array(T * P);
+  const moves = new Int32Array(3 * W * P), bestMoves = new Int32Array(3 * W * P);
+  const swap = (u, q, r) => {
+    const iq = u * P + q, ir = u * P + r;
+    f -= off(iq, cnt[iq]) + off(ir, cnt[ir]); cnt[iq]--; cnt[ir]++; f += off(iq, cnt[iq]) + off(ir, cnt[ir]);
+  };
   for (let step = 0; step < steps && f > 0; step++) {
-    cells.length = 0;
-    for (let t = 0; t < nTeams; t++) for (let p = 0; p < nPairs; p++) if (off(t, p, cnt[t][p])) cells.push(t * nPairs + p);
-    const cell = cells[Math.floor(rnd() * cells.length)];
-    const t = Math.floor(cell / nPairs), p = cell % nPairs, over = cnt[t][p] > hi[t][p];
-    const moves = [];
-    let bestDelta = Infinity, bestMoves = [];
+    let nCells = 0;
+    for (let i = 0; i < T * P; i++) if (off(i, cnt[i])) cells[nCells++] = i;
+    const cell = cells[Math.floor(rnd() * nCells)];
+    const t = Math.floor(cell / P), p = cell % P, over = cnt[cell] > hi[cell];
+    let nMoves = 0, nBest = 0, bestDelta = Infinity;
     for (let w = 0; w < W; w++) {
-      const i = at[t][w];
+      const i = at[t * W + w];
       if (i < 0) continue;
-      const A = plan[w][i];
-      if (over ? A[2] !== p : A[2] === p) continue;
-      for (let j = 0; j < nPairs; j++) {
+      const ai = w * P + i, q = pr[ai];
+      if (over ? q !== p : q === p) continue;
+      const a0 = ta[ai], a1 = tb[ai];
+      for (let j = 0; j < P; j++) {
         if (j === i) continue;
-        const B = plan[w][j];
-        if (!over && B[2] !== p) continue;
-        const q = A[2], r = B[2];
-        if (banned(A[0], r) || banned(A[1], r) || banned(B[0], q) || banned(B[1], q)) continue;
-        const d = move(A[0], q, r) + move(A[1], q, r) + move(B[0], r, q) + move(B[1], r, q);
-        moves.push(w, i, j);
-        if (d < bestDelta) { bestDelta = d; bestMoves = [w, i, j]; } else if (d === bestDelta) bestMoves.push(w, i, j);
+        const bj = w * P + j, r = pr[bj];
+        if (!over && r !== p) continue;
+        const b0 = ta[bj], b1 = tb[bj];
+        if (banned(a0, r) || banned(a1, r) || banned(b0, q) || banned(b1, q)) continue;
+        const d = move(a0, q, r) + move(a1, q, r) + move(b0, r, q) + move(b1, r, q);
+        moves[nMoves++] = w; moves[nMoves++] = i; moves[nMoves++] = j;
+        if (d < bestDelta) { bestDelta = d; nBest = 0; }
+        if (d === bestDelta) { bestMoves[nBest++] = w; bestMoves[nBest++] = i; bestMoves[nBest++] = j; }
       }
     }
-    if (!moves.length) continue;
-    const pool = rnd() < NOISE ? moves : bestMoves;
-    const k = 3 * Math.floor(rnd() * (pool.length / 3));
+    if (!nMoves) continue;
+    const noisy = rnd() < NOISE;
+    const pool = noisy ? moves : bestMoves, len = noisy ? nMoves : nBest;
+    const k = 3 * Math.floor(rnd() * (len / 3));
     const w = pool[k], i = pool[k + 1], j = pool[k + 2];
     const A = plan[w][i], B = plan[w][j], q = A[2], r = B[2];
-    for (const u of [A[0], A[1]]) { f -= off(u, q, cnt[u][q]) + off(u, r, cnt[u][r]); cnt[u][q]--; cnt[u][r]++; f += off(u, q, cnt[u][q]) + off(u, r, cnt[u][r]); }
-    for (const u of [B[0], B[1]]) { f -= off(u, q, cnt[u][q]) + off(u, r, cnt[u][r]); cnt[u][r]--; cnt[u][q]++; f += off(u, q, cnt[u][q]) + off(u, r, cnt[u][r]); }
-    A[2] = r; B[2] = q;
+    swap(A[0], q, r); swap(A[1], q, r);
+    swap(B[0], r, q); swap(B[1], r, q);
+    A[2] = r; B[2] = q; pr[w * P + i] = r; pr[w * P + j] = q;
     if (f < best) { best = f; bestPlan = plan.map((wk) => wk.map((m) => m.slice())); }
   }
   return bestPlan;
@@ -456,7 +513,12 @@ function annealRepeats(source, nTeams, nPairs, seed, steps, lim, t0, t1) {
   let best = r, bestPlan = plan.map((wk) => wk.map((m) => m.slice()));
   const rep = (w, t, p) => (w > 0 && pos[w - 1][t] === p ? 1 : 0) + (w < W - 1 && pos[w + 1][t] === p ? 1 : 0);
   // change of (off, repeats) when team t moves from pair p to pair q in week w
-  const dOff = (t, p, q) => off(t, p, cnt[t][p] - 1) - off(t, p, cnt[t][p]) + off(t, q, cnt[t][q] + 1) - off(t, q, cnt[t][q]);
+  // With lo <= hi: off(c - 1) - off(c) is -1 above hi, +1 at or below lo, else 0; off(c + 1) - off(c)
+  // is +1 at or above hi, -1 below lo, else 0 (the same values off() gives, without four calls).
+  const dOff = (t, p, q) => {
+    const ct = cnt[t], c = ct[p], d = ct[q];
+    return (c > hi[t][p] ? -1 : c <= lo[t][p] ? 1 : 0) + (d >= hi[t][q] ? 1 : d < lo[t][q] ? -1 : 0);
+  };
   const dRep = (w, t, p, q) => rep(w, t, q) - rep(w, t, p);
   for (let step = 0; step < steps && best > 0; step++) {
     const w = Math.floor(rnd() * W);
@@ -501,13 +563,35 @@ function polishLanes(plan, nTeams, nPairs, seed, kicks, lim) {
   for (let w = 0; w < W; w++) put(w, 1);
   const off = (t, p, c) => Math.max(0, c - hi[t][p]) + Math.max(0, lo[t][p] - c);
   const OFF = 4096, SQ = 16;
-  const price = (w, t, p) => {
-    const c = cnt[t][p];
-    return (ban !== null && ban[t][p] ? FORBID : 0) + OFF * (off(t, p, c + 1) - off(t, p, c)) + SQ * (2 * c + 1) + (w > 0 && pos[w - 1][t] === p ? 1 : 0) + (w < W - 1 && pos[w + 1][t] === p ? 1 : 0);
-  };
+  // The price of a match on pair p is, for each of its two teams t with count c there:
+  //   FORBID if banned + OFF * (off(c + 1) - off(c)) + SQ * (2c + 1) + 1 per neighbouring week on p.
+  // With lo <= hi, off(c + 1) - off(c) is +1 when c >= hi, -1 when c < lo and 0 between, so the
+  // loop below prices it without calling off(), with each team's rows looked up once per match
+  // instead of once per pair (the per-cell closure was 57% of a stored season's time). Same
+  // integers, so the Hungarian step sees the same matrix.
   const resolve = (w) => {
     put(w, -1);
-    const cost = plan[w].map(([a, b]) => Array.from({ length: nPairs }, (_, p) => price(w, a, p) + price(w, b, p)));
+    const wk = plan[w], prev = w > 0 ? pos[w - 1] : null, next = w < W - 1 ? pos[w + 1] : null;
+    const cost = new Array(wk.length);
+    for (let k = 0; k < wk.length; k++) {
+      const a = wk[k][0], b = wk[k][1];
+      const ca = cnt[a], cb = cnt[b], la = lo[a], lb = lo[b], ha = hi[a], hb = hi[b];
+      const ba = ban !== null ? ban[a] : null, bb = ban !== null ? ban[b] : null;
+      const pa = prev !== null ? prev[a] : -1, pb = prev !== null ? prev[b] : -1;
+      const na = next !== null ? next[a] : -1, nb = next !== null ? next[b] : -1;
+      const row = new Array(nPairs);
+      for (let p = 0; p < nPairs; p++) {
+        const x = ca[p], y = cb[p];
+        let v = OFF * ((x >= ha[p] ? 1 : x < la[p] ? -1 : 0) + (y >= hb[p] ? 1 : y < lb[p] ? -1 : 0)) + SQ * (2 * x + 2 * y + 2);
+        if (pa === p) v++;
+        if (na === p) v++;
+        if (pb === p) v++;
+        if (nb === p) v++;
+        if (ba !== null) { if (ba[p]) v += FORBID; if (bb[p]) v += FORBID; }
+        row[p] = v;
+      }
+      cost[k] = row;
+    }
     const col = hungarian(cost);
     plan[w].forEach((m, k) => { m[2] = col[k]; });
     put(w, 1);
@@ -815,7 +899,11 @@ export function bowlingSchedule(spec) {
     ri++;
   }
   const boundProvedOutOfReach = !odd && boundOutOfReach(n, roundOf.length);
-  return { errors: [], teams, odd, nPairs, labels, weeks: out, skipped, cycleLength: cycle.length, boundProvedOutOfReach: boundProvedOutOfReach && !avoid, avoid, redealt, dealingsTried };
+  // With the bound out of reach, a stored proved minimum says whether this deal is the most even any
+  // deal can be (eval/bowling-mirror-cpsat.py --soft, bowling-lane-min.mjs).
+  const offMin = boundProvedOutOfReach && !avoid ? laneOffMin(n, roundOf.length) : null;
+  const laneOff = offBound(plan, n, nPairs, avoid);
+  return { errors: [], teams, odd, nPairs, labels, weeks: out, skipped, cycleLength: cycle.length, boundProvedOutOfReach: boundProvedOutOfReach && !avoid, laneOff, laneOffMin: offMin, laneProvedBest: offMin !== null && laneOff === offMin, avoid, redealt, dealingsTried };
 }
 
 function ordinal(i) {
@@ -858,7 +946,7 @@ export function laneReport(season) {
   const real = out.filter((r, i) => !(season.odd && i === n - 1));
   // boundProvedOutOfReach: no lane deal of this season's round-robin weeks puts every team at the
   // bound (proved by a SAT solver), so a team off it is the season's limit, not a missed deal.
-  return { rows: out, worstSpread, atBound, teams: n, repeats, realRows: real, boundProvedOutOfReach: Boolean(season.boundProvedOutOfReach) };
+  return { rows: out, worstSpread, atBound, teams: n, repeats, realRows: real, boundProvedOutOfReach: Boolean(season.boundProvedOutOfReach), laneProvedBest: Boolean(season.laneProvedBest) };
 }
 
 /** Independent check: every week, each team once and each pair once; every pair of teams meets as often as the cycles say. */

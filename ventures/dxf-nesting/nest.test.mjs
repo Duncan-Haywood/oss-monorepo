@@ -167,3 +167,75 @@ test("bad inputs are refused with a reason", () => {
   assert.equal(runJob([{ name: "x", part: rect(1, 1), qty: 0 }], { sheetW: 10, sheetH: 10 }).ok, false);
   assert.ok(partRings(rect(1, 1), 0.01).length === 1);
 });
+
+test("the order search repeats, never ends worse than no search, and still passes the check", () => {
+  const r = rng(7);
+  const items = [];
+  for (let k = 0; k < 5; k++) {
+    const n = 4 + Math.floor(r() * 5), pts = [];
+    const R = 30 + r() * 60;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2, rad = R * (0.4 + 0.6 * r());
+      pts.push([rad * Math.cos(a), rad * Math.sin(a)]);
+    }
+    items.push({ name: "P" + k, part: finishPart({ outer: polyEdges(pts), holes: [], marks: [] }, 0.05), qty: 3 + Math.floor(r() * 5) });
+  }
+  // a long strip: one sheet, so the score is its used length
+  const opts = { sheetW: 3000, sheetH: 300, gap: 2, res: 2, tol: 0.05, maxSheets: 1 };
+  const base = runJob(items, { ...opts, searchIters: 0 });
+  const a = runJob(items, { ...opts, searchIters: 40 });
+  const b = runJob(items, { ...opts, searchIters: 40 });
+  assert.equal(a.result.searched, 40);
+  assert.ok(a.check.ok, a.check.problems.join("\n"));
+  assert.deepEqual(a.result.sheets, b.result.sheets);
+  assert.equal(a.result.sheets.length, 1);
+  assert.ok(a.result.sheets[0].usedLength <= base.result.sheets[0].usedLength);
+});
+
+test("compaction keeps the gap, repeats, never lengthens the last sheet, and shortens random jobs", () => {
+  const r = rng(2026);
+  let shorter = 0;
+  const squeezed = [];
+  for (let t = 0; t < 6; t++) {
+    const items = [];
+    for (let k = 0; k < 4; k++) {
+      const n = 3 + Math.floor(r() * 7), pts = [];
+      const R = 20 + r() * 60;
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2, rad = R * (0.4 + 0.6 * r());
+        pts.push([rad * Math.cos(a), rad * Math.sin(a)]);
+      }
+      const holes = r() < 0.5 ? [[circleEdge(0, 0, R * 0.2)]] : [];
+      items.push({ name: "P" + k, part: finishPart({ outer: polyEdges(pts), holes, marks: [] }, 0.05), qty: 2 + Math.floor(r() * 5) });
+    }
+    const gap = r() * 6;
+    const opts = { sheetW: 1500, sheetH: 300, gap, margin: r() * 8, res: 2, tol: 0.05, rotations: [0, 90, 180, 270], timeLimitMs: 60000 };
+    const plain = runJob(items, opts);
+    const a = runJob(items, { ...opts, compactMoves: 800 });
+    const b = runJob(items, { ...opts, compactMoves: 800 });
+    assert.ok(a.check.ok, a.check.problems.join("\n"));
+    if (a.check.minGap < Infinity) assert.ok(a.check.minGap >= gap);
+    assert.equal(a.report.totalParts, plain.report.totalParts);
+    const last = (j) => j.result.sheets[j.result.sheets.length - 1].usedLength;
+    assert.ok(last(a) <= last(plain), `compaction lengthened job ${t}: ${last(a)} > ${last(plain)}`);
+    assert.deepEqual(a.result.sheets, b.result.sheets, "same job, same nest");
+    if (last(a) < last(plain)) shorter++;
+    squeezed.push(last(a));
+  }
+  assert.ok(shorter >= 3, `only ${shorter} of 6 random jobs got shorter`);
+  // Search strength: after 800 moves these six last sheets total 1876 mm
+  // (2000 without). Seeded and counted in moves, so exact on any machine; the
+  // 10 mm slack is 0.5%. Two weakened searches seeded by the 2026-11-23
+  // red-team run (global sampling stuck at the strip's start: 1960; local
+  // sampling flattened in y: 1894) passed every check above.
+  const total = squeezed.reduce((t, v) => t + v, 0);
+  assert.ok(total <= 1886, `compaction got weaker: last sheets total ${total} mm, was 1876`);
+  // Exact pin. README and eval/esicup-compact-2026-11-23.md publish numbers
+  // from this exact seeded search; four other faults seeded that day changed
+  // it (sampling on past a zero-overlap spot, one extra local sample, an
+  // off-centre local window, a bent descent step) without making it weaker
+  // here, so only this catches them. If you change the search on purpose,
+  // rerun eval/esicup-strip.mjs as eval/esicup-compact-2026-11-23.md says,
+  // update the published numbers, then this pin.
+  assert.deepEqual(squeezed, [512, 340, 472, 106, 286, 160]);
+});

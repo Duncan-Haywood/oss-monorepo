@@ -88,7 +88,10 @@ counts only 8-bit lossy JPEGs as previews: CR2 sensor data is a lossless JPEG (S
 sensor tiles usually are too, and before that fix a lossless stream with more pixels than the
 preview won and ffmpeg scored the Bayer mosaic as the photo (reproduced with a real ffmpeg
 `ljpeg` stream beside a baseline preview, `tests/test_raw_preview.py`). The analysis stage now measures each photo and clip
-from decoded frames (sharpness, exposure, contrast, motion, framing) and groups
+from decoded frames (sharpness, exposure, contrast, motion, framing; luma is Rec. 709 /
+sRGB, `0.2126 R' + 0.7152 G' + 0.0722 B'`, for every source since 2026-11-29, where ffmpeg's
+`format=gray` had applied BT.601 weights to RGB files; exposure is mean luma against a fixed
+mid-grey of 120/255, so a deliberately low-key or high-key frame reads as under or over exposed) and groups
 near-identical shots by perceptual hash, so a burst or repeated take
 contributes one frame to the reel, the best-scoring one. `framing` finds
 where the detail sits (detail-energy centroid against the rule-of-thirds points,
@@ -120,6 +123,294 @@ none. By default every asset gets a full-resolution master. Since 2026-11-11,
 `--grade-scope selected` (or `SHOOTFLOW_GRADE_SCOPE=selected`) gives full masters
 only to the assets the storyline picks. Every other clip is graded from its review
 proxy and gets a `.review-grade.json` note beside it ("Grade only the picks" below).
+
+## Cull raw files in the browser (2026-11-23)
+
+`site/cull.html` (live at https://marisstella.app/photo-editing/cull.html) is the
+culling step with no install: drop a card's raw files, and it shows each from the
+JPEG the camera embedded (`site/rawpreview.mjs` finds it by TIFF tags, CR3 boxes,
+the RAF header or the Olympus maker note, with a byte scan last), reads camera,
+lens, exposure and capture time from EXIF, groups frames under 1.5 s apart from
+one body into bursts, scores detail (Laplacian variance in the busiest of 16
+cells, the same family of measure as `shootflow cull`) and marks the most detailed
+frame of each burst. Keys: arrows, 1-5 stars, X reject, 6-9 labels, Space for the
+large view, Z for 100% at the most detailed cell. It downloads XMP sidecars
+(`IMG.xmp` for Adobe and Capture One, `IMG.CR3.xmp` for darktable), a picks list
+or a CSV. Nothing is uploaded; marks persist in the browser's local storage.
+
+Checked on the 65 public raws of drewnoakes/metadata-extractor-images
+(`eval/cull-page-previews-2026-11-23.md`): a preview in 61, all 61 decode in
+Pillow at the size the parser read; 39 are 2,000 px wide or more. In Chromium
+(Playwright) the page read all 65 files (1.1 GB) in 4.7 to 5.4 s, with every
+portrait frame upright. On a 520-file card (those 65 linked eight times,
+8.7 GB; `eval/cull-card-500-2026-11-23.md`) it reads the files in 25.8 s, down
+from 45.6 s, and takes 1.2 GB off the disk instead of 8.7 GB: `readRawFile`
+fetches only the byte ranges the parser asks for (2.1% of a raw; 65 of 65
+results identical to a whole read, `eval/cull-sparse-read.mjs`), the grid
+decodes a raw's ~1,620 px preview where it has one, and thumbnails are no
+longer copied on each redraw. Phone DNGs with no JPEG inside, BigTIFF DNGs and the
+2000s Olympus compacts that keep only a 160 px thumbnail are handled since 2026-11-24 (below).
+
+### Closed eyes (2026-11-24)
+
+Tick "Check for closed eyes" and the page runs MediaPipe Face Landmarker
+(Apache-2.0, a 3.6 MB model fetched once from public CDNs) in the browser on a
+1,024 px copy of each preview. A face is eyes-closed when the more-closed eye's
+blink score is over 0.5 (`site/eyes.mjs`), the CLI detector's rule since a
+second change on 2026-11-24: the first version asked for both eyes at 0.45 and,
+on 115 labelled photos, flagged 4 of 7 closed-eye photos, because the model
+often reads one shut lid low (0.79 / 0.43). With the CLI's rule the real page
+flags 6 of 7 and none of the other 108 (the miss is a half face at the frame
+edge); a deliberate wink now counts as a blink, and the widest open laugh read
+0.48 (`eval/blink-rule-agreement-2026-11-24.md`). Faces under 1% of the frame
+are ignored. Half faces cut by the frame edge (2026-11-24, later): after the
+first pass the page reflects each edge's 40% strip across the edge and runs the
+model on the pair, the CLI detector's search (`edgeLayout`, `drawEdgeView`,
+`edgeFacesFromResult` in `site/eyes.mjs`); frames already flagged skip it. The
+real page now flags 7 of 7 closed photos, still 0 of 108 others, and on 40 half
+faces cut from the set's own faces finds 20 (0 before) and flags 8 of 10 shut
+ones, 0 of 30 open (`eval/cull-edge-mirror-2026-11-24.md`; the CSV gains
+`faces_at_edge`; `cull.html?edges=0` turns it off). Frames get an "eyes closed" tag and filter, CSV columns, face
+boxes in the large view, and the burst pick leaves them out unless the whole
+burst blinks. The CSV's `blink_max` and `toDetectorJson`'s `eyes_open` are on
+the CLI's scale. First checks: `eval/cull-closed-eyes-2026-11-24.md` (65 public
+camera raws: 6 with faces, all open, none flagged; about 80 ms a frame). Seven
+closed photos are not an error rate.
+
+### Existing sidecars and in-camera ratings (2026-11-23, later)
+
+Drop the `.xmp` sidecars with the raws and the page starts each frame from the
+rating and label in them; with none, from the rating the camera wrote into the
+raw (tag 700's XMP packet, a CR3's XMP box, or tag 0x4746). On download, a frame
+that came with a sidecar gets that same file back under its own name with only
+`xmp:Rating`, `xmp:Label` and `xmp:MetadataDate` changed, so Lightroom's develop
+settings, crops and keywords are kept; before this, unzipping over them replaced
+them. On the 65 public raws, whole and sparse reads agree on 65 of 65 and an
+independent byte scan finds the one real in-camera rating (Pentax Q-S1, 3
+stars); in Chromium a Lightroom-shaped sidecar came back with exactly three lines
+changed (`eval/cull-existing-sidecars-2026-11-23.md`). Not observed in Lightroom
+itself.
+
+```bash
+node --test site/rawpreview.test.mjs site/usage.test.mjs
+node eval/cull-page-previews.mjs mei OUT > report.tsv   # mei = the sample clone
+python3 eval/cull-page-previews-decode.py OUT           # needs Pillow
+```
+
+### Phone DNGs with no preview (2026-11-24)
+
+A DNG with no JPEG inside (Nexus 5, 5X, 6, 6P, the first Pixels, Google's HDR+
+bursts) used to show "no embedded JPEG preview found". The page now develops one
+from the sensor data in a worker (`site/rawmosaic.mjs`): uncompressed or
+lossless-JPEG CFA, one pixel per 2 x 2 block, the file's levels, crop, lens-shading
+GainMaps, white balance and colour matrix, up to 2 stops of lift. On 32 public
+DNGs the sensels equal shootflow's own reader on all 32, and the colours are a
+median 0.41 dE from shootflow's half-size development (0.68 against its DNG colour
+model; worst 3.3, a Leica whose lens warp the page does not run); 26 HDR+ frames
+(529 MB) load in Chromium in 10.8 s, all with previews
+(`eval/cull-raw-data-previews-2026-11-24.md`).
+
+```bash
+node --test site/rawmosaic.test.mjs
+node eval/cull-raw-data-previews.mjs DIR... OUT > report.tsv
+python3 eval/cull-raw-data-previews-check.py OUT     # sensels vs shootflow
+python3 eval/cull-raw-data-previews-colour.py OUT    # colour vs shootflow
+```
+
+### BigTIFF DNGs and the Olympus compacts' ORFs (2026-11-24, later)
+
+BigTIFF files (magic 43, 8-byte offsets; DNG allows it past 4 GB) are read by
+both the preview parser and the raw-data developer. The four older Olympus
+compacts in the public samples (C-5050 Zoom, C-8080, SP-350, SP-500 UZ) hold
+one JPEG, a 160 x 120 thumbnail; there is no larger one to find. So the page
+now develops a preview from their sensor data whenever a DNG or ORF has none
+or only one under 640 px: the "IIRS" layout (12-bit packed, odd rows after
+a 2048-byte boundary, the extra row past the strips), the maker note's
+RedBalance/BlueBalance, and, since these files state no colour matrix, a typical
+sensor's matrix (the mean of five cameras' own DNG matrices). Sensels equal
+shootflow's reader (and so LibRaw) on all four; previews are 1288 x 963 to
+1640 x 1227. Against LibRaw's development the colours are a median 1.0 to
+3.2 CIEDE2000 (no matrix: 2.1 to 4.4); a fit to the camera's own thumbnail was
+tried and lost (eval/cull-orf-compacts-2026-11-24.md).
+
+```bash
+node --test site/bigtiff-orf.test.mjs
+node eval/cull-orf-compacts.mjs OUT FILE... > OUT/rows.jsonl
+python eval/cull-orf-compacts-check.py score OUT FILE...   # rawpy, numpy, Pillow
+```
+
+## Send the picks to the client: a proofing set from the cull page (2026-11-25)
+
+Under the download buttons, "Send the picks to your client (proofing set)"
+turns the rated frames (1 to 5 stars, or one colour label) into a zip:
+`photos/<stem>.jpg` at a 1,600, 2,048 or 3,000 px long edge (never larger than
+the camera's embedded preview), with an optional text watermark bottom right,
+and `index.html`, a gallery that needs no server or network. The client opens
+it from the unzipped folder, taps a heart on each photo (kept in their
+browser), and presses "Copy my list" or downloads `favourites.txt`. Pasting
+that reply into the cull page labels the matching frames (Purple by default),
+so Show › Colour labelled lists them and the XMP sidecars carry the label into
+Lightroom. The reader also takes what clients type instead: raw names, stems,
+`1. IMG_0412`, comma lists and bare frame numbers ("0412"); a number or stem
+that fits two frames is reported and left alone. Nothing is uploaded.
+
+Code: `site/proofing.mjs` (pure functions: which frames, proof names,
+size, watermark layout, the gallery page with every text escaped, the list
+reader), `site/proofing.test.mjs` (9 tests), wiring in `site/cull.html`.
+Checked end to end in Chromium (`eval/cull-proofing-set-2026-11-25.md`):
+three rated JPEGs became 2048x1365, 1365x2048 and 2048x1365 proofs, the gallery
+loaded all three from `file://`, two hearts came back as two Purple labels, no
+console errors. Not yet seen: a real client's reply, a real raw card through
+it, or Safari and iOS Files opening the gallery.
+
+This is the free half of the business model in
+`portfolio/monetization/models.yaml` (photo-editing): the planned paid tier is
+the same gallery hosted behind a share link, with favourites synced back
+instead of pasted.
+
+## Your Lightroom keyword list in the cull page (2026-11-24)
+
+Load the keyword list Lightroom Classic exports (Metadata › Export Keywords;
+Photo Mechanic's Structured Keywords use the same layout) and a typed keyword
+is written as its place in your tree: "Ice hockey", or its synonym "hockey",
+becomes `Sport|Ice hockey`, with the synonyms in `dc:subject` and
+`[bracketed]` keywords kept out of it as Lightroom keeps them. Names the list
+lacks, or holds under two parents, are written as typed and listed before you
+download, and a button writes the keywords the shoot used back out in the
+same layout for Metadata › Import Keywords. Checked
+(eval/cull-keyword-list-2026-11-24.md): 5 unit tests including a byte-for-byte
+round trip of a list; in Chromium, two NEFs' sidecars read back by ExifTool
+12.76 with the paths, synonyms and no unexported level in `dc:subject`,
+`-validate` OK. Not yet checked: Lightroom's own import.
+
+## Keyword trees, code replacements and per-frame captions (2026-11-24)
+
+The IPTC template below gained the three things a sports or event desk uses
+most. A keyword typed `Sport|Ice hockey` (or `Sport > Ice hockey`) is a path:
+each level goes into `dc:subject` and the path into `lr:hierarchicalSubject`,
+Lightroom's keyword tree, merged with any tree already in your sidecar.
+Keywords already in your sidecar's `dc:subject` are kept exactly as written
+and never read as paths, so a `Before > After` typed in Lightroom stays one
+keyword (fixed the same day, eval/cull-iptc-own-keywords-2026-11-24.md).
+Code replacements, as Photo Mechanic calls them: a list of `code<TAB>text`
+(or `code=text`) lines, typed or loaded from a .txt, so `\23\` in any box,
+keyword or caption becomes "Jane Roe (Northfield Owls, 23)" and `\23#2\` the
+second column. `C` gives a frame its own caption, which replaces the
+template's or fills `{caption}` in it. Checked (eval/cull-iptc-tree-codes-2026-11-24.md):
+12 unit tests; in Chromium, the zip read back by ExifTool 12.76 with the tree,
+every level, the codes and the frame caption as intended, an existing
+`Places|Yorkshire` tree and develop settings kept, `-validate` OK. Not yet
+checked: Lightroom's own import of the tree.
+
+## The cull page writes IPTC captions, keywords and copyright (2026-11-24)
+
+After picking, a photo desk captions: creator, copyright line, where, and
+keywords an archive can search. Photo Mechanic's "stationery pad" (a template
+with variables) is the tool most working photographers pay for to do it. The
+cull page now has one: "Captions, keywords and copyright (IPTC)" under the
+download button. `site/iptc.mjs` resolves the template per frame (`{date}`,
+`{year}`, `{monthname}`, `{day}`, `{time}`, `{camera}`, `{lens}`, `{file}`,
+`{stem}`, `{seq}`, `{iso}`, `{aperture}`, `{shutter}`, `{focal}`; an unknown
+`{name}` stays as typed so a typo shows), `K` adds keywords to one frame, and
+the fields go into the same sidecars as the IPTC standard's XMP properties:
+`photoshop:Headline`, `dc:title`, `dc:description`, `dc:subject` (Bag),
+`dc:creator` (Seq, `;` separates people), `dc:rights`, `photoshop:Credit`,
+`Source`, `City`, `State`, `Country`, `Instructions`, `Iptc4xmpCore:Location`.
+Into a sidecar you dropped with the raws, empty template boxes leave what is
+there, keywords are added to the existing bag (case-insensitive, no
+duplicates), a title's other languages are kept, and develop settings stay
+byte for byte. The template persists in the browser, saves to and opens from
+JSON, and loads from any captioned .xmp. The CSV gains a `keywords` column.
+
+Checked (eval/cull-iptc-2026-11-24.md): 9 unit tests (`node --test
+site/iptc.test.mjs`); in Chromium, three NEFs and a Lightroom-style sidecar
+through the page, the zip read back by ExifTool 12.76: every field as typed
+with variables filled ("Shot on NIKON D810 at f/3.5, May 13, 2015"), the old
+keyword kept beside the new ones, `Title-fr-FR` kept, `crs:Exposure2012` and
+`crs:CropTop` unchanged; all 13 fields on a fresh sidecar read back and
+`exiftool -validate` says OK on every file. Not yet checked: an import into
+Lightroom, Capture One or Photo Mechanic itself.
+
+## HEVC previews of Nikon HLG raws on the cull page (2026-11-24)
+
+A Nikon Z8 or Z9 shooting in the HLG tone mode stores its 1620 x 1080 and
+320 x 212 previews as HEVC frames (Compression 34713 on a reduced-resolution
+SubIFD, an Annex B stream opening with its VPS), not as JPEGs. The page used
+to find only the 160 x 120 IFD0 thumbnail and, looking for a bigger JPEG,
+read all of every 50 MB file. Now `site/rawpreview.mjs` lists those streams
+(`hevc`, largest first) with an RFC 6381 codec string read from the stream's
+own profile_tier_level (`hev1.2.4.L120.B0.10`: Main 10, level 4, one picture),
+stops reading once one is found, and `site/hevcpreview.mjs` decodes it with
+WebCodecs' `VideoDecoder` where the browser has an HEVC decoder (Safari;
+Chrome and Edge with hardware). Where there is none the thumbnail stays and
+the large view says why. No decoder is downloaded.
+
+Checked (`eval/cull-hevc-previews-2026-11-24.md`): on three CC0 Z8 HLG raws
+the page reads 1 MB of 143 MB (all 143 MB before; readRawFile 0.33 MB a file,
+4-13 ms, against 48-51 MB and about 500 ms), with the same metadata, AF points
+and JPEG list as before. Headless Chromium here has no HEVC decoder, so the
+decode itself was run with a stand-in that hands the chunk to ffmpeg: all
+three came back 1620 x 1080, into the grid, detail score, AF view and CSV, with
+no page errors. Ranking on the 1620 px preview instead of the thumbnail is
+what moved detail at the AF point from median rank 0.73 to 0.92 in
+`eval/cull-nikon-af-2026-11-24.md`. Not yet seen: a real Safari decode of
+these frames and how its HLG-to-sRGB mapping looks.
+
+## Nikon AF points on the cull page (2026-11-24)
+
+Nikon's maker note names the AF points it used by number and bit on a grid
+that differs by body (51, 39, 153, 105, 81 points on DSLRs and early Z
+bodies; 405, 299 or 231 in auto-area on the Z8/Z9, Z6III/Zf/Z5II and Z50II),
+with no coordinates. `site/rawpreview.mjs` (`nikonPhaseAf`) now reads AFInfo2
+versions 0100, 0101, 0300 and 04xx (ExifTool's layouts) and places the points
+from per-body maps measured by the Focus-Points Lightroom plugin's
+contributors (Apache-2.0, `THIRD_PARTY_NOTICES.md`), converted by
+`tools/nikon_af_grids.py` into `site/nikon-af-grids.mjs`: 29 maps covering 43
+models. Z bodies that write the AF area's position directly are read from it.
+The large view draws the body's whole grid faintly with the used points in
+red, and the status line names them (`C5`, or "16 points around H16"). Not
+placed: the 11-point bodies (D90, D3000-D3500, D5000, D5100) and bodies
+before 2007, which keep the busiest-cell score.
+
+Checked (`eval/cull-nikon-af-2026-11-24.md`): on 28 CC0 Nikon Z8 raws the page
+now places a point on 27 (5 before). On their 1620 x 1080 previews the detail
+at the point ranks at median 0.92 of the frame (22 of 27 in the top quarter),
+and beats the point turned through the centre on 19 of 23 off-centre frames
+(sign test p = 0.0013); grid-placed points rank as high as the camera's own
+coordinates (0.924 vs 0.932). The plugin's Z9 grid spacing (255 x 288 px)
+agrees with the spacing ExifTool measured independently (260 x 292 px) within
+2%. On the public D810 sample both AF fields name C5. Found on the way: these
+Z8 files (HLG tone mode) carry HEVC previews; the page decodes them where
+the browser can since the section above.
+
+## The cull page reads where the camera focused (2026-11-24)
+
+The cull page's detail score looked at the busiest of 16 cells, so a soft
+subject in front of a sharp background won its burst. `site/rawpreview.mjs`
+now reads the AF point from the maker note (`meta.af`): Canon AFInfo2/AFInfo
+in CR2 and CR3 (including the R8's 1,053-point grid), Sony FocusLocation
+(A7 III and later), Fujifilm FocusPixel, Panasonic AFPointPosition, and
+Olympus/OM System AFAreas. The large view draws the points (red where the
+camera reports focus; `F` hides them), `Z` zooms to 100% at the AF point, a
+burst's "sharpest" is the frame with most detail at its AF point when every
+frame has one, there is a sort by that, and the CSV gains `af_x`, `af_y`,
+`af_detail`, `af_source` and `sharpest_by`. Nikon phase-detect points have no
+published coordinates; since the same day they are placed from per-body maps
+(next section).
+
+Checked (`eval/cull-af-point-2026-11-24.md`) on the public sample raws: the
+point agrees with metadata-extractor's own decoding on all 22 files it
+decodes (Sony, Canon AFInfo, Fujifilm, Panasonic, Olympus, including the 7
+with no point); on all 24 files with a point, the detail there ranks above the
+middle of the frame in 18 (median 0.89); Canon's Y-up sign wins over the
+mirrored reading on 4 of 5 off-centre files; the sparse read gives the same
+points as a whole read on 52 of 52.
+
+```bash
+node eval/cull-af-point.mjs mei OUT > OUT/af.jsonl
+python3 eval/cull-af-point-reference.py mei OUT/af.jsonl
+python3 eval/cull-af-point-detail.py OUT/af.jsonl     # numpy, Pillow
+```
 
 ## Current repository state
 
@@ -463,6 +754,10 @@ The intended first workflow is:
    photo sets are split into resumable chunks while preserving stable public
    output names like `photo_00001.jpg`; named reel variants render under
    `deliverables/instagram_reels/` without replacing the default reel handoff.
+   With `ffmpeg-local`, a variant cut from the same clips as a reel already
+   encoded in the run (the hero variant always is) is a copy of that encode,
+   made only while the sources and the earlier file are unchanged; it saves
+   one full reel encode per shoot (about 16 s for a 48 s reel on 4 cores).
 10. Initialize `production_status.json` from the verified ingest manifest when
     a production worker or UI needs durable progress for proxy, analysis,
     grading, storyline, and packaging jobs before render tasks exist.
@@ -1086,6 +1381,32 @@ develop to the same bytes. The time noise-aware adds over directional fell by a 
 megapixel), and noise-aware now takes 1.77x directional's time instead of 2.05x. `auto` still picks
 directional. The measurements and what is left are in eval/noise-aware-native-spread-2026-11-19.md.
 
+## The blend and its bilinear image in C: same bytes, 43% less added time (2026-11-19)
+
+The same afternoon, the two biggest remaining costs of `--demosaic noise-aware` moved into that helper too: the
+bilinear image it blends toward and the per-pixel blend itself, with the final clip folded into the blend's own
+pass. The blend's luma step had been a BLAS matrix-vector product, whose fused multiply-adds give different last
+bits on different machines; it is now a fixed elementwise order in numpy, which C copies exactly, so a raw
+develops to the same bits everywhere. On the 14 large sample raws every output is still the same bytes as before.
+The time noise-aware adds over directional fell by a median 43% (0.094 to 0.053 s per megapixel), noise-aware now
+takes 1.46x directional's time instead of 1.74x, and the memory it adds at peak fell by a median 16%. `auto` still
+picks directional. Details: eval/noise-aware-native-blend-2026-11-19.md.
+
+That evening the per-block statistics the noise reading and the blend weights share went to C too. Two
+statistics were done in numpy: each 24 x 24 block's mean level and its largest value. numpy built each one
+from two whole-frame copies. Now one pass computes both. It sums each block in numpy's own pairwise order, so
+the bits stay the same. All 12 of the 12 largest sample raws tried are the same bytes. The noise-aware develop
+is a median 1.11x faster and now takes 1.32x directional's time. The develop is also checked against machine
+dependence: the remaining BLAS step, the patch-PCA noise read, would need an error about 10,000 times larger
+than a BLAS reordering gives before one 16-bit code moved. Details: eval/noise-aware-native-levels-2026-11-19.md.
+
+Later that night the patch-PCA noise read lost its BLAS calls too. Its covariance and texture energy are now sums
+in a fixed order (numpy's pairwise tree), the same in a C helper and in the numpy fallback. So the noise model a
+raw gets no longer depends on the BLAS library or its thread count. The bins run side by side and no bin's patches
+are copied. The step is a median 1.25x faster on 12 real planes, the model moves by at most 2e-12 relative, and all
+12 sample raws still develop to the same bytes. Noise-aware now takes 1.26x directional's time. Details:
+eval/noise-pca-native-2026-11-19.md.
+
 ## The sRGB encode, interpolated (2026-11-17)
 
 The develop's last step, linear light to sRGB, read a 4,096-entry table at the nearest entry, so a 16-bit
@@ -1470,7 +1791,40 @@ unchanged.
 
 ### Noise-aware demosaic: bilinear where edge-keeping only adds noise (2026-11-16)
 
-`shootflow develop FILE.dng --demosaic noise-aware` (opt-in, numpy, Bayer and X-Trans) blends the
+**The default since 2026-11-19** (eval/auto-noise-aware-2026-11-19.md): `--demosaic auto` picks noise-aware
+wherever it picked directional, after a rule committed before the cost was measured passed all five tests. On 53
+public sample raws from 49 bodies it takes 1.34x directional's time (median, 0.062 s per megapixel added) and
+1.015x its added peak memory (none over 1.21x). On 6,008 rows from three raw.pixls.us sweeps it is ahead of
+directional on average in every set, noise level and scenario, and 0.78% of rows lose over 0.1 dB, all near
+clean (worst -0.58 dB). `--demosaic directional` gives the old default and its bytes. The same check found that
+frames under 24 sensels in one dimension crashed the blend; they are one block now.
+
+**Near clean, the leak is closed on Bayer (2026-11-19, eval/near-clean-gate-2026-11-19.md).** The blend spreads
+block weights to pixels by interpolating between block centres, so a detailed block beside a smooth one took part
+of the smooth block's bilinear weight, and near clean bilinear is about 10 dB worse than directional on detail.
+That, not the ramps, was the -0.58 dB tile. Each block's q is now raised to at least its largest neighbour's over
+12 before the blend (`lift_near_detail`, `NEAR_DETAIL`). On 1,272 held-out rows from 29 bodies, rows losing over
+0.1 dB to directional fall from 18 to 11 (none new), the worst at SNR 200 from -0.27 to -0.14 dB, and no noise
+level's mean drops. X-Trans passed two of the three tests but not the third, so it is unchanged. `near_detail=False`
+gives the old blend.
+
+**X-Trans tuned on its own, and a noisy-reference check (2026-11-19, eval/near-clean-gate-xtrans-tune-2026-11-19.md).**
+A tune pass on 53 fresh sample raws (51 bodies, github.com/drewnoakes/metadata-extractor-images) on the X-Trans
+layout found no row losing over 0.1 dB to directional at any k, so there is nothing for the lift to fix and X-Trans
+keeps the old blend. On the Bayer layout all 15 losing rows were one ISO 1600, 30 s Pentax K-1 Mark II frame whose
+binned reference is itself at SNR 7 to 17. Sweep rows now carry the reference's own noise (`truth_sigma18`), and
+`near_clean_gate.py tune|rule --clean-truths` drops rows whose reference is noisier than the noise added. On the
+352 rows left, what ships loses over 0.1 dB on none.
+
+**The reference's noise read from the raw, not the scene (2026-11-19, eval/near-clean-truth-noise-2026-11-19.md).**
+`truth_sigma18` is the shipped noise read run on the reference, so it reads fine texture as grain too: on the 11
+rows still losing on raw.pixls.us (Nikon D780 forest at ISO 100, a D600 wallpaper tile) it says SNR 13 to 25,
+where the raw's own sensels say 74 to 181. `tools/truth_noise_check.py` reads the raw's noise at native resolution
+and measures how much of it survives into the binned reference; sweep rows carry it as `truth_grain18`, and
+`--clean-truths` uses it first. By it, 6 of the 11 losers are real: the frame read stops at the foliage, 2.3 to 5.2
+times the noise added. The Bayer lift still passes all three held-out tests on the rows it keeps.
+
+`shootflow develop FILE.dng --demosaic noise-aware` (numpy, Bayer and X-Trans; opt-in until 2026-11-19) blends the
 directional result toward bilinear block by block (24 x 24). Each block's weight comes from how far
 directional departs from bilinear there, against the noise the sensor has at that brightness. The noise
 comes from the DNG's own NoiseProfile tag, which phones and converted DNGs write. Without the tag the
@@ -1607,6 +1961,111 @@ second-lowest scene halved the cost and was tested, rule first, on 24 raw.pixls.
 cost 0.020 dB of mean luma (bar 0.01) and fixed none of the 5 losing rows. On all 5, the true noise model loses
 as much as what ships (-0.58 dB on a Pentax K-3 Mark III tile at SNR 200): the blend loses near clean, not the
 estimate. `eval/noise-card-floor-rank-2026-11-18.md`.
+
+**Since 2026-11-21 white-balanced noise is read at its level on Bayer files.** After white balance the colours'
+noise differs (red and blue are amplified more than green), and Chen's eigenvalue rule read the mix nearer the
+quiet green: a median 0.52 to 0.62 of the true sigma at SNR 60 to 12, held out. On Bayer, `frame_noise` now reads
+each colour's noise *ratio* from its own block of the patch covariance, scales the colours to equal noise, and
+takes the *level* with Chen's rule as before (`eig="mpcw"`), so texture in the quietest direction is not
+amplified the way the 2026-11-19 smallest-eigenvalue reads amplified it. Picked and tested by rules committed before
+any real row was read, on 51 bodies from github.com/drewnoakes/metadata-extractor-images split by body: held out,
++0.09 dB luma and +0.04 dB colour over what shipped on average, +0.21 dB luma on the white-balanced SNR 25 and 12
+rows, no row newly losing to directional. Reading the noise of the patch *selection* the same way (`eig="mpcws"`)
+gains three times as much held out (+0.31 dB) but failed the pick: it adds 4 losing rows on one Pentax K-1 II file
+(ISO 1600, 30 s). X-Trans keeps Chen's read. `eval/noise-pca-whitened-level-2026-11-21.md`. A noisy truth does not
+explain those rows (2026-11-22): a second reading of each truth's grain from the difference of the two green sites,
+pre-registered as the judge, failed its own validity tests (it reads scene detail as grain on small frames, median
+2.6 times the raw read there against 1.1 on full-size frames), and even taken at face value it keeps every K-1 II
+SNR 12 row clean, where `mpcws` still loses. On the tile where it loses alone, `mpcws` reads 0.028 to 0.040 against
+0.013 to 0.014 for `mpcw`, more than the truth's grain and the added noise together: its patch selection, driven by
+its own higher read, keeps texture. `eval/noise-pca-mpcws-noisy-truth-2026-11-22.md`. Cutting that feedback (`eig="mpcw1"`: one
+reselection at `mpcw`'s level, never iterated) failed its pre-registered gates the same day: it still read 1.48 times
+`mpcw` on that tile (bar 1.3), added one losing row on tune and lost 0.05 dB in the six-row SNR 200 white-balanced
+cell held out, while keeping only +0.01 dB of `mpcws`'s +0.26 dB tune gain. The gain and the over-read share one
+cause. `mpcw` stays the default. `eval/noise-pca-mpcw1-2026-11-22.md`.
+
+**Real noise, not added noise (2026-11-22).** Every test above draws its noise. Google's HDR+ burst dataset (CC BY-SA
+4.0) holds, per burst, the phone's raw reference frame and the burst merged onto it, so the reference minus the merge
+is that frame's own sensor noise with the scene removed (`tools/hdrplus_noise_truth.py`: a lens-shading gain fitted
+per cell, edges left out, the merge's remaining noise corrected for). On 57 bursts from Nexus and Pixel phones the
+phones' own calibrated NoiseProfiles read a median 1.09 of that truth. Against it the frame reads, before the 0.8
+scale, come out `mpcw1` 1.03, `mpcw` (the default) 0.96, Chen 0.87 and `mpcws` 1.16, above the truth on 52 of 57: the
+read that looked best on synthetic noise over-reads real noise. What ships reads under the truth on 55 of 57
+(median 0.77), the safe side by design. Questions and bars were committed before the 57 were scored.
+`eval/hdrplus-noise-truth-2026-11-22.md`.
+
+**The demosaic on real noise (2026-11-22, later).** The same bursts as a dB test (`tools/hdrplus_demosaic_sweep.py`):
+the merge binned 4 x 4 as the clean scene, and at every site the reference's own residual from a sensel of that
+colour, carried to the scene's level, as the noise. On 48 bursts (5 skipped: over a quarter of the frame was a
+moving subject) what ships gains +0.56 dB luma and +0.26 colour over plain directional, no burst losing; the
+oracle model gains +0.75 / +0.24. `mpcws` gains +0.13 dB luma and +0.04 colour over what ships, growing with
+noise (+0.06, +0.12, +0.22 by thirds), and passed three of four pre-registered tests, but two bursts lose over
+0.1 dB to what ships, so the default stays `mpcw`. On both of those bursts the oracle loses by as much: the next
+question is the blend's ramps on real noise, not the read. The phones' own NoiseProfiles, as the developer uses
+them, gain luma (+0.16) but lose colour (-0.13) against the frame read. `eval/hdrplus-demosaic-sweep-2026-11-22.md`.
+
+**The blend's ramps on real noise (2026-11-22, later still).** `tools/hdrplus_ramp_fit.py` refits the two ramps on
+those 48 bursts and scores the picks on 91 bursts no demosaic test had used (79 scored), with the questions
+committed first. Ramps fitted for what ships gain +0.10 dB colour and +0.10 luma on the fresh bursts but leave 6
+of them over 0.1 dB worse, so by the committed rule the ramps stay. The finding is elsewhere: on the shipped ramps
+the oracle noise model is over 0.1 dB worse than what ships on 14 of 79 bursts, and with each read on its own
+fitted ramps on none. The ramps were tuned around a read that errs low, so a read that is right looked worse than
+it is; the oracle on its own ramps gains +0.18 colour and +0.22 luma over what ships with no burst losing. Next is
+`mpcws` on its fitted ramps, tested on a fresh draw from the full 3,640-burst HDR+ set.
+`eval/hdrplus-ramp-fit-2026-11-22.md`.
+
+**Three blind draws of the better read (2026-11-22, evening).** `tools/hdrplus_joint_check.py` puts `mpcws` on
+fresh seeded draws from the full HDR+ set, the rule committed before each draw. Over 384 scored bursts it gains
+about +0.07 to +0.08 dB colour and +0.10 luma over what ships with no new loser to directional, but every draw
+has had 2 to 3 bursts over 0.1 dB worse, so nothing has shipped. The third draw (137 bursts) kept the shipped luma
+ramp and counted a loss only where the true noise level does not lose too; it still failed on 2, both frames
+where the read finds almost no shot noise and lands at a third to a half of the truth. A fallback to what ships
+when the read is under 0.6x the shipped read's level is committed for a fourth draw.
+`eval/hdrplus-joint-check-2026-11-22.md`, `eval/hdrplus-joint-check-j3-2026-11-22.md`.
+
+**The fourth draw passes: `--noise-read mpcws` (2026-11-23, opt-in).** On 111 fresh bursts the read with that
+fallback gains +0.08 dB colour and +0.12 luma over what ships. No burst is 0.1 dB worse and there is no new loser
+to directional, so it passes every committed test and ships as an option:
+`shootflow develop --demosaic noise-aware --noise-read mpcws` on Bayer raws with no NoiseProfile. The default stays
+`ship`, with the same bytes, until a check on camera raws: every burst so far is a Google phone. One finding for
+the next step: on this draw the 0.6 line fell back on 3 frames where the read was right and the shipped read was
+the one over-reading (2.2 to 6.6x the true shot slope), so the next fallback test should look at the read's own
+slope. `eval/hdrplus-joint-check-j4-2026-11-23.md`.
+
+**A fifth draw: the fallback stays as it is (2026-11-23, later).** The read's own slope was tried as the fallback
+test: fall back where the shot term is under half the model's noise at 18% grey. Committed before a fifth draw of
+240 bursts (126 scored), it failed: one burst lost 0.35 dB because the read collapsed completely (both terms near
+0, so their ratio looked healthy), and the slope turned out to be exactly 0 on 22 bursts where the read still
+gained on most, so the test fell back on 31 frames and gave up 0.017 dB luma off the mean. The shipped 0.6 ratio
+line passed the same draw with no burst 0.1 dB worse (+0.06 dB colour, +0.10 luma): two blind draws, 237 bursts,
+none lost. `eval/hdrplus-joint-check-j5-2026-11-23.md`.
+
+**On camera raws too: `mpcws` is the default (2026-11-23, evening).** The check the fourth draw named: the option
+against what ships on 11 Bayer camera raws no noise read had been scored on (Canon 5D Mark II, Nikon D3X, D3S and
+D4, Olympus E-3, Panasonic G1 and GF1, Pentax K200D, Sony A300 and two darktable test scenes, from the test folders
+of rawpy, OpenImageIO and darktable), with noise drawn on clean truths at four levels. The rule was committed
+before any file was scored. On 76 clean-truth rows it gains +0.22 dB luma and +0.12 colour, no row is 0.1 dB worse
+and no new row loses to directional, so all four tests pass and `shootflow develop` now reads noise this way on
+Bayer raws with no NoiseProfile. `--noise-read ship` gives the old bytes. The drawn noise follows the model the read
+assumes, so the real-noise phone bursts' +0.08 / +0.12 dB is the better guide to the size.
+`eval/camera-drawn-mpcws-2026-11-23.md`.
+
+**X-Trans stays on Chen's read (2026-11-24).** The same drawn-noise check on two Fujifilm X-Trans raws no noise
+read had been scored on (darktable's test folder), with the rule committed first. `mpcws` with the X-Trans colour
+ramp gains +0.41 dB luma and +0.12 colour on average, but loses 0.10 to 0.15 dB of colour on three rows where the
+oracle does not and adds a loser to directional, so it fails and `shootflow develop` on X-Trans is unchanged. With
+Bayer's colour ramp the same read passes three of the four tests (+0.29 colour) and fails the last on two test-chart
+rows at the lowest SNR; that form is the candidate for a larger, blind X-Trans set. `eval/xtrans-drawn-mpcws-2026-11-24.md`.
+
+**Back to the shipped read on Bayer (2026-11-24, afternoon).** The 2026-11-23 check named its own follow-up: read
+the new default against `--noise-read ship` on the next camera files. Nine Bayer raws from immich's public test
+folder (Canon 30D, 70D and G12, Nikon D700 and D80, Panasonic GH4, Ricoh GR III, Sony A6300 and A7 II), none used
+here before, went through the same sweep and the same four tests, committed before any file was scored, with the rule
+that a fail on h1, h2 or h4o puts the default back. On 102 clean-truth rows `mpcws` gains +0.20 dB luma and +0.12
+colour (yesterday's set: +0.22 / +0.12) with no loser to directional, but one GH4 tile at SNR 60 loses 0.13 dB of
+luma where the true noise model does not: the read goes under the drawn noise at the level where it meets the scene's
+own grain. So `shootflow develop` reads Bayer noise the shipped way again, and `--noise-read mpcws` is opt-in.
+`eval/camera-drawn-mpcws-fresh-2026-11-24.md`.
 
 ## A directional demosaic for Bayer files (2026-11-15)
 
@@ -2048,6 +2507,18 @@ blanked and refilled on four backs, the two kinds of fill were equally good. The
 moved from 2.2% off LibRaw's render to 0.02%. Calibration costs 0.15-0.8 s a frame with the C helper.
 Details: `eval/phaseone-iiq-calibration-2026-11-19.md`; check: `tools/iiq_calibration_check.py`;
 tests: `tests/test_iiq_calibration.py`.
+
+**The calibration on IIQ S, 16-bit and aerial backs, and the iXU180's gap (2026-11-19).** The same check
+was run on the 13 remaining public Phase One files (iXU180, IQ180 IIQ S and L, IQ3 100MP in S, L and 16-bit,
+IQ3 100MP Trichromatic, IQ4 150MP three ways, iXM-100 twice, iXM-RS150F; 1.42 billion sensels). Nine equal
+LibRaw on every sensel, the IQ180s are within 3 codes, and the iXU180 is within 2 outside its four dead
+columns. The iXU180's 5.2% blue gap turned out not to be the calibration. It comes from the file's black
+offset tables. ShootFlow applies them, as LibRaw does for IIQ L, but LibRaw's IIQ S loader never reads
+them. On the iXU180 the row table is a smooth ramp from about -30 codes at the top and bottom edges to
+-333 at the middle row. With the tables zeroed, ShootFlow's levels equal LibRaw's to four decimals. Which
+reader is right needs a dark frame or a Capture One export of an iXU180, and none is public. ShootFlow keeps
+the tables. Details: `eval/phaseone-iiq-calibration-newer-backs-2026-11-19.md`; check:
+`tools/iiq_offsets_check.py`.
 
 ### Hasselblad 3FR (2026-11-18)
 
@@ -2637,7 +3108,7 @@ whole plane between two banded passes.
 ## A phone's lossless-JPEG DNG, sensel for sensel, and its tiles on every CPU (2026-11-13)
 
 The first camera-written lossless-JPEG DNG ShootFlow has read: a Google Pixel 3 XL raw (4032 x
-3024, 192 lossless-JPEG tiles, four GainMaps, a WarpRectilinear; MIT-licensed, from the tinydng
+3024, 192 lossless-JPEG tiles, four GainMaps, a WarpRectilinear; FSL-1.1-MIT-licensed, from the tinydng
 repository, downloaded at check time). All 12,192,768 sensels equal LibRaw's `raw_image`, and the
 half-size render matches LibRaw's to a median 0.054 of an 8-bit step with opcodes off. With the
 phone's lens shading map on, the two lit corners come to 110% and 85% of the phone's own preview
@@ -3011,6 +3482,21 @@ Checked against lensfun's own calibration of the same lens at the same focal len
 at 6000 px wide; reading the knots on the raw radius instead fits worse on all three. Lateral colour agrees on
 two of three. The vignetting table lifts the corners by 0.6-1.0 stops where lensfun lifts 2.6, so it is read
 but not applied. Details: `eval/sony-in-file-corrections-2026-11-15.md`.
+
+### Sony's vignetting table against the camera's own JPEG (2026-11-23)
+
+The ARWs say the camera's vignetting correction was on ("Auto", maker note 0x2011), and each embeds a JPEG the
+camera rendered, so comparing that JPEG with the raw pixel by pixel should show the gain the camera applied
+without an evenly lit frame. `tools/sony_vignetting_preview_check.py` does that (tone curve fitted in the
+centre, gain per radius band) and scores four readings of the table: ShootFlow's, squared (darktable's first
+version), and both with darktable's knot positions. The JPEG is the camera's processed render: on the A7 III it
+lines up with the raw through ShootFlow's reading of the distortion table to 0.41 preview pixels (3.06 without
+it), and on the A7 IV, whose distortion correction was off, to 0.14 without the table (3.97 with it). But its
+luminance shows no lift from the vignetting table: +0.02 stops at 0.9 of the corner distance on the A7 III and
++0.04 at 0.82 on the A7 IV, where the gentlest reading predicts +0.54 and +0.31. So the camera's own render
+cannot judge the formula, and it gives no reason to apply the table by default; the open question still needs an
+evenly lit frame. 6 tests (`tests/test_sony_vignetting_preview.py`, a planted gain recovered within 0.04
+stops); three seeded faults caught. Details: `eval/sony-vignetting-preview-2026-11-23.md`.
 
 ### Converted DNGs: the camera's maker note from DNGPrivateData (2026-11-14)
 

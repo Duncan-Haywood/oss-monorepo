@@ -1,0 +1,449 @@
+{
+  "id": "DR-017",
+  "name": "Lace-overlay cocktail dress with scalloped hem",
+  "category": "dress",
+  "occasion": [
+    "cocktail",
+    "evening"
+  ],
+  "description": "Fitted knee-length sheath in corded lace mounted over a silk crepe underlay, with lace cap sleeves and a shallow scooped neckline. The lace is laid so its finished scallop border forms the hem, falling about 3 cm below the underlay. Princess seams shape the body; invisible zip at centre back; fully lined in silk habotai.",
+  "design_details": [
+    "Corded lace overlay mounted (underlined) onto silk crepe underlay at body panels; overlay and underlay handled as one layer in all seams",
+    "Hem cut along the lace's own scallop border, scallop points 3 cm below the underlay hem, no hem allowance turned",
+    "Front and back princess seams from mid-shoulder; visible seams in lace lapped and hand-appliqued around motifs at atelier level",
+    "Unlined sheer lace cap sleeves, edges finished on a lace scallop or narrow bias in underlay colour",
+    "Shallow scoop front neckline, higher back neckline, both finished with a silk organza-backed facing",
+    "55 cm invisible zip at CB with a hook and eye above; CB seam open 15 cm at hem as a slit in the underlay, lace scallops overlap"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M125 36 Q150 54 175 36 L200 46 L214 74 L197 82 L193 92 C190 120 188 140 188 150 C194 170 197 190 197 205 L192 300 Q186.8 318.0 181.5 300 Q176.2 318.0 171.0 300 Q165.8 318.0 160.5 300 Q155.2 318.0 150.0 300 Q144.8 318.0 139.5 300 Q134.2 318.0 129.0 300 Q123.8 318.0 118.5 300 Q113.2 318.0 108.0 300 L103 205 C103 190 106 170 112 150 C112 140 110 120 107 92 L103 82 L86 74 L100 46 Z\" fill=\"#fff\"/><path d=\"M127 41 Q150 58 173 41\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M112 42 C118 70 132 92 132 118 C132 140 130 170 130 298\" stroke-width=\"0.9\"/><path d=\"M188 42 C182 70 168 92 168 118 C168 140 170 170 170 298\" stroke-width=\"0.9\"/><path d=\"M109 292 L191 292\" stroke-dasharray=\"2 3\" stroke-width=\"1\"/><path d=\"M88 70 L101 77 M212 70 L199 77\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M125 36 Q150 44 175 36 L200 46 L214 74 L197 82 L193 92 C190 120 188 140 188 150 C194 170 197 190 197 205 L192 300 Q186.8 318.0 181.5 300 Q176.2 318.0 171.0 300 Q165.8 318.0 160.5 300 Q155.2 318.0 150.0 300 Q144.8 318.0 139.5 300 Q134.2 318.0 129.0 300 Q123.8 318.0 118.5 300 Q113.2 318.0 108.0 300 L103 205 C103 190 106 170 112 150 C112 140 110 120 107 92 L103 82 L86 74 L100 46 Z\" fill=\"#fff\"/><path d=\"M127 41 Q150 48 173 41\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M150 40 L150 300\" stroke-width=\"0.9\"/><path d=\"M153 42 L153 192\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><rect x=\"147\" y=\"190\" width=\"6\" height=\"8\" rx=\"1\" stroke-width=\"1\"/><path d=\"M147 40 L153 40\" stroke-width=\"1.2\"/><path d=\"M112 42 C118 70 130 92 130 118 C130 140 130 170 130 298\" stroke-width=\"0.9\"/><path d=\"M188 42 C182 70 170 92 170 118 C170 140 170 170 170 298\" stroke-width=\"0.9\"/><path d=\"M109 292 L191 292\" stroke-dasharray=\"2 3\" stroke-width=\"1\"/><path d=\"M88 70 L101 77 M212 70 L199 77\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/></svg>",
+    "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M30 80 L270 80 L270 250 Q250.0 282.0 230.0 250 Q210.0 282.0 190.0 250 Q170.0 282.0 150.0 250 Q130.0 282.0 110.0 250 Q90.0 282.0 70.0 250 Q50.0 282.0 30.0 250 Z\" fill=\"#fff\"/><path d=\"M30 220 L270 220\" stroke-dasharray=\"4 3\" stroke-width=\"1.2\"/><path d=\"M150 80 C146 120 156 160 148 200 C144 225 156 240 150 252\" stroke-width=\"1\"/><path d=\"M70 120 C80 105 100 105 104 122 C108 140 88 150 76 140 C66 132 70 120 80 122\" stroke-width=\"0.8\"/><path d=\"M196 140 C206 125 226 125 230 142 C234 160 214 170 202 160 C192 152 196 140 206 142\" stroke-width=\"0.8\"/><path d=\"M60 200 C70 190 90 192 92 206 M210 196 C222 186 240 190 240 204\" stroke-width=\"0.8\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "shell overlay",
+      "name": "Corded lace with double scallop border",
+      "composition": "Cotton/polyamide lace re-embroidered with cord (typical; composition varies by lace)",
+      "weight": "~90-130 gsm",
+      "width_cm": 135,
+      "consumption": 1.8,
+      "unit": "m",
+      "est_cost_per_unit": [
+        45,
+        120
+      ],
+      "alternatives": [
+        "Non-corded Chantilly-type lace (lighter, more delicate, similar price)",
+        "Guipure lace (heavier, no net ground; seams must be hand-joined on motifs)"
+      ],
+      "notes": "Skirt panels laid crosswise so the scallop selvedge becomes the hem; bodice motifs matched and centred at CF. Allow ~20% for motif matching. Buy one continuous piece."
+    },
+    {
+      "role": "underlay",
+      "name": "Silk crepe (crepe de chine, heavy)",
+      "composition": "100% mulberry silk",
+      "weight": "18-20 momme (~80-90 gsm)",
+      "width_cm": 114,
+      "consumption": 1.5,
+      "unit": "m",
+      "est_cost_per_unit": [
+        24,
+        45
+      ],
+      "alternatives": [
+        "Silk satin back crepe, matte side out",
+        "Triacetate crepe for a lower-cost underlay"
+      ],
+      "notes": "Nude or matching tone; the colour shows through the lace ground, so swatch together before cutting."
+    },
+    {
+      "role": "lining",
+      "name": "Silk habotai",
+      "composition": "100% silk",
+      "weight": "8-10 momme",
+      "width_cm": 114,
+      "consumption": 1.3,
+      "unit": "m",
+      "est_cost_per_unit": [
+        10,
+        18
+      ],
+      "alternatives": [
+        "Cupro lining (breathable, cheaper)"
+      ]
+    },
+    {
+      "role": "interfacing",
+      "name": "Silk organza",
+      "composition": "100% silk",
+      "weight": "~35 gsm",
+      "width_cm": 140,
+      "consumption": 0.3,
+      "unit": "m",
+      "est_cost_per_unit": [
+        15,
+        25
+      ],
+      "notes": "Neckline facing, zip stay and sleeve-cap stay."
+    }
+  ],
+  "trims": [
+    {
+      "name": "Invisible zip",
+      "spec": "55 cm, #3 coil, colour matched to underlay",
+      "qty": 1,
+      "placement": "CB",
+      "est_cost_each": [
+        1.5,
+        4
+      ]
+    },
+    {
+      "name": "Hook and eye",
+      "spec": "Size 0, black or nickel, hand-sewn with buttonhole bar",
+      "qty": 1,
+      "placement": "CB neck above zip",
+      "est_cost_each": [
+        0.1,
+        0.4
+      ]
+    },
+    {
+      "name": "Narrow bias strip",
+      "spec": "1 cm silk bias, self underlay, for sleeve edges and seam binding where lace frays",
+      "qty": 1,
+      "est_cost_each": [
+        0,
+        1
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Silk or fine polyester (Tex 18-24), colour matched",
+      "qty": 1,
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label, printed care/content label at left side seam",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Cutting",
+      "spec": "Lace single ply, face up, motifs placed by eye on a light table; skirt hem on the scallop selvedge. Underlay and lining cut on straight grain from the same pattern (underlay hem 3 cm shorter than scallop points)."
+    },
+    {
+      "area": "Mounting",
+      "spec": "Lace hand-basted to underlay around all edges and down the panel centres with silk thread; treated as one layer from this point."
+    },
+    {
+      "area": "Princess and side seams",
+      "spec": "1.5 cm plain seam through overlay and underlay, pressed open over a towel, edges overcast or bound with silk bias. Atelier option: lapped appliqué seam - lace motifs overlapped and whipped by hand, lace excess trimmed, underlay seamed separately."
+    },
+    {
+      "area": "Neckline",
+      "spec": "Organza-backed underlay facing, understitched, hand-tacked to lining at shoulders; lace edge kept flat, motif trimmed to sit on the neckline where possible."
+    },
+    {
+      "area": "Cap sleeves",
+      "spec": "Single-layer lace, organza stay at the cap, set in with 1 cm seam, seam bound with silk bias. Sleeve hem on a lace scallop or 6 mm bias binding."
+    },
+    {
+      "area": "Zip and CB",
+      "spec": "Invisible zip through overlay+underlay with organza stay; lining slipstitched to zip tape by hand. Underlay CB slit 15 cm faced 2 cm; lace scallops overlap freely."
+    },
+    {
+      "area": "Hem",
+      "spec": "Underlay: 2 cm blind hem. Lining: 2.5 cm machine hem, 2 cm shorter than underlay, swing-tacked at side seams. Lace: scallop edge left as woven, any cut scallop re-whipped by hand."
+    },
+    {
+      "area": "Lining",
+      "spec": "Silk habotai, separate princess seams, attached at neckline facing and armhole, hand-felled at zip. 1 cm French seams."
+    },
+    {
+      "area": "Stitching",
+      "spec": "12-14 SPI, 70/10 microtex needle; walking foot or tissue under lace on the machine to stop the ground catching."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Bust",
+      "how": "Across front 2.5 cm below underarm, doubled",
+      "base": 94,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Waist",
+      "how": "Narrowest point, doubled",
+      "base": 78,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "Hip",
+      "how": "20 cm below waist, doubled",
+      "base": 102,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "D",
+      "name": "Front length to scallop point",
+      "how": "HPS to lowest scallop point at CF",
+      "base": 100,
+      "tol": 1,
+      "grade": 1
+    },
+    {
+      "code": "E",
+      "name": "Hem sweep",
+      "how": "Underlay hem edge, all round",
+      "base": 104,
+      "tol": 1.5,
+      "grade": 4
+    },
+    {
+      "code": "F",
+      "name": "Shoulder width",
+      "how": "Shoulder point to shoulder point across back",
+      "base": 38,
+      "tol": 0.5,
+      "grade": 1
+    },
+    {
+      "code": "G",
+      "name": "Cap sleeve length",
+      "how": "Shoulder point to sleeve edge along fold",
+      "base": 9,
+      "tol": 0.5,
+      "grade": 0
+    },
+    {
+      "code": "H",
+      "name": "Front neck drop",
+      "how": "HPS line to CF neckline",
+      "base": 8,
+      "tol": 0.5,
+      "grade": 0.3
+    },
+    {
+      "code": "J",
+      "name": "Scallop drop below underlay",
+      "how": "Underlay hem to scallop point",
+      "base": 3,
+      "tol": 0.5,
+      "grade": 0
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "length",
+      "label": "Length",
+      "default": "knee",
+      "choices": [
+        {
+          "id": "above_knee",
+          "label": "Above knee",
+          "instructions": "Shorten 8 cm at the lengthen/shorten line above the hem; scallop border still forms the hem, so the change is made above the border.",
+          "pom_delta": {
+            "D": -8,
+            "E": -2
+          },
+          "material_delta": -0.1
+        },
+        {
+          "id": "knee",
+          "label": "Knee (base)"
+        },
+        {
+          "id": "midi",
+          "label": "Midi",
+          "instructions": "Lengthen 20 cm; add 2 cm walking ease each side seam below hip and lengthen CB slit to 22 cm. Check lace repeat allows the extra drop.",
+          "pom_delta": {
+            "D": 20,
+            "E": 8
+          },
+          "material_delta": 0.3,
+          "labour_delta_minutes": 20
+        }
+      ]
+    },
+    {
+      "id": "sleeve",
+      "label": "Sleeve",
+      "default": "cap",
+      "choices": [
+        {
+          "id": "sleeveless",
+          "label": "Sleeveless",
+          "instructions": "Omit sleeve; finish armhole with organza-backed underlay facing, lace motif trimmed along the armhole.",
+          "pom_delta": {
+            "G": -9
+          },
+          "material_delta": -0.15,
+          "labour_delta_minutes": -20
+        },
+        {
+          "id": "cap",
+          "label": "Lace cap sleeve (base)"
+        },
+        {
+          "id": "three_quarter",
+          "label": "Sheer lace three-quarter sleeve",
+          "instructions": "Fitted one-piece lace sleeve with elbow dart, cuff on a scallop border cut from the lace's second selvedge. No underlay in sleeve.",
+          "pom_delta": {
+            "G": 36
+          },
+          "material_delta": 0.4,
+          "labour_delta_minutes": 45
+        }
+      ]
+    },
+    {
+      "id": "seams",
+      "label": "Seam finish in lace",
+      "default": "machine",
+      "choices": [
+        {
+          "id": "machine",
+          "label": "Machine seam through both layers, bound (base)"
+        },
+        {
+          "id": "applique",
+          "label": "Hand-lapped appliqué seams",
+          "instructions": "Princess, side and shoulder seams in the lace lapped and whipped around motifs so no straight seam shows; underlay seamed separately. Atelier only.",
+          "material_delta": 0.3,
+          "labour_delta_minutes": 240
+        }
+      ]
+    },
+    {
+      "id": "fit",
+      "label": "Fit",
+      "default": "fitted",
+      "choices": [
+        {
+          "id": "fitted",
+          "label": "Fitted (base, ~5 cm ease at bust, 4 cm at hip)"
+        },
+        {
+          "id": "eased",
+          "label": "Eased sheath (+4 cm)",
+          "instructions": "Add 1 cm at each princess seam from bust to hem; keep shoulders unchanged.",
+          "pom_delta": {
+            "A": 4,
+            "B": 4,
+            "C": 4,
+            "E": 4
+          },
+          "material_delta": 0.05
+        }
+      ]
+    },
+    {
+      "id": "underlay",
+      "label": "Underlay colour",
+      "default": "match",
+      "choices": [
+        {
+          "id": "match",
+          "label": "Matched to lace (base)"
+        },
+        {
+          "id": "nude",
+          "label": "Skin-tone underlay",
+          "instructions": "Underlay dyed or chosen to client skin tone from swatches; lining also skin-tone so lace reads as sheer.",
+          "labour_delta_minutes": 0,
+          "cost_delta": [
+            0,
+            25
+          ]
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Black on black",
+    "Ivory on nude",
+    "Navy on navy",
+    "Dusty rose on nude",
+    "Ink on cobalt"
+  ],
+  "mtm_measurements": [
+    "Full bust",
+    "Underbust",
+    "Waist",
+    "High hip",
+    "Full hip",
+    "Across front",
+    "Across back",
+    "Shoulder width",
+    "Shoulder point to bust point",
+    "Shoulder to waist (front and back)",
+    "Waist to desired hem",
+    "Height (with shoes worn)",
+    "Upper arm (for sleeve options)",
+    "Neck to CF desired neckline depth"
+  ],
+  "labour_minutes": [
+    330,
+    480
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Best route: lace placement is done by eye. Toile in calico for fit, then a second fitting in the mounted underlay before the lace is cut. Hand-lapped seams only here."
+    },
+    "mtm_factory": {
+      "notes": "Needs a factory used to lace and mounting; machine seams through both layers. Send placement markers for CF motif and hem scallop. One fitting on the toile for first order."
+    },
+    "bulk_factory": {
+      "notes": "Lace placement drives yield; insist on a placement marker per size and approve a size set. Expect 5% lace reject for flaws in the scallop border.",
+      "moq": [
+        30,
+        80
+      ]
+    }
+  },
+  "qc": [
+    "Scallop points level within 0.5 cm round the hem and 3 cm (+/-0.5) below the underlay",
+    "CF motif centred within 0.5 cm; motifs mirror across princess seams within 1 cm",
+    "No pulled or cut cords, no holes in the net ground; any cut scallop re-whipped",
+    "Overlay lies flat on underlay with no bubbling after pressing",
+    "Invisible zip runs smoothly, lace not caught in zip teeth, hook and eye aligned",
+    "Lining 2 cm shorter than underlay and not visible below the lace",
+    "Measurements within tolerance on POM A-J"
+  ],
+  "care": "Dry clean only. Store hung on a padded hanger; do not press the lace face with a hot iron, press from the reverse over a towel.",
+  "labels": "Main woven label at CB lining facing; care/content label (shell lace content, silk underlay, silk lining, country of origin) at left side lining seam.",
+  "packaging": "Hung on a padded hanger in a breathable garment bag, tissue between lace and bag so cords do not snag.",
+  "inspiration": {
+    "source": "generic archetype",
+    "ip_notes": "Lace sheath with scalloped hem is a long-standing generic cocktail silhouette. Lace is to be a stock or unbranded design from the mill, not a copy of a house-exclusive lace; no logo motifs, monogram lace or signature trims."
+  },
+  "open_questions": [
+    "Lace choice drives cost more than anything else: the client should approve a physical swatch of lace and underlay together before purchase.",
+    "Whether the scallop border is wide enough at base size to run the hem in one piece without a visible join; check against the chosen lace's border and width."
+  ]
+}

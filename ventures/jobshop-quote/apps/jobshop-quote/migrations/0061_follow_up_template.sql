@@ -1,0 +1,1 @@
+ALTER TABLE `shop_settings` ADD `follow_up_template` text;

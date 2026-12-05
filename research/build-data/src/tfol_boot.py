@@ -15,6 +15,12 @@ Session 103: python3 src/tfol_boot.py RESULTS_JSON ROWS_DIR --grid scores the st
 rules and as a per-deployment chooser (lowest k6_loss over the grid) over all 12 SF and Seattle city-years
 (grid_summary; nc4 for 2019 to 2022 from RESULTS_JSON, the rest from sessions 101 and 102's files). Writes
 RESULTS_JSON with _grid.json in place of .json.
+Session 106: python3 src/tfol_boot.py RESULTS_JSON ROWS_DIR --austin scores Austin as target at the grid and ncrd,
+pooled with session 103's 12 cells (austin_summary). Writes RESULTS_JSON with _austin.json in place of .json.
+Session 107: python3 src/tfol_boot.py RESULTS_JSON ROWS_DIR --floor scores the grid extended to 2 years over all 18
+city-years and 1 year for Austin (floor_summary). Writes RESULTS_JSON with _floor.json in place of .json.
+Session 108: python3 src/tfol_boot.py RESULTS_JSON ROWS_DIR --floor5 adds the 1-year cut for SF and Seattle and scores
+the chooser over {1, 2, 3, 4, 5} years on all 18 city-years (floor5_summary). Writes _floor5.json.
 Session 104: python3 src/tfol_boot.py RESULTS_JSON ROWS_DIR --recent scores cpin_es3_ncr (a cut per source city at
 the 0.99 quantile of its builds completed in the 3 years before D) against session 103's grid oracle in all 12
 cells (recent_summary). Writes RESULTS_JSON with _recent.json in place of .json.
@@ -273,7 +279,8 @@ RECENT = "cpin_es3_ncr"
 ALL_YEARS = (2017, 2018, 2019, 2020, 2021, 2022)
 
 
-def recent_score(R, grid, held=("sf", "seattle"), years=ALL_YEARS, nc4_mean_regret=0.78, nc4_max_regret=2.31):
+def recent_score(R, grid, held=("sf", "seattle"), years=ALL_YEARS, nc4_mean_regret=0.78, nc4_max_regret=2.31,
+                 variant=RECENT):
     """Session 104 (LOG.md): ncr's test q0.9 against the grid {nc3, nc4, nc5} per cell (from session 103's
     _grid.json cells). Regret = ncr minus the grid oracle (negative when ncr beats every grid cut).
     N1 to N4 as pre-registered; N0 (the rows check) is added by recent_summary."""
@@ -281,7 +288,7 @@ def recent_score(R, grid, held=("sf", "seattle"), years=ALL_YEARS, nc4_mean_regr
     cells = []
     for h in held:
         for Y in years:
-            r, g = R.get(f"{h} {Y} {RECENT}"), G.get((h, Y))
+            r, g = R.get(f"{h} {Y} {variant}"), G.get((h, Y))
             if r is None or g is None:
                 continue
             t = r["test_loss"]["0.9"]
@@ -337,6 +344,309 @@ def recent_summary(path, rows_dir, grid_path, share_path=None, held=("sf", "seat
     return s
 
 
+ROBUST = ("cpin_es3_ncr95", "cpin_es3_ncrd")
+
+
+def robust_summary(path, rows_dir, grid_path, cut_path=None, held=("sf", "seattle"), sweep=(2018, 2019, 2020),
+                   six_years=2191):
+    """Session 105 (LOG.md): the two robust per-source cuts against the {3, 4, 5}-year grid, as session 104 scored
+    ncr. M0: saved rows reproduce the JSON means and the fits' thresholds equal src/robust_cut.py's (cut_path).
+    M1/M2: ncr95's / ncrd's pooled mean regret below nc4's 0.78. M3: each one's worst-cell regret at most nc4's
+    2.31 (M3a ncr95, M3b ncrd). M4: with SF held out, Seattle's source threshold in 2018 to 2020 is under 6 years
+    for both variants (the 2017 sweep no longer sets the cut)."""
+    R = json.load(open(path))
+    grid = json.load(open(grid_path))
+    C = json.load(open(cut_path)) if cut_path and os.path.exists(cut_path) else None
+    out, chk, thr_chk = {}, [], []
+    for v in ROBUST:
+        s = recent_score(R, grid, held, variant=v)
+        for c in s["cells"]:
+            f = os.path.join(rows_dir, f"{c['held']}_{c['year']}_{v}.npz") if rows_dir else ""
+            if not os.path.exists(f):
+                chk.append(float("inf"))
+            else:
+                z = np.load(f)
+                chk.append(abs(row_loss(z["test_y"], z["test_pred"]).mean() - c["ncr"]))
+            if C is not None:
+                thr_chk += [abs(t - C[city][str(c["year"])][v]) for city, t in (c["thresholds"] or {}).items()]
+        s.pop("predictions")
+        out[v] = s
+    full = lambda v: out[v]["n"] == len(held) * len(ALL_YEARS)  # noqa: E731
+    sea = lambda v: [c["thresholds"]["seattle"] for c in out[v]["cells"]  # noqa: E731
+                     if c["held"] == "sf" and c["year"] in sweep and c["thresholds"]]
+    a, b = ROBUST
+    res = dict(variants=out, rows_check_max_abs=float(max(chk)) if chk else None,
+               threshold_check_max_abs=float(max(thr_chk)) if thr_chk else None,
+               seattle_sweep_thresholds={v: sea(v) for v in ROBUST})
+    res["predictions"] = dict(
+        M0=bool(chk and max(chk) < 1e-3 and thr_chk and max(thr_chk) < 1e-6),
+        M1=bool(full(a) and out[a]["mean_regret"] < 0.78), M2=bool(full(b) and out[b]["mean_regret"] < 0.78),
+        M3a=bool(full(a) and out[a]["max_regret"] <= 2.31), M3b=bool(full(b) and out[b]["max_regret"] <= 2.31),
+        M4=bool(all(len(sea(v)) == len(sweep) and max(sea(v)) < six_years for v in ROBUST)))
+    res["note"] = ("session 105: cascade2 transfer model, q0.9 mean pinball loss over 3 seeds on completed test rows "
+                   "(days); ncr95 = per-source cut at the 0.95 quantile of builds completed in the 3 years before D; "
+                   "ncrd = the 0.99 quantile after dropping completion days that closed more than 10 permits issued "
+                   "over 8 years earlier; grid = staleness cuts 3, 4, 5 years (sessions 101 to 103); regret = "
+                   "variant minus grid oracle")
+    return res
+
+
+AUSTIN_VARIANTS = STALE_GRID + ("cpin_es3_ncrd",)  # session 106
+
+
+def austin_summary(path, rows_dir, grid_path, cut_path=None, years=ALL_YEARS, nc4_max_regret_12=2.31):
+    """Session 106 (LOG.md): Austin as target (sources SF and Seattle), Y = 2017 to 2022, at the {3, 4, 5}-year grid
+    and session 105's ncrd. Pooled with the 12 SF/Seattle grid cells of session 103 (grid_path) for 18 cells.
+    A0: saved rows reproduce the JSON means within 0.001 and ncrd's SF/Seattle source thresholds equal
+    src/robust_cut.py's (cut_path) within 1e-6. A1: nc3 is the grid oracle in at least 5 of the 6 Austin cells.
+    A2: fixed nc4's mean Austin regret exceeds 2.31 days (its worst SF/Seattle cell). A3: pooled over 18 cells nc3
+    has the lowest mean regret of the three fixed cuts. A4: ncrd's mean Austin regret is at least nc4's.
+    A5: the k6 chooser over the grid picks nc3 in at least 5 of 6 Austin cells and its 18-cell mean regret is below
+    every fixed cut's."""
+    R = json.load(open(path))
+    grid = json.load(open(grid_path))
+    C = json.load(open(cut_path)) if cut_path and os.path.exists(cut_path) else None
+    m = lambda xs: float(np.mean(xs)) if xs else None  # noqa: E731
+    cells, chk, thr = [], [], []
+    for Y in years:
+        rs = {v: R.get(f"austin {Y} {v}") for v in AUSTIN_VARIANTS}
+        for v, r in rs.items():
+            f = os.path.join(rows_dir, f"austin_{Y}_{v}.npz") if rows_dir else ""
+            if r is None or not os.path.exists(f):
+                chk.append(float("inf"))
+                continue
+            z = np.load(f)
+            chk.append(abs(row_loss(z["test_y"], z["test_pred"]).mean() - r["test_loss"]["0.9"]))
+        r = rs["cpin_es3_ncrd"]
+        if C is not None and r is not None:
+            thr += [abs(t - C[city][str(Y)]["cpin_es3_ncrd"]) for city, t in (r.get("stale_threshold_days") or {}).items()]
+        if not all(rs[v] for v in STALE_GRID):
+            continue
+        test = {v: rs[v]["test_loss"]["0.9"] for v in STALE_GRID}
+        k6 = {v: rs[v]["tgt_k"]["6"]["loss"]["0.9"] for v in STALE_GRID}
+        oracle, pick = min(test, key=test.get), min(k6, key=k6.get)
+        c = dict(held="austin", year=Y, test=test, k6=k6, oracle=oracle, pick=pick,
+                 regret={v: test[v] - test[oracle] for v in STALE_GRID}, pick_regret=test[pick] - test[oracle],
+                 k6_size=dict(n=rs["cpin_es3_nc4"]["tgt_k"]["6"]["n"], n_open=rs["cpin_es3_nc4"]["tgt_k"]["6"]["n_open"]))
+        if r is not None:
+            c["ncrd"] = r["test_loss"]["0.9"]
+            c["ncrd_regret"] = c["ncrd"] - test[oracle]
+            c["ncrd_thresholds"] = r.get("stale_threshold_days")
+        cells.append(c)
+    both = cells + list(grid["cells"])
+    fx_a = {v: m([c["regret"][v] for c in cells]) for v in STALE_GRID}
+    fx_18 = {v: m([c["regret"][v] for c in both]) for v in STALE_GRID}
+    ch_a, ch_18 = m([c["pick_regret"] for c in cells]), m([c["pick_regret"] for c in both])
+    nd = [c["ncrd_regret"] for c in cells if "ncrd_regret" in c]
+    full = len(cells) == len(years) and len(both) == len(years) + 12
+    res = dict(n_austin=len(cells), n_pooled=len(both), austin_fixed_mean={v: m([c["test"][v] for c in cells])
+               for v in STALE_GRID}, austin_fixed_regret=fx_a, pooled_fixed_regret=fx_18,
+               austin_chooser_regret=ch_a, pooled_chooser_regret=ch_18,
+               austin_oracle_counts={v: sum(c["oracle"] == v for c in cells) for v in STALE_GRID},
+               austin_chooser_picks={v: sum(c["pick"] == v for c in cells) for v in STALE_GRID},
+               austin_ncrd_regret=m(nd), austin_ncrd_mean=m([c["ncrd"] for c in cells if "ncrd" in c]),
+               rows_check_max_abs=float(max(chk)) if chk else None,
+               threshold_check_max_abs=float(max(thr)) if thr else None,
+               # post hoc (not pre-registered): worst cell per fixed cut over the 18 cells
+               pooled_max_regret_post_hoc={v: max((c["regret"][v] for c in both), default=None) for v in STALE_GRID},
+               pooled_chooser_max_regret_post_hoc=max((c["pick_regret"] for c in both), default=None))
+    res["predictions"] = dict(
+        A0=bool(chk and max(chk) < 1e-3 and thr and max(thr) < 1e-6),
+        A1=bool(full and res["austin_oracle_counts"]["cpin_es3_nc3"] >= 5),
+        A2=bool(full and fx_a["cpin_es3_nc4"] > nc4_max_regret_12),
+        A3=bool(full and min(fx_18, key=fx_18.get) == "cpin_es3_nc3"),
+        A4=bool(full and len(nd) == len(years) and m(nd) >= fx_a["cpin_es3_nc4"]),
+        A5=bool(full and res["austin_chooser_picks"]["cpin_es3_nc3"] >= 5 and ch_18 < min(fx_18.values())))
+    res["note"] = ("session 106: cascade2 transfer model, q0.9 mean pinball loss over 3 seeds on completed test rows "
+                   "(days); Austin held out, sources SF and Seattle; grid = staleness cuts 3, 4, 5 years; oracle = "
+                   "best grid member on the test year; chooser = lowest q0.9 pinball on the target's own Y-6 permits "
+                   "completed by D; pooled = these 6 cells plus session 103's 12 SF/Seattle cells")
+    res["cells"] = cells
+    return res
+
+
+FLOOR_GRID = ("cpin_es3_nc2", "cpin_es3_nc3", "cpin_es3_nc4", "cpin_es3_nc5")  # session 107
+
+
+def floor_summary(path, rows_dir, grid_path, austin_path, sweep_path=None, years=ALL_YEARS):
+    """Session 107 (LOG.md): the staleness grid extended down to 2 years (all 18 city-years: Austin, SF, Seattle as
+    target, Y = 2017 to 2022) and to 1 year (Austin only). nc2 and nc1 come from path; nc3 to nc5 from session 103's
+    12 SF/Seattle cells (grid_path) and session 106's 6 Austin cells (austin_path). G4 = {nc2, nc3, nc4, nc5};
+    oracle = best member of G4 on the test year; chooser4 = lowest k6_loss over G4, chooser3 = the same over G3 =
+    {nc3, nc4, nc5} (session 103's chooser), both scored against the G4 oracle.
+    B0: saved rows reproduce the JSON means within 0.001 for every fit, and nc2 reproduces session 92's sweep
+    (sweep_path) within 0.1 days in the six 2021 and 2022 cells. B1: nc2 is below nc3 in at least 5 of 6 Austin
+    cells. B2: nc2 is above nc3 in at least 10 of 12 SF/Seattle cells. B3: chooser4 picks nc2 in at least 10 of 12
+    SF/Seattle cells. B4 (primary): pooled over 18 cells, chooser4's mean regret exceeds chooser3's. B5: nc1 is above
+    nc2 in at least 4 of 6 Austin cells. B6: pooled over 18 cells, nc3 has the lowest mean regret of G4's fixed cuts."""
+    R = json.load(open(path))
+    old = {(c["held"], c["year"]): c for c in json.load(open(grid_path))["cells"] + json.load(open(austin_path))["cells"]}
+    S = json.load(open(sweep_path)) if sweep_path and os.path.exists(sweep_path) else {}
+    m = lambda xs: float(np.mean(xs)) if xs else None  # noqa: E731
+    cells, chk, rep = [], [], []
+    for h in ("austin", "sf", "seattle"):
+        for Y in years:
+            new = ("cpin_es3_nc2", "cpin_es3_nc1") if h == "austin" else ("cpin_es3_nc2",)
+            rs = {v: R.get(f"{h} {Y} {v}") for v in new}
+            for v, r in rs.items():
+                f = os.path.join(rows_dir, f"{h}_{Y}_{v}.npz") if rows_dir else ""
+                if r is None or not os.path.exists(f):
+                    chk.append(float("inf"))
+                    continue
+                z = np.load(f)
+                chk.append(abs(row_loss(z["test_y"], z["test_pred"]).mean() - r["test_loss"]["0.9"]))
+            r2, o = rs["cpin_es3_nc2"], old.get((h, Y))
+            if r2 is None or o is None:
+                continue
+            sw = S.get(f"{h} {Y} cpin_es3_nc2")
+            if sw is not None:
+                rep.append(abs(sw["test_loss"]["0.9"] - r2["test_loss"]["0.9"]))
+            test = dict(o["test"], cpin_es3_nc2=r2["test_loss"]["0.9"])
+            k6 = dict(o["k6"], cpin_es3_nc2=r2["tgt_k"]["6"]["loss"]["0.9"])
+            oracle = min(FLOOR_GRID, key=test.get)
+            p4, p3 = min(FLOOR_GRID, key=k6.get), min(STALE_GRID, key=k6.get)
+            c = dict(held=h, year=Y, test={v: test[v] for v in FLOOR_GRID}, k6={v: k6[v] for v in FLOOR_GRID},
+                     oracle=oracle, pick4=p4, pick3=p3, regret={v: test[v] - test[oracle] for v in FLOOR_GRID},
+                     pick4_regret=test[p4] - test[oracle], pick3_regret=test[p3] - test[oracle])
+            r1 = rs.get("cpin_es3_nc1")
+            if r1 is not None:
+                c["nc1"], c["nc1_k6"] = r1["test_loss"]["0.9"], r1["tgt_k"]["6"]["loss"]["0.9"]
+            cells.append(c)
+    au = [c for c in cells if c["held"] == "austin"]
+    ss = [c for c in cells if c["held"] != "austin"]
+    full = len(au) == len(years) and len(ss) == 2 * len(years)
+    lt = lambda c, a, b: c["test"][a] < c["test"][b]  # noqa: E731
+    fx = {v: m([c["regret"][v] for c in cells]) for v in FLOOR_GRID}
+    ch4, ch3 = m([c["pick4_regret"] for c in cells]), m([c["pick3_regret"] for c in cells])
+    n1 = [c for c in au if "nc1" in c]
+    res = dict(n=len(cells), n_austin=len(au), fixed_regret=fx, chooser4_regret=ch4, chooser3_regret=ch3,
+               austin_fixed_regret={v: m([c["regret"][v] for c in au]) for v in FLOOR_GRID},
+               sfse_fixed_regret={v: m([c["regret"][v] for c in ss]) for v in FLOOR_GRID},
+               austin_chooser4_regret=m([c["pick4_regret"] for c in au]),
+               sfse_chooser4_regret=m([c["pick4_regret"] for c in ss]),
+               austin_chooser3_regret=m([c["pick3_regret"] for c in au]),
+               sfse_chooser3_regret=m([c["pick3_regret"] for c in ss]),
+               nc2_below_nc3_austin=sum(lt(c, "cpin_es3_nc2", "cpin_es3_nc3") for c in au),
+               nc2_above_nc3_sfse=sum(lt(c, "cpin_es3_nc3", "cpin_es3_nc2") for c in ss),
+               chooser4_picks_sfse={v: sum(c["pick4"] == v for c in ss) for v in FLOOR_GRID},
+               chooser4_picks_austin={v: sum(c["pick4"] == v for c in au) for v in FLOOR_GRID},
+               oracle_counts={v: sum(c["oracle"] == v for c in cells) for v in FLOOR_GRID},
+               nc1_above_nc2_austin=sum(c["nc1"] > c["test"]["cpin_es3_nc2"] for c in n1),
+               austin_nc1_mean=m([c["nc1"] for c in n1]),
+               austin_nc2_mean=m([c["test"]["cpin_es3_nc2"] for c in au]),
+               rows_check_max_abs=float(max(chk)) if chk else None,
+               sweep_repro_max_abs=float(max(rep)) if rep else None, sweep_repro_n=len(rep),
+               # post hoc (not pre-registered): worst cell over the 18 cells
+               max_regret_post_hoc={v: max((c["regret"][v] for c in cells), default=None) for v in FLOOR_GRID},
+               chooser4_max_regret_post_hoc=max((c["pick4_regret"] for c in cells), default=None),
+               chooser3_max_regret_post_hoc=max((c["pick3_regret"] for c in cells), default=None))
+    res["predictions"] = dict(
+        B0=bool(chk and max(chk) < 1e-3 and len(rep) == 6 and max(rep) < 0.1),
+        B1=bool(full and res["nc2_below_nc3_austin"] >= 5),
+        B2=bool(full and res["nc2_above_nc3_sfse"] >= 10),
+        B3=bool(full and res["chooser4_picks_sfse"]["cpin_es3_nc2"] >= 10),
+        B4=bool(full and ch4 > ch3),
+        B5=bool(full and len(n1) == len(years) and res["nc1_above_nc2_austin"] >= 4),
+        B6=bool(full and min(fx, key=fx.get) == "cpin_es3_nc3"))
+    res["note"] = ("session 107: cascade2 transfer model, q0.9 mean pinball loss over 3 seeds on completed test rows "
+                   "(days); each of Austin, SF and Seattle held out in turn, sources the other two; G4 = staleness "
+                   "cuts 2, 3, 4, 5 years; oracle = best G4 member on the test year; chooser4/chooser3 = lowest q0.9 "
+                   "pinball on the target's own Y-6 permits completed by D over G4/G3, scored against the G4 oracle; "
+                   "nc3 to nc5 from sessions 101 to 103 and 106 (older pulls, same row counts)")
+    res["cells"] = cells
+    return res
+
+
+FLOOR5_GRID = ("cpin_es3_nc1",) + FLOOR_GRID  # session 108
+
+
+def floor5_summary(path, rows_dir, floor_path, years=ALL_YEARS):
+    """Session 108 (LOG.md): the 1-year cut fitted for SF and Seattle as target (12 fits, path), so the chooser
+    over G5 = {nc1, nc2, nc3, nc4, nc5} can be scored on all 18 city-years. nc2 to nc5 and Austin's nc1 come from
+    session 107's scored cells (floor_path, `results/rounds_score_floor_i2c_floor.json`). oracle5 = best G5 member
+    on the test year; chooser5 = lowest k6_loss over G5, chooser4 = the same over G4 = {nc2, ..., nc5} (session
+    107's chooser), both scored against the G5 oracle.
+    C0: saved rows reproduce the JSON means within 0.001 for all 12 fits, and every nc1 fit trains and early-stops
+    with no open source rows. C1: nc1 is above nc2 in at least 10 of 12 SF/Seattle cells. C2: chooser5 picks nc1
+    in at least 4 of 12 SF/Seattle cells. C3 (primary): pooled over 18 cells, chooser5's mean regret is below
+    chooser4's. C4: over the 12 SF/Seattle cells, chooser5's mean regret is no more than chooser4's. C5: over the
+    12 SF/Seattle cells, mean (nc1 - nc2) exceeds mean (nc2 - nc3). C6: pooled over 18 cells, nc3 has the lowest
+    mean regret of G5's five fixed cuts."""
+    R = json.load(open(path))
+    old = {(c["held"], c["year"]): c for c in json.load(open(floor_path))["cells"]}
+    m = lambda xs: float(np.mean(xs)) if xs else None  # noqa: E731
+    cells, chk, opn = [], [], []
+    for h in ("austin", "sf", "seattle"):
+        for Y in years:
+            o = old.get((h, Y))
+            if o is None:
+                continue
+            if h == "austin":
+                t1, k1 = o.get("nc1"), o.get("nc1_k6")
+            else:
+                r = R.get(f"{h} {Y} cpin_es3_nc1")
+                if r is None:
+                    continue
+                t1, k1 = r["test_loss"]["0.9"], r["tgt_k"]["6"]["loss"]["0.9"]
+                opn.append(r["n_train_open"] + r["n_es_open"] if "n_train_open" in r and "n_es_open" in r else -1)
+                f = os.path.join(rows_dir, f"{h}_{Y}_cpin_es3_nc1.npz") if rows_dir else ""
+                if os.path.exists(f):
+                    z = np.load(f)
+                    chk.append(abs(row_loss(z["test_y"], z["test_pred"]).mean() - t1))
+                else:
+                    chk.append(float("inf"))
+            if t1 is None or k1 is None:
+                continue
+            test = dict(o["test"], cpin_es3_nc1=t1)
+            k6 = dict(o["k6"], cpin_es3_nc1=k1)
+            oracle = min(FLOOR5_GRID, key=test.get)
+            p5, p4 = min(FLOOR5_GRID, key=k6.get), min(FLOOR_GRID, key=k6.get)
+            cells.append(dict(held=h, year=Y, test={v: test[v] for v in FLOOR5_GRID},
+                              k6={v: k6[v] for v in FLOOR5_GRID}, oracle=oracle, pick5=p5, pick4=p4,
+                              regret={v: test[v] - test[oracle] for v in FLOOR5_GRID},
+                              pick5_regret=test[p5] - test[oracle], pick4_regret=test[p4] - test[oracle]))
+    au = [c for c in cells if c["held"] == "austin"]
+    ss = [c for c in cells if c["held"] != "austin"]
+    full = len(au) == len(years) and len(ss) == 2 * len(years)
+    t = lambda c, v: c["test"][v]  # noqa: E731
+    fx = {v: m([c["regret"][v] for c in cells]) for v in FLOOR5_GRID}
+    ch5, ch4 = m([c["pick5_regret"] for c in cells]), m([c["pick4_regret"] for c in cells])
+    s5, s4 = m([c["pick5_regret"] for c in ss]), m([c["pick4_regret"] for c in ss])
+    gap12 = m([t(c, "cpin_es3_nc1") - t(c, "cpin_es3_nc2") for c in ss])
+    gap23 = m([t(c, "cpin_es3_nc2") - t(c, "cpin_es3_nc3") for c in ss])
+    res = dict(n=len(cells), n_sfse=len(ss), fixed_regret=fx, chooser5_regret=ch5, chooser4_regret=ch4,
+               sfse_chooser5_regret=s5, sfse_chooser4_regret=s4,
+               austin_chooser5_regret=m([c["pick5_regret"] for c in au]),
+               austin_chooser4_regret=m([c["pick4_regret"] for c in au]),
+               sfse_fixed_regret={v: m([c["regret"][v] for c in ss]) for v in FLOOR5_GRID},
+               nc1_above_nc2_sfse=sum(t(c, "cpin_es3_nc1") > t(c, "cpin_es3_nc2") for c in ss),
+               chooser5_picks_sfse={v: sum(c["pick5"] == v for c in ss) for v in FLOOR5_GRID},
+               chooser5_picks_austin={v: sum(c["pick5"] == v for c in au) for v in FLOOR5_GRID},
+               oracle_counts={v: sum(c["oracle"] == v for c in cells) for v in FLOOR5_GRID},
+               sfse_gap_nc1_nc2=gap12, sfse_gap_nc2_nc3=gap23,
+               sfse_nc1_mean=m([t(c, "cpin_es3_nc1") for c in ss]),
+               rows_check_max_abs=float(max(chk)) if chk else None, open_rows_nc1=opn,
+               # post hoc (not pre-registered): worst cell over the 18 cells
+               max_regret_post_hoc={v: max((c["regret"][v] for c in cells), default=None) for v in FLOOR5_GRID},
+               chooser5_max_regret_post_hoc=max((c["pick5_regret"] for c in cells), default=None),
+               chooser4_max_regret_post_hoc=max((c["pick4_regret"] for c in cells), default=None))
+    res["predictions"] = dict(
+        C0=bool(len(chk) == 2 * len(years) and max(chk) < 1e-3 and opn and all(x == 0 for x in opn)),
+        C1=bool(full and res["nc1_above_nc2_sfse"] >= 10),
+        C2=bool(full and res["chooser5_picks_sfse"]["cpin_es3_nc1"] >= 4),
+        C3=bool(full and ch5 < ch4),
+        C4=bool(full and s5 <= s4 + 1e-9),
+        C5=bool(full and gap12 > gap23),
+        C6=bool(full and min(fx, key=fx.get) == "cpin_es3_nc3"))
+    res["note"] = ("session 108: cascade2 transfer model, q0.9 mean pinball loss over 3 seeds on completed test rows "
+                   "(days); each of Austin, SF and Seattle held out in turn, sources the other two; G5 = staleness "
+                   "cuts 1, 2, 3, 4, 5 years; oracle = best G5 member on the test year; chooser5/chooser4 = lowest "
+                   "q0.9 pinball on the target's own Y-6 permits completed by D over G5/G4, scored against the G5 "
+                   "oracle; SF/Seattle nc1 from this session's pull, everything else from session 107's cells")
+    res["cells"] = cells
+    return res
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("results")
@@ -346,7 +656,54 @@ if __name__ == "__main__":
     ap.add_argument("--early", action="store_true", help="session 102: test years 2017 and 2018 (early_summary)")
     ap.add_argument("--grid", action="store_true", help="session 103: the {3, 4, 5}-year grid (grid_summary)")
     ap.add_argument("--recent", action="store_true", help="session 104: cpin_es3_ncr against the grid")
+    ap.add_argument("--robust", action="store_true", help="session 105: cpin_es3_ncr95 and _ncrd against the grid")
+    ap.add_argument("--austin", action="store_true", help="session 106: Austin as target at the grid and ncrd")
+    ap.add_argument("--floor", action="store_true", help="session 107: the grid extended to 2 years (and 1 for Austin)")
+    ap.add_argument("--floor5", action="store_true", help="session 108: the 1-year cut for SF/Seattle, chooser over G5")
     a = ap.parse_args()
+    if a.floor5:
+        rd = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results")
+        s = floor5_summary(a.results, a.rows_dir, os.path.join(rd, "rounds_score_floor_i2c_floor.json"))
+        json.dump(s, open(a.results.replace(".json", "_floor5.json"), "w"), indent=1)
+        print(json.dumps({k: v for k, v in s.items() if k not in ("cells", "note")}, indent=1))
+        for c in s["cells"]:
+            print(c["held"], c["year"], {k[8:]: round(x, 2) for k, x in c["test"].items()}, "oracle", c["oracle"][8:],
+                  "pick5", c["pick5"][8:], "pick4", c["pick4"][8:], "k6", {k[8:]: round(x, 2) for k, x in c["k6"].items()})
+        sys.exit(0)
+    if a.floor:
+        rd = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results")
+        s = floor_summary(a.results, a.rows_dir, os.path.join(rd, "rounds_score_grid_i2c_grid.json"),
+                          os.path.join(rd, "rounds_score_austin_i2c_austin.json"),
+                          os.path.join(rd, "rounds_score_sweep_i2c.json"))
+        json.dump(s, open(a.results.replace(".json", "_floor.json"), "w"), indent=1)
+        print(json.dumps({k: v for k, v in s.items() if k not in ("cells", "note")}, indent=1))
+        for c in s["cells"]:
+            print(c["held"], c["year"], {k[8:]: round(x, 2) for k, x in c["test"].items()}, "nc1",
+                  round(c.get("nc1", float("nan")), 2), "oracle", c["oracle"][8:], "pick4", c["pick4"][8:],
+                  "pick3", c["pick3"][8:], "k6", {k[8:]: round(x, 2) for k, x in c["k6"].items()})
+        sys.exit(0)
+    if a.austin:
+        rd = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results")
+        s = austin_summary(a.results, a.rows_dir, os.path.join(rd, "rounds_score_grid_i2c_grid.json"),
+                           os.path.join(rd, "robust_cut_i2c.json"))
+        json.dump(s, open(a.results.replace(".json", "_austin.json"), "w"), indent=1)
+        print(json.dumps({k: v for k, v in s.items() if k not in ("cells", "note")}, indent=1))
+        for c in s["cells"]:
+            print(c["year"], {k[8:]: round(x, 2) for k, x in c["test"].items()}, "ncrd", round(c.get("ncrd", float("nan")), 2),
+                  "oracle", c["oracle"][8:], "pick", c["pick"][8:], "thr", c.get("ncrd_thresholds"))
+        sys.exit(0)
+    if a.robust:
+        rd = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results")
+        s = robust_summary(a.results, a.rows_dir, os.path.join(rd, "rounds_score_grid_i2c_grid.json"),
+                           os.path.join(rd, "robust_cut_i2c.json"))
+        json.dump(s, open(a.results.replace(".json", "_robust.json"), "w"), indent=1)
+        print(json.dumps({k: v for k, v in s.items() if k not in ("variants", "note")}, indent=1))
+        for v, o in s["variants"].items():
+            print(v, {k: o[k] for k in ("mean_regret", "within_1day", "max_regret", "ncr_mean", "beats_grid")})
+            for c in o["cells"]:
+                print(" ", c["held"], c["year"], round(c["ncr"], 2), {k[8:]: round(x, 2) for k, x in c["grid"].items()},
+                      "regret", round(c["regret"], 2), "thr", {k: round(x) for k, x in (c["thresholds"] or {}).items()})
+        sys.exit(0)
     if a.recent:
         rd = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results")
         s = recent_summary(a.results, a.rows_dir, os.path.join(rd, "rounds_score_grid_i2c_grid.json"),

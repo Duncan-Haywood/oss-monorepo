@@ -2,6 +2,146 @@
 
 Newest first. Write the hypothesis and the planned analysis before running an experiment, then the outcome.
 
+## 2026-11-24 · Milestone 6ag (H6 mechanism): when during training does the H = 64 gain of keep 1/4 with a dense last sync appear? A per-round trace of unc and the rand-k trunk, eight seeds (planned before running; outcome below)
+
+- Why: 6af's "Next" (1). 6af showed the recipe's gain is an optimisation effect (lower training loss that mostly carries over), not regularisation. Every figure so far is an end point at round 60, so nothing says whether the gain builds through training, appears late, or is a fixed offset, and the paper cannot yet state it as rounds (communication) saved.
+- Run (`experiments/gpt_scale/trace_6ag.py`, written before the runs): the size-2 setup of `scale.py` at H = 64 (60 syncs), full training text, seeds 0 to 7; unc, and rand-k keep 1/4 (omega 3) every round. One trajectory per arm: with the plain outer step (SGD lr 1, no momentum) a dense sync sets the global model to the workers' mean end point, and rand-k's generator is used only when syncing, so after each round r the script also builds *clean_r*, the model a dense sync would have given (computed exactly as DiLoCo's dense branch, p - (p - mean)). clean_r is the recipe stopped at round r; clean_60 is the stored recipe and the trunk at 60 is the stored *full* arm. Per round: loss on 16 fixed training-text batches (draw seed 2424, 6af's) and the first 16 fresh validation batches (seed 777), the workers' mean inner loss, ||theta||^2 and the squared norm of the mean delta. 16 runs, 4 cores, about 80 minutes.
+- T_r = clean_r(rk4) - unc_r, paired by seed. Windows are means over the rounds named, per seed, then seed mean and se.
+- **H6ag-i** (prior 90%, check): the round-60 standard and fresh-64 scores reproduce the stored runs bit-exactly (`tuned_6y.jsonl`, `recipe_6z.jsonl`, `recipe_6ae.jsonl`; 48 checks; 6ae reproduced the cpu build's runs on the cu132 build).
+- **H6ag-ii** (prior 55%): no early gain: T(train) over rounds 1 to 15 is not below zero by more than 2 se.
+- **H6ag-iii** (prior 75%): T(train) over rounds 46 to 59 is below zero by more than 2 se (the gain exists before the last round, not only at it).
+- **H6ag-iv** (prior 50%): the onset, the first round from which the seed-mean T(train) stays below zero through round 60, is after round 30.
+- **H6ag-v** (prior 60%): the seed-mean T(train) and T(fresh) traces correlate over rounds 16 to 60 with Pearson r above 0.7 (the held-out gain follows the training gain through the run, as 6af's reading predicts).
+- **H6ag-vi** (prior 50%): the workers' mean inner loss is lower in the rk4 trunk than in unc over rounds 46 to 60 by more than 2 se (the compressed trunk's workers train from better starts, not only the dense sync's end point).
+- **H6ag-vii** (prior 50%): the recipe-stopped-at-r curve (seed mean, fresh) reaches unc's round-60 fresh loss at least 4 rounds early (7% of syncs saved).
+- Reported, no verdict: the per-round T on both sets, the trunk's T (full_r - unc_r), the delta-norm ratio, ||theta||^2 at rounds 15, 30, 45 and 60.
+- Reading: ii and iii holding with iv holding means the gain is a late-training effect, which points at the plateau of the constant inner lr (the noise acting when progress slows). iv failing (an early onset) with a gain that grows means compression changes the trajectory from the start. vii gives the paper its practical figure: syncs saved at equal loss, on top of the 4x fewer bytes per sync.
+- Not tested: other H, omega or widths; an inner-lr schedule.
+
+### Outcome of 6ag (`experiments/gpt_scale/trace_6ag.py`, `trace_6ag.txt`, `trace_6ag.jsonl`, `run_trace6ag.out`, figure `trace_6ag.svg` from `trace_6ag_figure.py`; 16 runs, 19 to 23 min each, 4 cores in parallel, torch 2.15.0+cu132 on CPU)
+- Ran as planned; no code changed after the first run started. Before the runs, a two-round smoke test checked that clean_r equals a real dense-sync fork bit-exactly (it did, on the standard batches, for clean and full). The report was run once on two seeds part-way (no verdicts printed, nothing acted on) and once on the finished file.
+- **H6ag-i held**: the round-60 standard and fresh-64 scores of all 16 runs reproduce the stored runs bit-exactly (48 of 48). The trace is the same training as 6y, 6z and 6ae, observed.
+- T_r = recipe stopped at round r minus unc at round r, seed mean (se), eight seeds:
+
+  | round | 2 | 4 | 8 | 12 | 16 | 24 | 32 | 40 | 48 | 56 | 60 |
+  |---|---|---|---|---|---|---|---|---|---|---|---|
+  | T train | -0.0039 | -0.0208 | -0.0430 | **-0.0494** | -0.0454 | -0.0359 | -0.0326 | -0.0267 | -0.0225 | -0.0177 | -0.0170 (0.0023) |
+  | T fresh | -0.0032 | -0.0194 | -0.0305 | -0.0276 | **-0.0348** | -0.0309 | -0.0259 | -0.0192 | -0.0139 | -0.0124 | -0.0131 (0.0024) |
+
+- **H6ag-ii refuted** (rounds 1 to 15: -0.0346, se 0.0017, -20.8 se) and **H6ag-iv refuted** (onset r* = 2): the gain is not a late-training effect. It appears at the second sync, the first one that follows a compressed one, and is largest near rounds 12 to 16.
+- **H6ag-iii held** (rounds 46 to 59: -0.0204, -9.4 se). **H6ag-v held** (r +0.97): the held-out gain follows the training gain round by round. **H6ag-vi held** (rounds 46 to 60: -0.0201, -8.5 se): the workers of the compressed trunk train at lower loss throughout the round, not only at the dense sync's end point; the trunk itself (full_r) is below unc from round 4 (T full, train, -0.0107 at round 60).
+- **H6ag-vii held** (6.4 rounds): the recipe-stopped-at-r curve reaches unc's round-60 fresh loss at round 53.6, so the recipe saves about 11% of the syncs at equal loss (5.7 rounds on the training batches).
+- Reported: the mean delta's squared norm is 4 to 12% larger in the rk4 trunk from round 2 on (ratio 1.04 to 1.12); ||theta||^2 is 25% larger at round 15 (4,731 against 3,799) and 31% at round 60, the gap opening from the start. 6y already showed a larger norm alone (outer lr 1.5) does not give the gain.
+- Exploratory, computed after the verdicts and not registered: read as rounds, the lead does not shrink. Taking the recipe's seed-mean loss at round r and finding the round at which unc reaches it (linear interpolation), the recipe is ahead by 0.9, 1.9, 2.7, 4.7, 4.9 and 4.9 rounds at r = 10, 15, 20, 30, 40, 50 on the fresh batches (1.1, 1.9, 2.7, 4.5, 5.1, 5.8 on the training batches), roughly 10 to 15% of the rounds run. The loss gap narrows after round 12 because the loss curve flattens, not because the lead is lost.
+- **Reading** (the plan's fixed reading for iv failing with a gain present): compression changes the trajectory from the second sync onwards, and the compressed trunk then runs at a roughly constant 10 to 15% lead in rounds. That is a speed-up of the outer loop, consistent with 6af's optimisation reading, and it rules out explanations tied to the end of training (a plateau of the constant inner lr, or the last few syncs). The open mechanism question narrows to why outer-step noise from rand-k speeds up the early outer steps of a long-H DiLoCo run. A candidate to test next: the noise breaks the symmetry of the four workers' starting points only through the global model, so it may act like a larger effective outer step in directions the workers agree on; 6y's outer-lr 1.5 arm did not reproduce the gain, which argues against the simplest version.
+- Limits: one H, one omega, one width; the per-round scores use 16 batches per set (the round-60 figures on 64 fresh batches match 6ae); the rounds-saved figure is from seed-mean curves, without an interval.
+- Next: (1) a longer budget (2x the steps) to see whether the round lead keeps growing in proportion or saturates, which decides whether the gain survives at real training lengths; (2) the trace at H = 16, where the end-point gain is zero: does a lead appear early and get lost, or never appear; (3) the paper section gains this as its practical figure (syncs saved at equal loss).
+
+## 2026-11-23 · Milestone 6af (H6 mechanism): does the H = 64 gain of keep 1/4 with a dense last sync hold on a test split carved from the training text, which no decision has seen? Eight seeds, unc and keep 1/4 retrained on the first 80% (planned before running; outcome below)
+
+- Why: the paper section's (`paper/section_recipe.md`) first-listed limit, and 6ae's "Next" (2). Every recipe figure so far is scored on the validation text: the 16 standard batches, on which the recipe was found and omega 3 chosen, and 6y's 64 fresh batches, which are new windows of the same 111k characters. A reviewer can fairly read the -0.0134 as partly selected on that text. Carving a test split from the training text gives batches nothing in the programme was trained or chosen on. Scoring training-text batches too tests the one mechanism the section names as not contradicted: outer-step noise acting as a regulariser.
+- Run (`experiments/gpt_scale/heldout_6af.py`, written before the runs; run and scoring code are 6ae's apart from the split and two extra batch sets): the size-2 setup of `scale.py` at H = 64 (60 syncs), seeds 0 to 7, but trained on the first 8/9 of the training ids (80% of the text, 892,314 characters); the last 1/9 (111,540) is the test split. Each run is scored on 64 test batches (draw seed 4242), 64 batches of its own training text (seed 2424), and the standard and fresh validation batches. unc, then rand-k keep 1/4 forked before the last round into *clean* (the recipe) and *full*. 16 runs, 4 cores, about 75 minutes. No run reproduces a stored one (the training text differs), so there is no bit-exact check this time.
+- Disclosed: with 11% less training text the model sees each character about 18 times instead of 16, so overfitting, and any regulariser effect, may be somewhat larger than in 6ae.
+- **H6af-i** (prior 60%): pooled over eight seeds, the recipe's test T (clean - unc, paired by seed) is below zero by more than 2 se.
+- **H6af-ii** (prior 45%): the exact two-sided sign-flip P of the test T is below 0.05.
+- **H6af-iii** (prior 65%): the test T is within 2 se (combined) of 6ae's pooled fresh T, -0.0134 (se 0.0026).
+- **H6af-iv** (prior 45%, the regulariser reading): T(test) - T(train), paired by seed, is below zero by more than 2 se: the recipe helps more on unseen text than on the text it trained on, so it narrows the generalisation gap.
+- **H6af-v** (prior 65%): b / omega on the test batches (b = full - clean) lies in [0.0012, 0.0024] (H = 64 so far: 0.0013 to 0.0022).
+- **H6af-vi** (prior 55%): per-seed T on the test batches and on the fresh validation batches correlate with Pearson r above 0.5.
+- Reported, no verdict: T, C and b on all four batch sets, per-seed T, the generalisation gap (test - train) of unc and the recipe, and the weight norm.
+- Reading: i holding means the H = 64 gain is not an artefact of the validation text, and the section can drop that limit. i failing with the point estimate below zero means the claim weakens to "at or below uncompressed" for unseen text. A test T at or above zero means the validation-text figures were partly selection and the section's headline must be withdrawn to "free". iv holding makes regularisation the leading mechanism and points the next step at measuring it (for example, the recipe against uncompressed with dropout or weight decay); iv failing with i holding rules the simple regulariser reading out, since the gain would then be on the training text too.
+- Not tested: other omegas or H on the carved split, the full-text runs on the new split (they trained on it), other widths.
+
+### Outcome of 6af (`experiments/gpt_scale/heldout_6af.py`, `heldout_6af.txt`, `heldout_6af.jsonl`, `run_heldout6af.out`; 16 runs, 17 to 18 min each, 4 cores in parallel, torch 2.15.0+cu132 on CPU)
+- Ran as planned; no code changed after the first run started. The report was run on two seeds part-way (no verdicts printed, nothing acted on) and once on the finished file.
+- Paired by seed against unc at H = 64, rand-k keep 1/4 (omega 3) with a dense last sync, trained on the first 80% of the text (nats, seed mean, se; P exact sign-flip):
+
+  | batches | T (recipe - unc) | P | below zero | C (full - unc) | b / omega |
+  |---|---|---|---|---|---|
+  | **test** (carved from training text, unseen) | **-0.0109 (0.0035)** | **0.031** | 7 of 8 | -0.0058 (0.0032) | 0.0017 |
+  | fresh validation | -0.0070 (0.0083) | 0.422 | 5 of 8 | -0.0030 (0.0074) | 0.0013 |
+  | standard validation | -0.0073 (0.0084) | 0.422 | 5 of 8 | -0.0033 (0.0075) | 0.0013 |
+  | own training text | -0.0177 (0.0024) | 0.008 | 8 of 8 | -0.0122 (0.0024) | 0.0018 |
+
+- Test T per seed, 0 to 7: +0.0092, -0.0061, -0.0122, -0.0128, -0.0197, -0.0203, -0.0184, -0.0071.
+- **H6af-i held** (-0.0109, 3.2 se) and **H6af-ii held** (P 0.031): on text no decision in the programme has seen, the recipe ends below uncompressed training.
+- **H6af-iii held** (difference +0.0025, 0.6 se): the size matches 6ae's -0.0134 on the full-text runs.
+- **H6af-iv refuted, in the opposite direction** (T(test) - T(train) = +0.0068, se 0.0014, +5.0 se): the recipe gains more on the text it trained on than on unseen text. The generalisation gap (test - train) is +0.161 for unc and +0.168 for the recipe, so the recipe slightly *widens* it. The gain is lower training loss that mostly carries over, not regularisation.
+- **H6af-v held** (0.0017). **H6af-vi held** (r +0.91): seeds that gain on the test split gain on the fresh validation batches too.
+- Exploratory, not registered: removing the 80% to 90% slice raised unc's validation loss from about 1.63 (6y, full text, fresh batches) to 1.83, while the test split, carved from that slice, scores 1.57. The validation text (the last 10%) is evidently close to the slice before it, so the full-text runs' validation scores were partly measuring text adjacent to training text. On the reduced runs the validation text is further out of distribution, and there the recipe's T is noisier (se 0.008) and smaller (-0.007, 5 of 8 seeds). Whether the gain shrinks with distance from the training distribution is a lead, not a result.
+- **Reading** (the plan's fixed readings): i holding means the H = 64 gain is not an artefact of the validation text; the section drops that limit. iv refuted the simple regulariser reading: the recipe is an optimisation effect, the compressed trajectory reaches lower training loss. That is the opposite of the candidate the paper section named, and it narrows the mechanism question to why rand-k noise in the outer step speeds up optimisation on long inner loops.
+- Limits: eight seeds at one H and omega; one width; 11% less training text than every other milestone; the test split is one contiguous slice of one corpus.
+- Next: (1) a training-loss trace through the run (per-round train loss of unc and the recipe) to see when the optimisation gain appears; (2) the recipe with the outer lr raised slightly instead of noise (does the noise act like a larger outer step?); (3) the recipe at the 0.41M-parameter size.
+
+## 2026-11-22 · Milestone 6ae (H6 mechanism): does the headline H = 64 gain of keep 1/4 with a dense last sync survive four more seeds? Seeds 4 to 7 of unc and keep 1/4, pooled with 6y's and 6z's four (planned before running; outcome below)
+
+- Why: the paper draft written in this run (`paper/section_recipe.md`) leans on one cell, rand-k keep 1/4 with a dense last sync at H = 64: -0.0185 (se 0.0020) on the fresh batches, 4 of 4 seeds (6z). With four seeds an exact sign-flip test cannot go below P = 0.125, and 6ad showed that four seeds at H = 32 could be dominated by one or two seeds. Before the draft states the gain as the programme's result, the cell gets eight seeds.
+- Seen before registering (disclosed): `scale.jsonl` stores the fully compressed keep-1/4 runs and the uncompressed runs at H = 64 for seeds 4 and 5 on the standard batches. Their C = full - unc is +0.0108 and -0.0011, against -0.0090, -0.0160, -0.0185 and -0.0073 on seeds 0 to 3. With b near +0.005 the recipe's standard-batch T on seeds 4 and 5 would be near +0.006 and -0.006, so the new seeds are expected to be weaker than the old; the priors below include that.
+- Run (`experiments/gpt_scale/recipe_6ae.py`, written before the runs; `run()` is 6ad's with H = 64, which is 6z's apart from building the compressor inline): the size-2 setup of `scale.py` at H = 64 (60 syncs), seeds 4 to 7, unc first, then rand-k keep 1/4 forked before the last round into *clean* (the recipe) and *full*. 8 runs, 4 cores. Torch from PyPI (CUDA build, CPU only), as in 6ac and 6ad.
+- **H6ae-i** (prior 95%, check): unc and the full keep-1/4 arm reproduce `scale.jsonl` (H = 64) bit-exactly on the standard batches for seeds 4 and 5 (4 checks).
+- **H6ae-ii** (prior 40%): pooled over seeds 0 to 7, the recipe's fresh T is below zero by more than 2 se (paired by seed).
+- **H6ae-iii** (prior 25%): pooled over seeds 0 to 7, the exact two-sided sign-flip P of the fresh T is below 0.05.
+- **H6ae-iv** (prior 50%): the seeds 4 to 7 mean fresh T is within 2 se (combined) of the seeds 0 to 3 mean (-0.0185).
+- **H6ae-v** (prior 75%): b / omega (b = full - clean, standard batches) on seeds 4 to 7 lies in [0.0012, 0.0022] (6z: 0.0018; 6aa to 6ad at H = 32 and 64: 0.0011 to 0.0019).
+- Reported, no verdict: T, C and b on both batch sets for seeds 4 to 7, seeds 0 to 3 and pooled; the per-seed fresh T; the unc fresh loss per seed.
+- Reading: ii holding means the H = 64 gain is the paper's result as stated, with a smaller size if iv fails. ii failing with the pooled point estimate below zero means the draft states the gain as "at or below uncompressed, gain unresolved", as for H = 32. A pooled point estimate at or above zero means 6z's four seeds were a lucky draw, and the draft's claim narrows to "keep 1/4 with a dense last sync is never measurably worse than uncompressed".
+- Not tested: keep 1/8 or 1/2 at seeds 4 to 7, other H, other widths, a held-out split.
+
+### Outcome of 6ae (`experiments/gpt_scale/recipe_6ae.py`, `recipe_6ae.txt`, `recipe_6ae.jsonl`, `run_recipe6ae.out`; 8 runs, 17 to 18 min each, 4 cores in parallel, torch 2.15.0+cu132 on CPU)
+- Ran as planned; no code changed after the first run started. The report was written with the plan and run once on the finished file.
+- **H6ae-i held**: unc and the full keep-1/4 arm reproduce `scale.jsonl` (H = 64) bit-exactly for seeds 4 and 5 (4 checks; the stored runs were made with 2.15.0+cpu).
+- Paired by seed against unc at H = 64, rand-k keep 1/4 (omega 3) with a dense last sync (nats, seed mean, se; P is the exact sign-flip P of the fresh T):
+
+  | seeds | T (std) | C (std) | b (std) | b / omega | T (fresh) | P | below zero | C (fresh) |
+  |---|---|---|---|---|---|---|---|---|
+  | 4-7 (new) | -0.0072 (0.0033) | -0.0006 (0.0041) | +0.0066 (0.0012) | 0.0022 | -0.0084 (0.0031) | 0.250 | 3 of 4 | -0.0028 (0.0036) |
+  | 0-3 (6y, 6z) | -0.0180 (0.0020) | -0.0127 (0.0027) | +0.0053 (0.0008) | 0.0018 | -0.0185 (0.0020) | 0.125 | 4 of 4 | -0.0138 (0.0018) |
+  | 0-7 pooled | -0.0126 (0.0027) | -0.0066 (0.0032) | +0.0060 (0.0007) | 0.0020 | **-0.0134 (0.0026)** | **0.016** | 7 of 8 | -0.0083 (0.0028) |
+
+- Fresh T per seed, 4 to 7: +0.0008, -0.0123, -0.0114, -0.0106 (0 to 3: -0.0232, -0.0207, -0.0150, -0.0151).
+- **H6ae-ii held** (-0.0134, 5.2 se): over eight seeds the recipe ends below uncompressed training on the fresh batches. **H6ae-iii held** (P 0.016): the first cell of the programme's recipe results whose exact permutation test is below 0.05.
+- **H6ae-iv refuted** (+0.0101, 2.7 se): the new seeds' gain is about half the old seeds'. As the disclosed `scale.jsonl` figures warned, seed 4's fully compressed run is unusually poor (C std +0.011), and its recipe ties uncompressed (+0.0008).
+- **H6ae-v refuted**, at the edge: b / omega on seeds 4 to 7 is 0.00221, just above the registered 0.0022; pooled over eight seeds it is 0.0020, at the top of the 0.0013 to 0.0019 seen at H = 64 so far.
+- **Reading** (the plan's fixed reading for ii holding with iv failing): the H = 64 gain is real and is the paper's result, at the smaller size: keep 1/4 with a dense last sync ends 0.013 nats (se 0.003) below uncompressed training on fresh batches. 6z's -0.0185 was a favourable four-seed draw. The fully compressed run is also below uncompressed by 0.008 (2.9 se, reported, no verdict registered), consistent with 6n to 6r's "free up to omega 7" rather than a gain.
+- Limits: eight seeds at one H and one omega; one width; fresh batches are new draws from the validation text, not a held-out split; outer step not tuned for the recipe.
+- Next: (1) the paper section (`paper/section_recipe.md`) now carries this cell at eight seeds; the other H = 64 cells (keep 1/2, 1/8) have four, so a reader comparing omegas at H = 64 should treat their gaps as four-seed figures; (2) a held-out split carved from the training text; (3) the recipe at the 0.41M-parameter size.
+
+## 2026-11-19 · Milestone 6ad (H6 mechanism): does keep 1/4 with a dense last sync gain at H = 32? Seeds 4 to 7 of unc, keep 1/4 and keep 1/8, pooled with 6ac's four (planned before running; outcome below)
+
+- Why: 6ac's "Next" (1). Its omega-3 recipe ended -0.0059 (se 0.0082) against uncompressed on the fresh batches at H = 32: three seeds below zero by 0.010 to 0.019, seed 1 at +0.018. The spread was two to four times wider than at H = 16 or 64 and shared across omegas, which 6ac read as the uncompressed run's own draw on each seed. Four more seeds halve the variance of the mean if the spread is the same; keep 1/8 is added so the shared-seed reading can be tested on eight seeds with two compressed arms paired against one unc.
+- Run (`experiments/gpt_scale/recipe_6ad.py`, written before the runs; `run()` is 6ac's byte for byte, only the seeds and the arm list differ): the size-2 setup of `scale.py` at H = 32 (120 syncs), seeds 4 to 7, unc first, then rand-k keep 1/4 (omega 3) and keep 1/8 (omega 7), each forked before the last round into *clean* (the recipe) and *full*. 12 runs, 4 cores, about 50 minutes. Torch 2.15.0 from PyPI (the CUDA build, CPU only) as in 6ac, since download.pytorch.org is refused here too.
+- **H6ad-i** (prior 95%, check): unc seeds 4 and 5 reproduce `scale.jsonl` (keep 1.0, H = 32) bit-exactly on the standard batches (2 checks; seeds 6 and 7 were never stored).
+- **H6ad-ii** (prior 30%): pooled over seeds 0 to 7, the omega-3 recipe's fresh T is below zero by more than 2 se (paired by seed).
+- **H6ad-iii** (prior 65%): the pooled omega-3 fresh T is below zero as a point estimate.
+- **H6ad-iv** (prior 75%): the pooled omega-7 fresh T is within 2 se of zero.
+- **H6ad-v** (prior 70%): on seeds 4 to 7, b / omega (b = full - clean, standard batches) lies in [0.0012, 0.0020] for omega 3 and 7 (6ac: 0.0014, 0.0016; H = 64: 0.0013 to 0.0019).
+- **H6ad-vi** (prior 60%): across the eight seeds the per-seed fresh T of omega 3 and omega 7 correlate with Pearson r above 0.5 (the shared uncompressed draw).
+- Reported, no verdict: seeds 4 to 7 alone and pooled, T, C and b on both batch sets, an exact paired sign-flip permutation P (2^n patterns) for each fresh T, and the unc fresh loss per seed.
+- Reading: ii holding means keep 1/4 with a dense last sync measurably beats uncompressed by H = 32, and the gain is not confined to H = 64. ii failing with iii holding means a small gain that eight seeds still cannot resolve; the practical reading (within about 0.005 nats of uncompressed, at a quarter of the bytes) stands either way. iii failing means 6ac's -0.006 was the seed draw. vi holding says the remaining spread is mostly the reference run's, so the next step is a second uncompressed reference per seed rather than more compressed seeds.
+- Not tested: keep 1/2 at seeds 4 to 7, other H, other widths, a held-out split.
+
+### Outcome of 6ad (`experiments/gpt_scale/recipe_6ad.py`, `recipe_6ad.txt`, `recipe_6ad.jsonl`, `run_recipe6ad.out`; 12 runs, 17.5 to 20 min each, 4 cores in parallel, torch 2.15.0+cu132 on CPU)
+- Ran as planned; no code changed after the first run started. The report was written with the plan and run once on the finished file.
+- **H6ad-i held**: unc seeds 4 and 5 reproduce `scale.jsonl` (keep 1.0, H = 32) bit-exactly on the standard batches.
+- Paired by seed against unc at H = 32 (nats, seed mean, se; P is the exact sign-flip permutation P of the fresh T):
+
+  | noise | omega | seeds | T (std) | b (std) | b / omega | T (fresh) | P | C (fresh) |
+  |---|---|---|---|---|---|---|---|---|
+  | rand-k keep 1/4 | 3 | 4-7 | -0.0074 (0.0039) | +0.0034 (0.0012) | 0.0011 | -0.0085 (0.0033) | 0.125 | -0.0051 (0.0043) |
+  | rand-k keep 1/4 | 3 | 0-7 | -0.0080 (0.0033) | +0.0038 (0.0006) | 0.0013 | **-0.0072 (0.0041)** | 0.133 | -0.0034 (0.0046) |
+  | rand-k keep 1/8 | 7 | 4-7 | +0.0045 (0.0033) | +0.0076 (0.0005) | 0.0011 | +0.0039 (0.0017) | 0.250 | +0.0117 (0.0016) |
+  | rand-k keep 1/8 | 7 | 0-7 | +0.0022 (0.0039) | +0.0094 (0.0009) | 0.0013 | **+0.0028 (0.0044)** | 0.539 | +0.0117 (0.0043) |
+
+- Omega-3 fresh T per seed, 0 to 7: -0.010, +0.018, -0.019, -0.013, -0.004, -0.013, -0.016, -0.002. Omega 7: -0.018, +0.020, -0.011, +0.015, -0.001, +0.007, +0.004, +0.006.
+- **H6ad-ii refuted** (-0.0072, 1.8 se): pooled over eight seeds the omega-3 recipe is not below uncompressed by 2 se. **H6ad-iii held**: the point estimate is below zero, and the new seeds alone give -0.0085 (0.0033), all four below zero.
+- **H6ad-iv held** (+0.0028, 0.6 se): keep 1/8 with a dense last sync ties uncompressed at H = 32.
+- **H6ad-v refuted**, just below the band: b / omega on seeds 4 to 7 is 0.0011 at both omegas (pooled 0.0013), so 6ac's "already at the H = 64 value" is softened: the last sync's cost per unit of omega at H = 32 is 0.0011 to 0.0017 across the two seed sets, overlapping both H = 16 (0.0007 to 0.0009) at its low end and H = 64 (0.0013 to 0.0019).
+- **H6ad-vi held** (r +0.53, n 8), at the threshold: the two compressed arms' per-seed fresh T move together, driven mostly by seed 1 (+0.018 and +0.020) where the uncompressed run's fresh loss is the lowest of the eight (1.593 against 1.609 to 1.633).
+- Exploratory, not registered: 7 of 8 omega-3 seeds are below zero (two-sided sign test P = 0.070); dropping seed 1 is not a test and is not done. Seeds 4 to 7 have a narrower spread than 0 to 3 (fresh T se 0.0033 against 0.0082 at omega 3, 0.0017 against 0.0092 at omega 7), so 6ac's wide spread was mostly seeds 1 and 2, not a property of H = 32.
+- **Reading** (the plan's fixed reading for ii failing with iii holding): a small gain, about -0.007 nats, that eight seeds still do not resolve at 2 se; the practical reading stands. Across H = 16, 32 and 64, keep 1/4 with a dense last sync is never measurably worse than uncompressed and is at or below it at every H, for a quarter of the bytes on all syncs but the last; keep 1/8 needs H = 64 to gain. vi holding points the next step at the reference run rather than at more compressed seeds.
+- Limits: eight seeds; one width; fresh batches are new draws from the validation text, not a held-out split; outer step not tuned.
+- Next: (1) a second uncompressed reference per seed (a different data-order seed with the same initialisation), so the compressed arms are paired against the mean of two references and the shared seed effect is measured directly; (2) a held-out split carved from the training text; (3) the recipe at the 0.41M-parameter size.
+
 ## 2026-11-17 · Milestone 6ac (H6 mechanism): where between H = 16 and H = 64 does the clean-last-sync gain appear? Rand-k keep 1/2, 1/4 and 1/8 with a dense last sync at H = 32, four seeds, both batch sets (planned before running; outcome below)
 
 - Why: 6ab's "Next" (1). The recipe (compress every sync but the last, send the last dense) ends below uncompressed on the fresh batches at H = 64 (-0.0123, -0.0185, -0.0141 at omega 1, 3, 7) and is break-even or a cost at H = 16 (-0.0038, -0.0004, +0.0141). A practitioner who syncs every 32 steps cannot tell from those two points whether the gain grows smoothly with H or appears only for long inner loops. H = 32 is the log2 midpoint, where 6t already found the fully-compressed cost between H = 16's line and H = 64's hinge.

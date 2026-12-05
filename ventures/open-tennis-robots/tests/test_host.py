@@ -26,6 +26,23 @@ def run(sim, shots, **kw):
     return host.run_drill(link, shots, sim.sleep, **kw), link
 
 
+class FeedJitterTest(unittest.TestCase):
+    """feeder_sim's random release (2026-11-20, eval/feed-phase-2026-11-20.md): off by default, and when on each ball
+    leaves within feed_jitter_ms of when it would have, the drill otherwise the same."""
+
+    def test_release_held_within_the_jitter(self):
+        base = SimFeeder()
+        res, _ = run(base, drill())
+        self.assertTrue(res.ok, res.aborted)
+        held = SimFeeder(feed_jitter_ms=20.0, seed=3)
+        res2, _ = run(held, drill())
+        self.assertTrue(res2.ok, res2.aborted)
+        self.assertEqual(len(held.released), len(base.released))
+        lags = [b[0] - a[0] for a, b in zip(base.released, held.released)]
+        self.assertTrue(all(-0.001 <= d <= 0.021 for d in lags), lags)
+        self.assertGreater(max(lags), 0.0)
+
+
 class DrillOnSimulatedFeederTest(unittest.TestCase):
     def _check_clean_run(self, mode):
         sim = SimFeeder(elev_mode=mode)
@@ -691,10 +708,6 @@ class TelemetryTest(unittest.TestCase):
         (cmd, vals), = P.Decoder().feed(P.encode(P.TELEMETRY, P.FLAG_WHEELS_SETTLING, 0, 3000, 2000, 25600, 255))
         self.assertEqual(vals[-1], 255)
         self.assertEqual(P.FLAG_WHEELS_SETTLING & (P.FLAG_AIM_SETTLING | P.FLAG_ELEV_FAULT), 0)
-
-
-if __name__ == "__main__":
-    unittest.main()
 
 
 class LiftJamTest(unittest.TestCase):
@@ -1902,7 +1915,7 @@ class LoopFitUnsureTest(unittest.TestCase):
         for rpm, tau in ((2500, 0.2), (4000, 0.4), (6000, 0.8)):
             ps, tk = lr.wheel(rpm, 0.08, tau)
             got = controller.drop_from_commands(ps, tk)
-            self.assertEqual(len(got), 7)
+            self.assertEqual(len(got), 8)    # 8th: the take straddles an edge (2026-11-19)
             self.assertLess(got[5], controller.LOOP_SE_MAX, (rpm, tau))
         ps, tk = lr.wheel(4000, 0.06, 0.4, jitter_us=20, seed=3)
         got = controller.drop_from_commands(ps, tk)
@@ -2086,10 +2099,11 @@ class TakeSurveyTest(unittest.TestCase):
     def test_frames_round_trip(self):
         (cmd, vals), = list(P.Decoder().feed(P.encode(P.SURVEY_TAKE, 1)))
         self.assertEqual((cmd, vals), (P.SURVEY_TAKE, (1,)))
-        frame = P.encode(P.TAKE_SURVEY, 24, 60, 57, 0, 700, 640, 625, 620, 600, 590, 588, 610, 640, 9)
+        frame = P.encode(P.TAKE_SURVEY, 24, 60, 57, 0, 700, 640, 625, 620, 600, 590, 588, 610, 640, 9, 10, 3, 1, 5, 2)
         (cmd, vals), = list(P.Decoder().feed(frame))
-        self.assertEqual((cmd, vals[:4], len(vals)), (P.TAKE_SURVEY, (24, 60, 57, 0), 5 + P.TAKE_SURVEY_TIMES))
-        self.assertEqual(vals[-1], 9)                              # wheels summed (2026-11-18)
+        self.assertEqual((cmd, vals[:4], len(vals)), (P.TAKE_SURVEY, (24, 60, 57, 0), 10 + P.TAKE_SURVEY_TIMES))
+        # wheels summed (2026-11-18), tenths, the straddle vote for and against, then the 2.5 ms vote (2026-11-19)
+        self.assertEqual(vals[-6:], (9, 10, 3, 1, 5, 2))
         self.assertEqual(len(controller.TAKE_SURVEY_GRID_US), P.TAKE_SURVEY_TIMES)
         self.assertEqual(tuple(g / 1000 for g in controller.TAKE_SURVEY_GRID_US), host.TAKE_SURVEY_MS)
 
@@ -2111,6 +2125,74 @@ class TakeSurveyTest(unittest.TestCase):
         self.assertIn("about 7 ms or longer", host.take_survey_advice(end))
         self.assertIn("set TAKE_US = 8000", host.take_survey_advice(end))
         self.assertIn("already matches", host.take_survey_advice(dict(end, board_ms10=80)))
+
+    def test_share_bound_from_whole_ppm(self):
+        # the sub-8 instant build (2026-11-19, README "The sub-8 advised instant build was the frame's rounding"): the
+        # frame carried 7 and 4 ppm, 0.571, where the board's sums gave 0.635; the frame allows up to 4.5 / 6.5
+        self.assertAlmostEqual(host.take_share_bound([7, 8, 6, 4, 26, 54, 132]), 4.5 / 6.5)
+        self.assertGreater(host.take_share_bound([7, 8, 6, 4, 26, 54, 132]), host.TAKE_ADVISE_RATIO)
+        self.assertLess(host.take_share_bound([136, 140, 119, 98, 95, 50, 112]), host.TAKE_ADVISE_RATIO)
+        self.assertEqual(host.take_share_bound([0, 0, 0]), 1.0)
+        self.assertEqual(host.take_share_bound([]), 1.0)
+        # shipped by its pre-registered rule (eval/take-share-rounding-2026-11-19.md): no advice on that build
+        sv = {"wheels": 22, "least_ms10": 30, "refined_ms10": 35, "board_ms10": 0, "rms_ppm": [7, 8, 6, 4, 26, 54, 132]}
+        got = host.take_survey_advice(sv)
+        self.assertIn("keep TAKE_US = 0", got)
+        self.assertIn("too close to the frame's 1 ppm", got)
+        self.assertNotIn("set TAKE_US = 3", got)
+
+    def test_instant_verdict_names_its_bound(self):
+        # 2026-11-19 (README "Short takes that read 0: no ball saw them"): a TAKE_US = 0 verdict names the first
+        # candidate that fits clearly worse than the step, the longest take these balls cannot tell from an instant one
+        shelf = {"wheels": 22, "least_ms10": 0, "refined_ms10": 0, "board_ms10": 0,
+                 "rms_ppm": [100, 100, 112, 128, 160, 200, 250, 300, 350]}
+        self.assertEqual(host.take_survey_bound(shelf), 2.5)
+        a = host.take_survey_advice(shelf)
+        self.assertIn("keep TAKE_US = 0", a)
+        self.assertIn("up to 2.5 ms", a)
+        self.assertIn("up to 1.5 ms", host.take_survey_advice(dict(shelf, rms_ppm=[100, 103] + [150] * 7)))
+        # a share over the margin is told TAKE_US = 0 too, and carries the bound
+        flat = dict(shelf, least_ms10=30, refined_ms10=26, rms_ppm=[100, 99, 95, 90, 101, 120, 150, 180, 200])
+        self.assertIn("up to 5 ms", host.take_survey_advice(flat))
+        # every candidate within the tolerance: the balls bound nothing, and the line says nothing more
+        self.assertIsNone(host.take_survey_bound(dict(shelf, rms_ppm=[100] * 9)))
+        self.assertNotIn("up to", host.take_survey_advice(dict(shelf, rms_ppm=[100] * 9)))
+        # older frames read on their own grid (eight: 0, 2-8 ms)
+        self.assertEqual(host.take_survey_bound(dict(shelf, rms_ppm=[100, 101, 130, 140, 150, 160, 170, 180])), 3.0)
+        # a pick the Pi acts on is not given a bound
+        self.assertNotIn("up to", host.take_survey_advice(dict(shelf, least_ms10=40, refined_ms10=40,
+                                                               rms_ppm=[100, 90, 80, 50, 30, 60, 90, 120, 150])))
+        # a ppm floor (2026-11-19, README "A ppm floor on the bound"): at a 16 ppm step, 17 (at 2.5 ms) is 6% over but one ppm
+        # of the frame's rounding, so the bound moves on to the first candidate at least 2 ppm over
+        low = dict(shelf, rms_ppm=[16, 16, 17, 19, 21, 25, 30, 35, 40])
+        self.assertEqual(host.take_survey_bound(low), 3.0)
+        self.assertIn("up to 3 ms", host.take_survey_advice(low))
+        import take_shelf_bound
+        for rms in ([100, 100, 112, 128, 160, 200, 250, 300, 350], [100, 103] + [150] * 7, [100] * 9,
+                    [16, 16, 17, 19, 21, 25, 30, 35, 40]):
+            self.assertEqual(host.take_survey_bound(dict(shelf, rms_ppm=rms)),
+                             take_shelf_bound.bound_ms(rms, host.TAKE_SURVEY_MS))
+
+    def test_bound_floor_lifted_by_straddle_vote(self):
+        # 2026-11-19, README "The straddle vote in the take bound": with TAKE_BOUND_STRADDLE, a frame whose 1.5 ms vote has
+        # a straddling wheel and does not lead names the 2% bar's bound (2.5 ms here, not the floor's 3 ms); no straddling
+        # wheel, a leading vote or an older frame keeps the floor
+        low = {"wheels": 22, "least_ms10": 0, "refined_ms10": 0, "board_ms10": 0,
+               "rms_ppm": [16, 16, 17, 19, 21, 25, 30, 35, 40]}
+        self.assertTrue(host.TAKE_BOUND_STRADDLE)                  # shipped on: held out (eval/take-bound-vote-*)
+        self.assertIn("up to 2.5 ms", host.take_survey_advice(dict(low, straddle_for=0, straddle_against=1)))
+        saved = host.TAKE_BOUND_STRADDLE
+        try:
+            host.TAKE_BOUND_STRADDLE = True
+            self.assertEqual(host.take_survey_bound(dict(low, straddle_for=0, straddle_against=1)), 2.5)
+            self.assertEqual(host.take_survey_bound(dict(low, straddle_for=1, straddle_against=1)), 2.5)
+            self.assertEqual(host.take_survey_bound(dict(low, straddle_for=0, straddle_against=0)), 3.0)
+            self.assertEqual(host.take_survey_bound(dict(low, straddle_for=2, straddle_against=1)), 3.0)
+            self.assertEqual(host.take_survey_bound(low), 3.0)
+            host.TAKE_BOUND_STRADDLE = False
+            self.assertEqual(host.take_survey_bound(dict(low, straddle_for=0, straddle_against=1)), 3.0)
+        finally:
+            host.TAKE_BOUND_STRADDLE = saved
 
     def test_verdict_needs_two_summed_wheels(self):
         # 2026-11-18, README "The take survey's verdict needs two informative wheels": with the minimum at 2, 24 wheels
@@ -2151,30 +2233,163 @@ class TakeSurveyTest(unittest.TestCase):
 
     def test_seven_candidate_frame_still_reads(self):
         # firmware from 2026-11-18 to 2026-11-19 sends seven candidates (no 7 ms) and the summed-wheel byte
-        link = self._older_link(P.OLDER_FORMATS[P.TAKE_SURVEY][1], 24, 60, 57, 0, 136, 140, 119, 98, 95, 50, 112, 9)
+        link = self._older_link(P.OLDER_FORMATS[P.TAKE_SURVEY][4], 24, 60, 57, 0, 136, 140, 119, 98, 95, 50, 112, 9)
         self.assertEqual(link.take_survey["kept"], 9)
         self.assertEqual(link.take_survey["rms_ppm"], [136, 140, 119, 98, 95, 50, 112])
         self.assertIn("set TAKE_US = 5500", host.take_survey_advice(link.take_survey))
 
     def test_eight_candidate_frame_still_reads(self):
         # firmware on 2026-11-19 before the short-take grid sends eight candidates (0, 2-8 ms) and the summed-wheel byte
-        link = self._older_link(P.OLDER_FORMATS[P.TAKE_SURVEY][0], 24, 70, 68, 0, 136, 140, 119, 98, 95, 70, 50, 112, 9)
+        link = self._older_link(P.OLDER_FORMATS[P.TAKE_SURVEY][3], 24, 70, 68, 0, 136, 140, 119, 98, 95, 70, 50, 112, 9)
         self.assertEqual(link.take_survey["kept"], 9)
         self.assertEqual(link.take_survey["rms_ppm"], [136, 140, 119, 98, 95, 70, 50, 112])
         self.assertIn("set TAKE_US = 7000", host.take_survey_advice(link.take_survey))
 
     def test_nine_candidate_frame_reads(self):
-        # the short-take grid (2026-11-19, README "Short takes on a second held-out set"): 0, 1.5, 2.5, 3-8 ms
-        frame = P.encode(P.TAKE_SURVEY, 24, 15, 14, 0, 136, 60, 119, 125, 128, 130, 135, 140, 150, 9)
-        link = self._older_link(P.FORMATS[P.TAKE_SURVEY], 24, 15, 14, 0, 136, 60, 119, 125, 128, 130, 135, 140, 150, 9)
-        self.assertEqual(len(frame), 4 + 1 + 2 * 3 + 2 * 9 + 1)
+        # the short-take grid (2026-11-19, README "Short takes on a second held-out set"): 0, 1.5, 2.5, 3-8 ms, in whole
+        # ppm before the tenths frame
+        link = self._older_link(P.OLDER_FORMATS[P.TAKE_SURVEY][2], 24, 15, 14, 0, 136, 60, 119, 125, 128, 130, 135, 140,
+                                150, 9)
         self.assertEqual(link.take_survey["kept"], 9)
         self.assertEqual(link.take_survey["rms_ppm"][:2], [136, 60])
+        self.assertEqual(link.take_survey["rms_step_ppm"], 1)
         self.assertIn("set TAKE_US = 1500", host.take_survey_advice(link.take_survey))
+
+    def test_tenths_frame_reads(self):
+        # 2026-11-19, README "The take survey's rms in tenths of a ppm": a last byte gives the units per ppm (firmware
+        # from then until the straddle vote, which sends two more bytes)
+        frame = P.encode(P.TAKE_SURVEY, 24, 15, 14, 0, 1360, 600, 1190, 1250, 1280, 1300, 1350, 1400, 65535, 9, 10, 0, 0, 0, 0)
+        self.assertEqual(len(frame), 4 + 1 + 2 * 3 + 2 * 9 + 6)
+        link = self._older_link(P.OLDER_FORMATS[P.TAKE_SURVEY][1], 24, 15, 14, 0, 1361, 604, 1190, 1250, 1280, 1300, 1350, 1400,
+                                65535, 9, 10)
+        sv = link.take_survey
+        self.assertEqual((sv["kept"], sv["rms_step_ppm"]), (9, 0.1))
+        self.assertEqual(sv["rms_ppm"][:2], [136.1, 60.4])
+        self.assertIsNone(sv["rms_ppm"][-1])                         # 65535 still means none
+        self.assertIn("set TAKE_US = 1500", host.take_survey_advice(sv))
+        self.assertIsNone(sv["straddle_for"])                        # no vote before the straddle frame
+        whole = self._older_link(P.FORMATS[P.TAKE_SURVEY], 24, 15, 14, 0, 136, 60, 119, 125, 128, 130, 135, 140, 150, 9, 1,
+                                 0, 0, 0, 0)
+        self.assertEqual((whole.take_survey["rms_ppm"][:2], whole.take_survey["rms_step_ppm"]), ([136, 60], 1))
+
+    def test_tenths_lift_the_rounding_guard(self):
+        # the traced sub-8 build (README "The sub-8 advised instant build was the frame's rounding"): 4 / 7 whole ppm
+        # sits inside the margin but the frame cannot tell it from 0.6, so the guard withholds it; in tenths the same
+        # fits read 4.4 / 6.9 (0.638) and are judged on their share, and a true 3.9 / 7.1 (0.549) is advised
+        sv = {"wheels": 24, "least_ms10": 30, "refined_ms10": 35, "board_ms10": 0, "kept": 20}
+        whole = host.take_survey_advice(dict(sv, rms_ppm=[7, 6, 5, 4, 8, 9, 10, 11, 12], rms_step_ppm=1))
+        self.assertIn("too close to the frame's 1 ppm", whole)
+        tenths = host.take_survey_advice(dict(sv, rms_ppm=[6.9, 6.0, 5.1, 4.4, 8, 9, 10, 11, 12], rms_step_ppm=0.1))
+        self.assertIn("miss only", tenths)
+        good = host.take_survey_advice(dict(sv, rms_ppm=[7.1, 6.0, 5.1, 3.9, 8, 9, 10, 11, 12], rms_step_ppm=0.1))
+        self.assertIn("set TAKE_US = 3500", good)
+        self.assertAlmostEqual(host.take_share_bound([7.1, 3.9], 0.1), 3.95 / 7.05)
+
+    def test_straddle_frame_reads_and_votes(self):
+        # 2026-11-19, README "Straddling wheels vote on the short takes": the sums read instant (1.5 ms within 2% of
+        # the step) but the straddling wheels vote 1.5 ms by 4 to 1
+        rms = (604, 600, 1190, 1250, 1280, 1300, 1350, 1400, 1450)
+        link = self._older_link(P.OLDER_FORMATS[P.TAKE_SURVEY][0], 24, 0, 0, 0, *rms, 9, 10, 4, 1)
+        sv = link.take_survey
+        self.assertIsNone(sv["straddle_long_for"])                   # firmware before the 2.5 ms vote
+        self.assertEqual((sv["straddle_for"], sv["straddle_against"]), (4, 1))
+        self.assertIn("set TAKE_US = 1500", host.take_survey_advice(sv))
+        self.assertIn("4 fit 1.5 ms better", host.take_survey_advice(sv))
+        self.assertIn("keep TAKE_US = 0", host.take_survey_advice_sums(sv))
+        self.assertIn("keep TAKE_US = 0", host.take_survey_advice(dict(sv, straddle_for=2)))   # 2 - 1 under the margin
+        self.assertIn("already matches", host.take_survey_advice(dict(sv, board_ms10=15)))
+        saved = host.TAKE_STRADDLE_MARGIN
+        host.TAKE_STRADDLE_MARGIN = 0                                  # off: the sums' line
+        try:
+            self.assertIn("keep TAKE_US = 0", host.take_survey_advice(sv))
+        finally:
+            host.TAKE_STRADDLE_MARGIN = saved
+        # a spread pick is never overridden
+        self.assertIn("set TAKE_US = 5500", host.take_survey_advice(
+            {"wheels": 24, "least_ms10": 60, "refined_ms10": 57, "board_ms10": 0,
+             "rms_ppm": [136, 140, 119, 98, 95, 50, 112], "straddle_for": 9, "straddle_against": 0}))
+
+    def test_long_straddle_vote_reads_and_leads(self):
+        # 2026-11-19, README "A second straddle vote at 2.5 ms": the frame's last two bytes; the 2.5 ms vote is read
+        # before the 1.5 ms one, and either needs its own margin
+        rms = (604, 600, 1190, 1250, 1280, 1300, 1350, 1400, 1450)
+        link = self._older_link(P.FORMATS[P.TAKE_SURVEY], 24, 0, 0, 0, *rms, 9, 10, 0, 0, 3, 1)
+        sv = link.take_survey
+        self.assertEqual((sv["straddle_long_for"], sv["straddle_long_against"]), (3, 1))
+        self.assertIn("set TAKE_US = 2500", host.take_survey_advice(sv))
+        self.assertIn("3 fit 2.5 ms better", host.take_survey_advice(sv))
+        self.assertIn("set TAKE_US = 2500", host.take_survey_advice(dict(sv, straddle_for=4, straddle_against=0)))
+        self.assertIn("set TAKE_US = 1500", host.take_survey_advice(dict(sv, straddle_for=4, straddle_long_for=2)))
+        self.assertIn("keep TAKE_US = 0", host.take_survey_advice(dict(sv, straddle_long_for=2)))   # 2 - 1
+        self.assertIn("already matches", host.take_survey_advice(dict(sv, board_ms10=25)))
+        saved = host.TAKE_STRADDLE_LONG_MARGIN
+        host.TAKE_STRADDLE_LONG_MARGIN = 0                             # off: the 1.5 ms vote, then the sums
+        try:
+            self.assertIn("keep TAKE_US = 0", host.take_survey_advice(sv))
+            self.assertIn("set TAKE_US = 1500", host.take_survey_advice(dict(sv, straddle_for=4)))
+        finally:
+            host.TAKE_STRADDLE_LONG_MARGIN = saved
+
+    def test_board_counts_the_long_straddle_vote(self):
+        launch = controller.LaunchCheck(1e-3, 0.057, 0.05, 0.033, 0.9, 0.9, take_grid=controller.TAKE_SURVEY_GRID_US)
+        ts = launch.take_survey
+        self.assertEqual(ts.vote_long, controller.TAKE_SURVEY_GRID_US.index(controller.TAKE_STRADDLE_LONG_US))
+        row = lambda r25: [(100e-6) ** 2, (120e-6) ** 2, (r25 * 1e-6) ** 2] + [(300e-6) ** 2] * 6   # noqa: E731
+        ts.add(row(60), False, True)    # straddles at 2.5 ms, fits it better: for (1.5 ms: no straddle, no vote)
+        ts.add(row(60), True, True)     # straddles at both: for at 2.5, against at 1.5 (120 > 100)
+        ts.add(row(160), False, True)   # against at 2.5
+        ts.add(row(60), False, False)   # no straddle: no vote
+        self.assertEqual(launch.take_straddle_long(), (2, 1))
+        self.assertEqual(launch.take_straddle(), (0, 1))
+
+    def test_board_counts_the_straddle_vote(self):
+        launch = controller.LaunchCheck(1e-3, 0.057, 0.05, 0.033, 0.9, 0.9, take_grid=controller.TAKE_SURVEY_GRID_US)
+        ts = launch.take_survey
+        self.assertEqual(ts.vote, controller.TAKE_SURVEY_GRID_US.index(controller.TAKE_STRADDLE_US))
+        row = lambda r15: [(100e-6) ** 2, (r15 * 1e-6) ** 2] + [(300e-6) ** 2] * 7   # noqa: E731
+        ts.add(row(60), True)           # straddles, fits 1.5 ms better: for
+        ts.add(row(160), True)          # straddles, worse: against
+        ts.add(row(60), False)          # better, but its take fell inside one revolution: noise, no vote
+        ts.add([(100e-6) ** 2] * 9, True)   # take-blind: left out, no vote
+        self.assertEqual(launch.take_straddle(), (1, 1))
+        self.assertEqual((ts.kept_n, ts.blind_n), (3, 1))
+
+    def test_fit_reports_whether_the_take_straddles(self):
+        # the drop fit's last field is the traced placement's answer (tests/take_blind_trace.py) on stored wheels
+        import gzip
+        import take_blind_trace as tbt
+        path = os.path.join(os.path.dirname(__file__), "..", "eval", "take-bound-o-2026-11-19.jsonl.gz")
+        with gzip.open(path, "rt") as f:
+            wheels = json.loads(f.readline())["wheels"][12:17]   # wheel 15 straddles at 1.5 ms, 12-14 and 16 do not
+        traced = tbt._fit_with_t0()
+        offs = controller.take_offsets(controller.TAKE_STRADDLE_US)
+        seen = set()
+        for w in wheels:
+            res = None
+            for item in traced(w["periods"], [tuple(t) for t in w["ticks"]], take=offs,
+                               levels=controller.TAKE_SURVEY_LEVELS, after=controller.TAKE_SURVEY_AFTER):
+                if item is not None:
+                    res = item[1]
+            self.assertIsNotNone(res)
+            straddles = len(set(tbt.placement(res[8], res[7], offs))) > 1
+            self.assertEqual(res[10], straddles)
+            seen.add(straddles)
+        self.assertEqual(seen, {True, False})
+
+    def test_board_sends_tenths_and_falls_back_to_whole_ppm(self):
+        launch = controller.LaunchCheck(1e-3, 0.057, 0.05, 0.033, 0.9, 0.9, take_grid=(0, 3000, 6000))
+        ts = launch.take_survey
+        ts.add([(4.04e-6) ** 2, (2.0e-6) ** 2, (1.0e-6) ** 2])
+        r = launch.take_report()
+        self.assertEqual((r[3], r[4]), ([40, 20, 10], P.TAKE_SURVEY_TENTHS))
+        ts.add([(12000e-6) ** 2, (8000e-6) ** 2, (1.0e-6) ** 2])    # mean rms over 6553 ppm: tenths would clip
+        r = launch.take_report()
+        self.assertEqual(r[4], 1)
+        self.assertTrue(all(v < 65535 for v in r[3]))
 
     def test_older_frame_still_reads(self):
         # firmware before 2026-11-18 sends the frame without the summed-wheel byte: it decodes, and the Pi has no count
-        body = struct.pack(P.OLDER_FORMATS[P.TAKE_SURVEY][2], 24, 60, 57, 0, 136, 140, 119, 98, 95, 50, 112)
+        body = struct.pack(P.OLDER_FORMATS[P.TAKE_SURVEY][5], 24, 60, 57, 0, 136, 140, 119, 98, 95, 50, 112)
         b = bytes([P.TAKE_SURVEY, len(body)]) + body
         frame = bytes([P.SYNC]) + b + bytes([P.crc8(b)])
 
@@ -2300,3 +2515,7 @@ class TakeSurveyTest(unittest.TestCase):
             self.assertEqual(len(host.read_shot_log(path)), 1)
             self.assertEqual(host.last_take_survey_from_log(path)["refined_ms10"], 57)
             self.assertIsNone(host.last_survey_from_log(path))
+
+
+if __name__ == "__main__":
+    unittest.main()

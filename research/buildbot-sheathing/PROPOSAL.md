@@ -492,6 +492,155 @@ Ablations: remove one error source at a time; gap 0 against 1/8 in; each aiming 
    in-envelope case stays in spec in three sections (worst 0.0178 mm; H223 held), coverage is G1 100% and H1 99.6 to
    99.9% (H224 held; 637 of milestone 55's 667 drops won back), and the bound is never beaten (H225 held). The H1 left
    knee and right elbow are what still bind. Next: sweep the budget share on a held-out seed, add the z residual.
+57. **The budget share on a held-out seed** (done 2026-11-19, `experiments/m57_beta/`): &beta; in {0, 0.25, 0.5,
+   0.75, 1} on 48 new loads (seed 57). &beta; = 0.5 replicates (H226 held: worst 0.0178 mm, coverage G1 99.93%, H1
+   99.54%); coverage is the same from &beta; = 0 to 0.5 (H228 held) and reaches 100% on the H1 at 0.75; &beta; = 1 puts
+   one H1 press at 0.0315 mm (H227 refuted). Every flip the budget admits is a knee or ankle pitch joint that moves the
+   nose 0.27 to 0.29 mm across the wall (z), which no rule budgets; at &beta; = 0 the worst z is 0.026 mm. Next: bound
+   both rows.
+58. **A two-row flip bound** (done 2026-11-19, `experiments/m58_tworow/`): each flip priced along (Y<sub>y</sub>) and
+   across (Y<sub>z</sub>) the wall, each with half a 0.03 mm spec, on 48 new loads (seed 58). The y-only rule leaves
+   0.27 to 0.29 mm across the wall again (H231 held); with both rows every planned press is inside 0.03 mm in both
+   directions (worst z 0.022 mm; H229 held) at the same coverage, G1 100% and H1 99.63% (H230 held). Next: the H1's
+   left knee and right ankle, or the depth point's rows.
+59. **The depth point in the bound** (done 2026-11-19, `experiments/m59_depth/`): the same flip cost through the
+   rows of the point 44.4 mm along the nail (y<sub>d</sub>, z<sub>d</sub>) as well as the nose's, half a 0.03 mm spec
+   each, on 48 new loads (seed 59). The two-row bound already keeps the depth point inside 0.03 mm (worst 0.022 mm;
+   H232 refuted; tilt at most 0.034 mrad), so the four-row bound holds (H233) and changes no plan or coverage, G1 100%
+   and H1 99.65% (H234 held). Next: the H1's left knee and right ankle.
+60. **A raised leg preload for the unplanned presses** (done 2026-11-19, `experiments/m60_jointpreload/`): for each
+   case the four-row rule leaves unplanned, the leg preload margin raised (binding joint only, or every leg joint)
+   up a ladder from 0.12 N m, on 48 new loads (seed 60). 17 of the H1's 18 unplanned cases (all left knee) plan at
+   0.12 to 0.18 N m, in spec at both points with no flip (H237 held); H1 coverage 99.67% to 99.98%; median leg
+   effort +0.1%, at most +13.5%. An H1 elbow case and 3 G1 cases with no plan on any side stay unplanned (H235
+   refuted), and the binding joint alone plans as many as the uniform raise (H236 refuted). Next: the arm-side
+   squeeze for the elbow case, and why the G1's (1.2 m) poses have no plan on any side at one load.
+61. **The last unplanned presses** (done 2026-11-20, `experiments/m61_lastfour/`): the four-row rule, milestone 60's
+   uniform leg raise, then a squeeze widened past S\* = 10 N (12.5 to 20 N), with the planner's own limit L<sub>p</sub>
+   bisected at every pose and direction, on 48 new loads (seed 61). The rule plus the leg raise plans every
+   in-envelope case, G1 4050 of 4050 and H1 5436 of 5436, in spec with no flip (H240 held); no case needed the squeeze
+   or lay past L<sub>p</sub> (H238, H239 untestable). The balance gate exceeds L<sub>p</sub> by up to 31 N (G1) and
+   44 N (H1) in two direction bands. Next: the gate as the planner's limit over every hold-side combination, or
+   dynamics and measured sensor bias.
+62. **The exact envelope gate** (done 2026-11-20, `experiments/m62_exactgate/`): the planner's limit over every
+   hold-side combination, L<sub>any</sub>, bisected at every pose and direction against the balance limit, on 48 new
+   loads (seed 62). L<sub>any</sub> equals the balance limit to 0.01 N in 712 of 720 G1 and 904 of 912 H1 pairs and is
+   more than 0.5 N short only in 7 G1 pairs at 46 to 60 N (H241 held); the chain plans every case inside
+   H &le; L<sub>any</sub> &minus; 0.5 N, 9384 of 9384, and every balance-envelope case (H242 held); the 0.5 N band drops
+   12 G1 cases the chain plans (0.30%, H243 refuted at its ceiling). The balance gate is the planner's envelope at
+   working loads once hold sides are chosen per load. Next: dynamics (the press's impulse) or measured sensor bias.
+63. **The worst-direction sensor bias** (done 2026-11-20, `experiments/m63_worstbias/`): per pose and load, a 0.2 N
+   bias aimed (both signs) along the settle gradient of the joint the plan leaves nearest its threshold, against 6
+   random directions on the same 48 new loads (seed 63). Every planned press stays inside 0.03 mm (worst 0.0203 mm;
+   H244 held) and coverage is G1 99.93%, H1 100% (H245 held; the one refused load sits 0.06 N under its balance limit,
+   inside milestone 62's band). The aimed bias beats random on the H1 (0.0203 against 0.0182 mm) but not on the G1
+   (0.0180 against 0.0238; H246 refuted): the rule protects the weakest joint, and residuals come from admitted flips
+   elsewhere. Next: dynamics, a residual-maximizing bias search, a bias above the bound.
+64. **A bias above the bound** (done 2026-11-20, `experiments/m64_overbias/`): the planner sized to 0.2 N, the true
+   bias 0.3 to 1.0 N along milestone 63's worst direction, 48 new loads (seed 64). At 0.3 N 22.6% of planned G1 and
+   12.0% of planned H1 presses leave 0.03 mm (worst 0.29 and 0.47 mm; H247 refuted); at 1.0 N 82% and 75% (H248
+   held); coverage stays at least 99.85%, so the planner gives no warning. At 0.3 N every failure is a flip at the
+   press pose; from 0.4 N calibration flips and the bias's direct effect add more (H249 refuted). The bound is a sensor
+   specification to enforce. Next: the planner re-sized to a larger bias and its coverage cost; dynamics.
+65. **The planner sized to the bias** (done 2026-11-20, `experiments/m65_resized/`): every margin sized to B = 0.3
+   to 1.0 N and the true bias B along milestone 63's worst direction, 12 new loads (seed 65; 48 registered, cut for run
+   time). At 0.3 N no planned press leaves 0.03 mm and coverage is G1 100%, H1 99.1% (H251 held). From 0.4 N on
+   presses fail again (H1 2.5% at 0.4 N; 47 to 48% at 1.0 N; H250 refuted), but 465 of the 485 failures have no flip:
+   the bias's direct effect grows about 0.075 to 0.097 mm per N and the flip budget does not price it. Coverage stays
+   at least 85.6% at 1.0 N (H252 refuted). Next: budget the direct term beside the flips; dynamics.
+66. **The direct term priced** (done 2026-11-20, `experiments/m66_directterm/`): milestone 65's chain plus a gate
+   Y_k + D_k <= 0.03 mm per row, D_k the first-order worst-direction no-flip residual from the measured load, 12 new
+   loads (seed 66). The bound holds on all 2,238 planned presses (H254 held) but passes none at 0.4 to 1.0 N (H255
+   refuted): D is linear in B at 0.16 to 0.18 mm/N per press (median), against 0.02 to 0.03 mm/N realised by the
+   margin-aimed adversary, so the gate certifies a median 0.17 N. The 0.2 N guarantee is tested, not certified over the
+   bias ball. Next: a bias aimed at the direct term, calibration re-made under it; a direct term through the calibration.
+67. **A bias aimed at the direct term** (done 2026-11-21, `experiments/m67_aimeddirect/`): per press, the full
+   no-flip sensitivity J through the chain with the reference calibration re-made under the bias, and the true bias
+   B along its worst direction, 8 new loads (seed 67). The calibration cancels about half of milestone 66's D (median
+   ratio 0.46; H258 held); no planned press leaves 0.03 mm at 0.15 or 0.2 N (worst 0.0282 mm; H257, H259 held); at
+   0.3 N 34% of G1 and 10% of H1 presses do, all with no flip (H260 held). Post hoc: the no-flip residual is exactly
+   linear in the bias, so B||J_k|| is its exact worst case, certifying every press to at least 0.213 N (G1) and
+   0.279 N (H1). Next: a registered gate Y_k + B||J_k|| at 0.3 to 1.0 N; dynamics.
+68. **A gate on the per-pose sensitivity table** (done 2026-11-22, `experiments/m68_jgate/`): milestone 67's
+   ||J_k|| frozen as a per-pose table, the gate Y_k + B||J_k|| <= 0.03 mm after milestone 65's chain, 12 new loads
+   (seed 68), B = 0.3 to 1.0 N, the direct-aimed and margin-aimed biases. The table matches fresh J to 4e-14 mm/N
+   (H262 held); no gate-passed press of 3,219 leaves 0.03 mm (H261 held); coverage G1 64% and H1 90% at 0.3 N, 20% and
+   10% at 1.0 N (H263, H264 held); without the gate 144 G1 and 68 H1 presses fail at 0.4 N (H265 held). Post hoc: the
+   bound is exact against the direct-aimed bias and the flip budget never binds, so the gate is a per-pose bias rating
+   (G1 0.213 to 1.06 N, H1 0.279 to 1.31 N). Next: what sets the weakest poses' ratings, and can a second calibration
+   pose raise them; dynamics.
+69. **Two calibration poses** (done 2026-11-22, `experiments/m69_tworef/`): the compensated residual is the press
+   pose's error minus the reference's, so J re-references by subtraction (H266 held to 4e-14 mm/N on 8 new loads,
+   seed 69) and milestone 67's table picks the best reference pair offline (G1 0.6 m and 1.0 m, H1 0.8 m and 1.4 m).
+   The weakest bias rating rises from 0.213 to 0.530 N (G1) and 0.279 to 0.564 N (H1) (H268 held); no gate-passed
+   press leaves 0.03 mm (H267 held); gate coverage at 0.4 N 100% and 99.3% (from 58% and 85%; H270 held), at 0.6 N
+   63% and 84% (from 21% and 52%; H269 held). Next: a bias that drifts between calibration and press; dynamics.
+70. **A drifting bias** (done 2026-11-22, `experiments/m70_drift/`): with bias e_r at the calibration and e_r + d at
+   the press, the no-flip residual is J e_r + S d to 1.2e-14 mm on 8 new loads, seed 70 (H271 held), S the fixed-
+   calibration sensitivity, one matrix per pose (H272 held), 2.9 to 3.5 times J at the median. Drift of 0.1 N at
+   B = 0.4 N breaks 99 G1 and 32 H1 presses milestone 69's gate passed (H273 held); the drift gate
+   Y + B||J|| + delta||S|| <= 0.03 mm passes none over spec (H274 held), at coverage G1 78, 56, 14% and H1 99, 88, 25%
+   for delta 0.05, 0.1, 0.2 N; weakest drift rating 0.162 N (G1) and 0.189 N (H1) (H275 held). Next: the re-zero
+   interval from a sourced drift rate; a calibration pose chosen for S; dynamics.
+71. **A frozen drift table and the drift allowance** (done 2026-11-23, `experiments/m71_allowance/`): milestone 70's
+   S and 69's J frozen as per-pose tables predict every planned press on 8 new loads (seed 71) to 1.3e-14 mm (H276
+   held); the frozen drift gate passes no press over spec (H277 held). Each press's allowance a = min_k (0.03 - Y_k -
+   B||J_k||)/||S_k|| is exact: at 0.9 a no Y = 0 press of 504 leaves spec, at 1.1 a all 503 do (H278, H279 held). It
+   is one number per pose, median 0.102 N (G1) and 0.147 N (H1), weakest 0.041 and 0.091 N (H280 held); at a swept
+   0.1 N/h drift rate, a re-zero every 25 (G1) and 55 (H1) minutes. The drift term S_p d does not depend on the
+   calibration pose, so only re-zeroing acts on it. Next: a sourced drift rate; a re-zero plan; dynamics.
+72. **A re-zero plan for a wall** (done 2026-11-23, `experiments/m72_rezero/`, offline): re-zeroing as late as each
+   press's allowance permits is optimal for any fixed order (proof in `rezero.py`; brute force agrees on 2,000 random
+   instances, H281 held); press order changes no count (H282 held). On a 100-sheet wall the G1's lift bands started
+   at the bottom of the grip range double its weakest used allowance (0.044 to 0.096 N) and halve its re-zeros at no
+   extra moves; the H1 needs five stops for a gain (H284 refuted in part); the clock schedule from the weakest table
+   pose costs the H1 1.50 to 1.75 times more re-zeros on 1,000 sheets (H283 refuted on the 100-sheet wall at slow
+   rates). At 0.1 N/h and 15 s a re-zero the plan costs 0.9% (G1) and 0.3% (H1) of the cycle (H286 held); every nail
+   at the best pose does not pay for its lift moves (H285, H287 held). Next: a random-walk or temperature drift
+   model; a sourced drift trace; dynamics.
+73. **A random-walk bias** (done 2026-11-23, `experiments/m73_randomwalk/`, offline): matched to the same one-hour
+   drift reading, a linear schedule fails the 100-sheet wall in 100% (G1) and 72% (H1) of paths when the bias
+   random-walks (H289 held). Per-press risk gives each press a deadline (a / &sigma;q)<sup>2</sup>, so greedy stays optimal
+   (H288 held). A 1% wall risk by union bound costs 8 to 14 times the re-zeros (H290 held). A calibrated risk level helps
+   the H1 (0.56 times) but not the G1, whose weak pose's deadline sits at the sheet period (H291 refuted). The G1's band
+   offset now cuts re-zeros 76% (H292 held), and the best pose pays at 0.31 s a move (H294 held). Next: risk allocated
+   per pose; a warm-up transient; a logged drift trace.
+74. **Risk allocated per press** (done 2026-11-24, `experiments/m74_allocate/`, offline): an exact dynamic programme
+   gives the fewest re-zeros for a per-press risk budget and a lower bound on any schedule with 1% wall risk. On the
+   G1's LAYOUT plan at 0.1 N the bound is 96 and the calibrated allocation reaches it (99 under milestone 73): the cliff
+   is the wall's (H295 held). Allocation beats the union bound's uniform level (H296 held) but saves only 0 to 9% over a
+   calibrated one (H297 refuted), and lands within 10% of the bound wherever it needs 10 or more (H298 held). The G1's
+   banded plan costs 2.97% of the cycle (H299 held). Next: a warm-up transient; a logged drift trace; pose plan and
+   schedule chosen together.
+75. **Optimal risk allocation** (done 2026-11-24, `experiments/m75_riskopt/`, offline): an exact risk calculation
+   (the bias norm under a random walk is a one-variable Markov chain) and a dynamic programme give the fewest re-zeros of
+   any open-loop schedule at 1% wall risk. It saves at most 7% over one per-press risk level calibrated exactly
+   (H303 refuted), and the G1's cliff is structural (96 against 99, H302 held). Milestone 73's Monte Carlo calibration
+   overshot 1% on 5 of 18 rows (up to 1.31%), and so did 3 of milestone 74's allocations; milestone 74's lower bound is
+   attained on 5 rows. Next: a closed-loop schedule; a warm-up transient; a logged drift trace.
+76. **A closed-loop schedule** (done 2026-11-24, `experiments/m76_closedloop/`, offline): one free-air bias reading a
+   sheet, filtered and subtracted from the sensor offset, needs no tares on 16 of 18 rows at 0.01 N of reading noise a
+   axis, and 49 against the open-loop optimum's 96 on the G1's weakest plan (H310 held); triggering tares from the
+   reading instead needs 38.4 there at zero noise (H308 held). At 0.02 N the G1's weak pose is back at its cliff (H309
+   held), and a 0.02 N gravity-model error unknown to the filter raises the wall's failure to 10 to 12% where a policy
+   runs near its margin (H312 refuted, for both policies). Next: a tare schedule optimised for the tracked residual; a
+   pose-dependent gravity-model error; a warm-up transient; a logged drift trace.
+77. **BALANCE, a wall budget for the tracked residual** (done 2026-11-24, `experiments/m77_balance/`, offline): because
+   the tracked filter's variance, and so each sheet's risk j sheets after a tare, is a fixed table, the fewest tares at a
+   union-bound wall budget are equal runs (the cost is convex). Never worse than TRACK on 90 cells (H315 held) and the
+   best closed-loop policy at 0.01 N on all 11 large rows (H318 held), but a median 2% saving over TRACK (H317 refuted):
+   it pays where a per-sheet level forced a tare every sheet (G1 LAYOUT at 0.2 N, s = 0.05 N: 116 against 199, below
+   OPT's 142). The G1's weak pose at 0.02 N stays at the open-loop optimum (97 against 96, H316 held); a 0.02 N
+   gravity-model error still gives 11.9% failure (H319 held). Next: a filter that estimates the gravity-model error; a
+   warm-up transient; a logged drift trace.
+78. **A filter that learns the gravity-model error** (done 2026-11-25, `experiments/m78_augfilter/`, offline): the
+   free-air reading's error beta, fixed at the reading pose, carried in the filter state with prior N(0, sb&sup2;) and
+   learnt from readings that follow tares. With sb = 0.02 N and s = 0.01 N the naive filter fails 51.5% of walls on the
+   G1's weak pose (H321 held), and recalibrating it helps only by taring every sheet, or not at all (its risk table does not see beta); AUG+R (one extra reading
+   straight after every tare) holds 1% on all 72 cells (worst 1.09%, H320 held) for 67 re-zeros there against 48 with
+   beta known and OPT's 96 (median excess over known beta 7.7%, H323 held; no worse than OPT on all 11 large rows, H324
+   held; 0.78% at a fixed 0.04 N, H325 held). Next: a pose-dependent beta; front-loaded tares; a warm-up transient; a
+   logged drift trace.
 
 ## Target venue
 

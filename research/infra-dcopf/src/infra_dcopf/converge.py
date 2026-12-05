@@ -109,7 +109,8 @@ def newton_svd(res):
 
 
 def traced_slp(ppc, pg_start, vg_start, rounds=30, margin=None, analytic=True, solver="clarabel",
-               hook=None, accept=None, enlarge=None):
+               hook=None, accept=None, enlarge=None, enlarge_once=False, enlarge_rel=False,
+               enlarge_pre=False):
     """vlin.slp's loop, step for step, with diagnostics. Returns (hist, trace): hist as vlin.slp
     returns it; trace one dict per round.
 
@@ -120,7 +121,11 @@ def traced_slp(ppc, pg_start, vg_start, rounds=30, margin=None, analytic=True, s
     whether a not-clean trial replaces the base point, with ctx as for hook plus "phi_accept", the
     frozen test's verdict.
     enlarge (optional, a method change; None = frozen): rule E's cap as a multiple of the first boxes
-    (vlin.enlarged_step); its per-round record is stored under the trace key "enlarge"."""
+    (vlin.enlarged_step); its per-round record is stored under the trace key "enlarge".
+    enlarge_once: rule O, rule E at most once per base point (as vlin.slp); a blocked round's trace has
+    "enlarge" = {"blocked": True}.
+    enlarge_rel: rule C, rule E capped at `enlarge` times the current stored boxes (as vlin.slp).
+    enlarge_pre: rule P, the enlarged step tried only before the first halving (as vlin.slp)."""
     margin = margin or vlin.MARGIN
     lay = vlin.Layout(ppc)
     g = ppc["gen"]
@@ -133,6 +138,7 @@ def traced_slp(ppc, pg_start, vg_start, rounds=30, margin=None, analytic=True, s
     hist, trace = [], []
     warm = None
     halvings = 0
+    used_here = False
     for it in range(1, rounds + 1):
         tr = {"it": it, "halvings": halvings, "phi": None if cur is None else vlin.merit(cur, base_mva)}
         lin = vlin.linearise(ppc, pg, v, lay, warm, analytic=analytic)
@@ -149,12 +155,18 @@ def traced_slp(ppc, pg_start, vg_start, rounds=30, margin=None, analytic=True, s
             xp, xv, ok = vlin.solve(ppc, lin, ptrust=pt, vtrust=vtrust, margin=margin, solver=solver, **kw)
             if ok:
                 break
-            if not kw and enlarge is not None:
-                xp, xv, ok, inf = vlin.enlarged_step(ppc, lin, pt, vtrust, margin, enlarge * p_first,
-                                                     enlarge * vlin.VBOX, solver)
+            if not kw and enlarge is not None and enlarge_once and used_here:
+                tr["enlarge"] = {"blocked": True}
+            elif not kw and enlarge is not None and enlarge_pre and halvings > 0:
+                tr["enlarge"] = {"post_halving": True}
+            elif not kw and enlarge is not None:
+                xp, xv, ok, inf = vlin.enlarged_step(ppc, lin, pt, vtrust, margin,
+                                                     enlarge * (ptrust if enlarge_rel else p_first),
+                                                     enlarge * (vtrust if enlarge_rel else vlin.VBOX), solver)
                 tr["enlarge"] = inf
                 if ok:
                     kw = {"enlarged": inf["t_used"]}
+                    used_here = True
                     break
         if not ok:
             hist.append({"it": it, "status": "QP infeasible"})
@@ -210,6 +222,7 @@ def traced_slp(ppc, pg_start, vg_start, rounds=30, margin=None, analytic=True, s
             break
         if accepted:
             pg, v, cur = xp.copy(), xv.copy(), c
+            used_here = False
         else:
             ptrust, vtrust = ptrust / 2, vtrust / 2
             halvings += 1

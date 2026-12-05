@@ -44,6 +44,7 @@ export function EaaEvidenceInquiry() {
   const [shopUrl, setShopUrl] = useState("");
   const [employeesRaw, setEmployeesRaw] = useState("");
   const [turnoverBand, setTurnoverBand] = useState<TurnoverBand>("");
+  const [balanceBand, setBalanceBand] = useState<TurnoverBand>("");
   const [contactEmail, setContactEmail] = useState("");
   const [notes, setNotes] = useState("");
   const [optedOut, setOptedOut] = useState(false);
@@ -65,9 +66,11 @@ export function EaaEvidenceInquiry() {
 
   const employees = parseEmployees(employeesRaw);
   const turnover = turnoverEur(turnoverBand);
+  const balanceSheet = turnoverEur(balanceBand);
   const obligation: BuyerObligation = qualifyEaaBuyer({
     employees,
     turnoverEur: turnover,
+    balanceSheetEur: balanceSheet,
   });
 
   const mailto = useMemo(
@@ -76,10 +79,11 @@ export function EaaEvidenceInquiry() {
         shopUrl,
         employees,
         turnoverEur: turnover,
+        balanceSheetEur: balanceSheet,
         contactEmail,
         notes,
       }),
-    [shopUrl, employees, turnover, contactEmail, notes],
+    [shopUrl, employees, turnover, balanceSheet, contactEmail, notes],
   );
 
   return (
@@ -144,6 +148,22 @@ export function EaaEvidenceInquiry() {
             <option value="over-2m">More than €2 million</option>
           </select>
         </div>
+        <div>
+          <label htmlFor="eaa-balance" className="block text-sm font-medium text-zinc-900">
+            Balance sheet total
+          </label>
+          <select
+            id="eaa-balance"
+            name="balanceSheet"
+            value={balanceBand}
+            onChange={(event) => setBalanceBand(event.target.value as TurnoverBand)}
+            className="mt-1 w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900"
+          >
+            <option value="">I don&apos;t know yet</option>
+            <option value="under-2m">€2 million or less</option>
+            <option value="over-2m">More than €2 million</option>
+          </select>
+        </div>
       </div>
 
       <div>
@@ -194,8 +214,10 @@ export function EaaEvidenceInquiry() {
 
       {obligation === "unknown" ? (
         <div role="status" className="rounded-xl border border-zinc-300 bg-zinc-50 p-4 text-sm text-zinc-700">
-          Tell us employees <em>or</em> turnover above the threshold before we take an
-          evidence-job inquiry. We do not assume you are obligated.
+          Tell us your headcount first. With fewer than 10 employees, a shop is a
+          microenterprise if its turnover <em>or</em> its balance sheet total is €2 million
+          or less, so we need both figures above €2 million before we take an evidence-job
+          inquiry. We do not assume you are obligated.
         </div>
       ) : null}
 

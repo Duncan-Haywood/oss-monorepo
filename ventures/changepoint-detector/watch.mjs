@@ -19,7 +19,7 @@ import { existsSync } from 'node:fs';
 import process from 'node:process';
 import { parseSeries } from './engine.mjs';
 import { parseColumns } from './multivariate.mjs';
-import { WATCH_DEFAULTS, DETECTORS, HINT_BUDGET, fillClosed, emptyState, detectChanges, advance, alertText, statusText, webhookBody, eagernessReplay, eagernessText, budgetFromPlain, plainBudgetText, chooseDetector } from './watch-core.mjs';
+import { weeklyTotals, WATCH_DEFAULTS, DETECTORS, HINT_BUDGET, fillClosed, emptyState, detectChanges, advance, alertText, statusText, webhookBody, eagernessReplay, eagernessText, budgetFromPlain, plainBudgetText, chooseDetector, withCountDefaults, choiceOptions, settingWords } from './watch-core.mjs';
 import { pathToFileURL } from 'node:url';
 
 // The logic lives in watch-core.mjs (no file or network access, so the page and the agent tool import it too).
@@ -36,7 +36,9 @@ Options:
   --label-column <name|i>   label/date column (default: first column)
   --columns <list|all>      watch several metrics of one CSV in one run: a comma list (orders,revenue,signups) or
                             all (every numeric column). A column may name its own model after a colon
-                            (orders:poisson,revenue:meanvar). Each column keeps its own record in the one state file and
+                            (orders:poisson,revenue:meanvar) and its own detector after another
+                            (orders:poisson:bocpd-window, README "A detector per column"); --detector applies to the
+                            columns that name none, and --detector auto leaves a named one alone. Each column keeps its own record in the one state file and
                             all new changes go out as one webhook message. With --detector auto or --suggest each column
                             is picked against the whole budget, as a one-column watch would be (splitting it across the
                             columns was tested and failed, README "Several metrics in one watch").
@@ -75,9 +77,18 @@ Options:
                             1 step in 100 (179 of 300 caught against 183); left as zeros it lends alerts instead
                             (122 of 274 'catches' were only the closure). README, "Steps beside a closure" and
                             "A closure in the week before a step".
+  --weekly                  sum the daily rows into whole Monday-to-Sunday weeks (labelled by their Monday) before
+                            watching; the current, unfinished week waits until it is whole, and days missing from the
+                            export count as zero (a week is whole once the export has a row on or after its Sunday).
+                            Run it with --detector drift as a second watch, with its own --state, beside the daily one:
+                            on 150 fresh simulated shops a revenue climb to x1.9 over four to eight weeks was heard
+                            within 8 weeks by the daily watch alone in 92 and by the two together in 131, for about half
+                            a false alert a year more (README "Round 7: the weekly drift watch beside the daily watch").
+                            A weekly watch is late by design: it hears a climb weeks in, not days.
   --detector <name>         which detector's changes to alert on: bocpd-ar1-window (default for --model mean: the Bayesian
                             detections allowing for sticky, autocorrelated noise, probability summed over 5 neighbouring
-                            points), bocpd-ar1, bocpd (default for poisson and meanvar), bocpd-window, or pelt (finds
+                            points), bocpd-ar1, bocpd (default for meanvar), bocpd-window (default for poisson, with the nb cost at
+                            threshold 0.3), or pelt (finds
                             smaller steps, e.g. 1 noise sd, at several times the false alerts). README, "Watching a growing series".
                             drift: jumps on a level that wanders all the time (a price, a stock level, a slowly growing
                             count), where the others alert on the wander itself (--model mean only). README, "Round 8".
@@ -108,6 +119,27 @@ Options:
                             times the recent wiggle. One number serves columns in different units; temperature=4 sets it
                             per column (--columns). Your own threshold: the automatic k was tested and is not offered
                             (README "Round 15", "Round 16").
+  --overdispersion <nb|nb1|phi>  for counts (--model poisson): score clumped counts (busy days come in bunches, so the
+                            variance is above the mean) with a negative-binomial cost (nb), one that clumps in
+                            proportion to the level (nb1), or a dispersion-tempered Poisson cost (phi), read from the
+                            watched window at each check. In --columns, a count column takes it per column after its
+                            model (orders:poisson:bocpd-window:nb); a global one applies to the count columns only.
+                            With --model poisson and no --detector or --overdispersion, the watch already runs
+                            bocpd-window with nb at alert threshold 0.3 (README "A count default for clumped orders":
+                            on 2,200 fresh simulated shops 1.03 false alerts per 1,000 checks against old bocpd's 3.26,
+                            1,056 of 1,200 drops and rises heard against 701). Naming either keeps threshold 0.5.
+  --trend robust            for counts (--model poisson): read one growth rate across the window from a robust slope
+                            of the log counts and look for steps about it, so a steadily growing or shrinking site is
+                            not read as a staircase of steps. Measured with --detector pelt --overdispersion nb
+                            (README "A Middle that allows for growth").
+  --trend gated             for counts: the growth rate refitted under the steps (alternating with them), kept only
+                            when it beats a flat level by log n; steadier from one check to the next than robust,
+                            about 2.5x its time a check; the count Middle since 2026-11-21 (README "The joint growth fit, gated").
+  --wander gated            for counts: when the window's level wanders at random (the drift model's random-walk level
+                            beats a flat level with jumps by log n on the log counts), keep only the changes the drift
+                            model also places a jump at, so the wander is not read as a staircase of steps; whether it
+                            wanders is read on the days before the newest change, so a real fall cannot open the gate
+                            (README "A wandering level under Middle", "A calmer wander gate").
   --webhook-env <NAME>      POST each new alert to the URL in environment variable NAME (Slack, Discord, Teams, Mattermost)
   --fail-on-alert           exit 1 when there is a new alert (a CI run then fails and its owner is emailed)
   --alert-history           on the first check, alert on the changes already in the history too (default: record them as the baseline)
@@ -115,12 +147,12 @@ Options:
   --json                    print the result as JSON
   -h, --help                this help
 
-Statistical analysis of data you supply, not advice. MIT licence.`;
+Statistical analysis of data you supply, not advice. FSL-1.1-MIT licence.`;
 
 export async function main(argv, { out = (s) => process.stdout.write(s), env = process.env, fetchImpl = globalThis.fetch } = {}) {
   const o = {};
   let src = null, statePath = null, json = false, failOnAlert = false, dry = false, hookEnv = null;
-  let closedSpec = null, suggest = false, auto = false, budget = null, plain = null, every = 'day', columnsSpec = null, floorSpec = null, spreadSpec = null;
+  let closedSpec = null, weeklyOn = false, suggest = false, auto = false, budget = null, plain = null, every = 'day', columnsSpec = null, floorSpec = null, spreadSpec = null;
   const num = (s, name) => { const v = Number(s); if (!(v > 0) || !Number.isInteger(v)) throw new Error(`${name} takes a whole number above 0.`); return v; };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -133,6 +165,7 @@ export async function main(argv, { out = (s) => process.stdout.write(s), env = p
     else if (a === '--penalty') { const p = argv[++i]; o.penalty = /^\d+(\.\d+)?$/.test(p) ? Number(p) : p; }
     else if (a === '--period') o.period = num(argv[++i], '--period');
     else if (a === '--log') o.log = true;
+    else if (a === '--weekly') weeklyOn = true;
     else if (a === '--closed') { closedSpec = argv[++i]; if (!closedSpec || closedSpec.startsWith('-')) throw new Error('--closed takes a comma list of dates (2024-12-25,2024-12-26) or @file.'); }
     else if (a === '--detector' && argv[i + 1] === 'auto') { auto = true; i++; }
     else if (a === '--suggest') suggest = true;
@@ -140,6 +173,9 @@ export async function main(argv, { out = (s) => process.stdout.write(s), env = p
     else if (a === '--alerts-per') { const m = /^(\d+(?:\.\d+)?)\/(week|month|year)$/.exec(String(argv[++i] ?? '')); if (!m) throw new Error('--alerts-per takes <n>/week, <n>/month or <n>/year, e.g. 1/month.'); plain = { alerts: Number(m[1]), per: m[2] }; }
     else if (a === '--check-every') { every = argv[++i]; if (!['hour', 'day', 'week'].includes(every)) throw new Error('--check-every takes hour, day or week.'); }
     else if (a === '--detector') { o.detector = argv[++i]; if (!DETECTORS.includes(o.detector)) throw new Error(`--detector takes ${DETECTORS.join(', ')}.`); }
+    else if (a === '--overdispersion') o.overdispersion = parseClumping(argv[++i], '--overdispersion');
+    else if (a === '--trend') { o.trend = argv[++i]; if (o.trend !== 'robust' && o.trend !== 'gated') throw new Error('--trend takes robust (counts: one growth rate read from a robust slope) or gated (counts: the growth rate refitted under the steps, kept when it earns its place).'); }
+    else if (a === '--wander') { o.wander = argv[++i]; if (o.wander !== 'gated') throw new Error('--wander takes gated (counts: keep only the changes a wandering level cannot explain).'); }
     else if (a === '--rho-cap') { o.rhoCap = Number(argv[++i]); if (!(o.rhoCap >= 0 && o.rhoCap <= 0.95)) throw new Error('--rho-cap takes a number from 0 to 0.95.'); }
     else if (a === '--confirm') o.confirm = num(argv[++i], '--confirm');
     else if (a === '--tolerance') o.tolerance = Number(argv[++i]);
@@ -160,6 +196,9 @@ export async function main(argv, { out = (s) => process.stdout.write(s), env = p
   if (budget != null && plain) throw new Error('Give --budget or --alerts-per, not both.');
   if (plain) budget = budgetFromPlain({ ...plain, per: plain.per, every });
   if (auto && o.detector) throw new Error('Give --detector auto or a named detector, not both.');
+  if (o.overdispersion != null && !columnsSpec && (o.model ?? 'mean') !== 'poisson') throw new Error('--overdispersion is for counts: add --model poisson.');
+  if (o.trend != null && !columnsSpec && (o.model ?? 'mean') !== 'poisson') throw new Error(`--trend ${o.trend} is for counts: add --model poisson.`);
+  if (o.wander != null && !columnsSpec && (o.model ?? 'mean') !== 'poisson') throw new Error('--wander gated is for counts: add --model poisson.');
   if (!statePath && !dry && !suggest) throw new Error('Give --state <file> so the next run knows what was already reported (or --dry-run).');
   if (o.column != null && /^\d+$/.test(o.column)) o.column = Number(o.column);
   if (o.labelColumn != null && /^\d+$/.test(o.labelColumn)) o.labelColumn = Number(o.labelColumn);
@@ -172,14 +211,19 @@ export async function main(argv, { out = (s) => process.stdout.write(s), env = p
   const closed = closedSpec == null ? null : await closedList(closedSpec);
   if (columnsSpec) {
     if (o.column != null) throw new Error('Give --column or --columns, not both.');
-    return watchColumns({ csv, closed, specs: columnSpecs(csv, columnsSpec, o.labelColumn ?? null), o, statePath, json, failOnAlert, dry, hookEnv, suggest, auto, budget, every, out, env, fetchImpl, floorSpec, spreadSpec });
+    return watchColumns({ csv, closed, weeklyOn, specs: columnSpecs(csv, columnsSpec, o.labelColumn ?? null), o, statePath, json, failOnAlert, dry, hookEnv, suggest, auto, budget, every, out, env, fetchImpl, floorSpec, spreadSpec });
   }
   if (floorSpec?.byColumn) throw new Error('--min-shift column=x,... is for --columns; with one column give a number.');
   if (spreadSpec?.byColumn) throw new Error('--min-spread column=k,... is for --columns; with one column give a number.');
-  const { labels, values: raw, column } = parseSeries(csv, o.column ?? null, o.labelColumn ?? null);
-  if (raw.length < 4) throw new Error(`Need at least 4 numbers; got ${raw.length}.`);
-  const fill = closedFill(raw, labels, closed, o);
-  const values = fill.values;
+  const parsed = parseSeries(csv, o.column ?? null, o.labelColumn ?? null);
+  const { column } = parsed;
+  if (parsed.values.length < 4) throw new Error(`Need at least 4 numbers; got ${parsed.values.length}.`);
+  const fill = closedFill(parsed.values, parsed.labels, closed, o);
+  const wk = weeklyOn ? weeklyLine(fill.values, parsed.labels) : null;
+  if (wk) fill.line += wk.line;
+  if (wk) fill.json = { ...fill.json, weekly: wk.json };
+  const values = wk ? wk.values : fill.values, labels = wk ? wk.labels : parsed.labels;
+  if (values.length < 4) throw new Error(`Need at least 4 numbers; got ${values.length}${wk ? ' whole weeks' : ''}.`);
   const { column: _c, labelColumn: _l, alertHistory: _h, ...detOpts } = o;
   if (suggest) {
     if (values.length < 10) throw new Error(`--suggest needs at least 10 points; got ${values.length}.`);
@@ -192,19 +236,20 @@ export async function main(argv, { out = (s) => process.stdout.write(s), env = p
   if (auto) {
     // The first run picks from the history and the state keeps the pick; later runs reuse it, so the watch does not
     // change setting under the person as the series grows. Delete "choice" from the state file to pick again.
-    if (state.choice && DETECTORS.includes(state.choice.detector)) detOpts.detector = state.choice.detector;
+    if (choiceOptions(state.choice)) Object.assign(detOpts, choiceOptions(state.choice));
     else {
       const { replay: _r, ...c } = chooseDetector(values, labels, { ...detOpts, ...(budget != null ? { budget } : {}) });
       state.choice = c;
       picked = c;
-      detOpts.detector = c.detector;
+      Object.assign(detOpts, choiceOptions(c));
     }
   }
   if (floorSpec?.all) detOpts.minShift = floorSpec.all;
   if (spreadSpec?.all) detOpts.minSpreadRatio = spreadSpec.all;
   const changes = detectChanges(values, labels, detOpts);
+  const countDefault = withCountDefaults(detOpts) !== detOpts;
   const res = advance(state, changes, values.length, labels, o);
-  const textOpts = { column, model: o.model || 'mean', confirm: o.confirm };
+  const textOpts = { column, model: o.model || 'mean', confirm: o.confirm, weekly: !!wk };
   if (hookEnv && res.alerts.length) {
     const url = env[hookEnv];
     if (!url) throw new Error(`--webhook-env ${hookEnv}: that environment variable is empty.`);
@@ -214,10 +259,17 @@ export async function main(argv, { out = (s) => process.stdout.write(s), env = p
   if (!dry) await writeFile(statePath, JSON.stringify(res.state, null, 2) + '\n');
   const NAME = { quiet: 'Quiet', middle: 'Middle', eager: 'Eager' };
   const pickLine = picked
-    ? `How eager: ${NAME[picked.key]} (${picked.detector}), picked from ${picked.n} points of history: ${picked.reason}${picked.per100 != null ? ` (${picked.per100} per 100 checks there)` : ''}; budget ${plainBudgetText(picked.budget, every)}. Later runs keep it.`
+    ? `How eager: ${NAME[picked.key]} (${settingWords(picked)}), picked from ${picked.n} points of history: ${picked.reason}${picked.per100 != null ? ` (${picked.per100} per 100 checks there)` : ''}; budget ${plainBudgetText(picked.budget, every)}. Later runs keep it.`
     : null;
-  out((json ? JSON.stringify({ column, n: values.length, ...(picked ? { picked } : {}), ...fill.json, ...res }, null, 2) : fill.line + (pickLine ? pickLine + '\n' : '') + statusText(res, textOpts)) + '\n');
+  out((json ? JSON.stringify({ column, n: values.length, ...(picked ? { picked } : {}), ...fill.json, ...res }, null, 2) : fill.line + (pickLine ? pickLine + '\n' : '') + (countDefault ? COUNT_DEFAULT_LINE + '\n' : '') + statusText(res, textOpts)) + '\n');
   return failOnAlert && res.alerts.length ? 1 : 0;
+}
+
+/** `--weekly`: whole Monday-to-Sunday weeks (watch-core.mjs weeklyTotals), with the line the text output prints. */
+export function weeklyLine(values, labels) {
+  const w = weeklyTotals(values, labels);
+  const line = `Weekly: ${w.weeks} whole Monday-to-Sunday week${w.weeks === 1 ? '' : 's'}${w.weeks ? ` (${w.from} to ${w.to})` : ''}, each the sum of its days; a week is watched once it is whole.\n`;
+  return { values: w.values, labels: w.labels, line, json: { weeks: w.weeks, from: w.from, to: w.to } };
 }
 
 /** `--closed`: the listed dates, from "a,b" or "@file" (one per line, # comments and blank lines skipped). */
@@ -241,21 +293,51 @@ export function closedFill(values, labels, closed, opts = {}) {
   return { values: r.values, line, json: { closed: { listed: closed.length, filled: r.filled } } };
 }
 
+/** Clumping costs for counts, by the name the CLI takes, as the engine's `overdispersion` option. */
+export const CLUMPING = { nb: 'nb', nb1: 'nb1', phi: true };
+// Printed on a count column that runs the count default (watch-core.mjs COUNT_DEFAULTS, README "A count default for clumped orders").
+export const COUNT_DEFAULT_LINE = 'Detector: bocpd-window, negative-binomial cost, alert threshold 0.3 (the count default; --detector bocpd for the old one).';
+const clumpingName = (v) => (v === 'nb' ? 'negative-binomial cost' : v === 'nb1' ? 'negative-binomial cost in proportion to the level' : 'dispersion-tempered Poisson cost');
+
+/** `--overdispersion nb|nb1|phi` as the engine's option. */
+export function parseClumping(t, flag = '--overdispersion') {
+  const k = String(t ?? '').trim().toLowerCase();
+  if (!(k in CLUMPING)) throw new Error(`${flag} takes ${Object.keys(CLUMPING).join(', ')}.`);
+  return CLUMPING[k];
+}
+
 /**
- * `--columns`: [{ column, model }] from "a,b:poisson" or "all" (every numeric column but the label column).
+ * `--columns`: [{ column, model, detector?, overdispersion? }] from "a,b:poisson" or "all" (every numeric column but the label column).
+ * After the name, up to two colon parts, each a model (mean, meanvar, poisson) or a detector (DETECTORS), in either
+ * order: "orders:poisson:bocpd-window" watches orders as counts with the windowed Bayesian pass while the other
+ * columns keep --detector or their model's default (README "A detector per column"). A count column may also name a
+ * clumping cost (nb, nb1, phi; README "Clumped counts in the watch"): "orders:poisson:bocpd-window:nb".
  * Column names are matched as the single-column watch matches them (case-insensitive, or a 0-based index).
  */
 export function columnSpecs(csv, spec, labelColumn = null) {
   const MODELS = ['mean', 'meanvar', 'poisson'];
+  const CLUMP = Object.keys(CLUMPING);
   let specs;
   if (String(spec).trim().toLowerCase() === 'all') specs = parseColumns(csv, null, labelColumn).names.map((column) => ({ column, model: null }));
   else {
     specs = String(spec).split(',').map((s) => s.trim()).filter(Boolean).map((s) => {
-      const m = /^(.*?)(?::(mean|meanvar|poisson))?$/.exec(s);
-      const column = m[1].trim();
+      // A column name may itself hold a colon only if no part after it reads as a model or detector.
+      const parts = s.split(':');
+      let model = null, detector = null, clump = null;
+      while (parts.length > 1) {
+        const t = parts[parts.length - 1].trim().toLowerCase();
+        if (MODELS.includes(t) && model == null) model = t;
+        else if (DETECTORS.includes(t) && detector == null) detector = t;
+        else if (CLUMP.includes(t) && clump == null) clump = t;
+        else break;
+        parts.pop();
+      }
+      const column = parts.join(':').trim();
       if (!column) throw new Error(`--columns: "${s}" names no column.`);
-      if (s.includes(':') && !m[2]) throw new Error(`--columns: "${s}": the part after the colon is the model, one of ${MODELS.join(', ')}.`);
-      return { column: /^\d+$/.test(column) ? Number(column) : column, model: m[2] ?? null };
+      if (parts.length > 1 || (s.includes(':') && model == null && detector == null && clump == null)) {
+        throw new Error(`--columns: "${s}": each part after a colon is a model (${MODELS.join(', ')}), a detector (${DETECTORS.join(', ')}) or a clumping cost for counts (${CLUMP.join(', ')}), at most one of each.`);
+      }
+      return { column: /^\d+$/.test(column) ? Number(column) : column, model, ...(detector ? { detector } : {}), ...(clump ? { overdispersion: CLUMPING[clump] } : {}) };
     });
   }
   if (!specs.length) throw new Error('--columns: no column to watch.');
@@ -301,7 +383,7 @@ function parseColumnNumbers(spec, flag, what0, forms) {
 /** The record for several columns: { version, columns: { <name>: <one column's state> } }. */
 export function emptyMultiState() { return { version: 1, columns: {} }; }
 
-async function watchColumns({ csv, closed = null, specs, o, statePath, json, failOnAlert, dry, hookEnv, suggest, auto, budget, every, out, env, fetchImpl, floorSpec = null, spreadSpec = null }) {
+async function watchColumns({ csv, closed = null, weeklyOn = false, specs, o, statePath, json, failOnAlert, dry, hookEnv, suggest, auto, budget, every, out, env, fetchImpl, floorSpec = null, spreadSpec = null }) {
   const k = specs.length;
   // Each column is picked against the whole budget, as a one-column watch would be. Splitting it (1/k each) was
   // pre-registered and failed (eval/watch-columns.mjs): on 5 noise columns the unsplit picks already sent 1.33 alerts per
@@ -312,8 +394,20 @@ async function watchColumns({ csv, closed = null, specs, o, statePath, json, fai
   const series = specs.map((s) => {
     const { labels, values: raw, column } = parseSeries(csv, s.column, labelColumn ?? null);
     if (raw.length < 4) throw new Error(`${column}: need at least 4 numbers; got ${raw.length}.`);
-    const opts = { ...base, ...(s.model ? { model: s.model } : {}) };
+    const opts = { ...base, ...(s.model ? { model: s.model } : {}), ...(s.detector ? { detector: s.detector } : {}) };
+    // A clumping cost is for counts: a named one needs a count column; a global --overdispersion skips the others.
+    if (s.overdispersion != null) {
+      if ((opts.model ?? 'mean') !== 'poisson') throw new Error(`--columns: ${column}: a clumping cost (nb, nb1, phi) is for counts; name the model too (${column}:poisson:...).`);
+      opts.overdispersion = s.overdispersion;
+    } else if ((opts.model ?? 'mean') !== 'poisson') delete opts.overdispersion;
+    if ((opts.model ?? 'mean') !== 'poisson') delete opts.wander;
+    if ((opts.model ?? 'mean') !== 'poisson') delete opts.trend;  // a global --trend robust applies to the count columns only
     const fill = closedFill(raw, labels, closed, opts);
+    if (weeklyOn) {
+      const wk = weeklyLine(fill.values, labels);
+      if (wk.values.length < 4) throw new Error(`${column}: need at least 4 whole weeks; got ${wk.values.length}.`);
+      return { ...s, column: String(column), labels: wk.labels, values: wk.values, fill: { line: fill.line + wk.line, json: { ...fill.json, weekly: wk.json } }, opts };
+    }
     return { ...s, column: String(column), labels, values: fill.values, fill, opts };
   });
   const applyPerColumn = (spec, key, flag) => {
@@ -350,21 +444,22 @@ async function watchColumns({ csv, closed = null, specs, o, statePath, json, fai
     const st = state.columns[c.column] ?? emptyState();
     const det = { ...c.opts };
     let picked = null;
-    if (auto) {
-      if (st.choice && DETECTORS.includes(st.choice.detector)) det.detector = st.choice.detector;
+    // A detector named in --columns is the person's own choice for that column: --detector auto leaves it alone.
+    if (auto && !c.detector) {
+      if (choiceOptions(st.choice)) Object.assign(det, choiceOptions(st.choice));
       else {
         const { replay: _r, ...ch } = chooseDetector(c.values, c.labels, { ...det, budget: whole });
         st.choice = ch;
         picked = ch;
-        det.detector = ch.detector;
+        Object.assign(det, choiceOptions(ch));
       }
     }
     const res = advance(st, detectChanges(c.values, c.labels, det), c.values.length, c.labels, { ...o, ...det });
     state.columns[c.column] = res.state;
-    results.push({ column: c.column, model: det.model || 'mean', n: c.values.length, picked, res, fill: c.fill });
+    results.push({ column: c.column, model: det.model || 'mean', detector: c.detector ?? null, clumping: c.overdispersion ?? null, countDefault: withCountDefaults(det) !== det, n: c.values.length, picked, res, fill: c.fill });
   }
   const alerting = results.filter((r) => r.res.alerts.length);
-  const message = alerting.map((r) => alertText(r.res, { column: r.column, model: r.model })).join('\n');
+  const message = alerting.map((r) => alertText(r.res, { column: r.column, model: r.model, weekly: weeklyOn })).join('\n');
   if (hookEnv && alerting.length) {
     const url = env[hookEnv];
     if (!url) throw new Error(`--webhook-env ${hookEnv}: that environment variable is empty.`);
@@ -374,14 +469,16 @@ async function watchColumns({ csv, closed = null, specs, o, statePath, json, fai
   if (!dry) await writeFile(statePath, JSON.stringify(state, null, 2) + '\n');
   if (json) {
     out(JSON.stringify({ alerts: alerting.reduce((s, r) => s + r.res.alerts.length, 0), budget: auto ? whole : undefined,
-      columns: results.map((r) => ({ column: r.column, model: r.model, n: r.n, ...(r.picked ? { picked: r.picked } : {}), ...r.fill.json, ...r.res })) }, null, 2) + '\n');
+      columns: results.map((r) => ({ column: r.column, model: r.model, ...(r.detector ? { detector: r.detector } : {}), ...(r.clumping != null ? { overdispersion: r.clumping === true ? 'phi' : r.clumping } : {}), n: r.n, ...(r.picked ? { picked: r.picked } : {}), ...r.fill.json, ...r.res })) }, null, 2) + '\n');
   } else {
     const head = alerting.length
       ? `New changes in ${alerting.length} of ${k} column${k === 1 ? '' : 's'}: ${alerting.map((r) => r.column).join(', ')}.`
       : `No new confirmed change in ${k} column${k === 1 ? '' : 's'}.`;
     const blocks = results.map((r) => {
-      const pick = r.picked ? `How eager: ${NAME[r.picked.key]} (${r.picked.detector}), picked from ${r.picked.n} points: ${r.picked.reason}; budget ${plainBudgetText(whole, every)}. Later runs keep it.\n` : '';
-      return `== ${r.column} ==\n${pick}${statusText(r.res, { column: r.column, model: r.model, confirm: o.confirm })}`;
+      const pick = r.picked ? `How eager: ${NAME[r.picked.key]} (${settingWords(r.picked)}), picked from ${r.picked.n} points: ${r.picked.reason}; budget ${plainBudgetText(whole, every)}. Later runs keep it.\n` : '';
+      const named = r.detector || r.clumping != null ? `${r.detector ? `Detector: ${r.detector}` : 'Detector: default'}${r.clumping != null ? `, ${clumpingName(r.clumping)}` : ''} (named for this column).\n` : '';
+      const dflt = r.countDefault ? `${COUNT_DEFAULT_LINE}\n` : '';
+      return `== ${r.column} ==\n${named}${dflt}${pick}${statusText(r.res, { column: r.column, model: r.model, confirm: o.confirm })}`;
     });
     out([head + (results[0].fill.line ? '\n' + results[0].fill.line.trimEnd() : ''), ...blocks].join('\n\n') + '\n');
   }

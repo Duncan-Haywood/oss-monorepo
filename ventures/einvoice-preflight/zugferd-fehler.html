@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e551b'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EE%3C/text%3E%3C/svg%3E"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZUGFeRD-Fehler: PDF/A-3, Anhang und XML gemessen</title>
+<meta name="description" content="ZUGFeRD-PDF abgelehnt? 13 typische Fehler gemessen: Anhangname, PDF/A-3, AFRelationship, Profil, Summen, Kennwort, ZUGFeRD 1.0. Was die Prüfung findet.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/zugferd-fehler.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="ZUGFeRD-Fehler: PDF/A-3, Anhang und XML gemessen">
+<meta property="og:description" content="ZUGFeRD-PDF abgelehnt? 13 typische Fehler gemessen: Anhangname, PDF/A-3, AFRelationship, Profil, Summen, Kennwort, ZUGFeRD 1.0. Was die Prüfung findet.">
+<meta property="og:url" content="https://example.invalid/einvoice-preflight/zugferd-fehler.html">
+<meta property="og:locale" content="de_DE">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Warum wird meine ZUGFeRD-Rechnung abgelehnt, obwohl die PDF richtig aussieht?", "acceptedAnswer": {"@type": "Answer", "text": "Weil geprüft wird, was in der angehängten XML steht und wie sie angehängt ist, nicht das Druckbild. In unserer Messung zeigte eine PDF-Seite einen anderen Einzelpreis als die XML, und keine Prüfung meldete das; eine falsche Summe in der XML wurde dagegen abgewiesen (BR-CO-15), obwohl die Seite stimmte. Laut BMF ist bei hybriden Rechnungen die XML maßgebend."}}, {"@type": "Question", "name": "Wie muss die XML-Datei in einer ZUGFeRD-PDF heißen?", "acceptedAnswer": {"@type": "Answer", "text": "factur-x.xml für ZUGFeRD 2.1 und neuer (Factur-X), zugferd-invoice.xml bei ZUGFeRD 2.0, xrechnung.xml für das Profil XRECHNUNG. Ein umbenannter Anhang (in unserer Messung „rechnung.xml“) bestand die offiziellen Regeln, denn die prüfen nur den Inhalt der XML; dieses Werkzeug meldet ihn als Fehler PDF-002."}}, {"@type": "Question", "name": "Prüfen die offiziellen Regeln auch die PDF?", "acceptedAnswer": {"@type": "Answer", "text": "Nein. Die Schematron-Regeln (EN 16931, XRechnung) lesen nur die XML. PDF/A-3-Kennung, AFRelationship, MIME-Typ, der /AF-Verweis und das Profil in den PDF-Metadaten blieben in unserer Messung bei den offiziellen Regeln ohne Meldung; dieses Werkzeug meldet sie (PDF-001 bis PDF-006). Eine vollständige PDF/A-Prüfung ist das nicht: Dafür gibt es eigene Validatoren wie veraPDF."}}, {"@type": "Question", "name": "Ist eine ZUGFeRD-1.0-Rechnung noch eine E-Rechnung?", "acceptedAnswer": {"@type": "Answer", "text": "Laut BMF erfüllt ZUGFeRD ab Version 2.0.1 die Voraussetzungen, mit Ausnahme der Profile MINIMUM und BASIC-WL. Eine ZUGFeRD-1.0-Datei (CrossIndustryDocument) fällt nicht darunter. Dieses Werkzeug liest sie nicht und sagt das; exportieren Sie aus Ihrer Software ZUGFeRD 2.x im Profil EN 16931 oder eine XRechnung."}}, {"@type": "Question", "name": "Darf ich eine ZUGFeRD-PDF mit Kennwort verschicken?", "acceptedAnswer": {"@type": "Answer", "text": "Der Empfänger muss die XML automatisch auslesen können; ein Kennwort verhindert das. Dieses Werkzeug liest eine verschlüsselte PDF nicht und bittet um eine Fassung ohne Kennwort. Schützen Sie den Versandweg, nicht die Datei."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{max-width:900px;margin:auto;padding:1.5rem}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem}header{margin:1rem 0}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.05;margin:.3rem 0;max-width:26ch}.lede{font-size:1.05rem;max-width:64ch;color:#3d4f5f}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1.1rem 1.3rem;box-shadow:0 8px 24px #15202b10;margin:1rem 0}h2{margin-top:0}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.92rem}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #d3dbe4;vertical-align:top}th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:#3d4f5f}.fine,.note{font-size:.88rem;color:#3d4f5f}footer{color:#3d4f5f;font-size:.86rem}footer p{margin:.6rem 0}.cta{display:inline-block;background:#0b5f8a;color:#fff;padding:.6rem 1rem;border-radius:10px;text-decoration:none;font-weight:600;margin:.2rem .4rem .2rem 0}.cta.alt{background:#fff;color:#0b5f8a;border:1px solid #0b5f8a}code{overflow-wrap:anywhere}</style>
+</head>
+<body>
+<main>
+<p class="eyebrow"><a href="./" hreflang="en">E-invoice Preflight</a> · <a href="e-rechnung-pruefen.html">E-Rechnung prüfen</a> · <a href="xrechnung-oder-zugferd.html">XRechnung oder ZUGFeRD?</a> · <a href="xrechnung-fehler.html">XRechnung-Fehler</a></p>
+<header>
+<h1>ZUGFeRD-Fehler: was an der PDF, am Anhang und an der XML scheitert</h1>
+<p class="lede">Eine ZUGFeRD-Rechnung besteht aus zwei Teilen: einer PDF/A-3-Seite zum Lesen und einer angehängten XML für die Buchhaltung. Fehler stecken oft nicht in der Rechnung selbst, sondern in der Hülle: ein umbenannter Anhang, eine PDF ohne PDF/A-3-Kennung, ein Kennwort, ein falsches Profil in den Metadaten. Wir haben eine ZUGFeRD-Rechnung dreizehnmal verändert und gemessen, was die offiziellen Prüfregeln finden, was nur eine Prüfung der PDF-Hülle findet und was niemand merkt.</p>
+<p><a class="cta" href="./#drop">ZUGFeRD-PDF prüfen</a> <a class="cta alt" href="xrechnung-erstellen.html">ZUGFeRD-PDF erstellen</a></p>
+</header>
+<section>
+<h2>Gemessen: dreizehn Varianten einer ZUGFeRD-Rechnung</h2>
+<p>Ausgangspunkt ist eine Rechnung, die der Ersteller dieses Werkzeugs als ZUGFeRD-PDF im Profil EN 16931 schreibt: eine Schreinerei aus Freiburg an ein Hotel, acht Einbauschränke und 16 Stunden Montage, 12.592 Euro netto, 2.392,48 Euro Umsatzsteuer, 14.984,48 Euro brutto. In jede Variante kam genau eine Änderung, wie sie ein PDF-Programm, eine Exporteinstellung oder eine Nachbearbeitung erzeugt. Geprüft wurde zweimal: mit den offiziellen Regeln (EN-16931-Schematron, beim Profil XRECHNUNG dazu die Regeln der KoSIT) und mit den Prüfungen dieses Werkzeugs, die auch die PDF-Hülle lesen.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Datei</th><th scope="col">offizielle Regeln</th><th scope="col">dieses Werkzeug</th></tr></thead>
+<tbody>
+<tr><td>richtig: ZUGFeRD EN 16931 als PDF/A-3, Anhang factur-x.xml</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Anhang umbenannt in „rechnung.xml“</td><td>keine Meldung</td><td>Fehler PDF-002</td></tr>
+<tr><td>PDF ohne PDF/A-3-Kennung (als PDF/A-1 gespeichert)</td><td>keine Meldung</td><td>Hinweis PDF-001</td></tr>
+<tr><td>Anhang ohne AFRelationship</td><td>keine Meldung</td><td>Hinweis PDF-003</td></tr>
+<tr><td>Anhang ohne MIME-Typ (/Subtype)</td><td>keine Meldung</td><td>Hinweis PDF-005</td></tr>
+<tr><td>Katalog ohne /AF-Verweis auf den Anhang</td><td>keine Meldung</td><td>Hinweis PDF-006</td></tr>
+<tr><td>PDF-Metadaten sagen BASIC, die XML EN 16931</td><td>keine Meldung</td><td>Fehler PDF-004</td></tr>
+<tr><td>Gesamtbetrag in der XML um 100 Euro zu hoch</td><td>abgewiesen: <a href="rules/de/br-co-15.html">BR-CO-15</a></td><td>Fehler INV-017</td></tr>
+<tr><td>PDF-Seite zeigt 1.450 Euro je Schrank, die XML 1.405 Euro</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Profil XRECHNUNG ohne Käuferreferenz (BT-10)</td><td>abgewiesen: <a href="rules/de/br-de-15.html">BR-DE-15</a></td><td>Fehler XR-001</td></tr>
+<tr><td>PDF mit Kennwort geschützt</td><td>nicht geprüft</td><td>liest die Datei nicht: verschlüsselt</td></tr>
+<tr><td>nur PDF, keine XML angehängt</td><td>nicht geprüft</td><td>liest die Datei nicht: keine angehängte Rechnung</td></tr>
+<tr><td>ZUGFeRD 1.0 (CrossIndustryDocument)</td><td>nicht geprüft</td><td>liest die Datei nicht: ZUGFeRD 1.0</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">Gemessen am 30. November 2026 mit <code>zugferd-bench.mjs</code> im Quellcode dieses Werkzeugs; die Tabelle ist an das Ergebnis des Skripts gebunden. Die Zeile mit dem Profil XRECHNUNG wurde mit gewähltem Profil XRechnung geprüft, alle anderen ohne Profil. „Keine Meldung“ heißt: Die Datei besteht die Prüfung, nicht, dass ein Empfänger sie annimmt oder dass sie umsatzsteuerlich richtig ist. Eine vollständige PDF/A-Prüfung macht dieses Werkzeug nicht; dafür gibt es eigene Validatoren wie veraPDF.</p>
+<p><strong>Was die offiziellen Regeln nicht sehen:</strong> alles an der PDF. Die Schematron-Regeln lesen nur die XML. Ein umbenannter Anhang, eine fehlende PDF/A-3-Kennung, ein fehlender AFRelationship-Eintrag, ein fehlender MIME-Typ, ein fehlender /AF-Verweis und ein anderes Profil in den PDF-Metadaten als in der XML bestanden alle ohne Meldung. Dieses Werkzeug meldet jeden dieser Fälle; den fehlenden MIME-Typ erst seit dieser Messung, denn vorher übersah es ihn, sobald das Wörterbuch des Anhangs ein weiteres Wörterbuch (<code>/Params</code>) enthielt, wie es die meisten Programme schreiben.</p>
+<p><strong>Was niemand merkt:</strong> eine PDF-Seite, die einen anderen Betrag zeigt als die XML. Geprüft wird die XML; die gezeichnete Seite liest keine der beiden Prüfungen. Laut BMF ist bei hybriden Rechnungen die XML maßgebend (mehr dazu unter <a href="xrechnung-oder-zugferd.html">XRechnung oder ZUGFeRD?</a>). Umgekehrt wurde eine falsche Summe in der XML abgewiesen, obwohl die Seite stimmte.</p>
+<p><strong>Was gar nicht erst gelesen wird:</strong> eine PDF mit Kennwort, eine PDF ohne angehängte XML (eine „PDF-Rechnung“ ist keine E-Rechnung) und eine ZUGFeRD-1.0-Datei. Dieses Werkzeug sagt in allen drei Fällen, warum.</p>
+</section>
+<section>
+<h2>Profile: MINIMUM und BASIC WL</h2>
+<p>Laut BMF erfüllt ZUGFeRD ab Version 2.0.1 die Voraussetzungen einer E-Rechnung, mit Ausnahme der Profile MINIMUM und BASIC-WL. Eine Datei in diesen Profilen kann trotzdem technisch fehlerfrei sein; die kostenlose Prüfung meldet das Profil nicht. Diese beiden Profile sind nicht in der Tabelle, weil eine echte MINIMUM-Datei weniger enthält als unsere Rechnung (etwa keine Positionen) und ein umetikettiertes EN-16931-XML keine wäre. Welche Formate Sie in welchem Jahr noch an Geschäftskunden senden dürfen, steht unter <a href="e-rechnung-pflicht-2027.html">E-Rechnung Pflicht 2027</a>.</p>
+</section>
+<section>
+<h2>Woran Sie vor dem Versand denken sollten</h2>
+<ul>
+<li><strong>Profil EN 16931 (früher COMFORT) oder höher</strong> in der Exporteinstellung Ihrer Software wählen; an Behörden das Profil XRECHNUNG oder gleich eine <a href="xrechnung-erstellen.html">XRechnung</a>.</li>
+<li><strong>Die PDF nicht nachbearbeiten:</strong> Wer die ZUGFeRD-PDF in einem anderen Programm öffnet, neu speichert, zusammenfügt oder „druckt“, kann den Anhang oder die PDF/A-3-Kennung verlieren. Schicken Sie die Datei so, wie die Rechnungssoftware sie schreibt.</li>
+<li><strong>Kein Kennwort</strong> auf der Datei.</li>
+<li><strong>Betrag ändern heißt neu erzeugen:</strong> Eine Korrektur nur auf der Seite ändert die XML nicht, und die XML zählt.</li>
+<li><strong>Vor dem ersten Versand eine Testrechnung prüfen:</strong> im <a href="./#drop">kostenlosen Prüfer</a>, der die XML aus der PDF holt und die Hülle mitprüft. Lesbar machen lässt sich die XML unter <a href="xrechnung-anzeigen.html">XRechnung anzeigen</a>.</li>
+<li><strong>Häufige Fehler in der XML selbst</strong> (Käuferreferenz, Kontakt, Einheiten) stehen unter <a href="xrechnung-fehler.html">XRechnung-Fehler</a> und <a href="e-rechnung-handwerker.html">E-Rechnung für Handwerker</a>.</li>
+</ul>
+</section>
+<section>
+<h2>Für Betriebe, Steuerberater und Rechnungsteams</h2>
+<p>Ein kostenpflichtiger Dienst, der jede verletzte Regel verständlich auf Deutsch erklärt, eine korrigierte Datei vorschlägt, ZUGFeRD-Dateien in den Profilen MINIMUM und BASIC-WL eigens markiert und die Rechnungen vieler Mandanten auf einmal prüft, ist in Entwicklung. Noch ist nichts zu kaufen: <a href="https://marisstella.app/industries/eu-e-invoicing/">Frühzugang und Fristen</a>.</p>
+</section>
+<section id="faq">
+<h2>Häufige Fragen</h2>
+<h3>Warum wird meine ZUGFeRD-Rechnung abgelehnt, obwohl die PDF richtig aussieht?</h3>
+<p>Weil geprüft wird, was in der angehängten XML steht und wie sie angehängt ist, nicht das Druckbild. In unserer Messung zeigte eine PDF-Seite einen anderen Einzelpreis als die XML, und keine Prüfung meldete das; eine falsche Summe in der XML wurde dagegen abgewiesen (BR-CO-15), obwohl die Seite stimmte. Laut BMF ist bei hybriden Rechnungen die XML maßgebend.</p>
+<h3>Wie muss die XML-Datei in einer ZUGFeRD-PDF heißen?</h3>
+<p>factur-x.xml für ZUGFeRD 2.1 und neuer (Factur-X), zugferd-invoice.xml bei ZUGFeRD 2.0, xrechnung.xml für das Profil XRECHNUNG. Ein umbenannter Anhang (in unserer Messung „rechnung.xml“) bestand die offiziellen Regeln, denn die prüfen nur den Inhalt der XML; dieses Werkzeug meldet ihn als Fehler PDF-002.</p>
+<h3>Prüfen die offiziellen Regeln auch die PDF?</h3>
+<p>Nein. Die Schematron-Regeln (EN 16931, XRechnung) lesen nur die XML. PDF/A-3-Kennung, AFRelationship, MIME-Typ, der /AF-Verweis und das Profil in den PDF-Metadaten blieben in unserer Messung bei den offiziellen Regeln ohne Meldung; dieses Werkzeug meldet sie (PDF-001 bis PDF-006). Eine vollständige PDF/A-Prüfung ist das nicht: Dafür gibt es eigene Validatoren wie veraPDF.</p>
+<h3>Ist eine ZUGFeRD-1.0-Rechnung noch eine E-Rechnung?</h3>
+<p>Laut BMF erfüllt ZUGFeRD ab Version 2.0.1 die Voraussetzungen, mit Ausnahme der Profile MINIMUM und BASIC-WL. Eine ZUGFeRD-1.0-Datei (CrossIndustryDocument) fällt nicht darunter. Dieses Werkzeug liest sie nicht und sagt das; exportieren Sie aus Ihrer Software ZUGFeRD 2.x im Profil EN 16931 oder eine XRechnung.</p>
+<h3>Darf ich eine ZUGFeRD-PDF mit Kennwort verschicken?</h3>
+<p>Der Empfänger muss die XML automatisch auslesen können; ein Kennwort verhindert das. Dieses Werkzeug liest eine verschlüsselte PDF nicht und bittet um eine Fassung ohne Kennwort. Schützen Sie den Versandweg, nicht die Datei.</p>
+</section>
+<footer>
+<p><strong>Ohne Gewähr (no warranty).</strong> Dieses Werkzeug ist kostenlos und wird ohne jede ausdrückliche oder stillschweigende Gewährleistung bereitgestellt. Es ist keine Rechts-, Steuer-, Finanz- oder Buchhaltungsberatung und ersetzt keine fachkundige Person (not legal, tax, financial, or accounting advice). <strong>Prüfen Sie das Ergebnis selbst, bevor Sie sich darauf verlassen.</strong> Soweit gesetzlich zulässig, haften die Autoren nicht für Schäden aus der Nutzung.</p>
+<p><strong>Nichts verlässt Ihren Browser.</strong> Alle Prüfungen laufen lokal. Diese Seite selbst lädt kein Skript und zählt nichts; der Prüfer zählt nur anonym und nur auf Ihrem Gerät, dass geprüft wurde, nie den Inhalt einer Rechnung. Maßgeblich sind das Umsatzsteuergesetz, die UStDV und die aktuellen Regeln der KoSIT.</p>
+<p class="support">Free to use and source available. Kostenlos und quelloffen: der <a href="LICENSE" rel="noopener">Code steht unter der FSL-1.1-MIT-Lizenz</a>; <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> ist freiwillig und ändert nichts an dem, was das Werkzeug tut.</p>
+</footer>
+</main>
+</body></html>

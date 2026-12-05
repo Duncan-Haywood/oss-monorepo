@@ -1,0 +1,500 @@
+[
+  {
+    "id": "BR-TMP-2",
+    "source": "xrechnung",
+    "terms": [
+      "BT-124",
+      "BG-24"
+    ],
+    "en": {
+      "title": "External document location is not an absolute URL",
+      "meaning": "XRechnung checks the location of an external supporting document (BT-124): it must begin with a scheme, two or more letters, digits or + . - followed by a colon, as in https:, http:, ftp: or urn:. A web address without its scheme (www.example.com/...), an address starting with //, a Windows path such as C:\\Belege\\..., a leading space or an empty field fails and the invoice is rejected. In CII the rule looks only at supporting documents with type code 916 that give a location; in UBL an external reference with no URI at all fails too.",
+      "causes": [
+        "The software writes the address as the user typed it, without https:// in front (www.example.com/delivery-note.pdf).",
+        "A local or network file path was copied into the field instead of a web address.",
+        "The field is present but empty, or the address starts with a space.",
+        "In UBL, the supporting document has a cac:ExternalReference element with no cbc:URI inside it."
+      ],
+      "fix": [
+        "Write the full address including its scheme, for example https://example.com/belege/LS-2026-117.pdf, with no space before it.",
+        "If the document is not online, embed it as an attachment (BT-125) instead and leave the location out.",
+        "Remove an empty location element (cac:ExternalReference in UBL, ram:URIID in CII) rather than sending it blank."
+      ]
+    },
+    "de": {
+      "title": "Ort des externen Dokuments ist keine absolute URL",
+      "meaning": "XRechnung prüft den Ort eines externen rechnungsbegründenden Dokuments (BT-124): Er muss mit einem Schema beginnen, also zwei oder mehr Buchstaben, Ziffern oder + . - und einem Doppelpunkt, etwa https:, http:, ftp: oder urn:. Eine Webadresse ohne Schema (www.example.com/...), eine Adresse, die mit // beginnt, ein Windows-Pfad wie C:\\Belege\\..., ein führendes Leerzeichen oder ein leeres Feld fallen durch, und die Rechnung wird abgewiesen. In CII prüft die Regel nur Belege mit dem Typcode 916, die einen Ort angeben; in UBL fällt auch ein externer Verweis ganz ohne URI durch.",
+      "causes": [
+        "Die Software übernimmt die Adresse so, wie sie eingetippt wurde, ohne https:// davor (www.example.com/lieferschein.pdf).",
+        "Statt einer Webadresse wurde ein lokaler oder Netzwerk-Dateipfad in das Feld kopiert.",
+        "Das Feld ist vorhanden, aber leer, oder die Adresse beginnt mit einem Leerzeichen.",
+        "In UBL hat der Beleg ein Element cac:ExternalReference ohne cbc:URI darin."
+      ],
+      "fix": [
+        "Die vollständige Adresse samt Schema eintragen, zum Beispiel https://example.com/belege/LS-2026-117.pdf, ohne Leerzeichen davor.",
+        "Ist der Beleg nicht online abrufbar, ihn stattdessen als Anhang (BT-125) einbetten und den Ort weglassen.",
+        "Ein leeres Ortselement (cac:ExternalReference in UBL, ram:URIID in CII) entfernen, statt es leer zu senden."
+      ]
+    },
+    "fr": {
+      "title": "L'emplacement du document externe n'est pas une URL absolue",
+      "meaning": "XRechnung contrôle l'emplacement d'un justificatif externe (BT-124) : il doit commencer par un schéma, deux lettres, chiffres ou signes + . - ou plus suivis de deux-points, comme https:, http:, ftp: ou urn:. Une adresse web sans son schéma (www.example.com/...), une adresse commençant par //, un chemin Windows comme C:\\Belege\\..., une espace en tête ou un champ vide échouent, et la facture est rejetée. En CII, la règle ne regarde que les justificatifs de code type 916 qui donnent un emplacement ; en UBL, une référence externe sans aucun URI échoue aussi.",
+      "causes": [
+        "Le logiciel reprend l'adresse telle qu'elle a été saisie, sans https:// devant (www.example.com/bon-de-livraison.pdf).",
+        "Un chemin de fichier local ou réseau a été copié dans le champ à la place d'une adresse web.",
+        "Le champ est présent mais vide, ou l'adresse commence par une espace.",
+        "En UBL, le justificatif contient un élément cac:ExternalReference sans cbc:URI."
+      ],
+      "fix": [
+        "Saisir l'adresse complète avec son schéma, par exemple https://example.com/belege/LS-2026-117.pdf, sans espace devant.",
+        "Si le document n'est pas en ligne, le joindre plutôt en pièce jointe (BT-125) et omettre l'emplacement.",
+        "Supprimer un élément d'emplacement vide (cac:ExternalReference en UBL, ram:URIID en CII) au lieu de l'envoyer vide."
+      ]
+    },
+    "ubl": "<cac:AdditionalDocumentReference>\n  <cbc:ID>LS-2026-117</cbc:ID>\n  <cbc:DocumentDescription>Lieferschein</cbc:DocumentDescription>\n  <cac:Attachment>\n    <cac:ExternalReference>\n      <cbc:URI>https://example.com/belege/LS-2026-117.pdf</cbc:URI>\n    </cac:ExternalReference>\n  </cac:Attachment>\n</cac:AdditionalDocumentReference>",
+    "cii": "<ram:AdditionalReferencedDocument>\n  <ram:IssuerAssignedID>LS-2026-117</ram:IssuerAssignedID>\n  <ram:URIID>https://example.com/belege/LS-2026-117.pdf</ram:URIID>\n  <ram:TypeCode>916</ram:TypeCode>\n  <ram:Name>Lieferschein</ram:Name>\n</ram:AdditionalReferencedDocument>"
+  },
+  {
+    "id": "BR-TMP-3",
+    "source": "xrechnung",
+    "terms": [
+      "BT-149",
+      "BT-150"
+    ],
+    "en": {
+      "title": "Gross and net price base quantity differ (CII)",
+      "meaning": "In CII a line can state the item price base quantity (BT-149) twice, under the gross price and under the net price. When both are there, XRechnung requires them to be identical, and it compares them as written: 1 and 1.0 count as different, so the invoice is rejected even though the numbers are equal. When both carry a unit code (BT-150), the codes must match as well. The rule only exists for CII; a UBL line has one base quantity.",
+      "causes": [
+        "The gross and net prices are written by different parts of the software, one as 1 and the other as 1.0 or 1.0000.",
+        "The net price is per 100 pieces and the gross price per piece, or the other way round.",
+        "The two base quantities carry different unit codes, such as C62 on one and H87 on the other."
+      ],
+      "fix": [
+        "Write the same base quantity in both places, with the same digits (1 and 1, not 1 and 1.0).",
+        "Or give the base quantity only once, on the net price: without a base quantity on the gross price the rule does not apply.",
+        "When both carry a unitCode, use the same code on both."
+      ]
+    },
+    "de": {
+      "title": "Basismenge bei Brutto- und Nettopreis unterschiedlich (CII)",
+      "meaning": "In CII kann eine Position die Basismenge des Artikelpreises (BT-149) zweimal angeben, beim Bruttopreis und beim Nettopreis. Stehen beide da, verlangt XRechnung, dass sie identisch sind, und vergleicht sie so, wie sie geschrieben sind: 1 und 1.0 gelten als verschieden, die Rechnung wird also abgewiesen, obwohl die Zahlen gleich sind. Tragen beide eine Einheit (BT-150), müssen auch die Einheiten übereinstimmen. Die Regel gibt es nur für CII; eine UBL-Position hat nur eine Basismenge.",
+      "causes": [
+        "Brutto- und Nettopreis werden von verschiedenen Teilen der Software geschrieben, einer als 1, der andere als 1.0 oder 1.0000.",
+        "Der Nettopreis gilt je 100 Stück, der Bruttopreis je Stück, oder umgekehrt.",
+        "Die beiden Basismengen tragen verschiedene Einheiten, etwa C62 bei der einen und H87 bei der anderen."
+      ],
+      "fix": [
+        "An beiden Stellen dieselbe Basismenge mit denselben Ziffern angeben (1 und 1, nicht 1 und 1.0).",
+        "Oder die Basismenge nur einmal angeben, beim Nettopreis: Ohne Basismenge beim Bruttopreis greift die Regel nicht.",
+        "Tragen beide eine unitCode, bei beiden dieselbe Einheit verwenden."
+      ]
+    },
+    "fr": {
+      "title": "Quantité de base différente entre prix brut et prix net (CII)",
+      "meaning": "En CII, une ligne peut indiquer deux fois la quantité de base du prix de l'article (BT-149), sous le prix brut et sous le prix net. Quand les deux sont présentes, XRechnung exige qu'elles soient identiques et les compare telles qu'elles sont écrites : 1 et 1.0 sont considérés comme différents, la facture est donc rejetée alors que les nombres sont égaux. Quand les deux portent un code d'unité (BT-150), les codes doivent aussi être les mêmes. La règle n'existe qu'en CII ; une ligne UBL n'a qu'une quantité de base.",
+      "causes": [
+        "Le prix brut et le prix net sont écrits par des parties différentes du logiciel, l'un en 1, l'autre en 1.0 ou 1.0000.",
+        "Le prix net est exprimé pour 100 pièces et le prix brut à la pièce, ou l'inverse.",
+        "Les deux quantités de base portent des codes d'unité différents, par exemple C62 pour l'une et H87 pour l'autre."
+      ],
+      "fix": [
+        "Indiquer la même quantité de base aux deux endroits, avec les mêmes chiffres (1 et 1, pas 1 et 1.0).",
+        "Ou ne donner la quantité de base qu'une fois, sur le prix net : sans quantité de base sur le prix brut, la règle ne s'applique pas.",
+        "Quand les deux portent un unitCode, utiliser le même code des deux côtés."
+      ]
+    },
+    "cii": "<ram:SpecifiedLineTradeAgreement>\n  <ram:GrossPriceProductTradePrice>\n    <ram:ChargeAmount>25.00</ram:ChargeAmount>\n    <ram:BasisQuantity unitCode=\"H87\">1</ram:BasisQuantity>\n  </ram:GrossPriceProductTradePrice>\n  <ram:NetPriceProductTradePrice>\n    <ram:ChargeAmount>25.00</ram:ChargeAmount>\n    <ram:BasisQuantity unitCode=\"H87\">1</ram:BasisQuantity>\n  </ram:NetPriceProductTradePrice>\n</ram:SpecifiedLineTradeAgreement>"
+  },
+  {
+    "id": "BR-TMP-4",
+    "source": "xrechnung",
+    "terms": [
+      "BT-123",
+      "BG-24"
+    ],
+    "en": {
+      "title": "Supporting document has more than one description (CII)",
+      "meaning": "In CII, a supporting document with type code 916 (BG-24) may carry its description (BT-123, ram:Name) only once. A second ram:Name in the same document is reported as a warning, by this rule and by the EN 16931 CII rule CII-SR-475. A warning does not reject the invoice under the official rules, but the receiving system keeps only one description.",
+      "causes": [
+        "The description is written twice, for example in German and in English.",
+        "The software adds the file name as a second ram:Name next to the description."
+      ],
+      "fix": [
+        "Keep one ram:Name per supporting document; join two short texts into one if both are needed (Lieferschein / delivery note).",
+        "The file name belongs in the filename attribute of the attachment, not in a second description."
+      ]
+    },
+    "de": {
+      "title": "Beleg hat mehr als eine Beschreibung (CII)",
+      "meaning": "In CII darf ein rechnungsbegründendes Dokument mit dem Typcode 916 (BG-24) seine Beschreibung (BT-123, ram:Name) nur einmal tragen. Ein zweites ram:Name im selben Beleg wird als Warnung gemeldet, von dieser Regel und von der EN-16931-CII-Regel CII-SR-475. Eine Warnung führt nach den offiziellen Regeln nicht zur Abweisung, das empfangende System übernimmt aber nur eine Beschreibung.",
+      "causes": [
+        "Die Beschreibung steht zweimal da, etwa auf Deutsch und auf Englisch.",
+        "Die Software fügt den Dateinamen als zweites ram:Name neben der Beschreibung ein."
+      ],
+      "fix": [
+        "Je Beleg ein ram:Name behalten; zwei kurze Texte bei Bedarf zu einem zusammenfassen (Lieferschein / delivery note).",
+        "Der Dateiname gehört in das Attribut filename des Anhangs, nicht in eine zweite Beschreibung."
+      ]
+    },
+    "fr": {
+      "title": "Le justificatif a plus d'une description (CII)",
+      "meaning": "En CII, un justificatif de code type 916 (BG-24) ne peut porter sa description (BT-123, ram:Name) qu'une seule fois. Un second ram:Name dans le même justificatif est signalé en avertissement, par cette règle et par la règle CII EN 16931 CII-SR-475. Un avertissement ne rejette pas la facture selon les règles officielles, mais le système destinataire ne garde qu'une description.",
+      "causes": [
+        "La description est écrite deux fois, par exemple en allemand et en anglais.",
+        "Le logiciel ajoute le nom du fichier comme second ram:Name à côté de la description."
+      ],
+      "fix": [
+        "Garder un seul ram:Name par justificatif ; réunir deux textes courts en un seul si les deux sont utiles (Lieferschein / bon de livraison).",
+        "Le nom du fichier va dans l'attribut filename de la pièce jointe, pas dans une seconde description."
+      ]
+    },
+    "cii": "<ram:AdditionalReferencedDocument>\n  <ram:IssuerAssignedID>LS-2026-117</ram:IssuerAssignedID>\n  <ram:TypeCode>916</ram:TypeCode>\n  <ram:Name>Lieferschein / delivery note</ram:Name>\n  <ram:AttachmentBinaryObject mimeCode=\"application/pdf\" filename=\"LS-2026-117.pdf\">JVBERi0xLjcK</ram:AttachmentBinaryObject>\n</ram:AdditionalReferencedDocument>"
+  },
+  {
+    "id": "BR-TMP-5",
+    "source": "xrechnung",
+    "terms": [
+      "BT-125",
+      "BG-24"
+    ],
+    "en": {
+      "title": "Several attachments in one supporting document (CII)",
+      "meaning": "In CII, a supporting document with type code 916 (BG-24) may hold only one attached file (BT-125, ram:AttachmentBinaryObject). Two or more files under one reference are reported as a warning, by this rule and by the EN 16931 CII rule CII-SR-476. The invoice is not rejected for it under the official rules, but a receiving system may read only the first file.",
+      "causes": [
+        "Several files (a delivery note and photos, for example) were attached under one supporting-document reference.",
+        "The software groups all attachments of an invoice in one ram:AdditionalReferencedDocument."
+      ],
+      "fix": [
+        "Give each file its own ram:AdditionalReferencedDocument with type code 916, its own reference (ram:IssuerAssignedID) and one ram:AttachmentBinaryObject.",
+        "Or merge files that belong together into one PDF before attaching it."
+      ]
+    },
+    "de": {
+      "title": "Mehrere Anhänge in einem Beleg (CII)",
+      "meaning": "In CII darf ein rechnungsbegründendes Dokument mit dem Typcode 916 (BG-24) nur eine angehängte Datei (BT-125, ram:AttachmentBinaryObject) enthalten. Zwei oder mehr Dateien unter einem Beleg werden als Warnung gemeldet, von dieser Regel und von der EN-16931-CII-Regel CII-SR-476. Abgewiesen wird die Rechnung deshalb nach den offiziellen Regeln nicht, ein empfangendes System liest aber unter Umständen nur die erste Datei.",
+      "causes": [
+        "Mehrere Dateien (etwa ein Lieferschein und Fotos) wurden unter einem einzigen Beleg angehängt.",
+        "Die Software fasst alle Anhänge einer Rechnung in einem ram:AdditionalReferencedDocument zusammen."
+      ],
+      "fix": [
+        "Jeder Datei ein eigenes ram:AdditionalReferencedDocument mit Typcode 916, eine eigene Belegnummer (ram:IssuerAssignedID) und genau ein ram:AttachmentBinaryObject geben.",
+        "Oder zusammengehörige Dateien vor dem Anhängen zu einem PDF zusammenführen."
+      ]
+    },
+    "fr": {
+      "title": "Plusieurs pièces jointes dans un même justificatif (CII)",
+      "meaning": "En CII, un justificatif de code type 916 (BG-24) ne peut contenir qu'un seul fichier joint (BT-125, ram:AttachmentBinaryObject). Deux fichiers ou plus sous une même référence sont signalés en avertissement, par cette règle et par la règle CII EN 16931 CII-SR-476. La facture n'est pas rejetée pour autant selon les règles officielles, mais un système destinataire peut ne lire que le premier fichier.",
+      "causes": [
+        "Plusieurs fichiers (un bon de livraison et des photos, par exemple) ont été joints sous une seule référence de justificatif.",
+        "Le logiciel regroupe toutes les pièces jointes d'une facture dans un seul ram:AdditionalReferencedDocument."
+      ],
+      "fix": [
+        "Donner à chaque fichier son propre ram:AdditionalReferencedDocument de code type 916, sa propre référence (ram:IssuerAssignedID) et un seul ram:AttachmentBinaryObject.",
+        "Ou réunir en un seul PDF les fichiers qui vont ensemble avant de le joindre."
+      ]
+    },
+    "cii": "<ram:AdditionalReferencedDocument>\n  <ram:IssuerAssignedID>LS-2026-117</ram:IssuerAssignedID>\n  <ram:TypeCode>916</ram:TypeCode>\n  <ram:Name>Lieferschein</ram:Name>\n  <ram:AttachmentBinaryObject mimeCode=\"application/pdf\" filename=\"LS-2026-117.pdf\">JVBERi0xLjcK</ram:AttachmentBinaryObject>\n</ram:AdditionalReferencedDocument>\n<ram:AdditionalReferencedDocument>\n  <ram:IssuerAssignedID>FOTO-2026-117</ram:IssuerAssignedID>\n  <ram:TypeCode>916</ram:TypeCode>\n  <ram:Name>Foto der Lieferung</ram:Name>\n  <ram:AttachmentBinaryObject mimeCode=\"image/jpeg\" filename=\"lieferung.jpg\">/9j/4AAQSkZJRg==</ram:AttachmentBinaryObject>\n</ram:AdditionalReferencedDocument>"
+  },
+  {
+    "id": "BR-TMP-6",
+    "source": "xrechnung",
+    "terms": [
+      "BT-2",
+      "BT-7",
+      "BT-9",
+      "BT-72",
+      "BT-73",
+      "BT-74"
+    ],
+    "en": {
+      "title": "UBL date is not written as YYYY-MM-DD",
+      "meaning": "XRechnung warns when a date in a UBL invoice (issue date, due date, tax point date, delivery date, the start and end of an invoicing period) is anything other than exactly YYYY-MM-DD. The UBL schema itself accepts a date with a time zone such as 2026-11-29+01:00, but XRechnung reports it, as it does a date with a time (2026-11-29T00:00:00) or a German date (29.11.2026). Spaces around the date are ignored. It is a warning, not a rejection under the official rules, though some receiving platforms refuse it.",
+      "causes": [
+        "The export adds the server's time zone to each date (2026-11-29+01:00 or 2026-11-29Z).",
+        "A date-time value is written into a date field (2026-11-29T00:00:00).",
+        "The date is written in the local format of the user interface (29.11.2026)."
+      ],
+      "fix": [
+        "Write every date as four-digit year, month and day with hyphens and nothing else: 2026-11-29.",
+        "Drop the time zone and any time of day; XRechnung dates are calendar days.",
+        "Check all the date fields, not only the issue date: the due date (BT-9), the tax point date (BT-7), the delivery date (BT-72) and the period start and end (BT-73, BT-74) are checked too."
+      ]
+    },
+    "de": {
+      "title": "UBL-Datum steht nicht im Format JJJJ-MM-TT",
+      "meaning": "XRechnung warnt, wenn ein Datum in einer UBL-Rechnung (Rechnungsdatum, Fälligkeitsdatum, Steuerzeitpunkt, Lieferdatum, Beginn und Ende eines Abrechnungszeitraums) nicht genau die Form JJJJ-MM-TT hat. Das UBL-Schema selbst lässt ein Datum mit Zeitzone wie 2026-11-29+01:00 zu, XRechnung meldet es aber, ebenso ein Datum mit Uhrzeit (2026-11-29T00:00:00) oder ein deutsches Datum (29.11.2026). Leerzeichen um das Datum werden ignoriert. Es ist eine Warnung, nach den offiziellen Regeln keine Abweisung; manche Eingangsplattformen lehnen trotzdem ab.",
+      "causes": [
+        "Der Export hängt die Zeitzone des Servers an jedes Datum (2026-11-29+01:00 oder 2026-11-29Z).",
+        "In ein Datumsfeld wird ein Wert mit Uhrzeit geschrieben (2026-11-29T00:00:00).",
+        "Das Datum steht im Format der Benutzeroberfläche (29.11.2026)."
+      ],
+      "fix": [
+        "Jedes Datum als vierstelliges Jahr, Monat und Tag mit Bindestrichen schreiben, sonst nichts: 2026-11-29.",
+        "Zeitzone und Uhrzeit weglassen; Datumsangaben in XRechnung sind Kalendertage.",
+        "Alle Datumsfelder prüfen, nicht nur das Rechnungsdatum: Fälligkeitsdatum (BT-9), Steuerzeitpunkt (BT-7), Lieferdatum (BT-72) sowie Beginn und Ende des Zeitraums (BT-73, BT-74) werden ebenfalls geprüft."
+      ]
+    },
+    "fr": {
+      "title": "Une date UBL n'est pas au format AAAA-MM-JJ",
+      "meaning": "XRechnung émet un avertissement quand une date d'une facture UBL (date d'émission, date d'échéance, date d'exigibilité de la TVA, date de livraison, début et fin d'une période de facturation) n'est pas exactement au format AAAA-MM-JJ. Le schéma UBL accepte une date avec fuseau horaire comme 2026-11-29+01:00, mais XRechnung la signale, tout comme une date avec heure (2026-11-29T00:00:00) ou une date à l'allemande (29.11.2026). Les espaces autour de la date sont ignorées. C'est un avertissement, pas un rejet selon les règles officielles, même si certaines plateformes de réception la refusent.",
+      "causes": [
+        "L'export ajoute le fuseau horaire du serveur à chaque date (2026-11-29+01:00 ou 2026-11-29Z).",
+        "Une valeur date-heure est écrite dans un champ date (2026-11-29T00:00:00).",
+        "La date est écrite au format local de l'interface (29.11.2026)."
+      ],
+      "fix": [
+        "Écrire chaque date avec l'année sur quatre chiffres, le mois et le jour séparés par des tirets, rien d'autre : 2026-11-29.",
+        "Supprimer le fuseau horaire et l'heure ; les dates XRechnung sont des jours calendaires.",
+        "Vérifier tous les champs de date, pas seulement la date d'émission : la date d'échéance (BT-9), la date d'exigibilité (BT-7), la date de livraison (BT-72) et le début et la fin de période (BT-73, BT-74) sont aussi contrôlés."
+      ]
+    },
+    "ubl": "<cbc:IssueDate>2026-11-29</cbc:IssueDate>\n<cbc:DueDate>2026-12-29</cbc:DueDate>"
+  },
+  {
+    "id": "BR-TMP-7",
+    "source": "xrechnung",
+    "terms": [
+      "BT-2",
+      "BT-9",
+      "BT-72",
+      "BT-73",
+      "BT-74"
+    ],
+    "en": {
+      "title": "CII date lacks format=\"102\" or is not YYYYMMDD",
+      "meaning": "XRechnung warns on every date in a CII invoice (udt:DateTimeString, qdt:DateTimeString, udt:DateString) that does not carry the attribute format=\"102\" with exactly eight digits, YYYYMMDD. Other UN/CEFACT formats such as 610 (a month, 202611) or 616 (a week) are reported, as is a date with no format attribute. A date marked 102 but written with hyphens (2026-11-29) is also rejected outright by the EN 16931 CII rule CII-DT-097. On its own this rule is a warning.",
+      "causes": [
+        "The format attribute is missing on udt:DateTimeString.",
+        "An invoicing period is given as a month (format 610) or a week (format 616) rather than as first and last day.",
+        "The date is written with hyphens or another separator (2026-11-29) under format 102."
+      ],
+      "fix": [
+        "Write every date as <udt:DateTimeString format=\"102\">20261129</udt:DateTimeString>: the attribute, then eight digits and nothing else.",
+        "For a month or a week, give the first and the last day of the period as two dates in format 102 (BT-73, BT-74)."
+      ]
+    },
+    "de": {
+      "title": "CII-Datum ohne format=\"102\" oder nicht JJJJMMTT",
+      "meaning": "XRechnung warnt bei jedem Datum einer CII-Rechnung (udt:DateTimeString, qdt:DateTimeString, udt:DateString), das nicht das Attribut format=\"102\" mit genau acht Ziffern JJJJMMTT trägt. Andere UN/CEFACT-Formate wie 610 (ein Monat, 202611) oder 616 (eine Woche) werden gemeldet, ebenso ein Datum ohne format-Attribut. Ein Datum mit 102, aber mit Bindestrichen (2026-11-29), weist zusätzlich die EN-16931-CII-Regel CII-DT-097 sofort ab. Für sich allein ist diese Regel eine Warnung.",
+      "causes": [
+        "Das Attribut format fehlt an udt:DateTimeString.",
+        "Ein Abrechnungszeitraum ist als Monat (Format 610) oder Woche (Format 616) angegeben statt mit erstem und letztem Tag.",
+        "Das Datum steht unter Format 102 mit Bindestrichen oder anderen Trennzeichen (2026-11-29)."
+      ],
+      "fix": [
+        "Jedes Datum als <udt:DateTimeString format=\"102\">20261129</udt:DateTimeString> schreiben: das Attribut, dann acht Ziffern, sonst nichts.",
+        "Für einen Monat oder eine Woche den ersten und den letzten Tag des Zeitraums als zwei Daten im Format 102 angeben (BT-73, BT-74)."
+      ]
+    },
+    "fr": {
+      "title": "Une date CII n'a pas format=\"102\" ou n'est pas AAAAMMJJ",
+      "meaning": "XRechnung émet un avertissement pour chaque date d'une facture CII (udt:DateTimeString, qdt:DateTimeString, udt:DateString) qui ne porte pas l'attribut format=\"102\" avec exactement huit chiffres, AAAAMMJJ. Les autres formats UN/CEFACT comme 610 (un mois, 202611) ou 616 (une semaine) sont signalés, de même qu'une date sans attribut format. Une date marquée 102 mais écrite avec des tirets (2026-11-29) est en outre rejetée d'emblée par la règle CII EN 16931 CII-DT-097. À elle seule, cette règle est un avertissement.",
+      "causes": [
+        "L'attribut format manque sur udt:DateTimeString.",
+        "Une période de facturation est donnée sous forme de mois (format 610) ou de semaine (format 616) au lieu du premier et du dernier jour.",
+        "La date est écrite avec des tirets ou un autre séparateur (2026-11-29) sous le format 102."
+      ],
+      "fix": [
+        "Écrire chaque date sous la forme <udt:DateTimeString format=\"102\">20261129</udt:DateTimeString> : l'attribut, puis huit chiffres, rien d'autre.",
+        "Pour un mois ou une semaine, indiquer le premier et le dernier jour de la période en deux dates au format 102 (BT-73, BT-74)."
+      ]
+    },
+    "cii": "<ram:BillingSpecifiedPeriod>\n  <ram:StartDateTime>\n    <udt:DateTimeString format=\"102\">20261101</udt:DateTimeString>\n  </ram:StartDateTime>\n  <ram:EndDateTime>\n    <udt:DateTimeString format=\"102\">20261130</udt:DateTimeString>\n  </ram:EndDateTime>\n</ram:BillingSpecifiedPeriod>"
+  },
+  {
+    "id": "BR-TMP-CVD-01",
+    "source": "xrechnung",
+    "terms": [
+      "BT-158"
+    ],
+    "en": {
+      "title": "Item classification scheme is not a UNTDID 7143 code (CVD)",
+      "meaning": "This rule only runs on invoices that declare the XRechnung extension for the Clean Vehicles Directive (BT-24 ending in #compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9). In such an invoice every item classification identifier (BT-158) needs a scheme (listID) that is either CVD, for the vehicle class, or a code from the UNTDID 7143 list, such as HS for a customs tariff number. The check is case-sensitive: cvd fails where CVD passes. A scheme outside the list rejects the invoice.",
+      "causes": [
+        "The vehicle class was given with the scheme in lower case (cvd) or with a made-up name.",
+        "A classification from the buyer's own catalogue was sent with a scheme name that is not in UNTDID 7143.",
+        "The scheme was written as the classification's full name instead of its code."
+      ],
+      "fix": [
+        "For the vehicle class, use listID=\"CVD\" in capitals with the class code, for example M3 (BR-DE-CVD-03 and -04 check the class itself).",
+        "For any other classification, use the UNTDID 7143 code of its scheme; if it has none, leave that classification out of the invoice."
+      ]
+    },
+    "de": {
+      "title": "Schema der Artikelklassifikation nicht aus UNTDID 7143 (CVD)",
+      "meaning": "Diese Regel greift nur bei Rechnungen, die die XRechnung-Erweiterung für die Richtlinie über saubere Fahrzeuge angeben (BT-24 endet auf #compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9). In einer solchen Rechnung braucht jede Artikelklassifikation (BT-158) ein Schema (listID), das entweder CVD ist, für die Fahrzeugklasse, oder ein Code aus der Liste UNTDID 7143, etwa HS für eine Zolltarifnummer. Groß- und Kleinschreibung zählen: cvd fällt durch, CVD nicht. Ein Schema außerhalb der Liste führt zur Abweisung.",
+      "causes": [
+        "Die Fahrzeugklasse wurde mit kleingeschriebenem Schema (cvd) oder einem erfundenen Namen angegeben.",
+        "Eine Klassifikation aus dem eigenen Katalog des Käufers wurde mit einem Schemanamen gesendet, der nicht in UNTDID 7143 steht.",
+        "Statt des Codes wurde der volle Name der Klassifikation als Schema eingetragen."
+      ],
+      "fix": [
+        "Für die Fahrzeugklasse listID=\"CVD\" in Großbuchstaben mit dem Klassencode angeben, zum Beispiel M3 (BR-DE-CVD-03 und -04 prüfen die Klasse selbst).",
+        "Für jede andere Klassifikation den UNTDID-7143-Code ihres Schemas verwenden; hat sie keinen, diese Klassifikation in der Rechnung weglassen."
+      ]
+    },
+    "fr": {
+      "title": "Schéma de classification d'article hors UNTDID 7143 (CVD)",
+      "meaning": "Cette règle ne s'applique qu'aux factures qui déclarent l'extension XRechnung pour la directive sur les véhicules propres (BT-24 se terminant par #compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9). Dans une telle facture, chaque identifiant de classification d'article (BT-158) doit avoir un schéma (listID) qui est soit CVD, pour la catégorie de véhicule, soit un code de la liste UNTDID 7143, comme HS pour une nomenclature douanière. Le contrôle tient compte de la casse : cvd échoue là où CVD passe. Un schéma hors liste fait rejeter la facture.",
+      "causes": [
+        "La catégorie de véhicule a été donnée avec un schéma en minuscules (cvd) ou un nom inventé.",
+        "Une classification du catalogue propre de l'acheteur a été envoyée avec un nom de schéma absent de UNTDID 7143.",
+        "Le nom complet de la classification a été saisi comme schéma au lieu de son code."
+      ],
+      "fix": [
+        "Pour la catégorie de véhicule, utiliser listID=\"CVD\" en majuscules avec le code de catégorie, par exemple M3 (BR-DE-CVD-03 et -04 contrôlent la catégorie elle-même).",
+        "Pour toute autre classification, utiliser le code UNTDID 7143 de son schéma ; s'il n'en a pas, retirer cette classification de la facture."
+      ]
+    },
+    "ubl": "<cac:CommodityClassification>\n  <cbc:ItemClassificationCode listID=\"CVD\">M3</cbc:ItemClassificationCode>\n</cac:CommodityClassification>",
+    "cii": "<ram:DesignatedProductClassification>\n  <ram:ClassCode listID=\"CVD\">M3</ram:ClassCode>\n</ram:DesignatedProductClassification>"
+  },
+  {
+    "id": "BR-DEX-01",
+    "source": "xrechnung",
+    "terms": [
+      "BT-125"
+    ],
+    "en": {
+      "title": "Attachment MIME code not allowed (XRechnung extension)",
+      "meaning": "This rule only runs on invoices that declare the XRechnung extension (BT-24 ending in #conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0). Every embedded attachment (BT-125) must then declare one of these MIME codes: application/pdf, image/png, image/jpeg, text/csv, the Excel format application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, the OpenDocument spreadsheet application/vnd.oasis.opendocument.spreadsheet, or application/xml. Anything else rejects the invoice. In our runs, an application/xml attachment passed this rule but was still rejected by the EN 16931 rule BR-CL-24, which does not know the extension's addition, so ask the recipient before relying on it.",
+      "causes": [
+        "The MIME code is a common variant that is not on the list: image/jpg instead of image/jpeg, or text/xml instead of application/xml.",
+        "The software sends application/octet-stream for every file.",
+        "A Word document, a ZIP archive or a plain text file was attached."
+      ],
+      "fix": [
+        "Declare the exact MIME code of the file's real format: image/jpeg for a JPEG photo, application/pdf for a PDF.",
+        "Convert formats that are not on the list (Word, plain text) to PDF before attaching them, and attach files one by one rather than as a ZIP.",
+        "If the invoice does not need the extension, use the standard XRechnung identifier; the core rule BR-CL-24 then decides which codes are allowed."
+      ]
+    },
+    "de": {
+      "title": "MIME-Code des Anhangs nicht zulässig (XRechnung-Extension)",
+      "meaning": "Diese Regel greift nur bei Rechnungen, die die XRechnung-Extension angeben (BT-24 endet auf #conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0). Jeder eingebettete Anhang (BT-125) muss dann einen dieser MIME-Codes tragen: application/pdf, image/png, image/jpeg, text/csv, das Excel-Format application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, die OpenDocument-Tabelle application/vnd.oasis.opendocument.spreadsheet oder application/xml. Alles andere führt zur Abweisung. In unseren Läufen bestand ein Anhang mit application/xml diese Regel, wurde aber trotzdem von der EN-16931-Regel BR-CL-24 abgewiesen, die die Ergänzung der Extension nicht kennt; fragen Sie daher den Empfänger, bevor Sie sich darauf verlassen.",
+      "causes": [
+        "Der MIME-Code ist eine verbreitete Variante, die nicht auf der Liste steht: image/jpg statt image/jpeg oder text/xml statt application/xml.",
+        "Die Software sendet für jede Datei application/octet-stream.",
+        "Angehängt wurde ein Word-Dokument, ein ZIP-Archiv oder eine reine Textdatei."
+      ],
+      "fix": [
+        "Den genauen MIME-Code des tatsächlichen Dateiformats angeben: image/jpeg für ein JPEG-Foto, application/pdf für ein PDF.",
+        "Formate, die nicht auf der Liste stehen (Word, Text), vor dem Anhängen in PDF umwandeln und Dateien einzeln statt als ZIP anhängen.",
+        "Braucht die Rechnung die Extension nicht, die normale XRechnung-Kennung verwenden; dann entscheidet die Grundregel BR-CL-24, welche Codes zulässig sind."
+      ]
+    },
+    "fr": {
+      "title": "Code MIME de pièce jointe non autorisé (extension XRechnung)",
+      "meaning": "Cette règle ne s'applique qu'aux factures qui déclarent l'extension XRechnung (BT-24 se terminant par #conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0). Chaque pièce jointe intégrée (BT-125) doit alors déclarer l'un de ces codes MIME : application/pdf, image/png, image/jpeg, text/csv, le format Excel application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, le tableur OpenDocument application/vnd.oasis.opendocument.spreadsheet, ou application/xml. Tout autre code fait rejeter la facture. Dans nos essais, une pièce jointe application/xml passait cette règle mais restait rejetée par la règle EN 16931 BR-CL-24, qui ne connaît pas l'ajout de l'extension ; demandez donc au destinataire avant de vous y fier.",
+      "causes": [
+        "Le code MIME est une variante courante absente de la liste : image/jpg au lieu de image/jpeg, ou text/xml au lieu de application/xml.",
+        "Le logiciel envoie application/octet-stream pour chaque fichier.",
+        "Un document Word, une archive ZIP ou un fichier texte brut a été joint."
+      ],
+      "fix": [
+        "Déclarer le code MIME exact du format réel du fichier : image/jpeg pour une photo JPEG, application/pdf pour un PDF.",
+        "Convertir en PDF les formats absents de la liste (Word, texte) avant de les joindre, et joindre les fichiers un par un plutôt qu'en ZIP.",
+        "Si la facture n'a pas besoin de l'extension, utiliser l'identifiant XRechnung standard ; c'est alors la règle de base BR-CL-24 qui fixe les codes autorisés."
+      ]
+    },
+    "ubl": "<cac:AdditionalDocumentReference>\n  <cbc:ID>Aufmass-11</cbc:ID>\n  <cac:Attachment>\n    <cbc:EmbeddedDocumentBinaryObject mimeCode=\"image/jpeg\" filename=\"aufmass-11.jpg\">/9j/4AAQSkZJRg==</cbc:EmbeddedDocumentBinaryObject>\n  </cac:Attachment>\n</cac:AdditionalDocumentReference>",
+    "cii": "<ram:AdditionalReferencedDocument>\n  <ram:IssuerAssignedID>Aufmass-11</ram:IssuerAssignedID>\n  <ram:TypeCode>916</ram:TypeCode>\n  <ram:AttachmentBinaryObject mimeCode=\"image/jpeg\" filename=\"aufmass-11.jpg\">/9j/4AAQSkZJRg==</ram:AttachmentBinaryObject>\n</ram:AdditionalReferencedDocument>"
+  },
+  {
+    "id": "BR-DEX-09",
+    "source": "xrechnung",
+    "terms": [
+      "BT-112",
+      "BT-113",
+      "BT-114",
+      "BT-115"
+    ],
+    "en": {
+      "title": "Amount due does not add up with third-party payments (extension)",
+      "meaning": "In an invoice that declares the XRechnung extension (BT-24 ending in #conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0), the amount due (BT-115) must equal the total with VAT (BT-112) minus the paid amount (BT-113) plus the rounding amount (BT-114) plus every third-party payment amount (BT-DEX-002, cac:PrepaidPayment in UBL), compared to the cent. Third-party payments are amounts the seller collects for someone else, such as a service billed through a phone bill. In our runs, once a third-party payment was in the sum, the EN 16931 rule BR-CO-16, which knows only BT-112, BT-113 and BT-114, reported the same amount due as wrong, so check how the recipient's validator treats extension files.",
+      "causes": [
+        "The amount due was calculated without the third-party payments, so it is short by their total.",
+        "Third-party payments were subtracted like a prepayment instead of added.",
+        "An amount already paid by the buyer was entered as a third-party payment rather than as the paid amount (BT-113)."
+      ],
+      "fix": [
+        "Recalculate: amount due = total with VAT - paid amount + rounding + the sum of the third-party payment amounts. With 398.50, 98.50 paid, no rounding and one third-party payment of 50.00, the amount due is 350.00.",
+        "Enter only amounts collected for another party as third-party payments; what the buyer has already paid belongs in the paid amount (BT-113).",
+        "If no third-party payments are needed, leave out cac:PrepaidPayment and the extension identifier; BR-CO-16 then applies on its own."
+      ]
+    },
+    "de": {
+      "title": "Zahlbetrag stimmt mit Zahlungen Dritter nicht (Extension)",
+      "meaning": "In einer Rechnung, die die XRechnung-Extension angibt (BT-24 endet auf #conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0), muss der Zahlbetrag (BT-115) gleich dem Bruttobetrag (BT-112) minus dem bereits gezahlten Betrag (BT-113) plus dem Rundungsbetrag (BT-114) plus allen Zahlungen Dritter (BT-DEX-002, in UBL cac:PrepaidPayment) sein, auf den Cent verglichen. Zahlungen Dritter sind Beträge, die der Verkäufer für jemand anderen einzieht, etwa einen über die Mobilfunkrechnung abgerechneten Dienst. In unseren Läufen meldete die EN-16931-Regel BR-CO-16, die nur BT-112, BT-113 und BT-114 kennt, denselben Zahlbetrag als falsch, sobald eine Zahlung Dritter in der Summe stand; prüfen Sie daher, wie der Validator des Empfängers Extension-Dateien behandelt.",
+      "causes": [
+        "Der Zahlbetrag wurde ohne die Zahlungen Dritter berechnet und ist um deren Summe zu niedrig.",
+        "Zahlungen Dritter wurden wie eine Anzahlung abgezogen statt addiert.",
+        "Ein bereits vom Käufer gezahlter Betrag wurde als Zahlung Dritter statt als gezahlter Betrag (BT-113) eingetragen."
+      ],
+      "fix": [
+        "Neu rechnen: Zahlbetrag = Bruttobetrag - gezahlter Betrag + Rundung + Summe der Zahlungen Dritter. Bei 398.50, 98.50 gezahlt, ohne Rundung und einer Zahlung Dritter von 50.00 ist der Zahlbetrag 350.00.",
+        "Als Zahlung Dritter nur Beträge eintragen, die für eine andere Partei eingezogen werden; was der Käufer schon gezahlt hat, gehört in den gezahlten Betrag (BT-113).",
+        "Werden keine Zahlungen Dritter gebraucht, cac:PrepaidPayment und die Extension-Kennung weglassen; dann gilt BR-CO-16 allein."
+      ]
+    },
+    "fr": {
+      "title": "Le montant à payer ne tombe pas juste avec les paiements tiers",
+      "meaning": "Dans une facture qui déclare l'extension XRechnung (BT-24 se terminant par #conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0), le montant à payer (BT-115) doit être égal au total TTC (BT-112) moins le montant déjà payé (BT-113) plus l'arrondi (BT-114) plus tous les montants de paiements tiers (BT-DEX-002, cac:PrepaidPayment en UBL), comparés au centime. Les paiements tiers sont des montants que le vendeur encaisse pour le compte d'un autre, comme un service facturé via une facture de téléphone. Dans nos essais, dès qu'un paiement tiers entrait dans la somme, la règle EN 16931 BR-CO-16, qui ne connaît que BT-112, BT-113 et BT-114, signalait le même montant à payer comme faux ; vérifiez donc comment le validateur du destinataire traite les fichiers de l'extension.",
+      "causes": [
+        "Le montant à payer a été calculé sans les paiements tiers et il manque leur total.",
+        "Les paiements tiers ont été soustraits comme un acompte au lieu d'être ajoutés.",
+        "Un montant déjà payé par l'acheteur a été saisi comme paiement tiers au lieu du montant payé (BT-113)."
+      ],
+      "fix": [
+        "Recalculer : montant à payer = total TTC - montant payé + arrondi + somme des paiements tiers. Avec 398.50, 98.50 payés, sans arrondi et un paiement tiers de 50.00, le montant à payer est 350.00.",
+        "Ne saisir en paiement tiers que les montants encaissés pour une autre partie ; ce que l'acheteur a déjà payé va dans le montant payé (BT-113).",
+        "Si aucun paiement tiers n'est nécessaire, omettre cac:PrepaidPayment et l'identifiant d'extension ; BR-CO-16 s'applique alors seule."
+      ]
+    },
+    "ubl": "<cac:PrepaidPayment>\n  <cbc:ID>Drittanbieter</cbc:ID>\n  <cbc:PaidAmount currencyID=\"EUR\">50.00</cbc:PaidAmount>\n  <cbc:InstructionID>Musikdienst, eingezogen für Beispiel Media GmbH</cbc:InstructionID>\n</cac:PrepaidPayment>\n<cac:LegalMonetaryTotal>\n  <cbc:LineExtensionAmount currencyID=\"EUR\">350.00</cbc:LineExtensionAmount>\n  <cbc:TaxExclusiveAmount currencyID=\"EUR\">350.00</cbc:TaxExclusiveAmount>\n  <cbc:TaxInclusiveAmount currencyID=\"EUR\">398.50</cbc:TaxInclusiveAmount>\n  <cbc:PrepaidAmount currencyID=\"EUR\">98.50</cbc:PrepaidAmount>\n  <cbc:PayableAmount currencyID=\"EUR\">350.00</cbc:PayableAmount>\n</cac:LegalMonetaryTotal>"
+  },
+  {
+    "id": "BR-DEX-15",
+    "source": "xrechnung",
+    "terms": [
+      "BG-25"
+    ],
+    "en": {
+      "title": "CII file uses sub-invoice lines (XRechnung extension)",
+      "meaning": "This warning appears when a CII invoice declares the XRechnung extension (#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0 in the guideline identifier) and any line carries a parent line reference (ram:ParentLineID), which is how CII nests sub-invoice lines under a line. The KoSIT rules say XRechnung does not support this in CII, and their checks for sub-invoice lines (BR-DEX-02, BR-DEX-03) exist only for UBL, so a recipient cannot rely on the nesting. A plain XRechnung CII file with ram:ParentLineID is not flagged by this rule, though the EN 16931 CII rule CII-SR-036 warns about ram:ParentLineID in any CII file.",
+      "causes": [
+        "The software exports a bill of quantities or a parts list with its hierarchy as nested CII lines.",
+        "Group headings or subtotals of an offer were turned into parent lines."
+      ],
+      "fix": [
+        "Send the lines flat in CII: every billable item as its own line with its own ram:LineID and no ram:ParentLineID, and put the grouping into the line text if it matters.",
+        "If the recipient needs the hierarchy, send the invoice as UBL with the extension, where sub-invoice lines are cac:SubInvoiceLine and their sums are checked."
+      ]
+    },
+    "de": {
+      "title": "CII-Datei nutzt Unterpositionen (XRechnung-Extension)",
+      "meaning": "Diese Warnung kommt, wenn eine CII-Rechnung die XRechnung-Extension angibt (#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0 in der Spezifikationskennung) und eine Position einen Verweis auf eine übergeordnete Position trägt (ram:ParentLineID), also so, wie CII Unterpositionen unter eine Position hängt. Die KoSIT-Regeln sagen, dass XRechnung das in CII nicht unterstützt, und ihre Prüfungen für Unterpositionen (BR-DEX-02, BR-DEX-03) gibt es nur für UBL; ein Empfänger kann sich auf die Verschachtelung also nicht verlassen. Eine normale XRechnung in CII mit ram:ParentLineID meldet diese Regel nicht; die EN-16931-CII-Regel CII-SR-036 warnt aber in jeder CII-Datei vor ram:ParentLineID.",
+      "causes": [
+        "Die Software exportiert ein Leistungsverzeichnis oder eine Stückliste mit ihrer Gliederung als verschachtelte CII-Positionen.",
+        "Gruppenüberschriften oder Zwischensummen eines Angebots wurden zu übergeordneten Positionen."
+      ],
+      "fix": [
+        "Die Positionen in CII flach senden: jede abzurechnende Leistung als eigene Position mit eigener ram:LineID und ohne ram:ParentLineID; die Gliederung bei Bedarf in den Positionstext schreiben.",
+        "Braucht der Empfänger die Gliederung, die Rechnung als UBL mit der Extension senden; dort sind Unterpositionen cac:SubInvoiceLine, und ihre Summen werden geprüft."
+      ]
+    },
+    "fr": {
+      "title": "Le fichier CII utilise des sous-lignes (extension XRechnung)",
+      "meaning": "Cet avertissement apparaît quand une facture CII déclare l'extension XRechnung (#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0 dans l'identifiant de spécification) et qu'une ligne porte une référence à une ligne parente (ram:ParentLineID), c'est-à-dire la façon dont CII imbrique des sous-lignes sous une ligne. Les règles de la KoSIT indiquent que XRechnung ne le prend pas en charge en CII, et leurs contrôles de sous-lignes (BR-DEX-02, BR-DEX-03) n'existent qu'en UBL ; un destinataire ne peut donc pas se fier à l'imbrication. Un fichier XRechnung CII ordinaire avec ram:ParentLineID n'est pas signalé par cette règle, mais la règle CII EN 16931 CII-SR-036 avertit contre ram:ParentLineID dans tout fichier CII.",
+      "causes": [
+        "Le logiciel exporte un bordereau de prix ou une nomenclature avec sa hiérarchie sous forme de lignes CII imbriquées.",
+        "Des titres de groupes ou des sous-totaux d'un devis sont devenus des lignes parentes."
+      ],
+      "fix": [
+        "Envoyer les lignes à plat en CII : chaque prestation facturable sur sa propre ligne avec son propre ram:LineID et sans ram:ParentLineID, en reportant le regroupement dans le libellé si besoin.",
+        "Si le destinataire a besoin de la hiérarchie, envoyer la facture en UBL avec l'extension, où les sous-lignes sont des cac:SubInvoiceLine et où leurs sommes sont contrôlées."
+      ]
+    },
+    "cii": "<ram:AssociatedDocumentLineDocument>\n  <ram:LineID>2</ram:LineID>\n  <ram:IncludedNote>\n    <ram:Content>Titel 01 Rohbau, Pos. 01.002</ram:Content>\n  </ram:IncludedNote>\n</ram:AssociatedDocumentLineDocument>"
+  }
+]

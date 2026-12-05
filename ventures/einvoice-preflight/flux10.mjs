@@ -240,7 +240,9 @@ export function flux10Findings(rep) {
 
 export function flux10Envelope(rep) {
   const kinds = flux10Kinds(rep);
-  const money = rep.kind === "transactions"
+  // A file with both reports (refused by G6.29) is read from its TransactionsReport, as readFlux10
+  // does, so only a payments-only file takes the payments branch (2026-12-01: it threw before).
+  const money = rep.kind !== "payments"
     ? (() => {
       const byRate = new Map();
       const add = (s, sign = 1) => { const k = String(num(s.rate) ?? s.rate); const v = byRate.get(k) || { base: 0, tax: 0 }; v.base += sign * (num(s.base) ?? 0); v.tax += sign * (num(s.tax) ?? 0); byRate.set(k, v); };

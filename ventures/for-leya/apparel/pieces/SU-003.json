@@ -1,0 +1,566 @@
+{
+  "id": "SU-003",
+  "name": "Tuxedo jacket with satin peak lapels",
+  "category": "suit",
+  "occasion": [
+    "evening",
+    "cocktail"
+  ],
+  "description": "Single-button dinner jacket with silk satin-faced peak lapels, jetted hip pockets piped in the same satin, and a satin-covered button. Half-canvassed, fitted at the waist and ventless at the back for a clean evening line. Fully lined in cupro.",
+  "design_details": [
+    "Peak lapels 9 cm at widest, faced in silk satin from the gorge to the break; satin stops 2 mm short of the lapel edge seam so the edge does not show cloth",
+    "Single button at the waist, covered in matching silk satin; lapel buttonhole on wearer's left lapel",
+    "Womenswear wrap: wearer's right front overlaps left; 2 cm extension; front corners gently cut away",
+    "Two jetted hip pockets, 14 cm mouth, 4 mm jets in silk satin; no flaps, no breast pocket (option)",
+    "Front dart and side-body seam for waist shaping",
+    "Two-piece sleeve with 4 satin-covered kissing buttons",
+    "Ventless back with CB seam; collar top in shell, undercollar in melton"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><g transform=\"matrix(-1 0 0 1 300 0)\"><path d=\"M92 78 C78 86 70 104 66 136 L54 276 L80 280 L86 150 Z\" fill=\"#fff\"/><path d=\"M 208 78 C 222 86 230 104 234 136 L 246 276 L 220 280 L 214 150 Z\" fill=\"#fff\"/><path d=\"M55 268 L80 272\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><path d=\"M 245 268 L 220 272\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><circle cx=\"61\" cy=\"260\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"239\" cy=\"260\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"61\" cy=\"253\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"239\" cy=\"253\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"61\" cy=\"246\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"239\" cy=\"246\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"61\" cy=\"239\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"239\" cy=\"239\" r=\"1.8\" fill=\"#fff\"/><path d=\"M132 60 C142 64 158 64 168 60 L208 78 C212 100 216 122 216 144 C212 168 210 186 210 202 C214 236 222 266 226 296 L74 296 C78 266 86 236 90 202 C90 186 88 168 84 144 C84 122 88 100 92 78 Z\" fill=\"#fff\"/><path d=\"M114 150 C118 180 118 210 114 240\" stroke-width=\"1\"/><path d=\"M 186 150 C 182 180 182 210 186 240\" stroke-width=\"1\"/><path d=\"M144 196 L144 268 C144 284 136 292 126 296\"/><path d=\"M134 61 C142 65 158 65 166 61\" stroke-width=\"1\"/><path d=\"M137 100 L106 91.8 C110 78 118 68 124 62 L134 61 Z\" fill=\"#fff\"/><path d=\"M 163 100 L 194 91.8 C 190 78 182 68 176 62 L 166 61 Z\" fill=\"#fff\"/><path d=\"M144 196 C126 162 108 146 104 118 L98 90 L137 100 Z\" fill=\"#fff\"/><path d=\"M 156 196 C 174 162 192 146 196 118 L 202 90 L 163 100 Z\" fill=\"#fff\"/><circle cx=\"151\" cy=\"208\" r=\"4\" fill=\"#fff\"/><path d=\"M84 246 L118 244 L118 249 L84 251 Z\" fill=\"#fff\"/><path d=\"M 216 246 L 182 244 L 182 249 L 216 251 Z\" fill=\"#fff\"/><path d=\"M84 248.5 L118 246.5\" stroke-width=\"0.8\"/><path d=\"M 216 248.5 L 182 246.5\" stroke-width=\"0.8\"/><path d=\"M78 291 L124 291 M176 291 L222 291 M147 196 L147 268\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/></g></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M92 78 C78 86 70 104 66 136 L54 276 L80 280 L86 150 Z\" fill=\"#fff\"/><path d=\"M 208 78 C 222 86 230 104 234 136 L 246 276 L 220 280 L 214 150 Z\" fill=\"#fff\"/><path d=\"M55 268 L80 272\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><path d=\"M 245 268 L 220 272\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><circle cx=\"61\" cy=\"260\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"239\" cy=\"260\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"61\" cy=\"253\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"239\" cy=\"253\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"61\" cy=\"246\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"239\" cy=\"246\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"61\" cy=\"239\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"239\" cy=\"239\" r=\"1.8\" fill=\"#fff\"/><path d=\"M132 60 C142 64 158 64 168 60 L208 78 C212 100 216 122 216 144 C212 168 210 186 210 202 C214 236 222 266 226 296 L74 296 C78 266 86 236 90 202 C90 186 88 168 84 144 C84 122 88 100 92 78 Z\" fill=\"#fff\"/><path d=\"M76 120 C72 170 66 220 62 276\" stroke-width=\"1\"/><path d=\"M 224 120 C 228 170 234 220 238 276\" stroke-width=\"1\"/><path d=\"M120 62 C138 55 162 55 180 62 L186 76 C164 70 136 70 114 76 Z\" fill=\"#fff\"/><path d=\"M150 70 L150 296\" stroke-width=\"1\"/><path d=\"M96 110 C112 150 116 180 114 202 C112 236 108 266 106 296\" stroke-width=\"1\"/><path d=\"M 204 110 C 188 150 184 180 186 202 C 188 236 192 266 194 296\" stroke-width=\"1\"/><path d=\"M78 291 L222 291\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Wool barathea or grain de poudre",
+      "composition": "100% wool worsted",
+      "weight": "~250-290 gsm",
+      "width_cm": 150,
+      "consumption": 1.7,
+      "unit": "m",
+      "est_cost_per_unit": [
+        30,
+        65
+      ],
+      "alternatives": [
+        "Wool/mohair 240 gsm (sheen, crisp, warm climates)",
+        "Midnight navy wool barathea",
+        "Black velvet (cotton or silk/viscose) as a smoking-jacket variant, re-quote"
+      ],
+      "notes": "Black and midnight navy show shading: cut all pieces one way and mark face side on every piece."
+    },
+    {
+      "role": "lapel facing",
+      "name": "Silk satin (duchess or peau de soie)",
+      "composition": "100% silk",
+      "weight": "~110-140 gsm (24-30 momme)",
+      "width_cm": 114,
+      "consumption": 0.55,
+      "unit": "m",
+      "est_cost_per_unit": [
+        35,
+        70
+      ],
+      "alternatives": [
+        "Silk grosgrain (matte ribbed, less prone to marking)",
+        "Polyester duchess satin for a budget version"
+      ],
+      "notes": "Includes lapel facings, pocket jets and button covering. Back with lightweight silk organza or fine fusible tested at low heat; satin marks with pins and press shine."
+    },
+    {
+      "role": "lining",
+      "name": "Bemberg cupro twill lining",
+      "composition": "100% cupro",
+      "weight": "~70-85 gsm",
+      "width_cm": 140,
+      "consumption": 1.5,
+      "unit": "m",
+      "est_cost_per_unit": [
+        8,
+        18
+      ],
+      "alternatives": [
+        "Silk twill or silk habotai (warmer, more fragile, +$20-60 per jacket)",
+        "Viscose twill (cheaper)"
+      ],
+      "notes": "Black or ink cupro; sleeve lining may be white striped cupro by tradition."
+    },
+    {
+      "role": "chest canvas",
+      "name": "Wool/hair half-canvas with domette chest piece",
+      "composition": "wool/goat hair/viscose canvas; cotton domette",
+      "weight": "~200-260 gsm",
+      "width_cm": 150,
+      "consumption": 0.45,
+      "unit": "m",
+      "est_cost_per_unit": [
+        18,
+        38
+      ],
+      "alternatives": [
+        "Full floating canvas (atelier route, add labour)",
+        "Fused front with chest piece only (cheaper, flatter roll)"
+      ],
+      "notes": "Cut on the bias where the canvas pattern says; pre-shrink by steaming before pad-stitching."
+    },
+    {
+      "role": "interfacing",
+      "name": "Lightweight woven fusible for facings, hems, pocket mouths and undercollar stand",
+      "composition": "cotton/polyester woven base, low-melt adhesive",
+      "weight": "~40-60 gsm",
+      "width_cm": 112,
+      "consumption": 0.7,
+      "unit": "m",
+      "est_cost_per_unit": [
+        4,
+        10
+      ],
+      "notes": "Test bond on the actual shell first: wool flannel and crepe can bubble or show strike-through."
+    },
+    {
+      "role": "pocketing",
+      "name": "Cotton pocketing twill",
+      "composition": "100% cotton",
+      "weight": "~110-130 gsm",
+      "width_cm": 150,
+      "consumption": 0.3,
+      "unit": "m",
+      "est_cost_per_unit": [
+        4,
+        9
+      ]
+    },
+    {
+      "role": "undercollar",
+      "name": "Wool melton undercollar",
+      "composition": "100% wool",
+      "weight": "~400 gsm",
+      "width_cm": 150,
+      "consumption": 0.12,
+      "unit": "m",
+      "est_cost_per_unit": [
+        20,
+        40
+      ]
+    }
+  ],
+  "trims": [
+    {
+      "name": "Front button mould",
+      "spec": "28L (18 mm) metal or plastic button mould with shank, covered in satin",
+      "qty": 1,
+      "placement": "CF waist",
+      "est_cost_each": [
+        0.5,
+        2
+      ]
+    },
+    {
+      "name": "Cuff button moulds",
+      "spec": "20L moulds with shank, covered in satin",
+      "qty": 8,
+      "placement": "4 per sleeve",
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    },
+    {
+      "name": "Anchor button",
+      "spec": "20L flat plastic, inside facing behind the front button",
+      "qty": 1,
+      "est_cost_each": [
+        0.1,
+        0.4
+      ]
+    },
+    {
+      "name": "Spare covered buttons",
+      "spec": "One 28L and one 20L, satin-covered",
+      "qty": 2,
+      "est_cost_each": [
+        0.5,
+        2
+      ]
+    },
+    {
+      "name": "Shoulder pads",
+      "spec": "Tailored set-in pads, 0.8-1 cm, cotton wadding/felt, raglan edge to front",
+      "qty": 1,
+      "placement": "Pair, both shoulders",
+      "est_cost_each": [
+        3,
+        9
+      ]
+    },
+    {
+      "name": "Sleeve heads",
+      "spec": "Wool/felt sleeve head roll, 4 cm",
+      "qty": 1,
+      "placement": "Pair",
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Stay tape",
+      "spec": "10 mm cotton linen tape for roll line, front edge, armhole",
+      "qty": 3,
+      "placement": "Roll line, front edges, armholes (metres)",
+      "est_cost_each": [
+        0.3,
+        1
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Polyester core-spun Tex 27 for seams; silk buttonhole twist and basting cotton for hand work",
+      "qty": 1,
+      "est_cost_each": [
+        2,
+        6
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label at inside back neck; printed care/content label (fibre content, country of origin, RN/CA no. where required) in left inside seam",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    },
+    {
+      "name": "Hanger loop",
+      "spec": "Self lining chain or woven tape, 6 cm",
+      "qty": 1,
+      "placement": "Inside back neck",
+      "est_cost_each": [
+        0.1,
+        0.4
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Cutting",
+      "spec": "Shell single ply, one way. Satin cut on the same grain as the lapel facing pattern; mark with chalk only on the back, never pins in the face."
+    },
+    {
+      "area": "Fronts",
+      "spec": "Front dart and side-body seam pressed open. Half canvas basted and pad-stitched along the roll line (hand at the atelier, machine pad in factory); roll line taped and eased 0.5 cm."
+    },
+    {
+      "area": "Satin facing",
+      "spec": "Satin backed with silk organza (or low-temp fusible after test) and joined to the shell facing at the break with a hidden seam; satin lapel facing finishes 2 mm inside the lapel edge so the shell rolls under. Press satin through silk organza press cloth only, low heat, no steam on the face."
+    },
+    {
+      "area": "Pockets",
+      "spec": "Jetted (double-piped) pockets, 14 cm mouth, 4 mm satin jets, corners clean-cut and stayed; no flaps. Pocket mouths stayed with fusible strip."
+    },
+    {
+      "area": "Front edge",
+      "spec": "Front edge taped; no topstitch or pick-stitch on a tuxedo, edge understitched on the facing below the break; cutaway corners 3 cm radius."
+    },
+    {
+      "area": "Collar",
+      "spec": "Melton undercollar, bias, hand-felled at the atelier; top collar in shell (or satin by option). Gorge sewn and pressed so the satin meets the collar without a step."
+    },
+    {
+      "area": "Shoulders and sleeves",
+      "spec": "Shoulder eased 0.5 cm into back; two-piece sleeve, 3-3.5 cm cap ease, pitch checked on the client; set-in pad and sleeve head; faced 4 cm sleeve hem."
+    },
+    {
+      "area": "Back and lining",
+      "spec": "Ventless; CB seam 2 cm allowance. Bagged lining with 2 cm CB pleat, jump hems 1.5 cm, hand-felled; inside jetted pocket 14 cm in left facing."
+    },
+    {
+      "area": "Buttonholes",
+      "spec": "One front keyhole buttonhole 2.4 cm and one lapel buttonhole 2 cm, worked in silk twist matching the shell (hand at the atelier)."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Chest",
+      "how": "Buttoned, 2.5 cm below underarm, doubled",
+      "base": 98,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Waist",
+      "how": "Buttoned, at the button, doubled",
+      "base": 82,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "Hem sweep",
+      "how": "Buttoned, along hem, doubled",
+      "base": 100,
+      "tol": 1.5,
+      "grade": 4
+    },
+    {
+      "code": "D",
+      "name": "CB length",
+      "how": "CB collar seam to hem",
+      "base": 66,
+      "tol": 1,
+      "grade": 1
+    },
+    {
+      "code": "E",
+      "name": "Across shoulder",
+      "how": "Shoulder point to shoulder point across back",
+      "base": 39,
+      "tol": 0.5,
+      "grade": 1
+    },
+    {
+      "code": "F",
+      "name": "Sleeve length",
+      "how": "Shoulder point along outer sleeve to hem",
+      "base": 60,
+      "tol": 0.7,
+      "grade": 0.6
+    },
+    {
+      "code": "G",
+      "name": "Bicep",
+      "how": "2.5 cm below underarm, doubled",
+      "base": 33,
+      "tol": 0.7,
+      "grade": 1.2
+    },
+    {
+      "code": "H",
+      "name": "Sleeve opening",
+      "how": "At hem, doubled",
+      "base": 26,
+      "tol": 0.5,
+      "grade": 0.6
+    },
+    {
+      "code": "I",
+      "name": "Lapel width",
+      "how": "Widest point, perpendicular to roll line",
+      "base": 9,
+      "tol": 0.3,
+      "grade": 0
+    },
+    {
+      "code": "J",
+      "name": "Button position",
+      "how": "HPS to centre of front button",
+      "base": 44,
+      "tol": 0.7,
+      "grade": 0.7
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "lapel",
+      "label": "Lapel",
+      "default": "peak",
+      "choices": [
+        {
+          "id": "peak",
+          "label": "Satin peak, 9 cm (base)"
+        },
+        {
+          "id": "shawl",
+          "label": "Satin shawl collar",
+          "instructions": "One-piece shawl facing in satin with CB seam; no gorge; undercollar cut to shawl; lapel buttonhole kept.",
+          "pom_delta": {
+            "I": 1
+          },
+          "labour_delta_minutes": 10,
+          "cost_delta": [
+            5,
+            15
+          ]
+        },
+        {
+          "id": "notch",
+          "label": "Satin notch (less formal)",
+          "instructions": "Notch lapel 8 cm, 3.5 cm notch opening; satin facing as base.",
+          "pom_delta": {
+            "I": -1
+          }
+        }
+      ]
+    },
+    {
+      "id": "facing",
+      "label": "Lapel facing cloth",
+      "default": "satin",
+      "choices": [
+        {
+          "id": "satin",
+          "label": "Silk satin (base)"
+        },
+        {
+          "id": "grosgrain",
+          "label": "Silk grosgrain",
+          "instructions": "Grosgrain facings and jets; grosgrain ribs run parallel to the lapel edge; covered buttons in grosgrain.",
+          "cost_delta": [
+            0,
+            15
+          ]
+        },
+        {
+          "id": "self",
+          "label": "Self cloth, satin trims only",
+          "instructions": "Lapel faced in shell; satin used only on jets and buttons. Reduce satin to 0.15 m. Saves roughly $10-25 in materials/trims (not deducted by the costing tool; re-quote).",
+          "labour_delta_minutes": -15
+        }
+      ]
+    },
+    {
+      "id": "fit",
+      "label": "Fit",
+      "default": "fitted",
+      "choices": [
+        {
+          "id": "fitted",
+          "label": "Fitted (base, ~6 cm chest ease)"
+        },
+        {
+          "id": "relaxed",
+          "label": "Relaxed / oversized evening",
+          "instructions": "Add 8 cm at chest, 10 cm at waist; extend shoulder 1.5 cm; lengthen 4 cm; pad 1 cm.",
+          "pom_delta": {
+            "A": 8,
+            "B": 10,
+            "C": 6,
+            "D": 4,
+            "E": 3,
+            "G": 3
+          },
+          "material_delta": 0.25
+        }
+      ]
+    },
+    {
+      "id": "length",
+      "label": "Length",
+      "default": "hip",
+      "choices": [
+        {
+          "id": "cropped",
+          "label": "Cropped to waist (spencer)",
+          "instructions": "Shorten to 4 cm below natural waist, straight front hem, omit hip pockets.",
+          "pom_delta": {
+            "D": -18,
+            "C": -14
+          },
+          "material_delta": -0.3,
+          "labour_delta_minutes": -30
+        },
+        {
+          "id": "hip",
+          "label": "Hip length (base)"
+        },
+        {
+          "id": "long",
+          "label": "Long, to mid-thigh (tuxedo dress)",
+          "instructions": "Lengthen 22 cm; can be worn without trousers; add a hidden inside button at the wearer's left to hold the underlap closed.",
+          "pom_delta": {
+            "D": 22,
+            "C": 12
+          },
+          "material_delta": 0.45,
+          "labour_delta_minutes": 20,
+          "cost_delta": [
+            0.5,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "breast",
+      "label": "Breast pocket",
+      "default": "none",
+      "choices": [
+        {
+          "id": "none",
+          "label": "None (base)"
+        },
+        {
+          "id": "welt",
+          "label": "Shell welt breast pocket, 10 cm",
+          "instructions": "Welt pocket on wearer's left in shell (or satin welt by request).",
+          "labour_delta_minutes": 25
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Black",
+    "Midnight navy",
+    "Ivory (summer dinner jacket)",
+    "Bottle green"
+  ],
+  "mtm_measurements": [
+    "Full bust",
+    "Underbust",
+    "Waist",
+    "High hip",
+    "Full hip",
+    "Across shoulder (shoulder point to shoulder point, over back)",
+    "Across back (10 cm below nape)",
+    "Across front (armhole crease to armhole crease)",
+    "Neck base",
+    "Nape to waist",
+    "HPS to bust point",
+    "Arm length (shoulder point over bent elbow to wrist bone)",
+    "Bicep (fullest, relaxed)",
+    "Wrist",
+    "Desired finished jacket length at CB",
+    "Posture notes and photos: shoulder slope, forward or erect stance, prominent shoulder blades, one shoulder lower"
+  ],
+  "labour_minutes": [
+    330,
+    470
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Best route: satin facings need a careful presser and hand finishing. Toile in calico plus a baste fitting in the real cloth; protect satin from fingermarks (white cotton gloves for final press)."
+    },
+    "mtm_factory": {
+      "notes": "Choose a factory that already makes dinner jackets with silk facings; ask for photos of the facing join and jets. Supply satin pre-backed if possible."
+    },
+    "bulk_factory": {
+      "notes": "Satin press-shine and pin marks are the main reject cause; budget 3-5% extra satin and specify no steam on the face.",
+      "moq": [
+        30,
+        80
+      ]
+    }
+  },
+  "qc": [
+    "Satin facing smooth, no bubbles, puckering, pin holes, press shine or fingermarks",
+    "Satin edge sits 2 mm inside the lapel edge on both sides, peaks level within 0.3 cm",
+    "Lapels roll to the button; buttoned front closes with no pull from the single button",
+    "Satin jets even width (4 mm +/- 0.5) and pocket corners clean, no fraying",
+    "Sleeves hang without twist; covered buttons firmly shanked and evenly spaced",
+    "No visible stitching on the front edge; hem level within 0.5 cm",
+    "Measurements within tolerance on POM A-J"
+  ],
+  "care": "Dry clean only; brush after wear; tell the cleaner about the silk facings (no steam press on satin); store on a shaped hanger in a breathable bag.",
+  "labels": "Main woven label on inside back neck facing; care/content label listing shell, facing (silk) and lining in the left inside pocket bag.",
+  "packaging": "Shaped hanger, tissue under the lapels so the satin does not crease against the body, breathable garment bag.",
+  "inspiration": {
+    "source": "generic archetype",
+    "ip_notes": "The satin-faced peak-lapel dinner jacket is a long-standing public-domain evening archetype. No house-specific women's tuxedo signature details (e.g. a named designer's trademarked cut or label styling), no logo buttons; all buttons plain covered."
+  },
+  "open_questions": [
+    "Satin or grosgrain facings: grosgrain is more forgiving in wear and to press.",
+    "Whether the client wants matching tuxedo trousers with a satin side stripe as a separate piece."
+  ]
+}

@@ -233,9 +233,16 @@ test("a plain 10 ft wall at 16 on center: joints on studs at 48 and 96, a 24 in 
 test("19.2 on center: a panel is ripped short to the last stud that fits", () => {
   const plan = { ...base(), studSpacing: 19.2, walls: [{ id: "A", length: 144, stud: "2x4" }] };
   const { s } = sheathed(plan);
-  const [p1] = s.walls[0].panels;
-  // studs are centred on 19.2, 38.4, 57.6 ...; the furthest centre within 48 is 38.4
-  assert.ok(Math.abs(p1.x1 - 38.4) < 0.07, String(p1.x1));
+  // Studs are centred on 19.2, 38.4, 57.6 ...: no 48 in panel edge lands on one from the wall start, so panels are
+  // ripped short to a stud. Since 2026-12-01 the joints are chosen for whole sheets: 96 in is the 5th stud and
+  // the wall end is 48 in past it, so the layout ends on a whole sheet (19.2/38.4/38.4/48 in, 4 sheets, as the
+  // furthest-stud layout's 38.4/38.4/38.4/28.8).
+  const ps = s.walls[0].panels;
+  for (const p of ps.slice(0, -1)) assert.ok(Math.abs(p.x1 / 19.2 - Math.round(p.x1 / 19.2)) < 0.07 / 19.2, String(p.x1));
+  assert.ok(ps.every((p) => p.width <= 48));
+  assert.ok(ps.some((p) => p.width < 48 - 1));
+  assert.deepEqual([ps.at(-1).x0, ps.at(-1).x1], [96, 144]);
+  assert.equal(s.summary.sheets, 4);
   assert.deepEqual(s.walls[0].check, []);
 });
 

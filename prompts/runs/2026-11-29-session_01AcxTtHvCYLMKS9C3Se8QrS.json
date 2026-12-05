@@ -1,0 +1,136 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01AcxTtHvCYLMKS9C3Se8QrS",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T12:06:54Z",
+  "ended": "2026-11-29T12:17:26Z",
+  "wall_minutes": 10.76,
+  "tokens_in": 9947605,
+  "tokens_out": 33513,
+  "cost_usd": 3.9615,
+  "tool_calls": 85,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20392",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "roadmap_claim.py --release how-to-quote-laser-cutting failed twice with 'send-pack: unexpected disconnect' (proxy); the stray claim branch claim/jobshop-quote/how-to-quote-laser-cutting will go stale in 6 h"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets recommended jobshop-quote #17 as 'free and not gated', but every remaining part of that item reads 'if shops send them / if shops ask', so it is demand-gated in substance; the parser keys on the first open-ask sentence only"
+    },
+    {
+      "file": "portfolio/monetization/bets.md",
+      "issue": "every ranked bet in this repo had no free, ungated ROADMAP item (payapps 22 of 25 wait on demand); the useful work left is distribution and consolidation, which no queue lists, so finding it cost ~20 minutes of survey"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "no ungated product item on any bet; a separate laser-cutting guide would cannibalise jobshop's 'How to quote sheet metal and laser cut parts' page",
+      "did": "took the owner's 2026-11-24 consolidation direction for bet #6 (246 thin wall-framing-takeoff posts): one flooring customer guide with a pinned bench, six posts folded in",
+      "result": "guide + bench + test landed; rough-in (HVAC/plumbing/electrical/tile, ~15 posts) left for a later run under the same claim slug"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-29-flooring-takeoff-plank-boxes-tile-grout-and-carpet-from-the-roll.md"
+  ],
+  "goal": null,
+  "notes": "Security queue empty (exit 3); ideas inbox empty. live_funnel_check.mjs: all four paid funnels ok. Verification: node --test flooring-guide-bench.test.mjs 5/5; run_venture_tests.py wall-framing-takeoff: 1 suite, 0 failed, site page checks ok; platform/pages writing-fold + writing tests 70 pass 0 fail; check_posts.py ok. Next run: the house rough-in guide (hvac.mjs, plumbing.mjs, electrical.mjs, walltile.mjs) folding the 2026-11-04..06 rough-in posts.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "14994368-a71c-58dc-8378-79018ef088da",
+    "transcripts": 1,
+    "first": "2026-11-29T12:06:54Z",
+    "last": "2026-11-29T12:17:39Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 83,
+        "input": 162,
+        "output": 33513,
+        "thinking": 8752,
+        "cache_read": 9780631,
+        "cache_write_5m": 0,
+        "cache_write_1h": 166812,
+        "api_equivalent_usd": 3.9615,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 83,
+      "input": 162,
+      "output": 33513,
+      "thinking": 8752,
+      "cache_read": 9780631,
+      "cache_write_5m": 0,
+      "cache_write_1h": 166812,
+      "api_equivalent_usd": 3.9615,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.983,
+    "tool_calls": 85,
+    "tools": {
+      "Bash": 80,
+      "Write": 3,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 10.76,
+      "active_minutes": 10.76,
+      "model_minutes": 7.31,
+      "tool_minutes": 3.44,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "a takeoff estimator writing a worked flooring guide with checked figures and consolidating six posts",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 101.0,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

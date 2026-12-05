@@ -9,7 +9,7 @@
 // misspelt set, a property the set lacks or a dataType the standard does not
 // give: the faults auditIds() finds in 21 of 64 public IDS files.
 
-import { temporalKind, temporalKey } from "./temporal.mjs";
+import { temporalKind, temporalKey, lexRange, dateRangePattern, dateTimeRangePattern, timeRangePattern } from "./temporal.mjs";
 import { nearName } from "./audit.mjs";
 import { fixStructure } from "./fix.mjs";
 
@@ -149,65 +149,54 @@ export const temporalType = (dataType) => (dataType && Object.hasOwn(TEMPORAL, S
 // An example of each form, for a range row's placeholders and hints.
 export const TEMPORAL_EXAMPLE = { date: ["2024-01-01", "2030-12-31"], dateTime: ["2024-01-01T00:00:00", "2030-12-31T23:59:59"], time: ["07:00:00", "19:00:00"], duration: ["PT30M", "P1Y"] };
 
-// An XSD pattern that matches the ISO dates (YYYY-MM-DD, with or without a
-// time zone) a date range asks for, or null when a bound is not a plain date.
-// IfcTester 0.9.0 reads range bounds only as numbers (float("2024-01-01")
-// fails), so it fails every object on an xs:date range that this checker and
-// IDS 1.0's DataTypes table accept; a pattern both read the same way
-// (eval/date-ranges-2026-11-17.md). Fixed-width dates order as strings, so the
-// pattern is the lexical range between the bounds, built digit by digit.
-// Exclusive bounds move one day inward. The pattern matches only well-formed
-// dates' shape between the bounds; it does not check a day exists.
-const DAY = 86400000;
-const PLAIN_DATE = /^\d{4}-\d{2}-\d{2}$/;
-const isoDay = (t) => new Date(t).toISOString().slice(0, 10);
-function lexRange(lo, hi) {
-  // Strings of one shape (digits and fixed separators) from lo to hi inclusive.
-  if (lo === hi) return lo;
-  const any = (s) => s.replace(/\d/g, "\\d");
-  let i = 0;
-  while (lo[i] === hi[i]) i++;
-  const pre = lo.slice(0, i);
-  if (!/\d/.test(lo[i])) return null;
-  const a = +lo[i], b = +hi[i];
-  const geq = (s) => {
-    // Strings of s's shape at or above s.
-    if (!s) return "";
-    const j = s.search(/\d/);
-    if (j < 0) return s;
-    const head = s.slice(0, j), d = +s[j], rest = s.slice(j + 1);
-    if (!/[1-9]/.test(rest.replace(/[^\d]/g, "")) && !rest.replace(/[\d]/g, "").length) return head + (d === 9 ? "9" : `[${d}-9]`) + any(rest);
-    const alts = [s[j] + geq(rest)];
-    if (d < 9) alts.push((d + 1 === 9 ? "9" : `[${d + 1}-9]`) + any(rest));
-    return head + (alts.length > 1 ? `(${alts.join("|")})` : alts[0]);
-  };
-  const leq = (s) => {
-    if (!s) return "";
-    const j = s.search(/\d/);
-    if (j < 0) return s;
-    const head = s.slice(0, j), d = +s[j], rest = s.slice(j + 1);
-    if (!/[0-8]/.test(rest.replace(/[^\d]/g, "")) && !rest.replace(/[\d]/g, "").length) return head + (d === 0 ? "0" : `[0-${d}]`) + any(rest);
-    const alts = [s[j] + leq(rest)];
-    if (d > 0) alts.unshift((d - 1 === 0 ? "0" : `[0-${d - 1}]`) + any(rest));
-    return head + (alts.length > 1 ? `(${alts.join("|")})` : alts[0]);
-  };
-  const restLo = lo.slice(i + 1), restHi = hi.slice(i + 1);
-  const alts = [String(a) + geq(restLo)];
-  if (b - a > 1) alts.push((b - a === 2 ? String(a + 1) : `[${a + 1}-${b - 1}]`) + any(restLo));
-  alts.push(String(b) + leq(restHi));
-  return pre + `(${alts.join("|")})`;
-}
+// An XSD pattern that passes exactly the strings this checker passes on a
+// date range (temporal.mjs dateRangePattern), or null when a bound is not a
+// plain date or no date can pass. IfcTester 0.9.0 reads range bounds only as
+// numbers (float("2024-01-01") fails), so it fails every object on an xs:date
+// range that this checker and IDS 1.0's DataTypes table accept; a pattern both
+// read the same way (eval/date-ranges-2026-11-17.md). Since 2026-11-20 the
+// pattern is exact, not a shape: only days that exist (no 2024-02-30), ASCII
+// digits only (XSD's \d is any Unicode digit), and a day written with a time
+// zone is placed by its instant as the range check places it
+// (eval/date-pattern-exact-2026-11-20.md).
 export function datePattern(min, max, minEx = false, maxEx = false) {
   const blank = (x) => x === "" || x == null;
   if (blank(min) && blank(max)) return null;
-  if ((!blank(min) && !PLAIN_DATE.test(min)) || (!blank(max) && !PLAIN_DATE.test(max))) return null;
-  const t = (d) => Date.parse(d + "T00:00:00Z");
-  if ((!blank(min) && Number.isNaN(t(min))) || (!blank(max) && Number.isNaN(t(max)))) return null;
-  const lo = blank(min) ? "0000-00-00" : minEx ? isoDay(t(min) + DAY) : min;
-  const hi = blank(max) ? "9999-99-99" : maxEx ? isoDay(t(max) - DAY) : max;
-  if (lo > hi) return null;
-  const body = lexRange(lo, hi);
-  return body === null ? null : `${body}(Z|[+\\-]\\d{2}:\\d{2})?`;
+  const r = {};
+  if (!blank(min)) r[minEx ? "minExclusive" : "minInclusive"] = min;
+  if (!blank(max)) r[maxEx ? "maxExclusive" : "maxInclusive"] = max;
+  if (Object.values(r).some((v) => !/^\d{4}-\d{2}-\d{2}$/.test(v))) return null;
+  const p = dateRangePattern(r);
+  return p ? p : null;
+}
+
+// The same for a dateTime range (temporal.mjs dateTimeRangePattern): exact
+// to the millisecond for values with no zone, Z or an offset a time zone uses;
+// a value with an offset no zone uses (+10:17) passes only more than a day
+// inside the range (eval/datetime-pattern-2026-11-21.md). null when a bound
+// is not a dateTime or no value can pass.
+export function dateTimePattern(min, max, minEx = false, maxEx = false) {
+  const blank = (x) => x === "" || x == null;
+  if (blank(min) && blank(max)) return null;
+  const r = {};
+  if (!blank(min)) r[minEx ? "minExclusive" : "minInclusive"] = String(min);
+  if (!blank(max)) r[maxEx ? "maxExclusive" : "maxInclusive"] = String(max);
+  const p = dateTimeRangePattern(r);
+  return p ? p : null;
+}
+
+// The same for a time-of-day range (temporal.mjs timeRangePattern): exact to
+// the millisecond and past it for no zone, Z and the offsets time zones use;
+// 24:00:00 is 00:00:00, as XSD has it. null when a bound is not a time or no
+// value can pass (eval/time-pattern-2026-11-21.md).
+export function timePattern(min, max, minEx = false, maxEx = false) {
+  const blank = (x) => x === "" || x == null;
+  if (blank(min) && blank(max)) return null;
+  const r = {};
+  if (!blank(min)) r[minEx ? "minExclusive" : "minInclusive"] = String(min);
+  if (!blank(max)) r[maxEx ? "maxExclusive" : "maxInclusive"] = String(max);
+  const p = timeRangePattern(r);
+  return p ? p : null;
 }
 
 // The XSD base IDS uses for a value restriction on this dataType.
@@ -273,7 +262,9 @@ function cardinalityAttr(c) {
 //   { kind: "partOf", relation, entity, cardinality }  (entity: a class name or an entity facet)
 // Names (set, name, system, predefinedType) may also be value objects.
 export function facetXml(f, S, inRequirements) {
-  const card = inRequirements ? cardinalityAttr(f.cardinality) : "";
+  // A bSDD uri: ids.xsd allows it on requirement property, classification
+  // and material facets only, before cardinality.
+  const card = inRequirements ? (f.uri && ["property", "classification", "material"].includes(f.kind) ? ` uri="${escAttr(f.uri)}"` : "") + cardinalityAttr(f.cardinality) : "";
   if (f.kind === "entity") {
     const ptx = f.predefinedType ? nameXml(f.predefinedType) : "";
     const pt = ptx ? `<predefinedType>${ptx}</predefinedType>` : "";
@@ -621,13 +612,19 @@ export function modelSets(inv, classes, standardSets = []) {
       m.count += s.count;
       for (const p of s.props) {
         let q = m.props.get(p.name);
-        if (!q) m.props.set(p.name, (q = { ...blankTally(), name: p.name, dataType: p.dataType }));
+        if (!q) m.props.set(p.name, (q = { ...blankTally(), name: p.name, dataType: p.dataType, types: new Map() }));
         else q.dataType = q.dataType || p.dataType;
+        // Data types counted across classes: a wall's IFCLABEL and a door's
+        // IFCTEXT in one set fail a check of both with either dataType.
+        for (const [t, n] of p.typeCounts || (p.dataType ? [[p.dataType, p.count]] : [])) q.types.set(t, (q.types.get(t) || 0) + n);
         mergeTally(q, p);
       }
     }
   }
-  const prop = (q) => ({ name: q.name, dataType: q.dataType, ...tallyOut(q) });
+  const prop = (q) => {
+    const typeCounts = [...q.types.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    return { name: q.name, dataType: typeCounts.length ? typeCounts[0][0] : q.dataType, typeCounts, ...tallyOut(q) };
+  };
   return [...out.values()].map((m) => ({ name: m.name, count: m.count, of, standard: standardSets.includes(m.name), props: [...m.props.values()].map(prop).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)) }))
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 }
@@ -726,7 +723,10 @@ export function modelValueOffer(mp, kind, enumVals = null, temporal = null) {
     : kind === "text" ? values.map(([v]) => v).sort()
     : kind === "number" && values.length <= NUMBER_ONEOF_MAX && exact ? [...exact] : null;
   const num = kind === "number" && typeof mp.min === "number" && typeof mp.max === "number";
-  return { values, outside, complete, min: num ? mp.min : null, max: num ? mp.max : null,
+  // INF, -INF and NaN: an exporter's 1.#INF / -1.#IND (inventory.mjs lexical),
+  // which every range or value check fails.
+  const nonFinite = kind === "number" ? mp.values.filter(([v]) => v === "INF" || v === "-INF" || v === "NaN") : [];
+  return { values, outside, complete, nonFinite, min: num ? mp.min : null, max: num ? mp.max : null,
     rangeMin: num ? outwardBound(mp.min, -1) : null, rangeMax: num ? outwardBound(mp.max, 1) : null, oneOf, empty: mp.empty || 0,
     ...modelTemporalRange(mp, temporal) };
 }
@@ -884,7 +884,7 @@ function reqFacet(L, r, classes = []) {
     : r.mode === "oneOf" ? oneOfValue(r, temporal) : r.mode === "range" ? rangeValue(r, temporal) : r.mode === "pattern" ? { pattern: r.pattern } : null;
   const k = r.kind === "attribute" && value ? attributeValueKind(L.S, classes, r.name) : null;
   const base = k ? (k.kind === "number" && r.numBase) || k.base : undefined;
-  return { kind: r.kind, set: r.set, name: r.name, dataType: p ? p.dataType : null, value, base, cardinality: r.cardinality, system: r.system, relation: r.relation, entity: r.entity };
+  return { kind: r.kind, set: r.set, name: r.name, dataType: p ? p.dataType : null, value, base, cardinality: r.cardinality, system: r.system, relation: r.relation, entity: r.entity, uri: r.uri };
 }
 
 // An applicability row: the same row as a requirement, written without a
@@ -1010,6 +1010,33 @@ export function untypeRow(L, r, modelType) {
   return { row, dropped: !keep, real };
 }
 
+// A project's own property the model writes in more than one data type
+// (ARK_NUS's Revit export writes Constraints.Level as IFCLABEL on most rooms
+// and IFCTEXT on the rest; Office_A writes "ADA Compliant" as IFCBOOLEAN and
+// IFCLABEL): IDS names one dataType, so a check with the commonest fails the
+// others (eval/mixed-type-own-props-2026-11-24.md). [[type, count], ...],
+// commonest first, or null when the model writes one type.
+export function mixedModelTypes(q) {
+  const t = q && q.typeCounts;
+  return Array.isArray(t) && t.length > 1 ? t : null;
+}
+
+// The own-set row with no dataType, which no object fails for its type. When
+// every type the model writes is text (IFCLABEL, IFCTEXT, IFCIDENTIFIER) a
+// value is the same string to every checker, so the row keeps its value;
+// with a boolean or number among them the tools read an untyped value apart
+// (eval/model-any-type-2026-11-17.md), so only presence carries over.
+export function untypeOwnRow(S, r, q) {
+  const mixed = mixedModelTypes(q);
+  if (r.kind !== "property" || !r.custom || r.untyped || r.fixed || !mixed) return null;
+  const text = mixed.every(([t]) => S.types[t] && S.prim(t) === "string");
+  const row = { ...r, untyped: true, dataType: "" };
+  delete row.oneOfBase; delete row.numBase;
+  const keep = !r.mode || r.mode === "any" || (text && (r.mode === "equals" || r.mode === "oneOf" || r.mode === "pattern"));
+  if (!keep) Object.assign(row, { mode: "any", equals: "", oneOf: [], pattern: "", min: "", max: "" });
+  return { row, dropped: !keep, text };
+}
+
 export const reqComplete = (r) => r.fixed || (r.kind === "property" ? r.set && r.name : r.kind === "attribute" ? r.name : r.kind === "partOf" ? r.entity : true);
 
 // The page state as the document buildIds() writes.
@@ -1046,6 +1073,7 @@ export function facetFromParsed(f) {
   if (f.kind === "classification") Object.assign(out, { system: valueOf(f.system), value: valueOf(f.value) });
   if (f.kind === "material") out.value = valueOf(f.value);
   if (f.kind === "partOf") Object.assign(out, { relation: f.relation, entity: f.entity ? facetFromParsed(f.entity) : null });
+  if (f.uri) out.uri = f.uri;
   return out;
 }
 
@@ -1054,6 +1082,8 @@ export function facetFromParsed(f) {
 function editableRow(L, classes, f) {
   const cls = classes[0];
   const r = { ...blankReq(), kind: f.kind, cardinality: f.cardinality, oneOf: [] };
+  // A bSDD link rides along unchanged (the page does not edit it).
+  if (f.uri) r.uri = f.uri;
   if (f.kind === "property") {
     r.set = simpleOf(f.propertySet); r.name = simpleOf(f.baseName);
     if (!r.set || !r.name) return null;

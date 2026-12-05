@@ -4,8 +4,9 @@
 Why this exists
 ---------------
 "Only code we can relicense" is one of the hard limits in
-`prompts/goals.md`: everything original here is MIT under the repository
-owner's copyright, and anything that is not original keeps its own licence
+`prompts/goals.md`: everything original here is the repository owner's
+copyright, under FSL-1.1-MIT (MIT for `research/` and for work done before
+2026-11-24), and anything that is not original keeps its own licence
 and its notice. Until this check there was no machine guard for that line at
 all. The repository holds 1,459 licence files, and about 40 of them belong to
 someone else (Apache-2.0 email corpora, an MIT XPath engine bundled into a
@@ -20,12 +21,13 @@ inventory that also renders as `THIRD_PARTY.md` at the repository root.
 Signals
 -------
 * **licence file**: a file named like `LICENSE`, `LICENCE-x.md`,
-  `COPYING`, `NOTICE` or `x.LICENSE.txt` that is not the owner's own MIT
-  licence (its copyright line names a holder outside `owner_holders`, or its
-  text is not MIT);
+  `COPYING`, `NOTICE` or `x.LICENSE.txt` that is not the owner's own MIT or
+  FSL-1.1-MIT licence (its copyright line names a holder outside
+  `owner_holders`, or its text is neither);
 * **copyright line** in source code (`.js`, `.py`, `.rs` and the like) whose
   holder is not one of `owner_holders`;
-* **SPDX-License-Identifier** in source code naming anything but MIT;
+* **SPDX-License-Identifier** in source code naming anything but MIT or
+  FSL-1.1-MIT;
 * **licence banner** in source code: the opening words of the GPL family,
   Apache-2.0, MPL, EPL, EUPL, BUSL, SSPL or a Creative Commons non-commercial
   licence;
@@ -59,9 +61,9 @@ import fnmatch
 import json
 import os
 import re
-import subprocess
 import sys
 from dataclasses import dataclass
+from repo_files import ls_files
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 INVENTORY = os.path.join(ROOT, "platform", "ci", "third_party.json")
@@ -101,7 +103,22 @@ BANNERS = [
     ("SSPL", re.compile(r"Server Side Public License")),
     ("CC non-commercial", re.compile(r"Attribution-NonCommercial|CC[ -]BY-NC")),
 ]
+# Necessary conditions for COPYRIGHT and the non-commercial banner, much
+# cheaper to search a whole file for (perf, 2026-11-20): COPYRIGHT's
+# case-insensitive alternation gets no literal prefix, so `re` tries it at
+# every character (2.6 s over the 190 MB of tracked code); this word alone is
+# 1.1 s, and the two literals of the CC banner are found by `in`.
+COPYRIGHT_WORD = re.compile(r"copyright", re.IGNORECASE)
+PREFILTERS = {"CC non-commercial": lambda text: "Attribution-NonCommercial" in text or "BY-NC" in text}
 MIT_TEXT = re.compile(r"Permission is hereby granted, free of charge", re.IGNORECASE)
+# The owner's licence for new work since 2026-11-24 (portfolio/monetization/
+# relicense_fsl.py). Its MIT future grant also matches MIT_TEXT, so a file is
+# told apart by this heading.
+FSL_TEXT = re.compile(r"^# Functional Source License, Version 1\.1, MIT Future License", re.MULTILINE)
+# The owner's notice for the paid products since 2026-11-26 (portfolio/
+# monetization/relicense_arr.py): all rights reserved, no licence granted.
+ARR_TEXT = re.compile(r"All rights reserved\.[\s\S]*Publishing it\s+grants no licence\.")
+OWNER_SPDX = {"MIT", "FSL-1.1-MIT", "LicenseRef-AllRightsReserved"}
 
 STRONG = re.compile(r"\b(?:A?GPL|SSPL|BUSL)|-NC\b|NonCommercial", re.IGNORECASE)
 WEAK = re.compile(r"\b(?:LGPL|MPL|EUPL|EPL|CDDL)", re.IGNORECASE)
@@ -116,10 +133,7 @@ class Signal:
 
 
 def tracked_files(root: str) -> list[str]:
-    out = subprocess.run(
-        ["git", "ls-files", "-z"], cwd=root, capture_output=True, check=True
-    ).stdout
-    return [p for p in out.decode("utf-8", "surrogateescape").split("\0") if p]
+    return ls_files(root)
 
 
 def read_text(path: str, limit: int = 4_000_000) -> str | None:
@@ -164,13 +178,28 @@ def scan_file(rel: str, text: str, owners: list[str]) -> list[Signal]:
     if ext in LICENSE_EXT and LICENSE_NAME.match(base):
         holders = [clean_holder(m.group(2)) for m in COPYRIGHT.finditer(text[:6000])]
         holders = [h for h in holders if h]
-        mit = bool(MIT_TEXT.search(text))
+        fsl = bool(FSL_TEXT.search(text))
+        arr = not fsl and bool(ARR_TEXT.search(text))
+        mit = fsl or arr or bool(MIT_TEXT.search(text))
         if not (mit and holders and all(holder_is_owner(h, owners) for h in holders)):
             who = ", ".join(holders) if holders else "no copyright line"
-            signals.append(Signal(rel, "licence file", f"{'MIT' if mit else 'not MIT'}; {who}"))
+            kind = "FSL-1.1-MIT" if fsl else "all rights reserved" if arr else "MIT" if mit else "not MIT"
+            signals.append(Signal(rel, "licence file", f"{kind}; {who}"))
         return signals
 
     if ext not in CODE_EXT:
+        return signals
+
+    # One search of the whole text per pattern says which can match a line at
+    # all (perf, 2026-11-20: nine searches on each of 3.6 M lines were 11 s of
+    # this check's 11.6). None of them can match across a line break (no \s,
+    # no anchors), so a line's match is a match in the text: a pattern the text
+    # lacks finds nothing on any line, and the signals are the same.
+    copyright = ("©" in text or COPYRIGHT_WORD.search(text) is not None) and COPYRIGHT.search(text) is not None
+    spdx = SPDX.search(text) is not None
+    banners = [(name, pat) for name, pat in BANNERS
+               if PREFILTERS.get(name, bool)(text) and pat.search(text)]
+    if not (copyright or spdx or banners or ext in BUNDLE_EXT):
         return signals
 
     for lineno, line in enumerate(text.splitlines(), 1):
@@ -178,7 +207,7 @@ def scan_file(rel: str, text: str, owners: list[str]) -> list[Signal]:
             if ext in BUNDLE_EXT and not is_data_literal(line):
                 signals.append(Signal(rel, "bundle", f"line of {len(line):,} characters", lineno))
             continue
-        for m in COPYRIGHT.finditer(line):
+        for m in (COPYRIGHT.finditer(line) if copyright else ()):
             # A copyright string inside a quoted literal is data the program
             # prints or checks ("© 2026 Name", an ICC profile tag), not a notice.
             if m.start() > 0 and line[m.start() - 1] in "\"'`":
@@ -191,12 +220,12 @@ def scan_file(rel: str, text: str, owners: list[str]) -> list[Signal]:
             if re.search(r"\$\{|\{\w*\}|%s|\+\s*$", holder):
                 continue
             signals.append(Signal(rel, "copyright", holder, lineno))
-        m = SPDX.search(line)
+        m = SPDX.search(line) if spdx else None
         if m:
             ident = m.group(1).strip()
-            if ident and ident != "MIT":
+            if ident and ident not in OWNER_SPDX:
                 signals.append(Signal(rel, "spdx", ident, lineno))
-        for name, pat in BANNERS:
+        for name, pat in banners:
             if pat.search(line):
                 signals.append(Signal(rel, "banner", name, lineno))
     return signals
@@ -255,7 +284,10 @@ def check(root: str, files: list[str], inventory: dict) -> tuple[list[str], list
         for e in inventory.get(group, []):
             name = e.get("name", "?")
             for g in e.get("paths", []):
-                if not any(fnmatch.fnmatchcase(f, g) for f in files):
+                # fnmatchcase(f, g) is this compiled match; calling it directly
+                # skips a cache lookup per file (1.7 M calls, 1.3 s).
+                match = re.compile(fnmatch.translate(g)).match
+                if not any(match(f) for f in files):
                     problems.append(f"{group} '{name}': glob {g!r} matches no tracked file (stale?)")
             if group == "not_third_party":
                 if not e.get("why"):
@@ -279,10 +311,11 @@ def render_markdown(inventory: dict) -> str:
     lines = [
         "# Third-party material in this repository",
         "",
-        "Everything original in this repository is MIT-licensed under the owner's",
-        "copyright (`LICENSE`). The files below are not original: each keeps its own",
-        "licence and notice, and is listed here so a reader, a fork or a packager can",
-        "see the exceptions in one place.",
+        "Everything original in this repository is the owner's copyright, under",
+        "FSL-1.1-MIT (`LICENSE`; `research/` and work before 2026-11-24 are MIT).",
+        "The files below are not original: each keeps its own licence and notice,",
+        "and is listed here so a reader, a fork or a packager can see the",
+        "exceptions in one place.",
         "",
         "This page is generated from `platform/ci/third_party.json` by",
         "`python3 platform/ci/check_third_party.py --write-md`; the same script fails",

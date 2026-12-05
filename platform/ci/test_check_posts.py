@@ -69,6 +69,14 @@ class T(unittest.TestCase):
                 self.assertEqual(check_posts.main(["--root", d, "--fix", str(target)]), 0)
             self.assertIn("tags: [benchmarks]", target.read_text(encoding="utf-8"))
 
+    def test_slug_reused_from_another_date_fails(self):
+        code, out = self._run({"2026-10-24-same.md": post(1), "2026-10-20-same.md": post(2, "other " * 80),
+                               "2026-10-20-not-same.md": post(3, "third " * 80)},
+                              ["2026-10-24-same.md"])
+        self.assertEqual(code, 1)
+        self.assertIn("slug already used by 2026-10-20-same.md", out)
+        self.assertNotIn("not-same", out)
+
     def test_nothing_changed_is_a_pass(self):
         lines = []
         self.assertEqual(check_posts.run([], out=lines.append), 0)
@@ -115,7 +123,7 @@ class StaleBase(unittest.TestCase):
             check_posts.changed_files = lambda root: names
             try:
                 with contextlib.redirect_stdout(io.StringIO()) as buf:
-                    check_posts.main(["--root", d])
+                    check_posts.main(["--root", d, "--no-fetch"])
             finally:
                 check_posts.changed_files = orig
             return buf.getvalue()
@@ -125,10 +133,55 @@ class StaleBase(unittest.TestCase):
         self.assertNotIn("origin/main is stale", self._main(2))
 
 
+class Refresh(unittest.TestCase):
+    def test_refresh_relists_after_fetch(self):
+        calls, lines = [], []
+        lists = iter([["a.md"]])
+        got = check_posts.refresh_and_relist(Path("."), 531, fetch=lambda: calls.append(1) or 0,
+                                             relist=lambda root: next(lists), out=lines.append)
+        self.assertEqual(got, ["a.md"])
+        self.assertEqual(calls, [1])
+        self.assertIn("531 files differed", lines[0])
+        self.assertIn("now 1", lines[0])
+
+    def test_failed_or_raising_fetch_keeps_listing(self):
+        lines = []
+        got = check_posts.refresh_and_relist(Path("."), 9, fetch=lambda: 1,
+                                             relist=lambda root: ["x"] * 9, out=lines.append)
+        self.assertEqual(len(got), 9)
+        self.assertIn("failed", lines[0])
+
+        def boom():
+            raise OSError("no network")
+        got = check_posts.refresh_and_relist(Path("."), 9, fetch=boom,
+                                             relist=lambda root: ["x"] * 9, out=lines.append)
+        self.assertEqual(len(got), 9)
+        self.assertIn("could not refresh", lines[1])
+
+    def test_hint_names_fetch_ref_not_a_cutting_depth_fetch(self):
+        self.assertIn("fetch_ref.py main", check_posts.FETCH_HINT)
+
+
 class WrongRoot(unittest.TestCase):
     def test_root_without_posts_refuses(self):
         with tempfile.TemporaryDirectory() as d:
             self.assertEqual(check_posts.main(["--root", d]), 2)
+
+
+class RealGit(unittest.TestCase):
+    """Red-team 2026-11-19: every other test passes a fake git, so two mutants
+    of _git (no captured output; success read as failure) escaped. This one
+    runs the real binary on a throwaway repository."""
+
+    def test_git_lines_on_success_and_none_on_failure(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as d:
+            self.assertIsNone(check_posts._git("rev-parse", "HEAD", root=d))
+            subprocess.run(["git", "init", "-q", d], check=True)
+            self.assertEqual(check_posts._git("rev-parse", "--is-inside-work-tree", root=d), ["true"])
+            (Path(d) / "docs" / "posts").mkdir(parents=True)
+            (Path(d) / "docs" / "posts" / "new.md").write_text("x\n", encoding="utf-8")
+            self.assertIn("docs/posts/new.md", check_posts._git("ls-files", "--others", root=d))
 
 
 if __name__ == "__main__":

@@ -32,14 +32,19 @@ each step's `working-directory`, and reports which passed.
     python3 platform/ci/run_workflow_locally.py --tree
     python3 platform/ci/run_workflow_locally.py portfolio-validate.yml
     python3 platform/ci/run_workflow_locally.py doc-refs-ci prompts-ci   # several, in turn
-    python3 platform/ci/run_workflow_locally.py --list portfolio-pages.yml
+    python3 platform/ci/run_workflow_locally.py --list priv-portfolio-pages.yml
 
-Under an agent harness a run still going after 100 s detaches and prints
-its log path and a `wait_for.py` line (exit 3); `--foreground` stays attached.
+Under an agent harness a run still going after 100 s prints its detached
+log path and a `wait_for.py` line, then keeps relaying until it ends and
+exits with its real code; `--foreground` skips the detached child.
 A sweep exits 0 when every selected workflow passed, 1 when a step failed
 (or the checkout moved, or nothing was selected), and 5 (NO_VERDICT) when
 nothing failed but a workflow ran out of budget or stopped after a skipped
-step: not a pass, and not a failure either.
+step: not a pass, and not a failure either. On a content-only diff (nothing
+under platform/, portfolio/, .github/ or prompts/ but run records) it leaves
+portfolio-pages and portfolio-validate (~13 min here, ~4 on CI) to the pull
+request's CI and exits 5, still running platform/pages' per-page tests (~1 min,
+`page_checks`); `--full` runs them (when CI is starved).
 
 `--for-changes` and `--tree` ask different questions and the difference
 matters. The first is "is my diff sound?" and on a clean checkout it
@@ -53,7 +58,7 @@ Choosing the workflow is the other half. Running the right steps of the
 wrong workflow verifies nothing, and `AGENTS.md` named only
 `portfolio-validate.yml` -- so on 2026-08-30 a `FAQPage` whose JSON-LD did
 not match its own visible copy reached `main`. The guard that catches it
-(`faq-visible.test.mjs`) runs in `portfolio-pages.yml`, on any
+(`faq-visible.test.mjs`) runs in `priv-portfolio-pages.yml`, on any
 `ventures/**` change. `--for-changes` reads the `paths:` filters and works
 that out from the diff instead of asking a session to remember, then runs
 the jobs that cannot write anything and names the ones it held back.
@@ -92,6 +97,7 @@ import argparse
 import copy
 import functools
 import hashlib
+import json
 import os
 import re
 import shlex
@@ -116,9 +122,9 @@ WORKFLOWS = os.path.join(REPO, ".github", "workflows")
 VERIFICATION_ONLY = {
     "portfolio-validate.yml",
     "ventures-tests.yml",
-    "portfolio-pages.yml",
+    "priv-portfolio-pages.yml",
     "agent-permission-harness-ci.yml",
-    "conflict-markers-ci.yml",
+    "priv-conflict-markers-ci.yml",
     "duplicate-symbols-ci.yml",
     # Added 2026-09-07 with the workflow itself. `--tree` is the mode that
     # answers "is `main` green right now?", and a gate that only runs when a
@@ -171,7 +177,7 @@ VERIFICATION_ONLY = {
 
 # Commands that change something outside this working tree. A verification
 # run has no business doing any of them, and the one workflow in this repo
-# that legitimately does (branch-cleanup.yml) is exactly what this catches.
+# that legitimately does (priv-branch-cleanup.yml) is exactly what this catches.
 MUTATING = [
     (re.compile(r"\bgit\s+push\b"), "git push"),
     (re.compile(r"\bgit\s+push\b.*--force|\bgit\s+push\s+-f\b"), "force push"),
@@ -186,7 +192,34 @@ MUTATING = [
     (re.compile(r"\brm\s+-rf\s+/(?!tmp)"), "rm -rf outside /tmp"),
 ]
 
+# Steps that only shape CI's throwaway checkout. Run against a session's own
+# clone they do harm, so they are skipped (not refused: the job still runs, and
+# the steps after them read the full tree, a superset of what CI reads).
+# price-claims-ci.yml narrows its checkout with `git sparse-checkout set`
+# (2026-11-28); run here, that hid 86% of the session's clone, `.github/`
+# included, until `git sparse-checkout disable`.
+CHECKOUT_ONLY = [
+    (re.compile(r"\bgit\s+sparse-checkout\s+(set|add|init|reapply)\b"),
+     "narrows CI's checkout with git sparse-checkout; here it would hide most of this clone"),
+]
+
+
+def checkout_only(step: Step) -> str | None:
+    for pattern, why in CHECKOUT_ONLY:
+        if pattern.search(step.run):
+            return why
+    return None
+
 EXPRESSION = re.compile(r"\$\{\{")
+
+# A CI job may narrow its own throwaway clone (`git sparse-checkout set` in a `run:` step). Run here,
+# the same step narrows the session's checkout, and every later step and tool call finds files
+# missing. On 2026-11-28 price-claims-ci's "Check out each venture with a plan catalog" step did
+# that to a session's whole tree (docs/history/cmmc-worker-cold-start-perf-2026-11-28.md). Such a
+# step is skipped, not refused: the job's later steps then read the full tree, a superset of what
+# the sparse clone holds, so their verdicts still count (`narrows` keeps them out of the
+# "failed after a skipped step" downgrade).
+NARROWS_CHECKOUT = re.compile(r"\bgit\s+sparse-checkout\s+(set|add|init|reapply)\b")
 
 # The progress line is written in two halves -- the step's label before it
 # runs, flushed, and the verdict after -- and that is a fix rather than a
@@ -234,7 +267,7 @@ STATUS_MARK = {
 # an unset repository variable is the empty string, and every workflow here is
 # written around that. `gitops/ci/README.md` says so outright for `CI_RUNNER`
 # ("Unset, `vars.CI_RUNNER` is the empty string, which is falsy, so the
-# expression falls back to `ubuntu-latest`"), and `portfolio-pages.yml`'s
+# expression falls back to `ubuntu-latest`"), and `priv-portfolio-pages.yml`'s
 # `PAGES_BASE_URL` is the same shape -- `build.mjs` reads it as
 # `process.env.PAGES_BASE_URL || DEFAULT_BASE_URL`.
 #
@@ -438,7 +471,7 @@ def ambient_github_token() -> str:
     return os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or ""
 
 # GitHub Actions runs a Linux `run:` step under bash, and workflows here rely
-# on that: `portfolio-pages.yml` opens a step with `set -euo pipefail`, which
+# on that: `priv-portfolio-pages.yml` opens a step with `set -euo pipefail`, which
 # is a syntax error in dash. Python's `shell=True` is `/bin/sh`, so without
 # this the tool reports a false failure on any step using a bash-ism -- the
 # one thing a verification tool must never do, since the reader's next move
@@ -713,6 +746,8 @@ class Step:
         self.workdir = workdir
         self.status = "pending"   # ok | failed | unrun | skipped | refused
         self.reason = ""
+        # True on a step skipped because it would narrow this checkout (NARROWS_CHECKOUT).
+        self.narrows = False
         # Set on an `unrun` step: the module, binary or credential that was not
         # found, so the report can name what to supply rather than only that it
         # failed. `missing_kind` decides whether the advice is "install" or
@@ -776,7 +811,7 @@ EVENT_TERM = re.compile(
 
 
 # Why `&&` is split only outside parentheses. Until 2026-11-14 any `||` in an
-# `if:` made the whole condition unknown, so portfolio-pages.yml's `deploy`
+# `if:` made the whole condition unknown, so priv-portfolio-pages.yml's `deploy`
 # job -- `... && (needs.gate.outputs.cloudflare != 'true' || ...) && ... &&
 # github.event_name != 'pull_request' && ...` -- ran locally, and its
 # "Announce the deployed site to IndexNow" step reached `indexnow.mjs
@@ -866,7 +901,7 @@ def job_order(jobs: dict) -> list[str]:
 
 # Why an `actions/cache` restore gets a local stand-in. `runner.temp` resolves
 # to a fresh temp directory per process, so the share-card cache that
-# portfolio-pages.yml restores into `${{ runner.temp }}/share-cards` was empty
+# priv-portfolio-pages.yml restores into `${{ runner.temp }}/share-cards` was empty
 # on every local run: each of the site-builder suite's four full builds drew
 # all ~7,300 cards again. Cold, that step took 330 s here, past the sweep's
 # 300 s per-workflow budget, so every venture or post diff ended NO_VERDICT
@@ -879,6 +914,7 @@ def job_order(jobs: dict) -> list[str]:
 # Measured: one site build 111 s cold, 47 s warm (process run 2026-11-14,
 # docs/history/run-workflow-locally-card-cache-2026-11-14.md).
 CACHE_ACTION = re.compile(r"^actions/cache(/restore)?@")
+DOWNLOAD_ARTIFACT = re.compile(r"^actions/download-artifact@")
 RUNNER_TEMP_PATH = re.compile(r"^\$\{\{\s*runner\.temp\s*\}\}/(.+)$")
 
 
@@ -940,6 +976,24 @@ def collect(workflow: dict, only: set | None = None) -> tuple[list[Step], list[s
         job_dir = _default_dir(job, top_dir)
         for raw in job.get("steps") or []:
             name = raw.get("name") or raw.get("uses") or "(unnamed)"
+            # A download-artifact step fetches files another job uploaded in
+            # CI, often from a `uses:` step (CodeQL's SARIF) that never runs
+            # here. Kept as a skipped Step, not just a note, so run_steps
+            # counts it like a skipped run: step and a later failure in the
+            # job reads UNRUN (after-skip), not FAILED: `priv-codeql.yml`'s
+            # gate and `priv-security-gate.yml`'s Verdict both read as real
+            # failures in --for-changes (doc friction, 2026-11-25).
+            if DOWNLOAD_ARTIFACT.match(str(raw.get("uses") or "")):
+                if false_on_pull_request(raw.get("if")):
+                    skipped.append(f"{job_id} / {name}: if: is false on a pull request")
+                    continue
+                artifact = (raw.get("with") or {}).get("name") or "(all)"
+                step = Step(job_id, name, "", job_dir)
+                step.status = "skipped"
+                step.reason = (f"uses: actions/download-artifact ({artifact}); "
+                               "its files exist only in CI")
+                steps.append(step)
+                continue
             if "run" not in raw:
                 kept = local_cache_dirs(raw)
                 skipped.append(f"{job_id} / {name}: uses: step, not run:"
@@ -952,7 +1006,7 @@ def collect(workflow: dict, only: set | None = None) -> tuple[list[Step], list[s
             workdir = raw.get("working-directory", job_dir)
             step = Step(job_id, name, command, workdir)
             # A step can carry the expression in its `env:` rather than in the
-            # command. `portfolio-pages.yml`'s post-deploy check is the case:
+            # command. `priv-portfolio-pages.yml`'s post-deploy check is the case:
             # the command is plain bash, but `PAGE_URL` comes from the
             # deploy-pages action's output, so locally it runs with the
             # variable unset and dies on `set -u`. That is not a repository
@@ -997,6 +1051,11 @@ def collect(workflow: dict, only: set | None = None) -> tuple[list[Step], list[s
                     or EXPRESSION.search(env_text)):
                 step.status = "skipped"
                 step.reason = "contains a ${{ }} expression this cannot evaluate"
+            elif NARROWS_CHECKOUT.search(command):
+                step.status = "skipped"
+                step.narrows = True
+                step.reason = ("would narrow this checkout (git sparse-checkout); "
+                               "later steps read the full tree instead")
             steps.append(step)
     return steps, skipped
 
@@ -1016,7 +1075,7 @@ def screen(step: Step) -> str | None:
 # changing a venture page verifies that one and stops -- but the guard that
 # would have caught it often lives elsewhere. On 2026-08-30 a `FAQPage`
 # whose JSON-LD did not match its own visible copy reached `main` that way:
-# `faq-visible.test.mjs` catches it, `portfolio-pages.yml` runs it on any
+# `faq-visible.test.mjs` catches it, `priv-portfolio-pages.yml` runs it on any
 # `ventures/**` change, and no session ran that workflow.
 #
 # The workflow files already say which paths they answer to. This reads them
@@ -1078,7 +1137,7 @@ def selects(workflow: dict, changed: list[str]) -> bool:
     A workflow with a `pull_request` trigger is judged by that block alone:
     it is what the PR's CI runs. Its `push` block (here always `branches:
     [main]`) fires after the merge, not on the diff under review. Reading it
-    too made `portfolio-pages.yml`, whose `push` has no path filter, answer to
+    too made `priv-portfolio-pages.yml`, whose `push` has no path filter, answer to
     every diff, so a research-only change sat through the site build and the
     site-builder suite that its PR never runs (15 doc-friction reports,
     2026-11-10..16). A push-only workflow still counts its `push` block.
@@ -1208,14 +1267,14 @@ def read_only_jobs(workflow: dict) -> tuple[set, list[tuple[str, str]]]:
     """Split a workflow's jobs into those safe to run here, and why not.
 
     The gate is what a job is *allowed* to do, not what its commands look
-    like. `branch-cleanup.yml` is why: it deletes refs from inside
+    like. `priv-branch-cleanup.yml` is why: it deletes refs from inside
     `branch_cleanup.py`, so every shell command in it is an innocent
     `python3 ...` and the mutation screen passes it clean. What it cannot
     hide is the capability -- deleting a remote ref needs `contents: write`
     and a token, and both are declared in the file.
 
     Per job rather than per workflow, because the two usually sit in one
-    file. `portfolio-pages.yml` is the case that matters: its `build` job is
+    file. `priv-portfolio-pages.yml` is the case that matters: its `build` job is
     six read-only verification steps, including the FAQPage guard, and its
     `deploy` job holds `pages: write`. Judging the file as a whole would hold
     back the very steps this tool exists to run.
@@ -1276,6 +1335,45 @@ FETCH_STEPS = (("fetch_ref",), ("--deepen=500",))
 FETCH_HINT = "python3 platform/ci/fetch_ref.py main"
 
 
+# A remote base is refreshed before the diff, added 2026-11-24. A cloud clone's
+# `origin/main` is whatever the harness's first `fetch --depth 50 origin main`
+# stored, while the session branch is cut from a newer main (measured in this
+# run's clone: origin/main 9 commits behind the branch's start, reflog
+# "fetch --no-progress --depth 50 origin main: storing head"). The merge base
+# was then the stale tip, so those 9 commits of other PRs read as this
+# branch's changes: two 2026-11-24 runs (a story, a redteam fix) had their
+# sweeps select and fail einvoice-preflight's suite, which only #18511 on main
+# had touched, and the failure read as the PR's own. A newer base never moves
+# the merge base past what HEAD contains, so refreshing is always safe; when
+# the fetch fails (offline, a lock held by `measure`), the old ref is used.
+# RWL_NO_FETCH=1 skips it.
+def refresh_remote_base(base, git, repo=None, out=sys.stderr) -> bool:
+    """Bring `origin/<branch>` up to date with fetch_ref.py; True if it moved."""
+    remote, _, branch = base.partition("/")
+    if (not branch or os.environ.get("RWL_NO_FETCH")
+            or git("remote", "get-url", remote).returncode != 0):
+        return False
+    before = git("rev-parse", "--verify", "--quiet", base).stdout.strip()
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import io
+    import fetch_ref
+    quiet = io.StringIO()
+    try:
+        fetch_ref.fetch_ref(branch, remote, cwd=repo or REPO, out=quiet)
+    except Exception as exc:  # a refresh is a courtesy; never fail the sweep on it
+        print(f"run_workflow_locally: could not refresh {base} ({exc}); using it as is",
+              file=out)
+        return False
+    after = git("rev-parse", "--verify", "--quiet", base).stdout.strip()
+    if before and after and before != after:
+        behind = git("rev-list", "--count", f"{before}..{after}").stdout.strip()
+        print(f"run_workflow_locally: refreshed {base} ({behind or '?'} new commit(s)), "
+              "so main's newer commits are not counted as this branch's changes",
+              file=out)
+        return True
+    return False
+
+
 def _fetch_merge_base(base, git, repo=None):
     """Fetch history until `base` and HEAD share a commit, for a remote ref.
 
@@ -1324,6 +1422,7 @@ def changed_paths(base: str, repo: str = REPO) -> list[str]:
         return subprocess.run(["git", *args], cwd=repo,
                               capture_output=True, text=True)
 
+    refresh_remote_base(base, git, repo)
     found = git("merge-base", base, "HEAD")
     if found.returncode != 0 or not found.stdout.strip():
         found = _fetch_merge_base(base, git, repo)
@@ -1371,7 +1470,7 @@ def runner_files() -> dict[str, str]:
 
     A step that writes `>> "$GITHUB_OUTPUT"` fails here with an unset
     variable (bash: ambiguous redirect), whatever the diff: every
-    `--for-changes` run selects portfolio-pages.yml, and its first step does
+    `--for-changes` run selects priv-portfolio-pages.yml, and its first step does
     exactly that, so each run reported FAILED rows it did not cause (run
     record 2026-11-11, session_01E5sJKmNy2). What a step writes lands in one
     temp directory per process; values a later `${{ steps.x.outputs.y }}`
@@ -1387,8 +1486,19 @@ def runner_files() -> dict[str, str]:
             _RUNNER_FILES[name] = path
         _RUNNER_FILES["RUNNER_TEMP"] = tmp
     files = {k: v for k, v in _RUNNER_FILES.items() if k not in os.environ}
+    # A CI runner owns its checkout; a cloud session shares platform/pages/dist
+    # with any other local build, and build.mjs refused the second one (exit
+    # 75, reported FAIL: doc friction 2026-11-21). Queue behind it instead
+    # (platform/pages/build-lock.mjs). An export already in this shell wins.
+    if "PAGES_BUILD_LOCK_WAIT" not in os.environ:
+        files["PAGES_BUILD_LOCK_WAIT"] = str(PAGES_BUILD_LOCK_WAIT_S)
     files["GIT_CONFIG_GLOBAL"] = isolated_git_global(tmp=_RUNNER_FILES["RUNNER_TEMP"])
     return files
+
+
+# A whole other site build (150-300 s) fits, leaving our own build room inside
+# the 900 s default --timeout per step.
+PAGES_BUILD_LOCK_WAIT_S = 480
 
 
 def global_git_config_paths(environ=os.environ) -> list[str]:
@@ -1581,6 +1691,11 @@ def _decode(data) -> str:
 def execute(step: Step, timeout: int) -> None:
     if step.status == "skipped":
         return
+    why = checkout_only(step)
+    if why:
+        step.status = "skipped"
+        step.reason = why
+        return
     mutation = screen(step)
     if mutation:
         step.status = "refused"
@@ -1601,9 +1716,12 @@ def execute(step: Step, timeout: int) -> None:
 
     start = time.monotonic()
     try:
+        # The step's script goes to bash as one argv entry (`bash -c <script>`),
+        # what `shell=True, executable=SHELL` did, without handing Python's
+        # shell-string path a command (code-scanning #1563).
         done = subprocess.run(
-            step.run, shell=True, cwd=cwd, capture_output=True,
-            text=True, timeout=timeout, executable=SHELL, env=env,
+            [SHELL, "-c", step.run], cwd=cwd, capture_output=True,
+            text=True, timeout=timeout, env=env,
         )
     except subprocess.TimeoutExpired as e:
         step.status = "failed"
@@ -1864,7 +1982,7 @@ def run_steps(steps, timeout, budget: int | None = None) -> None:
                 step.missing_kind = "after-skip"
                 step.reason = (f"failed after '{skipped_in_job[step.job]}' was skipped; "
                                f"it may only lack that step's output ({step.reason})")
-            if step.status == "skipped":
+            if step.status == "skipped" and not step.narrows:
                 skipped_in_job.setdefault(step.job, step.name)
             print(f"[{STATUS_MARK[step.status]:6}] ({step.seconds:.1f}s)",
                   flush=True)
@@ -1891,7 +2009,7 @@ BUDGET_SPENT = 3
 AFTER_SKIP = 4
 # report()'s exit when every step was skipped and none ran. A by-name run maps
 # it to 1, as before; a sweep counts it as no verdict, not a failure. Every
-# diff selects agent-cross-review.yml, whose one runnable step reads
+# diff selects priv-agent-cross-review.yml, whose one runnable step reads
 # `github.event.pull_request.number` and so always skips: as a failure it made
 # every --for-changes sweep exit 1 with nothing failed (three run records,
 # 2026-11-14, had to read the log to say so).
@@ -1899,11 +2017,11 @@ NOTHING_RAN = 6
 # The sweep's exit (`--for-changes`, `--tree`) when no step failed but some
 # workflow reached no verdict (BUDGET_SPENT or AFTER_SKIP). Still not a pass,
 # but not 1 either: through 2026-11-14 a text-only diff ended `DONE exit 1`
-# because portfolio-pages.yml's site-builder suite outran the 300 s budget,
+# because priv-portfolio-pages.yml's site-builder suite outran the 300 s budget,
 # and some twenty run records in two days had to read the log to learn that
 # nothing had failed ("an exit code that separates 'failed' from
 # 'unverifiable here' would save a reading pass"). 5, not 2 or 3: 2 is a
-# usage error and 3 is HANDED_OFF.
+# usage error and 3 was HANDED_OFF (no longer returned, see HANDOFF_S).
 NO_VERDICT = 5
 
 
@@ -2115,19 +2233,147 @@ def run_for_changes(args) -> int:
             print(POST_PRECHECK_STOP, flush=True)
             return 1
 
+    blank = []
+    if not args.list and not getattr(args, "no_record_check", False):
+        blank = blank_records(changed)
+        if blank:
+            print(RECORD_PRECHECK_NOTE.format(paths=", ".join(blank)), flush=True)
+
+    if not args.list and not getattr(args, "no_browser_sweeps", False):
+        code, output = browser_sweep_precheck(changed)
+        if output:
+            print(output, flush=True)
+        if code == 1:
+            print(BROWSER_SWEEP_STOP, flush=True)
+            return 1
+
     selected, held = pick_workflows(lambda _n, wf: selects(wf, changed))
 
     workflows = {name for name, *_ in selected} | {name for name, *_ in held}
     print(f"{len(changed)} changed file(s) against {args.for_changes} select "
           f"{len(workflows)} workflow(s).")
+    selected, deferred = defer_heavy(selected, changed, args)
+    if deferred:
+        print(DEFER_NOTE.format(names=", ".join(deferred)), flush=True)
     hint = budget_hint(len(selected), getattr(args, "workflow_timeout", 0),
                        args.list)
     if hint:
         print(hint, flush=True)
+    cost = local_cost_hint([name for name, *_ in selected], args.list)
+    if cost:
+        print(cost, flush=True)
     note = uncommitted_note(changed)
     if note:
         print(note, flush=True)
-    return _run_selected(args, selected, held, changed=changed)
+    if deferred and not selected:
+        rc = 0  # nothing cheap was selected; the deferral below is the verdict
+    else:
+        rc = _run_selected(args, selected, held, changed=changed)
+    # page_checks() runs every platform/pages test but the two whole-site
+    # builds, a superset of deferred_page_checks()'s PAGE_CHECKS. PR #20119
+    # and PR #20125 landed both on 2026-11-28, so a page diff ran those seven
+    # files twice; the narrow slice now runs only when the wide one gave no
+    # verdict (--no-page-checks, or it timed out).
+    covered = False
+    if ("priv-portfolio-pages.yml" in deferred and not args.list
+            and not getattr(args, "no_page_checks", False)):
+        pc = page_checks()
+        covered = pc in (0, 1)
+        if pc == 1 or (pc and rc == 0):
+            rc = pc
+    if deferred and not args.list:
+        print(f"  Not a clean sweep: {', '.join(deferred)} deferred to the pull "
+              "request's CI (content-only diff). Its green check runs are their "
+              "verdict; if CI is starved, re-run with --full.", flush=True)
+        if rc == 0:
+            rc = NO_VERDICT
+    if "priv-portfolio-pages.yml" in deferred and not args.list and not covered:
+        rc = deferred_page_checks(changed) or rc
+    if not args.list and not getattr(args, "no_research_tests", False):
+        rc = research_tests(changed) or rc
+    note = quality_touched_note(changed)
+    if note:
+        print(note, flush=True)
+    if blank and rc:
+        print(RECORD_PRECHECK_END.format(paths=", ".join(blank)), flush=True)
+    return rc
+
+
+# Fixes made outside a quality round seldom record `fixed_by`, so the fix queue
+# kept offering defects a product or red-team PR had already closed (the most
+# repeated doc friction, 2026-11-25 to 27: seven sessions). The sweep names the
+# open defects in the subjects the diff touches, once, while the session that
+# made the change can still say which it fixed. Informational; never fails.
+def quality_touched_note(changed, repo: str = REPO) -> str:
+    """Lines from quality_metrics.touched for `changed`, or '' (none, or any error)."""
+    try:
+        here = os.path.join(repo, "platform", "ci")
+        if here not in sys.path:
+            sys.path.insert(0, here)
+        import quality_audit
+        import quality_metrics
+        from pathlib import Path
+        audits = quality_audit.load_audits(Path(repo) / "portfolio" / "quality" / "audits")
+        return "\n".join(quality_metrics.touched_lines(quality_metrics.touched(audits, changed)))
+    except Exception:  # noqa: BLE001 - a hint must not break the sweep
+        return ""
+
+
+# No workflow runs a research project's own tests (research-ci.yml builds the
+# homepage and checks programmes), so a research PR was green whatever its
+# suite did. A sweep runs the suites of the projects the diff touches, with an
+# interpreter pyenv.py finds (run_research_tests.py's docstring has the why).
+# Deferring priv-portfolio-pages.yml on a content-only diff also deferred
+# the few site checks a new venture page trips: the 160-character description
+# cap, the 70-character title cap and the stale llms-answers.txt. Five run
+# records from 2026-11-25 to 11-28 (friction_rank.py --live) report a page
+# that passed --for-changes and failed `Test the site builder` in CI. Those
+# checks are run_venture_tests.py's PAGE_CHECKS and take about 7 s here
+# (2026-11-28), so they run whenever the deferral leaves them out.
+PAGE_SUFFIXES = (".html", ".css")  # run_venture_tests.py gates PAGE_CHECKS the same way
+
+
+def deferred_page_checks(changed, repo: str = REPO) -> int:
+    """Run PAGE_CHECKS for a diff that ships pages; 0 when none apply, else node's exit code."""
+    if not any(p.endswith(PAGE_SUFFIXES) and not p.startswith("prompts/runs/")
+               for p in changed):
+        return 0
+    pages = os.path.join(repo, "platform", "pages")
+    sys.path.insert(0, os.path.join(repo, "platform", "ci"))
+    try:
+        from run_venture_tests import PAGE_CHECKS
+    except ImportError:
+        return 0
+    finally:
+        sys.path.pop(0)
+    present = [n for n in PAGE_CHECKS if os.path.isfile(os.path.join(pages, n))]
+    if not present:
+        return 0
+    print(f"site page checks ({len(present)} files, ~7 s; the cheap slice of the "
+          "deferred priv-portfolio-pages.yml):", flush=True)
+    done = subprocess.run(["node", "--test", *present], cwd=pages,
+                          capture_output=True, text=True)
+    if done.returncode:
+        print(done.stdout[-4000:] + done.stderr[-2000:], flush=True)
+        print("  FAILED: site page checks (CI's `Test the site builder` runs the same files)",
+              flush=True)
+    else:
+        print("  ok: site page checks", flush=True)
+    return done.returncode
+
+
+def research_tests(changed, repo: str = REPO) -> int:
+    """Run run_research_tests.py on the diff's research projects; its exit code, 0 if none."""
+    script = os.path.join(repo, "platform", "ci", "run_research_tests.py")
+    projects = sorted({"/".join(p.split("/")[:2]) for p in changed
+                       if p.startswith("research/") and p.count("/") >= 2
+                       and not p.split("/")[1].startswith(("_", "."))
+                       and os.path.isdir(os.path.join(repo, *p.split("/")[:2], "tests"))})
+    if not projects or not os.path.isfile(script):
+        return 0
+    print(f"research project tests ({len(projects)}; no CI workflow runs them; "
+          "--no-research-tests skips):", flush=True)
+    return subprocess.run([sys.executable, script, *projects], cwd=repo).returncode
 
 
 # Workflows are picked from the working tree, but a step that diffs
@@ -2193,6 +2439,81 @@ def post_precheck(changed, repo: str = REPO) -> tuple[bool, str]:
     return True, (done.stdout + done.stderr).rstrip()
 
 
+# `promptctl record` writes a record with outcome null, and prompts-ci's
+# validate step fails on it ("fill it in before merging"). A sweep started
+# after writing the record but before filling it in ran 10 to 15 minutes to
+# report that one expected failure (doc friction, 2026-11-23 and 11-24, three
+# run records). From 2026-11-24 the sweep stopped instead, but prompt.md has
+# the record filled in *after* verification, so that stop wasted the first
+# sweep and every run had to rerun with --no-record-check (doc friction on
+# this file, 2026-11-27 and 11-28, four run records). So the sweep now runs,
+# says up front which failure to expect, and says it again at the end if the
+# sweep is red. --no-record-check silences both notes.
+RECORD_PRECHECK_NOTE = (
+    "Note: run record(s) {paths} still have outcome null, so prompts-ci's "
+    "validate step will fail on them. That failure is expected: the sweep "
+    "goes on to verify everything else. Fill the record in after, then "
+    "`python3 prompts/promptctl.py validate` alone confirms it.")
+RECORD_PRECHECK_END = (
+    "  If the only failure above is prompts-ci validate naming {paths} "
+    "(outcome null), the sweep is otherwise green: fill the record in and "
+    "rerun `python3 prompts/promptctl.py validate`, not the whole sweep.")
+
+
+def blank_records(changed, repo: str = REPO) -> list[str]:
+    """The diff's prompts/runs/*.json records whose outcome is still null."""
+    out = []
+    for p in changed:
+        if not (p.startswith("prompts/runs/") and p.endswith(".json") and p.count("/") == 2):
+            continue
+        try:
+            with open(os.path.join(repo, p), encoding="utf-8") as f:
+                rec = json.load(f)
+        except (OSError, ValueError):
+            continue  # deleted or unparseable: validate reports the latter itself
+        if isinstance(rec, dict) and "outcome" in rec and rec["outcome"] is None:
+            out.append(p)
+    return out
+
+
+# Seven browser sweeps (platform/ci/check_*.js) found 40-odd live venture bugs
+# on 2026-11-18/19 ($Infinity, NaN, dead buttons, 13 pages rendering visitor
+# text as HTML) and nothing ran them again: no workflow, test or runner named
+# them. CI runners have no Playwright, cloud sessions do, so the place they can
+# run is here, on the ventures the diff touches (~12 s for one venture).
+BROWSER_SWEEP_STOP = (
+    "Stopped before the sweep: a browser sweep above found a defect on a venture "
+    "page this diff touches. Fix it, or run again with --no-browser-sweeps if the "
+    "hit is a false positive (say which in the run record).")
+BROWSER_SWEEP_MAX = 10
+
+
+def browser_sweep_precheck(changed, repo: str = REPO, timeout: int = 420) -> tuple[int, str]:
+    """(exit code, output) of venture_sweeps.py on the diff's ventures.
+
+    (0, "") when the diff touches no venture page; (2, note) when the sweeps
+    cannot run here (no Playwright: CI runners), which never stops the sweep."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    try:
+        import venture_sweeps
+    except ImportError:
+        return 0, ""
+    finally:
+        sys.path.pop(0)
+    slugs = venture_sweeps.touched_ventures(changed, repo)
+    if not slugs:
+        return 0, ""
+    script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "venture_sweeps.py")
+    try:
+        done = subprocess.run([sys.executable, script, "--max", str(BROWSER_SWEEP_MAX), *slugs],
+                              cwd=repo, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return 2, f"venture_sweeps: timed out after {timeout} s; not swept."
+    except OSError as e:
+        return 2, f"venture_sweeps: could not start ({e}); not swept."
+    return done.returncode, (done.stdout + done.stderr).rstrip()
+
+
 # A foreground tool call in a cloud session is cut off at 600 s. Runs kept
 # starting --for-changes in the foreground and losing the whole result when a
 # docs+venture diff selected 13 to 17 workflows (four doc-friction reports,
@@ -2213,11 +2534,147 @@ def budget_hint(n_selected: int, per_workflow_s: int, listing: bool) -> str | No
             "run the workflows you need by name.")
 
 
+# What a sweep costs here, measured, so a run can choose before it starts.
+# The budget hint above gives the worst case ("up to 65 min"), which says
+# nothing about the usual one. Three doc-friction reports (2026-11-19/20) ran
+# --for-changes on text-only diffs (an episode, a story, a post) for 10+
+# minutes while the PR's CI, with runners, went green in about 4. Measured
+# 2026-11-20 on the 4-core cloud container, sweeping commit 1544fcef2 (an
+# episode + post, 8 files, 13 workflows): 918 s of steps in all. The sweep is
+# CPU-bound, so running workflows side by side would not save it: portfolio-
+# pages' site-builder suite alone used 1,045 CPU-s in 334 s of wall time (3.1
+# of 4 cores) and builds the full site twice; its `build` job builds it again.
+# CI runs those jobs on separate runners at once. Seconds per workflow, from
+# that sweep; a workflow not listed counts as nothing.
+MEASURED_LOCAL_S = {
+    "priv-portfolio-pages.yml": 525,
+    "portfolio-validate.yml": 235,
+    "ventures-tests.yml": 83,
+    "prompts-ci.yml": 29,
+    "page-integrity-ci.yml": 15,
+    "pages.yml": 14,
+}
+COST_HINT_MIN_S = 300
+
+
+def local_cost_hint(names, listing: bool) -> str | None:
+    """A line on what the selected workflows measured here, when it is long."""
+    if listing:
+        return None
+    known = sorted(((MEASURED_LOCAL_S[n], n) for n in set(names)
+                    if n in MEASURED_LOCAL_S), reverse=True)
+    total = sum(s for s, _ in known)
+    if total < COST_HINT_MIN_S:
+        return None
+    top = ", ".join(f"{n} ~{s // 60 or 1} min" for s, n in known[:2])
+    return (f"  measured here: about {total // 60} min for this selection ({top}; "
+            "2026-11-20, CPU-bound, so it does not parallelise), where CI runs the "
+            "same jobs on separate runners in about 4-5 min. If the PR's CI got "
+            "runners (ci_starvation.py --run <id> exits 0), its verdict comes first "
+            "and this sweep adds nothing: wait for CI, or run only the workflow "
+            "your change is about, by name.")
+
+
+# The hint above did not change behaviour: five sessions in the two days to
+# 2026-11-22 (friction_rank.py --live, run_workflow_locally.py first) still ran
+# the 13-minute sweep on a story, episode or post diff and stopped it once the
+# PR's CI went green in about 4. So a diff of prose alone (.md/.txt) leaves the
+# measured-heavy workflows to that CI by default, and says so; the cheap ones,
+# the post precheck and the research suites still run. It is never a pass: the
+# exit is NO_VERDICT until the PR's checks are read. `--full` (or naming them
+# with --only, or by name) runs them, which is the route when CI is starved.
+DEFER_MIN_S = 200
+PROSE_SUFFIXES = (".md", ".txt")
+# Widened 2026-11-22 from prose-only (.md/.txt) to content-only. The prose
+# rule missed nearly every diff it was written for: a Hearth & Horizon story
+# ships its page, feeds and sitemap (.html/.xml) beside the .md, and a
+# research milestone ships .py/.json/.png, so both still ran the 13-minute
+# sweep (PRs 18277, 18228, 18270, 18248: four doc-friction reports on
+# 2026-11-22, two after the prose rule landed). Replayed on the 166 merges
+# to main from 2026-11-21 to 2026-11-22: prose-only matched none of them
+# (every PR carries its .json run record), content-only matches 135. What the heavy two spend
+# their time on is testing the site builder and the repo's checkers, code
+# that lives under the prefixes below; a diff that touches none of it
+# changes their inputs, not their code, and CI reads those inputs on its own
+# runners in ~4 min. Run records (prompts/runs/) are content too: every run
+# adds one; so is portfolio/flagships.yaml, which venture runs edit to move a
+# flagship's next item (neither heavy workflow's path filter names it).
+TOOLING_PREFIXES = ("platform/", "portfolio/", ".github/", "prompts/",
+                    "research/_homepage/", "research/_shared/")
+CONTENT_PREFIXES = ("prompts/runs/", "portfolio/flagships.yaml")
+DEFER_NOTE = ("  content-only diff (no platform/, portfolio/, .github/ or prompts/ "
+              "code): deferring {names} to the pull request's CI "
+              "(~4-5 min there, ~13 min here); --full runs them here.")
+
+
+# Deferring portfolio-pages whole left its per-page checks unrun as well:
+# five doc-friction reports (2026-11-25 to 28; friction_rank.py --live) had a
+# venture page PR pass --for-changes and then fail in CI, or merge and turn
+# main red, on a 160-character meta description or a stale llms.txt Answers
+# section (PR #19965). Those checks are cheap. Measured 2026-11-28 on the
+# 4-core cloud container: every platform/pages test file except the two that
+# build the whole site ran 1,869 tests in 49 s; the full suite is ~334 s. So a
+# deferred sweep still runs that subset, and only the whole-site builds wait
+# for CI. A new test file joins by default (the glob is the workflow's own).
+PAGE_CHECK_SKIP = ("build.test.mjs", "custom-domain.test.mjs")
+PAGE_CHECK_TIMEOUT_S = 300
+
+
+def page_checks(repo: str = REPO, timeout: int = PAGE_CHECK_TIMEOUT_S) -> int:
+    """Run platform/pages' fast tests (all but PAGE_CHECK_SKIP); node's exit code."""
+    pages = os.path.join(repo, "platform", "pages")
+    if not os.path.isdir(pages):
+        return 0
+    files = sorted(f for f in os.listdir(pages)
+                   if f.endswith(".test.mjs") and f not in PAGE_CHECK_SKIP)
+    if not files or not shutil.which("node"):
+        print("  page checks: node or platform/pages tests not found; not run.", flush=True)
+        return 0
+    print(f"page checks ({len(files)} platform/pages test files, ~1 min; the two "
+          f"whole-site builds, {', '.join(PAGE_CHECK_SKIP)}, stay with CI; "
+          "--no-page-checks skips):", flush=True)
+    try:
+        done = subprocess.run(["node", "--test", *files], cwd=pages, capture_output=True,
+                              text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        print(f"  page checks: ran past {timeout} s; no verdict.", flush=True)
+        return NO_VERDICT
+    lines = done.stdout.splitlines()
+    failing = [ln for ln in lines if ln.startswith("not ok ")]
+    for ln in failing[:20]:
+        print(f"  {ln}", flush=True)
+    summary = [ln for ln in lines if ln.startswith(("# pass", "# fail"))]
+    print(f"  page checks: {'ok' if done.returncode == 0 else 'FAIL'} "
+          f"({', '.join(s[2:] for s in summary) or 'no summary'}); re-run one with "
+          "`node --test <file>` in platform/pages.", flush=True)
+    return 0 if done.returncode == 0 else 1
+
+
+def is_content(path: str) -> bool:
+    """True for a path whose change cannot alter the code the heavy workflows test."""
+    if path.startswith(CONTENT_PREFIXES):
+        return True
+    if "/" not in path:  # root files: package.json, configs, CLAUDE.md
+        return path.endswith(PROSE_SUFFIXES)
+    return not path.startswith(TOOLING_PREFIXES)
+
+
+def defer_heavy(selected, changed, args):
+    """(selected without the heavy workflows, their names) for a content-only diff."""
+    if (getattr(args, "full", False) or getattr(args, "only", None) or args.list
+            or not changed or not all(is_content(p) for p in changed)):
+        return selected, []
+    heavy = [s for s in selected if MEASURED_LOCAL_S.get(s[0], 0) >= DEFER_MIN_S]
+    if not heavy:
+        return selected, []
+    return [s for s in selected if s not in heavy], [s[0] for s in heavy]
+
+
 GONE = "-"  # a tracked path deleted from the worktree
 DRIFT_PATHS_SHOWN = 5
 
 
-def tracked_content(cwd: str = REPO, chunk: int = 200) -> dict[str, str] | None:
+def tracked_content(cwd: str | None = None, chunk: int = 200) -> dict[str, str] | None:
     """{tracked path: git blob id of the bytes the worktree holds}.
 
     Blob ids come from the index for a path the worktree matches, and from
@@ -2231,6 +2688,7 @@ def tracked_content(cwd: str = REPO, chunk: int = 200) -> dict[str, str] | None:
     None when git cannot answer, so "could not measure" stays distinguishable
     from "nothing changed" (see `checkout_fingerprint`).
     """
+    cwd = cwd or REPO  # read at call time: --repo-root moves it
     try:
         ls = subprocess.run(["git", "ls-files", "-s", "-z"], cwd=cwd,
                             capture_output=True, text=True, timeout=120)
@@ -2284,12 +2742,13 @@ class Fingerprint(typing.NamedTuple):
 UNTRACKED_CAP = 2000  # past this, skip the lookup (a build tree left unignored)
 
 
-def untracked_content(cwd: str = REPO, chunk: int = 200) -> dict[str, str]:
+def untracked_content(cwd: str | None = None, chunk: int = 200) -> dict[str, str]:
     """{untracked, non-ignored path: blob id}, or {} when git cannot answer.
 
     {} only loses the allowance for committing a new file; it never hides a
     change, so failure degrades to the stricter old behaviour.
     """
+    cwd = cwd or REPO  # read at call time: --repo-root moves it
     try:
         ls = subprocess.run(["git", "ls-files", "-o", "--exclude-standard", "-z"],
                             cwd=cwd, capture_output=True, text=True, timeout=120)
@@ -2418,6 +2877,26 @@ def checkout_drift(before, after) -> str | None:
     return f"tracked files changed while the sweep ran{same_head}{where}" + born_hint(before, after)
 
 
+# The "do not edit the checkout" warning used to appear only in the hand-off
+# note, 100 s in, after a run had already edited, formatted or merged into the
+# checkout. Seven doc-friction reports (2026-11-26..27; friction_rank clusters
+# on this file and cloud-session.md) asked for it before the sweep starts, and
+# two lost a step that reads `git status` (D1 migration drift) to a new file
+# not yet committed. One line at the start costs nothing to read.
+def start_note(checkout: str, n: int, before=None) -> str:
+    """The line printed before a sweep: what it reads and what voids it."""
+    loose = len(getattr(before, "untracked", {}) or {})
+    extra = (f" {loose} untracked file(s) now: steps that read `git status` "
+             "(migration drift checks) fail on them until they are committed."
+             if loose else "")
+    return (f"Sweeping {n} workflow(s) over {checkout} as it stands: until the "
+            "last one ends, editing, formatting or merging into tracked files "
+            "there voids the later verdicts; committing files already written "
+            "is fine. Merge main first, and write new files (the run record) before "
+            "starting or after it ends."
+            + extra)
+
+
 def born_hint(before, after) -> str:
     """A sentence when every moved path was created after the sweep started.
 
@@ -2513,6 +2992,7 @@ def _run_selected(args, selected, held, absent=(), changed=()) -> int:
         return 0
 
     before = checkout_fingerprint(with_untracked=True)
+    print(start_note(REPO, len(selected), before), flush=True)
 
     failures, out_of_budget, after_skip, ci_only = [], [], [], []
     failed_steps = []
@@ -2548,7 +3028,7 @@ def _run_selected(args, selected, held, absent=(), changed=()) -> int:
             if drift is None:
                 stable.append(name)
 
-    # A workflow with no step this machine can run (agent-cross-review.yml's
+    # A workflow with no step this machine can run (priv-agent-cross-review.yml's
     # one runnable step reads the PR number, and every diff selects it) is a
     # held job by another name: CI is its only verdict. Counted as no verdict,
     # it made every sweep exit 5, a clean one included (measured 2026-11-15:
@@ -2638,11 +3118,23 @@ def _run_selected(args, selected, held, absent=(), changed=()) -> int:
 # run and starting again with run_in_background. Instead of one more line in
 # the always-read guides, the tool does it: under an agent harness (CLAUDECODE
 # set, stdout not a terminal) it runs itself as a detached child writing a log,
-# relays that log for HANDOFF_S seconds and, if the child is still running,
-# says where the log is and exits HANDED_OFF. A run that ends inside the window
-# reads exactly as before, exit code included. --foreground turns it off.
+# relays that log and, if the child is still running after HANDOFF_S seconds,
+# says where the log is. A run that ends inside the window reads exactly as
+# before, exit code included. --foreground turns it off.
+#
+# Until 2026-11-26 the parent then exited HANDED_OFF (3). That broke the call
+# the guides recommend: started with run_in_background, the outer call ended at
+# 100 s with exit 3, its completion notice fired early and a second wait on the
+# detached log was needed (friction_rank cluster 9, two sessions on
+# 2026-11-26). The harness by then also moves a foreground call that outlasts
+# its timeout to the background instead of killing it (checked 2026-11-26: a
+# 5 s timeout on a 60 s python call was backgrounded, not cut off). So the
+# parent now prints the note and keeps relaying until the child ends, returning
+# the child's own code: a background call finishes once, with the real verdict,
+# and a foreground call that is cut off still leaves the detached child and the
+# note saying how to wait for it.
 HANDOFF_S = 100
-HANDED_OFF = 3
+HANDED_OFF = 3  # kept for readers of old logs; handoff() no longer returns it
 CHILD_ENV = "RUN_WORKFLOW_LOCALLY_CHILD"
 DONE_PREFIX = "DONE exit "
 
@@ -2661,12 +3153,27 @@ def wants_handoff(argv, environ=None, isatty=None) -> bool:
         return False
 
 
+def checkout_of(argv) -> str:
+    """The checkout a run on `argv` reads: its --repo-root, else this one.
+
+    The hand-off note said "do not change tracked files here" with no path, so
+    two runs pointing --repo-root at private-monorepo (2026-11-26) could not
+    tell whether their oss-monorepo edits were safe (they are)."""
+    for i, arg in enumerate(argv):
+        if arg.startswith("--repo-root="):
+            return os.path.abspath(os.path.expanduser(arg.split("=", 1)[1]))
+        if arg == "--repo-root" and i + 1 < len(argv):
+            return os.path.abspath(os.path.expanduser(argv[i + 1]))
+    return REPO
+
+
 def handoff(argv, window=HANDOFF_S, out=None, clock=time.monotonic,
             nap=time.sleep, cmd=None) -> int:
     """Run this script on `argv` as a detached child and relay its log.
 
-    Returns the child's exit code when it ends inside `window` seconds, else
-    HANDED_OFF after printing the log path and how to wait for it."""
+    Returns the child's exit code. Past `window` seconds it first prints the
+    log path and how to wait for it, in case this call is cut off, then keeps
+    relaying (see the note above HANDOFF_S)."""
     out = sys.stdout if out is None else out
     fd, log = tempfile.mkstemp(prefix="run_workflow_locally-", suffix=".log")
     env = dict(os.environ, **{CHILD_ENV: "1", "PYTHONUNBUFFERED": "1"})
@@ -2675,7 +3182,7 @@ def handoff(argv, window=HANDOFF_S, out=None, clock=time.monotonic,
             cmd or [sys.executable, os.path.abspath(__file__), *argv],
             stdout=fh, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
             env=env, start_new_session=True)
-    pos, end = 0, clock() + window
+    pos, end, noted = 0, clock() + window, False
 
     def relay():
         nonlocal pos
@@ -2693,22 +3200,26 @@ def handoff(argv, window=HANDOFF_S, out=None, clock=time.monotonic,
         relay()
         if code is not None:
             return code
-        if clock() >= end:
+        if not noted and clock() >= end:
+            noted = True
             out.write(
                 f"\n[handed off] Still running after {window} s, detached so a "
                 f"foreground tool call cannot cut it off (pid {child.pid}).\n"
                 f"  Log: {log}\n"
+                "  This call keeps relaying the log and exits with the run's "
+                "own code. If it is cut off, the run goes on:\n"
                 f"  Wait: python3 platform/ci/wait_for.py {log} --timeout 110 "
                 "(repeat until it exits 0, or start it with run_in_background "
                 "--timeout 3600); the last line reads 'DONE exit <code>'.\n"
-                "  Until then, do not change tracked files here: an edit voids "
+                f"  Until then, do not change tracked files in {checkout_of(argv)} "
+                "(the checkout its steps read; edits in any other checkout are "
+                "safe): an edit there voids "
                 "every workflow still to finish. Committing files that were "
                 "already written when this started is fine (it changes no byte "
                 "a step reads); committing one created since, such as a new run "
                 "record, is an edit.\n"
                 "  Pass --foreground to run attached instead.\n")
             out.flush()
-            return HANDED_OFF
         nap(1)
 
 
@@ -2764,10 +3275,28 @@ def _main(argv=None) -> int:
                          "run either, so include them in TEXT if it needs them")
     ap.add_argument("--force", action="store_true",
                     help="allow a workflow that is not verification-only")
+    ap.add_argument("--no-research-tests", action="store_true",
+                    help="with --for-changes, skip the diff's research projects' own test suites")
     ap.add_argument("--no-post-check", action="store_true",
                     help="with --for-changes: sweep even when a changed post "
                          "fails check_post_frontmatter (by default the sweep "
                          "stops first; see POST_PRECHECK_STOP)")
+    ap.add_argument("--no-record-check", action="store_true",
+                    help="with --for-changes: leave out the note that a changed "
+                         "run record's outcome is still null (see RECORD_PRECHECK_NOTE)")
+    ap.add_argument("--full", action="store_true",
+                    help="with --for-changes on a content-only diff (no "
+                         "platform/, portfolio/, .github/ or prompts/ code): "
+                         "run the heavy workflows too (portfolio-pages, "
+                         "portfolio-validate) instead of deferring them to "
+                         "the PR's CI; use it when CI is starved")
+    ap.add_argument("--no-page-checks", action="store_true",
+                    help="with --for-changes on a content-only diff: skip the "
+                         "fast platform/pages tests run when portfolio-pages is "
+                         "deferred (see PAGE_CHECK_SKIP)")
+    ap.add_argument("--no-browser-sweeps", action="store_true",
+                    help="with --for-changes: skip the venture browser sweeps "
+                         "(venture_sweeps.py) run on the ventures the diff touches")
     ap.add_argument("--timeout", type=int, default=900,
                     help="per-step timeout in seconds (default 900)")
     ap.add_argument("--workflow-timeout", type=int, default=300,
@@ -2776,11 +3305,28 @@ def _main(argv=None) -> int:
                          "none); steps past it report TIMEOUT instead of "
                          "hanging the sweep. Pooled: time a workflow leaves "
                          "unused goes to the later ones (pooled_budget)")
+    ap.add_argument("--repo-root", metavar="DIR",
+                    help="run the named workflow(s) of another checkout, e.g. "
+                         "/home/user/private-monorepo, whose Actions jobs get "
+                         "no runner (see set_repo_root)")
     ap.add_argument("--foreground", action="store_true",
                     help="never hand a long run to the background (see "
                          "HANDOFF_S); the default under an agent harness is "
-                         "to detach after 100 s and print the log path")
+                         "to print a detached log path after 100 s and keep "
+                         "relaying it")
     args = ap.parse_args(argv)
+
+    if args.repo_root:
+        if args.tree or args.for_changes or (args.list and not args.workflow):
+            print("--repo-root runs named workflows only (e.g. --repo-root "
+                  "/home/user/private-monorepo payapps-ci); --tree and "
+                  "--for-changes select by this repository's own rules",
+                  file=sys.stderr)
+            return 2
+        problem = set_repo_root(args.repo_root)
+        if problem:
+            print(problem, file=sys.stderr)
+            return 2
 
     if args.step and (args.tree or args.for_changes or args.only
                       or len(args.workflow) != 1):
@@ -2834,6 +3380,23 @@ def _main(argv=None) -> int:
         codes.append((name, _run_one(name, args)))
         print(flush=True)
     return combine_named(codes)
+
+
+def set_repo_root(path: str) -> str | None:
+    """Point REPO and WORKFLOWS at another checkout; a refusal message or None.
+
+    private-monorepo's `*-ci.yml` jobs end red in 1-10 s with no runner and a
+    404 log on every PR (about twenty 2026-11-25 run records said so), so each
+    run there re-typed the workflow's steps by hand. Steps run in that
+    checkout, with its `working-directory` defaults, under the same screen.
+    """
+    root = os.path.abspath(os.path.expanduser(path))
+    workflows = os.path.join(root, ".github", "workflows")
+    if not os.path.isdir(workflows):
+        return f"--repo-root {path}: no .github/workflows/ there"
+    global REPO, WORKFLOWS
+    REPO, WORKFLOWS = root, workflows
+    return None
 
 
 def pick_steps(steps, text: str):

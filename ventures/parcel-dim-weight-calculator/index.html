@@ -52,12 +52,9 @@
 </head>
 <body>
   <header>
-    <p class="eyebrow">FOR ONLINE SELLERS, MAKERS AND ANYONE WHO SHIPS BOXES</p>
+    <p class="eyebrow">FOR ONLINE SELLERS AND ANYONE WHO SHIPS</p>
     <h1>The box decides the bill, not the item.</h1>
     <p>Parcel carriers charge on the greater of what a package weighs and what the space it occupies is priced at. Enter the carton and the goods, and you will see the billable weight, how many pounds of it are air, and the box size at which the penalty stops.</p>
-    <p><a href="./how-dimensional-weight-is-billed.html">How dimensional weight is billed, and why the box wins</a></p>
-    <p><a href="./vs-guessing-the-box-size.html">Still eyeballing which box is too big? Here's what a guess can't see.</a></p>
-    <p><a href="./vs-shipstation.html">Already use ShipStation? Here is what this worksheet adds before you rate-shop.</a></p>
   </header>
   <main class="grid">
     <section>
@@ -90,11 +87,18 @@
         <dt>Dimensional weight</dt><dd id="dimWeight">13.81 lb</dd>
         <dt>Actual weight</dt><dd id="actualWeight">4 lb</dd>
         <dt>Cube</dt><dd id="cube">1,920 in³</dd>
-        <dt>Girth (L + 2×(W+H))</dt><dd id="girth">60″</dd>
+        <dt>Length + girth (L + 2×(W+H))</dt><dd id="girth">60″</dd>
         <dt id="totalLabel">Total, 1 package</dt><dd id="total">14 lb</dd>
       </dl>
       <p class="notice">A planning estimate, not a quote. Divisors, rounding rules, surcharge thresholds and minimum billable weights are contract terms that differ by carrier, service and account. Verify against your own rate agreement before you price a listing.</p>
     </section>
+    <section class="related-links" aria-labelledby="related-links">
+      <h2 id="related-links">Related guides and tools</h2>
+      <p><a href="./how-dimensional-weight-is-billed.html">How dimensional weight is billed, and why the box wins</a></p>
+      <p><a href="./vs-guessing-the-box-size.html">Still eyeballing which box is too big? Here's what a guess can't see.</a></p>
+      <p><a href="./vs-shipstation.html">Already use ShipStation? Here is what this worksheet adds before you rate-shop.</a></p>
+    </section>
+
     <section id="faq">
       <h2>Common questions</h2>
 
@@ -102,7 +106,7 @@
       <p>It is the weight a carrier assigns to the space your package takes up, so that a box of pillows does not travel for the price of a box of bolts. Take the cubic inches of the carton and divide by a number in the contract called the DIM divisor. The carrier then bills the greater of that figure and what the package actually weighs, rounded up to the next whole pound. A trailer runs out of room long before it runs out of payload, which is why the space is what gets priced.</p>
 
       <h3>What is a DIM divisor, and which one applies to me?</h3>
-      <p>It is the constant that converts cubic inches into pounds, and it is the single most valuable number in a parcel agreement. A bigger divisor means a smaller dimensional weight and a cheaper bill. The published US domestic figure for the major carriers has been 139, but negotiated accounts routinely carry 166, 194 or 250, and the divisor can differ between ground and air on the same account. This page defaults to 139 and lets you change it, because the right answer is on your rate agreement rather than in any calculator.</p>
+      <p>It is the constant that converts cubic inches into pounds, and it is the single most valuable number in a parcel agreement. A bigger divisor means a smaller dimensional weight and a cheaper bill. The published US domestic figure for UPS and FedEx account rates has been 139; UPS retail and USPS use 166, and USPS applies dimensional weight only to parcels over one cubic foot (1,728 cubic inches), which this page does not model. Negotiated accounts routinely carry 166, 194 or 250, and the divisor can differ between ground and air on the same account. This page defaults to 139 and lets you change it, because the right answer is on your rate agreement rather than in any calculator.</p>
 
       <h3>Why is my shipping cost higher than the weight on the scale?</h3>
       <p>Because you are not being billed on the scale. If the carton prices above the goods, the dimensional figure wins and the difference is air you are paying to move. This page names that gap in pounds rather than leaving it as a ratio, because the number that changes a decision is how many pounds of nothing are on the invoice. A four pound item in a sixteen by twelve by ten inch carton bills at fourteen pounds at a 139 divisor: ten of those pounds are empty space.</p>
@@ -114,7 +118,7 @@
       <p>Usually yes, and the checkbox is on by default. Carriers measure each side and round it to a whole inch before multiplying, so a carton measuring twelve and a half inches on every side is cubed as thirteen. Rounding after the multiplication instead of before gives a different and smaller answer, which is how an estimate and an invoice end up disagreeing. Turn it off if your service prices on exact measurements.</p>
 
       <h3>What are the girth and surcharge warnings?</h3>
-      <p>Girth is the strap-around measurement that parcel surcharge tables are written in: the longest side plus twice each of the other two. Above certain lengths and girths a package stops being ordinary and picks up additional handling, then a large package surcharge, then refusal as a parcel altogether. The page flags which band the carton falls in from its dimensions alone. It deliberately does not quote a dollar figure, because those amounts are rate card terms that change and would go stale here.</p>
+      <p>Girth is the strap-around measurement of the two shorter sides: twice the width plus twice the height. Parcel surcharge tables are written in length plus girth, the longest side plus that strap. Above certain lengths and lengths plus girth a package stops being ordinary and picks up additional handling, then a large package surcharge, then refusal as a parcel altogether. The page flags which band the carton falls in from its dimensions alone. It deliberately does not quote a dollar figure, because those amounts are rate card terms that change and would go stale here.</p>
 
       <h3>Does this work for several packages at once?</h3>
       <p>Yes, for identical ones. Each package is rated on its own and rounded up on its own, so the total is the per package billable weight times the count. That matters more than it sounds: adding the cubes together and dividing once would quietly lose the round up on every package, which is exactly the sort of small error that makes an estimate disagree with an invoice. If your cartons differ, run each configuration separately.</p>
@@ -131,7 +135,7 @@
     <p>Shipping a pallet rather than a parcel? LTL is priced on density bands instead of a divisor — the <a href="../ltl-freight-class-estimator/">LTL freight class estimator</a> works that one out, and nothing is uploaded there either.</p>
     <p>Choosing a whole set of cartons rather than checking one? The <a href="../shipping-box-size-optimizer/">shipping box size optimizer</a> picks which box sizes to stock for your order mix and shows what each extra size saves &mdash; nothing uploaded.</p>
     <p>Already shipped and billed? The <a href="../parcel-late-delivery-refund-finder/">parcel late-delivery refund finder</a> reads your carrier shipment report and lists late parcels you may be able to claim a refund on.</p>
-    <p>Free and open source. If it saved you a carton size you would have kept buying, the <a href="LICENSE">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> is optional and never changes what the tool does.</p>
+    <p>Free to use and source available. If it saved you a carton size you would have kept buying, the <a href="LICENSE">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> is optional and never changes what the tool does.</p>
   </footer>
   <script type="module">
     import { calculateBillableWeight } from './calc.mjs';
@@ -187,7 +191,7 @@
         el('dimWeight').textContent = `${result.dimWeight.toFixed(2)} lb`;
         el('actualWeight').textContent = lb(result.actualWeight);
         el('cube').textContent = `${Math.round(result.cube).toLocaleString('en-US')} in³`;
-        el('girth').textContent = `${result.girth.toFixed(0)}″`;
+        el('girth').textContent = `${result.lengthPlusGirth.toFixed(0)}″`;
         el('totalLabel').textContent = `Total, ${result.packages} package${result.packages === 1 ? '' : 's'}`;
         el('total').textContent = lb(result.totalBillableWeight);
         try { localStorage.setItem(storageKey, JSON.stringify(currentInputs())); } catch {}
@@ -217,7 +221,7 @@
       if (!update(false)) return;
       const text = [
         `Billable weight: ${el('billable').textContent} per package (${el('totalLabel').textContent.toLowerCase()}: ${el('total').textContent})`,
-        `Dimensional: ${el('dimWeight').textContent} · Actual: ${el('actualWeight').textContent} · Cube: ${el('cube').textContent} · Girth: ${el('girth').textContent}`,
+        `Dimensional: ${el('dimWeight').textContent} · Actual: ${el('actualWeight').textContent} · Cube: ${el('cube').textContent} · Length + girth: ${el('girth').textContent}`,
         ...leverLines(),
         el('flag').textContent,
         'Planning estimate only; verify against your carrier agreement.',

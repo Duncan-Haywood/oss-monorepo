@@ -18,6 +18,7 @@ import math
 from dataclasses import dataclass, field
 
 from build123d import (
+    Axis,
     Box,
     BuildSketch,
     Circle,
@@ -61,6 +62,20 @@ def _holes(points, d):
         Circle(d / 2, mode=Mode.SUBTRACT)
 
 
+def _insert_pocket(p: Collector, x: float, y: float, z: float, up: bool = True, pilot: float = 12.0):
+    """A heat-set insert pocket opening at height z (into the part going up, or down when up=False), with an
+    M4 clearance pilot past it for the screw's tip."""
+    s = 1 if up else -1
+    pocket = Cylinder(p.insert_hole_d / 2, p.insert_depth).moved(Location((x, y, z + s * p.insert_depth / 2)))
+    tip = Cylinder(2.2, pilot).moved(Location((x, y, z + s * pilot / 2)))
+    return pocket + tip
+
+
+def pivot_y(p: Collector) -> float:
+    """Pivot block centre |y|: the block runs from the arm's inner face inward by pivot_depth."""
+    return p.arm_inner_y - p.pivot_depth / 2
+
+
 # ---------------------------------------------------------------- laser parts
 
 def base_plate(p: Collector) -> Part:
@@ -74,14 +89,15 @@ def base_plate(p: Collector) -> Part:
         y_mid = p.motor_face_y - p.clamp_len / 2
         _holes([(sx * 22, sy * y_mid) for sx in (-1, 1) for sy in (-1, 1)], 4.4)
         # Pivot blocks (M4 x2 each).
-        yb = p.arm_inner_y - 15
+        yb = pivot_y(p)
         _holes([(p.pivot_x + dx, sy * yb) for dx in (-12, 12) for sy in (-1, 1)], 4.4)
-        # Caster adapter (M4 on a 40 mm square).
-        _holes([(p.caster_x + dx, dy) for dx in (-20, 20) for dy in (-20, 20)], 4.4)
+        # Yoke-lift switch towers (M4 x2 each, from below): slots along x to set where the switch clicks.
+        with Locations(*_bump_tower_bolts(p)):
+            SlotOverall(4.4 + 2 * p.bump_slot_mm, 4.4, mode=Mode.SUBTRACT)
+        # Caster adapter below and mast socket above share these: M4 on a 40 mm square, from below.
+        _holes(_caster_bolts(p), 4.4)
         # Standoffs for the electronics tray (M3).
         _holes(_tray_corners(p), 3.4)
-        # Mast socket (M4 x4 on a 30 mm square).
-        _holes([(p.mast_x + dx, dy) for dx in (-15, 15) for dy in (-15, 15)], 4.4)
         # Battery strap slots (25 mm strap).
         bx0 = p.battery_x - p.battery[0] / 2
         bx1 = p.battery_x + p.battery[0] / 2
@@ -96,6 +112,35 @@ def base_plate(p: Collector) -> Part:
                 flat=face, thickness=p.plate_t, notes="All holes are clearance holes; no tapping.")
 
 
+BUMP_BOLT_DX = 6.0   # the tower's two M4 inserts sit this far either side of its centre along x
+
+
+def _bump_tower_y(p: Collector) -> float:
+    """|y| of the tower's centre: inboard of the switch body, which sits in the arm's plane."""
+    return p.bump_switch_design()["y_tower_face"] - p.bump_tower_t / 2
+
+
+def _bump_tower_bolts(p: Collector):
+    x = p.bump_switch_design()["x_body"]
+    yt = _bump_tower_y(p)
+    return [(x + dx, sy * yt) for dx in (-BUMP_BOLT_DX, BUMP_BOLT_DX) for sy in (-1, 1)]
+
+
+def _caster_bolts(p: Collector):
+    return [(p.caster_x + dx, dy) for dx in (-20, 20) for dy in (-20, 20)]
+
+
+def _pi_holes(p: Collector):
+    """The Raspberry Pi's four M2.5 holes on the tray (49 mm along x, 58 along y)."""
+    px, py = p.tray_x0 + 45, -p.tray_half_w + 40
+    return [(px + dx, py + dy) for dx in (0, 49) for dy in (0, 58)]
+
+
+def _caster_flange_holes(p: Collector):
+    """The ball caster's two flange holes, relative to the caster's centre."""
+    return [(-p.caster_hole_pitch / 2, 0.0), (p.caster_hole_pitch / 2, 0.0)]
+
+
 def _tray_corners(p: Collector):
     return [(x, y) for x in (p.tray_x0 + 8, p.tray_x1 - 8) for y in (-p.tray_half_w + 8, p.tray_half_w - 8)]
 
@@ -107,8 +152,7 @@ def electronics_tray(p: Collector) -> Part:
             RectangleRounded(p.tray_x1 - p.tray_x0, 2 * p.tray_half_w, 6)
         _holes(_tray_corners(p), 3.4)
         # Raspberry Pi 4/5: M2.5 on 58 x 49 mm.
-        px, py = p.tray_x0 + 45, -p.tray_half_w + 40
-        _holes([(px + dx, py + dy) for dx in (0, 49) for dy in (0, 58)], 2.7)
+        _holes(_pi_holes(p), 2.7)
         # E-stop: 22 mm panel button.
         with Locations((p.tray_x1 - 25, p.tray_half_w - 30)):
             Circle(22.5 / 2, mode=Mode.SUBTRACT)
@@ -139,13 +183,14 @@ def drum_disc(p: Collector) -> Part:
                 for i in range(n)]
         _holes(rods, p.rod_d + 0.2)
         _holes(_clamp_bolts(p), 4.4)
-        _holes(_cover_bolts(p), 5.5)
+        _holes(_cover_bolts(p), p.rivet_nut_hole_d)
     face = s.sketch
     solid = extrude(face, p.plate_t)
     locs = [Location((p.drum_x, sy * (p.disc_inner_y + p.plate_t) if sy > 0 else -p.disc_inner_y, p.drum_z), ROT_XZ)
             for sy in (1, -1)]
     return Part("drum_disc", "laser", "aluminium 5052", 2, solid, locs, flat=face, thickness=p.plate_t,
-                notes=f"{n} rod holes on R{p.rod_circle_r:g}; 22 mm bore takes a 608 bearing (press or loctite).")
+                notes=f"{n} rod holes on R{p.rod_circle_r:g}; 22 mm bore takes a 608 bearing flush with the outer face "
+                      f"(press or retaining compound); {p.rivet_nut_hole_d:g} mm holes take M5 rivet nuts.")
 
 
 def _clamp_bolts(p: Collector):
@@ -174,17 +219,38 @@ def clamp_ring(p: Collector) -> Part:
                 flat=face, thickness=p.clamp_ring_t, notes="Holds the rod ends in the disc.")
 
 
-def drum_cover(p: Collector) -> Part:
+def _cover_face(p: Collector, hatch: bool):
     with BuildSketch() as s:
         Circle(p.cover_r)
-        Circle(7, mode=Mode.SUBTRACT)  # axle bolt clearance
+        Circle(7, mode=Mode.SUBTRACT)  # axle spacer clearance
+        if hatch:
+            # Keyhole slot from the axle to the rim, between two thumb screws: the hatch lifts 3 mm off its seat
+            # (inside the rod clamp ring) and slides off past the axle spacer with the drum still hung.
+            with Locations((p.cover_r / 2, 0)):
+                Rectangle(p.cover_r, 14, mode=Mode.SUBTRACT)
         _holes(_cover_bolts(p), 5.5)
-    face = s.sketch
+    return s.sketch
+
+
+def drum_cover(p: Collector) -> list[Part]:
     y0 = p.disc_inner_y + p.plate_t
-    locs = [Location((p.drum_x, y0 + p.cover_t, p.drum_z), ROT_XZ),
-            Location((p.drum_x, -y0, p.drum_z), ROT_XZ)]
-    return Part("drum_cover", "laser", "aluminium 5052", 2, extrude(face, p.cover_t), locs, flat=face,
-                thickness=p.cover_t, notes="Emptying hatch: one side on M5 thumb screws, the other bolted.")
+    fixed, hatch = _cover_face(p, False), _cover_face(p, True)
+    return [Part("drum_cover", "laser", "aluminium 5052", 1, extrude(fixed, p.cover_t),
+                 [Location((p.drum_x, -y0, p.drum_z), ROT_XZ)], flat=fixed, thickness=p.cover_t,
+                 notes="Fixed end cover, M5 button heads into the disc's rivet nuts."),
+            Part("drum_hatch", "laser", "aluminium 5052", 1, extrude(hatch, p.cover_t),
+                 [Location((p.drum_x, y0 + p.cover_t, p.drum_z), ROT_XZ)], flat=hatch, thickness=p.cover_t,
+                 notes="Emptying hatch on M5 thumb screws; its slot lets it off past the axle spacer.")]
+
+
+def hatch_off_path(p: Collector, steps: int = 6):
+    """The hatch's way off the hung drum: out along the axle by cover_t (clear of the rod clamp ring), then up
+    along its slot (the drum turned slot-down, so the cover rises past the spacer) until it clears everything."""
+    lift = p.cover_t + 0.3                      # clear of the clamp ring, with a little air
+    out = [(0.0, lift * k / 3, 0.0) for k in range(1, 4)]
+    rise = p.cover_r + p.disc_r + 10
+    out += [(0.0, lift, rise * k / steps) for k in range(1, steps + 1)]
+    return out
 
 
 def yoke_arm(p: Collector) -> Part:
@@ -201,18 +267,35 @@ def yoke_arm(p: Collector) -> Part:
         if span > 30:
             with Locations(Location((mx, mz, 0), (0, 0, ang))):
                 SlotOverall(span, 12, mode=Mode.SUBTRACT)
+        Polygon(*bump_cam_points(p), align=None)   # the yoke-lift switch's lobe, behind the pivot (2026-11-21)
+        with Locations((p.pivot_x, p.pivot_z)):
+            Circle(8.4 / 2, mode=Mode.SUBTRACT)
     face = s.sketch
     y_in = p.arm_inner_y
     locs = [Location((0, y_in + p.arm_t, 0), ROT_XZ), Location((0, -y_in, 0), ROT_XZ)]
     return Part("yoke_arm", "laser", "aluminium 5052", 2, extrude(face, p.arm_t), locs, flat=face,
-                thickness=p.arm_t, notes="M8 shoulder bolts at both ends; drum hangs on its own weight.")
+                thickness=p.arm_t, notes="Swings on an 8 mm shoulder bolt at the pivot; the drum's M8 axle bolt clamps "
+                                         "the 608's inner race; drum hangs on its own weight. The lobe behind the "
+                                         "pivot presses the yoke-lift switch once the drum rises "
+                                         f"{p.bump_lift_mm:g} mm: deburr its ramp, the roller runs on it.")
+
+
+def bump_cam_points(p: Collector) -> list[tuple[float, float]]:
+    """The arm's cam lobe in the arm's sketch plane (x, z at rest), from `Collector.bump_cam_profile`: rest angle
+    w = 180 - lift, since the arm's material `lift` degrees above the line behind the pivot comes down onto the
+    roller."""
+    out = []
+    for r, lift in p.bump_cam_profile():
+        w = math.radians(180.0 - lift)
+        out.append((p.pivot_x + r * math.cos(w), p.pivot_z + r * math.sin(w)))
+    return out
 
 
 # ---------------------------------------------------------------- printed parts
 
 def motor_clamp(p: Collector) -> list[Part]:
     """Pillow-block style clamp: cradle (bolted to the base) + cap."""
-    w = 60.0
+    w = p.clamp_w
     bore = p.motor_d + 0.4
     z0 = p.base_top
     zc = p.axle_z
@@ -220,33 +303,178 @@ def motor_clamp(p: Collector) -> list[Part]:
     cradle = Box(w, p.clamp_len, zc - z0).moved(Location((0, 0, (zc + z0) / 2)))
     cap = Box(w, p.clamp_len, top - zc).moved(Location((0, 0, (top + zc) / 2)))
     hole = Cylinder(bore / 2, p.clamp_len + 2).moved(Location((0, 0, zc), ROT_Y_AXIS))
-    bolts = [Cylinder(2.2, 200).moved(Location((sx * 22, sy * 12, 0))) for sx in (-1, 1) for sy in (-1, 1)]
-    base_bolts = [Cylinder(2.0, 30).moved(Location((sx * 22, 0, z0 + 10))) for sx in (-1, 1)]  # insert pilot
+    cap_bolts = [(sx * p.clamp_bolt_x, sy * 12) for sx in (-1, 1) for sy in (-1, 1)]
     cradle = cradle - hole
     cap = cap - hole
-    for b in bolts:
-        cradle = cradle - b
-        cap = cap - b
-    for b in base_bolts:
-        cradle = cradle - b
+    for x, y in cap_bolts:
+        cap = cap - Cylinder(2.2, 200).moved(Location((x, y, 0)))
+        cradle = cradle - _insert_pocket(p, x, y, zc, up=False, pilot=zc - z0 - 6)  # insert at the split face
+    for sx in (-1, 1):
+        cradle = cradle - _insert_pocket(p, sx * 22, 0, z0)                         # from the base plate
     y_mid = p.motor_face_y - p.clamp_len / 2
     locs = [Location((0, y_mid, 0)), Location((0, -y_mid, 0))]
-    note = "PETG, 4 walls, 40% infill. M4 heat-set inserts in the cradle; M4x50 through the cap."
+    note = ("PETG, 4 walls, 40% infill. M4 heat-set inserts in the cradle (top and bottom); "
+            "M4x50 through the cap.")
     return [Part("motor_clamp_cradle", "print", "PETG", 2, cradle, locs, notes=note),
             Part("motor_clamp_cap", "print", "PETG", 2, cap, locs, notes=note)]
 
 
 def pivot_block(p: Collector) -> Part:
-    yb = p.arm_inner_y - 15
-    depth = 30.0
+    yb = pivot_y(p)
+    depth = p.pivot_depth
     h = p.pivot_z + 15 - p.base_top
     blk = Box(44, depth, h).moved(Location((0, 0, p.base_top + h / 2)))
     blk = blk - Cylinder(4.2, depth + 2).moved(Location((0, 0, p.pivot_z), ROT_Y_AXIS))
     for dx in (-12, 12):
-        blk = blk - Cylinder(2.0, 12).moved(Location((dx, 0, p.base_top + 6)))
+        blk = blk - _insert_pocket(p, dx, 0, p.base_top)
     locs = [Location((p.pivot_x, yb, 0)), Location((p.pivot_x, -yb, 0))]
     return Part("pivot_block", "print", "PETG", 2, blk, locs,
-                notes="M4 heat-set inserts underneath; M8 pivot bolt through.")
+                notes=f"M4 heat-set inserts underneath; {p.pivot_shoulder:g} mm shoulder bolt through.")
+
+
+BUMP_PILOT_R = 0.8     # M2 self-tapping pilot in PETG (1.6 mm)
+BUMP_PILOT_DEPTH = 8.0
+
+
+def bump_switch_tower(p: Collector) -> Part:
+    """Printed tower beside each yoke pivot, behind it: the yoke-lift switch screws to its outboard face with two M2
+    self-tappers, its lever in the arm's plane; two M4 inserts underneath take screws up through slots in the base
+    plate, so the tower slides along x to set the click (`bump_slot_mm` either way). Drawn centred, pilots on +y."""
+    h = p.bump_switch_design()
+    tw, _, _ = p.bump_sw_body
+    t, L = p.bump_tower_t, p.bump_tower_len
+    top = p.pivot_z + tw / 2 + 3.0
+    hgt = top - p.base_top
+    blk = Box(L, t, hgt).moved(Location((0, 0, p.base_top + hgt / 2)))
+    for dx in (-BUMP_BOLT_DX, BUMP_BOLT_DX):
+        blk = blk - _insert_pocket(p, dx, 0, p.base_top)
+    for dz in (-p.bump_sw_hole_pitch / 2, p.bump_sw_hole_pitch / 2):
+        blk = blk - Cylinder(BUMP_PILOT_R, BUMP_PILOT_DEPTH).moved(
+            Location((0, t / 2 - BUMP_PILOT_DEPTH / 2, p.pivot_z + dz), ROT_Y_AXIS))
+    yt = _bump_tower_y(p)
+    locs = [Location((h["x_body"], yt, 0)), Location((h["x_body"], -yt, 0), (0, 0, 180))]
+    return Part("bump_switch_tower", "print", "PETG", 2, blk, locs,
+                notes=f"Yoke-lift switch tower, one behind each pivot block. M4 heat-set inserts underneath; M4 x 12 up "
+                      f"through the base plate's slots ({p.bump_slot_mm:g} mm either way). M2 pilots "
+                      f"{p.bump_sw_hole_pitch:g} mm apart on the outboard face for the switch: check against yours. "
+                      f"100% infill.")
+
+
+def bump_switch_parts(p: Collector) -> list[Part]:
+    """The yoke-lift switch bodies and their roller levers, at the roller's free position (bought-in envelopes)."""
+    h = p.bump_switch_design()
+    tw, rw, hz = p.bump_sw_body
+    rho = p.bump_sw_roller_r
+    body = Box(rw, hz, tw)
+    arm_l = p.bump_sw_lever_mm - rho                     # body face to the roller's axis
+    lever = (Box(arm_l, p.bump_sw_roller_w, 1.0).moved(Location((arm_l / 2, 0, 0)))      # toward the pivot (+x)
+             + Cylinder(rho, p.bump_sw_roller_w).moved(Location((arm_l, 0, 0), ROT_Y_AXIS)))
+    y = h["y_mid"]
+    x_face = p.pivot_x - h["r_body_in"]                   # the body's face toward the pivot
+    return [
+        Part("bump_switch", "cots", "", 2, body,
+             [Location((h["x_body"], sy * y, p.pivot_z)) for sy in (1, -1)],
+             spec=f"Subminiature roller-lever microswitch (D2F-01L3 class), about {tw:g} x {hz:g} x {rw:g} mm; "
+                  f"normally-open contact to GPIO 13 (left) / 14 (right) and GND: it closes when the drum rises "
+                  f"{p.bump_lift_mm:g} mm"),
+        Part("bump_switch_lever", "cots", "", 2, lever,
+             [Location((x_face, sy * y, p.pivot_z)) for sy in (1, -1)],
+             spec="the switch's roller lever (free position), part of bump_switch"),
+    ]
+
+
+LIFTED = ("yoke_arm", "drum_disc", "rod_clamp_ring", "drum_cover", "drum_hatch", "drum_rod", "drum_bearing",
+          "axle_spacer")
+
+
+def lifted_solids(p: Collector, parts: list[Part], lift_deg: float):
+    """(moving, fixed) named solids with the yoke turned up `lift_deg` about the pivot axis (the drum rises)."""
+    axis = Axis((p.pivot_x, 0, p.pivot_z), (0, -1, 0))   # positive turns the +x end up
+    moving, fixed = [], []
+    for part in parts:
+        for i, sh in enumerate(part.placed()):
+            name = f"{part.name}[{i}]"
+            if part.name in LIFTED:
+                moving.append((name, sh.rotate(axis, lift_deg) if lift_deg else sh))
+            else:
+                fixed.append((name, sh))
+    return moving, fixed
+
+
+def bump_push_mm(p: Collector, arm: Part, lift_deg: float, tol: float = 0.005) -> float:
+    """How far the lobe pushes the roller out along its travel at `lift_deg`, measured on the CAD: the smallest shift
+    away from the pivot (-x) that leaves the roller clear of the turned arm (bisection on the intersection)."""
+    rho = p.bump_sw_roller_r
+    h = p.bump_switch_design()
+    axis = Axis((p.pivot_x, 0, p.pivot_z), (0, -1, 0))
+    a = arm.placed()[0].rotate(axis, lift_deg) if lift_deg else arm.placed()[0]
+    y = h["y_mid"]
+    x0 = p.pivot_x - h["r_roller"] - rho
+
+    def hits(d):
+        r = Cylinder(rho, p.bump_sw_roller_w).moved(Location((x0 - d, y, p.pivot_z), ROT_Y_AXIS))
+        x = a & r
+        return bool(x) and x.volume > 1e-6
+
+    if not hits(0.0):
+        return 0.0
+    lo, hi = 0.0, 2 * (h["r_lobe"] - h["r_roller"]) + 1.0
+    while hi - lo > tol:
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if hits(mid) else (lo, mid)
+    return hi
+
+
+def bump_click_deg(p: Collector, arm: Part, tol: float = 0.01) -> float:
+    """Arm lift at which the CAD lobe has pushed the roller its pretravel (the click), by bisection."""
+    h = p.bump_switch_design()
+    lo, hi = 0.0, h["ramp1_deg"] + 1.0
+    while hi - lo > tol:
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if bump_push_mm(p, arm, mid) < p.bump_sw_pretravel_mm else (lo, mid)
+    return (lo + hi) / 2
+
+
+def bump_sweep(p: Collector, parts: list[Part]) -> tuple[list[str], dict]:
+    """The yoke turned up from rest to its stop: clashes between what lifts and what stays (the lobe on the switch's
+    roller is the one contact meant), the roller's push measured at each pose, and the click found on the CAD."""
+    h = p.bump_switch_design()
+    arm = next(x for x in parts if x.name == "yoke_arm")
+    stop = p.arm_stop_deg()
+    lifts = [0.0, h["contact_deg"] - 0.2, h["trip_deg"], h["ramp1_deg"] + 1.0, (h["ramp1_deg"] + stop) / 2, stop - 0.5]
+    out, pushes = [], {}
+    for lift in lifts:
+        moving, fixed = lifted_solids(p, parts, lift)
+        for c in cross_clashes_named(moving, fixed):
+            if not (c[0].startswith("yoke_arm[") and c[1].startswith("bump_switch_lever[")):
+                out.append(f"yoke up {lift:.1f} deg: {c[0]} x {c[1]}: {c[2]:.0f} mm^3")
+        pushes[round(lift, 2)] = round(bump_push_mm(p, arm, lift), 3)
+    lo, hi = h["travel_window_mm"]
+    for lift, push in pushes.items():
+        if lift < h["contact_deg"] - 0.1 and push > 0:
+            out.append(f"yoke up {lift:.1f} deg: the lobe already pushes the roller {push:.2f} mm")
+        if lift >= h["ramp1_deg"] and not lo <= push <= hi:
+            out.append(f"yoke up {lift:.1f} deg: the lobe pushes the roller {push:.2f} mm, outside its travel "
+                       f"{lo:.2f}-{hi:.2f} mm")
+    click = bump_click_deg(p, arm)
+    return out, {"pushes": pushes, "click_deg": click, "click_rise_mm": p.drum_rise_mm(click), "stop_deg": stop,
+                 "stop_rise_mm": p.drum_rise_mm(stop)}
+
+
+def cross_clashes_named(first, second, tol_mm3: float = 1.0):
+    """(name, name, volume) for each overlapping pair with one solid from each list."""
+    out = []
+    for na, a in first:
+        ba = a.bounding_box()
+        for nb, b in second:
+            bb = b.bounding_box()
+            if (ba.max.X <= bb.min.X or bb.max.X <= ba.min.X or ba.max.Y <= bb.min.Y or bb.max.Y <= ba.min.Y
+                    or ba.max.Z <= bb.min.Z or bb.max.Z <= ba.min.Z):
+                continue
+            v = (a & b).volume
+            if v > tol_mm3:
+                out.append((na, nb, v))
+    return out
 
 
 def caster_adapter(p: Collector) -> Part:
@@ -254,20 +482,36 @@ def caster_adapter(p: Collector) -> Part:
     blk = Box(56, 56, h).moved(Location((0, 0, h / 2)))
     for dx in (-20, 20):
         for dy in (-20, 20):
-            blk = blk - Cylinder(2.0, h + 2).moved(Location((dx, dy, h / 2)))
+            blk = blk - Cylinder(2.2, h + 2).moved(Location((dx, dy, h / 2)))
+            blk = blk - Cylinder(4.0, CASTER_CBORE).moved(Location((dx, dy, CASTER_CBORE / 2)))  # head below
+    for dx, dy in _caster_flange_holes(p):   # the caster's own M4s, up into inserts (2026-11-21)
+        blk = blk - _insert_pocket(p, dx, dy, 0, pilot=caster_pilot(p))
     return Part("caster_adapter", "print", "PETG", 1, blk, [Location((p.caster_x, 0, p.caster_height))],
-                notes="Spacer between base and a ball caster; drill the caster's own pattern to suit, or edit here.")
+                notes="Spacer between base and a ball caster. Its four M4s go up through the plate into the mast "
+                      "socket; fit them before the caster. The caster's flange screws into two M4 inserts in its "
+                      "underside (caster_hole_pitch).")
+
+
+def caster_pilot(p: Collector) -> float:
+    """Depth of the caster inserts' pocket and pilot from the adapter's underside: 1.5 mm of roof left."""
+    return p.base_z - p.caster_height - 1.5
+
+
+CASTER_CBORE = 4.5   # an M4 socket head is 4 mm tall
 
 
 def mast_socket(p: Collector) -> Part:
-    h = 50.0
-    blk = Box(42, 42, h).moved(Location((0, 0, h / 2)))
+    h, flange = 50.0, MAST_FLANGE_H
+    blk = Box(52, 52, flange).moved(Location((0, 0, flange / 2))) + Box(30, 30, h).moved(Location((0, 0, h / 2)))
     blk = blk - Cylinder(p.mast_d / 2 + 0.2, h).moved(Location((0, 0, h / 2 + 5)))
-    for dx in (-15, 15):
-        for dy in (-15, 15):
-            blk = blk - Cylinder(2.0, 12).moved(Location((dx, dy, 6)))
+    for dx in (-20, 20):
+        for dy in (-20, 20):
+            blk = blk - _insert_pocket(p, dx, dy, 0, pilot=flange - 1.5)
     return Part("mast_socket", "print", "PETG", 1, blk, [Location((p.mast_x, 0, p.base_top))],
-                notes="20 mm tube push fit; add an M4 grub screw if it rattles.")
+                notes="20 mm tube push fit; add an M4 grub screw if it rattles. Held by the caster adapter's M4s.")
+
+
+MAST_FLANGE_H = 12.0
 
 
 # ---------------------------------------------------------------- stock + bought-in
@@ -296,6 +540,24 @@ def standoffs(p: Collector) -> Part:
     return Part("standoff", "cots", "", 4, s, locs, spec=f"M3 x {p.standoff_h:g} mm female-female hex standoff")
 
 
+def pi_parts(p: Collector) -> list[Part]:
+    """The Pi's four standoffs on the tray and the board on them (2026-11-21: before, neither was drawn, so the M2.5
+    screws had no stack to be checked against). The board is its bare PCB; its parts stand above it."""
+    tray_top = p.base_top + p.standoff_h + p.tray_t
+    st = Cylinder(2.5, p.pi_standoff_h).moved(Location((0, 0, p.pi_standoff_h / 2)))
+    stands = Part("pi_standoff", "cots", "", 4, st, [Location((x, y, tray_top)) for x, y in _pi_holes(p)],
+                  spec=f"M2.5 x {p.pi_standoff_h:g} mm female-female hex standoff, brass")
+    bx, by = p.pi_board
+    holes = _pi_holes(p)
+    x0, y0 = holes[0][0] - 3.5, holes[0][1] - 3.5
+    pcb = Box(bx, by, p.pi_pcb_t).moved(Location((x0 + bx / 2, y0 + by / 2, p.pi_pcb_t / 2)))
+    for x, y in holes:
+        pcb = pcb - Cylinder(1.375, p.pi_pcb_t + 2).moved(Location((x, y, p.pi_pcb_t / 2)))
+    board = Part("raspberry_pi", "cots", "", 1, pcb, [Location((0, 0, tray_top + p.pi_standoff_h))],
+                 spec="Raspberry Pi 5 (4 GB) or Pi 4", notes="vision + planning; drawn as its bare board")
+    return [stands, board]
+
+
 def envelopes(p: Collector) -> list[Part]:
     """Bought-in parts as simple solids, for collision checks and the assembly view."""
     out = []
@@ -306,9 +568,26 @@ def envelopes(p: Collector) -> list[Part]:
     wheel = Cylinder(p.wheel_d / 2, p.wheel_w).moved(Location((0, 0, 0), ROT_Y_AXIS))
     out.append(Part("wheel", "cots", "", 2, wheel, [Location((0, p.wheel_y, p.axle_z)), Location((0, -p.wheel_y, p.axle_z))],
                     spec=f"{p.wheel_d:g} x {p.wheel_w:g} mm non-marking wheel + 6 mm D-shaft hub"))
-    caster = Cylinder(15, p.caster_height).moved(Location((0, 0, p.caster_height / 2)))
-    out.append(Part("ball_caster", "cots", "", 1, caster, [Location((p.caster_x, 0, 0))],
-                    spec=f"ball caster, {p.caster_height:g} mm mounting height (e.g. 3/4-1 in ball)"))
+    fx, fy, ft = p.caster_flange
+    caster = Cylinder(15, p.caster_height - ft).moved(Location((0, 0, (p.caster_height - ft) / 2)))
+    flange = Box(fx, fy, ft).moved(Location((0, 0, p.caster_height - ft / 2)))
+    for hx, hy in _caster_flange_holes(p):
+        flange = flange - Cylinder(2.2, ft + 2).moved(Location((hx, hy, p.caster_height - ft / 2)))
+    out.append(Part("ball_caster", "cots", "", 1, caster + flange, [Location((p.caster_x, 0, 0))],
+                    spec=f"ball caster, {p.caster_height:g} mm mounting height (e.g. 3/4-1 in ball), two-hole "
+                         f"flange: M4 clearance on {p.caster_hole_pitch:g} mm, {ft:g} mm thick"))
+    bearing = (Cylinder(11, 7) - Cylinder(4, 7)).moved(Location((0, 0, 0), ROT_Y_AXIS))
+    yo = p.disc_inner_y + p.plate_t              # bearing flush with the disc's outer face, 2 mm proud inside
+    out.append(Part("drum_bearing", "cots", "", 2, bearing,
+                    [Location((p.drum_x, yo - 3.5, p.drum_z)), Location((p.drum_x, -(yo - 3.5), p.drum_z))],
+                    spec="608 (or F608) bearing, 8 x 22 x 7"))
+    spacer_len = p.arm_inner_y - yo
+    spacer = (Cylinder(p.axle_spacer_od / 2, spacer_len) - Cylinder(4.1, spacer_len)).moved(Location((0, 0, 0), ROT_Y_AXIS))
+    yc = yo + spacer_len / 2
+    out.append(Part("axle_spacer", "cots", "", 2, spacer,
+                    [Location((p.drum_x, yc, p.drum_z)), Location((p.drum_x, -yc, p.drum_z))],
+                    spec=f"spacer 8.1 mm ID x {p.axle_spacer_od:g} mm OD x {spacer_len:g} mm, aluminium or steel "
+                         f"(through the cover's 14 mm hole, onto the 608's inner race only)"))
     bx, by, bz = p.battery
     bat = Box(bx, by, bz).moved(Location((0, 0, bz / 2)))
     out.append(Part("battery", "cots", "", 1, bat, [Location((p.battery_x, 0, p.base_top))],
@@ -317,6 +596,6 @@ def envelopes(p: Collector) -> list[Part]:
 
 
 def all_parts(p: Collector) -> list[Part]:
-    return [base_plate(p), electronics_tray(p), drum_disc(p), clamp_ring(p), drum_cover(p), yoke_arm(p),
-            *motor_clamp(p), pivot_block(p), caster_adapter(p), mast_socket(p),
-            rods(p), mast(p), standoffs(p), *envelopes(p)]
+    return [base_plate(p), electronics_tray(p), drum_disc(p), clamp_ring(p), *drum_cover(p), yoke_arm(p),
+            *motor_clamp(p), pivot_block(p), bump_switch_tower(p), caster_adapter(p), mast_socket(p),
+            rods(p), mast(p), standoffs(p), *pi_parts(p), *envelopes(p), *bump_switch_parts(p)]

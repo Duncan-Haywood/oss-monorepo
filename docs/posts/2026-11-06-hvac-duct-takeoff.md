@@ -4,6 +4,7 @@ seo_title: "HVAC duct takeoff: flex rolls, trunk sticks and registers"
 date: 2026-11-06
 tags: [wall-framing-takeoff, hvac, construction]
 description: "The open-source house takeoff now turns typed duct runs into trunk sticks, flex rolls, boots, registers and fittings, and prices them in the budget."
+folded_into: writing/rough-in-takeoff-outlets-cable-drain-pex-ducts-and-stud-holes-from-the-plan/
 ---
 
 A new-home budget has a framing section, a plumbing section and an electrical section, and then an HVAC line that somebody fills in from memory. The wall-framing takeoff now has a section for it.

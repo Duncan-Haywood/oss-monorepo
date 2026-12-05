@@ -35,6 +35,12 @@ const { chromium } = pwModule.chromium ? pwModule : pwModule.default;
 // at that element: see HERO_VIEWPORT.
 export const SHOTS = [
   { slug: 'wall-framing-takeoff', focus: 'Wall drawing and layout marks', hero: '#drawing', caption: 'Draws every stud, header and cripple, then prices the lumber order' },
+  // Bet #1's front door (portfolio/monetization/bets.md): the pay-app suite's free generator.
+  { slug: 'pay-application-generator', click: ['#load-ok', '#calc'], focus: 'Current payment due', hero: '#due', caption: 'Rolls a schedule of values into a G702-style pay application, retainage and all' },
+  // Bet #3's front door: the e-invoice checker, a broken invoice loaded and checked.
+  { slug: 'einvoice-preflight', click: ['#sample', '#check'], focus: 'Preflight result', hero: '#results', caption: 'Checks an e-invoice against the EN 16931 rules and names the fix for each failure' },
+  { slug: 'cnc-machining-quote-calculator', click: '#example', focus: 'This job', hero: '#results .headline', caption: 'Costs a machined part from your own rates, then prices it at every lot size' },
+  { slug: 'dxf-nesting', click: ['#load-example', '#nest'], focus: '3. Nested sheets', hero: '#sheets', caption: 'Nests DXF parts on sheets, holes filled, with cut length and pierces' },
   { slug: 'container-load-planner', click: '#load-example', hero: 'h3:has(+ #view-top)', caption: 'Packs cartons and pallets into containers, drawn to scale' },
   { slug: 'band-tour-profit-planner', click: '#load-example', focus: 'Your tour', hero: '#big', caption: 'Shows which tour dates lose money before you book the van' },
   { slug: 'league-schedule-generator', click: '#load-example', focus: 'Your schedule', hero: '#rounds-table', caption: 'Builds a fair round-robin league schedule in a minute' },
@@ -43,6 +49,11 @@ export const SHOTS = [
   { slug: 'ebay-fee-calculator', focus: 'Promoted Listings Standard vs skip', hero: '#promotedStandardTable', caption: 'Says what an eBay sale really leaves after fees' },
   { slug: 'incident-postmortem-timeline', click: '#load-example', focus: 'Response metrics', hero: '#report-card', caption: 'Measures detect-to-resolve times and drafts a blameless postmortem' },
   { slug: 'greenhouse-bench-planner', click: '#load-ok', focus: 'Result', hero: 'h3:has(+ .scroll #weeks)', caption: 'Plans sowing weeks against greenhouse bench space' },
+  // Built from the custom-development queue (portfolio/requests/requests.json):
+  // /custom-development/ shows these beside their request ids (REQUEST_SHOWCASE in build.mjs).
+  { slug: 'ai-bookkeeper', click: ['#example', '#accept-all', '#file-checked'], hero: '#h-reports', caption: 'Files a bank export into double-entry books, then reports profit and loss by month' },
+  { slug: 'sales-agent', click: ['#load-example', '#go'], hero: '#out', caption: 'Reads sales replies, sorts them and drafts the answers for you to approve' },
+  { slug: 'clothing-design-studio', hero: '#stage', caption: 'Designs a garment from plain words, then costs it and writes the tech pack' },
 ];
 
 // The tools the recording walks through, in order.
@@ -99,8 +110,9 @@ async function heroCrop(page, shot, png) {
 
 async function show(page, shot) {
   await page.goto(`${BASE}/${shot.slug}/`, { waitUntil: 'load' });
-  if (shot.click) {
-    await page.click(shot.click);
+  // `click` is one selector or a list clicked in order (load an example, then run it).
+  for (const selector of [shot.click ?? []].flat()) {
+    await page.click(selector);
     await page.waitForTimeout(1200);
   }
   await page.evaluate((focus) => {

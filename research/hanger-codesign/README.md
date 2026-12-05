@@ -48,9 +48,256 @@ On this lattice the hinge element's off-axis bending is 1.0 to 1.6 times the geo
 orthotropy stiffens it, and single-seed differences between models are buried in fold-state noise
 (0.003 to 0.009 for identical energies, up to 0.1 when the fold count jumps).
 
+**Milestone 4c (is it membrane locking?):** yes, in part. Along each fabric's stretch-stiffness
+ladder at a fixed fold count the stretch energy falls as EA^−0.06 to EA^−0.31 rather than 1/EA, and
+the drape coefficient climbs 0.004 to 0.015 per doubling of EA with no plateau from 18.75 N/m to the
+fabric's secant stiffness, on both lattices. That climb from 150 N/m to the secant is +0.044, a
+third of the bias; at 18.75 N/m the bias is +0.045 (RMSE 0.057), but no single stiffness fits all
+nine, so a drape coefficient alone cannot separate a bending error from a stretch error here.
+
+**Milestone 4d (does a locking-free membrane fix it?):** partly. An edge-midpoint
+(Crouzeix–Raviart) membrane, after English and Bridson (2008), stops locking at the wovens' real
+stiffness: over the last doubling of EA its stretch energy keeps falling (local exponent −0.63 to
+−0.91, against −0.10 to +0.30 for the conforming element) and the drape coefficient barely moves
+(0.0005 to 0.0067 per doubling). The over-drape falls from +0.133 to +0.102 on the 3.75 mm lattice
+(RMSE 0.137 to 0.107, Spearman 0.967), a fifth of the error. But the element needs a penalty on the
+in-plane jump across edges to converge at all, and that numerical weight moves the drape
+coefficient by about 0.05 between 0.01 and 1, as much as locking did; it shrinks only about as
+fast as the mesh spacing.
+
+**Milestone 4e (does the hanger choice survive on the calibrated top tier?):** yes. Put on a
+3 cm deep wood-shaped arm with the nine wovens' measured mechanics, the triangle-FEM tier, the 3D
+spring sheet and the 2D chain pick the same arm width (+1 cm over the half shoulder): all 27 fabric-tier
+choices agree uncalibrated and 26 of 27 calibrated, and calibrating bending (4a's factor 0.485) never
+changes the top tier's choice. The chain is 1.7 cm off in absolute shape and still right; the one
+miss is the spring sheet's, by 0.05 cm of regret.
+
+**Milestone 5c (could that choice have been certified before running the top tier everywhere?):**
+mostly not for the chain, often for the sheet. Milestone 5b's penalty bound with its slope taken from
+three top-tier runs around the cheap choice certifies the spring sheet's width on 8 of 18
+fabric-setting cases but the 2D chain's on 1 of 18, although the chain is never wrong: its paired
+error against the top tier tilts by a median 0.58 cm per cm of arm width, more than its own margin
+(0.47 cm), while the sheet's tilts by 0.11. Borrowing the slope from the other eight fabrics bounds
+the regret of trusting either cheap tier, with no top-tier run on that fabric, at 0.27 cm (chain) and
+0.20 cm (sheet), but certifies none.
+
 **Live page:** https://marisstella.app/research/hanger-codesign/
 
 ![Shape error against arm width offset on fabric D for three model tiers](experiments/m1_kes_fidelity/err_vs_offset_D.svg)
+
+## Milestone 4e: the hanger choice on the calibrated top tier
+
+**Question.** Milestones 4a to 4d built and calibrated a triangle finite-element tier against nine
+measured Cusick drapes. Does the arm width the cheap tiers pick survive on it (H1), and does the
+bending calibration change that pick (H3)?
+
+**Method** ([`experiments/m4e_hanger_tier/hangerfem.py`](experiments/m4e_hanger_tier/hangerfem.py),
+[`run.py`](experiments/m4e_hanger_tier/run.py)). 3a's triangle element and 3d's Newton solver are
+draped on the hanger sheet of milestone 1: the shoulder-and-sleeve panel of a size M tee, 20 cm
+deep, on a 5 mm lattice (3,321 nodes). Mass along the sheet, the swept-capsule contact, the neck
+pins, the start and the score (cm RMS from the worn shape over the whole sheet) are cloth3d's, so
+only the cloth model differs between the two 3D tiers. The contact penalty is smoothed over 10 µm,
+because its kink stalled Newton in a pilot. The fabrics are Petrak et al.'s nine wovens (2021,
+doi:10.3390/ma14216259): mass scaled by areal weight, stretch from the 100 gf/cm secant, shear and
+bending from FAST, bending times c = 1 (uncalibrated) or 0.485 (4a's fit). The hanger is the
+wood-shaped profile with a 3 cm half-depth arm and half-width offsets −1 to +3 cm. All three tiers
+are solved to convergence (milestone 1's 3,000-iteration cap left the spring sheet about 0.1 cm
+short), the top tier from the spring sheet's converged state. Predictions E1 to E7 were committed
+before any registered solve.
+
+**Results** ([`results.txt`](experiments/m4e_hanger_tier/results.txt): 90 cases, about 9.8
+core-hours.)
+
+![Shape error relative to the +1 cm arm for three wovens, spring sheet against triangle tier](experiments/m4e_hanger_tier/width_curves_t2_t3.svg)
+
+| | best offset, 2D chain | best offset, spring sheet | best offset, triangle tier | top-tier margin (cm) |
+|---|---|---|---|---|
+| uncalibrated (c = 1) | +1 on 9 of 9 | +1 on 9 of 9 | +1 on 9 of 9 | 0.003 to 0.223 |
+| calibrated (c = 0.485) | +1 on 9 of 9 | +1 on 8 of 9 (F2: 0) | +1 on 9 of 9 | 0.050 to 0.260 |
+
+- **E1 refuted:** every spring-sheet solve converged; 81 of 90 top-tier solves did, and nine
+  stopped at the 600-step cap (six on F1 or F2; only one, F4 at +1 cm uncalibrated, at a best
+  offset).
+- **E2 held (acceptance):** the top tier's choice is the spring sheet's on 9 of 9 fabrics
+  uncalibrated and 8 of 9 calibrated. **E3 held:** it is the 2D chain's on 9 of 9 at both.
+- **E4 refuted:** calibration changes the top tier's choice on 0 of 9 (it changes the spring
+  sheet's on F2).
+- **E5 refuted:** the top-tier-minus-spring-sheet gap at the best width exceeds the top tier's
+  margin on 1 of 9. **E6 refuted:** the top tier's regret of the spring sheet's choice is under
+  0.02 cm on 8 of 9 (F2: 0.050 cm). **E7 refuted:** across widths the two 3D tiers' paired
+  differences part by more than their absolute gap at +1 cm on all nine fabrics; they part most at
+  the narrow −1 cm arm.
+
+Post hoc: calibration brings the two 3D tiers together, from a mean top-tier excess of 0.148 cm at
++1 cm (c = 1) to 0.045 cm (c = 0.485). The 2D chain's absolute error is 0.21 to 0.25 cm against
+1.7 to 2.0 cm on the 3D tiers, because its panels cannot fall off a narrow arm, yet its margins
+(0.46 to 0.53 cm) are the widest and its choice is the top tier's every time.
+
+Post hoc, added after the first capped cases and not part of the registered scoring: the nine
+capped top-tier cases rerun with a 2,000-step cap (`run.py --extend`). Six converge (607 to 778
+steps) and move by −0.063 to +0.019 cm; three still stall, none at a best width. No decision
+changes.
+
+**Reading.** On these nine wovens and this hanger family, H1 holds and H3 fails at the decision
+level. The cheapest model, wrong by 1.7 cm in absolute shape, picks the calibrated top tier's arm
+width every time. The calibration that fixes the top tier's drape (4a) moves its scores by up to
+0.1 cm but never its choice. The tiers do not agree on differences everywhere (E7): the decision
+is robust because the best width sits in a basin all three tiers see. The one split is on the
+middle tier, whose margins are thinnest (0.008 to 0.14 cm).
+
+**Limits.** One hanger profile, one arm depth, integer offsets (milestone 1b found +1.5 cm on a
+finer grid, which this one cannot resolve). One start per case, no seeds. The 5 mm lattice only,
+where 4a's factor was fitted at 2.5 mm. Nine top-tier cases are unconverged in the registered
+scoring. Frictionless contact; simulated garments only.
+
+**Next.** (a) A 0.25 cm width grid around +1 cm and a second arm depth, to find where the tiers'
+choices first part; (b) a 3.75 mm check of the top tier's decisions; (c) milestone 5's margin
+bound on these tier pairs; (d) milestone 6, the multi-fidelity design loop.
+
+## Milestone 4d: an edge-midpoint membrane removes the locking, and a fifth of the over-drape goes with it
+
+**Question.** Milestone 4c showed the conforming triangle locks (stretch energy ∝ EA^−0.06 to
+EA^−0.31 at a fixed fold count, where locking-free is EA^−1). Does a membrane built not to lock
+leave the drape coefficient (DC) flat in EA, and how much of 4a's over-drape goes with the
+locking?
+
+**Method** ([`experiments/m4d_nonconforming/cr.py`](experiments/m4d_nonconforming/cr.py),
+[`run.py`](experiments/m4d_nonconforming/run.py)). The unknowns move to the edge midpoints of 3a's
+lattice, the Crouzeix–Raviart space (Crouzeix and Raviart 1973,
+doi:10.1051/m2an/197307R300331), as English and Bridson (2008, doi:10.1145/1360612.1360665) did
+for inextensible cloth. A lattice has about three edges per node, so 9 degrees of freedom per node
+face the same 4 warp/weft inextensibility constraints that lock the conforming element. Each
+triangle keeps 3a's Saint Venant–Kirchhoff membrane. Bending is a discrete-shell hinge at each
+interior edge between the two midpoint triangles that share its midpoint, with a weight calibrated
+so that a cylinder stores B k²/2 per unit area (within 1.8% over axis angles 0 to 90°). DC and fold
+count are measured on vertices rebuilt from the midpoints, which is exact for affine fields.
+Without stabilisation the midpoint field has in-plane zero-energy modes at the free rim (39 on a
+12 mm lattice) and Newton stalls. A penalty γG|PJ|² on the tangential jump J across each edge
+removes them: this is the in-plane part of Hansbo and Larson's (2003, doi:10.1051/m2an:2003020)
+stabilisation, scaled by the shear rigidity G because scaling it by EA re-locked the element in a
+pilot. The rest of 4a's set-up is kept: FAST inputs, seed 0, its start, the ladder from 150 N/m
+to the secant EA, and Newton. The runs cover γ = 0.01, 0.1 and 1 on the 5 and 3.75 mm lattices,
+and the conforming element on 5 mm. Pilots on F1 at 7.5 mm, and one change of start made after the
+first four 3.75 mm stages stalled, are disclosed in the docstring and in `LOG.md`.
+
+**Results** ([`results.txt`](experiments/m4d_nonconforming/results.txt): 63 chains and 268
+stages, about 7.3 core-hours.)
+
+![Simulated minus measured drape coefficient against stretch stiffness for three wovens, conforming and edge-midpoint elements](experiments/m4d_nonconforming/dc_vs_ea_two_elements.svg)
+
+| 3.75 mm lattice, secant EA | bias | RMSE | Pearson r | Spearman |
+|---|---|---|---|---|
+| conforming (4c) | +0.133 | 0.137 | 0.975 | 0.967 |
+| edge-midpoint, γ 0.01 | +0.070 | 0.078 | 0.970 | 0.967 |
+| edge-midpoint, γ 0.1 | +0.102 | 0.107 | 0.974 | 0.967 |
+| edge-midpoint, γ 1 | +0.118 | 0.123 | 0.967 | 0.967 |
+
+- **D1 refuted:** 261 of 268 stages converge. The misses are γ 0.01 on 3.75 mm for F3 and F9,
+  where every stage hits the cap.
+- **D2 refuted (acceptance):** fitted from 150 N/m, p is −0.48 to −0.80 (registered: −0.8 or
+  steeper on 7 of 9; 1 made it). The conforming element gave −0.06 to −0.31.
+- **D3 refuted (acceptance):** from 150 N/m to the secant the DC still rises by +0.007 to +0.069
+  (conforming: +0.022 to +0.069); it is under 0.01 on 1 of 9.
+- **D4 refuted:** the bias falls by 0.030, not the 0.044 4c forecast.
+- **D5 held, as scored:** the γ 1 minus γ 0.01 spread is smaller on 3.75 mm than on 5 mm on 7 of 9,
+  with a mean of 0.059 on 5 mm and 0.048 on 3.75 mm. On the seven converged fabrics alone it is
+  5 of 7, with means of 0.062 and 0.050.
+- **D6 held:** Spearman 0.967. **D7 refuted:** RMSE 0.107. **D8 held:** the 5 to 3.75 mm change
+  is under 0.02 on 7 of 9.
+
+Post hoc (after part A's report): over the last step of each ladder, at the wovens' measured
+stiffness, the conforming element's stretch energy has stopped falling (local exponent −0.10 to
++0.30), while the edge-midpoint element's still falls (−0.63 to −0.91), and the DC rise per doubling
+there is 0.0005 to 0.0067 against 0.0047 to 0.0111. Its DC increments shrink geometrically up the
+ladder (F9: 0.024, 0.018, 0.013, 0.009, 0.005); the conforming ones barely shrink.
+
+**Reading.** At real woven stiffness (800 to 4,800 N/m) the locking is gone: there EA has nearly
+stopped moving the DC, which is what lets a bending calibration be read as a bending correction.
+The registered whole-ladder tests fail because from 150 N/m these fabrics are still stretching
+(strain near 1%), which the 1/EA law does not cover. Removing the locking is worth 0.030 of the
++0.13 bias, a fifth of the error. The price is a numerical weight: the jump penalty moves the DC
+by about 0.05 between γ 0.01 and 1, as much as locking did, and the spread shrinks only about as
+fast as the mesh spacing (0.059 to 0.048 for h from 5 to 3.75 mm). On this tier an absolute DC is
+therefore uncertain by about ±0.025 at 3.75 mm, and the remaining +0.07 to +0.12 bias (by γ) is
+not membrane locking.
+
+**Limits.** Seed 0 only. Two lattices, both coarser than 4a's 2.5 mm. γ has no physical value.
+F3 and F9 at γ 0.01 on 3.75 mm are unconverged. The penalty uses the mean tangent plane, one of
+several choices. 4a's bending factor has not yet been refitted on this element.
+
+**Next.** (a) 2.5 mm at two γ values, or a weight-free (consistent discontinuous Galerkin)
+stabilisation; (b) refit the bending factor on this element; (c) a measured node count;
+(d) milestone 1's hanger choice on the calibrated tier.
+
+## Milestone 4c: the triangle element locks, and the stretch input carries a third of the over-drape
+
+**Question.** Milestone 4b ruled out anisotropy and named membrane locking at the fabrics' secant
+stretch stiffness (EA 830 to 4,800 N/m) as the leading suspect for 4a's over-drape. Locking has a
+signature that can be read off the element as it stands: once real stretch is negligible, raising
+EA should not change the shape, the membrane strain should fall as 1/EA and the stretch energy
+with it. A constant-strain triangle that cannot fold without stretching instead keeps its strain
+and stiffens its shape. Does this element do that, and how much of the bias does it buy?
+
+**Method** ([`experiments/m4c_locking/run.py`](experiments/m4c_locking/run.py)). 4a's code path
+unchanged (seed 0, FAST inputs, nine Petrak et al. 2021 wovens) on the 2.5 mm and 3.75 mm
+lattices: each chain rebuilds 4a's upward EA ladder (150 N/m to the secant, steps of at most ×2)
+and adds a downward branch from the 150 N/m state to 75, 37.5 and 18.75 N/m. Every stage records
+the drape coefficient (DC), the fold count, the energy split (gravity, membrane stretch, membrane
+shear, bending) and the Green strain of the free triangles. The locking exponent p is the slope of
+ln(stretch energy) on ln(EA) along the upward ladder at the 150 N/m fold count: −1 is locking-free.
+Predictions C0 to C6 were committed and pushed before any solve; reading the first 30 lines of
+4a's log (F9 and F1 rising with EA at a fixed fold count) while planning is disclosed in them.
+
+**Results** ([`results.txt`](experiments/m4c_locking/results.txt), 18 chains, 150 stages, all
+converged, 2.3 core-hours):
+
+![Simulated minus measured drape coefficient against stretch stiffness, five woven fabrics](experiments/m4c_locking/dc_error_vs_ea.svg)
+
+| 2.5 mm, seed 0, against measured DC (n = 9) | Pearson r | bias | RMSE |
+|---|---|---|---|
+| EA 18.75 N/m | 0.970 | +0.045 | 0.057 |
+| EA 37.5 N/m | 0.969 | +0.070 | 0.078 |
+| EA 75 N/m | 0.969 | +0.092 | 0.098 |
+| EA 150 N/m | 0.969 | +0.110 | 0.115 |
+| secant EA (4a's input) | 0.966 | +0.154 | 0.159 |
+
+- **C0 held:** all 96 of 4a's logged seed-0 stages reproduce in fold count and DC.
+- **C1 held:** at a fixed fold count the DC rises with EA in 39 of 39 steps.
+- **C2 held (locking is present):** p is −0.06 to −0.31 on all nine fabrics (registered bar: above
+  −0.5), and every fabric keeps its fold count from 18.75 N/m to its secant EA.
+- **C3 held, with a caveat:** p is less negative on the coarser lattice on 8 of 9, as locking
+  predicts, but the DC's rise per doubling of EA is larger on the coarser lattice on only 3 of 9
+  (F2, F8, F9; F6 ties): refining 3.75 to 2.5 mm does not reduce the climb.
+- **C4 refuted:** at 150 N/m the 99th-percentile strain is 0.50% to 1.17% (under 1% on 5 of 9);
+  at 18.75 N/m it is 2.0% to 3.4%.
+- **C5 refuted, on its second clause:** the DC falls on 9 of 9 going down to 18.75 N/m, and the bias
+  there is +0.045, under the registered +0.05.
+- **C6 held:** from 150 N/m to the secant EA the DC rises by +0.044 on average, 29% of the seed-0 bias.
+
+Post hoc (after the predictions were scored): along the upward ladder the membrane shear energy
+grows 1.4 to 2.9 times on seven fabrics while the stretch energy falls by only 18% to 63%, so the
+membrane's share of the elastic energy stays at 9% to 17% instead of vanishing. Fitting the DC
+linearly in ln EA through all of each fabric's stages and extrapolating to the measured DC, the
+matching EA runs from 0.01 N/m (F1) to 23 N/m (F8), more than three decades and, for F1 and F2,
+far below any woven's stiffness.
+
+**Reading.** The element locks. With strains under about 1% at 150 N/m and a fold count that never
+changes, a locking-free membrane would leave the DC flat as EA grows 12 to 32 times; this one
+climbs 0.004 to 0.015 per doubling with no sign of a plateau anywhere from 18.75 N/m to the secant,
+and its stretch energy decays at 6% to 31% of the locking-free rate. Refinement does not
+cure it, which is what the constraint count says it should not: on this lattice there are two
+triangles per node, so holding warp and weft strain at zero is four constraints per node against
+three degrees of freedom at every mesh size (English and Bridson 2008's argument for nonconforming
+elements). Two consequences for the programme. First, the 100 gf/cm secant EA that 4a used is not
+a neutral input on this tier: it is worth about +0.044 DC over 150 N/m, a third of the bias.
+Second, the bias can be absorbed by bending (4a's single factor 0.485) or by stretch (EA near
+18.75 N/m, RMSE 0.057), but no single EA fits all nine, so one drape coefficient per fabric
+cannot tell the two errors apart; H3's calibration needs either a locking-free membrane, after
+which EA should stop mattering, or a second measured quantity such as the node count.
+
+**Limits.** Seed 0 only; two lattices; one lattice orientation; G is held at FAST's value along
+every ladder; the matching-EA extrapolation is linear in ln EA beyond the solved range; the
+1/EA locking-free rate assumes a fixed tension field, which this run did not measure separately.
 
 ## Milestone 4b: an orthotropic element does not explain the over-drape
 
@@ -639,6 +886,68 @@ Re-solving milestone 2b's spring sheet by Newton keeps its mesh dependence (A at
 contact or friction; Newton capped at 400 steps; two solvers or two meshes can settle into different
 fold patterns, so a DC difference mixes convergence with branch selection.
 
+## Milestone 5c: certificates on the calibrated top tier, and a slope borrowed from other fabrics
+
+`experiments/m5c_tier_bounds/run.py` (stdlib only; no new simulation, it reads milestone 4e's
+`results.json` and `run_log_extend.txt`). Predictions G1 to G9 are in its docstring, committed and
+pushed before the first run, but after 4e's per-case table was public, so none of G2 to G9 is blind.
+
+**Question.** Milestone 4e found the cheap tiers' arm-width choice agrees with the top tier's (the
+triangle FEM) on 35 of 36 fabric-setting cases. Agreement found by running the top tier on every
+width is not a certificate. Milestones 5 and 5b built certificates with our own spring sheet as the
+reference; this step asks, with the real top tier as reference, which cheap choices could have been
+certified from the cheap scores plus a few top-tier runs, and adds one new question: can a slope
+measured on other fabrics stand in for runs on this one?
+
+**Instances (45).** On each of the nine Petrak et al. (2021) wovens and both bending settings
+(FAST, and 0.485 × FAST): 2D chain → top tier (18) and spring sheet → top tier (18); and the
+calibration pair, top tier uncalibrated → calibrated (9). Five offsets, −1 to +3 cm.
+
+**Quantities.** As in 5 and 5b (e = s_T − s_t, Dt(d) = s_t(d) − s_t(d^)): C1 (margin above the
+oscillation of e), C2 (cone with the oracle neighbour slope L), R(K) = max(0, max_d K|d − d^| −
+Dt(d)) with R = 0 a certificate, K3 the star slope from the top tier at d^ and its two neighbours.
+New: **K_loo**, the largest star slope K* among the other eight fabrics of the same tier pair and
+setting. If K_loo ≥ this fabric's K*, R(K_loo) bounds its regret with no top-tier run on it.
+
+| family | instances | regret > 0 | C1 | C2 | R(K3) = 0 | median K* (cm/cm) | median R(K3) (cm) | K_loo ≥ K* | R(K_loo) = 0 | median, max R(K_loo) (cm) | mean SV(1) runs of 5 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2D chain → top tier | 18 | 0 | 0 | 1 | 1 | 0.584 | 0.097 | 16 | 0 | 0.146, 0.270 | 3.06 |
+| spring sheet → top tier | 18 | 1 (0.050 cm) | 3 | 7 | 8 | 0.112 | 0.036 | 16 | 0 | 0.124, 0.200 | 3.06 |
+| top tier, uncalibrated → calibrated | 9 | 0 | 2 | 5 | 6 | 0.104 | 0 | 8 | 1 | 0.059, 0.169 | 3.00 |
+
+| | prediction | outcome |
+|---|---|---|
+| G1 | r ≤ pair ≤ osc, r ≤ R(K*) ≤ R(L), K* ≤ L, r ≤ (osc − margin)₊ (theorems) | held, all 45, both score sets |
+| G2 | C1 certifies none of 36 tier instances, at most 2 of 9 calibration pairs | **refuted:** C1 certifies 3 spring-sheet instances (F3 both settings, F8 uncalibrated); 2 calibration pairs |
+| G3 | C2 certifies at least 1 of 18 chain instances; C2 ≥ C1 in every family | held: 1 (F9 calibrated), the programme's first 2D → 3D certificate; 1/0, 7/3, 5/2 |
+| G4 | R(K3) = 0 on at least 1 chain instance, and on fewer sheet instances | **refuted:** 1 chain, 8 sheet (the opposite order) |
+| G5 | R(K3) ≥ r in all 45 | held; on the one regret (sheet, F2 calibrated) R(K3) equals r exactly |
+| G6 | K_loo ≥ K* on at least 16 of 18 in both tier families; R(K_loo) ≥ r in all 36 | held: 16 and 16; 36 |
+| G7 | R(K_loo) = 0 on at least 1 chain instance | **refuted:** 0 |
+| G8 | SV(1) zero regret in all 45, at most 3.5 mean runs on the chain | held: 45; 3.06 |
+| G9 | every count moves by at most 1 with 4e's 2,000-step reruns in place of the nine capped cases | held: no count moves |
+
+**Reading.** What makes a cheap tier certifiable is not that it is close to the top tier but that its
+error is flat across the design. The chain is 1.7 cm off in absolute shape and right on all 18, yet
+its right answers cannot be known in advance: its V-shaped width curve is sharp (margin 0.47 cm),
+the top tier's is shallow, so the paired error tilts by 0.58 cm per cm, more than the margin, and
+three top-tier runs leave a median 0.10 cm of regret the bound cannot exclude. The spring sheet,
+which is wrong once, has a paired error that tilts by only 0.11 cm per cm, and three top-tier runs
+certify its choice on 8 of 18; on the case it gets wrong (F2 calibrated, 0.050 cm) the bound
+from those three runs equals the realised regret exactly. The bending calibration is easiest of all
+(6 of 9 certified from three runs), which with 4e's E4 says that refitting bending does not move this
+decision. As a loop, local-3 already reaches zero regret on all 45, and screen-and-verify adds about
+one run in sixteen cases. Borrowing the slope from the other eight fabrics gives an a-priori regret
+bound with no top-tier run on the fabric (median 0.15 cm for the chain, 0.12 cm for the sheet), but
+it never reaches zero on a tier pair, and the borrowed slope is below the fabric's own on 2 of 18 in
+each family, so it is an estimate, not a guarantee.
+
+**Limits.** Five widths, so local-3 runs three of five candidates and the run saving is small; one
+hanger profile and depth; the reference is our calibrated top tier, not a measured hung garment;
+the nine registered top-tier cases stopped at the 600-step cap are scored as they are (G9 checks
+the reruns); K_loo is a maximum over eight fabrics from one laboratory; overlapping instances (the
+chain and sheet share the top-tier scores), so no interval is claimed.
+
 ## Milestone 5b: a regret bound that keeps the cheap tier's penalty, and a screen-and-verify loop
 
 `experiments/m5b_penalty_bound/run.py` (stdlib only; no new simulation, it reuses milestone 5's 50
@@ -1035,7 +1344,15 @@ no validated solver yet (the continued triangle element passes the Cusick accept
    Milestone 5b did the sharper bound and the loop on a 7-candidate grid (SV(1): 48 of 50 at 3.9
    runs); next is SV inside a design loop over a continuous profile, where the candidate set is
    large enough for the saving to matter, and a curvature-aware K for soft cloth, where SV(1) misses.
-5. Source a table of drape coefficient with B and W for the same fabrics (the Autex paper
+   Milestone 5c applied the bounds with the real top tier as reference: three top-tier runs certify
+   the spring sheet's width on 8 of 18 cases but the chain's on 1 of 18, so in a multi-fidelity loop
+   the sheet, not the chain, is the tier to verify against; a slope borrowed from other fabrics
+   bounds the regret (0.12 to 0.15 cm median) but certifies nothing on its own.
+5. After milestone 4c: a nonconforming (edge-midpoint) membrane on the nine wovens, registered to
+   make the DC flat in EA above about 150 N/m; then re-run 4a's comparison, whose bias should drop
+   by about 0.044 if the locking share is right. Separately, a measured node count or a low-load
+   tensile toe for the same fabrics, so bending and stretch errors can be told apart.
+6. Source a table of drape coefficient with B and W for the same fabrics (the Autex paper
    doi:10.2478/aut-2019-0034 with 63 woven fabrics is the first to read) once a session can
    reach it.
 
@@ -1043,7 +1360,7 @@ no validated solver yet (the continued triangle element passes the Cusick accept
 
 ```bash
 cd research/hanger-codesign
-python3 -m unittest discover -s tests              # 49 tests, about a minute; needs numpy (and scipy for test_m3)
+python3 -m unittest discover -s tests              # 93 tests, about a minute; needs numpy (and scipy for test_m3)
 python3 experiments/m1_kes_fidelity/run.py         # about 4 min on 4 cores
 python3 experiments/m1_kes_fidelity/figure.py      # the SVG above, stdlib only
 python3 experiments/m1c_ea_mesh/run.py           # milestone 1c, 70 cases, about 15 min on 4 cores
@@ -1078,5 +1395,13 @@ python3 experiments/m3f_transfer/run.py --phase starts  # start energies, both t
 python3 experiments/m3f_transfer/run.py --phase transfer # 42 affine transfers, about 6 core-hours (resumable)
 python3 experiments/m3f_transfer/run.py --phase report  # seconds
 python3 experiments/m3f_transfer/figure.py              # stdlib only
+python3 experiments/m4c_locking/run.py --phase solve    # milestone 4c, 18 chains, about 2.3 core-hours (resumable)
+python3 experiments/m4c_locking/run.py --phase report   # seconds
+python3 experiments/m4c_locking/figure.py               # stdlib only
 python3 experiments/m3_fem_tier/figure.py                  # stdlib only
+python3 experiments/m4e_hanger_tier/run.py            # milestone 4e, 90 cases, about 9.8 core-hours (resumable)
+python3 experiments/m4e_hanger_tier/run.py --extend   # post hoc: unconverged cases with a 2,000-step cap
+python3 experiments/m4e_hanger_tier/run.py --report   # seconds
+python3 experiments/m4e_hanger_tier/figure.py         # stdlib only
+python3 experiments/m5c_tier_bounds/run.py           # milestone 5c, stdlib only, seconds
 ```

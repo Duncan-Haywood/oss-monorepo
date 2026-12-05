@@ -34,6 +34,12 @@ The command runs in the subject root (or `--cwd`). One that starts with
 from the repository root instead, so a row copied from an audit works as is.
 One led by `VAR=value` also runs through bash, so an environment prefix works.
 
+A subject in another checkout (a private-monorepo flagship, `apps/<name>/...`)
+takes `--repo-root <that clone>`; its file path is then read from that root.
+Two auditors on 2026-11-26 copied a private app into a scratch tree by hand.
+When the command runs without a shell, a quoted glob (`"'*.test.mjs'"`) is
+unquoted and expanded as a shell would, so it no longer runs 0 tests.
+
 PYTHONDONTWRITEBYTECODE=1 is set, and the copy starts without `__pycache__`,
 so a stale `.pyc` cannot run the mutant or hide it (round 45).
 """
@@ -41,6 +47,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import glob
 import hashlib
 import json
 import os
@@ -101,17 +108,99 @@ def mutate_text(text: str, old: str, new: str, occurrence: int | None) -> tuple[
     """Replace one occurrence of `old`; return the new text and its 1-based line."""
     count = text.count(old)
     if count == 0:
-        raise ValueError("--old does not occur in the file")
+        raise ValueError("--old does not occur in the file" + absent_hint(text, old))
     if occurrence is None:
         if count > 1:
-            raise ValueError(f"--old occurs {count} times; widen it or pass --occurrence N")
+            raise ValueError(f"--old occurs {count} times; widen it or pass --occurrence N"
+                             + occurrence_lines(text, old))
         occurrence = 1
     if not 1 <= occurrence <= count:
-        raise ValueError(f"--occurrence {occurrence} but --old occurs {count} times")
+        raise ValueError(f"--occurrence {occurrence} but --old occurs {count} times"
+                         + occurrence_lines(text, old))
     at = -1
     for _ in range(occurrence):
         at = text.index(old, at + 1)
     return text[:at] + new + text[at + len(old):], text.count("\n", 0, at) + 1
+
+
+def occurrence_lines(text: str, old: str) -> str:
+    """Which line each match of `old` starts on, so the run picks --occurrence by
+    line, not by guessing: a 2026-12-01 auditor mutated the twin of the line it
+    meant (roofoutline.mjs: the rectilinear twin at line 298, not the angled
+    branch at line 250)."""
+    lines, at = [], text.find(old)
+    while at != -1:
+        lines.append(text.count("\n", 0, at) + 1)
+        at = text.find(old, at + 1)
+    return " (" + ", ".join(f"--occurrence {i}: line {n}" for i, n in enumerate(lines, 1)) + ")"
+
+
+def absent_hint(text: str, old: str) -> str:
+    """Why a multi-line --old may not match, or "". A 2026-11-27 auditor's
+    multi-line --old read as absent although the lines were in the file: bash's
+    "a\\nb" passes a backslash and an n, not a newline, and a pasted block
+    rarely keeps the file's exact indentation."""
+    if "\\n" in old and old.replace("\\n", "\n") in text:
+        return ("; it holds a literal backslash-n: bash's \"...\\n...\" is not a newline, "
+                "so write $'...\\n...' or put the real line break inside the quotes")
+    if "\n" in old and old.replace("\n", "\r\n") in text:
+        return "; the file has CRLF line endings: write \\r\\n between the lines ($'...\\r\\n...')"
+    squash = lambda t: re.sub(r"\s+", " ", t).strip()
+    if "\n" in old and squash(old) and squash(old) in squash(text):
+        return ("; it matches only with different whitespace (indentation or line breaks): "
+                "copy the lines exactly, or seed a one-line --old")
+    return ""
+
+
+INSTALL = (("pnpm-lock.yaml", "pnpm install --frozen-lockfile"), ("package-lock.json", "npm ci"),
+           ("yarn.lock", "yarn install --frozen-lockfile"))
+
+
+def missing_install(repo: Path, cwd: Path) -> tuple[Path, str] | None:
+    """(directory, install command) when the JavaScript dependencies the tests need were
+    never installed in this checkout, else None. The copy links `node_modules` from the
+    repository, so a fresh clone gives the copy none either, and the baseline failed with
+    only "the suite is red": three audits of pnpm workspace ventures (2026-11-25 to 27,
+    ventures/cmmc among them) seeded mutants by hand for it. Installing once in the
+    checkout (about 6 s for ventures/cmmc) serves every later mutant."""
+    here, top = (repo / cwd).resolve(), repo.resolve()
+    # Up to the checkout's top, not the subject's: a private-monorepo app's
+    # pnpm-lock.yaml sits at the clone's root, above apps/<name>.
+    chain = [here, *[p for p in here.parents if p == top or top in p.parents]]
+    for d in chain:
+        for lock, how in INSTALL:
+            if (d / lock).is_file():
+                return None if (d / "node_modules").is_dir() else (d, how)
+    pkg = here / "package.json"
+    try:
+        spec = json.loads(pkg.read_text(encoding="utf-8")) if pkg.is_file() else {}
+    except (OSError, ValueError):
+        return None
+    wants = isinstance(spec, dict) and (spec.get("dependencies") or spec.get("devDependencies"))
+    if wants and not any((d / "node_modules").is_dir() for d in chain):
+        return here, "npm install"
+    return None
+
+
+def pnpm_hint(repo: Path, cwd: Path, rel: Path, cmd: list[str]) -> str | None:
+    """After a red baseline in a pnpm workspace: the command must run in the package that
+    owns the subject (apps/<name>) through `pnpm exec`, since `npx`/`vitest` from the venture
+    root finds no binary or the wrong config. doc_friction 2026-11-28 (two runs): four failed
+    tries before `sh -c 'cd apps/jobshop-quote && pnpm exec vitest run ...'` worked."""
+    here, top = (repo / cwd).resolve(), repo.resolve()
+    chain = [here, *[p for p in here.parents if p == top or top in p.parents]]
+    if not any((d / "pnpm-workspace.yaml").is_file() or (d / "pnpm-lock.yaml").is_file() for d in chain):
+        return None
+    owner = next((d for d in (repo / rel).resolve().parents
+                  if (d / "package.json").is_file() and (d == here or here in d.parents)), None)
+    words = [w for w in cmd if not ENV_ASSIGN.match(w)]
+    first = Path(words[0]).name if words else ""
+    if first in ("sh", "bash") or (first == "pnpm" and owner in (None, here)):
+        return None
+    pkg = owner.relative_to(here).as_posix() if owner and owner != here else "."
+    tool = " ".join(words[1:] if first == "npx" else words) if first != "pnpm" else "vitest run <file>"
+    return (f"hint: {cwd.as_posix()}/ is a pnpm workspace; run the test from the package that owns "
+            f"the subject with pnpm exec, e.g. `-- sh -c 'cd {pkg} && pnpm exec {tool}'`.")
 
 
 ENV_ASSIGN = re.compile(r"[A-Za-z_][A-Za-z0-9_]*=")
@@ -123,6 +212,28 @@ def is_shell(cmd: list[str]) -> bool:
     the program name (two run records, 2026-11-16, each lost a retry to it)."""
     return (cmd[0] == "cd" or bool(ENV_ASSIGN.match(cmd[0]))
             or (len(cmd) == 1 and any(c in cmd[0] for c in " &|;")))
+
+
+GLOB_CHARS = re.compile(r"[*?\[]")
+
+
+def shell_words(cmd: list[str], cwd: Path) -> list[str]:
+    """Do for a command run without a shell what the shell would have: drop one pair of
+    surrounding quotes left on a word (`"'*.test.mjs'"`) and expand a glob that matches
+    files under `cwd`, sorted. An unmatched glob is passed on as is, as bash does, so
+    `node --test` can still match it itself. Rounds 62 and 114 of the quality audit both
+    lost mutant runs to a quoted glob that reached the runner unexpanded and ran no tests."""
+    out = []
+    for word in cmd:
+        if len(word) >= 2 and word[0] == word[-1] and word[0] in "'\"":
+            word = word[1:-1]
+        if GLOB_CHARS.search(word) and not word.startswith("-"):
+            hits = sorted(glob.glob(word, root_dir=cwd, recursive=True))
+            if hits:
+                out.extend(hits)
+                continue
+        out.append(word)
+    return out
 
 
 def starts_with_cd(cmd: list[str]) -> bool:
@@ -158,9 +269,12 @@ def run(cmd: list[str], cwd: Path, timeout: float) -> tuple[str, float, str]:
     orphaned and kept running, holding its CPU and any port it had bound."""
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
     start = time.monotonic()
-    argv = ["bash", "-c", " ".join(cmd)] if is_shell(cmd) else cmd
-    p = subprocess.Popen(argv, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                         text=True, errors="replace", start_new_session=True)
+    argv = ["bash", "-c", " ".join(cmd)] if is_shell(cmd) else shell_words(cmd, cwd)
+    try:
+        p = subprocess.Popen(argv, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                             text=True, errors="replace", start_new_session=True)
+    except OSError as e:  # `./node_modules/.bin/vitest` before an install: a red baseline, not a traceback
+        return "fail", time.monotonic() - start, f"cannot start {argv[0]}: {e.strerror}\n"
     try:
         out, _ = p.communicate(timeout=timeout)
     except subprocess.TimeoutExpired:
@@ -216,6 +330,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--old", required=True)
     ap.add_argument("--new", required=True)
     ap.add_argument("--occurrence", type=int, default=None, help="which match of --old, 1-based")
+    ap.add_argument("--repo-root", default=None,
+                    help="another checkout holding the subject, such as a private-monorepo clone "
+                         "(default: this repository); a relative file path is read from it")
     ap.add_argument("--root", default=None, help="directory copied for real (default: first two path parts)")
     ap.add_argument("--cwd", default=None, help="repo-relative directory to run the tests in (default: --root)")
     ap.add_argument("--timeout", type=int, default=TIMEOUT,
@@ -228,12 +345,16 @@ def main(argv: list[str] | None = None) -> int:
     if not cmd:
         ap.error("no test command after --")
 
+    repo = Path(args.repo_root).resolve() if args.repo_root else REPO
+    if not repo.is_dir():
+        ap.error(f"--repo-root {args.repo_root} is not a directory")
     target = Path(args.file)
-    target = (target if target.is_absolute() else Path.cwd() / target).resolve()
+    target = (target if target.is_absolute() else (repo if args.repo_root else Path.cwd()) / target).resolve()
     try:
-        rel = target.relative_to(REPO)
+        rel = target.relative_to(repo)
     except ValueError:
-        ap.error(f"{args.file} is not inside {REPO}")
+        ap.error(f"{args.file} is not inside {repo}" + ("" if args.repo_root else
+                 " (a subject in another checkout, such as private-monorepo, takes --repo-root <clone>)"))
     if not target.is_file():
         ap.error(f"{args.file} is not a file")
     root = Path(args.root) if args.root else default_root(rel)
@@ -242,7 +363,7 @@ def main(argv: list[str] | None = None) -> int:
         ap.error("--root must name a directory inside the repository, not its top")
     if root.parts != rel.parts[:len(root.parts)]:
         ap.error(f"{rel} is not under --root {root}")
-    if not (REPO / cwd).is_dir():
+    if not (repo / cwd).is_dir():
         ap.error(f"--cwd {cwd} is not a directory")
 
     before = digest(target)
@@ -254,7 +375,7 @@ def main(argv: list[str] | None = None) -> int:
     tmp = Path(tempfile.mkdtemp(prefix="quality_mutate-"))
     say = (lambda *a: None) if args.json else print
     try:
-        build_shadow(REPO, root, tmp / "repo")
+        build_shadow(repo, root, tmp / "repo")
         # A command that starts with `cd <subject> &&` (the shape audit files record
         # as test_cmd) is written from the repository root, so run it from there;
         # from the subject folder its `cd` failed and read as a red baseline
@@ -269,11 +390,20 @@ def main(argv: list[str] | None = None) -> int:
             if state == "pass" and ran_no_tests(tail):
                 print(tail, file=sys.stderr)
                 print("baseline ran no tests, so no mutant could be caught. Check the test "
-                      "command (a quoted glob passed without a shell matches nothing).", file=sys.stderr)
+                      "command (does the runner find test files in the directory it runs in?).", file=sys.stderr)
                 return 2
             if state != "pass":
                 print(tail, file=sys.stderr)
                 hints = [] if from_top else repo_relative_args(cmd, cwd)
+                need = missing_install(repo, cwd)
+                if need:
+                    where = need[0].relative_to(repo).as_posix() if need[0] != repo else "."
+                    print(f"hint: {where}/ has no node_modules, so its dependencies were never "
+                          f"installed in this checkout: run `cd {where} && {need[1]}` first (the copy "
+                          f"links it, so one install serves every mutant).", file=sys.stderr)
+                pnpm = None if is_shell(cmd) else pnpm_hint(repo, cwd, rel, cmd)
+                if pnpm:
+                    print(pnpm, file=sys.stderr)
                 for arg, local in hints:
                     print(f"hint: the command runs in {cwd.as_posix()}/, so `{arg}` is written from the "
                           f"repository root; write `{local}` (or prefix the command with "

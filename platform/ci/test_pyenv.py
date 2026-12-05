@@ -515,5 +515,27 @@ class SharedDistTest(unittest.TestCase):
         self.assertFalse(pyenv.heal_orphan_pth(log=quiet))
 
 
+class BarePythonWarningTest(unittest.TestCase):
+    """report() warns when the PATH python3 cannot import what was asked."""
+
+    def run_report(self, default, can_import):
+        import contextlib, io
+        out, err = io.StringIO(), io.StringIO()
+        with unittest.mock.patch.object(pyenv.shutil, "which", return_value=default), \
+                contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            pyenv.report("/usr/bin/python3.13", modules=["pytest"], check=lambda py, m: can_import)
+        return out.getvalue(), err.getvalue()
+
+    def test_warns_when_bare_python3_lacks_modules(self):
+        out, err = self.run_report("/usr/local/bin/python3", False)
+        self.assertEqual(out.strip(), "/usr/bin/python3.13")
+        self.assertIn("WARNING: bare `python3` here is /usr/local/bin/python3", err)
+        self.assertIn("/usr/bin/python3.13 -m pip", err)
+
+    def test_silent_when_bare_python3_imports_them(self):
+        _, err = self.run_report("/usr/local/bin/python3", True)
+        self.assertNotIn("WARNING", err)
+
+
 if __name__ == "__main__":
     unittest.main()

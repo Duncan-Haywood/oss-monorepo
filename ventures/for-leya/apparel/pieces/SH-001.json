@@ -1,0 +1,479 @@
+{
+ "id": "SH-001",
+ "name": "Pointed-toe leather pump, 85 mm heel",
+ "category": "shoe",
+ "occasion": [
+  "work",
+  "evening",
+  "cocktail"
+ ],
+ "description": "Classic court shoe with a long pointed toe, a low side line and an 85 mm slim stiletto heel covered in matching leather. Full-grain calf upper with a turned topline, kid leather lining, leather outsole. Cement-lasted on a pointed last pitched for 85 mm, with a steel shank and padded sock.",
+ "design_details": [
+  "Long pointed toe on a narrow, elegant last; toe spring about 12 mm so the toe clears the ground",
+  "Single-piece upper (no vamp seam) with one back seam, skived and taped, closed with a lapped back seam",
+  "Topline turned over 4 mm and edge-stitched inside (fine stitch, not visible on the face), with stay tape so it does not stretch",
+  "Throat cut at a soft point, side line dropping to a low waist for a long-foot look",
+  "85 mm stiletto heel, ABS with steel core, leather-covered, with replaceable 12 x 9 mm polyurethane top lift",
+  "Leather outsole 4 mm, edge burnished, half-moon of rubber at the forepart as an option"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M14 272 C40 248 80 222 112 212 C122 210 135 206 150 196 C180 175 215 150 236 142 C246 160 252 190 244 206 C200 250 160 286 120 290 L90 290 C60 290 30 282 14 272 Z\" fill=\"#fff\" /><path d=\"M14 272 C30 284 60 294 90 294 L120 294 C162 290 202 254 240 212 L244 206 C200 250 160 286 120 290 L90 290 C60 290 30 282 14 272 Z\" fill=\"#fff\" /><path d=\"M244 206 C252 236 248 266 246 292 L234 292 L234 286 C232 262 228 242 216 230 Z\" fill=\"#fff\" /><path d=\"M234 286 L246 286\" stroke-width=\"1\"/><path d=\"M232 149 C212 158 180 180 152 201 C138 210 124 214 114 216\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><path d=\"M238 148 C246 166 249 188 243 203\" stroke-width=\"0.8\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M112 186 C110 230 100 290 102 334 C120 342 180 342 198 334 C200 290 190 230 188 186 C170 194 130 194 112 186 Z\" fill=\"#fff\" /><path d=\"M118 244 C134 254 166 254 182 244\" stroke-width=\"1\"/><path d=\"M136 250 C140 290 146 320 146 340 L154 340 C154 320 160 290 164 250 Z\" fill=\"#fff\" /><path d=\"M150 192 L150 248\" stroke-width=\"1\"/><path d=\"M150 256 L150 332\" stroke-width=\"0.8\"/><path d=\"M146 334 L154 334\" stroke-width=\"1\"/><path d=\"M116 192 C134 199 166 199 184 192\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/></svg>",
+  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M150 30 C170 80 208 150 206 200 C204 260 190 320 186 350 C180 372 120 372 114 350 C110 320 94 260 94 200 C92 150 130 80 150 30 Z\" fill=\"#fff\" /><path d=\"M150 172 C176 177 192 210 190 250 C188 300 180 340 176 355 C170 362 130 362 124 355 C120 340 112 300 110 250 C108 210 124 175 150 172 Z\" fill=\"#fff\" /><path d=\"M150 178 C172 183 186 212 184 250 C182 298 175 336 171 350 M150 178 C128 183 114 212 116 250 C118 298 125 336 129 350\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><rect x=\"128\" y=\"300\" width=\"44\" height=\"44\" rx=\"18\" stroke-dasharray=\"2 3\" stroke-width=\"0.8\"/></svg>"
+ },
+ "base_size": "EU 38 (UK 5 / US 7.5)",
+ "size_range": [
+  "35",
+  "36",
+  "37",
+  "38",
+  "39",
+  "40",
+  "41",
+  "42"
+ ],
+ "materials": [
+  {
+   "role": "upper",
+   "name": "Full-grain calf leather, aniline or semi-aniline",
+   "composition": "Bovine calf, chrome-tanned",
+   "weight": "1.0-1.2 mm",
+   "consumption": 2.6,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    6,
+    12
+   ],
+   "alternatives": [
+    "Kid suede 0.9-1.0 mm",
+    "Patent calf (coated full-grain)",
+    "Goat nappa for a softer, cheaper upper"
+   ],
+   "notes": "Per pair, including heel covers and ~35% cutting waste; uppers cut from the backbone/butt area with stretch running across the foot (toe to heel least stretch)."
+  },
+  {
+   "role": "lining",
+   "name": "Kid or goat lining leather",
+   "composition": "Goat, chrome-tanned, vegetable-retanned",
+   "weight": "0.6-0.8 mm",
+   "consumption": 2.2,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    3.5,
+    7
+   ],
+   "notes": "Per pair; vamp and quarter lining plus sock lining."
+  },
+  {
+   "role": "outsole",
+   "name": "Vegetable-tanned sole leather, pre-cut pair",
+   "composition": "Bovine bend, oak or chestnut vegetable tanned",
+   "weight": "4 mm",
+   "consumption": 1,
+   "unit": "pair",
+   "est_cost_per_unit": [
+    6,
+    14
+   ]
+  },
+  {
+   "role": "insole",
+   "name": "Insole board with fibreboard heel section",
+   "composition": "Cellulose/latex board, 2 mm",
+   "consumption": 1,
+   "unit": "pair",
+   "est_cost_per_unit": [
+    1.5,
+    4
+   ]
+  },
+  {
+   "role": "heel",
+   "name": "Stiletto heel, 85 mm, steel core",
+   "composition": "ABS shell with steel pin, covered in upper leather",
+   "consumption": 1,
+   "unit": "pair",
+   "est_cost_per_unit": [
+    4,
+    10
+   ],
+   "alternatives": [
+    "Stacked leather heel (only practical up to about 60 mm)"
+   ]
+  },
+  {
+   "role": "stiffeners",
+   "name": "Toe puff and heel counter",
+   "composition": "Thermoplastic (heat-activated) toe puff 0.6 mm; counter 1.4 mm",
+   "consumption": 1,
+   "unit": "pair",
+   "est_cost_per_unit": [
+    1,
+    3
+   ]
+  }
+ ],
+ "trims": [
+  {
+   "name": "Steel shank",
+   "spec": "Tempered steel, ~100 mm, matched to heel height and last pitch",
+   "qty": 1,
+   "placement": "Between insole and outsole (pair)",
+   "est_cost_each": [
+    0.5,
+    1.5
+   ]
+  },
+  {
+   "name": "Top lifts",
+   "spec": "PU or rubber, 12 x 9 mm, with pin",
+   "qty": 1,
+   "placement": "Heel tips (pair)",
+   "est_cost_each": [
+    0.5,
+    2
+   ]
+  },
+  {
+   "name": "Padded sock lining",
+   "spec": "Full-length kid sock over 3 mm latex/PU foam, extra 3 mm at forefoot",
+   "qty": 1,
+   "placement": "Insole (pair)",
+   "est_cost_each": [
+    1.5,
+    4
+   ]
+  },
+  {
+   "name": "Topline stay tape",
+   "spec": "6 mm non-stretch nylon tape",
+   "qty": 1.2,
+   "placement": "Inside topline (metres per pair)",
+   "est_cost_each": [
+    0.2,
+    0.6
+   ]
+  },
+  {
+   "name": "Adhesive and finishing",
+   "spec": "PU/neoprene cement, primers, edge ink, wax, cream",
+   "qty": 1,
+   "placement": "Per pair",
+   "est_cost_each": [
+    2,
+    5
+   ]
+  },
+  {
+   "name": "Sock stamp / label",
+   "spec": "Blind or foil heat-stamp on sock with size; no logo copy of any brand",
+   "qty": 1,
+   "placement": "Sock lining (pair)",
+   "est_cost_each": [
+    0.2,
+    1
+   ]
+  },
+  {
+   "name": "Shoe bags and box",
+   "spec": "Cotton dust bag (pair) and rigid box",
+   "qty": 1,
+   "placement": "Packaging",
+   "est_cost_each": [
+    3,
+    8
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Last",
+   "spec": "Pointed-toe court last pitched for 85 mm heel (heel height must match last pitch), toe spring 12 mm. For one-off: stock last adjusted with leather/cork build-ups to client's foot, or a bespoke last (see environments)."
+  },
+  {
+   "area": "Pattern and clicking",
+   "spec": "Pattern from the last's taped shell (mean forme). Click uppers by hand, upper stretch running across the foot; match left and right from the same skin area. Mark back seam and topline allowances."
+  },
+  {
+   "area": "Skiving and closing",
+   "spec": "Skive topline edge for 4 mm turn, back seam for lap; topline turned over stay tape and stitched 12-14 SPI with 0.5 mm edge distance on the lining side. Back seam lapped and double-row stitched, lining back seam closed separately and offset 3 mm. Upper and lining joined at topline."
+  },
+  {
+   "area": "Stiffeners",
+   "spec": "Thermoplastic toe puff and heel counter activated and inserted between upper and lining."
+  },
+  {
+   "area": "Lasting",
+   "spec": "Cement-lasted: insole tacked to last, upper pulled over toe first, then seat and sides, lasting margin cemented to insole. Heat-set and left on the last at least 24 h (ideally 48 h) before soling."
+  },
+  {
+   "area": "Soling",
+   "spec": "Steel shank cemented in place, cavity filled. Leather outsole cemented and pressed, edges trimmed, inked and burnished; sole channel optional. Heel attached by screws/nails through insole from inside plus cement; heel covered in leather before attaching, covering seam at heel back."
+  },
+  {
+   "area": "Finishing",
+   "spec": "De-last, insert padded sock lining, fit top lifts, clean and cream upper, burnish sole edges. Check heel alignment (heel tip vertically under heel seat centre)."
+  }
+ ],
+ "pom": [
+  {
+   "code": "HH",
+   "name": "Heel height",
+   "how": "Vertical, ground to top of heel seat at the back, top lift included",
+   "base": 8.5,
+   "tol": 0.2,
+   "grade": 0.1
+  },
+  {
+   "code": "LL",
+   "name": "Last length",
+   "how": "Heel back point to toe tip, straight",
+   "base": 26.5,
+   "tol": 0.2,
+   "grade": 0.67
+  },
+  {
+   "code": "BG",
+   "name": "Ball girth",
+   "how": "Round the last/shoe at the ball joints (1st to 5th metatarsal heads)",
+   "base": 22.5,
+   "tol": 0.3,
+   "grade": 0.5
+  },
+  {
+   "code": "TS",
+   "name": "Toe spring",
+   "how": "Height of toe tip above ground with shoe standing on heel and ball",
+   "base": 1.2,
+   "tol": 0.2,
+   "grade": 0
+  },
+  {
+   "code": "BH",
+   "name": "Back height",
+   "how": "Insole at back to topline at back seam",
+   "base": 5.8,
+   "tol": 0.2,
+   "grade": 0.1
+  },
+  {
+   "code": "VL",
+   "name": "Vamp length",
+   "how": "Toe tip to throat point, following the upper surface",
+   "base": 13.5,
+   "tol": 0.3,
+   "grade": 0.3
+  },
+  {
+   "code": "SH",
+   "name": "Side height",
+   "how": "Insole to topline at the waist on the lateral side",
+   "base": 3.2,
+   "tol": 0.2,
+   "grade": 0.05
+  },
+  {
+   "code": "HW",
+   "name": "Heel seat width",
+   "how": "Across heel seat at widest",
+   "base": 5.8,
+   "tol": 0.2,
+   "grade": 0.15
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "heel",
+   "label": "Heel height",
+   "default": "h85",
+   "choices": [
+    {
+     "id": "h65",
+     "label": "65 mm mid heel",
+     "instructions": "Use last pitched for 65 mm (not the 85 mm last with a lower heel); shorter shank, heel block 65 mm.",
+     "pom_delta": {
+      "HH": -2,
+      "TS": 0.2
+     }
+    },
+    {
+     "id": "h85",
+     "label": "85 mm (base)"
+    },
+    {
+     "id": "h100",
+     "label": "100 mm",
+     "instructions": "Use last pitched for 100 mm; reinforced steel-core heel, longer shank, extra forefoot padding.",
+     "pom_delta": {
+      "HH": 1.5,
+      "TS": -0.2
+     },
+     "labour_delta_minutes": 10,
+     "cost_delta": [
+      1,
+      3
+     ]
+    }
+   ]
+  },
+  {
+   "id": "toe",
+   "label": "Toe shape",
+   "default": "pointed",
+   "choices": [
+    {
+     "id": "pointed",
+     "label": "Long pointed (base)"
+    },
+    {
+     "id": "almond",
+     "label": "Almond",
+     "instructions": "Use almond-toe last of same pitch; shorter toe extension.",
+     "pom_delta": {
+      "LL": -1.2,
+      "VL": -1
+     },
+     "material_delta": -0.1
+    }
+   ]
+  },
+  {
+   "id": "upper",
+   "label": "Upper leather",
+   "default": "calf",
+   "choices": [
+    {
+     "id": "calf",
+     "label": "Full-grain calf (base)"
+    },
+    {
+     "id": "suede",
+     "label": "Kid suede",
+     "instructions": "Kid suede 0.9-1.0 mm, upper backed with a thin fusible to stop stretch; suede-covered heel.",
+     "material_delta": 0.2,
+     "labour_delta_minutes": 10,
+     "cost_delta": [
+      3,
+      10
+     ]
+    },
+    {
+     "id": "patent",
+     "label": "Patent calf",
+     "instructions": "Patent calf; lasting temperature kept low to avoid crazing; heel cover in patent.",
+     "material_delta": 0.2,
+     "labour_delta_minutes": 10,
+     "cost_delta": [
+      4,
+      12
+     ]
+    }
+   ]
+  },
+  {
+   "id": "width",
+   "label": "Width fitting",
+   "default": "standard",
+   "choices": [
+    {
+     "id": "narrow",
+     "label": "Narrow (B)",
+     "instructions": "Narrow fitting last, ball girth -0.5 cm, heel seat -0.2 cm.",
+     "pom_delta": {
+      "BG": -0.5,
+      "HW": -0.2
+     }
+    },
+    {
+     "id": "standard",
+     "label": "Standard (C/D, base)"
+    },
+    {
+     "id": "wide",
+     "label": "Wide (E)",
+     "instructions": "Wide fitting last or build-up at ball and toe; ball girth +0.6 cm.",
+     "pom_delta": {
+      "BG": 0.6,
+      "HW": 0.2
+     },
+     "labour_delta_minutes": 10
+    }
+   ]
+  },
+  {
+   "id": "comfort",
+   "label": "Comfort build",
+   "default": "standard",
+   "choices": [
+    {
+     "id": "standard",
+     "label": "Padded sock (base)"
+    },
+    {
+     "id": "plus",
+     "label": "Comfort plus",
+     "instructions": "Latex forefoot pad 5 mm under sock, rubber half-sole for grip, suede heel grip lining.",
+     "labour_delta_minutes": 15,
+     "cost_delta": [
+      4,
+      10
+     ]
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Black calf",
+  "Nude calf (matched to client's skin tone)",
+  "Navy suede",
+  "Burgundy calf",
+  "Black patent"
+ ],
+ "mtm_measurements": [
+  "Foot length, left and right, standing (heel to longest toe)",
+  "Ball girth, left and right, standing",
+  "Instep girth",
+  "Heel-to-ball length",
+  "Foot outline tracing and pressure print (standing)",
+  "Usual shoe size and a pump brand/size that fits",
+  "Notes on bunions, high instep or narrow heel"
+ ],
+ "labour_minutes": [
+  220,
+  340
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "A bespoke or made-to-order shoemaker. A truly bespoke last for one pair adds a large one-off cost; adjusting a stock pointed last with build-ups is far cheaper and usually enough for a pump. Make a fitting shoe (trial upper on the last, or a clear plastic shoe) before cutting good leather."
+  },
+  "mtm_factory": {
+   "notes": "Made-to-order shoe factories cut from size + width + adjustments on a stock last; send foot measurements and tracing. Ask whether they keep half sizes and width fittings for the pointed 85 mm last."
+  },
+  "bulk_factory": {
+   "notes": "Needs a size run of lasts, heel moulds and cutting knives per size; tooling dominates setup. A single client-size order goes through mtm or atelier instead.",
+   "moq": [
+    60,
+    200
+   ]
+  }
+ },
+ "qc": [
+  "Heel height within tolerance and both heels identical; heel tip lies vertically under heel seat centre, shoe stands without rocking",
+  "Toe points symmetrical left vs right; toe spring equal within 1 mm",
+  "Topline smooth and even, no gaping when walking (test on the client or a size-correct foot)",
+  "No glue marks on upper, sole edges evenly burnished, no lasting wrinkles at toe",
+  "Heel attachment pull and impact test: no movement at heel seat",
+  "Measurements within tolerance on POM HH-HW"
+ ],
+ "care": "Use shoe trees; clean and condition calf with neutral cream; suede with a suede brush and protector. Replace top lifts before the heel core is exposed.",
+ "labels": "Size and country of origin blind-stamped on the sock lining; composition (upper, lining, sole) label or stamp as required by destination market (e.g. EU footwear labelling).",
+ "packaging": "Tissue-stuffed toes, each shoe in a cotton dust bag, in a rigid box.",
+ "inspiration": {
+  "source": "generic archetype",
+  "ip_notes": "Pointed court shoe is a generic archetype. The outsole is natural, black or self-coloured, never a red lacquered sole; no signature heel shape, logo plate, monogram heel cap or branded hardware."
+ },
+ "open_questions": [
+  "Stock last source for a pointed 85 mm pump and whether the maker owns half sizes and width fittings.",
+  "Whether the client wants a rubber half sole fitted from new (better grip, less leather feel)."
+ ]
+}

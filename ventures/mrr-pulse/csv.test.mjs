@@ -154,3 +154,87 @@ test("a one-currency CSV reports that currency, and a tie goes to the first row'
   assert.equal(tie.currency, "eur");
   assert.equal(tie.subs.length, 1);
 });
+
+test("a status spelled the British way or with a space is read, and an unknown one is skipped, never dropped silently (red team 2026-11-19, second pass)", () => {
+  // "Cancelled" kept the row out of every month: the churned subscription's
+  // MRR vanished from history and its churn was never counted.
+  const { subs, skipped } = subsFromCsv("id,status,amount,interval,created,ended at\na,Cancelled,20,month,2026-01-05,2026-06-10\nb,Past Due,10,month,2026-01-05,\nc,expired,10,month,2026-01-05,2026-03-01\nd,active,10,month,2026-01-05,\n");
+  assert.deepEqual(subs.map((s) => [s.id, s.status, s.endedAt !== null]), [["a", "canceled", true], ["b", "past_due", false], ["d", "active", false]]);
+  assert.deepEqual(skipped, [{ line: 4, why: 'unknown status "expired"' }]);
+  const hist = backfill(subs, Date.UTC(2026, 9, 15), 12).months;
+  assert.equal(hist.find((m) => m.month === "2026-03").mrr, 4000);
+  assert.equal(hist.find((m) => m.month === "2026-06").churn, 2000);
+});
+
+test("a lone CR ends a row without eating the next row's second character", () => {
+  assert.deepEqual(parseCsv("a\rb\nc"), [["a"], ["b"], ["c"]]);
+  assert.deepEqual(parseCsv("x,y\r\n1,2\r\n"), [["x", "y"], ["1", "2"]]);
+});
+
+test("skipped rows come back in line order, currency skips merged with row skips", () => {
+  const { skipped } = subsFromCsv("id,amount,interval,created,currency\na,10,month,2026-01-01,eur\nb,x,month,2026-01-01,usd\nc,10,month,2026-01-01,usd\nd,10,month,2026-01-01,usd\ne,10,month,2026-01-01,eur\nf,y,month,2026-01-01,usd\ng,10,month,2026-01-01,usd\n");
+  assert.deepEqual(skipped.map((s) => s.line), [2, 3, 6, 7]);
+});
+
+// The class behind the "Cancelled" defect: a row that is neither counted nor
+// listed as skipped. Every non-blank row lands in exactly one of the two, and an
+// imported row carries a status the metrics understand.
+test("no row vanishes: every data row is imported or skipped with a reason (fuzzed)", () => {
+  let seed = 11; const rnd = () => ((seed = (seed * 1664525 + 1013904223) % 4294967296) % 10000) / 10000;
+  const pick = (a) => a[Math.floor(rnd() * a.length)];
+  const statuses = ["active", "Active", "canceled", "Cancelled", "past due", "Past_Due", "trialing", "paused", "unpaid", "incomplete", "incomplete_expired", "expired", "ended", "", "churned"];
+  const amounts = ["10", "0", "", "-5", "abc", "1,200.50", "$29"];
+  const intervals = ["month", "year", "week", "day", "fortnight", ""];
+  const dates = ["2026-01-05", "2026-02-30", "", "soon", "2025-07-01 10:00"];
+  const currencies = ["usd", "eur", ""];
+  for (let round = 0; round < 50; round++) {
+    const n = 1 + Math.floor(rnd() * 12);
+    const lines = ["id,status,amount,interval,created,ended at,trial end,currency"];
+    for (let k = 0; k < n; k++) lines.push([`s${k}`, pick(statuses), `"${pick(amounts)}"`, pick(intervals), pick(dates.slice(0, 4)), pick(dates), rnd() < 0.8 ? "" : pick(dates), pick(currencies)].join(","));
+    const { subs, skipped } = subsFromCsv(lines.join("\n"));
+    assert.equal(subs.length + skipped.length, n, lines.join("\n"));
+    for (const s of skipped) assert.ok(s.why, "every skip says why");
+    // An imported row whose status no rule downstream knows is dropped there.
+    for (const s of subs) assert.ok(["active", "past_due", "unpaid", "canceled", "incomplete", "incomplete_expired", "trialing", "paused"].includes(s.status), `status ${s.status}`);
+  }
+});
+
+test("a decimal comma is read as a decimal, never as a thousands separator (red team 2026-11-20)", () => {
+  // An EU-locale sheet writes 29,99 and 1.234,56: stripping every comma read
+  // the first as 2,999 a month and the second as 1.23.
+  const one = (amount) => subsFromCsv(`id,status,amount,interval,created\ns1,active,"${amount}",month,2026-01-05`);
+  assert.deepEqual(one("29,99").subs.map((s) => s.mrr), [2999]);
+  assert.deepEqual(one("29,9").subs.map((s) => s.mrr), [2990]);
+  assert.deepEqual(one("1.234,56").subs.map((s) => s.mrr), [123456]);
+  assert.deepEqual(one("1 234,56").subs.map((s) => s.mrr), [123456]);
+  // Thousands commas in groups of three still read as before.
+  assert.deepEqual(one("1,200.50").subs.map((s) => s.mrr), [120050]);
+  assert.deepEqual(one("1,200").subs.map((s) => s.mrr), [120000]);
+  assert.deepEqual(one("$1,234,567").subs.map((s) => s.mrr), [123456700]);
+  // Anything else with a comma is ambiguous: skipped with a reason, not guessed.
+  for (const bad of ["1,2,3", "12,3456", "1.234.5,6"]) {
+    const r = one(bad);
+    assert.equal(r.subs.length, 0, bad);
+    assert.equal(r.skipped[0].why, "amount is not a number", bad);
+  }
+});
+
+test("an interval count that is not a whole number of at least 1 is skipped, not read as 1 (red team 2026-11-20)", () => {
+  const r = subsFromCsv("id,status,amount,interval,interval count,created\ns1,active,90,month,3 months,2026-01-05\ns2,active,90,month,0,2026-01-05\ns3,active,90,month,-3,2026-01-05\ns4,active,90,month,3,2026-01-05\ns5,active,90,month,,2026-01-05");
+  assert.deepEqual(r.subs.map((s) => [s.id, s.mrr]), [["s4", 3000], ["s5", 9000]]);
+  assert.deepEqual(r.skipped.map((s) => [s.line, s.why]), [[2, "interval count is not a whole number"], [3, "interval count is not a whole number"], [4, "interval count is not a whole number"]]);
+});
+
+test("a Customer ID column groups subscriptions into customers", () => {
+  const { subs } = subsFromCsv("id,Customer ID,status,amount,interval,created\nsub_1,cus_1,active,50,month,2026-01-05\nsub_2,cus_1,active,10,month,2026-01-05\nsub_3,cus_2,active,20,month,2026-01-05");
+  assert.deepEqual(subs.map((s) => s.customer), ["cus_1", "cus_1", "cus_2"]);
+  const s = summarize(backfill(subs, Date.UTC(2026, 3, 15), 3).months);
+  assert.equal(s.customers, 2); assert.equal(s.mrr, 8000);
+});
+
+test("a negative amount (a refund or credit line) is skipped with a reason, not read as negative MRR", () => {
+  // Quality audit 2026-11-21, defect 5: removing the amount < 0 guard left every test green.
+  const { subs, skipped } = subsFromCsv("id,status,amount,interval,created\nsub_1,active,-29,month,2026-01-05\nsub_2,active,29,month,2026-01-05");
+  assert.deepEqual(subs.map((s) => s.id), ["sub_2"]);
+  assert.deepEqual(skipped, [{ line: 2, why: "amount is not a number" }]);
+});
