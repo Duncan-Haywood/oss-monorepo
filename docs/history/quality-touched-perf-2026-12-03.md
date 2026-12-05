@@ -78,3 +78,18 @@ kept. The new test caught this. `keep` together with `seed` now raises
 3. **`time.sleep`-bound budget tests** (`WorkflowBudget.*`, about 0.5 s each,
    four tests). They test real timeouts, and shortening them would make them
    flaky on a loaded runner.
+
+## Re-land, 2026-12-05
+
+PR #21486 stalled for two days: its only red check, `changed-ventures`, failed
+on `check_site_fresh.py` (the live site was 36.9 h stale), which the diff
+cannot affect. A perf-track run re-landed the branch on current `main` and
+re-measured:
+
+- `touched()` against the old copy of `quality_metrics.py` on the real corpus
+  (770 audits): rows identical in all 2,046 cases tried (every subject's path,
+  a path under no subject and a 30-subject diff, at each severity);
+  152.0 ms a call before, 5.8 ms after (mean of 50 calls).
+- `python3 -m unittest test_run_workflow_locally` (290 tests), three runs
+  each, swapping only `quality_metrics.py`: 11.30 / 11.47 / 11.56 s before,
+  8.64 / 8.65 / 8.89 s after (median 11.47 -> 8.65 s, -25%).
