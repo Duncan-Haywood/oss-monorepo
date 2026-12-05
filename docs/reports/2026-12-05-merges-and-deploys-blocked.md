@@ -1,3 +1,8 @@
+---
+kind: note
+date: 2026-12-05
+subjects: [ci]
+---
 # Merges and deploys blocked since 2026-12-02 (2026-12-05)
 
 Read this before re-landing a PR or retrying a deploy. Two outages, both
