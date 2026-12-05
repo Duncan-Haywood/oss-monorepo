@@ -36,7 +36,7 @@ jobs:
         run: |
           # workflow_dispatch's `type: choice` is UI-only — the REST/GraphQL
           # API accepts any string, so this must not raw-interpolate
-          # ${{ github.event.inputs.* }} into a run: script (script
+          # the dispatch inputs (github.event.inputs) into a run: script (script
           # injection) and must hard-reject any value outside the known set
           # rather than pass it through into $GITHUB_OUTPUT / matrix.*.
           kind="${PROMPT_KIND_INPUT:-both}"

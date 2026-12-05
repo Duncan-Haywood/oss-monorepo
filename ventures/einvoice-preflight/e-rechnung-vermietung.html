@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e551b'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EE%3C/text%3E%3C/svg%3E"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E-Rechnung bei Vermietung: Miete und Dauerrechnung</title>
+<meta name="description" content="Gewerbemiete mit Umsatzsteuer als E-Rechnung: Dauerrechnung, Leistungszeitraum, Mietvertrag als Anhang. Acht Fälle mit den offiziellen Regeln gemessen.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/e-rechnung-vermietung.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="E-Rechnung bei Vermietung: Miete und Dauerrechnung">
+<meta property="og:description" content="Gewerbemiete mit Umsatzsteuer als E-Rechnung: Dauerrechnung, Leistungszeitraum, Mietvertrag als Anhang. Acht Fälle mit den offiziellen Regeln gemessen.">
+<meta property="og:url" content="https://example.invalid/einvoice-preflight/e-rechnung-vermietung.html">
+<meta property="og:locale" content="de_DE">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Brauchen Vermieter eine E-Rechnung für die Miete?", "acceptedAnswer": {"@type": "Answer", "text": "Nur wenn die Vermietung umsatzsteuerpflichtig ist. Die Vermietung von Grundstücken und Wohnungen ist nach § 4 Nr. 12 UStG grundsätzlich steuerfrei; dafür besteht regelmäßig keine Pflicht, eine Rechnung auszustellen, und damit auch keine E-Rechnungspflicht. Wer bei einer Gewerbemiete nach § 9 UStG auf die Steuerbefreiung verzichtet hat, muss dem Mieter dagegen eine Rechnung ausstellen, und dafür gelten die Fristen der E-Rechnung. Empfangen können muss jedes inländische Unternehmen E-Rechnungen schon seit dem 1. Januar 2025, auch ein Vermieter."}}, {"@type": "Question", "name": "Muss ich jeden Monat eine E-Rechnung für die Miete schicken?", "acceptedAnswer": {"@type": "Answer", "text": "Nach der Auslegung, die wir gelesen haben, nein: Bei einem Dauerschuldverhältnis genügt grundsätzlich eine E-Rechnung für den ersten betroffenen Teilleistungszeitraum, aus der hervorgeht, dass sie als Dauerrechnung gilt. Ändern sich später umsatzsteuerliche Pflichtangaben, etwa die Miete oder der Steuersatz, muss die Dauerrechnung angepasst werden, dann als E-Rechnung. Klären Sie die Form Ihrer Dauerrechnung mit Ihrer Steuerberatung."}}, {"@type": "Question", "name": "Kann der Mietvertrag weiter als Rechnung gelten?", "acceptedAnswer": {"@type": "Answer", "text": "Der Mietvertrag kann einer E-Rechnung als PDF-Anhang beigefügt werden; in unserer Messung bestand eine Dauerrechnung mit Mietvertrag als Anhang jede offizielle Prüfung. Er ersetzt aber nicht die strukturierten Pflichtangaben in der XML-Datei, also Vermieter, Mieter, Steuernummer, Entgelt, Steuersatz und Leistungszeitraum. Eine bis 2026 oder 2027 zulässig als Papier oder PDF erteilte Dauerrechnung muss nicht allein wegen des Endes einer Übergangsregel ersetzt werden, solange sich ihre Angaben nicht ändern."}}, {"@type": "Question", "name": "Wie schreibe ich den Leistungszeitraum einer Dauerrechnung in die XRechnung?", "acceptedAnswer": {"@type": "Answer", "text": "Als Rechnungszeitraum (BG-14) mit Beginn (BT-73) und Ende (BT-74), in CII in ram:BillingSpecifiedPeriod. Die EN 16931 verlangt nur eines der beiden Daten (BR-CO-19); eine Dauerrechnung mit Beginn 1. Januar 2027 und ohne Ende bestand in unserer Messung jede offizielle Prüfung. Ein Zeitraum, der vor seinem Beginn endet, wird abgewiesen (BR-29). Steht der Monat nur im Text der Position, fehlt der Zeitraum für die Software des Mieters: Die XRechnung meldet dann nur einen Hinweis (BR-DE-TMP-32), dieses Werkzeug warnt (XR-014)."}}, {"@type": "Question", "name": "Was gilt, wenn eine Rechnung steuerfreie und steuerpflichtige Miete enthält?", "acceptedAnswer": {"@type": "Answer", "text": "Jede Position bekommt ihre eigene Steuerkategorie: die gewerbliche Einheit mit Option 19 Prozent (Kategorie S), die steuerfreie Wohnung Kategorie E mit einem Befreiungsgrund wie „Steuerfreie Vermietung nach § 4 Nr. 12 a UStG“. Ohne Befreiungsgrund weisen die offiziellen Regeln die ganze Rechnung ab (BR-E-10). Mit Grund bestand die gemischte Rechnung in unserer Messung jede Prüfung."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{max-width:900px;margin:auto;padding:1.5rem}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem}header{margin:1rem 0}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.05;margin:.3rem 0;max-width:26ch}.lede{font-size:1.05rem;max-width:64ch;color:#3d4f5f}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1.1rem 1.3rem;box-shadow:0 8px 24px #15202b10;margin:1rem 0}h2{margin-top:0}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.92rem}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #d3dbe4;vertical-align:top}th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:#3d4f5f}.fine,.note{font-size:.88rem;color:#3d4f5f}footer{color:#3d4f5f;font-size:.86rem}footer p{margin:.6rem 0}.cta{display:inline-block;background:#0b5f8a;color:#fff;padding:.6rem 1rem;border-radius:10px;text-decoration:none;font-weight:600;margin:.2rem .4rem .2rem 0}.cta.alt{background:#fff;color:#0b5f8a;border:1px solid #0b5f8a}code{overflow-wrap:anywhere}pre{background:#f4f7fa;border:1px solid #d3dbe4;border-radius:8px;padding:.7rem;overflow-x:auto}</style>
+</head>
+<body>
+<main>
+<p class="eyebrow"><a href="./" hreflang="en">E-invoice Preflight</a> · <a href="e-rechnung-pruefen.html">E-Rechnung prüfen</a> · <a href="e-rechnung-pflicht-2027.html">E-Rechnungspflicht 2027</a> · <a href="xrechnung-erstellen.html">XRechnung erstellen</a> · <a href="e-rechnung-anhang.html">Anhänge</a></p>
+<header>
+<h1>E-Rechnung bei Vermietung: Miete, Dauerrechnung und Leistungszeitraum</h1>
+<p class="lede">Wer Wohnungen steuerfrei vermietet, muss für die Miete regelmäßig keine E-Rechnung ausstellen. Wer bei Gewerberäumen zur Umsatzsteuer optiert hat, schon: dann gelten für die Mietrechnung dieselben Fristen wie für jede andere Rechnung an ein Unternehmen. Für die monatliche Miete genügt dabei grundsätzlich eine Dauerrechnung als E-Rechnung. Wir haben eine solche Mietrechnung als XRechnung in acht Varianten geschrieben, mit und ohne Leistungszeitraum, mit Mietvertrag als Anhang und mit einer steuerfreien Wohnung daneben, und jede Datei durch die offiziellen Regeln geprüft.</p>
+<p><a class="cta" href="./?profil=xrechnung#drop">Mietrechnung prüfen</a> <a class="cta alt" href="xrechnung-erstellen.html">XRechnung erstellen</a></p>
+</header>
+<section>
+<h2>Wann eine Mietrechnung eine E-Rechnung sein muss</h2>
+<ul>
+<li><strong>Steuerfreie Vermietung (§ 4 Nr. 12 UStG):</strong> Die Vermietung von Grundstücken, Wohnungen und Räumen ist grundsätzlich steuerfrei. Dafür besteht regelmäßig keine umsatzsteuerliche Pflicht, eine Rechnung auszustellen, und deshalb auch keine Pflicht zur E-Rechnung. Der Mietvertrag bleibt, was er war.</li>
+<li><strong>Gewerbemiete mit Option (§ 9 UStG):</strong> Hat der Vermieter an einen Unternehmer vermietet und auf die Steuerbefreiung verzichtet, entfällt die Ausnahme. Die Mietrechnung an einen inländischen Mieter wird dann zur E-Rechnung, sobald die Übergangsregeln für den Vermieter enden: für Leistungen ab dem 1. Januar 2027, wenn sein Gesamtumsatz 2026 über 800.000 Euro lag, sonst ab dem 1. Januar 2028. Bis dahin darf er eine sonstige Rechnung ausstellen, Papier immer, ein PDF nur mit Zustimmung des Mieters. Die Grenze im Einzelnen: <a href="e-rechnung-pflicht-2027.html">E-Rechnungspflicht 2027</a>.</li>
+<li><strong>Empfangen müssen alle:</strong> Seit dem 1. Januar 2025 muss jedes inländische Unternehmen E-Rechnungen annehmen können, auch ein Vermieter, der selbst keine ausstellen muss, etwa für die Rechnung des Handwerkers oder der Hausverwaltung. Dafür genügt ein E-Mail-Postfach: <a href="e-rechnung-empfangen.html">E-Rechnung empfangen</a>.</li>
+</ul>
+<p>Ob eine bestimmte Vermietung steuerfrei ist oder ob die Option wirksam ist, ist eine Frage des Umsatzsteuerrechts, die dieses Werkzeug nicht beantwortet. Klären Sie sie mit Ihrer Steuerberatung.</p>
+</section>
+<section>
+<h2>Die Dauerrechnung als E-Rechnung</h2>
+<p>Für ein Dauerschuldverhältnis wie eine Miete, ein Leasing oder einen Wartungsvertrag genügt nach der Auslegung, die wir gelesen haben, grundsätzlich <strong>eine E-Rechnung für den ersten betroffenen Teilleistungszeitraum</strong>. Aus ihr muss hervorgehen, dass sie als Dauerrechnung gilt. Dazu gehört:</p>
+<ul>
+<li><strong>Der Leistungszeitraum im Datenfeld,</strong> nicht nur im Text: als Rechnungszeitraum (BG-14) mit Beginn (BT-73) und, wenn es eines gibt, Ende (BT-74). Die EN 16931 verlangt nur eines der beiden Daten (BR-CO-19), ein Beginn allein ist also zulässig.</li>
+<li><strong>Der Mietvertrag als Anhang, wenn Sie wollen:</strong> Er darf als PDF beigefügt werden (BG-24, <a href="e-rechnung-anhang.html">Anhänge in der E-Rechnung</a>), ersetzt aber nicht die strukturierten Pflichtangaben: Vermieter und Mieter, Steuernummer oder USt-IdNr., Entgelt, Steuersatz und Steuerbetrag stehen in der XML-Datei selbst.</li>
+<li><strong>Eine neue E-Rechnung, wenn sich etwas ändert:</strong> Steigt die Miete, ändert sich der Steuersatz oder der Mieter, muss die Dauerrechnung angepasst werden, und zwar als E-Rechnung, wenn zu diesem Zeitpunkt die Pflicht besteht.</li>
+<li><strong>Alte Dauerrechnungen dürfen bleiben:</strong> Eine zulässig als Papier oder PDF erteilte Dauerrechnung muss nicht allein deshalb ersetzt werden, weil zum 1. Januar 2027 oder 2028 eine Übergangsregel endet, solange sich ihre Rechnungsangaben nicht ändern.</li>
+</ul>
+<p>So steht ein offener Zeitraum ab Januar 2027 in einer XRechnung (CII), in der Abrechnung des Rechnungskopfs:</p>
+<pre><code>&lt;ram:BillingSpecifiedPeriod&gt;
+  &lt;ram:StartDateTime&gt;
+    &lt;udt:DateTimeString format="102"&gt;20270101&lt;/udt:DateTimeString&gt;
+  &lt;/ram:StartDateTime&gt;
+&lt;/ram:BillingSpecifiedPeriod&gt;</code></pre>
+<p>In UBL heißt das Element <code>cac:InvoicePeriod</code> mit <code>cbc:StartDate</code> (und <code>cbc:EndDate</code>) im Format JJJJ-MM-TT.</p>
+</section>
+<section>
+<h2>Gemessen: welche Mietrechnung abgewiesen wird</h2>
+<p>Ausgangspunkt ist eine Mietrechnung für eine Gewerbeeinheit mit Option: Nettokaltmiete 2.400 und Nebenkostenvorauszahlung 350, beide mit 19 Prozent, Leistungszeitraum 1. bis 31. Januar 2027, erzeugt vom Ersteller dieses Werkzeugs als XRechnung (CII). Vermieter, Mieter und Beträge sind erfunden. Jede Variante lief durch die zusätzlichen Prüfungen dieses Werkzeugs und durch die offiziellen Regeln (EN-16931-Schematron und die XRechnung-Regeln der KoSIT). Die Spalte „offizielle Regeln“ nennt nur, was über die Prüfungen dieses Werkzeugs hinaus gemeldet wurde.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Datei</th><th scope="col">dieses Werkzeug</th><th scope="col">offizielle Regeln</th></tr></thead>
+<tbody>
+<tr><td>Monatsrechnung mit Leistungszeitraum 1.–31. Januar</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Dauerrechnung: nur Beginn 1. Januar 2027, kein Ende</td><td>Warnung INV-042</td><td>keine Meldung</td></tr>
+<tr><td>Dauerrechnung mit Mietvertrag als PDF-Anhang</td><td>Warnung INV-042</td><td>keine Meldung</td></tr>
+<tr><td>kein Leistungszeitraum, kein Lieferdatum</td><td>Warnung XR-014</td><td>nur Hinweis: <a href="rules/de/br-de-tmp-32.html">BR-DE-TMP-32</a></td></tr>
+<tr><td>Zeitraum nur im Text („Nettokaltmiete Januar 2027“)</td><td>Warnung XR-014</td><td>nur Hinweis: <a href="rules/de/br-de-tmp-32.html">BR-DE-TMP-32</a></td></tr>
+<tr><td>Ende vor Beginn (31.12.2026 statt 31.01.2027)</td><td>abgewiesen: INV-043</td><td>abgewiesen: <a href="rules/de/br-29.html">BR-29</a></td></tr>
+<tr><td>Wohnung steuerfrei daneben, mit Grund „§ 4 Nr. 12 a UStG“</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Wohnung steuerfrei daneben, ohne Befreiungsgrund</td><td>abgewiesen: INV-035</td><td>abgewiesen: <a href="rules/de/br-e-10.html">BR-E-10</a></td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">Gemessen am 1. Dezember 2026 mit <code>vermietung-bench.mjs</code> im Quellcode dieses Werkzeugs; die Tabelle ist an das Ergebnis des Skripts gebunden. „Keine Meldung“ heißt: Die Datei besteht die Prüfung, nicht, dass sie eine ordnungsgemäße Rechnung oder eine wirksame Dauerrechnung ist.</p>
+<p><strong>Was abgewiesen wird:</strong> ein Zeitraum, der vor seinem Beginn endet (BR-29), und eine steuerfreie Position der Kategorie E ohne Befreiungsgrund (BR-E-10). Abgewiesen wird jeweils die ganze Rechnung, auch die gewerbliche Miete darin.</p>
+<p><strong>Was nur einen Hinweis bekommt:</strong> eine Mietrechnung ganz ohne Leistungszeitraum und Lieferdatum. Die XRechnung meldet das nur als Information (BR-DE-TMP-32), obwohl der Zeitpunkt der Leistung nach § 14 Abs. 4 Nr. 6 UStG auf die Rechnung gehört. Steht der Monat nur im Text der Position, sieht keine Regel ihn: Die Software des Mieters findet keinen Zeitraum, den sie buchen kann.</p>
+<p><strong>Was dieses Werkzeug vorher falsch machte:</strong> Bis zu dieser Messung wies die zusätzliche Prüfung INV-042 eine Dauerrechnung mit Beginn und ohne Ende ab, obwohl die EN 16931 ein Datum allein ausdrücklich zulässt und die offiziellen Regeln die Datei annehmen. Seit dem 1. Dezember 2026 ist das nur noch eine Warnung, die sagt, dass der Fall erlaubt ist. Ein Zeitraum ohne jedes Datum oder mit einem Datum, das keines ist, wird weiter abgewiesen.</p>
+</section>
+<section>
+<h2>Woran Vermieter vor dem Versand denken sollten</h2>
+<ul>
+<li><strong>Erst die Steuerfrage, dann das Format:</strong> Steuerfreie Wohnraummiete braucht regelmäßig keine Rechnung; die E-Rechnung betrifft die optierte Gewerbemiete.</li>
+<li><strong>Den Zeitraum als Datum, nicht als Wort:</strong> „Miete Januar“ in der Position ersetzt nicht Beginn und Ende im Rechnungszeitraum.</li>
+<li><strong>Bei gemischten Objekten jede Position einzeln besteuern:</strong> die optierte Einheit mit 19 Prozent, die steuerfreie mit Kategorie E und Befreiungsgrund. Fehlt der Grund, scheitert die ganze Rechnung.</li>
+<li><strong>Nebenkosten folgen der Miete:</strong> In unserer Beispielrechnung trägt die Nebenkostenvorauszahlung denselben Steuersatz wie die optierte Miete. Ob das für Ihre Abrechnung gilt, klären Sie mit Ihrer Steuerberatung.</li>
+<li><strong>Bei jeder Mietänderung neu ausstellen:</strong> Indexmiete, Staffelmiete oder ein neuer Steuersatz heißen eine neue Dauerrechnung, ab der Pflicht als E-Rechnung.</li>
+</ul>
+</section>
+<section>
+<h2>Für Hausverwaltungen und Steuerberater</h2>
+<p>Ein kostenpflichtiger Dienst, der jede verletzte Regel verständlich auf Deutsch erklärt, eine korrigierte Datei vorschlägt und die Dateien vieler Mandanten oder Objekte gesammelt prüft, ist in Entwicklung. Noch ist nichts zu kaufen: <a href="https://marisstella.app/industries/eu-e-invoicing/">Frühzugang und Fristen</a>.</p>
+</section>
+<section>
+<h2>Quellen</h2>
+<p class="fine">Steuerfreie Vermietung, Option, Dauerrechnung, Mietvertrag als Anhang und Weiterverwendung alter Dauerrechnungen: ETL, <a href="https://www.etl.de/e-rechnung/vermietung-verpachtung/">E-Rechnung bei Vermietung &amp; Verpachtung: Option und Dauerrechnung</a>, am 1. Dezember 2026 gelesen; die Seite stützt sich auf das <a href="https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/2025-10-15-einfuehrung-obligatorische-e-rechnung.html">BMF-Schreiben vom 15. Oktober 2025</a>, das wir an diesem Tag nicht selbst abrufen konnten. Übergangsfristen und Empfang: BMF, <a href="https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html">Fragen und Antworten zur E-Rechnung</a>, wie auf der Seite <a href="e-rechnung-pflicht-2027.html">E-Rechnungspflicht 2027</a> zitiert. Regeln: EN 16931 (BR-CO-19, BR-29, BR-E-10) und XRechnung der KoSIT (BR-DE-TMP-32). Eine Zusammenfassung, keine Steuerberatung.</p>
+</section>
+<section id="faq">
+<h2>Häufige Fragen</h2>
+<h3>Brauchen Vermieter eine E-Rechnung für die Miete?</h3>
+<p>Nur wenn die Vermietung umsatzsteuerpflichtig ist. Die Vermietung von Grundstücken und Wohnungen ist nach § 4 Nr. 12 UStG grundsätzlich steuerfrei; dafür besteht regelmäßig keine Pflicht, eine Rechnung auszustellen, und damit auch keine E-Rechnungspflicht. Wer bei einer Gewerbemiete nach § 9 UStG auf die Steuerbefreiung verzichtet hat, muss dem Mieter dagegen eine Rechnung ausstellen, und dafür gelten die Fristen der E-Rechnung. Empfangen können muss jedes inländische Unternehmen E-Rechnungen schon seit dem 1. Januar 2025, auch ein Vermieter.</p>
+<h3>Muss ich jeden Monat eine E-Rechnung für die Miete schicken?</h3>
+<p>Nach der Auslegung, die wir gelesen haben, nein: Bei einem Dauerschuldverhältnis genügt grundsätzlich eine E-Rechnung für den ersten betroffenen Teilleistungszeitraum, aus der hervorgeht, dass sie als Dauerrechnung gilt. Ändern sich später umsatzsteuerliche Pflichtangaben, etwa die Miete oder der Steuersatz, muss die Dauerrechnung angepasst werden, dann als E-Rechnung. Klären Sie die Form Ihrer Dauerrechnung mit Ihrer Steuerberatung.</p>
+<h3>Kann der Mietvertrag weiter als Rechnung gelten?</h3>
+<p>Der Mietvertrag kann einer E-Rechnung als PDF-Anhang beigefügt werden; in unserer Messung bestand eine Dauerrechnung mit Mietvertrag als Anhang jede offizielle Prüfung. Er ersetzt aber nicht die strukturierten Pflichtangaben in der XML-Datei, also Vermieter, Mieter, Steuernummer, Entgelt, Steuersatz und Leistungszeitraum. Eine bis 2026 oder 2027 zulässig als Papier oder PDF erteilte Dauerrechnung muss nicht allein wegen des Endes einer Übergangsregel ersetzt werden, solange sich ihre Angaben nicht ändern.</p>
+<h3>Wie schreibe ich den Leistungszeitraum einer Dauerrechnung in die XRechnung?</h3>
+<p>Als Rechnungszeitraum (BG-14) mit Beginn (BT-73) und Ende (BT-74), in CII in ram:BillingSpecifiedPeriod. Die EN 16931 verlangt nur eines der beiden Daten (BR-CO-19); eine Dauerrechnung mit Beginn 1. Januar 2027 und ohne Ende bestand in unserer Messung jede offizielle Prüfung. Ein Zeitraum, der vor seinem Beginn endet, wird abgewiesen (BR-29). Steht der Monat nur im Text der Position, fehlt der Zeitraum für die Software des Mieters: Die XRechnung meldet dann nur einen Hinweis (BR-DE-TMP-32), dieses Werkzeug warnt (XR-014).</p>
+<h3>Was gilt, wenn eine Rechnung steuerfreie und steuerpflichtige Miete enthält?</h3>
+<p>Jede Position bekommt ihre eigene Steuerkategorie: die gewerbliche Einheit mit Option 19 Prozent (Kategorie S), die steuerfreie Wohnung Kategorie E mit einem Befreiungsgrund wie „Steuerfreie Vermietung nach § 4 Nr. 12 a UStG“. Ohne Befreiungsgrund weisen die offiziellen Regeln die ganze Rechnung ab (BR-E-10). Mit Grund bestand die gemischte Rechnung in unserer Messung jede Prüfung.</p>
+</section>
+<footer>
+<p><strong>Ohne Gewähr (no warranty).</strong> Dieses Werkzeug ist kostenlos und wird ohne jede ausdrückliche oder stillschweigende Gewährleistung bereitgestellt. Es ist keine Rechts-, Steuer-, Finanz- oder Buchhaltungsberatung und ersetzt keine fachkundige Person (not legal, tax, financial, or accounting advice). <strong>Prüfen Sie das Ergebnis selbst, bevor Sie sich darauf verlassen.</strong> Soweit gesetzlich zulässig, haften die Autoren nicht für Schäden aus der Nutzung.</p>
+<p><strong>Nichts verlässt Ihren Browser.</strong> Alle Prüfungen laufen lokal. Diese Seite selbst lädt kein Skript und zählt nichts; der Prüfer zählt nur anonym und nur auf Ihrem Gerät, dass geprüft wurde, nie den Inhalt einer Rechnung. Maßgeblich sind das Umsatzsteuergesetz, die UStDV, die Schreiben des BMF in ihrer aktuellen Fassung und die aktuellen Regeln der KoSIT.</p>
+<p class="support">Free to use and source available. Kostenlos und quelloffen: der <a href="LICENSE" rel="noopener">Code steht unter der FSL-1.1-MIT-Lizenz</a>; <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> ist freiwillig und ändert nichts an dem, was das Werkzeug tut.</p>
+</footer>
+</main>
+</body></html>

@@ -15,13 +15,23 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 HREF = re.compile(r'\bhref\s*=\s*["\']#([^"\'\s]+)["\']', re.I)
 IDS = re.compile(r'\bid\s*=\s*["\']([^"\']+)["\']|<a\b[^>]*\bname\s*=\s*["\']([^"\']+)["\']', re.I)
+# A necessary condition for HREF, found far faster (perf, 2026-12-01). HREF
+# and IDS both start with `\b`, which gives `re` no literal to skip to, so each
+# was tried at every character: 1.7 s and 2.9 s over the 109 MB of venture
+# pages, 4.3 s of the check's 4.8. Every HREF match contains `="#` (with
+# optional spaces), and this pattern starts with a literal `=`; 348 of 5,563
+# pages have one. IDS is only needed for a page with an in-page link (240).
+HREF_HINT = re.compile(r'=\s*["\']#')
 
 
 def missing(text: str):
     """Return the sorted in-page anchors in `text` with no id or name target."""
+    hrefs = HREF.findall(text) if HREF_HINT.search(text) else []
+    if not hrefs:
+        return []
     ids = {a or b for a, b in IDS.findall(text)}
     out = set()
-    for h in HREF.findall(text):
+    for h in hrefs:
         if h.lower() == "top" or h in ids or "${" in h or "{{" in h:
             continue
         out.add(h)

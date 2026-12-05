@@ -10,9 +10,11 @@ field robot to accept or reject the update.
 
 **Paper draft (milestone 7):** [`paper/draft.md`](paper/draft.md) pulls milestones 1–6b into one
 RA-L-shaped argument, *Can a field camera trust its own self-calibration?*, with every quoted number
-checked against the stored results by [`paper/check_numbers.py`](paper/check_numbers.py) (340 of 340,
-revised with milestones 4e–4s and 3b–3t; on 2026-11-19 Section 4 gained the rolling-shutter, causal-prior and pooling
-results on TUM video, and Recommendation 7) and a list of what a submission still needs.
+checked against the stored results by [`paper/check_numbers.py`](paper/check_numbers.py) (437 of 437,
+revised with milestones 4e–4s and 3b–3x; on 2026-11-19 Section 4 gained the rolling-shutter, causal-prior and pooling
+results on TUM video, and Recommendation 7; on 2026-11-21 it gained milestones 3u–3x, the history-floored error bar, the
+stale-calibration test and the update rule with its leave-one-sequence-out check, and Recommendation 8) and a list of
+what a submission still needs. The letter version carries the update rule in Section VIII and Recommendation 8.
 
 **Letter version (paper step, 2026-11-19):** [`paper/ral.md`](paper/ral.md) cuts the 8,200-word draft to an
 RA-L-length letter (3,927 words of prose, three figures, one table; about 6.2 pages by a stated rule of thumb,
@@ -22,6 +24,155 @@ its three references and the transfer to the TUM cameras, and folds the natural-
 [`paper/check_short.py`](paper/check_short.py) checks that each of its 196 distinct numbers is copied from the
 checked draft, that every citation key is in `references.bib` and every figure exists. `draft.md` stays the
 extended version.
+
+**Fold check (2026-11-23):** [`src/foldcheck.py`](src/foldcheck.py) tells you whether a camera calibration's radial
+distortion folds back inside the image, where every pixel past the fold is reached by no ray. Stdlib Python, OpenCV's
+k<sub>1</sub>, k<sub>2</sub>, k<sub>3</sub> model: `python3 src/foldcheck.py --fx 518.28 --cx 315.75 --cy 260.06 --k1 0.2226 --k2 -0.5679 --width 640 --height 480`
+reports the Kinect's board fit folding at 380.8 px against a 415.7 px corner (exit 1). Run it before trusting a two-term
+calibration near the image edge; milestone 3zd found such a fit 14&ndash;17 px off there.
+
+**Milestone 3zj headline** (does `cv::fisheye::undistortPoints` handle rays past 90 degrees?): no. In every OpenCV release read
+(4.5.4 to 4.13.0), and in ORB-SLAM3's Kannala&ndash;Brandt `unproject`, a pixel whose ray is past 90&deg; comes back mirrored
+through the principal point, nearly the opposite ray, with no flag. ROS `image_geometry` (`equidistant`) and OpenVINS call it. On the 16
+distinct fisheye calibrations that ORB-SLAM3, OpenVINS, Kimera-VIO and DM-VIO ship, that is 7.1% of a TUM-VI image and 19&ndash;24% of a RealSense
+T265 rectangle: 120,121 of 120,125 such grid pixels, median ray error 175&ndash;180&deg;. Below 90&deg; OpenCV is exact (3.2 &times;
+10<sup>&minus;13</sup> px). VINS-Fusion's root solver returns a bearing and is right everywhere (2 &times; 10<sup>&minus;12</sup> rad). One shipped
+T265 calibration folds at 100.8&deg; inside its own image. [`src/fisheyecheck.py`](src/fisheyecheck.py), stdlib, maps the affected pixels
+from a Kalibr, ORB-SLAM3 or ROS file and gives the right bearing: `python3 src/fisheyecheck.py kalibr_imucam_chain.yaml --cam cam0`
+(exit 1 if any pixel is past 90&deg; or a fold). Whether those pixels are lit depends on the lens's image circle, which no file records
+and this run did not measure. Three of seven predictions held; the other four each missed by the one folding calibration
+([`experiments/m3zj_fisheye/regions.png`](experiments/m3zj_fisheye/regions.png); LOG.md, milestone 3zj).
+
+**Milestone 3zi headline** (which pixels does my robot's undistortion get wrong, and how do I fix it without upgrading OpenCV?):
+[`src/undistcheck.py`](src/undistcheck.py), stdlib Python, reads a ROS `camera_info` YAML and runs the undamped loop that
+`cv2.undistortPoints` (default criterion, and any criterion before 4.13), Kornia, ORB-SLAM2/3 and ROS `image_geometry` run. On 179 real
+calibrations it predicts OpenCV 5.1.0's default corner error to 7.5 &times; 10<sup>&minus;13</sup> px (the same 164 of 169 Duckiebots over
+1 px) and its grid share exactly; its Newton inverse reprojects within 10<sup>&minus;12</sup> px in at most 7 steps at every corner of the 177
+that do not fold, and refuses at exactly the 6 corners past a fold. `python3 src/undistcheck.py camera_info.yaml --grid 4` (exit 1 if a
+corner is off by more than 1 px). Two of four predictions held; the other two missed tolerances set tighter than OpenCV's own converged
+answer, which is short of 10<sup>&minus;6</sup> px at 28 corners (LOG.md, milestone 3zi).
+
+**Milestone 3zh headline** (does `cv2.undistortPoints` converge at wide-lens image corners in the OpenCV a robot actually runs?): **not
+in any release before 4.13.0, whatever criterion you pass.** On the opencv-python-headless wheels for 4.5.5, 4.10.0 and 4.12.0 the loop has
+no damping at all (output equal to an undamped port, difference 0.0 at 179 calibrations &times; 13 criteria), so milestone 3zg's fix,
+`COUNT|EPS`, leaves 58 of 676 Duckiebot corners over 1 px; from 4.13.0 (opencv/opencv PR #27993) it closes all of them, but the default
+criterion stays undamped in every release (164 of 169 robots over 1 px at a corner). ORB-SLAM2/3 and ROS `image_geometry` call it with the
+default; Kornia's `undistort_points` is the same undamped loop (equal to 10<sup>&minus;12</sup> px except past a fold, where it lacks
+OpenCV's guard). VINS-Mono's additive loop, x &larr; x<sub>d</sub> &minus; D(x), is a different map: its eight steps put a median Duckiebot
+corner within 0.0085 px, failing only where &rho;&prime;(r) &gt; 2 (one corner of 169 robots). Four of seven predictions held.
+[Log](LOG.md).
+
+![Duckiebots with a corner over 1 px by OpenCV release and criterion, and VINS-Mono's additive loop error against its spectral radius](experiments/m3zh_versions/versions.png)
+
+**Milestone 3zg headline** (why does OpenCV's `undistortPoints` stall at wide-lens image corners?): **because OpenCV damps its
+fixed-point iteration only when the criterion carries the EPS flag, and its default criterion does not.** A NumPy port of the loop in OpenCV
+5.1.0 (`modules/geometry/src/pinhole.cpp`) reproduces `cv2.undistortPoints` exactly (difference 0.0 at the corners of 179 calibrations under 13
+criteria). Without the EPS flag no step is ever rejected, so the loop is plain fixed-point iteration, and it cannot converge where the spectral
+radius of its 2-D map at the answer reaches 1: that happens at a corner of 35 of 169 Duckietown robots. Post hoc, that radius separates the
+corners completely (all 53 with &rho; &ge; 1 stall over 1 px; all 569 with &rho; &lt; 0.9 converge within 0.01 px). Over the whole image the
+default criterion is off by more than 1 px on a median 5.7% of pixels, an outer ring. Fix: pass
+`criteria=(cv2.TERM_CRITERIA_COUNT | cv2.TERM_CRITERIA_EPS, n, eps)`; a bigger count alone does not help. Four of five predictions held
+(the radial-only slope missed 10 corners where tangential terms matter). The port, `experiments/m3zg_loop/loop.py`, keeps OpenCV's license
+(Apache-2.0, original notice in its header), not MIT. [Log](LOG.md).
+
+![Corner round-trip error against the undamped map's spectral radius for 169 Duckiebots, and the default criterion's error over a median Duckiebot image](experiments/m3zg_loop/loop.png)
+
+**Milestone 3zf headline** (do deployed robots' camera calibrations fold inside the image, and does OpenCV undistort their corners?):
+**they do not fold, but OpenCV's default `undistortPoints` misses their corners by about 10 px.** Over 179 distinct ROS `camera_info`
+calibrations (169 Duckietown robots with a 160&deg; lens and ROS's two-term fit, 9 Baidu Apollo vehicle cameras, a Duckiedrone), none of the
+169 Duckiebots folds inside its image, yet `cv2.undistortPoints` &rarr; `cv2.projectPoints` at the image corners is off by a median **10.2 px**
+(164 of 169 over 1 px, worst 526 px) with OpenCV's default criterion (5 iterations). Raising the count alone leaves 40 still over 1 px at 200;
+passing `criteria=(cv2.TERM_CRITERIA_COUNT | cv2.TERM_CRITERIA_EPS, 200, 1e-12)` closes every non-folding model to **0.01 px**, and then
+the round trip flags the two that do fold: KITTI's raw camera 3 (as shipped in Apollo, 748 px fold against a 753 px corner) and a
+Duckiedrone, both **three-term** models. Corner errors are the worst case; one OpenCV version (5.1.0). Two of six predictions held. [Log](LOG.md).
+
+![Duckietown fleet calibrations in the (k1, k2) plane against the fold region, and OpenCV's corner round-trip error against undistortPoints iterations](experiments/m3zf_ros/fleet.png)
+
+**Milestone 3ze headline** (do the camera calibrations that ship with open-source SLAM and VIO systems fold inside their own image?):
+**no, none of 14.** Across 55 example configs of ORB-SLAM2/3, VINS-Mono/Fusion, OpenVINS and Kimera-VIO (70 cameras; 14 distinct non-zero
+pinhole radial-tangential calibrations: TUM RGB-D, EuRoC, KAIST, RealSense and the authors' rigs), no radial model folds before its image
+corner, and OpenCV's `undistortPoints` &rarr; `projectPoints` round trip at the four corners is within 0.13 px on every one. On this project's
+own two-term Kinect board fit, which folds at 381 px against a 416 px corner, the same round trip is off by up to 38 px, silently. So the
+fold is a guard for one's own two-term fits of strongly distorted lenses, and a corner round trip catches it with no new code. One of four
+predictions held, two untestable. [Log](LOG.md).
+
+![smallest slope of the radial distortion map inside the image for 14 published SLAM/VIO calibrations and the project's folding Kinect fit](experiments/m3ze_fleet/fleet.png)
+
+**Milestone 3zd headline** (does "update the focal length, keep the held lens distortion" survive at the image edge, 250&ndash;400 px?):
+**only if the held distortion is valid out to the corner.** Against TUM's calibration, the one reference that does not fold before the
+corner on either camera, the Kinect's two-term board and target-free distortions (folding at 381 and 403 px) sit 14&ndash;17 px off across
+250&ndash;400 px, and adopting the self-calibrated windows' distortion with their f (it folds inside the image in none of 31 blocks) cuts that
+to 5.5 px; with TUM's model held, or on the Xtion, an f-only rule still wins (f-only minimax in 7 of 9 Xtion pairs). So check the held
+model's fold radius against the image corner before holding it. Two of five predictions held; analysis of saved solves only. [Log](LOG.md).
+
+![median signed edge error P(r) of each update rule out to the image corner with TUM's and the board's distortion held, and the edge-band worst regret per held distortion, five TUM windows, causal prior](experiments/m3zd_edge/edge.png)
+
+**Milestone 3zc headline** (can a self-calibrating robot camera gate its lens-distortion update once the natural-feature windows'
+distortion bias is corrected?): **no; keep the held distortion and do not gate it.** The windows' distortion at 200 px is
+**1.37 px** low on the Kinect and **0.71 px** low on the Xtion, so a bias learnt on another camera moves the test by the wrong amount
+(the gate still fires in 24 of 31 blocks when the held distortion is right; worst regret 1.00 px against 0.48 for f-only gate(0.5)), and a
+correction from the unit's own commissioning history still fires in 23 of 31, because a half-sd bar sits at the median of the noise even
+with the bias removed exactly. Widened post hoc to 2 sd, the commissioning detector fires in 5 of 31 blocks and still costs 0.67 px against
+0.48. One of five predictions held (the corrected gate does see a 50% distortion error: 27&ndash;29 of 31); analysis of saved solves only. [Log](LOG.md).
+
+![worst regret of the f-only, joint and bias-corrected two-gate update rules for each truth and held-distortion pair, and against a scaled held distortion, five TUM windows, causal prior](experiments/m3zc_biasgate/biasgate.png)
+
+**Milestone 3zb headline** (what if the lens distortion a robot camera holds is itself wrong: does adopting the self-calibrated
+distortion then pay?): **no, not inside 250 px.** Held distortions taken from the camera's other real calibrations move rays by only
+**0.2&ndash;0.5 px** rms over 50&ndash;250 px, and even the board's k<sub>1</sub>, k<sub>2</sub> off by **50%** cost 1.5 px, less than the
+**2.1 px** left by adopting the natural-feature windows' focal length and distortion together. "Adopt f behind the half-sd gate, keep the held distortion" stays minimax at 15
+of 21 points of a &plusmn;50% distortion-error sweep (worst regret 0.26&ndash;0.56 px); which rule wins between it and the joint update is
+decided by which reference is called the truth, not by the held distortion. A second gate on the distortion fires in 30 of 31 blocks even
+when the held distortion is right, because of the windows' low bias. One of five predictions held; analysis of saved solves only. [Log](LOG.md).
+
+![worst regret of six update rules for each truth and held-distortion pair, and against a scaled held distortion, five TUM windows, causal prior](experiments/m3zb_staledist/staledist.png)
+
+**Milestone 3za headline** (when a robot camera adopts its self-calibrated focal length, should it adopt the self-calibrated lens
+distortion with it? five update rules scored by where rays land, the projected-radius error over 50&ndash;250 px): **keep the held
+distortion; the choice is worth under 1 px either way.** "Adopt the windows' f when it is more than half an sd from the held value, keep
+the target-calibrated distortion" is minimax at five windows (worst regret **0.48 px**, against 0.63 for adopting the distortion too, 1.94
+and 2.09 for adopting without a gate, and **14.2 px** for never updating). Which of the two wins flips with the recording (fr1/desk favours
+the joint update by 0.76 px, fr1/xyz the f-only one by 0.85), the reference and the window count (joint in 23 of 36 cells, by a median
+0.14 px), so milestone 3z's f&ndash;distortion cancellation is not something a robot can rely on. Updating a held f pays once it is more
+than **1.5%** stale. One of six predictions held; analysis of saved solves only. [Log](LOG.md).
+
+![median rms projected-radius error after five update rules against staleness of the held focal length, three TUM sequences, five windows, causal prior, against the board](experiments/m3za_joint/joint.png)
+
+**Milestone 3z headline** (is the natural-feature windows' "distortion bias" a real error in where a ray lands, or the focal length and
+the distortion trading off? a radius sweep of the projected radius P(r) against the distortion term, with the solver's 5&times;5 covariance):
+**on the Kinect, mostly a model-term artefact; on the Xtion, a focal-length error.** At the median the Kinect windows put a ray within
+**1 px of the board out to 250 px** from the centre (and within 0.7 px of TUM's calibration out to 300 px), though their distortion term
+alone is 1.4 px low there. On the Xtion P(r)/r is a near-constant **+2.4&ndash;2.8%**: the rays land too far out because f is long, not
+because of the lens. Per window, focal scatter still moves a ray 2&ndash;3 px at 200 px, and the solver's own bar is **about nine times too
+narrow at every radius** (rms z 9.3&ndash;9.6). Side finding: the board's two-term fr1 model folds back at **381 px**, inside the 416 px
+corner, so it is no reference at the edge. For practitioners: score self-calibration by where rays land, not by k<sub>1</sub>, k<sub>2</sub>;
+check a reference distortion for monotonicity before using it at the image edge. Three of seven predictions held; analysis of saved solves
+only. [Log](LOG.md).
+
+![median signed projected-radius error P(r) and distortion-term error against image radius, three TUM sequences, causal-prior windows against the board](experiments/m3z_radial/radial.png)
+
+**Milestone 3y headline** (does the focal-length update rule carry over to the principal point and the lens distortion? the same
+eight rules on TUM's saved windows, scored in pixels, with an error bar from window scatter): **only for c<sub>y</sub>.** "Adopt unless
+within 0.5 sd" is minimax for c<sub>y</sub> against all three references (worst regret **2.04 px** at five windows, always-adopt 2.89) and is
+chosen in every leave-one-sequence-out fold, because the pools sit on the board (within 1.3 px per sequence). The **radial distortion**
+is biased: at 200 px from the centre every sequence, on both cameras, puts the displacement **0.6&ndash;1.7 px below every reference**
+(fr1's is 4.1 px), with a bar five times too narrow (rms z 5.5), with or without the causal prior. The Xtion's **c<sub>x</sub>** pools
+are 16 px from the board and TUM's value, and the references disagree by 12 px. So the best rule for both is to keep the held value
+("never" is minimax up to the grid's 10 px and 2 px edges). For a field robot: self-calibrate f and c<sub>y</sub>, hold c<sub>x</sub>
+and the distortion from a target calibration. The scatter-only bar reproduces 3w on f (gate(0.5), 0.38 against 0.42). Three of seven
+predictions held; analysis of saved solves only. [Log](LOG.md).
+
+![median error left by never, always, the 2-sd gate, gate(0.5) and the blend against staleness of the held c_x, c_y and distortion at 200 px, five windows, causal prior](experiments/m3y_pp_dist/ppdist.png)
+
+**Milestone 3x headline** (is milestone 3w's update rule an artefact of scoring it on the data that picked it? leave-one-sequence-out
+on the three TUM sequences): **no; chosen without the held-out sequence, "adopt unless within 0.5 sd" is picked in all three folds**,
+including a fold that tunes it on the Kinect alone and scores it on the Xtion (worst regret **0.55** points against always-adopt's
+1.38 and the 2-sd gate's 4.61). Pooled out of sample it keeps 0.42 against always's 1.17. Per recording the margin is thin: it ties
+always-adopt on fr1/desk, loses by 0.07 on fr1/xyz, and on fr1/desk the 2-sd gate does better. Across all 36 model, window-count and
+reference cells the out-of-sample rule beats the symmetric 2-sd gate in 36 and always-adopt in 32; against the TUM and target-free
+references the folds do not agree on one rule. Four of six predictions held; analysis of saved solves only. [Log](LOG.md).
+
+![left: worst regret of the in-sample minimax rule, the leave-one-sequence-out rule and always-adopt against the number of pooled windows; right: held-out worst regret of five rules on each TUM sequence, five windows](experiments/m3x_loso/loso.png)
 
 **Milestone 3w headline** (once self-calibration says the held focal length may be stale, which rule should a robot camera use to
 update it? milestone 3v's blocks, eight rules scored by the error they leave over 0 to 10% staleness): **adopt the pool unless it lies
@@ -1149,7 +1300,19 @@ default: with the transferred factor the rule made a harmful adoption in 1.4% of
 
 ```
 pip install numpy scipy opencv-python-headless matplotlib pytest
+for each wheel: <venv>/bin/python experiments/m3zh_versions/probe.py --work /tmp/m3zh   # milestone 3zh, one venv per opencv-python-headless release
+python3 experiments/m3zh_versions/analyse.py --work /tmp/m3zh   # OpenCV 5.1.0 + kornia 0.9.2 + torch; ~100 s; summary.json, results.txt, versions.png
+python3 experiments/m3zi_check/analyse.py     # milestone 3zi, src/undistcheck.py against OpenCV 5.1.0 on 3zf's calibs.json, ~55 s; summary.json, results.txt
+python3 experiments/m3zj_fisheye/fetch.py     # milestone 3zj, re-reads 3ze's 13 fisheye config files + DM-VIO's TUM-VI file from raw.githubusercontent.com; calibs.json
+python3 experiments/m3zj_fisheye/analyse.py   # milestone 3zj, OpenCV 4.12.0 fisheye.undistortPoints, ORB-SLAM3 and VINS-Fusion ports on 16 calibrations, ~26 s; summary.json, results.txt, regions.png
+python3 experiments/m3zg_loop/analyse.py      # milestone 3zg, the ported undistortPoints loop on 3zf's calibs.json, ~6 s; summary.json, results.txt, loop.png
+python3 experiments/m3zf_ros/fetch.py --work /tmp/m3zf   # milestone 3zf, 198 ROS camera_info files via git at pinned commits; calibs.json (committed)
+python3 experiments/m3zf_ros/analyse.py      # seconds; summary.json, results.txt, fleet.png
+python3 experiments/m3ze_fleet/fetch.py      # milestone 3ze, 55 SLAM/VIO configs from raw.githubusercontent.com; calibs.json (committed)
+python3 experiments/m3ze_fleet/analyse.py    # seconds; summary.json, results.txt, fleet.png
 python3 experiments/m3t_poolprior/analyse.py   # milestone 3t, analysis of saved solves, <1 s; summary.json, poolprior.png
+python3 experiments/m3w_update/analyse.py    # milestone 3w, analysis of saved solves, <1 s; summary.json, update.png
+python3 experiments/m3x_loso/analyse.py      # milestone 3x, leave-one-sequence-out, <1 s; summary.json, loso.png
 sh experiments/m3b_natural/fetch.sh tum   # 1.3 GB of TUM RGB-D video (CC BY 4.0)
 OMP_NUM_THREADS=1 python3 experiments/m3b_natural/run.py tum 4  # ~45 min on 4 cores; results.json
 python3 experiments/m3b_natural/analyse.py # summary.json, natural.png
@@ -1280,6 +1443,85 @@ python3 paper/check_short.py               # seconds; every number in the letter
   `PROPOSAL.md`).
 
 ## Next steps
+
+After milestone 3zj: the fisheye path fails differently from the pinhole one: rays past 90&deg; have no point on the z = 1 plane, and
+`cv::fisheye::undistortPoints` and ORB-SLAM3 return them mirrored without a flag. Next: measure which of those pixels are lit (TUM-VI's
+images, a T265 recording) and whether a front end tracks features there; a note upstream (flag or NaN past 90&deg;, as OpenCV already
+does for non-convergence) with this corpus as the reproducer; the paper's Recommendation 10 extended to fisheye cameras.
+
+After milestone 3zh: the undamped loop is what ROS Noetic/Humble-era OpenCV (4.2, 4.5.4) runs under every criterion, and what ORB-SLAM2/3,
+ROS `image_geometry` and Kornia call; damping exists from 4.13.0 behind the EPS flag. Next: a note upstream (OpenCV: damp the default, or
+damp whatever the flags; Kornia: a fold guard and damping) with the corpus as a reproducer, linking issue #27916; a Newton or additive-loop
+drop-in that converges on all 177 non-folding calibrations; the share of a real front end's features in the outer ring.
+
+After milestone 3zg: the stall is OpenCV's undamped fixed-point loop (damping is gated behind the EPS flag), unstable where the 2-D map's
+spectral radius at the answer reaches 1 (a corner of 35 of 169 Duckiebots). Next: report it upstream with the port and the corpus as a
+reproducer (a damped default, or damping whatever the flags); check the 4.x loop line by line; the paper's Recommendation 9 rewritten (pass a
+COUNT|EPS criterion; check the fold radius whatever the term count); the share of a real front end's features in the outer ring, on Duckietown
+logs if reachable.
+
+After milestone 3zf: deployed wide-lens calibrations (169 Duckiebots) do not fold, but OpenCV's default `undistortPoints` misses their
+corners by a median 10.2 px; a COUNT|EPS criterion with 200 iterations closes them to 0.01 px; the folds found are three-term models (KITTI
+raw camera 3, a Duckiedrone). Next: how much of a real front end's feature set the default criterion moves (corners are the worst case),
+on the Duckietown logs if reachable; why COUNT-only iteration stalls where COUNT|EPS converges (OpenCV's source); the paper's
+Recommendation 9 rewritten (pass a criterion; check the fold radius whatever the term count); KITTI's own calibration file.
+
+After milestone 3ze: none of 14 distinct calibrations shipped with five open-source SLAM/VIO systems folds inside its image (OpenCV's corner
+round trip within 0.13 px on all; up to 38 px on the project's folding Kinect fit). Next: the paper's Recommendation 9 narrowed to "check your
+own two-term fits" with the corner round trip as the tool-native test; a wider corpus (ROS `camera_info` files, dataset calibration
+releases, OpenCV's rational model); the three-term board refit and feature radii when the TUM host answers.
+
+After milestone 3zd: at the image edge (250&ndash;400 px, truth TUM) holding the distortion is safe only when the held model does not
+fold inside the image; the Kinect's two-term references fold at 381 and 403 px and cost 14&ndash;17 px at the edge, where adopting the
+windows' distortion leaves 5.5 px. Done (2026-11-23 paper step): Section 4 and Recommendation 9 of the paper carry 3zc and 3zd, and
+`src/foldcheck.py` computes the fold radius. Next: a three-term (k<sub>3</sub>) board refit of the fr1 frames to settle
+which fr1 model is right at the corner, and the feature radii the windows cover, both when the TUM host answers; a real lens change
+when one is reachable; typesetting the letter in the IEEE class.
+
+After milestone 3zc: correcting the windows' D<sub>200</sub> bias, by another camera's bias or the unit's own commissioning history,
+does not make a distortion gate usable (fires in 23&ndash;24 of 31 blocks when the held distortion is right; a 2-sd detector still costs
+0.67 px against 0.48), so the advice is to hold the distortion and use any distortion check as an alarm for a target recalibration. Next:
+Section 4 and Recommendation 9 of the paper updated with 3zc (no distortion gate; per-quantity gate multipliers); the feature radii the
+windows cover, when the TUM host answers; the image edge against a reference that does not fold there; a real lens change when one is
+reachable; typesetting the letter in the IEEE class.
+
+After the 2026-11-23 paper step: Section 4, the abstract, Recommendation 9, the limits and Section 10 of the draft now carry
+milestones 3y&ndash;3zb (38 new number checks, 415 of 415 pass), and the letter gained four sentences and a recommendation
+(about 6.5 pages by its rule of thumb). Next: a bias-corrected D<sub>200</sub> before any distortion gate; the feature radii the
+windows cover, when the TUM host answers; the image edge against a reference that does not fold there; a real lens change when
+one is reachable; typesetting the letter in the IEEE class.
+
+After milestone 3zb: a wrong held distortion (another real calibration, or k<sub>1</sub>, k<sub>2</sub> off by up to 50%) costs at most
+1.5 px inside 250 px, under the 2.1 px of adopting the windows' f and distortion together, so update f and keep the held distortion. Next: Section 4 of the paper updated with
+3y&ndash;3zb (score by P(r); update f, hold the distortion, robust to a held distortion off by 50%; the folded fr1 board); a bias-corrected
+D<sub>200</sub> before any distortion gate; the image edge, where distortion is large, once a reference that does not fold there is
+available; the feature radii the windows cover, when the TUM host answers; a real lens change when one is reachable.
+
+After milestone 3za: scored by where rays land, adopting f alone onto a held distortion (gate(0.5)) stays minimax; adopting the windows'
+distortion too is within about 1 px and flips by sequence. Next: Section 4 of the paper updated with 3y&ndash;3za (score by P(r);
+update f, hold the distortion; the folded fr1 board); a stale *distortion* as well as a stale f (the case where a joint update could
+pay); the feature radii the windows cover, when the TUM host answers; a real lens change when one is reachable.
+
+After milestone 3z: the Kinect windows' distortion bias cancels against f at the median (P within 1 px of the board to 250 px), the Xtion's
+is a focal-length error, and the solver's bar is nine times too narrow at every radius. Next: Section 4 of the paper updated with 3y and 3z
+(score by P(r), not k<sub>1</sub>; the folded fr1 board); an update rule scored on P(r) at the radii a robot uses; the feature radii the
+windows cover, when the TUM host answers; a real lens change when one is reachable.
+
+After milestone 3y: the update rule transfers to c<sub>y</sub>; the distortion at 200 px is biased 0.6&ndash;1.7 px low in every
+sequence and the Xtion's c<sub>x</sub> is unsettled, so those are held. Next: find where the distortion bias comes from (a radius
+sweep of D(r), and the feature radii the windows actually cover, since few tracked points near the corners would leave k<sub>2</sub>
+free to bend the curve); Section 4 of the paper updated with 3y; storing each window's full intrinsics covariance when the TUM host
+answers, so the bar is the solver's and not scatter alone; a real lens change when one is reachable.
+
+After the 2026-11-21 paper step: Section 4, the abstract, Recommendation 8, the limits and Section 10 of the draft now
+carry milestones 3u&ndash;3x (37 new number checks), and the letter gained three sentences and a recommendation
+(about 6.4 pages by its rule of thumb). Next: the same update decision on k<sub>1</sub> and the principal point; a real
+lens change when one is reachable; typesetting the letter in the IEEE class.
+
+After milestone 3x: "adopt unless within 0.5 sd" at five windows survives leave-one-sequence-out against the board reference, and
+the symmetric 2-sd gate loses everywhere; the margin per recording is thin and the choice depends on the reference. Next: Section 4
+of the paper updated with 3u&ndash;3x (the error bar turned into a decision, and its out-of-sample check); the same update decision on
+k<sub>1</sub> and the principal point; a real lens change when one is reachable.
 
 After milestone 3w: with the floored pool, "adopt unless within 0.5 sd" is the minimax update rule at five or more windows and the
 empirical-Bayes blend below that; both were chosen in-sample. Next: score the two rules out of sample (fit the rule on one camera,

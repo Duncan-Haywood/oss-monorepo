@@ -2,6 +2,99 @@
 
 Newest first. Hypotheses and planned analyses are written before the numbers are run.
 
+## 2026-11-24 · Milestone 5b, eighteenth GSS-only step: the young-age fall in "raised Catholic" is not a mid-life drift; in 1977-94 older adults show it too, and after 1995 neither age group does
+
+Run: `experiments/m5s_age_period/run.py` (output `results.txt`, table `t51`; 500-draw stratified PSU bootstrap over the
+whole file, seed 1; all slopes and differences re-estimated in every draw). Data from `data/download_gssr.sh` (checksums
+passed). **Order of events:** the script with P1-P4 was committed (84b3f78d3) and pushed before any run; one 2-draw smoke
+run, exit code only, outputs deleted unread; then the full run, once, unchanged.
+Consistency check: the mothers-1937-49 slope at 25-44 (1977-2018) is **-0.357 [-0.924, +0.165]**, m5r's t49 value to
+the third decimal.
+
+Question. m5r placed the 1937-49 mothers' fall in reported Catholic upbringing at ages 25-44, all in the 1977-94
+surveys, and could not tell a mid-life re-reporting drift (age) from a change across those surveys (period). A period
+change would touch everyone interviewed in 1977-94; an age drift would not touch people interviewed at 57-79 then.
+Estimand: within-cohort slope of raised-Catholic on age (single-year cohort fixed effects), US-born, in person, by age
+segment (25-44, 45-56, 57-79) and era (1977-94, 1995-2018). All adults is the pre-registered group.
+
+- **P1 refuted (by its point condition).** All adults at 57-79 in 1977-94 (cohorts 1898-1937, n 5,760): **-0.213
+  [-0.448, +0.016]** points per year. The interval just includes zero, but the point is below the -0.15 line set in
+  advance: older adults in the same surveys show a fall at least as large as younger ones.
+- **P2 refuted, the main test.** Within 1977-94, slope at 25-44 (-0.143 [-0.322, +0.056], n 10,073) minus slope at 57-79:
+  **+0.070 [-0.182, +0.371]**. No sign that the young-age fall is specific to young ages. Women -0.064 [-0.413, +0.319],
+  mothers +0.152 [-0.220, +0.561].
+- **P3 supported, only just.** Slope at 57-79, 1977-94 minus 1995-2018 (+0.043 [-0.181, +0.249]): **-0.256 [-0.594,
+  +0.049]**. Low power (se 0.16).
+- **P4 supported, weakly.** Slope at 25-44 in 1995-2018: **-0.033 [-0.223, +0.153]** (negative point, near zero); minus
+  the 1977-94 slope: +0.109 [-0.147, +0.360]. It meets the wording; it does not show a recurring young-age fall.
+- **Pattern (a reading, not a pre-registered test).** Both 1977-94 slopes are negative (-0.14 young, -0.21 old) and both
+  1995-2018 slopes are near zero (-0.03, +0.04). That is what a period change in the 1977-94 surveys would produce and
+  not what a mid-life drift would; but no single contrast excludes zero, so neither reading is established.
+- **Mothers.** All mothers at 25-44 in 1977-94 (cohorts 1933-69): +0.062 [-0.214, +0.347]. The m5r cell (mothers 1937-49,
+  -0.357) is not typical of mothers at those ages and years; it is a small, noisy cell.
+- **Unpredicted: 45-56 in 1995-2018.** Women +0.584 [+0.121, +1.055], mothers +0.703 [+0.205, +1.235]: within cohorts
+  1940-73 the raised-Catholic share *rises* with age at 45-56. The 2006-10 panels show women born 1950-71 drifting the
+  other way (m5r, -0.31 a year at about 48), so if both hold, who is interviewed at those ages changes in the opposite
+  direction to the reports. Post hoc, two overlapping cells of 18 slopes; treat as a lead, not a finding.
+- **Implication.** m5r's closing reading (the 1937-49 mothers' D_R is a mid-life drift like the younger panel women's) is
+  not supported: the cross-sections give no age-specific young-age fall in 1977-94, and older adults in the same
+  surveys fall as much. The m5q netting (their current-Catholic fall moves with reported upbringing, so it is not
+  evidence of leaving) still holds whatever the cause, because a period change in how upbringing is reported would also
+  shift the D_R it subtracts; but the "drift with age" story behind it is weaker.
+- **Limits.** A period effect that touches only young adults cannot be told from an age effect. Cohorts differ across
+  cells (1898-1937 vs 1933-69 in 1977-94), so cohort-varying slopes would look like age or era differences. Linear
+  within-segment slopes. Intervals wide: the contrasts have standard errors of 0.13-0.20 points a year.
+- **Next.** Look for the period change directly: the 1977-94 surveys' `relig16` wording, position and imputation notes
+  in the GSS codebook and methodological reports (GSS MR series), and a pooled-age era contrast with cohort fixed effects
+  (pre-registered), then H5 or milestone 2.
+
+## 2026-11-22 · Milestone 5b, seventeenth GSS-only step: the oldest mothers' own panel re-reports do not drift down at 57-73, and their cross-section fall in "raised Catholic" sits at 25-44, where no panel sees them
+
+Run: `experiments/m5r_old_cohort_panel/run.py` (output `results.txt`, tables `t49`, `t50`; cross-sections: 500-draw
+stratified PSU bootstrap over the whole file, seed 1; panels: design-based intervals as m5p). Data from
+`data/download_gssr.sh` (checksums passed). **Order of events:** the script with P1-P4 was committed (268de0953) and
+pushed before any run. One 2-draw smoke run, stdout discarded and its CSVs deleted unread, failed on a key-label bug
+(cohort labels printed as `1937-1949` but looked up as `1937-49`); fixed (68f2bb671) without changing any estimand, a
+second 2-draw smoke run (exit code only, outputs deleted), then the full run, once, unchanged.
+Consistency check: the band D_R for mothers 1937-49 is +3.50 (own) and +3.40 (child weights), 1977-2024, the values
+m5q's t47 implies (D_P - D_S: 3.97 - 0.47 and 3.73 - 0.33).
+
+Question. m5q found the mothers born 1937-49 report a Catholic upbringing 3.4-3.5 points less often at 45+ than at
+25-44 (about -0.17 points per year of age), so their current-Catholic fall nets to almost zero switching. Is that the
+same women re-reporting their upbringing (reporting drift) or a change in who is left to interview (composition)? The
+2006-10 panels re-asked `relig16` of people born 1937-49 at ages 57-73 (wave-1 mean age 64).
+
+- **P1 refuted.** Panel, US-born mothers 1937-49, wave 1 to 3: **+0.155 points per year [-0.146, +0.457]** (n 297);
+  women +0.195 [-0.093, +0.484], all adults +0.066 [-0.111, +0.243]; wave 1 to 2 also positive and noisier. At these ages
+  the same women do not drop a Catholic upbringing when asked again.
+- **P2 supported, only just.** Band rate (own weights, 1977-2024) minus panel rate: **-0.323 [-0.650, +0.004]** points per
+  year (MDD 0.47). Child weights -0.322 [-0.661, +0.017]. In person only (1977-2018, not the pre-registered pair) the
+  interval excludes zero: -0.351 [-0.685, -0.017].
+- **P3 refuted.** Panel / band rate = **-0.93**: the panel drift has the wrong sign to account for any of the fall.
+- **P4 supported, low power.** At the panel's own ages the cross-section agrees with it: within-cohort slope at 57-77,
+  mothers 1937-49, 1977-2018, **-0.065 [-0.409, +0.265]**, minus panel = -0.221 [-0.674, +0.232] (MDD 0.65); women and all
+  adults 1937-49 the same (-0.026 and -0.034 per year at 57-77).
+- **Where the fall is (reported without a prediction).** Within-cohort slopes for mothers 1937-49 by age segment: 25-44
+  **-0.357 [-0.924, +0.165]**, 45-56 +0.236 [-0.294, +0.808], 57-77 -0.065. All ages 25+: -0.079 [-0.183, +0.019], half the
+  band rate, because the band contrast weights each cohort's few early 25-44 interviews (1977-88 for cohorts 1937-44)
+  equally with its many 45+ ones. The fall is at young ages and early survey years; from 45 on these cohorts' raised-
+  Catholic share is flat in both sources.
+- **Contrast (post hoc reading).** Panel women born 1950-71 (wave-1 mean age 48) do drift down: **-0.308 [-0.608, -0.007]**
+  per year (mothers -0.278 [-0.611, +0.055]), and the difference from the 1937-49 women is +0.50 [+0.09, +0.92]. Re-reporting
+  drift appears in mid-life and not after 60.
+- **Implication.** For the 1937-49 mothers, composition at old ages (mortality, late-life nonresponse) is not needed:
+  at 57-77 neither the cross-section nor the panel shows a fall. The 3.4-point D_R comes from the step between the
+  25-44 interviews (1977-94) and the 45-56 ones, an age range and era no GSS panel covers. A mid-life reporting drift of
+  the size younger panel women show (-0.3 a year) over the roughly 12 years between the two bands' means would give
+  about 3.7 points, so the m5q reading (their current-Catholic fall moves with reported upbringing, so it is not
+  evidence of leaving) remains the simplest one, but it now rests on other cohorts' drift, not their own.
+- **Limits.** Age and survey year are not separated; a period change in the 1977-94 surveys (sampling frame, question
+  context) would look the same as a mid-life drift. The panel cells are small (297 mothers 1937-49). The segment split
+  and the 1950-71 contrast were not predicted.
+- **Next.** Separate mid-life drift from a 1977-94 period effect: compare the within-cohort R16 slope at 25-44 for
+  cohorts observed at those ages in different eras (1937-49 in 1977-94, 1950-71 in 1977-2015), and the 2016-20 panel's
+  re-asked items for a period check if any proxy exists; then H5, or milestone 2.
+
 ## 2026-11-21 · Milestone 5b, sixteenth GSS-only step: m5o's switching difference survives single-year cohort standardisation (+3.1 of +3.7), but in the cohorts that carry most of the weight it moves with reported upbringing
 
 Run: `experiments/m5q_cohort_std_switching/run.py` (output `results.txt`, tables `t47`, `t48`; 500-draw stratified PSU

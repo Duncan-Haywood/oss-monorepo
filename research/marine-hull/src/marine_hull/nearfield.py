@@ -138,14 +138,182 @@ class NearField:
         self.h = hull
         keys = sorted(set(hull.ratio), key=repr)
         self.field = field or FieldTable(keys, n_panels=n_panels, processes=processes)
+        self._direct = {}
+        self._mats = {}
+        self.last_history = []
 
-    def response(self, omega, u, gb=None):
+    def _direct_solve(self, i, r, nu_t, kt, yx):
+        """7zz: per-panel potentials (draft 1) of station i for body conditions n_z (unit heave), n_z e^{kT zeta}
+        and n_y Y_x e^{kT zeta} (zeta = z/T), solved directly at nu T; cached per station and frequency."""
+        key = (i, nu_t, kt)
+        if key not in self._direct:
+            nodes = section_nodes(r, self.field.n_panels)
+            pan, _ = st.section_solve(nodes, nu_t, [])
+            ez = [math.exp(kt * p[5][1]) for p in pan]
+            rhs = [[p[4] for p in pan], [p[4] * e for p, e in zip(pan, ez)],
+                   [p[3] * y * e for p, y, e in zip(pan, yx, ez)]]
+            _, sols = st.section_solve(nodes, nu_t, rhs)
+            self._direct[key] = (sols, ez)
+        return self._direct[key]
+
+    def _yx(self):
+        """dY/dx at fixed z per station and panel index (station differences), dimensional."""
+        h = self.h
+        geos = [self.field.geo[r] for r in h.ratio]
+        npan = len(next(g for g in geos if g is not None))
+        ys = [[h.t * g[j][0] for j in range(npan)] if g is not None else [0.0] * npan for g in geos]
+        yx = [[0.0] * npan for _ in h.x]
+        for j in range(npan):
+            dy = d_dx([y[j] for y in ys], h.x, 0.5 * h.l)
+            for i in range(len(h.x)):
+                yx[i][j] = dy[i]
+        return yx
+
+    def _extra_solve(self, i, r, nu_t, rhs):
+        """7zzb: draft-1 per-panel potential of station i for one more body condition, matrices cached."""
+        key = (i, nu_t)
+        if key not in self._mats:
+            nodes = section_nodes(r, self.field.n_panels)
+            pan, _, amat, pmat = st._section_matrices(nodes, nu_t)
+            self._mats[key] = (amat, pmat)
+        amat, pmat = self._mats[key]
+        sig = st._solve(amat, [complex(v) for v in rhs])
+        n = len(sig)
+        return [sum(pmat[a][b] * sig[b] for b in range(n)) for a in range(n)]
+
+    def _pxt(self, phis, dns, yx):
+        """d phi / dx at fixed (y, z) per station and panel (station differences at fixed panel index minus
+        phi_y dY/dx), for dimensional potentials `phis` with outward normal derivatives `dns`, as in `response`."""
+        h, t = self.h, self.h.t
+        geos = [self.field.geo[r] for r in h.ratio]
+        npan = len(yx[0])
+        phx = [[0j] * npan for _ in h.x]
+        for j in range(npan):
+            dp = d_dx([p[j] for p in phis], h.x, 0.5 * h.l)
+            for i in range(len(h.x)):
+                phx[i][j] = dp[i]
+        out = []
+        for i, g in enumerate(geos):
+            if g is None:
+                out.append([0j] * npan)
+                continue
+            dsv = d_ds(phis[i], [(t * q[0], t * q[1]) for q in g])
+            out.append([phx[i][j] - (g[j][2] * dns[i][j] + g[j][5] * dsv[j]) * yx[i][j] for j in range(npan)])
+        return out
+
+    def diffraction_flow(self, omega, diffraction, nu_t=None, dx_passes=0, tol=None):
+        """7zzb: dimensional diffraction potential and its outward normal derivative per station and panel, for the
+        body condition `diffraction` ("rv", "sd", "sdx"), with `dx_passes` fixed-point passes adding the disturbance's
+        own x-derivative to the section body condition: dphi_D/dN gains Y_x n_y phi_D,x (n_x / |n_2D| = -Y_x n_y),
+        phi_D^(n+1) = phi_D^(0) + S[Y_x n_y phi_D,x^(n)]. With `tol`, stops once the largest change of phi_D over
+        its largest value falls under tol. Returns (phis, dns, history of that relative change per pass)."""
+        h = self.h
+        k = omega * omega / G
+        t = h.t
+        if nu_t is None:
+            nu_t = k * t
+        smith = math.exp(-k * h.dm)
+        yx = self._yx()
+        npan = len(yx[0])
+        phis, dns = [], []
+        for i, (r, x) in enumerate(zip(h.ratio, h.x)):
+            g = self.field.geo[r]
+            if g is None:
+                phis.append([0j] * npan)
+                dns.append([0j] * npan)
+                continue
+            (ph_h, ph_z, ph_x), ez = self._direct_solve(i, r, nu_t, k * t, yx[i])
+            nz = [q[3] for q in g]
+            ny = [q[2] for q in g]
+            if diffraction == "rv":
+                pd, dd = [smith * a for a in ph_h], [smith * a for a in nz]
+            elif diffraction == "sd":
+                pd, dd = ph_z, [a * e for a, e in zip(nz, ez)]
+            elif diffraction == "sdx":
+                pd = [a - 1j * b for a, b in zip(ph_z, ph_x)]
+                dd = [(a - 1j * yx[i][j] * b) * e for j, (a, b, e) in enumerate(zip(nz, ny, ez))]
+            else:
+                raise ValueError(diffraction)
+            wi = -1j * omega * cmath.exp(1j * k * x)
+            phis.append([t * wi * b for b in pd])
+            dns.append([wi * b for b in dd])
+        base_p, base_d = phis, dns
+        hist = []
+        for _ in range(dx_passes):
+            pxt = self._pxt(phis, dns, yx)
+            new_p, new_d = [], []
+            for i, r in enumerate(h.ratio):
+                g = self.field.geo[r]
+                if g is None:
+                    new_p.append(base_p[i])
+                    new_d.append(base_d[i])
+                    continue
+                rhs = [yx[i][j] * g[j][2] * pxt[i][j] for j in range(npan)]
+                sol = self._extra_solve(i, r, nu_t, rhs)
+                new_p.append([a + t * b for a, b in zip(base_p[i], sol)])
+                new_d.append([a + b for a, b in zip(base_d[i], rhs)])
+            top = max(abs(v) for row in new_p for v in row) or 1.0
+            hist.append(max(abs(a - b) for ra, rb in zip(new_p, phis) for a, b in zip(ra, rb)) / top)
+            phis, dns = new_p, new_d
+            if tol is not None and hist[-1] < tol:
+                break
+        return phis, dns, hist
+
+    def excitation(self, omega, diffraction="sdx", fk="exact", dx_passes=0, tol=None):
+        """7zza: zero-speed head-wave exciting heave force and bow-up pitch moment (F3, F5) per unit wave amplitude,
+        strip convention, by pressure integration on each section with the 7zz direct diffraction solve.
+
+        Per section F' = -2 sum_j p n_z ds (outward n_z, both sides), p = rho g e^{kz} e^{ikx} - i omega rho phi_D
+        (fk "exact") or the diffraction part only plus the strip's Froude-Krylov rho g 2 h e^{-k d_m} e^{ikx}
+        (fk "strip"); phi_D = T (-i omega e^{ikx}) times the draft-1 potential for the body condition of
+        `diffraction` ("rv", "sd" or "sdx", as in `response`). F3 = sum F' dx, F5 = sum x F' dx."""
+        h = self.h
+        k = omega * omega / G
+        rho, t, dx = h.rho, h.t, h.dx
+        smith = math.exp(-k * h.dm)
+        nu_t = omega * omega / G * t
+        phd, _, hist = self.diffraction_flow(omega, diffraction, nu_t, dx_passes, tol)
+        self.last_history = hist
+        f3 = f5 = 0j
+        for i, (r, x) in enumerate(zip(h.ratio, h.x)):
+            g = self.field.geo[r]
+            if g is None:
+                continue
+            eikx = cmath.exp(1j * k * x)
+            fs = 0j
+            for j, q in enumerate(g):
+                p = -1j * omega * rho * phd[i][j]
+                if fk == "exact":
+                    p += rho * G * math.exp(k * t * q[1]) * eikx
+                fs += -2.0 * p * q[3] * t * q[4]
+            if fk == "strip":
+                fs += rho * G * 2.0 * h.hb[i] * smith * eikx
+            elif fk != "exact":
+                raise ValueError(fk)
+            f3 += fs * dx
+            f5 += x * fs * dx
+        return f3, f5
+
+    def response(self, omega, u, gb=None, diffraction=None, motions=None, dx_passes=0, tol=None):
         """dict: motions, GB R_aw and the near-field terms (N/m2 per unit wave amplitude squared).
 
         nf = wl + vel + rot (PDSTRIP's force sum in 166); nf_boese uses Boese's substitution in 166; nf0 drops the
-        U d/dx convection from the pressure and velocity (all three terms)."""
+        U d/dx convection from the pressure and velocity (all three terms). 7zu: rot_newton is the rotation term with
+        the total first-order force M a (Pinkster 1980), nf_p / nf0_p use it in place of rot; grad / grad0 is the
+        mean of the first-order displacement times the dynamic-pressure gradient, and nf_pg / nf0_pg add it.
+        7zy: vel_split is the velocity term split into incident-incident (II), incident-disturbance (ID) and
+        disturbance-disturbance (PP) pairs per component x, y, z; its nine values sum to vel.
+        7zz: `motions` (z, theta) replaces the strip motions ((0, 0) restrains the hull); `diffraction` replaces the
+        relative-velocity disturbance by a direct solve per section, radiation (unit heave times minus the body's
+        vertical velocity) plus diffraction with body condition dphi_D/dN = -i omega e^{ikx} times: "rv" the
+        uniform Smith factor n_z e^{-k d_m} (today's flow, solved directly); "sd" n_z e^{kz}; "sdx"
+        e^{kz} (n_z - i Y_x n_y), the incident surge velocity on the longitudinal normal n_x / |n_2D| = -Y_x n_y.
+        7zzb: `dx_passes` (with `diffraction`) adds the diffraction disturbance's own x-derivative to that body
+        condition by fixed-point passes (`diffraction_flow`); 0 leaves every output unchanged."""
         h = self.h
         z3, th, raw_gb, we = h.response(omega, u, gb=gb)
+        if motions is not None:
+            z3, th = motions
         k = omega * omega / G
         rho, t, dx, xs = h.rho, h.t, h.dx, h.x
         ut = u if (gb or {}).get("u_theta", True) else 0.0
@@ -154,38 +322,74 @@ class NearField:
         vz = [1j * omega * smith * cmath.exp(1j * k * x) - (1j * we * z3 + 1j * we * x * th - ut * th) for x in xs]
         geos = [self.field.geo[r] for r in h.ratio]
         npan = len(next(g for g in geos if g is not None))
-        phs = []
-        for r, v in zip(h.ratio, vz):
-            if self.field.geo[r] is None:
-                phs.append([0j] * npan)
-            else:
-                phs.append([-t * p * v for p in self.field.at(r, nu_t)])        # phi_d, dimensional
         ys = [[t * g[j][0] for j in range(npan)] if g is not None else [0.0] * npan for g in geos]
-        # x-derivatives per panel index (the panels of every section sit at the same z, the draft being constant)
-        phx = [[0j] * npan for _ in xs]
         yx = [[0.0] * npan for _ in xs]
         for j in range(npan):
-            dp = d_dx([p[j] for p in phs], xs, 0.5 * h.l)
             dy = d_dx([y[j] for y in ys], xs, 0.5 * h.l)
             for i in range(len(xs)):
-                phx[i][j], yx[i][j] = dp[i], dy[i]
+                yx[i][j] = dy[i]
+        phs, dn0 = [], []
+        if diffraction is not None:
+            phd, dnd, self.last_history = self.diffraction_flow(omega, diffraction, nu_t, dx_passes, tol)
+        for i, (r, v) in enumerate(zip(h.ratio, vz)):
+            if self.field.geo[r] is None:
+                phs.append([0j] * npan)
+                dn0.append([0j] * npan)
+            elif diffraction is None:
+                phs.append([-t * p * v for p in self.field.at(r, nu_t)])        # phi_d, dimensional
+                dn0.append([-v * q[3] for q in self.field.geo[r]])             # body condition, outward normal
+            else:
+                (ph_h, ph_z, ph_x), ez = self._direct_solve(i, r, nu_t, k * t, yx[i])
+                vb = v - 1j * omega * smith * cmath.exp(1j * k * xs[i])      # minus the body's vertical velocity
+                nz = [q[3] for q in self.field.geo[r]]
+                phs.append([-t * a * vb + b for a, b in zip(ph_h, phd[i])])
+                dn0.append([-vb * a + b for a, b in zip(nz, dnd[i])])
+        # x-derivatives per panel index (the panels of every section sit at the same z, the draft being constant)
+        phx = [[0j] * npan for _ in xs]
+        for j in range(npan):
+            dp = d_dx([p[j] for p in phs], xs, 0.5 * h.l)
+            for i in range(len(xs)):
+                phx[i][j] = dp[i]
         hbx = d_dx(h.hb, xs, 0.5 * h.l)
+        # disturbance derivatives on the hull, per section and panel (independent of the convection switch)
+        dns, dsvs, vyds, pxts, phzs = [], [], [], [], []
+        for i in range(len(xs)):
+            g = geos[i]
+            if g is None:
+                for lst in (dns, dsvs, vyds, pxts, phzs):
+                    lst.append([0j] * npan)
+                continue
+            dn = dn0[i]                                               # body condition, outward normal derivative
+            dsv = d_ds(phs[i], [(t * q[0], t * q[1]) for q in g])
+            vyd = [g[j][2] * dn[j] + g[j][5] * dsv[j] for j in range(npan)]   # disturbance d phi / dy
+            # d phi / dx at fixed (y, z): the derivative along the hull at fixed z minus phi_y dY/dx
+            pxt = [phx[i][j] - vyd[j] * yx[i][j] for j in range(npan)]
+            phz = [g[j][3] * dn[j] + g[j][6] * dsv[j] for j in range(npan)]   # disturbance d phi / dz
+            dns.append(dn), dsvs.append(dsv), vyds.append(vyd), pxts.append(pxt), phzs.append(phz)
+        # second derivatives for the X . grad p term (7zu): station differences at fixed panel index
+        pxx = [[0j] * npan for _ in xs]
+        pxz = [[0j] * npan for _ in xs]
+        for j in range(npan):
+            d1 = d_dx([q[j] for q in pxts], xs, 0.5 * h.l)
+            d2 = d_dx([q[j] for q in phzs], xs, 0.5 * h.l)
+            for i in range(len(xs)):
+                pxx[i][j], pxz[i][j] = d1[i], d2[i]
         out = {"z": z3, "theta": th, "we": we, "gb": raw_gb}
+        # Pinkster's (1980) rotation term with the total first-order force M a (7zu): no viscous-force part
+        r_rot_n = 0.5 * ((-we * we * h.mass * z3) * th.conjugate()).real
+        out["rot_newton"] = r_rot_n
+        vsplit = {p + "_" + c: 0.0 for p in ("II", "ID", "PP") for c in "xyz"}
         for conv in (True, False):
             uc = u if conv else 0.0
             f3 = 0j
-            r_wl = r_vel = 0.0
+            r_wl = r_vel = r_grad = 0.0
             for i, x in enumerate(xs):
                 g = geos[i]
                 if g is None:
                     continue
                 eikx = cmath.exp(1j * k * x)
                 disp = z3 + x * th
-                dn = [-vz[i] * g[j][3] for j in range(npan)]              # body condition, outward normal derivative
-                dsv = d_ds(phs[i], [(t * q[0], t * q[1]) for q in g])
-                vyd = [g[j][2] * dn[j] + g[j][5] * dsv[j] for j in range(npan)]   # disturbance d phi / dy
-                # d phi / dx at fixed (y, z): the derivative along the hull at fixed z minus phi_y dY/dx
-                pxt = [phx[i][j] - vyd[j] * yx[i][j] for j in range(npan)]
+                dn, dsv, vyd, pxt, phz = dns[i], dsvs[i], vyds[i], pxts[i], phzs[i]
                 for j in range(npan):
                     zz = t * g[j][1]
                     ds, tz, dz = t * g[j][4], g[j][6], t * g[j][7]
@@ -198,6 +402,20 @@ class NearField:
                     v2 = abs(vx) ** 2 + abs(vyd[j]) ** 2 + abs(vzz) ** 2
                     a0x = yx[i][j] * dz * dx                                 # inward x area, one side
                     r_vel -= -0.25 * rho * v2 * a0x * 2.0                    # R = -f_x
+                    if conv:   # 7zy: the same term split by pair (II, ID, PP) and component
+                        vi = (-omega * ek, 0j, 1j * omega * ek)
+                        vp = (pxt[j], vyd[j], phz[j])
+                        for c, a, b in zip("xyz", vi, vp):
+                            vsplit["II_" + c] += 0.5 * rho * abs(a) ** 2 * a0x
+                            vsplit["ID_" + c] += 0.5 * rho * 2.0 * (a * b.conjugate()).real * a0x
+                            vsplit["PP_" + c] += 0.5 * rho * abs(b) ** 2 * a0x
+                    # X . grad p (Pinkster 1980; not in PDSTRIP's list): first-order displacement of the panel
+                    # (-z theta, 0, z3 + x theta) times the gradient of the first-order dynamic pressure
+                    pi_ = rho * G * ek
+                    dpx = 1j * k * pi_ - rho * (1j * we * pxt[j] - uc * pxx[i][j])
+                    dpz = k * pi_ - rho * (1j * we * phz[j] - uc * pxz[i][j])
+                    xg = 0.5 * ((-zz * th) * dpx.conjugate() + disp * dpz.conjugate()).real
+                    r_grad -= xg * a0x * 2.0
                 # waterline: the disturbance potential extrapolated to z = 0 from the two top panels
                 z1, z2 = g[-1][1], g[-2][1]
                 f = -z1 / (z2 - z1) if z2 != z1 else 0.0
@@ -210,9 +428,12 @@ class NearField:
             r_rot_b = 0.5 * (fb * th.conjugate()).real
             tag = "" if conv else "0"
             out.update({"wl" + tag: r_wl, "vel" + tag: r_vel, "rot" + tag: r_rot, "rot_boese": r_rot_b,
-                        "nf" + tag: r_wl + r_vel + r_rot})
+                        "nf" + tag: r_wl + r_vel + r_rot, "grad" + tag: r_grad,
+                        "nf" + tag + "_p": r_wl + r_vel + r_rot_n,
+                        "nf" + tag + "_pg": r_wl + r_vel + r_rot_n + r_grad})
             out["f3" + tag] = f3
             if conv:
                 out["nf_boese"] = r_wl + r_vel + r_rot_b
                 out["f3_newton"] = fb
+        out["vel_split"] = vsplit
         return out

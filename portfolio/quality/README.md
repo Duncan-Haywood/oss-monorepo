@@ -30,24 +30,30 @@ quality reviews. detailed metrics on quality and correctness."
 A quality session runs one of five modes. `python3
 platform/ci/quality_audit.py mode` picks it: `reflect` whenever no reflection
 has been written for seven days, otherwise a draw seeded by the date (sample
-35%, census 20%, fix 25%, reaudit 10%, reflect 10%; `fix` doubles while
-high-severity defects are open, and `reaudit` drops out when no fix awaits a
-re-check). Software decides the routine; the session's time goes to
+30%, census 15%, fix 25%, reaudit 20%, reflect 10% from 2026-11-24, when
+[reflection 3](reflections/2026-11-24-the-blanket-rule-is-mostly-wrong.md)
+doubled `reaudit`; `fix` doubles while
+high-severity defects are open, `reaudit` drops out when no fix awaits a
+re-check, and `reflect` drops out for three days after a reflection, since
+2026-12-01, when the date-seeded draw sent a session to write a second
+reflection the day one had landed). Software decides the routine; the session's time goes to
 the audit.
 
 | mode | what it does | command |
 |---|---|---|
 | `sample` | the stratified random round below: the unbiased share meeting the bar | `sample` |
 | `census` | the full-repository sweep: never-audited subjects first, so every venture, research project and platform directory gets a first audit | `census --n 6` |
-| `fix` | work the open-defect queue: fix, add the test that would have caught it, record the PR in the audit's `fix_prs`; a later round re-audits the subject in a new file. `queue` flags rows whose subject has commits since the audit: check those first, since a fix may have landed unrecorded (PR #14329 did). It also marks rows an open PR's title already names ("open PR naming it"): a fix PR reaches `fix_prs` only at merge, so take another row or extend that PR. Subjects come in a per-session shuffled order (seed printed; `--oldest-first` for the fixed one), so parallel fix sessions start on different rows | `queue --severity high` |
-| `reaudit` | confirm recorded fixes: take a subject whose latest audit lists a fix PR and that no later audit has checked (fixed highs first), re-check *every* earlier defect against the code as it is now, and write a new audit file with `"drawn_by": "reaudit"` that says which defects the fix closed. Added 2026-11-17: no subject had been re-audited after a fix since 2026-11-10, 248 awaited one, and 1,313 defects counted as fixed only because their audit listed some fix PR ([reflection 2](reflections/2026-11-17-the-fix-loop-is-open.md)) | `reaudit` |
+| `fix` | work the open-defect queue: fix, add the test that would have caught it, record the PR in the audit's `fix_prs`; a later round re-audits the subject in a new file. `queue` flags rows whose subject has commits since the audit: check those first, since a fix may have landed unrecorded (PR #14329 did). It also marks rows an open PR's title already names ("open PR naming it"): a fix PR reaches `fix_prs` only at merge, so take another row or extend that PR. Subjects come in a per-session shuffled order (seed printed; `--oldest-first` for the fixed one), so parallel fix sessions start on different rows. Before writing code, `claim <subject>` (exit 4: another session has it, take the next row); `queue` lists claimed rows last | `queue --severity high`, then `claim <subject>` |
+| `reaudit` | confirm recorded fixes: take a subject whose latest audit lists a fix PR and that no later audit has checked (fixed highs first), re-check *every* earlier defect against the code as it is now, and write a new audit file with `"drawn_by": "reaudit"` that says which defects the fix closed, as `prior_audit` (the file re-checked) and one `prior_defects` row per earlier defect: `{index, severity, basis, status, what}`, where `basis` is how that audit counted it before you arrived (`marked` by its own `fixed_by`, `assumed` by the blanket `fix_prs` reading, or `open`) and `status` is what you found on arrival (`closed`, `partial`, `open`; a fix your own PR makes goes in `closed_by`). `validate` requires them from 2026-11-24 and `metrics` tallies them ([reflection 3](reflections/2026-11-24-the-blanket-rule-is-mostly-wrong.md)). Added 2026-11-17: no subject had been re-audited after a fix since 2026-11-10, 248 awaited one, and 1,313 defects counted as fixed only because their audit listed some fix PR ([reflection 2](reflections/2026-11-17-the-fix-loop-is-open.md)). `reaudit` lists claimed subjects last, marked; claim yours before reading the code | `reaudit --paid`, then `claim <subject> --note reaudit` |
 | `reflect` | read the corpus and the process, write `reflections/<date>-<slug>.md`: where quality drops, why, and process fixes with the metric each should move | `metrics --md` |
 
 On another mode's day `sample` prints that mode's command and post name
 instead of a draw (`--anyway` draws; that round is a deviation to record). The
 track prompt's steps 1 and 5 (the `quality-audit-round-<n>` post) are for a
-sample round; census and fix sessions name posts `<date>-quality-census-*` and
-`<date>-quality-fix-*`.
+sample round; census sessions name posts `<date>-quality-census-*`. Fix and
+re-audit sessions extend the subject's existing quality post with a dated
+section, and write `<date>-quality-fix-*` or `-reaudit-*` only when the
+subject has none (consolidated posts, `CLAUDE.md`).
 
 Census audits use stratum `venture`, `research` or `platform` like sampled
 ones, and the full rubric, and set `"drawn_by": "census"` (a re-audit that
@@ -72,10 +78,16 @@ python3 platform/ci/quality_audit.py summary --md      # the same as Markdown, f
 
 | stratum | population | how many | why |
 |---|---|---|---|
-| `flagship` | `portfolio/flagships.yaml` | 1, the least recently audited, if not audited in the last 7 days | the work the owner most wants deep; every flagship gets audited in rotation |
+| `flagship` | `portfolio/flagships.yaml`, each as the `ventures/` directory of its `app:` (else `ventures/<venture>`) | 1, the least recently audited, if not audited in the last 7 days | the work the owner most wants deep; every flagship gets audited in rotation |
 | `venture` | every `ventures/<name>/` | 2 by default, uniform | the typical product, not the best one |
-| `research` | every `research/<name>/` not starting `_` | 2 by default, uniform | the typical research project |
+| `research` | every `research/<name>/` not starting `_` | 0 while standalone research is paused (since 2026-11-25; `--research` draws 2) | the typical research project |
 | `platform` | every `platform/<name>/` | 1, uniform | the shared tooling everything else stands on |
+
+`sample`, `census`, `queue`, `reaudit` and `mode` leave `research/` subjects out unless `--research`: on
+2026-11-25, 20 of the queue's 21 open highs and 225 of 512 re-audits waiting were research, which the owner paused
+that day (`prompts/goals.md`, pivot point 11). Metrics and coverage still count them.
+`queue --paid` and `reaudit --paid` keep only the for-profit products (`transition.json`'s proprietary rows),
+which the quality prompt says to prefer.
 
 A venture, research or platform subject audited in the last 90 days is skipped,
 so rounds spread over the population and re-running the same seed after
@@ -164,7 +176,10 @@ easy failure is grading the README instead of the thing. So:
   mutants in the shared tree and nothing needs reverting (four run records,
   2026-11-12, hit that race). The test command runs in the subject root, so
   write `tests`, not `ventures/<slug>/tests` (or start it with `cd <path> &&`);
-  a red baseline from a repo-relative path now prints a hint. By hand, set `PYTHONDONTWRITEBYTECODE=1`: a
+  a red baseline from a repo-relative path now prints a hint. A flagship whose
+  code is in `private-monorepo` takes `--repo-root <its clone>` with an
+  `apps/<name>/...` path. To walk pages in Playwright when a background
+  `http.server` is refused, serve the files with `page.route` (round 114). By hand, set `PYTHONDONTWRITEBYTECODE=1`: a
   revert of the same size in the same second leaves the mutated `.pyc` in
   use (round 45).
 - **Name the professional.** Write who the senior reviewer is ("a licensed
@@ -178,10 +193,15 @@ easy failure is grading the README instead of the thing. So:
   PR fixed with `"fixed_by": "<that PR's URL>"` (`python3
   platform/ci/quality_audit.py mark-fixed <audit file> <index...> --pr <url>`
   adds it and the `fix_prs` entry without reformatting the hand-indented
-  file; `--all` marks every unmarked defect): once one defect carries it,
-  `queue` shows the rest as open. An audit with `fix_prs` and no `fixed_by`
-  counts every defect as fixed, which hid the two a partial fix left (PR
-  #15848). Re-auditing after a fix is a new audit file, so the trend is honest.
+  file; `--all` marks every unmarked defect). Only `fixed_by` counts: from
+  2026-12-01 an audit with `fix_prs` and no `fixed_by` leaves its defects
+  open, shown in `queue` as "assumed fixed" after the other rows of their
+  severity, because 59 of 100 such defects re-checked were not fully closed
+  ([reflection 4](reflections/2026-12-01-the-paid-apps-were-not-in-the-draw.md)).
+  When a listed PR did close one, `mark-fixed` it with that PR. Re-auditing after a fix is a new audit file, so the trend is honest.
+  A product, red-team or other PR that fixes a defect in passing records it
+  too: `run_workflow_locally.py --for-changes` (or `quality_audit.py touched`)
+  lists the open defects in the subjects your diff touches.
 
 - **Check what ships, not only the source.** The Pages build rewrites hosts
   in `llms.txt`, sitemaps and canonical links at deploy

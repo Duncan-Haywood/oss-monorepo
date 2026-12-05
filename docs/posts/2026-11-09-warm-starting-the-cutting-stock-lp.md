@@ -1,4 +1,5 @@
 ---
+folded_into: writing/how-a-framing-takeoff-picks-the-cheapest-lumber-order/
 title: "Warm-starting the cutting-stock LP: 7.5 s to 5.1 s on a whole house"
 seo_title: "Gilmore-Gomory column generation warm start with dual simplex"
 date: 2026-11-09

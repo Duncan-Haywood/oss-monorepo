@@ -46,7 +46,10 @@ export function parseMapping(text) {
 export const mappingText = (mapping = defaultMapping()) => CATEGORY_ORDER.map((k) => `${k} = ${mapping[k]}`).join("\n");
 
 const dollars = (c) => ((t) => (c < 0 && /[1-9∞]/.test(t) ? "-" : "") + t)((Math.abs(c) / 100).toFixed(2));
-export const money = (c, cur = "USD") => ((t) => (c < 0 && /[1-9∞]/.test(t) ? "-" : "") + t)(Math.abs(c / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + cur);
+// One formatter, built once: toLocaleString with options builds a new Intl.NumberFormat on every call,
+// which was most of a large file's read time (same locale and options, so the same text).
+const MONEY_FMT = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+export const money = (c, cur = "USD") => ((t) => (c < 0 && /[1-9∞]/.test(t) ? "-" : "") + t)(MONEY_FMT.format(Math.abs(c / 100)) + " " + cur);
 
 // ---- parsing ----------------------------------------------------------------
 
@@ -213,7 +216,10 @@ export function buildJournals(payouts, opts = {}) {
       const add = (k, amt) => { if (!amt) return; const e = m.get(k) || { net: 0, count: 0 }; e.net += amt; e.count++; m.set(k, e); };
       const k = categoryOf(r);
       add(k, r.gross);
-      add(k === "sales" ? "taxes" : "fees", -r.fee);
+      // Etsy writes fee, ad, label and tax rows with Amount "--" and the charge in "Fees & Taxes", so
+      // that column follows the row's own kind (an Etsy Ads row stays advertising, a label stays a
+      // label, an unknown row stays uncategorised). On a sale it is tax; on a refund, a fee credit.
+      add(k === "sales" ? "taxes" : k === "refunds" || k === "deposits" ? "fees" : k, -r.fee);
     }
     if (undated) findings.push({ severity: "warning", title: `${undated} row${undated === 1 ? "" : "s"} in ${s.id} had no date`, detail: "They were placed in the payout's final month.", line: 0 });
     const keys = [...periods.keys()].sort();

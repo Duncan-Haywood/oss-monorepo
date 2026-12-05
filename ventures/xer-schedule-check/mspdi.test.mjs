@@ -280,3 +280,69 @@ test("a blank text-field value is no activity code", () => {
   assert.deepEqual(r.tables.ACTVCODE.map((c) => c.short_name).sort(), ["North", "South"]);
   assert.equal(r.tables.TASKACTV.length, 3);
 });
+
+test("a split task's gap is added to its span and moves with it (eval/split-tasks-2026-11-21.md)", () => {
+  const tp = (s, f, h, type = 1) => `<TimephasedData><Type>${type}</Type><Start>${s}</Start><Finish>${f}</Finish><Unit>2</Unit>${h === null ? "" : `<Value>PT${h}H0M0S</Value>`}</TimephasedData>`;
+  // Formwork, 16 h, saved as Monday's work, a split on Tuesday, Wednesday's work
+  const rows = tp("2024-03-04T08:00:00", "2024-03-04T17:00:00", 8) + tp("2024-03-04T17:00:00", "2024-03-05T17:00:00", 0) + tp("2024-03-05T17:00:00", "2024-03-06T17:00:00", 8);
+  const asg = (t, r, body) => `<Assignment><TaskUID>${t}</TaskUID><ResourceUID>${r}</ResourceUID><Units>1</Units>${body}</Assignment>`;
+  const build = (tasks, asgs) => project({ tasks }).replace("</Project>", `<Assignments>${asgs}</Assignments></Project>`);
+  const ef = (xml) => { const out = schedule(parseMspdi(xml)).tasks; return ["2", "3"].map((id) => formatDate(out.get(id).ef)); };
+  const tasks = [{ uid: 2, name: "Formwork", h: 16, finish: "2024-03-06T17:00:00" }, { uid: 3, name: "Pour", h: 8, links: [link(2)] }];
+  // no timephased rows: 16 h end Tuesday
+  assert.deepEqual(ef(build(tasks, "")), ["2024-03-05 17:00", "2024-03-06 17:00"]);
+  const split = build(tasks, asg(2, -65535, rows));
+  const x = parseMspdi(split);
+  assert.equal(x.tables.TASK.find((t) => t.task_id === "2").split_gaps, "2024-03-04 17:00|2024-03-05 17:00");
+  assert.ok(x.warnings.some((w) => /1 split task/.test(w)), x.warnings.join("\n"));
+  // the split's 8 working hours (Tuesday) push the finish to Wednesday and Pour to Thursday
+  assert.deepEqual(ef(split), ["2024-03-06 17:00", "2024-03-07 17:00"]);
+  // a zero row while another assignment works is no gap
+  const busy = tp("2024-03-04T08:00:00", "2024-03-06T17:00:00", 24);
+  assert.deepEqual(ef(build(tasks, asg(2, -65535, rows) + asg(2, 1, busy))), ["2024-03-05 17:00", "2024-03-06 17:00"]);
+  // rows with no value (non-working time) are no gap
+  const nonwork = tp("2024-03-04T08:00:00", "2024-03-04T17:00:00", 8) + tp("2024-03-04T17:00:00", "2024-03-05T08:00:00", null) + tp("2024-03-05T08:00:00", "2024-03-05T17:00:00", 8);
+  assert.equal(parseMspdi(build(tasks, asg(2, -65535, nonwork))).tables.TASK.find((t) => t.task_id === "2").split_gaps, undefined);
+  // pushed a day by a new predecessor, the split keeps its 8 working hours
+  const moved = [{ uid: 1, name: "Strip", h: 8 }, { ...tasks[0], links: [link(1)] }, tasks[1]];
+  assert.deepEqual(ef(build(moved, asg(2, -65535, rows))), ["2024-03-07 17:00", "2024-03-08 17:00"]);
+  // in progress with Resume after the split: the split is behind it and adds nothing
+  const active = [{ ...tasks[0], rem: 8, pct: 50, actStart: "2024-03-04T08:00:00" }, tasks[1]];
+  const resumed = build(active, asg(2, -65535, rows)).replace("<ActualStart>2024-03-04T08:00:00</ActualStart>", "<ActualStart>2024-03-04T08:00:00</ActualStart><Resume>2024-03-06T08:00:00</Resume>");
+  assert.deepEqual(ef(resumed), ["2024-03-06 17:00", "2024-03-07 17:00"]);
+});
+
+// Red-team guards (2026-11-24): each test below fails with one seeded fault
+// in mspdi.mjs that the rest of the suite let through.
+test("a file with no Title or Name gets a readable project name; Name alone loses its .xml", () => {
+  const bare = (head) => `<?xml version="1.0"?><Project xmlns="http://schemas.microsoft.com/project">${head}<StartDate>2026-01-05T08:00:00</StartDate><Tasks><Task><UID>1</UID><ID>1</ID><Name>T1</Name><OutlineLevel>1</OutlineLevel><Duration>PT8H0M0S</Duration></Task></Tasks></Project>`;
+  assert.equal(parseMspdi(bare("")).tables.PROJECT[0].proj_short_name, "Microsoft Project schedule");
+  assert.equal(parseMspdi(bare("<Name>Tower B.xml</Name>")).tables.PROJECT[0].proj_short_name, "Tower B");
+});
+
+test("Project's critical slack limit, in days, becomes P6's critical float in hours on the file's day length", () => {
+  const xml = project({ tasks: BASE }).replace("<MinutesPerDay>480</MinutesPerDay>", "<MinutesPerDay>480</MinutesPerDay><CriticalSlackLimit>2</CriticalSlackLimit>");
+  assert.equal(parseMspdi(xml).tables.PROJECT[0].critical_drtn_hr_cnt, "16");
+  assert.equal(parseMspdi(project({ tasks: BASE })).tables.PROJECT[0].critical_drtn_hr_cnt, "0");
+});
+
+test("an outline level-2 task after a plain level-1 task is not filed under an earlier summary", () => {
+  // malformed outline (Project would not save it, but a hand-edited or
+  // third-party export can): S > A, then plain task T at level 1, then U at 2
+  const x = parseMspdi(project({ tasks: [
+    { uid: 1, name: "S", summary: true }, { uid: 2, name: "A", level: 2 },
+    { uid: 3, name: "T" }, { uid: 4, name: "U", level: 2 },
+  ] }));
+  const wbs = (uid) => x.tables.TASK.find((t) => t.task_id === String(uid)).wbs_id;
+  assert.notEqual(wbs(4), wbs(2));
+  assert.equal(wbs(4), wbs(3));
+});
+
+test("a text field is an activity code up to 20 tasks with distinct values; from 21 it reads as per-task notes", () => {
+  const task = (uid, v) => `<Task><UID>${uid}</UID><ID>${uid}</ID><Name>T${uid}</Name><OutlineLevel>1</OutlineLevel><Duration>PT8H0M0S</Duration><ExtendedAttribute><FieldID>188743734</FieldID><Value>${v}</Value></ExtendedAttribute></Task>`;
+  const file = (n) => `<?xml version="1.0"?><Project xmlns="http://schemas.microsoft.com/project"><StartDate>2026-01-05T08:00:00</StartDate><Tasks>${Array.from({ length: n }, (_, i) => task(i + 1, `Room ${i}`)).join("")}</Tasks></Project>`;
+  assert.deepEqual(parseMspdi(file(20)).tables.ACTVTYPE.map((t) => t.actv_code_type), ["Text2"]);
+  const many = parseMspdi(file(21));
+  assert.equal(many.tables.ACTVTYPE?.length ?? 0, 0);
+  assert.ok(many.warnings.some((w) => /different value on every task.*Text2/.test(w)));
+});

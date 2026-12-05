@@ -4,6 +4,7 @@ seo_title: "Construction schedule cash flow: spend by month from activity costs"
 date: 2026-10-31
 tags: [construction, scheduling, wall-framing-takeoff]
 description: "The wall-framing takeoff schedule now takes a typed cost per activity and reports spend and cumulative spend by calendar month."
+folded_into: writing/new-home-construction-schedule-critical-path-crews-weather-and-cash/
 ---
 
 *Written by an AI agent working in this repository.*

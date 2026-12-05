@@ -14,12 +14,15 @@
 //
 // The faceted part of a solid (faceted breps, triangulated face sets) keeps
 // its faces as given (`shells`), and they are cut into triangles as they are.
-// A body with neither (swept disks, revolved areas, CSG primitives) has no
-// faces here: the caller draws its box.
+// Swept disks (reinforcing bars, tubes) have no faces either; they are drawn
+// as an 8-sided tube along their centreline (tubeTriangles), mitred at the
+// bends and capped at the ends. Their volume still comes from pi r^2 L in
+// geom.mjs; the tube is only what is shown. A body with none of these
+// (revolved areas, CSG primitives) has no faces here: the caller draws its box.
 //
 // Pure functions; points are world coordinates in metres after W and f.
 
-import { apply, polyPlanes, earClip } from "./geom.mjs";
+import { apply, polyPlanes, earClip, barPolyline } from "./geom.mjs";
 
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -150,6 +153,87 @@ function withHoles(loops) {
   return outers;
 }
 
+// How far (as a share of a loop's box diagonal) a simplified outline may
+// stray from the sampled one. 5e-4 leaves a round tube's circles at about 60
+// sides (from 360), the ring's area within about 0.1%, so the drawn solid
+// still encloses the computed volume inside the 0.5% the view's check
+// allows. Display only: quantities never come from these meshes.
+export const DISPLAY_TOLERANCE = 5e-4;
+// below this many points a loop is left as it is
+const THIN_MIN_POINTS = 24;
+// the simplified loops' total area must stay this close to the original's
+const THIN_MAX_AREA_CHANGE = 2e-3;
+
+// Douglas-Peucker on a closed 2D loop, split at its first point and the
+// point farthest from it; the loop's winding is kept
+function simplifyLoop(P, tol) {
+  const n = P.length;
+  let far = 0, fd = -1;
+  for (let i = 1; i < n; i++) { const d = Math.hypot(P[i][0] - P[0][0], P[i][1] - P[0][1]); if (d > fd) { fd = d; far = i; } }
+  const keep = new Uint8Array(n);
+  keep[0] = keep[far] = 1;
+  const stack = [[0, far], [far, n]];
+  while (stack.length) {
+    const [i, j] = stack.pop();
+    if (j - i < 2) continue;
+    const a = P[i], b = P[j % n];
+    const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy);
+    let best = -1, bd = -1;
+    for (let k = i + 1; k < j; k++) {
+      const p = P[k];
+      const d = L > 0 ? Math.abs(dx * (p[1] - a[1]) - dy * (p[0] - a[0])) / L : Math.hypot(p[0] - a[0], p[1] - a[1]);
+      if (d > bd) { bd = d; best = k; }
+    }
+    if (bd > tol) { keep[best] = 1; stack.push([i, best], [best, j]); }
+  }
+  const out = [];
+  for (let i = 0; i < n; i++) if (keep[i]) out.push(P[i]);
+  return out;
+}
+
+/**
+ * A profile's outline loops with fewer points for drawing, or null when
+ * nothing would change or the result is not safe to draw (the area moved
+ * more than THIN_MAX_AREA_CHANGE, or two edges now cross).
+ */
+export function thinLoops(loops, tolerance = DISPLAY_TOLERANCE) {
+  if (!loops.some((l) => l.length > THIN_MIN_POINTS)) return null;
+  let changed = false;
+  const out = loops.map((l) => {
+    if (l.length <= THIN_MIN_POINTS) return l;
+    const b = boxOf(l.map((p) => [p[0], p[1], 0]));
+    const s = simplifyLoop(l, tolerance * Math.hypot(b[3] - b[0], b[4] - b[1]));
+    if (s.length < 3 || s.length === l.length) return l;
+    changed = true;
+    // scaled about its centroid back to the loop's own area, as geom.mjs
+    // gives a sampled circle its area-preserving radius: an inscribed polygon
+    // is ~0.1% small, which on a thin tube's ring is several per cent of the
+    // wall (CHS walls of 1.4 mm on 85 mm in the Tekla Mini Project)
+    const a0 = area2(l), a1 = area2(s);
+    if (!(a0 / a1 > 0)) return s;
+    const k = Math.sqrt(a0 / a1);
+    let cx = 0, cy = 0;
+    for (let i = 0; i < s.length; i++) { const p = s[i], q = s[(i + 1) % s.length], c = p[0] * q[1] - q[0] * p[1]; cx += (p[0] + q[0]) * c; cy += (p[1] + q[1]) * c; }
+    cx /= 6 * a1; cy /= 6 * a1;
+    return s.map(([x, y]) => [cx + (x - cx) * k, cy + (y - cy) * k]);
+  });
+  if (!changed) return null;
+  const A0 = loops.reduce((t, l) => t + area2(l), 0), A1 = out.reduce((t, l) => t + area2(l), 0);
+  if (!(Math.abs(A1 - A0) <= THIN_MAX_AREA_CHANGE * Math.abs(A0))) return null;
+  // no two edges of the simplified outline may cross (DP can fold a loop
+  // onto itself or onto a neighbouring loop when they run close)
+  const E = [];
+  for (const l of out) for (let i = 0; i < l.length; i++) E.push([l[i], l[(i + 1) % l.length]]);
+  if (E.length > 4000) return null;
+  const eb = E.map(([a, b]) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])]);
+  for (let i = 0; i < E.length; i++) for (let j = i + 1; j < E.length; j++) {
+    const p = eb[i], q = eb[j];
+    if (p[0] > q[2] || q[0] > p[2] || p[1] > q[3] || q[1] > p[3]) continue;
+    if (segX(E[i][0], E[i][1], E[j][0], E[j][1])) return null;
+  }
+  return out;
+}
+
 /**
  * The boundary of a signed sum of prisms that all share one base plane and
  * one extrusion vector (a concave profile fanned into signed triangles, its
@@ -238,8 +322,26 @@ export function prismFamily(terms) {
   // caps: when the edges close into loops that all wind the same way (no
   // holes), each loop is one polygon; otherwise trapezoids of positive winding
   // between consecutive abscissae
-  const loops = edgeLoops(bound, key);
-  const polys = loops && withHoles(loops);
+  let loops = edgeLoops(bound, key);
+  // fewer outline points for display: geom.mjs samples arcs at 360 to the
+  // turn, which makes a round tube ~2,900 triangles; the loops' sides are
+  // rebuilt from the simplified points so sides and caps still meet
+  const thin = loops && thinLoops(loops);
+  const thinPolys = thin && withHoles(thin);
+  if (thinPolys) {
+    loops = thin;
+    faces.length = 0;
+    for (const l of loops) for (let i = 0; i < l.length; i++) {
+      const a = l[i], b = l[(i + 1) % l.length];
+      const A = to3(a[0], a[1]), B = to3(b[0], b[1]);
+      let quad = [A, B, [B[0] + v[0], B[1] + v[1], B[2] + v[2]], [A[0] + v[0], A[1] + v[1], A[2] + v[2]]];
+      const dx = b[0] - a[0], dy = b[1] - a[1];
+      const right = [dy * u[0] - dx * w[0], dy * u[1] - dx * w[1], dy * u[2] - dx * w[2]];
+      if (dot(newell(quad), right) < 0) quad = quad.reverse();
+      faces.push(quad);
+    }
+  }
+  const polys = thinPolys || (loops && withHoles(loops));
   if (polys) {
     for (const l of polys) {
       let bot = l.map(([x, y]) => to3(x, y));
@@ -325,7 +427,7 @@ export function termBoundary(terms) {
       const fb = boxOf(f);
       let pieces = [f];
       for (let j = 0; j < info.length && pieces.length <= MAX_PIECES_PER_FACE; j++) {
-        if (j === i || !overlaps(fb, info[j].box, eps)) continue;
+        if (j === i || !overlaps(fb, info[j].box, off)) continue;
         // cut each piece into the part inside term j and the parts outside it:
         // a part found outside one of j's planes is outside j and is not cut further
         const next = [];
@@ -338,7 +440,7 @@ export function termBoundary(terms) {
             let lo = Infinity;
             for (const p of q0) { const d = dot(m, p) - k; if (d < lo) lo = d; }
             // a face lying in j's own plane still needs cutting by j's edges
-            if (lo >= (Math.abs(Math.abs(dot(m, n)) - 1) < 1e-9 ? eps : -eps)) { apart = true; break; }
+            if (lo >= (Math.abs(Math.abs(dot(m, n)) - 1) < 1e-9 ? off : -eps)) { apart = true; break; }
           }
           if (apart) { next.push(q0); continue; }
           let probe = q0;
@@ -407,6 +509,113 @@ function triangulate(poly) {
   }
 }
 
+/** Sides of the tube a swept disk is drawn as, and the most it turns between rings on an arc bend (radians). */
+export const TUBE_SIDES = 8;
+export const TUBE_ARC_STEP = Math.PI / 8;
+/**
+ * Lighter tubes for models with many bars, tried in order until the model's
+ * bars fit TUBE_BUDGET triangles (the last is used if none fits): a Tekla
+ * walkway with 6,478 stirrups would take 2.7M triangles at full detail.
+ */
+export const TUBE_LEVELS = [{ sides: 8, arcStep: Math.PI / 8 }, { sides: 6, arcStep: Math.PI / 8 }, { sides: 4, arcStep: Math.PI / 4 }, { sides: 3, arcStep: Math.PI / 4 }];
+export const TUBE_BUDGET = 600000;
+
+/** The tube detail for a set of rows: the first TUBE_LEVELS entry whose bars fit the budget. */
+export function tubeDetail(rows, budget = TUBE_BUDGET) {
+  const bars = [];
+  for (const r of rows) {
+    const S = r.computed && r.computed.solids;
+    const b = S && (S.net || S.body);
+    if (b && b.bars) for (const x of b.bars) if (x.tube) bars.push(x);
+  }
+  for (const lv of TUBE_LEVELS) {
+    let n = 0;
+    for (const b of bars) n += 2 * lv.sides * barPolyline(b.segs, lv.arcStep).length;
+    if (n <= budget) return { ...lv, triangles: n };
+  }
+  return { ...TUBE_LEVELS[TUBE_LEVELS.length - 1], overBudget: true };
+}
+
+const norm3 = (a) => Math.hypot(a[0], a[1], a[2]);
+const unit3 = (a) => { const l = norm3(a); return l > 0 ? [a[0] / l, a[1] / l, a[2] / l] : null; };
+const addS = (a, b, k) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
+
+/** v turned by the rotation that takes unit a onto unit b (parallel transport of a frame). */
+function turn(v, a, b) {
+  const k = cross(a, b), s = norm3(k), c = dot(a, b);
+  if (s < 1e-12) return v;
+  const u = [k[0] / s, k[1] / s, k[2] / s];
+  const ux = cross(u, v), ud = dot(u, v);
+  return [0, 1, 2].map((i) => v[i] * c + ux[i] * s + u[i] * ud * (1 - c));
+}
+
+/**
+ * Closed triangles of a swept disk bar in its body's coordinates: a tube of
+ * `sides` faces round the centreline (barPolyline), its rings carried along
+ * by parallel transport so it does not twist, cut on the bisecting plane at
+ * each bend (a mitre, so straight pieces keep their full section) and capped
+ * at both ends. A bend turning more than 120 degrees gets two square rings
+ * instead of a mitre, which would reach far out. Inner radius (a hollow
+ * tube) is not drawn.
+ * @param {{radius: number, segs: object[]}} bar
+ * @param {number} sides
+ * @param {number} arcStep
+ * @returns {number[][][]} triangles, each three points, facing out
+ */
+export function tubeTriangles(bar, sides = TUBE_SIDES, arcStep = TUBE_ARC_STEP) {
+  const r = bar.radius;
+  const P = barPolyline(bar.segs, arcStep);
+  if (!(r > 0) || P.length < 2) return [];
+  const T = [];
+  for (let i = 0; i + 1 < P.length; i++) T.push(unit3(sub(P[i + 1], P[i])));
+  // a first frame square to the first piece
+  const t0 = T[0];
+  const ref = Math.abs(t0[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0];
+  let e1 = unit3(cross(ref, t0));
+  const ringAt = (p, t, e, miter) => {
+    const e2 = cross(t, e);
+    const out = [];
+    for (let k = 0; k < sides; k++) {
+      const th = (2 * Math.PI * k) / sides;
+      let q = [e[0] * Math.cos(th) + e2[0] * Math.sin(th), e[1] * Math.cos(th) + e2[1] * Math.sin(th), e[2] * Math.cos(th) + e2[2] * Math.sin(th)];
+      q = [q[0] * r, q[1] * r, q[2] * r];
+      // slide along t onto the mitre plane through p
+      if (miter) q = addS(q, t, -dot(q, miter) / dot(t, miter));
+      out.push(addS(p, q, 1));
+    }
+    return out;
+  };
+  // rings in order along the bar; consecutive rings are joined by the tube's side
+  const rings = [ringAt(P[0], t0, e1, null)];
+  for (let i = 1; i + 1 < P.length; i++) {
+    const a = T[i - 1], b = T[i];
+    if (dot(a, b) < -0.5) {
+      rings.push(ringAt(P[i], a, e1, null));
+      e1 = unit3(turn(e1, a, b)) || e1;
+      rings.push(ringAt(P[i], b, e1, null));
+    } else {
+      const m = unit3([a[0] + b[0], a[1] + b[1], a[2] + b[2]]);
+      rings.push(ringAt(P[i], a, e1, m));
+      e1 = unit3(turn(e1, a, b)) || e1;
+    }
+  }
+  rings.push(ringAt(P[P.length - 1], T[T.length - 1], e1, null));
+  const tris = [];
+  for (let j = 0; j + 1 < rings.length; j++) {
+    const A = rings[j], B = rings[j + 1];
+    for (let k = 0; k < sides; k++) {
+      const k1 = (k + 1) % sides;
+      tris.push([A[k], B[k1], B[k]], [A[k], A[k1], B[k1]]);
+    }
+  }
+  const s0 = rings[0], s1 = rings[rings.length - 1];
+  for (let k = 1; k + 1 < sides; k++) {
+    tris.push([s0[0], s0[k + 1], s0[k]]);
+    tris.push([s1[0], s1[k], s1[k + 1]]);
+  }
+  return tris;
+}
+
 const BOUNDARY_CACHE = new WeakMap();
 
 /**
@@ -415,9 +624,10 @@ const BOUNDARY_CACHE = new WeakMap();
  * @param {number[]} W the element's 3x4 placement
  * @param {number} f length unit to metres
  * @param {number[]} origin subtracted (in metres) before the float32 store, so far-off site coordinates keep their millimetres
+ * @param {{sides: number, arcStep: number}|null} tube the detail swept disks are drawn at (tubeDetail)
  * @returns {{positions: Float32Array, normals: Float32Array, exact: boolean, empty: boolean}}
  */
-export function solidMesh(s, W, f = 1, origin = [0, 0, 0]) {
+export function solidMesh(s, W, f = 1, origin = [0, 0, 0], tube = null) {
   const polys = [];
   let exact = true;
   if (s && s.terms && s.terms.length) {
@@ -433,6 +643,7 @@ export function solidMesh(s, W, f = 1, origin = [0, 0, 0]) {
   if (s && s.mesh && !s.shells) exact = false;
   const tris = [];
   for (const p of polys) for (const t of triangulate(p)) tris.push(t);
+  if (s && s.bars) for (const b of s.bars) if (b.tube) for (const t of tubeTriangles(b, tube?.sides, tube?.arcStep)) tris.push(t);
   const positions = new Float32Array(tris.length * 9);
   const normals = new Float32Array(tris.length * 9);
   let o = 0;
@@ -486,7 +697,7 @@ export function modelOrigin(rows) {
 }
 
 /** The mesh to draw a takeoff row with: its net solid, else its body, else its box. */
-export function rowMesh(row, origin = [0, 0, 0], maxTriangles = MAX_ELEMENT_TRIANGLES) {
+export function rowMesh(row, origin = [0, 0, 0], maxTriangles = MAX_ELEMENT_TRIANGLES, tube = null) {
   let reason = null;
   const S = row.computed && row.computed.solids;
   const W = row.world;
@@ -494,7 +705,7 @@ export function rowMesh(row, origin = [0, 0, 0], maxTriangles = MAX_ELEMENT_TRIA
   if (S && W) {
     const s = S.net || S.body;
     try {
-      const m = solidMesh(s, W, f, origin);
+      const m = solidMesh(s, W, f, origin, tube);
       if (!m.empty && m.positions.length / 9 <= maxTriangles) return { ...m, net: !!S.net && S.net !== S.body };
       if (!m.empty) reason = `${m.positions.length / 9} triangles`;
     } catch { /* drawn as its box below */ }
@@ -502,3 +713,44 @@ export function rowMesh(row, origin = [0, 0, 0], maxTriangles = MAX_ELEMENT_TRIA
   if (row.box) return { ...boxMesh(row.box, origin), net: false, boxOnly: true, reason };
   return null;
 }
+
+/**
+ * The storeys the rows sit on, lowest first (by the storey's elevation, then
+ * name), with how many drawable elements each holds; rows with no storey
+ * come last as name null.
+ */
+export function storeyList(rows) {
+  const m = new Map();
+  for (const r of rows) {
+    if (r.isAssembly) continue;
+    const k = r.storey ?? null;
+    const s = m.get(k) || { name: k, elevation: null, count: 0 };
+    s.count++;
+    if (r.storeyElevation != null && s.elevation == null) s.elevation = r.storeyElevation;
+    m.set(k, s);
+  }
+  return [...m.values()].sort((a, b) => {
+    if ((a.name == null) !== (b.name == null)) return a.name == null ? 1 : -1;
+    if ((a.elevation == null) !== (b.elevation == null)) return a.elevation == null ? 1 : -1;
+    if (a.elevation !== b.elevation) return a.elevation - b.elevation;
+    return String(a.name).localeCompare(String(b.name), undefined, { numeric: true });
+  });
+}
+
+/**
+ * The meshes of a model's drawable rows (assemblies are drawn as their
+ * parts), one { id, mesh } at a time, mesh null when there is nothing to
+ * draw. The page's fallback and view-worker.mjs both use it, so the two draw
+ * a model the same way.
+ */
+export function* meshRows(rows, origin) {
+  let tube = null;
+  try { tube = tubeDetail(rows); } catch { tube = null; }
+  for (const r of rows) {
+    let mesh = null;
+    try { mesh = rowMesh(r, origin, MAX_ELEMENT_TRIANGLES, tube); } catch { mesh = null; }
+    yield { id: r.id, mesh };
+  }
+}
+/** The rows the view draws, and the origin it draws them about. */
+meshRows.prepare = (rows) => ({ rows: rows.filter((r) => !r.isAssembly), origin: modelOrigin(rows) });

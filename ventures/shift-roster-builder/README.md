@@ -13,6 +13,21 @@ shuffling on Sunday night.
 
 **Start without typing:** pick a template (café or restaurant, hair salon, retail shop, clinic front office) from "or start from a template" and the page builds a roster for an invented team straight away; replace the names and wages with yours (`TEMPLATES` in `calc.mjs`).
 
+## Hosted team hub (built 2026-11-25, not live yet)
+
+The same hub, run for you: sign in at `/start`, create a hub for your team, and get its admin link and team link; no
+server, no Cloudflare account. Many teams share one deployment on AWS (`aws/app.mjs`, stack
+`platform/aws/stacks/shift-roster`); each team's state is one Postgres row written under a row lock, so two staff
+posting at once cannot overwrite each other (the Durable Object's guarantee, kept). Only SHA-256 fingerprints of the
+links are stored, so lost links are replaced ("New links"), not recovered. Differences from self-hosting: chat
+webhooks are off (the hosted app makes no outbound calls), and settings are the same names as the self-host
+environment, per team. **Moving in:** `aws/migrate-hub.mjs` copies a self-hosted hub (Node or Worker) into a hosted
+one from its new `/admin/export.json` backup (also linked on the admin page). **Not claimed:** it is not deployed
+(there is no AWS account yet), no team has used it, and pricing is not set: one hub per account is free and more
+answer "subscription required" until checkout exists. Tested: `aws/app.test.mjs` (in memory), `aws/pg.test.mjs`
+(Postgres 16, twenty simultaneous replies, none lost), `aws/console-browser.check.mjs` (Chromium: sign-in with code +
+PKCE against a faked Cognito, create, publish, staff view, delete).
+
 ## Run your own team schedule (self-hosted)
 
 The browser tool builds the roster; `server.mjs` is the part that gets it to your staff. You build and publish the
@@ -21,7 +36,7 @@ availability, which you merge into the staff list in one click. No accounts, no 
 zero dependencies, one JSON file on a disk you own.
 
 - **Alternatives today:** When I Work, Deputy, Homebase and 7shifts charge per user per month and hold your staff
-  data. This is the same publish-and-notify loop for a single small team, on your own server, MIT-licensed. It does
+  data. This is the same publish-and-notify loop for a single small team, on your own server, FSL-1.1-MIT-licensed. It does
   not do payroll, photo clock-ins or push notifications; if you need those, use one of them. Since
   2026-11-15 it has a simple time clock and timesheet (section "Time clock and timesheets" below).
 - **Secrets:** `ADMIN_KEY` unlocks `/admin?key=...` (edit, build, publish, merge). `TEAM_TOKEN` is the secret in the
@@ -736,14 +751,14 @@ it replaces. It now also runs on **Cloudflare's free Workers plan**, in the depl
 - People: `name, wage, max hours, min hours, availability, roles: cook|server, prev: Sun 10pm` (`prev:` is when their last shift last week ended, so the rest rule holds across the week boundary; `Mon-Fri 9-17; Sat 10am-2pm; Sun off`; blank = any time; roles optional; `streak: 4` is days worked in a row up to last Sunday, so the days-in-a-row limit also holds across Monday; carry-over writes it).
 - Time off this week: add an `off:` cell, e.g. `off: Wed; Fri 5pm-close`, to remove whole days or hours from a person's standing availability without rewriting it (`applyTimeOff` in `calc.mjs`).
 - Dated time off: `off:` also takes dates, `off: 2026-11-04..2026-11-06; 2026-11-09 5pm-close`. A date applies only when it falls in the week you give as "Week starting", so one staff list holds a whole month of vacations and each week uses its own (`datedDays` in `calc.mjs`). Without a week start the page says the dated entry was not applied.
-- Youth hours: add `age: 15` (or `age: 15 summer`) to a 14-15 year old's row and the search treats the US federal limits as hard rules: only 7am-7pm (9pm in summer), at most 3 h a day and 18 h a week in a school week (8 h and 40 h in summer). Any `age:` under 18 also marks the person `minor` for the never-alone check; under 14 is refused. Add `off:` for school hours. State and local rules can be stricter, so check yours (`parseStaff` in `calc.mjs`).
+- Youth hours: add `age: 15` (or `age: 15 summer`) to a 14-15 year old's row and the search treats the US federal limits as hard rules: only 7am-7pm (9pm in summer), at most 3 h a day Monday to Friday, 8 h on Saturday and Sunday, and 18 h a week in a school week (8 h a day and 40 h a week in summer; 29 CFR 570.35(a)). `age: 15 break` is a non-school week outside summer: 8 h and 40 h, but still 7pm, since 9pm is allowed only from 1 June to Labor Day (570.35(b)). A weekday school holiday keeps the 3 h cap, which is stricter than the law, never looser. Any `age:` under 18 also marks the person `minor` for the never-alone check; under 14 is refused. Add `off:` for school hours. State and local rules can be stricter, so check yours (`parseStaff` in `calc.mjs`).
 - Never alone: mark a person `minor` (or `supervised`) in their row and the page flags every stretch where only marked people are on shift, so a minor or trainee is never the only one in. A heads-up, not a search constraint: swap in an adult or pin one with `fixed:` (`unsupervisedStretches` in `calc.mjs`).
 - Seniority: add `seniority: 3` (higher = more senior) to rows and the page lists every shift a more senior person could take from a junior one with all hard rules still holding, with the payroll change and whether the senior is under their minimum hours (`seniorityClaims` in `calc.mjs`, 2026-10-30). A report, not a search rule: it shows where a seniority-bidding policy or a union contract would ask for a different roster. Contract terms themselves are not modelled.
 - Alone on shift: type a number of hours in "Warn when one person is alone for more than" and the page flags every stretch where exactly one person is on and nobody else, longer than that (`loneStretches` in `calc.mjs`). A heads-up, not a search constraint.
 - Short shifts: type a number of hours in "Warn about shifts shorter than" and the page lists every assigned shift under it (`shortShifts` in `calc.mjs`). A heads-up, not a search constraint.
 - Soft preference: add `avoid: Sat; Fri 5pm-close` to a person to keep those hours free when anyone else can cover them. Unlike `off:` the hours stay allowed, each hour inside costs half the person's wage in the search (`avoidValue`), and the page warns when someone still works inside their avoid window (`parseStaff`, `avoidMinutes` in `calc.mjs`).
 - Soft wish: add `prefer: Sat; Fri 5pm-close` to give a person extra hours they want. Each hour inside earns a small bonus in the search (`preferValue`, a quarter of the wage), so it breaks ties toward them but never leaves a shift open or beats a real payroll saving.
-- Daily overtime: set "Daily overtime after" (and optionally "Double time after") or pick a state preset (California 8/12, Alaska 8, Colorado 12). Hours over the daily line pay the overtime multiplier, hours over the double-time line pay 2x, and weekly overtime applies only to straight-time hours beyond the weekly line. A shift counts on the day it starts. The search prices this, so it splits long days across people when that is cheaper. Presets are a convenience, not legal advice: check your state's current rules (7th-consecutive-day premiums are flagged when someone works all seven days but not priced; Nevada's wage test is not modelled).
+- Daily overtime: set "Daily overtime after" (and optionally "Double time after") or pick a state preset (California 8/12, Alaska 8, Colorado 12). Hours over the daily line pay the overtime multiplier, hours over the double-time line pay 2x, and weekly overtime applies only to straight-time hours beyond the weekly line. Days run midnight to midnight: an overnight shift's hours after midnight count on the next day (Sat 8pm-6am is 4 h Saturday and 6 h Sunday, so no daily overtime), the same split the timesheet's pay rules use; a Sunday night shift's tail stays on Sunday. Before 2026-11-27 the whole shift counted on the day it started. If your employer defines its workday from another hour (California allows any fixed 24-hour period), the split here may not match your payroll. The search prices this, so it splits long days across people when that is cheaper. Presets are a convenience, not legal advice: check your state's current rules (7th-consecutive-day premiums are flagged when someone works all seven days but not priced; Nevada's wage test is not modelled).
 - Shifts: `day(s), start, end, people needed, label, role: cook` (the role is optional; a shift with a role goes only to people who list it). An end at or before the start runs overnight.
 - One qualified person per shift: `role: keyholder x1` on a shift row of 3 people needs just one keyholder; the other two copies take anyone. Without `x1` every copy needs the role (`parseShifts` in `calc.mjs`).
 - Pinned shifts: add `fixed: Ana` to a shift row to lock it to Ana (`fixed: Ana + Ben` pins copy 1 and copy 2; copies beyond the names stay open). Everyone else is planned around it; if Ana is not free for the whole shift it comes back unfilled with that reason, and a name not in the staff list raises a warning.
@@ -1085,7 +1100,7 @@ week for that trade; the coffee-shop page uses real CLI output, pinned by a test
 
 Not modelled: predictive-scheduling and fair-workweek rules as built-in law (the changes report prices a rule you enter), breaks as a hard rule (unpaid meal breaks are deducted from paid time; suggested meal-break times, and from 2026-10-30 paid rest breaks of the length and spacing you enter via `placeRestBreaks`, are shown but not enforced by the search), minor-labor limits other than the federal 14-15 rules in `age:` (state rules, work permits), union rules (seniority is reported, not enforced), time-off across weeks. A
 heuristic search by default; the exact check above proves optimality only on small weeks and reports when it could not. Verified against exhaustive search and invented data.
-Known gaps from quality audit round 84 ([`2026-11-19-shift-roster-builder-r4.json`](../../portfolio/quality/audits/2026-11-19-shift-roster-builder-r4.json)): the planner's daily overtime puts every hour of an overnight shift on the day it starts (Sat 8pm-6am with daily overtime after 8 h shows 2 overtime hours; the timesheet's calendar-day split shows none), and a 14-15 year old in a school week is capped at 3 h on every day, weekends included, where 29 CFR 570.35(a) allows 8 h on a non-school day, so a 6 h Saturday shift is left open.
+Known gaps from quality audit round 84 ([`2026-11-19-shift-roster-builder-r4.json`](../../portfolio/quality/audits/2026-11-19-shift-roster-builder-r4.json)): the planner's daily overtime put every hour of an overnight shift on the day it started (Sat 8pm-6am with daily overtime after 8 h showed 2 overtime hours; the timesheet's calendar-day split shows none); fixed on 2026-11-27, the planner now splits at midnight too. (The round's second gap, a 14-15 year old capped at 3 h on Saturday and Sunday too, was fixed on 2026-11-25: weekends now allow 8 h.)
 Not legal, tax, or financial advice.
 
 ## Run
@@ -1094,7 +1109,7 @@ Open `index.html`, or `node --test` to run the tests. No build step, no dependen
 
 ## No warranty
 
-Provided free and as-is, without warranty of any kind. Not legal, tax, or financial advice. MIT licensed.
+Provided free and as-is, without warranty of any kind. Not legal, tax, or financial advice. FSL-1.1-MIT licensed.
 
 **Split-shift and spread-of-hours premium, for scale (2026-10-29).** Give the page your local minimum wage and the notice prices one extra hour at that wage for every person-day with an unpaid gap over 1 hour or a first-to-last span over 10 hours (`splitShiftPay` in `calc.mjs`; `premiumHours`, `splitGap`, `spread` and a California-style wage `credit` are options). Tested on hand-built weeks only; which places owe it, for whom, is the employer's to check.
 
@@ -3700,7 +3715,8 @@ way, and there the reserve changed nothing in seeds 7-12; build time did not gro
 
 **What landed:** under a time budget, `coverRepairReserveMs` now defaults to a tenth of the budget, at most 2 s, on weeks of 300 or
 more shift copies, and to 0 below (where every bench build already reaches its floor, README "The repair reserve at 30-60
-people"). An explicit `coverRepairReserveMs` (0 turns it off) wins; `optimality.coverRepairReserveMs` reports the reserve used.
+people"). An explicit `coverRepairReserveMs` (0 turns it off) wins; `optimality.coverRepairReserveMs` reports the reserve the build applies to its cover passes, set from the week's size and the
+budget, so it reads the same whether or not a loaded machine reaches the passes (2026-11-25).
 
 Tests: `repair-flow.test.mjs` adds that a 348-copy bench week under a 3 s budget reserves 300 ms, a 149-copy week reserves none,
 and an explicit value is kept. Not claimed: generated weeks only, single runs on one cloud machine; the reserve's size (2 s) and
@@ -4030,3 +4046,5 @@ If it doesn't, its answer is kept and the dual branch runs as before. On the cal
 (`rowBeforeDual: false`). `optimality.openRow.beforeDual` says when this happened. With default options, weeks this small
 usually get the early floor first, so most real weeks are unchanged.
 Details: `docs/history/ci-perf-2026-11-18-shift-roster-row-before-dual.md`. Test: `open-sums.test.mjs`.
+
+**Checkout moved to Paddle (2026-11-25).** The pack's Buy button now opens Paddle's overlay checkout, and its licence key is an Ed25519-signed token a separate billing Worker issues from Paddle's webhook and the page checks offline (`paddle.mjs`, a synced copy of `platform/billing/client.mjs`; `checkout.mjs` is generated from `platform/billing/catalogue.mjs`). The old Lemon Squeezy validate call is gone. It stays dark until the owner deploys that Worker and sets the catalogue's price id, client-side token and public key (`platform/billing/README.md`).

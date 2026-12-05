@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e551b'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EE%3C/text%3E%3C/svg%3E"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What Does This E-invoice Error Code Mean? — INV Rule Reference</title>
-<meta name="description" content="Every rule code the e-invoice preflight reports, in one table: what INV-012, INV-018, INV-025, INV-045 and the rest actually mean, and the concrete fix for each. Structure, arithmetic, tax, dates, payment, and reference checks.">
+<meta name="description" content="Every rule code the e-invoice preflight reports (INV-012, INV-018, INV-025, INV-045 and more): what each means and the fix. Structure, sums, tax, dates.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://example.invalid/einvoice-preflight/what-does-this-e-invoice-error-code-mean.html">
 <meta property="og:type" content="article">
@@ -27,6 +27,7 @@ table{width:100%;border-collapse:collapse;font-size:.95rem}
 caption{caption-side:bottom;color:#56646f;font-size:.85rem;text-align:left;padding-top:.6rem}
 th,td{border-bottom:1px solid #cbd8e2;padding:.5rem .45rem;text-align:left;vertical-align:top}
 code{background:#eef2f6;border-radius:4px;padding:.05rem .3rem;font-size:.92em;white-space:nowrap}
+@media(max-width:600px){table.stack td:not(:first-child) code{white-space:normal;overflow-wrap:anywhere}}
 th:first-child,td:first-child{white-space:nowrap}
 .fine{font-size:.88rem;color:#56646f}
 footer{color:#56646f;font-size:.86rem}
@@ -44,13 +45,14 @@ footer p{margin:.6rem 0}
 <section>
 <h2>First, what these codes are not</h2>
 <p><code>INV-</code> codes are this tool's own identifiers for its own checks. They are <strong>not</strong> EN&nbsp;16931 <code>BR-</code> business rules, not Peppol validation artefact identifiers, and not the rejection codes a tax authority or submission network sends back. The preflight reads the file in front of it and reports arithmetic and structural observations before you submit; it never contacts a network, and it does not decide tax treatment or legal validity.</p>
+<p>Got an official code from a portal or access point instead, such as <code>BR-DE-15</code>, <code>BR-CO-15</code> or <code>PEPPOL-EN16931-R003</code>? Each has its own page with the official message, the usual causes, the fix and corrected XML, in <a href="rules/en/index.html">English</a>, <a href="rules/de/index.html" hreflang="de">Deutsch</a> and <a href="rules/fr/index.html" hreflang="fr">français</a> (<a href="rules/index.html">all languages</a>).</p>
 <p>That distinction matters in both directions. A network validator may reject a document this tool passes, because it applies country and scheme rules this tool does not implement. It may also accept one this tool flags, because some of these checks are stricter than a network requires — the remittance and reference checks in particular are about getting paid, not about passing validation. When you contact your network or service provider, quote <em>their</em> code, not this one.</p>
 </section>
 
 <section>
 <h2>Document structure and required fields</h2>
 <div class="table-wrap">
-<table>
+<table class="stack prose">
 <caption>The shape checks. These run first, because most later checks need these fields to exist before they can compare anything.</caption>
 <thead><tr><th scope="col">Code</th><th scope="col">What it means</th><th scope="col">Fix</th></tr></thead>
 <tbody>
@@ -68,7 +70,7 @@ footer p{margin:.6rem 0}
 <section>
 <h2>Parties: supplier, customer, VAT identifiers, electronic addresses</h2>
 <div class="table-wrap">
-<table>
+<table class="stack prose">
 <caption>Checks on who the invoice is from and to. The VAT and endpoint checks are typo catches computed from published checksum and format rules — never a registration or directory lookup, because nothing leaves your browser.</caption>
 <thead><tr><th scope="col">Code</th><th scope="col">What it means</th><th scope="col">Fix</th></tr></thead>
 <tbody>
@@ -88,7 +90,7 @@ footer p{margin:.6rem 0}
 <h2>Lines, totals, and arithmetic</h2>
 <p>These are the checks that catch the largest share of real defects, because they compare numbers that were produced at different times by different parts of an ERP export. Everything is rounded half-up to cents before comparison.</p>
 <div class="table-wrap">
-<table>
+<table class="stack prose">
 <caption>Arithmetic checks. Where a figure is wrong, the report names the value the checker computed, so you can paste it straight in if the lines are the side you trust.</caption>
 <thead><tr><th scope="col">Code</th><th scope="col">What it means</th><th scope="col">Fix</th></tr></thead>
 <tbody>
@@ -111,7 +113,7 @@ footer p{margin:.6rem 0}
 <section>
 <h2>Tax treatment, exemptions, and per-rate breakdown</h2>
 <div class="table-wrap">
-<table>
+<table class="stack prose">
 <caption>Tax checks. The tool reports structural facts about the tax you declared; it never decides what rate or exemption applies.</caption>
 <thead><tr><th scope="col">Code</th><th scope="col">What it means</th><th scope="col">Fix</th></tr></thead>
 <tbody>
@@ -127,14 +129,14 @@ footer p{margin:.6rem 0}
 <section>
 <h2>Dates, invoice periods, and payment terms</h2>
 <div class="table-wrap">
-<table>
+<table class="stack prose">
 <caption>Date checks. Impossible orderings are caught here — an end before a start, a due date before issue — because receiving systems commonly reject them outright.</caption>
 <thead><tr><th scope="col">Code</th><th scope="col">What it means</th><th scope="col">Fix</th></tr></thead>
 <tbody>
 <tr><td><code>INV-020</code></td><td>The due date is not an ISO calendar date.</td><td>Use <code>YYYY-MM-DD</code>.</td></tr>
 <tr><td><code>INV-021</code></td><td>The due date is earlier than the issue date.</td><td>Set the due date to the issue date or later.</td></tr>
-<tr><td><code>INV-042</code></td><td>The invoice period is present but is not an object with both a start and an end.</td><td>Use <code>period.start</code> and <code>period.end</code> as ISO dates, or omit the period.</td></tr>
-<tr><td><code>INV-043</code></td><td>The invoice period ends before it starts.</td><td>Set the end to the start date or later.</td></tr>
+<tr><td><code>INV-042</code></td><td>The invoice period, or a line's period, is present but has no date, or a date that is not YYYY-MM-DD. One date alone (a start with no end) is only a warning: EN 16931 allows it.</td><td>Use <code>period.start</code> and <code>period.end</code> as ISO dates, or omit the period.</td></tr>
+<tr><td><code>INV-043</code></td><td>The invoice period (BR-29), or a line's period (BR-30), ends before it starts.</td><td>Set the end to the start date or later.</td></tr>
 <tr><td><code>INV-053</code></td><td>Payment terms days is empty, or is not a positive whole number of days.</td><td>Use a positive whole number such as 30, or omit <code>payment.terms_days</code>.</td></tr>
 <tr><td><code>INV-054</code></td><td>The due date does not equal the issue date plus the stated terms days. This usually means one of the two was edited by hand and the other was not.</td><td>Set the due date to the computed date the report names, or correct the terms days.</td></tr>
 <tr><td><code>INV-056</code></td><td>Batch runs only: a credit note and the invoice it reverses, both in the batch, are in different currencies.</td><td>Credit in the currency of the original invoice, or name the right original in the original-invoice reference.</td></tr>
@@ -147,6 +149,18 @@ footer p{margin:.6rem 0}
 <tr><td><code>INV-063</code></td><td>A warning, not a failure. The same identifiers as INV-062 under one of the schemes OpenPeppol only warns about (0201, 0210, 0211, 0106, 0190, 9944, 0217; the INV-061 list).</td><td>Check the identifier against the registry it comes from. The file still passes.</td></tr>
 <tr><td><code>INV-064</code></td><td>A warning, not a failure. A Dutch VAT number (seller, buyer or tax representative) is valid but not written as NL, nine digits, B and two digits: a space, dot, hyphen or lowercase b inside. OpenPeppol warns on it (PEPPOL-COMMON-R056-2).</td><td>Write it with no separators, for example <code>NL123456789B12</code>. The file still passes.</td></tr>
 <tr><td><code>INV-065</code></td><td>An amount, quantity, rate, date or yes/no value in an XML file (UBL, CII, ISDOC, FatturaPA, KSeF FA(3), Facturae or a NAV Online Számla report) has a no-break space (U+00A0) or another space XML does not count as whitespace (U+202F, U+3000, U+FEFF, U+2009 and similar) at its start or end. Most software trims it and reads the number; an XML validator does not, cannot read the value as a number or date, and a Saxon-based one (Peppol, KoSIT, the EN 16931 rules) stops on the whole file and reports no rule. An XML Schema check, the kind SdI, KSeF, FACe and NAV run, refuses the value too. Spreadsheets in French or other locales, and text copied from a PDF, add these characters. The message writes the space out, for example <code>238.00[U+00A0]</code>, and names the element's path.</td><td>Delete the character so the value is only digits (and a sign or point), or only the date. The space is usually invisible in an editor; search for it by its code.</td></tr>
+<tr><td><code>INV-066</code></td><td>A warning, not a failure. A credit note (type code 381) whose gross total is negative. The type code already makes the document a credit, so negative amounts cancel it out and the buyer's system books a charge. Peppol BIS allows a negative credit-note total and the EN 16931 and XRechnung rules pass the file. Not raised when the credit note names a negative invoice from the same seller in the same batch, which a negative credit reverses.</td><td>Write the credit note's amounts as positive numbers, or send a corrected invoice (384) if more is owed. The file still passes.</td></tr>
+<tr><td><code>INV-067</code></td><td>A warning, not a failure. A ZUGFeRD or Factur-X file in the MINIMUM or BASIC WL profile (its specification identifier, BT-24, ends in <code>minimum</code> or <code>basicwl</code>) from a seller in Germany to a buyer not shown outside it. Both profiles are valid Factur-X, but the German tax administration does not count them as an E-Rechnung (UStAE section 14.1 (14), as amended by the BMF letter of 15 October 2025; BMF FAQ question 7): the file is a "sonstige Rechnung", which German businesses may send each other only in the transition (supplies to 31 December 2026, or 2027 for an issuer with prior-year turnover up to 800,000 euro) and, as a file, only with the buyer's consent.</td><td>Send it as ZUGFeRD EN 16931 (COMFORT), EXTENDED or XRECHNUNG, or as an XRechnung. The file still passes.</td></tr>
+<tr><td><code>INV-068</code></td><td>A reverse-charge invoice (VAT category AE; in Germany § 13b UStG, for example construction work for another builder) names no VAT ID or legal registration ID for the buyer, or no VAT ID or tax number for the seller. The official EN 16931 rules reject it (BR-AE-02 to BR-AE-04).</td><td>Ask your customer for their VAT ID (in Germany the USt-IdNr.) and add it, or add their company register number (e.g. HRB 12345) as the buyer's legal registration ID (BT-47). Measured on <a href="e-rechnung-reverse-charge-13b.html" hreflang="de" lang="de">§ 13b UStG als E-Rechnung</a>.</td></tr>
+<tr><td><code>INV-069</code></td><td>A line's unit of measure (BT-130, or BT-150 for a base quantity) is not a UN/ECE Recommendation 20 or 21 code, for example "Std", "m2", "qm", "lfm" or "psch" copied from a paper invoice. The official EN 16931 rules reject it (BR-CL-23).</td><td>Write the code: HUR for an hour, MTK for a square metre, MTR for a metre, MTQ for a cubic metre, LS for a lump sum, C62 for a piece. The fix names the code when the abbreviation is a known one. Measured on <a href="e-rechnung-handwerker.html" hreflang="de" lang="de">E-Rechnung für Handwerker</a>.</td></tr>
+<tr><td><code>INV-070</code></td><td>Warning. The tax exemption reason says reverse charge ("Autoliquidation", "Reverse charge", "Steuerschuldnerschaft", § 13b UStG, "Verlegging van heffing", the old Belgian "medecontractant" wording or the code VATEX-EU-AE), but no line or VAT breakdown row has category AE: the right words on the wrong category, usually E (exempt) or O (outside scope). No official rule compares the two, so the file passes.</td><td>If the buyer owes the VAT, set category AE at 0 % on those lines and in the VAT breakdown, with the reason and VATEX-EU-AE. If the supply really is exempt or outside scope, change the reason so it says why. Measured on <a href="facture-electronique-btp.html" hreflang="fr" lang="fr">Facture électronique dans le BTP</a> and <a href="e-factuur-bouw-medecontractant.html" hreflang="nl" lang="nl">E-factuur in de bouw</a>.</td></tr>
+<tr><td><code>INV-071</code></td><td>The file names a VAT accounting currency (BT-6, <code>TaxCurrencyCode</code>) but gives no VAT total in that currency (BT-111), or BT-6 is not a three-letter uppercase ISO 4217 code ("eur", "€"). The official EN 16931 rules reject it (BR-53, BR-CL-05). Typical case: a German seller billing in US dollars whose software sets EUR as the tax currency but writes no euro VAT amount.</td><td>Add the VAT total converted to that currency, with <code>currencyID</code> set to it, beside the VAT total in the invoice currency, rounded to two decimals; or remove BT-6. Write the code in capitals, for example <code>EUR</code>. Measured on <a href="e-rechnung-fremdwaehrung.html" hreflang="de" lang="de">E-Rechnung in Fremdwährung</a>.</td></tr>
+<tr><td><code>INV-072</code></td><td>A warning, not a failure. The file gives a second VAT total in another currency (BT-111) but no VAT accounting currency (BT-6). Every official rule lets it through, but nothing in the file says the second figure is the VAT total for tax purposes, so the receiver's software may ignore it.</td><td>Add the VAT accounting currency code (BT-6) for that currency, or remove the second VAT total. The file still passes.</td></tr>
+<tr><td><code>INV-073</code></td><td>An attached supporting document (BG-24: a time sheet, measurement sheet or delivery note) breaks a rule the official EN 16931 or XRechnung rules enforce: a MIME code outside the six EN 16931 allows (BR-CL-24; <code>image/jpg</code>, <code>application/PDF</code>, Word and ZIP are all refused), an embedded file with no <code>mimeCode</code> or no <code>filename</code>, a document with no reference (BR-52), or, in an XRechnung, two files with the same name (BR-DE-22). The whole invoice is rejected, not just the attachment.</td><td>Save reports and photos as PDF, unpack a ZIP into separate files, write the MIME code exactly (<code>image/jpeg</code>, lower case), and give every attachment its own reference and file name. Measured on <a href="e-rechnung-anhang.html" hreflang="de" lang="de">Anhänge in der E-Rechnung</a>.</td></tr>
+<tr><td><code>INV-074</code></td><td>A warning, not a failure. An attachment problem no official rule sees, because no rule opens the file: content that is not valid base64, content whose first bytes do not match its MIME code (a Word file sent as <code>application/pdf</code>), two file names that differ only in case, or, in CII, a supporting document without TypeCode 916.</td><td>Re-attach the file from its original and open the finished invoice's attachment once yourself; give names that differ in more than case; add TypeCode 916. The file still passes.</td></tr>
+<tr><td><code>INV-075</code></td><td>The VAT exemption reason code (BT-121) looks like a VATEX code but is not on the list EN 16931 accepts, for example a made-up <code>VATEX-DE-4-14</code> for § 4 Nr. 14 UStG, or a listed code in lower case or with a space. The official rules reject the whole file (BR-CL-22). Use a code from the CEF VATEX list (for an exemption under Article 132 of the EU VAT Directive, <code>VATEX-EU-132-1A</code> to <code>-1Q</code>), or leave the code out and give the reason as text (BT-120). Measured on <a href="e-rechnung-steuerfrei.html" hreflang="de">E-Rechnung bei steuerfreien Umsätzen</a>.</td></tr>
+<tr><td><code>INV-076</code></td><td>The delivery date (BT-72) or a line period date is not a real date in the form the syntax asks for, such as <code>14.10.2026</code> where CII with <code>format="102"</code> wants <code>20261014</code>. The official rules refuse it (CII-DT-097, or the UBL schema).</td><td>Write the date as YYYYMMDD in CII, YYYY-MM-DD in UBL and JSON. Measured on <a href="e-rechnung-leistungsdatum.html">Leistungsdatum in der E-Rechnung</a>.</td></tr>
+<tr><td><code>INV-078</code></td><td>Warning. A German seller's standard-rated (S) line or VAT breakdown row has a rate Germany does not have: 7 % written as the fraction <code>0.07</code>, an old or foreign rate such as 5 %, or one blended rate for a line that mixes 7 % and 19 % items (16 % and 5 % count for supplies from 1 July to 31 December 2020). The official rules check only that the rate is above zero and that the sums agree, so the file passes. Use 19 % or 7 % as a percentage and split mixed items into one line per rate; a special scheme such as the § 24 UStG flat rates for farmers is the exception (<a href="e-rechnung-mehrere-steuersaetze.html" hreflang="de" lang="de">E-Rechnung mit 7 % und 19 %</a>).</td></tr>
 </tbody>
 </table>
 </div>
@@ -156,7 +170,7 @@ footer p{margin:.6rem 0}
 <h2>Payment: IBAN, BIC, means, and remittance</h2>
 <p>These checks are about getting paid rather than passing validation. A network may well accept an invoice that fails them; a buyer's accounts-payable system may still not be able to pay it.</p>
 <div class="table-wrap">
-<table>
+<table class="stack prose">
 <caption>Payment checks. The IBAN and BIC tests are computed locally from published checksum and country rules — no bank is contacted.</caption>
 <thead><tr><th scope="col">Code</th><th scope="col">What it means</th><th scope="col">Fix</th></tr></thead>
 <tbody>
@@ -177,7 +191,7 @@ footer p{margin:.6rem 0}
 <section>
 <h2>Settlement amounts, document type, and references</h2>
 <div class="table-wrap">
-<table>
+<table class="stack prose">
 <caption>Checks on what is still owed, what kind of document this is, and the references a buyer's accounts-payable system matches against.</caption>
 <thead><tr><th scope="col">Code</th><th scope="col">What it means</th><th scope="col">Fix</th></tr></thead>
 <tbody>
@@ -197,7 +211,7 @@ footer p{margin:.6rem 0}
 <section>
 <h2>Header allowances and charges</h2>
 <div class="table-wrap">
-<table>
+<table class="stack prose">
 <caption>Document-level discounts and surcharges — the ones applied after the lines are summed.</caption>
 <thead><tr><th scope="col">Code</th><th scope="col">What it means</th><th scope="col">Fix</th></tr></thead>
 <tbody>
@@ -212,7 +226,7 @@ footer p{margin:.6rem 0}
 <section>
 <h2>Read failures</h2>
 <div class="table-wrap">
-<table>
+<table class="stack prose">
 <caption>Reported when the file could not be parsed at all, so no other check could run against it.</caption>
 <thead><tr><th scope="col">Code</th><th scope="col">What it means</th><th scope="col">Fix</th></tr></thead>
 <tbody>
@@ -222,7 +236,8 @@ footer p{margin:.6rem 0}
 </div>
 </section>
 
-<section>
+<p class="note paid-edition">A paid edition is in development: each failed rule explained in plain German, French, Dutch or English, a safely corrected file that lists every change, and a workspace for accountants with many clients. Nothing is on sale yet and there is no price to promise. <a href="https://marisstella.app/industries/eu-e-invoicing/">Ask for early access</a>.</p>
+<section id="faq">
 <h2>Common questions</h2>
 <h3>What does an INV rule code from the e-invoice preflight mean?</h3>
 <p>Each INV code names one specific defect the preflight found in the invoice you gave it, so that a report can point at a single field rather than saying the document is bad. INV-012 means a line's net does not equal quantity times unit price. INV-017 means gross does not equal net plus tax. INV-018 means the tax total does not match what the line tax percentages add up to. INV-025 means an IBAN fails its published country checksum. INV-045 means a credit-transfer or SEPA payment means was given without an IBAN. These are the tool's own identifiers for its own checks, not codes issued by a tax authority or a submission network.</p>

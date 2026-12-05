@@ -11,6 +11,7 @@ Writes results/*.csv next to this file. Hypotheses and the planned analysis are 
 All fits and metrics use the GSS post-stratification weight wtssps.
 """
 import argparse
+import json
 import sys
 from pathlib import Path
 import numpy as np
@@ -101,6 +102,32 @@ def oof(df, target, feats, kinds, seed=0):
     return preds
 
 
+def save_oof_cache(path, oof_store, rows):
+    """Write step-A predictions as plain arrays plus JSON: nothing that runs code when loaded.
+
+    Only the predictions are stored; each cell's DataFrame is rebuilt from the data on load."""
+    keys = sorted(oof_store)
+    arrays = {f'{i}_{k}': np.asarray(v, dtype=float)
+              for i, key in enumerate(keys) for k, v in oof_store[key][1].items()}
+    np.savez(path.with_suffix('.npz'), **arrays)
+    path.with_suffix('.json').write_text(json.dumps(
+        dict(keys=[list(k) for k in keys], rows=rows), default=float, allow_nan=True))
+
+
+def load_oof_cache(path, d):
+    """Inverse of save_oof_cache; d is the loaded GSS frame the cells were cut from."""
+    meta = json.loads(path.with_suffix('.json').read_text())
+    oof_store = {}
+    with np.load(path.with_suffix('.npz'), allow_pickle=False) as z:
+        for i, (t, g) in enumerate(meta['keys']):
+            df = d[(d.tradition == t) & d[g].notna()].reset_index(drop=True)
+            P = {name.split('_', 1)[1]: z[name] for name in z.files if name.split('_', 1)[0] == str(i)}
+            if any(len(v) != len(df) for v in P.values()):
+                raise ValueError(f'stale cache for {t}/{g}: rerun without --reuse-cv')
+            oof_store[(t, g)] = (df, P)
+    return oof_store, meta['rows']
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--quick', action='store_true', help='Catholics, three targets, no bootstrap')
@@ -123,9 +150,9 @@ def main():
     # A. Within-tradition cross-validation, and B-row storage for transfer comparisons.
     rows, oof_store = [], {}
     trads = ['Catholic'] if a.quick else TRADITIONS
-    cache = OUT / 'oof_cache.pkl'  # gitignored; lets steps B-F rerun without redoing A
-    if a.reuse_cv and cache.exists():
-        oof_store, rows = pd.read_pickle(cache)
+    cache = OUT / 'oof_cache'  # .npz + .json, gitignored; lets steps B-F rerun without redoing A
+    if a.reuse_cv and cache.with_suffix('.json').exists():
+        oof_store, rows = load_oof_cache(cache, d)
         trads = []
     for t in trads:
         for g in targets:
@@ -153,7 +180,7 @@ def main():
             print(t, g, len(df), {k: round(r[f'{k}_auc'], 3) for k in kinds}, flush=True)
     pd.DataFrame(rows).to_csv(OUT / 'within_tradition_cv.csv', index=False)
     if not a.quick:
-        pd.to_pickle((oof_store, rows), cache)
+        save_oof_cache(cache, oof_store, rows)
     if a.quick:
         return
 

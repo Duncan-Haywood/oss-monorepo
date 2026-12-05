@@ -269,7 +269,39 @@ def _short_lede(lede, limit):
     neighbours' pages. If the first clause alone is over twice the limit, the lede is left whole
     rather than cut mid-claim."""
     if _words(lede) <= limit:
-        return lede
+        return _full_stop(lede)
+    cuts = _clause_ends(lede)
+    # A closing disclosure ("Stylised, nothing built.", "Simulated only, not yet built.") is the
+    # lede's honesty line; a cut that drops it makes a simulated result read as a built one
+    # (26 page headers did on 2026-11-22). Keep it after the ellipsis and cut the rest shorter.
+    keep = ""
+    if cuts and _DISCLOSURE.match(tail := lede[cuts[-1] + 1:].strip()) and _words(tail) <= DISCLOSURE_WORDS:
+        keep, limit, cuts = " " + _full_stop(tail[:1].upper() + tail[1:]), limit - _words(tail), cuts[:-1]
+    fits = [k for k in cuts if _words(lede[:k]) <= limit]
+    if fits:
+        k = fits[-1]
+    elif cuts and _words(lede[:cuts[0]]) <= 2 * limit:
+        k = cuts[0]
+    else:
+        return _full_stop(lede)
+    return lede[:k].rstrip(" ;,:.") + "&hellip;" + keep
+
+
+# The closing clause of a lede that says what kind of result it is. Matched at the clause start.
+_DISCLOSURE = re.compile(r"(?i)(?:stylised|stylized|simulated|simulation only|synthetic|preliminary|"
+                         r"untested|not yet built|nothing built|no real\b)")
+DISCLOSURE_WORDS = 12
+
+
+def _full_stop(lede):
+    """A README bullet often ends without a full stop; a page header is a sentence, so give it one
+    (82 of 1,080 headers ended bare on 2026-11-22). Leaves "?", "!", ")" and closing tags alone."""
+    end = re.sub(r"(?:<[^>]+>|\s)+$", "", lede)
+    return lede + "." if end and (end[-1].isalnum() or end[-1] == "%") else lede
+
+
+def _clause_ends(lede):
+    """Positions of each "; " or sentence-ending ". " outside inline tags and parentheses."""
     cuts, depth, parens, i = [], 0, 0, 0
     while i < len(lede):
         c = lede[i]
@@ -289,15 +321,10 @@ def _short_lede(lede, limit):
         elif c == " " and depth == 0 and parens == 0 and (lede[i - 1] == ";" or (
                 lede[i - 1] == "." and not _ABBREV.search(lede, max(0, i - 16), i))):
             cuts.append(i - 1)
+        elif c == " " and depth == 0 and parens == 0 and lede[i - 2:i] == ".)":
+            cuts.append(i)  # a sentence closed inside its own parentheses: keep the ")"
         i += 1
-    fits = [k for k in cuts if _words(lede[:k]) <= limit]
-    if fits:
-        k = fits[-1]
-    elif cuts and _words(lede[:cuts[0]]) <= 2 * limit:
-        k = cuts[0]
-    else:
-        return lede
-    return lede[:k].rstrip(" ;,:.") + "&hellip;"
+    return cuts
 
 
 # A summary past SUMMARY_FOLD words shows its first SUMMARY_OPEN words and folds the rest into a
@@ -405,9 +432,8 @@ SITE_NAME = "Maris Stella Labs"
 FONT_FILES = ("Inter.woff2", "Newsreader.woff2", "JetBrainsMono.woff2")
 
 
-def font_faces(prefix):
-    """The @font-face rules for a page `prefix` levels below research/ ('' for the index)."""
-    url = f"{prefix}fonts/"
+def font_rules(url):
+    """The @font-face rules, with the faces at `url` (a folder, relative to the page or stylesheet)."""
     latin = ("U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, "
              "U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD")
     faces = [("Inter", "Inter.woff2", "100 900", ""), ("Newsreader", "Newsreader.woff2", "200 800", ""),
@@ -416,8 +442,43 @@ def font_faces(prefix):
         f"@font-face{{font-family:'{fam}';font-style:normal;font-weight:{w};font-display:swap;"
         f"src:url({url}{file}) format('woff2');unicode-range:{latin}}}"
         for fam, file, w, _ in faces)
-    return (f'<link rel="preload" href="{url}Inter.woff2" as="font" type="font/woff2" crossorigin>\n'
-            f"<style>{rules}</style>\n")
+    return rules
+
+
+def font_preload(url):
+    return f'<link rel="preload" href="{url}Inter.woff2" as="font" type="font/woff2" crossorigin>\n'
+
+
+def font_faces(prefix):
+    """The @font-face rules for a page `prefix` levels below research/ ('' for the index)."""
+    url = f"{prefix}fonts/"
+    return font_preload(url) + f"<style>{font_rules(url)}</style>\n"
+
+
+# Project and topic pages share one constant head stylesheet per template: the
+# site tokens, the template's rules and every topic's colour variable. Inlined,
+# that was 11.2 KB (fonts included) repeated on all 1,081 project pages, 12 MB
+# of every build and a fresh 11 KB for each page a reader opened. Now it is one
+# file at research/<name>, written once and cached by the browser after the
+# first page (docs/history/research-pages-perf-2026-11-28-shared-stylesheet.md;
+# the same move as the blog's pf-writing.css, 2026-11-26).
+def shared_stylesheet(tmpl, fill, out, name, root):
+    """`tmpl` with its `{{FONTS}}<style>...</style>` head replaced by a font preload and a
+    link to research/<name>, which this writes: the font rules, then the style block with
+    `fill`'s placeholders filled. The cascade order is the inline blocks' order. Raises if
+    the block has a placeholder `fill` does not cover (it would differ per page)."""
+    start = tmpl.index("{{FONTS}}<style>")
+    body_start = start + len("{{FONTS}}<style>")
+    end = tmpl.index("</style>", body_start)
+    body = tmpl[body_start:end]
+    for key, val in fill.items():
+        body = body.replace("{{" + key + "}}", val)
+    leftover = re.findall(r"\{\{\w+\}\}", body)
+    if leftover:
+        raise ValueError(f"{name}: per-page placeholders in the shared stylesheet {leftover}")
+    (out / name).write_text(font_rules("fonts/") + "\n" + body)
+    link = font_preload(f"{root}fonts/") + f'<link rel="stylesheet" href="{root}{name}">'
+    return tmpl[:start] + link + tmpl[end + len("</style>"):]
 
 
 def json_ld(data):
@@ -806,8 +867,7 @@ def project_page(p, theme, lede, tests, tokens, theme_vars, tmpl, out, base_url=
     links = "\n".join(f'    <li><a{" class=primary" if prim else ""} href="{u}">{l}</a></li>' for u, l, prim in project_links(slug))
     page = tmpl
     for key, val in {
-        "FONTS": font_faces("../"),
-        "TOKENS": tokens, "THEME_VARS": theme_vars, "SLUG": slug, "TITLE": p["title"], "LEDE": short_lede(lede), "SUMMARY": summary_html(p["summary"], fold=True),
+        "SLUG": slug, "TITLE": p["title"], "LEDE": short_lede(lede), "SUMMARY": summary_html(p["summary"], fold=True),
         "DESC": html.escape(plain(p["summary"])[:240]), "THEME_ID": theme["id"], "THEME_NAME": theme["name"],
         "STATS": stats, "FIGURE": figure, "LOG": log_html(slug), "LINKS": links, "REPO_URL": REPO_URL, "REPO": REPO,
         "TITLE_TEXT": text(p["title"]) + (f" (research/{slug})" if shared_title(p, themes, titles) else ""),
@@ -843,8 +903,7 @@ def topic_page(theme, themes, ledes, tests, tokens, theme_vars, tmpl, out, base_
     d.mkdir(parents=True, exist_ok=True)
     page = tmpl
     for key, val in {
-        "FONTS": font_faces("../../"),
-        "TOKENS": tokens, "THEME_VARS": theme_vars, "THEME_ID": theme["id"], "THEME_NAME": theme["name"],
+        "THEME_ID": theme["id"], "THEME_NAME": theme["name"],
         "THEME_NAME_TEXT": text(theme["name"]), "THEME_COUNT": str(len(theme["projects"])), "BLURB": theme["blurb"],
         "DESC": text(theme["blurb"]), "TOPICS": topic_chips(themes, theme["id"], "../../"),
         "PROJECTS": "\n".join(topic_card(p, ledes[p["slug"]], tests[p["slug"]]) for p in theme["projects"]),
@@ -1049,9 +1108,10 @@ def build(out, base_url=None, chrome=None):
     for name in FONT_FILES:
         shutil.copyfile(HERE / "fonts" / name, out / "fonts" / name)
     # One home page per project: _site/<slug>/index.html. Any failure fails the build.
-    tmpl = (HERE / "project.html").read_text()
     head = (HERE / "template.html").read_text()
     tokens = head[head.index("<style>") + len("<style>"):head.index("*{box-sizing")].strip()
+    shared = {"TOKENS": tokens, "THEME_VARS": theme_vars}
+    tmpl = shared_stylesheet((HERE / "project.html").read_text(), shared, out, "project.css", "../")
     failures = []
     titles = title_index(data["themes"])
     for t in data["themes"]:
@@ -1062,7 +1122,7 @@ def build(out, base_url=None, chrome=None):
             except Exception as e:  # noqa: BLE001
                 failures.append(f"project page for research/{p['slug']}: {e}")
     # One page per topic: research/topics/<id>/index.html.
-    topic_tmpl = (HERE / "topic.html").read_text()
+    topic_tmpl = shared_stylesheet((HERE / "topic.html").read_text(), shared, out, "topic.css", "../../")
     for t in data["themes"]:
         try:
             topic_page(t, data["themes"], ledes, tests, tokens, theme_vars, topic_tmpl, out, base_url, chrome)

@@ -3,6 +3,7 @@ title: "Wall framing takeoff now reads IFC floor plans"
 date: 2026-10-27
 description: "After DXF, wall-framing-takeoff reads IFC building-model files: wall axes, nested placements, doors and windows. Tested on hand-written fragments only."
 tags: [wall-framing-takeoff, construction, ifc]
+folded_into: writing/framing-takeoff-from-an-ifc-model-what-a-real-house-gets-wrong/
 ---
 
 [wall-framing-takeoff](../../ventures/wall-framing-takeoff/) turns a floor plan into a stud, plate and header list. It read DXF; it now also reads IFC, the open format Revit, ArchiCAD and Vectorworks export.

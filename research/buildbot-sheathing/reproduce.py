@@ -129,6 +129,21 @@ EXPERIMENTS = {
                        90, []),
     "m67_aimeddirect": ("numpy, scipy, mujoco, Menagerie G1/H1; imports m66_directterm/run.py (and so m65's to m38's), reads m50 and m52 results.json",
                         90, []),
+    "m68_jgate": ("numpy, scipy, mujoco, Menagerie G1/H1; imports m67_aimeddirect/run.py (and so m66's to m38's), reads m67's results.json (the J table), m50 and m52 results.json",
+                  120, []),
+    "m69_tworef": ("numpy, scipy, mujoco, Menagerie G1/H1; imports m68_jgate/run.py (and so m67's to m38's), reads m67's results.json (the full J table), m50 and m52 results.json",
+                   60, []),
+    "m70_drift": ("numpy, scipy, mujoco, Menagerie G1/H1; imports m69_tworef/run.py (and so m68's to m38's), reads m67's results.json (the full J table), m50 and m52 results.json",
+                  45, []),
+    "m71_allowance": ("numpy, scipy, mujoco, Menagerie G1/H1; imports m70_drift/run.py (and so m69's to m38's), reads m70's results.json (the S table), m67's results.json (the full J table), m50 and m52 results.json",
+                      75, []),
+    "m72_rezero": ("numpy; reads m71's results.json", 0.1, []),
+    "m73_randomwalk": ("numpy, scipy; imports m72_rezero/run.py, reads m71's results.json", 20, []),
+    "m74_allocate": ("numpy, scipy; imports m73_randomwalk/run.py (and so m72's), reads m73's and m71's results.json", 15, []),
+    "m75_riskopt": ("numpy, scipy; imports m73_randomwalk/run.py, reads m73's results.json", 15, []),
+    "m76_closedloop": ("numpy, scipy; imports m73_randomwalk/run.py, reads m75's results.json", 45, []),
+    "m77_balance": ("numpy, scipy; imports m73_randomwalk/run.py, reads m75's and m76's results.json", 15, []),
+    "m78_augfilter": ("numpy, scipy; imports m73_randomwalk/run.py, reads m75's and m77's results.json", 45, []),
 }
 QUICK = [n for n, (needs, mins, _) in EXPERIMENTS.items()
          if mins <= 2 and "mujoco" not in needs and "drake" not in needs]

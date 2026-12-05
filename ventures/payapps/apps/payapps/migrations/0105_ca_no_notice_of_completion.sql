@@ -1,0 +1,1 @@
+ALTER TABLE `projects` ADD `no_notice_of_completion` integer DEFAULT false NOT NULL;

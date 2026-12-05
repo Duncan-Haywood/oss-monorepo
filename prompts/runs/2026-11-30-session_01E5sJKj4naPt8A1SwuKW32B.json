@@ -1,0 +1,531 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01E5sJKj4naPt8A1SwuKW32B",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T06:18:19Z",
+  "ended": "2026-11-30T06:20:27Z",
+  "wall_minutes": 7.41,
+  "tokens_in": 5271202,
+  "tokens_out": 20375,
+  "cost_usd": 2.1449,
+  "tool_calls": 63,
+  "task": null,
+  "projects": [
+    "payapps"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20592",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": 2,
+  "review_findings": null,
+  "tests_added": 3,
+  "outcome": "success",
+  "errors": [
+    "Ran redteam.py rerun while the full payapps unit suite was running in the background; rerun mutates cash-report.ts in place, so the two overlapped for about a second. The suite still passed and the file was restored byte for byte, but the two should not run together.",
+    "CI lint failed on unsorted imports in insurance.tsx and documents.tsx (biome --write was run on the first batch of files only); fixed.",
+    "CI changed-ventures failed: ventures/pay-app-guides loads payapps src/shared/submittals.ts with node's own TypeScript loader, so the new extensionless import of ./day-word could not resolve. Restored the local dayWord in submittals.ts with a comment saying why."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "redteam.py targets prints 20 rows by default, so grepping its output for a file name missed fresh targets until I passed --limit 200; the prompt does not mention --limit."
+    },
+    {
+      "file": "platform/security/risk_review.py",
+      "issue": "Flags 'personal data, tracking or forms' on a file whose only match is the word 'email' in a code comment."
+    },
+    {
+      "file": "ventures/payapps/apps/payapps/src/shared/",
+      "issue": "Nothing in payapps says that six shared .ts files (submittals, lien-deadline, plans, public-jobs, federal-holidays, company-documents) are loaded directly by node from ventures/pay-app-guides and must not gain extensionless imports; only the changed-ventures CI job found it."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "No blog post written: the change is copy fixes and a test guard inside the payapps app, with nothing a reader would search for; the red-team record carries the measurements.",
+      "did": "Recorded the findings in the run record and PR only.",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Targets: payapps cash-report.ts, ga-waiver-clock.ts, cash-digest.ts (bet #1, recently changed money/deadline code). 24 mutants, 22 caught; 1 gap fixed (caught_after_fix true), 1 equivalent. Real defects: 3 classes of '1 days' wording in customer and GC-facing text, patched with shared dayWord(). Guard added: src/shared/day-word.test.ts scans all of payapps src for bare day-count templates; it failed on insurance.tsx with that fix reverted. Verification: pnpm typecheck exit 0; pnpm test:unit 187 files / 1888 passed, 4 skipped; pnpm test:worker 111 files / 703 passed; biome check clean. After CI: pay-app-guides node --test 534 pass / 0 fail; payapps biome ci clean (29 pre-existing warnings); typecheck ok.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/cash-report.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/cash-report.test.ts src/shared/calendar-rollover.test.ts src/shared/cash-digest.test.ts src/shared/deadline-calendar.test.ts src/shared/follow-up-email.test.ts src/shared/ga-waiver-clock.test.ts src/shared/ms-waiver-clock.test.ts test/unit/cash-page.test.tsx test/unit/interest-quickbooks.test.tsx  (in ventures/payapps/apps/payapps)",
+        "seed": 904522343,
+        "commit": "70ec653a7",
+        "sites": 268,
+        "baseline_seconds": 1.1,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/cash-report.ts",
+            "line": 280,
+            "col": 37,
+            "operator": "const-plus-one",
+            "before": "export const PAID_LATE_WINDOW_DAYS = 365;",
+            "after": "export const PAID_LATE_WINDOW_DAYS = 366;",
+            "line_text": "export const PAID_LATE_WINDOW_DAYS = 365;",
+            "caught": true,
+            "seconds": 1.2,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/cash-report.ts",
+            "line": 327,
+            "col": 65,
+            "operator": "eq-flip",
+            "before": "if (pos.paidCents <= 0 || received < pos.paidCents || paidOn === null) continue;",
+            "after": "if (pos.paidCents <= 0 || received < pos.paidCents || paidOn !== null) continue;",
+            "line_text": "    if (pos.paidCents <= 0 || received < pos.paidCents || paidOn === null) continue;",
+            "caught": true,
+            "seconds": 1.2,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/cash-report.ts",
+            "line": 329,
+            "col": 14,
+            "operator": "eq-flip",
+            "before": "if (dueOn === null || paidOn <= dueOn || paidOn > asOf) continue;",
+            "after": "if (dueOn !== null || paidOn <= dueOn || paidOn > asOf) continue;",
+            "line_text": "    if (dueOn === null || paidOn <= dueOn || paidOn > asOf) continue;",
+            "caught": true,
+            "seconds": 1.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/cash-report.ts",
+            "line": 541,
+            "col": 14,
+            "operator": "le-to-lt",
+            "before": "if (ageDays <= 60) return \"31-60\";",
+            "after": "if (ageDays < 60) return \"31-60\";",
+            "line_text": "  if (ageDays <= 60) return \"31-60\";",
+            "caught": true,
+            "seconds": 1.2,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/cash-report.ts",
+            "line": 830,
+            "col": 27,
+            "operator": "and-to-or",
+            "before": "retainageHeldCents > 0 && firstHeld ? daysBetween(firstHeld.periodTo, asOf) : null;",
+            "after": "retainageHeldCents > 0 || firstHeld ? daysBetween(firstHeld.periodTo, asOf) : null;",
+            "line_text": "    retainageHeldCents > 0 && firstHeld ? daysBetween(firstHeld.periodTo, asOf) : null;",
+            "caught": true,
+            "seconds": 1.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/cash-report.ts",
+            "line": 832,
+            "col": 20,
+            "operator": "and-to-or",
+            "before": "latest !== null && contractSumToDateCents > 0 && latest.totals.balanceToFinishCents <= 0;",
+            "after": "latest !== null || contractSumToDateCents > 0 && latest.totals.balanceToFinishCents <= 0;",
+            "line_text": "    latest !== null && contractSumToDateCents > 0 && latest.totals.balanceToFinishCents <= 0;",
+            "caught": true,
+            "seconds": 1.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/cash-report.ts",
+            "line": 858,
+            "col": 27,
+            "operator": "gt-to-ge",
+            "before": "const others = count > 1 ? ` ${count - 1} more past due on this job.` : \"\";",
+            "after": "const others = count >= 1 ? ` ${count - 1} more past due on this job.` : \"\";",
+            "line_text": "      const others = count > 1 ? ` ${count - 1} more past due on this job.` : \"\";",
+            "caught": false,
+            "seconds": 1.0,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "With one late application the action would end \"0 more past due on this job.\" No test had exactly one past-due app under pay terms; added \"names no other late applications when only one is past due\" in cash-report.test.ts."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/cash-report.ts",
+            "line": 1084,
+            "col": 37,
+            "operator": "and-to-or",
+            "before": "(c) => c.amountCents > 0 && c.ageDays > PENDING_CHANGE_FOLLOW_UP_DAYS,",
+            "after": "(c) => c.amountCents > 0 || c.ageDays > PENDING_CHANGE_FOLLOW_UP_DAYS,",
+            "line_text": "            (c) => c.amountCents > 0 && c.ageDays > PENDING_CHANGE_FOLLOW_UP_DAYS,",
+            "caught": true,
+            "seconds": 1.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/ga-waiver-clock.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/ga-waiver-clock.test.ts src/shared/ms-waiver-clock.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 444051269,
+        "commit": "70ec653a7",
+        "sites": 87,
+        "baseline_seconds": 0.6,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/ga-waiver-clock.ts",
+            "line": 89,
+            "col": 14,
+            "operator": "const-plus-one",
+            "before": "copyDays: 2,",
+            "after": "copyDays: 3,",
+            "line_text": "    copyDays: 2,",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/ga-waiver-clock.ts",
+            "line": 92,
+            "col": 20,
+            "operator": "false-to-true",
+            "before": "contractorCopy: false,",
+            "after": "contractorCopy: true,",
+            "line_text": "    contractorCopy: false,",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/ga-waiver-clock.ts",
+            "line": 183,
+            "col": 57,
+            "operator": "const-plus-one",
+            "before": "new Date(utc(iso) + days * DAY_MS).toISOString().slice(0, 10);",
+            "after": "new Date(utc(iso) + days * DAY_MS).toISOString().slice(1, 10);",
+            "line_text": "  new Date(utc(iso) + days * DAY_MS).toISOString().slice(0, 10);",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/ga-waiver-clock.ts",
+            "line": 254,
+            "col": 33,
+            "operator": "const-plus-one",
+            "before": "const ISO_DAY = /^\\d{4}-\\d{2}-\\d{2}$/;",
+            "after": "const ISO_DAY = /^\\d{4}-\\d{2}-\\d{3}$/;",
+            "line_text": "const ISO_DAY = /^\\d{4}-\\d{2}-\\d{2}$/;",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/ga-waiver-clock.ts",
+            "line": 297,
+            "col": 27,
+            "operator": "eq-flip",
+            "before": ": f.contractorCopy === \"not-owed\"",
+            "after": ": f.contractorCopy !== \"not-owed\"",
+            "line_text": "        : f.contractorCopy === \"not-owed\"",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/ga-waiver-clock.ts",
+            "line": 299,
+            "col": 40,
+            "operator": "and-to-or",
+            "before": ": f.contractorCopy === \"owed\" && f.contractorCopySentOn",
+            "after": ": f.contractorCopy === \"owed\" || f.contractorCopySentOn",
+            "line_text": "          : f.contractorCopy === \"owed\" && f.contractorCopySentOn",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/ga-waiver-clock.ts",
+            "line": 320,
+            "col": 12,
+            "operator": "eq-flip",
+            "before": "c.state === \"MS\"",
+            "after": "c.state !== \"MS\"",
+            "line_text": "    c.state === \"MS\"",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/ga-waiver-clock.ts",
+            "line": 355,
+            "col": 28,
+            "operator": "eq-flip",
+            "before": "return !(f.contractorCopy === \"owed\" && f.contractorCopySentOn);",
+            "after": "return !(f.contractorCopy !== \"owed\" && f.contractorCopySentOn);",
+            "line_text": "  return !(f.contractorCopy === \"owed\" && f.contractorCopySentOn);",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/cash-digest.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/cash-digest.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 194213892,
+        "commit": "70ec653a7",
+        "sites": 200,
+        "baseline_seconds": 0.5,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/cash-digest.ts",
+            "line": 227,
+            "col": 67,
+            "operator": "gt-to-ge",
+            "before": "const withSteps = report.projects.filter((p) => p.actions.length > 0);",
+            "after": "const withSteps = report.projects.filter((p) => p.actions.length >= 0);",
+            "line_text": "  const withSteps = report.projects.filter((p) => p.actions.length > 0);",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/cash-digest.ts",
+            "line": 238,
+            "col": 21,
+            "operator": "eq-flip",
+            "before": "withSteps.length === 0 &&",
+            "after": "withSteps.length !== 0 &&",
+            "line_text": "    withSteps.length === 0 &&",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/cash-digest.ts",
+            "line": 246,
+            "col": 20,
+            "operator": "eq-flip",
+            "before": "closeout.length === 0",
+            "after": "closeout.length !== 0",
+            "line_text": "    closeout.length === 0",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/cash-digest.ts",
+            "line": 294,
+            "col": 19,
+            "operator": "gt-to-ge",
+            "before": "if (renew.length > 0) {",
+            "after": "if (renew.length >= 0) {",
+            "line_text": "  if (renew.length > 0) {",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/cash-digest.ts",
+            "line": 364,
+            "col": 78,
+            "operator": "const-plus-one",
+            "before": "const followUps = report.projects.reduce((n, p) => n + jobDrafts(p).length, 0);",
+            "after": "const followUps = report.projects.reduce((n, p) => n + jobDrafts(p).length, 1);",
+            "line_text": "  const followUps = report.projects.reduce((n, p) => n + jobDrafts(p).length, 0);",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/cash-digest.ts",
+            "line": 402,
+            "col": 19,
+            "operator": "max-to-min",
+            "before": "moreLowerTier: Math.max(0, ltOut.length - MAX_DIGEST_LOWER_TIER),",
+            "after": "moreLowerTier: Math.min(0, ltOut.length - MAX_DIGEST_LOWER_TIER),",
+            "line_text": "    moreLowerTier: Math.max(0, ltOut.length - MAX_DIGEST_LOWER_TIER),",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/cash-digest.ts",
+            "line": 408,
+            "col": 22,
+            "operator": "max-to-min",
+            "before": "moreCloseoutJobs: Math.max(0, closeout.length - MAX_DIGEST_CLOSEOUT_JOBS),",
+            "after": "moreCloseoutJobs: Math.min(0, closeout.length - MAX_DIGEST_CLOSEOUT_JOBS),",
+            "line_text": "    moreCloseoutJobs: Math.max(0, closeout.length - MAX_DIGEST_CLOSEOUT_JOBS),",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/cash-digest.ts",
+            "line": 571,
+            "col": 58,
+            "operator": "const-plus-one",
+            "before": "let day = lastSentOn !== today ? today : addDays(today, 1);",
+            "after": "let day = lastSentOn !== today ? today : addDays(today, 2);",
+            "line_text": "  let day = lastSentOn !== today ? today : addDays(today, 1);",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "nextDigestDay: when lastSentOn is today, digestDue rejects every day before today+6, so starting the scan at today+1 or today+2 returns the same first matching weekday (always <= today+12, inside the 14-step loop from either start)."
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/payapps/apps/payapps/src/shared/cash-report.ts",
+        "issue": "Cash page / weekly email action said 'is 1 days late' and 'was paid 1 days late' for an application one day past due (and '#2, 1 days' in the multi-app list).",
+        "patched": true
+      },
+      {
+        "file": "ventures/payapps/apps/payapps/src/shared/follow-up-email.ts",
+        "issue": "Follow-up and interest emails drafted to the GC said '(1 days past due)' and '1 days later'.",
+        "patched": true
+      },
+      {
+        "file": "ventures/payapps/apps/payapps/src/client/pages/insurance.tsx",
+        "issue": "Insurance certificate expired yesterday showed 'Expired 1 days ago' (same in documents.tsx for company documents; follow-up-emails.tsx '1 days past due/old', submittals.tsx '1 days out/overdue').",
+        "patched": true
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "5db95ae6-f326-5f2e-bdc1-2ab21dd1d00d",
+    "transcripts": 1,
+    "first": "2026-11-30T06:18:19Z",
+    "last": "2026-11-30T06:25:43Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 61,
+        "input": 119,
+        "output": 20375,
+        "thinking": 3567,
+        "cache_read": 5183553,
+        "cache_write_5m": 0,
+        "cache_write_1h": 87530,
+        "api_equivalent_usd": 2.1449,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 61,
+      "input": 119,
+      "output": 20375,
+      "thinking": 3567,
+      "cache_read": 5183553,
+      "cache_write_5m": 0,
+      "cache_write_1h": 87530,
+      "api_equivalent_usd": 2.1449,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.983,
+    "tool_calls": 63,
+    "tools": {
+      "Bash": 60,
+      "Edit": 1,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.41,
+      "active_minutes": 7.41,
+      "model_minutes": 4.95,
+      "tool_minutes": 2.46,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "mutation triage, a cross-app wording sweep with a source-scan guard, full suite runs",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 139.9,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

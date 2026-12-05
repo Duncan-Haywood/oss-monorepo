@@ -11,6 +11,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 EXP = os.path.join(HERE, "..", "experiments")
 
 CLAIMS = [
+    ("results_pitch_sensitivity.txt", "row 0.2 2.20 0.0299 0.0901 0.074 0.108 1.218"),
+    ("results_pitch_sensitivity.txt", "row 0.4 2.20 0.0462 0.0901 0.066 0.162 1.365"),
+    ("results_pitch_sensitivity.txt", "GB+F 24.51 at 0.89 ratio 1.104; NF-PG 22.31 at 0.90 ratio 1.005"),
+    ("results_pitch_sensitivity.txt", "var B    heave 0.987 0.958 0.973"),
+    ("results_pitch_sensitivity.txt", "GB+F 35.56 at 1.09 ratio 1.760"),
+    ("results_pitch_sensitivity.txt", "GB+F 42.70 at 1.27 ratio 1.542"),
     ("results_energy_split.txt", "minimum total 12.14 Wh/km at 1.00 m/s; range 823.7 km"),
     ("results_energy_split.txt", "propulsive share at minimum 0.314"),
     ("results_energy_split.txt", "wave share of hull resistance at 1.00 m/s 0.066"),
@@ -235,6 +241,75 @@ CLAIMS = [
     ("results_nearfield_monohull_bands.txt", "8-1e+09 0.907"),
     ("results_nearfield_monohull_splice.txt", "row NF0 2.0 3.482 -4.12"),
     ("results_nearfield_monohull_splice.txt", "row NF 2.0 4.977 -5.77"),
+    # milestone 7zu: the long-wave residual and the Pinkster terms
+    ("results_nearfield_longwave.txt", "(1/2) we Bv k |z|^2 19.62 (ratio 1.014"),
+    ("results_nearfield_longwave.txt", "row NF0-P 2.573 -3.08"),
+    ("results_nearfield_longwave.txt", "row NF-P 3.930 -4.62"),
+    ("results_nearfield_longwave.txt", "row NF-PG 2.531 -3.04"),
+    ("results_nearfield_longwave.txt", "NF-PG 0.934"),
+    ("results_nearfield_longwave.txt", "NF-PG: rms 0.229"),
+    ("results_nearfield_longwave.txt", "I NF-PG vs NF-P -33.5%"),
+    # milestone 7zv: grid convergence of the X . grad p term
+    ("results_nearfield_convergence.txt", "16 -> 24 panels +2.36%, 30 -> 60 stations +0.44%"),
+    ("results_nearfield_convergence.txt", "P24 S30: GB+F 0.709 NF-P 1.094 NF0-P 0.765 NF-PG 0.723"),
+    ("results_nearfield_convergence.txt", "P16 S60: GB+F 0.703 NF-P 1.080 NF0-P 0.755 NF-PG 0.720"),
+    ("results_nearfield_convergence.txt", "S60 -0.008299 (-0.8%"),
+    ("results_nearfield_convergence_b24.txt", "row P24 S40 GB motion 2.855 N loss30W_share025 3.41%"),
+    ("results_nearfield_convergence_b24.txt", "row P24 S40 NF-PG motion 2.556 N loss30W_share025 3.06%"),
+    # milestone 7zzd: Journee's six peaks on three grids
+    ("results_journee_grid.txt", "I GB+F 0.700/0.711/0.713; I NF-PG 0.714/0.727/0.731; III GB+F 0.783/0.787/0.790; III NF-PG 0.811/0.817/0.821"),  # 7zze: both families share the Fn 0.2 shortfall
+    ("results_journee_grid.txt", "G1 largest |change| of a GB+F or NF-PG peak, (16, 30) to (32, 60): 3.95%"),
+    ("results_journee_grid.txt", "III Fn 0.2: (24, 40) / (32, 60) over (16, 30): GB+F +0.53% / +0.85% (order 1.29); NF-P +0.66% / +1.04% (order 1.31); NF-PG +0.73% / +1.21%"),
+    ("results_journee_grid.txt", "G3 largest |change| of NF-PG / GB+F, (16, 30) to (32, 60): 0.96%"),
+    ("results_journee_grid.txt", "GB+F P32 S60: rms 0.212"),
+    ("results_journee_grid.txt", "NF-PG P32 S60: rms 0.226"),
+    # milestone 7zw: viscous damping on the relative heave velocity
+    ("results_relative_damping.txt", "relative: best zeta3 0.0875 (edge False), SSE 0.5148"),
+    ("results_relative_damping.txt", "hold-out strip+refl area 1.138 of the measured mean"),
+    ("results_relative_damping.txt", "I GB -0.5%; I NF-PG +0.6%; III GB -0.4%; III NF-PG -0.1%"),
+    ("results_relative_damping.txt", "row rel GB 2.866 -3.42"),
+    ("results_relative_damping.txt", "row rel NF-PG 2.754 -3.29"),
+    ("results_relative_damping.txt", "abs 0.0375: 25.503, -20.526; rel 0.0375: 2.013, 0.112"),
+    # milestone 7zx: Pinkster's near field on Capytaine's panel solution, zero speed
+    ("results_panel_nearfield.txt", "P2 free NF3D/Maruo T 1.0054, M 1.0049"),
+    ("results_panel_nearfield.txt", "P1 restrained NF3D/Maruo T 1.0125, M 1.0072"),
+    ("results_panel_nearfield.txt", "(0.047% of the peak at most)"),
+    ("results_panel_nearfield.txt", "(0.070% of the peak at most)"),
+    ("results_panel_nearfield.txt", "P5 strip NF-PG at lambda/L 8, monohull, zero speed: -0.003101"),
+    # milestone 7zy: the velocity term split by pair and component
+    ("results_velocity_split.txt", "Q1 strip ID share at lambda/L 4, 8: T 0.991, M 0.997 -> held"),
+    ("results_velocity_split.txt", "  1.00  strip   0.50487   0.00000   0.52236"),
+    ("results_velocity_split.txt", "  1.00  strip   0.50753   0.00000   0.56436"),
+    ("results_velocity_split.txt", "  1.00     3D  -0.04023   0.00000  -0.01949"),
+    ("results_velocity_split.txt", "over 3D: NF-PG 0.892, NC 0.137"),
+    ("results_velocity_split.txt", "over 3D: NF-PG 1.043, NC 0.315"),
+    # milestone 7zz: sectional diffraction with the incident surge velocity on the longitudinal normal
+    ("results_sectional_diffraction.txt", "restrained lambda/L 1 ID: 3D -0.39907, def 0.23353"),
+    ("results_sectional_diffraction.txt", "restrained lambda/L 1 ID: 3D -0.41652, def 0.24685"),
+    ("results_sectional_diffraction.txt", "over 3D: def 0.406, rv 0.406, sd 0.411, sdx 0.895"),
+    ("results_sectional_diffraction.txt", "over 3D: def 0.332, rv 0.332, sd 0.339, sdx 0.732"),
+    ("results_sectional_diffraction.txt", "D5 free sdx long-wave under 20% of def: T 4.093, M 3.869 -> refuted"),
+    # milestone 7zza: strip motions driven by the sectional diffraction exciting force
+    ("results_consistent_excitation.txt", "f3: def 1.100, rv-s 1.100, rv-e 1.097, sdx-o 1.100, sdx-e 1.103"),
+    ("results_consistent_excitation.txt", "f3: def 1.068, rv-s 1.068, rv-e 1.071, sdx-o 1.068, sdx-e 1.074"),
+    ("results_consistent_excitation.txt", "  1.00 def   -20.3/   -3.5  sdx-e    -7.5/   -1.5"),
+    ("results_consistent_excitation.txt", "E5 sdx-e free band area / 3D in 0.9-1.1: T 1.362, M 1.092 -> refuted"),
+    ("results_consistent_excitation.txt", "E4 sdx-e long-wave NF under 20% of def: T 1.814, M 2.064 -> refuted"),
+    # milestone 7zzb: the diffraction disturbance's x-derivative in the sectional body condition, fixed-point passes
+    ("results_dx_fixed_point.txt", "over 3D: sdx 0.895, dx1 0.714, dxc 0.741, dx200 0.741"),
+    ("results_dx_fixed_point.txt", "over 3D: sdx 0.732, dx1 0.659, dxc 0.660, dx200 0.660"),
+    ("results_dx_fixed_point.txt", "X1 dxc settles (1e-4 sigma within 12 passes) everywhere: T False (10 of 14 not)"),
+    ("results_dx_fixed_point.txt", "over 3D: sdx 1.362, dx1 1.182, dxc 1.189, dx200 1.187"),
+    ("results_dx_fixed_point.txt", "over 3D: sdx 1.092, dx1 1.009, dxc 0.999, dx200 0.999"),
+
+    # milestone 7zzf: Journee's tabulated Wigley III values (boatmath's tests), strip model at (16, 30) and (24, 40)
+    ("results_journee_tables.txt", "E3 Fn 0.2 heave ratios (7zg) 1.006 0.971 0.979 all within 15%: True"),
+    ("results_journee_tables.txt", "row 0.3 1.250 1.28 1.179 0.921"),
+    ("results_journee_tables.txt", "row 1.750 0.515 0.542 1.053 0.600 0.666 1.110"),
+    ("results_journee_tables.txt", "row 2.000 0.577 0.608 1.054 0.658 0.730 1.109"),
+    ("results_journee_tables.txt", "row 2.22 0.707 0.632 0.894 1.963 2.235 1.139"),
+    ("results_journee_tables.txt", "row 3.34 0.465 0.414 0.891"),
+    ("results_journee_tables.txt", "E5 largest move from (16, 30) to (24, 40): -0.47%"),
 
 ]
 

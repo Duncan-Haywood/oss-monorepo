@@ -20,7 +20,10 @@
 //   on the successor's calendar, smallest float, retained logic, no
 //   must-finish date) against the returned XER under its own options.
 //
-//   node eval/p6xer-check.mjs --mspdi <dir> --xer <dir> [--json out.json] [--show N] [--write dir]
+//   With --types-from-original the XER is written back with the original's
+//   UDF types (p6xer.mjs typesFrom, as `cli.mjs --types-from` does).
+//
+//   node eval/p6xer-check.mjs --mspdi <dir> --xer <dir> [--types-from-original] [--json out.json] [--show N] [--write dir]
 import { readFileSync, readdirSync, statSync, writeFileSync, mkdirSync } from "node:fs";
 import { join, basename } from "node:path";
 import { parseXer, decodeXer, parseDate, num } from "../xer.mjs";
@@ -139,7 +142,7 @@ for (const f of list(opt("--mspdi"), /\.xml$/i)) {
   };
   out.mspdi.push(s);
   if (problems.length || s.allFields < s.activities || s.linksKept < s.links || s.codesKept < s.codes || s.udfsKept < s.udfs || sc.same < sc.open) console.log(`${s.file}: ${s.allFields}/${s.activities} intact ${JSON.stringify(cmp.fields)}; links ${s.linksKept}/${s.links}; codes ${s.codesKept}/${s.codes}; UDFs ${s.udfsKept}/${s.udfs}; schedule ${sc.same}/${sc.open} ${JSON.stringify(sc.miss)}; problems ${problems.length} ${problems.slice(0, 2).join("; ")} ${JSON.stringify(cmp.bad)}`);
-  if (writeDir) writeFileSync(join(writeDir, basename(f).replace(/\.xml$/i, ".xer")), r.text);
+  if (writeDir) writeFileSync(join(writeDir, basename(f).replace(/\.xml$/i, ".xer")), r.bytes);
 }
 if (out.mspdi.length) {
   const ok = out.mspdi.filter((s) => !s.error);
@@ -152,7 +155,7 @@ for (const f of list(opt("--xer"), /\.xer$/i)) {
   const t0 = Date.now();
   const X = parseXer(decodeXer(readFileSync(f)));
   const conv = mspdiText(X);
-  const r = p6XerText(conv.xml);
+  const r = p6XerText(conv.xml, args.includes("--types-from-original") ? { typesFrom: X } : {});
   const B = parseXer(r.text);
   const ms = Date.now() - t0;
   const problems = p6Problems(r.xer.tables);
@@ -192,8 +195,10 @@ for (const f of list(opt("--xer"), /\.xer$/i)) {
   const numericIds = new Set((conv.udfFields?.fields || []).filter((f) => f.kind !== "text").map((f) => f.typeId));
   const udfA = udfSet(X.tables, (id) => P6code.get(id), (u) => numericIds.has(u.udf_type_id));
   const udfB = udfSet(B.tables, (id) => codeOfB.get(id));
-  const backType = (t) => (t === "FT_END_DATE" ? "FT_START_DATE" : t);
-  const udfTA = new Set([...udfSet(X.tables, (id) => P6code.get(id), (u) => numericIds.has(u.udf_type_id), true)].map((k) => k.replace(/\|([A-Z_0-9]+)$/, (m, t) => `|${backType(t)}`)));
+  // P6's own type, finish-date UDFs included (they come back through Project's
+  // Finish fields since eval/finish-udfs-2026-11-22.md; until then this
+  // mapped FT_END_DATE to FT_START_DATE before comparing)
+  const udfTA = udfSet(X.tables, (id) => P6code.get(id), (u) => numericIds.has(u.udf_type_id), true);
   const udfTB = udfSet(B.tables, (id) => codeOfB.get(id), undefined, true);
   const allA = udfSet(X.tables, (id) => P6code.get(id));
   const wbsSame = pairs.filter(([a, b]) => wbsPath(X.tables, a.wbs_id) === wbsPath(B.tables, b.wbs_id)).length;
@@ -225,6 +230,6 @@ for (const f of list(opt("--xer"), /\.xer$/i)) {
   out.xer.push(s);
   console.log(`${s.file} (${s.project}, P6 ${s.version}): IDs back ${found}/${orig.length}; ${cmp.all}/${cmp.n} intact ${JSON.stringify(cmp.fields)}; WBS path ${wbsSame}/${cmp.n}; links ${s.linksKept}/${s.links} (${s.linksExtra} extra); codes ${s.codesKept}/${s.codes}; UDFs ${s.udfsKept}/${s.udfs} of ${s.udfsAll} activity UDF values (${s.udfsTyped} with the type, ${s.udfsExtra} extra) ${s.udfMiss.length ? JSON.stringify(s.udfMiss) : ""}${s.udfTypeMiss.length ? ` type: ${JSON.stringify(s.udfTypeMiss)}` : ""}; schedule ${sc.same}/${sc.open} ${JSON.stringify(sc.miss)}; ${s.resources} resources, ${s.assignments} assignments; problems ${problems.length} ${problems.slice(0, 3).join("; ")}; ${ms} ms`);
   for (const b of cmp.bad) console.log("   ", JSON.stringify(b));
-  if (writeDir) writeFileSync(join(writeDir, basename(f).replace(/\.xer$/i, "-via-project.xer")), r.text);
+  if (writeDir) writeFileSync(join(writeDir, basename(f).replace(/\.xer$/i, "-via-project.xer")), r.bytes);
 }
 if (opt("--json")) writeFileSync(opt("--json"), JSON.stringify(out, null, 2));

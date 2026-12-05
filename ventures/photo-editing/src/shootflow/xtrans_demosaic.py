@@ -755,16 +755,21 @@ FRAME_ESTIMATORS = ("pca", "spread")
 
 
 def frame_noise(c, pat, *, pct: float = FRAME_PCT, scale: float = FRAME_SCALE,
-                estimator: str = "pca", eig: str = "chen") -> tuple[float, float]:
+                estimator: str = "pca", eig: str | None = None, fit: str = "line") -> tuple[float, float]:
     """A (shot, read) noise model for the noise-aware blend read from the mosaic ``c`` alone, on ``c``'s scale:
     patch PCA (``noise_pca.estimate_noise_pca``; ``estimator="spread"``: ``estimate_noise`` at the ``pct``th
     block-spread percentile, the 2026-11-17 morning model), sigma times ``scale``, through ``guard_profile``.
-    ``eig``: how patch PCA reads sigma^2 from its eigenvalues (``noise_pca.EIG_READS``)."""
+    ``eig``: how patch PCA reads sigma^2 from its eigenvalues (``noise_pca.EIG_READS``); by default ``"mpcw"`` on
+    Bayer (colour ratios, then Chen's level on the colour-whitened patches; since 2026-11-21, held out +0.09 dB
+    luma over Chen, +0.21 dB on white-balanced SNR 25 and 12 rows, no new loser:
+    eval/noise-pca-whitened-level-2026-11-21.md) and ``"chen"`` on X-Trans (untested there)."""
 
     if estimator == "pca":
         from shootflow.noise_pca import estimate_noise_pca
 
-        shot, read = estimate_noise_pca(c, pat, eig=eig)
+        if eig is None:
+            eig = "chen" if len(pat) == 36 else "mpcw"
+        shot, read = estimate_noise_pca(c, pat, eig=eig, fit=fit)
     elif estimator == "spread":
         shot, read = estimate_noise(c, pat, pct=pct)
     else:
@@ -772,6 +777,51 @@ def frame_noise(c, pat, *, pct: float = FRAME_PCT, scale: float = FRAME_SCALE,
     f = scale * scale
     used, _ = guard_profile(c, pat, (shot * f, read * f))
     return float(used[0]), float(used[1])
+
+
+# ``--noise-read mpcws`` (opt-in, Bayer frames with no NoiseProfile; 2026-11-23, eval/hdrplus-joint-check-j4-2026-11-23.md):
+# the ``mpcws`` eigenvalue read with an earlier colour ramp (0.3, 1.0) and the shipped luma ramp, falling back to
+# exactly what ships (read and ramps) where the ``mpcws`` read's sigma at 18% grey is under ``MPCWS_COLLAPSE`` x the
+# shipped read's (a partial collapse of the read). It passed its four pre-registered tests on a fourth blind draw of
+# 111 HDR+ phone bursts (+0.08 dB colour, +0.12 dB luma over what ships, none 0.1 dB worse, no new loser to
+# directional). It passed the drawn-noise check on 11 Bayer camera raws no noise read had been scored on (76 clean-truth
+# rows: +0.12 dB colour, +0.22 dB luma, none 0.1 dB worse; eval/camera-drawn-mpcws-2026-11-23.md), so since then it
+# was ``DevelopSettings.noise_read``'s default until a re-check on 9 fresh camera raws failed h4o on one GH4 tile
+# (2026-11-24, eval/camera-drawn-mpcws-fresh-2026-11-24.md); it is opt-in again. ``frame_noise_read``'s own default is
+# "ship" (what callers asked for).
+NOISE_READS = ("ship", "mpcws")
+MPCWS_COLOUR_RAMP = (0.3, 1.0)
+MPCWS_COLLAPSE = 0.6
+
+
+def _sigma18(model) -> float:
+    return float(max(model[0] * 0.18 + model[1], 0.0) ** 0.5)
+
+
+def frame_noise_read(
+    c, pat, read: str = "ship", *, xtrans: str | None = None
+) -> tuple[tuple[float, float], tuple[float, float] | None, bool]:
+    """The frame noise read ``read`` names (``NOISE_READS``) for the noise-aware blend: ``(noise, colour ramp or
+    None for the CFA's default, fell back)``. ``"mpcws"`` applies on Bayer only; on X-Trans, and where the ``mpcws``
+    read collapses under ``MPCWS_COLLAPSE`` x the shipped read's sigma at 18% grey, it is exactly ``"ship"``.
+
+    ``xtrans`` (evaluation only, ``tools/near_clean_gate.py sweep --option``; eval/xtrans-drawn-mpcws-2026-11-24.md):
+    on X-Trans, ``"own"`` applies the ``mpcws`` read with the same collapse fallback and the X-Trans colour ramp,
+    ``"ramp"`` the same with ``MPCWS_COLOUR_RAMP``. Develop never passes it."""
+
+    if read not in NOISE_READS:
+        raise ValueError(f"unknown noise read {read!r} ({', '.join(NOISE_READS)})")
+    if xtrans not in (None, "own", "ramp"):
+        raise ValueError(f"unknown xtrans form {xtrans!r} (own, ramp)")
+    ship = frame_noise(c, pat)
+    if read == "ship" or (len(pat) != 4 and xtrans is None):
+        return ship, None, False
+    m = frame_noise(c, pat, eig="mpcws")
+    if _sigma18(m) < MPCWS_COLLAPSE * _sigma18(ship):
+        return ship, None, True
+    if len(pat) != 4 and xtrans == "own":
+        return m, None, False
+    return m, MPCWS_COLOUR_RAMP, False
 
 
 _MEASURE_BAND = 10 * BLOCK  # rows per band of ``_block_detail`` and ``blend``: whole blocks, a few tens of MB

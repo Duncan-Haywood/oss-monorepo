@@ -298,6 +298,7 @@ export function estimatedTax(books, o = {}) {
 
   const dates = estimatedDueDates(year);
   const asOf = o.asOf ?? null;
+  if (!asOf) warnings.push("No as-of date given: every installment is treated as still due. Pass asOf (today) so dates already gone are marked past and the balance is spread over the rest.");
   const future = asOf ? dates.filter((d) => d >= asOf) : dates;
   const remaining = exempt ? 0 : Math.max(0, required - paid);
   const each = future.length ? Math.floor(remaining / future.length) : 0;

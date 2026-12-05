@@ -54,6 +54,8 @@ export function validateStair(s) {
   if (isNum(s.stringerSpacing) && s.stringerSpacing > 0 && s.stringerSpacing < 2) errors.push(`Stringer spacing ${s.stringerSpacing} in is under 2 in; it would need thousands of stringers.`);
   if (errors.length) return errors;
   if (!(s.totalRise >= 12)) errors.push("Total rise (finished floor to finished floor) must be at least 1 ft.");
+  // A typed riser limit at or above the rise left one riser and zero treads, laid out with ok: true (red-team 2026-11-25).
+  else if (Math.ceil(s.totalRise / L.maxRiser - 1e-9) < 2) errors.push(`A riser limit of ${L.maxRiser} in leaves one riser for ${formatLength(s.totalRise)}; a flight needs at least two risers (one tread).`);
   else if (s.totalRise > L.maxRise) errors.push(`A flight can rise at most ${formatLength(L.maxRise)} between landings; ${formatLength(s.totalRise)} needs a landing, so lay out each flight on its own.`);
   if (s.tread != null && !(s.tread >= L.minTread)) errors.push(`Tread ${s.tread} in is under the ${L.minTread} in minimum.`);
   if (s.stringer && !Object.hasOwn(DEPTH, s.stringer)) errors.push(`Unknown stringer size ${s.stringer}.`);
@@ -140,7 +142,7 @@ export function layoutStair(input, plan) {
     hardware: { topConnectors: stringers, footAnchors: stringers },
     // Stock (2026-10-30): the shortest listed board that holds one stringer, for the framer's buy list (null with no plan).
     stringerStock: plan ? { size: s.stringer, length: Math.min(...plan.stock.filter((x) => x.size === s.stringer && x.length >= stringerLength - 1e-9).map((x) => x.length)), count: stringers } : null,
-    stringerCheck: input.stringerCheck ? checkStringer({ stringer: { spacing: treadSpan, throat, count: stringers }, run }, input.stringerCheck) : null,
+    stringerCheck: input.stringerCheck ? checkStringer({ stringer: { spacing: treadSpan, throat, count: stringers, depth }, run }, input.stringerCheck) : null,
     treadCheck: input.treadCheck ? checkTread({ span: treadSpan, thickness: s.treadThickness, width: bw }, input.treadCheck) : null,
     postCheck: input.postCheck && rail ? checkGuardPost({ width: rail.posts.width, depth: rail.posts.width, height: rail.guardHeight }, input.postCheck) : null,
     treadBoards, openRisers: !!s.openRisers, riserBoards: s.openRisers ? 0 : risers, riserStock: riserBoards, width: s.width,
@@ -234,12 +236,12 @@ export function stairCuts(l) {
  * simply supported beam spanning the total run with no mid support. The section is the throat under the notches
  * (the conservative cut-section, 1-1/2 in thick), for bending, shear at the support and deflection (span/240
  * unless `deflLimit`). A hand check for a framer or plan reviewer; the engineer of record's call governs.
- * @param {{stringer:{spacing:number, throat:number, count?:number}, run:number}} l
+ * @param {{stringer:{spacing:number, throat:number, count?:number, depth?:number}, run:number}} l
  * @param {{liveLoad:number, deadLoad:number, Fb:number, Fv:number, E:number, deflLimit?:number, thickness?:number, connectorCapacity?:number, bearingFcPerp?:number, bearingLength?:number, notchedSupport?:boolean|number}} c
  */
 export function checkStringer(l, c) {
   const errors = [];
-  if (!l || typeof l !== "object" || !l.stringer || typeof l.stringer !== "object" || !(l.run > 0)) return { ok: false, errors: ["checkStringer needs a stair layout from layoutStair (with a stringer and a run)."] };
+  if (!l || typeof l !== "object" || !l.stringer || typeof l.stringer !== "object" || !(l.run > 0)) return { ok: false, errors: ["checkStringer needs a stair layout from layoutStair (with a stringer and a run)."], warnings: [] };
   for (const [k, lo, hi] of [["liveLoad", 1, 200], ["deadLoad", 0, 200], ["Fb", 10, 5000], ["Fv", 1, 500], ["E", 200000, 3000000]]) {
     if (c?.[k] == null || !(c[k] >= lo && c[k] <= hi)) errors.push(`stringerCheck.${k} must be typed, from ${lo} to ${hi} (${k === "liveLoad" || k === "deadLoad" ? "psf" : "psi"}); no default is shipped.`);
   }
@@ -249,9 +251,9 @@ export function checkStringer(l, c) {
   if (c?.bearingLength != null && !(c.bearingLength >= 1 && c.bearingLength <= 24)) errors.push("stringerCheck.bearingLength is the bearing length in inches, from 1 to 24 (3.5 unless typed).");
   const boardDepth = /** @type {any} */ (l.stringer).depth;
   if (c?.notchedSupport != null && c.notchedSupport !== false && !(c.notchedSupport === true ? boardDepth > 0 : c.notchedSupport > 0 && c.notchedSupport < boardDepth)) errors.push("stringerCheck.notchedSupport is true (the throat is what is left at the support) or the depth in inches left at the support, under the board's depth.");
-  if (errors.length) return { ok: false, errors };
+  if (errors.length) return { ok: false, errors, warnings: [] };
   const b = c.thickness ?? 1.5, d = l.stringer.throat, L = l.run;
-  if (!(d > 0)) return { ok: false, errors: ["The throat under the notches is zero or negative; there is no section to check."] };
+  if (!(d > 0)) return { ok: false, errors: ["The throat under the notches is zero or negative; there is no section to check."], warnings: [] };
   const w = ((c.liveLoad + c.deadLoad) * l.stringer.spacing) / 12 / 12; // lb per horizontal inch
   const M = (w * L * L) / 8, V = (w * L) / 2;
   const S = (b * d * d) / 6, I = (b * d ** 3) / 12;
@@ -696,14 +698,23 @@ export const SPIRAL_LIMITS = { minClearWidth: 26, walkline: 12, minWalkDepth: 6.
 
 /** @param {{ totalRise: number, outerDiameter: number, poleDiameter?: number, treadsPerTurn?: number, handrailIntrusion?: number, limits?: Partial<typeof SPIRAL_LIMITS> }} s */
 export function checkSpiral(s) {
+  if (s == null || typeof s !== "object" || Array.isArray(s)) return { ok: false, errors: ["Spiral stair settings are an object."] };
   const L = { ...SPIRAL_LIMITS, ...(s.limits || {}) };
   const { totalRise, outerDiameter } = s, pole = s.poleDiameter ?? 4, per = s.treadsPerTurn ?? 12, rail = s.handrailIntrusion ?? 0;
   const errors = [];
-  for (const [k, v] of [["totalRise", totalRise], ["outerDiameter", outerDiameter]]) if (!(typeof v === "number" && Number.isFinite(v) && v > 0)) errors.push(`${k} is a positive number of inches.`);
-  if (!(typeof pole === "number" && pole >= 0)) errors.push("The pole diameter is zero or more.");
-  if (!Number.isInteger(per) || per < 3) errors.push("Treads per turn is a whole number of three or more.");
-  if (!(typeof rail === "number" && rail >= 0)) errors.push("The handrail intrusion is zero or more.");
+  const fin = (/** @type {any} */ v) => typeof v === "number" && Number.isFinite(v);
+  // Typed limits as in validateStair: a zero or text maxRiser gave Infinity or NaN risers and a "NaN in" headroom line (red-team 2026-11-25).
+  for (const k of ["minClearWidth", "minWalkDepth", "maxRiser", "headroom"]) if (!(fin(L[k]) && L[k] > 0)) errors.push(`Limit ${k} must be a number over 0.`);
+  if (!(fin(L.walkline) && L.walkline >= 0)) errors.push("Limit walkline must be a number of 0 or more.");
+  for (const [k, v, max] of /** @type {[string, any, number][]} */ ([["totalRise", totalRise, 600], ["outerDiameter", outerDiameter, 240]])) {
+    if (!(fin(v) && v > 0)) errors.push(`${k} is a positive number of inches.`);
+    else if (v > max) errors.push(`${k} ${v} in is over ${max} in, outside what this check covers.`);
+  }
+  if (!(fin(pole) && pole >= 0)) errors.push("The pole diameter is zero or more.");
+  if (!Number.isInteger(per) || per < 3 || per > 60) errors.push("Treads per turn is a whole number from 3 to 60.");
+  if (!(fin(rail) && rail >= 0)) errors.push("The handrail intrusion is zero or more.");
   if (!errors.length && outerDiameter <= pole) errors.push("The outer diameter must exceed the pole diameter.");
+  if (!errors.length && Math.ceil(totalRise / L.maxRiser - 1e-9) < 2) errors.push(`A ${totalRise} in rise is one riser under the ${L.maxRiser} in limit; a stair needs at least two.`);
   if (errors.length) return { ok: false, errors };
   const theta = (2 * Math.PI) / per, rOut = outerDiameter / 2, rPole = pole / 2;
   const clearWidth = rOut - rPole - rail;

@@ -4,7 +4,17 @@ Does a new product spread through a village like news (one informed contact is e
 a behaviour that needs reinforcement from several adopters? And if the data cannot tell, whom
 should a rollout seed first? This programme asks that on the 43 Karnataka village networks of
 Banerjee, Chandrasekhar, Duflo and Jackson (2013), where a lender introduced microfinance
-through village leaders. **Latest step (milestone 23): the cost of echoed false ties is a slope, not a step, under the fitted contagion models, and the seed swaps cost by crowding seeds together, not by picking weaker ones.** Scoring milestone 22's seed draws (43 villages &times; 100) under the three point fits with common random numbers, census degree discount with one-sided ties at half weight loses 0.80 adopters (z 5.5) from no echoed false ties to a tenth echoed and 1.65 more (z 10.4) by a quarter: 8 then 11 adopters per unit share, a mild steepening, so milestone 22's step lives in the refitted processes that set the worst case. From a tenth to a quarter the seeds gain 26 true ties among themselves (se 2.6) and reach 0.21 point fewer households (se 0.02), while the swapped-in seeds' true degree is only 0.33 below the ones they replace; 42 of 43 villages lose. The advice is unchanged: with the echo share unknown, keep every report ([`experiments/m23_swaps/results.txt`](experiments/m23_swaps/results.txt), [`LOG.md`](LOG.md), 2026-11-21).
+through village leaders. **Latest step (milestone 31): once homophily is in the model, the real villages ask for no contagion on top.** Adding reinforcement (each adopting neighbour raises a household's chance of adopting) to the homophily model that fits best makes it predict held-out villages worse, in 0.992 of paired bootstrap draws (held-out loss 12.34 against 11.74), and fit worse in sample; extending the homophily grid past milestone 29's edges changes little (11.74 against 11.86). The limit is power: the same comparison names the mixed model in only 53.5% of datasets the mixed model generates, so the cross-section offers no evidence of adoption influence beyond homophily, and some against it, but cannot rule out a small one ([`experiments/m31_mixed/results.txt`](experiments/m31_mixed/results.txt), [`LOG.md`](LOG.md), 2026-11-24).
+
+**Milestone 30: the seeding advice survives homophily.** Re-scoring 15 seeding rules under the homophily model the villages now prefer (and under the per-household threshold model) leaves the ranking almost as the information model has it (Kendall &tau; 0.94). Degree discount, which needs the network but no fitted model, loses at most 1.8% of adopters against the best rule under all five fitted model families, and greedy seeding under the per-household threshold model is the best rule, or within 0.05% of it, under every one. Homophily does shrink the prize: choosing seeds well gains 5.3% more adopters than seeding the lender's leaders under homophily against 6.8% under the information model (ratio 0.81, bootstrap 0.78 to 0.84). The run also caught a harness flaw: milestones 4 and 5 scored random seeds on one shared random draw, which changes little under contagion (regret 0.069 against 0.066) but made random seeds look best under homophily until fixed ([`experiments/m30_homophily_seeding/results.txt`](experiments/m30_homophily_seeding/results.txt), [`LOG.md`](LOG.md), 2026-11-24).
+
+**Milestone 29: homophily, with no influence of adopting neighbours on anyone's decision, fits the real villages' share profile that every contagion model missed, and predicts held-out villages best.** The rival keeps the information model's word of mouth but drops all adoption influence; instead, neighbours share part of a latent propensity to adopt. Fitted to the 43 villages it puts 29.5% take-up among households with 40 to 60% adopting neighbours (real 28.8%, which no contagion family reached: at most 25.2%) and 27.9% past 0.6 (real 29.1%). On the data's own scale its held-out loss is 11.86 against 13.13 to 14.61 for the four contagion families, lower than each in at least 0.957 of paired bootstrap draws. Its fit sits at two grid edges and it is recovered in 75.5% of its own synthetic datasets, so the claim is narrow: the cross-section's evidence for contagion is matched or beaten by homophily ([`experiments/m29_homophily/results.txt`](experiments/m29_homophily/results.txt), [`LOG.md`](LOG.md), 2026-11-23). Milestone 28 had found a threshold drawn per household fits the top share bin but not the middle one.
+
+**Milestone 27: the real villages' own cross-section, binned by the share of each household's neighbours who adopted, rules out the deterministic adoption threshold but shows a smooth rise no fitted model reproduces.** Take-up among non-leaders climbs from 10.9% with no adopting neighbours to 19.0%, 28.8% and 29.1% as the adopting share passes 0.4 and 0.6: steeper than simple contagion or reinforcement produce, with none of the threshold model's step (it predicts 38.7 to 47.9% past 0.6). In simulation the same four moments, with no awareness question, recover the information, threshold and reinforcement models in 81.5 / 99.5 / 89.5% of datasets on the data's own scale (69.0% lowest without them), and on the real data the information model now has the lowest held-out loss under all three weightings, ahead of the threshold in 0.96 of bootstrap draws and of reinforcement in only 0.835 ([`experiments/m27_share_real/results.txt`](experiments/m27_share_real/results.txt), [`LOG.md`](LOG.md), 2026-11-23).
+
+**Milestone 24: an end-line awareness question ("have you heard of the product?") is the cheap survey addition that tells a simple contagion from reinforcement, but nothing tested tells a threshold from reinforcement, and fewer than about 20 villages identify nothing.** Reusing milestone 3's identification harness unchanged (it reproduces milestone 3's 58.5 / 82.0 / 55.5% recovery exactly), adding awareness lifts leave-one-village-out recovery of the information and reinforcement models to 91% and 91.5%, robust to 15% misreporting, and removes the in-sample criterion's bias towards the bigger model (98.5 / 95.5 / 100% in sample), while the threshold model drops to 73.5%; trimester adoption timing adds about 1.5 points, and with 20 villages the best design recovers every model in only 64% of datasets. The largest effect was not a measurement: scaling each moment by its spread lifts the plain cross-section to 83.5% or more for every model, so milestone 3's weak identification was partly its identity weighting ([`experiments/m24_measure/results.txt`](experiments/m24_measure/results.txt), figure [`recovery.svg`](experiments/m24_measure/recovery.svg)).
+
+**Milestone 23:** the cost of echoed false ties is a slope, not a step, under the fitted contagion models, and the seed swaps cost by crowding seeds together, not by picking weaker ones. Scoring milestone 22's seed draws (43 villages &times; 100) under the three point fits with common random numbers, census degree discount with one-sided ties at half weight loses 0.80 adopters (z 5.5) from no echoed false ties to a tenth echoed and 1.65 more (z 10.4) by a quarter: 8 then 11 adopters per unit share, a mild steepening, so milestone 22's step lives in the refitted processes that set the worst case. From a tenth to a quarter the seeds gain 26 true ties among themselves (se 2.6) and reach 0.21 point fewer households (se 0.02), while the swapped-in seeds' true degree is only 0.33 below the ones they replace; 42 of 43 villages lose. The advice is unchanged: with the echo share unknown, keep every report ([`experiments/m23_swaps/results.txt`](experiments/m23_swaps/results.txt), [`LOG.md`](LOG.md), 2026-11-21).
 
 **Earlier steps.** Milestone 22: the half weight's step in worst-case regret sits between a tenth and a quarter of false ties mutual (+0.47 point, z 4.1), and an oracle that halves only one-sided false ties only ties keeping every report ([`experiments/m22_step/verdicts.txt`](experiments/m22_step/verdicts.txt)). Milestone 21: with ten copies, milestone 20's dip is noise (&minus;0.06 point, se 0.16) and the half weight's cost against keeping every report is a step (+0.30 to +0.42 point from a quarter of false ties mutual upward) ([`experiments/m21_kappa_dip/verdicts.txt`](experiments/m21_kappa_dip/verdicts.txt)). Milestone 20: taken unchanged to three more cells, the half weight beats the hard filter's worst case in both false-tie cells but is worse than keeping every report by 0.50 point at one false tie per four with half of them mutual (z 4.3) ([`experiments/m20_soft_cells/verdicts.txt`](experiments/m20_soft_cells/verdicts.txt)). Milestone 19: at one triangle-closing false tie per two true ones, keeping one-sided ties at half weight saves census degree discount 0.73 point when false ties are one-sided (z 4.4) and costs nothing measurable when all are mutual (+0.05, se 0.27) ([`experiments/m19_soft/verdicts.txt`](experiments/m19_soft/verdicts.txt)). Milestone 18: the hard reciprocity filter stops paying once about half of false ties are named by both ends; at &kappa; = 1 it costs census degree discount +0.63 point (z 3.0) ([`experiments/m18_joint/verdicts.txt`](experiments/m18_joint/verdicts.txt)). Milestone 17: keeping only the ties both ends name fixes a census's false-tie problem, but not a partial survey's. With triangle-closing false ties at one per two true ones, the reciprocity filter brings census degree discount from 2.8% back to 2.2% of adopters lost (z 2.6) and census top degree from 5.1% to 4.6% (z 2.4), and leaves both flat in the false-tie rate; with no false ties it costs top degree 0.2 point of lost recall. On the half survey, where only ties between two surveyed households can be checked, it saves nothing (&minus;0.01 point) and costs 0.2&ndash;0.5 point under random false ties (z 3.7&ndash;3.9). So filter a census, not a partial survey; and the half-point the filter saves is small next to the 2-point gap between degree discount and top degree ([`experiments/m17_reciprocity/verdicts.txt`](experiments/m17_reciprocity/verdicts.txt), figure [`reciprocity.svg`](experiments/m17_reciprocity/reciprocity.svg), [`LOG.md`](LOG.md), 2026-11-19).
 
@@ -1177,9 +1187,269 @@ beats keeping every report at every &kappa; (+2.40 adopters at &kappa; = 0.25, z
 over refits is where it loses, so a team that cannot measure &kappa; should still keep every report.
 Limits: one copy of the seed draws, point fits only, coverage at one step.
 
+## Milestone 24: which extra measurement would identify the model? (`experiments/m24_measure/`)
+
+The proposal's third gap, never run until now: if the cross-section cannot tell the models apart
+(milestone 3), which cheap addition to the survey would, and in how many villages? Two additions a
+rollout's evaluator can budget for: an end-line **awareness** question (the model's informed set) and
+adoption **timing** by trimester (from loan records). `src/civ_seeding/measure.py` keeps both in the
+simulator (same draws as `complex.simulate`, `tests/test_measure.py`) and adds five moments each:
+awareness share and take-up among the aware by adopting neighbours (0, 1, 2, 3+); the per-period
+hazard by adopting neighbours and the mean adoption period. Milestone 3's harness runs unchanged (850
+grid points, its three fitted processes, the same 200 synthetic datasets each), with random subsets of
+20 and 10 villages for the power curve. Plan and six hypotheses logged before the run.
+
+![lowest recovery across models against villages surveyed, by design](experiments/m24_measure/recovery.svg)
+
+| design, leave one village out, identity weights | I | T | R&delta; | lowest, 43 villages | lowest, 20 | lowest, 10 |
+|---|---|---|---|---|---|---|
+| cross-section (milestone 3) | 58.5% | 82.0% | 55.5% | 55.5% | 44.0% | 36.5% |
+| + awareness | 91.0% | 73.5% | 91.5% | 73.5% | 62.0% | 51.5% |
+| + awareness, misreported 15% / 5% | 86.5% | 73.0% | 90.0% | 73.0% | 62.5% | 52.5% |
+| + timing | 71.0% | 80.0% | 72.5% | 71.0% | 53.5% | 40.5% |
+| + both | 93.5% | 75.0% | 92.0% | 75.0% | 64.0% | 48.0% |
+| cross-section, each moment scaled by its SD (secondary) | 83.5% | 87.0% | 87.5% | 83.5% | 60.0% | 51.0% |
+| + both, SD-scaled (secondary) | 96.0% | 87.0% | 98.0% | 87.0% | 69.0% | 55.5% |
+
+- **Awareness separates simple from reinforcement; nothing here separates threshold from
+  reinforcement.** Under the information model take-up among the aware is flat in adopting
+  neighbours (25.2% with none, 26.1% with 3+); under reinforcement it rises (20.4% to 29.0%), and
+  under the threshold model too (25.3% to 28.1%), so 22% of threshold datasets are called
+  reinforcement once awareness is added (H79 refuted by that one family; H81 refuted).
+- **Misreporting barely matters** (H84 held: 73.0% against 73.5%), and in sample awareness ends the
+  criterion's pull towards the bigger model (recovery 98.5 / 95.5 / 100%, against 27.0 / 48.5 /
+  99.5% for the cross-section).
+- **Timing at trimester resolution helps less than awareness** (H80 held, narrowly at the bottom).
+- **Village count matters as much as design** (H82 refuted): with 20 villages no identity-weighted
+  design recovers every model in more than 64% of datasets.
+- **The weighting was half the problem** (reported, not tested): scaling each moment by its spread
+  across synthetic villages, instead of milestone 3's identity weights where moment 5 dominates,
+  lifts the plain cross-section to 83.5% or more for every model. The scale came from the synthetic
+  data; a study would take it from a bootstrap of its own, which was not tested.
+- For seeding this changes nothing (milestones 4 to 23: the advice barely depends on the model); it
+  says what an evaluator can learn and what to put in the end-line survey.
+
+## Milestone 25: do the real villages choose a model once the moments are scaled? (`experiments/m25_scaled/`)
+
+Milestone 24 found that dividing each moment by its spread across synthetic villages lifts the
+cross-section's leave-one-village-out recovery from a lowest 55.5% to 83.5%. Two questions it left: can
+a study get that scale from its own data, and does milestone 2's real-data verdict (the information
+model predicts held-out villages best) survive it? Milestone 3's harness runs unchanged (it
+reproduces milestones 3 and 24 exactly); the new weighting divides each moment by its SD across the
+dataset's own 43 villages. Plan and five hypotheses logged before the run.
+
+| weighting | real data: lowest held-out loss | share of bootstrap draws it wins against the runner-up | recovery I / T / R&delta;, identity-fit processes | at the processes refitted under this weighting |
+|---|---|---|---|---|
+| identity (milestone 3) | information | 0.75 | 58.5 / 82.0 / 55.5% | |
+| SD of the data's own villages | **threshold** | 0.64 | 69.0 / 81.5 / 79.0% | 66.0 / 80.0 / 77.0% |
+| SD of synthetic villages (milestone 24) | information | 0.76 | 83.5 / 87.0 / 87.5% | 72.0 / 79.0 / 93.5% |
+| two-step, one matrix at the I fit (reported) | **reinforcement** | 0.60 | | |
+
+- **The verdict is the weighting's.** Four defensible weightings pick all three families between them,
+  and none wins by more than 0.89 of paired bootstrap draws against any rival. Milestone 2's
+  "information model best" holds only under the identity and synthetic-scale weights.
+- **A study cannot borrow milestone 24's gain.** The real villages vary more than any fitted process
+  makes them (SD of moment 5 0.33 against 0.26), and the data's own scale recovers every model in
+  only 66 to 69% of datasets, against 83.5% with the synthetic scale.
+- **The real data look less like the information model's own draws** (reported): under the data's
+  scale their threshold-minus-information loss difference is lower than in 97% of that model's
+  datasets, but typical of both complex models.
+- For seeding nothing changes: the advice of milestones 4 to 23 holds under all three families, which
+  is the reason it matters that the data cannot choose.
+
+## Milestone 26: does the share of adopting neighbours split a threshold from reinforcement? (`experiments/m26_share/`)
+
+Milestone 24's awareness question ("have you heard of the product?") identified the information and
+reinforcement models but not a fractional threshold: 22% of threshold datasets were called
+reinforcement, because take-up among the aware rises with the *count* of adopting neighbours under both.
+A threshold acts on the *share*. This run bins take-up among aware non-leaders by the share of their
+neighbours who adopted (0, under 0.4, 0.4 to 0.6, 0.6 and up; edges fixed before the run) and repeats
+milestone 3's harness (reproducing milestones 3, 24 and 25 exactly) under three weightings, including
+milestone 25's scale taken from each dataset's own villages. Plan and five hypotheses logged before the run; all five held.
+
+| design (leave one village out, I / T / R&delta;) | identity weights | data's own scale, 43 villages | data's own scale, 20 villages |
+|---|---|---|---|
+| cross-section only (milestone 3) | 58.5 / 82.0 / 55.5% | 69.0 / 81.5 / 79.0% | 58.0 / 69.5 / 60.0% |
+| + awareness, take-up by count (milestone 24) | 91.0 / 73.5 / 91.5% | 92.5 / 83.0 / 98.5% | 78.0 / 60.5 / 86.5% |
+| + awareness, take-up by share | 90.0 / 100 / 85.0% | 94.5 / 100 / 99.0% | 79.5 / 99.0 / 85.0% |
+| + both | 96.5 / 100 / 92.0% | **96.5 / 100 / 99.0%** | **85.5 / 99.0 / 89.5%** |
+
+- **The threshold's fingerprint is large.** Among aware households with at least 60% of neighbours
+  adopting, 78% have adopted under the threshold model against 26 to 27% under the other two.
+- **Binned by share, awareness identifies all three models on the data's own scale**: 96.5% or more at
+  43 villages, 85.5% at 20, where milestone 24's count bins gave 64% at 20 with a borrowed scale.
+- **The caveat is the model's.** The threshold here is deterministic and the same for every household, so
+  everyone aware past it adopts; a noisy or heterogeneous threshold would blur that bin. The real BCDJ
+  survey has no awareness question: this is a design result for a new study, not a verdict on the 43 villages.
+
+## Milestone 27: what the real villages' share profile says, without an awareness question (`experiments/m27_share_real/`)
+
+Milestone 26's share bins needed an awareness question the real BCDJ survey never asked. The
+same bins over *all* non-leaders need only who adopted and the network, so they can be computed
+on the 43 villages. Without awareness the moment is confounded (households next to adopters are
+more often informed, so take-up rises with the share even under simple contagion); the question
+is whether a threshold's step still shows above that. Milestone 3's harness runs unchanged (it
+reproduces milestones 3 and 25 and the real identity losses exactly). Plan and five hypotheses
+logged before the run; four held and one (H98) was inconclusive.
+
+| take-up among non-leaders by adopting share | 0 | (0, 0.4) | [0.4, 0.6) | [0.6, 1] |
+|---|---|---|---|---|
+| **real villages** (mean over villages) | **10.9%** | **19.0%** | **28.8%** | **29.1%** |
+| real, pooled households (2681 / 3943 / 899 / 463) | 8.3% | 18.5% | 30.6% | 39.7% |
+| information model (5&ndash;95% over datasets) | 9.0% | 22.7% | 23.1% (20.0&ndash;25.9) | 20.6% (16.7&ndash;24.8) |
+| threshold model | 10.8% | 20.2% | 19.6% (16.7&ndash;22.7) | 43.1% (38.7&ndash;47.9) |
+| reinforcement model | 10.5% | 22.1% | 22.6% (20.4&ndash;25.2) | 16.2% (13.2&ndash;19.2) |
+
+| leave one village out, I / T / R&delta; | identity | data's own scale | synthetic scale |
+|---|---|---|---|
+| cross-section (milestone 3) | 58.5 / 82.0 / 55.5% | 69.0 / 81.5 / 79.0% | 83.5 / 87.0 / 87.5% |
+| + share bins, no awareness | 69.5 / 100 / 81.0% | **81.5 / 99.5 / 89.5%** | 88.5 / 100 / 93.0% |
+| real data: lowest held-out loss, + share bins | information (0.85, 0.81) | information (0.96, 0.835) | information (0.996, 0.94) |
+
+(Brackets: share of paired bootstrap draws in which the information model beats the threshold and the reinforcement model.)
+
+- **No step in the real data.** The deterministic threshold puts 43% take-up past a 0.6 share; the
+  real villages show 29%, below every threshold dataset. The fractional-threshold model the programme
+  has carried since milestone 2 is the one these moments reject.
+- **But no simple contagion either.** Real take-up rises from 19% to 29% between the second and third
+  bins, where the information and reinforcement models stay flat (23%); the middle bins lie outside
+  every one of their datasets. A smooth response to the share, as a threshold that differs between
+  households would give (or homophily), is the shape to fit next.
+- **The share moment needs no new survey to identify the threshold** (99.5% recovery), and it lifts the
+  weakest family from 69.0% to 81.5% on the data's own scale. Under all three weightings the real data
+  now prefer the information model, decisively over the threshold (0.96&ndash;0.996 of draws), not over
+  reinforcement (0.81&ndash;0.94).
+- **It survives pooling.** Pooled over households instead of averaged over villages, the real top bin is 39.7%
+  against the threshold model's 46.4&ndash;56.6% band, and the real middle bin (30.6%) is above every information
+  and reinforcement dataset (at most 27.5% and 29.1%).
+- Caveats: the share is measured at the survey; one grid;
+  homophily is not among the families.
+
+## Milestone 28: does a threshold drawn per household fit the real share profile? (`experiments/m28_hetero/`)
+
+Milestone 27 rejected the deterministic threshold: the real villages show no step past an adopting
+share of 0.6. A threshold that differs between households (Granovetter 1978; Watts 2002) turns the
+step into a smooth rise, so this step adds a fourth family, **H**: each household draws
+&theta;<sub>i</sub> ~ Beta(&mu;&kappa;, (1 &minus; &mu;)&kappa;) once per simulation (mean &mu;, &kappa; &rarr; &infin; is
+the fixed threshold), on a grid of 750 points (milestone 3's q<sub>N</sub> &times; q<sub>P</sub>, &mu; 0.3 to 0.75,
+&kappa; 2, 5, 20) added to milestone 3's 850. Milestone 27's harness runs unchanged and reproduces it
+exactly. Plan and five hypotheses logged before the run: two held, two were refuted, one was
+inconclusive.
+
+| take-up among non-leaders by adopting share | 0 | (0, 0.4) | [0.4, 0.6) | [0.6, 1] |
+|---|---|---|---|---|
+| **real villages** (mean over villages) | **10.9%** | **19.0%** | **28.8%** | **29.1%** |
+| fixed threshold (milestone 27) | 10.8% | 20.2% | 19.6% (16.7&ndash;22.7) | 43.1% (38.7&ndash;47.9) |
+| **threshold per household** (&mu; 0.75, &kappa; 5, real fit) | 10.5% | 20.8% | 22.7% (20.0&ndash;25.2) | **30.9% (26.7&ndash;35.2)** |
+| information model | 9.0% | 22.7% | 23.1% (20.0&ndash;25.9) | 20.6% (16.7&ndash;24.8) |
+
+| data's own scale, cross-section + share bins | I | T | R&delta; | H |
+|---|---|---|---|---|
+| real villages: held-out loss | 13.39 | 14.61 | 13.81 | **13.13** |
+| H beats it in (paired bootstrap) | 0.653 | 1.000 | 0.866 | &ndash; |
+| recovery, three families (milestone 27) | 81.5% | 99.5% | 89.5% | &ndash; |
+| recovery, four families | 81.5% | 83.0% | 89.5% | 77.0% |
+
+- **The spread fixes the top bin.** A wide threshold distribution (Beta(3.75, 1.25): 20% of households below
+  0.6) brings take-up past 0.6 down to the real level: the real 29.1% sits inside its band, where every
+  fixed-threshold dataset was at least 38.7%.
+- **The middle bin stays out of reach.** Households with 40 to 60% adopting neighbours adopt at 28.8% in the
+  real villages and at most 25.2% in any dataset from any of the four families. Contagion through the share
+  cannot lift that bin without lifting the top one too; homophily (similar households tied and adopting for
+  the same reasons), or the share being measured after the fact, can.
+- **The real villages still do not choose.** H predicts held-out villages best on the data's own scale but
+  beats simple contagion in only 0.653 of draws (95% interval of the difference &minus;1.51 to +0.93); under
+  the other weightings the information model stays lowest. H does beat the fixed threshold in every draw.
+- **Identification holds up.** H is recovered in 77% of its own datasets with the share bins (41.5% without
+  them), and adding it costs the other families' lowest recovery nothing (81.5%), though fixed-threshold
+  datasets are now called H 17% of the time.
+- Caveats: the fit sits at &mu; = 0.75, the grid's top value; &beta; is fixed at the leader logit; the I, T, R
+  processes are milestone 3's identity fits while H's is its own real fit; about &plusmn;3 points of Monte Carlo
+  error on each recovery share.
+
+## Milestone 29: does homophily, with no contagion through adoption, explain the middle share bin? (`experiments/m29_homophily/`)
+
+Milestone 28 left one bin no contagion family reaches: households with 40 to 60% adopting neighbours
+adopt at 28.8% in the real villages and at most 25.2% in any synthetic dataset. Contagion through the
+share cannot lift it without lifting the top bin too. Homophily, where tied households are alike and
+adopt alike (McPherson, Smith-Lovin and Cook 2001), raises take-up with the share with nothing passing
+along ties, and observational network data cannot tell the two apart in general (Shalizi and Thomas
+2011). This step adds a fifth family, **L**: the information model (word of mouth at q<sub>N</sub>, q<sub>P</sub>, no
+effect of adopting neighbours on the decision) plus a latent propensity &sigma;&middot;z<sub>i</sub> in each household's
+logit, z = (e + &rho; W e) / norm with e iid normal per simulation and W the row-normalised adjacency
+(`complex.latent_field`, unit variance per household; larger &rho;, more shared between neighbours). Grid:
+1200 points (milestone 3's q<sub>N</sub> &times; q<sub>P</sub> &times; &sigma; 0.5 to 2 &times; &rho; 0.5, 2, 8 &times; intercept shift &delta; 0,
+&minus;0.5), added to milestone 28's 1600; the range was set by a disclosed nine-point pilot with no fitting.
+Milestone 28's harness reproduces it exactly. Plan and five hypotheses logged before the run: three
+held, one was refuted, one was inconclusive.
+
+| take-up among non-leaders by adopting share | 0 | (0, 0.4) | [0.4, 0.6) | [0.6, 1] |
+|---|---|---|---|---|
+| **real villages** (mean over villages) | **10.9%** | **19.0%** | **28.8%** | **29.1%** |
+| **homophily, no contagion** (&sigma; 1.5, &rho; 8, &delta; &minus;0.5, real fit) | 10.0% | 20.8% | **29.5% (26.4&ndash;32.5)** | **27.9% (22.7&ndash;33.2)** |
+| threshold per household (milestone 28) | 10.5% | 20.8% | 22.7% (20.0&ndash;25.2) | 30.9% (26.7&ndash;35.2) |
+| fixed threshold | 10.8% | 20.2% | 19.6% (16.7&ndash;22.7) | 43.1% (38.7&ndash;47.9) |
+| information model | 9.0% | 22.7% | 23.1% (20.0&ndash;25.9) | 20.6% (16.7&ndash;24.8) |
+
+| data's own scale, cross-section + share bins | I | T | R&delta; | H | L |
+|---|---|---|---|---|---|
+| real villages: held-out loss | 13.39 | 14.61 | 13.81 | 13.13 | **11.86** |
+| L beats it in (paired bootstrap) | 0.999 | 1.000 | 0.998 | 0.957 | &ndash; |
+| recovery, four families (milestone 28) | 81.5% | 83.0% | 89.5% | 77.0% | &ndash; |
+| recovery, five families | 65.0% | 83.0% | 76.5% | 76.0% | 75.5% |
+
+- **Homophily reaches the middle bin.** The fitted L process is the first in milestones 26 to 29 whose band
+  covers the real 28.8% (and the real top bin as well). Neighbours who share a propensity adopt together at
+  any share, so the profile flattens past 0.4 the way the real one does.
+- **The real villages prefer it.** On the data's own scale L predicts held-out villages best (11.86) and beats
+  every contagion family in at least 0.957 of paired draws (simple contagion 0.999, 95% interval of the
+  difference &minus;2.38 to &minus;0.65; the per-household threshold 0.957). It is also lowest under the synthetic
+  scale and with identity weights on the share design; only identity weights on the cross-section alone
+  keep simple contagion lowest (0.570).
+- **It is hard to tell from contagion.** L is recovered in 75.5% of its own datasets; scored against the four
+  contagion families only, its datasets are read as simple contagion (42%) or reinforcement (43%). Adding it
+  lowers the others' lowest recovery from 77.0% to 65.0% (simple-contagion datasets called L 21% of the time).
+- **What this does not say.** L keeps word of mouth (q<sub>P</sub> 0.2 &gt; q<sub>N</sub> 0.1), so information still spreads; it
+  shows that the cross-section's evidence for *adoption influence* is matched or beaten by a propensity
+  neighbours share, not that the villages have none. The fit sits at &rho; = 8 and &delta; = &minus;0.5, two grid
+  edges; L has 24 shape points to H's 15; &beta; is the leader logit, not refitted with the latent term; one
+  Gaussian homophily form on a fixed network; about &plusmn;3 points of Monte Carlo error on each recovery
+  share. Randomised seeding (Beaman et al. 2021; Kim et al. 2015) is the design that separates the two.
+
+## Milestone 31: does any contagion remain once homophily is in? (`experiments/m31_mixed/`)
+
+Milestone 29's homophily family L predicted the real villages best with its fit at two grid edges. This step
+extends it (**L+**: &sigma; up to 2.5, &rho; up to 32, &delta; down to &minus;1.0; 3,000 points) and adds a mixed family
+**M**: L+'s shared latent propensity plus milestone 3's reinforcement, &gamma; &middot; (adopting neighbours) in the
+logit, &gamma; 0.05, 0.10 or 0.20 (1,800 points). Milestone 29's harness reproduces exactly (H116). Plan and five
+hypotheses logged before the run: three held, two were inconclusive.
+
+| data's own scale, cross-section + share bins | I | T | R&delta; | H | L | **L+** | M |
+|---|---|---|---|---|---|---|---|
+| real villages: held-out loss | 13.39 | 14.61 | 13.81 | 13.13 | 11.86 | **11.74** | 12.34 |
+| L+ beats it in (paired bootstrap) | 0.985 | 0.990 | 0.982 | 0.909 | 0.635 | &ndash; | **0.992** |
+| recovery, six families (I, T, R&delta;, H, L+, M) | 65.0% | 83.0% | 65.0% | 76.0% | &ndash; | 59.0% | 53.5% |
+
+- **No contagion on top of homophily.** The best mixed fit (q<sub>N</sub> 0.15, q<sub>P</sub> 0.8, &sigma; 1.5, &rho; 32, &delta;
+  &minus;1.0, &gamma; 0.1) predicts held-out villages worse than homophily alone (mean +0.60, 95% +0.15 to +0.99; L+
+  better in 30 of 43 villages) and fits worse in sample (0.161 against 0.134), although its grid contains L+'s own
+  latent shape with &gamma; = 0.05. The preference comes from the share bins: with them L+ beats M under all three
+  weightings (0.967 to 0.999 of draws); on the cross-section alone neither is preferred.
+- **The edges hid little.** L+ improves on L by 0.11 (lower in 0.635 of draws). Its fit (q<sub>N</sub> 0.15, q<sub>P</sub> 0.2,
+  &sigma; 2.0, &rho; 8, &delta; &minus;1.0) has &rho; and &sigma; interior now, but &delta; and q<sub>N</sub> at edges. Both L+ and M reproduce
+  all four real share bins inside their 5 to 95% bands.
+- **But the race is weak here.** Mixed-model datasets are named M only 53.5% of the time (28% read as L+), and
+  homophily datasets 59.0% (34% read as M). On mixed-model datasets homophily still wins the held-out
+  comparison a third of the time, so the real result is evidence against reinforcement of strength 0.1, not proof
+  of none.
+- **What this does not say.** M's &gamma; grid starts at 0.05; &beta; is the leader logit, not refitted; one Gaussian
+  homophily form on a fixed network; the race stored only the sign of each synthetic M-vs-L+ contrast, so a
+  calibrated test of the real +0.60 is the next step. A randomised seeding design (Beaman et al. 2021) is still
+  what would separate the two cleanly.
+
 ## Next steps
 
-Milestone 23 finds the half weight's step is not in the average fitted process (a slope there, 8 then
+Milestone 31 finds that adding reinforcement to the best homophily fit makes it predict held-out villages worse (0.992 of draws) while the race names the mixed model in only 53.5% of its own datasets. Next: a calibrated test of the real contrast (per-dataset M-vs-L+ differences, &gamma; = 0.02 added); &delta; and q<sub>N</sub> past their edges; greedy-H over milestone 6's 500 refitted processes; the paper's identification section with milestones 24 to 31. Earlier: Milestone 29 finds homophily with no adoption influence fits the real share profile, the middle bin included, and beats every contagion family on held-out villages (0.957 or more of draws), with its fit at two grid edges and 75.5% recovery. Next: extend L past &rho; = 8 and &delta; = &minus;0.5 (and H past &mu; = 0.75); a mixed family, homophily plus reinforcement, to ask whether any adoption influence remains once homophily is in; re-score the seeding advice of milestones 4 to 10 under the L process, where a seed's neighbours adopt partly for their own reasons; the paper's identification section with milestones 24 to 29. Earlier: Milestone 28 finds a threshold drawn per household fits the real top share bin but not the middle one (28.8% real, at most 25.2% in any family's datasets) and wins on held-out villages only weakly (0.653 against simple contagion). Next: a homophily process (adoption correlated along ties through a shared latent covariate, no contagion through adoption) as the rival explanation of the middle bin; the H grid past &mu; = 0.75; the paper's identification section with milestones 24 to 28. Earlier: Milestone 27 finds the real villages' take-up rising smoothly with the share of adopting neighbours (10.9 to 29.1%), with no threshold step and steeper than simple contagion. Next: a heterogeneous threshold (per-household &theta; from a Beta distribution) as a fourth family fitted with the share moments; a homophily process as the rival explanation of the smooth gradient; the paper's identification section with milestones 24 to 27. Earlier: Milestone 26 finds take-up among the aware binned by the *share* of adopting neighbours identifies all three models (96.5% or more, data's own scale, 43 villages; 85.5% at 20), against a deterministic threshold. Next: a noisy, per-household threshold as a fourth process, to see how fast that power fades; the share moments without awareness, which the real data contain, as a real-data check. Earlier: Milestone 25 finds the real villages' preferred model changes with the weighting (information, threshold, reinforcement, information under four weightings, none decisive) and that a scale taken from the data recovers less than milestone 24's synthetic one. Next: a village random effect in the processes (milestone 3b) so synthetic villages vary as much as the real ones; awareness under the data's own scale; a moment that splits threshold from reinforcement (take-up among the aware by the share, not the count, of adopting neighbours). Then, from milestone 23: Milestone 23 finds the half weight's step is not in the average fitted process (a slope there, 8 then
 11 adopters per unit &kappa;) and that the costly swaps crowd seeds together rather than pick weaker
 ones. Next: which refitted processes set the worst case between &kappa; = 0.1 and 0.25 (the harness's
 per-draw arg-max family and its parameters) and whether coverage loss predicts regret there; the
@@ -1203,5 +1473,7 @@ to 23 as its seeding section.
 - Granovetter, M. (1978). Threshold models of collective behavior. *American Journal of Sociology* 83, 1420–1443. doi:10.1086/226707
 - Kempe, D., Kleinberg, J., Tardos, É. (2003). Maximizing the spread of influence through a social network. *Proc. KDD 2003*, 137–146. doi:10.1145/956750.956769
 - Kim, D. A., Hwong, A. R., Stafford, D., Hughes, D. A., O'Malley, A. J., Fowler, J. H., Christakis, N. A. (2015). Social network targeting to maximise population behaviour change: a cluster randomised controlled trial. *The Lancet* 386, 145–153. doi:10.1016/S0140-6736(15)60095-2
+- McPherson, M., Smith-Lovin, L., Cook, J. M. (2001). Birds of a feather: homophily in social networks. *Annual Review of Sociology* 27, 415–444. doi:10.1146/annurev.soc.27.1.415
 - Newman, M. E. J. (2018). Network structure from rich but noisy data. *Nature Physics* 14, 542–545. doi:10.1038/s41567-018-0076-1
 - Shalizi, C. R., Thomas, A. C. (2011). Homophily and contagion are generically confounded in observational social network studies. *Sociological Methods & Research* 40, 211–239. doi:10.1177/0049124111404820
+- Watts, D. J. (2002). A simple model of global cascades on random networks. *Proceedings of the National Academy of Sciences* 99, 5766–5771. doi:10.1073/pnas.082090499

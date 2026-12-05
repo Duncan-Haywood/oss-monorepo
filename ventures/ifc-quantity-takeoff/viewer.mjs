@@ -3,17 +3,58 @@
 //   const v = new ModelView(canvas, { onPick(id) {} });
 //   v.add(id, { positions, normals });   // Float32Array triangles, any number of calls
 //   v.setColors((id) => [r, g, b]);       // 0..1, recoloured without re-uploading geometry
-//   v.fit(ids?);                          // frame everything, or some elements
+//   v.fit(ids?);                          // frame everything shown, or some elements
+//   v.setVisible((id) => bool);           // hide elements (a storey, a class) without re-uploading
+//   v.setSection({ n: [nx, ny, nz], d });  // cut away the side where n.p > d; null for none
 //
 // Drag to orbit, shift-drag or right-drag to pan, wheel or pinch to zoom,
 // click or tap to pick (an id buffer read back at the pointer).
 
+// The section plane discards what lies past it. A face seen from behind
+// (its normal points away from the eye) is the inside of a cut solid, and is
+// drawn flat grey as a cut face would be on a drawing. The mesher writes
+// outward normals (view-mesh.mjs: every closed element encloses a positive volume).
 const VS = `attribute vec3 p; attribute vec3 n; attribute vec3 c;
-uniform mat4 m; varying vec3 vc; varying vec3 vn;
-void main() { gl_Position = m * vec4(p, 1.0); vc = c; vn = n; }`;
-const FS = `precision mediump float; varying vec3 vc; varying vec3 vn; uniform vec3 l;
-void main() { float d = abs(dot(normalize(vn), l)); gl_FragColor = vec4(vc * (0.45 + 0.55 * d), 1.0); }`;
-const PICK_FS = `precision mediump float; varying vec3 vc; varying vec3 vn; void main() { gl_FragColor = vec4(vc, 1.0); }`;
+uniform mat4 m; varying vec3 vc; varying vec3 vn; varying vec3 vp;
+void main() { gl_Position = m * vec4(p, 1.0); vc = c; vn = n; vp = p; }`;
+const FS = `precision highp float; varying vec3 vc; varying vec3 vn; varying vec3 vp; uniform vec3 l; uniform vec4 cut; uniform vec3 eye;
+void main() {
+  if (dot(cut.xyz, vp) > cut.w) discard;
+  if (cut.xyz != vec3(0.0) && dot(vn, eye - vp) < 0.0) { gl_FragColor = vec4(0.32, 0.33, 0.36, 1.0); return; }
+  float d = abs(dot(normalize(vn), l)); gl_FragColor = vec4(vc * (0.45 + 0.55 * d), 1.0);
+}`;
+const PICK_FS = `precision highp float; varying vec3 vc; varying vec3 vn; varying vec3 vp; uniform vec4 cut;
+void main() { if (dot(cut.xyz, vp) > cut.w) discard; gl_FragColor = vec4(vc, 1.0); }`;
+
+/**
+ * The [start, count] vertex ranges to draw: consecutive visible items merged,
+ * so a whole model shown is one draw call and a storey hidden is a few.
+ */
+export function visibleRuns(items, visible) {
+  const runs = [];
+  for (const it of items) {
+    if (it.start == null || (visible && !visible(it.id))) continue; // not uploaded yet, or hidden
+    const last = runs[runs.length - 1];
+    if (last && last[0] + last[1] === it.start) last[1] += it.count;
+    else runs.push([it.start, it.count]);
+  }
+  return runs;
+}
+
+/**
+ * A section plane from the page's controls. axis "z" cuts away everything
+ * above height t of the box (a plan cut); "x"/"y" cut away the far side of a
+ * vertical plane at fraction t across (flip keeps the other side instead).
+ * box is [x0, y0, z0, x1, y1, z1] in view coordinates; t runs 0..1.
+ */
+export function sectionPlane(axis, t, box, flip = false) {
+  const k = { x: 0, y: 1, z: 2 }[axis];
+  if (k == null || !box) return null;
+  const at = box[k] + (box[k + 3] - box[k]) * Math.max(0, Math.min(1, t));
+  const n = [0, 0, 0];
+  n[k] = flip ? -1 : 1;
+  return { n, d: flip ? -at : at };
+}
 
 function program(gl, vs, fs) {
   const p = gl.createProgram();
@@ -68,17 +109,20 @@ export class ModelView {
     this.items = []; // { id, positions, normals, start, count, box }
     this.slot = new Map();
     this.colorOf = () => [0.75, 0.75, 0.75];
+    this.visible = null; // (id) => bool, or null for all
+    this.section = null; // { n, d }
+    this.runs = [];
     this.onPick = onPick || (() => {});
     this.cam = { az: -0.8, el: 0.55, dist: 30, target: [0, 0, 0] };
     this.dirty = true;
     this.buffers = { p: gl.createBuffer(), n: gl.createBuffer(), c: gl.createBuffer(), id: gl.createBuffer() };
-    this.vertexCount = 0;
+    this.vertexCount = 0; this.uploaded = 0; this.cap = 0;
     this._wire();
     this._loop = () => { if (this.dirty) this.draw(); this.raf = requestAnimationFrame(this._loop); };
     this.raf = requestAnimationFrame(this._loop);
   }
 
-  clear() { this.items = []; this.slot.clear(); this.vertexCount = 0; this._upload(); }
+  clear() { this.items = []; this.slot.clear(); this.vertexCount = 0; this.uploaded = 0; this.cap = 0; this.runs = []; this.dirty = true; }
 
   add(id, mesh) {
     if (!mesh || !mesh.positions.length) return;
@@ -87,52 +131,95 @@ export class ModelView {
     for (let i = 0; i < P.length; i += 3) for (let k = 0; k < 3; k++) { const v = P[i + k]; if (v < b[k]) b[k] = v; if (v > b[k + 3]) b[k + 3] = v; }
     this.slot.set(id, this.items.length);
     this.items.push({ id, positions: P, normals: mesh.normals, box: b });
-    this.pending = true;
   }
 
-  /** Uploads what add() collected since the last call. */
-  commit() { if (this.pending) { this.pending = false; this._upload(); } }
-
-  _upload() {
+  /**
+   * Uploads what add() collected since the last call. The GPU buffers grow
+   * by doubling and only the new elements are written into them, so a
+   * model drawn as it streams in costs its size once, not once a commit
+   * (re-uploading a 1.8M-triangle model each second held the page up to
+   * 0.4 s at a time; eval/view-worker-2026-11-21.md).
+   */
+  commit() {
+    if (this.uploaded === this.items.length) return;
     const gl = this.gl;
-    let n = 0;
-    for (const it of this.items) n += it.positions.length;
-    // positions as floats; normals, colours and pick ids as bytes (a 2M-triangle
-    // steel model is 72 MB of positions, and would be four times that all in floats)
-    const P = new Float32Array(n), N = new Int8Array(n), I = new Uint8Array(n);
-    let o = 0;
-    this.items.forEach((it, i) => {
-      it.start = o / 3; it.count = it.positions.length / 3;
-      P.set(it.positions, o);
-      const nm = it.normals;
-      for (let k = 0; k < nm.length; k++) N[o + k] = Math.round(nm[k] * 127);
-      const c = idColor(i).map((v) => Math.round(v * 255));
-      for (let k = 0; k < it.positions.length; k += 3) { I[o + k] = c[0]; I[o + k + 1] = c[1]; I[o + k + 2] = c[2]; }
-      o += it.positions.length;
-    });
-    this.vertexCount = n / 3;
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.buffers.p); gl.bufferData(gl.ARRAY_BUFFER, P, gl.STATIC_DRAW);
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.buffers.n); gl.bufferData(gl.ARRAY_BUFFER, N, gl.STATIC_DRAW);
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.buffers.id); gl.bufferData(gl.ARRAY_BUFFER, I, gl.STATIC_DRAW);
-    this._recolor();
-  }
-
-  setColors(fn) { this.colorOf = fn; this._recolor(); }
-
-  _recolor() {
-    const gl = this.gl;
-    const C = new Uint8Array(this.vertexCount * 3);
-    for (const it of this.items) {
-      const c = (this.colorOf(it.id) || [0.75, 0.75, 0.75]).map((v) => Math.round(v * 255));
-      for (let k = 0, o = it.start * 3; k < it.count; k++, o += 3) { C[o] = c[0]; C[o + 1] = c[1]; C[o + 2] = c[2]; }
-    }
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.buffers.c); gl.bufferData(gl.ARRAY_BUFFER, C, gl.DYNAMIC_DRAW);
+    let v = this.vertexCount;
+    for (let i = this.uploaded; i < this.items.length; i++) { const it = this.items[i]; it.start = v; it.count = it.positions.length / 3; v += it.count; }
+    if (v > this.cap) {
+      this.cap = Math.max(v, this.cap * 2, 1 << 16);
+      for (const [buf, bytes, usage] of [[this.buffers.p, 12, gl.STATIC_DRAW], [this.buffers.n, 3, gl.STATIC_DRAW], [this.buffers.id, 3, gl.STATIC_DRAW], [this.buffers.c, 3, gl.DYNAMIC_DRAW]]) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, this.cap * bytes, usage);
+      }
+      this._write(0, this.items.length); // a new buffer starts empty
+    } else this._write(this.uploaded, this.items.length);
+    this.uploaded = this.items.length;
+    this.vertexCount = v;
+    this.runs = visibleRuns(this.items, this.visible);
     this.dirty = true;
   }
 
-  /** Frames all elements, or the ones in ids. */
+  // writes items [from, to) into the GPU buffers at their own offsets:
+  // positions as floats; normals, colours and pick ids as bytes (a 2M-triangle
+  // steel model is 72 MB of positions, and would be four times that all in floats)
+  _write(from, to) {
+    if (from >= to) return;
+    const gl = this.gl, items = this.items;
+    const v0 = items[from].start, v1 = items[to - 1].start + items[to - 1].count, n = (v1 - v0) * 3;
+    const P = new Float32Array(n), N = new Int8Array(n), I = new Uint8Array(n), C = new Uint8Array(n);
+    for (let i = from; i < to; i++) {
+      const it = items[i], o = (it.start - v0) * 3;
+      P.set(it.positions, o);
+      const nm = it.normals;
+      for (let k = 0; k < nm.length; k++) N[o + k] = Math.round(nm[k] * 127);
+      const id = idColor(i).map((x) => Math.round(x * 255));
+      const c = this._rgb(it.id);
+      for (let k = 0; k < it.positions.length; k += 3) {
+        I[o + k] = id[0]; I[o + k + 1] = id[1]; I[o + k + 2] = id[2];
+        C[o + k] = c[0]; C[o + k + 1] = c[1]; C[o + k + 2] = c[2];
+      }
+    }
+    for (const [buf, data, bytes] of [[this.buffers.p, P, 12], [this.buffers.n, N, 3], [this.buffers.id, I, 3], [this.buffers.c, C, 3]]) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferSubData(gl.ARRAY_BUFFER, v0 * bytes, data);
+    }
+  }
+
+  _rgb(id) { return (this.colorOf(id) || [0.75, 0.75, 0.75]).map((v) => Math.round(v * 255)); }
+
+  setColors(fn) { this.colorOf = fn; this._recolor(); }
+
+  /** Shows only the elements fn(id) is true for (null shows all); no re-upload. */
+  setVisible(fn) { this.visible = fn; this.runs = visibleRuns(this.items, fn); this.dirty = true; }
+
+  /** Cuts away the side of the plane n.p > d (view coordinates); null removes the cut. */
+  setSection(plane) { this.section = plane; this.dirty = true; }
+
+  /** The box round the elements shown (or all, when none are), view coordinates. */
+  bounds(all = false) {
+    const b = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
+    for (const it of this.items) {
+      if (!all && this.visible && !this.visible(it.id)) continue;
+      for (let k = 0; k < 3; k++) { b[k] = Math.min(b[k], it.box[k]); b[k + 3] = Math.max(b[k + 3], it.box[k + 3]); }
+    }
+    return Number.isFinite(b[0]) ? b : null;
+  }
+
+  _recolor() {
+    if (!this.vertexCount) { this.dirty = true; return; }
+    const gl = this.gl;
+    const C = new Uint8Array(this.vertexCount * 3);
+    for (let i = 0; i < this.uploaded; i++) {
+      const it = this.items[i], c = this._rgb(it.id);
+      for (let k = 0, o = it.start * 3; k < it.count; k++, o += 3) { C[o] = c[0]; C[o + 1] = c[1]; C[o + 2] = c[2]; }
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.buffers.c); gl.bufferSubData(gl.ARRAY_BUFFER, 0, C);
+    this.dirty = true;
+  }
+
+
+  /** Frames the elements shown, or the ones in ids. */
   fit(ids) {
-    const list = ids ? [...ids].map((id) => this.items[this.slot.get(id)]).filter(Boolean) : this.items;
+    let list = ids ? [...ids].map((id) => this.items[this.slot.get(id)]).filter(Boolean) : this.items;
+    if (!ids && this.visible) list = list.filter((it) => this.visible(it.id));
     if (!list.length) return;
     const b = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
     for (const it of list) for (let k = 0; k < 3; k++) { b[k] = Math.min(b[k], it.box[k]); b[k + 3] = Math.max(b[k + 3], it.box[k + 3]); }
@@ -167,7 +254,13 @@ export class ModelView {
       gl.vertexAttribPointer(loc, 3, type, type !== gl.FLOAT, 0, 0);
     }
     gl.uniformMatrix4fv(gl.getUniformLocation(prog, "m"), false, new Float32Array(this._matrix()));
+    const c = this.section;
+    gl.uniform4fv(gl.getUniformLocation(prog, "cut"), new Float32Array(c ? [...c.n, c.d] : [0, 0, 0, 1]));
+    const e = gl.getUniformLocation(prog, "eye");
+    if (e) gl.uniform3fv(e, new Float32Array(this.eye));
   }
+
+  _drawRuns() { for (const [s, n] of this.runs) this.gl.drawArrays(this.gl.TRIANGLES, s, n); }
 
   draw() {
     this.dirty = false;
@@ -183,7 +276,7 @@ export class ModelView {
     // light from over the viewer's shoulder
     const l = [Math.cos(el + 0.4) * Math.cos(az + 0.5), Math.cos(el + 0.4) * Math.sin(az + 0.5), Math.sin(el + 0.4)];
     gl.uniform3fv(gl.getUniformLocation(this.prog, "l"), new Float32Array(l));
-    gl.drawArrays(gl.TRIANGLES, 0, this.vertexCount);
+    this._drawRuns();
   }
 
   /** The element id drawn at canvas pixel (x, y) in CSS pixels, or null. */
@@ -197,7 +290,7 @@ export class ModelView {
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     this._bind(this.pickProg, this.buffers.id);
-    gl.drawArrays(gl.TRIANGLES, 0, this.vertexCount);
+    this._drawRuns();
     const px = new Uint8Array(4);
     gl.readPixels(Math.round(x * dpr), Math.round(this.canvas.height - y * dpr), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
     gl.enable(gl.DITHER);

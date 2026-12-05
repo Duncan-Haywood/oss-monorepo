@@ -19,6 +19,14 @@ Open `index.html` in a browser. It needs no account, network request or API key.
 
 Lines it cannot classify safely (for example a receiving line that does not say pallet or carton when both are in the rate card) are held for review rather than guessed; add a `category` column to resolve them. Credits (negative amounts) are listed and never counted as overcharges. It does not model tiered or volume-discount pricing, free-storage windows, contract amendments or sales tax. Treat the output as a prompt to check your contract, not a verdict.
 
+## Known gaps
+
+From the 2026-11-30 quality audit ([`portfolio/quality/audits/2026-11-30-3pl-invoice-audit-checker.json`](../../portfolio/quality/audits/2026-11-30-3pl-invoice-audit-checker.json)):
+
+- **Postage, label and freight lines** have no rate-card category, so they are reported as "not in the rate card" and fully recoverable. They are usually pass-through carrier charges; until there is a pass-through category, set them aside before reading the total.
+- **Quantities are checked one line at a time**, not summed per fee. Two receiving lines of 30 pallets against a log of 40 flag nothing. Check split lines by hand.
+- **"Order handling fee"** is read as the handling surcharge percent, not a per-order fee.
+
 ## Privacy and usage
 
 Everything runs in your browser. Your invoice, rate card and counts are never uploaded and there are no accounts, cookies, tracking pixels, or analytics vendor. Unless opted out, the page stores only an aggregate event name and day in local storage (`audit_run`, `csv_exported`, `dispute_note_copied`, `share_link_copied`). It stores no identity, IP address, URL, or invoice figures. Do Not Track and Global Privacy Control disable counting. A shared link contains the inputs it was made from.

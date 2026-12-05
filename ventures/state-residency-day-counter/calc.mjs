@@ -645,7 +645,7 @@ const foldIcs = (text) => text.split("\r\n").map((line) => {
 // or under the limit, assuming you are there every day from the as-of date on.
 // A planning aid built from `analyze`'s triggerDate, not a residency finding.
 export function deadlinesIcs(result, { name = "State residency day counter" } = {}) {
-  const esc = (t) => String(t).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+  const esc = (t) => String(t).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r\n|\r|\n/g, "\\n");
   const compact = (n) => dayIso(n).replace(/-/g, "");
   const events = result.states
     .filter((s) => s.rule && s.triggerDate !== null && s.triggerDate !== undefined && s.status !== "over")

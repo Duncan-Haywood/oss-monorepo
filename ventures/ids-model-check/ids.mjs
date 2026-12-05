@@ -13,6 +13,7 @@
 import { parseStep } from "./step.mjs";
 import { parseIfcXml, ifcXmlSchemaId, looksLikeXml } from "./ifcxml.mjs";
 import { parseIfcJson, looksLikeJson } from "./ifcjson.mjs";
+import { parseIfcx, looksLikeIfcx } from "./ifcx.mjs";
 import { parseXml, kids, kid } from "./xml.mjs";
 import { compileXsdRegex } from "./xsdregex.mjs";
 import { auditIds } from "./audit.mjs";
@@ -87,23 +88,30 @@ const own = (o, k) => (o && Object.hasOwn(o, k) ? o[k] : undefined);
 const SI_PREFIX = { EXA: 1e18, PETA: 1e15, TERA: 1e12, GIGA: 1e9, MEGA: 1e6, KILO: 1e3, HECTO: 1e2, DECA: 1e1, DECI: 1e-1, CENTI: 1e-2, MILLI: 1e-3, MICRO: 1e-6, NANO: 1e-9, PICO: 1e-12, FEMTO: 1e-15, ATTO: 1e-18 };
 
 export class Model {
-  constructor(text, schemas) {
+  constructor(text, schemas, opts = {}) {
     // The file's bytes (a Uint8Array) are read as they are, STEP and ifcXML
     // alike, so the file is never one string on the heap
     // (eval/step-bytes-2026-11-18.md, eval/ifcxml-bytes-2026-11-18.md).
     // An ifcXML model is read by its schema's attribute order (ifcxml.mjs).
     // An ifcJSON model (ifcjson.mjs) names its schema in a header, or is
     // read in the one that knows its class names.
-    const json = looksLikeJson(text);
+    // An IFC5 model (.ifcx, ifcx.mjs) is composed from its nodes into IFC4X3
+    // entities; text may be a list of layers, weakest first.
+    const ifcx = Array.isArray(text) || looksLikeIfcx(text);
+    const json = !ifcx && looksLikeJson(text);
     const xmlId = !json && looksLikeXml(text) ? ifcXmlSchemaId(text) || "(not found in the ifcXML header)" : null;
     const xs = xmlId && schemas[xmlId];
+    if (ifcx && !schemas.IFC4X3) throw new Error("an IFC5 model is read in IFC4X3, which was not loaded");
     const asSchema = (s) => (s instanceof Schema ? s : new Schema(s));
-    const p = json
+    const p = ifcx
+      ? parseIfcx(text, asSchema(schemas.IFC4X3), opts.psets ? opts.psets.IFC4X3 || null : null)
+      : json
       ? parseIfcJson(text, Object.fromEntries(Object.entries(schemas).map(([k, s]) => [k, asSchema(s)])))
       : xmlId ? (xs ? parseIfcXml(text, asSchema(xs)) : { entities: new Map(), errors: [] }) : parseStep(text);
     if (xmlId) p.schema = xmlId;
     if (json && !p.schema) throw new Error(`ifcJSON model not read: ${p.errors.join("; ")}`);
-    this.format = json ? "ifcJSON" : xmlId ? "ifcXML" : "STEP";
+    if (ifcx && !p.schema) throw new Error(`IFC5 model not read: ${p.errors.join("; ")}`);
+    this.format = ifcx ? "IFC5" : json ? "ifcJSON" : xmlId ? "ifcXML" : "STEP";
     this.parseErrors = p.errors;
     this.entities = p.entities;
     const raw = (p.schema || "").toUpperCase();
@@ -135,7 +143,44 @@ export class Model {
       if (!l) this.byType.set(e.type, (l = []));
       l.push(e);
     }
+    this._outsideSchema(schemas, asSchema);
     this._index();
+  }
+  // Records whose class the model's schema does not have (IfcOpenShell's
+  // fixtures, eval/ifcopenshell-test-files-2026-11-24.md: an IFC4X3 file of
+  // IFCBEAMSTANDARDCASE beams, a class IFC4X3 removed; an IFC4 file with
+  // IFC4X3's IFCBUILTELEMENT). They are kept and read leniently, but no
+  // attribute of theirs is known and no entity facet on their parent class
+  // takes them, so each class gets a reader note, and skippedSubclasses
+  // counts them where a facet names that parent. `parent` is the nearest
+  // ancestor the model's schema has: from another loaded schema that has the
+  // class, else IFC4X3's rule for the removed *STANDARDCASE and
+  // *ELEMENTEDCASE classes (the page loads only the model's own schema).
+  _outsideSchema(schemas, asSchema) {
+    this.outsideSchema = [];
+    for (const [type, list] of this.byType) {
+      if (this.schema.has(type)) continue;
+      let from = null, parent = null;
+      for (const [k, s] of Object.entries(schemas)) {
+        if (k === this.schemaId || !s) continue;
+        const o = asSchema(s);
+        if (!o.has(type)) continue;
+        from = k;
+        for (let t = o.entities[type].super; t; t = o.entities[t] && o.entities[t].super) if (this.schema.has(t)) { parent = t; break; }
+        break;
+      }
+      if (!parent) { const m = /^(.+?)(STANDARDCASE|ELEMENTEDCASE)$/.exec(type); if (m && this.schema.has(m[1])) parent = m[1]; }
+      const first = list.reduce((a, e) => (e.id < a ? e.id : a), list[0].id);
+      this.outsideSchema.push({ type, count: list.length, first, from, parent });
+      const an = (w) => (/^IFC/.test(w) ? "an" : "a");
+      const n = list.length === 1 ? "1 record" : `${list.length.toLocaleString("en-US")} records from #${first}`;
+      const was = from ? `; ${an(from)} ${from} class${parent ? `, there a subclass of ${parent}` : ""}` : "";
+      const abstract = parent && this.schema.entities[parent].abstract;
+      const fix = !parent ? "only an IDS entity facet naming it exactly finds it"
+        : abstract ? `an IDS entity facet on ${parent} does not check it (${parent} is abstract: write the file as ${from || "the schema that has the class"}, or use a concrete ${this.schemaRaw} class)`
+        : `an IDS entity facet on ${parent} does not check it (re-export it as ${parent})`;
+      this.parseErrors.push(`#${first}: ${type} is not ${an(this.schemaRaw)} ${this.schemaRaw} class (${n}${was}). Its attributes are unknown and IfcOpenShell drops it; ${fix}`);
+    }
   }
   get(ref) { return ref && typeof ref === "object" && "ref" in ref ? this.entities.get(ref.ref) : undefined; }
   attr(e, name) {
@@ -245,10 +290,17 @@ export class Model {
     if (u.type === "IFCCONVERSIONBASEDUNIT" || u.type === "IFCCONVERSIONBASEDUNITWITHOFFSET") {
       const mwu = this.get(this.attr(u, "ConversionFactor"));
       const vc = this.attr(mwu, "ValueComponent");
-      const val = vc && vc.typed ? vc.value : vc;
+      let val = Number(vc && vc.typed ? vc.value : vc);
       const base = this.unitScale(this.get(this.attr(mwu, "UnitComponent")));
       const off = u.type === "IFCCONVERSIONBASEDUNITWITHOFFSET" ? Number(this.attr(u, "ConversionOffset")) || 0 : 0;
-      return { scale: Number(val) * base.scale, offset: base.offset + off * Number(val) * base.scale };
+      // The offset is in the converted unit: SI = (value - offset) * factor. IFC4's own
+      // IfcConversionBasedUnitWithOffset example (and IfcOpenShell's "fahrenheit") writes
+      // Fahrenheit as factor 1.8 K, offset -459.67, from f = k * 1.8 - 459.67, so its
+      // factor runs SI -> unit; a temperature degree of 1.8 K does not exist, so a 1.8
+      // temperature factor is read as that example and inverted. 77 F = 298.15 K.
+      const ut = (this.attr(u, "UnitType") || {}).enum;
+      if (ut === "THERMODYNAMICTEMPERATUREUNIT" && Math.abs(val - 1.8) < 1e-9) val = 1 / 1.8;
+      return { scale: val * base.scale, offset: base.offset - off * val * base.scale };
     }
     return { scale: 1, offset: 0 };
   }
@@ -584,7 +636,9 @@ export class AttributeFacet {
 // AttributeFacet.shape codes (non-zero: 0 marks "not yet read" in a cache).
 const SHAPE_NO_ATTR = 1, SHAPE_UNSET = 2, SHAPE_EMPTY = 3, SHAPE_UNCOMPARABLE = 4, SHAPE_SCALARS = 5;
 
-const fmt = (v) => (v && v.enum ? "." + v.enum + "." : JSON.stringify(v));
+// Infinity and NaN (read from an exporter's 1.#INF / -1.#IND, step.mjs) print as
+// themselves: JSON.stringify would print them as null.
+const fmt = (v) => (v && v.enum ? "." + v.enum + "." : typeof v === "number" && !Number.isFinite(v) ? String(v) : JSON.stringify(v));
 
 export const QUANTITY_MEASURE = {
   IFCQUANTITYLENGTH: ["LengthValue", "IFCLENGTHMEASURE"],
@@ -954,7 +1008,10 @@ export class PartOfFacet {
     while (queue.length) {
       const x = queue.shift();
       for (const p of step(x)) {
-        if (seen.has(p.id)) continue;
+        // In a cycle of wholes (A part of B, B part of A) the walk comes back
+        // to the element: it is not its own whole (conformance.mjs names the
+        // cycle, eval/decomposition-cycles-2026-11-24.md).
+        if (seen.has(p.id) || p.id === e.id) continue;
         seen.add(p.id);
         out.push(p);
         queue.push(p);
@@ -1341,14 +1398,25 @@ export function skippedSubclasses(spec, model, ctx) {
     for (const e of list) if (!ent.test(e, model, ctx).ok && anyName.test(e, model, ctx).ok && others.every((f) => f.test(e, model, ctx).ok)) count++;
     if (count) out.push({ type, via, count });
   }
+  for (const x of model.outsideSchema || []) {
+    if (!x.parent || ent.name.matchString(x.type)) continue;
+    let via = null;
+    for (let t = x.parent; t && !via; t = S.entities[t] && S.entities[t].super) if (ent.name.matchString(t)) via = t;
+    if (!via) continue;
+    let count = 0;
+    for (const e of model.byType.get(x.type) || []) if (anyName.test(e, model, ctx).ok && others.every((f) => f.test(e, model, ctx).ok)) count++;
+    if (count) out.push({ type: x.type, via, count, outside: model.schemaRaw });
+  }
   return out.sort((a, b) => b.count - a.count || (a.type < b.type ? -1 : 1));
 }
 
 export function skippedNote(skipped) {
   if (!skipped.length) return null;
   const total = skipped.reduce((n, x) => n + x.count, 0);
-  const list = skipped.slice(0, 4).map((x) => `${x.count.toLocaleString("en-US")} ${x.type} (a subclass of ${x.via})`).join(", ") + (skipped.length > 4 ? `, and ${skipped.length - 4} more class(es)` : "");
-  return `not checked: ${total.toLocaleString("en-US")} element(s) of subclasses the entity facet does not name: ${list}. IDS entity names do not include subclasses; add these class names to the entity facet to check them`;
+  const list = skipped.slice(0, 4).map((x) => `${x.count.toLocaleString("en-US")} ${x.type} (${x.outside ? `not in ${x.outside}; another schema's subclass of ${x.via}` : `a subclass of ${x.via}`})`).join(", ") + (skipped.length > 4 ? `, and ${skipped.length - 4} more class(es)` : "");
+  const outside = skipped.filter((x) => x.outside);
+  return `not checked: ${total.toLocaleString("en-US")} element(s) of subclasses the entity facet does not name: ${list}. IDS entity names do not include subclasses; add these class names to the entity facet to check them` +
+    (outside.length ? `. ${outside.map((x) => x.type).join(", ")} ${outside.length === 1 ? "is" : "are"} not in the model's schema, so IfcOpenShell and IfcTester do not see ${outside.length === 1 ? "it" : "them"} at all: re-export as ${[...new Set(outside.map((x) => x.via))].join(", ")}` : "");
 }
 
 function prefilter(f, model) {
@@ -1399,7 +1467,7 @@ function checkRequirement(f, e, model, ctx) {
 
 export function checkIds(idsText, ifcText, opts = {}) {
   const ids = typeof idsText === "string" ? parseIds(idsText) : idsText;
-  const model = ifcText instanceof Model ? ifcText : new Model(ifcText, opts.schemas);
+  const model = ifcText instanceof Model ? ifcText : new Model(ifcText, opts.schemas, { psets: opts.psets });
   model.measureUnits = opts.measureUnits || null;
   // opts.facetCache === false turns off the applicability and facet-verdict
   // caches (applies-cache.test.mjs compares the two).
@@ -1503,6 +1571,7 @@ export function checkIds(idsText, ifcText, opts = {}) {
   return {
     title: ids.title,
     schema: model.schemaRaw,
+    format: model.format,
     entityCount: model.entities.size,
     parseErrors: model.parseErrors.slice(0, 20),
     // A model fault, not an IDS verdict: it does not change pass (IDS checks

@@ -1,0 +1,144 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01E5sJKjAXcXzRR7YdSjz8Lf",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T05:18:49Z",
+  "ended": "2026-11-29T05:27:15Z",
+  "wall_minutes": 8.65,
+  "tokens_in": 10700109,
+  "tokens_out": 36749,
+  "cost_usd": 4.069,
+  "tool_calls": 87,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20318",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "One own test expectation for zipSafeName was wrong (the output was safe); fixed before the commit."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "payapps' 25 Next items are all 'if contractors ask' except one (#25, itself mostly done); the free-item pick offers no buyer-side gap, so I had to hunt the ROADMAP's Done list for a missing basic (company data export)."
+    },
+    {
+      "file": "ventures/payapps/apps/payapps/ROADMAP.md",
+      "issue": "About 3,400 lines; the Done list cannot be scanned for gaps without a grep of its headings."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "The rotated Start-here item (#25 public jobs part 2) waits on contractors marking public jobs, and had many recent parts; a missing buyer-trust basic (self-serve full data export, which the Privacy Policy only offered by email) better serves converting a first paying customer.",
+      "did": "Claimed slug company-data-export and built it end to end.",
+      "result": "Shipped with tests; the 'Write about the work' slot went to extending the existing comparison guide and the pricing FAQ rather than a new post (consolidated-posts direction)."
+    },
+    {
+      "file": "ventures/payapps/apps/payapps/src/shared/legal.ts",
+      "why": "Privacy text gained a user right only; bumping POLICY_VERSION would force every user to re-accept for no new collection.",
+      "did": "Left the version at 2026-11-29.1.",
+      "result": "Legal drift tests pass."
+    }
+  ],
+  "writeups": [
+    "ventures/pay-app-guides/pay-application-software-compared.html (new FAQ + checklist line)",
+    "ventures/payapps/apps/payapps-site pricing FAQ",
+    "ventures/payapps/apps/payapps/ROADMAP.md Done entry"
+  ],
+  "goal": null,
+  "notes": "Local verification: payapps worker 677 pass (106 files), unit 1734 pass/4 skipped, tsc clean, biome clean, payapps-site unit 55 pass, pay-app-guides page.test.mjs pass. Security queue: none to take (2 claimed). Ideas inbox empty.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "3ad75195-df10-5932-adf7-e4bc975ae51c",
+    "transcripts": 1,
+    "first": "2026-11-29T05:18:49Z",
+    "last": "2026-11-29T05:27:27Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 84,
+        "input": 160,
+        "output": 36749,
+        "thinking": 7861,
+        "cache_read": 10546952,
+        "cache_write_5m": 0,
+        "cache_write_1h": 152997,
+        "api_equivalent_usd": 4.069,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 84,
+      "input": 160,
+      "output": 36749,
+      "thinking": 7861,
+      "cache_read": 10546952,
+      "cache_write_5m": 0,
+      "cache_write_1h": 152997,
+      "api_equivalent_usd": 4.069,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.986,
+    "tool_calls": 87,
+    "tools": {
+      "Bash": 83,
+      "Write": 2,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 8.65,
+      "active_minutes": 8.65,
+      "model_minutes": 6.95,
+      "tool_minutes": 1.69,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 10.0,
+      "basis": "senior engineer: schema-driven export service, route, UI, tests, legal and marketing copy",
+      "rate_usd_per_hour": 100.0,
+      "usd": 1000.0
+    },
+    "leverage": 245.8,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

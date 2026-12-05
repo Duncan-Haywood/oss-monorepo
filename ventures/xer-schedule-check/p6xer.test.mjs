@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseXer } from "./xer.mjs";
+import { parseXer, xerText } from "./xer.mjs";
 import { parseMspdi } from "./mspdi.mjs";
 import { schedule } from "./cpm.mjs";
 import { mspdiText } from "./msproject.mjs";
@@ -35,10 +35,18 @@ test("every table carries P6's fields, whole-number ids that resolve, and passes
   const r = p6XerText(XML());
   assert.deepEqual(p6Problems(r.xer.tables), []);
   for (const [t, rows] of Object.entries(r.xer.tables)) for (const row of rows) assert.deepEqual(Object.keys(row), FIELDS[t], t);
-  assert.deepEqual(Object.keys(r.xer.tables), ["CURRTYPE", "FINTMPL", "OBS", "PROJECT", "CALENDAR", "SCHEDOPTIONS", "PROJWBS", "RSRC", "ACTVTYPE", "ACTVCODE", "TASK", "TASKPRED", "TASKACTV", "TASKRSRC"]);
+  assert.deepEqual(Object.keys(r.xer.tables), ["CURRTYPE", "FINTMPL", "OBS", "PROJECT", "CALENDAR", "SCHEDOPTIONS", "PROJWBS", "RSRC", "ACTVTYPE", "ACTVCODE", "TASK", "PROJCOST", "TASKPRED", "TASKACTV", "TASKRSRC"]);
   assert.match(r.text, /^ERMHDR\t20\.12\t/);
   assert.match(r.text, /%E\r\n$/);
-  assert.deepEqual(r.counts, { activities: 5, relationships: 4, wbs: 1, calendars: 1, resources: 2, assignments: 2, codeTypes: 1, udfFields: 0, udfValues: 0, wbsUdfFields: 0, wbsUdfValues: 0, rsrcUdfFields: 0, rsrcUdfValues: 0 });
+  assert.deepEqual(r.counts, { activities: 5, relationships: 4, wbs: 1, calendars: 1, resources: 2, assignments: 2, curves: 0, contoured: 0, codeTypes: 1, udfFields: 0, udfValues: 0, wbsUdfFields: 0, wbsUdfValues: 0, rsrcUdfFields: 0, rsrcUdfValues: 0, rsrcGroups: 0, parentResources: 0, expenses: 1, costTypes: 0, notebookTopics: 0, taskNotebooks: 0, wbsNotebooks: 0 });
+  assert.equal(r.encoding, "windows-1252");
+  assert.equal(r.bytes.length, r.text.length);
+});
+
+test("a name that does not fit Windows-1252 saves the file as UTF-8, with a warning", () => {
+  const r = p6XerText(XML().replace("<Name>Level 1</Name>", "<Name>Уровень 1</Name>"));
+  assert.equal(r.encoding, "utf-8");
+  assert.ok(r.warnings.some((w) => /do not fit Windows-1252/.test(w)));
 });
 
 test("the WBS hangs under one project node; activity IDs are A + row x 10", () => {
@@ -78,14 +86,14 @@ test("progress: actual dates, remaining duration, and Project's Resume as P6's s
   assert.equal(T.PROJECT[0].last_recalc_date, "2026-03-11 17:00");
 });
 
-test("the manual task is held at its typed start; the elapsed lag and cost resource are reported", () => {
+test("the manual task is held at its typed start; the elapsed lag is reported, the cost resource becomes an expense", () => {
   const r = p6XerText(XML());
   const insp = r.xer.tables.TASK.find((t) => t.task_name === "Inspection");
   assert.equal(insp.cstr_type, "CS_MSOA");
   assert.equal(insp.cstr_date, "2026-04-13 08:00");
   const w = r.warnings.join("\n");
   assert.match(w, /1 elapsed lag/);
-  assert.match(w, /1 cost resource\(s\) and 1 assignment/);
+  assert.match(w, /1 expense\(s\) written \(PROJCOST\): 1 assignment\(s\) of 1 cost resource/);
   assert.match(w, /1 manually scheduled task/);
 });
 
@@ -371,3 +379,197 @@ test("an Activity ID alias only counts on Text1-Text30", () => {
   const xml = XML({ idAlias: "Activity ID", code2: "DEM-100", code3: "FRM-200", code4: "DRY-300" }).replace(/188743731/g, "188744017");
   assert.deepEqual(p6XerText(xml).xer.tables.TASK.map((t) => t.task_code), ["A20", "A30", "A40", "A50", "A60"]);
 });
+
+test("cost resources and fixed costs become P6 expenses (PROJCOST), with categories, accrual, budget and notes", () => {
+  const xml = XML()
+    .replace("<Name>Permit fee</Name><Type>2</Type>", "<Name>Permit fee</Name><Type>2</Type><Group>Permits</Group><AccrueAt>1</AccrueAt>")
+    .replace("<Cost>50000</Cost></Assignment>", "<Cost>50000</Cost><Notes>Vendor: City of Springfield\nPO: 4471\nQuantity: 2 ea\nBuilding permit, two stages</Notes><Baseline><Number>0</Number><Cost>45000</Cost></Baseline></Assignment><Assignment><UID>4</UID><TaskUID>3</TaskUID><ResourceUID>3</ResourceUID><Cost>20000</Cost><ActualCost>20000</ActualCost><RemainingCost>0</RemainingCost></Assignment><Assignment><UID>5</UID><TaskUID>1</TaskUID><ResourceUID>3</ResourceUID><Cost>100</Cost></Assignment>")
+    .replace("<PercentComplete>30</PercentComplete>", "<PercentComplete>30</PercentComplete><FixedCost>100000</FixedCost><FixedCostAccrual>3</FixedCostAccrual>")
+    .replace("<WBS>1.5</WBS>", "<WBS>1.5</WBS><FixedCost>25000</FixedCost><FixedCostAccrual>2</FixedCostAccrual>");
+  const r = p6XerText(xml);
+  assert.deepEqual(p6Problems(r.xer.tables), []);
+  const { COSTTYPE, PROJCOST, TASK } = r.xer.tables;
+  assert.deepEqual(COSTTYPE.map((c) => c.cost_type), ["Permits"]);
+  const code = new Map(TASK.map((t) => [t.task_id, t.task_code]));
+  const rows = PROJCOST.map((c) => [code.get(c.task_id), c.cost_name, c.target_cost, c.act_cost, c.remain_cost, c.cost_load_type, c.cost_type_id]);
+  assert.deepEqual(rows, [
+    ["A30", "Fixed cost", "1000", "300", "700", "CL_Uniform", ""], // prorated: 30% accrued
+    ["A60", "Fixed cost", "250", "0", "250", "CL_End", ""],
+    ["A50", "Permit fee", "450", "0", "500", "CL_Start", "1"], // budget from the baseline cost
+    ["A30", "Permit fee", "200", "200", "0", "CL_Start", "1"],
+  ]);
+  const permit = PROJCOST[2];
+  assert.equal(permit.vendor_name, "City of Springfield");
+  assert.equal(permit.po_number, "4471");
+  assert.equal(permit.target_qty, "2");
+  assert.equal(permit.qty_name, "ea");
+  assert.equal(permit.cost_per_qty, "225");
+  assert.equal(permit.cost_descr, "Building permit, two stages");
+  assert.equal(PROJCOST[3].target_qty, "1");
+  assert.equal(PROJCOST[3].cost_per_qty, "200");
+  assert.equal(r.counts.expenses, 4);
+  assert.ok(r.warnings.some((w) => /4 expense\(s\) written/.test(w) && /1 cost categor/.test(w) && /2 task fixed cost/.test(w)));
+  assert.ok(r.warnings.some((w) => /1 cost resource assignment\(s\) on summary tasks not carried/.test(w)));
+  // P6's order: COSTTYPE with the global tables, PROJCOST after TASK
+  const order = Object.keys(r.xer.tables);
+  assert.ok(order.indexOf("COSTTYPE") < order.indexOf("PROJECT"));
+  assert.ok(order.indexOf("PROJCOST") > order.indexOf("TASK") && order.indexOf("PROJCOST") < order.indexOf("TASKPRED"));
+  assert.match(r.text, /%T\tPROJCOST\r\n%F\tcost_item_id\tacct_id\tpobs_id\tcost_type_id\tproj_id\ttask_id\tcost_name/);
+});
+
+test("p6Problems: an expense on an activity the file does not have, or in a category it does not list", () => {
+  const r = p6XerText(XML());
+  const t = structuredClone(r.xer.tables);
+  t.PROJCOST[0].task_id = "999";
+  t.PROJCOST[0].cost_type_id = "7";
+  const p = p6Problems(t);
+  assert.ok(p.some((x) => /PROJCOST 1: task_id 999 is not in TASK/.test(x)));
+  assert.ok(p.some((x) => /PROJCOST 1: cost_type_id 7 is not in COSTTYPE/.test(x)));
+});
+
+test("work contours: written as resource curves of Project's shape, hand-edited ones named", async () => {
+  const { readCurves } = await import("./curves.mjs");
+  const { contourSlices } = await import("./contours.mjs");
+  const text = XML().replace("<Work>PT120H0M0S</Work><Cost>180000</Cost>", "<Work>PT120H0M0S</Work><Cost>180000</Cost><WorkContour>6</WorkContour>")
+    .replace("<RemainingWork>PT112H0M0S</RemainingWork>", "<RemainingWork>PT112H0M0S</RemainingWork><WorkContour>8</WorkContour>");
+  const r = p6XerText(text);
+  assert.deepEqual(p6Problems(r.xer.tables), []);
+  assert.equal(r.xer.tables.RSRCCURVDATA.length, 1);
+  assert.equal(r.xer.tables.RSRCCURVDATA[0].curv_name, "MS Project Bell");
+  assert.deepEqual(Object.keys(r.xer.tables).slice(0, 4), ["CURRTYPE", "FINTMPL", "OBS", "RSRCCURVDATA"], "a global table, before PROJECT as P6 writes it");
+  const byCurve = r.xer.tables.TASKRSRC.map((a) => a.curv_id).sort();
+  assert.deepEqual(byCurve, ["", "1"]);
+  assert.equal(r.counts.curves, 1);
+  assert.equal(r.counts.contoured, 1);
+  const w = r.warnings.join("\n");
+  assert.match(w, /1 contoured assignment\(s\) written with a resource curve of Project's shape \(MS Project Bell\)/);
+  assert.match(w, /1 assignment\(s\) with hand-edited timephased work/);
+  // the XER text reads back with the same shape
+  const back = readCurves(parseXer(r.text)).get("1");
+  const want = contourSlices(6);
+  for (let k = 0; k < 20; k++) assert.ok(Math.abs(back.slices[k] - want[k]) < 1e-6);
+  // no contour, no curve table
+  assert.equal(p6XerText(XML()).xer.tables.RSRCCURVDATA, undefined);
+});
+
+test("work contours come back: Project -> XER -> Project keeps the contour and Project's spread as timephased rows", async () => {
+  const { mspdiText } = await import("./msproject.mjs");
+  const { parseXml, durationHours } = await import("./mspdi.mjs");
+  const text = XML().replace("<Work>PT120H0M0S</Work><Cost>180000</Cost>", "<Work>PT120H0M0S</Work><Cost>180000</Cost><WorkContour>6</WorkContour>");
+  const back = mspdiText(parseXer(p6XerText(text).text));
+  assert.equal(back.counts.curved, 1);
+  assert.match(back.warnings.join("\n"), /1 assignment\(s\) on a P6 resource curve \(MS Project Bell 1\) written as Project timephased work/);
+  const root = parseXml(back.xml);
+  const proj = root.name === "Project" ? root : root.children.find((c) => c.name === "Project");
+  const asg = proj.children.find((c) => c.name === "Assignments").children;
+  const curved = asg.filter((a) => a.children.some((c) => c.name === "WorkContour"));
+  assert.equal(curved.length, 1);
+  const val = (n, t) => n.children.find((c) => c.name === t)?.text ?? "";
+  assert.equal(val(curved[0], "WorkContour"), "6", "a curve from a Project contour goes back as that contour");
+  const rows = curved[0].children.filter((c) => c.name === "TimephasedData");
+  const work = rows.map((r) => (val(r, "Value") ? durationHours(val(r, "Value")) : 0));
+  assert.ok(Math.abs(work.reduce((a, b) => a + b, 0) - durationHours(val(curved[0], "RemainingWork"))) < 1e-9, "the rows sum to the remaining work, to the second");
+  // bell: the middle carries more than the ends
+  const nz = work.filter((w) => w > 0);
+  assert.ok(nz[0] < nz[Math.floor(nz.length / 2)] && nz[nz.length - 1] < nz[Math.floor(nz.length / 2)]);
+  // schema order: WorkContour after Work, rows last
+  assert.match(back.xml, /<\/Work><WorkContour>6<\/WorkContour><Baseline>[\s\S]*?<\/Baseline><TimephasedData><Type>1<\/Type>/);
+});
+
+test("a WorkContour of 'constructor' or '__proto__' converts as flat, not a crash", () => {
+  for (const odd of ["constructor", "__proto__", "toString"]) {
+    const text = XML().replace("<Work>PT120H0M0S</Work><Cost>180000</Cost>", `<Work>PT120H0M0S</Work><Cost>180000</Cost><WorkContour>${odd}</WorkContour>`);
+    const r = p6XerText(text);
+    assert.deepEqual(p6Problems(r.xer.tables), [], odd);
+    assert.equal((r.xer.tables.RSRCCURVDATA || []).length, 0, odd);
+    assert.ok(r.xer.tables.TASKRSRC.every((a) => a.curv_id === ""), odd);
+  }
+});
+
+test("calendar hours per week, month and year come from the working periods", () => {
+  // 08:00-12:00 and 13:00-17:00 on five days: 40 hours a week
+  const c = p6XerText(XML()).xer.tables.CALENDAR[0];
+  assert.deepEqual([c.week_hr_cnt, c.month_hr_cnt, c.year_hr_cnt], ["40", "173.33", "2080"]);
+});
+
+test("remaining late dates: blank on a complete activity, the late dates on the rest", () => {
+  const late = "<LateStart>2026-03-30T08:00:00</LateStart><LateFinish>2026-04-08T17:00:00</LateFinish>";
+  const T = p6XerText(XML().replace("<WBS>1.2</WBS>", `<WBS>1.2</WBS>${late}`).replace("<WBS>1.3</WBS>", `<WBS>1.3</WBS>${late}`).replace("<WBS>1.1</WBS>", `<WBS>1.1</WBS>${late}`)).xer.tables;
+  assert.equal(T.TASK.filter((t) => t.late_end_date).length, 3);
+  for (const t of T.TASK.filter((t) => t.late_end_date)) {
+    if (t.status_code === "TK_Complete") assert.deepEqual([t.rem_late_start_date, t.rem_late_end_date], ["", ""], t.task_code);
+    else assert.deepEqual([t.rem_late_start_date, t.rem_late_end_date], [t.late_start_date, t.late_end_date], t.task_code);
+  }
+});
+
+test("an Activity ID alias on Text12 or Text30 gives the activity IDs too", () => {
+  for (const id of ["188743998", "188744016"]) {
+    const xml = XML({ idAlias: "Activity ID", code2: "DEM-100", code3: "FRM-200", code4: "DRY-300" }).replace(/188743731/g, id);
+    assert.deepEqual(p6XerText(xml).xer.tables.TASK.slice(0, 3).map((t) => t.task_code), ["DEM-100", "FRM-200", "DRY-300"], id);
+  }
+});
+
+test("p6Problems reports a WBS loop that never reaches the project node", () => {
+  const T = p6XerText(XML()).xer.tables;
+  const node = T.PROJWBS.find((w) => w.proj_node_flag === "Y");
+  const loop = [{ ...node, wbs_id: "901", parent_wbs_id: "902", proj_node_flag: "N" }, { ...node, wbs_id: "902", parent_wbs_id: "901", proj_node_flag: "N" }, { ...node, wbs_id: "903", parent_wbs_id: "903", proj_node_flag: "N" }];
+  const problems = p6Problems({ ...T, PROJWBS: [...T.PROJWBS, ...loop] });
+  for (const id of ["901", "902", "903"]) assert.ok(problems.includes(`PROJWBS ${id}: does not reach the project node`), id);
+});
+
+test("p6Problems follows a WBS chain 1000 levels deep to the project node", () => {
+  const T = p6XerText(XML()).xer.tables;
+  const node = T.PROJWBS.find((w) => w.proj_node_flag === "Y");
+  const chain = Array.from({ length: 1000 }, (_, k) => ({ ...node, wbs_id: String(5000 + k), parent_wbs_id: k ? String(4999 + k) : node.wbs_id, proj_node_flag: "N" }));
+  assert.deepEqual(p6Problems({ ...T, PROJWBS: [...T.PROJWBS, ...chain] }).filter((p) => /does not reach/.test(p)), []);
+});
+
+test("with the original XER (typesFrom), text UDFs come back as text UDFs, not activity codes, beside the number types", () => {
+  const X = parseXer(EXAMPLE_XER);
+  const T = X.tables;
+  const [r1] = T.RSRC;
+  T.UDFTYPE = [
+    { udf_type_id: "70", table_name: "TASK", udf_type_name: "user_field_70", udf_type_label: "Percent [claimed]", logical_data_type: "FT_FLOAT_2_DECIMALS" },
+    { udf_type_id: "71", table_name: "TASK", udf_type_name: "user_field_71", udf_type_label: "Crew", logical_data_type: "FT_INT" },
+    { udf_type_id: "72", table_name: "TASK", udf_type_name: "user_field_72", udf_type_label: "Remark", logical_data_type: "FT_TEXT" },
+    { udf_type_id: "73", table_name: "RSRC", udf_type_name: "user_field_73", udf_type_label: "Factor", logical_data_type: "FT_FLOAT" },
+  ];
+  const v = (id, fk, o, proj) => ({ udf_type_id: id, fk_id: fk, proj_id: proj, udf_date: "", udf_number: "", udf_text: "", udf_code_id: "", ...o });
+  T.UDFVALUE = [
+    ...T.TASK.slice(0, 3).flatMap((t, i) => [
+      v("70", t.task_id, { udf_number: String(25 * (i + 1)) }, t.proj_id), // whole numbers in a decimal UDF
+      v("71", t.task_id, { udf_number: String(i + 2) }, t.proj_id),
+      v("72", t.task_id, { udf_text: i ? "Wait for RFI 12" : "Night work" }, t.proj_id),
+    ]),
+    v("73", r1.rsrc_id, { udf_number: "2" }, ""),
+  ];
+  const original = xerText(X);
+  const xml = mspdiText(X).xml;
+  const read = (T) => {
+    const code = new Map(T.TASK.map((t) => [t.task_id, t.task_code]));
+    const label = new Map(T.UDFTYPE.map((u) => [u.udf_type_id, `${u.udf_type_label}:${u.logical_data_type}`]));
+    const short = new Map(T.RSRC.map((x) => [x.rsrc_id, x.rsrc_short_name]));
+    const area = new Map(T.UDFTYPE.map((u) => [u.udf_type_id, u.table_name]));
+    return T.UDFVALUE.map((x) => `${(area.get(x.udf_type_id) === "RSRC" ? short : code).get(x.fk_id)} ${label.get(x.udf_type_id)} ${x.udf_text || Number(x.udf_number)}`).sort();
+  };
+  const typeOf = (T) => Object.fromEntries(T.UDFTYPE.map((u) => [u.udf_type_label, u.logical_data_type]));
+  // no hint: types guessed from the values, the text UDF read as an activity code
+  const n = parseXer(p6XerText(xml).text).tables;
+  assert.deepEqual(typeOf(n), { "Percent (claimed)": "FT_INT", Crew: "FT_INT", Factor: "FT_INT" });
+  assert.ok((n.ACTVTYPE || []).some((t) => t.actv_code_type === "Remark"));
+  // hint: P6's own types, the text UDF as a text UDF
+  const r = p6XerText(xml, { typesFrom: original });
+  assert.deepEqual(p6Problems(r.xer.tables), []);
+  const B = parseXer(r.text).tables;
+  assert.deepEqual(typeOf(B), { "Percent (claimed)": "FT_FLOAT_2_DECIMALS", Crew: "FT_INT", Remark: "FT_TEXT", Factor: "FT_FLOAT" });
+  assert.ok(!(B.ACTVTYPE || []).some((t) => t.actv_code_type === "Remark"));
+  assert.equal(r.counts.typesFromXer.textFields, 1);
+  assert.ok(r.warnings.some((w) => /1 text field\(s\) read as text UDFs/.test(w)));
+  // a text UDF titled as one of the original's code types stays a code
+  const both = parseXer(original);
+  both.tables.ACTVTYPE = [...(both.tables.ACTVTYPE || []), { ...(both.tables.ACTVTYPE || [{}])[0], actv_code_type_id: "999", actv_code_type: "Remark" }];
+  const c = parseXer(p6XerText(xml, { typesFrom: both }).text).tables;
+  assert.ok((c.ACTVTYPE || []).some((t) => t.actv_code_type === "Remark"));
+  assert.deepEqual(read(B), read(T).map((x) => x.replace("[claimed]", "(claimed)")).sort());
+});
+

@@ -4,12 +4,12 @@
   <meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%23234e70'/%3E%3Ctext%20x='16'%20y='23'%20font-size='18'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EP6%3C/text%3E%3C/svg%3E">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>XER Schedule Check — Free DCMA 14-Point Assessment of a Primavera P6 XER File</title>
-  <meta name="description" content="Free DCMA 14-point check of Primavera P6 XER and Microsoft Project XML schedules in your browser, with a recomputed critical path, every activity behind each finding, an update-to-update comparison, and conversion both ways between XER and Microsoft Project XML. Nothing is uploaded.">
+  <meta name="description" content="Free DCMA 14-point check of Primavera P6 XER and MS Project XML schedules in your browser, with a recomputed critical path and update-to-update comparison.">
   <meta property="og:title" content="XER Schedule Check — DCMA 14-point check of a P6 schedule, free and private">
   <meta property="og:description" content="Open a Primavera P6 .xer file and get the DCMA 14-point assessment, a recomputed critical path and every activity behind each finding. Runs in your browser.">
   <link rel="canonical" href="./index.html">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "XER Schedule Check", "applicationCategory": "BusinessApplication", "operatingSystem": "Any modern browser", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Reads a Primavera P6 XER export, recomputes early and late dates and total float with P6's calendar, relationship, constraint and progress rules, and runs the DCMA 14-point schedule assessment, listing every activity behind each finding. Runs in the browser.", "featureList": "XER reader, Gantt chart with WBS tree, Gantt grouped by activity code, baseline bars and finish variance, level of effort and WBS summary dates, Microsoft Project XML (MSPDI) reader, update-to-update comparison of two XER files, half-step progress and revision split, windows delay analysis across many updates, P6 calendars, critical path method, total and free float, driving path, DCMA 14-point assessment, critical path test, CPLI, BEI, logic loops, out-of-sequence progress, CSV download, Monte Carlo schedule risk analysis, P50 and P80 finish dates, criticality index, risk register events with probability and impact, resource levelling against maximum units, crew size what-if, time impact analysis with fragnet insertion, concurrent delay by event, impacted XER export, XER to Microsoft Project XML converter, activity codes as Microsoft Project text fields, Microsoft Project XML to P6 XER converter"}</script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is the DCMA 14-point assessment?", "acceptedAnswer": {"@type": "Answer", "text": "A set of fourteen schedule-quality checks published by the US Defense Contract Management Agency and now used across construction and engineering: missing logic, leads, lags, relationship types, hard constraints, high float, negative float, high duration, invalid dates, resources, missed tasks, the critical path test, the critical path length index (CPLI) and the baseline execution index (BEI). Each has a published threshold."}}, {"@type": "Question", "name": "Is my schedule uploaded anywhere?", "acceptedAnswer": {"@type": "Answer", "text": "No. The file is read and analysed in this browser tab. There is no server, no account and no analytics vendor, so a confidential project schedule never leaves your computer."}}, {"@type": "Question", "name": "Does it recompute the schedule or trust the dates in the file?", "acceptedAnswer": {"@type": "Answer", "text": "Both. The float checks use the total float P6 stored in the file, as a reviewer would see it. Separately the tool recomputes every open activity's early and late dates from the logic, calendars, constraints and progress, uses that to run the critical path test, and lists every activity where the file's stored dates disagree with the recomputed ones. When a duration or a lag was changed after the last schedule run, it names the activity or the link and says how many of the disagreements that edit accounts for, so you can tell a file that was not rescheduled from one whose logic does not produce its dates."}}, {"@type": "Question", "name": "Can it check a Microsoft Project schedule?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. In Microsoft Project use File, Save As and choose XML Format, then open the .xml file here wherever an XER goes: the 14-point check, the comparison of two updates, the windows analysis, risk, levelling and the written review. Summary tasks are treated as WBS, the status date is the data date, baseline 0 gives the planned dates, lags count on the successor's calendar as Project does, and updates are matched by Unique ID so inserted rows do not break the comparison. Manually scheduled tasks, links to summary tasks and deadlines are listed in the warnings. On 102 files saved by Microsoft Project 2002 to 2019 (2,491 open tasks), early finish, late finish and total float equal Project's own on 2,442 (98 percent). Each task runs on its resources' calendars as Project schedules it, so a night-shift crew's task works nights, and in-progress work restarts at its Resume date. The rest are contoured or timephased work and split tasks, which are not modelled. The .mpp format itself cannot be read; save as XML first."}}, {"@type": "Question", "name": "Can I open a P6 XER file in Microsoft Project?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Open the XER here and press Download for Microsoft Project, then in Microsoft Project use File, Open and choose the .xml file (ProjectLibre and GanttProject open it too). The WBS becomes summary tasks in P6's order, each activity keeps its activity ID in the Text1 column (named Activity ID), and every calendar keeps its working week, holidays and changed days. Relationships keep their type and lag, constraints map to Project's (start on becomes must start on, on or after becomes start no earlier than, and so on), progress keeps its actual dates with the remaining work restarting where P6 has it, the planned dates become baseline 0, and resources and assignments keep their hours and cost. Activity codes become text columns named after each code type (Text2 to Text30), holding each activity's code, or code and description if you tick the box, so a Project user can group by Phase, Area or Responsibility; on four public P6 files, 276,042 of 276,042 code values written read back to the same value, and MPXJ read every one under the right column name. Project has 29 spare text columns, so a file with more code types keeps the 29 most used and names the rest. Level of effort activities have no Project equivalent, so they become manually scheduled tasks on their P6 dates with their relationships listed in the task notes. On six public P6 files (21,422 activities, 54,843 relationships) every activity and relationship read back unchanged, and MPXJ, an independent open-source reader, read the same names, dates, durations, progress, logic and resource hours from the XER and from the converted file. Project schedules with its own rules: it counts lags on the successor's calendar and puts a milestone that has a predecessor at that predecessor's finish, so some dates and floats can move once Project recalculates; the tool lists what applies to your file. Nothing is uploaded."}}, {"@type": "Question", "name": "How close is the recomputed schedule to P6's own?", "acceptedAnswer": {"@type": "Answer", "text": "On six public XER files exported from P6 versions 5.0 to 24.12 (19,822 open activities), early finish, late finish and total float all agree with the values P6 stored on 19,820 activities (99.99 percent), late finish on all 19,822, and free float on 19,820. Every one of the six files agrees on 99.98 to 100 percent, including a heavily progressed 16,000-activity file with over 2,000 out-of-sequence links, where the 2 that differ sit behind one lag lengthened after P6 last scheduled it."}}, {"@type": "Question", "name": "Why does missed tasks use planned dates instead of a baseline?", "acceptedAnswer": {"@type": "Answer", "text": "A single XER export usually holds only the current project, not the baseline project. P6 keeps each activity's planned start and finish, but it moves the planned dates of an activity that has not started to its early dates every time it schedules, so they stand in for the baseline only on activities that have started or finished. Late work that has not started yet is therefore not counted as missed, and both missed tasks and BEI can read better than against the true baseline. The tool says so next to the result; compare against the baseline project where you have it."}}, {"@type": "Question", "name": "What does the critical path test do?", "acceptedAnswer": {"@type": "Answer", "text": "It adds 600 working days to an open activity on the longest path and recomputes the schedule. The project finish should move by at least that much. If it moves less, a constraint, a lag, an open end or a broken link is stopping delay from flowing through the path, and the reported critical path cannot be trusted."}}, {"@type": "Question", "name": "Which P6 settings are honoured?", "acceptedAnswer": {"@type": "Answer", "text": "Each activity's own calendar with its holidays and changed days, the lag calendar setting, total float as finish, start or smallest float, retained logic or progress override, the project's planned start and must-finish-by date, primary and secondary constraints including as late as possible, and external dates from links to projects not in the file. Expected finish dates, when the project uses them, set the remaining duration as in P6, and each one is listed because it absorbs delay from its predecessors; resource levelling is a separate step below (it never changes the unlevelled dates the checks use)."}}, {"@type": "Question", "name": "Does a pass mean the schedule is good?", "acceptedAnswer": {"@type": "Answer", "text": "No. The fourteen points are screening metrics that find common faults; a schedule can pass them all and still be unrealistic, and some failures are justified. Use the lists to decide what to fix or explain, and have a qualified scheduler review the schedule before relying on it."}}, {"@type": "Question", "name": "How does the update-to-update comparison work?", "acceptedAnswer": {"@type": "Answer", "text": "Open this month's XER and last month's. Activities are matched by activity ID and relationships by predecessor, successor and type. The report lists progress claimed, actual dates edited after they were reported, logic, duration, constraint and calendar changes, float used and driving-path changes. A half-step run recomputes last month's schedule with only this month's progress applied, so the change in the forecast finish splits into the part progress caused and the part the revisions caused. On six real P6 files with 720 planted edits, every edit was reported and nothing else."}}, {"@type": "Question", "name": "How does the finish date risk analysis work?", "acceptedAnswer": {"@type": "Answer", "text": "Each run draws every open activity's remaining duration from a triangular range (by default 90, 100 and 125 percent of what the file says, or your own optimistic, most likely and pessimistic days per activity), recomputes the schedule with the same engine that matches P6's dates on 99.9 percent of 19,822 activities, and records the project finish and the driving path. Over hundreds of runs that gives P50 and P80 finish dates, the chance of meeting the forecast and the must-finish date, and how often each activity drives the finish. Where parallel paths merge, the later of several uncertain paths is later on average than any one, so the single CPM date is usually below the P50. The ranges are an assumption the file cannot supply, so the result is only as good as they are; a correlation setting widens the spread when one cause, such as weather, affects many activities."}}, {"@type": "Question", "name": "Can the risk run use the duration ranges kept in my P6 user-defined fields?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. If the schedule keeps each activity's optimistic, most likely and pessimistic duration in activity UDFs (for example Optimistic Duration, Most Likely Duration and Pessimistic Duration, or Min Dur and Max Dur, or BC % and WC %), the XER carries them and the tool reads them: it recognises the fields by name, takes the unit from the name (working days, hours or percent of the remaining duration), and lets you pick other fields by hand. Without a most-likely field the file's remaining duration stands in. Activities with only some of the fields keep the default range and are named. On six public P6 files with ranges planted on 16,989 activities, the result equals the one from pasting the same numbers in 24 of 24 runs, and none of the 16 real numeric UDFs in those files was mistaken for a range."}}, {"@type": "Question", "name": "Can I add risk register events to the Monte Carlo?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Paste one line per event with its probability, an optimistic, most likely and pessimistic delay in working days, and the activity IDs it hits. In each run the event happens with that probability and its drawn delay is added to every activity it names. Every run is also scheduled without the events using the same duration draws, so the gap between the two P80 dates is the contingency the register asks for, and each event is ranked by how much later the finish is in the runs where it happened."}}, {"@type": "Question", "name": "How does the resource levelling work?", "acceptedAnswer": {"@type": "Answer", "text": "It takes the not-started activities that use a resource with a maximum units per hour in the file, in order of early start, ties by the file's levelling priority and then total float, and places each at the earliest time every resource it uses stays within its limit for the whole assignment. A moved activity is handed back to the same CPM engine as a start floor, so its successors move by the same logic, lags and calendars. Started work keeps its dates and counts against the limits. On six public P6 files (four with resource limits), no placed activity is ever over a limit, all 37,670 zero-lag links between unstarted activities still hold, nothing starts earlier than before, and with the limits raised a million-fold the dates equal the unlevelled ones on all 19,841 open activities. It is a serial levelling pass like P6's, not a copy of P6's code, so its dates can differ from P6's own levelled dates."}}, {"@type": "Question", "name": "How does the windows analysis across many updates work?", "acceptedAnswer": {"@type": "Answer", "text": "Open every update of the job at once. The tool puts them in data-date order and compares each consecutive pair. For each window it reports how far the forecast finish moved, splits that by a half-step run into the part progress caused and the part revisions caused (a re-estimate on work not yet started counts as a revision), and lists the activities on the driving path at the start of the window behind it. The windows add up to the whole movement. Checked on 36 series built from six real P6 files, with 86 windows carrying planted slips, lag changes and re-estimates: every split matched and every planted change was named in its window."}}, {"@type": "Question", "name": "Can it make a three-week look-ahead from a P6 schedule?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. After opening the XER, choose the number of weeks (three by default) and, if you like, a later start date. The look-ahead lists every activity with work in the window by WBS, with a bar for each working day on the activity's own calendar, critical work in red, and a make-ready check from the logic: ready when every predecessor that gates the start has finished or started, waiting on named work in the look-ahead with its date, waiting on work outside it, or an open start with no predecessor. Started work whose predecessors are not done is marked out of sequence. Print it from the browser for the site meeting or download it as a spreadsheet. On seven public P6 files, the activities in 1-, 3- and 6-week windows are the ones P6's own stored dates put there on 6,476 of 6,479 (the 3 sit behind a lag edited after P6 last scheduled the file), and all 1,259 waits it names are consistent with P6's dates."}}, {"@type": "Question", "name": "Can I add a constraints log (materials, permits, RFIs) to the look-ahead?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Paste the site team's constraints log from a spreadsheet, or open it as a CSV, in the look-ahead's Constraints log box. Columns are found by name: activity ID (required; several separated by semicolons), constraint, type, owner, need by, expected (the date it should clear), cleared (a date, or yes/done) and notes. Each row gets the date the schedule needs it by, from the recomputed early start, and a status: overdue, late (it clears after the need-by day), no date, on track or cleared. Work that is ready by its logic but has an open row is marked constrained. The finish is then recomputed as if every open row clears on its expected date, and each late row is also run alone, so the rows are ranked by how far each would move the finish. The updated log downloads as a CSV for next week's meeting. On six public P6 files with planted logs, the recomputed dates equal the ones from writing the same dates into the file as P6 start-on-or-after constraints."}}, {"@type": "Question", "name": "Can the written review include the windows analysis?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Run the windows analysis on the job's updates, including the one you are reviewing, then print the review: it gains a delay-by-window section (each window's finish movement split into progress and revisions, and the driving-path activities behind it) and two corrections. Revisions that moved the finish later are listed for the contractor to justify, medium from 5 working days. Where progress slipped the finish and revisions took back 2 or more of those days, the review asks for the recovery plan behind the shortened or re-sequenced work, since the date then holds only on paper. An optional appendix lists every activity behind every correction, not only the first 40."}}, {"@type": "Question", "name": "Can it compute earned value and an S-curve from a cost-loaded P6 schedule?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Open the XER and press Show earned value. The budget, actual and remaining cost come from the resource assignments and project expenses (labour hours when no cost is loaded). Planned value spreads each assignment's budget over the working time of its planned dates; earned value is the budget times each activity's percent complete, physical, duration or units as P6 earns it. You get SPI, CPI, TCPI, three estimates at completion, earned schedule SPI(t), a monthly S-curve with the forecast over the recomputed dates, a WBS breakdown, and checks for unloaded work, cost on unstarted work, progress with nothing spent, front-loading, overruns, and actuals that equal earned value on nearly every activity, which means P6 computed them from progress and the CPI proves nothing. On a public 16,000-activity hospital file all 2,020 activities with actuals were like that. A file carries no timephased baseline, so planned value follows the planned dates in the file."}}, {"@type": "Question", "name": "Can it run a time impact analysis (fragnet) on a P6 schedule?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Write the delay event as a fragnet: one row per new activity with its working days, what it follows and what it holds up (for example A1030, A1030 SS or F110 FS+2), optionally the date the event happened and an event name; +10 on an existing activity makes it 10 days longer. The tool inserts the rows into a copy of the update as a scheduler would in P6, recomputes it with the file's own calendars, logic and options, and reports how far the finish and every open milestone move in working days, the float each activity gives up, and with two or more events each event alone, so concurrent delay shows. It writes a printable exhibit, a CSV and the impacted XER to import into P6. Days added to a milestone are refused, and activities whose expected finish date absorbs the delay, or whose successors are tied only to their start, are named. On six public P6 files with planted fragnets, a null fragnet moved nothing 120 of 120 times, and a new activity after an activity matched making that activity longer 115 of 115 times. It models the delay; who caused it and whether time is due is for the contract."}}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "XER Schedule Check", "applicationCategory": "BusinessApplication", "operatingSystem": "Any modern browser", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Reads a Primavera P6 XER export, recomputes early and late dates and total float with P6's calendar, relationship, constraint and progress rules, and runs the DCMA 14-point schedule assessment, listing every activity behind each finding. Runs in the browser.", "featureList": "XER reader, Gantt chart with WBS tree, Gantt grouped by activity code, baseline bars and finish variance, level of effort and WBS summary dates, Microsoft Project XML (MSPDI) reader, update-to-update comparison of two XER files, half-step progress and revision split, windows delay analysis across many updates, P6 calendars, critical path method, total and free float, driving path, DCMA 14-point assessment, critical path test, CPLI, BEI, logic loops, out-of-sequence progress, CSV download, Monte Carlo schedule risk analysis, P50 and P80 finish dates, criticality index, risk register events with probability and impact, resource levelling against maximum units, crew size what-if, time impact analysis with fragnet insertion, concurrent delay by event, probabilistic branches in the fragnet with expected delay, resource-levelled Monte Carlo risk with the delay crew limits add, impacted XER export, XER to Microsoft Project XML converter, activity codes as Microsoft Project text fields, Microsoft Project XML to P6 XER converter"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is the DCMA 14-point assessment?", "acceptedAnswer": {"@type": "Answer", "text": "A set of fourteen schedule-quality checks published by the US Defense Contract Management Agency and now used across construction and engineering: missing logic, leads, lags, relationship types, hard constraints, high float, negative float, high duration, invalid dates, resources, missed tasks, the critical path test, the critical path length index (CPLI) and the baseline execution index (BEI). Each has a published threshold."}}, {"@type": "Question", "name": "Is my schedule uploaded anywhere?", "acceptedAnswer": {"@type": "Answer", "text": "No. The file is read and analysed in this browser tab. There is no server, no account and only cookieless page analytics, so a confidential project schedule never leaves your computer."}}, {"@type": "Question", "name": "Does it recompute the schedule or trust the dates in the file?", "acceptedAnswer": {"@type": "Answer", "text": "Both. The float checks use the total float P6 stored in the file, as a reviewer would see it. Separately the tool recomputes every open activity's early and late dates from the logic, calendars, constraints and progress, uses that to run the critical path test, and lists every activity where the file's stored dates disagree with the recomputed ones. When a duration or a lag was changed after the last schedule run, it names the activity or the link and says how many of the disagreements that edit accounts for, so you can tell a file that was not rescheduled from one whose logic does not produce its dates."}}, {"@type": "Question", "name": "Can it check a Microsoft Project schedule?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. In Microsoft Project use File, Save As and choose XML Format, then open the .xml file here wherever an XER goes: the 14-point check, the comparison of two updates, the windows analysis, risk, levelling and the written review. Summary tasks are treated as WBS, the status date is the data date, baseline 0 gives the planned dates, lags count on the successor's calendar as Project does, and updates are matched by Unique ID so inserted rows do not break the comparison. Manually scheduled tasks, links to summary tasks and deadlines are listed in the warnings. On 102 files saved by Microsoft Project 2002 to 2019 (2,491 open tasks), early finish, late finish and total float equal Project's own on 2,442 (98 percent). Each task runs on its resources' calendars as Project schedules it, so a night-shift crew's task works nights, and in-progress work restarts at its Resume date. The rest are contoured or timephased work and split tasks, which are not modelled. The .mpp format itself cannot be read; save as XML first."}}, {"@type": "Question", "name": "Can I open a P6 XER file in Microsoft Project?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Open the XER here and press Download for Microsoft Project, then in Microsoft Project use File, Open and choose the .xml file (ProjectLibre and GanttProject open it too). The WBS becomes summary tasks in P6's order, each activity keeps its activity ID in the Text1 column (named Activity ID), and every calendar keeps its working week, holidays and changed days. Relationships keep their type and lag, constraints map to Project's (start on becomes must start on, on or after becomes start no earlier than, and so on), progress keeps its actual dates with the remaining work restarting where P6 has it, the planned dates become baseline 0, resources and assignments keep their hours and cost, and P6 expenses become cost resource assignments with their budget, actual and remaining cost, category and accrual (back to the same expenses on the way to P6, to the cent on 1,526 of 1,526 tested). Activity codes become text columns named after each code type (Text2 to Text30), holding each activity's code, or code and description if you tick the box, so a Project user can group by Phase, Area or Responsibility; on four public P6 files, 276,042 of 276,042 code values written read back to the same value, and MPXJ read every one under the right column name. Project has 29 spare text columns, so a file with more code types keeps the 29 most used and names the rest. Level of effort activities have no Project equivalent, so they become manually scheduled tasks on their P6 dates with their relationships listed in the task notes. On six public P6 files (21,422 activities, 54,843 relationships) every activity and relationship read back unchanged, and MPXJ, an independent open-source reader, read the same names, dates, durations, progress, logic and resource hours from the XER and from the converted file. Project schedules with its own rules: it counts lags on the successor's calendar and puts a milestone that has a predecessor at that predecessor's finish, so some dates and floats can move once Project recalculates; the tool lists what applies to your file. Nothing is uploaded."}}, {"@type": "Question", "name": "How close is the recomputed schedule to P6's own?", "acceptedAnswer": {"@type": "Answer", "text": "On six public XER files exported from P6 versions 5.0 to 24.12 (19,822 open activities), early finish, late finish and total float all agree with the values P6 stored on 19,820 activities (99.99 percent), late finish on all 19,822, and free float on 19,820. Every one of the six files agrees on 99.98 to 100 percent, including a heavily progressed 16,000-activity file with over 2,000 out-of-sequence links, where the 2 that differ sit behind one lag lengthened after P6 last scheduled it."}}, {"@type": "Question", "name": "How are missed tasks and BEI measured without a baseline?", "acceptedAnswer": {"@type": "Answer", "text": "A single XER export usually holds only the current project, not the baseline project. P6 keeps each activity's planned start and finish, but it moves the planned dates of an activity that has not started to its early dates every time it schedules, so they stand in for the baseline only on activities that have started or finished. Late work that has not started yet is therefore not counted as missed, and both missed tasks and BEI can read better than against the true baseline. The tool says so next to the result. Where you have the baseline project, open its XER (or XML) under Baseline project next to your file: missed tasks and BEI are then scored against each activity's baseline finish, matched by activity ID, and activities added since the baseline are left out of both."}}, {"@type": "Question", "name": "What does the critical path test do?", "acceptedAnswer": {"@type": "Answer", "text": "It adds 600 working days to an open activity on the longest path and recomputes the schedule. The project finish should move by at least that much. If it moves less, a constraint, a lag, an open end or a broken link is stopping delay from flowing through the path, and the reported critical path cannot be trusted."}}, {"@type": "Question", "name": "Which P6 settings are honoured?", "acceptedAnswer": {"@type": "Answer", "text": "Each activity's own calendar with its holidays and changed days, the lag calendar setting, total float as finish, start or smallest float, retained logic or progress override, the project's planned start and must-finish-by date, primary and secondary constraints including as late as possible, and external dates from links to projects not in the file. Expected finish dates, when the project uses them, set the remaining duration as in P6, and each one is listed because it absorbs delay from its predecessors; resource levelling is a separate step below (it never changes the unlevelled dates the checks use)."}}, {"@type": "Question", "name": "Does a pass mean the schedule is good?", "acceptedAnswer": {"@type": "Answer", "text": "No. The fourteen points are screening metrics that find common faults; a schedule can pass them all and still be unrealistic, and some failures are justified. Use the lists to decide what to fix or explain, and have a qualified scheduler review the schedule before relying on it."}}, {"@type": "Question", "name": "How does the update-to-update comparison work?", "acceptedAnswer": {"@type": "Answer", "text": "Open this month's XER and last month's. Activities are matched by activity ID and relationships by predecessor, successor and type. The report lists progress claimed, actual dates edited after they were reported, logic, duration, constraint and calendar changes, float used and driving-path changes. A half-step run recomputes last month's schedule with only this month's progress applied, so the change in the forecast finish splits into the part progress caused and the part the revisions caused. On six real P6 files with 720 planted edits, every edit was reported and nothing else."}}, {"@type": "Question", "name": "How does the finish date risk analysis work?", "acceptedAnswer": {"@type": "Answer", "text": "Each run draws every open activity's remaining duration from a triangular range (by default 90, 100 and 125 percent of what the file says, or your own optimistic, most likely and pessimistic days per activity), recomputes the schedule with the same engine that matches P6's dates on 99.9 percent of 19,822 activities, and records the project finish and the driving path. Over hundreds of runs that gives P50 and P80 finish dates, the chance of meeting the forecast and the must-finish date, and how often each activity drives the finish. Where parallel paths merge, the later of several uncertain paths is later on average than any one, so the single CPM date is usually below the P50. The ranges are an assumption the file cannot supply, so the result is only as good as they are; a correlation setting widens the spread when one cause, such as weather, affects many activities."}}, {"@type": "Question", "name": "Can the risk run use the duration ranges kept in my P6 user-defined fields?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. If the schedule keeps each activity's optimistic, most likely and pessimistic duration in activity UDFs (for example Optimistic Duration, Most Likely Duration and Pessimistic Duration, or Min Dur and Max Dur, or BC % and WC %), the XER carries them and the tool reads them: it recognises the fields by name, takes the unit from the name (working days, hours or percent of the remaining duration), and lets you pick other fields by hand. Without a most-likely field the file's remaining duration stands in. Activities with only some of the fields keep the default range and are named. On six public P6 files with ranges planted on 16,989 activities, the result equals the one from pasting the same numbers in 24 of 24 runs, and none of the 16 real numeric UDFs in those files was mistaken for a range."}}, {"@type": "Question", "name": "Can I add risk register events to the Monte Carlo?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Paste one line per event with its probability, an optimistic, most likely and pessimistic delay in working days, and the activity IDs it hits. In each run the event happens with that probability and its drawn delay is added to every activity it names. Every run is also scheduled without the events using the same duration draws, so the gap between the two P80 dates is the contingency the register asks for, and each event is ranked by how much later the finish is in the runs where it happened."}}, {"@type": "Question", "name": "Can the risk run account for crew and equipment limits?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Choose Level every run under the risk settings. Each run's sampled durations are then levelled against the resource limits in the file, with the crew size and settings of the Resource levelling section, before the finish is read, as Primavera Risk Analysis does when it levels during the simulation. An assignment that spans its activity stretches with the drawn duration at the same rate per hour. Every run is also scheduled without levelling on the same draws, so the gap between the two P80 dates is what the crew limits cost, free of sampling noise. The driving path of a levelled run follows a crew waiting for another activity's resource, so the criticality index counts the activity it waited for. With every limit raised a million-fold the levelled run equals the plain run exactly, on every percentile and criticality index, on the public files; with the file's own limits no run leaves a placed activity over a limit. Each run takes as long as one levelling, so start with 100 runs on a large file."}}, {"@type": "Question", "name": "How does the resource levelling work?", "acceptedAnswer": {"@type": "Answer", "text": "It takes the not-started activities that use a resource with a maximum units per hour in the file, in order of early start, ties by the file's levelling priority and then total float, and places each at the earliest time every resource it uses stays within its limit for the whole assignment. A moved activity is handed back to the same CPM engine as a start floor, so its successors move by the same logic, lags and calendars. Started work keeps its dates and counts against the limits. On six public P6 files (four with resource limits), no placed activity is ever over a limit, all 37,670 zero-lag links between unstarted activities still hold, nothing starts earlier than before, and with the limits raised a million-fold the dates equal the unlevelled ones on all 19,841 open activities. It is a serial levelling pass like P6's, not a copy of P6's code, so its dates can differ from P6's own levelled dates."}}, {"@type": "Question", "name": "How does the windows analysis across many updates work?", "acceptedAnswer": {"@type": "Answer", "text": "Open every update of the job at once. The tool puts them in data-date order and compares each consecutive pair. For each window it reports how far the forecast finish moved, splits that by a half-step run into the part progress caused and the part revisions caused (a re-estimate on work not yet started counts as a revision), and lists the activities on the driving path at the start of the window behind it. The windows add up to the whole movement. Checked on 36 series built from six real P6 files, with 86 windows carrying planted slips, lag changes and re-estimates: every split matched and every planted change was named in its window."}}, {"@type": "Question", "name": "Can it make a three-week look-ahead from a P6 schedule?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. After opening the XER, choose the number of weeks (three by default) and, if you like, a later start date. The look-ahead lists every activity with work in the window by WBS, with a bar for each working day on the activity's own calendar, critical work in red, and a make-ready check from the logic: ready when every predecessor that gates the start has finished or started, waiting on named work in the look-ahead with its date, waiting on work outside it, or an open start with no predecessor. Started work whose predecessors are not done is marked out of sequence. Print it from the browser for the site meeting or download it as a spreadsheet. On seven public P6 files, the activities in 1-, 3- and 6-week windows are the ones P6's own stored dates put there on 6,476 of 6,479 (the 3 sit behind a lag edited after P6 last scheduled the file), and all 1,259 waits it names are consistent with P6's dates."}}, {"@type": "Question", "name": "Can I add a constraints log (materials, permits, RFIs) to the look-ahead?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Paste the site team's constraints log from a spreadsheet, or open it as a CSV, in the look-ahead's Constraints log box. Columns are found by name: activity ID (required; several separated by semicolons), constraint, type, owner, need by, expected (the date it should clear), cleared (a date, or yes/done) and notes. Each row gets the date the schedule needs it by, from the recomputed early start, and a status: overdue, late (it clears after the need-by day), no date, on track or cleared. Work that is ready by its logic but has an open row is marked constrained. The finish is then recomputed as if every open row clears on its expected date, and each late row is also run alone, so the rows are ranked by how far each would move the finish. The updated log downloads as a CSV for next week's meeting. On six public P6 files with planted logs, the recomputed dates equal the ones from writing the same dates into the file as P6 start-on-or-after constraints."}}, {"@type": "Question", "name": "Can the written review include the windows analysis?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Run the windows analysis on the job's updates, including the one you are reviewing, then print the review: it gains a delay-by-window section (each window's finish movement split into progress and revisions, and the driving-path activities behind it) and two corrections. Revisions that moved the finish later are listed for the contractor to justify, medium from 5 working days. Where progress slipped the finish and revisions took back 2 or more of those days, the review asks for the recovery plan behind the shortened or re-sequenced work, since the date then holds only on paper. An optional appendix lists every activity behind every correction, not only the first 40."}}, {"@type": "Question", "name": "Can it compute earned value and an S-curve from a cost-loaded P6 schedule?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Open the XER and press Show earned value. The budget, actual and remaining cost come from the resource assignments and project expenses (labour hours when no cost is loaded). Planned value spreads each assignment's budget over the working time of its planned dates, evenly or along the P6 resource curve the assignment names (Back Loaded, Bell Shaped or the file's own); earned value is the budget times each activity's percent complete, physical, duration or units as P6 earns it. You get SPI, CPI, TCPI, three estimates at completion, earned schedule SPI(t), a monthly S-curve with the forecast over the recomputed dates, a WBS breakdown, and checks for unloaded work, cost on unstarted work, progress with nothing spent, front-loading, overruns, and actuals that equal earned value on nearly every activity, which means P6 computed them from progress and the CPI proves nothing. On a public 16,000-activity hospital file all 2,020 activities with actuals were like that. A file carries no timephased baseline, so planned value follows the planned dates in the file."}}, {"@type": "Question", "name": "Can it run a time impact analysis (fragnet) on a P6 schedule?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Write the delay event as a fragnet: one row per new activity with its working days, what it follows and what it holds up (for example A1030, A1030 SS or F110 FS+2), optionally the date the event happened and an event name; +10 on an existing activity makes it 10 days longer. The tool inserts the rows into a copy of the update as a scheduler would in P6, recomputes it with the file's own calendars, logic and options, and reports how far the finish and every open milestone move in working days, the float each activity gives up, and with two or more events each event alone, so concurrent delay shows. It writes a printable exhibit, a CSV and the impacted XER to import into P6. Days added to a milestone are refused, and activities whose expected finish date absorbs the delay, or whose successors are tied only to their start, are named. On six public P6 files with planted fragnets, a null fragnet moved nothing 120 of 120 times, and a new activity after an activity matched making that activity longer 115 of 115 times. It models the delay; who caused it and whether time is due is for the contract."}}, {"@type": "Question", "name": "Can it break the DCMA 14-point results down by subcontractor, area or WBS?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. After opening the XER, choose WBS or any activity code the file carries (responsibility, area, trade) under DCMA by WBS, area or subcontractor and press Break down the 14 points. Each group gets its own row, points 1 to 11 scored on its own activities against the same DCMA thresholds, worst first, and a CSV to send each party its row. A relationship counts under its successor. The groups' counts add up to the project-wide ones; on six public P6 files, 34,287 findings were put in the same group two independent ways. The critical path test, CPLI and BEI describe the whole network and stay project-wide."}}]}</script>
   <style>
     :root { font: 16px system-ui, sans-serif; color: #17202a; background: #f3f6f9; }
     body { max-width: 1040px; margin: auto; padding: 28px; }
@@ -25,6 +25,10 @@
     @media (max-width: 720px) { body { padding: 16px; } }
     button { border: 0; border-radius: 8px; padding: 11px 15px; background: #1d5a8c; color: #fff; font-weight: 700; cursor: pointer; margin: 14px 8px 0 0; }
     button.secondary { background: #e3ebf2; color: #163a59; }
+    .spec-form p label, .spec-form fieldset label { display: inline; font-weight: 400; margin: 0; }
+    .spec-form legend label { font-weight: 600; }
+    label[for=spec-load] { display: inline-block; border-radius: 8px; padding: 11px 15px; background: #e3ebf2; color: #163a59; font-weight: 700 !important; cursor: pointer; margin: 14px 8px 0 0 !important; }
+    label[for=spec-load]:has(+ #spec-load:focus-visible) { outline: 2px solid #1d5a8c; }
     .drop { border: 2px dashed #9fb3c4; border-radius: 12px; padding: 18px; text-align: center; margin-top: 10px; }
     .drop.over { background: #e8f1f8; border-color: #1d5a8c; }
     .tablewrap { overflow-x: auto; }
@@ -35,6 +39,10 @@
     .pill { display: inline-block; font-size: .7rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; }
     .pill.pass { background: #d9efe0; color: #18502b; }
     .pill.fail { background: #f8dcd6; color: #7a1f10; }
+    table.ribbon td { text-align: right; white-space: nowrap; }
+    table.ribbon td.bad { background: #f8dcd6; color: #7a1f10; font-weight: 600; }
+    table.ribbon td.na { color: #666; }
+    table.ribbon tr.total th, table.ribbon tr.total td { border-top: 2px solid currentColor; }
     .pill.warn { background: #fdf0d5; color: #6d520e; }
     .big { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 10px 0 14px; }
     .big div { background: #f3f6f9; border-radius: 10px; padding: 12px; font-size: .85rem; color: #4e5b66; }
@@ -61,33 +69,52 @@
 <body>
   <main>
   <h1>XER Schedule Check: the DCMA 14-point assessment of a P6 schedule</h1>
-  <p>Open a <strong>Primavera P6 .xer export</strong> or a <strong>Microsoft Project schedule saved as XML</strong> and get the DCMA 14-point assessment with <strong>every activity behind each failing point</strong>, a critical path recomputed from the logic, the critical path test, and the faults the 14 points miss (logic loops, out-of-sequence progress, open finishes, expected finish dates that hide delay, float that no longer matches the logic). Everything runs in your browser: the schedule is never uploaded.</p>
+  <p>Open a <strong>Primavera P6 .xer export</strong>, a <strong>P6 XML file</strong> (P6 EPPM, Primavera Cloud) or a <strong>Microsoft Project schedule saved as XML</strong> and get the DCMA 14-point assessment with <strong>every activity behind each failing point</strong>, a critical path recomputed from the logic, the critical path test, and the faults the 14 points miss (logic loops, out-of-sequence progress, open finishes, expected finish dates that hide delay, float that no longer matches the logic). Everything runs in your browser: the schedule is never uploaded.</p>
   <p class="cta-row"><a class="cta" href="#in">Check a schedule</a> <a class="cta ghost" href="#how">How it was checked against P6</a></p>
   <p class="note">For owners' reps and claims consultants reviewing a contractor's update, schedulers checking their own before submission, and subcontractors handed a schedule they have no P6 licence to open.</p>
 
   <section class="card" aria-labelledby="in">
     <h2 id="in">Your schedule</h2>
-    <label for="file">P6 XER file (.xer) or Microsoft Project XML (.xml)</label>
+    <label for="file">P6 XER file (.xer), P6 XML (.xml) or Microsoft Project XML (.xml)</label>
     <input type="file" id="file" accept=".xer,.xml,text/plain,text/xml,application/xml">
     <div class="drop" id="drop">or drop a .xer or .xml file here</div>
     <div id="proj-wrap" hidden>
       <label for="proj">Project in the file</label>
       <select id="proj"></select>
     </div>
+    <label for="dcma-base">Baseline project (XER or XML, optional): missed tasks and BEI are then scored against its finish dates, matched by activity ID, instead of this file's planned dates</label>
+    <input type="file" id="dcma-base" accept=".xer,.xml,text/plain,text/xml,application/xml">
     <button type="button" id="load-example" class="secondary">Load an example schedule</button>
-    <p id="form-status" role="status" aria-live="polite">Choose an XER file exported from P6 (File, Export, Primavera PM XER) or a Microsoft Project file saved as XML (File, Save As, XML Format).</p>
+    <p id="form-status" role="status" aria-live="polite">Choose an XER file exported from P6 (File, Export, Primavera PM XER), a P6 XML file (P6's Primavera PM XML export, P6 EPPM or Primavera Cloud) or a Microsoft Project file saved as XML (File, Save As, XML Format).</p>
+    <div id="xlsx-wrap" hidden>
+      <h3 id="to-excel">Open this P6 schedule in Excel</h3>
+      <p class="note">Writes the XER as an Excel workbook in this tab, every internal id replaced by what P6 shows: one row per activity with its WBS path, type, status, calendar, durations and float in days of its own calendar, the start, finish, actual, early, late and planned dates as real Excel dates (sort and filter work), constraints, every predecessor and successor ("A1010 FS+2d"), one column per activity code type and per activity user-defined field, and this tool's recomputed dates and float beside P6's with a Float Agrees column. Further sheets list the relationships, WBS, resources, resource assignments with units and cost, expenses, calendars and activity code values. Header rows are frozen with filters on. On six public P6 files (21,758 activities), a separate reader found every one of 6,239,763 values checked equal to the XER's.</p>
+      <p><input type="checkbox" id="xlsx-raw"> <label for="xlsx-raw">also add every XER table as it is, one sheet each under P6's own field names (TASK, TASKPRED, PROJWBS, ...)</label></p>
+      <button type="button" id="xlsx-download">Download for Excel (.xlsx)</button>
+      <div id="xlsx-out"></div>
+    </div>
     <div id="conv-wrap" hidden>
       <h3 id="conv">Open this P6 schedule in Microsoft Project</h3>
-      <p class="note">Converts the XER to Microsoft Project XML in this tab: the WBS as summary tasks, each activity ID in the Text1 column (named Activity ID), every calendar with its holidays, relationships and lags, constraints, progress and the baseline, resources and assignments, and activity codes as named text columns (Text2 to Text30, one per code type, so you can group and filter by Phase or Area in Project). Activity user-defined fields become named Number, Cost, Date and Text columns, resource user-defined fields (capacity, day rate, induction date) named columns on the resource sheet, and WBS user-defined fields (a cost code, a budget, a handover date) named columns on the summary tasks, sharing the column of an activity field with the same name. In Project use File, Open and choose the .xml (ProjectLibre and GanttProject open it too). On six public P6 files every activity and relationship read back unchanged, and MPXJ, an independent reader, read the same dates, durations, progress, logic and resource hours from both files.</p>
+      <p class="note">Converts the XER to Microsoft Project XML in this tab: the WBS as summary tasks, each activity ID in the Text1 column (named Activity ID), every calendar with its holidays, relationships and lags, constraints, progress and the baseline, resources and assignments (P6's resource tree as each resource's Group, "LAB/CARP"), and activity codes as named text columns (Text2 to Text30, one per code type, so you can group and filter by Phase or Area in Project). Activity user-defined fields become named Number, Cost, Date and Text columns, resource user-defined fields (capacity, day rate, induction date) named columns on the resource sheet, and WBS user-defined fields (a cost code, a budget, a handover date) named columns on the summary tasks, sharing the column of an activity field with the same name. Activity and WBS notebooks become each task's notes, one <code>[Topic]</code> heading per notebook topic (Description, Delays, ...), as plain text, and each resource's notes go on its resource in Project. In Project use File, Open and choose the .xml (ProjectLibre and GanttProject open it too). On six public P6 files every activity and relationship read back unchanged, and MPXJ, an independent reader, read the same dates, durations, progress, logic and resource hours from both files.</p>
       <p><input type="checkbox" id="conv-code-names"> <label for="conv-code-names">write activity code descriptions too ("CON - Construction")</label></p>
       <p><input type="checkbox" id="conv-outline-codes"> <label for="conv-outline-codes">write the 10 most used code types as outline codes, with P6's code tree and every description in Project's lookup table (Area A &gt; Room 1)</label></p>
+      <p><input type="checkbox" id="conv-all-resources"> <label for="conv-all-resources">write every resource in the file, not only those this project's activities use (keeps an unassigned crane or crew, with its notes and calendar, on the resource sheet)</label></p>
       <button type="button" id="conv-xml">Download for Microsoft Project (.xml)</button>
       <div id="conv-out"></div>
     </div>
+    <div id="pmxml-wrap" hidden>
+      <h3 id="to-xer">Convert this P6 XML file to an XER</h3>
+      <p class="note">P6 EPPM, Primavera Cloud and P6 Professional's XML export write P6 XML; many reviewers, claims tools and older P6 installs want an XER. This writes the same schedule as an XER in this tab, nothing uploaded: projects, WBS, activities with their IDs, types, durations, progress, constraints and stored dates, relationships and lags, every calendar with its work week and holidays, scheduling options, resources, rates and assignments, activity codes, user-defined fields and activity notebooks. On six public P6 files written as P6 XML, every activity, calendar, WBS path and all 56,666 relationships read the same as from the original XER, and this tool's schedule from the XML equals the one from the XER on 21,441 of 21,441 activities. P6 XML does not store total float, so the XER's float columns are left for P6 to fill at its first schedule run.</p>
+      <button type="button" id="pmxml-xer">Download as P6 XER (.xer)</button>
+      <div id="pmxml-out"></div>
+    </div>
     <div id="p6-wrap" hidden>
       <h3 id="to-p6">Send this Microsoft Project schedule as a P6 XER</h3>
-      <p class="note">Writes a Primavera P6 XER in this tab, for P6's import (File, Import, Primavera PM (XER)): summary tasks as the WBS under a project node, each task as an activity (ID A + its row number x 10, or your "Activity ID" text column if the file has one), every calendar with its exceptions, relationships and lags, constraints, progress (actual dates, remaining duration, Project's Resume as P6's suspend and resume), the baseline as planned dates, resources and assignments with hours and cost, text columns as project activity codes, and Number, Cost and Date columns as activity user-defined fields named after the column (every one of 243 values on Project 2003-2019 test files read back the same), resource sheet Text, Number, Cost and Date columns as resource user-defined fields, and the same task columns on summary tasks as WBS user-defined fields. Scheduling options are set to Project's (lags on the successor's calendar, float the smaller of start and finish float), so P6's first schedule run gives Project's dates. On 143 Project files every field, link and code assignment read back unchanged and the recomputed dates matched on 2,509 of 2,509 open tasks; MPXJ, an independent reader, read the same dates, durations, progress, logic and resource hours from 2,518 of 2,520 tasks. Not carried: notes, deadlines, task splits.</p>
+      <p class="note">Writes a Primavera P6 XER in this tab, for P6's import (File, Import, Primavera PM (XER)): summary tasks as the WBS under a project node, each task as an activity (ID A + its row number x 10, or your "Activity ID" text column if the file has one), every calendar with its exceptions, relationships and lags, constraints, progress (actual dates, remaining duration, Project's Resume as P6's suspend and resume), the baseline as planned dates, resources and assignments with hours and cost, text columns as project activity codes, and Number, Cost and Date columns as activity user-defined fields named after the column (every one of 243 values on Project 2003-2019 test files read back the same), resource sheet Text, Number, Cost and Date columns as resource user-defined fields, and the same task columns on summary tasks as WBS user-defined fields. Scheduling options are set to Project's (lags on the successor's calendar, float the smaller of start and finish float), so P6's first schedule run gives Project's dates. On 143 Project files every field, link and code assignment read back unchanged and the recomputed dates matched on 2,509 of 2,509 open tasks; MPXJ, an independent reader, read the same dates, durations, progress, logic and resource hours from 2,518 of 2,520 tasks. Task notes become P6 notebook entries: a note written as <code>[Topic]</code> sections (as the P6-to-Project download writes notebooks) gives one entry per topic, any other note one entry under a topic named Notes; a summary task's notes go on its WBS node, the project's own notes on the project node. A resource's notes become its P6 resource notes. A resource's Group files it under parent resources in P6's resource hierarchy (a path such as LAB/CARP, or one parent named after a plain group). The file is saved in Windows-1252, the code page P6 reads an XER in, so accented names and notes arrive intact. Cost resources become P6 expenses: each assignment an expense named after the resource, in a cost category from its Group, accrued as the resource accrues, budgeted at its baseline cost; a task's fixed cost becomes a "Fixed cost" expense. A decimal user-defined field that held only whole numbers comes back as an integer one unless you give the original XER below. Not carried: deadlines, task splits.</p>
       <p><label for="p6-id">Project ID in P6 (optional, up to 40 characters)</label> <input id="p6-id" maxlength="40" placeholder="the project's title"></p>
+      <p><input type="checkbox" id="p6-no-interim"> <label for="p6-no-interim">leave out interim plans: Project's Set Baseline, Interim plan copies Start and Finish into a Start1 to Start10 and Finish1 to Finish10 pair, which otherwise arrives in P6 as two date user-defined fields (a pair with no alias, on the same tasks, start never after finish, is named in the notes below either way)</label></p>
+      <p><input type="checkbox" id="p6-deadlines"> <label for="p6-deadlines">deadlines as finish-on-or-before constraints, so P6's float counts down to them as Project's slack does (a DCMA review counts them as hard constraints)</label></p>
+      <p><label for="p6-types-from">Came from a P6 file? Its original XER (optional), so each user-defined field keeps its P6 type: Project has one kind of Number column, so a decimal UDF that held only whole numbers would otherwise come back as an integer one, and a text UDF as an activity code</label> <input type="file" id="p6-types-from" accept=".xer"> <span id="p6-types-status" class="note"></span></p>
       <button type="button" id="p6-xer">Download for Primavera P6 (.xer)</button>
       <div id="p6-out"></div>
     </div>
@@ -112,11 +139,23 @@
     <div id="cmp-sections"></div>
     <button type="button" id="cmp-download">Download changes (CSV)</button>
     <button type="button" id="cmp-download-json" class="secondary">Download full comparison (JSON)</button>
+    <h3 id="nar">Contractor's monthly schedule narrative</h3>
+    <p class="note">For the scheduler who submits the update: most specs ask for a written narrative with every update (status against the contract date, the critical path, work done, planned work missed, every change with its reason, float, the next period's work, delays and corrective action). This drafts it from the two files: every date, activity and day count is filled in, and every cause and reason is left as a highlighted fill-in for you to write, because a file cannot say why work slipped. Edit it in any word processor or print it.</p>
+    <label for="nar-by">Prepared by (optional)</label>
+    <input type="text" id="nar-by" autocomplete="organization">
+    <label for="nar-to">For (optional)</label>
+    <input type="text" id="nar-to">
+    <label for="nar-weeks">Next-period window (weeks)</label>
+    <input type="number" id="nar-weeks" min="1" max="26" value="4">
+    <p id="nar-status" role="status" aria-live="polite"></p>
+    <button type="button" id="nar-print">Print narrative</button>
+    <button type="button" id="nar-download" class="secondary">Download narrative (HTML)</button>
+    <button type="button" id="nar-download-text" class="secondary">Download narrative (text)</button>
   </section>
 
   <section class="card" aria-labelledby="win">
     <h2 id="win">Windows analysis across every update</h2>
-    <p class="note">For a delay claim, an extension of time request or a monthly owner's report: open all the job's updates at once (any order). Each window between two data dates gets how far the forecast finish moved, the half-step split into the part progress caused and the part revisions caused, and the activities on the driving path behind it: work that finished late or started late, remaining durations that grew, and the logic, duration and constraint changes that touched the path. The windows add up to the whole movement. On cost- or hours-loaded updates, each window also gets its earned value: what was earned against what the previous update promised, against the first update's planned curve, and against what was spent, with the activities that fell short. It names candidates; who is responsible for a delay is the analyst's call.</p>
+    <p class="note">For a delay claim, an extension of time request or a monthly owner's report: open all the job's updates at once (any order). Each window between two data dates gets how far the forecast finish moved, the half-step split into the part progress caused and the part revisions caused, and the activities on the driving path behind it: work that finished late or started late, remaining durations that grew, and the logic, duration and constraint changes that touched the path. The windows add up to the whole movement. On cost- or hours-loaded updates, each window also gets its earned value: what was earned against what the previous update promised, against the first update's planned curve, and against what was spent, with the activities that fell short. It names candidates; who is responsible for a delay is the analyst's call. Below the windows, the <strong>schedule health trend</strong>: the DCMA points passed in each update, critical and near-critical counts, how much of the driving path stayed the driving path, BEI and missed tasks against the first update as baseline (not the planned dates P6 resets each run), what newly fails each point, and the activities losing float toward zero with the months left at their rate.</p>
     <label for="win-files">All updates (.xer or .xml, choose several)</label>
     <input type="file" id="win-files" accept=".xer,.xml,text/plain,text/xml,application/xml" multiple>
     <button type="button" id="load-example-series" class="secondary">Load an example series of four updates</button>
@@ -127,8 +166,10 @@
       <div class="tablewrap"><table id="win-table"><thead><tr><th>Window</th><th>Data dates</th><th class="n">Working days</th><th class="n">Finish moved</th><th class="n">Progress</th><th class="n">Revisions</th><th>Finish at end</th></tr></thead><tbody></tbody></table></div>
       <div id="win-detail"></div>
       <div id="win-ev"></div>
+      <div id="win-trend"></div>
       <button type="button" id="win-download">Download windows (CSV)</button>
       <button type="button" id="win-ev-download" class="secondary" hidden>Download earned value by window (CSV)</button>
+      <button type="button" id="win-trend-download" class="secondary" hidden>Download health trend (CSV)</button>
       <button type="button" id="win-download-json" class="secondary">Download full analysis (JSON)</button>
     </div>
   </section>
@@ -160,6 +201,26 @@
       <tbody></tbody>
     </table></div>
     <div id="details"></div>
+    <h2 style="margin-top:22px" id="ribbon">DCMA by WBS, area or subcontractor</h2>
+    <p class="note">The same points 1 to 11, scored on each group's own activities against the same thresholds: one row per WBS node or per value of an activity code (responsibility, area, trade, subcontractor), worst first. Send each subcontractor its own row and list instead of one project-wide score nobody owns. A group's counts add up to the project's. Points 12 to 14 measure the whole network and have no per-group value. Groups whose work is all complete and clean are left out.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center">
+      <label for="rb-by">Group by</label> <select id="rb-by" style="width:auto;max-width:260px"><option value="wbs">WBS</option></select>
+      <label for="rb-level">Level</label> <input id="rb-level" type="number" min="1" max="20" value="1" style="width:60px">
+      <button type="button" id="rb-run" class="secondary">Break down the 14 points</button>
+      <button type="button" id="rb-csv" class="secondary" hidden>Download (CSV)</button>
+    </div>
+    <p class="note" id="rb-status"></p>
+    <div id="rb-out" class="tablewrap"></div>
+    <h2 style="margin-top:22px" id="gao">GAO Schedule Assessment Guide: the ten best practices</h2>
+    <p class="note">The assessment US federal auditors use (GAO-16-89G), and the one agencies and their contractors are measured against: ten best practices under four characteristics, comprehensive, well-constructed, credible and controlled. Each practice is scored from the tests the file can answer (activities filed under the WBS, unique names, resources and their limits, zero-duration tasks, milestones tied to their work, a critical path of work with no constraints or lags on it, float, progress, and the baseline), each with its threshold shown and the activities behind every failure, rated on GAO's five levels by the share of its tests passed. The DCMA points above feed in where they measure the same thing. Open the baseline project's XER to score practice 10 against it instead of the planned dates. A risk analysis (practice 8) is evidence outside the file, so it is rated only when the file carries three-point duration ranges.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center">
+      <label for="gao-base">Baseline (XER or XML, optional)</label> <input type="file" id="gao-base" accept=".xer,.xml,text/plain,text/xml,application/xml">
+      <button type="button" id="gao-run" class="secondary">Score against the GAO guide</button>
+      <button type="button" id="gao-print" class="secondary" hidden>Printable scorecard (HTML)</button>
+      <button type="button" id="gao-csv" class="secondary" hidden>Download (CSV)</button>
+    </div>
+    <p class="note" id="gao-status"></p>
+    <div id="gao-out" class="tablewrap"></div>
     <h2 style="margin-top:22px">Beyond the 14 points</h2>
     <div id="extra"></div>
     <h2 style="margin-top:22px">Stored dates against the logic</h2>
@@ -201,6 +262,7 @@
     <h2 style="margin-top:22px">Earned value and the S-curve</h2>
     <p class="note">From the cost (or, with no cost, the labour hours) loaded on the resource assignments and expenses: budget at completion, planned value to the data date from each assignment's planned dates, earned value from each activity's percent complete (physical, duration or units, as P6 earns it), actual cost, SPI and CPI, three estimates at completion, earned schedule (SPI(t), which does not drift back to 1.0 at the end of a late job), the curve by month and the checks a reviewer runs before paying on a cost-loaded schedule: unloaded work, cost booked on unstarted work, remaining left on finished work, progress with nothing spent, value earned far ahead of spending (front-loading), overruns, and <b>actuals that equal earned value</b> on almost every activity, which means they were computed from progress and the CPI proves nothing.</p>
     <div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end">
+      <span><input type="checkbox" id="ev-hours"> <label for="ev-hours">in labour hours</label></span>
       <button type="button" id="ev-run" class="secondary">Show earned value</button>
       <button type="button" id="ev-csv" class="secondary" hidden>Activities (CSV)</button>
       <button type="button" id="ev-curve" class="secondary" hidden>S-curve (CSV)</button>
@@ -208,12 +270,13 @@
     <p class="note" id="ev-status"></p>
     <div id="ev-out"></div>
     <h2 style="margin-top:22px" id="tia">Time impact analysis (fragnet)</h2>
-    <p class="note">For an extension of time request, or reviewing one: write the delay event as a fragnet, the new activities it added with their working days, what each follows and what each holds up (<code>A1030</code>, <code>A1030 SS</code>, <code>F110 FS+2</code>; several separated by <code>;</code>), and optionally the date the event happened (it starts on or after it) and an event name. <code>+10</code> on an existing activity's row makes it 10 days longer. The fragnet is inserted into this update and the schedule recomputed with the file's own calendars, logic and options (AACE RP 52R-06): how far the finish and each milestone move, the float every other activity gives up, and with two or more events, each event alone, so concurrent delay shows. Download the impacted schedule as an XER to import into P6 and confirm. It models the delay; who caused it, and whether time is due, is for the contract.</p>
+    <p class="note">For an extension of time request, or reviewing one: write the delay event as a fragnet, the new activities it added with their working days, what each follows and what each holds up (<code>A1030</code>, <code>A1030 SS</code>, <code>F110 FS+2</code>; several separated by <code>;</code> or <code>,</code>; a lag may be written <code>FS+2</code> or <code>FS 2</code>), and optionally the date the event happened (it starts on or after it) and an event name. <code>+10</code> on an existing activity's row makes it 10 days longer. The fragnet is inserted into this update and the schedule recomputed with the file's own calendars, logic and options (AACE RP 52R-06): how far the finish and each milestone move, the float every other activity gives up, and with two or more events, each event alone, so concurrent delay shows. Where the event can go more than one way (the resubmittal comes back approved, or rejected), add <code>Branch group</code>, <code>Branch</code> and <code>Probability</code> columns: rows sharing a group are alternatives, an activity ID may appear on two branches with different durations, and every combination is scheduled, giving the expected delay, P50 and P80 and the delay if each branch happens. Add a <code>Party</code> column (owner, contractor, a subcontractor) and each party's rows are also run alone and without it, splitting the delay into each party's sole delay and the concurrent days (<a href="./how-to-split-concurrent-delay-between-owner-and-contractor.html">guide</a>). Download the impacted schedule as an XER to import into P6 and confirm. It models the delay; whether time or money is due, is for the contract.</p>
     <label for="tia-frag">Fragnet (CSV or pasted from a spreadsheet)</label>
     <textarea id="tia-frag" rows="6" style="width:100%;font-family:ui-monospace,monospace;font-size:12px" placeholder="Activity ID,Name,Duration,Predecessors,Successors,Not before,Event&#10;F100,Owner change notice,0,A1030,F110,2026-04-08,CO-03&#10;F110,Redesign MEP rough-in,12,F100,A1100,,CO-03"></textarea>
     <div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:6px">
       <label for="tia-file">Open a CSV</label> <input id="tia-file" type="file" accept=".csv,.txt,.tsv,text/csv">
       <button type="button" id="tia-example" class="secondary">Example fragnet (for the example schedule)</button>
+      <button type="button" id="tia-example-party" class="secondary">Example with owner and contractor delays</button>
       <input type="checkbox" id="tia-noexp"> <label for="tia-noexp">without expected finish dates</label>
       <button type="button" id="tia-run" class="secondary">Run time impact analysis</button>
       <button type="button" id="tia-print" class="secondary" hidden>Printable exhibit (HTML)</button>
@@ -222,6 +285,87 @@
     </div>
     <p class="note" id="tia-status"></p>
     <div id="tia-out"></div>
+    <h2 style="margin-top:22px" id="collapse">Collapsed as-built: the "but for" date</h2>
+    <p class="note">For a delay claim after the job is done, or answering one: open the final update (every activity finished) and list the delays to take out. The tool builds a CPM model that lands every activity on its actual dates: actual durations, the file's logic, and where an activity started later than its logic needed, that wait (an <em>as-built gap</em>) kept on its links. It then takes the listed delays out and recomputes (AACE RP 29R-03, MIP 3.8 and 3.9): the finish with all of them out, with each party's out (owner delays out gives the date the contractor would have finished on its own), and with each event's out. One row per delay: activity ID, the working days to take out (blank takes the whole activity), <code>gap</code> in the What column to take the days out of the wait before the activity instead of its duration, and optionally the party and an event name. With no list it shows the as-built gaps, which is where unrecorded delays usually sit. On six public P6 files with planted slips and waits, taking out exactly what was planted gave back the finish without them 100 of 100 times. It measures; who caused a delay, and what the contract allows for it, is for the parties.</p>
+    <label for="cab-list">Delays to take out (CSV or pasted from a spreadsheet)</label>
+    <textarea id="cab-list" rows="5" style="width:100%;font-family:ui-monospace,monospace;font-size:12px" placeholder="Activity ID,Days,What,Party,Event&#10;A1110,,gap,Owner,Inspection date set by the city&#10;A1060,5,activity,Contractor,Slow demolition L2"></textarea>
+    <div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:6px">
+      <label for="cab-file">Open a CSV</label> <input id="cab-file" type="file" accept=".csv,.txt,.tsv,text/csv">
+      <button type="button" id="cab-example" class="secondary">Example delay list (for the example schedule)</button>
+      <button type="button" id="cab-run" class="secondary">Run collapsed as-built</button>
+      <button type="button" id="cab-csv" class="secondary" hidden>Download (CSV)</button>
+      <button type="button" id="cab-xer" class="secondary" hidden>Collapsed schedule (XER)</button>
+      <button type="button" id="cab-model" class="secondary" hidden>As-built model (XER)</button>
+    </div>
+    <p class="note" id="cab-status"></p>
+    <div id="cab-out" class="tablewrap"></div>
+    <h2 style="margin-top:22px" id="as-planned">As-planned vs as-built: where the delay grew</h2>
+    <p class="note">The first exhibit in most delay claims, and the simplest to check: open the final update above, then the baseline here. The tool finds the as-built critical path (the chain that drove the actual finish, read from a model that lands every activity on its actual dates, not picked by eye), lays the planned dates beside the actual ones activity by activity, and splits the delay into steps along that path: a late start (the gap after its predecessor grew), a longer duration, or a planned gap used up. The steps add up exactly to the project's delay (AACE RP 29R-03, MIP 3.1 and 3.2). Without a baseline file the final file's own Planned Start and Planned Finish stand in. On six public P6 files with planted delays, every step that grew the delay was on a planted activity in 109 of 110 slips (the miss a tenth of a day), the steps added up to the delay every time, and each of 51 planted waits on the path measured exactly its planted days. It measures where the delay sits; who caused it is for the parties.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center">
+      <label for="apab-base">Baseline (XER or XML, optional)</label> <input type="file" id="apab-base" accept=".xer,.xml,text/plain,text/xml,application/xml">
+      <button type="button" id="apab-run" class="secondary">Compare plan with as-built</button>
+      <button type="button" id="apab-csv" class="secondary" hidden>Download (CSV)</button>
+    </div>
+    <p class="note" id="apab-status"></p>
+    <div id="apab-out" class="tablewrap"></div>
+    <h2 style="margin-top:22px" id="redundant">Redundant logic: links that can never drive</h2>
+    <p class="note">A relationship is redundant when another chain of links already pushes its successor at least as late, whatever the durations become (every activity can shrink to zero, never below). Deleting it changes no date and no float, now or after any update, and leaves a network a reviewer can trace. On the 30 MB public CCA schedule, 12,285 of 35,272 open links were redundant, and deleting the 12,283 sure ones moved no date or float. Download the file less the sure ones to import into P6. P6 and Microsoft Project do not report these.</p>
+    <p class="row">
+      <button type="button" id="red-run" class="secondary">Find redundant logic</button>
+      <button type="button" id="red-csv" class="secondary" hidden>Download list (CSV)</button>
+      <button type="button" id="red-xer" class="secondary" hidden>Download XER without them</button>
+    </p>
+    <p class="note" id="red-status"></p>
+    <div id="red-out" class="tablewrap"></div>
+    <h2 style="margin-top:22px" id="progress">Progress review: does the claimed percent match the dates?</h2>
+    <p class="note">P6 keeps a physical or units percent complete apart from the remaining duration that sets the forecast finish, so an update can claim 80% a quarter of the way through an activity's time, or 20% after a month while promising to finish next week. This lists, per activity, progress claimed ahead of the time spent, remaining durations shorter than a straight line at the pace so far, work started with nothing claimed, activities forecast far longer than planned, in-progress work with no remaining duration or at 100%, progress on work not started, and finished work left below 100% physical. Read it before approving a pay application on the update. The thresholds (30 points, 1.5 times, 5 working days) are review conventions, not a standard.</p>
+    <p class="row">
+      <button type="button" id="prog-run" class="secondary">Review progress</button>
+      <button type="button" id="prog-csv" class="secondary" hidden>Download list (CSV)</button>
+    </p>
+    <p class="note" id="prog-status"></p>
+    <div id="prog-out" class="tablewrap"></div>
+    <h2 style="margin-top:22px" id="spec">Contract specification check: does the submittal meet the scheduling section?</h2>
+    <p class="note">Every contract with a CPM schedule has a scheduling section (CSI 01 32 16, a federal or state DOT progress-schedule article) that says what a baseline and each update must look like: no activity longer than so many working days, no lags over so many days, no leads, which constraints are allowed, the activity codes every activity carries, the budget cost-loaded to the contract value, the contract milestones present. Type the limits from your own contract (a blank rule is not checked; none are built in, because every contract differs), save them as a rules file, and run each update against the same file. Each requirement gets met or not met, with every activity behind a miss.</p>
+    <details id="spec-rules-box"><summary>Rules from your contract</summary><div id="spec-form" class="spec-form"></div></details>
+    <p class="row">
+      <button type="button" id="spec-run" class="secondary">Check against the specification</button>
+      <button type="button" id="spec-save" class="secondary">Save rules (JSON)</button>
+      <label for="spec-load">Load rules</label><input type="file" id="spec-load" accept=".json,application/json" style="position:absolute;opacity:0;width:1px;height:1px">
+      <button type="button" id="spec-csv" class="secondary" hidden>Download results (CSV)</button>
+    </p>
+    <p class="note" id="spec-status"></p>
+    <div id="spec-out" class="tablewrap"></div>
+    <h2 style="margin-top:22px" id="calendars">Calendar review: holidays, hours per day and working weeks</h2>
+    <p class="note">Every date is counted on a work calendar, and calendars are the part of a schedule reviewers read least. This reads each one and flags a holiday list that stops before the work does (the late years then count Christmas, New Year and every public holiday as working days, so the forecast is early), and says how far the finish moves when the missing years get the calendar's own holidays back. It also flags an Hours per Day figure that differs from the hours the days hold (a 9-hour calendar labelled 8 shows a 10-day activity that takes 8.9 of its days), calendars named for a different week than they work, no holidays at all, critical work on seven-day calendars, duplicates and unused calendars. Three of the six public P6 files tried had a holiday list that ran out.</p>
+    <p class="row">
+      <button type="button" id="cal-run" class="secondary">Review the calendars</button>
+      <button type="button" id="cal-csv" class="secondary" hidden>Download findings (CSV)</button>
+    </p>
+    <p class="note" id="cal-status"></p>
+    <div id="cal-out" class="tablewrap"></div>
+    <h2 style="margin-top:22px" id="drag">Critical path drag: what to speed up</h2>
+    <p class="note">Every critical activity has the same float, so float cannot say which one to accelerate. Drag can: it is how much earlier the forecast finish would be if that activity (or that lag) took no time, everything else as it is. An activity with 30 days left but 4 days of drag can only ever win 4 days, because a parallel path takes over. Type what a day of finish costs (liquidated damages, extended site overheads) to price each one. P6 and Microsoft Project do not compute drag.</p>
+    <p class="row">
+      <label for="drag-cost">Cost per calendar day of finish ($, optional)</label> <input id="drag-cost" type="number" min="0" step="100" style="width:9em">
+      <button type="button" id="drag-run" class="secondary">Find critical path drag</button>
+      <button type="button" id="drag-csv" class="secondary" hidden>Download (CSV)</button>
+    </p>
+    <p class="note" id="drag-status"></p>
+    <div id="drag-out" class="tablewrap"></div>
+    <h3 style="margin-top:18px" id="crash">Shorten several at once: the cheapest way to bring the finish in</h3>
+    <p class="note">Where parallel chains of equal length run side by side, drag is 0 for each of them, but shortening them together still wins time. This finds, step by step, the cheapest set of activities that every driving chain into the finish passes through, shortens them together and reschedules to measure what it won, giving back time bought earlier when a later step makes it useless. Paste what each activity can lose and what a day of acceleration costs (overtime, a second crew); without it each task may lose a quarter of its remaining duration at 1 per day, so the cost counts activity-days shortened. With a cost per day of finish above, it stops where a day costs more to win than it is worth.</p>
+    <p class="row">
+      <label for="crash-target">Bring the finish in by (working days, optional)</label> <input id="crash-target" type="number" min="0" step="1" style="width:6em">
+      <label for="crash-max">Default room (% of remaining)</label> <input id="crash-max" type="number" min="0" max="100" step="5" value="25" style="width:5em">
+    </p>
+    <p><label for="crash-data">Acceleration data (optional CSV: activity_id, max_shorten_days, cost_per_day)</label><br><textarea id="crash-data" rows="3" style="width:100%;max-width:40em" placeholder="activity_id,max_shorten_days,cost_per_day&#10;A1010,3,1800&#10;A1020,2,2500"></textarea></p>
+    <p class="row">
+      <button type="button" id="crash-run" class="secondary">Find the cheapest acceleration</button>
+      <button type="button" id="crash-csv" class="secondary" hidden>Download steps (CSV)</button>
+    </p>
+    <p class="note" id="crash-status"></p>
+    <div id="crash-out" class="tablewrap"></div>
     <h2 style="margin-top:22px">Look-ahead for the site meeting</h2>
     <p class="note">The next few weeks of work from the recomputed dates, grouped by WBS, a bar for each working day on the activity's own calendar, and a make-ready check from the logic: <b>ready</b> (every predecessor that gates the start has finished or started), <b>waits</b> on work in the look-ahead (named, with its date), waits on work outside it, or <b>no predecessor</b> (an open start). Crews, materials and permits are not in the file: they are the meeting's to check.</p>
     <div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end">
@@ -262,6 +406,9 @@
       <div><label for="risk-corr">Correlation (0 to 1)</label><input type="number" id="risk-corr" value="0" min="0" max="1" step="0.1"></div>
       <div><label for="risk-runs">Runs</label><input type="number" id="risk-runs" value="500" min="50" max="5000" step="50"></div>
     </div>
+    <label for="risk-level">Resource limits in each run</label>
+    <select id="risk-level"><option value="">Ignore them (unlimited crews, as the CPM dates assume)</option><option value="Y">Level every run against the file's limits (crew size and settings from Resource levelling below)</option></select>
+    <p class="note" id="risk-level-note" hidden>Each run is levelled the way the Resource levelling section levels the file, so a run takes as long as one levelling: start with 100 runs on a large file. Every run is also scheduled without levelling on the same draws, so the gap is what the crew limits cost.</p>
     <div id="udf-wrap" hidden>
       <p class="note" id="udf-note"></p>
       <div class="row3">
@@ -276,6 +423,9 @@
     <label for="risk-register">Risk register (optional): one event per line, <code>ID, probability, optimistic, most likely, pessimistic days, activity ID[, activity ID ...]</code></label>
     <textarea id="risk-register" rows="3" placeholder="R1 ground conditions, 30%, 5, 10, 20, A1020, A1030"></textarea>
     <p class="note">When an event occurs in a run, its drawn delay is added to every activity it names. Each run is also scheduled without the events, so the result shows how much contingency the register itself asks for, and ranks the events by how far they move the finish.</p>
+    <label for="risk-branches">Probabilistic branches (optional): one branch per line, <code>group, branch, probability[, activity ID ...]</code></label>
+    <textarea id="risk-branches" rows="3" placeholder="Inspection, rework, 30%, A2010, A2020&#10;Inspection, pass, 70%"></textarea>
+    <p class="note">For a point where the work takes one of several paths (an inspection passes or needs rework, a permit comes through or the redesign runs). The file holds every path's activities, so the forecast finish counts all of them; each run draws one branch per group and drops the work of the others. Probabilities under 100% leave a remainder in which none of the listed activities happen. A branch with work already started is taken in every run.</p>
     <button type="button" id="risk-run">Run the risk analysis</button>
     <p id="risk-status" role="status" aria-live="polite"></p>
     <div id="risk-out" hidden>
@@ -287,6 +437,15 @@
         <p id="risk-events-sum"></p>
         <p class="note">Occurred: the share of runs in which the event happened. Finish shift: the mean finish of those runs minus the mean of the runs without it, in working days; marked ~ where it is within the noise of this many runs. Ranked by occurred share times shift.</p>
         <div class="tablewrap"><table id="risk-ev"><thead><tr><th>Event</th><th>Activities</th><th class="n">Probability</th><th class="n">Occurred</th><th class="n">Finish shift</th></tr></thead><tbody></tbody></table></div>
+      </div>
+      <div id="risk-level-out" hidden>
+        <h3>Resource limits</h3>
+        <p id="risk-level-sum"></p>
+      </div>
+      <div id="risk-branch-out" hidden>
+        <h3>Probabilistic branches</h3>
+        <p class="note">Drawn in: the share of runs that took the branch. Finish shift: the mean finish of those runs minus the mean of the others, in working days; marked ~ where it is within the noise of this many runs.</p>
+        <div class="tablewrap"><table id="risk-br"><thead><tr><th>Group</th><th>Branch</th><th>Activities</th><th class="n">Probability</th><th class="n">Drawn in</th><th class="n">Finish shift</th></tr></thead><tbody></tbody></table></div>
       </div>
       <h3>What drives the finish</h3>
       <p class="note">Criticality: the share of runs in which the activity was on the driving path. Sensitivity: the correlation between its sampled duration and the project finish (blank where it cannot be told apart from chance at this many runs). * marks the forecast's own driving path.</p>
@@ -303,6 +462,7 @@
     <div class="row3">
       <div><label for="level-scale">Crew size (x the file's limits)</label><input type="number" id="level-scale" value="1" min="0.1" step="any"></div>
       <div><label for="level-float">Level within float only</label><select id="level-float"><option value="">As the file says</option><option value="Y">Yes</option><option value="N">No</option></select></div>
+      <div><label for="level-curves">Spread each assignment</label><select id="level-curves"><option value="">Evenly</option><option value="Y">On its P6 resource curve</option></select></div>
     </div>
     <button type="button" id="level-run">Level the resources</button>
     <p id="level-status" role="status" aria-live="polite"></p>
@@ -351,17 +511,17 @@
     <h3>What is the DCMA 14-point assessment?</h3>
     <p>A set of fourteen schedule-quality checks published by the US Defense Contract Management Agency and now used across construction and engineering: missing logic, leads, lags, relationship types, hard constraints, high float, negative float, high duration, invalid dates, resources, missed tasks, the critical path test, the critical path length index (CPLI) and the baseline execution index (BEI). Each has a published threshold.</p>
     <h3>Is my schedule uploaded anywhere?</h3>
-    <p>No. The file is read and analysed in this browser tab. There is no server, no account and no analytics vendor, so a confidential project schedule never leaves your computer.</p>
+    <p>No. The file is read and analysed in this browser tab. There is no server, no account and only cookieless page analytics, so a confidential project schedule never leaves your computer.</p>
     <h3>Does it recompute the schedule or trust the dates in the file?</h3>
     <p>Both. The float checks use the total float P6 stored in the file, as a reviewer would see it. Separately the tool recomputes every open activity's early and late dates from the logic, calendars, constraints and progress, uses that to run the critical path test, and lists every activity where the file's stored dates disagree with the recomputed ones. When a duration or a lag was changed after the last schedule run, it names the activity or the link and says how many of the disagreements that edit accounts for, so you can tell a file that was not rescheduled from one whose logic does not produce its dates.</p>
     <h3>How close is the recomputed schedule to P6's own?</h3>
     <p>On six public XER files exported from P6 versions 5.0 to 24.12 (19,822 open activities), early finish, late finish and total float all agree with the values P6 stored on 19,820 activities (99.99 percent), late finish on all 19,822, and free float on 19,820. Every one of the six files agrees on 99.98 to 100 percent, including a heavily progressed 16,000-activity file with over 2,000 out-of-sequence links, where the 2 that differ sit behind one lag lengthened after P6 last scheduled it.</p>
     <h3>Can I open a P6 XER file in Microsoft Project?</h3>
-    <p>Yes. Open the XER here and press Download for Microsoft Project, then in Microsoft Project use File, Open and choose the .xml file (ProjectLibre and GanttProject open it too). The WBS becomes summary tasks in P6's order, each activity keeps its activity ID in the Text1 column (named Activity ID), and every calendar keeps its working week, holidays and changed days. Relationships keep their type and lag, constraints map to Project's (start on becomes must start on, on or after becomes start no earlier than, and so on), progress keeps its actual dates with the remaining work restarting where P6 has it, the planned dates become baseline 0, and resources and assignments keep their hours and cost. Activity codes become text columns named after each code type (Text2 to Text30), holding each activity's code, or code and description if you tick the box, so a Project user can group by Phase, Area or Responsibility; on four public P6 files, 276,042 of 276,042 code values written read back to the same value, and MPXJ read every one under the right column name. Project has 29 spare text columns, so a file with more code types keeps the 29 most used and names the rest. Level of effort activities have no Project equivalent, so they become manually scheduled tasks on their P6 dates with their relationships listed in the task notes. On six public P6 files (21,422 activities, 54,843 relationships) every activity and relationship read back unchanged, and MPXJ, an independent open-source reader, read the same names, dates, durations, progress, logic and resource hours from the XER and from the converted file. Project schedules with its own rules: it counts lags on the successor's calendar and puts a milestone that has a predecessor at that predecessor's finish, so some dates and floats can move once Project recalculates; the tool lists what applies to your file. Nothing is uploaded.</p>
+    <p>Yes. Open the XER here and press Download for Microsoft Project, then in Microsoft Project use File, Open and choose the .xml file (ProjectLibre and GanttProject open it too). The WBS becomes summary tasks in P6's order, each activity keeps its activity ID in the Text1 column (named Activity ID), and every calendar keeps its working week, holidays and changed days. Relationships keep their type and lag, constraints map to Project's (start on becomes must start on, on or after becomes start no earlier than, and so on), progress keeps its actual dates with the remaining work restarting where P6 has it, the planned dates become baseline 0, resources and assignments keep their hours and cost, and P6 expenses become cost resource assignments with their budget, actual and remaining cost, category and accrual (back to the same expenses on the way to P6, to the cent on 1,526 of 1,526 tested). Activity codes become text columns named after each code type (Text2 to Text30), holding each activity's code, or code and description if you tick the box, so a Project user can group by Phase, Area or Responsibility; on four public P6 files, 276,042 of 276,042 code values written read back to the same value, and MPXJ read every one under the right column name. Project has 29 spare text columns, so a file with more code types keeps the 29 most used and names the rest. Level of effort activities have no Project equivalent, so they become manually scheduled tasks on their P6 dates with their relationships listed in the task notes. On six public P6 files (21,422 activities, 54,843 relationships) every activity and relationship read back unchanged, and MPXJ, an independent open-source reader, read the same names, dates, durations, progress, logic and resource hours from the XER and from the converted file. Project schedules with its own rules: it counts lags on the successor's calendar and puts a milestone that has a predecessor at that predecessor's finish, so some dates and floats can move once Project recalculates; the tool lists what applies to your file. Nothing is uploaded.</p>
     <h3>Can it check a Microsoft Project schedule?</h3>
     <p>Yes. In Microsoft Project use File, Save As and choose XML Format, then open the .xml file here wherever an XER goes: the 14-point check, the comparison of two updates, the windows analysis, risk, levelling and the written review. Summary tasks are treated as WBS, the status date is the data date, baseline 0 gives the planned dates, lags count on the successor's calendar as Project does, and updates are matched by Unique ID so inserted rows do not break the comparison. Manually scheduled tasks, links to summary tasks and deadlines are listed in the warnings. On 102 files saved by Microsoft Project 2002 to 2019 (2,491 open tasks), early finish, late finish and total float equal Project's own on 2,442 (98 percent). Each task runs on its resources' calendars as Project schedules it, so a night-shift crew's task works nights, and in-progress work restarts at its Resume date. The rest are contoured or timephased work and split tasks, which are not modelled. The .mpp format itself cannot be read; save as XML first.</p>
-    <h3>Why does missed tasks use planned dates instead of a baseline?</h3>
-    <p>A single XER export usually holds only the current project, not the baseline project. P6 keeps each activity's planned start and finish, but it moves the planned dates of an activity that has not started to its early dates every time it schedules, so they stand in for the baseline only on activities that have started or finished. Late work that has not started yet is therefore not counted as missed, and both missed tasks and BEI can read better than against the true baseline. The tool says so next to the result; compare against the baseline project where you have it.</p>
+    <h3>How are missed tasks and BEI measured without a baseline?</h3>
+    <p>A single XER export usually holds only the current project, not the baseline project. P6 keeps each activity's planned start and finish, but it moves the planned dates of an activity that has not started to its early dates every time it schedules, so they stand in for the baseline only on activities that have started or finished. Late work that has not started yet is therefore not counted as missed, and both missed tasks and BEI can read better than against the true baseline. The tool says so next to the result. Where you have the baseline project, open its XER (or XML) under Baseline project next to your file: missed tasks and BEI are then scored against each activity's baseline finish, matched by activity ID, and activities added since the baseline are left out of both.</p>
     <h3>What does the critical path test do?</h3>
     <p>It adds 600 working days to an open activity on the longest path and recomputes the schedule. The project finish should move by at least that much. If it moves less, a constraint, a lag, an open end or a broken link is stopping delay from flowing through the path, and the reported critical path cannot be trusted.</p>
     <h3>Which P6 settings are honoured?</h3>
@@ -376,16 +536,20 @@
     <p>Yes. After opening the XER, choose the number of weeks (three by default) and, if you like, a later start date. The look-ahead lists every activity with work in the window by WBS, with a bar for each working day on the activity's own calendar, critical work in red, and a make-ready check from the logic: ready when every predecessor that gates the start has finished or started, waiting on named work in the look-ahead with its date, waiting on work outside it, or an open start with no predecessor. Started work whose predecessors are not done is marked out of sequence. Print it from the browser for the site meeting or download it as a spreadsheet. On seven public P6 files, the activities in 1-, 3- and 6-week windows are the ones P6's own stored dates put there on 6,476 of 6,479 (the 3 sit behind a lag edited after P6 last scheduled the file), and all 1,259 waits it names are consistent with P6's dates.</p>
     <h3>Can it run a time impact analysis (fragnet) on a P6 schedule?</h3>
     <p>Yes. Write the delay event as a fragnet: one row per new activity with its working days, what it follows and what it holds up (for example A1030, A1030 SS or F110 FS+2), optionally the date the event happened and an event name; +10 on an existing activity makes it 10 days longer. The tool inserts the rows into a copy of the update as a scheduler would in P6, recomputes it with the file's own calendars, logic and options, and reports how far the finish and every open milestone move in working days, the float each activity gives up, and with two or more events each event alone, so concurrent delay shows. It writes a printable exhibit, a CSV and the impacted XER to import into P6. Days added to a milestone are refused, and activities whose expected finish date absorbs the delay, or whose successors are tied only to their start, are named. On six public P6 files with planted fragnets, a null fragnet moved nothing 120 of 120 times, and a new activity after an activity matched making that activity longer 115 of 115 times. It models the delay; who caused it and whether time is due is for the contract.</p>
+    <h3>Can it break the DCMA 14-point results down by subcontractor, area or WBS?</h3>
+    <p>Yes. After opening the XER, choose WBS or any activity code the file carries (responsibility, area, trade) under DCMA by WBS, area or subcontractor and press Break down the 14 points. Each group gets its own row, points 1 to 11 scored on its own activities against the same DCMA thresholds, worst first, and a CSV to send each party its row. A relationship counts under its successor. The groups' counts add up to the project-wide ones; on six public P6 files, 34,287 findings were put in the same group two independent ways. The critical path test, CPLI and BEI describe the whole network and stay project-wide.</p>
     <h3>Can the written review include the windows analysis?</h3>
     <p>Yes. Run the windows analysis on the job's updates, including the one you are reviewing, then print the review: it gains a delay-by-window section (each window's finish movement split into progress and revisions, and the driving-path activities behind it) and two corrections. Revisions that moved the finish later are listed for the contractor to justify, medium from 5 working days. Where progress slipped the finish and revisions took back 2 or more of those days, the review asks for the recovery plan behind the shortened or re-sequenced work, since the date then holds only on paper. An optional appendix lists every activity behind every correction, not only the first 40.</p>
     <h3>Can it compute earned value and an S-curve from a cost-loaded P6 schedule?</h3>
-    <p>Yes. Open the XER and press Show earned value. The budget, actual and remaining cost come from the resource assignments and project expenses (labour hours when no cost is loaded). Planned value spreads each assignment's budget over the working time of its planned dates; earned value is the budget times each activity's percent complete, physical, duration or units as P6 earns it. You get SPI, CPI, TCPI, three estimates at completion, earned schedule SPI(t), a monthly S-curve with the forecast over the recomputed dates, a WBS breakdown, and checks for unloaded work, cost on unstarted work, progress with nothing spent, front-loading, overruns, and actuals that equal earned value on nearly every activity, which means P6 computed them from progress and the CPI proves nothing. On a public 16,000-activity hospital file all 2,020 activities with actuals were like that. A file carries no timephased baseline, so planned value follows the planned dates in the file.</p>
+    <p>Yes. Open the XER and press Show earned value. The budget, actual and remaining cost come from the resource assignments and project expenses (labour hours when no cost is loaded). Planned value spreads each assignment's budget over the working time of its planned dates, evenly or along the P6 resource curve the assignment names (Back Loaded, Bell Shaped or the file's own); earned value is the budget times each activity's percent complete, physical, duration or units as P6 earns it. You get SPI, CPI, TCPI, three estimates at completion, earned schedule SPI(t), a monthly S-curve with the forecast over the recomputed dates, a WBS breakdown, and checks for unloaded work, cost on unstarted work, progress with nothing spent, front-loading, overruns, and actuals that equal earned value on nearly every activity, which means P6 computed them from progress and the CPI proves nothing. On a public 16,000-activity hospital file all 2,020 activities with actuals were like that. A file carries no timephased baseline, so planned value follows the planned dates in the file.</p>
     <h3>How does the finish date risk analysis work?</h3>
     <p>Each run draws every open activity's remaining duration from a triangular range (by default 90, 100 and 125 percent of what the file says, or your own optimistic, most likely and pessimistic days per activity), recomputes the schedule with the same engine that matches P6's dates on 99.9 percent of 19,822 activities, and records the project finish and the driving path. Over hundreds of runs that gives P50 and P80 finish dates, the chance of meeting the forecast and the must-finish date, and how often each activity drives the finish. Where parallel paths merge, the later of several uncertain paths is later on average than any one, so the single CPM date is usually below the P50. The ranges are an assumption the file cannot supply, so the result is only as good as they are; a correlation setting widens the spread when one cause, such as weather, affects many activities.</p>
     <h3>Can the risk run use the duration ranges kept in my P6 user-defined fields?</h3>
     <p>Yes. If the schedule keeps each activity's optimistic, most likely and pessimistic duration in activity UDFs (for example Optimistic Duration, Most Likely Duration and Pessimistic Duration, or Min Dur and Max Dur, or BC % and WC %), the XER carries them and the tool reads them: it recognises the fields by name, takes the unit from the name (working days, hours or percent of the remaining duration), and lets you pick other fields by hand. Without a most-likely field the file's remaining duration stands in. Activities with only some of the fields keep the default range and are named. On six public P6 files with ranges planted on 16,989 activities, the result equals the one from pasting the same numbers in 24 of 24 runs, and none of the 16 real numeric UDFs in those files was mistaken for a range.</p>
     <h3>Can I add risk register events to the Monte Carlo?</h3>
     <p>Yes. Paste one line per event with its probability, an optimistic, most likely and pessimistic delay in working days, and the activity IDs it hits. In each run the event happens with that probability and its drawn delay is added to every activity it names. Every run is also scheduled without the events using the same duration draws, so the gap between the two P80 dates is the contingency the register asks for, and each event is ranked by how much later the finish is in the runs where it happened.</p>
+    <h3>Can the risk run account for crew and equipment limits?</h3>
+    <p>Yes. Choose Level every run under the risk settings. Each run's sampled durations are then levelled against the resource limits in the file, with the crew size and settings of the Resource levelling section, before the finish is read, as Primavera Risk Analysis does when it levels during the simulation. An assignment that spans its activity stretches with the drawn duration at the same rate per hour. Every run is also scheduled without levelling on the same draws, so the gap between the two P80 dates is what the crew limits cost, free of sampling noise. The driving path of a levelled run follows a crew waiting for another activity's resource, so the criticality index counts the activity it waited for. With every limit raised a million-fold the levelled run equals the plain run exactly, on every percentile and criticality index, on the public files; with the file's own limits no run leaves a placed activity over a limit. Each run takes as long as one levelling, so start with 100 runs on a large file.</p>
     <h3>How does the resource levelling work?</h3>
     <p>It takes the not-started activities that use a resource with a maximum units per hour in the file, in order of early start, ties by the file's levelling priority and then total float, and places each at the earliest time every resource it uses stays within its limit for the whole assignment. A moved activity is handed back to the same CPM engine as a start floor, so its successors move by the same logic, lags and calendars. Started work keeps its dates and counts against the limits. On six public P6 files (four with resource limits), no placed activity is ever over a limit, all 37,670 zero-lag links between unstarted activities still hold, nothing starts earlier than before, and with the limits raised a million-fold the dates equal the unlevelled ones on all 19,841 open activities. It is a serial levelling pass like P6's, not a copy of P6's code, so its dates can differ from P6's own levelled dates.</p>
     <h3>Does a pass mean the schedule is good?</h3>
@@ -399,46 +563,77 @@
       <li><a href="./how-to-run-a-dcma-14-point-schedule-assessment.html">How to run a DCMA 14-point schedule assessment</a></li>
       <li><a href="./how-to-open-an-xer-file-without-primavera-p6.html">How to open an XER file without Primavera P6</a></li>
       <li><a href="./how-to-convert-a-p6-xer-file-to-microsoft-project.html">How to convert a P6 XER file to Microsoft Project</a></li>
+      <li><a href="./how-to-convert-an-xer-file-to-excel.html">How to convert a Primavera P6 XER file to Excel</a></li>
       <li><a href="./how-to-review-a-contractors-p6-schedule-update.html">How to review a contractor's monthly P6 schedule update</a></li>
+      <li><a href="./how-to-write-a-monthly-construction-schedule-narrative.html">How to write a monthly construction schedule narrative</a></li>
+      <li><a href="./how-to-find-critical-path-drag-in-a-p6-schedule.html">How to find critical path drag in a P6 schedule</a></li>
+      <li><a href="./how-to-find-redundant-logic-in-a-p6-schedule.html">How to find redundant logic in a P6 schedule</a></li>
+      <li><a href="./how-to-break-down-a-dcma-assessment-by-subcontractor.html">How to break down a DCMA assessment by subcontractor or WBS</a></li>
+      <li><a href="./how-to-review-the-calendars-in-a-p6-schedule.html">How to review the calendars in a P6 schedule</a></li>
+      <li><a href="./how-to-check-a-p6-schedule-against-the-contract-specification.html">How to check a P6 schedule against the contract specification</a></li>
+      <li><a href="./how-to-convert-p6-xml-to-xer.html">How to convert a P6 XML file to XER</a></li>
+      <li><a href="./how-to-run-a-collapsed-as-built-delay-analysis.html">How to run a collapsed as-built delay analysis</a></li>
+      <li><a href="./how-to-run-an-as-planned-vs-as-built-schedule-analysis.html">How to run an as-planned vs as-built schedule analysis</a></li>
+      <li><a href="./how-to-run-a-time-impact-analysis-on-a-p6-schedule.html">How to run a time impact analysis on a P6 schedule</a></li>
+      <li><a href="./how-to-split-concurrent-delay-between-owner-and-contractor.html">How to split concurrent delay between owner and contractor</a></li>
+      <li><a href="./how-to-run-a-monte-carlo-schedule-risk-analysis-on-a-p6-schedule.html">How to run a Monte Carlo schedule risk analysis on a P6 schedule</a></li>
+      <li><a href="./how-to-assess-a-schedule-against-the-gao-schedule-assessment-guide.html">How to assess a schedule against the GAO Schedule Assessment Guide</a></li>
     </ul>
   </section>
   <footer>
     <p><strong>No warranty.</strong> This tool is provided free and as-is, without warranty of any kind, express or implied. It is not engineering, legal, contractual or scheduling advice, and it does not replace a qualified scheduler, the scheduling software of record or the contract's own requirements. Results are computed from the file you open and may differ from your scheduling software. You are responsible for reviewing and verifying its output before relying on it. To the maximum extent permitted by law, the authors accept no liability for any loss or damage arising from its use.</p>
     <p><strong>Independent.</strong> Not affiliated with, endorsed by or sponsored by Oracle, Primavera or the Defense Contract Management Agency. Primavera and P6 are trademarks of their owners and are named only to describe the file format this tool reads.</p>
     <p><strong>Best-effort hosting, no SLA.</strong> These tools are free, experimental, and may be slow, broken, moved, or taken offline without notice. We do not promise uptime, backups of anything you open, or that a URL will keep working. Do not use this as a system of record: nothing you open is saved anywhere.</p>
-    <p>Everything runs in your browser. Your schedule is never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>schedule_checked</code>, <code>example_loaded</code>, <code>findings_downloaded</code>, <code>updates_compared</code>, <code>windows_analysed</code>, <code>constraints_log_used</code>, <code>tia_run</code>, <code>converted_to_project</code>, <code>converted_to_p6</code>) are counted only in local storage on your device, never with any of your data, and are switched off by Do Not Track.</p>
+    <p>Everything runs in your browser. Your schedule is never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>schedule_checked</code>, <code>example_loaded</code>, <code>findings_downloaded</code>, <code>updates_compared</code>, <code>windows_analysed</code>, <code>constraints_log_used</code>, <code>tia_run</code>, <code>tia_party_split</code>, <code>tia_stepwise</code>, <code>collapse_run</code>, <code>as_planned_compared</code>, <code>drag_run</code>, <code>redundant_found</code>, <code>progress_reviewed</code>, <code>spec_checked</code>, <code>calendars_reviewed</code>, <code>gao_scored</code>, <code>crash_run</code>, <code>converted_to_project</code>, <code>converted_to_excel</code>, <code>converted_to_p6</code>, <code>narrative_written</code>) are counted only in local storage on your device, never with any of your data, and are switched off by Do Not Track.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>More for builders: <a href="../submittal-register/">submittal register from the spec book</a>, <a href="../ids-model-check/">IFC model check against an IDS</a>, <a href="../wall-framing-takeoff/">wall framing takeoff</a>.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source visible. If this helped, the <a href="LICENSE" rel="noopener">code is under an all-rights-reserved notice</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
     import { parseXer, decodeXer } from "./xer.mjs";
     import { parseSchedule } from "./mspdi.mjs";
     import { assess, findingsCsv, scheduleCsv } from "./dcma.mjs";
+    import { ribbon, ribbonHtml, ribbonCsv, ribbonOptions } from "./ribbon.mjs";
     import { EXAMPLE_XER, EXAMPLE_PREV_XER } from "./example.mjs";
     import { compare, compareCsv } from "./compare.mjs";
     import { record, setUsageOptOut, usageOptedOut } from "./usage.mjs";
-    import { mspdiText, msprojectSummary } from "./msproject.mjs";
-    import { p6XerText, p6xerSummary } from "./p6xer.mjs";
     import { reviewHtml, reviewItems, windowsFor } from "./report.mjs";
-    import { riskAnalysisAsync, riskCsv, parseRanges, parseRisks } from "./risk.mjs";
+    import { riskAnalysisAsync, riskCsv, parseRanges, parseRisks, parseBranches, branchRows } from "./risk.mjs";
     import { udfFields, guessRangeFields, rangesFromUdf, udfRangeNote } from "./udf-ranges.mjs";
     import { formatDate } from "./xer.mjs";
     import { levelAsync, levelCsv } from "./level.mjs";
-    import { windows, windowsCsv } from "./windows.mjs";
-    import { exampleSeries } from "./example-series.mjs";
     import { schedule } from "./cpm.mjs";
     import { floatPaths, floatPathsCsv, finishActivity } from "./floatpaths.mjs";
-    import { calendarSlack, calendarSlackCsv } from "./calslack.mjs";
-    import { milestoneCalendars, milestoneCalendarsCsv } from "./milestones.mjs";
-    import { timeImpact, timeImpactCsv, timeImpactHtml, EXAMPLE_FRAGNET } from "./tia.mjs";
-    import { xerText } from "./xer.mjs";
+    import { xerText, xerBytes } from "./xer.mjs";
+    import { pmxmlToXer } from "./pmxml.mjs";
     import { earnedValue, earnedValueCsv, sCurveCsv, sCurveSvg } from "./evm.mjs";
-    import { earnedValueSeries, earnedValueSeriesCsv } from "./evmseries.mjs";
-    import { lookahead, lookaheadCsv, lookaheadHtml } from "./lookahead.mjs";
     import { constraintLogCsv, EXAMPLE_LOG, pastLabel } from "./constraints.mjs";
     import { gantt, ganttSvg, ganttHtml, ganttCsv, visibleRows, ganttLegend, codeTypes, groupsPhrase } from "./gantt.mjs";
+
+    // Modules only a button uses load on its first press (memoised; a failed load is retried next press).
+    const onDemand = (load) => { let p = null; return () => (p ??= load().catch((e) => { p = null; throw e; })); };
+    const p6xerModule = onDemand(() => import("./p6xer.mjs"));
+    const excelModule = onDemand(() => import("./excel.mjs"));
+    const gaoModule = onDemand(() => import("./gao.mjs"));
+    const crashModule = onDemand(() => import("./crash.mjs"));
+    const dragModule = onDemand(() => import("./drag.mjs"));
+    const redModule = onDemand(() => import("./redundant.mjs"));
+    const progModule = onDemand(() => import("./progress.mjs"));
+    const specModule = onDemand(() => import("./spec.mjs"));
+    const calModule = onDemand(() => import("./calreview.mjs"));
+    const exampleSeriesModule = onDemand(() => import("./example-series.mjs"));
+    const calslackModule = onDemand(() => import("./calslack.mjs"));
+    const milestonesModule = onDemand(() => import("./milestones.mjs"));
+    const tiaModule = onDemand(() => import("./tia.mjs"));
+    const asplannedModule = onDemand(() => import("./asplanned.mjs"));
+    const msprojectModule = onDemand(() => import("./msproject.mjs"));
+    const collapseModule = onDemand(() => import("./collapse.mjs"));
+    const lookaheadModule = onDemand(() => import("./lookahead.mjs"));
+    const narrativeModule = onDemand(() => import("./narrative.mjs"));
+    const windowsModule = onDemand(() => import("./windows.mjs"));
+    const evmseriesModule = onDemand(() => import("./evmseries.mjs"));
+    const trendModule = onDemand(() => import("./trend.mjs"));
 
     const $ = (sel) => document.querySelector(sel);
     const status = $("#form-status"), report = $("#report");
@@ -458,12 +653,12 @@
       last = r;
       const p = r.project;
       $("#warnings").innerHTML = r.warnings.length ? `<div class="warnbox"><strong>Read with care:</strong><ul>${r.warnings.slice(0, 20).map((w) => `<li>${esc(w)}</li>`).join("")}</ul></div>` : "";
-      const tiles = [[`${r.passed} of 14`, "DCMA points pass"], [p.dataDate || "n/a", "data date"], [p.finish || "n/a", "forecast finish (recomputed)"], [p.mustFinish || "none", "must finish by"], [`${p.open} / ${p.activities}`, "open / all activities"]];
+      const tiles = [[`${r.passed} of ${r.measured}`, r.notMeasured.length ? `DCMA points pass (${r.notMeasured.length} not measurable)` : "DCMA points pass"], [p.dataDate || "n/a", "data date"], [p.finish || "n/a", "forecast finish (recomputed)"], [p.mustFinish || "none", "must finish by"], [`${p.open} / ${p.activities}`, "open / all activities"]];
       $("#big").innerHTML = tiles.map(([x, l]) => `<div><strong>${esc(x)}</strong>${esc(l)}</div>`).join("");
       const s = p.settings;
       $("#settings").textContent = `${p.name} · ${/^MSPDI/.test(p.version || "") ? "Microsoft Project XML" + p.version.slice(5) : "P6 " + (p.version || "?")} · ${p.relationships} relationships · ${p.calendars} calendar${p.calendars === 1 ? "" : "s"} · float: ${s.floatType.replace("FT_", "")} · lag calendar: ${s.lagCalendar.replace("rcal_", "")} · ${s.progressOverride ? "progress override" : "retained logic"}`;
-      $("#score tbody").innerHTML = r.checks.map((c) => `<tr><td class="n">${c.id}</td><td><a href="#check-${c.id}">${esc(c.name)}</a></td><td class="n">${esc(fmt(c.value, c.unit))}${c.unit ? " " + esc(c.unit) : ""}</td><td>${esc(c.threshold)}</td><td><span class="pill ${c.pass ? "pass" : "fail"}">${c.pass ? "pass" : "fail"}</span></td><td class="n">${c.total ? `${c.count} / ${c.total}` : ""}</td></tr>`).join("");
-      $("#details").innerHTML = r.checks.map((c) => `<div id="check-${c.id}"><h3>${c.id}. ${esc(c.name)} <span class="pill ${c.pass ? "pass" : "fail"}">${c.pass ? "pass" : "fail"}</span></h3><p class="note">${esc(c.note)}</p>${c.items.length ? `<details><summary>${c.items.length} item${c.items.length === 1 ? "" : "s"}</summary>${itemsTable(c.items)}</details>` : ""}</div>`).join("");
+      $("#score tbody").innerHTML = r.checks.map((c) => `<tr><td class="n">${c.id}</td><td><a href="#check-${c.id}">${esc(c.name)}</a></td><td class="n">${esc(fmt(c.value, c.unit))}${c.unit ? " " + esc(c.unit) : ""}</td><td>${esc(c.threshold)}</td><td><span class="pill ${c.na ? "warn" : c.pass ? "pass" : "fail"}">${c.na ? "n/a" : c.pass ? "pass" : "fail"}</span></td><td class="n">${c.total ? `${c.count} / ${c.total}` : ""}</td></tr>`).join("");
+      $("#details").innerHTML = r.checks.map((c) => `<div id="check-${c.id}"><h3>${c.id}. ${esc(c.name)} <span class="pill ${c.na ? "warn" : c.pass ? "pass" : "fail"}">${c.na ? "n/a" : c.pass ? "pass" : "fail"}</span></h3><p class="note">${esc(c.note)}</p>${c.items.length ? `<details><summary>${c.items.length} item${c.items.length === 1 ? "" : "s"}</summary>${itemsTable(c.items)}</details>` : ""}</div>`).join("");
       $("#extra").innerHTML = r.extra.map((e) => `<div><h3>${esc(e.name)} <span class="pill ${e.pass ? "pass" : "warn"}">${e.count}</span></h3><p class="note">${esc(e.note)}</p>${e.items.length ? `<details><summary>${e.items.length} item${e.items.length === 1 ? "" : "s"}</summary>${itemsTable(e.items)}</details>` : ""}</div>`).join("");
       const rc = r.recompute;
       $("#recompute").textContent = rc.compared
@@ -479,9 +674,10 @@
       $("#fp-out").innerHTML = ""; $("#fp-status").textContent = ""; $("#fp-csv").hidden = true; lastFp = null;
       $("#cs-out").innerHTML = ""; $("#cs-status").textContent = ""; $("#cs-csv").hidden = true; lastCs = null;
       $("#mc-out").innerHTML = ""; $("#mc-status").textContent = ""; $("#mc-csv").hidden = true; lastMc = null;
-      $("#tia-out").innerHTML = ""; $("#tia-status").textContent = ""; for (const b of ["#tia-print", "#tia-csv", "#tia-xer"]) $(b).hidden = true; lastTia = null;
+      $("#tia-out").innerHTML = ""; $("#tia-status").textContent = ""; $("#drag-out").innerHTML = ""; $("#drag-status").textContent = ""; $("#drag-csv").hidden = true; lastDrag = null; $("#red-out").innerHTML = ""; $("#red-status").textContent = ""; $("#red-csv").hidden = $("#red-xer").hidden = true; lastRed = null; $("#crash-out").innerHTML = ""; $("#crash-status").textContent = ""; $("#crash-csv").hidden = true; lastCrash = null; for (const b of ["#tia-print", "#tia-csv", "#tia-xer"]) $(b).hidden = true; lastTia = null; $("#cab-out").innerHTML = ""; $("#cab-status").textContent = ""; for (const b of ["#cab-csv", "#cab-xer", "#cab-model"]) $(b).hidden = true; lastCab = null;
       $("#gantt-out").innerHTML = ""; $("#gantt-status").textContent = ""; $("#gantt-print").hidden = $("#gantt-csv").hidden = true; lastGantt = null;
       fillGroupBy();
+      fillRibbon();
       $("#ev-out").innerHTML = ""; $("#ev-status").textContent = ""; $("#ev-csv").hidden = true; $("#ev-curve").hidden = true; lastEv = null;
       report.hidden = false;
       $("#risk").hidden = false; $("#risk-out").hidden = true; $("#risk-status").textContent = ""; lastRisk = null;
@@ -490,15 +686,19 @@
       updateReview();
     }
 
+    let dcmaBase = null;
     function run(projId) {
       $("#conv-wrap").hidden = !xer || xer.format === "mspdi";
+      $("#xlsx-wrap").hidden = !xer || xer.format === "mspdi";
       $("#p6-wrap").hidden = !xer || xer.format !== "mspdi";
+      $("#pmxml-wrap").hidden = !xer || xer.format !== "pmxml";
+      $("#pmxml-out").innerHTML = "";
       $("#p6-out").innerHTML = "";
       $("#conv-out").innerHTML = "";
       try {
-        const r = assess(xer, { projId });
+        const r = assess(xer, { projId, baseline: dcmaBase });
         render(r);
-        status.textContent = `Done: ${r.passed} of 14 points pass. Scroll down for the detail.`;
+        status.textContent = `Done: ${r.passed} of ${r.measured} points pass${r.notMeasured.length ? ` (${r.notMeasured.length} not measurable on this file)` : ""}${r.baseline && r.baseline.source === "file" ? `; missed tasks and BEI against the baseline (${r.baseline.matched} of ${r.baseline.activities} activities matched by activity ID)` : ""}. Scroll down for the detail.`;
         return true;
       } catch (e) {
         status.textContent = `Could not assess this file: ${e.message}`;
@@ -514,7 +714,7 @@
         xer = parseSchedule(text);
         loadedText = text;
       } catch (e) {
-        status.textContent = `This does not look like an XER or Microsoft Project XML file: ${e.message}`;
+        status.textContent = `This does not look like an XER, P6 XML or Microsoft Project XML file: ${e.message}`;
         report.hidden = true;
         return false;
       }
@@ -533,6 +733,14 @@
     }
 
     $("#file").addEventListener("change", (e) => readFile(e.target.files[0]));
+    $("#dcma-base").addEventListener("change", async (e) => {
+      const f = e.target.files[0];
+      if (!f) { dcmaBase = null; if (xer) run(last?.project.id ?? null); return; }
+      try {
+        dcmaBase = parseSchedule(decodeXer(new Uint8Array(await f.arrayBuffer())));
+        if (xer) run(last?.project.id ?? null); else status.textContent = `Baseline ${f.name} read; now choose the current schedule.`;
+      } catch (err) { dcmaBase = null; status.textContent = `The baseline does not read as an XER, P6 XML or Microsoft Project XML file: ${err.message}`; }
+    });
     const drop = $("#drop");
     drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
     drop.addEventListener("dragleave", () => drop.classList.remove("over"));
@@ -542,21 +750,61 @@
       if (load(EXAMPLE_XER, "office-fitout-example")) { record("example_loaded"); status.textContent = "Example: an invented office fit-out schedule with deliberate faults, not a real project."; }
     });
     const save = (blob, name) => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); };
-    $("#p6-xer").addEventListener("click", () => {
+    let p6TypesFrom = null;
+    $("#p6-types-from").addEventListener("change", async (e) => {
+      const f = e.target.files[0];
+      p6TypesFrom = null;
+      $("#p6-types-status").textContent = "";
+      if (!f) return;
+      try {
+        const x = parseXer(decodeXer(new Uint8Array(await f.arrayBuffer())));
+        p6TypesFrom = x;
+        $("#p6-types-status").textContent = `${(x.tables.UDFTYPE || []).length} user-defined field type(s) read from ${f.name}.`;
+      } catch (err) { $("#p6-types-status").textContent = `${f.name} does not look like an XER: ${err.message}`; }
+    });
+    $("#p6-xer").addEventListener("click", async () => {
       if (!xer || xer.format !== "mspdi" || !loadedText) return;
       try {
-        const r = p6XerText(loadedText, { projectId: $("#p6-id").value.trim() });
-        save(new Blob([r.text], { type: "text/plain" }), `${fileName}.xer`);
+        const { p6XerText, p6xerSummary } = await p6xerModule();
+        const r = p6XerText(loadedText, { projectId: $("#p6-id").value.trim(), deadlines: $("#p6-deadlines").checked, typesFrom: p6TypesFrom, interim: $("#p6-no-interim").checked ? "skip" : "keep" });
+        save(new Blob([r.bytes], { type: "text/plain" }), `${fileName}.xer`);
         $("#p6-out").innerHTML = `<p class="note">${esc(r.project.id)}: ${esc(p6xerSummary(r))}.</p>${r.warnings.length ? `<div class="warnbox"><strong>What to know before importing</strong><ul>${r.warnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul></div>` : ""}`;
         record("converted_to_p6");
       } catch (e) {
         $("#p6-out").innerHTML = `<p class="note">Could not convert this file: ${esc(e.message)}</p>`;
       }
     });
-    $("#conv-xml").addEventListener("click", () => {
+    $("#pmxml-xer").addEventListener("click", () => {
+      if (!xer || xer.format !== "pmxml") return;
+      try {
+        const r = pmxmlToXer(xer);
+        save(new Blob([r.bytes], { type: "text/plain" }), `${fileName}.xer`);
+        const T = xer.tables;
+        $("#pmxml-out").innerHTML = `<p class="note">${esc((T.PROJECT || []).length)} project(s), ${esc((T.TASK || []).length)} activities, ${esc((T.TASKPRED || []).length)} relationships, ${esc((T.CALENDAR || []).length)} calendars and ${esc((T.TASKRSRC || []).length)} resource assignments written${r.unmapped ? `; ${esc(r.unmapped)} characters do not fit Windows-1252, so the file is UTF-8` : ""}.</p>${xer.warnings.length ? `<div class="warnbox"><ul>${xer.warnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul></div>` : ""}`;
+        record("converted_to_xer");
+      } catch (e) {
+        $("#pmxml-out").innerHTML = `<p class="note">Could not convert this file: ${esc(e.message)}</p>`;
+      }
+    });
+    $("#xlsx-download").addEventListener("click", async () => {
+      if (!xer || xer.format === "mspdi") return;
+      const out = $("#xlsx-out");
+      out.innerHTML = `<p class="note">Writing the workbook...</p>`;
+      try {
+        const { xerToXlsx, xlsxSummary } = await excelModule();
+        const r = await xerToXlsx(xer, { projId: last ? last.project.id : null, raw: $("#xlsx-raw").checked });
+        save(new Blob([r.bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), `${fileName}.xlsx`);
+        out.innerHTML = `<p class="note">${esc(xlsxSummary(r.summary))}.</p>${r.warnings.length ? `<div class="warnbox"><ul>${r.warnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul></div>` : ""}`;
+        record("converted_to_excel");
+      } catch (e) {
+        out.innerHTML = `<p class="note">Could not write the workbook: ${esc(e.message)}</p>`;
+      }
+    });
+    $("#conv-xml").addEventListener("click", async () => {
       if (!xer || xer.format === "mspdi") return;
       try {
-        const r = mspdiText(xer, { projId: last ? last.project.id : null, codeNames: $("#conv-code-names").checked, outlineCodes: $("#conv-outline-codes").checked });
+        const { mspdiText, msprojectSummary } = await msprojectModule();
+        const r = mspdiText(xer, { projId: last ? last.project.id : null, codeNames: $("#conv-code-names").checked, outlineCodes: $("#conv-outline-codes").checked, allResources: $("#conv-all-resources").checked });
         save(new Blob([r.xml], { type: "application/xml" }), `${fileName}${r.project.name && r.project.name !== fileName ? `-${r.project.name.replace(/[^\w.-]+/g, "_")}` : ""}.xml`);
         $("#conv-out").innerHTML = `<p class="note">${esc(r.project.name)}: ${esc(msprojectSummary(r))}.</p>${r.warnings.length ? `<div class="warnbox"><strong>What Project will do differently</strong><ul>${r.warnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul></div>` : ""}`;
         record("converted_to_project");
@@ -590,10 +838,11 @@
     });
     // ---- calendar slack
     let lastCs = null;
-    $("#cs-run").addEventListener("click", () => {
+    $("#cs-run").addEventListener("click", async () => {
       if (!xer || !last) return;
       const st = $("#cs-status");
       try {
+        const { calendarSlack } = await calslackModule();
         const r = calendarSlack(xer, { projId: last.project.id });
         lastCs = r;
         if (!r.activities.length) {
@@ -611,25 +860,33 @@
     });
     // ---- milestone calendars
     let lastTia = null;
-    $("#tia-example").addEventListener("click", () => { $("#tia-frag").value = EXAMPLE_FRAGNET; });
+    $("#tia-example").addEventListener("click", async () => { $("#tia-frag").value = (await tiaModule()).EXAMPLE_FRAGNET; });
+    $("#tia-example-party").addEventListener("click", async () => { $("#tia-frag").value = (await tiaModule()).EXAMPLE_PARTY_FRAGNET; });
     $("#tia-file").addEventListener("change", async (e) => { const f = e.target.files[0]; if (f) $("#tia-frag").value = await f.text(); });
-    $("#tia-run").addEventListener("click", () => {
+    $("#tia-run").addEventListener("click", async () => {
       const st = $("#tia-status");
       if (!xer || !last) { st.textContent = "Open a schedule first (or load the example above)."; return; }
       const text = $("#tia-frag").value.trim();
       if (!text) { st.textContent = "Write or paste a fragnet first, or press Example fragnet."; return; }
       try {
+        const { timeImpact, partyHtml, stepsHtml } = await tiaModule();
         const r = timeImpact(xer, text, { projId: last.project.id, expectedFinish: !$("#tia-noexp").checked });
         lastTia = r;
         const d = r.finish.delayDays;
         st.innerHTML = `Finish ${esc(r.finish.base)} &rarr; <b>${esc(r.finish.impacted)}</b>: ${d > 0 ? `<b>${esc(d)} working days later</b>` : d < 0 ? `${esc(-d)} working days earlier` : "no change"}. ${esc(r.milestonesMoved)} of ${esc(r.milestones.length)} open milestones move; ${esc(r.summary.activitiesLessFloat)} activities give up float (${esc(r.summary.nowCritical)} become critical, ${esc(r.summary.nowNegative)} go negative).${r.fragnetOnPath.length ? ` On the new driving path: ${esc(r.fragnetOnPath.join(", "))}.` : ""}`;
         const ev = r.byEvent.length ? `<h3>Each event alone</h3><div class="tablewrap"><table><thead><tr><th>Event</th><th>Finish</th><th class="n">Days</th></tr></thead><tbody>${r.byEvent.map((e) => `<tr><td>${esc(e.event)}</td><td>${esc(e.finish)}</td><td class="n">${esc(e.delayDays)}</td></tr>`).join("")}<tr><td>All together</td><td>${esc(r.finish.impacted)}</td><td class="n">${esc(d)}</td></tr></tbody></table></div>${r.overlapDays > 0 ? `<p class="note">${esc(r.overlapDays)} days are concurrent: the events delay the same finish at the same time.</p>` : ""}` : "";
-        const fr = `<h3>Fragnet</h3><div class="tablewrap"><table><thead><tr><th>Activity</th><th>Name</th><th>Kind</th><th class="n">Days</th><th>Start</th><th>Finish</th><th class="n">Float (d)</th></tr></thead><tbody>${r.fragnet.map((f) => `<tr><td>${esc(f.code)}</td><td>${esc(f.name)}${f.driving ? ' <span class="note">drives the finish</span>' : ""}</td><td>${esc(f.kind)}</td><td class="n">${esc(f.days)}</td><td>${esc(f.start)}</td><td>${esc(f.finish)}</td><td class="n">${esc(f.floatDays)}</td></tr>`).join("")}</tbody></table></div>`;
+        const bb = r.branches;
+        const br = bb ? `<h3>Probabilistic branches</h3><p>All ${esc(bb.outcomes.length)} outcomes scheduled: <b>expected delay ${esc(bb.expectedDelayDays)} working days</b>, P50 ${esc(bb.p50DelayDays)}, P80 ${esc(bb.p80DelayDays)}, ${esc(bb.minDelayDays)} to ${esc(bb.maxDelayDays)}; ${esc(Math.round(bb.chanceOfDelay * 1000) / 10)}% chance the finish moves. The finish above takes the most likely branch of each group.</p><div class="tablewrap"><table><thead><tr><th>Group</th><th>Branch</th><th class="n">Probability</th><th class="n">Delay if it happens (d)</th></tr></thead><tbody>${bb.groups.map((g) => g.branches.map((x) => `<tr><td>${esc(g.group)}</td><td>${esc(x.name)}${x.name === g.mostLikely ? ' <span class="note">most likely</span>' : ""}</td><td class="n">${esc(Math.round(x.probability * 1000) / 10)}%</td><td class="n">${esc(x.delayDays)}</td></tr>`).join("")).join("")}</tbody></table></div><div class="tablewrap"><table><thead><tr><th>Outcome</th><th class="n">Probability</th><th>Finish</th><th class="n">Delay (d)</th></tr></thead><tbody>${bb.outcomes.slice(0, 20).map((o) => `<tr><td>${esc(o.picks.map((x) => `${x.group}: ${x.branch}`).join("; "))}</td><td class="n">${esc(Math.round(o.probability * 1000) / 10)}%</td><td>${esc(o.finish)}</td><td class="n">${esc(o.delayDays)}</td></tr>`).join("")}</tbody></table></div>` : "";
+        const fr = `<h3>Fragnet${bb ? " (most likely branch of each group)" : ""}</h3><div class="tablewrap"><table><thead><tr><th>Activity</th><th>Name</th><th>Kind</th><th class="n">Days</th><th>Start</th><th>Finish</th><th class="n">Float (d)</th></tr></thead><tbody>${r.fragnet.map((f) => `<tr><td>${esc(f.code)}</td><td>${esc(f.name)}${f.driving ? ' <span class="note">drives the finish</span>' : ""}</td><td>${esc(f.kind)}</td><td class="n">${esc(f.days)}</td><td>${esc(f.start)}</td><td>${esc(f.finish)}</td><td class="n">${esc(f.floatDays)}</td></tr>`).join("")}</tbody></table></div>`;
         const ms = r.milestones.filter((m) => m.delayDays !== 0);
         const mt = ms.length ? `<h3>Milestones moved</h3><div class="tablewrap"><table><thead><tr><th>Milestone</th><th>Name</th><th>Before</th><th>After</th><th class="n">Days</th></tr></thead><tbody>${ms.slice(0, 50).map((m) => `<tr><td>${esc(m.code)}</td><td>${esc(m.name)}</td><td>${esc(m.base)}</td><td>${esc(m.impacted)}</td><td class="n">${esc(m.delayDays)}</td></tr>`).join("")}</tbody></table></div>` : "";
         const ct = r.consumed.length ? `<h3>Float given up</h3><div class="tablewrap"><table><thead><tr><th>Activity</th><th>Name</th><th class="n">Before (d)</th><th class="n">After (d)</th></tr></thead><tbody>${r.consumed.slice(0, 30).map((c) => `<tr><td>${esc(c.code)}</td><td>${esc(c.name)}</td><td class="n">${esc(c.floatBefore)}</td><td class="n">${esc(c.floatAfter)}</td></tr>`).join("")}</tbody></table></div>${r.consumed.length > 30 ? `<p class="note">${esc(r.consumed.length - 30)} more in the CSV.</p>` : ""}` : "";
         const wn = r.warnings.length ? `<p class="note">${r.warnings.map(esc).join("<br>")}</p>` : "";
-        $("#tia-out").innerHTML = wn + ev + fr + mt + ct;
+        const pa = r.apportionment ? partyHtml(r, { h: "h3" }) : "";
+        const sp = r.byStep.length ? stepsHtml(r, { h: "h3" }) : "";
+        $("#tia-out").innerHTML = wn + br + ev + sp + pa + fr + mt + ct;
+        if (r.apportionment) record("tia_party_split");
+        if (r.byStep.length) record("tia_stepwise");
         for (const b of ["#tia-print", "#tia-csv", "#tia-xer"]) $(b).hidden = false;
         record("tia_run");
       } catch (e) {
@@ -637,14 +894,269 @@
         $("#tia-out").innerHTML = "";
       }
     });
-    $("#tia-print").addEventListener("click", () => { if (!lastTia) return; save(new Blob([timeImpactHtml(lastTia)], { type: "text/html" }), `${fileName}-time-impact.html`); record("findings_downloaded"); });
-    $("#tia-csv").addEventListener("click", () => { if (!lastTia) return; save(new Blob([timeImpactCsv(lastTia)], { type: "text/csv" }), `${fileName}-time-impact.csv`); record("findings_downloaded"); });
+    $("#tia-print").addEventListener("click", async () => { if (!lastTia) return; const { timeImpactHtml } = await tiaModule(); save(new Blob([timeImpactHtml(lastTia)], { type: "text/html" }), `${fileName}-time-impact.html`); record("findings_downloaded"); });
+    $("#tia-csv").addEventListener("click", async () => { if (!lastTia) return; const { timeImpactCsv } = await tiaModule(); save(new Blob([timeImpactCsv(lastTia)], { type: "text/csv" }), `${fileName}-time-impact.csv`); record("findings_downloaded"); });
     $("#tia-xer").addEventListener("click", () => { if (!lastTia) return; save(new Blob([xerText(lastTia.impactedXer)], { type: "text/plain" }), `${fileName}-impacted.xer`); record("findings_downloaded"); });
+    let lastCab = null;
+    $("#cab-example").addEventListener("click", async () => { const { EXAMPLE_DELAYS } = await collapseModule(); $("#cab-list").value = EXAMPLE_DELAYS; });
+    $("#cab-file").addEventListener("change", async (e) => { const f = e.target.files[0]; if (f) $("#cab-list").value = await f.text(); });
+    $("#cab-run").addEventListener("click", async () => {
+      const st = $("#cab-status");
+      if (!xer || !last) { st.textContent = "Open a schedule first (or load the example above)."; return; }
+      try {
+        const { collapsedAsBuilt, collapsedTableHtml } = await collapseModule();
+        const r = collapsedAsBuilt(xer, $("#cab-list").value.trim(), { projId: last.project.id });
+        lastCab = r;
+        st.innerHTML = r.rows.length
+          ? `As built ${esc(r.asBuilt.finish)} &rarr; but for the listed delays <b>${esc(r.all.finish)}</b>: <b>${esc(r.all.earlierDays)} working days earlier</b>.${r.byParty.length ? " " + r.byParty.map((p) => `But for ${esc(p.party)}: ${esc(p.earlierDays)} d.`).join(" ") : ""}`
+          : `As-built model built: ${esc(r.asBuilt.reproduced)} of ${esc(r.asBuilt.activities)} activities on their as-built dates, ${esc(r.asBuilt.gaps.length)} as-built gaps. List delays above to collapse them.`;
+        $("#cab-out").innerHTML = collapsedTableHtml(r);
+        for (const b of ["#cab-csv", "#cab-xer", "#cab-model"]) $(b).hidden = false;
+        record("collapse_run");
+      } catch (e) {
+        st.textContent = `Could not run: ${e.message}`;
+        $("#cab-out").innerHTML = "";
+      }
+    });
+    $("#cab-csv").addEventListener("click", async () => { if (!lastCab) return; const { collapsedCsv } = await collapseModule(); save(new Blob([collapsedCsv(lastCab)], { type: "text/csv" }), `${fileName}-collapsed-as-built.csv`); record("findings_downloaded"); });
+    $("#cab-xer").addEventListener("click", () => { if (!lastCab) return; save(new Blob([xerText(lastCab.collapsedXer)], { type: "text/plain" }), `${fileName}-collapsed.xer`); record("findings_downloaded"); });
+    $("#cab-model").addEventListener("click", () => { if (!lastCab) return; save(new Blob([xerText(lastCab.asBuiltXer)], { type: "text/plain" }), `${fileName}-as-built-model.xer`); record("findings_downloaded"); });
+    let lastApab = null, apabBase = null;
+    $("#apab-base").addEventListener("change", async (e) => {
+      const f = e.target.files[0];
+      if (!f) { apabBase = null; return; }
+      try { apabBase = parseSchedule(decodeXer(new Uint8Array(await f.arrayBuffer()))); $("#apab-status").textContent = `Baseline ${f.name} read.`; }
+      catch (err) { apabBase = null; $("#apab-status").textContent = `This does not look like an XER, P6 XML or Microsoft Project XML file: ${err.message}`; }
+    });
+    $("#apab-run").addEventListener("click", async () => {
+      const st = $("#apab-status");
+      if (!xer || !last) { st.textContent = "Open the final update first (or load the example above)."; return; }
+      try {
+        const { asPlannedVsAsBuilt, asPlannedTableHtml, delaySteps } = await asplannedModule();
+        const base = apabBase || (fileName === "office-fitout-example" ? parseXer(EXAMPLE_PREV_XER) : null);
+        const r = asPlannedVsAsBuilt(xer, base, { projId: last.project.id });
+        lastApab = r;
+        const top = delaySteps(r).filter((x) => x.days > 0)[0];
+        st.innerHTML = `Plan finish ${esc(r.plan.finish.slice(0, 10))}, as built ${esc(r.asBuilt.finish.slice(0, 10))}: <b>${esc(r.delayDays)} working days</b>.${top ? ` Largest step: ${esc(top.code)}, ${esc(top.kind)}, ${esc(top.days)} d.` : ""}`;
+        $("#apab-out").innerHTML = asPlannedTableHtml(r);
+        $("#apab-csv").hidden = false;
+        record("as_planned_compared");
+      } catch (e) {
+        st.textContent = `Could not run: ${e.message}`;
+        $("#apab-out").innerHTML = "";
+      }
+    });
+    $("#apab-csv").addEventListener("click", async () => { if (!lastApab) return; const { asPlannedCsv } = await asplannedModule(); save(new Blob([asPlannedCsv(lastApab)], { type: "text/csv" }), `${fileName}-as-planned-vs-as-built.csv`); record("findings_downloaded"); });
+    let lastGao = null, gaoBase = null;
+    $("#gao-base").addEventListener("change", async (e) => {
+      const f = e.target.files[0];
+      if (!f) { gaoBase = null; return; }
+      try { gaoBase = parseSchedule(decodeXer(new Uint8Array(await f.arrayBuffer()))); $("#gao-status").textContent = `Baseline ${f.name} read; press Score against the GAO guide.`; }
+      catch (err) { gaoBase = null; $("#gao-status").textContent = `The baseline does not read as an XER or Microsoft Project XML file: ${err.message}`; }
+    });
+    $("#gao-run").addEventListener("click", async () => {
+      const st = $("#gao-status");
+      if (!xer || !last) { st.textContent = "Open a schedule first (or load the example above)."; return; }
+      try {
+        const { gao, gaoTableHtml, overallLine } = await gaoModule();
+        const r = gao(xer, { projId: last.project.id, report: last, baseline: gaoBase ?? dcmaBase });
+        lastGao = r;
+        st.innerHTML = `<b>${esc(overallLine(r))}</b> ${esc(r.testsPassed)} of ${esc(r.testsTotal)} file tests pass${r.baseline ? "; practice 10 scored against the baseline" : ""}. Ratings are the share of each practice's tests passed, not an auditor's judgment.`;
+        $("#gao-out").innerHTML = gaoTableHtml(r) + (r.warnings.length ? `<p class="note">${r.warnings.slice(0, 6).map(esc).join("<br>")}</p>` : "");
+        $("#gao-print").hidden = false; $("#gao-csv").hidden = false;
+        record("gao_scored");
+      } catch (e) { st.textContent = `Could not run: ${e.message}`; $("#gao-out").innerHTML = ""; }
+    });
+    $("#gao-print").addEventListener("click", async () => { if (!lastGao) return; const { gaoHtml } = await gaoModule(); save(new Blob([gaoHtml(lastGao)], { type: "text/html" }), `${fileName}-gao-scorecard.html`); record("findings_downloaded"); });
+    $("#gao-csv").addEventListener("click", async () => { if (!lastGao) return; const { gaoCsv } = await gaoModule(); save(new Blob([gaoCsv(lastGao)], { type: "text/csv" }), `${fileName}-gao-scorecard.csv`); record("findings_downloaded"); });
+    let lastCal = null;
+    $("#cal-run").addEventListener("click", () => {
+      const st = $("#cal-status");
+      if (!xer || !last) { st.textContent = "Open a schedule first (or load the example above)."; return; }
+      st.textContent = "Reading the calendars...";
+      setTimeout(async () => {
+        try {
+          const { calendarReview, calendarTableHtml } = await calModule();
+          const r = calendarReview(xer);
+          lastCal = r;
+          const s = r.summary;
+          st.innerHTML = `${esc(s.calendars)} calendars, ${esc(s.used)} used by activities: <b>${esc(s.faults)}</b> fault${s.faults === 1 ? "" : "s"}, ${esc(s.checks)} to check, ${esc(s.notes)} note${s.notes === 1 ? "" : "s"}. (${esc(r.ms)} ms)`;
+          $("#cal-out").innerHTML = calendarTableHtml(r) + (r.warnings.length ? `<p class="note">${r.warnings.map(esc).join("<br>")}</p>` : "");
+          $("#cal-csv").hidden = !r.findings.length;
+          record("calendars_reviewed");
+        } catch (e) { st.textContent = `Could not run: ${e.message}`; $("#cal-out").innerHTML = ""; }
+      }, 20);
+    });
+    $("#cal-csv").addEventListener("click", async () => { if (!lastCal) return; const { calendarCsv } = await calModule(); save(new Blob([calendarCsv(lastCal)], { type: "text/csv" }), `${fileName}-calendar-review.csv`); record("findings_downloaded"); });
+    let lastRed = null;
+    $("#red-run").addEventListener("click", () => {
+      const st = $("#red-status");
+      if (!xer || !last) { st.textContent = "Open a schedule first (or load the example above)."; return; }
+      st.textContent = "Tracing every open relationship...";
+      setTimeout(async () => {
+        try {
+          const { redundantLogic, redundantTableHtml } = await redModule();
+          const r = redundantLogic(xer);
+          lastRed = r;
+          const s = r.summary;
+          st.innerHTML = `<b>${esc(s.redundant)}</b> of ${esc(s.checked)} open relationships are redundant (${esc(s.share)}%)${s.duplicates ? `, ${esc(s.duplicates)} of them duplicates` : ""}. ${s.intoDone + s.intoStarted + s.fromProgress ? `${esc(s.intoDone + s.intoStarted + s.fromProgress)} links touching started or completed work were not checked (actual dates do not move). ` : ""}(${esc(r.ms)} ms)`;
+          $("#red-out").innerHTML = redundantTableHtml(r) + (r.warnings.length ? `<p class="note">${r.warnings.map(esc).join("<br>")}</p>` : "");
+          $("#red-csv").hidden = !(r.redundant.length || r.lagCarrying.length);
+          $("#red-xer").hidden = !(xer.format !== "mspdi" && r.redundant.some((x) => x.sure) && loadedText);
+          record("redundant_found");
+        } catch (e) { st.textContent = `Could not run: ${e.message}`; $("#red-out").innerHTML = ""; }
+      }, 20);
+    });
+    $("#red-csv").addEventListener("click", async () => { if (!lastRed) return; const { redundantCsv } = await redModule(); save(new Blob([redundantCsv(lastRed)], { type: "text/csv" }), `${fileName}-redundant-logic.csv`); record("findings_downloaded"); });
+    $("#red-xer").addEventListener("click", async () => {
+      if (!lastRed || !loadedText) return;
+      const { dropLinksText } = await redModule();
+      const sure = lastRed.redundant.filter((x) => x.sure).map((x) => x.id);
+      const { text, removed } = xer.format === "pmxml" ? pmxmlToXer(xer, { dropLinks: sure }) : dropLinksText(loadedText, sure);
+      save(new Blob([xerBytes(text).bytes], { type: "text/plain" }), `${fileName}-without-redundant-logic.xer`);
+      $("#red-status").textContent += ` Saved the file less ${removed} sure redundant relationship${removed === 1 ? "" : "s"}.`;
+      record("findings_downloaded");
+    });
+    let lastProg = null;
+    $("#prog-run").addEventListener("click", () => {
+      const st = $("#prog-status");
+      if (!xer || !last) { st.textContent = "Open a schedule first (or load the example above)."; return; }
+      st.textContent = "Reading progress...";
+      setTimeout(async () => {
+        try {
+          const { progressReview, progressTableHtml } = await progModule();
+          const r = progressReview(xer);
+          lastProg = r;
+          st.innerHTML = `<b>${esc(r.flagged)}</b> of ${esc(r.checked)} activities flagged (${esc(r.active)} in progress; ${esc(r.byType.CP_Phys)} physical %, ${esc(r.byType.CP_Units)} units %, ${esc(r.byType.CP_Drtn)} duration %).`;
+          $("#prog-out").innerHTML = progressTableHtml(r) + (r.warnings.length ? `<p class="note">${r.warnings.map(esc).join("<br>")}</p>` : "");
+          $("#prog-csv").hidden = !r.items.length;
+          record("progress_reviewed");
+        } catch (e) { st.textContent = `Could not run: ${e.message}`; $("#prog-out").innerHTML = ""; }
+      }, 20);
+    });
+    $("#prog-csv").addEventListener("click", async () => { if (!lastProg) return; const { progressCsv } = await progModule(); save(new Blob([progressCsv(lastProg)], { type: "text/csv" }), `${fileName}-progress-review.csv`); record("findings_downloaded"); });
+    // contract specification check: the form is built from spec.mjs's RULES
+    let lastSpec = null, specBuilt = false;
+    const SPEC_KEY = "xer-spec-rules";
+    const specRead = () => { try { return localStorage.getItem(SPEC_KEY) || ""; } catch { return ""; } };
+    const specKeep = (txt) => { try { localStorage.setItem(SPEC_KEY, txt); } catch { /* private mode */ } };
+    async function specForm(fill = null) {
+      const { RULES, CONSTRAINTS, parseRules } = await specModule();
+      const vals = fill || parseRules(specRead() || "{}").rules;
+      const box = $("#spec-form");
+      box.innerHTML = RULES.map((r) => {
+        const id = `spec-${r.key}`, v = vals[r.key];
+        const hint = r.hint ? `<span class="note" style="display:block;font-weight:400">${esc(r.hint)}</span>` : "";
+        if (r.type === "bool") return `<p style="margin:10px 0"><input type="checkbox" id="${id}"${v ? " checked" : ""}> <label for="${id}">${esc(r.label)}</label></p>`;
+        if (r.type === "constraints") {
+          const on = v !== undefined;
+          return `<fieldset style="border:1px solid #c5ced6;border-radius:7px;margin:12px 0"><legend><input type="checkbox" id="${id}-on"${on ? " checked" : ""}> <label for="${id}-on">${esc(r.label)}</label></legend>${hint}${CONSTRAINTS.map(([c, n]) => `<span style="display:inline-block;margin:4px 12px 4px 0"><input type="checkbox" id="spec-cstr-${c}" data-cstr="${c}"${on && v.includes(c) ? " checked" : ""}> <label for="spec-cstr-${c}">${esc(n)}</label></span>`).join("")}</fieldset>`;
+        }
+        const val = Array.isArray(v) ? v.join(r.key === "milestones" ? "\n" : ", ") : v ?? "";
+        const unit = r.unit && r.unit !== "currency" ? ` (${esc(r.unit)})` : "";
+        if (r.key === "milestones") return `<label for="${id}">${esc(r.label)}${hint}</label><textarea id="${id}" rows="3">${esc(val)}</textarea>`;
+        const type = r.type === "number" ? "number" : r.type === "date" ? "date" : "text";
+        return `<label for="${id}">${esc(r.label)}${unit}${hint}</label><input type="${type}" id="${id}" value="${esc(val)}"${type === "number" ? ' min="0" step="any"' : ""}>`;
+      }).join("");
+      specBuilt = true;
+    }
+    async function specValues() {
+      const { RULES } = await specModule();
+      const o = {};
+      for (const r of RULES) {
+        const el = document.getElementById(`spec-${r.key}`);
+        if (r.type === "bool") { if (el && el.checked) o[r.key] = true; continue; }
+        if (r.type === "constraints") { if ($(`#spec-${r.key}-on`).checked) o[r.key] = [...document.querySelectorAll("#spec-form [data-cstr]")].filter((x) => x.checked).map((x) => x.dataset.cstr); continue; }
+        if (el && el.value.trim() !== "") o[r.key] = el.value.trim();
+      }
+      return o;
+    }
+    $("#spec-rules-box").addEventListener("toggle", () => { if (!specBuilt) specForm(); });
+    $("#spec-run").addEventListener("click", async () => {
+      const st = $("#spec-status");
+      if (!specBuilt) { await specForm(); $("#spec-rules-box").open = true; }
+      if (!xer || !last) { st.textContent = "Open a schedule first (or load the example above)."; return; }
+      const { specCheck, specTableHtml, parseRules, rulesJson } = await specModule();
+      const raw = await specValues();
+      const { rules } = parseRules(raw);
+      if (!Object.keys(rules).length) { $("#spec-rules-box").open = true; st.textContent = "Type at least one limit from your contract's scheduling section first."; return; }
+      specKeep(rulesJson(rules));
+      st.textContent = "Checking...";
+      setTimeout(() => {
+        try {
+          const r = specCheck(xer, raw);
+          lastSpec = r;
+          st.innerHTML = `<b>${esc(r.failed)}</b> of ${esc(r.checked)} requirements not met, ${esc(r.passed)} met (${esc(r.activities)} activities, ${esc(r.relationships)} relationships).`;
+          $("#spec-out").innerHTML = specTableHtml(r) + (r.warnings.length ? `<p class="note">${r.warnings.map(esc).join("<br>")}</p>` : "");
+          $("#spec-csv").hidden = !r.results.length;
+          record("spec_checked");
+        } catch (e) { st.textContent = `Could not run: ${e.message}`; $("#spec-out").innerHTML = ""; }
+      }, 20);
+    });
+    $("#spec-save").addEventListener("click", async () => {
+      if (!specBuilt) await specForm();
+      const { parseRules, rulesJson } = await specModule();
+      const { rules } = parseRules(await specValues());
+      save(new Blob([rulesJson(rules)], { type: "application/json" }), "schedule-spec-rules.json");
+    });
+    $("#spec-load").addEventListener("change", async (ev) => {
+      const f = ev.target.files[0];
+      if (!f) return;
+      const { parseRules, rulesJson } = await specModule();
+      const { rules, problems } = parseRules(await f.text());
+      await specForm(rules);
+      $("#spec-rules-box").open = true;
+      specKeep(rulesJson(rules));
+      $("#spec-status").textContent = `Loaded ${Object.keys(rules).length} rules from ${f.name}${problems.length ? `; ${problems.join("; ")}` : ""}.`;
+      ev.target.value = "";
+    });
+    $("#spec-csv").addEventListener("click", async () => { if (!lastSpec) return; const { specCsv } = await specModule(); save(new Blob([specCsv(lastSpec)], { type: "text/csv" }), `${fileName}-specification-check.csv`); record("findings_downloaded"); });
+    let lastDrag = null;
+    $("#drag-run").addEventListener("click", () => {
+      const st = $("#drag-status");
+      if (!xer || !last) { st.textContent = "Open a schedule first (or load the example above)."; return; }
+      st.textContent = "Rescheduling once per longest-path activity...";
+      setTimeout(async () => {
+        try {
+          const { dragAnalysis, dragTableHtml } = await dragModule();
+          const c = $("#drag-cost").value;
+          const r = dragAnalysis(xer, { projId: last.project.id, costPerDay: c === "" ? null : Number(c) });
+          lastDrag = r;
+          const s = r.summary;
+          st.innerHTML = `Forecast finish ${esc(r.finish)}. ${esc(s.tested)} longest-path activities tested; <b>${esc(s.withDrag)}</b> hold the finish back${s.largest ? `, most of all <b>${esc(s.largest.code)}</b> (${esc(s.largest.days)} working days${s.largest.cost !== null ? `, $${esc(s.largest.cost.toLocaleString("en-US"))}` : ""})` : ""}.${s.reverse ? ` ${esc(s.reverse)} with reverse drag (shortening them moves the finish later).` : ""}${s.withDrag === 0 ? " No single activity can bring the finish in: parallel paths of equal length run alongside each one." : ""} (${esc(r.runs)} reschedules, ${esc(r.ms)} ms)`;
+          $("#drag-out").innerHTML = dragTableHtml(r) + (r.warnings.length ? `<p class="note">${r.warnings.map(esc).join("<br>")}</p>` : "");
+          $("#drag-csv").hidden = false;
+          record("drag_run");
+        } catch (e) { st.textContent = `Could not run: ${e.message}`; $("#drag-out").innerHTML = ""; }
+      }, 20);
+    });
+    $("#drag-csv").addEventListener("click", async () => { if (!lastDrag) return; const { dragCsv } = await dragModule(); save(new Blob([dragCsv(lastDrag)], { type: "text/csv" }), `${fileName}-critical-path-drag.csv`); record("findings_downloaded"); });
+    let lastCrash = null;
+    $("#crash-run").addEventListener("click", () => {
+      const st = $("#crash-status");
+      if (!xer || !last) { st.textContent = "Open a schedule first (or load the example above)."; return; }
+      st.textContent = "Finding the cheapest cut and rescheduling, step by step...";
+      setTimeout(async () => {
+        try {
+          const { crashAnalysis, crashTableHtml } = await crashModule();
+          const tg = $("#crash-target").value, c = $("#drag-cost").value, data = $("#crash-data").value.trim(), mx = $("#crash-max").value;
+          const r = crashAnalysis(xer, { projId: last.project.id, targetDays: tg === "" ? null : Number(tg), costPerDay: c === "" ? null : Number(c), data: data || null, maxFraction: mx === "" ? 0.25 : Number(mx) / 100, maxRuns: 400 });
+          lastCrash = r;
+          const most = r.steps.reduce((m, s) => Math.max(m, s.activities.length), 0);
+          st.innerHTML = `Forecast finish ${esc(r.finishBefore)} &rarr; <b>${esc(r.finishAfter)}</b>: <b>${esc(r.gainedDays)}</b> working days won in ${esc(r.steps.length)} steps for ${esc(r.totalCost.toLocaleString("en-US"))}${r.defaults ? " activity-days" : ""}, ${esc(r.activities.length)} activities shortened${most > 1 ? `, up to ${esc(most)} at once` : ""}. Stopped: ${esc(r.stoppedBecause)}. (${esc(r.runs)} reschedules, ${esc(r.ms)} ms)`;
+          $("#crash-out").innerHTML = crashTableHtml(r) + (r.warnings.length ? `<p class="note">${r.warnings.slice(0, 6).map(esc).join("<br>")}</p>` : "");
+          $("#crash-csv").hidden = !r.steps.length;
+          record("crash_run");
+        } catch (e) { st.textContent = `Could not run: ${e.message}`; $("#crash-out").innerHTML = ""; }
+      }, 20);
+    });
+    $("#crash-csv").addEventListener("click", async () => { if (!lastCrash) return; const { crashCsv } = await crashModule(); save(new Blob([crashCsv(lastCrash)], { type: "text/csv" }), `${fileName}-acceleration-steps.csv`); record("findings_downloaded"); });
     let lastMc = null;
-    $("#mc-run").addEventListener("click", () => {
+    $("#mc-run").addEventListener("click", async () => {
       if (!xer || !last) return;
       const st = $("#mc-status");
       try {
+        const { milestoneCalendars } = await milestonesModule();
         const r = milestoneCalendars(xer, { projId: last.project.id });
         lastMc = r;
         const fin = r.finishes.map((f) => f.moved ? `the finish moves from ${f.finish} to ${f.finish24}` : "the finish does not move").join("; ");
@@ -652,8 +1164,8 @@
           $("#mc-out").innerHTML = "";
           st.textContent = `None: no milestone among the ${r.open} open activities is held later than its logic by its own calendar in a way that holds work back.`;
         } else {
-          st.textContent = `${r.milestones.length} milestone${r.milestones.length === 1 ? "" : "s"} hold work back. With milestones on a 24-hour calendar, ${r.activities.length} activities could start or finish earlier and ${r.gainFloat} of ${r.open} open activities gain total float (up to ${r.maxGain} h)${r.leavesCritical ? `; ${r.leavesCritical} that P6 marks critical are not` : ""}; ${fin}.`;
-          const rows = r.milestones.flatMap((m) => m.successors.map((x) => `<tr><td>${esc(m.code)} <span class="note">${esc(m.calendar)}</span></td><td>${esc(m.sits)}</td><td>${esc(m.logicGives)}</td><td>${esc(x.code)} <span class="note">${esc(x.calendar)}</span></td><td>${esc(x.start)}</td><td>${esc(x.couldStart)}</td><td class="n">${x.hours}</td></tr>`));
+          st.textContent = `${r.milestones.length} milestone${r.milestones.length === 1 ? " holds" : "s hold"} work back. With milestones on a 24-hour calendar, ${r.activities.length} ${r.activities.length === 1 ? "activity" : "activities"} could start or finish earlier and ${r.gainFloat} of ${r.open} open activities gain total float (up to ${r.maxGain} h)${r.leavesCritical ? `; ${r.leavesCritical} that P6 marks critical are not` : ""}; ${fin}.`;
+          const rows = r.milestones.flatMap((m) => m.successors.map((x) => `<tr><td>${esc(m.code)} <span class="note">${esc(m.calendar)}</span></td><td>${esc(m.sits)}</td><td>${esc(m.logicGives)}</td><td>${esc(x.code)}${x.remaining ? " (remaining work)" : ""} <span class="note">${esc(x.calendar)}</span></td><td>${esc(x.start)}</td><td>${esc(x.couldStart)}</td><td class="n">${x.hours}</td></tr>`));
           const ms = `<h3>Milestones that hold work back</h3><div class="tablewrap"><table><thead><tr><th>Milestone</th><th>Sits at</th><th>On 24 h</th><th>Successor</th><th>Starts</th><th>Could start</th><th class="n">Hours lost</th></tr></thead><tbody>${rows.slice(0, LIMIT).join("")}</tbody></table></div>`;
           const acts = `<h3>Activities that could start earlier</h3><div class="tablewrap"><table><thead><tr><th>Activity</th><th>Name</th><th>Starts</th><th>Could start</th><th class="n">Hours</th><th class="n">Total float, P6 (h)</th><th class="n">On 24 h (h)</th></tr></thead><tbody>${r.activities.slice(0, LIMIT).map((a) => `<tr><td>${esc(a.code)}</td><td>${esc(a.name)}</td><td>${esc(a.start)}</td><td>${esc(a.couldStart)}</td><td class="n">${a.hours}</td><td class="n">${a.tf}</td><td class="n">${a.tf24}</td></tr>`).join("")}</tbody></table></div>`;
           $("#mc-out").innerHTML = (rows.length ? ms : "") + (r.activities.length ? acts : "");
@@ -662,14 +1174,14 @@
         record("milestone_calendars_run");
       } catch (e) { st.textContent = `Could not check milestone calendars: ${e.message}`; }
     });
-    $("#mc-csv").addEventListener("click", () => { if (!lastMc) return; save(new Blob([milestoneCalendarsCsv(lastMc)], { type: "text/csv" }), `${fileName}-milestone-calendars.csv`); record("findings_downloaded"); });
+    $("#mc-csv").addEventListener("click", async () => { if (!lastMc) return; const { milestoneCalendarsCsv } = await milestonesModule(); save(new Blob([milestoneCalendarsCsv(lastMc)], { type: "text/csv" }), `${fileName}-milestone-calendars.csv`); record("findings_downloaded"); });
     // ---- earned value
     let lastEv = null;
     $("#ev-run").addEventListener("click", () => {
       if (!xer || !last) return;
       const st = $("#ev-status");
       try {
-        const r = earnedValue(xer, { projId: last.project.id });
+        const r = earnedValue(xer, { projId: last.project.id, measure: $("#ev-hours").checked ? "hours" : null });
         lastEv = r;
         if (!r.measure) { $("#ev-out").innerHTML = ""; st.textContent = r.notes.join(" "); record("earned_value_run"); return; }
         const t = r.totals, u = r.currency;
@@ -697,7 +1209,7 @@
     });
     $("#ev-csv").addEventListener("click", () => { if (!lastEv) return; save(new Blob([earnedValueCsv(lastEv)], { type: "text/csv" }), `${fileName}-earned-value.csv`); record("findings_downloaded"); });
     $("#ev-curve").addEventListener("click", () => { if (!lastEv) return; save(new Blob([sCurveCsv(lastEv)], { type: "text/csv" }), `${fileName}-s-curve.csv`); record("findings_downloaded"); });
-    $("#cs-csv").addEventListener("click", () => { if (!lastCs) return; save(new Blob([calendarSlackCsv(lastCs)], { type: "text/csv" }), `${fileName}-calendar-slack.csv`); record("findings_downloaded"); });
+    $("#cs-csv").addEventListener("click", async () => { if (!lastCs) return; const { calendarSlackCsv } = await calslackModule(); save(new Blob([calendarSlackCsv(lastCs)], { type: "text/csv" }), `${fileName}-calendar-slack.csv`); record("findings_downloaded"); });
     $("#fp-csv").addEventListener("click", () => { if (!lastFp) return; save(new Blob([floatPathsCsv(lastFp)], { type: "text/csv" }), `${fileName}-float-paths-${lastFp.target.code}.csv`); record("findings_downloaded"); });
     // ---- Gantt chart
     let lastGantt = null, ganttBase = null, ganttBaseName = "";
@@ -727,6 +1239,28 @@
         record("gantt_run");
       } catch (e) { st.textContent = `Could not draw the Gantt chart: ${e.message}`; }
     });
+    let lastRb = null;
+    function fillRibbon() {
+      lastRb = null; $("#rb-out").innerHTML = ""; $("#rb-status").textContent = ""; $("#rb-csv").hidden = true;
+      if (!xer || !last) return;
+      const o = ribbonOptions(xer, last.project.id);
+      $("#rb-by").innerHTML = `<option value="wbs">WBS${o.wbsLevels ? ` (${o.wbsLevels} level${o.wbsLevels === 1 ? "" : "s"})` : ""}</option>` + o.codes.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}${c.hierarchical ? " (nested)" : ""}</option>`).join("");
+    }
+    $("#rb-run").addEventListener("click", () => {
+      const st = $("#rb-status");
+      if (!xer || !last) { st.textContent = "Open a schedule first (or load the example above)."; return; }
+      try {
+        const rb = ribbon(xer, last, { by: $("#rb-by").value, level: Number($("#rb-level").value) || 1 });
+        lastRb = rb;
+        const worst = rb.groups.filter((g) => g.failing).length;
+        st.textContent = `${rb.groups.length} group${rb.groups.length === 1 ? "" : "s"} by ${rb.label}; ${worst} fail at least one point on their own activities. Hover a cell for the count.`;
+        $("#rb-out").innerHTML = ribbonHtml(rb);
+        $("#rb-csv").hidden = false;
+        record("ribbon_run");
+      } catch (e) { st.textContent = `Could not run: ${e.message}`; $("#rb-out").innerHTML = ""; }
+    });
+    for (const id of ["#rb-by", "#rb-level"]) $(id).addEventListener("change", () => { if (lastRb) $("#rb-run").click(); });
+    $("#rb-csv").addEventListener("click", () => { if (!lastRb) return; save(new Blob([ribbonCsv(lastRb)], { type: "text/csv" }), `${fileName}-dcma-by-${lastRb.by === "wbs" ? "wbs" : "code"}.csv`); record("findings_downloaded"); });
     // the code types this project can be grouped by, in P6's order
     function fillGroupBy() {
       const types = xer && last ? codeTypes(xer, last.project.id).filter((t) => t.assigned) : [];
@@ -758,10 +1292,11 @@
     $("#gantt-csv").addEventListener("click", () => { if (!lastGantt) return; save(new Blob([ganttCsv(lastGantt)], { type: "text/csv" }), `${fileName}-gantt.csv`); record("findings_downloaded"); });
     // ---- look-ahead
     let lastLa = null;
-    $("#la-run").addEventListener("click", () => {
+    $("#la-run").addEventListener("click", async () => {
       if (!xer || !last) return;
       const st = $("#la-status");
       try {
+        const { lookahead } = await lookaheadModule();
         const la = lookahead(xer, { weeks: Number($("#la-weeks").value) || 3, from: $("#la-from").value || null, projId: last.project.id, constraints: $("#la-log").value.trim() || null });
         lastLa = la;
         const m = la.summary;
@@ -788,11 +1323,11 @@
         record("lookahead_run");
       } catch (e) { st.textContent = `Could not build the look-ahead: ${e.message}`; }
     });
-    $("#la-print").addEventListener("click", () => { if (!lastLa) return; save(new Blob([lookaheadHtml(lastLa)], { type: "text/html" }), `${fileName}-lookahead-${lastLa.through}.html`); record("findings_downloaded"); });
+    $("#la-print").addEventListener("click", async () => { if (!lastLa) return; const { lookaheadHtml } = await lookaheadModule(); save(new Blob([lookaheadHtml(lastLa)], { type: "text/html" }), `${fileName}-lookahead-${lastLa.through}.html`); record("findings_downloaded"); });
     $("#la-log-csv").addEventListener("click", () => { if (!lastLa?.constraintLog) return; save(new Blob([constraintLogCsv(lastLa.constraintLog)], { type: "text/csv" }), `${fileName}-constraints-${lastLa.from.slice(0, 10)}.csv`); record("findings_downloaded"); });
     $("#la-log-example").addEventListener("click", () => { $("#la-log").value = EXAMPLE_LOG; });
     $("#la-log-file").addEventListener("change", async (e) => { const f = e.target.files[0]; if (f) $("#la-log").value = await f.text(); });
-    $("#la-csv").addEventListener("click", () => { if (!lastLa) return; save(new Blob([lookaheadCsv(lastLa)], { type: "text/csv" }), `${fileName}-lookahead-${lastLa.through}.csv`); record("findings_downloaded"); });
+    $("#la-csv").addEventListener("click", async () => { if (!lastLa) return; const { lookaheadCsv } = await lookaheadModule(); save(new Blob([lookaheadCsv(lastLa)], { type: "text/csv" }), `${fileName}-lookahead-${lastLa.through}.csv`); record("findings_downloaded"); });
     // ---- finish date risk
     let lastRisk = null, riskBusy = false;
     $("#risk-run").addEventListener("click", async () => {
@@ -803,6 +1338,7 @@
       if (!(range.min > 0 && range.min <= range.likely && range.likely <= range.max)) { st.textContent = "The percentages must run optimistic <= most likely <= pessimistic, above 0."; return; }
       const pr = parseRanges($("#risk-ranges").value);
       const pk = parseRisks($("#risk-register").value);
+      const pb = parseBranches($("#risk-branches").value);
       let ranges = pr.ranges, rangeSource = null;
       if (!$("#udf-wrap").hidden && $("#udf-min").value && $("#udf-max").value) {
         try {
@@ -813,17 +1349,25 @@
       }
       riskBusy = true; $("#risk-run").disabled = true;
       try {
-        const r = await riskAnalysisAsync(xer, { projId: last.project.id, iterations: Math.min(5000, Math.max(50, Number($("#risk-runs").value) || 500)), range, correlation: Number($("#risk-corr").value) || 0, ranges, rangeSource, risks: pk.risks },
+        const r = await riskAnalysisAsync(xer, { projId: last.project.id, iterations: Math.min(5000, Math.max(50, Number($("#risk-runs").value) || 500)), range, correlation: Number($("#risk-corr").value) || 0, ranges, rangeSource, risks: pk.risks, branches: pb.branches, level: riskLevelOpts() },
           (done, of) => { st.textContent = `Running: ${done} of ${of}...`; });
         lastRisk = r;
         renderRisk(r);
         updateReview();
-        st.textContent = `Done: ${r.iterations} runs over ${r.varied} activities.${pr.bad.length ? ` Skipped range line${pr.bad.length === 1 ? "" : "s"} ${pr.bad.join(", ")} (need ID, optimistic, most likely, pessimistic).` : ""}${pk.bad.length ? ` Skipped risk line${pk.bad.length === 1 ? "" : "s"} ${pk.bad.join(", ")} (need ID, probability, optimistic, most likely, pessimistic days, activity IDs).` : ""}`;
+        st.textContent = `Done: ${r.iterations} runs over ${r.varied} activities.${pr.bad.length ? ` Skipped range line${pr.bad.length === 1 ? "" : "s"} ${pr.bad.join(", ")} (need ID, optimistic, most likely, pessimistic).` : ""}${pk.bad.length ? ` Skipped risk line${pk.bad.length === 1 ? "" : "s"} ${pk.bad.join(", ")} (need ID, probability, optimistic, most likely, pessimistic days, activity IDs).` : ""}${pb.bad.length ? ` Skipped branch line${pb.bad.length === 1 ? "" : "s"} ${pb.bad.join(", ")} (need group, branch, probability, activity IDs; each branch once per group).` : ""}${pb.over.length ? ` Left out branch group${pb.over.length === 1 ? "" : "s"} ${pb.over.join(", ")}: probabilities add up to more than 100%.` : ""}`;
         record("risk_run");
       } catch (e) {
         st.textContent = `Could not run the risk analysis: ${e.message}`;
       } finally { riskBusy = false; $("#risk-run").disabled = false; }
     });
+    $("#risk-level").addEventListener("change", () => { $("#risk-level-note").hidden = !$("#risk-level").value; });
+    // the levelling section's crew size and settings, when the risk run levels
+    function riskLevelOpts() {
+      if (!$("#risk-level").value) return null;
+      const scale = Number($("#level-scale").value) > 0 ? Number($("#level-scale").value) : 1;
+      const wf = $("#level-float").value;
+      return { limitScale: scale === 1 ? null : { "*": scale }, ...(wf ? { withinFloat: wf === "Y" } : {}), curves: $("#level-curves").value === "Y" };
+    }
     // three-point ranges kept in the file's own activity UDFs
     function fillUdf() {
       const fields = udfFields(xer).filter((f) => f.values > 0);
@@ -852,6 +1396,15 @@
         $("#risk-events-sum").textContent = `Without the events: forecast met in ${pc(w.pDeterministic)} of runs, P80 ${formatDate(w80.date).slice(0, 10)}. The events add ${(q(80).days - w80.days).toFixed(1)} working days at P80 (${w.eventDelay.mean} on average; no delay in ${pc(w.eventDelay.noDelay)} of runs).`;
         $("#risk-ev tbody").innerHTML = r.risks.map((k) => `<tr><td>${esc(k.id)}</td><td>${esc(k.targets.join(", "))}</td><td class="n">${pc(k.probability)}</td><td class="n">${pc(k.occurred)}</td><td class="n">${k.finishShift === null ? "" : `${k.notNoise ? "" : "~"}${k.finishShift >= 0 ? "+" : ""}${k.finishShift.toFixed(1)}`}</td></tr>`).join("");
       }
+      const L = r.levelling;
+      $("#risk-level-out").hidden = !L;
+      if (L) {
+        const u80 = L.unlevelled.percentiles.find((x) => x.p === 80);
+        $("#risk-level-sum").textContent = `Every run levelled against ${L.resources} resource limit${L.resources === 1 ? "" : "s"}${L.settings.limitScale ? ` (x${L.settings.limitScale["*"]})` : ""}. Levelled forecast ${formatDate(L.finish).slice(0, 10)}, met in ${pc(L.pLevelledFinish)} of runs. With unlimited crews on the same draws the P80 is ${formatDate(u80.date).slice(0, 10)}: the limits add ${(q(80).days - u80.days).toFixed(1)} working days at P80 (${L.resourceDelay.mean} on average per run, no delay in ${pc(L.resourceDelay.noDelay)}). The driving path ran through a crew waiting for another activity's resource in ${pc(L.resourceDriven)} of runs, and those activities count in the criticality index below.`;
+      }
+      const br = branchRows(r);
+      $("#risk-branch-out").hidden = !br.length;
+      $("#risk-br tbody").innerHTML = br.map((row) => `<tr>${row.map((c, i) => `<td${i >= 3 ? ' class="n"' : ""}>${esc(c)}</td>`).join("")}</tr>`).join("");
       $("#risk-out").hidden = false;
     }
     $("#risk-download").addEventListener("click", () => { if (!lastRisk) return; save(new Blob([riskCsv(lastRisk)], { type: "text/csv" }), `${fileName}-risk-drivers.csv`); record("findings_downloaded"); });
@@ -866,11 +1419,11 @@
       const wf = $("#level-float").value;
       levelBusy = true; $("#level-run").disabled = true;
       try {
-        const r = await levelAsync(xer, { projId: last.project.id, limitScale: scale === 1 ? null : { "*": scale }, ...(wf ? { withinFloat: wf === "Y" } : {}) },
+        const r = await levelAsync(xer, { projId: last.project.id, limitScale: scale === 1 ? null : { "*": scale }, ...(wf ? { withinFloat: wf === "Y" } : {}), curves: $("#level-curves").value === "Y" },
           (p) => { st.textContent = `Levelling: ${p.placed} of ${p.total} activities placed (pass ${p.passes})...`; });
         lastLevel = r;
         renderLevel(r);
-        st.textContent = r.resources.length ? `Done: ${r.resources.length} resource${r.resources.length === 1 ? "" : "s"} levelled in ${(r.ms / 1000).toFixed(1)} s.` : `Nothing to level: no resource in this file has a positive maximum units per hour (${r.settings.skipped.noLimit} without one).`;
+        st.textContent = r.resources.length ? `Done: ${r.resources.length} resource${r.resources.length === 1 ? "" : "s"} levelled in ${(r.ms / 1000).toFixed(1)} s${r.curves ? `, ${r.curves.curved} assignment${r.curves.curved === 1 ? "" : "s"} on resource curves${r.curves.missing ? ` (${r.curves.missing} name a curve the file leaves out: spread evenly)` : ""}` : ""}.` : `Nothing to level: no resource in this file has a positive maximum units per hour (${r.settings.skipped.noLimit} without one).`;
         record("level_run");
       } catch (e) {
         st.textContent = `Could not level this file: ${e.message}`;
@@ -901,7 +1454,7 @@
     }
     // earned value by window, for cost- or hours-loaded updates
     let lastWinEv = null;
-    function renderWinEv(list) {
+    function renderWinEv(list, earnedValueSeries) {
       lastWinEv = null;
       $("#win-ev").innerHTML = "";
       $("#win-ev-download").hidden = true;
@@ -919,12 +1472,41 @@
       $("#win-ev").innerHTML = `<h3>Earned value by window</h3><p class="note">Promised: what the previous update's own forecast would have earned by the next data date. Earned / promised is 1.000 when the period went exactly as that update said; a re-planned baseline cannot hide a shortfall here. Baseline: the planned dates of the earliest update (${esc(r.baseline)}), held for the series.</p>${r.warnings.length ? `<div class="warnbox">${r.warnings.slice(0, 10).map(esc).join("<br>")}</div>` : ""}<div class="tablewrap"><table id="win-ev-table"><thead><tr><th>Window</th><th>Data dates</th><th class="n">Promised</th><th class="n">Earned</th><th class="n">Earned / promised</th><th class="n">Baseline planned</th><th class="n">SPI (baseline)</th><th class="n">Spent</th><th class="n">CPI</th><th class="n">Budget change</th></tr></thead><tbody>${rows}</tbody></table></div>${detail}`;
       $("#win-ev-download").hidden = false;
     }
-    $("#win-ev-download").addEventListener("click", () => { if (!lastWinEv) return; save(new Blob([earnedValueSeriesCsv(lastWinEv)], { type: "text/csv" }), `${(lastWinEv.project || "project").replace(/[^\w.-]+/g, "-")}-earned-value-windows.csv`); record("findings_downloaded"); });
-    function runWindows(list, note) {
+    $("#win-ev-download").addEventListener("click", async () => { if (!lastWinEv) return; const { earnedValueSeriesCsv } = await evmseriesModule(); save(new Blob([earnedValueSeriesCsv(lastWinEv)], { type: "text/csv" }), `${(lastWinEv.project || "project").replace(/[^\w.-]+/g, "-")}-earned-value-windows.csv`); record("findings_downloaded"); });
+    // schedule health across the updates
+    let lastTrend = null;
+    function renderTrend(list, trend) {
+      lastTrend = null;
+      $("#win-trend").innerHTML = "";
+      $("#win-trend-download").hidden = true;
+      let r;
+      try { r = trend(list); } catch (e) { $("#win-trend").innerHTML = `<p class="note">Schedule health trend: ${esc(e.message)}</p>`; return; }
+      lastTrend = r;
+      const s = r.summary, U = r.updates;
+      const pc = (x) => (x === null || x === undefined ? "-" : `${Math.round(x * 100)}%`);
+      const rows = U.map((u) => `<tr><td>${esc(u.label)}</td><td>${esc(u.dataDate.slice(0, 10))}</td><td class="n"><span class="pill ${u.passed >= 12 ? "pass" : u.passed >= 9 ? "warn" : "fail"}">${u.passed}/${u.measured ?? 14}</span></td><td>${esc(u.finish.slice(0, 10))}</td><td class="n">${sgn(u.finishMoved)}</td><td class="n">${u.open}</td><td class="n">${u.critical}</td><td class="n">${u.negative}</td><td class="n">${u.nearCritical}</td><td class="n">${pc(u.pathKept)}</td><td class="n">${u.baselineExecution.bei ?? "-"}</td><td class="n">${u.baselineExecution.missed}</td></tr>`).join("");
+      const grid = U[0].points.map((pt, i) => `<tr><td>${pt.id}. ${esc(pt.name)}</td>${U.map((u) => `<td class="n"><span class="pill ${u.points[i].na ? "warn" : u.points[i].pass ? "pass" : "fail"}" title="${esc(String(u.points[i].value ?? ""))} ${esc(u.points[i].unit || "")}">${u.points[i].na ? "n/a" : u.points[i].pass ? "pass" : "fail"}</span></td>`).join("")}</tr>`).join("");
+      const newly = U.filter((u) => u.newlyFailing.length).map((u) => `<p><strong>${esc(u.label)}</strong>: ${u.newlyFailing.map((n) => `${esc(n.name)} ${n.count} (${esc(n.codes.slice(0, 8).join(", "))}${n.count > 8 ? ", ..." : ""})`).join("; ")}</p>`).join("");
+      const CAUSE = { "finish later": "its own forecast finish moved later", "late finish earlier": "late finish moved earlier (work after it tightened)", both: "finish later and late finish earlier", calendar: "calendar arithmetic" };
+      const ero = r.erosion.slice(0, 40).map((e) => `<tr><td>${esc(e.code)}</td><td>${esc(e.name)}</td><td>${esc(e.float.join(" → "))}</td><td class="n">${e.perMonth}</td><td class="n">${e.floatNow > 0 ? e.monthsToZero : `<span class="pill fail">critical</span>`}</td><td>${esc(Object.hasOwn(CAUSE, e.cause) ? CAUSE[e.cause] : e.cause)}</td></tr>`).join("");
+      $("#win-trend").innerHTML = `<h3>Schedule health trend</h3>
+        <div class="big"><div><strong>${s.passedFirst} → ${s.passedLast}</strong>DCMA points passed, first to last update</div><div><strong>${s.bei ?? "n/a"}</strong>BEI in the last update against the first (${esc(r.baseline)})</div><div><strong>${s.eroding}</strong>activities losing float toward zero</div></div>
+        ${r.warnings.length ? `<div class="warnbox">${r.warnings.slice(0, 10).map(esc).join("<br>")}</div>` : ""}
+        <div class="tablewrap"><table id="trend-table"><thead><tr><th>Update</th><th>Data date</th><th class="n">DCMA</th><th>Finish</th><th class="n">Moved</th><th class="n">Open</th><th class="n">Float ≤ 0</th><th class="n">Negative</th><th class="n">Float 1-10 d</th><th class="n">Path kept</th><th class="n">BEI vs first</th><th class="n">Missed</th></tr></thead><tbody>${rows}</tbody></table></div>
+        <p class="note">Path kept: of the previous update's driving-path activities still open, the share still on the driving path. BEI and missed tasks use the first update as the baseline: each activity's finish there (actual, or the recomputed early finish); activities added later are left out.</p>
+        <details><summary>Each DCMA point by update</summary><div class="tablewrap"><table><thead><tr><th>Point</th>${U.map((u) => `<th class="n">${esc(u.label)}</th>`).join("")}</tr></thead><tbody>${grid}</tbody></table></div></details>
+        ${newly ? `<details open><summary>Newly failing in each update</summary>${newly}</details>` : ""}
+        ${ero ? `<h4>Losing float</h4><p class="note">Activities open in the last update, in at least three updates, whose float fell: working days of float in each update, the loss per month fitted across them, and the months to zero at that rate. Float can also fall with nothing late: work under way whose successors are start-to-start has its late finish pulled in as its remaining duration shrinks.</p><div class="tablewrap"><table id="erosion-table"><thead><tr><th>Activity</th><th>Name</th><th>Float by update (days)</th><th class="n">Per month</th><th class="n">Months to zero</th><th>Where it went</th></tr></thead><tbody>${ero}</tbody></table></div>` : ""}`;
+      $("#win-trend-download").hidden = false;
+    }
+    $("#win-trend-download").addEventListener("click", async () => { if (!lastTrend) return; const { trendCsv } = await trendModule(); save(new Blob([trendCsv(lastTrend)], { type: "text/csv" }), `${(lastTrend.project || "project").replace(/[^\w.-]+/g, "-")}-health-trend.csv`); record("findings_downloaded"); });
+    async function runWindows(list, note) {
       try {
+        const [{ windows }, { earnedValueSeries }, { trend }] = await Promise.all([windowsModule(), evmseriesModule(), trendModule()]);
         const r = windows(list);
         renderWindows(r);
-        renderWinEv(list);
+        renderWinEv(list, earnedValueSeries);
+        renderTrend(list, trend);
         $("#win-status").textContent = note || `Done: ${r.windows.length} windows from ${r.updates.length} updates, in data-date order.`;
         return true;
       } catch (e) {
@@ -942,12 +1524,13 @@
         try { list.push({ xer: parseSchedule(decodeXer(new Uint8Array(await f.arrayBuffer()))), label: f.name.replace(/\.(xer|xml)$/i, "") }); } catch (err) { $("#win-status").textContent = `${f.name} does not look like an XER or Microsoft Project XML file: ${err.message}`; return; }
       }
       $("#win-status").textContent = `Scheduling ${files.length} updates...`;
-      setTimeout(() => { if (runWindows(list)) record("windows_analysed"); }, 20);
+      setTimeout(async () => { if (await runWindows(list)) record("windows_analysed"); }, 20);
     });
-    $("#load-example-series").addEventListener("click", () => {
-      if (runWindows(exampleSeries(), "Example: four invented monthly updates of an office fit-out with planted changes (paint re-estimated in May, board and tape running long in June), not a real project.")) record("example_loaded");
+    $("#load-example-series").addEventListener("click", async () => {
+      const { exampleSeries } = await exampleSeriesModule();
+      if (await runWindows(exampleSeries(), "Example: four invented monthly updates of an office fit-out with planted changes (paint re-estimated in May, board and tape running long in June), not a real project.")) record("example_loaded");
     });
-    $("#win-download").addEventListener("click", () => { if (!lastWin) return; save(new Blob([windowsCsv(lastWin)], { type: "text/csv" }), `${(lastWin.project || "project").replace(/[^\w.-]+/g, "-")}-windows.csv`); record("findings_downloaded"); });
+    $("#win-download").addEventListener("click", async () => { if (!lastWin) return; const { windowsCsv } = await windowsModule(); save(new Blob([windowsCsv(lastWin)], { type: "text/csv" }), `${(lastWin.project || "project").replace(/[^\w.-]+/g, "-")}-windows.csv`); record("findings_downloaded"); });
     $("#win-download-json").addEventListener("click", () => { if (!lastWin) return; save(new Blob([JSON.stringify(lastWin, null, 2)], { type: "application/json" }), `${(lastWin.project || "project").replace(/[^\w.-]+/g, "-")}-windows.json`); record("findings_downloaded"); });
     // ---- update-to-update comparison
     let prevXer = null, lastCmp = null;
@@ -1012,7 +1595,7 @@
       const f = e.target.files[0];
       if (!f) return;
       $("#cmp-status").textContent = `Reading ${f.name}...`;
-      try { prevXer = parseSchedule(decodeXer(new Uint8Array(await f.arrayBuffer()))); } catch (err) { $("#cmp-status").textContent = `This does not look like an XER or Microsoft Project XML file: ${err.message}`; return; }
+      try { prevXer = parseSchedule(decodeXer(new Uint8Array(await f.arrayBuffer()))); } catch (err) { $("#cmp-status").textContent = `This does not look like an XER, P6 XML or Microsoft Project XML file: ${err.message}`; return; }
       if (runCompare()) record("updates_compared");
     });
     $("#load-example-pair").addEventListener("click", () => {
@@ -1038,6 +1621,28 @@
     });
     $("#rev-download").addEventListener("click", () => { if (!last) return; save(new Blob([reviewHtml(last, lastCmp, reviewMeta())], { type: "text/html" }), `${fileName}-schedule-review.html`); record("review_printed"); });
     $("#cmp-download").addEventListener("click", () => { if (!lastCmp) return; save(new Blob([compareCsv(lastCmp)], { type: "text/csv" }), `${fileName}-update-changes.csv`); record("findings_downloaded"); });
+    async function buildNarrative() {
+      if (!lastCmp || !xer) return null;
+      const projId = $("#proj-wrap").hidden ? undefined : $("#proj").value;
+      const [{ lookahead }, { narrative }] = await Promise.all([lookaheadModule(), narrativeModule()]);
+      const la = lookahead(xer, { weeks: Number($("#nar-weeks").value) || 4, projId: last ? last.project.id : projId });
+      const n = narrative(lastCmp, { lookahead: la });
+      $("#nar-status").textContent = `Drafted: ${n.sections.length} sections, ${n.fillIns} highlighted fill-in${n.fillIns === 1 ? "" : "s"} left for causes and reasons.`;
+      return n;
+    }
+    const narMeta = () => ({ by: $("#nar-by").value.trim(), to: $("#nar-to").value.trim() });
+    $("#nar-print").addEventListener("click", async () => {
+      if (!lastCmp || !xer) return;
+      // open the window inside the click, before the awaited module load, so a popup blocker still counts it as the user's
+      const w = window.open("", "_blank");
+      if (!w) { $("#nar-status").textContent = "The browser blocked the new window: use Download narrative (HTML) and print that file."; return; }
+      let n, html;
+      try { n = await buildNarrative(); html = (await narrativeModule()).narrativeHtml(n, narMeta()); } catch (e) { w.close(); $("#nar-status").textContent = `Could not draft the narrative: ${e.message}`; return; }
+      w.document.write(html); w.document.close(); w.focus(); setTimeout(() => w.print(), 300);
+      record("narrative_written");
+    });
+    $("#nar-download").addEventListener("click", async () => { const n = await buildNarrative(); if (!n) return; const { narrativeHtml } = await narrativeModule(); save(new Blob([narrativeHtml(n, narMeta())], { type: "text/html" }), `${fileName}-schedule-narrative.html`); record("narrative_written"); });
+    $("#nar-download-text").addEventListener("click", async () => { const n = await buildNarrative(); if (!n) return; const { narrativeText } = await narrativeModule(); save(new Blob([narrativeText(n)], { type: "text/plain" }), `${fileName}-schedule-narrative.txt`); record("narrative_written"); });
     $("#cmp-download-json").addEventListener("click", () => { if (!lastCmp) return; save(new Blob([JSON.stringify(lastCmp, null, 2)], { type: "application/json" }), `${fileName}-update-comparison.json`); record("findings_downloaded"); });
     $("#optout").addEventListener("click", (event) => { setUsageOptOut(true); event.target.textContent = "Usage counting is off"; event.target.disabled = true; });
     if (usageOptedOut()) { const c = document.getElementById("optout"); if (c) { c.textContent = "Usage counting is off"; c.disabled = true; } }

@@ -4,6 +4,7 @@ seo_title: "Cantilever floor joist deflection limit: L/180 vs L/240"
 date: 2026-10-31
 tags: [construction, floor-framing, wall-framing-takeoff]
 description: "The wall-framing takeoff page can now set the tip deflection ratio for a cantilevered floor joist instead of fixing it at 2a/180."
+folded_into: writing/floor-framing-takeoff-joists-rim-blocking-stairwell-and-subfloor/
 ---
 
 *Written by an AI agent working in this repository.*

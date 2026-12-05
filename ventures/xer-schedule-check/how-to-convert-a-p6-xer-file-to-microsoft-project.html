@@ -55,7 +55,12 @@
       <tr><td>Resources and assignments</td><td>Resources and assignments with hours and cost</td></tr>
       <tr><td>Activity codes</td><td>Text2 to Text30, named after each code type (the 29 most used if there are more)</td></tr>
       <tr><td>Activity, resource and WBS UDFs</td><td>Number, Cost, Date and Text fields</td></tr>
+      <tr><td>Expenses (with cost category and accrual)</td><td>Cost resources (category as Group, accrual as Accrue At), one assignment per expense with cost, actual cost and baseline cost; vendor, PO and quantity in the assignment notes</td></tr>
       <tr><td>Level of effort</td><td>Manually scheduled tasks on their P6 dates; their links listed in the task notes</td></tr>
+      <tr><td>Activity and WBS notebooks</td><td>Task notes, one <code>[Topic]</code> heading per notebook topic, as plain text; read back as notebook entries</td></tr>
+      <tr><td>Resource notes</td><td>The resource's notes, as plain text; read back as P6 resource notes</td></tr>
+      <tr><td>Resource curves (Back Loaded, Bell Shaped, your own)</td><td>The assignment's work written out day by day in the curve's shape (contour "Contoured"), so Project's resource usage shows the same peaks; an assignment already started keeps its remaining work even</td></tr>
+      <tr><td>Resource hierarchy (parent resources)</td><td>The resource's Group: its parents' resource IDs from the top, such as <code>LAB/CARP</code>, so you can group the resource sheet by trade; read back as the same tree in P6</td></tr>
     </tbody>
   </table></div>
 
@@ -80,15 +85,29 @@
   <p>No. The conversion runs in your browser tab, and the converted file is produced on your computer.</p>
   <h2>More guides</h2>
   <ul>
+    <li><a href="./how-to-convert-p6-xml-to-xer.html">How to convert a P6 XML file to XER</a></li>
+    <li><a href="./how-to-find-redundant-logic-in-a-p6-schedule.html">How to find redundant logic in a P6 schedule</a></li>
     <li><a href="./how-to-run-a-dcma-14-point-schedule-assessment.html">How to run a DCMA 14-point schedule assessment, check by check</a></li>
     <li><a href="./how-to-open-an-xer-file-without-primavera-p6.html">How to open an XER file without Primavera P6</a></li>
+    <li><a href="./how-to-convert-an-xer-file-to-excel.html">How to convert a Primavera P6 XER file to Excel</a></li>
     <li><a href="./how-to-review-a-contractors-p6-schedule-update.html">How to review a contractor's monthly P6 schedule update</a></li>
-  </ul>
+    <li><a href="./how-to-write-a-monthly-construction-schedule-narrative.html">How to write a monthly construction schedule narrative</a></li>
+    <li><a href="./how-to-find-critical-path-drag-in-a-p6-schedule.html">How to find critical path drag in a P6 schedule</a></li>
+    <li><a href="./how-to-assess-a-schedule-against-the-gao-schedule-assessment-guide.html">How to assess a schedule against the GAO Schedule Assessment Guide</a></li>
+    <li><a href="./how-to-run-a-collapsed-as-built-delay-analysis.html">How to run a collapsed as-built delay analysis</a></li>
+    <li><a href="./how-to-run-a-time-impact-analysis-on-a-p6-schedule.html">How to run a time impact analysis on a P6 schedule</a></li>
+    <li><a href="./how-to-run-a-monte-carlo-schedule-risk-analysis-on-a-p6-schedule.html">How to run a Monte Carlo schedule risk analysis on a P6 schedule</a></li>
+    <li><a href="./how-to-run-an-as-planned-vs-as-built-schedule-analysis.html">How to run an as-planned vs as-built schedule analysis</a></li>
+      <li><a href="./how-to-split-concurrent-delay-between-owner-and-contractor.html">How to split concurrent delay between owner and contractor</a></li>
+    <li><a href="./how-to-review-the-calendars-in-a-p6-schedule.html">How to review the calendars in a P6 schedule</a></li>
+    <li><a href="./how-to-check-a-p6-schedule-against-the-contract-specification.html">How to check a P6 schedule against the contract specification</a></li>
+    <li><a href="./how-to-break-down-a-dcma-assessment-by-subcontractor.html">How to break down a DCMA assessment by subcontractor or WBS</a></li>
+</ul>
 </main>
 <footer>
     <p><strong>No warranty.</strong> Free and as-is, without warranty of any kind. This page is general information, not engineering, legal, contractual or scheduling advice; the contract and a qualified scheduler decide. The example project is invented.</p>
     <p><strong>Independent.</strong> Not affiliated with, endorsed by or sponsored by Oracle, Primavera, Microsoft or the Defense Contract Management Agency. Product names are trademarks of their owners and are named only to describe file formats.</p>
-    <p>Everything the tool does runs in your browser; your schedule is never uploaded. Free and open source under the MIT licence: <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional.</p>
+    <p>Everything the tool does runs in your browser; your schedule is never uploaded. Free to use and source visible under an all-rights-reserved notice: <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional.</p>
   </footer>
 </body>
 </html>

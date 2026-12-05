@@ -6,28 +6,50 @@ file no longer matches (an experiment was re-run and the number moved). Run from
     python3 paper/check_numbers.py
 Stdlib only.
 """
-import os, re, sys
+import json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 EXP = os.path.join(HERE, "..", "experiments")
 
 CHECKS = [
+    # section VI, the start-offset basin as an acceleration (milestone 7am, 2026-11-23)
+    ("ranks dead against alive with AUC 0.985,\nagainst 0.910", "m7am_roa_kp/stats.txt", r"AUC kp\*s\*max\|off\| 0\.985, AUC s\*max\|off\| 0\.910"),
+    ("falls as kp^−1.06", "m7am_roa_kp/stats.txt", r"along each ray \(s \* max\|off\|\) the slope is -1\.06"),
+    ("7.40 m/s² at kp ≈ 10 and 7.01 m/s² at kp 22–31", "m7am_roa_kp/stats.txt", r"kp10: per-design median critical request [^\n]*median 7\.40[\s\S]*wide: per-design median critical request [^\n]*median 7\.01"),
+    ("26 of\n25,249 starts below 4.7 m/s² die (the smallest fatal request is 4.31 m/s²", "m7am_roa_kp/stats.txt", r"< 4\.7 m/s\^2: 25249, of which 26 die[\s\S]*wide 4\.31 m/s\^2"),
+    ("1,034 die at every\nlarger start", "m7am_roa_kp/stats.txt", r"1041 \(design, flight\) pairs die somewhere on the grid; 1034 die at every larger s"),
+    ("463 to 0 at a 0.5 m start and 648 to 0\nat 1 m", "m7am_roa_kp/stats.txt", r"'1\.0': \{'wide': \[463, 0\][^\n]*'2\.0': \{'wide': \[648, 0\]"),
+    # section VI, describing function of the tilt limit (milestone 7aj, 2026-11-23)
+    ("1.44 Hz against 1.44 Hz", "m7aj_descfn/stats.txt", r"f\* median 1\.44 Hz, measured 1\.44 Hz; median \|rel err\| 0\.025"),
+    ("26.5°\nagainst 24.7° (ratio 1.09, IQR 1.03-1.25)", "m7aj_descfn/stats.txt", r"predicted tilt amplitude median 26\.5 deg, measured 24\.7 deg; ratio median 1\.09 \(IQR 1\.03-1\.25\)"),
+    ("1.56 against the 1.50", "m7aj_descfn/stats.txt", r"amplitude ratio 30/20 median 1\.56"),
+    ("median is 45.5°", "m7aj_descfn/stats.txt", r"DJ7 critical limit \(1\.25x, tilt\): median 45\.5 deg"),
+    ("285 of 640 predicted dead at 45° against 535\nsimulated, and 595 at 59° against 560", "m7aj_descfn/stats.txt", r"\[1\.25x\] [^\n]*45 deg: sim 535, tilt 285[^\n]*59 deg: sim 560, tilt 595"),
+    ("586 at 30° against 588", "m7aj_descfn/stats.txt", r"\[bolted\] [^\n]*30 deg: sim 588, tilt 586"),
+    ("4 predicted, 128 simulated) but the ranking holds (AUC 0.870)", "m7aj_descfn/stats.txt", r"\[bolted\] 20 deg: 128 of 640 dead, AUC 0\.870"),
+    ("29 of the on-ceiling tunes' 31 deaths", "m7aj_descfn/stats.txt", r"\[retrained\] [^\n]*45 deg 29 of 31"),
     # abstract, section IV
     ("4.18° (INDI)", "m4_controllers/results.txt", r"indi: RMS -4\.18 deg .*better in 10 of 10"),
     ("4.88° (geometric)", "m4_controllers/results.txt", r"geo : RMS -4\.88 deg .*better in 10 of 10"),
     ("5.27° (PID)", "m4_controllers/results.txt", r"pid : RMS -5\.27 deg .*better in 10 of 10"),
     # sections III-V (milestones 1, 2, 4, 5)
-    ("by 4.81° of held-out RMS", "m1_allocation/results.txt", r"hover  TWR 2     cant<= 35: mean -4\.81 deg, sd 0\.12, better in 5 of 5"),
-    ("against 4.62° with the earlier formulas", "m1_allocation/results.txt", r"prior  TWR 2     cant<= 35: mean -4\.62 deg, sd 0\.43, better in 5 of 5"),
-    ("(17.06° to\n15.44°)", "m1_allocation/results.txt", r"prior     2        0    17\.06 [\s\S]*hover     2        0    15\.44 "),
-    ("picks TWR 2.0–2.3", "m1_allocation/results.txt", r"hover     free6    0 [^\n]* 2\.30 [\s\S]*hover     free6   35 [^\n]* 2\.00 [\s\S]*hover     free6   80 [^\n]* 2\.03 "),
-    ("roll\nand pitch on 97% of held-out steps", "m2_polytope/results.txt", r"prio        0\.0    0 [^\n]*0\.972   1\.000"),
-    ("0.7% of steps and yaw is scaled on 39%", "m2_polytope/results.txt", r"prio        0\.0   80 [^\n]*0\.007   0\.392"),
-    ("to 6.08° (`prio`, 5 of 5", "m2_polytope/results.txt", r"prio      lam 0\.0: RMS -6\.08 deg \(sd 0\.28, better in 5 of 5\)"),
-    ("recovers 1.56° for the uncanted vehicle and 0.26°", "m2_polytope/results.txt", r"lam 0\.0 cant<=  0: -1\.56 deg[^\n]*\n  lam 0\.0 cant<= 80: -0\.26 deg"),
-    ("1380 W to 219 W", "m2_polytope/results.txt", r"box         0\.0   80 [^\n]* 1380 [\s\S]*box         0\.3   80 [^\n]*  219 "),
+    # sections III-IV at ten seeds (m12_ten_seeds, 2026-11-21)
+    ("by 4.85° of held-out RMS (95% interval\n4.79–4.92°)", "m12_ten_seeds/results.txt", r"hover TWR 2 cant<=35 +-4\.85  \[ -4\.92,  -4\.79\]  sd 0\.11  p 0\.0020  better in 10 of 10"),
+    ("against 4.50° with the earlier formulas (10 of 10 seeds each, p = 0.002", "m12_ten_seeds/results.txt", r"prior TWR 2 cant<=35 +-4\.50 [^\n]*p 0\.0020  better in 10 of 10"),
+    ("(16.96° to\n15.47°)", "m12_ten_seeds/results.txt", r"m1 prior  TWR 2     cant<= 0: RMS  16\.96 [\s\S]*m1 hover  TWR 2     cant<= 0: RMS  15\.47 "),
+    ("picks TWR 2.0–2.1", "m12_ten_seeds/results.txt", r"hover  TWR free6 cant<=35: [^\n]*range 1\.99-2\.01\)[\s\S]*hover  TWR free6 cant<=80: [^\n]*range 2\.00-2\.14\)"),
+    ("picks 2.1–3.7 (mean 2.5)", "m12_ten_seeds/results.txt", r"hover  TWR free6 cant<= 0: [^\n]*TWR 2\.50 \(range 2\.05-3\.66\)"),
+    ("in 7 of 10 seeds", "m12_ten_seeds/results.txt", r"m2 prio      lam 0\.0 cant<= 0: [^\n]*\(seeds over 0\.5: 7\)"),
+    ("costs\n2.42° without cant and 2.31° with it (10 of 10 seeds each, p = 0.002)", "m12_ten_seeds/results.txt", r"prio-box lam 0\.0 cant<=0 +\+2\.42 [^\n]*p 0\.0020  worse in 10 of 10\n  prio-box lam 0\.0 cant<=80 +\+2\.31 [^\n]*p 0\.0020  worse in 10 of 10"),
+    ("4.98° (95% interval 3.64–5.91°, 9 of 10 seeds, p = 0.004) against 4.86° under `box` (10 of 10)", "m12_ten_seeds/results.txt", r"box lam 0\.0 RMS +-4\.86 [^\n]*better in 10 of 10[\s\S]*prio lam 0\.0 RMS +-4\.98  \[ -5\.91,  -3\.64\][^\n]*p 0\.0039  better in  9 of 10"),
+    ("recovers 1.14° for the\nuncanted vehicle and 0.88° for the canted one (p = 0.002 and 0.010)", "m12_ten_seeds/results.txt", r"free-prio lam 0\.0 cant<=0 +-1\.14 [^\n]*p 0\.0020[^\n]*\n  free-prio lam 0\.0 cant<=80 +-0\.88 [^\n]*p 0\.0098"),
+    ("1350 W to 225 W", "m12_ten_seeds/results.txt", r"m2 box       lam 0\.0 cant<=80: [^\n]*P  1350 W[\s\S]*m2 box       lam 0\.3 cant<=80: [^\n]*P   225 W"),
+    ("28–37° in 19 of 20", "m12_ten_seeds/results.txt", r"lam 0\.3 chosen cant deg: 34, 37, 36, 32, 34, 34, 33, 35, 36, 31[\s\S]*lam 1\.0 chosen cant deg: 32, 32, 31, 28, 4, 28, 30, 31, 34, 33"),
+    ("(3.84°, 95% interval 2.47–4.86°, p = 0.004)", "m12_ten_seeds/results.txt", r"lam 1\.0 RMS +-3\.84  \[ -4\.86,  -2\.47\][^\n]*p 0\.0039  better in  9 of 10"),
+    ("five of ten at λ = 1 and one even at λ = 0", "m12_ten_seeds/results.txt", r"lam 0\.3: [^\n]*under 15 deg: 2 of 10[^\n]*\n  lam 1\.0: [^\n]*under 15 deg: 5 of 10"),
+    ("−6.10 to −4.57° (PID), −4.33 to −4.03° (INDI) and −5.01 to −4.77° (geometric)", "m12_ten_seeds/results.txt", r"pid cant minus no cant, rms +-5\.27  \[ -6\.10,  -4\.57\][\s\S]*indi cant minus no cant, rms +-4\.18  \[ -4\.33,  -4\.03\][\s\S]*geo cant minus no cant, rms +-4\.88  \[ -5\.01,  -4\.77\]"),
+    ("cant stays at 29–39° under `box`", "m12_ten_seeds/results.txt", r"m2 box       lam 0\.0 cant<=80: [^\n]*cant 30-37[\s\S]*lam 0\.1 cant<=80: [^\n]*cant 33-39[\s\S]*lam 0\.3 cant<=80: [^\n]*cant 30-37[\s\S]*lam 1\.0 cant<=80: [^\n]*cant 29-31"),
     ("18.51° and 21.43° held out", "m2_polytope/results.txt", r"prio        0\.3   80    15\.78 \(13\.03, 18\.51, 21\.43, 12\.91, 13\.02\)[^\n]*35, 0, 13, 31, 34"),
-    ("28–37° in 9 of 10", "m2_polytope/restarts.txt", r"0\.3   80 [^\n]*34, 37, 36, 32, 34 [\s\S]*1\.0   80 [^\n]*32, 32, 31, 28, 4 "),
     ("| PID | 18.35 | 13.08 | −5.27 (SD 1.32) | 10 of 10 | 34.2° |", "m4_controllers/results.txt", r"pid     0    18\.35 [\s\S]*pid    80    13\.08 [^\n]*34\.2 \([\s\S]*pid : RMS -5\.27 deg \(sd 1\.32, better in 10 of 10\)"),
     ("| INDI | 17.10 | 12.92 | −4.18 (SD 0.25) | 10 of 10 | 33.9° |", "m4_controllers/results.txt", r"indi    0    17\.10 [\s\S]*indi   80    12\.92 [^\n]*33\.9 \([\s\S]*indi: RMS -4\.18 deg \(sd 0\.25, better in 10 of 10\)"),
     ("| geometric | 17.61 | 12.73 | −4.88 (SD 0.20) | 10 of 10 | 35.3° |", "m4_controllers/results.txt", r"geo     0    17\.61 [\s\S]*geo    80    12\.73 [^\n]*35\.3 \([\s\S]*geo : RMS -4\.88 deg \(sd 0\.20, better in 10 of 10\)"),
@@ -45,24 +67,32 @@ CHECKS = [
     ("(+3.10 to +3.97°)", "m5_rotorpy/results.txt", r"stylised \+3\.97 \(0/10\); torque \+3\.10 \(0/10\); aero \+3\.21 \(0/10\); aero_cop \+3\.89 \(0/10\); aero_cop2 \+3\.59 \(0/10\)"),
     ("1.25–1.47° of RMS on average", "m5_rotorpy/results.txt", r"aero          [^\n]*1\.29 [\s\S]*aero_cop      [^\n]*1\.47 [\s\S]*aero_cop2     [^\n]*1\.25 "),
     ("the added error is 3.41° and 54 episodes diverge", "m5_rotorpy/results.txt", r"torque        [^\n]*3\.41                  54"),
-    # section VI: the certificate and its accuracy
-    ("0 of 2,688", "m7c_stab/results.txt", r"7b design-conditions \(48 x 64\), lever 0: unstable&dead 84, unstable&alive 300, stable&dead 0, stable&alive 2688; accuracy 0\.902, sensitivity 1\.000"),
-    ("1.04, 1.00, 1.01, 1.05, 1.11 and 0.88", "m7c_stab/results.txt", r"\[above, integ retrained\] ff 1 \(integ\)\n  ki/kp [^\n]*; ceil 1\.04, 1\.00, 1\.01, 1\.05, 1\.11, 0\.88"),
-    ("0.29–0.44", "m7c_stab/results.txt", r"\[above, 6b\+integ\] ff 1 \(integ\)\n  ki/kp [^\n]*; ceil 0\.37, 0\.37, 0\.44, 0\.32, 0\.36, 0\.29"),
-    ("3.91–7.41 per second", "m7c_stab/results.txt", r"growth rate at worst held-out plant \(1/s\) 4\.20, 4\.66, 3\.91, 5\.88, 5\.01, 7\.41"),
-    ("367 of 384", "m7c_stab/results.txt", r"new rescaled designs \(24 x 64\), lever 0: unstable&dead 0, unstable&alive 367"),
-    ("growth 0.50–0.66 per s", "m7c_stab/results.txt", r"growth rate at worst held-out plant \(1/s\) 0\.50, 0\.55, 0\.62, 0\.58, 0\.59, 0\.66"),
-    # section VI: the tilt-command limit
-    ("84 of 384", "m7d_clip/results.txt", r"base   6 s lever 0: dead \[7, 8, 10, 20, 11, 28\] \(total 84"),
-    ("166 of 384", "m7d_clip/diag.txt", r"\[1\.25x\](?:\n[^\n]*)*?clip   45 deg,  6 s: dead \[[^\]]*\] \(total 166\)"),
-    ("318 of 384", "m7d_clip/diag.txt", r"\[1\.25x\](?:\n[^\n]*)*?clip   45 deg, 18 s: dead \[[^\]]*\] \(total 318\)"),
-    ("(median RMS 0.110 m)", "m7d_clip/diag.txt", r"\[1\.25x\]\n  clip   20 deg,  6 s: dead \[0, 0, 0, 0, 0, 0\] \(total 0\); pos 0\.110; att 8\.73"),
-    ("against 3.63°", "m7d_clip/diag.txt", r"\[0\.8x\]\n  clip   20 deg,  6 s: dead \[0, 0, 0, 0, 0, 0\] \(total 0\); pos 0\.103; att 3\.63"),
+    # section VI: the certificate and its accuracy (ten seeds, milestone 12g; six-seed figure kept for reference)
+    ("six seeds: 0 of 2,688", "m7c_stab/results.txt", r"7b design-conditions \(48 x 64\), lever 0: unstable&dead 84, unstable&alive 300, stable&dead 0, stable&alive 2688; accuracy 0\.902, sensitivity 1\.000"),
+    ("0 of 4,478", "m12g_ten_seeds_7c7d/stats.txt", r"7b design-conditions \(seeds 0-9, 80 x 64\), lever 0: unstable&dead 140, unstable&alive 502, stable&dead 0, stable&alive 4478; accuracy 0\.902, sensitivity 1\.000"),
+    ("seeds 6–9 alone give 0.901 and 1.000", "m12g_ten_seeds_7c7d/stats.txt", r"7b design-conditions \(seeds 6-9, 32 x 64\), lever 0: [^\n]*stable&dead 0, [^\n]*accuracy 0\.901, sensitivity 1\.000"),
+    ("every one of the 502 is a bolted-on design", "m12g_ten_seeds_7c7d/stats.txt", r"7b false alarms at lever 0 by set: \{'above\|6b\+integ': 502\}"),
+    ("0.85–1.11 times its ceiling", "m12g_ten_seeds_7c7d/stats.txt", r"\[above, integ retrained\] seeds [^\n]*\n  ki/kp [^\n]*; ceil 1\.04, 1\.00, 1\.01, 1\.05, 1\.11, 0\.88, 0\.85, 1\.07, 1\.01, 0\.87\n  pred 0\.00, 0\.00, 0\.00, 0\.00, 0\.00, 0\.00, 0\.02, 0\.00, 0\.00, 0\.02"),
+    ("0.29–0.44", "m12g_ten_seeds_7c7d/stats.txt", r"\[above, 6b\+integ\] seeds [^\n]*\n  ki/kp [^\n]*; ceil 0\.37, 0\.37, 0\.44, 0\.32, 0\.36, 0\.29, 0\.33, 0\.44, 0\.42, 0\.33"),
+    ("3.91–7.41 per second", "m12g_ten_seeds_7c7d/stats.txt", r"\[above, 6b\+integ\] seeds [^\n]*\n[^\n]*\n  pred 1\.00, 1\.00, 1\.00, 1\.00, 1\.00, 1\.00, 1\.00, 1\.00, 1\.00, 1\.00; growth 4\.20, 4\.66, 3\.91, 5\.88, 5\.01, 7\.41, 6\.58, 4\.47, 4\.13, 4\.94"),
+    ("595 of 640 held-out flights", "m12g_ten_seeds_7c7d/stats.txt", r"\[1\.25x\] seeds [^\n]*; linear-unstable 595 of 640"),
+    ("growth 0.49–0.73 per s", "m12g_ten_seeds_7c7d/stats.txt", r"ki 1\.25x ceiling\] seeds [^\n]*\n[^\n]*\n  pred [^\n]*; growth 0\.50, 0\.55, 0\.62, 0\.58, 0\.59, 0\.66, 0\.68, 0\.73, 0\.62, 0\.49"),
+    # section VI: the tilt-command limit (ten seeds, milestone 12g)
+    ("138 of 640", "m12g_ten_seeds_7c7d/stats.txt", r"\[bolted\][^\n]*\n  base   6 s lever 0: dead \[[^\]]*\] \(total 138\)"),
+    ("317 of 640 six-second flights and 535 of 640", "m12g_ten_seeds_7c7d/stats.txt", r"\[1\.25x\]\n(?:[^\n]*\n)*?  clip   45 deg,  6 s: dead \[[^\]]*\] \(total 317 of 640\)[^\n]*(?:\n[^\n]*)*?\n  clip   45 deg, 18 s: dead \[[^\]]*\] \(total 535 of 640\)"),
+    ("524 of them among the 595 the linear model calls unstable (88%, bootstrap 82–93%", "m12g_ten_seeds_7c7d/stats.txt", r"dead among linear-unstable 524 of 595 = 0\.881 \[0\.816, 0\.927\]"),
+    ("(median RMS 0.113 m)", "m12g_ten_seeds_7c7d/stats.txt", r"\[1\.25x\]\n  clip   20 deg,  6 s: dead \[0, 0, 0, 0, 0, 0, 0, 0, 0, 0\] \(total 0 of 640\); pos 0\.113; att 8\.90"),
+    ("against 3.59°", "m12g_ten_seeds_7c7d/stats.txt", r"\[0\.8x\]\n  clip   20 deg,  6 s: dead \[0, 0, 0, 0, 0, 0, 0, 0, 0, 0\] \(total 0 of 640\); pos 0\.103; att 3\.59"),
     ("from 0.105 m to\n0.257 m", "m7e_margin/tilt.txt", r"tilt cap   45 deg, lever 0, above unconstrained: diverged  13 of 384 \[[^\]]*\]; pos 0\.257 m"),
-    ("ceiling multiples 1.26–1.30", "m7e_margin/results.txt", r"ceil 1\.27, 1\.28, 1\.30, 1\.28, 1\.26, 1\.30"),
-    # section VI: table VI-1 (milestone 7f), one check per arm
-    ("| 13 | 9 | 3 | 0 | 0 | 0 |", "m7f_sweep/results.txt", r"\[unconstrained\][^\n]*(?:\n[^\n]*)*?cap 45, lever 0: [^\n]*dead 13 "),
-    ("| 45 | 32 | 22 | 12 | 13 | 12 |", "m7f_sweep/results.txt", r"\[unconstrained\][^\n]*(?:\n[^\n]*)*?cap 45, lever 2: [^\n]*dead 45 "),
+    # section VI: table VI-1 at ten seeds (milestone 12b; milestones 7b, 7e, 7f at seeds 0-5), one check per arm below
+    ("| 2 | 0 | 0 | 0 | 0 | 0 |", "m12b_ten_seeds_vi/stats.txt", r"\[unconstrained\][^\n]*\n  cap 20, lever 0: [^\n]*dead 2 "),
+    ("| 31 | 19 | 6 | 1 | 1 | 0 |", "m12b_ten_seeds_vi/stats.txt", r"\[unconstrained\][^\n]*(?:\n[^\n]*)*?cap 45, lever 0: [^\n]*dead 31 "),
+    ("| 83 | 62 | 39 | 23 | 23 | 23 |", "m12b_ten_seeds_vi/stats.txt", r"\[unconstrained\][^\n]*(?:\n[^\n]*)*?cap 45, lever 2: [^\n]*dead 83 "),
+    ("ceiling\nmultiples 1.26–1.31 at M = 1.25, in 10 of 10 seeds", "m12b_ten_seeds_vi/stats.txt", r"\[M=1\.25\] ceil 1\.27, 1\.28, 1\.30, 1\.28, 1\.26, 1\.30, 1\.26, 1\.31, 1\.27, 1\.26;"),
+    ("(Wilcoxon p = 0.002, mean held-out J +1.9 to +2.0)", "m12b_ten_seeds_vi/stats.txt", r"\[M=1\.25\][^\n]*(?:\n[^\n]*)*?cap 45, lever 0: J [^;]*; minus unconstrained \+1\.913 [^\n]*p=0\.002 better 10/10[\s\S]*\[M=1\.67\][^\n]*(?:\n[^\n]*)*?cap 45, lever 0: J [^;]*; minus unconstrained \+1\.975 [^\n]*p=0\.002 better 10/10"),
+    ("(0.8%; 95% interval 0.008–0.016, worse in 8 of 8,\np = 0.008)", "m12b_ten_seeds_vi/stats.txt", r"  \[M=1\.25\] -0\.0121 \[-0\.0157, -0\.0080\] p=0\.0078 worse in 8 of 8"),
+    ("(+0.076 to +0.082, p ≥ 0.43)", "m12b_ten_seeds_vi/stats.txt", r"\[M=1\.00\][^\n]*(?:\n[^\n]*)*?cap 20, lever 0: J [^;]*; minus unconstrained \+0\.082 [^\n]*p=0\.695"),
+    ("31 of 640 held-out flights (ten\nseeds)", "m12b_ten_seeds_vi/stats.txt", r"\| diverged, 45 deg, trained lever \(of 640\) \| 31 \| 19 \| 6 \| 1 \| 1 \| 0 \|"),
     # section VII: the lag law and the sourced lag (milestones 7s, 7t)
     ("at most 1 of 72", "m7s_lag/verdicts.txt", r"aware src_li \[src_li\]: [^\n]*30 ms, b 0 0, 30 ms, b 1\.5 0, 30 ms, b 3 1\n"),
     ("374 and 376 of 384", "m7t_lag_src/verdicts.txt", r"T2 held: [^\n]*aware above 63 vs 374; aware below 82 vs 376"),
@@ -73,8 +103,8 @@ CHECKS = [
     ("p ≤ 0.0001, the permutation floor", "../paper/table7_stats.txt", r"identified total, above: J = [\d.]+ of 360, p = 0\.00005\nidentified total, below: J = [\d.]+ of 360, p = 0\.00005"),
     ("78.2→100 ms (p = 0.018)", "../paper/table7_stats.txt", r"identified total:     lag39 vs lag39c100: [^\n]*p = 0\.0177"),
     ("100→125 ms (p = 0.025)", "../paper/table7_stats.txt", r"identified total: lag39c100 vs lag39c125: [^\n]*p = 0\.025"),
-    ("125→150 ms (p = 0.10)", "../paper/table7_stats.txt", r"identified total: lag39c125 vs lag39c150: [^\n]*p = 0\.10"),
-    ("150→200 ms\n(p = 0.16)", "../paper/table7_stats.txt", r"identified total: lag39c150 vs lag39c200: [^\n]*p = 0\.15[5-9]"),
+    ("125→150 ms\n(p = 0.10)", "../paper/table7_stats.txt", r"identified total: lag39c125 vs lag39c150: [^\n]*p = 0\.10"),
+    ("150→200 ms (p = 0.16)", "../paper/table7_stats.txt", r"identified total: lag39c150 vs lag39c200: [^\n]*p = 0\.15[5-9]"),
     ("101 [79, 125] at 125 ms against 65 [49, 82]", "../paper/table7_stats.txt", r"lag39c125\): [^\n]*total 101 of 2304, 95% \[79, 125\]\n[^\n]*total 65 of 2304, 95% \[49, 82\]"),
     ("(p ≤ 0.0002), down to 121 crashes of 768", "../paper/table7_stats.txt", r"75 ms law: lag39c150 vs lag39c200: sums 269 vs 121;"),
     # section VII: why some tunes never settle (milestone 7ad)
@@ -116,8 +146,23 @@ CHECKS = [
     ("chosen angle of 33.9–35.3°", "m4_controllers/results.txt", r"indi   80 [^\n]*33\.9 \([\s\S]*geo    80 [^\n]*35\.3 \("),
     ("2 of 10 INDI seeds lose their advantage", "m5_rotorpy/results.txt", r"indi: stylised -4\.15 \(10/10\); torque -1\.92 \(8/10\)"),
     ("puts 36 of 36 designs within 0.10 s of their flown rise in all seven conditions", "m7ai_lag_model/verdicts.txt", r"AI4 [^\n]*held; fewest 36/36"),
+    # section VII and the abstract: 125 against 150 ms at ten seeds per geometry (m12c_ten_seeds_vii, 2026-11-22)
+    ("196 against 112 crashes of 3,840 (pooled Mann–Whitney p = 0.004)", "m12c_ten_seeds_vii/stats.txt", r"ident pooled MWU \(20 a side\): sums 196 vs 112; U = 303\.5 of 400, p = 0\.004"),
+    ("125 ms crashes more in 17 of\n20 (geometry, seed) pairs (exact Wilcoxon p = 0.00003)", "m12c_ten_seeds_vii/stats.txt", r"ident paired Wilcoxon \(20 pairs\): mean diff \+4\.20; 125 worse in 17, tied 2, better in 1; W\+ = 169\.0, p = 0\.00003"),
+    ("The four new seeds alone give 95 against 47", "m12c_ten_seeds_vii/stats.txt", r"ident new seeds only \(\[6, 7, 8, 9\], 8 a side\): sums 95 vs 47;"),
+    ("196 [156, 242] against 112 [89, 138] of 3,840", "m12c_ten_seeds_vii/stats.txt", r"lag39c125  ident: 196 of 3840, 95% \[156, 242\][\s\S]*lag39c150  ident: 112 of 3840, 95% \[89, 138\]"),
+    ("(462 against 695 of 1,280)", "m12c_ten_seeds_vii/stats.txt", r"slow  pooled MWU \(20 a side\): sums 695 vs 462;"),
+    ("(medians 2.08 against 1.68 s\nand 1.83 against 1.73 s)", "m12c_ten_seeds_vii/stats.txt", r"lag39c125  above: certified at all identified laws 10 of 10; rise90 \(36 ms, step\) median over seeds 1\.682 s[\s\S]*lag39c125  below: [^\n]*1\.730 s[\s\S]*lag39c150  above: [^\n]*2\.076 s[\s\S]*lag39c150  below: [^\n]*1\.827 s"),
+    # section VII: 150 against 200 ms at ten seeds per geometry (m12d_ten_seeds_c200, 2026-11-22)
+    ("next pair: 112 against 86 crashes of 3,840 (pooled Mann–Whitney p = 0.08)", "m12d_ten_seeds_c200/stats.txt", r"ident pooled MWU \(20 a side\): sums 112 vs 86; U = 260\.5 of 400, p = 0\.08"),
+    ("only 13 of 20 pairs, ties 4 (exact Wilcoxon p = 0.07)", "m12d_ten_seeds_c200/stats.txt", r"ident paired Wilcoxon \(20 pairs\): mean diff \+1\.30; 150 worse in 13, tied 4, better in 3; W\+ = 103\.0, p = 0\.06"),
+    ("there in 20 of 20 pairs (217 against 462 of 1,280)", "m12d_ten_seeds_c200/stats.txt", r"slow  pooled MWU \(20 a side\): sums 462 vs 217;[\s\S]*slow  paired Wilcoxon \(20 pairs\): mean diff \+12\.25; 150 worse in 20"),
+    ("(86 against 112 of 3,840, p = 0.08)", "m12d_ten_seeds_c200/stats.txt", r"sums 112 vs 86; U = 260\.5 of 400, p = 0\.08"),
+    ("for 4–7% more mass and 0.13–0.44 s more rise", "m12d_ten_seeds_c200/stats.txt", r"lag39c150  above: [^\n]*2\.076 s[^\n]*1\.465 kg[\s\S]*lag39c150  below: [^\n]*1\.827 s[^\n]*1\.432 kg[\s\S]*lag39c200  above: [^\n]*2\.205 s[^\n]*1\.574 kg[\s\S]*lag39c200  below: [^\n]*2\.271 s[^\n]*1\.492 kg"),
+    ("crashes 1.75 times as often as a 3.8× one (p = 0.004)", "m12c_ten_seeds_vii/stats.txt", r"sums 196 vs 112; U = 303\.5 of 400, p = 0\.004"),
 ]
-ARMS = [("M=1.00", -0.001, 9, 32), ("M=1.11", -0.012, 3, 22), ("M=1.25", -0.011, 0, 12), ("M=1.43", -0.010, 0, 13), ("M=1.67", -0.012, 0, 12)]
+# Table VI-1 at ten seeds: (arm, post hoc 8-seed paired J at 20 deg lever 0, dead of 640 at 45 deg lever 0, at 45 deg lever 2)
+ARMS = [("M=1.00", -0.0033, 19, 62), ("M=1.11", -0.0100, 6, 39), ("M=1.25", -0.0121, 1, 23), ("M=1.43", -0.0086, 1, 23), ("M=1.67", -0.0113, 0, 23)]
 
 
 # section VII: table VII-1 is generated from the results files by table7() and must appear in DRAFT.md verbatim.
@@ -173,25 +218,27 @@ def main():
             bad.append(f"DRAFT.md no longer quotes {quote!r}")
         if not re.search(rx, open(os.path.join(EXP, path)).read()):
             bad.append(f"{path} no longer matches {rx!r} (quoted as {quote!r})")
-    sweep = open(os.path.join(EXP, "m7f_sweep", "results.txt")).read()
+    sweep = open(os.path.join(EXP, "m12b_ten_seeds_vi", "stats.txt")).read()
     for lab, dj, d45, d45l2 in ARMS:
-        block = sweep.split(f"[{lab}]")[1].split("\n\n")[0]
-        for rx in (rf"cap 20, lever 0: J [^;]*; minus unconstrained {dj:+.3f} ", rf"cap 45, lever 0: [^\n]*dead {d45} ", rf"cap 45, lever 2: [^\n]*dead {d45l2} "):
-            if not re.search(rx, block):
-                bad.append(f"m7f_sweep/results.txt [{lab}] no longer matches {rx!r}")
-    m7g = open(os.path.join(EXP, "m7g_lever2", "results.txt")).read()
-    base45, ideal45, room45, peaks = 0, 0, 0, []
-    for lab in ("M=1.25", "M=1.43", "M=1.67"):
-        line = re.search(rf"\[above, {re.escape(lab)}\](?:\n[^\n]*)*?\n  cap 45: dead base (\d+); dead85 \d+; ideal mixer (\d+); ideal mixer, 2x torque (\d+)[^\n]*\n[^\n]*peak D ([\d.]+) S 0\.50", m7g)
-        if not line:
-            bad.append(f"m7g_lever2/results.txt: no cap-45 rows for [above, {lab}]"); continue
-        base45 += int(line[1]); ideal45 += int(line[2]); room45 += int(line[3]); peaks.append(line[4])
-    if (base45, ideal45, room45) != (37, 8, 0) or not all(p in ("0.87", "0.88") for p in peaks):
-        bad.append(f"m7g_lever2 pooled cap-45 counts {base45}/{ideal45}/{room45}, peaks {peaks}; draft quotes 37/8/0 and 0.87-0.88")
-    for q in ("from 37 to\n8", "0.87–0.88", "against 0.50 in the survivors"):
+        block = sweep.split(f"[{lab}] ceil")[1].split("\n\n")[0]
+        for rx, txt in ((rf"  \[{re.escape(lab)}\] {dj:+.4f} ", sweep), (rf"cap 45, lever 0: [^\n]*dead {d45} ", block), (rf"cap 45, lever 2: [^\n]*dead {d45l2} ", block)):
+            if not re.search(rx, txt):
+                bad.append(f"m12b_ten_seeds_vi/stats.txt [{lab}] no longer matches {rx!r}")
+    st = json.load(open(os.path.join(EXP, "m12f_ten_seeds_7g", "stats.json")))   # milestone 7g's probes at ten seeds
+    m45, b45, u45 = st["above|margin sets|45"], st["below|M=1.25|45"], st["below|unconstrained|45"]
+    got = (m45["base"]["total"], m45["ideal mixer"]["total"], m45["ideal mixer, 1.25x torque"]["total"], m45["airmode"]["total"],
+           round(m45["diag"]["peak_D"], 2), round(m45["diag"]["peak_S"], 2), m45["ideal mixer"]["better"], m45["ideal mixer"]["worse"],
+           m45["airmode"]["worse"], m45["airmode"]["better"], round(m45["airmode"]["p"], 2), m45["ideal mixer"]["p"] < 1e-5,
+           all(st[k]["ideal mixer, 1.5x torque"]["total"] == 0 for k in st),
+           sorted({b45["ideal mixer, 1.25x torque"]["total"], u45["ideal mixer, 1.25x torque"]["total"],
+                   st["below|M=1.25|20"]["ideal mixer, 1.25x torque"]["total"], st["below|unconstrained|20"]["ideal mixer, 1.25x torque"]["total"]}))
+    if got != (69, 13, 0, 75, 0.87, 0.5, 29, 0, 6, 0, 0.03, True, True, [8, 9]):
+        bad.append(f"m12f_ten_seeds_7g/stats.json section VI authority numbers {got} differ from the draft's")
+    for q in ("from 69 to\n13 of 1,920", "median 0.87", "against 0.50 in the survivors", "29 of 30 designs better", "keep 8–9 of 640 at 1.25×",
+              "(69 to 75; 6 designs worse, none better, p = 0.03)"):
         if q not in draft:
             bad.append(f"DRAFT.md no longer quotes {q!r}")
-    row = "| held-out J − unconstrained, 20°, trained lever | 0 | " + " | ".join(f"{a[1]:.3f}".replace("-", "−") for a in ARMS) + " |"
+    row = "| held-out J − unconstrained, 20°, trained lever (8 seeds) | 0 | " + " | ".join(f"{a[1]:.3f}".replace("-", "−") for a in ARMS) + " |"
     if row not in draft:
         bad.append(f"DRAFT.md table row differs from results: expected {row!r}")
     for r in table7():

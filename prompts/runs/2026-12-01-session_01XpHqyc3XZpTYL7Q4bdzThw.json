@@ -1,0 +1,142 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01XpHqyc3XZpTYL7Q4bdzThw",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T10:38:48Z",
+  "ended": "2026-12-01T10:43:05Z",
+  "wall_minutes": 4.52,
+  "tokens_in": 4634089,
+  "tokens_out": 17531,
+  "cost_usd": 2.0102,
+  "tool_calls": 51,
+  "task": "grants (bet #7) front door: how to write a grant proposal hub guide [how-to-write-a-grant-proposal]",
+  "projects": [
+    "grants"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/private-monorepo/pull/684",
+  "repo": "Duncan-Haywood/private-monorepo",
+  "commits": [
+    "9a19bbc"
+  ],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": true,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 0,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets 'Start here' and the Not-done list pointed at bet #4 front-door pages and jobshop work-order gaps that parallel runs had already claimed or landed (offboarding, personnel-security, internal-audit, work-order-preview all claimed); about 10 minutes went to discovering that. Its 'Not done' scan does not drop notes that a later ROADMAP entry closes."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets suggests 'deadline reminders' as grants' least-worked growth topic, but grants already has deadline reminder emails, a digest, award report reminders and a calendar feed (services/digest, services/calendar); the topic count reads only claim slugs and file names."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "Took bet #7 (grants, 0 live claims) instead of the 'Start here' pick, bet #4, whose front-door topics were all claimed by parallel runs",
+      "did": "wrote the missing hub guide for the head search 'how to write a grant proposal', linking the 11 existing guides",
+      "result": "merged with tests, typecheck, build and check-seo green"
+    },
+    {
+      "file": "prompt.md",
+      "why": "The run record lives in oss-monorepo but the work is in private-monorepo, so it cannot be a final commit on the work branch",
+      "did": "landed the record in its own oss-monorepo PR",
+      "result": "as earlier private-monorepo runs did"
+    }
+  ],
+  "writeups": [
+    "private-monorepo apps/grants/src/client/content/resources/how-to-write-a-grant-proposal.ts (customer guide, prerendered with llms.txt, feed and sitemap)"
+  ],
+  "goal": null,
+  "notes": "Security queue: 16 alerts, all claimed (exit 3). IDEAS empty. Payapps deploy red is owned by open PR #20995 (updated 09:40, not stalled 2h, blocked on required checks still running); left to it. Verification in private-monorepo apps/grants: vitest unit resources 27 passed; pnpm typecheck exit 0; pnpm build prerendered 33/33 pages; scripts/check-seo.mjs 33 pages OK incl. /resources/how-to-write-a-grant-proposal; llms.txt and sitemap carry the new path. Sources fetched 2026-12-01: ruralhealth.und.edu Elements of a grant proposal; eCFR 2 CFR 200 Appendix I (versioner API needs --compressed). PR #684 CI: all private-monorepo jobs starved (ci_starvation.py: 4 of 4 jobs never got a runner), merged on the local checks above; worker integration and e2e suites not run locally (content-only change).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "83f2910e-86b6-535c-bd97-2b06ee7c05f5",
+    "transcripts": 1,
+    "first": "2026-12-01T10:38:48Z",
+    "last": "2026-12-01T10:43:19Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 50,
+        "input": 96,
+        "output": 17531,
+        "thinking": 3417,
+        "cache_read": 4540100,
+        "cache_write_5m": 0,
+        "cache_write_1h": 93893,
+        "api_equivalent_usd": 2.0102,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 50,
+      "input": 96,
+      "output": 17531,
+      "thinking": 3417,
+      "cache_read": 4540100,
+      "cache_write_5m": 0,
+      "cache_write_1h": 93893,
+      "api_equivalent_usd": 2.0102,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.98,
+    "tool_calls": 51,
+    "tools": {
+      "Bash": 50,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 4.52,
+      "active_minutes": 4.52,
+      "model_minutes": 2.91,
+      "tool_minutes": 1.61,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "researching two sources and writing a 1,300-word guide with links and checks",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 149.2,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

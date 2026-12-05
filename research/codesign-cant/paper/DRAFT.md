@@ -25,15 +25,17 @@ simulator (RotorPy, arm-level ρ 0.94–1.00). The cost is a side force, sin α/
 per unit roll torque, which on a rigid frame hurts position hold on one horizontal axis and helps
 the other. A feed-forward from the attitude integrator cancels it, but CMA-ES tunes that loop onto
 its linear stability boundary, where it survives only because a 20° tilt-command limit contains
-the instability; at PX4's default 45° limit such designs diverge on 13 of 384 held-out flights. An
-11-state linear test added as a training constraint at 0.8× the integral-gain ceiling removes
-those divergences for about 0.7% of held-out cost. Finally, the motor lag: tuned at an unsourced
+the instability; at PX4's default 45° limit such designs diverge on 31 of 640 held-out flights (ten
+seeds). An 11-state linear test added as a training constraint at 0.8× the integral-gain ceiling
+leaves 1 of 640 for about 0.8% of held-out cost, and two of the ten unconstrained tunes diverge even
+at the 20° limit they were tuned at. Finally, the motor lag: tuned at an unsourced
 15 ms, no design is certified, and nearly every stress flight diverges, at the 33–39 ms two
 published identifications give. Retuning shows that
 how the lag is randomised in training matters more than its nominal value: drawing plants exactly
 across the identified range is the worst choice tested, and anchoring the draw at the slowest
-identified lag with a ceiling 3–4× higher cuts the identified-range crashes by four fifths or more
-against that draw (486 to 101 or 65 of 2,304), paid in rise time rather than crashes. That rise time can
+identified lag with a ceiling about 4× higher cuts the identified-range crashes by seven eighths
+against that draw (486 to 65 of 2,304), paid in rise time rather than crashes; at ten seeds a 3.2×
+ceiling still crashes 1.75 times as often as a 3.8× one (p = 0.004). That rise time can
 be computed before flying: a point mass of the outer loop with one lag taken from the linearised
 attitude loop puts 36 of 36 designs within 0.10 s of their flown rise in all seven conditions tested.
 
@@ -77,10 +79,10 @@ Contributions:
    angle; the ranking survives an independent simulator, RotorPy [folk2023] (section IV, V).
 3. A linear stability test for the side-force feed-forward, built by stepping the simulator's own update,
    which is necessary but not sufficient, and which, used as a training constraint at 0.8× the
-   integral-gain ceiling, removes the divergences at PX4's 45° tilt limit for about 0.7% of held-out cost
-   (section VI).
+   integral-gain ceiling, cuts the divergences at PX4's 45° tilt limit from 31 to 1 of 640 for about 0.8%
+   of held-out cost (section VI, ten seeds).
 4. A measured rule for the motor-lag randomisation range when only a published identification is known:
-   floor at the slowest identified lag, ceiling at 3–4× it; drawing plants exactly across the identified
+   floor at the slowest identified lag, ceiling at about 4× it; drawing plants exactly across the identified
    range is the worst choice tested (section VII).
 5. A rise-time rule for the resulting tunes that needs no flight: a point mass of the outer loop plus one
    first-order lag computed from the linearised attitude loop over the randomisation range (section VII).
@@ -181,7 +183,9 @@ J = −RMS − λ·P_hover/100 W, where λ is in degrees per 100 W.
 **Search.** CMA-ES [hansen2001] searches the design and the controller together, with 1920 evaluations per
 run. From milestone 2's follow-up on, each run keeps the best training score of three starts, with cant started
 at 4°, 32° and 64° of an 80° bound, because the landscape under the shared polytope is multimodal. Milestones 1
-and 2 use five seeds and milestone 4 uses ten.
+and 2 ran five seeds and were extended to ten (`m12_ten_seeds`, seeds 5–9 added with nothing else changed); milestone 4 uses ten.
+Paired results are given with a percentile bootstrap 95% interval over seeds and an exact two-sided Wilcoxon
+signed-rank p, whose floor at ten seeds is 0.002 (`m12_ten_seeds/results.txt`).
 
 **Position-hold model (sections VI–VII).** Milestone 6 adds the translational axes. The side force is
 F_y = lat·τ_x and F_x = lat·τ_y. The centre of pressure is rigidly offset, so the roll and pitch disturbance
@@ -192,27 +196,35 @@ limit and the motor-lag law each one adds.
 ## IV. Where the optimum is, and whether a better controller removes it (milestones 1, 2, 4; full draft)
 
 **The corrected actuator keeps the advantage.** Correcting the actuator model (section III) does not shrink
-cant's advantage. Paired by seed at TWR 2, cant ≤ 35° beats no cant by 4.81° of held-out RMS with the
-allocation's limits, against 4.62° with the earlier formulas (5 of 5 seeds each;
-`m1_allocation/results.txt`). Doubling the uncanted vehicle's yaw authority improves it by only 1.62° (17.06° to
-15.44°), because yaw still dominates its error. What the correction does remove is the earlier "motor headroom"
-story. With TWR free and the collective held at hover, the optimiser picks TWR 2.0–2.3, since above 2 the low
-rotors can go no lower. The interior optimum near TWR 5 in the earlier projects was an artefact of letting
+cant's advantage. Paired by seed at TWR 2, cant ≤ 35° beats no cant by 4.85° of held-out RMS (95% interval
+4.79–4.92°) with the allocation's limits, against 4.50° with the earlier formulas (10 of 10 seeds each, p = 0.002;
+`m12_ten_seeds/results.txt`). Doubling the uncanted vehicle's yaw authority improves it by only 1.49° (16.96° to
+15.47°), because yaw still dominates its error. What the correction does remove is the earlier "motor headroom"
+story. With TWR free and the collective held at hover, the canted optimiser picks TWR 2.0–2.1, since above 2 the low
+rotors can go no lower; the uncanted one picks 2.1–3.7 (mean 2.5), still far below the earlier projects' 5. The interior optimum near TWR 5 in the earlier projects was an artefact of letting
 thrust go negative.
 
-**A shared polytope makes cant worth more.** On one thrust polytope, a tuned uncanted vehicle saturates roll
-and pitch on 97% of held-out steps, and the attitude-priority mixer then gives yaw nothing on 100% of them
-(`m2_polytope/results.txt`, λ = 0). Cant moves yaw onto the tangential force. Roll and pitch then saturate on
-0.7% of steps and yaw is scaled on 39%. The paired advantage grows from 4.81° (`box`) to 6.08° (`prio`, 5 of 5
-seeds). Airmode recovers 1.56° for the uncanted vehicle and 0.26° for the canted one.
+**A shared polytope costs accuracy, and cant keeps its advantage on it.** On one thrust polytope, a tuned
+uncanted vehicle saturates roll and pitch on 94–99% of held-out steps in 7 of 10 seeds, and the attitude-priority
+mixer then gives yaw nothing on all of them (`m12_ten_seeds/results.txt`, λ = 0). The other three seeds
+found a second optimum: about 1700 W of hover power, roll and pitch saturated on under 1% of steps, and 16.7–17.1°
+of error against 18.1–18.8° for the saturated ones. Cant moves yaw onto the tangential force; the canted designs
+saturate roll and pitch on 0.5–1.0% of steps (one seed excepted, below). The attitude-priority mixer costs
+2.42° without cant and 2.31° with it (10 of 10 seeds each, p = 0.002), and cant's paired advantage under it is
+4.98° (95% interval 3.64–5.91°, 9 of 10 seeds, p = 0.004) against 4.86° under `box` (10 of 10). At five seeds
+this read 6.08° against 4.81°, "cant worth more on the polytope"; with ten the two are within each other's
+intervals, so we claim only that the advantage survives the shared polytope. Airmode recovers 1.14° for the
+uncanted vehicle and 0.88° for the canted one (p = 0.002 and 0.010).
 
 **The optimum is large, and pricing power does not shrink it.** The rule of thumb, and our hypothesis H1, put
-the optimum at 5–20°. It is not there. Pricing hover power at 0.3° per 100 W cuts it by 4.9–7.1× under `box` and `prio`
-(`box`, canted: 1380 W to 219 W), while RMS under `box` moves by at most 0.45°. From 0 to 1° per 100 W the chosen
-cant stays at 29–37° under `box` (`m2_polytope/results.txt`). With three starts per seed under `prio`, it is 28–37° in 9 of 10
-seed-arms at λ = 0.3 and 1 (`m2_polytope/restarts.txt`). The tenth found only a 4° design from all three starts.
-Without restarts, two of five seeds fall to low cant at λ = 0.3 and four of five at λ = 1. At λ = 0.3 those two
-score 18.51° and 21.43° held out, against 12.91–13.03° for the seeds that kept cant. That is an optimiser failure, not a second optimum. Cant is a size
+the optimum at 5–20°. It is not there. Pricing hover power at 0.3° per 100 W cuts it by 3.0–7.0× under `box` and `prio`
+(`box`, canted: 1350 W to 225 W, ten-seed means), while RMS under `box` moves by at most 0.45°. From 0 to 1° per 100 W the chosen
+cant stays at 29–39° under `box` (`m12_ten_seeds/results.txt`). With three starts per seed under `prio`, it is 28–37° in 19 of 20
+seed-arms at λ = 0.3 and 1 (`m12_ten_seeds/results.txt`). The twentieth found only a 4° design from all three starts.
+With three starts cant wins 10 of 10 seeds at λ = 0.3 and 9 of 10 at λ = 1 (3.84°, 95% interval 2.47–4.86°, p = 0.004).
+Without restarts, two of ten seeds fall to low cant (under 15°) at λ = 0.3, five of ten at λ = 1 and one even at λ = 0
+(9.5°, the λ = 0 seed cant loses). At λ = 0.3 the two score 18.51° and 21.43° held out, against 12.91–13.03° for the
+seeds 0–4 that kept cant. That is an optimiser failure, not a second optimum. Cant is a size
 decision only in milestone 1's power-free objective: what that objective inflated was the vehicle's mass, not
 its angle.
 
@@ -223,7 +235,8 @@ dynamic inversion (INDI) [smeur2016], with a nominal actuator model and no adapt
 second is geometric control on SO(3) [lee2010]. Table IV-1 gives the results.
 
 Table IV-1. Held-out attitude RMS (degrees, mean of ten seeds), paired cant-minus-no-cant difference, and the
-median chosen cant (`m4_controllers/results.txt`). A sign count of 10 of 10 is p = 0.002 (two-sided sign test).
+median chosen cant (`m4_controllers/results.txt`). Every paired difference has exact Wilcoxon p = 0.002; the bootstrap
+95% intervals are −6.10 to −4.57° (PID), −4.33 to −4.03° (INDI) and −5.01 to −4.77° (geometric) (`m12_ten_seeds/results.txt`).
 
 | law | no cant | cant ≤ 80° | paired difference | seeds better | chosen cant (median) |
 |---|---|---|---|---|---|
@@ -300,7 +313,7 @@ counter-torque to the gust, which the attitude integrator already estimates. The
 feed-forward subtracts lat·k_i·∫e·τ_max/m from the horizontal acceleration the tilt must produce,
 with no new sensor (milestone 7b). Retrained with it, the centre-of-pressure-above designs never
 diverge at the trained lever. Bolted onto an existing tune without retraining, the same term
-diverges on 84 of 384 held-out flights even with no gust torque.
+diverges on 138 of 640 held-out flights even with no gust torque (ten seeds; `m12g_ten_seeds_7c7d/stats.txt`).
 
 **A linear certificate.** Around hover the simulator's update of one horizontal axis is linear in
 11 states: position, velocity and position integrator; tilt and rate with their one-step-old copies
@@ -312,63 +325,115 @@ the *ki ceiling* as the largest multiple of its attitude integral gain for which
 radius stays below 1 at all eight corners of the randomised plant box (torque scale × mass ×
 lag). Checking only the corners is a sampled test: for a multi-parameter family, stable vertices
 do not guarantee a stable interior [bartlett1988]. In our data no flight the model called stable
-at its own drawn plant diverged at the design wind: 0 of 2,688 for the integrator feed-forward
-designs (`m7c_stab/results.txt`).
+at its own drawn plant diverged at the design wind: 0 of 4,478 for the integrator feed-forward
+designs over ten seeds (`m12g_ten_seeds_7c7d/stats.txt`; six seeds: 0 of 2,688).
 
-**The test is necessary, not sufficient, and the optimiser lives on its boundary.** Over the 48
-design-conditions of milestone 7b, the linear model calls 384 held-out flights unstable; 84
-diverge and 300 do not (accuracy 0.902, sensitivity 1.000; `m7c_stab/results.txt`). CMA-ES, left
-alone, puts the integral gain at 1.04, 1.00, 1.01, 1.05, 1.11 and 0.88 times its ceiling in the six
-seeds (`m7c_stab/results.txt`): on the boundary, with no margin against the plant set. The
-bolted-on designs are stable only up to 0.29–0.44 of their own integral gain, so they sit 2.3–3.4×
-past the ceiling, with growth rates of 3.91–7.41 per second at the worst held-out plant.
+**The test is necessary, not sufficient, and the optimiser lives on its boundary.** Over the 80
+design-conditions of milestone 7b at ten seeds, the linear model calls 642 held-out flights unstable; 140
+diverge and 502 do not, and every one of the 502 is a bolted-on design (accuracy 0.902, sensitivity
+1.000; `m12g_ten_seeds_7c7d/stats.txt`; seeds 6–9 alone give 0.901 and 1.000). CMA-ES, left alone, puts
+the integral gain at 0.85–1.11 times its ceiling in the ten seeds: on the boundary, with no margin
+against the plant set. Two of the ten (0.854× and 0.873×) are past it at one held-out plant each, and
+at lever 0 and the trained 20° limit each of them diverges on exactly that flight and no other. The bolted-on designs are stable only up to
+0.29–0.44 of their own integral gain, so they sit 2.3–3.4× past the ceiling, with growth rates of
+3.91–7.41 per second at the worst held-out plant.
 
 **What holds the false alarms: the tilt-command limit.** Designs rescaled to 1.25× their ceiling are
-unstable by the model on 367 of 384 held-out flights and diverge on none. Two explanations were
-committed and tested (milestone 7d): the attitude integrator's clip, and the 6 s episode being
-shorter than a slow instability (growth 0.50–0.66 per s) needs. Both were refuted. The integrator
-never reaches its clip (median share of steps 0.000 in every set), removing it changes no
-divergence count, and 18 s flights diverge no more than 6 s ones. The saturation that is active is
-the 20° tilt command (on 13–24% of these designs' steps; `m7d_clip/results.txt`). Widening it
-releases the instability: at 45°, 166 of 384 six-second flights and 318 of 384 eighteen-second
-flights diverge, approaching the 367 the linear model calls unstable (`m7d_clip/diag.txt`). Under the 20°
-cap the same designs hold position (median RMS 0.110 m) while oscillating against the limit
-(roll/pitch tracking error 8.73° RMS against 3.63° for designs at 0.8× the ceiling).
+unstable by the model on 595 of 640 held-out flights and diverge on none, at 6 s or 18 s. Two explanations were
+committed and tested (milestone 7d, repeated at ten seeds in milestone 12g): the attitude integrator's clip, and the 6 s episode being
+shorter than a slow instability (growth 0.49–0.73 per s) needs. Both were refuted. The integrator
+never reaches its clip (median share of steps 0.000 in every set), removing it changes the bolted-on
+count by at most one flight, and 18 s flights diverge no more than 6 s ones. The saturation that is active is
+the 20° tilt command (on 13–23% of these designs' steps). Widening it
+releases the instability: at 45°, 317 of 640 six-second flights and 535 of 640 eighteen-second
+flights diverge, 524 of them among the 595 the linear model calls unstable (88%, bootstrap 82–93%; `m12g_ten_seeds_7c7d/stats.txt`). Under the 20°
+cap the same designs hold position (median RMS 0.113 m) while oscillating against the limit
+(roll/pitch tracking error 8.90° RMS against 3.59° for designs at 0.8× the ceiling, which diverge on
+0 of 640 at every limit from 20° to 59°; Fig. VI-b).
+
+**How big the contained oscillation is: a describing function.** Replacing the tilt clip by its
+describing function [gelb1968; khalil2002], the first-harmonic gain N(A) of a saturation, inside the same
+11-state map turns "bounded" into a number (milestone 7aj). For each held-out plant and axis the gain N*
+that puts the loop on its stability boundary gives, through the critical eigenvalue and eigenvector,
+the cycle's frequency and amplitude. All 595 unstable flight-axes of the 1.25× designs have a stable
+oscillatory crossing. The predicted frequency is 1.44 Hz against 1.44 Hz measured in 18 s flights at 20°
+(median relative error 0.025, at the FFT's 0.11 Hz resolution). The predicted tilt amplitude is 26.5°
+against 24.7° (ratio 1.09, IQR 1.03-1.25), and raising the limit to 30° scales the measured amplitude by
+1.56 against the 1.50 the saturation's homogeneity gives (`m7aj_descfn/stats.txt`). Since the amplitude
+is proportional to the limit, each flight has a critical limit at which the cycle reaches the 60°
+divergence angle. The 1.25× designs' median is 45.5°: 285 of 640 predicted dead at 45° against 535
+simulated, and 595 at 59° against 560. Bolted-on designs: 586 at 30° against 588. The count misses
+near the knee (bolted-on at 20°: 4 predicted, 128 simulated) but the ranking holds (AUC 0.870). An
+excitation ablation places the gap outside the describing function (milestone 7ak): with the start offset,
+wind, turbulence, sensor noise and yaw steps all switched off, bolted-on designs crash on 9 of 640 at 20°
+(AUC 0.999, amplitude within 2%) and the on-ceiling tunes on 0 of 640 at 45°. One factor carries each gap,
+and it is not the wind. For the bolted-on designs it is the ±30° yaw steps (alone 135 crashes, without them 12),
+acting through the attitude-priority mixer: an ideal mixer gives 16. For the 1.25× and on-ceiling designs it
+is the 0.5 m start offset (alone 510 and 28; `m7ak_excite/stats.txt`). The analysis also bounds what the certificate can promise. Above 20° it is no longer
+necessary: at 45°, 29 of the on-ceiling tunes' 31 deaths occur at plants the linear model calls stable,
+large-signal transients with no cycle to predict. The margin, not a describing-function check, is
+what keeps a design safe at every limit.
+
+Those transients have a size a builder can compute. Scaling every flight's start offset along its own
+ray (milestones 7al and 7am) shows a clean basin: of the 1,041 flights of milestone 7l's 36 designs that
+die somewhere between a 1 cm and a 1 m start at 45°, with all other excitation off, 1,034 die at every
+larger start. The basin's edge is an acceleration, not a distance. Across designs whose position gain
+spans 10 to 31.5 s⁻², the first proportional request kp · |e| ranks dead against alive with AUC 0.985,
+against 0.910 for the offset alone, and the per-design critical offset falls as kp^−1.06. The median
+request at which a flight first dies is 7.40 m/s² at kp ≈ 10 and 7.01 m/s² at kp 22–31, and only 26 of
+25,249 starts below 4.7 m/s² die (the smallest fatal request is 4.31 m/s²; `m7am_roa_kp/stats.txt`). So
+the safe step is about 4.3 m/s² divided by kp. The 0.5 m episode therefore tests a kp-10 tune at the
+foot of its curve and a kp-30 tune past its median edge. Milestone 7l's cap, which bounds the same
+request at 3.5 m/s², below that floor, removes every such death: 463 to 0 at a 0.5 m start and 648 to 0
+at 1 m for the high-gain designs.
 
 This matters for deployment because 20° is not a typical setting. PX4's maximum tilt in velocity
 and acceleration modes, `MPC_TILTMAX_AIR`, defaults to 45° with a floor of 20° [px4tilt], and
 ArduPilot's `ANGLE_MAX` defaults to 30° [ardupilotangle]. At 45°, the designs CMA-ES tuned onto
 the ceiling diverge on 13 of 384 held-out flights and their position error rises from 0.105 m to
-0.257 m (`m7e_margin/tilt.txt`). A design that looks safe in a simulator with a tight tilt limit
+0.257 m (`m7e_margin/tilt.txt`, six seeds; 31 of 640 at ten, Table VI-1). A design that looks safe in a simulator with a tight tilt limit
 inherits a failure mode at a stock autopilot setting.
 
 **The certificate as a training constraint, and how much margin.** We reject any CMA-ES candidate
 whose linear model is unstable at a plant corner at k_i·M, for margins M from 1.0 to 1.67 (the
-rejected candidate is not simulated; milestones 7e and 7f, six seeds each, 3,200 evaluations).
-The optimiser sits on whatever bound it is given (ceiling multiples 1.26–1.30 at M = 1.25), so the
-margin is the design parameter. Table VI-1 gives the held-out result at PX4's default 45° limit
-and at twice the trained centre-of-pressure lever, outside training (`m7f_sweep/results.txt`).
+rejected candidate is not simulated; milestones 7e and 7f at seeds 0–5, milestone 12b at 6–9, ten
+seeds per arm, 3,200 evaluations). The optimiser sits on whatever bound it is given (ceiling
+multiples 1.26–1.31 at M = 1.25, in 10 of 10 seeds), so the margin is the design parameter. Table
+VI-1 gives the held-out result at the trained 20° limit, at PX4's default 45° limit and at twice the
+trained centre-of-pressure lever, outside training (`m12b_ten_seeds_vi/stats.txt`).
 
 | ki bound (× ceiling) | none | 1.0 | 0.9 | 0.8 | 0.7 | 0.6 |
 |---|---|---|---|---|---|---|
-| diverged of 384, 45°, trained lever | 13 | 9 | 3 | 0 | 0 | 0 |
-| diverged of 384, 45°, twice the lever | 45 | 32 | 22 | 12 | 13 | 12 |
-| held-out J − unconstrained, 20°, trained lever | 0 | −0.001 | −0.012 | −0.011 | −0.010 | −0.012 |
+| diverged of 640, 20°, trained lever | 2 | 0 | 0 | 0 | 0 | 0 |
+| diverged of 640, 45°, trained lever | 31 | 19 | 6 | 1 | 1 | 0 |
+| diverged of 640, 45°, twice the lever | 83 | 62 | 39 | 23 | 23 | 23 |
+| held-out J − unconstrained, 20°, trained lever (8 seeds) | 0 | −0.003 | −0.010 | −0.012 | −0.009 | −0.011 |
 
-Robustness has a knee at 0.8× and costs the same from 0.9× down to 0.6×, about 0.011 in J (0.7%)
-with position error 0.105 m in every arm: the other gains take up the integral gain's slack.
-Requiring only stability at every corner (M = 1.0) removes a third of the 45° divergences, not all
-of them. Training stays cheap: 10–15% of candidates are rejected and wall time is no worse than
+Robustness has a knee at 0.8×: at 45° the arms at 0.8× and tighter beat the unconstrained designs
+in 10 of 10 seeds (Wilcoxon p = 0.002, mean held-out J +1.9 to +2.0), while 0.9× still diverges on
+6 of 640. Below 0.8× nothing improves further. The cost row is post hoc: it pairs each arm with
+the unconstrained designs over the eight seeds whose unconstrained tune never diverged at the
+trained condition. There 0.8× costs 0.012 in J (0.8%; 95% interval 0.008–0.016, worse in 8 of 8,
+p = 0.008), with position error 0.105 m in every arm: the other gains take up the integral gain's
+slack. Over all ten seeds the constrained arms are cheaper on average (+0.076 to +0.082, p ≥ 0.43),
+because two of the ten unconstrained tunes (seeds 6 and 9) each diverge on one of 64 flights at the
+20° limit they were trained at; the six seeds of milestones 7b–7f had shown none. The linear check
+is therefore not only insurance against a looser tilt limit. Requiring only stability at every
+corner (M = 1.0) removes about two fifths of the 45° divergences (31 to 19), not all of them. Training stays cheap: 10–15% of candidates are rejected and wall time is no worse than
 unconstrained, since a rejected candidate costs one eigenvalue check of an 11×11 matrix at eight
 corners instead of a 16-episode rollout.
 
-**What it does not fix.** At twice the trained lever a floor of 12–13 divergences in 384 remains at
-every bound from 0.8× down (Table VI-1, second row). No ki margin moves it, so it is not an
-integral-gain effect. Milestone 7g traced it to torque authority (`m7g_lever2/results.txt`): every
-one of these flights tips past 60° rather than drifting, the gust torque peaks at a median 0.87–0.88
-of the plant's torque limit in the dying flights at 45° against 0.50 in the survivors, and an ideal
-mixer (no shared thrust polytope) cuts the pooled count of the three margin-trained sets from 37 to
-8; with an ideal mixer and twice the torque room none diverges. A frame whose centre of pressure
+**What it does not fix.** At twice the trained lever a floor of 23 divergences in 640 remains at
+every bound from 0.8× down (Table VI-1, third row). No ki margin moves it, so it is not an
+integral-gain effect. Milestone 7g traced it to torque authority, and ten seeds per set confirm it
+(`m12f_ten_seeds_7g/stats.txt`). Every one of these flights tips past 60° rather than drifting. In the
+three margin-trained sets the gust torque peaks at a median 0.87 of the plant's torque limit in the dying flights
+at 45°, against 0.50 in the survivors. An ideal mixer (no shared thrust polytope) cuts their pooled count from 69 to
+13 of 1,920 (29 of 30 designs better, none worse, exact Wilcoxon p < 10⁻⁵). With an ideal mixer and 1.25×
+the torque room none diverges, and with 1.5× no set diverges in either geometry. The centre-of-pressure-below sets
+keep 8–9 of 640 at 1.25×. Airmode, the realisable mixer change that lets the collective shift, makes it slightly
+worse (69 to 75; 6 designs worse, none better, p = 0.03), because at thrust-to-weight 2 the collective already sits
+mid-range (Fig. VI-d, `m12f_authority.png`). A frame whose centre of pressure
 may sit twice as far from the centre of mass as designed needs thrust headroom, not another tune. In the
 centre-of-pressure-below geometry the integrator carries almost no gain (k_i/k_p 0.09–0.24 per s),
 the bound does not bind, and the constraint acts only by requiring corner stability.
@@ -378,7 +443,8 @@ little below, and score the tune at the tilt limit the vehicle will fly, not at 
 
 **Figure plan.** VI-a: k_i/k_p against the linear ceiling for bolted-on, retrained and rescaled
 designs (`m7c_stab.png`). VI-b: diverged share against tilt-command limit, 6 s and 18 s
-(`m7d_clip.png`). VI-c: the margin sweep, cost and divergence against bound (`m7f_sweep.png`).
+(`m12g_tilt.png`, ten seeds). VI-c: the margin sweep, cost and divergence against bound (`m7f_sweep.png`). VI-d: lever-2
+divergences under one probe at a time, ten seeds per set, with bootstrap intervals (`m12f_authority.png`).
 Each is regenerated by the `figure.py` beside its results file.
 
 ## VII. How wide should the motor-lag randomisation be? (milestones 7s–7ac; full draft)
@@ -443,11 +509,25 @@ ceiling separates the two: 39.1–150 ms crashes 65 times against 75–150 ms's 
 floor contributes nothing once the ceiling is high. Along the ceiling sweep at that floor (78.2, 100,
 125, 150, 200 ms) the identified total falls in both geometries (Jonckheere–Terpstra, one-sided,
 p ≤ 0.0001, the permutation floor), steeply at first and then slowly: pooled neighbours differ at
-78.2→100 ms (p = 0.018) and 100→125 ms (p = 0.025), not at 125→150 ms (p = 0.10) or 150→200 ms
-(p = 0.16). The total for each row has a stratified bootstrap interval in `table7_stats.txt`
-(e.g. 101 [79, 125] at 125 ms against 65 [49, 82] at 150 ms). At the 75 ms law, slower than either
+78.2→100 ms (p = 0.018) and 100→125 ms (p = 0.025). At six seeds they did not differ at 125→150 ms
+(p = 0.10) or 150→200 ms (p = 0.16). Ten seeds per geometry at 125 and 150 ms (milestone 12c,
+`m12c_ten_seeds_vii/stats.txt`; predictions committed before the run) separate the first pair:
+196 against 112 crashes of 3,840 (pooled Mann–Whitney p = 0.004), and 125 ms crashes more in 17 of
+20 (geometry, seed) pairs (exact Wilcoxon p = 0.00003). The four new seeds alone give 95 against 47.
+So robustness at the identified lags keeps coming up to 150 ms (3.8× the slowest identification).
+Ten seeds per geometry at 200 ms (milestone 12d, `m12d_ten_seeds_c200/stats.txt`) do not separate the
+next pair: 112 against 86 crashes of 3,840 (pooled Mann–Whitney p = 0.08), and 150 ms crashes more in
+only 13 of 20 pairs, ties 4 (exact Wilcoxon p = 0.07). On the identified range the knee is at about
+150 ms; any gain past it is under a quarter and not detected at ten seeds. Ten seeds per geometry at
+100 ms (milestone 12e, `m12e_ten_seeds_c100/stats.txt`) keep the step below: 326 against 196 crashes
+of 3,840 against 125 ms (pooled Mann–Whitney p = 0.04), 100 ms worse in 17 of 20 pairs (exact Wilcoxon
+p = 0.001). At ten seeds the four knee-region rows read 326 / 196 / 112 / 86 of 3,840 at 100 / 125 /
+150 / 200 ms. The total for each row has a stratified
+bootstrap interval in `table7_stats.txt` (e.g. 101 [79, 125] at 125 ms against 65 [49, 82] at
+150 ms; at ten seeds 196 [156, 242] against 112 [89, 138] of 3,840). At the 75 ms law, slower than either
 identification, every extra step of ceiling pays and every pooled neighbour pair is separated
-(p ≤ 0.0002), down to 121 crashes of 768 at 200 ms.
+(p ≤ 0.0002), down to 121 crashes of 768 at 200 ms; at ten seeds 200 ms crashes less than 150 ms
+there in 20 of 20 pairs (217 against 462 of 1,280).
 
 **The price is response, not crashes.** Coverage costs nothing inside the identified range up to
 200 ms (row 39.1–200 is the most robust in the table). It is paid in rise time, mass and a slower final
@@ -532,10 +612,14 @@ certificate-constrained gain tuner rather than a learned policy, with a range re
 identification.
 
 **For a builder.** Anchor the randomised lag at the slowest identified value for your motor class,
-not at a midpoint, and never draw faster plants than that. Set the ceiling at about 3–4× it:
-125 ms (3.2×) gives most of 150 ms's robustness at the identified lags with near-100 ms rise times;
-go to 150–200 ms only if the motors may be slower than identified, at up to about 0.7 s more rise
-time than the 125 ms tune. Run the position integrator only within about a quarter of a step of the set
+not at a midpoint, and never draw faster plants than that. Set the ceiling at about 4× it:
+at ten seeds per geometry, 150 ms (3.8×) crashes 43% less often than 125 ms (3.2×) at the identified
+lags. It also crashes a third less often at the 75 ms law (462 against 695 of 1,280). It costs
+0.39 s of rise time with the centre of pressure above and 0.10 s below (medians 2.08 against 1.68 s
+and 1.83 against 1.73 s). Choose 125 ms only when rise time matters more than those crashes, and
+200 ms (5.1×) when the motors may be slower than identified: at ten seeds it does not
+detectably cut the crashes at the identified lags (86 against 112 of 3,840, p = 0.08) but halves them
+at a 75 ms motor (217 against 462 of 1,280), for 4–7% more mass and 0.13–0.44 s more rise. Run the position integrator only within about a quarter of a step of the set
 point; with that, the 125 ms tune has no unsettled designs. Put a set-point step in the tuning
 objective: without one the tuner has no reason to rise fast. With a capped proportional term, compute
 the rise time before flying from k_p, k_d, k_i, A_P and the step size with the point mass above (within
@@ -566,9 +650,13 @@ to listed frames and components for section VII only. RotorPy's aerodynamic coef
 each propeller by momentum-theory exponents. The motor lag is the only uncertain input whose
 randomisation range was swept, and its ceilings are brackets, not sourced values.
 
-**Seeds and tests.** Milestones 1 and 2 use five seeds, milestone 4 ten, and milestones 6–7ac six per
-arm, below the proposal's ten for paper figures; section VII pools the two centre-of-pressure geometries
-to reach twelve. Sign counts stand in for Wilcoxon tests in sections IV and V. Every result in sections
+**Seeds and tests.** Milestones 1, 2 and 4 use ten seeds, with exact Wilcoxon tests and bootstrap intervals in
+sections IV and V (`m12_ten_seeds`), and so does section VI's Table VI-1 (`m12b_ten_seeds_vi`), whose ten seeds
+showed two unconstrained tunes diverging at their trained tilt limit that six had not. Milestones 7s–7ac use six per arm (7g's probes have ten since 2026-11-22, `m12f_ten_seeds_7g`, and 7c–7d since 2026-11-23, `m12g_ten_seeds_7c7d`), below the proposal's ten for paper figures;
+section VII pools the two centre-of-pressure geometries to reach twelve, and its 125 and 150 ms rows have ten per
+geometry (`m12c_ten_seeds_vii`), which separated a pair six seeds had not (p = 0.10 to 0.004). The five-seed reading of milestone 2
+overstated cant's gain from the shared polytope (6.08° against 4.98° at ten seeds), a reminder that the six-seed
+sections may move too. Every result in sections
 VI and VII is scored on one held-out seed of 64 episodes per design.
 
 **What was changed after the fact.** H5's top-ten rank test (section V) was replaced, after the run, by
@@ -577,7 +665,7 @@ within episode noise. The 135 ms lag of milestone 7ag was fitted post hoc; miles
 replaced it with an identified and then a computed lag, scored against rise times already published.
 
 **The certificate.** The stability test checks the eight corners of the plant box, a sampled test
-[bartlett1988]. It is necessary, not sufficient (section VI), and the 12–13 divergences in 384 at twice
+[bartlett1988]. It is necessary, not sufficient (section VI), and the 23 divergences in 640 at twice
 the trained lever are a torque-authority limit no gain margin removes.
 
 **No hardware.** Milestone 8, an owner step (printed motor mounts at 0° and at the co-designed angle, a load
@@ -590,17 +678,17 @@ attitude law we tried and survives a second simulator; pricing hover power chang
 not the angle. Its cost is a side force. Cancel the steady part with an integrator feed-forward, keep the
 tuner off the loop's stability boundary with an 11-state linear check at 0.8× the integral-gain ceiling,
 and score the tune at the tilt limit the autopilot will fly. When the motor lag is known only from a
-published identification, randomise it from the slowest identified value up to 3–4× it, integrate the
+published identification, randomise it from the slowest identified value up to about 4× it, integrate the
 position error only near the set point, and put a set-point step in the tuning objective; the rise time
 of the resulting tune then follows from its gains and a lag computed from the linearised loop, before
 it flies. The hardware check is next.
 
 ## Still to do before submission
 
-- Ten seeds for the paper figures (proposal, "Evaluation"); bootstrap intervals and Wilcoxon tests in place of sign counts.
-- Section VI: a figure for milestone 7g's authority result, and a whole-loop margin (spectral radius bound below 1).
+- Ten seeds for the rest of section VII (100, 125, 150 and 200 ms have ten per geometry since 2026-11-22; 100→125 and 125→150 ms are separated at the identified lags, 150→200 ms is not, p = 0.08; 78.2 ms and the floor rows remain) (section VI's 7c, 7d and 7g have ten since 2026-11-22/23) (milestones 1, 2, 4 and 5 have ten since 2026-11-21, and Table VI-1 since 2026-11-22, with Wilcoxon tests and bootstrap intervals).
+- Section VI: a whole-loop margin (spectral radius bound below 1).
 - Section VII: the same coverage sweep on the torque-scale and mass ranges; a sweep of the
-  set-point step's weight and size (milestone 7af used one of each) to map the reachable overshoot-rise frontier; twelve seeds per geometry at 125 and 150 ms.
+  set-point step's weight and size (milestone 7af used one of each) to map the reachable overshoot-rise frontier.
 - LaTeX in the RA-L template, cut to 6 + 2 pages (the full draft is well over).
 - Sections IV–V: retune the top designs inside RotorPy to separate model mismatch from overfitting (milestone 5's limit).
 - Hardware check (milestone 8).

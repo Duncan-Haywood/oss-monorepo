@@ -38,8 +38,11 @@
 //
 // Scheduling differences that remain are named in the warnings (the lag
 // calendar, progress override, expected finish dates, resource-dependent
-// activities, the must-finish-by date); notes, steps and expenses are not
-// carried and are counted. Activity user-defined fields are carried as
+// activities, the must-finish-by date); steps are not carried and are
+// counted. Expenses (PROJCOST) become cost resources and their assignments
+// (one cost resource per expense name, the category as its Group). Activity and WBS notebook entries become the task's and
+// the summary task's notes, each under its topic's name in brackets, as
+// plain text (notebook.mjs; mspdi.mjs and p6xer.mjs read them back). Activity user-defined fields are carried as
 // Project's Number, Cost, Date and spare Text fields (udfFields, below), and
 // resource user-defined fields as Project's resource Text, Number, Cost and
 // Date fields on the resources written. WBS user-defined fields go into the
@@ -71,6 +74,9 @@
 
 import { Calendar } from "./calendar.mjs";
 import { parseDate, num } from "./xer.mjs";
+import { readCurves, isEven, curveRows, matchContour } from "./curves.mjs";
+import { contourSlices } from "./contours.mjs";
+import { notebookSections, notesText, memoText, CONVERSION_TOPIC } from "./notebook.mjs";
 
 const DAY = 1440;
 const SERIAL_EPOCH_DAY = Date.UTC(1899, 11, 30) / 86400000;
@@ -177,7 +183,7 @@ function calendarXml(uid, name, cal, out) {
   out.push("</Calendar>");
 }
 
-export function mspdiText(xer, { projId = null, codeNames = false, outlineCodes = false } = {}) {
+export function mspdiText(xer, { projId = null, codeNames = false, outlineCodes = false, allResources = false } = {}) {
   const T = xer.tables || {};
   const warnings = [];
   const proj = pickProject(T, projId);
@@ -336,6 +342,14 @@ export function mspdiText(xer, { projId = null, codeNames = false, outlineCodes 
   // column in Project), the rest take the fields still free
   const wbsRow = new Map(outline.filter((o) => o.kind === "wbs").map((o) => [o.row.wbs_id, o.uid]));
   const wbsUdf = udfFields(T, wbsRow, { table: "PROJWBS", textFrom: 1, usedIds: new Set(extFields.map((f) => f.fieldId)), shareWith: udf.fields, ownRows: new Set((T.PROJWBS || []).filter((w) => w.proj_id === pid).map((w) => w.wbs_id)), takenAliases: [...takenAliases, ...extFields.map((f) => f.alias)] });
+  // notebooks: activity and WBS notebook entries as task notes (notebook.mjs)
+  const notebooks = notebookSections(T);
+  const wbsNotes = (wbsId) => {
+    const sec = notebooks.wbs.get(wbsId);
+    if (!sec) return "";
+    counts.notebookWbs++; counts.notebookWbsEntries += sec.length;
+    return `<Notes>${esc(notesText(sec))}</Notes>`;
+  };
   const wbsXml = (wbsId) => wbsUdf.fields.map((f) => (f.values.has(wbsId) ? `<ExtendedAttribute><FieldID>${f.fieldId}</FieldID><Value>${esc(f.values.get(wbsId))}</Value></ExtendedAttribute>` : "")).join("");
   const codeXml = (taskId) => ocf.fields.map((f) => (f.task.has(taskId) ? `<ExtendedAttribute><FieldID>${f.fieldId}</FieldID><Value>${esc(f.task.get(taskId).path)}</Value><ValueGUID>${f.task.get(taskId).guid}</ValueGUID></ExtendedAttribute>` : "")).join("")
     + extFields.map((f) => (f.values.has(taskId) ? `<ExtendedAttribute><FieldID>${f.fieldId}</FieldID><Value>${esc(f.values.get(taskId))}</Value></ExtendedAttribute>` : "")).join("");
@@ -343,14 +357,16 @@ export function mspdiText(xer, { projId = null, codeNames = false, outlineCodes 
   const outlineXml = (taskId) => ocf.fields.map((f) => (f.task.has(taskId) ? `<OutlineCode><FieldID>${f.fieldId}</FieldID><ValueID>${f.task.get(taskId).vid}</ValueID></OutlineCode>` : "")).join("");
 
   // tasks
-  const counts = { activities: tasks.length, wbs: outline.filter((o) => o.kind === "wbs").length, links: 0, calendars: 0, resources: 0, assignments: 0, manual: 0, mandatory: 0, deadlines: 0, external: 0, crossProject };
+  const counts = { activities: tasks.length, wbs: outline.filter((o) => o.kind === "wbs").length, links: 0, calendars: 0, resources: 0, assignments: 0, manual: 0, mandatory: 0, deadlines: 0, external: 0, crossProject, notebookTasks: 0, notebookEntries: 0, notebookWbs: 0, notebookWbsEntries: 0, rsrcNotes: 0, rsrcGroups: 0 };
   let rsrcDependent = 0, expected = 0, secondaryDropped = 0, startMilestones = 0;
   const span = new Map(); // uid -> [start, finish] for summary roll-up
+  const taskCal = new Map(); // uid -> the task's Calendar, for curved spreads
   const taskXml = new Map();
   for (const o of outline) {
     if (o.kind !== "task") continue;
     const t = o.row;
     const { uid: cUid, cal } = useCal(t.clndr_id);
+    taskCal.set(o.uid, cal);
     const status = t.status_code || "TK_NotStart";
     const isMile = t.task_type === "TT_Mile" || t.task_type === "TT_FinMile";
     const isSpan = t.task_type === "TT_LOE" || t.task_type === "TT_WBS";
@@ -425,7 +441,14 @@ export function mspdiText(xer, { projId = null, codeNames = false, outlineCodes 
     if (cDate !== null) L.push(`<ConstraintDate>${isoDate(cDate)}</ConstraintDate>`);
     if (deadline !== null) L.push(`<Deadline>${isoDate(deadline)}</Deadline>`);
     L.push("<IgnoreResourceCalendar>1</IgnoreResourceCalendar>");
-    if (isSpan) L.push(`<Notes>${esc(`P6 ${t.task_type === "TT_LOE" ? "level of effort" : "WBS summary"} activity ${t.task_code}${spanNotes.has(t.task_id) ? `; its P6 relationships: ${spanNotes.get(t.task_id).join(", ")}` : ""}`)}</Notes>`);
+    {
+      // the activity's notebook entries, topic by topic (notebook.mjs); a
+      // level of effort or WBS summary activity adds this tool's own note
+      const sec = [...(notebooks.task.get(t.task_id) || [])];
+      if (sec.length) { counts.notebookTasks++; counts.notebookEntries += sec.length; }
+      if (isSpan) sec.push({ topic: CONVERSION_TOPIC, text: `P6 ${t.task_type === "TT_LOE" ? "level of effort" : "WBS summary"} activity ${t.task_code}${spanNotes.has(t.task_id) ? `; its P6 relationships: ${spanNotes.get(t.task_id).join(", ")}` : ""}` });
+      if (sec.length) L.push(`<Notes>${esc(notesText(sec))}</Notes>`);
+    }
     if (t.phys_complete_pct !== undefined && t.phys_complete_pct !== "") L.push(`<PhysicalPercentComplete>${Math.round(num(t.phys_complete_pct) || 0)}</PhysicalPercentComplete>`);
     for (const r of preds.get(t.task_id) || []) {
       const lag = num(r.lag_hr_cnt) || 0;
@@ -458,12 +481,12 @@ export function mspdiText(xer, { projId = null, codeNames = false, outlineCodes 
   const projFinish = Number.isFinite(pb) ? pb : parseDate(proj.scd_end_date) ?? projStart;
 
   const body = [];
-  body.push(`<Task><UID>0</UID><ID>0</ID><Name>${esc(nm(proj.proj_short_name || pid))}</Name><Active>1</Active><Manual>0</Manual><Type>1</Type><IsNull>0</IsNull><WBS>0</WBS><OutlineNumber>0</OutlineNumber><OutlineLevel>0</OutlineLevel><Start>${isoDate(Math.min(projStart, Number.isFinite(pa) ? pa : projStart))}</Start><Finish>${isoDate(projFinish)}</Finish><Summary>1</Summary><CalendarUID>-1</CalendarUID></Task>`);
+  body.push(`<Task><UID>0</UID><ID>0</ID><Name>${esc(nm(proj.proj_short_name || pid))}</Name><Active>1</Active><Manual>0</Manual><Type>1</Type><IsNull>0</IsNull><WBS>0</WBS><OutlineNumber>0</OutlineNumber><OutlineLevel>0</OutlineLevel><Start>${isoDate(Math.min(projStart, Number.isFinite(pa) ? pa : projStart))}</Start><Finish>${isoDate(projFinish)}</Finish><Summary>1</Summary><CalendarUID>-1</CalendarUID>${root ? wbsNotes(root) : ""}</Task>`);
   for (const o of outline) {
     if (o.kind === "task") { body.push(taskXml.get(o.uid)); continue; }
     const w = o.row;
     const s = summarySpan.get(o.uid) || [projStart, projStart];
-    body.push(`<Task><UID>${o.uid}</UID><ID>${o.uid}</ID><Name>${esc(nm(w.wbs_name || w.wbs_short_name))}</Name><Active>1</Active><Manual>0</Manual><Type>1</Type><IsNull>0</IsNull><WBS>${esc(codeOf(w))}</WBS><OutlineNumber>${o.outlineNumber}</OutlineNumber><OutlineLevel>${o.level}</OutlineLevel><Start>${isoDate(s[0])}</Start><Finish>${isoDate(s[1])}</Finish><Summary>1</Summary><ExtendedAttribute><FieldID>${TEXT1}</FieldID><Value>${esc(w.wbs_short_name)}</Value></ExtendedAttribute>${wbsXml(w.wbs_id)}</Task>`);
+    body.push(`<Task><UID>${o.uid}</UID><ID>${o.uid}</ID><Name>${esc(nm(w.wbs_name || w.wbs_short_name))}</Name><Active>1</Active><Manual>0</Manual><Type>1</Type><IsNull>0</IsNull><WBS>${esc(codeOf(w))}</WBS><OutlineNumber>${o.outlineNumber}</OutlineNumber><OutlineLevel>${o.level}</OutlineLevel><Start>${isoDate(s[0])}</Start><Finish>${isoDate(s[1])}</Finish><Summary>1</Summary>${wbsNotes(w.wbs_id)}<ExtendedAttribute><FieldID>${TEXT1}</FieldID><Value>${esc(w.wbs_short_name)}</Value></ExtendedAttribute>${wbsXml(w.wbs_id)}</Task>`);
   }
 
   // resources and assignments
@@ -471,13 +494,46 @@ export function mspdiText(xer, { projId = null, codeNames = false, outlineCodes 
   const usedRsrc = new Set(assigns.map((a) => a.rsrc_id));
   const rsrcUid = new Map();
   const res = [];
+  // By default only the resources this project's activities use are written,
+  // as P6 shows them in the project's Resource Assignments. With
+  // { allResources: true } every RSRC row goes in (the file's whole resource
+  // dictionary), so resources with no assignment keep their notes, calendar
+  // and fields on a Project -> XER -> Project trip (p6xer.mjs writes every
+  // Project resource to RSRC, assigned or not).
+  let unassigned = 0;
+  // P6's resource hierarchy (RSRC.parent_rsrc_id: a crew under a trade under
+  // "Labor") as Project's resource Group: the parents' resource IDs from the
+  // top down, joined by "/" ("LAB/CARP"), so Project can group and filter by
+  // it. Project has no resource outline, and the parents are seldom assigned
+  // (0 of 33 parent resources in the six public files), so without this the
+  // tree was lost. p6xer.mjs reads the path back into parent resources.
+  const rsrcById = new Map((T.RSRC || []).map((r) => [r.rsrc_id, r]));
+  const groupOf = (r) => {
+    const path = [];
+    const seen = new Set([r.rsrc_id]);
+    for (let p = rsrcById.get(r.parent_rsrc_id); p && !seen.has(p.rsrc_id); p = rsrcById.get(p.parent_rsrc_id)) {
+      seen.add(p.rsrc_id);
+      path.unshift(p.rsrc_short_name || p.rsrc_name || p.rsrc_id);
+    }
+    return path.join("/");
+  };
   for (const r of T.RSRC || []) {
-    if (!usedRsrc.has(r.rsrc_id)) continue;
+    if (!usedRsrc.has(r.rsrc_id)) {
+      if (!allResources || !r.rsrc_id) continue;
+      unassigned++;
+    }
     const uid = rsrcUid.size + 1;
     rsrcUid.set(r.rsrc_id, uid);
     const material = r.rsrc_type === "RT_Mat";
     const cal = !material && calRows.has(r.clndr_id) ? useCal(r.clndr_id).uid : null;
-    res.push({ id: r.rsrc_id, head: `<Resource><UID>${uid}</UID><ID>${uid}</ID><Name>${esc(nm(r.rsrc_name || r.rsrc_short_name || r.rsrc_id))}</Name><Type>${material ? 0 : 1}</Type><IsNull>0</IsNull><Initials>${esc(r.rsrc_short_name || "")}</Initials>${material ? `<MaterialLabel>${esc(r.unit_of_measure || "")}</MaterialLabel>` : ""}${cal ? `<CalendarUID>${cal}</CalendarUID>` : ""}` });
+    // the resource's notes (RSRC.rsrc_notes, P6's rich text) as Project's
+    // resource Notes, plain text (notebook.mjs's memoText); Notes follows
+    // CalendarUID and comes before ExtendedAttribute in Project's schema
+    const rnote = memoText(r.rsrc_notes);
+    if (rnote) counts.rsrcNotes++;
+    const group = groupOf(r);
+    if (group) counts.rsrcGroups++;
+    res.push({ id: r.rsrc_id, head: `<Resource><UID>${uid}</UID><ID>${uid}</ID><Name>${esc(nm(r.rsrc_name || r.rsrc_short_name || r.rsrc_id))}</Name><Type>${material ? 0 : 1}</Type><IsNull>0</IsNull><Initials>${esc(r.rsrc_short_name || "")}</Initials>${material ? `<MaterialLabel>${esc(r.unit_of_measure || "")}</MaterialLabel>` : ""}${group ? `<Group>${esc(group)}</Group>` : ""}${cal ? `<CalendarUID>${cal}</CalendarUID>` : ""}${rnote ? `<Notes>${esc(rnote)}</Notes>` : ""}` });
   }
   // resource user-defined fields -> Project's resource custom fields, on the
   // resources written (each resource's ExtendedAttribute after its calendar)
@@ -485,6 +541,19 @@ export function mspdiText(xer, { projId = null, codeNames = false, outlineCodes 
   const resXml = res.map((r) => `${r.head}${rsrcUdf.fields.map((f) => (f.values.has(r.id) ? `<ExtendedAttribute><FieldID>${f.fieldId}</FieldID><Value>${esc(f.values.get(r.id))}</Value></ExtendedAttribute>` : "")).join("")}</Resource>`);
   const asg = [];
   let unknownRsrc = 0;
+  // P6 resource curves (TASKRSRC.curv_id, RSRCCURVDATA) as Project's
+  // timephased work. Project has no curve table: its built-in contours are
+  // fixed shapes of their own (contours.mjs), so an assignment's spread is
+  // written out as rows of remaining work (TimephasedData Type 1) cut by
+  // curves.mjs's curveRows, with WorkContour 8 ("contoured", Project's word
+  // for an edited spread). A curve that is one of Project's contours (as
+  // p6xer.mjs writes them, "MS Project Back Loaded") goes back as that
+  // contour number, with the same rows. Only assignments with no actual
+  // units are curved: P6 re-fits a started assignment's curve to what is
+  // left in a way no public file shows, so those stay even, as in evm.mjs.
+  const curves = readCurves(xer);
+  let curved = 0, curvedStarted = 0, curveMissing = 0;
+  const curveNames = new Map();
   for (const a of assigns) {
     const ru = rsrcUid.get(a.rsrc_id);
     if (!ru) { unknownRsrc++; continue; }
@@ -502,10 +571,106 @@ export function mspdiText(xer, { projId = null, codeNames = false, outlineCodes 
     const units = num(a.target_qty_per_hr) ?? num(a.remain_qty_per_hr) ?? 1;
     const pctW = atComplete > 0 ? Math.round((actQ / atComplete) * 100) : 0;
     const s = span.get(taskUid.get(a.task_id));
-    asg.push(`<Assignment><UID>${asg.length + 1}</UID><TaskUID>${taskUid.get(a.task_id)}</TaskUID><ResourceUID>${ru}</ResourceUID><PercentWorkComplete>${pctW}</PercentWorkComplete><ActualCost>${Math.round(actC * 100)}</ActualCost><ActualWork>${ptHours(actQ)}</ActualWork><Cost>${Math.round(cost * 100)}</Cost>${s ? `<Finish>${isoDate(s[1])}</Finish>` : ""}<RemainingCost>${Math.round(remC * 100)}</RemainingCost><RemainingWork>${ptHours(remQ)}</RemainingWork>${s ? `<Start>${isoDate(s[0])}</Start>` : ""}<Units>${r4(units)}</Units><Work>${ptHours(atComplete)}</Work><Baseline><Number>0</Number><Work>${ptHours(tgtQ)}</Work><Cost>${Math.round((num(a.target_cost) || 0) * 100)}</Cost></Baseline></Assignment>`);
+    const uid = asg.length + 1;
+    let contour = "", tp = "";
+    if (a.curv_id) {
+      const c = curves.get(a.curv_id);
+      if (!c) curveMissing++;
+      else if (!isEven(c.slices)) {
+        if (actQ > 0) curvedStarted++;
+        else if (s && remQ > 0 && s[1] > s[0]) {
+          const rows = curveRows(taskCal.get(taskUid.get(a.task_id)), s[0], s[1], remQ, c.slices);
+          if (rows.length) {
+            curved++;
+            curveNames.set(c.name, (curveNames.get(c.name) || 0) + 1);
+            contour = `<WorkContour>${matchContour(c.slices, contourSlices) || 8}</WorkContour>`;
+            // each row's work to the second, rounded on the running total so
+            // the rows still sum to the remaining work
+            let cum = 0, done = 0;
+            tp = rows.map((r) => {
+              cum += r.work;
+              const sec = Math.round(cum * 3600) - done;
+              done += sec;
+              return `<TimephasedData><Type>1</Type><UID>${uid}</UID><Start>${isoDate(r.start)}</Start><Finish>${isoDate(r.finish)}</Finish><Unit>${r.finish - r.start >= DAY ? 2 : 1}</Unit>${sec > 0 ? `<Value>${ptHours(sec / 3600)}</Value>` : ""}</TimephasedData>`;
+            }).join("");
+          }
+        }
+      }
+    }
+    asg.push(`<Assignment><UID>${uid}</UID><TaskUID>${taskUid.get(a.task_id)}</TaskUID><ResourceUID>${ru}</ResourceUID><PercentWorkComplete>${pctW}</PercentWorkComplete><ActualCost>${Math.round(actC * 100)}</ActualCost><ActualWork>${ptHours(actQ)}</ActualWork><Cost>${Math.round(cost * 100)}</Cost>${s ? `<Finish>${isoDate(s[1])}</Finish>` : ""}<RemainingCost>${Math.round(remC * 100)}</RemainingCost><RemainingWork>${ptHours(remQ)}</RemainingWork>${s ? `<Start>${isoDate(s[0])}</Start>` : ""}<Units>${r4(units)}</Units><Work>${ptHours(atComplete)}</Work>${contour}<Baseline><Number>0</Number><Work>${ptHours(tgtQ)}</Work><Cost>${Math.round((num(a.target_cost) || 0) * 100)}</Cost></Baseline>${tp}</Assignment>`);
   }
-  counts.resources = res.length;
+  // expenses (PROJCOST) -> cost resources. Project has no expense item; a
+  // cost on a task with no work is a cost resource's assignment. So each
+  // expense name becomes a cost resource (Type 2), its Group the expense's
+  // cost category (COSTTYPE) and its accrual the expense's (CL_Start 1,
+  // CL_End 2, CL_Uniform 3 prorated), and each expense an assignment of it:
+  // cost actual plus remaining (the budget when the file stores neither),
+  // the budget as baseline cost, and the vendor, PO number, quantity and
+  // description in the assignment's notes, as lines p6xer.mjs reads back.
+  // Category and accrual belong to the resource in Project, so a name used
+  // with a second category or accrual gets a resource of its own, named with
+  // them ("Rebar (Subcontract, at start)"), and its assignments carry the
+  // expense's own name in an "Expense: " line. Project allows one assignment
+  // of a resource per task, so two expenses of one name, category and
+  // accrual on one activity are added together (counted).
+  const expenses = (T.PROJCOST || []).filter((c) => taskUid.has(c.task_id));
+  const costCat = new Map((T.COSTTYPE || []).map((c) => [c.cost_type_id, c.cost_type || ""]));
+  const ACCRUE = { CL_Start: 1, CL_End: 2, CL_Uniform: 3 };
+  const takenNames = new Set(res.map((r) => (/<Name>(.*?)<\/Name>/.exec(r.head)?.[1] || "").toLowerCase()));
+  const costRes = new Map(); // expense name|category|accrual -> { uid, name, group, accrue, renamed }
+  const firstOf = new Map(); // expense name -> its first cost resource
+  const expAsg = new Map(); // task uid|resource uid -> summed expense
+  const ACCRUE_WORD = { 1: "at start", 2: "at end", 3: "prorated" };
+  let expMerged = 0, expVariants = 0;
+  for (const c of expenses) {
+    const ename = (c.cost_name || "").trim() || "Expense";
+    const group = costCat.get(c.cost_type_id) || "";
+    const accrue = own(ACCRUE, c.cost_load_type, 3);
+    const key = `${ename}\u0000${group}\u0000${accrue}`;
+    let r = costRes.get(key);
+    if (!r) {
+      const first = firstOf.get(ename);
+      let base = ename;
+      if (first) {
+        expVariants++;
+        base = `${ename} (${[group !== first.group ? group || "no category" : "", accrue !== first.accrue ? ACCRUE_WORD[accrue] : ""].filter(Boolean).join(", ")})`;
+      }
+      let name = nm(base);
+      for (let k = 2; takenNames.has(esc(name).toLowerCase()); k++) name = nm(`${base} (expense${k > 2 ? ` ${k - 1}` : ""})`);
+      takenNames.add(esc(name).toLowerCase());
+      r = { uid: res.length + costRes.size + 1, name, group, accrue, renamed: name !== ename ? ename : "" };
+      costRes.set(key, r);
+      if (!first) firstOf.set(ename, r);
+    }
+    const act = num(c.act_cost) || 0, rem = num(c.remain_cost);
+    const atc = (rem === null || rem === undefined) && !act ? num(c.target_cost) || 0 : act + (rem || 0);
+    const notes = [r.renamed ? `Expense: ${r.renamed}` : "", c.vendor_name ? `Vendor: ${c.vendor_name}` : "", c.po_number ? `PO: ${c.po_number}` : "", num(c.target_qty) && (num(c.target_qty) !== 1 || c.qty_name) ? `Quantity: ${c.target_qty}${c.qty_name ? ` ${c.qty_name}` : ""}` : "", c.cost_descr || ""].filter(Boolean);
+    const k = `${taskUid.get(c.task_id)}|${r.uid}`;
+    const e = expAsg.get(k);
+    if (e) { expMerged++; e.act += act; e.rem += rem || 0; e.atc += atc; e.budget += num(c.target_cost) || 0; e.notes.push(...notes.filter((x) => !e.notes.includes(x))); continue; }
+    expAsg.set(k, { task: taskUid.get(c.task_id), ru: r.uid, act, rem: rem || 0, atc, budget: num(c.target_cost) || 0, notes });
+  }
+  for (const r of costRes.values()) resXml.push(`<Resource><UID>${r.uid}</UID><ID>${r.uid}</ID><Name>${esc(r.name)}</Name><Type>2</Type><IsNull>0</IsNull>${r.group ? `<Group>${esc(r.group)}</Group>` : ""}<AccrueAt>${r.accrue}</AccrueAt></Resource>`);
+  for (const e of expAsg.values()) {
+    const s = span.get(e.task);
+    asg.push(`<Assignment><UID>${asg.length + 1}</UID><TaskUID>${e.task}</TaskUID><ResourceUID>${e.ru}</ResourceUID><ActualCost>${Math.round(e.act * 100)}</ActualCost><Cost>${Math.round(e.atc * 100)}</Cost>${s ? `<Finish>${isoDate(s[1])}</Finish>` : ""}<RemainingCost>${Math.round(e.rem * 100)}</RemainingCost>${s ? `<Start>${isoDate(s[0])}</Start>` : ""}<Units>1</Units><Work>PT0H0M0S</Work>${e.notes.length ? `<Notes>${esc(e.notes.join("\n"))}</Notes>` : ""}<Baseline><Number>0</Number><Cost>${Math.round(e.budget * 100)}</Cost></Baseline></Assignment>`);
+  }
+  counts.expenses = expenses.length;
+  counts.costResources = costRes.size;
+  counts.unassignedResources = unassigned;
+  const skipped = allResources ? 0 : (T.RSRC || []).filter((r) => r.rsrc_id && !usedRsrc.has(r.rsrc_id)).length;
+  counts.resourcesLeftOut = skipped;
+  if (unassigned) warnings.push(`${unassigned} resource(s) with no assignment in this project written too (the whole resource dictionary)`);
+  else if (skipped) warnings.push(`${skipped} resource(s) with no assignment in this project left out (only the resources its activities use are written; the "every resource" option or --all-resources writes the whole dictionary)`);
+  if (expenses.length) warnings.push(`${expenses.length} expense(s) written as assignments of ${costRes.size} cost resource(s), one per expense name${costCat.size && [...costRes.values()].some((r) => r.group) ? ", the cost category as the resource's Group" : ""}; vendor, PO number, quantity and description in the assignment's notes`);
+  if (expMerged) warnings.push(`${expMerged} expense(s) added to another of the same name on the same activity (Project allows one assignment of a resource per task)`);
+  if (expVariants) warnings.push(`${expVariants} expense name(s) used with a second category or accrual written as cost resources of their own, named with them (Project keeps both on the resource); their assignments' notes keep the expense name`);
+  counts.resources = res.length + costRes.size;
   counts.assignments = asg.length;
+  counts.curved = curved;
+  if (curved) warnings.push(`${curved} assignment(s) on a P6 resource curve (${[...curveNames].map(([n, k]) => `${n} ${k}`).join(", ")}) written as Project timephased work in the curve's shape (contour "Contoured", or the Project contour the curve came from)`);
+  if (curvedStarted) warnings.push(`${curvedStarted} started assignment(s) on a resource curve written with their remaining work spread evenly (P6's re-fit of a curve to the remaining units is not in the file)`);
+  if (curveMissing) warnings.push(`${curveMissing} assignment(s) name a resource curve the file does not carry; written spread evenly`);
 
   // calendars last, once every user is known
   const calXml = [];
@@ -527,6 +692,10 @@ export function mspdiText(xer, { projId = null, codeNames = false, outlineCodes 
     `<MinutesPerWeek>${Math.round(projCal.weekMinutes || hoursPerDay * 300)}</MinutesPerWeek>`,
     "<DefaultTaskType>1</DefaultTaskType>",
     "<DurationFormat>7</DurationFormat>",
+    // P6's "make open-ended activities critical" is Project's "calculate
+    // multiple critical paths": both set a task with no successor's late
+    // finish to its early finish
+    `<MultipleCriticalPaths>${opts.sched_open_critical_flag === "Y" ? 1 : 0}</MultipleCriticalPaths>`,
     "<NewTasksEffortDriven>0</NewTasksEffortDriven>",
     dataDate !== null ? `<StatusDate>${isoDate(dataDate)}</StatusDate>` : "",
     "<NewTasksAreManual>0</NewTasksAreManual>",
@@ -555,6 +724,22 @@ export function mspdiText(xer, { projId = null, codeNames = false, outlineCodes 
   if (counts.external) warnings.push(`${counts.external} activit${counts.external === 1 ? "y has" : "ies have"} external dates from links to projects not in the file: the external early start is written as a start-no-earlier-than constraint (where the activity has no constraint of its own) and the external late finish as a deadline`);
   if (crossProject) warnings.push(`${crossProject} relationship(s) to activities in other projects left out`);
   if (parseDate(proj.plan_end_date) !== null) warnings.push(`the must-finish-by date (${proj.plan_end_date}) is not carried: Project scheduled from the start has none; add it as a deadline on the finish milestone if you need it`);
+  // P6 (cpm.mjs, bwRsrcRemain) rolls an assignment's late dates up to its
+  // activity: a started activity with no remaining duration whose labour row
+  // still runs from restart to reend gets a late start that much before its
+  // late finish. Project keeps an assignment inside its task's dates and has
+  // no such rule, so those late starts (and the float of what precedes them)
+  // move later in Project: the 4 CCA activities in
+  // eval/msproject-check-2026-11-21.md, traced 2026-11-22.
+  const rollUp = new Set(), byId = new Map(tasks.map((t) => [t.task_id, t]));
+  for (const a of assigns) {
+    const t = byId.get(a.task_id);
+    if (!t || t.status_code !== "TK_Active" || (num(t.remain_drtn_hr_cnt) ?? 0) !== 0 || t.task_type === "TT_LOE" || t.task_type === "TT_WBS") continue;
+    const rs = parseDate(a.restart_date), re = parseDate(a.reend_date);
+    if (rs !== null && re !== null && re > rs) rollUp.add(t.task_id);
+  }
+  counts.rsrcRollUp = rollUp.size;
+  if (rollUp.size) warnings.push(`${rollUp.size} started activit${rollUp.size === 1 ? "y has" : "ies have"} no remaining duration but an assignment still running past the data date (restart to reend): P6 sets ${rollUp.size === 1 ? "its" : "their"} late start that much before the late finish, Project has no such rule, so ${rollUp.size === 1 ? "its" : "their"} late start and the total float of ${rollUp.size === 1 ? "its" : "their"} predecessors can come out later in Project (${[...rollUp].slice(0, 5).map((id) => byId.get(id).task_code).join(", ")}${rollUp.size > 5 ? ` and ${rollUp.size - 5} more` : ""})`);
   if (unknownRsrc) warnings.push(`${unknownRsrc} assignment(s) name a resource the file does not list and were left out`);
   const notCarried = [];
   counts.codeTypes = codeFields.fields.length;
@@ -574,16 +759,15 @@ export function mspdiText(xer, { projId = null, codeNames = false, outlineCodes 
   counts.rsrcUdfValues = rsrcUdf.written;
   warnings.push(...rsrcUdf.warnings);
   const nUdf = udf.dropped, nRsrcUdf = rsrcUdf.dropped, nWbsUdf = wbsUdf.dropped + wbsUdf.offOutline;
-  const nMemo = (T.TASKMEMO || []).filter((r) => taskUid.has(r.task_id)).length;
   const nProc = (T.TASKPROC || []).filter((r) => taskUid.has(r.task_id)).length;
-  const nCost = (T.PROJCOST || []).filter((r) => taskUid.has(r.task_id)).length;
   if (nCodes) notCarried.push(`${nCodes} activity code assignment(s) of the ${codeFields.droppedTypes} code type(s) past Project's 29 spare text fields`);
   if (nUdf) notCarried.push(`${nUdf} user-defined field value(s) of ${udf.droppedTypes} field(s) with no room or no Project equivalent`);
   if (nWbsUdf) notCarried.push(`${nWbsUdf} WBS user-defined field value(s)${wbsUdf.offOutline ? ` (${wbsUdf.offOutline} on the project node or a WBS the file does not write)` : ""} with no room or no Project equivalent`);
   if (nRsrcUdf) notCarried.push(`${nRsrcUdf} resource user-defined field value(s) of ${rsrcUdf.droppedTypes} field(s) with no room or no Project equivalent`);
-  if (nMemo) notCarried.push(`${nMemo} notebook entr${nMemo === 1 ? "y" : "ies"}`);
+  if (counts.notebookEntries || counts.notebookWbsEntries) warnings.push(`${counts.notebookEntries + counts.notebookWbsEntries} notebook entr${counts.notebookEntries + counts.notebookWbsEntries === 1 ? "y" : "ies"} written into the notes of ${counts.notebookTasks} task(s)${counts.notebookWbs ? ` and ${counts.notebookWbs} summary task(s)` : ""}, each under its topic in brackets (plain text: P6's formatting is not kept)`);
+  if (counts.rsrcGroups) warnings.push(`${counts.rsrcGroups} resource(s) carry P6's resource hierarchy as their Group (parent resource IDs from the top, "/" between them)`);
+  if (counts.rsrcNotes) warnings.push(`${counts.rsrcNotes} resource note(s) written as the resource's notes (plain text: P6's formatting is not kept)`);
   if (nProc) notCarried.push(`${nProc} step(s)`);
-  if (nCost) notCarried.push(`${nCost} expense(s)`);
   if (notCarried.length) warnings.push(`not carried: ${notCarried.join(", ")}`);
 
   return { xml, project: { id: pid, name: proj.proj_short_name || pid, dataDate: proj.last_recalc_date || "" }, counts, warnings, taskUid, codeFields, outlineFields: ocf, udfFields: udf, wbsUdfFields: wbsUdf, wbsUid: wbsRow, rsrcUdfFields: rsrcUdf };
@@ -615,7 +799,7 @@ export function activityCodeFields(T, taskRow, codeNames = false, { room = TASK_
   const ORDER = { AS_Global: 0, AS_EPS: 1, AS_Project: 2 };
   // Project formulas name fields in brackets, so a field name holds none
   const nameOf = (id) => nm(typeRows.get(id)?.actv_code_type || `code type ${id}`).replace(/\[/g, "(").replace(/\]/g, ")").trim() || `code type ${id}`;
-  const types = [...byType.keys()].map((id) => ({ id, n: byType.get(id).size, scope: ORDER[typeRows.get(id)?.actv_code_type_scope] ?? 3, seq: num(typeRows.get(id)?.seq_num) ?? 0 }));
+  const types = [...byType.keys()].map((id) => ({ id, n: byType.get(id).size, scope: own(ORDER, typeRows.get(id)?.actv_code_type_scope, 3), seq: num(typeRows.get(id)?.seq_num) ?? 0 }));
   types.sort((a, b) => a.scope - b.scope || a.seq - b.seq || nameOf(a.id).localeCompare(nameOf(b.id)) || (a.id < b.id ? -1 : 1));
   let kept = types;
   let dropped = 0, droppedTypes = 0;
@@ -692,7 +876,7 @@ export function outlineCodeFields(T, taskRow, { room = TASK_OUTLINE_IDS.length, 
   }
   const ORDER = { AS_Global: 0, AS_EPS: 1, AS_Project: 2 };
   const nameOf = (id) => nm(typeRows.get(id)?.actv_code_type || `code type ${id}`).replace(/\[/g, "(").replace(/\]/g, ")").trim() || `code type ${id}`;
-  const types = [...byType.keys()].map((id) => ({ id, n: byType.get(id).size, scope: ORDER[typeRows.get(id)?.actv_code_type_scope] ?? 3, seq: num(typeRows.get(id)?.seq_num) ?? 0 }));
+  const types = [...byType.keys()].map((id) => ({ id, n: byType.get(id).size, scope: own(ORDER, typeRows.get(id)?.actv_code_type_scope, 3), seq: num(typeRows.get(id)?.seq_num) ?? 0 }));
   types.sort((a, b) => a.scope - b.scope || a.seq - b.seq || nameOf(a.id).localeCompare(nameOf(b.id)) || (a.id < b.id ? -1 : 1));
   const rank = [...types].sort((a, b) => b.n - a.n || types.indexOf(a) - types.indexOf(b));
   const keep = new Set(rank.slice(0, room).map((t) => t.id));
@@ -769,9 +953,15 @@ function outlineTableXml(f) {
 export const TASK_NUMBER_IDS = ["188743767", "188743768", "188743769", "188743770", "188743771", ...Array.from({ length: 15 }, (_, k) => String(188743982 + k))];
 export const TASK_DATE_IDS = Array.from({ length: 10 }, (_, k) => String(188743945 + k));
 export const TASK_COST_IDS = ["188743786", "188743787", "188743788", ...Array.from({ length: 7 }, (_, k) => String(188743938 + k))];
-const UDF_KIND = { FT_INT: "number", FT_FLOAT: "number", FT_FLOAT_2_DECIMALS: "number", FT_MONEY: "cost", FT_START_DATE: "date", FT_END_DATE: "date", FT_TEXT: "text" };
+// Project's task Start1..10 and Finish1..10 custom fields (MPXJ 16.10's
+// MPPTaskField: index 52/53, 55/56 ... 64/65 for 1..5, 282/283 ... 290/291
+// for 6..10, on the task base 0x0B400000). Finish-date UDFs go to Finish
+// fields so they come back as finish-date UDFs (eval/finish-udfs-2026-11-22.md).
+export const TASK_START_IDS = [...[52, 55, 58, 61, 64], ...[282, 284, 286, 288, 290]].map((k) => String(188743680 + k));
+export const TASK_FINISH_IDS = [...[53, 56, 59, 62, 65], ...[283, 285, 287, 289, 291]].map((k) => String(188743680 + k));
+const UDF_KIND = { FT_INT: "number", FT_FLOAT: "number", FT_FLOAT_2_DECIMALS: "number", FT_MONEY: "cost", FT_START_DATE: "date", FT_END_DATE: "finish", FT_TEXT: "text" };
 const udfKind = (t) => (Object.hasOwn(UDF_KIND, t) ? UDF_KIND[t] : undefined);
-const KIND_FIELDS = { number: ["Number", TASK_NUMBER_IDS], date: ["Date", TASK_DATE_IDS], cost: ["Cost", TASK_COST_IDS] };
+const KIND_FIELDS = { number: ["Number", TASK_NUMBER_IDS], date: ["Date", TASK_DATE_IDS], cost: ["Cost", TASK_COST_IDS], finish: ["Finish", TASK_FINISH_IDS] };
 // Project's resource Text1..30, Number1..20, Cost1..10 and Date1..10 fields
 // (PjField ids from MPXJ 16.10's FieldTypeHelper for ResourceField.TEXT1 and
 // the rest; p6xer.mjs reads them back as resource UDFs)
@@ -780,12 +970,17 @@ export const RSRC_TEXT_IDS = ["205520904", "205520905", ...rng(205520926, 3), ..
 export const RSRC_NUMBER_IDS = [...rng(205521008, 5), ...rng(205521101, 15)];
 export const RSRC_COST_IDS = [...rng(205521019, 3), ...rng(205521062, 7)];
 export const RSRC_DATE_IDS = rng(205521069, 10);
-const RSRC_KIND_FIELDS = { number: ["Number", RSRC_NUMBER_IDS], date: ["Date", RSRC_DATE_IDS], cost: ["Cost", RSRC_COST_IDS] };
+// resource Start1..10 and Finish1..10 (MPPResourceField: 102-106 and
+// 220-224, 107-111 and 190-194, on the resource base 0x0C400000)
+export const RSRC_START_IDS = [...rng(205520998, 5), ...rng(205521116, 5)];
+export const RSRC_FINISH_IDS = [...rng(205521003, 5), ...rng(205521086, 5)];
+const RSRC_KIND_FIELDS = { number: ["Number", RSRC_NUMBER_IDS], date: ["Date", RSRC_DATE_IDS], cost: ["Cost", RSRC_COST_IDS], finish: ["Finish", RSRC_FINISH_IDS] };
 
 // The activity user-defined fields (UDFTYPE table TASK, values in UDFVALUE)
 // of this project's activities, as Project's spare custom fields: integer and
-// decimal UDFs as Number1..20, cost UDFs as Cost1..10, start and finish date
-// UDFs as Date1..10, and text UDFs in the Text fields activity codes left
+// decimal UDFs as Number1..20, cost UDFs as Cost1..10, start-date UDFs as
+// Date1..10, finish-date UDFs as Finish1..10 (more than ten spill into the
+// Date fields start-date UDFs leave free, and come back as start dates), and text UDFs in the Text fields activity codes left
 // free (textFrom is the first free index into TASK_TEXT_IDS). Each field is
 // renamed (Alias) to the UDF's title. A kind with more UDFs than fields keeps
 // the most-filled (P6's order breaks ties) and counts the rest. Indicator
@@ -825,7 +1020,7 @@ export function udfFields(T, taskRow, { textFrom = TASK_TEXT_IDS.length, takenAl
       const n = num(v.udf_number);
       if (n === null || v.udf_number === "") { if ((v.udf_number || "").trim()) unreadable++; continue; }
       x = kind === "cost" ? String(Math.round(n * 100)) : String(n);
-    } else if (kind === "date") {
+    } else if (kind === "date" || kind === "finish") {
       const d = parseDate(v.udf_date);
       if (d === null) { if ((v.udf_date || "").trim()) unreadable++; continue; }
       x = isoDate(d);
@@ -845,7 +1040,7 @@ export function udfFields(T, taskRow, { textFrom = TASK_TEXT_IDS.length, takenAl
   const noFieldTypes = [];
   const slots = (kind) => (kind === "text" ? textIds.slice(textFrom).map((id, k) => [id, `Text${textFrom + k + 1}`]) : kindFields[kind][1].map((id, k) => [id, `${kindFields[kind][0]}${k + 1}`])).filter(([id]) => !usedIds.has(id));
   const shareOf = (u, kind) => shareWith.find((f) => f.kind === kind && f.alias.toLowerCase() === label(u).slice(0, 50).toLowerCase());
-  for (const kind of ["number", "cost", "date", "text"]) {
+  for (const kind of ["number", "cost", "date", "finish", "text"]) {
     let list = [...byType.keys()].map((id) => types.get(id)).filter((u) => udfKind(u.logical_data_type) === kind)
       .sort((a, b) => seq(a) - seq(b) || (a.udf_type_id < b.udf_type_id ? -1 : 1));
     if (!list.length) continue;
@@ -856,7 +1051,7 @@ export function udfFields(T, taskRow, { textFrom = TASK_TEXT_IDS.length, takenAl
     }
     list = list.filter((x) => !shareOf(x, kind));
     if (!list.length) continue;
-    const room = slots(kind);
+    const room = kind === "finish" ? [...slots("finish"), ...slots("date").filter(([id]) => !fields.some((f) => f.fieldId === id))] : slots(kind);
     let kept = list;
     if (list.length > room.length) {
       const rank = [...list].sort((a, b) => byType.get(b.udf_type_id).size - byType.get(a.udf_type_id).size || list.indexOf(a) - list.indexOf(b));
@@ -865,8 +1060,8 @@ export function udfFields(T, taskRow, { textFrom = TASK_TEXT_IDS.length, takenAl
       const left = list.filter((u) => !keep.has(u.udf_type_id));
       for (const u of left) { dropped += byType.get(u.udf_type_id).size; droppedTypes++; }
       const left2 = table === "PROJWBS" ? " activity codes and UDFs leave free" : rsrc ? "" : " activity codes leave free";
-      const where = kind === "text" ? `${room.length} ${rsrc ? "resource " : ""}Text field${room.length === 1 ? "" : "s"}${left2}` : `${room.length} ${rsrc ? "resource " : ""}${kindFields[kind][0]} field${room.length === 1 ? "" : "s"}${table === "PROJWBS" ? " activity UDFs leave free" : ""}`;
-      warnings.push(`${list.length} ${kind} ${who}user-defined fields are used and Project has ${where}: ${room.length ? "the most filled are written; " : ""}left out: ${left.map((u) => `${label(u)} (${byType.get(u.udf_type_id).size})`).join(", ")}`);
+      const where = kind === "finish" ? `${room.length} ${rsrc ? "resource " : ""}Finish and free Date field${room.length === 1 ? "" : "s"}${table === "PROJWBS" ? " activity UDFs leave free" : ""}` : kind === "text" ? `${room.length} ${rsrc ? "resource " : ""}Text field${room.length === 1 ? "" : "s"}${left2}` : `${room.length} ${rsrc ? "resource " : ""}${kindFields[kind][0]} field${room.length === 1 ? "" : "s"}${table === "PROJWBS" ? " activity UDFs leave free" : ""}`;
+      warnings.push(`${list.length} ${kind === "finish" ? "finish-date" : kind} ${who}user-defined fields are used and Project has ${where}: ${room.length ? "the most filled are written; " : ""}left out: ${left.map((u) => `${label(u)} (${byType.get(u.udf_type_id).size})`).join(", ")}`);
     }
     kept.forEach((u, k) => {
       let alias = label(u);
@@ -876,6 +1071,8 @@ export function udfFields(T, taskRow, { textFrom = TASK_TEXT_IDS.length, takenAl
       written += values.size;
       fields.push({ fieldId: room[k][0], fieldName: room[k][1], alias: alias.slice(0, 50), kind, typeId: u.udf_type_id, values, table });
     });
+    const spilled = kind === "finish" ? fields.filter((f) => f.kind === "finish" && !f.shared && f.fieldName.startsWith("Date")) : [];
+    if (spilled.length) warnings.push(`${spilled.length} finish-date ${who}user-defined field(s) are past Project's ten Finish fields and are written to Date fields, which come back as start-date UDFs: ${spilled.map((f) => f.alias).join(", ")}`);
   }
   for (const id of byType.keys()) {
     const u = types.get(id);

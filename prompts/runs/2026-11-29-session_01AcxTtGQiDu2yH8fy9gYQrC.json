@@ -1,0 +1,138 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01AcxTtGQiDu2yH8fy9gYQrC",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T18:06:24Z",
+  "ended": "2026-11-29T18:16:13Z",
+  "wall_minutes": 10.18,
+  "tokens_in": 10322941,
+  "tokens_out": 45024,
+  "cost_usd": 4.4784,
+  "tool_calls": 75,
+  "task": "Bet #1 (PayApps) front door: North Carolina Notice to Lien Agent guide with date calculator and the statute's form",
+  "projects": [
+    "pay-app-guides",
+    "payapps"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20458",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 9,
+  "outcome": "success",
+  "errors": [
+    "First run_venture_tests pass: number-parse.test.mjs flagged my unguarded Number() on the cost input (fixed with a regex); change-order-template's soffice recalc failed once and passed on re-run (flake, not mine)."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets reports every bet's Next list as 'waits on demand' (no free, ungated item anywhere), so the run spent ~15 tool calls surveying five bets before settling on a front-door page; the 'Start here' line was the useful part and could lead the output."
+    },
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "issue": "Says venture-preflight takes over 5 min and to background it, but gives no wait command; CLAUDE.md's wait_for.py is the one to use."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "why": "Its 'Start here' pointed at bet #3 (fewest front-door PRs), but #3's launch waits on the owner's Impressum details and the free einvoice front door already has ~30 German/French pages; bet #1 is ranked first, is live with open sign-ups, and had no North Carolina notice page, a real search for its buyers.",
+      "did": "Built the NC Notice to Lien Agent page for bet #1 instead.",
+      "result": "Page shipped with statute-checked tests; sign-up effect unmeasured until from= tags have counts."
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "No post: the work is itself a customer-facing SEO page (tagged into the guides' nav, sitemap, llms.txt and llms-answers); per CLAUDE.md writing goes to consolidated/SEO posts rather than a short post per PR. Statute text from ncleg.gov read 2026-11-29 into ventures/pay-app-guides/sources/nc-44a.txt. Local checks: nclienagent/number-parse/change-order-template tests 17/17; run_venture_tests site page checks and unwired checks ok.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "4cffe5e4-4a4c-521e-a225-a1036342cadd",
+    "transcripts": 1,
+    "first": "2026-11-29T18:06:24Z",
+    "last": "2026-11-29T18:16:34Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 74,
+        "input": 143,
+        "output": 45024,
+        "thinking": 7150,
+        "cache_read": 10128848,
+        "cache_write_5m": 0,
+        "cache_write_1h": 193950,
+        "api_equivalent_usd": 4.4784,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 74,
+      "input": 143,
+      "output": 45024,
+      "thinking": 7150,
+      "cache_read": 10128848,
+      "cache_write_5m": 0,
+      "cache_write_1h": 193950,
+      "api_equivalent_usd": 4.4784,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.981,
+    "tool_calls": 75,
+    "tools": {
+      "Bash": 68,
+      "Write": 3,
+      "Read": 2,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 10.18,
+      "active_minutes": 10.18,
+      "model_minutes": 7.67,
+      "tool_minutes": 2.51,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "reading NC G.S. 44A art. 2 and drafting a statute-checked guide with calculator and tests, by a paralegal-developer",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 134.0,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

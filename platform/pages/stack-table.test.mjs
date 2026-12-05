@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { renderMarkdown, stackTable, STACK_MAX_ROWS } from '../devlog/markdown.mjs';
-import { STACK_TABLE_CSS, renderSiteStyle } from './site-nav.mjs';
+import { STACK_TABLE_CSS, STACK_TABLE_CHROME_CSS, renderSiteStyle } from './site-nav.mjs';
 
 const md = (head, rows) => [`| ${head.join(' | ')} |`, `|${head.map(() => '---').join('|')}|`, ...rows.map((r) => `| ${r.join(' | ')} |`)].join('\n');
 
@@ -42,4 +42,37 @@ test('wordy stacked tables keep one pair per line', () => {
   const w = 'a sentence long enough to wrap';
   const html = renderMarkdown(md(['a', 'b', 'c', 'd', 'e'], [[w, w, w, w, w]]));
   assert.match(html, /<table class="stack" role="table">/);
+});
+
+test('a stacked cell keeps mixed inline content together (no grid or flex on the cell)', () => {
+  // Grid and flex make each inline child (<code>, <a>, <strong>) its own item, so
+  // "`CLAUDE.md`, `prompt.md`" split across rows; 161 of the blog's 500 stacked tables
+  // had such a cell (polish, 2026-11-25). A table cell wraps them in one anonymous cell.
+  const cellRules = STACK_TABLE_CSS.match(/table\.stack(?:\.compact)? td\{[^}]*\}/g);
+  assert.ok(cellRules.length >= 2);
+  for (const rule of cellRules) assert.doesNotMatch(rule, /display:(grid|flex)/, rule);
+  assert.match(STACK_TABLE_CSS, /table\.stack td\{[^}]*display:table[;}]/);
+  assert.match(STACK_TABLE_CSS, /table\.stack td::before\{[^}]*display:table-cell/);
+});
+
+// Polish, 2026-11-27: a calculator's editable rows (`table.stack.fields`) become a card of
+// labelled inputs, three short fields to a line, instead of a 500 to 1,600 px sideways scroller.
+test('editable rows (stack fields) get a labelled field grid, phones only, and ventures still win', () => {
+  const phone = STACK_TABLE_CSS.slice(STACK_TABLE_CSS.indexOf('@media (max-width:600px)'));
+  assert.match(phone, /table\.stack\.fields tr\{display:grid;grid-template-columns:repeat\(auto-fill,minmax\(5em,1fr\)\)/);
+  assert.match(phone, /table\.stack\.fields td::before,table\.stack\.fields td:first-child::before\{content:attr\(data-label\)/, 'the first field keeps its label too');
+  assert.match(phone, /table\.stack\.fields td :is\(input[^{]*,select,textarea\)\{max-width:100%/, 'no field pushes past its card');
+  assert.match(phone, /td button\{overflow-wrap:normal;white-space:nowrap\}/, 'a Remove button does not break mid-word');
+  assert.doesNotMatch(STACK_TABLE_CHROME_CSS, /(^|[^(])table\.stack/, 'every chrome selector, fields included, sits in :where()');
+  assert.match(STACK_TABLE_CHROME_CSS, /:where\(table\.stack\.fields\) tr\{display:grid/);
+});
+
+// Polish, 2026-11-27: cells of sentences (`table.stack.prose`, the e-invoicing error-code
+// pages) put the label above the text at full card width, not in a 34% column beside it.
+test('prose stack tables put the label above the value, phones only, inside :where() for ventures', () => {
+  const phone = STACK_TABLE_CSS.slice(STACK_TABLE_CSS.indexOf('@media (max-width:600px)'));
+  assert.match(phone, /table\.stack\.prose td,table\.stack td\.prose\{display:block\}/);
+  assert.match(phone, /table\.stack\.prose td::before,table\.stack td\.prose::before\{display:block;width:auto/);
+  assert.ok(phone.indexOf('table.stack.prose td,') > phone.indexOf('table.stack td{'), 'prose comes after the base rule, so it wins at equal specificity');
+  assert.match(STACK_TABLE_CHROME_CSS, /:where\(table\.stack\.prose\) td,:where\(table\.stack\) td\.prose\{display:block\}/);
 });

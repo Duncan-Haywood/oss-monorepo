@@ -1,0 +1,26 @@
+{
+  "id": "P126",
+  "title": "A failed claim fetch read every live claim as stale, so a second run could claim over it",
+  "status": "done",
+  "owner": "agent",
+  "effect": 3,
+  "cost": 1,
+  "problem": "roadmap_claim.claim_info ignored the exit code of its claim fetch. When the fetch failed (another git fetch in the clone holding shallow.lock, e.g. `promptctl.py measure`, or a dropped proxy connection), every claim commit was missing, `git log` printed nothing and each claim read as time 0, that is stale. --bets then printed '0 live claim(s)' for every bet and offered gaps other runs held, and `--claim`/`--slug` pushed a new generation over a live claim (TAKEN and NEAR both see nothing). quality_claim.py shared the path.",
+  "evidence": [
+    "process run 2026-12-01: `roadmap_claim.py --bets` while `promptctl.py measure` ran in the background printed '0 live claim(s)' for all six bets; the same call a few minutes later printed 7, 5, 7, 5, 3 and 6",
+    "test_locked_fetch_never_reads_a_live_claim_as_stale on main's roadmap_claim.py: a second clone with shallow.lock held pushed claim/payapps/backup-packets-part-2--2 over the first clone's live claim (exit 0, CLAIMED)"
+  ],
+  "change": "fetch_claims checks the claim commits are present (cat-file --batch-check) and retries a failed fetch for about 100 s (FETCH_WAITS); if git still refuses it raises ClaimsUnreadable. main and quality_claim.claim exit 2 with 'CLAIMS UNREADABLE ... Nothing was claimed'; --bets prints the bet as 'claims unreadable'; read_claims and quality_claim.live_claims return their existing unreadable values.",
+  "touches": [
+    "platform/ci/roadmap_claim.py",
+    "platform/ci/quality_claim.py",
+    "platform/ci/test_roadmap_claim.py"
+  ],
+  "metric": "claim branches whose generation N>1 was pushed while generation N-1 was under 6 h old and unreleased (a claim over a live claim), and run records reporting '0 live claim(s)' from --bets, after this merges",
+  "baseline": "never measured; reproduced once in this run",
+  "opened": "2026-12-01",
+  "source": null,
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21144",
+  "result": null,
+  "history": []
+}

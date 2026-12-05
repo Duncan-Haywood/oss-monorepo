@@ -1,0 +1,1 @@
+ALTER TABLE `rfqs` ADD `read_body_chars` integer;

@@ -42,7 +42,15 @@ const STEPS = 90; // directions tried for the thinnest one (2 degrees apart)
 export function planRect(body, W, f = 1) {
   const pts = [];
   let z0 = Infinity, z1 = -Infinity;
+  // Faces share their corner points (the same arrays), and a point seen
+  // again cannot move an extent: each is read once. Viadotto Acerno's 805
+  // walls, members and railings yield 9.2 million corners, 2.0 million of
+  // them distinct, and the 113 directions below each scan every one
+  // (docs/history/ifc-takeoff-perf-2026-11-24.md)
+  const seen = new Set();
   for (const p of solidPoints(body)) {
+    if (seen.has(p)) continue;
+    seen.add(p);
     const q = apply(W, p);
     pts.push(q[0] * f, q[1] * f);
     if (q[2] * f < z0) z0 = q[2] * f;
@@ -144,15 +152,19 @@ export function isRoofPiece(r, byId) {
 
 // distance along a ray (origin o, unit direction d) to an oriented
 // rectangle grown by `pad`, or Infinity when it misses
-function rayHit(o, d, r, pad) {
-  const n = [-r.u[1], r.u[0]];
+// (the length axis u, then its normal [-u1, u0], as before; no arrays per
+// call: walls x blockers x 9 points x 2 faces x 5 rays made it the takeoff's
+// largest allocator on ISSUE_098_R8, docs/history/ifc-takeoff-perf-2026-11-26.md)
+export function rayHit(o, d, r, pad) {
+  const u0 = r.u[0], u1 = r.u[1];
   const rx = o[0] - r.c[0], ry = o[1] - r.c[1];
   let t0 = 0, t1 = Infinity;
-  for (const [ax, h] of [[r.u, r.hl + pad], [n, r.ht + pad]]) {
-    const p = rx * ax[0] + ry * ax[1], v = d[0] * ax[0] + d[1] * ax[1];
+  for (let i = 0; i < 2; i++) {
+    const ax0 = i ? -u1 : u0, ax1 = i ? u0 : u1, h = i ? r.ht + pad : r.hl + pad;
+    const p = rx * ax0 + ry * ax1, v = d[0] * ax0 + d[1] * ax1;
     if (Math.abs(v) < 1e-12) { if (p < -h || p > h) return Infinity; continue; }
     let a = (-h - p) / v, b = (h - p) / v;
-    if (a > b) [a, b] = [b, a];
+    if (a > b) { const t = a; a = b; b = t; }
     if (a > t0) t0 = a;
     if (b < t1) t1 = b;
     if (t0 > t1) return Infinity;

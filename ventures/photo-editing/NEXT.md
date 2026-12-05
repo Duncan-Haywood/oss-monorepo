@@ -4,20 +4,76 @@
 
 ## Parked from flagships.yaml `next:`
 
+- (moved 2026-11-25) X-Trans tuned on 51 fresh bodies 2026-11-19: no loser to fix, stays off; Bayer's 15 there were a noisy ISO 1600 reference
+- (moved 2026-11-25) Nikon AF points, half faces at the edge on the cull page 2026-11-24 (eval/cull-nikon-af-*, eval/cull-edge-mirror-*)
+- (2026-11-25) proofing set: a real client's reply through the list reader; Safari / iOS Files / Android opening the unzipped gallery (file:// storage); a real raw card through it (eval/cull-proofing-set-2026-11-25.md)
+
 - (2026-11-16) photos with a real horizon and human tilt labels
 - (2026-11-16) a real shoot's picks through the blink detector (eval/blink-*; half faces at the frame edge found by mirroring since 2026-11-16, but under 100 px only 4 of 22: eval/blink-edge-mirror-2026-11-16.md)
 - (2026-11-16) an Adobe render of a known frame (settles `--default-tone-curve always`)
 
 ## From the min-eigenvalue noise read (2026-11-19, eval/noise-pca-min-eigen-2026-11-19.md)
 
-- The shipped patch-PCA read under-reads white-balanced noise: a median 0.53 of the true sigma at SNR 12 with
-  white balance, 0.75 without, held out. The oracle model gains +1.02 dB luma over directional against +0.70
-  for what ships. Next: per-colour noise *ratios* from `eig="mpc"` and the *level* from Chen's read of the
-  colour-whitened patches, pre-registered on the `fourth` set (the rows are committed, so the pick costs only
-  the sweep).
+- (landed 2026-11-21, eval/noise-pca-whitened-level-2026-11-21.md) Per-colour ratios with Chen's level (`mpcw`)
+  is the Bayer default: held out +0.09 dB luma, +0.21 dB on white-balanced SNR 25 and 12 rows, no new loser. Next:
+  `mpcws` (the same read also picks the weak-texture patches): held out +0.31 dB luma and 0 losers, but on the tune
+  split it adds 4 losing rows, all on `Pentax K-1 Mark II.pef` (ISO 1600, 30 s), whose raw-read grain passes
+  `clean_enough` while the frame read of the clean mosaic is 2-4x higher. (2026-11-22,
+  eval/noise-pca-mpcws-noisy-truth-2026-11-22.md) A green-pair truth reading, pre-registered as the noisy-truth
+  judge, failed its validity tests (reads scene detail on small frames; 0.16x on one K-1 tile where the sites share
+  noise), and the K-1 SNR 12 losers stay clean under either reading. On [372, 678] `mpcws` reads 2.3x truth grain +
+  added noise, `mpcw` 1.1x: the selection feeds on its own read. (2026-11-22, eval/noise-pca-mpcw1-2026-11-22.md)
+  `mpcw1`, `mpcws` selecting once at `mpcw`'s level, failed its pre-registered gates (1.48x `mpcw` on that tile, bar
+  1.3; one more tune loser; held SNR 200 wb cell -0.05 dB) and kept +0.01 of `mpcws`'s +0.26 dB tune gain: gain and
+  over-read share one cause. This 53-file set is spent for selection tests (no split is blind to a whitened read
+  now). (2026-11-22, eval/hdrplus-noise-truth-2026-11-22.md) A fresh set with a real-noise truth: 57 HDR+
+  bursts (Google's phones, storage.googleapis.com), the truth the reference frame minus its burst merge, checked
+  against the phones' own NoiseProfiles (median 1.09). Before the frame scale `mpcw1` reads 1.03 x truth, `mpcw`
+  0.96, Chen 0.87, `mpcws` 1.16 (above the truth on 52 of 57): its over-read is general, not the K-1 II's. Shipped
+  (`frame_mpcw`) reads under the truth on 55 of 57, median 0.77. (2026-11-22, eval/hdrplus-demosaic-sweep-2026-11-22.md) The demosaic dB sweep on those bursts
+  (48 scored): `mpcws` +0.13 dB luma, +0.04 colour over `mpcw`, but 2 bursts lose over 0.1 dB (h4), so `mpcw` stays;
+  the oracle loses on both, so next is the blend's `q` ramps fitted on real noise (split by burst), then `mpcws`'s
+  h4 again; the NoiseProfile path loses 0.13 dB colour to the frame read there. (2026-11-22,
+  eval/hdrplus-ramp-fit-2026-11-22.md) Ramps refitted on the 48, scored on the 91 no-NoiseProfile bursts (79 scored,
+  `m` = the tune median 0.1532): the `ship` pick (0.3, 1.0) / (1.2, 2.0) gains +0.10 / +0.10 dB but 6 bursts lose
+  over 0.1 (h3) and 1 new loser to D (h4), so ramps stay. The oracle's losses to what ships go from 14 to 0 with each
+  arm on its own pick: ramps and read are one calibration. (2026-11-22,
+  eval/hdrplus-joint-check-2026-11-22.md) `mpcws` on (0.3, 1.0) / (1.0, 2.0) against what ships on two seeded fresh
+  draws from the full set (tools/hdrplus_joint_check.py): about +0.08 dB colour, +0.08 to +0.12 luma, 0 new losers
+  to D, but h4 fails on both (2 of 125: collapsed `mpcws` reads; 3 of 122 with a collapse fallback: mild luma
+  losses from the luma ramp, where the oracle also loses on 2). Next: `mpcws` with colour (0.3, 1.0), the shipped
+  luma ramp and the fallback, on a third draw (seed 20261124, `--exclude` both lists), h4 counted against the
+  oracle; then a drawn-noise check before any default. (2026-11-22, eval/hdrplus-joint-check-j3-2026-11-22.md) J3 ran
+  that: 137 scored, +0.068 colour / +0.102 luma, h1-h3 pass, h4o fails on 2 luma losses where the read partly
+  collapses (shot slope ~0, 0.34-0.58x truth, above the 0.25 line). (2026-11-23,
+  eval/hdrplus-joint-check-j4-2026-11-23.md) J4, the same with `COLLAPSE` 0.6 on a fourth draw: 111 scored, +0.079
+  colour / +0.121 luma, 0 bursts 0.1 dB worse, every test passes, so `--noise-read mpcws` ships opt-in. On this
+  draw the 0.6 line fell back on 3 frames where the shipped read over-read (2.2-6.6x the truth's slope) and `mpcws`
+  was right. (2026-11-23, eval/hdrplus-joint-check-j5-2026-11-23.md) J5, the collapse test on `mpcws`'s own shot
+  share at 18% grey (line 0.5) on a fifth draw: 126 scored, fails h4o on one total collapse (both terms ~0) and
+  falls back on 31 (slope exactly 0 on 22, mostly still gaining); the J4 ratio line passes the same draw (0 worse),
+  so it stays. (2026-11-23, eval/camera-drawn-mpcws-2026-11-23.md) The drawn-noise check on 11 Bayer camera raws
+  from rawpy, OpenImageIO and darktable test folders passed all four tests (76 clean-truth rows: +0.22 luma, +0.12
+  colour, none 0.1 dB worse), so `mpcws` was the Bayer default. (2026-11-24, eval/camera-drawn-mpcws-fresh-2026-11-24.md)
+  The same check on 9 fresh raws (immich's test-assets) passed h1-h3 (+0.20 luma, +0.12 colour) and failed h4o on one
+  GH4 tile at SNR 60 (-0.13 luma, an under-read at the tile's own grain floor), so the default is `ship` again and
+  `mpcws` opt-in. Next: a read that does not go under the shipped one near a tile's grain floor, scored on both
+  camera row sets and a third unseen one; any new collapse
+  test on the read's level at a few greys, not its shot/read split, with a full reading of the five lists first. raw.pixls.us's `first` set (the 6 named D780/D600 foliage rows) is still unread. (2026-11-24,
+  eval/xtrans-drawn-mpcws-2026-11-24.md) X-Trans, drawn noise on 2 unseen darktable-tests RAFs: `mpcws` with the
+  X-Trans ramp failed h2 and h4o (colour), so X-Trans keeps Chen's read; with Bayer's ramp (0.3, 1.0) it passed
+  h1-h3 (+0.41 luma, +0.29 colour) and failed h4o on 2 chart rows at SNR 12. Next: that form, pre-registered, on
+  a blind set of 6+ non-chart X-Trans bodies. Sources searched 2026-11-24 (raw.pixls.us refused): of 23 public
+  GitHub repositories' trees, only immich-app/test-assets `formats/raw/Fujifilm/X100V_compressed.RAF` is a fresh
+  X-Trans file (1 of the 6; exiv2's RAFs are fuzz cases, OpenImageIO's is SuperCCD). immich's 9 Bayer raws are
+  spent for noise reads (eval/camera-drawn-mpcws-fresh-2026-11-24.md).
 - Dense foliage over-reads are not in the eigenvalues (the quietest direction is full too). On D780 DSC_0336
-  [0, 0] the bins' sigma climbs from 0.001 (dark) to 0.035 (bright), steeper than shot noise allows: try a
-  lower-envelope line fit over the bins, or cap each bin at the darker bins' line.
+  [0, 0] the bins' sigma climbs from 0.001 (dark) to 0.035 (bright), steeper than shot noise allows.
+  (2026-11-22, eval/noise-envelope-fit-2026-11-22.md) A lower-envelope fit (drop bins over 1.5x the line,
+  opt-in `fit="envelope"`) rescued 3 of the 6 K-1 II textured-tile losers but failed h1 on both splits (-0.20 /
+  -0.18 dB luma at SNR 12 wb): under white balance honest bins are not on one line, and it lowers reads already
+  at 0.70 of truth. Next: the envelope on colour-whitened bins, or drop a bin only when its whiteness says
+  texture; both on a blind set (raw.pixls.us `first`, the D780/D600 foliage rows).
 
 ## From the float32 check (2026-11-17, eval/noise-aware-float32-2026-11-17.md)
 
@@ -32,6 +88,15 @@
   with the luma ramp (2026-11-17). What remains is
   evidence on real noise (the ISO pair below).
 - A noise floor for frames with no smooth region (the guard reads low there): the optical-black area.
+  (2026-11-22, eval/hdrplus-joint-check-2026-11-22.md) Measured on fresh HDR+ bursts: the shipped `frame_noise`
+  reads under a quarter of the truth's sigma at 18% grey on 17 of 125 scenes (`mpcws` on 11), which makes the
+  blend plain directional; a `mpcws` collapse cost -1.72 dB luma on one night frame.
+  (2026-11-22, eval/optical-black-floor-2026-11-22.md, `tools/optical_black_floor.py`) Measured, not shipped:
+  through LibRaw only 8 of 57 public raws keep usable masked sensels (Canon, K-1 II, NX3000, Nexus 5X, E-P3).
+  On those the frame line's read term is clamped to 0 on 4 and under half the masked sigma on 5; a floor would
+  raise sigma at 1% of white by 8% to 134% (K-1 II 2.34x, 29 DN masked). Next: the margins through shootflow's
+  own readers (SensorInfo, IAD1, `nef.masked_margins`: Nikon), then a score on a real low/high-ISO pair; and
+  masked sigma as the noisy-truth judge the K-1 II selection tests lacked.
 - (2026-11-17) Luma has its own ramp (eval/noise-aware-luma-ramp-2026-11-17.md). Open: does the guard's cap want
   re-tuning with the later luma ramp; an earlier colour ramp (0.2-1.5 / 0.2-2.0 gained 0.01-0.02 dB colour).
 - A real low- and high-ISO pair of one static scene, for this mode as for the X-Trans SNR 25 column.
@@ -88,3 +153,40 @@
 - (2026-11-19) a real evenly lit frame shot wide open (corners level after lensfun's vignetting?)
 - (2026-11-19) a real DNG and a vignetting-calibrated lens through the pipeline's lens stage
 - (2026-11-19) calibration on IIQ S (iXU180 blue 5.2%)
+- (2026-11-22) HDR+ dB sweep 2026-11-22 (48 bursts, real noise): mpcws +0.13 dB luma over mpcw but 2 bursts lose >0.1, default stays
+- (2026-11-23) the oracle loses on both (eval/hdrplus-demosaic-sweep-*)
+- (2026-11-23) gain and over-read share a cause, so this set is spent (eval/noise-pca-mpcw1-*)
+- (2026-11-23) on own ramps the oracle's 14 losses go to 0
+- (2026-11-23) per-colour ratios + Chen's level (mpcw) default on Bayer 2026-11-21: held +0.09 dB luma, +0.21 wb SNR 25/12, 0 new losers (eval/noise-pca-whitened-level-*)
+
+## From the cull page's closed-eye check (2026-11-24, eval/cull-closed-eyes-2026-11-24.md)
+
+- A licensed set with many real closed and half-closed eyes to set the 0.45 line from a curve (one closed face
+  brackets it now); sunglasses read as open.
+- (landed 2026-11-24, eval/blink-rule-agreement-2026-11-24.md) One rule for the page and the CLI detector: the more-closed eye over 0.5 (the page asked for both at 0.45 and flagged 4 of 7 closed photos; now 6 of 7, 0 of 108 others). (landed 2026-11-24, eval/cull-edge-mirror-2026-11-24.md) Edge-mirror pass on the page, gated (skips frames already flagged), after the first pass: 7 of 7 closed photos, 0 of 108 others; 20 of 40 cut half faces found, 8 of 10 shut flagged. Next: half faces under 100 px (both page and CLI miss most); a real wink, which now counts as a blink.
+
+## From the cull page's AF point (2026-11-24, eval/cull-af-point-2026-11-24.md)
+
+- (landed 2026-11-24, eval/cull-nikon-af-2026-11-24.md) Nikon AF points placed from per-body maps (Focus-Points
+  plugin, Apache-2.0) for AFInfo2 0100/0101/0300/04xx: 27 of 28 Z8 frames (5 before), median detail rank 0.92,
+  19 of 23 beat the turned control. (a) landed 2026-11-24 (eval/cull-hevc-previews-2026-11-24.md): HLG Z8/Z9
+  HEVC previews decoded with WebCodecs where the browser has HEVC, 1 MB of 143 MB read for 3 files (all before);
+  next a real Safari (or hardware Chrome) decode of a Z8 HLG card and a look at its HLG-to-sRGB mapping; (b) a map for the 11-point bodies (D90, D3x00, D5000, D5100) and AFInfo 0x88 bodies (D70, D200),
+  from frames shot with a known point; (c) a D5/D500/D850 card to check the in-focus-first rule and the 98
+  interpolated 153-point positions.
+- Sony before the A7 III (NEX-5N, NEX-7, A5000, A500): no FocusLocation; the enciphered 0x9400/0x9416 blocks may hold
+  one (ExifTool's Sony.pm decipher table).
+- Canon AFInfo2 0x26 on bodies that add AFPointsSelected: `selected` is set only when the array is long enough; check
+  on a 1D X / 5D IV file that the selected bits are where ExifTool reads them.
+- Whether ranking a burst by detail at the AF point picks the frames a photographer keeps (needs a real card + picks;
+  the CSV has `af_detail` and `sharpest_by`).
+- (2026-11-24) on-device closed-eye flag 2026-11-24 (1 closed face flagged, no open one, eval/cull-closed-eyes-*; next a real blink set): next Nikon AF grids, a real card of 500+ raws with picks, a Lightroom read of merged sidecars
+
+## From the cull page's IPTC template (2026-11-24, eval/cull-iptc-2026-11-24.md)
+
+- An import into Lightroom Classic, Capture One and Photo Mechanic to confirm each shows the fields.
+- (landed 2026-11-24, PR #18557, eval/cull-iptc-tree-codes-2026-11-24.md) Keyword trees and code replacements.
+  (2026-11-24, eval/cull-iptc-own-keywords-2026-11-24.md) A sidecar's own flat keywords stay as written (a
+  `Before > After` was being turned into a path). Next: Lightroom's Read Metadata from Files on these sidecars.
+- (2026-11-24) HLG Z8 HEVC previews landed (eval/cull-hevc-previews-*); next a real card of 500+ raws with picks, a Lightroom read of merged sidecars
+- (2026-11-24) Keyword list landed (eval/cull-keyword-list-2026-11-24.md): next Lightroom Classic's Import Keywords on the written list and Read Metadata on the sidecars, a real desk's 1,000+ keyword list for load time and ambiguity rate, autocomplete from the list while typing with K.

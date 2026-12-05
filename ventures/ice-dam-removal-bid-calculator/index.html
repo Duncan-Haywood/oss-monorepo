@@ -7,7 +7,7 @@
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://example.invalid/ice-dam-removal-bid-calculator/">
 <meta property="og:title" content="Ice Dam Removal Bid Calculator">
-<meta property="og:description" content="A per-linear-foot rate card that comfortably covers a long roof run can lose money on a short one, because a crew, truck, and steam machine cost nearly the same to dispatch either way. Find the real break-even rate before you quote.">
+<meta property="og:description" content="Find the break-even rate for ice dam removal, since a crew, truck and steam machine cost nearly the same to send to a short roof run as a long one.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://example.invalid/ice-dam-removal-bid-calculator/">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Ice Dam Removal Bid Calculator","applicationCategory":"BusinessApplication","operatingSystem":"Any web browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":"job pricing from linear feet of roof edge, break-even rate per foot, emergency/storm premium, minimum service charge floor, actual-hours reconciliation, shareable quote link, printable customer proposal with scope, deposit split, price-held date and signature line","description":"Browser-local calculator that prices an ice dam removal job from linear feet of roof edge, crew size, an emergency/storm premium, and a minimum service charge, flags a per-foot rate card priced below this job's break-even rate, and checks the real profit once actual on-site hours come in."}</script>
@@ -92,9 +92,10 @@
       main.layout > :not(.result), main.layout > section:not(.result), main.layout > #proposalSection { grid-column: 1; }
       main.layout > .result { grid-column: 2; grid-row: 1 / span 2; }
     }
-</style></head>
+</style><style>/* hero-fold */ header details.hero-more { margin: 0 0 12px; } header details.hero-more summary { cursor: pointer; font-weight: 600; padding: 4px 0; } header details.hero-more summary:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; border-radius: 4px; } header details.hero-more p { margin: 6px 0 0; }</style>
+</head>
 <body>
-<header><p>FOR INDEPENDENT ICE DAM REMOVAL CONTRACTORS</p><h1>A rate that works on a long run can lose money on a short one.</h1><p class="lede">A crew, a truck, and a steam machine cost nearly the same to dispatch whether the eave that needs clearing is 15 feet or 150 feet — so a flat per-foot rate card that comfortably covers a long roof can fall short of a short job's largely fixed cost. This free calculator prices a job from footage, crew, and an emergency premium, checks whether your rate card actually clears this job's break-even rate, and lets you plug in the real on-site hours once the ice is off.</p></header>
+<header><p>FOR INDEPENDENT ICE DAM REMOVAL CONTRACTORS</p><h1>A rate that works on a long run can lose money on a short one.</h1><p class="lede">A crew, a truck, and a steam machine cost nearly the same to dispatch whether the eave that needs clearing is 15 feet or 150 feet — so a flat per-foot rate card that comfortably covers a long roof can fall short of a short job's largely fixed cost.</p><details class="hero-more"><summary>What it prices</summary><p>This free calculator prices a job from footage, crew, and an emergency premium, checks whether your rate card actually clears this job's break-even rate, and lets you plug in the real on-site hours once the ice is off.</p></details></header>
 
 <main class="layout">
 <section><h2>Price one job</h2>
@@ -210,7 +211,7 @@
 <p><a href="why-a-flat-rate-card-can-lose-money-on-a-short-ice-dam-job.html">Guide: why a flat rate card can lose money on a short ice dam job</a> &middot; <a href="./vs-jobber.html">This calculator vs. Jobber</a> &middot; <a href="./vs-a-flat-rate-per-linear-foot.html">This calculator vs. a flat per-foot rate card</a></p>
 
   <!-- bid-price-engine-link --><p style="max-width:1060px;margin:0 auto;padding:0 18px 12px;font-size:.85rem;color:#5c5147">Want the margin, walk-away price and overrun headroom as well, or pricing a different trade? <a href="../bid-price-engine/#trade=ice-dam-removal">Price this job in the Bid Price Engine</a>, one calculator for 121 trades.</p>
-  <footer><h2>Disclaimer</h2><p><strong>No warranty.</strong> This tool is provided free and as-is, without warranty of any kind, express or implied. It is not tax, financial, or business advice, and it does not replace a qualified professional. <strong>You are responsible for reviewing and verifying its output before relying on it</strong>, and for meeting any obligation it helps you prepare for. To the maximum extent permitted by law, the authors accept no liability for any loss or damage arising from its use.</p><p>This calculator produces arithmetic observations from numbers you supply. It does not audit your books, assess roof or ice conditions, predict actual job length, or replace your own contract, insurance, or accountant. It is not a safety or roofing-condition assessment tool — always follow manufacturer and OSHA fall-protection guidance for ladder and roof work.</p><p>Pricing driveway and lot snow for the winter instead of a roof ice-dam call? The <a href="../snow-removal-bid-calculator/">snow removal bid calculator</a> prices route minutes, truck cost, salt, and expected storms &mdash; nothing uploaded.</p><p>MIT licensed. If it helped you price a job, the <a href="LICENSE">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" id="sponsorLink">GitHub Sponsors</a> is optional and never changes what the tool does.</p></footer>
+  <footer><h2>Disclaimer</h2><p><strong>No warranty.</strong> This tool is provided free and as-is, without warranty of any kind, express or implied. It is not tax, financial, or business advice, and it does not replace a qualified professional. <strong>You are responsible for reviewing and verifying its output before relying on it</strong>, and for meeting any obligation it helps you prepare for. To the maximum extent permitted by law, the authors accept no liability for any loss or damage arising from its use.</p><p>This calculator produces arithmetic observations from numbers you supply. It does not audit your books, assess roof or ice conditions, predict actual job length, or replace your own contract, insurance, or accountant. It is not a safety or roofing-condition assessment tool — always follow manufacturer and OSHA fall-protection guidance for ladder and roof work.</p><p>Pricing driveway and lot snow for the winter instead of a roof ice-dam call? The <a href="../snow-removal-bid-calculator/">snow removal bid calculator</a> prices route minutes, truck cost, salt, and expected storms &mdash; nothing uploaded.</p><p>FSL-1.1-MIT licensed. If it helped you price a job, the <a href="LICENSE">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" id="sponsorLink">GitHub Sponsors</a> is optional and never changes what the tool does.</p></footer>
 
 <script type="module">
 import { calculateQuote, DEFAULTS } from './calc.mjs';
@@ -223,7 +224,7 @@ import { encodeShare, decodeShare } from './share.mjs';
 // proposal:end
 const el = id => document.getElementById(id);
 const money = (n) => {
-  const format = (n) => `$${n.toFixed(2)}`;
+  const format = (n) => `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   const text = format(Math.abs(n));
   return n < 0 && /[1-9]/.test(text) ? `-${text}` : text;
 };
@@ -293,7 +294,7 @@ function updateQuote(shouldCount = false) {
     el('overheadOut').textContent = money(r.overhead);
     el('costOut').textContent = money(r.cost);
     el('targetOut').textContent = money(r.targetPrice);
-    el('breakEvenOut').textContent = `$${r.breakEvenRatePerFoot.toFixed(2)}/ft`;
+    el('breakEvenOut').textContent = `$${r.breakEvenRatePerFoot.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/ft`;
     el('profitOut').textContent = money(r.profit);
     el('marginOut').textContent = r.profitMarginPct === null ? '—' : `${r.profitMarginPct.toFixed(1)}%`;
     if (r.underpriced) {
@@ -304,7 +305,7 @@ function updateQuote(shouldCount = false) {
     }
     if (!r.underpriced && r.rateBelowBreakeven) {
       el('rateWarning').hidden = false;
-      el('rateWarning').textContent = `Your $${el('ratePerFoot').value}/ft rate card is below the $${r.breakEvenRatePerFoot.toFixed(2)}/ft this job's footage needs to break even on its own — the minimum service charge is what is keeping this job profitable.`;
+      el('rateWarning').textContent = `Your $${el('ratePerFoot').value}/ft rate card is below the $${r.breakEvenRatePerFoot.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/ft this job's footage needs to break even on its own — the minimum service charge is what is keeping this job profitable.`;
     } else {
       el('rateWarning').hidden = true;
     }

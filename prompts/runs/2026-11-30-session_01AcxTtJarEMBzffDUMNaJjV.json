@@ -1,0 +1,131 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01AcxTtJarEMBzffDUMNaJjV",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T22:07:14Z",
+  "ended": "2026-11-30T22:14:41Z",
+  "wall_minutes": 7.61,
+  "tokens_in": 5626781,
+  "tokens_out": 29907,
+  "cost_usd": 2.7362,
+  "tool_calls": 50,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20820",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "ventures/einvoice-pro/apps/einvoice-preflight/ROADMAP.md",
+      "issue": "The 2026-11-30 port-creator-doc-types entry's 'Not done: the fields on create.html' was stale (landed in PR #20565 the day before); roadmap_claim.py --bets surfaced it as a gap. Marked closed in this PR."
+    },
+    {
+      "file": "prompt.md",
+      "issue": "Security queue had one alert, already claimed; security_next.py said so clearly, no friction."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "No new or extended blog post: this is an internal paid-workspace feature with nothing a searcher would look for yet (the workspace is not deployed); the pro/README.md section and ROADMAP entry are the write-up.",
+      "did": "documented in pro/README.md and ROADMAP.md instead",
+      "result": "next run has the full state in-repo"
+    }
+  ],
+  "writeups": [
+    "ventures/einvoice-pro/apps/einvoice-preflight/pro/README.md (Final invoices and progress invoices: 'In the history and the dashboard')"
+  ],
+  "goal": null,
+  "notes": "Bet #3 einvoice-pro: PRO-JOB-001..006 in NL/PL; Run.jobs stored (runs.jobs column via ADDED_COLUMNS); dashboard jobsToCheck/openJobs, attention status, CSV column in 5 languages; workspace history and dashboard table show them. run_venture_tests.py --changed: einvoice-preflight 3282 tests ok, einvoice-pro 2963 tests ok (2 packages/ steps of einvoice-pro-ci.yml not run locally, untouched), site page checks and typecheck ok.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "f01f86ce-102f-59ae-b5f6-10351fd82c0e",
+    "transcripts": 1,
+    "first": "2026-11-30T22:07:14Z",
+    "last": "2026-11-30T22:14:51Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 50,
+        "input": 97,
+        "output": 29907,
+        "thinking": 5840,
+        "cache_read": 5496899,
+        "cache_write_5m": 0,
+        "cache_write_1h": 129785,
+        "api_equivalent_usd": 2.7362,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 50,
+      "input": 97,
+      "output": 29907,
+      "thinking": 5840,
+      "cache_read": 5496899,
+      "cache_write_5m": 0,
+      "cache_write_1h": 129785,
+      "api_equivalent_usd": 2.7362,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.977,
+    "tool_calls": 50,
+    "tools": {
+      "Bash": 50
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.61,
+      "active_minutes": 7.61,
+      "model_minutes": 5.62,
+      "tool_minutes": 1.99,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 5.0,
+      "basis": "senior dev: two locale text sets, schema column, dashboard and UI changes, tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 500.0
+    },
+    "leverage": 182.7,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

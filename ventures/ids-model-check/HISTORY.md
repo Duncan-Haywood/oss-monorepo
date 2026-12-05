@@ -25,3 +25,25 @@ Results moved out of `portfolio/flagships.yaml`'s `next:` by `portfolio/router/f
 - (moved 2026-11-21) time ranges as patterns 2026-11-21 (timePattern, 24:00:00 = 00:00:00, eval/time-pattern-2026-11-21.md: 0 of 300 verdicts unlike the range, IfcTester 10 of 10)
 - (moved 2026-11-21) Readable document 2026-11-20 (eval/spec-doc-2026-11-20.md)
 - (moved 2026-11-21) dateTime ranges as patterns 2026-11-21 (dateTimePattern, eval/datetime-pattern-2026-11-21.md: 0 of 290 beam verdicts unlike the range, IfcTester 10 of 10; full fraction 2026-11-21)
+- (moved 2026-11-21) editor's Write as a pattern exact 2026-11-20 (eval/date-pattern-exact-2026-11-20.md: 0 of 310 verdicts unlike the range, old 50)
+- (moved 2026-11-21) systems 2026-11-21 (eval/ifcx-systems-*: 9/9 members, 15/15 port pairs)
+- (moved 2026-11-21) IDS revision diff 2026-11-20 (revision.mjs, revision.html, cli --diff; eval/revision-diff-2026-11-20.md: 69 public revisions, 0 errors, 185 of 233 changes graded asks more/less, model impact by GlobalId), pattern inclusion 2026-11-20 (pattern-lang.mjs, eval/pattern-inclusion-2026-11-20.md: 3,540 of 3,540 public pairs, examples verified)
+- (moved 2026-11-22) ifcXML/ifcJSON/IFC5 to STEP 2026-11-22 (step-writer.mjs, cli --to-step; fill takes all; eval/to-step-2026-11-22.md)
+- (moved 2026-11-22) ifcJSON read 2026-11-21 (ifcjson.mjs, eval/ifcjson-twins-2026-11-21.md: 97 twins, starter verdicts 291 of 291; with 65 public IDS 6,552 of 6,596, the rest converter omissions)
+- (moved 2026-11-22) door/window sizes 2026-11-22, ARCHICAD 377/380, Revit 796/800
+- (moved 2026-11-22) Editor repair on open, bare \w/\s, subclass boxes 2026-11-18/19 (eval/editor-open-repair-*, eval/word-class-*, eval/deprecated-subclasses-*)
+- (moved 2026-11-22) Model fill 2026-11-21 (model-fill.mjs, cli --fill, page panel: IDS-fixed and table-typed property values into a copy of the .ifc; eval/model-fill-2026-11-21.md)
+- (moved 2026-11-22) railing Length 2026-11-22 (29/29 within 0.05%, eval/railing-lengths-2026-11-22.md)
+- (moved 2026-11-23) COBie 2.4 workbook and QC 2026-11-23 (cobie.mjs, cobie.html, --cobie, --cobie-qc; eval/cobie-2026-11-23.md: 791/869 doors and windows get the file's own rooms from geometry)
+- (moved 2026-11-23, restored 2026-11-23: PR #18366 dropped these from `next:` without filing them) column/beam/member Length 2026-11-22, 3,227/3,233, eval/member-lengths-2026-11-22.md
+- (moved 2026-11-23, restored) slab Width/Perimeter 2026-11-22, 396/396, 375/377 (eval/slab-width-perimeter-2026-11-22.md)
+- (moved 2026-11-23, restored) space Qto_ 2026-11-22, eval/space-quantities-2026-11-22.md
+- (moved 2026-11-23, restored) HTML report 2026-11-21, eval/html-report-2026-11-21.md
+- (moved 2026-11-23) room test skips zero-volume pieces 2026-11-23 (29 of 852 rooms had been emptied or swollen), 1,218/1,227 right, eval/cobie-flat-pieces-2026-11-23.md
+- (moved 2026-11-23) Tekla Qto_ psets filled 2026-11-23, 649/657 within 2% after no-fillet NetVolume and walls on their side (eval/beam-schema-twins-2026-11-23.md); one-member railings read as members, 16/16 railing Lengths in each of IFC2X3, IFC4, IFC4X3 (eval/one-member-railings-2026-11-23.md)
+- (2026-11-24) Inverse counts in the conformance pass (conformance.mjs inverse-count, schema inverseBounds; eval/inverse-counts-2026-11-24.md: all 1,085 of ifcopenshell.validate's inverse lines on 492 public files matched record for record; repeats counted for bare inverses; the shipped sample's doubled lining layer fixed)
+
+## Moved from flagships.yaml `buildable:`
+
+- (moved 2026-11-24) IFC4X3 ifcXML: none public (searched 2026-11-18)
+- (moved 2026-11-24) B-spline control points cut into rows from knot counts 2026-11-18 (eval/ifcxml-twins-2026-11-18.md)
