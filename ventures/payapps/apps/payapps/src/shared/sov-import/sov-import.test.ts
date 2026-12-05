@@ -293,6 +293,10 @@ describe("finding the schedule of values", () => {
     expect(!none.ok && none.error).toMatch(/Could not find the table header/);
     const blank = findSov(parseCsv("Item,Description,Scheduled value\n,,\nTotal,,0"));
     expect(!blank.ok && blank.error).toMatch(/blank template/);
+    // Item and Description with no money column is a list of work, not a schedule of values:
+    // nothing on it says what each line is worth, so it is no header (red team 2026-12-04).
+    const unpriced = findSov(parseCsv("Item,Description,Notes\n1,Mobilization,x\n2,Framing,y"));
+    expect(!unpriced.ok && unpriced.error).toMatch(/Could not find the table header/);
   });
 
   it("shortens over-long fields to what the API accepts and notes duplicates", () => {
@@ -305,6 +309,23 @@ describe("finding the schedule of values", () => {
 
   it("reads money the way spreadsheets show it", () => {
     expect(readMoney("$ -")).toEqual({ cents: 0 });
+    // Excel's accounting format shows zero as a bare dash, a hyphen or an en dash.
+    expect(readMoney("-")).toEqual({ cents: 0 });
+    expect(readMoney("–")).toEqual({ cents: 0 });
+    // Excel's Accounting format puts the dollar sign outside the parentheses of a negative
+    // ("$ (1,234.50)" in a CSV saved as displayed), red team 2026-12-04.
+    expect(readMoney("$ (1,234.50)")).toMatchObject({ cents: -123_450 });
+    expect(readMoney("$(500)")).toMatchObject({ cents: -50_000 });
+    expect(readMoney("USD (12.00)")).toMatchObject({ cents: -1_200 });
+    // A formula result carried past the cent rounds half up from the digits as printed, the way
+    // Excel's ROUND does: 1.005 * 100 is 100.49999... in binary, which read $1.00 (red team 2026-12-04).
+    expect(readMoney("1.005")).toEqual({ cents: 101, rounded: true });
+    expect(readMoney("2.675")).toEqual({ cents: 268, rounded: true });
+    expect(readMoney("(1.005)")).toEqual({ cents: -101, rounded: true });
+    expect(readMoney("1,004.994")).toEqual({ cents: 100_499, rounded: true });
+    expect(readMoney("0.0049")).toEqual({ cents: 0, rounded: true });
+    expect(readMoney("10.50")).toEqual({ cents: 1_050, rounded: false });
+    expect(readMoney("10.500000")).toEqual({ cents: 1_050, rounded: false });
     expect(readMoney("(1,234.50)")).toMatchObject({ cents: -123_450 });
     expect(readMoney("1.234,5")).toMatchObject({ cents: 123_450 });
     expect(readMoney("12,34,5")).toHaveProperty("error");

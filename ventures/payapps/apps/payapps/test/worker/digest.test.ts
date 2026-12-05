@@ -7,7 +7,7 @@ import { createAppContext, testFakes } from "@worker/context";
 import { cashDigestSubscriptions, member, user } from "@worker/db/schema";
 import { sendWeeklyDigests } from "@worker/services/payapps/digest";
 import { and, eq } from "drizzle-orm";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { addToOrg, api, call, createTestUser, grantPlan, setupTenant, testDb } from "./helpers";
 
 /** A job with application #1 sent on 2026-01-31 under 30-day terms: past due by any later date. */
@@ -709,17 +709,25 @@ describe("weekly digest", () => {
       json: { status: "closed" },
     });
 
-    // Gaps alone send nothing (the preview is what the cron mails): a sub is often not on site
-    // every weekday.
-    const quiet = await call<{ preview: unknown }>(`/api/orgs/${orgId}/digest`, { as });
-    expect(quiet.preview).toBeNull();
+    // The preview reads the real clock: pin it to the Monday the fixtures were written for, or
+    // "last week" drifts past them (red from 2026-11-30 on, red team 2026-12-04).
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-23T13:00:00Z"));
+    try {
+      // Gaps alone send nothing (the preview is what the cron mails): a sub is often not on site
+      // every weekday.
+      const quiet = await call<{ preview: unknown }>(`/api/orgs/${orgId}/digest`, { as });
+      expect(quiet.preview).toBeNull();
 
-    // With money to chase, the email goes out and lists the missing days.
-    await lateJob(orgId, as, "Clinic TI");
-    const preview = await call<{
-      preview: { dailyGaps: { projectId: string; days: string[] }[] };
-    }>(`/api/orgs/${orgId}/digest`, { as });
-    expect(preview.preview.dailyGaps.map((g) => g.projectId)).toEqual([school.id]);
+      // With money to chase, the email goes out and lists the missing days.
+      await lateJob(orgId, as, "Clinic TI");
+      const preview = await call<{
+        preview: { dailyGaps: { projectId: string; days: string[] }[] };
+      }>(`/api/orgs/${orgId}/digest`, { as });
+      expect(preview.preview.dailyGaps.map((g) => g.projectId)).toEqual([school.id]);
+    } finally {
+      vi.useRealTimers();
+    }
     let before = testFakes.email.sent.length;
     await sendWeeklyDigests(at("2026-11-23"));
     const mine = mailTo(before, owner.email);
