@@ -695,9 +695,15 @@ function ublParty(p) {
 
 const amt = (name, value, cur, indent = "    ") => `${indent}<cbc:${name} currencyID="${esc(cur)}">${fixed(value)}</cbc:${name}>`;
 
-function taxCategoryXml(category, percent, reason, indent, code = "") {
+// The VAT breakdown row's category (BG-23). EN 16931 lets an O row leave out the rate (BT-119),
+// but XRechnung's BR-DE-14 (and its Peppol twin DE-R-014) wants BT-119 in every row, so under
+// those profiles an O row says 0: a stand-alone O invoice failed both without it
+// (durchlaufende-posten-bench.mjs). Lines (BR-O-05) and
+// document-level allowances and charges (BR-O-06, -07) never carry a rate on O.
+const O_ROW_RATE = new Set(["xrechnung", "peppol"]);
+function taxCategoryXml(category, percent, reason, indent, code = "", rateOnO = false) {
   const lines = [`${indent}<cac:TaxCategory>`, `${indent}  <cbc:ID>${category}</cbc:ID>`];
-  if (category !== "O") lines.push(`${indent}  <cbc:Percent>${percent}</cbc:Percent>`); // BR-O-05: no rate when not subject to VAT
+  if (category !== "O" || rateOnO) lines.push(`${indent}  <cbc:Percent>${category === "O" ? 0 : percent}</cbc:Percent>`);
   if (code) lines.push(`${indent}  <cbc:TaxExemptionReasonCode>${esc(code)}</cbc:TaxExemptionReasonCode>`);
   if (reason) lines.push(`${indent}  <cbc:TaxExemptionReason>${esc(reason)}</cbc:TaxExemptionReason>`);
   lines.push(`${indent}  <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>`, `${indent}</cac:TaxCategory>`);
@@ -833,7 +839,7 @@ export function toUbl(doc) {
     o.push(`    <cac:TaxSubtotal>`);
     o.push(amt("TaxableAmount", g.taxable, cur, "      "));
     o.push(amt("TaxAmount", g.tax, cur, "      "));
-    o.push(taxCategoryXml(g.category, g.percent, g.reason, "      ", g.reason_code));
+    o.push(taxCategoryXml(g.category, g.percent, g.reason, "      ", g.reason_code, O_ROW_RATE.has(doc.profile)));
     o.push(`    </cac:TaxSubtotal>`);
   }
   o.push(`  </cac:TaxTotal>`);
@@ -1005,7 +1011,7 @@ export function toCii(doc) {
     o.push(`        <ram:CategoryCode>${g.category}</ram:CategoryCode>`);
     if (g.reason_code) o.push(`        <ram:ExemptionReasonCode>${esc(g.reason_code)}</ram:ExemptionReasonCode>`);
     if (doc.vat_on_debits) o.push(`        <ram:DueDateTypeCode>5</ram:DueDateTypeCode>`);
-    if (g.category !== "O") o.push(`        <ram:RateApplicablePercent>${g.percent}</ram:RateApplicablePercent>`);
+    if (g.category !== "O" || O_ROW_RATE.has(doc.profile)) o.push(`        <ram:RateApplicablePercent>${g.category === "O" ? 0 : g.percent}</ram:RateApplicablePercent>`); // BR-DE-14, as in taxCategoryXml
     o.push(`      </ram:ApplicableTradeTax>`);
   }
   if (doc.period) {

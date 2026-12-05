@@ -522,3 +522,36 @@ EN 16931 and XRechnung rules
 Not done: the checker's own rules still say nothing about `Z` with a reason
 or `O` beside other categories. The official rules, which run beside them,
 catch both.
+
+## Court fees and other pass-through amounts (durchlaufende Posten)
+
+A law firm that pays a court fee in its client's name passes it on without
+VAT: German law keeps such amounts out of the consideration (§ 10 Abs. 1
+UStG; Article 79(c) of the EU VAT Directive). EN 16931 has no VAT category
+for them, so software writes them in several ways. We took a firm's invoice
+(1,200 euro fee at 19 %, 438 euro court fee), wrote the court fee ten ways
+and ran each file through the official EN 16931 and XRechnung rules
+([page, in German](https://duncan-haywood.github.io/oss-monorepo/einvoice-preflight/e-rechnung-durchlaufende-posten.html);
+`durchlaufende-posten-bench.mjs`):
+
+- **Exempt (`E`) at 0 % with a reason passes**, as a line or as a
+  document-level charge, with or without the code `VATEX-EU-79-C` (the
+  VATEX code for Article 79(c)).
+- **"Not subject to VAT" (`O`) beside the fee is rejected** four times over
+  (`BR-O-02`, `-05`, `-11`, `-12`): `O` may only stand alone. The checker's
+  own rules said nothing about it, which closes the gap left open in the
+  section above. They now report it as `INV-084`, and the paid edition
+  explains it in four languages.
+- **The creator's own stand-alone `O` invoice failed XRechnung's
+  `BR-DE-14`** (and the Peppol twin `DE-R-014`): its VAT breakdown row had
+  no rate. EN 16931 allows that, but the German rules want a rate in every
+  row. The creator now writes 0 there for XRechnung and Peppol.
+- **19 % and zero-rated (`Z`) pass every rule.** Neither is right. With
+  19 % shown, the firm owes the 83.22 euro of VAT on the invoice
+  (§ 14c Abs. 1 UStG).
+- **An amount only in the note, added to the amount due, is rejected**
+  (`BR-CO-16`): every amount the customer pays has to be in the totals.
+
+Not done: `Z` with a reason still has no built-in finding (the official
+rules catch it). Whether an amount really was paid in the customer's name
+is outside what any file check can see.

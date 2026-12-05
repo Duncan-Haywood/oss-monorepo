@@ -126,6 +126,31 @@ export function inspectReverseChargeParties(invoice) {
   return findings;
 }
 
+// INV-084 (2026-12-05): category O (not subject to VAT) on an invoice that has other categories.
+// EN 16931 BR-O-11 and BR-O-12: an invoice with an O breakdown has no other breakdowns and only O
+// lines. Software that marks a pass-through amount (in Germany a durchlaufender Posten, § 10 Abs. 1
+// UStG) as O next to the taxed lines writes exactly this; the official rules reject it, and before
+// this the built-in checks said nothing (durchlaufende-posten-bench.mjs).
+export function inspectOutOfScopeMix(invoice) {
+  if (!invoice || typeof invoice !== "object" || Array.isArray(invoice)) return [];
+  const rows = [
+    ...(Array.isArray(invoice.lines) ? invoice.lines : []),
+    ...(Array.isArray(invoice.tax_breakdown) ? invoice.tax_breakdown : []),
+  ];
+  const categories = new Set(rows
+    .filter((row) => row && typeof row === "object" && !Array.isArray(row))
+    .map((row) => normalizeTaxCategory(row.tax_category))
+    .filter(Boolean));
+  if (!categories.has("O") || categories.size < 2) return [];
+  const others = [...categories].filter((c) => c !== "O").sort().join(", ");
+  return [finding(
+    "INV-084",
+    `Lines not subject to VAT (category O) share this invoice with category ${others} (EN 16931 BR-O-11, BR-O-12); the official rules reject it.`,
+    "Put the O amounts on an invoice of their own, or, for an amount passed on in the customer's name (a durchlaufender Posten), write it as exempt (E) at 0 % with the reason as text and, if you like, the code VATEX-EU-79-C.",
+    "/lines",
+  )];
+}
+
 // INV-070 (2026-11-30): a reverse-charge mention under another VAT category. A reason that says
 // "Autoliquidation", "Reverse charge", "§ 13b UStG" or the code VATEX-EU-AE, on an invoice with
 // no category AE anywhere, puts the right words on the wrong category: E (exempt), O (outside
