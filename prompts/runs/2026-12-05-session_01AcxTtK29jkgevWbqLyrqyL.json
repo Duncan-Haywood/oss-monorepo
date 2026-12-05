@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "Merge refused (HTTP 405, required risk-review/security-scan never report): every pull_request_target run has ended in startup_failure since ~2026-12-02 23:00 UTC; known outage, PR #21621, owner already notified. Auto-merge (squash) enabled on PR #21628 so it lands when the gates start again."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -39,6 +41,10 @@
     {
       "file": "prompts/quality/prompt-0.md",
       "issue": "step 2 says spot-check one claimed recomputation; the PTO auditor's summary said 7 correctness checks while its file holds 5 (4 pass, 1 fail), caught only by reading the file before quoting it in the post"
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "'Every session lands its own work' assumes the merge gates run; with the pull_request_target outage (3 days, ~400 open PRs) the documented path ends in 405 and the only lever left is auto-merge, which no doc mentions"
     }
   ],
   "deviations": [],
@@ -46,7 +52,7 @@
     "docs/posts/2026-12-05-quality-audit-round-143.md"
   ],
   "goal": null,
-  "notes": "Mode sample, seed 2026-12-05-c-8781, round 143. Subjects: ventures/ebay-transaction-report-analyzer (c2 v2 claims3, not at bar; high defect: variations of one Item ID costed at first SKU's price, fixed), ventures/pto-accrual-liability-calculator (c3 v2 claims3, not at bar; 1,200 comma split and NaN-on-bad-settings fixed; payroll tax only loaded when payout owed left as Known gap). Share meeting the bar this round: 0 of 2; overall sampled 43 of 470 (Wilson 7-12%). Fix PRs: #21628 (same PR); 6 defects marked fixed_by, 6 surviving mutants re-run after fixes and all now caught. Spot-checked: PTO example roster 25,616.25/27,575.89/39,313.06 and eBay probe totals plus variation repro, both re-run by me.",
+  "notes": "Mode sample, seed 2026-12-05-c-8781, round 143. Subjects: ventures/ebay-transaction-report-analyzer (c2 v2 claims3, not at bar; high defect: variations of one Item ID costed at first SKU's price, fixed), ventures/pto-accrual-liability-calculator (c3 v2 claims3, not at bar; 1,200 comma split and NaN-on-bad-settings fixed; payroll tax only loaded when payout owed left as Known gap). Share meeting the bar this round: 0 of 2; overall sampled 43 of 470 (Wilson 7-12%). Fix PRs: #21628 (same PR); 6 defects marked fixed_by, 6 surviving mutants re-run after fixes and all now caught. Spot-checked: PTO example roster 25,616.25/27,575.89/39,313.06 and eBay probe totals plus variation repro, both re-run by me. Also re-vendored the eBay engine into ventures/reseller-books (its byte-identity test failed in CI) and added listing title to its cost keys.",
   "corrections": [],
   "redteam": null,
   "usage": {
