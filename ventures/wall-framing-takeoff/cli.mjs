@@ -30,7 +30,7 @@ import { layoutDormer, layoutShedDormer, dormerText } from "./dormer.mjs";
 import { layoutFasteners, fastenerText } from "./fasteners.mjs";
 import { layoutStair, linkStairReaction, stairCuts, stairText, layoutStairWithLanding, landingCuts, landingText, checkWinders, layoutWinders, winderText, STAIR_LIMITS } from "./stairs.mjs";
 import { layoutRoof, roofCuts, roofText } from "./roof.mjs";
-import { resolveHeaders, headerText } from "./headers.mjs";
+import { resolveHeaders, headerText, hasHeaderTable } from "./headers.mjs";
 import { gangOpenings } from "./ganged.mjs";
 import { doorsToFloor, shallowHeaders, trimOpenings } from "./shallowheaders.mjs";
 import { openingSizes, wallHeights } from "./ifcwasm.mjs";
@@ -75,7 +75,7 @@ Usage:
   node cli.mjs 1st.json --stack=2nd.json,3rd.json      (a drawing takes its heights: 2nd.dxf+2nd-plan.json) order several floors' plan files together (ids get the file name in front; one lumber list, one cutting-stock order)
   node cli.mjs plan.json --add-board=2x4:20ft[:price]  add a longer board to the lumber list (repeatable; a DXF or IFC read has the 16 ft default only; unpriced boards cost per foot like the longest of that size)
   node cli.mjs plan.json --whole-house  shorthand for --doors-to-floor --shallow-headers --trim-openings --skip-refused: frame a whole-house read through the model's own height conflicts, each change noted (placeholders, check them against the source model)
-  node cli.mjs plan.json --doors-to-floor  a door whose bottom is more than 2 in above the floor in the model (a 39 in sill on a French door) is framed down to the floor, leaf height kept, with a note
+  node cli.mjs plan.json --doors-to-floor  a door whose bottom is more than 2 in above the floor in the model (a 39 in sill on a French door) is framed down to the floor, leaf height kept; one only a threshold (2 in or less) above it is framed taller to reach the floor; each with a note
   node cli.mjs plan.json --shallow-headers --trim-openings  with --shallow-headers, an opening taller than the room under the plates for even a 2x4 header is framed shorter by the excess, with a note
   node cli.mjs plan.json --shallow-headers  where a header is deeper than the room under the top plates, use the deepest listed header that fits (2x10 to 2x8 to 2x6 to 2x4) and note it for your engineer; the span is not checked
   node cli.mjs plan.json --whole-house --fixed-plan  print the plan after the fixes above, as JSON, and stop (feeds allowance-bench.mjs)
@@ -93,7 +93,7 @@ Usage:
   node cli.mjs plan.json --ventilation  size attic vents (IRC R806 net free area, 1/150 or 1/300) and count the ridge vent and soffit vents (needs a roof; plan ventilation: ratio, atticSqFt, ridgeVent, upperShare, ridgeNfaPerFt, soffitUnitNfa, soffitUnitWidth, ridgePrice, soffitPrice)
   node cli.mjs plan.json --gutters    add gutters, downspouts, hangers, caps and elbows along the roof's eaves (needs a roof; plan gutters: gutterStock, downspoutStock, eaveHeight, hangerSpacing, maxRunFeet, sqFtPerDownspout, strapSpacing, waste, and a price for each part)
   node cli.mjs plan.json --dormer     frame a gable dormer from plan.dormer: width, eaveHeight, pitch, mainPitch (defaults to the roof pitch), spacing, studSize, rafterSize, valleySize, ridgeSize, window {width, height, sill}
-  node cli.mjs plan.json --eaves       add soffit panels, fascia boards and J-channel under the roof overhangs (needs a roof; plan eaves: panelWidth, panelStock, fasciaStock, channelStock, waste, rakeSoffit, ventedPanelNfa, frieze, friezeStock, friezePrice, panelPrice, fasciaPrice, channelPrice)
+  node cli.mjs plan.json --eaves       add soffit panels, fascia boards and J-channel under the roof overhangs (needs a roof; plan eaves: panelWidth, panelStock, panelRun (across, the default, or along), fasciaStock, channelStock, waste, rakeSoffit, ventedPanelNfa, frieze, friezeStock, friezePrice, panelPrice, fasciaPrice, channelPrice)
   node cli.mjs plan.json --siding      add exterior lap siding courses, house wrap and corner boards (plan siding: exposure, stock, waste, wrapRollSqFt, wrapLap, corners, cornerStock, height, boardPrice, wrapPrice, cornerPrice, style, boardWidth, openingTrim, trimWidth, trimStock, trimPrice)
   node cli.mjs plan.json --paver       add the plan's paver patio or walk (plan "paver": {areas: [{width, length, subtract?}] in feet, edgeFeet, paver: {length, width, thickness, joint, baseDepth, sandDepth, baseOverhang, compaction, waste, prices}}): pavers, dig, base, bedding sand, fabric, edge restraint, joint sand
   node cli.mjs plan.json --stucco      add cement stucco over metal lath on the exterior walls: barrier, lath, plaster bags, weep screed, casing and corner bead, control joints (plan stucco: scratch, brown, finish thickness in, rebound, bagYieldCuFt, maxRunFt, maxPanelSqFt, corners, prices)
@@ -384,11 +384,12 @@ function runMain(argv, readInput = (p) => readFileSync(p === "-" ? 0 : p, "utf8"
   }
   /** @type {ReturnType<typeof resolveHeaders> | null} */
   let headers = null;
-  if (plan.headerTable) {
+  // Any table counts: a per-stud `headerTables` or a wall's own `headerTable` used to be skipped here (red team 2026-11-26).
+  if (hasHeaderTable(plan)) {
     headers = resolveHeaders(plan);
     if (!headers.ok) return { code: 1, out: `The header table has problems:\n${headers.errors.map((e) => `  - ${e}`).join("\n")}` };
     plan = headers.plan;
-  } else if (flags.has("--headers")) return { code: 2, out: "The plan has no `headerTable` (rows of {upTo, header, plies?} from your span table)." };
+  } else if (flags.has("--headers")) return { code: 2, out: "The plan has no `headerTable` (rows of {upTo, header, plies?} from your span table; or `headerTables` keyed by stud size, or a wall's own `headerTable`)." };
   let floor = null;
   if (flags.has("--floor") || plan.floor) {
     if (!plan.floor) return { code: 2, out: "The plan has no `floor` object (width, depth, joist, spacing, beam)." };
@@ -444,7 +445,7 @@ function runMain(argv, readInput = (p) => readFileSync(p === "-" ? 0 : p, "utf8"
   if (flags.has("--drywall") || plan.drywall) {
     plan.drywall = plan.drywall || {};
     for (const k of ["height"]) if (typeof plan.drywall[k] === "string") plan.drywall[k] = parseLength(plan.drywall[k]);
-    for (const c of plan.drywall.ceiling || []) for (const k of ["width", "depth"]) if (typeof c[k] === "string") c[k] = parseLength(c[k]);
+    if (Array.isArray(plan.drywall.ceiling)) for (const c of plan.drywall.ceiling) if (c && typeof c === "object") for (const k of ["width", "depth"]) if (typeof c[k] === "string") c[k] = parseLength(c[k]);
     drywall = layoutDrywall(plan.drywall, plan, roof);
     if (!drywall.ok) return { code: 1, out: `The drywall has problems:\n${drywall.errors.map((e) => `  - ${e}`).join("\n")}` };
   }

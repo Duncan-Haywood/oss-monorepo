@@ -23,6 +23,18 @@ after an ordinary one and 120 after a careless one, against 93 picks, for
 about the same order (docs/RANK-PAGE.md, "Sort into piles first"). Nothing is
 uploaded. How it works and what was measured: [docs/RANK-PAGE.md](docs/RANK-PAGE.md).
 
+**Used to MaxDiff?** [Rank by best and worst of four](https://marisstella.app/quick-pick-survey/maxdiff-best-worst.html)
+(since 2026-11-15): a mode of the ranker where each screen shows four options
+and you tap the one you like most, then the least. Each screen is scored with
+the exact best-worst model (not split into implied pairs, which overstates
+two taps as five answers), and the next four are the ones expected to tell
+the most. On simulated people, 15 options took 27 screens (54 taps) against
+70 pair picks for an order about as good. Time per screen is not simulated:
+since 2026-11-15 the page times each answer on the device, codes carry the
+times, and a team combine says whether screens or pairs reached the stop
+sooner for that team (docs/RANK-PAGE.md, "Answer times"). Links, codes and team combine work as for pairs. How it works and the
+tables: [docs/RANK-PAGE.md](docs/RANK-PAGE.md), "Best and worst of four".
+
 **Ranking pictures?** [Pick the best photo or logo by comparing pairs](https://marisstella.app/quick-pick-survey/pick-the-best-photo.html)
 (since 2026-11-15): select 3 to 60 image files on the ranker and pick between
 two pictures at a time; the files are opened in the browser and never
@@ -81,7 +93,7 @@ statistical estimate, not a fact about a person; don't use it as the sole basis
 for a hiring, financial, medical or relationship decision. This software is
 provided free and as-is, without warranty of any kind. To the maximum extent
 permitted by law, the authors accept no liability for any loss or damage
-arising from its use. MIT licensed ([LICENSE](LICENSE)).
+arising from its use. FSL-1.1-MIT licensed ([LICENSE](LICENSE)).
 
 If this saves you money or time, you can
 [sponsor the creator](https://github.com/sponsors/Duncan-Haywood).
@@ -147,8 +159,9 @@ the enforcement — see [docs/QUALITY-BAR.md](docs/QUALITY-BAR.md).
 ## How it works
 
 **Discrete items** (activities, professions) use **Glicko-2** — the chess-style rating system
-designed by Mark Glickman. Each item carries a rating plus a rating deviation, so every
-ranking comes with a real confidence interval. Ratings are stored **per respondent**:
+designed by Mark Glickman. Each item carries a rating plus a rating deviation, and the
+90% ranges shown come from a Bradley-Terry refit over all of a person's answers
+(`src/lib/btRefit.ts`). Ratings are stored **per respondent**:
 one person's answers can never move another's ranking.
 
 **Continuous attributes** (income, net worth, upside, hours) don't fit a discrete
@@ -161,7 +174,7 @@ question is ever "the same but one is just better".
 **Question selection** adapts: it favours items the model is least sure about, pairs
 items with close ratings (a near-toss-up is the most informative comparison),
 balances coverage, avoids recent repeats, and randomises which option lands on top
-so screen position can't bias the result. It also runs **coarse-to-fine** — early
+so screen position does not bias the result on average. It also runs **coarse-to-fine** — early
 questions cross categories to fix the broad shape fast, later ones stay within a
 category where the hard discriminations are.
 
@@ -265,10 +278,16 @@ careless, so timing alone stays weak there. Since later that day the picks help:
 the wander test still counts when the person's picks from it on agree with the rest of the panel
 much less than their earlier picks did (2.5 standard errors, allowing for the closer pairs shown
 late in a session). Under the same wander it finds 24% of the careless instead of 18% and recovers
-27% of the harm instead of 19%, for 3.9% of honest people flagged against 3.4%. A comparison for now (same file, "Carelessness that starts
+27% of the harm instead of 19%, for 3.9% of honest people flagged against 3.4%. Since 2026-11-15 the
+pick test counts a disagreement on a clear pair more than one on a close pair (read as a lapse
+estimate, 3 standard errors): 27% of the careless found instead of 24% (26% against 23% on a second
+seed set) for 3.8% of honest people flagged against 3.9%. Easy check pairs asked every 5 or 10
+answers were tried for the same test and did not help: they cost ranking accuracy and found fewer
+blocks ("Check pairs for the pick test"). A comparison for now (same file, "Carelessness that starts
 mid-session", "A panel curve the careless cannot drag down", "A threshold from the panel's own
 slow turns", "A later-pass curve that drift cannot lift", "A step net of the person's own trend"
-"A step a wandering pace cannot make" and "A block's picks as well as its times").
+"A step a wandering pace cannot make", "A block's picks as well as its times" and "Check pairs for
+the pick test").
 Logic and tests: `src/lib/surveyBuilder.ts`, `src/lib/groupRanking.ts`.
 
 **A person's own results** (`/api/insights`) refit all of that person's answers at once

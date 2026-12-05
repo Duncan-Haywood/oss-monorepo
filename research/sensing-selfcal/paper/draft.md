@@ -3,7 +3,10 @@
 *First full draft (milestone 7 of the `sensing-selfcal` programme), 2026-11-13; revised the same day
 with milestones 4e–4g (set size, every disjoint split, a robust jackknife) and on 2026-11-14 with
 milestone 4h (a reference for the robust jackknife derived from a model) and milestone 4i (a reference
-from the unit's own linearised bundle adjustment). Target venue: IEEE
+from the unit's own linearised bundle adjustment), and on 2026-11-19 with milestones 3g–3t (what a short
+natural-feature window's focal length compensates, a causal prior and pooling; Section 4), and on 2026-11-21
+with milestones 3u–3x (a history floor on the pool's &tau;, a stale held value, and the rule for updating it;
+Section 4 and Recommendation 8). Target venue: IEEE
 Robotics and Automation Letters (an aim, not a claim of acceptance). Every number below comes from a
 file under `../experiments/`; `python3 paper/check_numbers.py` checks each one against that file.
 Citations are listed in `references.bib`; their DOIs could not be looked up from the session that
@@ -40,7 +43,17 @@ reaches 43% on every split. The jackknife's
 overstatement is a small-set effect (7–8× at 4 views, 1.1–1.4× at 10), while the solver's own σ is
 2–6× too small at every size. The practical message for fleet perception is two-sided: a view-level
 jackknife makes in-field self-calibration safe to gate, and the corner localiser, not the solver,
-decides whether the gate can see a 1–2% change.
+decides whether the gate can see a 1–2% change. On hand-held natural-feature video of the TUM cameras, a
+rolling-shutter term cuts a 1.2 s window's focal error by a third to a half, a prior on k<sub>1</sub> from the
+camera's own earlier windows cuts what is left (2.88% to 2.32%), and five such windows pooled by random effects
+reach 1.17% with a nearly honest bar. Flooring the pool's between-window spread at the camera's own past
+scatter makes that bar honest, but too wide for a 2-sd change test to see a stale focal length below about
+8.5%; the rule that serves a robot is asymmetric, "adopt the pool unless it lies within half its sd of the held
+value", and it is chosen the same way when one sequence is left out. Scored by where rays land inside 250 px, it
+should move f and keep a target-calibrated distortion: adopting the windows' distortion too gains nothing even when
+the held distortion is off by 50%. That advice reaches the image corner only where the held model does: the Kinect's
+two-term target fits fold back at 381 and 403 px, inside the image, and leave 17.3 px at the edge, where adopting the
+windows' distortion leaves 5.5; a fold check on the held coefficients, before holding them, tells the two cases apart.
 
 ## 1. Introduction
 
@@ -140,6 +153,159 @@ corners, consistent with Section 6's finding that better corners make σ less ho
 neither σ is usable as an error bar; from about 10 views the plain jackknife is a mildly conservative
 one. On the right camera the two real references disagree (1.22–1.66 at 4–6 views), so its views do not
 add independent offsets and its figures above 6 views are less certain.
+
+**Natural features (milestone 3b, pre-registered).** Every result above uses a board's corners. On ordinary
+hand-held video with SIFT tracks (Lowe 2004) instead (three TUM RGB-D sequences, two cameras, 57 counted windows of 12
+keyframes over 1.2 s, soft-L1 loss, k<sub>1</sub> + k<sub>2</sub>), the solver's σ is far less honest: rms z
+against the board calibration is 9.31, and the scatter of f across windows is 4.20, 8.38 and 11.74 times the
+median σ (desk sweep, translation along three axes, sideways pass), so the gap is not the reference's. A single
+window's f is off by a median 2.80% on the desk sweep and 7.24% on the sideways pass, and the σ hardly reacts to
+near-critical, translation-only motion (1.28× the desk's). The median of a sequence's windows is within 1.5% of
+the board calibration on all three. Natural features turn the 2× of board corners into 4–12×, so a field robot
+should take its uncertainty from the scatter of many short solves, not from one solve's covariance.
+
+**An honest bar for natural features, and what does not fix the bias (milestones 3c–3f, pre-registered).** A
+delete-one-keyframe jackknife (12 warm-started re-solves per window) brings rms z from 9.31 to 1.76 over the 57
+windows, while a sandwich clustered by track does not (6.63), so the missing error enters per keyframe, not per track.
+The honest bar is wide: a median 6.45% of f for one 1.2 s window. Pooling windows by DerSimonian&ndash;Laird random
+effects (DerSimonian and Laird 1986) keeps it honest (rms z 1.10 over five-window blocks), whereas treating windows as
+independent overstates precision (2.79) and grows worse with every window added; about eight windows (10 s of
+hand-held video) reach a 2.5% sd. Two candidate fixes for the bias that remains failed their predictions. The swing of
+the optical axis, which the solved poses read as well as motion capture does, does not predict a window's error
+(Spearman +0.08). And although a window's k<sub>1</sub> tracks its focal error (Spearman +0.59), conditioning f on the
+board's k<sub>1</sub> with k<sub>2</sub> free raises the median error from 5.25% to 7.01%: the windows draw nearly the board's
+distortion curve over the inner image but split it differently between k<sub>1</sub> and k<sub>2</sub>. Pinning both terms,
+from the full covariances the solves stored, is worse still: the median error rises to 8.72% and the conditional bar
+narrows by about 40%, so pooled windows become confidently wrong (rms z 3.07). At first order a past board calibration's
+distortion is not a usable prior for a 1.2 s window, and the re-solve below confirms it.
+
+**What a short window's focal length compensates (milestones 3g–3q, pre-registered).** Re-solved on the TUM
+images instead of at first order, pinning the board's distortion makes a window's focal error worse still: the
+median rises from 5.25% to 10.5%, with f above the board's in 52 of 53 windows, and pinning the board's principal
+point instead raises it to 5.87% (milestone 3j). The static intrinsics are not what the free f compensates. The
+camera's rolling shutter is part of it. In synthetic windows with hand-held rates of 0.3 rad/s per axis and a 1/30 s
+readout, an unmodelled shutter shifts f by a median 4.2%, with a sign set by the window's geometry, so the window's
+mean rotation rate does not predict the shift (R<sup>2</sup> 0.03; milestone 3k). Given the gyro, a shutter term
+with the readout left free cuts that shift from 4.17% to 1.14% (milestone 3l; shutter models after Karpenko et al.
+2011, Hedborg et al. 2012 and Oth et al. 2013), and of the ways a camera&ndash;IMU rig is wrong only the product of
+gyro scale and readout matters, which a free readout absorbs exactly; a 10° misalignment costs 0.42% and a 10 ms
+offset 0.35% (milestone 3m). On the real video, TUM's motion-capture rates in the window solve find a readout on
+both cameras (Kinect readout 27.6 ms, Xtion 25.9 ms; positive in all 54 windows, near zero with rates from the
+wrong time) and cut the median focal error from 2.87% to 1.88% (fr1/desk), 5.00% to 3.96% (fr1/xyz) and 7.56% to
+3.63% (fr3), as Kerl et al. (2015) would lead one to expect of Kinect-class sensors (milestone 3n). The
+motion-capture velocity and a free mocap&ndash;camera time offset (a median 5.1 ms) leave f where it was
+(milestones 3o&ndash;3p). What is left is scatter between windows, not bias (milestone 3q): per sequence the robust
+sd of the focal error is 2.1&ndash;6.0% against a median of 0.07&ndash;2.5%, a window's signed error tracks its own
+k<sub>1</sub> (Spearman +0.58 on the Kinect) and its principal point (+0.42) along a flat f&ndash;k<sub>1</sub>&ndash;principal-point
+ridge, and the solver's sd barely flags the bad windows (+0.29). The Kinect windows' median sits inside the 1.6% by
+which three honest calibrations of that camera disagree; the Xtion's sits 1.3&ndash;2.5% high against all three.
+
+**A causal prior, then pooling (milestones 3r–3t, pre-registered).** Scatter along a ridge is what a prior is for.
+A soft Gaussian prior on k<sub>1</sub> and the principal point at the median and robust sd of the camera's other
+windows lowers the pooled median focal error from 3.06% to 2.43% over 53 windows (paired Wilcoxon p = 0.0018); the
+k<sub>1</sub> part does the work (milestone 3r). A robot has only its past, so milestone 3s built the prior from the
+camera's earlier windows alone, in recording order, starting once five exist. On the 43 windows that have one, the
+pooled median error falls from 2.88% to 2.32% (lower in 30 of 43, Wilcoxon p = 0.0006), the window-to-window robust
+sd falls to 0.49&ndash;0.72× its value in each sequence, and the image cost rises a median 0.07%: the images barely notice the prior.
+The causal prior keeps about two thirds of the leave-one-out prior's gain (2.32% against 2.07%). Updating the
+memory from the prior-steadied estimates themselves shrinks the k<sub>1</sub> prior to a near-pin within about ten
+windows (its width at the last window is 0.12× the raw-memory prior's on the Kinect, 0.02× on the Xtion); here
+the pin landed near the camera's median and cost little (2.42%), but a pin learned from five windows carries the same risk
+as pinning the board's distortion did above. The prior removes scatter, not bias: the Xtion's +2.8% stays. Pooling
+then averages what scatter is left (milestone 3t). Over blocks of five consecutive windows (6 s of video),
+DerSimonian&ndash;Laird random effects on windows with the causal prior give a pooled median error of 1.17% against
+2.20% without it, and reach 2% at five windows where the windows without the prior need eight. The random-effects
+bar stays about as honest with the prior as without (rms z 1.58 against 1.65), while inverse-variance pooling on
+the solver's sd is badly overconfident (rms z 14.7). The cost of the prior shows only in short pools: three
+prior-steadied windows that agree get &tau; = 0, fall back on the solver's sd and can miss by 11 sd (rms z 2.67).
+The Hartung&ndash;Knapp&ndash;Sidik&ndash;Jonkman variance (IntHout et al. 2014) is slightly more honest at five
+windows (rms z 1.51) but blows up at three (20.2), and its modified form (Röver et al. 2015) does no better than
+DerSimonian&ndash;Laird there; adding 1% of f in quadrature to each pooled sd, about half the references' own
+disagreement, brings the five-window rms z to 0.93.
+
+**From an honest bar to an update rule (milestones 3u–3x, pre-registered).** The short-pool failure is a
+small-sample &tau; problem, and the robot already holds the fix: how much its own earlier windows scattered.
+Flooring &tau;<sup>2</sup> at the robust variance of the camera's past focal estimates minus the median solver
+variance makes three-window pools honest (rms z 2.67 &rarr; 1.09, worst block 11.0 &rarr; 3.2 sd), costs nothing in
+accuracy (the five-window median error is 1.17% either way), beats the fixed 1%-of-f floor (rms z 1.33), is
+slightly conservative at five windows (0.87), and gives a single 1.2 s window a bar honest to within a factor of two
+(rms z 10.1 &rarr; 1.84) (milestone 3u). An honest bar is a wide one. Milestone 3v shifted the held focal length by
+&delta; from the board's and tested it against the five-window floored pool with a symmetric 2-sd change test: false
+alarms are rare (0.03), but 80% power needs a staleness of 8.5% (10% at three windows, 7% at eight), and keeping a
+stale value leaves a worst median error of 4.5% where always adopting the pool leaves 1.17%. The test's one virtue is
+on the other side: with a right held value it refuses the outlier pools that always-adopt takes (95th-percentile
+error 1.69% against 2.93% at &delta; = 1%). Milestone 3w therefore scored eight update rules by their worst regret over
+&delta; &isin; &plusmn;{0, 0.5, &hellip;, 10}%, regret being a rule's median error minus the better of never and always
+adopting at that &delta;. At five windows the minimax rule is to adopt the pool unless it lies within half its own sd
+of the held value: worst regret 0.42 points, against always-adopt's 1.17 and the 2-sd gate's 3.33, and the same rule
+is minimax against all three references. With one to three windows a positive-part empirical-Bayes blend is safer
+(three windows: 0.82 against always-adopt's 2.10). Both winners were picked on the blocks they were scored on, so
+milestone 3x chose the rule with one sequence left out at a time. Every five-window fold picks the half-sd gate,
+including the fold that picks it on the Kinect alone and scores it on the Xtion (worst regret 0.55 against
+always-adopt's 1.38); the pooled out-of-sample worst regret is again 0.42, by construction once every fold agrees.
+Per sequence the margin is thin: the gate ties always-adopt on fr1/desk (1.32), loses slightly on fr1/xyz (0.80
+against 0.73), and on fr1/desk the 2-sd gate does better (1.09). Against TUM's and the target-free references the
+five-window folds do not agree on a rule, so the positive recommendation carries its reference with it. The firm
+result is the negative one: out of sample, the symmetric 2-sd change test is beaten in 36 of 36 model &times; window
+count &times; reference cells.
+
+**Beyond the focal length: the principal point, the distortion and where rays land (milestones 3y&ndash;3zb,
+pre-registered).** The same eight rules, on the same blocks, with a pool whose bar comes from scatter alone (the
+saved solves carry a solver sd for f only), keep the f answer (gate(0.5) is minimax, worst regret 0.38 points) and
+carry it over to c<sub>y</sub> (gate(0.5) minimax, worst regret 2.04 px), whose pools sit within 1.3 px of the board.
+They do not carry it over to c<sub>x</sub> or the distortion. For c<sub>x</sub> the minimax rule is never to adopt
+(2.86 px against always-adopt's 7.14): the Xtion's pools sit 16.8 px from the board, and the three references
+disagree among themselves by 12 px. For the radial displacement 200 px from the centre, D<sub>200</sub>, never is
+again minimax (0.92 px against 1.08), because every sequence on both cameras puts it 0.6&ndash;1.7 px below every
+reference (milestone 3y). A robot does not use D<sub>200</sub>, though: it uses where a ray lands. Scored as the
+projected radius P(r) against a reference, the Kinect's windows put a ray within 1 px of the board out to 250 px at
+the median, because their longer f and smaller distortion cancel; on the Xtion the rays land 2.4&ndash;2.8% too far
+out, a focal-length error, not a distortion one (milestone 3z). The cancellation is a median property only: across
+windows f and D<sub>200</sub> do not trade (Spearman +0.28), and the solver's own covariance is about nine times too
+narrow at every radius (rms z of P(200) 9.4, of D<sub>200</sub> 10.8), so the history floor stays necessary. The
+board's fr1 model (k<sub>2</sub> &lt; 0) folds back at 381 px, inside the image corner, so a two-term reference must
+be checked for monotonicity before it is used near the edge; the P(r) scores stop at 250 px for that reason.
+Milestone 3za then asked whether a robot that adopts its windows' f should adopt their distortion with it, scoring
+five rules by rms P over 50&ndash;250 px. Adopting f alone behind the half-sd gate stays minimax (worst regret
+0.48 px, against 0.63 for the joint gate and 14.24 for never), but adopting both always gives 2.09 px at zero
+staleness against 1.94 for f alone, the winner flips by sequence (f-only minus joint at zero staleness: +0.76 px on
+fr1/desk, &minus;0.85 on fr1/xyz) and across the 36 model &times; window count &times; reference cells a joint rule is
+minimax in 23. The choice between the two is worth under about 1 px; whether to update f at all is worth about
+14 px at 10% staleness, and adopting the windows' model beats keeping a held f stale by 1.5% or more. Last, milestone 3zb asked
+whether a held distortion that is itself wrong changes this, using another real calibration of the same camera as
+the held distortion and a sweep of the board's k<sub>1</sub>, k<sub>2</sub> scaled by up to &plusmn;50%. Inside
+250 px the held distortion from another reference, with the right f, leaves 0.21&ndash;0.46 px rms, and even a 50%
+error leaves 1.51 px, less than the 2.09 px left by adopting the windows' f and distortion together; on the sweep the
+joint gate beats the f-only gate at one grid point (&epsilon; = &minus;30%). The f-only gate's worst regret with
+the TUM distortion held against the board as truth is 0.57 px (0.48 with the board's own). A second gate on
+D<sub>200</sub> is not usable as specified: the windows' low bias makes it fire in 30 of 31 blocks even when the
+held distortion is the truth, and its worst regret is then 1.02 px against the f-only gate's 0.48. Which of the joint and f-only
+gates wins depends on which reference is called the truth, not on which distortion is held. One of the five
+3zb predictions held, as did three of seven in 3y, three of seven in 3z and one of six in 3za.
+
+**No distortion gate, and a fold check at the image edge (milestones 3zc&ndash;3zd, pre-registered).** Milestone 3zc
+asked whether the distortion gate becomes usable once the windows' D<sub>200</sub> bias is removed first. The bias
+is a property of the camera, not of the method: &minus;1.37 px on the Kinect and &minus;0.71 on the Xtion, so a fleet
+correction learnt on the other camera moves the test by the wrong amount, and the corrected gate still fires in 24 of
+31 blocks when the held distortion is the truth (uncorrected, 30), with worst regret 1.00 px against the f-only
+gate's 0.48. A commissioning correction, from the unit's own early windows, removes the bias and still fires in 23
+of 31, because even with an oracle correction the test statistic's median is 0.47 of its sd: a half-sd bar, chosen
+for f in milestone 3w, sits at the median of the noise. Widened after the fact to 2 sd (unscored), the commissioning
+gate fires in 5 of 31 blocks and still costs 0.67 px in the control, because the blocks where it fires adopt the
+windows' 2 px ray error. A distortion check is an alarm that calls for a target recalibration, not an update.
+Milestone 3zd then moved the score out to the image corner, 250&ndash;400 px, against TUM's calibration, the one
+reference that does not fold before the corner on either camera. There "update f, hold the distortion" holds only
+where the held model is valid at the corner. With the board's two-term fr1 model held, never updating leaves a
+median 17.3 px rms over the Kinect's blocks (14.4 with the target-free anchor's), although the two agree with
+TUM's within half a pixel inside 250 px; there the joint gate's worst regret is 4.36 px against the f-only gate's
+7.62, and since that pair is the hardest, the joint gate has the smallest maximum worst regret of the six rules
+(never: 27.8 px). In the control, TUM's own model held, the two gates nearly tie (3.94 px joint, 4.03 f-only). On the Xtion, whose references are all monotone, f-only rules stay minimax in 7 of 9 truth and
+held pairs. The windows' pooled distortion, though no better than a target fit inside 250 px, folds inside 400 px in
+0 of 31 blocks. A robot cannot tell from these data which fr1 model is right at the corner, but it can tell from the
+coefficients alone whether its held model folds inside the image (the fold radius is the first positive root of
+1 + 3k<sub>1</sub>u + 5k<sub>2</sub>u<sup>2</sup> + 7k<sub>3</sub>u<sup>3</sup> in u = x<sup>2</sup>;
+`src/foldcheck.py`), and a held model that does is not a safe default at the edge. One of the five 3zc predictions
+held and two of five in 3zd.
 
 ## 5. An accept/reject test on disjoint view sets
 
@@ -345,6 +511,63 @@ chosen splits' false alarms stay at 0.06–1.40%. The twin's predicted gain matc
 have caught the change in 19.2–55.1% of old sets, so most of what makes one new set luckier than another
 is not foreseeable from the twin.
 
+**Fitting the lens the camera has (milestone 4n, pre-registered).** Every TUM result above fits k<sub>1</sub>
+alone, which the Kinect's lens (TUM's d<sub>1</sub> = −0.95) does not follow. Re-solving the 5-, 6- and 7-view
+sets with k<sub>1</sub> + k<sub>2</sub> and re-scoring every 7 + 6 split with a k<sub>1</sub> + k<sub>2</sub> twin
+(same draws, solver and start) raised the pooled ±2% detection from 10.0% to 14.8%, all of it on the
+Kinect (fr1: 21.9% and 16.6% at −2% and +2%, against 11.0% and 8.6%), with its false alarms at 0.59% (k<sub>1</sub>:
+0.76%). The Kinect's 6-view focal lengths scatter less (robust spread ×0.81), and a real unit swap is
+caught in 16.3% and 17.0% of splits, against 6.3% and 7.9%. On the Xtion, whose images arrive
+undistorted, the second term changed nothing measurable (spread ×0.97). We had predicted the opposite, a
+precision cost and lower power. The unmodelled distortion was not inert: each view set absorbed a different
+share of it into f. The Kinect's target-free f stays +1.60% above TUM's with k<sub>2</sub>, while flat-board
+Zhang on the same corners falls to +0.09% once k<sub>2</sub> and k<sub>3</sub> are fitted, so the remaining bias
+belongs to the free board points, not to the lens order.
+
+**Fitting the lens, then waiting (milestone 4o, pre-registered).** With the k<sub>1</sub> + k<sub>2</sub> twin, milestone
+4l's ranking and milestone 4m's waiting rule were re-run on the stored solves (7 + 6 and 6 + 6; same draws).
+On the Kinect the twin's predicted power now matches the real ±2% rate (mean π over real 0.995, against
+1.34 with k<sub>1</sub>), it ranks splits slightly better (AUC 0.775 against 0.749), and the top quarter it
+rates highest catches 38.9% (k<sub>1</sub>: 20.3%). With the old set held fixed, its pick among 7 candidate new
+sets catches ±2% in 15.2% of old sets on the TUM units against 11.3% blind (×1.35), so the two gains multiply:
+on the Kinect, 6.2% blind with k<sub>1</sub> becomes 17.9% chosen with k<sub>1</sub> + k<sub>2</sub>, at 0.59% false
+alarms. On the Xtion the twin still overstates its power 1.96×, so an unmodelled lens term is one source of
+the twin's optimism, not the only one.
+
+**On views the test has never seen (milestone 4p, pre-registered).** Every figure above scores splits of one
+pool of 13 views. A second, disjoint pool of 13 was picked from each TUM sequence by the same rule (each
+frame at least 1 s from the first pool's), solved with k<sub>1</sub> + k<sub>2</sub> (9,440 solves), and the 7 + 6 test
+scored with the old set from one pool and the new set from the other, in both directions, against the
+per-split threshold of the two pools' twins. False alarms stay under the 2.5% bar (0.91% on the Kinect,
+1.90% on the Xtion) but not at nominal (1.40% pooled), against 0.59% and 0.12% in-sample, and ±2% is caught
+in 7.96% of splits against 14.76% in-sample. The second pool is flatter (median tilt 0.147 against 0.268 and
+0.063 against 0.101), its 6-view solves scatter twice as much (1.23% of f against 0.59% and 0.50%), and
+within it alone the Xtion's false alarms reach 4.44%; the across-pool power lies between the two pools' own
+(14.8% and 5.7%). The two 13-view calibrations agree to +0.17% and +0.58%, 0.98 and 2.71 of the twins' sd
+taken as iid noise; with the twins' own residual-pattern sd (std over their draws) the gaps are 0.29 and 1.59
+(milestone 4r), so the two calibrations are consistent.
+The in-sample false-alarm rates of this section are therefore lower bounds, and the test's safety depends on
+the geometry of the new views as well as on the threshold.
+
+**A per-view error in the twin (milestone 4r, pre-registered).** The twin's noise resamples each view's
+residual pattern and so carries no error shared by a whole view. Giving each view its own effective focal
+length, f + δf<sub>v</sub> with δf<sub>v</sub> ~ N(0, τ²), and fitting τ per pool so that the twin's robust spread of 6-view f
+matches the real one (only the pool's own solves are used) gives τ of 0.75% and 0.22% of f on the tilted
+pools and 1.88% and 1.80% on the flat ones. With that twin's per-split threshold every unit and pairing stays
+at or below 0.58% false alarms (the flat Xtion pool from 4.44%; 0.37% pooled), but ±2% is caught in 4.07% of
+splits against 9.08% (×0.45). A per-view f offset is the most costly shape the missing error could take; the
+safe threshold with the least lost power is open.
+
+**A third pool of views (milestone 4s, pre-registered).** A third disjoint 13 views per unit, picked by the same
+rule at least 0.5 s from the first two pools' frames, tests the jitter on views that did not suggest it. On the
+Xtion every pairing that holds the third pool stays at or below 0.53% false alarms. On the Kinect the third pool
+is well tilted, fits a small jitter (0.77% of f), and over-alarms at up to 7.47% (CC); borrowing the other two
+pools' mean τ leaves it at 7.18%, and pooled over the ten pairings the rate is 2.60%. That pool's 7-view solves
+hold 62 far solutions against one in the first pool, an error the robust 6-view spread the jitter is fitted to does
+not register. The three 13-view calibrations of each unit agree within 1.38 of the jittered twin's sd. A per-view
+jitter is therefore necessary on flat pools but not sufficient: the threshold must also account for far small-set
+solves.
+
 ## 8. Recommendations
 
 1. **Gate on a view-level jackknife, not the solver's covariance.** The reported covariance and a
@@ -377,6 +600,54 @@ is not foreseeable from the twin.
    difference and test the best-conditioned ones: the top quarter doubled the TUM cameras' power at ±2%
    (10.0% to 21.5%) without raising false alarms above 2.35%. Read the twin's power as a ranking only; it
    overstates the real rate 1.2–1.9×.
+7. **Self-calibrating from natural features on a rolling-shutter camera: model the shutter, remember k<sub>1</sub>,
+   pool five windows.** Put the gyro rates and a free readout in every short window (on the TUM cameras it cuts
+   the median focal error by a third to a half), keep a running median and robust spread of k<sub>1</sub> and
+   the principal point from the camera's raw window estimates and use them as a soft prior once five exist (not
+   from the prior-steadied estimates, which collapse to a pin), and pool at least five windows by random effects,
+   never by inverse variance on the solver's sd, with the pooled sd floored at about 1% of f. On TUM that gets f
+   to about 1.2% of the board from 6 s of hand-held video, with an error bar that is close to honest. Floor the
+   random-effects &tau;<sup>2</sup> at the camera's own past window scatter rather than at a fixed fraction of f.
+8. **Updating a held focal length from natural features: adopt unless the pool agrees.** With the floored pool,
+   do not test the held value with a symmetric 2-sd change test (on TUM, at three windows, it catches a 5% staleness
+   only 46% of the time, and it is beaten in 36 of 36 cells out of sample). From five pooled windows, replace the held value unless the pool lies
+   within half its sd of it; below five, move to the pool by the positive-part empirical-Bayes weight. State the
+   reference the rule was tuned against: against the board it survives leaving a sequence or a camera out, against
+   the other two references the choice is not stable.
+9. **Self-calibrate f and c<sub>y</sub>; hold c<sub>x</sub> and the distortion, and score by where rays land.** On
+   TUM the half-sd gate is minimax for c<sub>y</sub> as for f, while natural-feature windows bias the distortion low
+   in every sequence and leave the Xtion's c<sub>x</sub> unsettled, so a robot should keep those from a target
+   calibration. Adopting the windows' distortion with their f is worth under about 1 px either way inside 250 px, and a
+   held distortion off by 50% still beats it; score updates by the projected radius P(r), not by k<sub>1</sub> or
+   D<sub>200</sub>, and check a reference distortion for monotonicity before using it near the image edge.
+   Do not gate the distortion on self-calibrated D<sub>200</sub>, even bias-corrected (a half-sd bar fires on noise in
+   23 of 31 blocks); treat a distortion check as an alarm for a target recalibration. Before holding a distortion,
+   compute its fold radius: a two-term fit that folds inside the image corner (the Kinect's board fit, at 381 px)
+   is not a safe default at the edge, and needs a recalibration with features reaching the corners and a third
+   radial term.
+10. **Undistort with a damped loop, and check which one you have.** OpenCV's `undistortPoints` is a fixed-point
+   iteration that diverges where the spectral radius of its map at the answer reaches 1, as it does at an image
+   corner of 35 of 169 Duckietown robot calibrations (a 160&deg; lens, ROS's two-term fit). OpenCV damps it from
+   release 4.13.0 (opencv/opencv PR #27993), but only when the criterion carries the EPS flag; its default (COUNT, 5)
+   is undamped in every release and leaves 164 of 169 robots over 1 px at a corner. On the wheels for 4.5.5, 4.10.0
+   and 4.12.0, the releases ROS 1 and 2 distributions and most installed code run, no criterion damps: with
+   COUNT|EPS and 200 iterations 58 of 676 corners stay over 1 px. ORB-SLAM2/3 and ROS `image_geometry` call it with
+   the default, and Kornia's `undistort_points` runs the same undamped loop for 5 steps. VINS-Mono's additive loop,
+   x &larr; x<sub>d</sub> &minus; D(x), is a different map whose eigenvalues are about 1 &minus; &rho;&prime;(r) and
+   1 &minus; c(r): with its own 8 steps it lands a median Duckiebot's worst corner within 0.0085 px, and fails only
+   where &rho;&prime; &gt; 2. A robot that undistorts features near the image edge should pass
+   `(COUNT | EPS, 200, 1e-12)` on OpenCV 4.13 or later, or use a loop it has checked, and test the round trip at
+   the corners once per calibration. `src/undistcheck.py` does that test from the calibration file alone, in
+   stdlib Python: its copy of the undamped loop predicts OpenCV's default corner error to within
+   7.5 &times; 10<sup>&minus;13</sup> px on all 179 calibrations, and its Newton inverse is exact in at most 7 steps
+   at every corner that does not fold and refuses at the 6 that do.
+   Fisheye cameras fail differently: a ray past 90&deg; has no point on the z = 1 plane, and
+   `cv::fisheye::undistortPoints` (every release read, 4.5.4 to 4.13.0; ROS `image_geometry` calls it for `equidistant`
+   cameras, as does OpenVINS) and ORB-SLAM3's Kannala&ndash;Brandt `unproject` return such a pixel mirrored through the
+   principal point, with no flag. On the 16 fisheye calibrations that ORB-SLAM3, OpenVINS, Kimera-VIO and DM-VIO ship that is
+   120,121 of 120,125 such grid pixels, 7.09% of a TUM-VI image and 24.22% of a RealSense T265 rectangle; below 90&deg; the
+   same call is exact. A fisheye robot should unproject to a bearing (VINS-Fusion's `EquidistantCamera` does;
+   `src/fisheyecheck.py` maps the affected pixels from the calibration file) or mask pixels beyond f&middot;&theta;<sub>d</sub>(&pi;/2).
 
 ## 9. Limitations
 
@@ -384,9 +655,9 @@ One stereo rig, one board, one tutorial image set for Sections 3–7; two more u
 the update test, each one hand-held sequence of about 50 s; 13 views per camera, so the splits reuse views
 and the intervals are too narrow, and a 99th percentile from 180 statistics rests on about two of
 them (Section 7 shows how far that moved one result). Scoring every split removes the sampling of
-splits, not the reuse of views: it says nothing about a fresh set of views. The focal and principal-point changes are exact model transforms; the swaps (here and between the
-two TUM units) are the only real changes. The corners are checkerboard corners without mismatches; natural features (SIFT) are not yet
-tested. The renders leave out the bend, the clipboard and background clutter, vignetting and the
+splits, not the reuse of views; a second pool of 13 views per TUM unit (milestone 4p) shows the in-sample false alarms understate the fresh-view rate (1.40% against 0.35%), but both pools come from one session. The focal and principal-point changes are exact model transforms; the swaps (here and between the
+two TUM units) are the only real changes. The corners are checkerboard corners without mismatches; natural features (SIFT) are tested only on
+short windows of three TUM RGB-D sequences (Section 4). Those windows come from one recording order per camera and one session on the Xtion, the rotation rates come from motion capture rather than an onboard gyro, the Xtion's +2.8% focal bias is unexplained, and milestones 3s–3x re-used saved solves (43 windows; overlapping blocks are not independent tests). Staleness in milestones 3v–3x is a shifted held value, not a real lens change (a refocus would also move k<sub>1</sub> and the principal point), and the leave-one-out check of the update rule has three folds, two of them on one camera. In milestones 3y&ndash;3zb the pools' bars come from scatter alone, P(r) ignores the principal point and tangential terms and stops at 250 px (the board's fr1 model folds at 381 px), the feature radii the windows cover are unmeasured (the TUM frames were unreachable from these sessions), and a "wrong" held distortion is another real calibration or a scaled one, not a measured lens change. At the image edge (milestone 3zd) there is one truth, TUM's published fr1 model, whose k<sub>3</sub> neither the windows nor the other references fit, and which fr1 model is right beyond about 300 px is not known; the 3zc fleet correction has a single other camera, of a different make. The renders leave out the bend, the clipboard and background clutter, vignetting and the
 sensor's own noise. Several findings (the half-width cause, the f-alone power figures in Section 5)
 were found after a pre-registered prediction failed and are labelled so in the log.
 
@@ -395,19 +666,42 @@ were found after a pre-registered prediction failed and are labelled so in the l
 - A second camera and board captured for this purpose (programme milestone 6, an owner step): a
   physically changed lens (zoom or refocus) for a real focal change, and enough views per unit to
   estimate each unit's own tail on views the test never touches.
-- Natural-feature correspondences (milestone 3b) on an openly licensed multi-view set with a target
-  calibration of the same camera.
+- Done for natural features on two cameras (milestones 3b–3g, Section 4): σ is 4–12× too small per 1.2 s window,
+  a keyframe jackknife makes it honest and random-effects pooling keeps it honest across windows; neither axis swing
+  nor a one- or two-coefficient distortion prior explains the remaining bias, first order or re-solved (milestone 3j).
+- Done for natural features on two cameras (milestones 3k–3t, Section 4): a rolling-shutter term with mocap rates
+  cuts the window's error by a third to a half, what remains is scatter along an f&ndash;k<sub>1</sub> ridge, and a
+  causal k<sub>1</sub> prior with five-window random-effects pooling reaches about 1.2%. Still needed: the same
+  pipeline on an onboard gyro instead of motion capture, other recording orders (a bad start for the prior), a
+  cause for the Xtion's +2.8%, and longer windows with loop closures.
+- Done on TUM with a simulated staleness (milestones 3u–3x, Section 4): a history floor makes the pooled bar honest,
+  and an asymmetric update rule chosen out of sample beats both always adopting and a 2-sd change test. Still needed:
+  a real lens change (a refocus or zoom, the owner-captured set of milestone 6) to score the rule on, more sequences
+  per camera so that leaving one out is a real test, and the rule's choice against a reference that is not the board.
+- Done on TUM for the other intrinsics (milestones 3y&ndash;3zb, Section 4): the update rule carries to c<sub>y</sub>,
+  not to c<sub>x</sub> or the distortion, and scored by P(r) a held distortion beats adopting the windows' even when
+  it is off by 50%. Done (milestones 3zc&ndash;3zd): a bias-corrected D<sub>200</sub> does not make a distortion gate
+  usable, and at the image edge a held distortion is safe only if it does not fold inside the image. Still needed: a
+  three-term board refit of the Kinect frames to settle which model is right at the corner, the feature radii the
+  windows cover, and a real lens change.
 - Done for two units (Section 7, TUM RGB-D): the twin reference stays at or below nominal at 5–6 new
   views. Warm-started subset solves do not recover the power (milestone 4k: the far minima are real).
   Choosing view sets by the twin's predicted power works as a ranking (milestone 4l), and with the old set
-  held fixed it gains ×1.33–1.63 on the TUM cameras (milestone 4m); still needed: a stopping rule over
+  held fixed it gains ×1.33–1.63 on the TUM cameras (milestone 4m); fitting k<sub>2</sub> on the Kinect
+  doubles its power at 7 + 6 (milestone 4n), and waiting multiplies with it (milestone 4o: 6.2% to 17.9% on the Kinect); still needed: a stopping rule over
   a longer stream of views (more than 13 per unit), and a twin that models the right camera's extra spread (a per-view offset
   term fitted to the unit's own jackknife) to bring that camera up to 1%.
+- Done for one session per unit (milestone 4p): a disjoint second pool of views keeps false alarms under 2.5%
+  but halves the power and shows the threshold must match the new views' geometry. Still needed: a reference
+  that conditions on the new set's own geometry (a twin of the new views, or a tilt gate), checked on a
+  third pool, and views from a different session of the same camera.
 - The robust-jackknife test (Section 7) pre-registered on a second unit's views, with both references:
   the model reference to confirm it stays conservative, and χ²<sub>1</sub> to see whether its 2–3%
   false alarms survive a unit with more views, where the model says they should rise. Every split of
   these 13 views is already scored.
-- The citations checked against their DOIs, and the draft cut to 8 pages.
+- The citations checked against their DOIs. A letter-length cut exists ([`ral.md`](ral.md), about 6.2 pages by
+  `check_short.py`'s rule of thumb, numbers all copied from this draft); still needed: typeset it in the IEEE class to
+  confirm the page count.
 
 ## Reproducibility
 

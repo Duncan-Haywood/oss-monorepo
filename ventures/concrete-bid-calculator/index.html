@@ -14,7 +14,7 @@
     :root { color-scheme: light; font-family: system-ui, sans-serif; color: #241c16; background: #f3eee6; }
     body { max-width: 1100px; margin: 0 auto; padding: 32px 18px; }
     header { max-width: 740px; margin-bottom: 26px; }
-    h1 { font-size: clamp(2rem, 6vw, 3.4rem); line-height: .98; margin: 0 0 12px; letter-spacing: -.05em; }
+    h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: .98; margin: 0 0 12px; letter-spacing: -.05em; }
     p { line-height: 1.5; }
     .eyebrow { font-size: .8rem; font-weight: 700; letter-spacing: .08em; color: #8a4b12; margin: 0 0 6px; }
     .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, .72fr); gap: 18px; align-items: start; }
@@ -321,9 +321,10 @@
     <p><strong>Nothing leaves your browser.</strong> Every number stays on this device. Usage counts are anonymous tallies of which features were used, stored locally, and never include your job, yards, costs, or prices.</p>
     <p>Related: <a href="how-much-concrete-for-a-driveway.html">how many cubic yards for a driveway</a>, <a href="./vs-stack.html">this calculator vs. STACK</a>, <a href="./vs-a-flat-price-per-square-foot.html">this calculator vs. a flat price per square foot</a>.</p>
     <p>Poured it and waiting to strip forms? The <a href="../concrete-maturity/">concrete maturity calculator</a> estimates in-place strength from your temperature logger&rsquo;s file and the mix&rsquo;s lab breaks &mdash; nothing uploaded.</p>
+    <p>Reinforcing the pour? The <a href="../rebar-schedule/">bar bending schedule calculator</a> works out rebar cut lengths and weights from your schedule and plans the cutting from 12 m stock bars with the least waste &mdash; nothing uploaded.</p>
     <p>Lifting a settled slab instead of pouring a new one? The <a href="../concrete-lifting-bid-calculator/">concrete lifting bid calculator</a> prices mudjacking or polyjacking from void depth and access — nothing uploaded.</p>
     <p>Coating an existing garage slab with epoxy or polyaspartic instead of pouring new? The <a href="../epoxy-garage-floor-bid-calculator/">epoxy garage floor bid calculator</a> prices grind hours, flake load, and kit cost &mdash; nothing uploaded.</p>
-    <p class="support">Free and open source. If it wins you a job, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a>. <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">Sponsors</a> is optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If it wins you a job, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a>. <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">Sponsors</a> is optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -604,7 +605,7 @@
       el('overhead').textContent = money(result.overhead);
       el('cost').textContent = money(result.totalCost);
       el('profit').textContent = money(result.profit);
-      el('perSqFt').textContent = result.pricePerSqFt === null ? 'n/a' : `$${result.pricePerSqFt.toFixed(2)}`;
+      el('perSqFt').textContent = result.pricePerSqFt === null ? 'n/a' : money(result.pricePerSqFt);
       el('perYard').textContent = result.pricePerYard === null ? 'n/a' : money(result.pricePerYard);
       el('hourlyRate').textContent = result.effectiveHourlyRate === null ? 'n/a' : `${money(result.effectiveHourlyRate)}/h`;
       el('breakEven').textContent = money(result.breakEvenPrice);

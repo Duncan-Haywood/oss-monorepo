@@ -6,13 +6,16 @@
 //     add ?profile=xrechnung to also apply the German BR-DE rules (XR-nnn),
 //     or ?profile=peppol for the Peppol BIS Billing 3.0 rules (PP-nnn),
 //     or ?profile=france for the French SIREN and payment-mention rules (FR-nnn)
+//     or ?profile=slovakia for the Peppol rules plus the Slovak required fields (SK-nnn);
+//     with ?schematron=1, ?peppol=next runs Peppol BIS 3.1.0 (in force 24 Feb 2027) in place
+//     of 3.0.22 and marks each finding the new release adds (peppolNext: "new")
 //     add ?schematron=1 to also run the official EN 16931 Schematron (BR-xx) when
 //     build-schematron.mjs has been run; the report says "unavailable" otherwise.
 //   POST /v1/repair          JSON invoice, UBL or CII XML, Factur-X PDF -> arithmetic fixed, change log, findings left
 //   POST /v1/validate/batch  {"documents":[{"name","content","encoding"?}]}
 //                            encoding "base64" is for PDFs; default is text.
 //   POST /v1/generate        {"draft":{...},"format":"ubl"|"cii","profile":"xrechnung"|
-//                            "peppol"|"en16931"|"hr"} -> { ok, errors, warnings, totals,
+//                            "peppol"|"en16931"|"france"|"hr"} -> { ok, errors, warnings, totals,
 //                            xml, filename, preflight }. See examples/draft-invoice.json.
 //                            "format":"facturx" (profile en16931 or xrechnung) also
 //                            returns pdf_base64: a Factur-X PDF/A-3b with the CII inside.
@@ -50,7 +53,7 @@ function intEnv(env, key, fallback) {
 
 function profileFrom(url) {
   const profile = url.searchParams.get("profile");
-  return profile === "xrechnung" || profile === "peppol" || profile === "france" ? profile : "";
+  return profile === "xrechnung" || profile === "peppol" || profile === "france" || profile === "slovakia" ? profile : "";
 }
 
 export function loadConfig(env = process.env) {
@@ -178,7 +181,7 @@ export function createApp(config = loadConfig()) {
         return;
       }
     }
-    const ip = req.headers["x-forwarded-for"]?.split(",")[0].trim() || req.socket.remoteAddress || "?";
+    const ip = req.headers["x-forwarded-for"]?.split(",").pop().trim() || req.socket.remoteAddress || "?";
     if (limited(ip, Date.now())) {
       send(res, 429, { error: "Rate limit exceeded." }, { "retry-after": "60" });
       return;
@@ -193,7 +196,7 @@ export function createApp(config = loadConfig()) {
       if (!body.length) throw new HttpError(400, "Empty body.");
       const name = nameFor(req.headers["content-type"], url.searchParams.get("name"));
       const source = name.toLowerCase().endsWith(".pdf") ? new Uint8Array(body) : body.toString("utf8");
-      const result = await preflightDocuments([{ name, source }], { maxBytes: config.maxBytes, maxFiles: 1, profile: profileFrom(url), schematron: url.searchParams.get("schematron") === "1" });
+      const result = await preflightDocuments([{ name, source }], { maxBytes: config.maxBytes, maxFiles: 1, profile: profileFrom(url), schematron: url.searchParams.get("schematron") === "1", peppolNext: url.searchParams.get("peppol") === "next" });
       const report = buildJsonReport(result);
       send(res, 200, { ...report, disclaimer: DISCLAIMER });
       return;
@@ -213,11 +216,12 @@ export function createApp(config = loadConfig()) {
       if (docs.length > config.maxBatch) throw new HttpError(413, `At most ${config.maxBatch} documents per batch.`);
       const inputs = docs.map((d, i) => {
         if (typeof d?.content !== "string") throw new HttpError(400, `documents[${i}].content must be a string.`);
+        if (d.name != null && typeof d.name !== "string") throw new HttpError(400, `documents[${i}].name must be a string.`);
         const name = nameFor("", d.name) || `invoice-${i}.json`;
         const source = d.encoding === "base64" ? new Uint8Array(Buffer.from(d.content, "base64")) : d.content;
         return { name: d.name ? name : `invoice-${i}.json`, source };
       });
-      const result = await preflightDocuments(inputs, { maxBytes: config.maxBytes, maxFiles: config.maxBatch, profile: profileFrom(url), schematron: url.searchParams.get("schematron") === "1" });
+      const result = await preflightDocuments(inputs, { maxBytes: config.maxBytes, maxFiles: config.maxBatch, profile: profileFrom(url), schematron: url.searchParams.get("schematron") === "1", peppolNext: url.searchParams.get("peppol") === "next" });
       send(res, 200, { ...buildJsonReport(result), disclaimer: DISCLAIMER });
       return;
     }

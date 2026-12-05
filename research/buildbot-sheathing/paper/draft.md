@@ -1,52 +1,30 @@
 # Can a robot nail wall sheathing to code tolerance? A tolerance, contact and cost analysis of robotic sheathing on wood-frame walls
 
-*Draft for* Automation in Construction *(Elsevier, full research article). Milestones 8 and 22
-of the `buildbot-sheathing` programme (22 added sections 4.9–4.10 and 5.13–5.14). Written with AI assistance (Claude Code); simulation and analysis
+*Draft for* Automation in Construction *(Elsevier, full research article). Milestones 8, 22 and 24
+of the `buildbot-sheathing` programme (22 added sections 4.9–4.10 and 5.13–5.14; 24 cut the abstract to the journal's 150 words). Written with AI assistance (Claude Code); simulation and analysis
 only, nothing tested on hardware. Every number below is produced by code in this directory and
 checked against its results file by `paper/check_numbers.py`. Authorship, affiliations and the
 corresponding author are left for the owner to fill in before any submission.*
 
 ## Highlights
 
-- The 1/8 in panel gap shrinks the window of a sheathing joint nail from ±3.93 to ±3.14 mm.
-- Bowed studs, not sensing, cap single-2x joints: 87% clean sheets with perfect reads.
-- Doubled joint studs give 99.97% clean sheets with one read a stud, in 76–216 s a sheet.
-- A ledger seats a released sheet in MuJoCo and Drake; clean sheets agree within 0.06 points.
-- A G1 on a lift base beats a walking H1 in every draw, but a hand crew in only 37% at 100 houses.
-- Pushing a bowed joint stud straight takes 28–126 N and lifts single-2x joints only to 71%.
-- An escaped joint nail costs about 2% of its sheet; 4 in joint edges absorb escaped misses in 99.98% of sheets.
-- No model with code-strength end nails explains decayed-wall tests; fits need a quarter of NDS.
+- The 1/8 in panel gap shrinks a joint nail's window from ±3.93 to ±3.14 mm.
+- Bowed studs cap single-2x joints at 87% clean sheets, even with perfect reads.
+- Doubled joint studs give 99.94% clean sheets with one read a stud (94% at high warp).
+- A G1 on a lift base beats a hand crew in only 37% of draws at 100 houses a year.
+- Decayed-wall tests fit only with end nails at about a quarter of their NDS strength.
 
 ## Abstract
 
-Fastening sheathing is the most repetitive part of framing a wood-frame wall: a 4x8 sheet takes 62
-nails, and the 34 on its two vertical edges must land on a 1.5 in stud face while staying 3/8 in
-from a panel edge that is itself hung with a 1/8 in gap. Construction robots have been localised
-to millimetres and timber assembly has been corrected from measurement, but no work we found
-carries every error source of a real wall (the panel gap, sheet pose, row drift, bowed and
-twisted studs, stud sensing, the arm and the tool's recoil) through to the outcome a builder
-inspects: the share of sheets with every nail inside its window. We build that chain as a
-statistical tolerance model checked against closed forms and Monte Carlo, simulate the placement
-step (a ledger board, a stock Unitree G1 or H1 holding the sheet) in MuJoCo and again in Drake,
-and price the result per clean sheet for four ways to do the work. With the gap in the budget, a
-robot must read each stud to 0.41 mm (1σ) and hang the sheet plumb to about 0.03° for 95% clean
-sheets on single-2x joints, and at the stud bow published for kiln-dried lumber no sensing
-reaches it: one read a stud gives 55%, three 80% and perfect sensing 87%. Framing each joint with
-two fastened 2x members, which the shear-wall standard already names for adjoining panel edges,
-lifts a one-read robot to 99.97% and lets it hang the sheet 18 times more coarsely. A ledger seats
-a released sheet to 0.0001° under a light press in MuJoCo, Drake moves no pipeline's clean-sheet
-rate by more than 0.06 points, and neither stock humanoid can carry the 21.8 kg sheet, though both
-can press it on the ledger. Priced, a G1 on a drive-and-lift base is the cheapest robot below
-about 500 houses a year and beats a walking H1 in every draw, yet beats a two-person crew's $5.21
-a sheet in only 37% of draws at 100 houses a year; the extra joint stud that wins in seconds does
-not pay in dollars unless a missed nail costs about $6.50 more than its re-drive. A miss that
-escapes costs about 2% of its sheet's racking capacity, and nailing the joint edges at 4 in
-instead of 6 carries the escaped misses for 16 nails a sheet (99.98% of sheets still beat an
-intact 6 in sheet). Checked against tests of walls with
-their bottom 12 in unnailed, five models of rising detail (limit analysis, anchor-rod shear,
-softening springs with slack, the CUREE cyclic history, energy-based damage) all leave the 3 in
-decayed wall at 63–74% of its capacity where the test kept 34%, unless the end-nailed
-stud-to-plate joints carry about a quarter of their design-code strength.
+Sheathing is the most repetitive nailing in wood framing: 34 of a 4x8 sheet's 62 nails
+must land on a 1.5 in stud face. We carry every error source (panel gap, sheet pose, bowed studs,
+stud sensing, arm, tool) through a tolerance model, MuJoCo and Drake placement simulations and a
+cost model to the share of sheets with every nail inside its window. At the stud bow published for
+kiln-dried lumber, single-2x joints cap at 87% clean sheets even with perfect sensing; doubled
+joint studs lift a one-read robot to 99.94%. Neither stock humanoid can carry the 21.8 kg sheet,
+and a G1 on a lift base beats a two-person crew in only 37% of draws at 100 houses a year. An
+escaped miss costs about 2% of its sheet's racking capacity. Five capacity models match
+decayed-wall tests only if end-nailed joints carry about a quarter of their code strength.
 
 **Keywords:** construction robotics; wood-frame construction; sheathing; tolerance analysis;
 humanoid robots; sim-to-sim; MuJoCo; Drake; cost of automation; shear walls; missing nails
@@ -67,7 +45,7 @@ millimetres across repositioning [Sandy et al. 2016; Giftthaler et al. 2017; Lac
 2022], factory and multi-robot timber assembly correct their paths from as-built measurement
 [Willmann et al. 2016; Adel et al. 2024], a humanoid has carried and screwed plasterboard to a
 wall [Kumagai et al. 2019], and stud pose has been estimated from images for robot-assisted
-light-frame assembly [Construction Robotics 2024]. None of these carries the error sources of a
+light-frame assembly [Cote et al. 2024]. None of these carries the error sources of a
 real sheathed wall to the outcome a builder inspects. That outcome is strict: a nail that misses
 the stud holds nothing, and where the sheathing is a shear wall the nailing schedule is
 structural.
@@ -103,7 +81,7 @@ factory. Adel et al. [2024] adapt a multi-robot timber process from as-built mea
 pose and by topology, and reduce deviations on nail-laminated panels and a two-robot wall frame;
 it is the strongest published "measure, then correct" baseline, and its data set
 [Adel et al. 2024, data] is the most promising source of measured as-built framing. The
-coarse-to-fine stud pose estimator of Construction Robotics [2024] is the real-sensor counterpart
+coarse-to-fine stud pose estimator of Cote et al. [2024] is the real-sensor counterpart
 of the stud-reading error we sweep.
 
 **Humanoids at the wall.** Kumagai et al. [2019] had the HRP-5P humanoid carry an 11 kg board and
@@ -236,6 +214,15 @@ Prices: G1 $13,500–21,600, H1 $90,000–150,000, base and lift $10,000–40,00
 $40,000–600,000; the last two are **not sourced** and are swept wide. 4,000 draws with common
 random numbers across classes.
 
+### 4.7 A second contact model (milestone 6)
+
+The ledger seat and slide are rebuilt in Drake 1.51.1 (`MultibodyPlant`, discrete at 1 ms, point
+contact, SAP; TAMSI as a third check) with the same sheet, contact points and holder law, applied
+as an external wrench each step. Contact stiffness (10⁵–10⁷ N/m), Hunt–Crossley dissipation
+(0.5–50 s/m) and the time step (0.5–2 ms) are swept. To test H-E, 2,000 seats are drawn per
+engine (holder error uniform in ±1°, wall friction 0.3–0.5, press 5–50 N), and each engine's
+seated residual is added to milestone 5's ledger tilt draw for all 24 ledger pipelines.
+
 ### 4.8 Straightening a bowed joint stud (milestone 9)
 
 A carpenter pushes a bowed stud onto the line and nails it there; once the first sheet's joint
@@ -255,15 +242,6 @@ stud is straightened as if its bow were b + N(0, 0.5 mm) and the robot believes 
 policy leaves. Clean sheets then come from the cycle model of Section 4.5 with both joint studs
 replaced by their straightened shape. Whether a robot can supply the force is checked in the
 static whole-body model of Section 4.3, pushing along the wall with both hands at 1.0–1.3 m.
-
-### 4.7 A second contact model (milestone 6)
-
-The ledger seat and slide are rebuilt in Drake 1.51.1 (`MultibodyPlant`, discrete at 1 ms, point
-contact, SAP; TAMSI as a third check) with the same sheet, contact points and holder law, applied
-as an external wrench each step. Contact stiffness (10⁵–10⁷ N/m), Hunt–Crossley dissipation
-(0.5–50 s/m) and the time step (0.5–2 ms) are swept. To test H-E, 2,000 seats are drawn per
-engine (holder error uniform in ±1°, wall friction 0.3–0.5, press 5–50 N), and each engine's
-seated residual is added to milestone 5's ledger tilt draw for all 24 ledger pipelines.
 
 ### 4.9 What an escaped miss costs in capacity (milestones 14 to 16)
 
@@ -310,7 +288,8 @@ time:
    found.
 
 Each model reduces to its predecessor in a code check (the cyclic springs match OpenSees'
-`SAWSMaterial` to under 1e-12 of the nail's peak). Shares kept are compared, not absolute loads, because
+`SAWSMaterial` to under 1e-12 of the nail's peak, for Anderson et al.'s nails and for Folz and
+Filiatrault's own 8d set as tabulated by Ghazinader (2024)). Shares kept are compared, not absolute loads, because
 the sourced nails are not exactly Weiss's.
 
 ## 5. Results
@@ -381,12 +360,12 @@ run.
 
 ### 5.5 The whole cycle in seconds (milestone 5)
 
-On two 2x with one read a stud the first-pass clean rate is 0.9997 [0.999, 1.000] and a sheet
+On two 2x with one read a stud the first-pass clean rate is 0.9994 [0.999, 1.000] and a sheet
 takes 76 to 216 s (median 146); a single read is the fastest policy in all 108 time cells. On
-single 2x no policy passes 0.5833 (dense reads; 0.70 nails missed a sheet), three reads are
-fastest in all 108 cells, and the best single-2x sheet takes 94 to 281 s (median 183). Before the
-extra stud is charged, two 2x win by 17.8 to 65.2 s a sheet, all of it rework (Fig. 1). Firing
-through the recoil costs up to 7.64 points on single 2x (a conservative model) and at most 0.12
+single 2x no policy passes 0.5814 (dense reads; 0.71 nails missed a sheet), three reads are
+fastest in all 108 cells, and the best single-2x sheet takes 94 to 282 s (median 184). Before the
+extra stud is charged, two 2x win by 17.9 to 65.5 s a sheet, all of it rework (Fig. 1). Firing
+through the recoil costs up to 7.39 points on single 2x (a conservative model) and at most 0.12
 on two 2x. On two 2x a lift that hangs and tacks the sheet to 0.25° and 5 mm needs no ledger
 (0.9775 with one read, 0.9960 with three). Nailing is the largest stage in 90 of 108 cells
 (place is in the other 18), refuting our expectation that it always would be.
@@ -397,7 +376,7 @@ on two 2x. On two 2x a lift that hangs and tacks the sheet to 0.25° and 5 mm ne
 
 Drake leaves a seated residual of 0.00142° (1σ; 0.00466° at most) over 2,000 random seats, against
 MuJoCo's 0.00001°. Both are far under the 0.03° single-2x joints allow, and the worst difference
-in clean-sheet rate between the engines over the 24 ledger pipelines is **0.06 points** (bar 10).
+in clean-sheet rate between the engines over the 24 ledger pipelines is **0.05 points** (bar 10).
 **H-E held.** Drake's press thresholds are 0.965–0.998 of the closed form on corner contacts,
 MuJoCo's 0.872–0.987: MuJoCo lets wall friction hold the sheet from a little less press, the
 cautious side for a press limit. The tipping height matches W / (2 μ_l) within 0.7% in Drake.
@@ -432,8 +411,8 @@ sheet is seated and a clean ledger are the placement rules that follow.
 
 | Class | 10 houses/yr | 100 houses/yr | 1,000 houses/yr |
 |---|---|---|---|
-| walking H1 | 151.73 [98.02, 245.83] | 17.23 [11.48, 26.77] | 4.02 [2.34, 6.45] |
-| G1 on a lift base | 54.43 [33.04, 93.51] | 7.03 [4.52, 11.03] | 2.20 [1.17, 3.50] |
+| walking H1 | 151.73 [98.03, 245.83] | 17.23 [11.48, 26.77] | 4.02 [2.34, 6.45] |
+| G1 on a lift base | 54.43 [33.04, 93.51] | 7.03 [4.52, 11.04] | 2.20 [1.17, 3.50] |
 | gantry (plant) | 99.24 [27.59, 337.09] | 10.51 [3.33, 34.17] | 1.78 [0.63, 4.57] |
 | hand crew | 5.21 [1.93, 14.46] | 5.21 [1.93, 14.46] | 5.21 [1.93, 14.46] |
 
@@ -449,7 +428,7 @@ two decades. Against the crew, the base is cheaper in 37% of draws at 100 houses
 
 Every robot picks single 2x joints with three reads. The extra stud costs $5.42 a sheet (median),
 while the 0.79 missed nails a sheet it saves are worth well under a dollar of robot and
-supervisor time. Doubled joints pay only if a missed nail costs $6.51 [5.21, 7.88] more than its
+supervisor time. Doubled joints pay only if a missed nail costs $6.47 [5.17, 7.83] more than its
 re-drive, about ten loaded person-minutes.
 
 ![Figure 3. Dollars per clean sheet by robot class and house volume; which class is cheapest (milestone 7).](../experiments/m7_cost/figure.png)
@@ -524,6 +503,493 @@ reach 0.7707 (0.7960 with the scan's common part removed), against 0.8600 on the
 give 1.0000 in every cell. The single-2x route therefore needs all of a line read along the stud,
 a push, a pose fix and a tighter tool; doubled joints need none of them.
 
+The 0.5 mm slide residual is an assumption, so milestone 27 asks what the slide leaves as a
+mechanism. A seated sheet breaks away on static friction and runs on kinetic friction, and a hand
+that can only push its edge stops it by letting go. Along the wall the stock G1 hand is a spring of
+63 N/m (one hand at the press pose, Unitree's gains), so soft that it acts as a force source; what
+sets the run is the time from slip to release. Correcting from either edge until the sheet sits
+within half a tap leaves 0.262 mm rms at a 20 ms reaction (μ_s 0.4, μ_k/μ_s 0.8), and the stack
+above then gives 0.7912; at 50 ms it leaves 1.035 mm and 0.6948, and at 100 ms 3.855 mm and 0.3167.
+The slide's assumption therefore holds only for a controller that releases within about 20 ms of
+seeing the sheet move; the friction pair of OSB on lumber, which sets how far the sheet runs, is
+swept rather than measured.
+
+The shim's 0.5 mm is the same kind of assumption (milestone 28). A seated sheet is plumbed by
+lifting its low bottom corner, a median of 0.946 mm and a 99th percentile of 3.018 mm on the
+simulated rock draws. A stack of 1/16 in horseshoe shims leaves the lift rounded to a step,
+0.458 mm rms, and with the 20 ms slide above the stack gives 0.7964 against 0.7912 with a
+Gaussian 0.5 mm. A tapered composite shim (1:32) driven under the corner could set the height
+continuously, but it carries half the sheet's weight plus wall friction, so at μ 0.4 on every face
+it needs a push of 118.5 N; the stock G1 gives 65.6 N into the wall at a 0.5 m ledger (both hands,
+waist pitch limiting), enough only for faces at μ 0.252 or less, while the H1 gives 132.0 N. A
+hand's effective mass along the push is under 1 kg, so the wedge, unlike the 21.8 kg sheet, runs
+far on each stick-slip tap (12.70 mm at 20 ms) and the 1:32 slope leaves 0.132 mm rms. The
+discrete stack, which the G1 can place, is therefore the shim the paper's numbers can rest on.
+
+The tool's own 0.9 mm is the largest of these assumptions (milestone 29), and the one the stack is
+most sensitive to: with the 0.9 mm point model at other scatters the stack gives 0.9595 at 0.6 mm
+and 0.3152 at 1.3 mm. The figure is the G1's 11-bit joint quantisation carried to the hand point. A
+nailer's nose sits ahead of the grip, so the hand's rotation (0.095° about the vertical, 1σ) moves
+it, and the nail must stay inside the stud for ten diameters past the sheathing, 44.4 mm below the
+surface, where a leaning nail has moved again. Carried to a nose 0.3 m ahead of the grip and that
+depth (the two offsets correlated, as the same joint errors make both), the G1's along-wall scatter
+is 1.312 mm at the surface and 1.375 mm at depth, and the best single-2x stack falls from 0.7964 to
+0.2637; the H1 gives 0.5706. A 12-bit sensor at the same length gives 0.9344, so the requirement is
+a tool-point accuracy, not a hand-point one. An independent lean of the nail (the tool's own aim,
+deflection in the wood) of 0.434° (1σ) costs a further 2 points. Doubled joint studs stay at 1.0000
+at every length and at a 2° lean.
+
+Gear backlash adds to quantisation only on joints that nothing holds against one side of the gap
+(milestone 30). No G1 backlash figure is published, so the total gap is swept from 0 to 25 arcmin;
+catalogue precision planetaries are rated 1–7 arcmin. With the 3.4 kg nailer and a press of
+25–50 N at the nose, 16–19 of the G1's 22 joints that move the nose keep one sign of static torque
+above 0.2 N m at every nail, so their backlash is a fixed bias that calibration removes; the two
+ankle rolls carry no torque under the least-norm ground reaction. With 12-bit joints and the
+nose 0.3 m ahead, 5 arcmin on every joint takes the best single-2x stack from 0.9344 to 0.7646;
+counting the held joints, to 0.9134; with every leg joint loose, to 0.8870; and with the ankle
+rolls biased to one side, the stack keeps 0.9344 up to 25 arcmin. Holding 0.90 then needs
+backlash below 2.67 arcmin if no joint is held and 6.24 arcmin if gravity and the press hold
+theirs. The nailer's 12-11/16 in height puts the grip 0.29–0.32 m behind the nose (11-bit stack
+0.2792 to 0.2354), and a handle 0.15 m above the drive axis costs the 11-bit G1 8.02 points
+through the hand's roll, while one below it gains 4.08.
+
+That calibration holds at the pose it was taken at (milestone 31). Over the 15 poses a stock G1
+reaches from one stance (hand heights 0.4–1.2 m, hands shifted 0.15 m either way along the wall),
+13–20 of the 22 joints that move the nose stay held, fewest near the top of the reach, where knees,
+shoulder and wrist joints go loose. Calibrated at every pose, 5 arcmin then costs the 12-bit G1
+between 0.33 and 9.93 points; the worst is the 1.2 m pose, 0.9131 to 0.8138. Three joints held at
+every pose (both hip yaws and the waist roll, −27.83 to +19.97 N m) change the sign of their torque
+across the grid, so they rest on the other side of their gaps. A single tool-frame calibration at
+the 1.0 m pose therefore leaves a fixed offset of every nail along the wall of up to 3.394 mm (at 0.4 m, shifted
+0.15 m), mostly from those sign flips, and the single-2x stack falls to 0.0000 there. Kept within
+2 points of each pose's own stack at every pose, 12-bit joints tolerate 2.49 arcmin with per-pose
+calibration and 0.44 arcmin with one calibration (13 bits: 4.13 and 0.79). A stock-gearbox
+humanoid therefore needs the bias predicted at every pose (from the static torques, which give
+the side of each gap) rather than one tool offset.
+
+Both milestones let each foot apply any wrench at one point, split by least squares. A sole
+pushes only through its contact patch (milestone 32): with the contact points of the Menagerie
+models' own collision geoms and friction cones at mu 0.5, the upright poses balance a press of at
+most 79.6 N at a 0.4 m hand height, 39.0 N at 0.8 m, 31.1 N at 1.0 m and 25.9 N at 1.2 m (G1;
+the H1 100.9 to 25.2 N over 0.4–1.6 m), so above about 0.8 m the 50 N press would tip the robot
+onto its heels. Leaning the centre of mass 0.040–0.124 m towards the wall puts the 25–50 N range
+inside the window at all 36 poses. Waist and arm torques are the same under every ground-reaction
+model (to 0.00e+00 N m), because no foot is in their subtree. On the leaned poses neither hip yaw
+nor the waist roll changes sign under any model, including the least-norm one (H118 refuted);
+the only G1 joint held everywhere that flips is the right wrist pitch, −6.04 to +3.00 N m. A
+controller that keeps all 12 G1 leg joints on one side by 0.2 N m is infeasible at every pose
+(worst margin −45.5 N m; H119 refuted, H120 not testable). Holding only the hip rolls, hip yaws and
+ankle rolls, a variant added after the first run, is feasible everywhere (margin 3.31 N m) and cuts
+the worst per-pose loss at 5 arcmin from 8.63 points (least-norm) to 3.74, but one calibration at
+the 1.0 m pose still leaves 1.401 mm (least-norm 1.950, torque-minimising 2.632), and 1.094 mm at
+the best calibration pose. The balance controller therefore makes the press possible above chest
+height; the pose-by-pose compensation of milestone 31 stays.
+
+That compensation works only with the right model (milestone 33). Predicting each held joint's
+side at every pose and subtracting its bias leaves 0.00e+00 mm when the compensator uses the
+robot's own balance controller. A compensator that assumes the least-norm split while the G1
+holds its light leg joints leaves 1.156 mm (17 joint-pose cases on the wrong side; assuming the
+force- or torque-minimising split, 1.450 and 1.237 mm), against 1.401 mm with no compensation. With
+the controller modelled, the mass the compensator does not know matters little: a 64-nail magazine
+weighs 0.295 kg (8d common) to 0.410 kg (16d) of steel, and +0.4 kg leaves 0.017 mm, +1.0 kg
+0.057 mm. Under the torque-minimising controller, which leaves light joints near zero torque,
++0.2 kg already leaves 0.412 mm and +1.0 kg 0.836 mm. Compensating only joints whose predicted
+torque clears a 1 N m guard band leaves 1.374 mm: each joint left out costs half a gap.
+
+The joints also wind up elastically as the press grows between the nose touching the sheet and
+the shot (milestone 34). No torsional stiffness k_t is published for either robot, so it is swept
+with the same value on every joint, and the press at the shot is uniform over 25–50 N. A nose free
+to slide carries the windup into the entry point: 3.193 mm at the worst G1 pose at k_t 1e4 N m/rad
+(10.642 mm at 3e3, 0.319 mm at 1e5), and the 12-bit stack with matched backlash compensation loses
+5.47 points; within 2 points needs k_t ≥ 1.78e+04 N m/rad on both robots. A nose stuck by friction
+in the wall plane (the press direction stays force-controlled) turns the windup into a tilt about
+the nose, 0.018 mm at the nail's tip at 1e4, and costs 0.00 points. Because the sticking reaction
+does not depend on a common k_t, whether the nose sticks is set by the pose: the G1 needs a
+friction coefficient of 0.073 to 0.789, so at mu 0.4 it sticks at 10 of 15 poses (the H1 0.026 to
+1.166). Sliding friction-limited at mu 0.4, the G1 loses 1.05 points at 1e4 and the requirement
+falls to k_t ≥ 1.00e+04. The mean windup is a pose bias: one calibration leaves 12.436 mm vertically
+at 1e4, which a torque model removes up to its error in k_t. The servo is far softer than any
+plausible transmission: under Unitree's PD gains, a full magazine left out of the feedforward
+droops the G1's nose by 51.30 mm at the worst pose (32.12 mm at the least; H1 22.42 mm), mostly
+through the waist and ankle pitches. The joint encoders read that error, so re-targeting on them
+removes it.
+
+The air hose is a force rather than a mass (milestone 35). A 3/8 in hose (listed weights 0.152 and
+0.274 kg/m) hangs from the grip to the floor as a catenary and, once dragged, pulls horizontally
+with whatever tension the floor holds (1.6 to 21.5 N for the rubber hose over a friction
+coefficient of 0.3 to 0.8 and 2 to 10 m dragged; swept). Neither the balance controller nor the
+compensator knows it. At k_t 1e4 N m/rad a 5 N pull in the worst direction winds the G1's free
+nose up by 1.251 mm, worst when it pulls towards the wall (along the wall at most 0.921 mm), and
+leaves the matched backlash compensator 1.001 mm along the wall after one calibration; the hanging
+hose alone leaves 0.474 mm. With the tension uniform over 0 to 5 N the worst G1 pose loses 2.17
+points of the 12-bit stack, over 0 to 10 N 20.66 points. A hose has to come off the tool, be
+measured at the wrist, or drag lightly.
+
+Measuring the wrench at the wrist (milestone 36) lets the compensator predict from the measured
+load. With a 0.2 N error (twice the Robotiq FT 300's listed 0.1 N noise) and k_t known, the G1's
+worst residual along the wall falls from 2.344 mm to 0.293 mm at a 20 N drag, and with the drag
+uniform over 0 to 20 N the worst pose loses 1.64 points instead of 91.55. A stiffness misjudged by
+25% leaves 0.060 and 0.100 mm at 5 N. The residual has a floor, though: at 5 N the same sensor
+leaves 0.824 mm, and an error of 0.01 N already leaves 0.267 mm, because a held joint within
+0.0014 to 0.05 N m of the holding threshold is predicted on the wrong side of its gap. That floor
+is a property of the sharp threshold model, so it bounds the brittleness of model-based backlash
+compensation rather than measuring it; the cure is to keep held joints away from the threshold.
+A 2.4 N error (the sensor's pre-2017 noise) leaves 1.326 mm, worse than no sensor.
+
+A preload is that cure for the legs (milestone 37). Here the controller plans once from the
+measured force and the robot settles under the true one by the smallest change of contact forces
+that balances it, a stricter model than re-solving under the true force. Without a preload it
+leaves the G1 1.378 mm at a 5 N drag and loses 56.48 points over 0 to 20 N, because the balance
+controller holds its chosen joints exactly at the threshold: 161 of the 175 mispredicted
+joint-pose cases are those joints. Commanding every leg joint at least 0.1 N m clear of the
+threshold removes all of them and gives back the re-solved figures (0.830 mm at 5 N, 1.64 points
+over 0 to 20 N), for 1.66% more leg torque and one of 15 G1 poses. The 0.3 to 0.8 mm that remains
+comes from waist and arm joints, which the ground reaction cannot reach.
+
+The arms take a different preload (milestone 38). A squeeze between the two hands along the line
+joining the grip points has no net force or moment, so it changes only the arm joints' torques
+(at most 1.1e-16 N m per newton elsewhere). Chosen by the controller from its plan within 10 N,
+it removes all 14 mispredicted arm joints; with the leg preload and the FT 300 the G1's worst
+residual at a 5 N drag falls from 0.830 to 0.485 mm, and over 0 to 20 N the worst pose loses
+0.05 points instead of 1.64 (the H1 0.02 instead of 2.19). The floor that remains comes from the
+waist, which only the tool's wrench loads. Holding the nailer, the G1's wrist pitch already
+exceeds its 5 N m rating in the model at 7 of 14 poses.
+
+That floor is the waist's own backlash (milestone 39). With the squeeze and the leg preload, a
+braked waist takes the G1's worst residual at a 5 N drag from 0.485 to 0.012 mm and its 0 to
+10 N stack loss from 5.80 to 0.04 points; a waist gearbox with 1 arcmin of backlash gives 0.106 mm
+and 0.11 points. Making only the waist roll and pitch rigid, as on the base G1, leaves 0.485 mm:
+the joint that flips is the yaw. With the pre-2017 sensor a braked waist still leaves 0.873 mm.
+
+Every nail but the first starts from a lifted nose (milestone 40). No recoil figure for a framing
+nailer is published; an 8d nail fired at chronograph speeds of 29.8 to 36.9 m/s [Buchalter et al.
+2002] carries 0.129 to 0.160 N s, a floor, and the force-plate unloading of Lowe et al. [2014]
+gives at most about 8.70 N s a nail, a bracket that straddles the 0.25 to 1 N s at which a
+simulated G1 arm loses the wall. The press then rises from zero. Modelled quasi-statically, that
+rise sets none of the 56 nose-moving joints the window leaves loose: 36 change sign inside the 25
+to 50 N window, and the 11 that stay below the holding threshold peak at 0.159 N m on the rise.
+So the braked spec keeps 0.012 mm at a 5 N drag with either compensator; only at a 20 N drag does
+the rise set one wrist joint, which costs 0.203 mm unless the compensator plans the rise. What the
+lift-off does change is the stance: at 12 of 35 poses the leaned stance balances only above 3.7 to
+11.8 N of press, so it cannot be used with a tool that lifts off.
+
+Leaning less fixes that (milestone 41). Re-leaned to the furthest-forward lean that still stands
+at zero press, each of the 12 stances moves its centre of mass back 9.9 to 39.1 mm and then
+balances over the whole of 0 to 50 N. The window's width is the rigid-body figure
+(m + m_tool) g × sole length / grip height to the printed digit, so a stance that stands at zero
+press and still takes 50 N exists only below a grip height of 1.225 m on the G1 and 1.883 m on the
+H1; the G1 at its 1.2 m poses keeps 1.6 N above the press window. Rebuilt on the re-leaned poses,
+the braked spec leaves the G1 0.011 mm and the H1 0.019 mm at a 5 N drag, but one H1 pose loses
+its balance controller and the G1's worst no-hose stack falls from 0.9160 to 0.9030.
+
+That loss is the stance, not the controller (milestone 42). The new pose set flips four of the
+G1's six held leg-joint sides (both hip rolls and both ankle rolls), so a two-by-two of leans and
+sides separates them: at the G1's worst pose the lean costs 1.30 points, the sides 0.00 and the
+interaction 0.00. At every pose where both side choices have a solution they give the same stack,
+because a side sets which way a joint is held and the stack counts only the loose ones. The sides
+still decide feasibility: with the old ones the re-leaned G1 at (1.2 m, +0.15 m) has no solution.
+Compared in one torque convention, the re-lean costs the H1 0.09 to 0.29 points per pose, and the
+G1 0.31 to 1.30 points at four poses while gaining 0.60 to 0.79 at two.
+
+Those figures use the controller's 'hold-min' torques; the spec re-plans its leg preload and
+squeeze for each stance (milestone 43). In that convention the re-lean does not cost the G1: its
+worst no-hose stack rises from 0.9160 to 0.9257 with the braked waist and from 0.9081 to 0.9257
+with the stock one, over the same poses plus one the old lean could not plan, and at its worst pose
+the two conventions now differ by 2.70 points. The price is paid by the H1 near the top of its
+reach. Two of its re-leaned poses keep a balance controller but cannot carry the 0.1 N m leg
+preload at a 50 N press (the stance allows 0.033 and 0.095 N m), so only three of its six re-leaned
+poses have a plan, and those lose 0.09 to 0.22 points.
+
+A per-pose preload of 0.9 of what each stance allows (0.030 and 0.085 N m) returns a plan at both
+poses (milestone 44), and their stacks do not move between no preload and 0.085 N m, so the stack
+alone cannot tell the two apart. The residual along the wall can. With a 0.2 N sensor error the
+H1's worst becomes 0.172 mm, against 0.019 mm on its other poses, all of it at (1.4 m, −0.15 m),
+where a joint in the controller's hold set flips and the leg preload cannot reach it; at (1.6 m, 0)
+the residual is 0.003 mm. The zero-press stance therefore keeps a spec-grade plan at four of the
+H1's six re-leaned poses.
+
+The joint that flips at (1.4 m, −0.15 m) is the right hip roll, which the controller holds and the
+leg preload does reach: it is planned 0.030 N m above its threshold and a 0.2 N sensor error moves
+it 0.033 N m. A hold-first preload (milestone 45), which gives the held joints the largest margin
+the stance allows before the other legs take theirs, raises that margin only to 0.0339 N m, while
+the other legs had 0.19 N m to spare, so the residual stays 0.172 mm at every hose drag. The joint
+moves 0.163 N m per newton of sensor error along z, so that pose holds the spec only with a z error
+under about 0.19 N: 0.004 mm at 0.15 N, an ATI Mini45-class figure, against 0.172 mm at 0.2 N.
+
+That bound belongs to the hold side, not the pose (milestone 46). The controller held each joint on
+one side per robot, and at this pose that side pins the right hip roll at its threshold, while the
+torque-minimising plan puts it at −3.79 N m. Held on that side, the stance allows a common leg margin
+of 2.29 N m at a 50 N press, the pose takes the full 0.1 N m preload, and its worst residual along
+the wall is 0.005 mm at every hose drag with a 0.2 N sensor error. The H1 then meets the tool-point
+spec at all 19 poses with an FT 300-class sensor. The per-robot side also disagrees with the
+torque-minimising one at both press ends at four other H1 poses, which a per-pose rule would fix.
+
+A per-pose rule helps the H1 and hurts the G1 (milestone 47). Choosing at each pose the hold sides
+with the largest common leg margin at zero hose force lifts every pose of both robots above the
+preload goal (smallest 0.886 N m), gives the two H1 poses that had no plan one, and lowers the H1's
+worst residual along the wall at 20 N of hose drag from 0.032 to 0.010 mm. On the G1 the worst
+residual at 20 N rises from 0.011 to 0.037 mm: at three poses a leg joint that the zero-drag score
+does not weigh flips under drag. Hold sides should be scored at the loads the controller will meet.
+
+Scored at those loads, they do both (milestone 48). Taking at each pose the sides whose smallest
+common leg margin over 17 hose loads and both press ends is largest returns the G1's worst residual
+to 0.016 / 0.011 / 0.011 mm at 0 / 5 / 20 N of drag and keeps the H1's 0.010 / 0.014 / 0.010 mm, at
+no stack cost. At 8 of 34 poses no side has a plan with 20 N of drag pulling backward at the 50 N
+press, and those keep the per-robot sides. The worst residuals are over the cases that have a plan:
+the G1 has none in 258 of 1530 swept pose-cases (17%), the H1 in 41 of 1938, a coverage the G1 figures
+since milestone 41 also carry.
+
+Those missing plans are a stance limit (milestone 49). At the 50 N press end of all 24 failing cells
+no contact force balances the base inside the friction cones (best cone slack −23.77 to −0.10 N),
+while the 25 N end balances at every cell; the soles' net horizontal load stays at most 0.189 of the
+vertical, so the robot tips back rather than slides. With 20 N of drag pulling straight back, the
+largest press the G1 balances at its 1.2 m grips falls from 51.6 to 36.4 N, and the H1's at 1.6 m from
+58.7 to 42.8 N, below the 50 N press. A pose's lean must leave headroom above 50 N for the hose.
+
+No lean does that for a hose pulling in every direction (milestone 50). Over forward leans of 0 to
+150 mm, the worst friction-cone slack over the 17 hose loads at 25 and 50 N peaks at −0.69 N for the
+G1 at 1.0 m grips and −10.12 N at 1.2 m: what the lean gives to a hose pulling back it takes from one
+pulling forward. The drag a pose tolerates straight back is its press headroom over 50 N divided by
+0.78, to within 9% at all 8 poses; the G1 at its 1.2 m grips tolerates 4.0 N at its current lean and
+11.4 N in every direction at its best. A dragged rubber hose reaches 4.0 N with about 3 m on the
+floor (μ_f 0.5, unsourced), so at high grips the hose has to be fed or carried, not dragged.
+
+Those limits are the right hose rule as far as balance goes, but not all of it (milestone 51). In the
+sweep of section 5.11, every case whose drag passes the limit at its pose or at the calibration pose has
+no plan (162 of 162 on the G1, 36 of 36 on the H1), and inside the limits the G1 plans 1272 of 1368
+cases (93.0%) and the H1 1897 of 1902, with worst residuals unchanged (G1 0.016 mm, H1 0.014 mm). Of the
+101 cases inside with no plan, 75 are on the G1 and come from its one calibration pose: 45 under 20 N
+pulling sideways, at 35% of the drag that pose balances, with no plan even for an exact sensor. Because
+one calibration serves every pose, the calibration should be taken with the hose slack.
+
+Taking it slack works (milestone 52). With the calibration move made under the hanging hose's weight
+alone, it plans at every sensor-error axis on both robots, and the G1 plans 1342 of the
+1368 cases inside the limits (98.1%, from 93.0%); the H1 is unchanged at 1897 of 1902. The slack
+calibration changes no residual: the compensator subtracts the load the wrist sensor measures, so the
+error left at the calibration pose is the sensor's bias alone, the same under any hose load. What remains
+are 21 plan limits at the G1's 1.0 and 1.2 m grips, 5 at the H1's 1.6 m grip, and 5 G1 sensor-error cases.
+
+Those last cases are a leg-preload limit, and choosing the hold sides per load clears them (milestone 53).
+At 20 of the 26 plan limits the hold QP solves on the pose's sides but leaves a common leg margin of only
+0.004 to 0.092 N m on the G1 (0.019 to 0.062 N m on the H1), below the 0.1 N m preload, bound at an ankle
+roll or hip joint; at 6 the hold QP itself fails. Re-choosing the hold sides at each press from the measured
+load, among the 2<sup>n</sup> combinations whose full plan solves, recovers 31 of the 33 drops with 1.8 to 5.2 N m
+of margin. Inside the drag limits both robots then plan every case (G1 1368 of 1368, H1 1902 of 1902), and the
+largest recovered residual is 0.0106 mm, so no worst residual moves. The two cases left lie outside the
+limits at the calibration pose, and no side combination has a hold solution there. One side set per pose
+(milestones 46 to 48) cannot hold under every hose load; one per measured load can.
+
+Off the grid the coverage holds but the spec does not, quite (milestone 54). At 48 Latin-hypercube hose
+loads (0 to 20 N, any direction), with the drag limit bisected at each sampled direction, both robots plan
+every case inside the limits (G1 4002 of 4002, H1 5436 of 5436). But 4 of those 9438 cases leave the
+0.03 mm spec, the worst 0.284 mm on the G1. Each is one joint whose torque sits at the 0.2 N m friction
+threshold, so the plan from the measured load and the robot under the true load disagree on whether it is
+held; the excess lives in direction spans 2.75 to 4.75 degrees wide, which a 45 degree grid steps over.
+Per-load sides clear the 3 H1 cases but not the G1's, an arm joint. The grid's drag limits are also up to
+2.17 N optimistic between directions on the G1's low grips, though only at limits above 23 N.
+
+A held-or-free margin sized from the sensor bound closes those misses, at a coverage cost (milestone 55).
+Planned-to-settled torque is linear in the load error, so a 0.2 N bound moves each joint by at most
+r<sub>j</sub> = 0.2 N &times; ||G<sub>j</sub>||, up to 0.27 N m. Planning only when every joint sits further than
+that from the friction torque at both press ends, with the squeeze and the hold sides re-chosen, every planned
+in-envelope case on the same 48 loads is in spec (worst 0.0107 mm on the G1) with no held or side flip between
+plan and robot, but coverage falls to 96.4% (G1) and 96.6% (H1), and to 95.9% and 96.8% on 48 fresh loads with
+off-axis sensor errors. Most drops bind on the G1 waist or the H1 torso, which no preload in the model reaches,
+and the dropped cases were inside spec under the old rule, so the margin should be weighted by a flip's cost.
+
+Weighting the margin by each flip's cost at the nose recovers the coverage and keeps the spec (milestone 56). The
+residual along the wall is linear in the joint error, so the largest change of each joint's backlash term over
+the held states its torque band can reach, times its entry in the wall row of the nose Jacobian, bounds what its
+flip can do, and the sum Y bounds them all. Planning when Y is at most half the spec, every planned in-envelope
+case stays inside 0.03 mm in three load sets (worst 0.0178 mm), coverage is 100% on the G1 and 99.6% to 99.9% on
+the H1, 637 of the 667 cases milestone 55 dropped are won back, and in 28 158 planned cases the flip shift never
+beats Y. The waist and torso cost nothing at this budget; the H1's left knee and right elbow are what still bind.
+
+The half-spec budget replicates on a held-out load set but buys little (milestone 57). On 48 new loads with new
+sensor errors, the rule with &beta; = 0.5 keeps every planned case inside 0.03 mm (worst 0.0178 mm) and plans
+99.93% of in-envelope cases on the G1 and 99.54% on the H1. Sweeping &beta; over 0, 0.25, 0.5, 0.75 and 1, coverage
+does not move between 0 and 0.5; 0.75 recovers the H1's 25 left-knee cases, and at 1 one H1 case leaves 0.0315 mm,
+because the bound then spends the whole spec and the windup term adds to it. The flips the budget admits are on knee
+and ankle pitch joints, which move the nose little along the wall and 0.27 to 0.29 mm across it, a direction the
+bound leaves out; with no budget the worst residual across the wall is 0.026 mm. The bound should carry both rows.
+
+Carrying both rows closes the gap at no cost (milestone 58). Pricing each flip through the across-wall row as well,
+with half of a 0.03 mm spec for each direction, on a second held-out set of 48 loads, the y-only rule again leaves
+presses 0.2713 mm (G1) and 0.2865 mm (H1) across the wall, while the two-row rule keeps every planned case inside
+0.03 mm in both directions (worst 0.0220 mm across) and plans the same share, 100% on the G1 and 99.63% on the H1.
+The second row changes which hold sides and squeeze are chosen, not whether a plan exists.
+The nail's angle needs no rows of its own here (milestone 59). Carrying the same flip cost through the rows of the
+depth point, 44.4 mm along the nail, on a third held-out set of 48 loads, the two-row rule already leaves the depth
+point at worst 0.0220 mm (G1) and 0.0177 mm (H1), the nail axis tilts at most 0.034 mrad, and the four-row rule plans
+the same presses (100% on the G1, 99.65% on the H1).
+A raised leg preload plans most of what is left (milestone 60). On a fourth held-out set of 48 loads, the four-row
+rule leaves 18 H1 cases unplanned, 17 of them binding on the left knee. Raising that case's leg preload margin from
+0.1 N m to 0.12, 0.16 or 0.18 N m plans all 17, inside 0.03 mm at both points (worst 0.0181 mm at the depth point),
+with no flip between plan and robot, and lifts H1 coverage from 99.67% to 99.98%. The controller's leg effort rises
+by a median 0.1% and at most 13.5%, at the 1.6 m pose. Raising the left knee's margin alone plans the same 17. The
+four cases left are an H1 elbow, which no leg preload moves, and three G1 cases with no plan on any side.
+On a fifth held-out set (milestone 61) the rule plus the leg raise plans every in-envelope press: 4050 of 4050 on
+the G1 and 5436 of 5436 on the H1, inside 0.03 mm at both points with no flip. Neither of the fourth set's leftover
+mechanisms recurs. A development probe on them found the elbow case planned by a squeeze of 12.5 N, above the 10 N
+chosen in milestone 38, and the G1 cases at or past the planner's own limit on the pose's hold sides, which is up to
+44.4 N tighter than the balance test used as the envelope gate; other hold sides recover most of that gap.
+Over every hold-side combination (milestone 62, a sixth held-out set) the planner's limit equals the balance limit
+to 0.01 N in 712 of 720 G1 and 904 of 912 H1 pose-direction pairs; the only pairs more than 0.5 N short are 7 on the
+G1 at 46 to 60 N, above any working hose load. With hold sides chosen per load, the balance test is the planner's
+envelope, and the chain plans every case inside it: 3996 of 3996 on the G1 and 5400 of 5400 on the H1.
+A sensor bias aimed at the robot's weakest joint does not break the bound (milestone 63, a seventh held-out set).
+For each pose and load the 0.2 N bias is set along the settle gradient of the joint the plan leaves nearest its
+friction threshold, both signs. No planned press leaves 0.03 mm: the worst is 0.0180 mm on the G1 and 0.0203 mm on the
+H1, against 0.0238 and 0.0182 mm under six random directions on the same loads. The chain plans 1359 of 1360 G1 and
+1812 of 1812 H1 cases under the aimed bias; the one refusal is a load 0.06 N under its balance limit. The aimed bias is
+worse than random on the H1 only, because the rule keeps the targeted joint from flipping and the residual comes from
+admitted flips elsewhere.
+The guarantee has no slack past its bound (milestone 64, an eighth held-out set). With the planner still sized to
+0.2 N and the true bias 0.3, 0.4, 0.6 or 1.0 N along the same worst direction, the chain plans at least 99.85% of
+balance-envelope cases at every bias, but at 0.3 N 22.6% of planned G1 presses and 12.0% of planned H1 presses leave
+0.03 mm, the worst by 0.2875 mm on the G1 and 0.4689 mm on the H1; at 1.0 N the shares are 82.3% and 75.1%. At 0.3 N
+every failure is a flip at the press pose; at larger biases a flip in the reference calibration, and the bias's
+direct effect, add failures with no flip at the press. The bias bound is therefore a specification the sensor must
+meet, checked before work, not a nominal value with margin behind it.
+Sizing the planner to the larger bias restores the guarantee only up to about 0.3 N (milestone 65, a ninth held-out
+set of 12 loads). With every margin sized to B and the true bias B along the worst direction, no planned press leaves
+0.03 mm at 0.3 N (worst 0.0270 mm on the G1, 0.0290 mm on the H1) and the chain plans 338 of 338 G1 and 448 of 452 H1
+cases. At 0.4 N 11 of 445 planned H1 presses leave the spec, and at 1.0 N 156 of 331 G1 and 186 of 387 H1 presses do,
+the worst by 0.0730 and 0.0936 mm; coverage stays at 97.93% and 85.62%. Of the 485 presses over spec, 465 have no flip:
+the residual left is the bias's direct effect, close to linear in B (0.073 to 0.097 mm per N), which a budget built
+from flip costs alone does not price. Below 0.2 N it was smaller than the spec, which is why milestones 55 to 63 held.
+Pricing that direct term does not restore the guarantee; it removes every plan (milestone 66, a tenth held-out set of
+12 loads). The planner bounds each row's no-flip residual over the bias ball to first order, D<sub>k</sub> =
+|v<sub>0,k</sub>(f<sub>m</sub>)| + B ||&part;v<sub>0,k</sub>/&part;f||, from the measured load and the reference
+calibration, and accepts a press only if Y<sub>k</sub> + D<sub>k</sub> &le; 0.03 mm. The bound is sound: on all 2,238
+presses the chain plans at 0.4, 0.6 and 1.0 N no row exceeds it, the closest by 0.0122 mm. But it passes none of them.
+D is linear in B (its median per row changes by under 1% from 0.4 to 1.0 N) at 0.16 to 0.18 mm/N for the worst row,
+against 0.020 to 0.029 mm/N realised by the margin-aimed bias, so the largest bias the gate certifies per press has a
+median of 0.176 N on the G1 and 0.167 to 0.169 N on the H1, and fewer than 10% of presses reach 0.2 N. The four-row
+guarantee of milestones 55 to 65 is therefore an empirical result over the bias directions tested (random, and aimed at
+the weakest joint's margin), not a certificate over the ball. D holds the reference calibration fixed; a constant bias
+also enters that calibration, which may cancel part of the direct effect, so whether an aimed bias breaks 0.2 N is
+open.
+It does not (milestone 67, an eleventh held-out set of 8 loads, seed 67). For each press the adversary measures the
+full no-flip sensitivity J<sub>k</sub> of each row through the whole chain, the plan re-made from f + e and the
+reference calibration re-made under the same e, by forward differences of 0.2 N along the three axes, and aims the
+bias along the largest row's J<sub>k</sub> (the depth point across the wall in 100 of 117 G1 and 120 of 152 H1
+presses). The median ||J<sub>k*</sub>|| is 0.0610 mm/N on the G1 and 0.0476 mm/N on the H1, a median 0.458 and 0.457
+of milestone 66's max<sub>k</sub> D<sub>k</sub>/B at the same presses: the calibration cancels about half of the
+direct effect. Along that direction no planned press leaves 0.03 mm at 0.15 N or 0.2 N (worst 0.0282 mm on the G1,
+0.0215 mm on the H1), with every case planned; at 0.3 N, 80 of 234 G1 presses and 30 of 302 H1 presses do (worst 0.0424
+and 0.0322 mm), none with a flip. The no-flip residual turns out to be exactly linear in the bias with zero intercept
+(on all 1,608 flip-free aimed cases |r<sub>k*</sub>| = B||J<sub>k*</sub>|| to 8 &times; 10<sup>&minus;15</sup> mm,
+whichever plan the chain chose), so B||J<sub>k</sub>|| is the exact worst case of that part over the whole bias ball.
+It certifies every press to at least 0.213 N on the G1 and 0.279 N on the H1 (medians 0.49 and 0.63 N), and the 0.2 N
+guarantee of milestones 55 to 65 is, for its no-flip part, a certificate rather than an empirical result; the flip
+part is still bounded by the four-row budget. J does not depend on the load (one value per pose over the 8 loads, on
+all 15 G1 and 19 H1 poses), so the certificate is a per-pose table computed once.
+That table is enough to certify presses at larger biases (milestone 68, a twelfth held-out set of 12 loads, seed 68).
+With milestone 67's row norms ||J<sub>k</sub>|| frozen per pose, the planner accepts a press only if Y<sub>k</sub> +
+B||J<sub>k</sub>|| &le; 0.03 mm in every row. On the new loads the sensitivity measured afresh equals the table on
+every press to 4 &times; 10<sup>&minus;14</sup> mm/N, and at B = 0.3, 0.4, 0.6 and 1.0 N, under the direct-aimed and the
+margin-aimed bias, none of the 3,219 presses the gate passes leaves 0.03 mm (worst 0.0285 mm on the G1, 0.0292 mm on the
+H1), where without the gate the direct-aimed bias leaves 144 G1 and 68 H1 presses over at 0.4 N. Gate coverage of the
+balance-envelope cases is 64.1%, 56.9%, 21.0% and 20.4% on the G1 and 90.3%, 84.5%, 51.8% and 9.7% on the H1 at the
+four bounds. Against the direct-aimed bias the realised worst row equals max<sub>k</sub>(Y<sub>k</sub> +
+B||J<sub>k</sub>||) on every gate-passed press, so the gate is exact rather than conservative for that adversary, and
+the flip budget (at most 0.0082 mm, and zero on the H1) decides no refusal: the gate is a per-pose bias rating,
+0.03 mm / max<sub>k</sub>||J<sub>k</sub>||, from 0.213 to 1.06 N on the G1 and 0.279 to 1.31 N on the H1.
+The weakest ratings belong to poses far in height from the one calibration pose, and a second calibration pose
+lifts them (milestone 69, a thirteenth held-out set of 8 loads, seed 69). Since the compensated residual is the press
+pose's error minus the reference pose's, J under any reference r is J(p) &minus; J(r) from milestone 67's table; on
+the new loads the measured J equals that difference on every press to 4 &times; 10<sup>&minus;14</sup> mm/N, under
+the original reference and under the new ones. Chosen from the table before the run, the reference pair that
+maximises the weakest rating (G1 at 0.6 and 1.0 m grip height, H1 at 0.8 and 1.4 m, each pose compensated against
+the nearer) raises that rating from 0.213 to 0.530 N on the G1 and from 0.279 to 0.564 N on the H1. No press the
+gate passes leaves 0.03 mm under either reference set, and gate coverage of the balance-envelope cases at 0.3, 0.4,
+0.6 and 1.0 N becomes 100%, 100%, 63.4% and 32.4% on the G1 (from 64.6%, 57.6%, 20.7% and 20.2% on the same loads)
+and 99.7%, 99.3%, 83.7% and 19.0% on the H1 (from 90.7%, 85.0%, 52.0% and 10.0%). With two references the chain
+alone leaves no press over spec at 0.3 or 0.4 N on either robot.
+The identity assumes the bias holds still between the calibration and the press. If it drifts by d (milestone 70, a
+fourteenth held-out set of 8 loads, seed 70), the no-flip rows are J e<sub>r</sub> + S d, with S the press pose's
+sensitivity under a fixed calibration, to 1.2 &times; 10<sup>&minus;14</sup> mm on every planned press, and S too is
+one matrix per pose (spread 3.1 &times; 10<sup>&minus;14</sup> mm/N). The calibration removes none of the drift, and S
+is the larger term: median max<sub>k</sub>||S<sub>k</sub>|| 0.149 mm/N on the G1 and 0.112 mm/N on the H1, against
+0.043 and 0.039 for J. With the joint worst case aimed at each press (bias along J, drift along S), milestone 69's
+gate passes 99 G1 and 32 H1 presses that leave 0.03 mm at B = 0.4 N and &delta; = 0.1 N (worst 0.0404 mm), while the
+gate Y<sub>k</sub> + B||J<sub>k</sub>|| + &delta;||S<sub>k</sub>|| &le; 0.03 mm passes none over spec at B = 0.3 and
+0.4 N and &delta; = 0.05, 0.1 and 0.2 N. Its coverage at B = 0.4 N is 77.9%, 55.8% and 14.2% on the G1 and 99.0%,
+88.3% and 25.3% on the H1 at the three drift bounds, and the weakest per-pose drift rating is 0.162 N (G1) and
+0.189 N (H1).
+Both tables can be frozen (milestone 71, a fifteenth held-out set of 8 loads, seed 71, B = 0.4 N): milestone 69's J
+and milestone 70's S, read from tables, predict the no-flip rows of every planned press to 1.3 &times;
+10<sup>&minus;14</sup> mm, and the frozen drift gate passes no press over spec, with coverage at &delta; = 0.1 N of
+54.7% (G1) and 88.2% (H1). Read backwards, the gate gives each press a drift allowance
+a = min<sub>k</sub>(0.03 &minus; Y<sub>k</sub> &minus; B||J<sub>k</sub>||)/||S<sub>k</sub>||, and the allowance is exact:
+with the drift aimed along the binding row, none of 213 G1 and 291 H1 presses with Y = 0 leaves the spec at 0.9 a and
+all 213 and 290 do at 1.1 a. The allowance is one number per pose, median 0.102 N (G1) and 0.147 N (H1), weakest
+0.041 N and 0.091 N; at a drift rate of 0.1 N/h (swept from 0.01 to 0.5 N/h, not sourced) the weakest pose needs a
+re-zero within 25 minutes (G1) and 55 minutes (H1). Since J(p | r) = S<sub>p</sub> &minus; S<sub>r</sub> and the drift
+term is S<sub>p</sub> d, no choice of calibration pose changes the drift term.
+The allowance turns into a re-zero plan (milestone 72, offline). With the drift linear in time since the last re-zero,
+the time from a re-zero to a later press does not depend on the re-zero's duration and shrinks as the re-zero moves
+later, so re-zeroing just before the first press that would break its deadline is optimal for any fixed order; brute
+force agrees on 2,000 random instances. On a 100-sheet wall at 116 s a sheet, ordering presses weakest-first changes
+no count, because one interval spans many sheets. The lift plan does: on the G1, starting its four bands at the bottom
+of the grip range rather than centring them drops the 1.2 m pose and raises the weakest allowance used from 0.0439 to
+0.0959 N, cutting re-zeros from 71 to 33 per 1,000 sheets at 0.1 N/h with no extra moves; the H1 gains only at five
+stops (0.143 to 0.214 N). At 0.1 N/h and 15 s a re-zero the plan costs 0.91% (G1) and 0.26% (H1) of the sheet cycle;
+holding every nail at the best pose would pay only if a lift move took under 0.020 s.
+A linear drift is the optimistic case (milestone 73, offline). With the bias drift since the last re-zero
+d(E) = &rho;E u + &sigma;W(E), W a 3-D Brownian motion, a press's violation probability is a noncentral chi-square tail
+that never decreases in E. So a per-press risk &epsilon; is a deadline, and the greedy above stays optimal. Under a pure
+walk the deadline is (a / &sigma;q)<sup>2</sup>, quadratic in the allowance. Matched to the same one-hour reading
+D1 = 0.1 N, the schedule built as if the drift were linear fails the 100-sheet wall in 100% (G1) and 72% (H1) of
+4,000 paths. A union bound to a 1% wall risk needs 99 and 16 re-zeros against 7 and 2. A Monte Carlo-calibrated
+&epsilon; brings the H1 to 9 at 0.97% on fresh paths but leaves the G1 at 99. Its 1.2 m pose's deadline is 109 s
+against a 116 s sheet, and one step past it the failure is 11.0%. Starting the G1's bands at the bottom of the grip range
+cuts the count to 24 (75.8%, against 57.1% under linear drift), from 12.8% to 3.10% of the cycle at 15 s a re-zero.
+Holding every nail at the best pose would pay at 0.313 s a move (0.020 s under linear drift).
+Allocating the risk press by press does not get past the G1's cliff (milestone 74, offline). The fewest re-zeros under
+a total risk budget split into segments is an exact layered dynamic programme, and the wall is periodic, so a press's
+risk depends only on its place in the sheet and its time since the last re-zero. Bounding each segment's failure below by
+its largest marginal gives a lower bound on any schedule with 1% wall risk: 96 re-zeros on the G1's LAYOUT plan at
+D1 = 0.1 N, which the Monte Carlo-calibrated allocation reaches (against 99 at a uniform level). Against a calibrated
+uniform level the allocation saves at most 149 to 136, and it sits within 10% of the bound on every row with 10 or more
+re-zeros (median 1.3%). On the G1's banded plan it needs 23 (2.97% of the cycle). The pose plan, not the allocation,
+sets the count.
+Sharing the risk differently does not help (milestone 75, offline). Under a pure walk the bias norm is a 3-D Bessel
+process, so a segment's survival follows exactly from a one-variable chain with a closed-form transition, and since
+re-zeros reset the walk the fewest re-zeros at a 1% wall risk is a layered dynamic programme. Its count is checked against
+brute force, against 4,000 fresh Monte Carlo walls (at most 1.20% failure) and against a grid twice as fine (at most one
+re-zero). Over 18 cases (three plans, two robots, D1 0.05 to 0.2 N) the optimum is never more than 7% below one
+per-press &epsilon; calibrated on the same exact chain, and equal to it on 12. On the G1 at 0.1 N it needs 96 against 99:
+the cliff above is set by the weak pose and the sheet period, not by a uniform &epsilon;. The same chain shows the Monte
+Carlo calibration above overshoots the 1% target on 5 of the 18 cases, up to 1.31%, so the H1 needs 10 re-zeros, not 9.
+The two codes agree where they should: the lower bound above is at or below the exact optimum on all 18 cases and
+equal to it on 5, the G1's 96 among them, while 3 of the 18 simulation-calibrated allocations exceed 1% when scored on
+the chain (up to 1.22%). Against the exact optimum, allocation saves at most 149 to 142 re-zeros.
+Reading the bias does what scheduling cannot (milestone 76, offline). Once a sheet, in the sense stage, the tool hangs
+in free air and its bias can be read through a gravity model with noise s a axis; a Kalman filter turns the readings into
+e ~ N(m, P I), and the chain above, started from the noncentral chi law of the carried residual, prices a sheet that
+skips its tare. Moving the offset by m at every reading (TRACK) needs no tares on 16 of the 18 cases at s = 0.01 N, and
+49 on the G1's LAYOUT plan at 0.1 N against the open-loop optimum's 96; using the reading only to trigger a tare (READ)
+needs 38.4 there even with perfect readings. At s = 0.02 N the G1's weak pose is back at its cliff (95.7 at best), and
+TRACK, whose tare decision is the same on every path, tares every sheet or never. A fixed 0.02 N reading error unknown to
+the filter takes the wall's failure to 9.9 to 12.4% where a policy runs near its margin. The reading is worth 3.45 s a
+sheet on the G1's banded plan at c = 15 s.
+Because TRACK's filter variance after j sheets is the same on every path, each sheet's risk j sheets after a tare is a
+fixed table, and with it increasing the fewest tares at a union-bound wall budget are equal runs (milestone 77). This
+BALANCE schedule is never worse than TRACK on 90 cases and needs no more tares than either closed-loop policy at
+s = 0.01 N on all 11 cases with an open-loop optimum of at least 10, but saves a median of only 2.0% over TRACK: the gain
+is where a per-sheet level forced a tare every sheet (G1 LAYOUT at 0.2 N, s = 0.05 N: 116 against 199 and the
+open-loop optimum's 142). On the G1's weak pose at s = 0.02 N it needs 97, the open-loop optimum and no better, and a
+0.02 N gravity-model error still fails 11.9% of walls.
+That gravity-model error can be learnt (milestone 78). It is fixed at the reading pose, and a tare is exact, so a
+reading taken just after a tare sees it almost alone. Carrying it in the filter state with a prior N(0, 0.02&sup2;) N a
+axis and reading once right after every tare keeps all 72 cases at the 1% target (worst 1.09% on 10,000 fresh walls)
+and needs 67 re-zeros on the G1's weak pose at s = 0.01 N, against 48 with the error known to be zero and the open-loop
+optimum's 96; a filter that ignores it fails 51.5% of walls there, and a stricter risk level helps only by taring every sheet,
+or not at all, because its risk table says a carried sheet is safe. Over the cases needing at least 10 tares the median cost of learning the error is 7.7%,
+and a fixed error of twice the prior's standard deviation fails 0.78%.
+
 ### 5.12 What the remedies cost (milestone 13)
 
 Section 5.7's cost model, with each remedy's seconds charged (a line-laser or point read at every
@@ -534,7 +1000,7 @@ by line laser, costs $7.42 at 0.7707. Below the machine's capacity extra seconds
 supervision, so first-pass quality up to 0.77 is nearly free. Doubled joints reach 1.0000 in 145 s
 but cost $12.17, and the cheapest single-2x pipeline beats them in every one of the 4,000 draws at
 100, 300 and 1,000 houses a year (median saving $5.13). Doubling pays only if a missed nail costs a
-median $5.51 more than its re-drive (8.8 loaded person-minutes), against $6.51 on the parabolic
+median $5.51 more than its re-drive (8.8 loaded person-minutes), against $6.47 on the parabolic
 studs of section 5.7. A line laser beats three point reads once it sweeps faster than about
 0.23 m/s.
 
@@ -624,7 +1090,7 @@ doubled joints save 18–65 s of rework a sheet; in dollars, that rework is chea
 stud is not. The decision turns on the cost of a missed nail found late: a miss the robot finds
 and re-drives at once is cheap, a miss found at inspection or in a shear wall where it is a
 structural defect is not. Where a shear-wall design already calls for 3x or doubled joints, the
-stud is sunk and the robot gets its 99.97% for free. On measured studs
+stud is sunk and the robot gets its 99.94% for free. On measured studs
 (section 5.12) the threshold is about $5.50 a missed nail, and the single-2x remedies cost about
 30 cents a sheet, so the framing choice reduces to that one number.
 
@@ -654,6 +1120,21 @@ readings a robot's escaped misses cost about the same (2.73% and 2.67% mean in h
   regularised contact; agreeing with each other does not make either a real sheet on real
   framing. Real edge profiles are not measured: a smooth bow seats inside the friction band, a
   kink or grit does not, and how often real edges and ledgers have one is unknown.
+- **The slide's friction.** Static and kinetic coefficients of OSB on the ledger and the wall are
+  swept (μ_s 0.3–0.7, μ_k/μ_s 0.5–0.9); the hand's release is instantaneous after the latency, and
+  the residual enters the tolerance model as a Gaussian at its rms.
+- **The shim.** Shim sizes are from supplier listings; the wedge's face frictions are swept
+  (0.2–0.6), the shim stack is placed exactly at its rounded height, the wedge's stroke and the
+  pulled-off foot when backing it out are checked but not simulated, and the ledger height (0.5 m)
+  that sets the G1's push is the model's, not a measured site value.
+- **The tool point.** Joint quantisation, gear backlash and joint windup under the press (milestone
+  34, transmission stiffness and nose friction swept, the same stiffness on every joint) are carried
+  to the nailer's nose; link and tool-mount deflection are not, and calibration is modelled as exact, either at
+  every pose or once at one pose (milestone 31). The backlash is swept (no
+  G1 figure is published), which joints are held depends on the ground-reaction split (least-norm,
+  and from milestone 32 friction-cone QPs over the model's sole contact points, statics only, mu
+  swept 0.3–0.8), and the handle's offset from the drive axis is swept; the grip's 0.29–0.32 m behind the nose follows the nailer's published height, and the
+  10-diameter penetration that sets the 44.4 mm depth is milestone 2's band, not a code clause.
 - **Static humanoid.** No walking, balance controller or hand-off dynamics; joint gains are taken
   at face value.
 - **Strict pass/fail.** One nail outside its window fails a sheet, though a crew may accept a near
@@ -672,7 +1153,7 @@ readings a robot's escaped misses cost about the same (2.73% and 2.67% mean in h
 
 A robot can nail wall sheathing to the code's windows, but not on any wall. With the panel gap in
 the budget and studs bowed as real lumber is, single-2x joints cap a perfectly sensing robot at
-87% clean sheets, while doubled joint studs let a robot that reads each stud once reach 99.97% and
+87% clean sheets, while doubled joint studs let a robot that reads each stud once reach 99.94% and
 hang the sheet 18 times more coarsely. A ledger board seats a released sheet in two physics
 engines, so the placement problem reduces to carrying the sheet there, which no stock humanoid
 can do. On cost, a G1 on a drive-and-lift base is the best robot below panel-plant volumes, but it
@@ -683,13 +1164,27 @@ An escaped miss costs about 2% of its sheet, and with 4 in joint edges 99.98% of
 model matches intact shear walls but explains walls that have lost their bottom row only if
 end-nailed stud-to-plate joints carry a quarter of their code strength. The open terms are
 measured: stud profiles, panel squareness, stage times, the cost of a missed nail, a tested
-ultimate for a 16d end-nailed joint, and a mock-up to check the whole chain.
+ultimate for a 16d end-nailed joint, and a mock-up to check the whole chain. The tool error that reaches
+the nail is a tool-point quantity: a stock G1's 11-bit joints leave 1.3 mm at a nailer's nose, 12-bit
+joints restore 93% clean single-2x sheets, and gear backlash costs nothing more if the balance
+controller keeps the ankle-roll joints loaded one way, provided the held joints' bias is compensated
+pose by pose: one calibration leaves up to 3.4 mm at the edge of the reach. Pushing through real
+soles, the robot must also lean into the wall to take the press above chest height, and no
+ground-reaction split removes that compensation (1.1–2.6 mm after one calibration). The
+compensation must be computed from the robot's own balance controller: then a full nail
+magazine left out of the model costs 0.017 mm, while a wrong ground-reaction model leaves 1.2 mm.
+Under the press the joints must be stiffer than about 1.8e4 N m/rad if the nose can slide on the
+sheet; a nose that grips it, as it does at most poses at mu 0.4, needs about 1e4, and the servo's
+own droop must be closed on the joint encoders.
 
 ## Data and code availability
 
 All code, results files and figures are MIT licensed in this directory: `src/buildbot_sheathing/`
-(models), `experiments/m*/run.py` (each milestone, with seeds), `tests/` (129 test functions), and
-`README.md`, "Reproduce". MuJoCo 4.0.1 and Drake 1.51.1 produced the simulated results.
+(models), `experiments/m*/run.py` (each milestone, with seeds), `tests/` (182 test functions), and
+`README.md`, "Reproduce". MuJoCo 4.0.1 and Drake 1.51.1 produced the simulated results. `reproduce.py --check`
+re-runs an experiment in a scratch copy and compares its results file with the committed one; it
+lists 30 experiments, and the 22 checked at milestone 25 reproduce, wall-clock timings aside. Drake releases from 1.58 no longer provide the TAMSI
+solver that one comparison in section 5.6 uses.
 
 ## Declaration of generative AI use
 
@@ -708,10 +1203,12 @@ BibTeX entries are in `paper/references.bib`. Identifiers were checked by
 - Castro, A.M., Qu, A., Kuppuswamy, N., Alspach, A., Sherman, M. (2020). A transition-aware method for the simulation of compliant contact with regularized friction. *IEEE Robotics and Automation Letters*. arXiv:1909.05700.
 - Castro, A.M., Permenter, F.N., Han, X. (2023). An unconstrained convex formulation of compliant contact. *IEEE Transactions on Robotics*. arXiv:2110.10107.
 - Chase, K.W., Parkinson, A.R. (1991). A survey of research in the application of tolerance analysis to the design of mechanical assemblies. *Research in Engineering Design* 3, 23–37. doi:10.1007/BF01580066.
-- Construction Robotics (2024). Adaptive robotic construction of wood frames. doi:10.1007/s41693-024-00122-0. (Title from Crossref; authors not confirmed in this session.)
+- Cote, N., Tish, D., Koehle, M., Koga, Y., Chitta, S. (2024). Adaptive robotic construction of wood frames. *Construction Robotics* 8, 8. doi:10.1007/s41693-024-00122-0.
 - Giftthaler, M., et al. (2017). Mobile robotic fabrication at 1:1 scale: the In situ Fabricator. *Construction Robotics*. doi:10.1007/s41693-017-0003-5.
+- Buchalter, G.M., Johnson, L.P., Reichman, M.V., Jacobs, J.B. (2002). Penetrating trauma to the head and neck from a nail gun: a unique mechanism of injury. *Ear, Nose & Throat Journal* 81(11), 779–783. (Nail velocities seen as quoted by NIOSH's 2013 Science Blog post on nail-gun speed; the article itself not read.)
 - Kumagai, I., et al. (2019). Toward industrialization of humanoid robots: autonomous plasterboard installation to improve safety and efficiency. *IEEE Robotics & Automation Magazine* 26(4), 20–29.
-- Lachmayer, L., et al. (2022). *ISPRS Archives* XLIII-B1-2022, 453. (Title not confirmed beyond the record.)
+- Lachmayer, L., Recker, T., Dielemans, G., Dörfler, K., Raatz, A. (2022). Autonomous sensing and localization of a mobile robot for multi-step additive manufacturing in construction. *ISPRS Archives* XLIII-B1-2022, 453–458. doi:10.5194/isprs-archives-XLIII-B1-2022-453-2022.
+- Lowe, B.D., Albers, J., Hudock, S.D. (2014). A biomechanical assessment of hand/arm force with pneumatic nail gun actuation systems. *International Journal of Industrial Ergonomics* 44(5), 715–722. doi:10.1016/j.ergon.2014.06.007.
 - Sandy, T., Giftthaler, M., Dörfler, K., Kohler, M., Buchli, J. (2016). Autonomous repositioning and localization of an in situ fabricator. ICRA 2016, 2852–2858.
 - Tobin, J., et al. (2017). Domain randomization for transferring deep neural networks from simulation to the real world. arXiv:1703.06907.
 - Todorov, E., Erez, T., Tassa, Y. (2012). MuJoCo: a physics engine for model-based control. IROS. doi:10.1109/IROS.2012.6386109.

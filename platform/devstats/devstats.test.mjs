@@ -59,6 +59,35 @@ test('git: merges per day, lead time from the oldest branch commit, reverts', ()
   assert.deepEqual(inventory(repo), { ventures: 1, research_projects: 0 });
 });
 
+// The deploy job clones 3000 commits deep, under 30 days of this repository.
+// git diffs the shallow boundary commit against nothing, so every venture in
+// the tree looked added in the window: marisstella.app/dev read "1,377
+// ventures added" in 30 days, the whole portfolio (red team, 2026-11-16).
+test('git: a shallow clone boundary does not count every venture as added', () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'devstats-shallow-'));
+  const origin = path.join(dir, 'origin');
+  mkdirSync(origin);
+  const g = (args, date) => execFileSync('git', ['-C', origin, ...args], {
+    env: { ...process.env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' },
+  });
+  const venture = (slug, date, msg) => {
+    mkdirSync(path.join(origin, 'ventures', slug), { recursive: true });
+    writeFileSync(path.join(origin, 'ventures', slug, 'VENTURE.yaml'), `name: ${slug}\n`);
+    g(['add', '.'], date);
+    g(['commit', '-qm', msg], date);
+  };
+  g(['init', '-q', '-b', 'main'], '2026-09-01T00:00:00Z');
+  venture('old', '2026-09-01T00:00:00Z', 'old venture, long before the window');
+  g(['commit', '-q', '--allow-empty', '-m', 'filler'], '2026-10-15T00:00:00Z');
+  venture('new', '2026-10-16T09:00:00Z', 'new venture, inside the window');
+  g(['commit', '-q', '--allow-empty', '-m', 'tip'], '2026-10-16T10:00:00Z');
+
+  assert.equal(fromGit(origin, { now: NOW, days: 3 }).ventures_added, 1);
+  const shallow = path.join(dir, 'shallow');
+  execFileSync('git', ['clone', '-q', '--depth', '3', `file://${origin}`, shallow]);
+  assert.equal(fromGit(shallow, { now: NOW, days: 3 }).ventures_added, 1);
+});
+
 test('runs: window, grouping, measured cost only from runcost blocks, bad files skipped', () => {
   const r = fromRuns(repoFixture(), { now: NOW, days: 30 });
   assert.equal(r.runs, 2);
@@ -212,7 +241,7 @@ test('delivery: deploys, merge to live, red spells, time to restore and red shar
   ];
   const validate = [run('Validate', 10, 9.9, 'success'), run('Validate', 5, 4.9, 'success')];
   const merges = [NOW - 31 * 3_600_000, NOW - 17 * 3_600_000, NOW - 3 * 3_600_000, NOW - 200 * 3_600_000];
-  const d = delivery({ merges, workflows: { 'portfolio-pages.yml': pages, 'portfolio-validate.yml': validate } }, { now: NOW });
+  const d = delivery({ merges, workflows: { 'priv-portfolio-pages.yml': pages, 'portfolio-validate.yml': validate } }, { now: NOW });
   assert.equal(d.deploys, 2);
   assert.equal(Object.values(d.deploys_per_day).reduce((a, b) => a + b, 0), 2);
   // 31 h ago -> deploy created 30 h ago, done 29.8 h ago: 72 min. 17 h ago -> done 15.5 h ago: 90 min.
@@ -240,7 +269,7 @@ test('fromDelivery: reads each workflow on main and the checkout\'s merges', asy
   };
   const d = await fromDelivery({ token: 't', repo: 'o/r', gitRepo: repoFixture(), now: NOW, fetch });
   assert.equal(d.available, true);
-  assert.ok(urls.every((u) => /\/actions\/workflows\/portfolio-(pages|validate)\.yml\/runs\?branch=main&status=completed&created=%3E%3D/.test(u)), urls.join(' '));
+  assert.ok(urls.every((u) => /\/actions\/workflows\/(priv-portfolio-pages|portfolio-validate)\.yml\/runs\?branch=main&status=completed&created=%3E%3D/.test(u)), urls.join(' '));
   // Fixture commits on main: base (10-15 00:00) and the merge (10-16 10:00) go live with the 10:30 deploy,
   // done 10:45 (2,085 and 45 minutes); the revert at 11:00 waits for a later deploy.
   assert.deepEqual([d.merge_to_live_minutes.n, d.merge_to_live_minutes.max, d.merge_to_live_minutes.waiting], [2, 2085, 1]);

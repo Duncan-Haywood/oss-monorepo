@@ -153,7 +153,7 @@
     :root { color-scheme: light; font-family: system-ui, sans-serif; color: #1b2433; background: #eef2f8; }
     body { max-width: 1080px; margin: 0 auto; padding: 32px 18px; }
     header { max-width: 760px; margin-bottom: 26px; }
-    h1 { font-size: clamp(2rem, 6vw, 3.4rem); line-height: .98; margin: 0 0 12px; letter-spacing: -.05em; }
+    h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: .98; margin: 0 0 12px; letter-spacing: -.05em; }
     p { line-height: 1.5; }
     .eyebrow { font-size: .8rem; font-weight: 700; letter-spacing: .08em; color: #1f4f8a; margin: 0 0 6px; }
     .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, .9fr); gap: 18px; align-items: start; }
@@ -171,6 +171,8 @@
     .result a { color: inherit; text-decoration: underline; }
     /* The comparison table's min-content width can exceed this panel, and a table overflows rather than shrinking. The columns that spilled were painted outside the panel's dark fill, in the panel's near-white ink, on the light page background — 1.05:1, so the last column of figures was invisible rather than merely clipped. Scrolling inside the panel keeps every cell on the fill its colour was chosen for. Same pattern the <=700px rule already uses, applied at every width because the panel is narrow on wide screens too. */
     .result table { display: block; overflow-x: auto; max-width: 100%; }
+    /* A display:block table sizes its caption to the grid, not the box: keep it in view. */
+    .result caption { display: block; position: sticky; left: 0; }
     .hero-number { font-size: 3rem; font-weight: 750; letter-spacing: -.05em; margin: 8px 0; }
     .negative { color: #ffb0a2; } .positive { color: #b6efc0; }
     dl { display: grid; grid-template-columns: 1fr auto; gap: 9px; margin: 20px 0; }
@@ -554,7 +556,7 @@
         <dt>Which inbound split costs less</dt><dd id="placementWinner"></dd>
         <dt>Extra freight the optimized split can absorb</dt><dd id="placementCarry"></dd>
       </dl>
-      <table>
+      <table class="stack">
         <thead>
           <tr>
             <th scope="col">Split</th>
@@ -603,7 +605,7 @@
       </label>
     </div>
     <p id="packVerdict" class="verdict"></p>
-    <table id="packTable">
+    <table class="stack" id="packTable">
       <thead>
         <tr>
           <th scope="col">Carton</th>
@@ -654,7 +656,7 @@
       </label>
     </div>
     <p id="lowInventoryVerdict" class="verdict"></p>
-    <table id="lowInventoryTable">
+    <table class="stack" id="lowInventoryTable">
       <caption>Stay thin and pay the fee versus restocking enough extra units to reach 28 days of supply</caption>
       <thead>
         <tr>
@@ -715,7 +717,7 @@
       </label>
     </div>
     <p id="liquidationVerdict" class="verdict"></p>
-    <table id="liquidationTable">
+    <table class="stack" id="liquidationTable">
       <caption>Keep, liquidate, remove-and-sell-elsewhere, or dispose the leftover pile</caption>
       <thead>
         <tr>
@@ -804,7 +806,7 @@
       </label>
     </div>
     <p id="sfpVerdict" class="verdict"></p>
-    <table id="sfpTable">
+    <table class="stack" id="sfpTable">
       <caption>FBA Prime, Seller Fulfilled Prime, and merchant fulfilled on the same visitor pool</caption>
       <thead>
         <tr>
@@ -1024,7 +1026,7 @@
     <p>Comparing Amazon to other marketplaces on the same item? The <a href="../marketplace-fee-compare/">marketplace fee comparison</a> ranks Amazon against eBay, Etsy, Walmart, TikTok Shop and your own store side by side from one set of inputs, then points here for the parts a headline referral rate cannot carry.</p>
     <p>Keeping your own books? The <a href="../amazon-settlement-to-journal/">Amazon settlement to journal converter</a> turns a settlement report into month-split Xero or QuickBooks journals, checked against the deposit.</p>
     <p>Already selling? Drop your Seller Central Transaction report into the <a href="../amazon-seller-profit-analyzer/">Amazon seller profit analyzer</a> to see real profit per SKU after fees, refunds, ads and storage — it runs in your browser and the file is never uploaded.</p>
-    <p>Free and open source. If it saved you from an unprofitable buy, the <a href="LICENSE">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> is optional and never changes what the tool does. MIT licensed.</p>
+    <p>Free to use and source available. If it saved you from an unprofitable buy, the <a href="LICENSE">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> is optional and never changes what the tool does. FSL-1.1-MIT licensed.</p>
   </footer>
   <script type="module">
     import {
@@ -1067,7 +1069,7 @@
     // disagree about which inputs exist.
     import { INPUT_FIELDS as ids, TOGGLE_FIELDS as toggleIds } from "./calc.mjs";
     const money = (value) => {
-      const format = (value) => `$${value.toFixed(2)}`;
+      const format = (value) => `$${value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
       const text = format(Math.abs(value));
       return value < 0 && /[1-9]/.test(text) ? `-${text}` : text;
     };
@@ -1142,7 +1144,7 @@
     // page to learn whether sending extra units beats paying the surcharge.
     function renderLowInventory(input) {
       const result = compareLowInventory(input);
-      const signed = (value) => `${value < 0 ? "−" : ""}$${Math.abs(value).toFixed(2)}`;
+      const signed = (value) => `${value < 0 && Math.abs(value).toFixed(2) !== "0.00" ? "−" : ""}$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
       const verdict = document.getElementById("lowInventoryVerdict");
       if (!result.applies) {
         verdict.textContent = result.reason === "fbm"
@@ -1200,7 +1202,7 @@
         ...input,
         removalFee: input.agedRemovalFee,
       });
-      const signed = (value) => `${value < 0 ? "−" : ""}$${Math.abs(value).toFixed(2)}`;
+      const signed = (value) => `${value < 0 && Math.abs(value).toFixed(2) !== "0.00" ? "−" : ""}$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
       const verdict = document.getElementById("liquidationVerdict");
       if (result.winner === "elsewhere") {
         verdict.textContent = `Selling elsewhere keeps ${signed(result.extraElsewhereVsLiquidate)} more than FBA Liquidations`;
@@ -1231,7 +1233,7 @@
     // is-amazon-vine-worth-it.html.
     function renderVine(input) {
       const result = compareVine(input);
-      const signed = (value) => `${value < 0 ? "−" : ""}$${Math.abs(value).toFixed(2)}`;
+      const signed = (value) => `${value < 0 && Math.abs(value).toFixed(2) !== "0.00" ? "−" : ""}$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
       const verdict = document.getElementById("vineVerdict");
       if (result.winner === "leftover") {
         verdict.textContent = `Vine leftover units keep ${signed(result.extraKeptOnLeftover)} more than skipping Vine`;
@@ -1259,7 +1261,7 @@
     // should-i-use-seller-fulfilled-prime.html.
     function renderSfp(input) {
       const result = compareSfp(input);
-      const signed = (value) => `${value < 0 ? "−" : ""}$${Math.abs(value).toFixed(2)}`;
+      const signed = (value) => `${value < 0 && Math.abs(value).toFixed(2) !== "0.00" ? "−" : ""}$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
       const verdict = document.getElementById("sfpVerdict");
       if (result.winner === "sfp") {
         verdict.textContent = `Seller Fulfilled Prime keeps ${signed(result.extraKeptOnSfp)} more per session than FBA`;
@@ -1413,7 +1415,7 @@
         const field = document.getElementById("fulfillmentFee");
         field.placeholder = result.suggestedFulfillment.toFixed(2);
         document.getElementById("sizeHint").textContent =
-          `(${result.sizeTierLabel}, default $${result.suggestedFulfillment.toFixed(2)})`;
+          `(${result.sizeTierLabel}, default $${result.suggestedFulfillment.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })})`;
         fillAuto("fulfillmentFee", result.suggestedFulfillment.toFixed(2));
 
         const stayAuto = document.getElementById("lowPriceSalePrice").dataset.auto === "1"
@@ -1429,7 +1431,7 @@
         });
         document.getElementById("lowPriceFulfillmentFee").placeholder = compared.suggestedLow.toFixed(2);
         document.getElementById("lowPriceFeeHint").textContent =
-          `(default $${compared.suggestedLow.toFixed(2)})`;
+          `(default $${compared.suggestedLow.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })})`;
         fillAuto("lowPriceFulfillmentFee", compared.suggestedLow.toFixed(2));
         fillAuto("lowPriceSalePrice", compared.stayPrice.toFixed(2));
         fillAuto("raisePrice", compared.raisePrice.toFixed(2));
@@ -1446,7 +1448,7 @@
         });
         document.getElementById("mcfFulfillmentFee").placeholder = mcfCompared.suggestedMcfFee.toFixed(2);
         document.getElementById("mcfFeeHint").textContent =
-          `(default $${mcfCompared.suggestedMcfFee.toFixed(2)})`;
+          `(default $${mcfCompared.suggestedMcfFee.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })})`;
         fillAuto("mcfFulfillmentFee", mcfCompared.suggestedMcfFee.toFixed(2));
         fillAuto("dtcSalePrice", mcfCompared.dtcSalePrice.toFixed(2));
       } catch {
@@ -1753,9 +1755,9 @@
         const minimal = document.getElementById("placementMinimalPerUnit");
         const partial = document.getElementById("placementPartialPerUnit");
         document.getElementById("placementMinimalHint").textContent =
-          `(${sizeTierLabel} default $${filled.placementMinimalPerUnit.toFixed(2)})`;
+          `(${sizeTierLabel} default $${filled.placementMinimalPerUnit.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })})`;
         document.getElementById("placementPartialHint").textContent =
-          `(${sizeTierLabel} default $${filled.placementPartialPerUnit.toFixed(2)})`;
+          `(${sizeTierLabel} default $${filled.placementPartialPerUnit.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })})`;
         if (minimal.dataset.auto !== "0") {
           syncingPlacement = true;
           minimal.value = filled.placementMinimalPerUnit.toFixed(2);

@@ -24,6 +24,9 @@ export const CATEGORIES = {
   tips: { label: "Tips collected (liability)", account: "Tips Payable" },
   refunds: { label: "Refunds", account: "Square Refunds" },
   fees: { label: "Square processing fees", account: "Square Fees" },
+  cash: { label: "Cash tendered (not in any Square deposit)", account: "Cash on Hand" },
+  giftredeemed: { label: "Square gift cards redeemed (reduces the liability)", account: "Gift Cards Outstanding" },
+  othertender: { label: "Other tenders (cheques, external card terminals)", account: "Other Tender Clearing" },
   uncategorised: { label: "Collected money no rule explains", account: "Square Uncategorised" },
   clearing: { label: "Square clearing (pending deposit)", account: "Square Clearing" },
 };
@@ -48,7 +51,10 @@ export function parseMapping(text) {
 export const mappingText = (mapping = defaultMapping()) => CATEGORY_ORDER.map((k) => `${k} = ${mapping[k]}`).join("\n");
 
 const dollars = (c) => ((t) => (c < 0 && /[1-9∞]/.test(t) ? "-" : "") + t)((Math.abs(c) / 100).toFixed(2));
-export const money = (c, cur = "USD") => ((t) => (c < 0 && /[1-9∞]/.test(t) ? "-" : "") + t)(Math.abs(c / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + cur);
+// One formatter, built once: toLocaleString with options builds a new Intl.NumberFormat on every call,
+// which was most of a large file's read time (same locale and options, so the same text).
+const MONEY_FMT = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+export const money = (c, cur = "USD") => ((t) => (c < 0 && /[1-9∞]/.test(t) ? "-" : "") + t)(MONEY_FMT.format(Math.abs(c / 100)) + " " + cur);
 
 // ---- parsing ----------------------------------------------------------------
 
@@ -65,7 +71,7 @@ function splitLine(line, d) {
   return out;
 }
 
-const norm = (h) => h.trim().toLowerCase().replace(/^﻿/, "").replace(/[\s_]+/g, "-").replace(/\(.*\)$/, "").replace(/-+$/, "");
+const norm = (h) => h.trim().toLowerCase().replace(/^\uFEFF/, "").replace(/[\s_]+/g, "-").replace(/\(.*\)$/, "").replace(/-+$/, "");
 
 export function parseAmount(s) {
   const t = String(s ?? "").trim().replace(/\s/g, "");
@@ -93,24 +99,15 @@ export function parseDate(s, order = "mdy") {
 }
 
 
-const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
-// Etsy prints amounts as "$25.00", "-$1.63", "--" or "€12,50"; strip the symbol and read the rest.
+// Square prints amounts as "$25.00", "-$1.63", "($3.00)" or "--"; strip the symbol and read the rest.
 export function parseMoney(s) {
   const t = String(s ?? "").trim();
   if (t === "" || /^-+$/.test(t)) return null;
-  const neg = /^\(.*\)$/.test(t) || /^[^0-9]*[-−]/.test(t) || /[-−]$/.test(t);
+  const neg = /\([^()]*\d[^()]*\)/.test(t) || /^[^0-9]*[-−–—]/.test(t) || /[-−]$/.test(t);
   const core = t.replace(/[^0-9.,]/g, "");
   if (!core) return NaN;
   const v = parseAmount(core);
   return v === null || Number.isNaN(v) ? NaN : neg ? -Math.abs(v) : v;
-}
-// Etsy writes "September 28, 2026" or "28 September 2026" or numeric dates; return YYYY-MM-DD or null.
-export function parseStatementDate(s, order = "mdy") {
-  const t = String(s ?? "").trim();
-  let x;
-  if ((x = t.match(/^([A-Za-z]{3})[a-z]*\.? (\d{1,2}),? (\d{4})/))) { const m = MONTHS[x[1].toLowerCase()]; return m ? parseDate(`${x[3]}-${String(m).padStart(2, "0")}-${String(x[2]).padStart(2, "0")}`) : null; }
-  if ((x = t.match(/^(\d{1,2}) ([A-Za-z]{3})[a-z]*\.?,? (\d{4})/))) { const m = MONTHS[x[2].toLowerCase()]; return m ? parseDate(`${x[3]}-${String(m).padStart(2, "0")}-${String(x[1]).padStart(2, "0")}`) : null; }
-  return parseDate(t, order);
 }
 
 
@@ -118,7 +115,7 @@ const COLUMNS = {
   date: ["date"], gross: ["gross-sales"], discounts: ["discounts"], service: ["service-charges"], net: ["net-sales"],
   giftcards: ["gift-card-sales"], tax: ["tax"], tip: ["tip"], refunds: ["partial-refunds", "refunds"],
   collected: ["total-collected"], fees: ["fees"], netTotal: ["net-total"], txn: ["transaction-id"], payment: ["payment-id"],
-  deposit: ["deposit-id"], status: ["transaction-status"], desc: ["description", "details"], tz: ["time-zone"],
+  deposit: ["deposit-id"], cash: ["cash"], gcTender: ["square-gift-card"], otherTender: ["other-tender"], status: ["transaction-status"], desc: ["description", "details"], tz: ["time-zone"],
 };
 
 // Rows are grouped by calendar month. The period's Net Total can be checked against a figure
@@ -126,7 +123,7 @@ const COLUMNS = {
 export function parsePayouts(text, opts = {}) {
   const findings = [];
   const add = (severity, title, detail, line) => findings.push({ severity, title, detail, line: line || 0 });
-  const lines = String(text || "").replace(/^﻿/, "").split(/\r?\n/);
+  const lines = String(text || "").replace(/^\uFEFF/, "").split(/\r?\n/);
   const first = lines.findIndex((l) => l.trim());
   const none = { payouts: [], deposits: [], findings, summary: { rows: 0, payouts: 0 } };
   if (first < 0) { add("error", "The file is empty", "Paste or choose a Square Transactions export."); return none; }
@@ -145,6 +142,7 @@ export function parsePayouts(text, opts = {}) {
   const get = (cells, k) => (I[k] >= 0 ? (cells[I[k]] ?? "").trim() : "");
   const byId = new Map(), deps = new Map();
   let rows = 0, skipped = 0;
+  const refundTaxRows = [];
   for (let i = first + 1; i < lines.length; i++) {
     if (!lines[i].trim()) continue;
     const cells = splitLine(lines[i], d);
@@ -153,7 +151,7 @@ export function parsePayouts(text, opts = {}) {
     if (!date) { add("error", `Date "${get(cells, "date")}" not understood`, "The row is left out, so its month will not add up.", i + 1); continue; }
     const f = {};
     let bad = false;
-    for (const k of ["gross", "discounts", "service", "net", "giftcards", "tax", "tip", "refunds", "collected", "fees", "netTotal"]) {
+    for (const k of ["gross", "discounts", "service", "net", "giftcards", "tax", "tip", "refunds", "collected", "fees", "netTotal", "cash", "gcTender", "otherTender"]) {
       const v = parseMoney(get(cells, k));
       if (Number.isNaN(v)) { add("error", "An amount is not a number", `"${get(cells, k)}" in ${k} on ${label} was left out with its row.`, i + 1); bad = true; break; }
       f[k] = v;
@@ -162,23 +160,41 @@ export function parsePayouts(text, opts = {}) {
     const status = get(cells, "status").toLowerCase();
     if (status && !/^(complete|completed|paid|success|succeeded|)$/.test(status) && !/refund/.test(status)) { skipped++; add("warning", `Row with status "${get(cells, "status")}" skipped`, `${label} is not a completed payment, so no money moved; it is not journalled.`, i + 1); continue; }
     if (f.collected === null && f.netTotal === null) { add("warning", "Row has no total", `${label} was skipped.`, i + 1); continue; }
-    const fees = f.fees ?? 0;
-    const collected = f.collected ?? (f.netTotal - fees);
-    const netTotal = f.netTotal ?? (collected + fees);
-    if (collected + fees !== netTotal) add("error", `Total Collected plus Fees does not equal Net Total on ${label}`, `${money(collected)} + ${money(fees)} = ${money(collected + fees)}, but the row says ${money(netTotal)}. The journal uses the Net Total; check the file was not edited.`, i + 1);
+    // A file with Net Total but no Fees column still has a fee: Net Total less Total Collected.
+    const collected = f.collected ?? (f.netTotal - (f.fees ?? 0));
+    const netTotal = f.netTotal ?? (collected + (f.fees ?? 0));
+    const fees = f.fees ?? (netTotal - collected);
+    if (f.fees !== null && f.netTotal !== null && f.collected !== null && collected + fees !== netTotal) add("error", `Total Collected plus Fees does not equal Net Total on ${label}`, `${money(collected)} + ${money(fees)} = ${money(collected + fees)}, but the row says ${money(netTotal)}. The journal uses the Net Total; check the file was not edited.`, i + 1);
     const g = f.gross ?? 0, disc = f.discounts ?? 0, svc = f.service ?? 0, gc = f.giftcards ?? 0, tax = f.tax ?? 0, tip = f.tip ?? 0, ref = f.refunds ?? 0;
     // Discounts and refunds print as negatives on most exports; either sign is read as a reduction.
-    const parts = { sales: g, discounts: -Math.abs(disc), service: svc, giftcards: gc, tax, tips: tip, refunds: -Math.abs(ref) };
+    // A partial refund gives back the sales tax charged on the refunded part, so that tax comes out
+    // of Sales Tax Payable rather than sitting in Refunds. Square's export prints the refund as one
+    // amount, so the tax inside it is apportioned at the row's own rate: tax / (net sales + service
+    // charges + tax), tips left out (a refund of goods does not refund the tip). opts.refundTax
+    // "none" keeps the old single-amount booking.
+    const refund = Math.abs(ref);
+    const taxBase = g - Math.abs(disc) + svc + tax;
+    const refundTax = opts.refundTax === "none" || !refund || tax <= 0 || taxBase <= 0 ? 0 : Math.min(tax, Math.round((refund * tax) / taxBase));
+    if (refundTax) refundTaxRows.push({ label, line: i + 1, refund, refundTax });
+    const parts = { sales: g, discounts: -Math.abs(disc), service: svc, giftcards: gc, tax: tax - refundTax, tips: tip, refunds: -(refund - refundTax) };
     const explained = Object.values(parts).reduce((a, v) => a + v, 0);
     parts.uncategorised = collected - explained;
-    parts.fees = fees;
+    // The journal follows Net Total (as the mismatch message says): the fee is what Net Total
+    // leaves after Total Collected.
+    parts.fees = netTotal - collected;
+    // Non-card tenders never reach a Square deposit: cash goes to the till, a Square gift card
+    // redemption reduces the gift card liability, other tenders are settled elsewhere. Booking them
+    // as debits here leaves Square Clearing equal to what Square actually deposits.
+    const cash = f.cash ?? 0, gcRedeemed = f.gcTender ?? 0, other = f.otherTender ?? 0;
+    parts.cash = -cash; parts.giftredeemed = -gcRedeemed; parts.othertender = -other;
+    const nonCard = cash + gcRedeemed + other;
     const ym = date.slice(0, 7);
     if (!byId.has(ym)) byId.set(ym, { id: ym, effective: null, stated: null, currency: "USD", rows: [] });
     const s = byId.get(ym);
     if (!s.effective || date > s.effective) s.effective = date;
     const dep = get(cells, "deposit");
-    s.rows.push({ line: i + 1, label, created: date, parts, net: netTotal, deposit: dep });
-    if (dep) { const e = deps.get(dep) || { id: dep, net: 0, rows: 0, first: date, last: date }; e.net += netTotal; e.rows++; if (date < e.first) e.first = date; if (date > e.last) e.last = date; deps.set(dep, e); }
+    s.rows.push({ line: i + 1, label, created: date, parts, net: netTotal, deposited: netTotal - nonCard, deposit: dep });
+    if (dep) { const e = deps.get(dep) || { id: dep, net: 0, rows: 0, first: date, last: date }; e.net += netTotal - nonCard; e.rows++; if (date < e.first) e.first = date; if (date > e.last) e.last = date; deps.set(dep, e); }
     rows++;
   }
   const payouts = [...byId.values()].sort((a, b) => a.id.localeCompare(b.id));
@@ -186,6 +202,10 @@ export function parsePayouts(text, opts = {}) {
   if (opts.expected != null && Number.isFinite(opts.expected)) {
     if (payouts.length === 1) payouts[0].stated = opts.expected;
     else add("info", "Expected total ignored", "It can only be applied when the file holds exactly one month.");
+  }
+  if (refundTaxRows.length) {
+    const t = refundTaxRows.reduce((a, r) => a + r.refundTax, 0);
+    add("info", `Sales tax taken out of ${refundTaxRows.length} partial refund${refundTaxRows.length === 1 ? "" : "s"}`, `${money(t)} of the refunds is the sales tax that went back to customers, apportioned at each row's own tax rate (for example ${refundTaxRows[0].label}: ${money(refundTaxRows[0].refundTax)} of a ${money(refundTaxRows[0].refund)} refund). It reduces Sales Tax Payable instead of sitting in Refunds. Square's export does not split a refund, so check against Square's Sales Summary (Taxes) if an item was refunded at a different tax rate.`, refundTaxRows[0].line);
   }
   const noDeposit = payouts.reduce((a, s) => a + s.rows.filter((r) => !r.deposit).length, 0);
   if (rows && noDeposit) add("info", `${noDeposit} row${noDeposit === 1 ? " has" : "s have"} no Deposit ID`, "Square assigns a Deposit ID when a payment is paid out. Rows without one are recent or cash and are not yet in any bank deposit.", 0);
@@ -222,7 +242,13 @@ export function buildJournals(payouts, opts = {}) {
       lines.push({ category: k, account: mapping[k], debit: net < 0 ? -net : 0, credit: net > 0 ? net : 0, memo: `${CATEGORIES[k].label} (${count} row${count === 1 ? "" : "s"})` });
     }
     const net = lines.reduce((a, l) => a + l.credit - l.debit, 0);
-    if (net !== 0 || !lines.length) lines.push({ category: "clearing", account: mapping.clearing, debit: net > 0 ? net : 0, credit: net < 0 ? -net : 0, memo: `Square transactions ${s.id}` });
+    if (!lines.length) {
+      // Every category nets to zero (a sale and its full refund): there is nothing to post, and a
+      // journal holding one 0.00 line is refused by importers (an IIF TRNS with no SPL).
+      findings.push({ severity: "info", title: `Month ${s.id} nets to zero: no journal written`, detail: `Its ${s.rows.length} row${s.rows.length === 1 ? "" : "s"} cancel out in every account, so there is nothing to post.`, line: 0 });
+      continue;
+    }
+    if (net !== 0) lines.push({ category: "clearing", account: mapping.clearing, debit: net > 0 ? net : 0, credit: net < 0 ? -net : 0, memo: `Square transactions ${s.id}` });
     journals.push({ payoutId: s.id, period: s.id, date: lastDay(s.id), deposit: s.effective, currency: "USD", narration: `Square transactions ${s.id}`, lines, clearing: net });
     const unk = s.rows.filter((r) => r.parts.uncategorised);
     if (unk.length) findings.push({ severity: "warning", title: `Month ${s.id} has ${unk.length} row${unk.length === 1 ? "" : "s"} where Total Collected is not explained by the other columns`, detail: `${money(unk.reduce((a, r) => a + r.parts.uncategorised, 0))} in total (for example gift card redemptions, other tenders or a refund booked in an unusual column). It is journalled to "${mapping.uncategorised}" so the journal still equals the Net Total. Review those rows and reclassify by hand.`, line: unk[0].line });
@@ -252,7 +278,7 @@ export function validate(text, opts = {}) {
 
 // ---- exports -----------------------------------------------------------------
 
-const csvCell = (v) => { const s = String(v ?? ""); return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+const csvCell = (v) => { let s = String(v ?? ""); if (/^[=+\-@\t\r]/.test(s) && !/^-?\d[\d,.]*$/.test(s)) s = "'" + s; return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }; // formula injection guard (CWE-1236)
 const csvRow = (a) => a.map(csvCell).join(",");
 const fmtDate = (iso, order) => { if (!iso) return ""; const [y, m, d] = iso.split("-"); return order === "dmy" ? `${d}/${m}/${y}` : order === "mdy" ? `${m}/${d}/${y}` : iso; };
 const journalsOf = (journals, id) => journals.filter((j) => j.payoutId === id).length;
@@ -312,7 +338,7 @@ export function buildReport(items) {
   const c = (v) => Math.round((v || 0) * 100);
   const out = [HEAD.join(",")];
   for (const it of items) {
-    const net = c(it.gross) - c(it.disc) + (it.gift ? 0 : 0);
+    const net = c(it.gross) - c(it.disc);
     const collected = net + c(it.tax) + c(it.tip) + (it.gift ? c(it.gift) : 0) - c(it.refund);
     const fee = -c(it.fee);
     const row = [it.date, "12:00:00", "Eastern Time (US & Canada)", usd(c(it.gross)), usd(-c(it.disc)), "$0.00", usd(net), usd(c(it.gift)), usd(c(it.tax)), usd(c(it.tip)), usd(-c(it.refund)), usd(collected), "Square Point of Sale", "Card", "Visa", "1111", usd(fee), usd(collected + fee), `T${it.id}`, `P${it.id}`, it.deposit || "", it.desc || ""];

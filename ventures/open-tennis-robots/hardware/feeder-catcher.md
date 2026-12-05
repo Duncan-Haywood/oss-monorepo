@@ -13,7 +13,9 @@ a tested build. Open an issue with what you change and why.
 A first CAD package (plates, mast, base, net frame, with an elevation-sweep
 collision check and a wind-ballast figure) is in
 [`../manufacturing/feeder/`](../manufacturing/feeder/); see
-[`../cad/README.md`](../cad/README.md) for what it does not model yet.
+[`../cad/README.md`](../cad/README.md) for what it does not model yet. Build it
+with [`guide/ASSEMBLY.md`](../manufacturing/feeder/guide/ASSEMBLY.md): 25 steps,
+one drawing each, every bolted joint the CAD draws checked for length.
 
 ![Side view](diagrams/feeder-side.svg)
 
@@ -135,7 +137,7 @@ estimates for planning, not quotes; check current suppliers.
 
 ## Open questions (good first issues)
 
-- Netting energy absorption at 30+ m/s: does 10-15 cm of slack stop
+- Netting energy absorption at 30 to 47 m/s (47 m/s is the firmware's wheel limit): does 10-15 cm of slack stop
   rebounds, or does it need a second, looser curtain?
 - Wheel tread: solid polyurethane vs foam-filled; wear and grip.
 - Will the stereo pair hold calibration on a frame that moves at 5 m/s^2?

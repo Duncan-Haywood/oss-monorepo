@@ -25,7 +25,6 @@ const PINS = {
 
 const decode = (v) => v === undefined ? v : v.replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
 const named = (n, name) => n.children.filter((c) => c.name === name);
-const strip = (t) => t.replace(/^xs:/, "xs:");
 
 function read(text) {
   const xsd = parseXmlTree(text);
@@ -41,7 +40,7 @@ function read(text) {
       if (c.name === "element" && c.attrs.ref) {
         out.push({ el: c.attrs.ref.replace(/^.*:/, ""), type: "any", min: Number(c.attrs.minOccurs ?? 1), max: 1 });
       } else if (c.name === "element") {
-        let type = c.attrs.type ? strip(c.attrs.type) : undefined;
+        let type = c.attrs.type || undefined;
         if (!type) {
           const inline = c.children.find((x) => x.name === "complexType");
           type = `${owner}/${c.attrs.name}`;
@@ -97,7 +96,7 @@ for (const [i, [version, pin]] of Object.entries(PINS).entries()) {
     if (!res.ok) throw new Error(`download of ${pin.file} failed: HTTP ${res.status}`);
     text = await res.text();
   }
-  text = text.replace(/^﻿/, "").replace(/\r/g, "");
+  text = text.replace(/^\uFEFF/, "").replace(/\r/g, "");
   const digest = createHash("sha256").update(text).digest("hex");
   if (digest !== pin.sha256) throw new Error(`unexpected ${pin.file}: sha256 ${digest}`);
   const table = read(text);

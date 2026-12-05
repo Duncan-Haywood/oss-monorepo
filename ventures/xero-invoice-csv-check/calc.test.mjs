@@ -221,7 +221,7 @@ test("spreadsheet error values and wrong cell count", () => {
 });
 
 test("BOM and utf-8 decoding", () => {
-  const buf = new TextEncoder().encode("﻿" + sampleFile());
+  const buf = new TextEncoder().encode("\uFEFF" + sampleFile());
   assert.equal(validate(decodeBuffer(buf)).findings.filter((f) => f.severity !== "info").length, 0);
 });
 
@@ -327,4 +327,8 @@ test("mapAccountNames swaps an exact account name for its code and nothing else"
   assert.match(out.text, /,200,T,/);
   assert.match(out.text, /Mystery/);
   assert.doesNotMatch(out.text, /,Sales,/);
+});
+
+test("a quote that never closes, header included, is a finding and not a crash (fuzz find, 2026-11-18)", () => {
+  for (const x of ['A,"B\nx,y\n', '"', ',"\n']) assert.ok(validate(x).findings.some((f) => f.title === "A quoted cell is never closed"), x);
 });

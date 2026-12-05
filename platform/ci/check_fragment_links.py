@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-STRIP = re.compile(r"<script\b.*?</script>|<style\b.*?</style>|<!--.*?-->", re.S | re.I)
+STRIP = re.compile(r"<script\b.*?</script\b[^>]*>|<style\b.*?</style\b[^>]*>|<!--.*?-->", re.S | re.I)
 TARGET = re.compile(r'<[a-zA-Z][^>]*?\s(?:id|name)=["\']([^"\']+)["\']')
 LINK = re.compile(r'<a\b[^>]*?\shref=["\']#([^"\']+)["\']', re.I)
 TEMPLATE = ("${", "{{", "<%", "{%")
@@ -50,6 +50,9 @@ def main(argv=None):
             bad += 1
             print(f"{page}: missing fragment targets {m}")
     print(f"{pages} pages, {bad} with in-page links to missing targets")
+    if not pages:
+        print(f"no pages under {args.root}: wrong --root? A scan of nothing is not a pass.")
+        return 2
     return 1 if bad else 0
 
 

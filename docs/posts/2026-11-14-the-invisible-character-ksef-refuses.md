@@ -2,7 +2,7 @@
 title: "The invisible character KSeF refuses"
 seo_title: "KSeF rejected my FA(3) invoice: BOM, U+009B and other file checks"
 date: 2026-11-14
-tags: [einvoice-preflight, ventures, poland, ksef]
+tags: [for-customers, einvoice-preflight, ventures, poland, ksef]
 description: "An FA(3) invoice can pass the XSD and still be refused by KSeF for a BOM, a hidden character or a future date. We now check them, as the Ministry does."
 ---
 
@@ -41,3 +41,32 @@ The checker also found a bug in our own reader: it had been accepting characters
 Whether KSeF already holds a number: the duplicate check (PL-022) only compares the files you drop in together. Your permissions, the session, and encryption aren't visible offline. None of the checks has yet been tried on a file KSeF actually refused. If you have such a file and its error code, with personal data removed, that is the next useful test. Everything runs in your browser and nothing is uploaded.
 
 The measurement and the commands to rerun it are in the venture's `eval/ksef-acceptance-2026-11-14.md`. This is an offline check, not KSeF's acceptance, and not tax advice.
+
+## Update, 29 November 2026: 21 common mistakes, which KSeF refuses and which it lets through
+
+We put 21 common mistakes, one at a time, into a valid FA(3) invoice (three
+lines at 23% and 8%) and ran each copy through the checker
+(`ventures/einvoice-preflight/bledy-ksef-bench.mjs`, re-run by the page's test).
+Every one was caught before sending. Sorted by the rule each one triggered:
+
+- **14 would be refused by KSeF**, because they break the FA(3) schema or the
+  checks on receipt above: a Polish-style date (`02.03.2026`), a decimal comma
+  (`1200,00`), a rate written `23%`, a NIP with dashes, a missing invoice
+  number or `Adnotacje` block, `WariantFormularza` 2, an issue date next week,
+  a BOM, `encoding="windows-1250"`, an `<?xml-stylesheet?>` line, a control
+  character pasted from a spreadsheet, a cut-off export, and the same number
+  sent twice.
+- **4 are wrong sums**: a line where quantity times price is not the net
+  amount, a per-rate net or VAT total that does not match the lines, and a
+  wrong `P_15`. KSeF does not do arithmetic, so these are accepted and the
+  error stays in the VAT record.
+- **3 are data errors** that we don't claim KSeF refuses: a NIP with a bad
+  check digit, a repeated line number, and a euro invoice with no PLN tax
+  amount.
+
+We did not send any of these files to KSeF. The "refused" column comes from
+which group the rule belongs to, not from a KSeF response. The whole table,
+with a line in Polish on what to do for each of the 23 rules, is on
+[Błędy faktury KSeF: które odrzuci, a które przejdą](https://marisstella.app/einvoice-preflight/bledy-faktury-ksef.html).
+The Polish text was written by us and has not yet been checked by a native
+speaker.

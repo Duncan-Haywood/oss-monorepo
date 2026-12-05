@@ -1,4 +1,12 @@
 {
+ "doi:10.1109/ICRA.2015.7140074": {
+  "checked": "2026-11-18",
+  "title": "PX4: A node-based multithreaded open source robotics framework for deeply embedded platforms (2015)"
+ },
+ "doi:10.1175/2011BAMS3015.1": {
+  "checked": "2026-11-18",
+  "title": "The Integrated Surface Database: Recent Developments and Partnerships (2011)"
+ },
  "doi:10.1184/R1/12683453.v1": {
   "checked": "2026-11-12",
   "title": "Data Collected with Package Delivery Quadcopter Drone (2021)"

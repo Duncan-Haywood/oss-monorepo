@@ -3,9 +3,21 @@
   "checked": "2026-11-13",
   "title": "Social network targeting to maximise population behaviour change: a cluster randomised controlled trial (2015)"
  },
+ "doi:10.1016/S0378-8733(02)00013-8": {
+  "checked": "2026-11-19",
+  "title": "Detecting measurement bias in respondent reports of personal networks (2002)"
+ },
+ "doi:10.1016/j.socnet.2005.11.009": {
+  "checked": "2026-11-19",
+  "title": "To tell the truth: Measuring concordance in multiply reported network data (2007)"
+ },
  "doi:10.1038/s41467-021-24704-6": {
   "checked": "2026-11-13",
   "title": "Topological measures for identifying and predicting the spread of complex contagions (2021)"
+ },
+ "doi:10.1038/s41567-018-0076-1": {
+  "checked": "2026-11-19",
+  "title": "Network structure from rich but noisy data (2018)"
  },
  "doi:10.1073/pnas.082090499": {
   "checked": "2026-11-13",
@@ -42,6 +54,10 @@
  "doi:10.1145/956750.956769": {
   "checked": "2026-11-13",
   "title": "Maximizing the spread of influence through a social network (2003)"
+ },
+ "doi:10.1146/annurev.soc.27.1.415": {
+  "checked": "2026-11-24",
+  "title": "Birds of a Feather: Homophily in Social Networks (2001)"
  },
  "doi:10.1177/0049124111404820": {
   "checked": "2026-11-13",

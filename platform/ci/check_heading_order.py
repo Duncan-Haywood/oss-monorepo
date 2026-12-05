@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-STRIP = re.compile(r"<script\b.*?</script>|<style\b.*?</style>|<!--.*?-->|<template\b.*?</template>", re.S | re.I)
+STRIP = re.compile(r"<script\b.*?</script\b[^>]*>|<style\b.*?</style\b[^>]*>|<!--.*?-->|<template\b.*?</template\b[^>]*>", re.S | re.I)
 HEADING = re.compile(r"<h([1-6])\b", re.I)
 
 
@@ -48,6 +48,9 @@ def main(argv=None):
             bad += 1
             print(f"{page}: {'; '.join(found[:3])}")
     print(f"{pages} pages, {bad} with a heading-order problem")
+    if not pages:
+        print(f"no pages under {args.root}: wrong --root? A scan of nothing is not a pass.")
+        return 2
     return 1 if bad else 0
 
 

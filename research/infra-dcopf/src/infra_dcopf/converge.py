@@ -108,20 +108,37 @@ def newton_svd(res):
     return float(sv[-1]), float(sv[0] / sv[-1]) if sv[-1] > 0 else float("inf")
 
 
-def traced_slp(ppc, pg_start, vg_start, rounds=30, margin=None, analytic=True, solver="clarabel"):
+def traced_slp(ppc, pg_start, vg_start, rounds=30, margin=None, analytic=True, solver="clarabel",
+               hook=None, accept=None, enlarge=None, enlarge_once=False, enlarge_rel=False,
+               enlarge_pre=False):
     """vlin.slp's loop, step for step, with diagnostics. Returns (hist, trace): hist as vlin.slp
-    returns it; trace one dict per round."""
+    returns it; trace one dict per round.
+
+    hook (optional, diagnostic): called after each solved round as hook(ctx) with a dict holding the
+    round's lin, QP kwargs, boxes, solution, check result and trial power flow; whatever it returns
+    (a dict) is stored under the round's trace key "hook". It must not change the repair.
+    accept (optional, a method change; None = the frozen merit test): accept(ctx) -> bool decides
+    whether a not-clean trial replaces the base point, with ctx as for hook plus "phi_accept", the
+    frozen test's verdict.
+    enlarge (optional, a method change; None = frozen): rule E's cap as a multiple of the first boxes
+    (vlin.enlarged_step); its per-round record is stored under the trace key "enlarge".
+    enlarge_once: rule O, rule E at most once per base point (as vlin.slp); a blocked round's trace has
+    "enlarge" = {"blocked": True}.
+    enlarge_rel: rule C, rule E capped at `enlarge` times the current stored boxes (as vlin.slp).
+    enlarge_pre: rule P, the enlarged step tried only before the first halving (as vlin.slp)."""
     margin = margin or vlin.MARGIN
     lay = vlin.Layout(ppc)
     g = ppc["gen"]
     base_mva = ppc["baseMVA"]
     ptrust = np.maximum(0.2 * (g[:, PMAX] - g[:, PMIN]), 0.1)
+    p_first = ptrust.copy()
     vtrust = np.full(lay.nv, vlin.VBOX)
     pg, v = pg_start.copy(), lay.v_of(vg_start)
     cur = vlin.check(ppc, pg, lay.vg_of(v))
     hist, trace = [], []
     warm = None
     halvings = 0
+    used_here = False
     for it in range(1, rounds + 1):
         tr = {"it": it, "halvings": halvings, "phi": None if cur is None else vlin.merit(cur, base_mva)}
         lin = vlin.linearise(ppc, pg, v, lay, warm, analytic=analytic)
@@ -138,6 +155,19 @@ def traced_slp(ppc, pg_start, vg_start, rounds=30, margin=None, analytic=True, s
             xp, xv, ok = vlin.solve(ppc, lin, ptrust=pt, vtrust=vtrust, margin=margin, solver=solver, **kw)
             if ok:
                 break
+            if not kw and enlarge is not None and enlarge_once and used_here:
+                tr["enlarge"] = {"blocked": True}
+            elif not kw and enlarge is not None and enlarge_pre and halvings > 0:
+                tr["enlarge"] = {"post_halving": True}
+            elif not kw and enlarge is not None:
+                xp, xv, ok, inf = vlin.enlarged_step(ppc, lin, pt, vtrust, margin,
+                                                     enlarge * (ptrust if enlarge_rel else p_first),
+                                                     enlarge * (vtrust if enlarge_rel else vlin.VBOX), solver)
+                tr["enlarge"] = inf
+                if ok:
+                    kw = {"enlarged": inf["t_used"]}
+                    used_here = True
+                    break
         if not ok:
             hist.append({"it": it, "status": "QP infeasible"})
             tr["status"] = "QP infeasible"
@@ -173,17 +203,26 @@ def traced_slp(ppc, pg_start, vg_start, rounds=30, margin=None, analytic=True, s
         brk = [{"fam": str(meta["fam"][i]), "r": float(side[j] * e[i] / meta["mu"][i])}
                for j, i in enumerate(idx)]
         phi_t = vlin.merit(c, base_mva)
-        accepted = (not c["clean"]) and (cur is None or phi_t < vlin.merit(cur, base_mva))
+        phi_acc = cur is None or phi_t < vlin.merit(cur, base_mva)
+        ctx = {"it": it, "lin": lin, "kw": kw, "qp": qp, "ptrust": pt, "vtrust": vtrust,
+               "ptrust_next": ptrust, "xp": xp, "xv": xv, "c": c, "cur": cur, "r1": r1, "m1": m1,
+               "meta": meta, "lay": lay, "margin": margin, "solver": solver, "phi_accept": bool(phi_acc)}
+        if not c["clean"] and accept is not None:
+            phi_acc = bool(accept(ctx))
+        accepted = (not c["clean"]) and phi_acc
         tr.update(status=hist[-1]["status"], qp=qp, dnorm=dnorm, dmax_p_pu=float(np.abs(dpu[:lay.ng]).max()),
                   dmax_v=float(np.abs(dpu[lay.ng:]).max()) if lay.nv else 0.0, rho=rho, kappa=kappa,
                   phi_trial=phi_t, accepted=bool(accepted), broken=brk,
                   rho_fam={f: float(rn[meta["use"] & (meta["fam"] == f)].max())
                            for f in FAMILIES if (meta["use"] & (meta["fam"] == f)).any()})
+        if hook is not None:
+            tr["hook"] = hook(ctx)
         trace.append(tr)
         if c["clean"]:
             break
-        if cur is None or phi_t < vlin.merit(cur, base_mva):
+        if accepted:
             pg, v, cur = xp.copy(), xv.copy(), c
+            used_here = False
         else:
             ptrust, vtrust = ptrust / 2, vtrust / 2
             halvings += 1

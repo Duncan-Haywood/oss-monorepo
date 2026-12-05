@@ -129,7 +129,7 @@ export function calculateBid(input) {
   const price = totalCost / (1 - targetMargin / 100);
   const profit = price - totalCost;
 
-  const hasProposed = input.proposedPrice !== null && input.proposedPrice !== undefined && input.proposedPrice !== '';
+  const hasProposed = String(input.proposedPrice ?? '').trim() !== '';
   const proposedPrice = hasProposed ? number(input.proposedPrice, 'Price you are considering') : null;
 
   const costShare = (amount) => (totalCost === 0 ? 0 : amount / totalCost * 100);
@@ -206,7 +206,7 @@ export function formatBidSummary(result) {
     '',
     `Proposed install price: ${money(result.price)}`,
     `System size: ${result.dcKw.toFixed(2)} kW DC (${result.moduleCount} modules × ${result.wattsPerModule} W)`,
-    `Price per watt: ${result.pricePerWatt === null ? 'n/a' : `$${result.pricePerWatt.toFixed(2)}/W`}`,
+    `Price per watt: ${result.pricePerWatt === null ? 'n/a' : `$${result.pricePerWatt.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/W`}`,
     `Install labor: ${result.totalHours.toFixed(1)} crew-hours`,
     '',
     'SCOPE BASIS',

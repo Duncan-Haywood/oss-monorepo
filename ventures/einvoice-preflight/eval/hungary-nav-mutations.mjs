@@ -15,10 +15,22 @@ if (!dir) {
 }
 
 // Replace the first match of `re` (a regex with one capture group for the value) using fn(value).
+// The capture's own position (the regex `d` flag), never m[0].indexOf(m[1]), which can land on
+// an earlier copy of the value inside the match. Audited 2026-11-15 on NAV's 30 samples: every
+// current `first` mutant is byte-identical either way (the affected ones had moved to `tail`).
 const first = (re, fn) => (text) => {
+  const m = new RegExp(re.source, re.flags.replace("d", "") + "d").exec(text);
+  if (!m) return null;
+  const start = m.indices[1][0];
+  const out = text.slice(0, start) + fn(m[1]) + text.slice(start + m[1].length);
+  return out === text ? null : out;
+};
+// The same, kept for the patterns whose capture closes the match (written when `first` still
+// used indexOf, which landed on the 5 inside taxpayerId 98765432).
+const tail = (re, fn) => (text) => {
   const m = re.exec(text);
   if (!m) return null;
-  const start = m.index + m[0].indexOf(m[1]);
+  const start = m.index + m[0].lastIndexOf(m[1]);
   const out = text.slice(0, start) + fn(m[1]) + text.slice(start + m[1].length);
   return out === text ? null : out;
 };
@@ -54,6 +66,22 @@ const MUTATIONS = [
   { name: "aggregate line loses aggregateInvoiceLineData", rules: ["HU-011"], apply: (t) => t.includes("<aggregateInvoiceLineData>") ? t.replace(/<aggregateInvoiceLineData>[\s\S]*?<\/aggregateInvoiceLineData>/, "") : null },
   { name: "exempt line given VAT", rules: ["HU-010"], apply: first(/<vatExemption>(?:(?!<line>)[\s\S])*?<\/lineVatRate>\s*<lineVatData>\s*<lineVatAmount>([-\d.]+)</, () => "100.00") },
   { name: "file cut off half-way", rules: ["HU-001"], apply: (t) => t.slice(0, Math.floor(t.length / 2)) },
+  // Added 2026-11-15 with the Annex I re-read (eval/nav-annex1-calculations-2026-11-15.md): faults
+  // only the new or corrected warnings see.
+  { name: "line gross HUF +10% (754)", rules: ["HU-022"], apply: first(/<lineGrossAmountNormalHUF>([-\d.]+)</, bump()) },
+  { name: "rate row VAT HUF +10% (891)", rules: ["HU-025"], apply: first(/<vatRateVatAmountHUF>([-\d.]+)</, bump()) },
+  { name: "simplified line gross HUF +10% (901/921)", rules: ["HU-026"], apply: first(/<lineGrossAmountSimplifiedHUF>([-\d.]+)</, bump()) },
+  { name: "discountRate 0.1 added, net unchanged (740)", rules: ["HU-020"], apply: (t) => /<lineDiscountData>/.test(t) ? null : first(/<unitPriceHUF>[^<]*<\/unitPriceHUF>(\s*)<lineAmountsNormal>/, () => "<lineDiscountData><discountRate>0.1</discountRate></lineDiscountData>")(t) },
+  { name: "summary row at a rate no line uses (680)", rules: ["HU-024"], apply: (t) => { const m = /<summaryByVatRate>\s*<vatRate>\s*<vatPercentage>0\.27<\/vatPercentage>[\s\S]*?<\/summaryByVatRate>/.exec(t); if (!m || /<vatPercentage>0\.18</.test(t)) return null; return t.replace(m[0], m[0] + m[0].replace("0.27", "0.18").replace(/(Amount(?:HUF)?>)[-\d.]+</g, "$10.00<")); } },
+  // Added 2026-11-15 with the Annex I I.1/I.2 read (eval/nav-annex1-head-lines-2026-11-15.md): header
+  // and line-data warnings, HU-034 and HU-035. The four that need the day of reporting are not seeded here.
+  { name: "supplier county code 21 (120)", rules: ["HU-034"], apply: tail(/<supplierTaxNumber>[\s\S]*?<base:countyCode>(\d\d)</, () => "21") },
+  { name: "supplier VAT code 4 (50)", rules: ["HU-034"], apply: tail(/<supplierTaxNumber>[\s\S]*?<base:vatCode>(\d)</, () => "4") },
+  { name: "customer given the seller's tax number (10)", rules: ["HU-034"], apply: (t) => { const s = /<supplierTaxNumber>\s*<base:taxpayerId>(\d{8})</.exec(t); return s ? first(/<customerTaxNumber>\s*<base:taxpayerId>(\d{8})</, () => s[1])(t) : null; } },
+  { name: "delivery 400 days after issue (313)", rules: ["HU-034"], apply: (t) => { const i = /<invoiceIssueDate>([\d-]+)</.exec(t); return i ? first(/<invoiceDeliveryDate>([\d-]+)</, () => new Date(Date.parse(`${i[1]}T00:00:00Z`) + 400 * 86400000).toISOString().slice(0, 10))(t) : null; } },
+  { name: "seller EU VAT number of another company (500)", rules: ["HU-034"], apply: (t) => /<supplierInfo>[\s\S]*?<communityVatNumber>/.test(t.split("</supplierInfo>")[0]) ? null : t.replace("</supplierTaxNumber>", "</supplierTaxNumber><communityVatNumber>HU10000006</communityVatNumber>") },
+  { name: "line refers to itself (590)", rules: ["HU-035"], apply: (t) => t.includes("<lineNumber>1</lineNumber>") ? t.replace("<lineNumber>1</lineNumber>", "<lineNumber>1</lineNumber><referencesToOtherLines><referenceToOtherLine>1</referenceToOtherLine></referencesToOtherLines>") : null },
+  { name: "new invoice net total negated (1090)", rules: ["HU-025"], apply: (t) => /<invoiceReference>/.test(t) ? null : first(/<invoiceNetAmount>([\d.]+)</, (v) => Number(v) === 0 ? v : `-${v}`)(t) },
 ];
 
 const key = (f) => `${f.rule}|${f.path}|${f.message}`;

@@ -3,6 +3,7 @@ title: "A real wood-frame house breaks our IFC reader in useful ways"
 date: 2026-11-07
 description: "We ran a real US wood-frame house through the framing takeoff: 30 of 102 first-floor walls were concrete, and doors at wall ends still block framing."
 tags: [construction, ifc, wall-framing-takeoff]
+folded_into: writing/framing-takeoff-from-an-ifc-model-what-a-real-house-gets-wrong/
 ---
 
 Our wall framing takeoff had only read masonry buildings from real IFC files. This week we ran a US wood-frame house, OpeningDesign's Schultz Residence (a Revit export with 105 walls, 17 doors and 25 windows).

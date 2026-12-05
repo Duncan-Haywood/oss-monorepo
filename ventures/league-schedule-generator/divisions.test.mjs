@@ -996,7 +996,7 @@ test("applyDivisionWithdrawals from a date keeps earlier matches; bad lines are 
 
 test("blackoutsFromCsv turns a coach form export into blackout lines, merges repeats and names what it cannot place", () => {
   const { divisions } = parseDivisions(example.divisions);
-  const csv = '﻿Timestamp,Division,Team name,"Dates we cannot play"\r\n' +
+  const csv = '\uFEFFTimestamp,Division,Team name,"Dates we cannot play"\r\n' +
     '11/1/2026,U10,Hawks,"2026-11-05; 2026-12-22 to 2026-12-30"\r\n' +
     '11/2/2026,U12,Hawks,none\r\n' +
     '11/2/2026,U10,Hawks,2026-11-12\r\n' +
@@ -1273,5 +1273,21 @@ test("one-division league: singleAsDivisions gives duties and team sheets with b
     const matchRows = (html.match(/<tr><td class="s">/g) || []).length;
     assert.equal(matchRows, 2 * s.rounds.reduce((a, rr) => a + rr.matches.length, 0));
     assert.ok(!/\[\]/.test(divisionsDutiesText(r)));
+  }
+});
+
+test("duties named like Object.prototype keys are counted as numbers, so the per-duty fairness rule still applies", async () => {
+  const { parseDivisionDuties, assignDivisionDuties, validateDivisionDuties } = await import("./divisions.mjs");
+  const s = build();
+  for (const name of ["constructor", "toString", "__proto__", "valueOf"]) {
+    const pd = parseDivisionDuties(`${name}: 1\nScoreboard: 1`);
+    assert.deepEqual(pd.errors, [], name);
+    const r = assignDivisionDuties(s, pd.duties);
+    assert.deepEqual(validateDivisionDuties(s, pd.duties, r), [], name);
+    for (const duty of [name, "Scoreboard"]) {
+      const counts = r.loads.map((l) => (Object.hasOwn(l.byDuty, duty) ? l.byDuty[duty] : 0));
+      assert.ok(counts.every((c) => Number.isInteger(c)), `${name}/${duty}: ${counts.map(String).join(",").slice(0, 80)}`);
+      assert.equal(counts.reduce((a, b) => a + b, 0), r.rows.filter((x) => x.duty === duty).length, `${name}/${duty}`);
+    }
   }
 });

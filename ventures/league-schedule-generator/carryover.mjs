@@ -12,84 +12,10 @@
 // searches for a round robin with a low COE and, after that, as few home/away breaks as it can.
 // Pure functions, seeded, no DOM, so the page, the CLI and the tests share it.
 
-import { mulberry32 } from "./calc.mjs";
+import { mulberry32 } from "./rng.mjs";
 import { leastBreaks, floorTable, pairLeastBreaks, FLOOR_PRICED_MAX_MATCHES } from "./orient.mjs";
-
-/**
- * Carry-over matrix from each team's opponents in playing order. `opponents[k]` is team k's list of
- * opponent indexes in the order k plays them (byes skipped). With `cyclic` the last opponent also
- * carries over to the first, Russell's original definition, used for the published lower bounds.
- * Returns { matrix, value, max, pairs, total, lowerBound }: value is sum c^2, max the largest entry,
- * pairs the count of (i, j) with c >= 2, total the sum of entries, and lowerBound the least value any
- * schedule with that total could have (entries as even as possible; reached only if the schedule
- * allows it).
- */
-export function carryOverFromOpponents(opponents, { cyclic = false } = {}) {
-  const n = opponents.length;
-  const matrix = Array.from({ length: n }, () => Array(n).fill(0));
-  for (const seq of opponents) {
-    const L = seq.length;
-    const steps = cyclic ? L : L - 1;
-    for (let s = 0; s < steps; s++) matrix[seq[s]][seq[(s + 1) % L]]++;
-  }
-  let value = 0, max = 0, pairs = 0, total = 0;
-  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
-    const v = matrix[i][j];
-    value += v * v; total += v;
-    if (v > max) max = v;
-    if (v >= 2) pairs++;
-  }
-  // In a single round robin c[i][i] is always 0, so the total spreads over n(n-1) cells; in a
-  // double one a team can meet the same side twice running (end of one leg, start of the next),
-  // so when a schedule does that the diagonal counts too.
-  let diagonal = 0;
-  for (let i = 0; i < n; i++) diagonal += matrix[i][i];
-  const cells = diagonal ? n * n : n * (n - 1);
-  const q = Math.floor(total / cells), r = total - q * cells;
-  const lowerBound = cells ? r * (q + 1) ** 2 + (cells - r) * q * q : 0;
-  // A single round robin, all n teams playing, non-cyclic: the floor above is not always reachable,
-  // and for some n an exact search has proved a higher least value (PROVEN_LEAST).
-  const single = !cyclic && !diagonal && n % 2 === 0 && opponents.every((s) => s.length === n - 1);
-  const proven = single ? PROVEN_LEAST[n] || null : null;
-  return { matrix, value, max, pairs, total, lowerBound, repeats: diagonal, proven };
-}
-
-/**
- * Least non-cyclic carry-over of a single round robin with n teams, all playing, as far as it is
- * proved. `least` is a value no such round robin goes below; `exact` says a round robin reaches it.
- * 6: all 720 ordered 1-factorizations enumerated (carryover.test.mjs), eval/carryover-sat.py and
- * eval/carryover-bnb.c (none at 40 or under). 8: reaches the floor. 10: eval/carryover-bnb.c, an
- * exhaustive branch and bound, finds none at 92 or under (145 s; CaDiCaL had proved 88 and stopped
- * with no answer at 90 after 69 min) and finds a 94 in 2 s, so 94 is the least (README "The least
- * carry-over at 10 teams is 94"). 12: the same search with an exact per-round matching bound and
- * round 1 fixed per cycle type finds none at 120 (4 x 3 min) or 122 (4 x 25 min); the best known
- * timetable is 132 (eval/window-refill.c; 136 before), so the least is 124 to 132 and not known to
- * be reached (README "12 teams cannot reach 122", "12 teams at 132").
- */
-export const PROVEN_LEAST = {
-  6: { least: 42, exact: true },
-  8: { least: 48, exact: true },
-  10: { least: 94, exact: true },
-  12: { least: 124, exact: false },
-};
-
-/** Each team's opponents in order from schedule rounds (`{ matches: [{ home, away }] }` or [h, a] pairs). */
-export function opponentsFromRounds(rounds, n) {
-  const opp = Array.from({ length: n }, () => []);
-  for (const r of rounds) {
-    for (const m of r.matches) {
-      const [h, a] = Array.isArray(m) ? m : [m.home, m.away];
-      opp[h].push(a); opp[a].push(h);
-    }
-  }
-  return opp;
-}
-
-/** Carry-over of a schedule (built by buildSchedule, or any { teams, rounds }). Non-cyclic: a season does not wrap. */
-export function carryOver(schedule, opts = {}) {
-  const n = schedule.teams.length;
-  return carryOverFromOpponents(opponentsFromRounds(schedule.rounds, n), opts);
-}
+import { CARRY_OVER_GAP, CARRY_OVER_SQUEEZE, CARRY_OVER_PICK, CARRY_OVER_POLISH, CARRY_OVER_FLOOR_PRICED, carryOverFromOpponents, PROVEN_LEAST, opponentsFromRounds, carryOver } from "./carryover-core.mjs";
+export { CARRY_OVER_GAP, CARRY_OVER_SQUEEZE, CARRY_OVER_PICK, CARRY_OVER_POLISH, CARRY_OVER_FLOOR_PRICED, carryOverFromOpponents, PROVEN_LEAST, opponentsFromRounds, carryOver };
 
 // ------------------------------------------------------------------ search
 
@@ -740,7 +666,7 @@ export function venuesFromHosts(opp, hosts) {
  * of allocating and zeroing N * N cells each time (the allocation was most of the cost at 6 to 12 teams).
  */
 let coeStamp = new Uint32Array(0), coeCount = new Int32Array(0), coeGen = 0;
-function coeOf(opp, n, cyclic) {
+function coeOf(opp, n, cyclic, limit = Infinity) {
   const R = opp.length;
   const N = opp[0].length;
   if (coeStamp.length < N * N) { coeStamp = new Uint32Array(N * N); coeCount = new Int32Array(N * N); coeGen = 0; }
@@ -764,6 +690,10 @@ function coeOf(opp, n, cyclic) {
       if (stamp[idx] !== gen) { stamp[idx] = gen; c[idx] = 1; value += 1; }
       else { value += 2 * c[idx] + 1; c[idx]++; }
     }
+    // `limit` (the annealer's): every later team adds at least one per step between its n - 1
+    // games, so once even that much more passes the limit the move is rejected whatever the rest
+    // counts; the partial value returned is over the limit, which is all the caller reads
+    if (value + (n - 1 - k) * (n - 2) > limit) return value + (n - 1 - k) * (n - 2);
   }
   return value;
 }
@@ -843,6 +773,17 @@ function cycleOf(opp, r, s, t) {
  * Returns { rounds, coe, circleCoe, lowerBound, breaks, iterations }.
  */
 export function lowCarryOverRounds(n, { seed = 1, effort = 1, cyclic = false, breakWeight = 0, field = true, fromStarter = false, weightedStarter = true, shift = true, shiftCapped = true, carryHosts = false } = {}) {
+  const opts = { seed, effort, cyclic, breakWeight, field, fromStarter, weightedStarter, shift, shiftCapped, carryHosts };
+  if (!searchMemo) return searchRounds(n, opts);
+  // inside withSearchMemo: the same arguments give the same season (the search is seeded and
+  // keeps no state between calls), so a repeat is a copy of the first answer
+  const key = JSON.stringify([n, seed, effort, cyclic, breakWeight, field, fromStarter, weightedStarter, shift, shiftCapped, carryHosts]);
+  let hit = searchMemo.get(key);
+  if (!hit) { hit = searchRounds(n, opts); searchMemo.set(key, hit); }
+  return structuredClone(hit);
+}
+
+function searchRounds(n, { seed = 1, effort = 1, cyclic = false, breakWeight = 0, field = true, fromStarter = false, weightedStarter = true, shift = true, shiftCapped = true, carryHosts = false } = {}) {
   if (!Number.isInteger(n) || n < 2) throw new Error("A round robin needs at least two teams.");
   const N = n % 2 === 0 ? n : n + 1;
   if (field && !fromStarter && !fieldApplies(N) && starterApplies(N)) {
@@ -888,7 +829,7 @@ export function lowCarryOverRounds(n, { seed = 1, effort = 1, cyclic = false, br
   const iterations = N <= 6 ? 20000 : Math.max(2000, Math.round((effort * 4e7) / (N * N)));
   let T0 = Math.max(4, cur / (N * 4));
   if (N <= 2) return finish(bestOpp, n, cyclic, circleCoe, lb, 0, seed);
-  const coeCost = (o) => coeOf(o, n, cyclic);
+  const coeCost = (o, limit) => coeOf(o, n, cyclic, limit);
   ({ best, bestOpp } = anneal(opp, coeCost, { iterations, T0, rand, stopAt: lb }));
   if (breakWeight > 0) {
     // second pass: trade some carry-over for fewer home/away breaks, scored with a fast greedy
@@ -898,7 +839,7 @@ export function lowCarryOverRounds(n, { seed = 1, effort = 1, cyclic = false, br
     // are not charged for breaks the greedy pass would add
     const mixed = hosts && carryHosts !== "seed"
       ? (o) => coeOf(o, n, cyclic) + breakWeight * Math.min(greedyBreaks(o, n), fixedHostBreaks(o, n, hosts))
-      : (o) => coeOf(o, n, cyclic) + breakWeight * greedyBreaks(o, n);
+      : (o, limit) => { const b = breakWeight * greedyBreaks(o, n); return coeOf(o, n, cyclic, limit - b) + b; };
     const start = bestOpp.map((o) => o.slice());
     const floorOpp = start.map((o) => o.slice());
     ({ bestOpp } = anneal(start, mixed, { iterations: Math.round(iterations / 2), T0: T0 / 2, rand, stopAt: -Infinity }));
@@ -911,6 +852,20 @@ export function lowCarryOverRounds(n, { seed = 1, effort = 1, cyclic = false, br
     }
   }
   return finish(bestOpp, n, cyclic, circleCoe, lb, iterations, seed, null, hosts);
+}
+
+let searchMemo = null;
+
+/**
+ * Runs fn with lowCarryOverRounds memoised on its arguments, for callers that search the same
+ * leg several times (eval/carryover-real.mjs: each double round robin re-runs the circle-start and
+ * starter-start leg ones its single round robin already searched). Off everywhere else, so tests
+ * that call the search twice to check it is seeded still run it twice.
+ */
+export function withSearchMemo(fn) {
+  const outer = searchMemo;
+  searchMemo = outer ?? new Map();
+  try { return fn(); } finally { searchMemo = outer; }
 }
 
 /**
@@ -1014,8 +969,12 @@ export function lowCarryOverCappedRounds(n, { seed = 1, effort = 1, cyclic = fal
     if (keep && !flip && !fitsNow()) { undo(); continue; }
     if (odd ? !balanced(everyone) : (!keep || flip) && touched && !balanced(touched)) { undo(); continue; }
     const nb = keep && !flip && !odd ? curBreaks : breaksOf();
-    const nc = flip ? curCoe : coeOf(opp, n, cyclic);
-    if (nb > cap || !(nc <= curCoe || rand() < Math.exp((curCoe - nc) / T))) { undo(); continue; }
+    // over the cap the move is rejected before any draw, so its carry-over is never read; under it,
+    // the carry-over is counted only as far as the acceptance draw needs (see anneal)
+    if (nb > cap) { undo(); continue; }
+    let nc = curCoe;
+    if (!flip) { const u = rand.peek(); nc = coeOf(opp, n, cyclic, u > 0 ? curCoe - T * Math.log(u) + 1 : Infinity); }
+    if (!(nc <= curCoe || rand() < Math.exp((curCoe - nc) / T))) { undo(); continue; }
     curCoe = nc; curBreaks = nb;
     if (curCoe < best) { best = curCoe; bestOpp = opp.map((o) => o.slice()); bestVen = ven.map((x) => x.slice()); }
   }
@@ -1037,8 +996,21 @@ export function lowCarryOverCappedRounds(n, { seed = 1, effort = 1, cyclic = fal
 
 // `blocks` splits the rounds into legs that must each stay a round robin of their own (a double
 // round robin played leg by leg); every move picks one block and stays inside it.
+//
+// A cost function may take a second argument, a limit: when the move's cost is sure to pass it, it
+// may stop counting and return any value over it. The limit comes from the draw the acceptance test
+// would make (rand.peek, mulberry32): a move costing v > cur is kept when rand() < exp((cur - v) / T),
+// that is v < cur - T ln(u), so past that, plus one for rounding, the move is rejected whatever its
+// exact cost. Such a move still draws u, as before, so the stream, every decision and the result
+// are the same as pricing every move in full.
 function anneal(opp, costOf, { iterations, T0, rand, stopAt, blocks = [[0, opp.length]] }) {
   const N = opp[0].length;
+  const peek = costOf.length >= 2 && rand.peek ? rand.peek : null;
+  const priced = (T) => {
+    if (!peek) return costOf(opp);
+    const u = peek();
+    return costOf(opp, u > 0 ? cur - T * Math.log(u) + 1 : Infinity);
+  };
   let cur = costOf(opp);
   let best = cur, bestOpp = opp.map((o) => o.slice());
   for (let it = 0; it < iterations && best > stopAt; it++) {
@@ -1054,12 +1026,12 @@ function anneal(opp, costOf, { iterations, T0, rand, stopAt, blocks = [[0, opp.l
       const S = teamSwapRounds(opp, a, b, r, lo, hi);
       if (S.length >= R) continue;
       swapTeamsIn(opp, S, a, b);
-      const v = costOf(opp);
+      const v = priced(T);
       if (v <= cur || rand() < Math.exp((cur - v) / T)) cur = v;
       else swapTeamsIn(opp, S, a, b);
     } else if (mv < 0.6) {
       [opp[r], opp[s]] = [opp[s], opp[r]];
-      const v = costOf(opp);
+      const v = priced(T);
       if (v <= cur || rand() < Math.exp((cur - v) / T)) cur = v;
       else [opp[r], opp[s]] = [opp[s], opp[r]];
     } else {
@@ -1068,7 +1040,7 @@ function anneal(opp, costOf, { iterations, T0, rand, stopAt, blocks = [[0, opp.l
       if (cyc.length === N) continue; // the whole round: same as a round swap
       const swap = () => { for (const x of cyc) { const a = opp[r][x]; opp[r][x] = opp[s][x]; opp[s][x] = a; } };
       swap();
-      const v = costOf(opp);
+      const v = priced(T);
       if (v <= cur || rand() < Math.exp((cur - v) / T)) cur = v;
       else swap();
     }
@@ -1300,7 +1272,15 @@ function assignVenuesOnce(opp, n, seed, { start = null, runs = true } = {}) {
   let cost = 0;
   for (let t = 0; t < n; t++) { tb[t] = teamBreaks(venues, opp, t, n); cost += tb[t] + PEN * imb(t); }
   const iters = Math.max(5000, 60 * R * N);
-  const after = new Int32Array(R + 1);
+  const after = new Int32Array(R + 1), near = new Int32Array(R + 1);
+  // local() summed over the rounds a run move on t flips for touched[i]: all of a..b for t
+  // itself (i = 0), else the rounds in a..b where x meets t
+  const flippedLocal = (x, i, t, a, b) => {
+    let s = 0;
+    if (i === 0) { for (let q = a; q <= b; q++) s += local(q, x); }
+    else for (let q = a; q <= b; q++) if (opp[q][t] === x) s += local(q, x);
+    return s;
+  };
   const flipMatch = (q, x) => {
     const y = opp[q][x], hx = venues[q][x];
     venues[q][x] = hx ? 0 : 1; venues[q][y] = hx ? 1 : 0;
@@ -1325,9 +1305,15 @@ function assignVenuesOnce(opp, n, seed, { start = null, runs = true } = {}) {
       for (let q = a; q <= b; q++) touched.push(opp[q][t]);
       let before = 0;
       for (const x of touched) before += tb[x] + PEN * imb(x);
+      // A team's breaks change only next to the rounds where its venue flips, so each touched
+      // team's breaks after the flip are tb plus the change in local() over those rounds (a pair
+      // of rounds both flipped is counted on both sides, before and after alike, so it cancels):
+      // the same counts teamBreaks gives over the whole season, at a few rounds per team
+      // (docs/history/ci-perf-2026-11-17-league-venue-run-local.md).
+      for (let i = 0; i < touched.length; i++) near[i] = -flippedLocal(touched[i], i, t, a, b);
       for (let q = a; q <= b; q++) flipMatch(q, t);
       let d = -before;
-      for (let i = 0; i < touched.length; i++) { const x = touched[i]; after[i] = teamBreaks(venues, opp, x, n); d += after[i] + PEN * imb(x); }
+      for (let i = 0; i < touched.length; i++) { const x = touched[i]; after[i] = tb[x] + near[i] + flippedLocal(x, i, t, a, b); d += after[i] + PEN * imb(x); }
       if (d <= 0 || rand() < Math.exp(-d / T)) { cost += d; for (let i = 0; i < touched.length; i++) tb[touched[i]] = after[i]; }
       else for (let q = a; q <= b; q++) flipMatch(q, t);
     } else {
@@ -1697,6 +1683,10 @@ export function bestCarryOverRounds(n, { double = false, seed = 1, tries = 4, ca
   checkBestOfK(tries, pick);
   if (!Number.isInteger(capped) || capped < 0) throw new Error("capped must be a whole number of 0 or more.");
   if (!Number.isInteger(gap) || gap < 0) throw new Error("gap must be a whole number of 0 or more.");
+  // every count is checked before the first try, so a bad one fails at once, not after the search
+  if (!Number.isInteger(squeeze) || squeeze < 0) throw new Error("squeeze must be a whole number of 0 or more.");
+  if (!Number.isInteger(polish) || polish < 0) throw new Error("polish must be a whole number of 0 or more.");
+  if (!Number.isInteger(floorPriced) || floorPriced < 0) throw new Error("floorPriced must be a whole number of 0 or more.");
   const results = [];
   // `gap` more capped tries continue the cap sequence (j = capped, capped + 1, ...) and are only
   // ever kept when `keep` names one (combineCarryOverTries `among`)
@@ -1707,7 +1697,6 @@ export function bestCarryOverRounds(n, { double = false, seed = 1, tries = 4, ca
   }
   // `squeeze` more seasons after every try: squeezeDoubleRounds (squeezeSingleRounds) into the
   // widest gaps of the tries' frontier (carryOverSqueeze); like the gap tries, only kept by `keep`
-  if (!Number.isInteger(squeeze) || squeeze < 0) throw new Error("squeeze must be a whole number of 0 or more.");
   if (squeeze) {
     for (let j = 0; j < squeeze; j++) {
       const t = carryOverSqueeze(n, results, { seed, effort });
@@ -1717,14 +1706,12 @@ export function bestCarryOverRounds(n, { double = false, seed = 1, tries = 4, ca
     }
   }
   // `polish` more: frontier seasons regrounded with fewer breaks (carryOverPolish); only kept by `keep`
-  if (!Number.isInteger(polish) || polish < 0) throw new Error("polish must be a whole number of 0 or more.");
   if (polish) for (const t of carryOverPolish(n, results, { seed, count: polish })) {
     results.push(t);
     if (onTry) onTry(t.index, candidateOf(t, pick));
   }
   // `floorPriced` more: timetables searched on their proved break floor into the widest gap
   // (carryOverFloorPriced, single round robins); only kept by `keep`
-  if (!Number.isInteger(floorPriced) || floorPriced < 0) throw new Error("floorPriced must be a whole number of 0 or more.");
   if (floorPriced) for (const t of carryOverFloorPriced(n, results, { seed, count: floorPriced })) {
     results.push(t);
     if (onTry) onTry(t.index, candidateOf(t, pick));
@@ -1829,23 +1816,6 @@ export function combineCarryOverTries(results, pick = 10, { among = Infinity, ke
 }
 
 /**
- * Capped tries the page runs after its 8 weighted + 2 capped ones (cappedTryBreaks j = 2 and 3),
- * offered only in the list a person picks from (combineCarryOverTries `among`). At 17 to 20 teams
- * over a home-and-away season the weighted tries stop around 83 to 87 breaks and the two capped
- * ones start near 48 to 59; these land in between (19 teams: 3,203 / 72 between 1,311 / 87 and
- * 3,731 / 59; eval/frontier-gap.txt).
- */
-export const CARRY_OVER_GAP = 2;
-
-/**
- * Squeezed seasons the page runs after its 12 tries in a home-and-away season (carryOverSqueeze,
- * README "Squeezing a season under a cap"): listed with the other frontier seasons, never picked
- * by the four choices. At 17 to 20 teams they add 3 or 4 seasons to the frontier and cut the widest
- * break gap from 10-24 to 6-12 for about 1.5 s on one thread (eval/squeeze-gap.txt).
- */
-export const CARRY_OVER_SQUEEZE = 4;
-
-/**
  * A kept frontier pick as the share link stores it: the try's index plus the settings the search
  * depends on, so a pick made for 20 teams is never applied to 19, another seed or a single round
  * robin. Returns the index when `text` matches these settings, otherwise null.
@@ -1869,11 +1839,6 @@ export function splitCarryOverTries(tries, workers) {
   const w = Math.max(1, Math.min(tries, Math.floor(workers) || 1));
   return Array.from({ length: w }, (_, j) => Array.from({ length: Math.ceil((tries - j) / w) }, (_, q) => j + q * w));
 }
-
-/** The organiser's choice among the tries: carry-over + pick x breaks (see bestCarryOverRounds). */
-// `fewest` prices a break above any carry-over a capped try saves, so it keeps the capped try at the
-// minimum (3(n - 2) over an even home-and-away season) and, among equal breaks, the lower carry-over.
-export const CARRY_OVER_PICK = { fair: 0, balanced: 10, breaks: 40, fewest: 1000 };
 
 /**
  * The tries of a best-of-k search as the page lists them: carry-over/breaks in try order, with a
@@ -2229,9 +2194,6 @@ export function carryOverPolish(n, results, { seed = 1, count = CARRY_OVER_POLIS
   return out;
 }
 
-/** Polished seasons the page adds after its squeezes, at most (carryOverPolish). */
-export const CARRY_OVER_POLISH = 4;
-
 /**
  * Node budget of the exact home-and-away regrounding (orient.mjs pairLeastBreaks) in
  * polishSeasonVenues; 0 leaves home and away to the annealing alone (README "Fewest breaks of a
@@ -2312,12 +2274,12 @@ export function threeRoundDeals(opp, rs, cap = 20000) {
  * above the floor; the best few timetables seen within the cap are tried, and the season returned is
  * the one with the least carry-over among those whose balanced least is within the cap (else the
  * fewest breaks). `start` is a single round robin (carryOverTry, lowCarryOverRounds, a squeeze).
- * Up to 26 teams (13 matches a round, FLOOR_PRICED_MAX_MATCHES). `iterations` caps the moves; `timeMs` stops early. Seeded.
+ * Up to 30 teams (15 matches a round, FLOOR_PRICED_MAX_MATCHES; 28 until 2026-11-17). `iterations` caps the moves; `timeMs` stops early. Seeded.
  * Returns the shape squeezeSingleRounds does, plus { floor, leastProved, floorPriced: true }, or null
  * when no balanced choice was found for any kept timetable.
  */
 export function floorPricedSingleRounds(n, start, { seed = 1, maxBreaks, over = 60, iterations = 3000, timeMs = Infinity, keep = 6, deals = CARRY_OVER_DEALS, dealFloors = 3, balanced = true, balancedBudget = 50000 } = {}) {
-  if (!Number.isInteger(n) || n < 4 || n > 26) throw new Error("A floor-priced season needs 4 to 26 teams.");
+  if (!Number.isInteger(n) || n < 4 || n > 30) throw new Error("A floor-priced season needs 4 to 30 teams.");
   if (!Number.isInteger(maxBreaks) || maxBreaks < 0) throw new Error("maxBreaks must be a whole number of 0 or more.");
   const N = n % 2 === 0 ? n : n + 1, R = N - 1;
   if (!start || !Array.isArray(start.rounds) || start.rounds.length !== R) throw new Error("start must be a single round robin for this many teams.");
@@ -2473,9 +2435,6 @@ export function carryOverPure(n, results, { seed = 1, effort = 1 } = {}) {
   return [{ ...r, index: base.length, seed, breakWeight: 0, pure: true }];
 }
 
-/** Floor-priced seasons the page adds after its regrounded ones, at most (carryOverFloorPriced). */
-export const CARRY_OVER_FLOOR_PRICED = 2;
-
 /**
  * The share of a floor-priced search's moves that re-deal three rounds at once (threeRoundDeals)
  * rather than swap: 0.15, measured at 20 teams (README "Re-dealing three rounds at once").
@@ -2484,7 +2443,12 @@ export const CARRY_OVER_DEALS = 0.15;
 
 /**
  * Seasons the page adds after the regrounded ones (README "Pricing the break floor"): for a single
- * round robin of 6 to `maxTeams` (26) teams (25 until 2026-11-15, when the whole-break step went to
+ * round robin of 6 to `maxTeams` (30) teams but not `skip` (29) (28 until 2026-11-17, when a trial's steps
+ * stayed in the module and 30 teams went from 94 s to 62 s, adding seasons on 3 of 3 seeds, while 29
+ * added one on 1 of 3: README "A trial's steps kept in the module", eval/chain-step.txt;
+ * 26 until 2026-11-15's balance-guided walk and start under
+ * the gap let 28 teams land seasons on every seed: README "Starting under the gap", eval/under-start.txt;
+ * 25 until 2026-11-15, when the whole-break step went to
  * int16 SIMD and 26 teams went from 71 s to 34 s: README "Whole-break tables in int16", eval/int16-step.txt;
  * 22 until 2026-11-14, when the step's kernel moved to
  * WebAssembly and 24 teams went from 90-178 s to 21-42 s: README "minPlusStep in WebAssembly",
@@ -2497,10 +2461,10 @@ export const CARRY_OVER_DEALS = 0.15;
  * `results` and `seed` alone, so a share link that keeps one rebuilds it. [] for a home-and-away
  * season or when the frontier has no such gap.
  */
-export function carryOverFloorPriced(n, results, { seed = 1, count = CARRY_OVER_FLOOR_PRICED, minGap = 4, iterations = 3000, deals = CARRY_OVER_DEALS, balanced = true, maxTeams = 26 } = {}) {
+export function carryOverFloorPriced(n, results, { seed = 1, count = CARRY_OVER_FLOOR_PRICED, minGap = 4, iterations = 3000, deals = CARRY_OVER_DEALS, balanced = true, maxTeams = 30, skip = [29], underStart = true } = {}) {
   const N = n % 2 === 0 ? n : n + 1, R = N - 1;
   const base = [...results].sort((a, b) => a.index - b.index);
-  if (n < 6 || n > maxTeams || !count || base.some((t) => t.rounds.length !== R)) return [];
+  if (n < 6 || n > maxTeams || skip.includes(n) || !count || base.some((t) => t.rounds.length !== R)) return [];
   const pts = base.map((t, i) => ({ i, coe: t.coe, breaks: t.breaks }));
   const front = pts.filter((x) => !pts.some((y) => y.coe <= x.coe && y.breaks <= x.breaks && (y.coe < x.coe || y.breaks < x.breaks)))
     .filter((x, k, a) => a.findIndex((y) => y.coe === x.coe && y.breaks === x.breaks) === k)
@@ -2514,13 +2478,24 @@ export function carryOverFloorPriced(n, results, { seed = 1, count = CARRY_OVER_
   const top = front[gi - 1], under = front[gi];
   const all = pts.slice();
   const out = [];
+  // once the search from the season above the gap lands nothing within a cap, it starts from the
+  // season under the gap instead, at that cap and every lower one (README "Starting under the gap"):
+  // at 28 teams the season above is a starter timetable no move of the search gets under its
+  // breaks, while from under the gap the same search lands inside it
+  let from = top;
   for (let cap = top.breaks - 2, k = 0; cap > under.breaks && out.length < count && k <= count; cap -= 2, k++) {
     // both neighbourhoods at this cap, the better kept: swaps alone, and swaps with three-round
     // re-deals (README "Re-dealing three rounds at once"; each wins on some sizes and seeds)
-    const two = [0, deals].filter((d, i, a) => a.indexOf(d) === i)
-      .map((d) => floorPricedSingleRounds(n, base[top.i], { seed: carryOverTrySeed(seed, top.i), maxBreaks: cap, iterations, deals: d, balanced }))
+    const search = (f, ds) => ds.filter((d, i, a) => a.indexOf(d) === i)
+      .map((d) => floorPricedSingleRounds(n, base[f.i], { seed: carryOverTrySeed(seed, f.i), maxBreaks: cap, iterations, deals: d, balanced }))
       .filter(Boolean);
-    const within = two.filter((r) => r.breaks <= cap);
+    let two = search(from, [0, deals]);
+    let within = two.filter((r) => r.breaks <= cap);
+    if (!within.length && from === top && underStart) {
+      from = under;
+      two = search(from, [deals]);
+      within = two.filter((r) => r.breaks <= cap);
+    }
     let s = null;
     // within the cap the least carry-over wins; when neither search got under it, the fewest breaks
     if (within.length) for (const r of within) { if (!s || r.coe < s.coe || (r.coe === s.coe && r.breaks < s.breaks)) s = r; }
@@ -2528,7 +2503,7 @@ export function carryOverFloorPriced(n, results, { seed = 1, count = CARRY_OVER_
     if (!s) continue;
     if (all.some((y) => y.coe <= s.coe && y.breaks <= s.breaks)) continue;
     all.push({ coe: s.coe, breaks: s.breaks });
-    out.push({ ...s, index: base.length + out.length, seed: carryOverTrySeed(seed, top.i), breakWeight: null, floorPricedFrom: top.i });
+    out.push({ ...s, index: base.length + out.length, seed: carryOverTrySeed(seed, from.i), breakWeight: null, floorPricedFrom: from.i });
   }
   return out;
 }

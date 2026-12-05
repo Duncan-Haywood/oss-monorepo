@@ -7,8 +7,24 @@ that lists and searches them.
 ```
 node platform/pages/build.mjs                    # build into platform/pages/dist
 node platform/pages/check.mjs                    # check that artifact (--dist=DIR for another)
+node platform/pages/served-copy.mjs <slug>      # one product as the deploy writes it, in under a second
+node platform/pages/build.mjs --only=<slug>[,<slug>] --out=DIR   # preview: those pages in full site chrome, ~30 s
+node platform/pages/build.mjs --only=c/for-homeowners --out=DIR   # preview: a category or audience page with all its tools, ~20 s
 cd platform/pages && node --test "*.test.mjs"   # what CI runs
 ```
+
+`--only` is for looking at a page edit (screenshots before and after) without
+two full builds: 28 s for two ventures against 2 min 15 s for the full build
+on the same container (2026-11-17; two polish runs on 2026-11-16 saw 5 to 12
+min per full build). The hub, sitemap and search then list only those slugs,
+links to other ventures point at the repository and no share cards are drawn,
+so never deploy it or run `check.mjs` on it; it says so when it finishes.
+An entry `c/<id>` (a category such as `c/household`, or an audience page such
+as `c/for-homeowners`) stands for every tool that page lists. Measured
+2026-11-18 against a full build of the same tree: for both of those pages
+everything through `</main>` was byte-identical, and only the "Other tools on
+this site" list after it differed (it counts the preview); 20 s against 132 s
+for the full build on an idle container.
 
 The site's experiments live in the lab (`lab/`, built by `lab.mjs`); its charter, roadmap and log are in [`LAB.md`](LAB.md).
 
@@ -278,7 +294,7 @@ node --test platform/pages/updates.test.mjs
   it, or if it names one that did not ship.
 
 - **`feed.xml`.** An Atom feed of tools as they are published, newest first,
-  capped at the 40 most recent. Every other surface here answers *what exists*;
+  capped at the 20 most recent (`FEED_MAX_ENTRIES`). Every other surface here answers *what exists*;
   this is the only one that answers *what changed*, which is the question every
   distribution channel the portfolio is allowed to use actually asks. Ad spend
   is ruled out by `portfolio/DIRECTION.md` and posting into communities
@@ -305,7 +321,11 @@ in-cluster build clones `--depth 1` (`gitops/prod/portfolio-site.yaml`), so the
 build container has one commit and no history.
 
 So the dates are derived once on a machine that has the history and committed
-to `platform/pages/launched.json`. After landing a new tool:
+to `platform/pages/launched.json`. In a shallow clone (agent sessions, CI) a
+tool whose add lies beyond the clone's horizon is dated today rather than with
+the boundary commit's date, which git would otherwise report as the add of
+every file; deepen first (`git fetch --deepen=500 origin main`) when dating
+older tools. After landing a new tool:
 
 ```
 node platform/pages/launched.mjs --write     # or without --write to preview
@@ -440,6 +460,37 @@ hides inside another word (`pet-` in `carpet-`, `tutor` in `statutory`);
 `MIN_AUDIENCE_TOOLS` (4) tools is not published: a "free tools for X" page
 listing two tools is a doorway page, not an answer. The root `README.md` links
 every audience page, and a test keeps that list in step with `AUDIENCES`.
+
+### Industry pages (`industries/<who>/`)
+
+An industry page is the room behind a set of free tools: the problems one kind
+of business has, in its own words, the paid product being built for them
+(stated as in development until it takes money), and a curated handful of the
+free tools as the way in. `industry-online-sellers.mjs` writes
+`industries/online-sellers/` (resellers and small shops on eBay, Etsy,
+Poshmark, Mercari, Whatnot, Depop, Shopify and Amazon). The module imports only
+`site-nav.mjs`; build.mjs hands in the head, disclaimer and chrome script, so
+there is no import cycle. A tool the build did not publish is left off the
+page. Its tests pin the honesty lines: in development, no price, not tax
+advice, the 1099-K threshold cited to irs.gov and no scare copy. When
+`business.mjs` (home, `/products/`, the `industries/` index) lands, the
+product data should come from there.
+
+### The product box under customer posts (`writing/<slug>/`)
+
+A post filed under "For your business" ends with a box for the product it is
+about, between the article and the related posts (`renderProductBox` in
+`writing.mjs`). The line comes from the post's tags (`lineForTags` in
+`business.mjs`): the first tag that is a line's id, one of its free tools, or
+one of its `aliases` (the venture's slug, such as `payapps` or `cmmc`). An
+open app gets "Start free in <app>" with `from=blog` in the sign-up link; a
+line still being built gets its first free tool and an early-access email; the
+live one opens on this site. The text is the line's `product` sentence and its
+`STATUS` note, so the box says nothing `/products/` does not. A customer post
+that names no line, and any post about how a thing was built (not filed under
+"For your business"), gets no box. Tests: `product-box.test.mjs`. Before
+2026-12-01 a post page ended with related posts only, and of the 277 customer
+posts, a reader reached the paid product only where its writer linked it.
 
 ### The contents index
 
@@ -1391,7 +1442,7 @@ pages, and the site card).
   pool of worker threads (`share-worker.mjs`); on four cores the build takes
   no longer than before the pass existed.
 - The deploy guide and the development pages (`deploy/`, `dev/`) are written
-  into the artifact by later workflow steps, so `portfolio-pages.yml` runs the
+  into the artifact by later workflow steps, so `priv-portfolio-pages.yml` runs the
   same pass over them afterwards: `node platform/pages/share.mjs <dist>
   --base=<site url> --only=deploy,dev`. Pages with no og: tags at all get
   `og:title`, `og:description`, `og:url` and `og:type` from their own head.
@@ -1641,6 +1692,16 @@ node platform/pages/contrast.mjs   # same BASE_URL / PLAYWRIGHT / CHROME_PATH en
 It loads **every** built page — 440 of them, the SEO articles included, not just
 the 164 tool front pages — at a desktop and a phone viewport, and runs axe-core's
 WCAG 2.1 A and AA rules. Exit status is non-zero on any violation.
+
+**Result panels.** A page is measured as it loads, and most tools hide their
+answer until a button is pressed, so the panels where colour bugs live were
+never read. `CLICK='#load-ok,#load-example,#example'` presses each listed
+selector that is present and visible on a page, then measures that page again;
+findings new after the click are labelled `+click(<selector>)`. Pages without
+any of the selectors are measured once, as before. A one-page fixture with a
+`#ccc` answer revealed by `#load-example` passes without `CLICK` and fails
+(1.6:1) with it (2026-11-27). Point `DIST` at a folder and serve it to check
+pages without a full build: `DIST=ventures ONLY_SLUGS=<slug>`.
 
 A tool that calculates correctly and paints the answer in near-white on
 near-white is working software and a broken product, and until this existed
@@ -2023,6 +2084,58 @@ not yet in `browser_checks.py` (control-plane CI, its own PR).
 node platform/pages/ask-voice-icon.mjs
 ```
 
+### Probing the paid bets' front doors on a phone
+
+`phone-probe-check.mjs` loads every page of the construction front doors
+(`front-doors.json` tools mapped to `construction`, plus `pay-app-guides` and
+`pay-application-generator`) at 390x844, loads the example and works it out
+where the page has a button for it, and exits 1 listing each page that:
+scrolls sideways; has a block that needs a sideways swipe (a table hiding
+its answer columns inside a scroller, which `sideways.mjs` cannot see because
+the scroller contains the overflow); has a form field under 16 px; or has a
+stacked table row taller than the screen. Nav strips are skipped; a scroller
+meant to scroll opts out with `data-phone-scroll-ok`. Rules in `phone-probe.mjs`
+(tested by `phone-probe.test.mjs`). It reads a built site because the
+input-zoom floor lives in the shared chrome, and builds only what it needs:
+
+```
+node platform/pages/build.mjs --only=$(node platform/pages/phone-probe-check.mjs --list) --out=/tmp/pp   # ~2 min
+DIST=/tmp/pp node platform/pages/phone-probe-check.mjs                    # 495 pages, ~70 s
+DIST=/tmp/pp node platform/pages/phone-probe-check.mjs --widths 320,390 --all --slugs pay-app-guides
+node platform/pages/phone-probe-check.mjs --industry all --list             # every bet's doors
+```
+
+First reading, 2026-11-26: 0 sideways pages, 0 small fields, 0 tall rows,
+126 swipes over 495 pages (`docs/reports/polish-2026-11-26-phone-probe.md`).
+2026-11-27: 0 failures of any kind over the same 495 pages at 390 px
+(`docs/reports/polish-2026-11-27-input-grids-stack.md`); 320 px still finds 21.
+Not in CI (Playwright).
+
+The probe sees only what a page prints at its defaults and its example, so
+the money rule has a static half that runs with the site tests:
+`raw-money-format.mjs` fails `raw-money-format.test.mjs` on any
+`` `$${x.toFixed(2)}` `` (or `£`, `€`, any digit count) in a front-door
+tool's source. Format with
+`toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })`;
+a line that must stay raw (a sample CSV row the parser reads) carries
+`raw-amount-ok`. `node platform/pages/raw-money-format.mjs --all` counts the
+rest of `ventures/` (660 in 227 files on 2026-11-26, none of them front doors).
+
+Fixing the read-only ones: `stack-overflowing.mjs` takes the probe's
+`at load: div.pf-table-scroll` pages, finds each table that overflows on the
+built page, matches it to its source by header text and adds `class="stack"`
+(cards on a phone, labels from `stack-labels.mjs`). It skips any table a
+script fills (no body cells, or an `id` on the table or `<tbody>`), since those
+would get no labels, and reports what it skipped:
+
+```
+grep 'at load: div.pf-table-scroll' probe.txt | cut -d' ' -f1 | sort -u > pages.txt
+DIST=/tmp/pp node platform/pages/stack-overflowing.mjs pages.txt --dry
+```
+
+2026-11-26: it stacked 42 guide-page tables; construction swipes 128 to 84
+(`docs/reports/polish-2026-11-26-flat-rate-tables-stack.md`).
+
 ### Checking a stuck result card fits the window
 
 Most calculators keep their result in a `position: sticky` card beside a long
@@ -2041,6 +2154,59 @@ and `ONLY_SLUGS`. Not in CI (Playwright).
 
 ```
 node platform/pages/sticky-fit-check.mjs
+```
+
+### Checking every audience page shows a tool on a phone's first screen
+
+`fold-check.mjs` loads every audience page (`c/for-*/`) at 390×844 and exits 1
+listing any page whose first tool card (`.start-grid li`, else `main .card`)
+starts later than 828 px, i.e. with less than 16 px of it on screen. The rule
+lives in `fold.mjs` (tested by `fold.test.mjs`); its header says why the card,
+not the "Start here" heading and not a word count, is what gets measured. It
+serves `DIST` on a free local port itself (set `BASE_URL` to check a server you
+started, or the live site). `--widths 320,360,375,390` checks several phones in
+one browser, and `--all` prints every page's first-card top and the px it has
+to spare at each width, a before/after table without a hand-written probe.
+Same `DIST` / `PLAYWRIGHT` variables as `sideways.mjs`, plus `WIDTHS` (or
+`WIDTH`), `HEIGHT`, `ALL=1` and `ONLY_SLUGS` (`for-retirees,for-parents`). Not
+in CI (Playwright); waiting to be registered in `browser_checks.CHECKS`
+(`framerate` was registered on 2026-11-26).
+
+```
+node platform/pages/fold-check.mjs
+node platform/pages/fold-check.mjs --widths 320,360,375,390 --all
+```
+
+### How far down a venture page the tool starts
+
+`venture-fold.mjs` is the venture-page counterpart, a measurement rather than a
+gate: for the slugs you name (`--slugs a,b`, `--match csv-check`, or `--all`)
+it prints, per width, how many pages have their first `main .card` and their
+first visible form field on the first screen (top ≤ height − 16 px, the
+`fold.mjs` rule) and the median tops; `--rows` adds one line per page and
+`--json` the raw numbers. Point `DIST` at an `--only` preview to get before
+and after numbers for a family in about a minute each. Without `--check` it
+exits 0 whatever it finds. Helpers tested by `venture-fold.test.mjs`; not in CI (Playwright).
+
+```
+DIST=/tmp/before node platform/pages/venture-fold.mjs --match csv-check --widths 360,390,1280 --rows
+```
+
+Since 2026-11-21 it also keeps a ratchet. `venture-fold-baseline.json` lists
+the venture pages whose first field starts below 390×844, with that field's top
+(358 of 1,403 measured pages when written). `--check` exits 1 when a page not
+in the list now starts its field below the screen, or a listed page's field
+sits more than 48 px deeper than recorded; it prints the listed pages that now
+pass. It judges only the pages it measured, so `--check --match <family>` on an
+`--only` preview is a one-minute gate for a hero edit. After a full build,
+`--write-baseline` rewrites the list (it refuses `--slugs`/`--match`); a run
+that fixes pages on an `--only` preview may instead delete their keys by hand,
+which is what the `--check` "now on the first screen" line is for.
+
+```
+node platform/pages/venture-fold.mjs --check                           # whole site, ~3 min
+DIST=/tmp/after node platform/pages/venture-fold.mjs --check --match csv-check
+node platform/pages/venture-fold.mjs --write-baseline                  # after a full build
 ```
 
 ### Lighthouse on the pages a visitor sees first
@@ -2112,6 +2278,22 @@ is on the list of pages whose findings sit under an `h3`
 node platform/pages/rendered-headings.mjs [--dist=DIR] [--slugs=a,b] [--json=FILE]
 ```
 
+## Paper: what a printed page loses
+
+`paper.mjs` prints each venture page in Chromium's print mode and finds text
+that fades once the browser drops background colours (the print dialog's
+default). Its model of Chromium's text darkening is fitted to Chromium's own
+PDF output for ten colours (`paper.test.mjs`). On 2026-11-19 it found 1,079
+of 1,391 pages with text under 4.5:1 on paper, 101 of them in the result
+panel. `PAPER_INK_JS`, shipped in `pf-site.js`, keeps the fill under that
+text on `beforeprint`, and nowhere else; with it applied, 5 pages and 15 runs
+remain (`docs/reports/2026-11-19-paper-print-legibility.md`).
+
+```
+python3 -m http.server 8794 -d ventures &
+node platform/pages/paper.mjs [--print-buttons-only] [--with-fix] [--pdf out/] [--strict]
+```
+
 ## Reflow, and the two things that widen a page
 
 `reflow.mjs` is the build half of what `sideways.mjs` measures. Its header
@@ -2165,9 +2347,29 @@ A long unbreakable token and a fixed-column grid are both real layout decisions
 a venture is entitled to make. Overriding either from the shared stylesheet
 would be the blunt rule again, in a new place.
 
+## The hardware page (`hardware/`)
+
+`hardware-page.mjs` renders `/hardware/`: the open hardware designs (tennis
+ball robots, floor-cleaning robots, the robot mower, open house plans and the
+construction robotics research) as future products for the businesses that
+would use them. Its rules, because honesty here is a hard limit:
+
+- **Each stage is quoted from its venture's README**, and
+  `hardware-page.test.mjs` re-reads each README for an evidence phrase ("No
+  robot has been built yet", "Not for construction" ...). When a README's
+  status changes, the test fails until the card is updated too.
+- **Nothing is offered for sale.** The test fails on a price, a ship date, a
+  pre-order or a "buy now".
+- **The call to action is the existing feedback form**
+  (`feedback/?type=idea&tool=<slug>`), so interest lands in
+  `portfolio/usage/site-feedback.json` with everything else; no new service.
+- The module imports nothing from `build.mjs`: the build passes in the shared
+  disclaimer footer and the chrome script (the usage counter), and lists the
+  page in the hub sitemap.
+
 ## Deploying
 
-`.github/workflows/portfolio-pages.yml` builds and tests on every push to `main`
+`.github/workflows/priv-portfolio-pages.yml` builds and tests on every push to `main`
 and every pull request that touches `ventures/` or this directory, so a broken
 site is caught at merge time whether or not publishing is on.
 
@@ -2206,7 +2408,7 @@ the catalog it just downloaded rather than hardcoded: a hardcoded slug stops
 proving anything the moment that venture is renamed, and reports the rename as
 a dead site.
 
-Only one workflow may publish to Pages. `retail-pilot-intel-deploy-docs.yml`
+Only one workflow may publish to Pages. `priv-retail-pilot-intel-deploy-docs.yml`
 reads `RETAIL_PILOT_INTEL_PAGES` instead, so an owner who wants those docs on
 the origin makes that choice explicitly rather than having two deployments race.
 

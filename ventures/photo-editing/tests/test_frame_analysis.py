@@ -12,12 +12,18 @@ from shootflow.frame_analysis import (
     FRAME_HEIGHT,
     FRAME_WIDTH,
     analyze_media,
+    crop_dhashes,
+    crop_distance,
     dhash_hex,
     framing_from_frame,
     hamming_distance,
     metrics_from_frames,
     noise_sigma_from_frame,
+    pan_distance,
+    pan_other_distance,
     tilt_from_frame,
+    zoom_dhashes,
+    zoom_distance,
 )
 from shootflow.frame_analysis import _aspect_from_banner
 from shootflow.story import AssetAnalysis
@@ -203,6 +209,220 @@ class MetricsFromFramesTests(unittest.TestCase):
         self.assertGreater(hamming_distance(dhash_hex(gradient), dhash_hex(reversed_gradient)), 40)
 
 
+def _scene(seed: int):
+    """A smooth random scene, f(u, v) for u, v in 0..1, made of a few sinusoids."""
+
+    rng = random.Random(seed)
+    waves = [
+        (rng.uniform(1, 6), rng.uniform(1, 6), rng.uniform(0, 2 * math.pi), rng.uniform(20, 60))
+        for _ in range(6)
+    ]
+
+    def value(u: float, v: float) -> float:
+        return 128 + sum(a * math.sin(2 * math.pi * (fx * u + fy * v) + ph) for fx, fy, ph, a in waves) / 3
+
+    return value
+
+
+def _view(scene, x0: float, y0: float, size: float) -> bytes:
+    """Render the window [x0, x0 + size] x [y0, y0 + size] of a scene to a frame."""
+
+    out = bytearray(SIZE)
+    for y in range(FRAME_HEIGHT):
+        v = y0 + size * (y + 0.5) / FRAME_HEIGHT
+        for x in range(FRAME_WIDTH):
+            out[y * FRAME_WIDTH + x] = max(0, min(255, int(scene(x0 + size * (x + 0.5) / FRAME_WIDTH, v))))
+    return bytes(out)
+
+
+def _ints(hashes: tuple[str, ...]) -> tuple[int, ...]:
+    return tuple(int(h, 16) for h in hashes)
+
+
+class CropHashTests(unittest.TestCase):
+    def test_nine_windows_and_metrics_carry_them(self) -> None:
+        frame = _view(_scene(1), 0.0, 0.0, 1.0)
+        crops = crop_dhashes(frame)
+        self.assertEqual(len(crops), 25)
+        self.assertTrue(all(len(h) == 16 for h in crops))
+        self.assertEqual(metrics_from_frames([frame]).dhash_crops, crops)
+
+    def test_identical_frames_have_zero_crop_distance(self) -> None:
+        crops = _ints(crop_dhashes(_view(_scene(2), 0.0, 0.0, 1.0)))
+        self.assertEqual(crop_distance(crops, crops), 0)
+
+    def test_a_pan_matches_in_the_windows_not_the_whole_frame(self) -> None:
+        scene = _scene(3)
+        left, right = _view(scene, 0.0, 0.0, 0.92), _view(scene, 0.04, 0.02, 0.92)
+        whole = hamming_distance(dhash_hex(left), dhash_hex(right))
+        shifted = crop_distance(_ints(crop_dhashes(left)), _ints(crop_dhashes(right)))
+        self.assertGreater(whole, 8)
+        self.assertLessEqual(shifted, 4)
+        self.assertLess(shifted, whole)
+
+    def test_missing_crops_never_match(self) -> None:
+        crops = _ints(crop_dhashes(_view(_scene(4), 0.0, 0.0, 1.0)))
+        self.assertEqual(crop_distance((), crops), 64)
+        self.assertEqual(crop_distance(crops, crops[:4]), 64)
+
+
+class PanWindowTests(unittest.TestCase):
+    def test_a_ten_percent_pan_matches_off_centre_windows(self) -> None:
+        # A 10% pan moves the content 11.1% of the frame, past the 6% the centre window reaches.
+        scene = _scene(8)
+        left, right = _view(scene, 0.0, 0.05, 0.9), _view(scene, 0.1, 0.05, 0.9)
+        crops_l, crops_r = _ints(crop_dhashes(left)), _ints(crop_dhashes(right))
+        panned = pan_distance(crops_l, crops_r)
+        self.assertLessEqual(panned, 4)
+        self.assertLess(panned, crop_distance(crops_l, crops_r))
+        self.assertEqual(panned, pan_distance(crops_r, crops_l))
+
+    def test_missing_crops_never_match(self) -> None:
+        crops = _ints(crop_dhashes(_view(_scene(9), 0.0, 0.0, 1.0)))
+        self.assertEqual(pan_distance((), crops), 64)
+        self.assertEqual(pan_distance(crops, crops[:4]), 64)
+
+    def test_every_far_offset_has_one_pair(self) -> None:
+        from shootflow.frame_analysis import CROP_STEPS, _PAN_PAIRS
+
+        n, c = CROP_STEPS, CROP_STEPS // 2
+        offsets = {(a % n - b % n, a // n - b // n) for a, b in _PAN_PAIRS}
+        self.assertEqual(len(offsets), len(_PAN_PAIRS))
+        self.assertEqual(len(offsets), (2 * n - 1) ** 2 - (2 * c + 1) ** 2)
+        self.assertTrue(all(abs(dx) > c or abs(dy) > c for dx, dy in offsets))
+
+
+class FineOffsetTests(unittest.TestCase):
+    def test_marks_cover_every_whole_percent_offset(self) -> None:
+        from shootflow.frame_analysis import _FINE_GRID, _FINE_N, _FINE_PAIRS, FINE_MARKS
+
+        self.assertEqual({a - b for a in FINE_MARKS for b in FINE_MARKS}, set(range(-12, 13)))
+        n = _FINE_N
+        offsets = {(FINE_MARKS[a % n] - FINE_MARKS[b % n], FINE_MARKS[a // n] - FINE_MARKS[b // n]) for a, b in _FINE_PAIRS}
+        self.assertEqual(len(offsets), len(_FINE_PAIRS))
+        self.assertEqual(len(offsets), 25 * 25 - 9 * 9)  # every offset off the 3% lattice
+        self.assertEqual(sorted(set(_FINE_GRID)), list(range(49)))
+
+    def test_fine_windows_extend_the_crop_grid(self) -> None:
+        from shootflow.frame_analysis import _FINE_EXTRA, fine_dhashes, metrics_from_frames
+
+        frame = _view(_scene(12), 0.0, 0.0, 1.0)
+        fine = fine_dhashes(frame)
+        self.assertEqual(len(fine), len(_FINE_EXTRA))
+        self.assertEqual(len(fine), 24)
+        self.assertEqual(metrics_from_frames([frame]).dhash_fine, fine)
+
+    def test_a_pan_between_the_crop_steps_lines_up(self) -> None:
+        # A 7% pan moves the content 7.5% of the frame: 1.5% from the crop grid's
+        # 6% and 9%, 0.5% from the fine grid's 7% and 8%.
+        from shootflow.frame_analysis import fine_dhashes, fine_distance
+
+        scene = _scene(13)
+        left, right = _view(scene, 0.0, 0.0, 0.93), _view(scene, 0.07, 0.07, 0.93)
+        cl, cr = _ints(crop_dhashes(left)), _ints(crop_dhashes(right))
+        fl, fr = _ints(fine_dhashes(left)), _ints(fine_dhashes(right))
+        coarse = min(crop_distance(cl, cr), pan_distance(cl, cr))
+        fine = fine_distance(cl, fl, cr, fr)
+        self.assertLessEqual(fine, 3)
+        self.assertLess(fine, coarse)
+
+    def test_packed_check_agrees_and_old_rows_never_match(self) -> None:
+        from shootflow.frame_analysis import fine_distance, fine_pack, fine_within
+
+        rng = random.Random(14)
+        for _ in range(400):
+            ca = tuple(rng.getrandbits(64) for _ in range(25))
+            fa = tuple(rng.getrandbits(64) for _ in range(24))
+            pool = ca + fa
+            cb = tuple(pool[rng.randrange(49)] ^ rng.getrandbits(64) & rng.getrandbits(64) & rng.getrandbits(64)
+                       for _ in range(25))
+            fb = tuple(pool[rng.randrange(49)] ^ rng.getrandbits(64) & rng.getrandbits(64) & rng.getrandbits(64)
+                       for _ in range(24))
+            d = fine_distance(ca, fa, cb, fb)
+            pa, pb = fine_pack(ca, fa), fine_pack(cb, fb)
+            for limit in (d - 1, d, d + 1):
+                self.assertEqual(fine_within(pa, pb, limit), 0 <= limit and d <= limit, (d, limit))
+        self.assertEqual(fine_distance(ca, (), cb, fb), 64)
+        self.assertEqual(fine_pack(ca, ()), ())
+        self.assertFalse(fine_within((), fine_pack(cb, fb), 63))
+
+
+class PackedWindowTests(unittest.TestCase):
+    def test_packed_check_agrees_with_both_distances(self) -> None:
+        from shootflow.frame_analysis import other_pack, other_within, window_pack, windows_within
+
+        rng = random.Random(11)
+        for _ in range(1500):
+            a = tuple(rng.getrandbits(64) for _ in range(25))
+            # Some windows of b sit a few bits from windows of a, so both kinds come near their limits.
+            b = tuple(a[rng.randrange(25)] ^ rng.getrandbits(64) & rng.getrandbits(64) & rng.getrandbits(64)
+                      for _ in range(25))
+            crop, pan, other = crop_distance(a, b), pan_distance(a, b), pan_other_distance(a, b)
+            pa, pb = window_pack(a), window_pack(b)
+            for cl, pl in ((crop, -1), (crop - 1, -1), (-1, pan), (-1, pan - 1), (crop - 1, pan - 1), (crop, pan), (63, -5)):
+                want = (cl >= 0 and crop <= cl) or (pl >= 0 and pan <= pl)
+                self.assertEqual(windows_within(pa, pb, cl, pl), want, (crop, pan, cl, pl))
+            oa, ob = other_pack(a), other_pack(b)
+            for ol in (other, other - 1, -1, 63, 70):
+                self.assertEqual(other_within(oa, ob, ol), ol >= 0 and other <= ol, (other, ol))
+
+    def test_other_pan_pairs_fill_every_far_offset(self) -> None:
+        from shootflow.frame_analysis import _PAN_OTHER_PAIRS, _PAN_PAIRS, CROP_STEPS
+
+        n, c = CROP_STEPS, CROP_STEPS // 2
+        both = set(_PAN_PAIRS) | set(_PAN_OTHER_PAIRS)
+        self.assertEqual(len(both), len(_PAN_PAIRS) + len(_PAN_OTHER_PAIRS))
+        want = {
+            (ay * n + ax, by * n + bx)
+            for ay in range(n) for ax in range(n) for by in range(n) for bx in range(n)
+            if abs(ax - bx) > c or abs(ay - by) > c
+        }
+        self.assertEqual(both, want)
+        self.assertEqual(len(both), 264)
+
+    def test_missing_crops_never_match_packed(self) -> None:
+        from shootflow.frame_analysis import window_pack, windows_within
+
+        crops = _ints(crop_dhashes(_view(_scene(9), 0.0, 0.0, 1.0)))
+        self.assertEqual(window_pack(crops[:4]), ())
+        self.assertFalse(windows_within((), window_pack(crops), 63, 63))
+        self.assertTrue(windows_within(window_pack(crops), window_pack(crops), 0, -1))
+
+
+class ZoomHashTests(unittest.TestCase):
+    def test_hundred_windows_and_metrics_carry_them(self) -> None:
+        frame = _view(_scene(5), 0.0, 0.0, 1.0)
+        zooms = zoom_dhashes(frame)
+        self.assertEqual(len(zooms), 100)
+        self.assertTrue(all(len(h) == 16 for h in zooms))
+        self.assertEqual(metrics_from_frames([frame]).dhash_zooms, zooms)
+
+    def test_a_corner_zoom_matches_a_zoom_window_better_than_the_crop_windows(self) -> None:
+        scene = _scene(6)
+        wide, tight = _view(scene, 0.0, 0.0, 1.0), _view(scene, 0.0, 0.0, 0.9)
+        whole = hamming_distance(dhash_hex(wide), dhash_hex(tight))
+        zoomed = zoom_distance(
+            int(dhash_hex(wide), 16), _ints(zoom_dhashes(wide)), int(dhash_hex(tight), 16), _ints(zoom_dhashes(tight))
+        )
+        shifted = crop_distance(_ints(crop_dhashes(wide)), _ints(crop_dhashes(tight)))
+        self.assertGreater(whole, 8)
+        self.assertLessEqual(zoomed, 2)
+        self.assertLess(zoomed, shifted)
+        # Symmetric: which frame is the tighter one does not matter.
+        self.assertEqual(
+            zoomed,
+            zoom_distance(
+                int(dhash_hex(tight), 16), _ints(zoom_dhashes(tight)), int(dhash_hex(wide), 16), _ints(zoom_dhashes(wide))
+            ),
+        )
+
+    def test_missing_zooms_never_match(self) -> None:
+        frame = _view(_scene(7), 0.0, 0.0, 1.0)
+        h, zooms = int(dhash_hex(frame), 16), _ints(zoom_dhashes(frame))
+        self.assertEqual(zoom_distance(h, (), h, zooms), 64)
+        self.assertEqual(zoom_distance(h, zooms, h, zooms[:25]), 64)
+
+
 class NearDuplicateGroupingTests(unittest.TestCase):
     def _asset(self, name: str, phash: str | None, media: str = "photo") -> AssetAnalysis:
         return AssetAnalysis(
@@ -336,6 +556,38 @@ class AnalyzeMediaTests(unittest.TestCase):
             self.assertLessEqual(
                 hamming_distance(sharp_m.dhash, analyze_media(tools, blurred, media_type="photo").dhash), 8
             )
+
+
+@unittest.skipUnless(FFMPEG, "ffmpeg is required")
+class LumaWeightTests(unittest.TestCase):
+    """Cull luma is Rec. 709 / sRGB, not ffmpeg's BT.601 ``format=gray`` default.
+
+    Expected levels are 255 x the Rec. 709 weights (ITU-R BT.709-6, item 3.2:
+    Y' = 0.2126 R' + 0.7152 G' + 0.0722 B'): red 54, green 182, blue 18. BT.601
+    would give 76, 149 and 29. Audit 2026-11-19-photo-editing-r4.json, defect 1.
+    """
+
+    def _mean_luma(self, colour: str, suffix: str, *extra: str) -> float:
+        tools = find_ffmpeg_tools()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / f"swatch{suffix}"
+            subprocess.run(
+                [FFMPEG, "-hide_banner", "-loglevel", "error", "-nostdin", "-f", "lavfi",
+                 "-i", f"color=c={colour}:s=640x360", "-frames:v", "1", *extra, str(path)],
+                check=True,
+            )
+            return analyze_media(tools, path, media_type="photo").mean_luma
+
+    def test_primaries_read_with_rec709_weights(self) -> None:
+        for colour, expected in (("0xFF0000", 54), ("0x00FF00", 182), ("0x0000FF", 18)):
+            with self.subTest(colour=colour):
+                self.assertAlmostEqual(self._mean_luma(colour, ".png"), expected, delta=1.5)
+
+    def test_yuv_sources_agree_with_rgb_sources(self) -> None:
+        # A JPEG stores YCbCr with the BT.601 matrix; it is decoded to RGB first,
+        # so a red JPEG still reads as Rec. 709 luma, not its stored Y plane (~76).
+        self.assertAlmostEqual(self._mean_luma("0xFF0000", ".jpg", "-q:v", "1"), 54, delta=3)
+        self.assertAlmostEqual(self._mean_luma("0x787878", ".jpg", "-q:v", "1"), 120, delta=2)
 
 
 if __name__ == "__main__":

@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 try:
@@ -99,30 +100,44 @@ class GeometryTest(unittest.TestCase):
         self.assertTrue(any("wheel" in c for c in collisions(bad)))
 
     def test_printed_part_bolts_line_up_with_base_plate_holes(self):
-        """Every vertical pilot hole in a part sitting on the base must land on a base-plate hole."""
+        """Every vertical insert pocket or clearance hole meeting the base plate lands on a base-plate hole."""
         base = next(x for x in self.parts if x.name == "base_plate")
         holes = [(e.arc_center.X, e.arc_center.Y) for e in base.flat.edges()
                  if e.geom_type == GeomType.CIRCLE and abs(e.radius - 2.2) < 1e-6]
+        # The switch towers' slots (2026-11-21): their two end arcs, either side of the slot's middle along x.
+        s = self.p.bump_slot_mm
+        holes += [((ax + bx) / 2, ay) for ax, ay in holes for bx, by in holes
+                  if abs(ay - by) < 1e-6 and abs(bx - ax - 2 * s) < 1e-6]
+        radii = (self.p.insert_hole_d / 2, 2.2)
         checked = 0
         for part in self.parts:
             if part.kind != "print":
                 continue
             for solid in part.placed():
                 for f in solid.faces():
-                    if f.geom_type != GeomType.CYLINDER or abs(f.radius - 2.0) > 1e-6:
+                    if f.geom_type != GeomType.CYLINDER or min(abs(f.radius - r) for r in radii) > 1e-6:
                         continue
                     ax = f.axis_of_rotation
                     if abs(abs(ax.direction.Z) - 1) > 1e-6:
                         continue
                     z0 = f.bounding_box().min.Z
-                    # Pilot holes that start at the base top face (z = base_top), or reach down through it.
+                    # Holes that start at the base top face (z = base_top), or reach down through it.
                     if abs(z0 - self.p.base_top) > 1e-3 and abs(f.bounding_box().max.Z - self.p.base_z) > 1e-3:
                         continue
                     x, y = ax.position.X, ax.position.Y
                     self.assertTrue(any(math.hypot(x - hx, y - hy) < 0.01 for hx, hy in holes),
-                                    f"{part.name} pilot hole at ({x:.1f}, {y:.1f}) has no base-plate hole")
+                                    f"{part.name} hole at ({x:.1f}, {y:.1f}) has no base-plate hole")
                     checked += 1
-        self.assertGreaterEqual(checked, 4 + 4 + 4 + 4)
+        self.assertGreaterEqual(checked, 4 + 4 + 4 + 4 + 4)   # cradles, pivot blocks, mast socket, caster adapter, towers
+
+    def test_insert_pockets_fit_the_insert(self):
+        """2026-11-20: the pilots were 4.0-4.4 mm, which no M4 heat-set insert fits."""
+        n = 0
+        for part in self.parts:
+            if part.kind == "print":
+                n += sum(1 for f in part.shape.faces() if f.geom_type == GeomType.CYLINDER
+                         and abs(f.radius - self.p.insert_hole_d / 2) < 1e-6)
+        self.assertEqual(n, 4 + 2 + 2 + 4 + 2 + 2)   # one cradle's top and bottom, one pivot block, the mast socket, a tower, the caster adapter
 
     def test_laser_parts_fit_a_standard_sheet(self):
         for part in self.parts:
@@ -137,6 +152,210 @@ class GeometryTest(unittest.TestCase):
         self.assertEqual(len(rod_holes), self.p.n_rods)
         for e in rod_holes:
             self.assertAlmostEqual(math.hypot(e.arc_center.X, e.arc_center.Y), self.p.rod_circle_r, places=6)
+
+
+class BumpSwitchParamsTest(unittest.TestCase):
+    """The yoke-lift switch (2026-11-21): the arm's lobe clicks it at the designed drum rise and holds it to the stop."""
+
+    def test_design_numbers(self):
+        p = Collector()
+        h = p.bump_switch_design()
+        self.assertEqual(p.check_bump_switch(), [])
+        self.assertAlmostEqual(p.drum_rise_mm(p.lift_for_rise(p.bump_lift_mm)), p.bump_lift_mm, places=9)
+        self.assertGreaterEqual(h["contact_rise_mm"], p.bump_rest_mm)
+        self.assertLess(h["contact_deg"], h["trip_deg"])
+        self.assertLess(h["trip_deg"], h["ramp1_deg"])
+        lo, hi = h["travel_window_mm"]
+        self.assertTrue(lo <= h["depth_mm"] <= hi)
+        self.assertLess(h["tol_rise_mm"][1], 2.0)            # part to part, before the tower is set
+        self.assertGreater(h["slot_rise_mm"][1], h["tol_rise_mm"][1])   # the slots can take that out
+        self.assertGreaterEqual(p.bump_cam_end_deg, p.arm_stop_deg())
+
+    def test_rules_catch_bad_changes(self):
+        self.assertTrue(any("ride the cam" in r for r in Collector(bump_roller_r=30.0).check()))
+        self.assertTrue(any("before the arm's stop" in r for r in Collector(bump_cam_end_deg=30.0).check()))
+        self.assertTrue(any("usable travel" in r for r in Collector(bump_sw_overtravel_mm=0.4).check()))
+        self.assertTrue(any("pivot block" in r for r in Collector(bump_roller_r=20.0, bump_rest_mm=0.0).check()))
+
+    def test_firmware_reads_the_pins_the_bom_names(self):
+        """The switch's spec names GPIO 13/14 to GND, closed when lifted; the firmware pulls them up, active low."""
+        main = (HERE.parent.parent / "firmware" / "esp32" / "main.py").read_text()
+        self.assertIn("Pin(13, Pin.IN, Pin.PULL_UP)", main)
+        self.assertIn("Pin(14, Pin.IN, Pin.PULL_UP)", main)
+        self.assertIn("self.bump_l.value() == 0 or self.bump_r.value() == 0", main)
+
+
+@unittest.skipUnless(HAVE_CAD, "build123d not installed")
+class BumpSwitchGeometryTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from otr_cad import collector as C
+        cls.C = C
+        cls.p = Collector()
+        cls.parts = C.all_parts(cls.p)
+        cls.arm = next(x for x in cls.parts if x.name == "yoke_arm")
+
+    def test_sweep_is_clean_and_the_cad_click_is_the_design(self):
+        bad, m = self.C.bump_sweep(self.p, self.parts)
+        self.assertEqual(bad, [])
+        self.assertLess(abs(m["click_rise_mm"] - self.p.bump_lift_mm), 1.0)
+        self.assertAlmostEqual(m["stop_deg"], self.p.arm_stop_deg())
+
+    def test_roller_free_at_rest_and_pressed_on_the_lobe(self):
+        h = self.p.bump_switch_design()
+        self.assertEqual(self.C.bump_push_mm(self.p, self.arm, 0.0), 0.0)
+        self.assertEqual(self.C.bump_push_mm(self.p, self.arm, h["contact_deg"] - 0.3), 0.0)
+        push = self.C.bump_push_mm(self.p, self.arm, 20.0)
+        self.assertAlmostEqual(push, h["depth_mm"], delta=0.05)
+
+    def test_the_stop_is_where_the_lobe_meets_the_plate(self):
+        from otr_cad.package import cross_clashes
+        stop = self.p.arm_stop_deg()
+        for lift, want in ((stop - 0.5, False), (stop + 1.0, True)):
+            moving, fixed = self.C.lifted_solids(self.p, self.parts, lift)
+            arms = [x for x in moving if x[0].startswith("yoke_arm")]
+            plate = [x for x in fixed if x[0].startswith("base_plate")]
+            self.assertEqual(bool(cross_clashes(arms, plate)), want, lift)
+
+    def test_push_measure_sees_a_roller_set_past_the_lobe(self):
+        """A switch set 3 mm further from the pivot than this arm's lobe reaches reads clear at every lift."""
+        far = Collector(bump_roller_r=self.p.bump_roller_r + 3.0)
+        for lift in (5.0, 20.0, 35.0):
+            self.assertEqual(self.C.bump_push_mm(far, self.arm, lift), 0.0)
+
+
+@unittest.skipUnless(HAVE_CAD, "build123d not installed")
+class AssemblyGuideTest(unittest.TestCase):
+    """The guide's checks pass on the design and fail on the faults they were written for (2026-11-20)."""
+
+    @classmethod
+    def setUpClass(cls):
+        from otr_cad import collector as C, guide as G
+        from otr_cad.package import COTS_EXTRA, fasteners
+        cls.C, cls.G = C, G
+        cls.p = Collector()
+        cls.parts = C.all_parts(cls.p)
+        cls.rows = [{"item": n, "kind": "cots", "qty": q} for n, q, _ in fasteners(cls.p) + COTS_EXTRA]
+
+    def test_design_passes_every_guide_check(self):
+        rows, bad = self.G.joint_checks(self.p, self.parts)
+        self.assertEqual(bad, [])
+        self.assertEqual(len(rows), 16)
+        self.assertEqual(self.G.tally(self.p, self.parts, self.rows), [])
+        self.assertEqual(self.G.order_problems(self.p, self.parts), [])
+        self.assertEqual(self.G.hatch_check(self.p, self.parts), [])
+
+    def test_every_head_can_be_reached(self):
+        """2026-11-21: every collector joint is an `access` joint, at every hole and on both sides, against the parts
+        it clamps and against what is on the work when its step comes."""
+        js = self.G.joints(self.p)
+        self.assertTrue(all(j.access for j in js))
+        self.assertEqual(self.G.access_problems(self.p, self.parts), [])
+        self.assertEqual(self.G.step_access_problems(self.p, self.parts), [])
+        self.assertEqual(self.G.hatch_screw_problems(self.p, self.parts), [])
+
+    def test_every_screw_the_steps_use_is_a_checked_hole(self):
+        made = {}
+        for j in self.G.joints(self.p):
+            made[j.fastener] = made.get(j.fastener, 0) + len(self.G._instances(j))
+        used = {}
+        for st in self.G.steps(self.p):
+            for item, qty in st.fasteners:
+                if item in made:
+                    used[item] = used.get(item, 0) + qty
+        self.assertEqual(made, used)
+
+    def test_bench_steps_are_needed(self):
+        """The guide's "on the bench" for the switch screws and the Pi's standoffs is not a nicety: on the machine the
+        wheel covers the switch screws' heads and the base plate the standoff screws'."""
+        import dataclasses
+        js = self.G.joints(self.p)
+        for name, blocker in (("switch to tower", "wheel"), ("Pi standoff to tray", "base_plate")):
+            j = dataclasses.replace(next(x for x in js if x.name == name), bench=False)
+            with unittest.mock.patch.object(self.G, "joints", lambda p, j=j: [j]):
+                bad = self.G.step_access_problems(self.p, self.parts)
+            self.assertTrue(bad and blocker in bad[0], bad)
+
+    def test_service_access_names_what_hides_each_screw(self):
+        rows = {r["joint"]: r for r in self.G.service_access(self.p, self.parts)}
+        self.assertEqual(set(rows), {"switch to tower", "Pi standoff to tray", "fixed cover", "hatch"})
+        self.assertEqual(rows["switch to tower"]["behind"], ["wheel"])
+        self.assertEqual((rows["hatch"]["hidden"], rows["hatch"]["of"]), (1, 6))
+        self.assertEqual(rows["hatch"]["behind"], ["yoke_arm"])
+
+    def test_a_drum_stopped_off_slot_down_hides_a_hatch_screw(self):
+        """The arm hides one thumb screw over 24 of every 60 degrees of drum turn; slot down is 11 degrees clear."""
+        window = self.G.hatch_screw_window(self.p, self.parts)
+        self.assertEqual(60 - len(window), 24)
+        self.assertEqual(self.G.hatch_margin(self.p, self.parts), (11, 24))
+        with unittest.mock.patch.object(self.G, "HATCH_TURN", 60):
+            self.assertTrue(self.G.hatch_screw_problems(self.p, self.parts))
+
+    def test_joint_stacks_are_measured_from_the_cad(self):
+        rows = {r["joint"]: r for r in self.G.joint_checks(self.p, self.parts)[0]}
+        self.assertEqual(rows["drum axle"]["grip_mm"], 19.0)        # arm 5 + spacer 7 + bearing 7
+        self.assertEqual(rows["rod clamp ring"]["grip_mm"], 8.0)    # ring 3 + disc 5
+        self.assertEqual(rows["yoke pivot"]["spare_mm"], self.p.pivot_float)
+        self.assertEqual(rows["caster adapter + plate to mast socket"]["grip_mm"], 10.5)
+
+    def test_short_fasteners_fail(self):
+        """The BOM's old M4 x 12 on the clamp rings, and a thicker plate under unchanged screws."""
+        import dataclasses
+        j = next(x for x in self.G.joints(self.p) if x.name == "rod clamp ring")
+        old = dataclasses.replace(j, length=12)
+        with unittest.mock.patch.object(self.G, "joints", lambda p: [old]):
+            self.assertTrue(any("rod clamp ring" in b for b in self.G.joint_checks(self.p, self.parts)[1]))
+        thick = Collector(plate_t=8.0)
+        bad = self.G.joint_checks(thick, self.C.all_parts(thick))[1]
+        self.assertTrue(any("rod clamp ring" in b for b in bad))
+        self.assertTrue(any("cradle to base" in b for b in bad))
+
+    def test_old_arm_gap_traps_the_hatch(self):
+        tight = Collector(arm_gap=3.0)
+        self.assertTrue(any("hatch" in r for r in tight.check()))
+        self.assertTrue(self.G.hatch_check(tight, self.C.all_parts(tight)))
+
+    def test_pi_screws_share_the_standoff_without_meeting(self):
+        """2026-11-21: the BOM's "M2.5 x 6 screw + 6 mm standoff" x 4 held one end of each standoff, and an M2.5 x 6
+        through the 1.6 mm board would run 4.4 mm into a standoff whose lower 3 mm the tray screw fills."""
+        import dataclasses
+        rows = {r["joint"]: r for r in self.G.joint_checks(self.p, self.parts)[0]}
+        self.assertEqual(rows["Pi standoff to tray"]["grip_mm"], self.p.tray_t)
+        self.assertEqual(rows["Pi to standoff"]["grip_mm"], self.p.pi_pcb_t)
+        self.assertLessEqual(rows["Pi standoff to tray"]["spare_mm"] + rows["Pi to standoff"]["spare_mm"],
+                             self.p.pi_standoff_h)
+        j = next(x for x in self.G.joints(self.p) if x.name == "Pi to standoff")
+        with unittest.mock.patch.object(self.G, "joints", lambda p: [dataclasses.replace(j, length=6)]):
+            self.assertTrue(any("Pi to standoff" in b for b in self.G.joint_checks(self.p, self.parts)[1]))
+
+    def test_caster_flange_is_a_checked_joint(self):
+        """2026-11-21: "Ball caster mounting screws, 1" and a pattern drilled by eye; now two M4 x 10 into inserts."""
+        rows = {r["joint"]: r for r in self.G.joint_checks(self.p, self.parts)[0]}
+        self.assertEqual(rows["caster flange to adapter"]["grip_mm"], self.p.caster_flange[2])
+        self.assertTrue(rows["caster flange to adapter"]["ok"])
+        thick = Collector(caster_flange=(50.0, 22.0, 6.0))      # a thicker flange: the M4 x 10 no longer fills the insert
+        self.assertTrue(any("caster flange" in b for b in self.G.joint_checks(thick, self.C.all_parts(thick))[1]))
+        self.assertTrue(any("caster flange holes" in r for r in Collector(caster_hole_pitch=48.0).check()))
+        self.assertTrue(any("caster flange too short" in r for r in Collector(caster_flange=(40.0, 22.0, 3.0)).check()))
+
+    def test_old_mast_position_is_a_rule(self):
+        self.assertTrue(any("mast_x" in r for r in Collector(mast_x=-235.0).check()))
+
+    def test_tally_and_order_catch_a_lost_step(self):
+        rows = [dict(r) for r in self.rows]
+        rows[0]["qty"] += 1
+        self.assertTrue(self.G.tally(self.p, self.parts, rows))
+        real = self.G.steps
+        with unittest.mock.patch.object(self.G, "steps", lambda p: [s for s in real(p) if s.parts != ["base_plate"]]):
+            self.assertTrue(any("base_plate" in b for b in self.G.tally(self.p, self.parts, self.rows)))
+            self.assertTrue(any("touches nothing" in b for b in self.G.order_problems(self.p, self.parts)))
+
+    def test_guide_is_in_the_package(self):
+        out = fresh_build("collector")
+        text = (out / "guide" / "ASSEMBLY.md").read_text()
+        self.assertIn("all pass.", text)
+        self.assertEqual(text.count("![Step"), 12)
+        self.assertEqual(len(list((out / "guide").glob("step_*.svg"))), 12)
 
 
 @unittest.skipUnless(HAVE_CAD, "build123d not installed")
@@ -537,7 +756,8 @@ class FeederParamsTest(unittest.TestCase):
         p = Feeder()
         t = p.sleeve_take_up_design()
         parts = {x.name: x for x in take_up_parts(p)}
-        self.assertEqual(set(parts), {"take_up_sleeve", "take_up_collar", "take_up_spring"})
+        self.assertEqual(set(parts), {"take_up_sleeve", "take_up_collar", "take_up_spring", "take_up_spool",
+                                      "take_up_spring_bracket"})
         sb = parts["take_up_sleeve"].placed()[0].bounding_box()
         self.assertAlmostEqual(sb.max.Z - sb.min.Z, t["tube_mm"], places=3)
         self.assertAlmostEqual(sb.min.Z, t["start_z"], places=3)
@@ -549,6 +769,40 @@ class FeederParamsTest(unittest.TestCase):
         # a ball dropping down the sleeve meets a funnel, not the hose's rim: the funnel's top is wider than the ball
         self.assertGreater(bore - 2.0 - 6.0, p.ball_d)
         self.assertEqual(take_up_parts(Feeder(hopper_out_x=-330.0, hopper_out_z=1700.0)), [])
+
+    def test_spring_bracket_puts_the_band_on_the_tab_under_the_flange(self):
+        p = Feeder()
+        d = p.spring_bracket_design()
+        self.assertEqual(p.check_spring_bracket(), [])
+        # the band hangs on the tab's rear face, and its tangent point stays above the tab at the highest pose
+        self.assertAlmostEqual(d["band_x"], d["tab_rear_x"] - p.cf_band_t / 2)
+        self.assertGreater(d["drum_z"], d["tab_top"][0])
+        self.assertLess(d["coil_top"], d["flange_bottom"])
+        self.assertLess(d["lean_deg"], 0.5)
+        self.assertGreater(d["band_len_mm"], d["stroke_mm"])
+        self.assertLess(max(d["screws_x"]), d["flange_rear_x"])     # screws behind the socket's flange
+        self.assertIsNone(Feeder(hopper_out_x=-330.0, hopper_out_z=1700.0).spring_bracket_design())
+
+    def test_spring_bracket_checks_fire(self):
+        self.assertTrue(any("flange" in b for b in Feeder(cf_coil_od=60.0).check_spring_bracket()))
+        self.assertTrue(any("makers ask" in b for b in Feeder(cf_spool_d=17.0).check_spring_bracket()))
+        self.assertTrue(any("axle" in b for b in Feeder(spring_axle_len=30.0).check_spring_bracket()))
+        self.assertTrue(any("cup" in b for b in Feeder(collar_tab_mm=3.0).check_spring_bracket()))
+        self.assertTrue(any("leans" in b for b in Feeder(cf_band_t=4.0).check_spring_bracket()))
+
+    @unittest.skipUnless(HAVE_CAD, "build123d not installed")
+    def test_spring_parts_sit_where_the_design_puts_them(self):
+        from otr_cad.feeder import spring_parts
+        p = Feeder()
+        d = p.spring_bracket_design()
+        parts = {x.name: x.placed()[0] for x in spring_parts(p)}
+        coil = parts["take_up_spring"].bounding_box()
+        self.assertAlmostEqual(coil.max.X, d["band_x"], places=3)      # the coil's front is the band's line
+        self.assertAlmostEqual(coil.max.Z, d["coil_top"], places=3)
+        br = parts["take_up_spring_bracket"]
+        for other in ("take_up_spool", "take_up_spring"):
+            self.assertLess((br & parts[other]).volume, 1.0)
+        self.assertLess((parts["take_up_spool"] & parts["take_up_spring"]).volume, 1.0)
 
     def test_bow_radius_is_the_circular_arc_bound(self):
         import math
@@ -654,6 +908,23 @@ class FeederGeometryTest(unittest.TestCase):
         for z in contacts.values():
             self.assertAlmostEqual(z, 0.0, places=2)
 
+    def test_lift_shaft_cuts_bite_solid_boot(self):
+        # 2026-11-15: the bearing pockets and the spacer's insert holes must cut printed material, not a cavity, and a
+        # gearmotor as long as the base drive's must meet the drive bracket once the spacer sets it out
+        from unittest import mock
+        from build123d import Box, Location
+        from otr_cad.package import collisions
+        F, p = self.F, self.p
+        far = lambda _p: Box(0.1, 0.1, 0.1).moved(Location((0, -5000, 0)))
+        with mock.patch.object(F, "lift_bearing_pockets", far), mock.patch.object(F, "lift_spacer_inserts", far):
+            bare = F.lift_boot(p).placed()[0]
+        ins, pk = F.lift_spacer_inserts(p), F.lift_bearing_pockets(p)
+        self.assertAlmostEqual((ins & bare).volume, ins.volume, delta=1.0)
+        shaft_hole = math.pi * 4.0 ** 2 * 2 * p.lift_bearing_w      # the old 8 mm shaft hole runs through both
+        self.assertAlmostEqual((pk & bare).volume, pk.volume - shaft_hole, delta=0.02 * pk.volume)
+        long_gm = Feeder(lift_gm_len=100.0)
+        self.assertTrue(any("drive_bracket" in c and "lift_motor" in c for c in collisions(F.all_parts(long_gm))))
+
     def test_elevation_sweep_can_fail(self):
         from otr_cad.package import elevation_sweep
         bad = Feeder(mast_top_z=700.0)  # turntable raised into the head's path
@@ -691,13 +962,14 @@ class FeederGeometryTest(unittest.TestCase):
             tip = rod.center()  # the rod's axis lies on the anchor-pin line
             self.assertAlmostEqual((tip.X - ax) * uz - (tip.Z - az) * ux, 0.0, places=6)
             self.assertAlmostEqual(tip.Y, self.p.elev_act_y, places=6)
-        # the guard plate carries the pin hole, the guard-side cheek the anchor hole
+        # the guard plate carries the pin hole, the guard-side cheek the anchor hole: M5 clearance, so the bolts'
+        # 6 mm shoulders seat on the aluminium (6.4 mm holes for M6 until 2026-11-21)
         guard = next(x for x in self.parts if x.name == "head_guard_plate")
-        self.assertTrue(any(e.geom_type == GeomType.CIRCLE and abs(e.radius - 3.2) < 1e-6
+        self.assertTrue(any(e.geom_type == GeomType.CIRCLE and abs(e.radius - 2.75) < 1e-6
                             and math.hypot(e.arc_center.X - self.p.elev_pin_x, e.arc_center.Y - self.p.elev_pin_z) < 0.01
                             for e in guard.flat.edges()))
         cheek = next(x for x in self.parts if x.name == "trunnion_cheek_elev")
-        self.assertTrue(any(e.geom_type == GeomType.CIRCLE and abs(e.radius - 3.2) < 1e-6
+        self.assertTrue(any(e.geom_type == GeomType.CIRCLE and abs(e.radius - 2.75) < 1e-6
                             and math.hypot(e.arc_center.X - ax, e.arc_center.Y - az) < 0.01 for e in cheek.flat.edges()))
 
     def test_elevation_actuator_sweep_can_fail(self):
@@ -733,9 +1005,10 @@ class FeederGeometryTest(unittest.TestCase):
         plate = next(x for x in self.parts if x.name == "mast_plate")
         centres = [(e.arc_center.X, e.arc_center.Y) for e in plate.flat.edges()
                    if e.geom_type == GeomType.CIRCLE and abs(e.radius - 2.75) < 1e-6]
-        for px, py in [(x, y) for x, y in self.F._post_xy(self.p)]:
+        # two holes per post, over its end's core bores (one at each end's centre, on the web, until 2026-11-20)
+        for px, py in self.F._cores(self.F._post_xy(self.p)):
             self.assertTrue(any(math.hypot(px - cx, py - cy) < 0.01 for cx, cy in centres), (px, py))
-        self.assertEqual(len(centres), 8)
+        self.assertEqual(len(centres), 12)
 
     def test_laser_parts_fit_a_standard_sheet(self):
         for part in self.parts:
@@ -822,16 +1095,55 @@ class FeederGeometryTest(unittest.TestCase):
 
     def test_hopper_posts_stand_on_the_deck_and_meet_the_shelf(self):
         p = self.p
-        for part in (x for x in self.parts if x.name.startswith("hopper_post")):
+        for part in (x for x in self.parts if x.name in ("hopper_post_front", "hopper_post_rear")):
             bb = part.placed()[0].bounding_box()
             self.assertAlmostEqual(bb.min.Z, p.rail_top + p.plate_t, places=3)
-            self.assertAlmostEqual(bb.max.Z, p.shelf_underside_z(part.placed()[0].center().X + 10.0), places=2)
+            self.assertAlmostEqual(bb.max.Z, p.post_top_z(part.placed()[0].center().X), places=2)
         deck = next(x for x in self.parts if x.name == "base_deck")
         xs = {round(x) for x, _ in self.F._shelf_posts(p)}
         self.assertEqual(xs, {round(p.post_rear_x), round(p.post_front_x)})
         for x, y in self.F._shelf_posts(p):
             bb = deck.placed()[0].bounding_box()
             self.assertTrue(bb.min.X < x < bb.max.X and bb.min.Y < y < bb.max.Y, (x, y))
+
+    def test_post_wedges_fill_the_gap_to_the_shelf(self):
+        """2026-11-21: a square-cut post under the 12 deg shelf touched it along one edge (a 4.3 mm gap at the rear)
+        and the shelf's M5s, normal to the plate, met the post's vertical bores 12 deg off. Each wedge now sits on
+        its post's whole top and the shelf on its whole sloped face; each taper washer seats on the shelf."""
+        from build123d import Location
+        from otr_cad import feeder_guide as FG, guide as G
+        p = self.p
+        by = {x.name: x for x in self.parts}
+        shelf = by["hopper_shelf"].placed()[0]
+        posts = by["hopper_post_front"].placed() + by["hopper_post_rear"].placed()
+        face = 20 * 40 - 2 * 3.1416 * 2.75 ** 2                       # the wedge's 5.5 mm holes
+        under_shelf = 20 * 40 - 2 * 3.1416 * (p.shelf_post_hole / 2) ** 2  # the shelf's wider ones
+        for w in by["hopper_post_wedge"].placed():
+            self.assertLess((w & shelf).volume, 1e-3)
+            self.assertAlmostEqual((w.moved(Location((0, 0, 0.2))) & shelf).volume / 0.2, under_shelf,
+                                   delta=under_shelf * 0.01)
+            self.assertAlmostEqual(sum((w.moved(Location((0, 0, -0.2))) & q).volume for q in posts) / 0.2, face,
+                                   delta=face * 0.01)          # the post's box has no core bores
+        seat = 3.1416 * ((p.post_washer_d / 2) ** 2 - (p.shelf_post_hole / 2) ** 2)
+        for u in by["hopper_post_washer"].placed():
+            self.assertLess((u & shelf).volume, 1e-3)
+            self.assertAlmostEqual((u.moved(Location((0, 0, -0.2))) & shelf).volume / 0.2, seat, delta=seat * 0.03)
+        self.assertEqual(p.check_post_wedge(), [])
+        row = next(r for r in G.joint_checks(p, self.parts)[0] if r["joint"] == "shelf to hopper post")
+        self.assertTrue(row["ok"], row)
+        self.assertEqual(row["length_mm"], 25)
+        self.assertAlmostEqual(row["grip_mm"], 13.01, places=1)
+        # each rule fires on a bad value
+        self.assertTrue(Feeder(post_wedge_min_t=2.0).check_post_wedge())
+        self.assertTrue(Feeder(post_washer_min_t=0.8).check_post_wedge())
+        self.assertTrue(Feeder(shelf_post_hole=5.5).check_post_wedge())
+        self.assertTrue(Feeder(post_washer_d=9.0).check_post_wedge())
+        self.assertTrue(Feeder(petg_mu=0.2).check_post_wedge())
+        # the old fastener: an M5 x 16 under this stack leaves 3 mm in the bore
+        import dataclasses
+        js = [dataclasses.replace(j, length=16) for j in FG.joints(p) if j.name == "shelf to hopper post"]
+        with unittest.mock.patch.object(FG, "joints", lambda q: js):
+            self.assertTrue(G.joint_checks(p, self.parts)[1])
 
     def test_hopper_braces_are_sized_and_clear_posts_and_shelf(self):
         from otr_cad.package import clashes
@@ -1072,6 +1384,467 @@ class CableGeometryTest(unittest.TestCase):
         self.assertLess(CABLE_HOLE_Z, p.cable_clip_z - 20.0)
 
 @unittest.skipUnless(HAVE_CAD, "build123d not installed")
+class FeederAssemblyGuideTest(unittest.TestCase):
+    """The feeder's guide passes on the design, and its checks fail on the faults found writing it (2026-11-20)."""
+
+    @classmethod
+    def setUpClass(cls):
+        from otr_cad import feeder as F, feeder_guide as FG, guide as G
+        cls.F, cls.FG, cls.G = F, FG, G
+        cls.p = Feeder()
+        cls.parts = F.all_parts(cls.p)
+        cls.rows = ([{"item": pt.name, "kind": pt.kind, "qty": pt.qty} for pt in cls.parts]
+                    + [{"item": n, "kind": "cots", "qty": q} for n, q, _ in F.fasteners(cls.p) + F.COTS_EXTRA])
+
+    def test_design_passes_every_guide_check(self):
+        rows, bad = self.G.joint_checks(self.p, self.parts)
+        self.assertEqual(bad, [])
+        self.assertEqual(len(rows), 41)   # 26 until the shoulder bolts, motor and lift screws joined, 33 until the
+        # flight caps' M3, 34 until the driver carrier's M3s, 35 until the idler axles and the spool axle, 37 until
+        # the turntable bearing's two rings, 2026-11-21; 39 until the levelling feet's blocks and jam nuts, 2026-11-22
+        self.assertEqual(self.G.tally(self.p, self.parts, self.rows), [])
+        self.assertEqual(self.G.order_problems(self.p, self.parts), [])
+        self.assertEqual(self.G.access_problems(self.p, self.parts), [])
+        self.assertEqual(self.FG.end_bore_problems(self.p, self.parts), [])
+
+    def test_stacks_are_measured_from_the_cad(self):
+        rows = {r["joint"]: r for r in self.G.joint_checks(self.p, self.parts)[0]}
+        self.assertEqual(rows["head pivot"]["grip_mm"], 108.2)       # 2 cheeks + 2 plates + 2 outer washers
+        self.assertEqual(rows["feed floor through the head plate"]["grip_mm"], 5.0 + self.p.feed_clear)
+        self.assertEqual(rows["mast post to mast rail"]["grip_mm"], 40.0)
+        self.assertEqual(rows["sump tab to net beam"]["spare_mm"], 6.0)
+
+    def test_the_old_fastener_lengths_fail(self):
+        """The BOM's lengths before 2026-11-20: each was too short or too long for the stack the CAD puts under it."""
+        import dataclasses
+        old = {"head pivot": 110, "servo bracket leg": 30, "azimuth stop block": 10, "sleeve socket under the shelf": 10,
+               "agitator motor mount under the shelf": 10, "home switch bracket": 8, "azimuth stepper flange": 10,
+               "trough hanger to net beam": 35, "deck cable saddle": 12}
+        js = [dataclasses.replace(j, length=old[j.name]) for j in self.FG.joints(self.p) if j.name in old]
+        with unittest.mock.patch.object(self.FG, "joints", lambda p: js):
+            bad = self.G.joint_checks(self.p, self.parts)[1]
+        self.assertEqual(sorted(b.split(":")[0] for b in bad), sorted(f"joint {n}" for n in old))
+
+    def test_shoulder_bolts_and_small_screws_as_they_were_fail(self):
+        """The fasteners the guide left unchecked until 2026-11-21, as the BOM had them: the shuttle pin's M4 x 30
+        (a 30 mm shoulder through a 12 mm stack), the actuator pins' nylocs (a 9.5 mm thread leaves 4.5 mm past the
+        plate), the lift gearmotor's M3 x 6 (2 mm into its face) and the spacer ears' M3 x 10 (bottoms in a 6 mm
+        pocket)."""
+        import dataclasses
+        old = {"shuttle pin through the rod and the plate's slot": dict(length=30.0),
+               "elevation pin (rod eye) through the guard plate": dict(nut_h=5.0),
+               "elevation anchor (anchor eye) through the cheek's tab": dict(nut_h=5.0),
+               "lift gearmotor face to its spacer": dict(length=6),
+               "lift spacer ear to the boot": dict(length=10)}
+        js = [dataclasses.replace(j, **old[j.name]) for j in self.FG.joints(self.p) if j.name in old]
+        self.assertEqual(len(js), len(old))
+        with unittest.mock.patch.object(self.FG, "joints", lambda p: js):
+            bad = self.G.joint_checks(self.p, self.parts)[1]
+        self.assertEqual(sorted(b.split(":")[0] for b in bad), sorted(f"joint {n}" for n in old))
+
+    def test_shoulder_rows_read_the_cad(self):
+        rows = {r["joint"]: r for r in self.G.joint_checks(self.p, self.parts)[0]}
+        pin = rows["elevation pin (rod eye) through the guard plate"]
+        self.assertEqual(pin["grip_mm"], self.F.ELEV_PIN_SHOULDER)     # the shoulder seats on the guard plate
+        self.assertIn("0.5 mm open", pin["rule"])                      # the eye's float, no more
+        self.assertIn("shuttle_rod 5 + head_motor_plate 5", rows["shuttle pin through the rod and the plate's slot"]["stack"])
+        self.assertEqual(rows["crank pin through the crank"]["grip_mm"], 6.0)
+        # the crank pin's thread ends in the rod: nothing reaches the 1 mm gap to the motor plate
+        self.assertLessEqual(self.F.SHOULDER[4][1], self.p.shuttle_rod_t)
+
+    def test_flight_cap_joint_reads_plate_and_cleat(self):
+        """The caps' M3 (2026-11-21): the stack is the cap's plate and the drawn cleat, nothing of the belt's swept
+        envelope; M3 x 12, the length the BOM had, cannot take the nyloc."""
+        import dataclasses
+        p = self.p
+        name = "lift flight cap through its cleat"
+        row = {r["joint"]: r for r in self.G.joint_checks(p, self.parts)[0]}[name]
+        self.assertTrue(row["ok"])
+        self.assertEqual(row["grip_mm"], p.lift_finger_t + p.lift_cleat_t + 0.5)
+        self.assertIn("lift_flight_cap", row["stack"])
+        self.assertIn("lift_belt 3", row["stack"])                          # the cleat, 3 mm
+        js = [dataclasses.replace(j, length=12.0) for j in self.FG.joints(p) if j.name == name]
+        with unittest.mock.patch.object(self.FG, "joints", lambda p: js):
+            bad = self.G.joint_checks(p, self.parts)[1]
+        self.assertEqual([b.split(":")[0] for b in bad], [f"joint {name}"])
+
+    def test_lift_spacer_keeps_both_ear_seats(self):
+        """The set-screw window ran through the flange until 2026-11-21 and took the top ear's seat with it."""
+        from build123d import Cylinder, Location
+        F, p = self.F, self.p
+        spacer = next(x for x in self.parts if x.name == "lift_motor_spacer").placed()[0]
+        y1 = p.lift_y + p.lift_depth / 2 + p.lift_wall
+        for dz in (-F.SPACER_EAR_Z, F.SPACER_EAR_Z):
+            ring = (Cylinder(2.75, 3.0) - Cylinder(1.8, 4.0)).moved(
+                Location((p.lift_x_pulley, y1 + 1.5, p.lift_z_bottom + dz), (90, 0, 0)))
+            self.assertAlmostEqual((ring & spacer).volume, ring.volume, delta=1.0)
+
+    def test_anchor_tail_needs_the_guard_plate_relief(self):
+        from otr_cad import package as P
+        far = lambda p: ((5000.0, 5000.0), 10.0, 0.0, 10.0, 4.0)   # noqa: E731  a relief that cuts nothing
+        with unittest.mock.patch.object(self.F, "anchor_relief", far):
+            p = Feeder(plate_t=5.0002)          # fresh parts (5.0001 is another test's cache key)
+            bad = P.elevation_sweep(p, steps=4)
+        self.assertTrue(any("head_guard_plate" in b and "elev_anchor_bolt" in b for b in bad))
+        self.assertEqual(P.elevation_sweep(self.p, steps=4), [])
+
+    def test_end_bores_and_a_lost_step_are_caught(self):
+        with unittest.mock.patch.object(self.F, "_cores", lambda pts: list(pts)):
+            p = Feeder(plate_t=5.0001)          # fresh parts, with holes at the ends' centres as before 2026-11-20
+            bad = self.FG.end_bore_problems(p, self.F.all_parts(p))
+        self.assertTrue(any("web between" in b for b in bad))
+        self.assertEqual({b.split(":")[0] for b in bad}, {"mast_plate", "base_deck", "hopper_shelf"})
+        real = self.G.steps
+        with unittest.mock.patch.object(self.G, "steps", lambda p: [s for s in real(p) if "Base frame" not in s.title]):
+            self.assertTrue(any("net_beam" in b for b in self.G.tally(self.p, self.parts, self.rows)))
+            self.assertTrue(any("touches nothing" in b for b in self.G.order_problems(self.p, self.parts)))
+
+    def test_a_closed_counterbore_fails_access(self):
+        import dataclasses
+        j = next(x for x in self.FG.joints(self.p) if x.name == "cable clamp to crossbar")
+        with unittest.mock.patch.object(self.FG, "joints", lambda p: [dataclasses.replace(j, access=True)]):
+            self.assertTrue(self.G.access_problems(self.p, self.parts))    # its pocket opens upward, not along x
+
+    def test_guide_is_in_the_package(self):
+        out = fresh_build("feeder")
+        text = (out / "guide" / "ASSEMBLY.md").read_text()
+        self.assertIn("all pass.", text)
+        n = sum(1 for s in self.FG.steps(self.p) if s.image and s.parts)
+        self.assertEqual(text.count("![Step"), n)
+        self.assertEqual(len(list((out / "guide").glob("step_*.svg"))), n)
+
+
+@unittest.skipUnless(HAVE_CAD, "build123d not installed")
+class SpannerTest(unittest.TestCase):
+    """2026-11-21: the nut side of every through-bolt. A ring spanner and the hand holding it fit on each nut when its
+    step comes, and a hex head turned with a spanner swings 30 degrees."""
+
+    @classmethod
+    def setUpClass(cls):
+        from otr_cad import collector as C, feeder as F, guide as G
+        cls.C, cls.F, cls.G = C, F, G
+        cls.cp, cls.fp = Collector(), Feeder()
+        cls.cparts, cls.fparts = C.all_parts(cls.cp), F.all_parts(cls.fp)
+        cls.crows, cls.cbad = G.spanner_checks(cls.cp, cls.cparts)
+        cls.frows, cls.fbad = G.spanner_checks(cls.fp, cls.fparts)
+
+    def test_every_nut_takes_a_spanner(self):
+        self.assertEqual(self.cbad, [])
+        self.assertEqual(self.fbad, [])
+        self.assertEqual({r["joint"] for r in self.crows}, {"rod clamp ring", "yoke pivot", "drum axle"})
+        self.assertEqual(len(self.frows), 12)   # 7 until the idler axles and the take-up spool axle, 9 until the
+        # turntable bearing's rings, 2026-11-21; 11 until the levelling feet's jam nuts, 2026-11-22
+        self.assertEqual(sum(r["holes"] for r in self.crows), 16)
+
+    def test_drum_axle_nut_is_held_between_the_rods(self):
+        """Inside the drum the nut can only be held, not swung: the head outside the arm is the side that turns."""
+        r = next(r for r in self.crows if r["joint"] == "drum axle")
+        self.assertLess(r["nut_deg"], self.G.SWING_DEG)
+        self.assertGreaterEqual(r["head_deg"], self.G.SWING_DEG)
+        self.assertEqual(r["turn"], "head")
+
+    def _drum_axle(self, **kw):
+        import dataclasses
+        j = next(x for x in self.G.joints(self.cp) if x.name == "drum axle")
+        j = dataclasses.replace(j, **kw)
+        with unittest.mock.patch.object(self.G, "joints", lambda p, j=j: [j]):
+            return self.G.spanner_checks(self.cp, self.cparts)
+
+    def test_a_shorter_spanner_leaves_the_fingers_between_the_rods(self):
+        """A 165 mm 13 mm spanner fits in one 5-degree sample per gap; the guide's 200 mm one triples that."""
+        rows, bad = self._drum_axle(spanner_len=165.0)
+        self.assertEqual(bad, [])
+        self.assertEqual(rows[0]["nut_deg"], 5)
+        long_ = next(r for r in self.crows if r["joint"] == "drum axle")
+        self.assertGreater(long_["nut_deg"], rows[0]["nut_deg"])
+
+    def test_a_wide_hand_cannot_hold_the_drum_axle_nut(self):
+        with unittest.mock.patch.object(self.G, "HAND_W", 40.0):
+            rows, bad = self._drum_axle(spanner_len=165.0)
+        self.assertTrue(bad and "no angle takes a 13 mm spanner" in bad[0], bad)
+
+    def test_a_turned_head_needs_its_swing(self):
+        with unittest.mock.patch.object(self.G, "SWING_DEG", 361):
+            rows, bad = self._drum_axle()
+        self.assertTrue(bad and "neither the head" in bad[0], bad)
+
+
+    def test_driver_carrier_screws_reach_their_nuts(self):
+        """The carrier's M3 x 16 left 1 mm under the deck for a 2.4 mm nut and two threads (found 2026-11-21)."""
+        rows = {r["joint"]: r for r in self.G.joint_checks(self.fp, self.fparts)[0]}
+        r = rows["driver carrier to deck"]
+        self.assertEqual(r["grip_mm"], 15.0)
+        self.assertTrue(r["ok"])
+        with unittest.mock.patch.object(self.F, "CARRIER_SCREW_LEN", 16):
+            bad = self.G.joint_checks(self.fp, self.fparts)[1]
+        self.assertTrue(any("driver carrier to deck" in b for b in bad), bad)
+
+    def test_idler_axle_is_clamped_through_the_hub(self):
+        """The idler axle is fixed (2026-11-21): bracket, spacer, the wheel's hub and a spacer under the nyloc, on
+        both sides of the robot; an M8 x 60 keeps 0.5 mm to spare (a 1 mm longer hub fails it) and an M8 x 55 fails."""
+        import dataclasses
+        rows = {r["joint"]: r for r in self.G.joint_checks(self.fp, self.fparts)[0]}
+        r = rows["idler axle"]
+        self.assertEqual(r["stack"], "idler_bracket 5 + idler_axle_spacer 2 + wheel 40 + idler_axle_spacer 2")
+        self.assertTrue(r["ok"])
+        s = next(r for r in self.frows if r["joint"] == "idler axle")
+        self.assertEqual(s["holes"], 2)
+        self.assertGreaterEqual(min(s["nut_deg"], s["head_deg"]), self.G.SWING_DEG)
+        j = next(x for x in self.G.joints(self.fp) if x.name == "idler axle")
+        for length, ok in ((60, True), (55, False)):
+            with unittest.mock.patch.object(self.G, "joints", lambda p, j=dataclasses.replace(j, length=length): [j]):
+                self.assertEqual(self.G.joint_checks(self.fp, self.fparts)[1] == [], ok, length)
+
+    def test_idler_bracket_has_no_bearing_bore(self):
+        """The old 22 mm bore for a single 608 is gone: an 8.4 mm axle hole at the wheel's axis."""
+        b = next(pt for pt in self.fparts if pt.name == "idler_bracket")
+        sizes = sorted(round(w.bounding_box().size.X, 2) for w in b.flat.faces()[0].inner_wires())
+        self.assertIn(self.F.IDLER_AXLE_HOLE, sizes)
+        self.assertNotIn(22.0, sizes)
+        self.assertFalse(any("608 bearing, 8 x 22" in n for n, _, _ in self.F.fasteners(self.fp)))
+
+    def test_spool_axle_runs_through_both_cheeks(self):
+        """The stack ends at the far cheek (`far_last`), not the first: both cheeks and the spool, 29.7 mm; a 30 mm
+        screw fails it, as `check_spring_bracket` says."""
+        import dataclasses
+        rows = {r["joint"]: r for r in self.G.joint_checks(self.fp, self.fparts)[0]}
+        r = rows["take-up spool axle"]
+        self.assertAlmostEqual(r["grip_mm"], self.fp.spring_bracket_design()["outer_w"], places=2)
+        self.assertEqual(r["stack"].count("take_up_spring_bracket"), 2)
+        j = next(x for x in self.G.joints(self.fp) if x.name == "take-up spool axle")
+        with unittest.mock.patch.object(self.G, "joints", lambda p, j=dataclasses.replace(j, length=30.0): [j]):
+            self.assertTrue(self.G.joint_checks(self.fp, self.fparts)[1])
+        with unittest.mock.patch.object(self.G, "joints", lambda p, j=dataclasses.replace(j, far_last=False): [j]):
+            first = self.G.joint_checks(self.fp, self.fparts)[0][0]
+        self.assertLess(first["grip_mm"], 10.0)    # stopped at the near cheek: the stack the flag is for
+
+    def test_longest_run_wraps_round(self):
+        self.assertEqual(self.G.longest_run([True, False, False, True, True]), 15)
+        self.assertEqual(self.G.longest_run([True] * 4), 360)
+        self.assertEqual(self.G.longest_run([False] * 4), 0)
+
+
+@unittest.skipUnless(HAVE_CAD, "build123d not installed")
+class SocketTest(unittest.TestCase):
+    """2026-11-22: a deep socket on an extension, along each nut's bolt, with a ratchet and the hand on its end."""
+
+    @classmethod
+    def setUpClass(cls):
+        from otr_cad import collector as C, feeder as F, guide as G
+        cls.G = G
+        cls.cp, cls.fp = Collector(), Feeder()
+        cls.cparts, cls.fparts = C.all_parts(cls.cp), F.all_parts(cls.fp)
+        cls.crows = {r["joint"]: r for r in G.socket_checks(cls.cp, cls.cparts)}
+        cls.frows = {r["joint"]: r for r in G.socket_checks(cls.fp, cls.fparts)}
+
+    def test_same_nuts_as_the_spanner_table(self):
+        self.assertEqual(set(self.crows), {"rod clamp ring", "yoke pivot", "drum axle"})
+        self.assertEqual(len(self.frows), 12)
+
+    def test_drum_axle_nut_turns_with_a_ratchet_between_the_rods(self):
+        """No bar: the socket's 63 mm puts the ratchet's head inside the cage, its handle out through one gap, which
+        swings just the ratchet's 15 degrees (a spanner's 30 does not fit)."""
+        r = self.crows["drum axle"]
+        self.assertEqual(r["ext_mm"], 0.0)
+        self.assertEqual(r["arc_deg"], self.G.RATCHET_SWING)
+        self.assertTrue(r["turns"])
+
+    def test_flight_cap_nut_takes_no_socket(self):
+        r = self.frows["lift flight cap through its cleat"]
+        self.assertIsNone(r["ext_mm"])
+        self.assertIn("no bar", r["why"])
+
+    def test_jam_nut_tail_needs_a_deep_socket(self):
+        r = self.frows["levelling foot jam nut"]
+        self.assertGreater(r["tail_mm"], 20.0)       # a shallow socket's bore is under 10 mm
+        self.assertTrue(r["turns"])
+        with unittest.mock.patch.dict(self.G.SOCKET_BORE, {6: 10.0}):
+            import dataclasses
+            j = next(x for x in self.G.joints(self.fp) if x.name == "levelling foot jam nut")
+            with unittest.mock.patch.object(self.G, "joints", lambda p, j=j: [j]):
+                rows = self.G.socket_checks(self.fp, self.fparts)
+        self.assertIsNone(rows[0]["ext_mm"])
+        self.assertIn("past the nut", rows[0]["why"])
+
+    def test_a_wider_handle_cannot_swing_between_the_rods(self):
+        j = next(x for x in self.G.joints(self.cp) if x.name == "drum axle")
+        with unittest.mock.patch.dict(self.G.RATCHET, {8: (50.0, 18.0, 200.0)}), \
+                unittest.mock.patch.object(self.G, "joints", lambda p, j=j: [j]):   # a 30 mm handle, not 20
+            rows = self.G.socket_checks(self.cp, self.cparts)
+        self.assertLess(rows[0]["arc_deg"], self.G.RATCHET_SWING)
+
+    # 2026-11-22: how the socket gets there, in two straight moves from outside the work.
+    def test_every_socket_nut_has_a_straight_way_on(self):
+        for r in [*self.crows.values(), *self.frows.values()]:
+            if r["ext_mm"] is not None:
+                self.assertIn(r["path"], ("axis", "sideways"), r["joint"])
+                self.assertEqual(r["path_holes"], r["holes"], r["joint"])
+
+    def test_drum_axle_socket_goes_in_sideways_between_the_rods(self):
+        """Along the axle the drum's cover is in the way; the ratchet's head goes in between two rods."""
+        self.assertEqual(self.crows["drum axle"]["path"], "sideways")
+
+    def test_a_head_wider_than_the_gap_between_rods_has_no_way_in(self):
+        """A 54 mm ratchet head still sits inside the cage on the nut, but cannot pass between the rods to get there
+        (52 mm passes)."""
+        j = next(x for x in self.G.joints(self.cp) if x.name == "drum axle")
+        with unittest.mock.patch.dict(self.G.RATCHET, {8: (54.0, 18.0, 200.0)}), \
+                unittest.mock.patch.object(self.G, "joints", lambda p, j=j: [j]):
+            rows = self.G.socket_checks(self.cp, self.cparts)
+        self.assertIsNotNone(rows[0]["ext_mm"])
+        self.assertEqual(rows[0]["path"], "")
+
+    def test_sweeps_are_the_tool_made_longer(self):
+        G = self.G
+        base = G.socket_swept(8, 50.0).bounding_box()
+        up = G.socket_swept(8, 50.0, start=10.0, lift=100.0).bounding_box()
+        side = G.socket_swept(8, 50.0, slide=200.0).bounding_box()
+        self.assertAlmostEqual(up.min.Z, base.min.Z + 10.0, places=3)
+        self.assertAlmostEqual(up.max.Z, base.max.Z + 110.0, places=3)
+        self.assertAlmostEqual(side.max.X, base.max.X + 200.0, places=3)
+        self.assertAlmostEqual(side.min.X, base.min.X, places=3)
+        self.assertAlmostEqual(G.socket_solid(8, 50.0).volume, G.socket_swept(8, 50.0).volume, places=3)
+
+
+class BearingParamsTest(unittest.TestCase):
+    """2026-11-21: the turntable bearing's rings. Both rings' M5 heads sit in the gap between the flanges and pass
+    each other as the turntable turns; the nylocs go outside, where an M5 x 16 reaches them."""
+
+    def test_design_passes(self):
+        p = Feeder()
+        self.assertEqual(p.check_bearing(), [])
+        b = p.bearing_design()
+        self.assertEqual(b["gap_mm"], 6.0)
+        self.assertAlmostEqual(b["head_pass_mm"], 0.5)
+        self.assertEqual((b["grip_mm"], b["past_mm"]), (7.0, 9.0))
+
+    def test_the_old_screws_and_nuts_did_not_fit(self):
+        """The BOM's M5 x 12 with a plain nut on each ring left 5 mm past a 7 mm stack, 6.3 needed."""
+        b = Feeder().bearing_design()
+        self.assertLess(b["old_past_mm"], b["old_nut_need_mm"])
+        self.assertTrue(any("M5 x 12" in m for m in Feeder(bearing_screw_len=12.0).check_bearing()))
+
+    def test_a_thin_bearing_fails(self):
+        self.assertTrue(any("heads pass" in m for m in Feeder(bearing_h=8.0).check_bearing()))
+        self.assertTrue(any("access hole" in m for m in Feeder(bearing_access_d=9.0).check_bearing()))
+
+
+class LevellingFootParamsTest(unittest.TestCase):
+    """2026-11-22: the levelling feet. A stud straight into a T-nut in the beam's bottom slot had 4 mm of travel and
+    bent in the design wind; a printed block with a captive nut low down gives the travel and shortens the stud."""
+
+    def test_design_passes(self):
+        p = Feeder()
+        self.assertEqual(p.check_levelling_foot(), [])
+        f = p.levelling_foot_design()
+        self.assertEqual((f["down_mm"], f["up_mm"]), (38.0, 50.0))
+        self.assertEqual(f["lever_mm"], 42.0)
+        self.assertGreater(f["margin"], 2.0)
+
+    def test_the_old_mount_did_not_work(self):
+        """The BOM's 155 mm stud ran 25 mm past the beam's face (the slot's floor is 8), had 4 mm of travel against
+        the 12 wanted either way, and its 142 mm of bare stud bent past yield in the design wind."""
+        o = Feeder().levelling_foot_design()["old"]
+        self.assertGreater(o["tip_past_face_mm"], 8.0)
+        self.assertLess(o["travel_mm"], 2 * Feeder().foot_adjust_mm)
+        self.assertGreater(o["stress_mpa"], Feeder().foot_stud_yield_mpa)
+
+    def test_each_check_fires(self):
+        self.assertTrue(any("drops only" in m for m in Feeder(foot_block_z=85.0).check_levelling_foot()))
+        self.assertTrue(any("rises only" in m for m in Feeder(foot_stud_len=120.0).check_levelling_foot()))
+        self.assertTrue(any("bends at" in m and "stud" in m for m in Feeder(foot_wind_share=1.0).check_levelling_foot()))
+        self.assertTrue(any("spanner" in m for m in Feeder(foot_block_z=40.0, foot_stud_len=60.0).check_levelling_foot()))
+        self.assertTrue(any("T-nut pulls" in m for m in Feeder(foot_tnut_pull_n=100.0).check_levelling_foot()))
+
+
+@unittest.skipUnless(HAVE_CAD, "build123d not installed")
+class LevellingFootCadTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from otr_cad import feeder as F, guide as G
+        cls.F, cls.G = F, G
+        cls.p = Feeder()
+        cls.parts = F.all_parts(cls.p)
+
+    def test_block_and_foot_clash_with_nothing(self):
+        for name in ("foot_block", "levelling_foot"):
+            a = next(pt for pt in self.parts if pt.name == name)
+            for s in a.placed():
+                for pt in self.parts:
+                    if pt is a:
+                        continue
+                    for o in pt.placed():
+                        x = s & o
+                        self.assertFalse(x and x.volume > 0.01, (name, pt.name))
+
+    def test_joints_measured_and_jam_nut_turns(self):
+        rows = {r["joint"]: r for r in self.G.joint_checks(self.p, self.parts)[0]}
+        self.assertEqual(rows["levelling foot block to net beam"]["spare_mm"], 6.0)   # mid-way in the T-nut window
+        self.assertEqual(rows["levelling foot jam nut"]["stack"], "foot_block 5")
+        sp = {r["joint"]: r for r in self.G.spanner_checks(self.p, self.parts)[0]}
+        j = sp["levelling foot jam nut"]
+        self.assertEqual((j["spanner_mm"], j["holes"]), (10.0, 2))
+        self.assertGreaterEqual(j["nut_deg"], self.G.SWING_DEG)
+
+    def test_stud_tip_in_the_bore_and_pad_on_the_ground(self):
+        from otr_cad.package import ground_contacts
+        self.assertAlmostEqual(ground_contacts(self.parts, ("levelling_foot",))["levelling_foot"], 0.0, places=3)
+        tip = self.p.levelling_foot_design()["tip_z"]
+        self.assertLess(tip, self.p.rail_z)
+        self.assertGreater(tip, self.p.foot_block_z + self.p.foot_block_wall + 5.0 + 2.0)
+
+
+@unittest.skipUnless(HAVE_CAD, "build123d not installed")
+class BearingCadTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from otr_cad import feeder as F, feeder_guide as FG, guide as G
+        cls.F, cls.FG, cls.G = F, FG, G
+        cls.p = Feeder()
+        cls.parts = F.all_parts(cls.p)
+
+    def test_rings_clash_with_nothing(self):
+        rings = [pt for pt in self.parts if pt.name.startswith("turntable_bearing")]
+        self.assertEqual(len(rings), 2)
+        for r in rings:
+            for s in r.placed():
+                for pt in self.parts:
+                    if pt is r:
+                        continue
+                    for o in pt.placed():
+                        x = s & o
+                        self.assertFalse(x and x.volume > 0.01, (r.name, pt.name))
+
+    def test_each_screw_is_reached_through_an_access_hole(self):
+        self.assertEqual(self.FG.bearing_access_problems(self.p, self.parts), [])
+        small = Feeder(bearing_access_d=8.0)
+        bad = self.FG.bearing_access_problems(small, self.F.all_parts(small))
+        self.assertEqual(len(bad), 8)      # every screw: the head does not pass an 8 mm hole
+
+    def test_stacks_measured(self):
+        rows = {r["joint"]: r for r in self.G.joint_checks(self.p, self.parts)[0]}
+        a = rows["bearing fixed ring to the mast plate"]
+        b = rows["turntable plate to the bearing's turning ring"]
+        self.assertEqual((a["grip_mm"], b["grip_mm"]), (7.0, 7.0))
+        self.assertIn("mast_plate", a["stack"])
+        self.assertIn("turntable_plate", b["stack"])
+
+    def test_nyloc_tails_stay_under_the_head(self):
+        """The turning ring's nylocs and 9 mm tails stand on the turntable plate beside the cheeks: no head pose
+        reaches them, the actuator's two limits included."""
+        import math
+        from build123d import Cylinder, Location
+        z = self.p.turntable_top
+        cyl = [Cylinder(4.6, self.p.bearing_design()["past_mm"]).moved(
+            Location((x, y, z + self.p.bearing_design()["past_mm"] / 2 + 0.01))) for x, y in self.F.bearing_holes(self.p, True)]
+        for e in (-30.3, 0.0, 45.8):
+            for name, s in self.F.swept_solids(self.p, e):
+                for c in cyl:
+                    x = c & s
+                    self.assertFalse(x and x.volume > 0.1, (e, name))
+
+
+@unittest.skipUnless(HAVE_CAD, "build123d not installed")
 class FeederPackageTest(unittest.TestCase):
     def test_committed_package_is_current(self):
         import zipfile
@@ -1207,6 +1980,25 @@ class HoseCurveSearchTest(unittest.TestCase):
 
 
 @unittest.skipUnless(HAVE_CAD, "build123d not installed")
+class CrossClashesTest(unittest.TestCase):
+    def test_clashes_of_a_union_split_into_its_parts(self):
+        # the pose tests rely on clashes(a + b) holding the entries of clashes(a), cross_clashes(a, b) and clashes(b),
+        # each list in its own order (2026-11-20)
+        from build123d import Box, Location
+        from otr_cad.package import clashes, cross_clashes
+        box = lambda x, y=0.0, z=0.0: Box(10, 10, 10).moved(Location((x, y, z)))
+        a = [("a0", box(0)), ("a1", box(5)), ("a2", box(40)), ("a3", box(0, 9.95))]
+        b = [("b0", box(12)), ("b1", box(8, 3)), ("b2", box(42, 0, 4)), ("b3", box(100))]
+        whole = clashes(a + b)
+        self.assertEqual(sorted(whole), sorted(clashes(a) + cross_clashes(a, b) + clashes(b)))
+        self.assertEqual(cross_clashes(a, b), [c for c in whole if c.startswith("a") and " x b" in c])
+        self.assertEqual(clashes(a), [c for c in whole if c.startswith("a") and " x a" in c])
+        self.assertEqual([c.split(":")[0] for c in cross_clashes(a, b)],
+                         ["a0 x b1", "a1 x b0", "a1 x b1", "a2 x b2", "a3 x b1"])
+        self.assertEqual(cross_clashes(a, b, tol_mm3=1e9), [])
+
+
+@unittest.skipUnless(HAVE_CAD, "build123d not installed")
 class TroughCadTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -1309,7 +2101,7 @@ class LiftParamsTest(unittest.TestCase):
         p = Feeder()
         self.assertEqual(p.check_lift_jam(), [])
         c = p.lift_jam_cutoff()
-        self.assertAlmostEqual(c["trip_a"], 3.3 * 3.9 / 103.9 / 0.05, places=6)
+        self.assertAlmostEqual(c["trip_a"], 3.3 * 33 / 133 / (0.01 * 50), places=6)   # high side: vref / (R x gain)
         self.assertLess(c["trip_lo_a"], c["trip_a"])
         self.assertLess(c["trip_a"], c["trip_hi_a"])
         self.assertGreater(c["stall_hot_a"], c["trip_hi_a"])
@@ -1320,11 +2112,288 @@ class LiftParamsTest(unittest.TestCase):
         self.assertAlmostEqual(m["ke"] * m["noload_rad_s"] + p.lift_motor_noload_a * m["winding_ohm"], p.supply_v)
         # each rule fires
         self.assertTrue(any("full belt" in r for r in Feeder(lift_sense_r2=1.0e3).check_lift_jam()))
-        self.assertTrue(any("never trip" in r for r in Feeder(lift_sense_r2=6.8e3).check_lift_jam()))
+        self.assertTrue(any("never trip" in r for r in Feeder(lift_sense_r2=91e3).check_lift_jam()))
         self.assertTrue(any("blanking" in r for r in Feeder(lift_jam_blank_ms=100.0).check_lift_jam()))
-        self.assertTrue(any("shunt takes" in r for r in Feeder(lift_shunt_w=1.0).check_lift_jam()))
+        self.assertTrue(any("shunt takes" in r for r in Feeder(lift_shunt_w=0.25).check_lift_jam()))
         self.assertTrue(any("two ticks" in r for r in Feeder(lift_jam_trip_ms=0.0).check_lift_jam()))
-        self.assertTrue(any("never trip" in r for r in Feeder(lift_duty=0.6).check_lift_jam()))
+        low = dict(lift_sense_side="low", lift_shunt_ohm=0.05, lift_sense_r2=2.4e3, lift_shunt_w=3.0, lift_slip_nm=1.0)
+        self.assertEqual(Feeder(**low).check_lift_jam() + Feeder(**low).check_lift_slip(), [])
+        self.assertTrue(any("never trip" in r for r in Feeder(lift_duty=0.6, **low).check_lift_jam()))
+        # 2026-11-15, "Lift duty follows the battery": low side the trip rises 1/duty on a full pack; the 2.7k divider
+        # and the 0.9 N m hub set before it would let a jam slide unseen there, and a lower floor would too
+        c = Feeder(**low).lift_jam_cutoff()
+        self.assertAlmostEqual(c["trip_hi_a_full_pack"], c["trip_hi_a"] / Feeder().lift_duty_min)
+        self.assertLess(c["stall_margin_hi_v"], c["stall_margin_lo_v"])
+        self.assertTrue(any("slide unseen" in r for r in Feeder(**dict(low, lift_sense_r2=2.7e3, lift_slip_nm=0.9)).check_lift_slip()))
+        self.assertTrue(any("slide unseen" in r for r in Feeder(lift_duty_min=0.7, **low).check_lift_slip()))
+        self.assertEqual(Feeder(lift_v_ref=0, **dict(low, lift_sense_r2=2.7e3, lift_slip_nm=0.9)).check_lift_slip(), [])
+        # 2026-11-15, "Lift current sense inside the diode loop": high side the trip is the same at every duty, so
+        # the floor, a lower fixed duty and the 0.9 N m hub no longer move it past the slide or the hot stall
+        c = Feeder().lift_jam_cutoff()
+        self.assertEqual(c["sense"], "high")
+        self.assertEqual(c["trip_hi_a_full_pack"], c["trip_hi_a"])
+        self.assertAlmostEqual(c["sense_v_per_a"], Feeder().lift_shunt_ohm * Feeder().lift_sense_gain)
+        # 1.42 with the 1.0 N m hub; 1.30 with the 0.9 N m hub set since (cad/README.md "Slip hub back to 0.9 N m"),
+        # against the rule's 1.1
+        self.assertGreater(Feeder(lift_slip_nm=1.0).lift_slip_design()["trip_margin"], 1.4)
+        self.assertGreater(Feeder().lift_slip_design()["trip_margin"], 1.25)
+        self.assertLess(c["trip_hi_a"] - c["trip_lo_a"], Feeder(**low).lift_jam_cutoff()["trip_hi_a"] - Feeder(**low).lift_jam_cutoff()["trip_lo_a"])
+        for kw in ({"lift_duty_min": 0.7}, {"lift_slip_nm": 0.9}, {"lift_v_ref": 0}):
+            self.assertEqual(Feeder(**kw).check_lift_jam() + Feeder(**kw).check_lift_slip(), [], kw)
+        self.assertEqual(Feeder(lift_duty_min=0.7).lift_jam_cutoff()["trip_hi_a_full_pack"], c["trip_hi_a"])
+        # the amplifier's output stays under its 3.3 V rail at the held duty's cold stall; with no battery reading
+        # (full duty on a full pack) it reaches the rail, which is still far over the reference, so it still trips
+        self.assertLess(c["stall_cold_a"] * c["sense_v_per_a"] * (1 + Feeder().lift_sense_gain_tol), 3.3)
+        self.assertGreater(3.3 * 0.9, 3 * c["vref_v"])
+        # the tolerances widen the trip: gain error, shunt tolerance and the amplifier's offset each count
+        for kw in ({"lift_sense_gain_tol": 0.0}, {"lift_shunt_tol": 0.0}, {"lift_sense_amp_offset_v": 0.0}):
+            w = Feeder(**kw).lift_jam_cutoff()
+            self.assertLess(w["trip_hi_a"] - w["trip_lo_a"], c["trip_hi_a"] - c["trip_lo_a"], kw)
+
+    def test_lift_slip_hub_numbers_and_rules(self):
+        # 2026-11-15, cad/README.md "Lift slip coupling"
+        p = Feeder()
+        self.assertEqual(p.check_lift_slip(), [])
+        s = p.lift_slip_design()
+        c = p.lift_jam_cutoff()
+        self.assertGreater(s["slide_lo_a"], c["trip_hi_a"])           # sliding is still seen by the cutoff
+        self.assertLess(s["peak_n"], c["plate_allow_n"])
+        self.assertGreater(s["stick_lo_nm"], s["start_nm"])
+        self.assertAlmostEqual(s["set_n"], p.lift_slip_nm / (p.lift_pd / 2000))
+        self.assertLess(s["belt_share"], 0.2)
+        self.assertGreater(s["shaft_mm"], s["rigid_shaft_mm"])
+        # each rule fires
+        self.assertTrue(any("slip on a start" in r for r in Feeder(lift_slip_nm=0.25).check_lift_slip()))
+        self.assertTrue(any("slide unseen" in r for r in Feeder(lift_sense_r2=56e3).check_lift_slip()))
+        self.assertTrue(any("flight cap" in r for r in Feeder(lift_slip_nm=1.6, lift_sense_r2=47e3).check_lift_slip()))
+        self.assertTrue(any("spring" in r for r in Feeder(lift_slip_spring_t=0.3).check_lift_slip()))
+        self.assertTrue(any("boot's wall" in r for r in Feeder(lift_slip_collar_w=20.0).check_lift_slip()))
+
+    def test_lift_slip_wear_numbers_and_rules(self):
+        # 2026-11-16, cad/README.md "Slip hub wear"
+        p = Feeder()
+        # Almen-Laszlo against DIN 2093's table: A 8 x 4.2 x 0.4, h0 0.2, 210 N at 0.75 h0
+        a8 = Feeder(lift_slip_spring_de=8.0, lift_slip_spring_di=4.2)
+        self.assertAlmostEqual(a8.disc_spring_n(0.15, t=0.4, h0=0.2), 210, delta=6)
+        self.assertEqual(p.check_lift_slip_wear(), [])
+        sp, w = p.lift_slip_spring(), p.lift_slip_wear()
+        self.assertAlmostEqual(sp["load"](sp["set_mm"]), sp["need_n"], delta=0.5)
+        self.assertLess(sp["set_share"], p.lift_slip_spring_flat_max)
+        self.assertGreater(w["budget_um"], w["loss_um"])
+        self.assertGreaterEqual(w["lo_nm"], w["band_lo_nm"])
+        self.assertLessEqual(w["hi_nm"], w["band_hi_nm"])
+        ratio = {l: r for l, r, _ in w["sweep"]}
+        self.assertGreater(ratio[40.0], 0.94)
+        # the single A disc it replaced: 10 um costs 15%, 40 um 61%, and a warm facing over-torques it
+        one = Feeder(lift_slip_spring_t=0.7, lift_slip_spring_h0=0.3, lift_slip_spring_count=1)
+        r1 = {l: r for l, r, _ in one.lift_slip_wear()["sweep"]}
+        self.assertLess(r1[10.0], 0.87)
+        self.assertLess(r1[40.0], 0.45)
+        bad = one.check_lift_slip_wear()
+        self.assertTrue(any("budget" in b for b in bad) and any("warm" in b for b in bad), bad)
+        self.assertTrue(any("budget" in b for b in Feeder(lift_slip_loss_um=60.0).check_lift_slip_wear()))
+        # more discs in series, more budget; the stack still leaves the bearing pocket its web
+        self.assertGreater(Feeder(lift_slip_spring_count=6).lift_slip_wear()["budget_um"], w["budget_um"])
+        self.assertEqual(p.check_lift_shaft(), [])
+        g = p.lift_shaft_geometry()
+        self.assertGreaterEqual(min(g["near_web_mm"], g["far_web_mm"]), 1.5)
+
+    def test_lift_sense_ripple_numbers_and_rules(self):
+        # 2026-11-16, cad/README.md "Sense amplifier against the PWM ripple"
+        p = Feeder()
+        self.assertEqual(p.check_lift_sense_ripple(), [])
+        r = p.lift_sense_ripple()
+        # the triangle's peak to peak, largest at D = 0.5, none at full duty
+        self.assertAlmostEqual(r["pp_a"], (29.2 + 0.7) * 0.25 / (0.002 * 20000), places=9)
+        self.assertEqual(p.lift_sense_ripple(duty=1.0)["pp_a"], 0.0)
+        self.assertGreater(r["pp_a"], p.lift_sense_ripple(duty=0.82)["pp_a"])
+        # what reaches the comparator is a few mA of motor current against a 259 mA trip spread
+        self.assertLess(r["comp_pp_a"], 0.002)
+        self.assertLess(r["ripple_share"], 0.01)
+        self.assertGreater(r["slew_factor"], 50)
+        self.assertAlmostEqual(r["delay_us"], 1e6 / (2 * math.pi * 37e3), places=6)
+        self.assertFalse(p.lift_sense_ripple(duty=p.lift_duty_at(29.2))["clips"])
+        # the rules fire: a 10 us filter passes the ripple; a 50 uH winding also out-runs the slew rate
+        self.assertTrue(any("ripple reaches" in b for b in Feeder(lift_sense_rc_s=1e-5).check_lift_sense_ripple()))
+        self.assertTrue(any("slew" in b for b in Feeder(lift_motor_mh=0.05).check_lift_sense_ripple()))
+        # low side has no amplifier to check
+        self.assertEqual(Feeder(lift_sense_side="low", lift_shunt_ohm=0.05, lift_sense_r2=2.4e3,
+                                lift_shunt_w=3.0, lift_slip_nm=1.0).check_lift_sense_ripple(), [])
+        # the switched simulation agrees with the formula and leaves the mean where the averaged plant puts it
+        sys.path.insert(0, str(HERE.parent.parent / "tests"))
+        import lift_sense_ripple_sweep as sw
+        for duty in (0.5, p.lift_duty_at(29.2)):
+            s = sw.steady(p, 29.2, duty, p.lift_jam_cutoff()["trip_a"])
+            a = p.lift_sense_ripple(duty=duty)
+            self.assertAlmostEqual(s["pp_a"], a["pp_a"], delta=0.03 * a["pp_a"])
+            self.assertLessEqual(s["comp_pp_v"], a["comp_pp_v"] * 1.01)       # the analytic figure is a bound
+            self.assertGreater(s["comp_pp_v"], 0.8 * a["comp_pp_v"])
+            self.assertLess(abs(s["bias_ma"]), 0.05)
+        # the amplifier adds about its pole's delay to a stall's crossing, thousands of times under the 10 ms tick
+        held = p.lift_duty_at(29.2)
+        added = sw.stall_cross_us(p, 29.2, held, True, False) - sw.stall_cross_us(p, 29.2, held, True, True)
+        self.assertGreater(added, 0.5 * r["delay_us"])
+        self.assertLess(added, 2 * r["delay_us"])
+
+    def test_lift_tooth_jump_numbers_and_rules(self):
+        # 2026-11-15, cad/README.md "Lift tooth jump"
+        p = Feeder()
+        self.assertEqual(p.check_lift_tooth(), [])
+        d = p.lift_tooth_jump_design()
+        self.assertEqual(d["mesh"], 8)
+        self.assertGreater(d["strength_margin"], 5.0)
+        self.assertGreater(d["jump_margin"], p.lift_tooth_jump_factor)
+        # with the slack strand at zero the margin is the same at any pull
+        self.assertAlmostEqual(p.lift_tooth_jump_design(pull_n=20.0)["jump_margin"], d["jump_margin"])
+        # soft teeth give back the even share: hold = (T1 + T2) x wrap / 2
+        soft = p.lift_tooth_jump_design(g_mpa=1e-6)
+        self.assertAlmostEqual(soft["hold_n"], d["pull_n"] * math.pi / 2, delta=0.01)
+        # stiffer teeth crowd the first tooth and lower the margin; friction and a taut slack strand raise it
+        stiff = p.lift_tooth_jump_design(g_mpa=40.0)
+        self.assertGreater(stiff["first_tooth_share"], d["first_tooth_share"])
+        self.assertLess(stiff["jump_margin"], d["jump_margin"])
+        self.assertGreater(p.lift_tooth_jump_design(mu=0.3)["jump_margin"], d["jump_margin"])
+        self.assertGreater(p.lift_tooth_jump_design(slack_n=10.0)["jump_margin"], d["jump_margin"])
+        # the needed slack-side tension brings a failing corner exactly to the factor
+        bad = p.lift_tooth_jump_design(0.5, 40.0, 35.0, 0.0)
+        self.assertLess(bad["jump_margin"], 1.0)
+        fixed = p.lift_tooth_jump_design(0.5, 40.0, 35.0, 0.0, slack_n=bad["slack_need_n"])
+        self.assertAlmostEqual(fixed["jump_margin"], p.lift_tooth_jump_factor, places=6)
+        # the sweep: one corner of 81 fails, and a 20-tooth pulley does not help
+        w16, w20 = p.lift_tooth_jump_sweep(), p.lift_tooth_jump_sweep(20)
+        self.assertEqual(len(w16["rows"]), 81)
+        self.assertEqual(len(w16["fail"]), 1)
+        self.assertLess(w20["worst"]["margin"], w16["worst"]["margin"])
+        # each rule fires
+        self.assertTrue(any("teeth in mesh" in r for r in Feeder(lift_tooth_fuspec_n_mm=0.4,
+                                                                 lift_tooth_fuspec_1200_n_mm=0.3).check_lift_tooth()))
+        self.assertTrue(any("jump a tooth" in r for r in Feeder(lift_tooth_g_mpa=40.0, lift_tooth_flank_deg=35.0,
+                                                                lift_belt_cspec_n=30000.0).check_lift_tooth()))
+        self.assertIn(Feeder(lift_tooth_g_mpa=40.0, lift_tooth_flank_deg=35.0).check_lift_tooth()[0],
+                      Feeder(lift_tooth_g_mpa=40.0, lift_tooth_flank_deg=35.0).check())
+
+    def test_lift_strand_modes_solver_and_numbers(self):
+        # 2026-11-15, cad/README.md "Lift strand modes"
+        from otr_cad.params import _modes_below, _string_beam_rows
+        # the solver against closed forms: a uniform string, and a pinned beam-string (f^2 = string^2 + beam^2)
+        L, n, T, m, ei = 2.0, 200, 10.0, 0.085, 3.0
+        h = L / n
+        f = _modes_below(_string_beam_rows(h, [T] * n, 0.0), [m * h] * (n - 1), 15.0)
+        for k, fk in enumerate(f[:5], 1):
+            self.assertAlmostEqual(fk, k * math.sqrt(T / m) / (2 * L), delta=0.002 * fk)
+        f = _modes_below(_string_beam_rows(h, [T] * n, ei), [m * h] * (n - 1), 40.0)
+        for k, fk in enumerate(f[:3], 1):
+            exact = math.hypot(k * math.sqrt(T / m) / (2 * L), (k * math.pi / L) ** 2 * math.sqrt(ei / m) / (2 * math.pi))
+            self.assertAlmostEqual(fk, exact, delta=0.002 * exact)
+        p = Feeder()
+        self.assertEqual(p.check_lift_strand(), [])
+        # tension: running, the down strand is the tight one at the drive pulley; both meet at the top
+        dn, up = p.lift_strand_tension("down"), p.lift_strand_tension("up")
+        t0 = p.lift_tension_design()["t0_n"]
+        self.assertAlmostEqual(dn["t_bottom_n"] - up["t_bottom_n"], up["pull_n"], delta=0.05)
+        self.assertAlmostEqual(dn["t_top_n"], up["t_top_n"], delta=0.05)
+        self.assertGreater(dn["t_bottom_n"], t0)
+        # the setting figure: flights' mass makes the strand ring under the bare formula, about 2.1 Hz
+        pl = p.lift_pluck_design()
+        self.assertLess(pl["pluck_hz"], pl["bare_hz"])
+        self.assertAlmostEqual(pl["pluck_hz"], 2.12, delta=0.02)
+        self.assertGreater(pl["over_tension"], 1.2)
+        # with no flights and no weight it is the bare formula
+        bare = Feeder(lift_flight_kg=0.0)
+        tp = bare.lift_strand_tension("down", 0, running=False)
+        r = bare.lift_strand_modes("down", "flat", loaded_every=0, running=False, f_max_hz=4.0)
+        mean_t = sum(tp["tension"]) / len(tp["tension"])
+        self.assertAlmostEqual(r["modes_hz"][0], math.sqrt(mean_t / p.lift_belt_kg_m) / (2 * tp["span_m"]), delta=0.01)
+        # loaded with balls that go with it, the up strand rings lower; pinned at the pads, its spans ring high
+        free = p.lift_strand_modes("up", "edge", ball_moves=False)["modes_hz"][0]
+        heavy = p.lift_strand_modes("up", "edge")["modes_hz"][0]
+        self.assertLess(heavy, 0.6 * free)
+        pinned = p.lift_strand_modes("up", "flat", pin_loaded=True)["modes_hz"][0]
+        self.assertGreater(pinned, 25.0)
+        # at a fixed duty the belt's speed follows the battery and the flight rate meets the empty belt's fundamental;
+        # held to lift_v_ref (2026-11-15, "Lift duty follows the battery") the band stops short of it
+        fixed = Feeder(lift_v_ref=0)
+        s = fixed.lift_speed_range()
+        self.assertLess(s["lo"], 1.0)
+        self.assertGreater(s["hi"], 1.2)
+        f1 = p.lift_strand_modes("down", "flat", loaded_every=0)["modes_hz"][0]   # the empty run-on
+        self.assertTrue(fixed.lift_strand_excitations(s["lo"])["flight"] < f1 < fixed.lift_strand_excitations(s["hi"])["flight"])
+        self.assertTrue(fixed.lift_run_on_resonance()["hits"])
+        self.assertTrue(any("passing band" in r for r in fixed.check_lift_strand()))
+        held = p.lift_speed_range()
+        self.assertAlmostEqual(held["lo"], s["lo"])                 # the 24 V cut is unchanged: full duty there
+        self.assertLess(held["hi"], 1.02)
+        r = p.lift_run_on_resonance()
+        self.assertEqual(r["hits"], [])
+        self.assertGreater(r["clearance"], 1.1)
+        # stretch: held, uniform mass, the first mode is the lumped model's to a few per cent; balls on the up strand
+        # lower the first stuck mode a little and the lumped model's 38 Hz sits above the distributed one
+        held = p.lift_belt_axial_modes(1, stuck=False, balls_on_up=False)["modes_hz"][0]
+        bm = p.lift_belt_model()
+        self.assertAlmostEqual(held, bm["f_belt_hz"], delta=0.04 * bm["f_belt_hz"])
+        st_up = [f for f in p.lift_belt_axial_modes(1)["modes_hz"] if f > 1.0]
+        st_sp = [f for f in p.lift_belt_axial_modes(1, balls_on_up=False)["modes_hz"] if f > 1.0]
+        self.assertLess(st_up[0], st_sp[0])
+        self.assertLess(st_up[0], bm["f_stuck_hz"])
+        # the rule fires on a strand that goes slack
+        self.assertTrue(any("goes slack" in r for r in Feeder(lift_tension_factor=0.3).check_lift_strand()))
+
+    def test_lift_belt_chain(self):
+        # 2026-11-15 later, cad/README.md "Lift belt as a chain": the node layout the axial modes and the jam sweep's
+        # time-domain chain share; two nodes a flight pitch keep the first stuck modes of the eight-node reference
+        p = Feeder()
+        c = p.lift_belt_chain(1, nodes_per_pitch=2)
+        d = p.lift_design()
+        self.assertEqual(len(c["mass"]), c["n"] - 1)
+        self.assertEqual(len(set(c["flight_nodes"])), len(c["flight_nodes"]))        # one flight to a node
+        self.assertEqual(len(c["ball_nodes"]), len(c["up_flight_nodes"]))
+        self.assertEqual(len(p.lift_belt_chain(2, nodes_per_pitch=2)["ball_nodes"]), len(c["ball_nodes"]) // 2)
+        self.assertAlmostEqual(c["h_m"] * (c["top_node"] + 1), d["centre_mm"] / 1000, delta=c["h_m"])
+        self.assertTrue(set(c["up_nodes"]).isdisjoint(c["down_nodes"]))
+        moving = sum(c["mass"]) + c["m_wrap_kg"]
+        # the same moving mass as the fine layout, less one segment's belt (n - 1 interior nodes)
+        self.assertAlmostEqual(moving, p.lift_belt_chain(1)["m_wrap_kg"] + sum(p.lift_belt_chain(1)["mass"]), delta=0.01)
+        for every in (1, 2):
+            for cs in p.lift_belt_cspec_sweep:
+                coarse = [f for f in p.lift_belt_axial_modes(every, cs, f_max_hz=200.0, nodes_per_pitch=2)["modes_hz"] if f > 1]
+                fine = [f for f in p.lift_belt_axial_modes(every, cs, f_max_hz=200.0)["modes_hz"] if f > 1]
+                for a, b in zip(coarse[:2], fine[:2]):
+                    self.assertAlmostEqual(a, b, delta=0.005 * b)
+
+    def test_lift_drive_shaft_numbers_and_rules(self):
+        # 2026-11-15, cad/README.md "Lift drive shaft"
+        p = Feeder()
+        self.assertEqual(p.check_lift_shaft(), [])
+        d = p.lift_shaft_design()
+        s = p.lift_slip_design()
+        # the D section: no flat gives the round's figures; a flat lowers them
+        r0 = Feeder.d_shaft_section(6.0, 0.0)
+        self.assertAlmostEqual(r0["i_min"], math.pi * 6.0 ** 4 / 64, delta=0.05)
+        self.assertAlmostEqual(r0["z_min"], math.pi * 6.0 ** 3 / 32, delta=0.05)
+        self.assertLess(d["section"]["i_min"], r0["i_min"])
+        # the shaft reaches the far end of the slip hub's stack and the pocket is between the bearings
+        sh0, sh1 = d["shaft_y"]
+        self.assertLess(sh0, -(s["half_pulley_mm"] + s["far_side_mm"]))
+        self.assertGreater(sh1, s["half_pulley_mm"] + s["motor_side_mm"])
+        self.assertAlmostEqual(d["near_n"] + d["far_n"], d["f_jam_n"])
+        # past 2 T0 r the slack strand goes slack: the jam load is the hub's highest torque over the radius
+        self.assertAlmostEqual(d["f_jam_n"], s["stick_hi_nm"] / (p.lift_pd / 2000))
+        self.assertGreater(d["f_jam_n"], d["f_run_n"])
+        # the old layout's moment on the gearbox is what this removes
+        self.assertGreater(d["old_gm_ratio"], 1.0)
+        self.assertEqual(d["motor_face_y"], d["coupler_y"][1] + d["motor_gap_mm"])
+        self.assertLessEqual(p.lift_y + d["motor_face_y"] + p.lift_gm_len, p.base_half_w - p.lift_gm_bracket_clear)
+        # each rule fires
+        self.assertTrue(any("enters the coupling" in r for r in Feeder(gm_shaft_len=6.0).check_lift_shaft()))
+        self.assertTrue(any("coupling's" in r for r in Feeder(lift_coupler_nm=1.0).check_lift_shaft()))
+        self.assertTrue(any("running" in r for r in Feeder(lift_shaft_allow_mpa=10.0).check_lift_shaft()))
+        self.assertTrue(any("at a jam" in r for r in Feeder(lift_shaft_static_mpa=50.0).check_lift_shaft()))
+        self.assertTrue(any("sags" in r for r in Feeder(lift_shaft_defl_mm=0.005).check_lift_shaft()))
+        self.assertTrue(any("static rating" in r for r in Feeder(lift_bearing_c0_n=100.0).check_lift_shaft()))
+        self.assertTrue(any("pocket" in r for r in Feeder(lift_bearing_w=12.0).check_lift_shaft()))
+        self.assertTrue(any("drive bracket" in r for r in Feeder(lift_gm_len=100.0).check_lift_shaft()))
+        self.assertTrue(any("spacer's bore" in r for r in Feeder(lift_coupler_d=30.0).check_lift_shaft()))
+        self.assertIn(Feeder(lift_coupler_nm=1.0).check_lift_shaft()[0], Feeder(lift_coupler_nm=1.0).check())
 
     def test_lift_rules_catch_bad_changes(self):
         self.assertTrue(any("inlet falls" in r for r in Feeder(lift_finger_l=26.0).check_lift()))
@@ -1352,7 +2421,7 @@ class LiftParamsTest(unittest.TestCase):
         self.assertTrue(t["off_lo_mm"] < t["off_set_mm"] < t["off_hi_mm"])
         # the setting figures: a taut string's fundamental and a mid-span push
         span = d["centre_mm"] / 1000
-        self.assertAlmostEqual(t["ring_hz"], math.sqrt(t["t0_n"] / p.lift_belt_kg_m) / (2 * span))
+        self.assertAlmostEqual(t["ring_hz"], math.sqrt(t["t0_n"] / p.lift_belt_kg_m) / (2 * span))   # bare belt
         self.assertAlmostEqual(t["push_1n_mm"], span * 1000 / (4 * t["t0_n"]))
         self.assertGreater(t["ring_hz_top"], t["ring_hz"])
         self.assertAlmostEqual(t["jack_n"], 2 * (t["t0_n"] + t["strand_weight_n"]) + p.lift_top_kg * 9.81)
@@ -1396,6 +2465,87 @@ class LiftParamsTest(unittest.TestCase):
         self.assertTrue(any("MPa" in r for r in Feeder(lift_stall_factor=6.0).check_lift()))
         self.assertTrue(any("peels" in r for r in Feeder(lift_cleat_weld_n=100.0).check_lift()))
         self.assertTrue(any("width" in r for r in Feeder(lift_cap_pin_y=10.0).check_lift()))
+        # the countersink as drawn until 2026-11-21 was 6.4 mm at the face: an ISO 10642 head (6.72) rides its rim
+        self.assertTrue(any("countersinks" in r and "proud" in r for r in Feeder(lift_cap_csk_d=6.4).check_lift()))
+        self.assertTrue(any("deeper" in r for r in Feeder(lift_cap_csk_d=7.6).check_lift()))
+
+    def test_lift_flight_cap_screw_numbers(self):
+        p = Feeder()
+        f = p.lift_flight_design()
+        self.assertLessEqual(f["head_proud_mm"], 0.0)                         # a maximum head sits at or under the face
+        self.assertAlmostEqual(f["csk_depth_mm"], (p.lift_cap_csk_d - p.M3_HOLE) / 2)
+        self.assertLess(f["csk_depth_mm"], p.M3_CSK_HEAD_K)
+        # past the cleat: washer, a 4 mm nyloc and two 0.5 mm threads
+        self.assertGreaterEqual(f["screw_past_mm"], 0.5 + 4.0 + 2 * 0.5)
+        self.assertGreaterEqual(f["nut_clear_mm"], 0.5)                       # the washer, the wider, clears the pad
+
+@unittest.skipUnless(HAVE_CAD, "build123d not installed")
+class BearingFitParamsTest(unittest.TestCase):
+    """2026-11-15, cad/README.md "Bearing fit test ring"."""
+
+    def test_lame_limits_and_kinds(self):
+        p = Feeder()
+        r = p.lift_bearing_od / 2
+        # an endless block: the bore's compliance is 1 + nu; zero interference, zero pressure
+        self.assertAlmostEqual(p.bearing_fit(0.0, 0.1, b=1e6)["compliance"], 1 + p.petg_nu, places=6)
+        self.assertEqual(p.bearing_fit(0.1, 0.2)["pressure_mpa"], 0.0)
+        # hand check at b = 22: i = 0.1 mm, K = (22^2 + 9.5^2) / (22^2 - 9.5^2)
+        k = (22 ** 2 + r * r) / (22 ** 2 - r * r)
+        f = p.bearing_fit(0.05, 0.2)
+        self.assertAlmostEqual(f["pressure_mpa"], p.petg_hoop_e_mpa * 0.05 / (r * (k + p.petg_nu)), places=6)
+        self.assertAlmostEqual(f["hoop_mpa"], f["pressure_mpa"] * k, places=6)
+        self.assertAlmostEqual(f["press_n"], p.petg_steel_mu * f["pressure_mpa"] * math.pi * 19.0 * 4.5, places=6)
+        # tighter bores, more pressure; the kinds run loose, slip, light, press, tight as the bore shrinks
+        order = ["loose", "slip", "light", "press", "tight"]
+        kinds = [p.bearing_fit(o, 0.2)["kind"] for o in (0.2, 0.11, 0.095, 0.05, -0.05)]
+        self.assertEqual(kinds, order)
+        lo, hi = p.bearing_fit_window()
+        self.assertAlmostEqual(lo, 19.0 * (p.petg_cte - p.steel_cte) * p.fit_dt_k)
+        self.assertAlmostEqual(p.bearing_fit(0.0, hi * 0.999)["hoop_mpa"], p.fit_hoop_allow_mpa, delta=0.02)
+
+    def test_ring_covers_every_swept_printer_and_the_boot_is_stiffer(self):
+        p = Feeder()
+        self.assertEqual(p.check_bearing_fit_ring(), [])
+        d = p.bearing_fit_ring_design()
+        for s, c in d["covered"].items():
+            self.assertTrue(c, s)
+        # no single drawn size suits every swept printer: that is why the ring exists
+        self.assertFalse(any(all(p.bearing_fit(o, s)["kind"] == "press" for s in p.print_hole_under_sweep)
+                             for o in [x / 100 for x in range(-10, 21)]))
+        self.assertGreater(d["boot_factor"], 1.0)
+        self.assertEqual(d["boot"]["kind"], "press")
+        self.assertLess(d["boot"]["race_close_um"], 13.0)
+
+    def test_rules_fire(self):
+        self.assertTrue(any("apart on the diameter" in r for r in Feeder(bearing_ring_steps=(0.0, 0.15)).check_bearing_fit_ring()))
+        self.assertTrue(any("no bore in the press window" in r
+                            for r in Feeder(print_hole_under_sweep=(-0.3,)).check_bearing_fit_ring()))
+        self.assertTrue(any("rising order" in r for r in Feeder(bearing_ring_steps=(0.05, 0.0)).check_bearing_fit_ring()))
+        self.assertTrue(any("counterbore" in r for r in Feeder(bearing_ring_pitch=28.0).check_bearing_fit_ring()))
+        self.assertTrue(any("set lift_bearing_fit_mm" in r for r in Feeder(lift_bearing_fit_mm=0.2).check_bearing_fit_ring()))
+        self.assertIn(Feeder(lift_bearing_fit_mm=0.2).check_bearing_fit_ring()[0], Feeder(lift_bearing_fit_mm=0.2).check())
+
+    def test_pick_and_cli(self):
+        p = Feeder()
+        # bores run tightest first: a real ring reads cracked or hard at the top and drops at the bottom
+        self.assertEqual(p.pick_bore_over(["cracks", "hard", "presses", "presses", "presses", "slides"])["over"], 0.05)
+        self.assertEqual(p.pick_bore_over(["hard", "presses", "presses", "slides", "drops", "drops"])["over"], -0.03 + 0.03)
+        self.assertEqual(p.pick_bore_over(["cracks", "hard", "hard", "slides", "drops", "drops"])["over"], 0.03)
+        self.assertIsNone(p.pick_bore_over(["slides"] * 6)["over"])
+        self.assertIsNone(p.pick_bore_over(["cracks"] * 6)["over"])
+        with self.assertRaises(ValueError):
+            p.pick_bore_over(["presses"] * 5)
+        with self.assertRaises(ValueError):
+            p.pick_bore_over(["snug"] * 6)
+        run = subprocess.run([sys.executable, "-m", "otr_cad", "fit-ring", "hard", "hard", "presses", "presses",
+                              "slides", "drops"], cwd=HERE.parent, capture_output=True, text=True)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(json.loads(run.stdout)["over"], 0.03)
+        self.assertIn("lift_bearing_fit_mm=0.03", run.stderr)
+        bad = subprocess.run([sys.executable, "-m", "otr_cad", "fit-ring", "presses"], cwd=HERE.parent,
+                             capture_output=True, text=True)
+        self.assertEqual(bad.returncode, 2)
+
 
 @unittest.skipUnless(HAVE_CAD, "build123d not installed")
 class LiftCadTest(unittest.TestCase):
@@ -1405,6 +2555,44 @@ class LiftCadTest(unittest.TestCase):
         cls.F = F
         cls.p = Feeder()
         cls.parts = {q.name: q for q in F.all_parts(cls.p)}
+
+    def test_bearing_fit_ring(self):
+        # 2026-11-15, cad/README.md "Bearing fit test ring": one pocket per step, sized as drawn, cut as the boot's
+        from build123d import Box, Cylinder, Location
+        F, p = self.F, self.p
+        ring = self.parts["lift_bearing_fit_ring"]
+        self.assertEqual(ring.placements, [])           # a test print: not in the assembly, the sweeps or the mass
+        self.assertEqual(ring.kind, "print")
+        s = ring.shape
+        self.assertTrue(s.is_valid)
+        bb = s.bounding_box()
+        self.assertLessEqual(max(bb.size.X, bb.size.Z), 200.0)   # fits a 220 mm bed standing up
+        self.assertAlmostEqual(bb.min.Z, 0.0, places=3)
+        cells = F.fit_ring_cells(p)
+        self.assertEqual([c[2] for c in cells], list(p.bearing_ring_steps))
+        B, ft = p.lift_bearing_w, p.lift_bearing_flange_t
+        for k, (x, z, over) in enumerate(cells):
+            rb = p.lift_bearing_od / 2 + over
+            probe = lambda r, y0, y1: Cylinder(r, y1 - y0).moved(Location((x, (y0 + y1) / 2, z), (90, 0, 0)))
+            # the bore is empty to its drawn radius and solid just past it, behind the counterbore
+            self.assertLess((probe(rb - 0.005, -B / 2, B / 2 - ft - 0.05) & s).volume, 0.01, over)
+            ring_band = probe(rb + 0.05, -B / 2 + 0.1, B / 2 - ft - 0.1) - probe(rb + 0.01, -B / 2, B / 2)
+            self.assertAlmostEqual((ring_band & s).volume, ring_band.volume, delta=0.01 * ring_band.volume)
+            # the flange's counterbore from the front face, as in the boot
+            self.assertLess((probe(p.lift_bearing_flange_d / 2 + 0.15, B / 2 - ft + 0.05, B / 2) & s).volume, 0.01)
+            # k + 1 dimples over the bore
+            dots = Box(4.0 * (k + 2), 1.0, 2.6).moved(Location((x, B / 2 - 0.5, z + p.lift_bearing_flange_d / 2 + 0.2 + 4.5)))
+            vol = dots.volume - (dots & s).volume
+            self.assertAlmostEqual(vol, (k + 1) * math.pi * 1.0 * 1.0, delta=0.3, msg=f"dots over bore {k}")
+        # the boot's pocket bore follows lift_bearing_fit_mm
+        self.assertGreater(F.lift_bearing_pockets(Feeder(lift_bearing_fit_mm=0.15)).volume, F.lift_bearing_pockets(p).volume)
+        # the boot is solid round both pockets out to boot_b (what bearing_fit_ring_design takes it as)
+        boot = self.parts["lift_boot"].placed()[0]
+        g, b = p.lift_shaft_geometry(), p.bearing_fit_ring_design()["boot_b_mm"]
+        for yc in g["bearing_y"]:
+            loc = Location((p.lift_x_pulley, p.lift_y + yc, p.lift_z_bottom), (90, 0, 0))
+            ann = Cylinder(b, B - 2 * ft).moved(loc) - Cylinder(p.lift_bearing_flange_d / 2 + 0.3, B).moved(loc)
+            self.assertGreater((ann & boot).volume / ann.volume, 0.85, yc)
 
     def _solids(self, name):
         q = self.parts[name]
@@ -1487,6 +2675,7 @@ class LiftCadTest(unittest.TestCase):
         from build123d import Location
         p = self.p
         cap = self.F.lift_flight_cap_solid(p)
+        nuts = self.F.lift_cap_fastener_solid(p)                    # screws, washers and nylocs ride with it
         env = self.F.lift_belt_envelope(p)
         others = [(n, s) for n in ("lift_boot", "lift_head", "lift_pulley", "lift_spine", "lift_base_plate", "lift_clip",
                                    "lift_rod") for s in self._solids(n)]
@@ -1507,6 +2696,10 @@ class LiftCadTest(unittest.TestCase):
                 self.assertLess(c.volume - (c & env).volume, 1.1 * sliver + 0.5, (zc, deg))
                 for n, s in others:
                     self.assertLess((c & s).volume, 1.0, (zc, deg, n))
+                f = nuts.moved(loc)
+                self.assertLess(f.volume - (f & env).volume, 0.5, (zc, deg, "fasteners"))
+                for n, s in others:
+                    self.assertLess((f & s).volume, 0.5, (zc, deg, n, "fasteners"))
 
     def test_head_travels_its_whole_take_up_on_the_spine(self):
         """Head (with the top pulley) moved to each end of its travel: clear of the spine, the top clip and the rods,
@@ -1540,13 +2733,17 @@ class LiftCadTest(unittest.TestCase):
             self.assertGreaterEqual(p.lift_head_z0 + off - p.LIFT_JACK_K - p.lift_clip_top_z, 1.0 - 1e-6)
 
     def test_lift_stands_outside_the_head_and_turntable_at_every_pose(self):
-        from otr_cad.package import clashes
+        from otr_cad.package import clashes, cross_clashes
         p = self.p
         lift = [(f"{n}[{i}]", s) for n in self.F.LIFT_PARTS for i, s in enumerate(self._solids(n))]
+        # clashes(moving + lift) holds the entries of clashes(moving), cross_clashes(moving, lift) and clashes(lift),
+        # so it equals clashes(lift) exactly when the first two are empty, which is what this asserts. The lift does
+        # not move, so its own 82 touching pairs are intersected once, not at every pose (2026-11-20)
+        own = clashes(lift)
         for elev in (p.elev_min, 0.0, p.elev_max):
             for az in (-p.az_reach_deg, 0.0, p.az_reach_deg):
                 moving, _ = self.F.turned_solids(p, elev, az)
-                self.assertEqual(clashes(moving + lift), [c for c in clashes(lift)], (elev, az))
+                self.assertEqual(clashes(moving) + cross_clashes(moving, lift) + own, own, (elev, az))
 
 
 
@@ -1719,6 +2916,94 @@ class BrakesAndBouncesInARowTest(unittest.TestCase):
         rp = p.precharge_ohm + d["r_ohm"]
         want = p.bus_idle_a * rp * (1 - math.exp(-0.1 / (rp * d["c_f"])))
         self.assertAlmostEqual(tr["makes"][1]["gap_v"], want, delta=0.01)
+
+    @staticmethod
+    def _reference_bounce_train(p, load_a, n, open_frac):
+        """`contactor_bounce_train` as it was before the settle phase could stop early (perf note 2026-11-15): every
+        phase stepped to its end, the same float operations in the same order."""
+        d = p.contactor_inrush()
+        r, l, c = d["r_ohm"], d["l_h"], d["c_f"]
+        vp = p.battery_v_max
+        rp = p.precharge_ohm + r if p.precharge_ohm > 0 else math.inf
+        v = vp - (d["precharge"]["residual_v"] if d["precharge"] else vp)
+        i, win = 0.0, p.contactor_bounce_ms / 1e3
+        t_open, t_shut = open_frac * win / n, (1 - open_frac) * win / n
+        settle = 20 * max(r * c, math.sqrt(l * c))
+        h0 = min(math.sqrt(l * c), r * c, l / r) / 60
+        pre = (lambda vx: (vp - vx) / rp) if rp != math.inf else (lambda vx: 0.0)
+        makes, breaks, arc_j = [], [], 0.0
+        for k in range(n + 1):
+            dur = t_shut if k < n else settle
+            steps = max(int(math.ceil(dur / h0)), 1)
+            h, peak, gap = dur / steps, 0.0, vp - v
+            for _ in range(steps):
+                a1, b1 = (i + pre(v) - load_a) / c, (vp - r * i - v) / l
+                vv, ii = v + a1 * h / 2, i + b1 * h / 2
+                a2, b2 = (ii + pre(vv) - load_a) / c, (vp - r * ii - vv) / l
+                vv, ii = v + a2 * h / 2, i + b2 * h / 2
+                a3, b3 = (ii + pre(vv) - load_a) / c, (vp - r * ii - vv) / l
+                vv, ii = v + a3 * h, i + b3 * h
+                a4, b4 = (ii + pre(vv) - load_a) / c, (vp - r * ii - vv) / l
+                v += (a1 + 2 * a2 + 2 * a3 + a4) * h / 6
+                i += (b1 + 2 * b2 + 2 * b3 + b4) * h / 6
+                peak = max(peak, i)
+            makes.append({"gap_v": gap, "peak_a": peak})
+            if k == n:
+                break
+            breaks.append(i)
+            arc_j += 0.5 * l * i * i
+            i = 0.0
+            if rp == math.inf:
+                v = max(v - load_a * t_open / c, 0.0)
+            else:
+                floor = vp - load_a * rp
+                v = floor + (v - floor) * math.exp(-t_open / (rp * c))
+        return {"n": n, "open_frac": open_frac, "makes": makes, "breaks_a": breaks, "arc_j": arc_j,
+                "peak_a": max(m["peak_a"] for m in makes), "max_gap_v": max(m["gap_v"] for m in makes),
+                "break_a": max(breaks) if breaks else 0.0}
+
+    def test_settle_stops_early_with_the_same_bits(self):
+        # 2026-11-15: the settle phase stops once the energy norm proves the current cannot reach its peak again.
+        # The result must be the reference's to the last bit, with and without the precharge resistor, idle and
+        # with the stepper's load, a long and a short bounce window.
+        from otr_cad.params import _settle_contracts
+        p = Feeder()
+        d = p.contactor_inrush()
+        r, l, c = d["r_ohm"], d["l_h"], d["c_f"]
+        h = min(math.sqrt(l * c), r * c, l / r) / 60
+        self.assertTrue(_settle_contracts(r, l, c, 1 / (p.precharge_ohm + r), h))   # the fast path is taken
+        self.assertTrue(_settle_contracts(r, l, c, 0.0, h))
+        self.assertFalse(_settle_contracts(r, l, c, 0.0, 400 * h))                   # a step too long to contract
+        for q in (p, Feeder(precharge_ohm=0.0), Feeder(contactor_bounce_ms=2.0, bus_idle_a=4.0)):
+            for load in (q.bus_idle_a, q.bus_idle_a + 6.0):
+                for n, f in ((1, 1.0), (1, 0.2), (3, 0.5), (10, 0.8)):
+                    self.assertEqual(repr(q.contactor_bounce_train(load, n, f)),
+                                     repr(self._reference_bounce_train(q, load, n, f)), (q.precharge_ohm, load, n, f))
+
+    def test_cached_bounce_trains_match_the_reference_and_stay_private(self):
+        # 2026-11-18: trains are cached by the exact numbers they read. A hit must be the reference's bits, a caller
+        # that edits its copy must not change the next caller's, and a Feeder differing only in a field the train
+        # never reads must reuse the cache with the same answer.
+        from otr_cad import params
+        p = Feeder()
+        params._BOUNCE_TRAINS.clear()
+        ref = repr(self._reference_bounce_train(p, p.bus_idle_a, 3, 0.5))
+        first = p.contactor_bounce_train(p.bus_idle_a, 3, 0.5)
+        self.assertEqual(len(params._BOUNCE_TRAINS), 1)
+        first["makes"][0]["peak_a"] = -1.0
+        first["breaks_a"].append(99.0)
+        self.assertEqual(repr(p.contactor_bounce_train(p.bus_idle_a, 3, 0.5)), ref)
+        q = Feeder(stepper_enable_after_ms=p.stepper_enable_after_ms + 7)
+        self.assertEqual(repr(q.contactor_bounce_train(p.bus_idle_a, 3, 0.5)), ref)
+        self.assertEqual(len(params._BOUNCE_TRAINS), 1)
+        # a field the train does read is a new entry with its own answer
+        w = Feeder(contactor_bounce_ms=p.contactor_bounce_ms * 2)
+        self.assertEqual(repr(w.contactor_bounce_train(p.bus_idle_a, 3, 0.5)),
+                         repr(self._reference_bounce_train(w, p.bus_idle_a, 3, 0.5)))
+        self.assertEqual(len(params._BOUNCE_TRAINS), 2)
+        # contactor_bounces, which reads contactor_inrush once for all its trains, gives the reference's trains
+        for run in p.contactor_bounces()["idle"]["runs"][:4]:
+            self.assertEqual(repr(run), repr(self._reference_bounce_train(p, p.bus_idle_a, run["n"], run["open_frac"])))
 
     def test_several_bounces_never_make_more_than_the_first_closing(self):
         p = Feeder()
@@ -1984,6 +3269,50 @@ class PowerBomTest(unittest.TestCase):
         self.assertEqual(listed, Counter(b["fuse_a"] for b in Feeder().power_distribution()["branches"]))
 
 
+class EstopResetTest(unittest.TestCase):
+    """Reset at the machine (2026-11-18, `estop_reset_chain`, `check_estop_reset`; quality audit 2026-11-08)."""
+
+    def test_defaults_pass_and_the_build_runs_the_check(self):
+        import inspect
+        self.assertEqual(Feeder().check_estop_reset(), [])
+        self.assertIn("self.check_estop_reset()", inspect.getsource(Feeder.check))
+
+    def test_release_never_powers_the_bus_and_reset_does(self):
+        p = Feeder()
+        d = p.precharge_delay_s
+        r = p.estop_reset()
+        self.assertEqual(r["power_up"]["spans"], [])
+        self.assertEqual(r["reset_held"]["spans"], [])                 # held: nothing until it is let go
+        self.assertEqual(r["reset"]["spans"], [(round(1.3 + d, 3), None)])
+        for k in ("estop_released", "fob_restored", "reset_taped_down"):
+            self.assertEqual(r[k]["spans"], [(round(1.3 + d, 3), 4.0)], k)
+        self.assertEqual(r["reset_after_release"]["spans"][-1], (round(8.2 + d, 3), None))
+        self.assertEqual(r["reset_while_running"]["spans"][0][1], 4.0)  # pressing RESET while running drops the bus
+        # RESET pressed while the e-stop is still down sets nothing: the release afterwards stays dark
+        held = p.estop_reset_chain([(1.0, "estop", True), (2.0, "reset", True), (2.2, "reset", False),
+                                    (3.0, "estop", False)], 10.0)
+        self.assertEqual(held["spans"], [])
+
+    def test_the_old_wiring_and_a_welded_contact_re_power_on_release(self):
+        old = Feeder(estop_reset_latch=False)
+        r = old.estop_reset_chain([(4.0, "estop", True), (5.0, "estop", False)], 10.0)
+        self.assertEqual(r["spans"][-1], (5.0 + old.precharge_delay_s, None))
+        self.assertTrue(old.check_estop_reset())
+        w = Feeder().estop_reset()["no_welded"]["spans"]
+        self.assertEqual(w[-1][1], None)                                 # the one fault that defeats the latch
+
+    def test_contact_ratings_are_checked(self):
+        self.assertTrue(any("RESET's NC" in b for b in Feeder(reset_button_dc_a=0.2).check_estop_reset()))
+        self.assertTrue(any("K0" in b for b in Feeder(latch_relay_a=0.1).check_estop_reset()))
+
+    @unittest.skipUnless(HAVE_CAD, "build123d not installed")   # otr_cad.feeder imports build123d
+    def test_bom_lists_the_latch_and_the_button(self):
+        from otr_cad.feeder import COTS_EXTRA
+        names = [n for n, _, _ in COTS_EXTRA]
+        self.assertTrue(any("RESET" in n and "1 NO + 1 NC" in n for n in names), names)
+        self.assertTrue(any("reset latch K0" in use for _, _, use in COTS_EXTRA))
+
+
 class DeckCableParamsTest(unittest.TestCase):
     """The deck-side cable run (2026-11-14): routing, ties and lead losses on the routed lengths."""
 
@@ -2075,17 +3404,19 @@ class DeckCableCadTest(unittest.TestCase):
     def test_runs_clear_every_part_and_the_head_at_the_actuator_limits(self):
         # the build's sweeps walk -15..+45 deg; a runaway or a hand can take the head to the actuator's own limits,
         # where its rear dips lowest, and turn it to the hard stops' reach
-        from otr_cad.package import clashes
+        from otr_cad.package import clashes, cross_clashes
         p = self.p
         mine = [(f"{n}[{i}]", s) for n in ("deck_cable_main", "deck_cable_stepper", "deck_cable_lift", "deck_cable_saddle",
                                            "deck_cable_hanger", "stepper_driver_carrier")
                 for i, s in enumerate(self._solids(n))]
         ext, ret = p.elev_act_limits()
+        own = clashes(mine)
         for elev in (ext, ret):
             for az in (-p.az_reach_deg, p.az_reach_deg):
                 moving, _ = self.F.turned_solids(p, elev, az)
-                self.assertEqual(clashes(moving + mine), clashes(mine) + clashes(moving), (elev, az))
-        self.assertEqual(clashes(mine), [])
+                both = clashes(moving)   # clashes(moving + mine) split as in the lift test above: same pass/fail
+                self.assertEqual(both + cross_clashes(moving, mine) + own, own + both, (elev, az))
+        self.assertEqual(own, [])
 
     def test_saddles_and_carrier_land_on_their_holes(self):
         p = self.p

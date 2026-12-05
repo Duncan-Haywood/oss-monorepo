@@ -13,7 +13,7 @@
     :root { color-scheme: light; font-family: system-ui, sans-serif; color: #1f2430; background: #e8edf4; }
     body { max-width: 1060px; margin: 0 auto; padding: 32px 18px; }
     header { max-width: 740px; margin-bottom: 26px; }
-    h1 { font-size: clamp(2rem, 6vw, 3.4rem); line-height: .98; margin: 0 0 12px; letter-spacing: -.05em; }
+    h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: .98; margin: 0 0 12px; letter-spacing: -.05em; }
     p { line-height: 1.5; }
     .eyebrow { font-size: .8rem; font-weight: 700; letter-spacing: .08em; color: #ac4f09; margin: 0 0 6px; }
     .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, .75fr); gap: 18px; align-items: start; }
@@ -339,7 +339,7 @@
     <p>Quoting a standby generator next to the panel? The <a href="../standby-generator-install-price-calculator/">standby generator install price calculator</a> prices it from the equipment, the gas and electrical runs and the deposit that carries them &mdash; nothing uploaded.</p>
     <p>Customer told they need a bigger service first? The <a href="../service-load-check/">service load check</a> runs the NEC 220.83 calculation and the 220.87 measured-demand check from their Green Button meter data, to see whether the existing service already has room &mdash; nothing uploaded.</p>
     <p>Pricing a Level 2 EV charger install that may force this upgrade? The <a href="../ev-charger-bid-calculator/">EV charger installation bid calculator</a> works out the circuit, the run, the trench, and the panel work &mdash; nothing uploaded.</p>
-    <p class="support">Free and open source. If it wins you a job, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> &mdash; <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If it wins you a job, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> &mdash; <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -396,14 +396,18 @@
     }
 
     function applyPanelCost(force) {
-      const rates = suggestedPanelCost(el('panelStyle').value, el('newAmps').value);
+      // A blank or zero size throws; leave the current rates alone and let update() show the message.
+      let rates;
+      try { rates = suggestedPanelCost(el('panelStyle').value, el('newAmps').value); } catch { return; }
       for (const [key, value] of Object.entries(rates)) {
         if (force || !el(key).dataset.edited) el(key).value = value;
       }
     }
 
     function applyServiceKit(force) {
-      const rates = suggestedServiceKit(el('service').value);
+      // A blank or zero size throws; leave the current rates alone and let update() show the message.
+      let rates;
+      try { rates = suggestedServiceKit(el('service').value); } catch { return; }
       for (const [key, value] of Object.entries(rates)) {
         if (force || !el(key).dataset.edited) el(key).value = value;
       }

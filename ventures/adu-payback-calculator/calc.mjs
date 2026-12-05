@@ -250,11 +250,16 @@ export function reportCsv(r) {
   out.push(["Yield on cost, year 1", (r.unleveredYield * 100).toFixed(2) + "%"]);
   out.push(["Equity IRR", r.irr === null ? "" : (r.irr * 100).toFixed(2) + "%"]);
   out.push(["Break-even rent per month", r.breakEvenRent === null ? "" : f2(r.breakEvenRent)]);
-  const q = (c) => { const s = String(c); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const q = (c) => { let s = String(c); if (/^[=+\-@\t\r]/.test(s) && !/^-?\d[\d,.]*$/.test(s)) s = "'" + s; return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }; // formula injection guard (CWE-1236)
   return out.map((row) => row.map(q).join(",")).join("\n") + "\n";
 }
 
 export const money = (v) => ((t) => (v < 0 && /[1-9∞]/.test(t) ? "-$" : "$") + t)(Math.abs(Math.round(v)).toLocaleString("en-US"));
-export const money2 = (v) => "$" + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+export const money2 = (v) => {
+  const format = (v) => "$" + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  if (!(Number(v) < 0)) return format(v);
+  const text = format(Math.abs(v));
+  return /[1-9]/.test(text) ? `-${text}` : text;
+};
 export const pct = (v, d = 1) => (v === null || v === undefined ? "n/a" : (v * 100).toFixed(d) + "%");
 export const yrs = (v) => (v === null || v === undefined ? "over 60 years" : v.toFixed(1) + " years");

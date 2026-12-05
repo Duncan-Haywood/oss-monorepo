@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { buildProblem, changedPostPaths, checkProblems, COUNT_CHECKS, countProblem, inheritedKeysProblem, launchedProblems, placementProblems, postProblem, routerProblem, SITE_BUILD_TESTS, siteTestFiles, siteTestProblem, touchesRouterInputs, treeCheckProblem } from './venture-preflight.mjs';
+import { buildProblem, localOnlyFiles, localOnlySummary, splitLocalOnly, changedPostPaths, checkProblems, COUNT_CHECKS, countProblem, inheritedKeysProblem, launchedProblems, notListedNote, placementProblems, PRODUCT_SITE_MODULES, productSites, postProblem, routerProblem, SITE_BUILD_TESTS, siteTestFiles, siteTestProblem, touchesRouterInputs, treeCheckArgs, treeCheckProblem } from './venture-preflight.mjs';
 
 async function fixture(launched) {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'pf-'));
@@ -113,6 +113,13 @@ test('placementProblems fails a trade tool in the trades catch-all and notes the
   assert.equal(more.category, 'more');
   assert.deepEqual(more.failures, []);
   assert.match(more.notes[0], /CATEGORY_RULES/);
+  // At the cap, a new arrival fails (build.test.mjs would); one already counted does not.
+  const full = Array.from({ length: site.CATCH_ALL_MAX }, (_, i) => `tool-${i}`);
+  const over = placementProblems('zzz-unclaimed-slug', site, full);
+  assert.match(over.failures[0], new RegExp(`hold ${site.CATCH_ALL_MAX + 1} tools`));
+  assert.deepEqual(over.notes, []);
+  const counted = placementProblems('zzz-unclaimed-slug', site, [...full.slice(1), 'zzz-unclaimed-slug']);
+  assert.deepEqual(counted.failures, []);
 });
 
 test('router inputs: validate.py runs only when flagships.yaml or a VENTURE.yaml changed', () => {
@@ -139,6 +146,106 @@ test('treeCheckProblem is silent on exit 0 and lists each red check with its tai
   assert.match(treeCheckProblem(1, out, 'other-tool'), /none of the output names other-tool/);
 });
 
+test('treeCheckProblem stops a block at the summary line main_health prints with its test files', () => {
+  const out = [
+    'FAIL check_doc_counts.py (2/3)',
+    'FAIL check_doc_counts.py (exit 1)', 'PRODUCT_PLAYBOOK.md:12: ventures 1338, tree 1366', '',
+    '271/272 checks pass (98 checks, 174 platform/ci test files)', 'DONE',
+  ].join('\n');
+  assert.doesNotMatch(treeCheckProblem(1, out, 'lift-calc'), /checks pass|DONE/);
+});
+
+test('treeCheckArgs skips the platform/ci unit tests unless the branch touches platform/ci', () => {
+  assert.deepEqual(treeCheckArgs('', ''), ['--checks-only']);
+  assert.deepEqual(treeCheckArgs('ventures/lift-calc/index.html\ndocs/posts/x.md\n', ''), ['--checks-only']);
+  assert.deepEqual(treeCheckArgs('ventures/platform/ci/x.py\n'), ['--checks-only']);
+  assert.deepEqual(treeCheckArgs('', 'platform/ci/check_new.py\n'), []);
+  assert.deepEqual(treeCheckArgs('ventures/a/b.js\nplatform/ci/run_venture_tests.py\n', ''), []);
+});
+
 test('treeCheckProblem falls back to the output tail when no block parses', () => {
   assert.match(treeCheckProblem(2, 'Traceback\nboom', 'x'), /boom/);
+});
+
+// Git-ignored files the local build publishes but CI's checkout lacks (run record 2026-11-15:
+// changepoint-detector's fetched utsa-data/ held a .ppt that failed check.mjs only locally).
+test('localOnlyFiles keeps ignored publishable files, drops CI build outputs and what copyTree skips', async () => {
+  const { copiesDir, isPublishable } = await import('./build.mjs');
+  const rules = [
+    'ventures/v/.gitignore:1:utsa-data/\tventures/v/utsa-data/',
+    '.gitignore:2:*.log\tventures/v/run.log',
+    '.gitignore:15:__pycache__/\tventures/v/__pycache__/',
+    '.gitignore:40:ventures/v/browser/\tventures/v/browser/',
+    '.gitignore:2:*.log\tventures/other/x.log',
+  ].join('\n');
+  const dirs = { 'ventures/v/utsa-data/': ['ventures/v/utsa-data/a.ppt', 'ventures/v/utsa-data/fetch.py', 'ventures/v/utsa-data/.cache/z.json'] };
+  const files = localOnlyFiles(rules, 'v', { copiesDir, isPublishable, listDir: (rel) => dirs[rel] ?? assert.fail(`walked ${rel}`) });
+  assert.deepEqual(files, ['ventures/v/run.log', 'ventures/v/utsa-data/a.ppt']);
+});
+
+test('splitLocalOnly demotes check.mjs lines on a local-only file, also under a published subdir', () => {
+  const lines = [
+    'v/utsa-data/a.ppt: nothing says how the site should type ".ppt".',
+    'v/index.html: carries no disclaimer, so it must not ship',
+    'v/data/b.ppt: nothing says how the site should type ".ppt".',
+  ];
+  const { real, local } = splitLocalOnly(lines, 'v', ['ventures/v/utsa-data/a.ppt', 'ventures/v/site/data/b.ppt']);
+  assert.deepEqual(real, [lines[1]]);
+  assert.deepEqual(local, [lines[0], lines[2]]);
+  assert.deepEqual(splitLocalOnly(lines, 'v', []).real, lines);
+});
+
+test('localOnlySummary groups local-only files by their first two directory levels, most first', () => {
+  const files = [
+    ...Array.from({ length: 834 }, (_, i) => `ventures/v/eval/IDS/f${i}.c`),
+    'ventures/v/covid-data/a.csv', 'ventures/v/covid-data/b.csv', 'ventures/v/eval/IDS/deep/x.c', 'ventures/v/notes.ppt',
+  ];
+  assert.equal(localOnlySummary(files, 'v'), 'Where: eval/IDS/ (835), covid-data/ (2), notes.ppt (1).');
+  assert.equal(localOnlySummary(files, 'v', 1), 'Where: eval/IDS/ (835), +2 more.');
+});
+
+test('notListedNote names the app\'s own CI workflow when it has one, else the venture runner', async () => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'preflight-note-'));
+  await fs.mkdir(path.join(root, '.github', 'workflows'), { recursive: true });
+  await fs.writeFile(path.join(root, '.github', 'workflows', 'some-app-ci.yml'), 'name: x\n');
+  const withCi = notListedNote('some-app', root);
+  assert.match(withCi, /no catalogue entry/);
+  assert.match(withCi, /run_workflow_locally\.py some-app-ci/);
+  const without = notListedNote('other-app', root);
+  assert.match(without, /run_venture_tests\.py other-app/);
+  assert.doesNotMatch(without, /run_workflow_locally/);
+});
+
+test('the moved paid apps are not catalogue entries, so preflight skips their launch date and placement', async () => {
+  const site = await import('./build.mjs');
+  const slugs = new Set((await site.discoverSurfaces(path.join(path.dirname(new URL(import.meta.url).pathname), '..', '..', 'ventures'))).map((s) => s.slug));
+  for (const app of ['payapps', 'jobshop-quote']) {
+    try { await fs.access(path.join(path.dirname(new URL(import.meta.url).pathname), '..', '..', 'ventures', app)); } catch { continue; }
+    assert.equal(slugs.has(app), false, `${app} is listed; the preflight would demand a launch date for it`);
+  }
+});
+
+test('a deployed app\'s served site directory counts as its own in check output', () => {
+  const r = checkProblems({ stdout: '  jobshop/index.html: description 174 chars\n  jobshop-x/a.html: bad\n', stderr: '' }, 'jobshop-quote', ['jobshop']);
+  assert.deepEqual(r.failures, ['jobshop/index.html: description 174 chars']);
+  assert.equal(r.other.length, 1);
+});
+
+test('notListedNote keeps the build for an app whose marketing site the catalogue serves', () => {
+  const note = notListedNote('cmmc', os.tmpdir(), 'cmmc');
+  assert.match(note, /serve its marketing site at \/cmmc\//);
+  assert.match(note, /build and check\.mjs still run/);
+  assert.doesNotMatch(note, /site build do not apply/);
+});
+
+test('productSites maps each served product site to its venture, and build.mjs builds every one', async () => {
+  const dir = path.dirname(new URL(import.meta.url).pathname);
+  const sites = await productSites();
+  assert.equal(sites.cmmc, 'cmmc');
+  assert.equal(sites['jobshop-quote'], 'jobshop');
+  const build = await fs.readFile(path.join(dir, 'build.mjs'), 'utf8');
+  for (const [file] of PRODUCT_SITE_MODULES) assert.match(build, new RegExp(`from '\\./${file.replace('.', '\\.')}'`), `build.mjs no longer imports ${file}`);
+  // A new product-site module (platform/pages/*-site.mjs) must join the list, or its app's preflight skips the build.
+  const modules = (await fs.readdir(dir)).filter((f) => /-site\.mjs$/.test(f));
+  for (const f of modules) assert.ok(PRODUCT_SITE_MODULES.some(([m]) => m === f), `${f} is missing from PRODUCT_SITE_MODULES`);
 });

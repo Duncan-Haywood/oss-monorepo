@@ -20,7 +20,8 @@ Prints one JSON line per file and exits 1 if any sensel, the balance, the
 black level or the CFA differs (the white level is reported, not gated: LibRaw
 takes some bodies' from a per-model table). Real files used on 2026-11-14: the
 four camera RW2s in drewnoakes/metadata-extractor-images (``rw2/``),
-``eval/panasonic-rw2-reader-2026-11-14.md``.
+``eval/panasonic-rw2-reader-2026-11-14.md``; on 2026-11-15, one file each from 12 newer bodies on
+raw.pixls.us (CC0; RawFormat 4, 5, 6 and 7), ``eval/panasonic-rw2-newer-2026-11-15.md``.
 """
 
 from __future__ import annotations
@@ -42,9 +43,25 @@ def check(path: Path, engines: list[str]) -> dict:
     import rawpy
 
     data = path.read_bytes()
-    lib = rawpy.imread(str(path))
-    ref = lib.raw_image
     out: dict = {"file": path.name, "camera": rw2.camera_model(data)}
+    try:
+        lib = rawpy.imread(str(path))
+        ref = lib.raw_image
+    except rawpy.LibRawError as exc:
+        # LibRaw cannot read the file, so there is nothing to compare against: report our own
+        # read alone and fail the row (2026-11-18: LibRaw 0.22.2 refuses an S1R II frame).
+        out["libraw_error"] = f"{type(exc).__name__}: {exc}"
+        for engine in engines:
+            t = time.perf_counter()
+            try:
+                raw = rw2.parse_rw2(data, engine=engine)
+                out[f"read_s_{engine}"] = round(time.perf_counter() - t, 2)
+                out[f"size_{engine}"] = [raw.width, raw.height]
+                out["storage"] = raw.notes[0] if raw.notes else ""
+            except rd.DevelopError as err:
+                out[f"error_{engine}"] = str(err)
+        out["ok"] = False
+        return out
     for engine in engines:
         t = time.perf_counter()
         raw = rw2.parse_rw2(data, engine=engine)

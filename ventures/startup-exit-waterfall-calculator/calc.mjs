@@ -86,10 +86,12 @@ export function normalize(raw) {
 }
 
 export function netProceeds(m, exit = m.exit) {
-  const fees = exit * m.feePct / 100;
-  const afterDebt = Math.max(0, exit - m.debt - fees);
+  // Debt and fees both come off the top; together they can never take more than the sale.
+  const debtPaid = Math.min(m.debt, exit);
+  const fees = Math.min(exit * m.feePct / 100, exit - debtPaid);
+  const afterDebt = Math.max(0, exit - debtPaid - fees);
   const carve = afterDebt * m.carvePct / 100;
-  return { fees, debtPaid: Math.min(m.debt, exit), carve, net: Math.max(0, afterDebt - carve) };
+  return { fees, debtPaid, carve, net: Math.max(0, afterDebt - carve) };
 }
 
 // Sum of what participants take at a per-share price p.
@@ -272,7 +274,7 @@ export function analyze(raw) {
 
 export function reportCsv(r) {
   const lines = [["Holder", "Group", "Shares", "Invested", "Payout", "Per share", "Share of net proceeds"]];
-  const q = (v) => `"${String(v).replace(/"/g, '""')}"`;
+  const q = (x) => { let v = String(x); if (/^[=+\-@\t\r]/.test(v) && !/^-?\d[\d,.]*$/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; }; // formula injection guard (CWE-1236)
   for (const x of r.waterfall.rows) lines.push([q(x.name), x.group, Math.round(x.shares), x.invested != null ? Math.round(x.invested) : "", Math.round(x.payout), x.perShare.toFixed(4), r.waterfall.net > 0 ? (x.payout / r.waterfall.net).toFixed(4) : "0"]);
   lines.push([]);
   lines.push(["Exit price", Math.round(r.waterfall.exit)], ["Debt repaid", Math.round(r.waterfall.debtPaid)], ["Fees", Math.round(r.waterfall.fees)], ["Carve-out", Math.round(r.waterfall.carve)], ["Net to shareholders", Math.round(r.waterfall.net)]);

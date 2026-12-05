@@ -1,7 +1,7 @@
 # Clothing Design Studio
 
 **Say what you want on the shirt. See it, change it, know what it costs.**
-A free, open-source (MIT) browser studio for independent clothing designers:
+A free, source-visible (all rights reserved) browser studio for independent clothing designers:
 design a tee, long-sleeve, sweatshirt or hoodie by talking, typing or dragging,
 compare three versions, cost every piece from your manufacturer's prices, and
 download a tech pack and quote request to send them.
@@ -53,8 +53,9 @@ only in this browser's local storage. `byok.mjs` is a synced copy of
 | File | What |
 |---|---|
 | `catalogue.mjs` | Garments (to scale), print areas, fabrics, methods, colours, compatibility notes |
-| `design.mjs` | The design model, every edit as an operation, undo, three variants, share links |
+| `design.mjs` | The design model, every edit as an operation, undo, three variants (the colour one from the supplier sheet's stock colours when it lists them, `eval/stock-alternatives-2026-11-24.txt`), share links |
 | `commands.mjs` | Spoken or typed sentences to operations, no model |
+| `shade.mjs` | "Make it darker", "a bit more muted", "warmer ink": a colour moved in CIELAB, a nearby catalogue colour used by name, otherwise a custom colour with the nearest stock colour named (`eval/shade-edits-2026-11-19.md`) |
 | `ai.mjs` | Optional model that rewrites free speech into commands |
 | `render.mjs`, `motifs.mjs` | SVG drawing; original motifs; public-domain image sources |
 | `runcost.mjs` | A whole size run costed: cloth by size, metres to buy, blended cost |
@@ -106,8 +107,167 @@ uptime, backups of anything you type, or that a URL will keep working. Do not
 use this as a system of record. If a tool needs to survive, export your inputs
 and run it yourself.
 
-MIT licence: [`LICENSE`](LICENSE). Sponsor: https://github.com/sponsors/Duncan-Haywood
+all-rights-reserved notice: [`LICENSE`](LICENSE). Sponsor: https://github.com/sponsors/Duncan-Haywood
 
+
+## "Make it darker" from what the factory stocks (2026-11-24)
+
+A garment colour has to be bought. Mills and blank makers keep a short list of
+colours dyed and on the shelf; anything else is dyed to order, which means a
+lab dip and a minimum dye lot. Until now "make it darker" picked from the
+studio's 50-name catalogue, so most edits landed on a colour the designer's
+factory may not stock, and the cost sheet never knew.
+
+The supplier sheet now carries **stock colours per fabric** and a **custom
+colour** price (lab dip and dye set-up, minimum dye lot in metres): typed on the
+studio page under "Supplier sheet", or as CSV rows (`colour,navy,#1f2a44|*`,
+`dye,setup,120`, `dye,minMetres,300`). With a list:
+
+- relative edits ("make it lighter", "tone it down", "warmer") pick among the
+  colours stocked for the design's fabric. When the exact move lands on none,
+  the studio looks further out (CIEDE2000 20) for a stocked colour that still
+  goes the asked way without changing what was not asked (a grey stays grey,
+  the hue stays within 20 degrees, lightness moves only on a lightness edit),
+  and says what dyeing the exact shade would cost instead;
+- a named colour the sheet does not stock ("make it dusty pink") says so, with
+  the nearest stock colour;
+- the cost adds a **Custom colour dye** line: set-up over the run, plus the
+  dye lot's unused metres at the fabric price (`customDye` in `costing.mjs`),
+  and the run size at which the run fills the lot;
+- swatches not on the list are drawn dashed ("dyed to order on this sheet").
+
+An empty list switches all of this off, and sheets saved before today have none.
+
+**Measured** ([`eval/stock-colour-edits.mjs`](eval/stock-colour-edits.mjs),
+[output](eval/stock-colour-edits-2026-11-24.txt)): the 16 colours the example
+sheet stocks on cotton jersey, times seven plain edits (112). Against the whole
+catalogue, 11 of 112 edits landed on a colour this sheet stocks; with the sheet,
+46 of 112, none going the wrong way. The first version of the wider search let
+charcoal "lighter" become olive and brown "lighter" become red (70 of 112
+stocked); the hue, grey and lightness guards above cut those, at the cost of
+24 edits now offered as a dyed shade instead. At 100 cotton-jersey tees the
+example figures put a dyed shade at 9.72 more per garment, 0.40 once the run
+fills the 300 m lot (232 pieces). **The stock list, dye set-up and lot size on
+the example sheet are placeholders, not a mill's**; the point is that the
+designer's own sheet now drives which colours the voice commands reach and what
+leaving them costs.
+
+## "When it was darker": a version by how its colours compared (2026-11-18)
+
+Colour is the commonest thing a designer compares: "when it was darker", "the
+one where the shirt was lighter", "when the halo was more muted", "the palest
+shirt", "when the print was warmer". Before, none of these found a version; "go
+back to when the print was more muted" ran a plain undo and "the one where the
+shirt was lighter" was read as fabric weight. `comparedVersion` in `refer.mjs`
+now reads lightness, vividness and warmth (CIELAB of the screen colour) of the
+garment or of a piece of artwork's ink, restores the latest earlier version
+that compared that way (superlatives: the session's extreme), and names the
+colours in the log ("9.8, black; now 17.3, navy"). "The lighter fabric" and "the
+lighter one" stay fabric weight. Hand-written eval, dev 8 to 16 of 16, held out
+(written first) 2 to 12 of 12, 7 on the first run before two sign and noun
+fixes ([`eval/colour-versions-2026-11-18.md`](eval/colour-versions-2026-11-18.md)).
+Screen colours only: the factory's swatch is the real colour.
+
+## "The one where the halo was bigger": a version by how it compared (2026-11-18)
+
+Designers also point back by comparison: "the one where the halo was bigger",
+"when it sat lower", "when it was more expensive", "the version with the
+heavier fabric", "the cheapest one". Before, none of these found a version and
+some did harm: "the one where the price was higher" moved the print up and set
+the price to 1. `refer.mjs` (`comparedVersion`) reads artwork size and position
+(a named piece, followed by its id, or the selected one), price, fabric weight
+and run, and restores whole the most recent earlier version that compared that
+way with the present (superlatives: the session's extreme, latest among equals).
+The log gives the value then and now; nothing changes when no version compared
+that way. "The bigger one" stays an edit, since it may mean a variant on the
+panel. Hand-written eval, dev 9 to 20 of 20, held out (written first) 3 to 11 of
+12 on the first run, 12 after one vocabulary fix
+([`eval/compared-versions-2026-11-18.md`](eval/compared-versions-2026-11-18.md)).
+Also fixed: "raise the price" and "the price is higher than I want" moved the
+artwork.
+
+## "The one with the halo": a whole earlier version by what it had (2026-11-18)
+
+A designer who has moved on from a version points back at it by what it had:
+"the one with the halo", "the version without the text", "the tee with the
+wings", "when it still had the halo", "before I added the wings", "the one
+before we made it navy". The keyword reader took "with" as "add", so the first
+of those added a second halo. `refer.mjs` (`describedVersion`) now reads the
+description (motifs, text, an uploaded image, each optionally "on the back";
+garment; garment colour; decoration method; "without X" for what was absent)
+and returns the **most recent earlier version** that matches it, whole, as it
+was. The log says which version and how many changes ago, and lists its
+garment, colour and artwork; one undo brings the current version back. "Before
+X" returns the version just before X last appeared. When the current version
+already matches, or no version ever did, nothing changes and the log says so.
+"Back to the cream one" still restores only the colour (a value, not a version).
+
+`node eval/whole-versions.mjs` (`eval/whole-versions-2026-11-18.md`): on 23 dev
+sentences `main` read 6 (only the controls) and this reads 23; on 12 held-out
+sentences written before the code, 1 and 12. Before, 20 of the 29 version
+sentences were acted on wrongly. Our sentences, not a designer's.
+`refer.test.mjs` (13 tests).
+
+## "Go back to the cream": questions and earlier versions (2026-11-17)
+
+Designers ask and point back as often as they order. The keyword reader read
+every clause as an order, so "is embroidery more expensive?" switched the print
+to embroidery, "go back to the cream" ran one undo whatever the last change was,
+and "the previous colour", "undo the last two" and "start over" were not
+understood. `refer.mjs` now sorts each clause first:
+
+- **Questions for information** change nothing. The log answers them
+  (`answers.mjs`): cost questions are costed on your supplier sheet by applying
+  each named alternative to a copy of the design ("which is cheaper, dtg or
+  screen print?" gives both landed costs and the cheaper one; "how much does a
+  hoodie cost to make?" the difference), fabric and method questions give the
+  method note and the maker checks for that pairing, and colour, size and lead
+  time questions say where to look.
+- **Suggestions asked as questions** ("isn't navy better?", "what about a
+  crewneck", "why not embroider it", "wouldn't it look better in sage", "what if
+  we made it bigger") are tried, marked "Trying it (you asked)", and undoable.
+- **References to the history** are resolved against this session's versions:
+  "go back to the cream" or "the hoodie looked better" restores that value
+  only and says how many changes ago it was seen; "the previous colour", "the
+  original size", "the old position", "the other one" restore one attribute and
+  keep the rest; "undo the last two", "go back three steps" undo that many;
+  "back to the original" or "start over" returns to the session's first
+  version (one undo brings the current one back).
+
+`node eval/history-questions.mjs` (`eval/history-questions-2026-11-17.md`): on 41
+hand-written sentences `main` read 17 right and this reads 41; on 20 written
+after the code was frozen, 12 and 19 (the miss, "what if we did it in white",
+was fixed afterwards). Our sentences, not a designer's; real recorded feedback
+is still the test that matters. `refer.test.mjs`, `answers.test.mjs` (12 tests).
+
+## "Not black, make it cream": negated feedback (2026-11-17)
+
+Spoken feedback is full of refusals, and both keyword readers (`commands.mjs`
+in the studio, `guide.mjs` in the wardrobe chat) used to read a refused word as
+a request: "don't make it bigger" made the print 15% bigger, "no embroidery,
+screen print it" applied both methods, "not for men" chose men's fit and "not
+luxury" chose luxury. `negation.mjs` now cuts each negated stretch out first
+(from "not", "no", "don't", "never", "without", "nothing", "instead of",
+"rather than" and the like to the end of the clause: the next comma, "but",
+"and", "just", another negation, at most four words). Quoted text, names
+("call it Not Today") and phrases that only look negative ("not just", "no
+more than", "never mind", "not sure") are left alone.
+
+- **Studio:** a refused command is never applied; it is listed as "Left alone
+  (you said no)" in the command log (`parseCommand(...).declined`, also through
+  the optional model's rewrite).
+- **Wardrobe chat:** turning down the current answer undoes it ("not luxury"
+  sets the tier back to premium, the default) and the question is asked again;
+  a refused occasion comes off the list. "Skip", "not sure", "any" or "no
+  preference" in reply to a question keeps the current answer and moves on,
+  and "men ... women too" said apart reads as unisex.
+
+`node eval/negated-feedback.mjs` (`eval/negated-feedback-2026-11-17.md`): on 30
+hand-written studio sentences, `main` read 15 right and this reads 29; on 12
+wardrobe sentences, 3 and 12. The six controls without negation pass both.
+The one miss is a question ("isn't navy better", read as turning navy down).
+The sentences are ours, not a designer's: real recorded feedback is still the
+test that matters. `negation.test.mjs` (9 tests).
 
 ## Virtual drape: the pattern sewn onto a body (2026-11-13)
 
@@ -330,8 +490,42 @@ settle in the time given. So the page keeps the 45 degree pose. Arms that
 really hang need a torso that gives under the arm (a soft layer, or a section
 shaped from a scan) before the sleeve's fall can be read.
 
-Not yet: elbow bend, a non-round arm section, a torso the arm can rest
-against, the hood and rib bands, and any real garment compared.
+### A soft torso the arms rest against (2026-11-16)
+
+`drapeGarment(..., { lowerArms: true, softTissueCm: 3 })`, and "Arms: lowered
+to the side" with "Side gives (cm)" on `drape.html`. Below the shoulder shelf
+the torso is carved away round a lowered arm (`dentContact`), leaving 1.2 cm
+for the two layers of cloth at the side, as a real side gives under a resting
+arm; `hangAngleDeg` lets the arm press up to `softTissueCm` into the rigid
+ellipse below the armpit. The side only softens once the arms start down, so
+arms held out at 45 degrees drape bit-identically to before. The pressed
+flesh is not bulged out at front and back, and **the give is an assumption**
+(arm and side together; nobody has measured it for this page).
+
+`node eval/drape-soft-torso.mjs`, table and reading in
+`eval/drape-soft-torso-2026-11-16.md` (tee, long sleeve and hoodie in S, M and
+L on the 100 cm chest):
+
+| | rigid (0 cm) | 2 cm | 3 cm | 4 cm |
+|---|---|---|---|---|
+| arm angle | 28.5 | 22 | 18 | 15 |
+| drapes settled, of 9 | 7 | 8 | 9 | 9 |
+| points inside the body (S tee + S long sleeve) | 16 | 0 | 0 | 0 |
+| M tee: worst sleeve triangle / bicep peak | 138% / 22.9% | 95% / 22.6% | 98% / 23.6% | 100% / 24.5% |
+
+What it does not fix: the cloth pinched between arm and side still reads as a
+bicep peak (M and L peaks rise 1-4 points as the arm comes closer; S falls
+from about 60% to 46%), so the bicep's mean is the reading to trust in this
+pose. Against the rigid lowered runs the hem moves at most 0.7 cm. A first
+version carved the side only below the armpit: the sleeve's underarm caught
+between the arm and the rigid torso just above it (one triangle at 213%) and
+the M tee never settled; carving up to the shoulder shelf fixed both.
+`drape-soft-torso.test.mjs` (4 tests, about 5 s) pins the angles, the carving
+and the bit-identical held-out drape. The page still opens with the arms out.
+
+Not yet: elbow bend, a non-round arm section, volume kept when the side is
+pressed, a measured give, the hood and rib bands, and any real garment
+compared.
 
 ## Turntable preview (2026-11-04)
 
@@ -404,6 +598,30 @@ on a 30 degree grid, determinism, escaping). Wired into the studio page 2026-11-
 - 2026-11-08: `orderlines.mjs`, `orderlines.html`: colour x size order matrix with a per-colour minimum check, spares and a PO CSV. `node --test orderlines.test.mjs`. Arithmetic on typed shares; no real factory order.
 - 2026-11-08: `salestax.mjs` now covers every state with a sales tax plus DC (47 entries: 46 states and DC; the other 23 states added from memory, same unchecked label; the build host still cannot reach any revenue department site). Still to do: check each state against its own page; local taxes.
 - 2026-11-09: `salestax.mjs`: Illinois (200-order test dropped 2026-01-01), Kentucky (2026-08-01, HB 757), Utah (2025-07-01) and Alaska (2025-01-01) are now sales-only, from web search results citing Avalara (Apr 2026) and Taxually (Oct 2026); the revenue-department sites are still unreachable from the build host. Maine is listed as dropped by one source and left as typed. Test in `salestax.test.mjs`. Other states remain from memory.
+
+## Armhole and bicep graded from M, one sleeve everywhere (2026-11-25)
+
+The 2026-11-22 quality audit's remaining defects. The block took armhole depth as 0.235 of each size's chest (+1.88 cm a size) and the bicep as 0.34 of it (+2.72 cm round a size), about twice a common knit grade, so an XXL armhole came out about 3 cm too deep. Both now start from M's ratios and grade per cm of chest in `grade.mjs`: armhole depth +0.96 cm and bicep girth +2 cm per 8 cm step (typical steps written from general knowledge, not a factory's or standard's rule; `grade: { armhole, bicep }` replaces them). Grading the armhole alone flattened the solved cap by up to 0.73 cm a size; with the bicep graded too it holds within 0.6 cm in every garment and fit (it may dip a few mm at XS and S, where the shoulder is held by the armhole floor, so `grade()`'s monotone check no longer counts the cap). The cutting plan (`marker.mjs`) now sizes its sleeve box from the drafted sleeve rather than its own tee 22 / long sleeve 62 cm table, so it agrees with the pattern and the spec sheet. Regular tee, XS to XXL: armhole depth 22.78 to 27.58 cm (was 20.94 to 30.34).
+
+Checked by tests that recompute from outside the code: the spec sheet's graded sleeve against the drafted one (24 garment-size cases), the run-cost fabric factor against chest x length by hand (XS 0.809, XXL 1.317), and the size-run split against the normal CDF computed in Python (9.1, 23.7, 34.3, 23.7, 7.8, 1.3 %). Seeded mutations (armhole grade back to 0.235, bicep to 0.34, neck ratio 0.09 to 0.1, body length dropped from the fabric factor, size edges off the midpoints) each fail a test. Unproven: no real grade rule or sewn sample compared.
+
+## One grade rule for the pattern and the spec sheet, and a neckband (2026-11-23)
+
+The 2026-11-22 quality audit (a technical designer's checks) found that a sample sewn from the studio's own pattern failed the studio's own spec sheet, the table the tech pack sends to the factory: across-shoulder was out of tolerance in 5 of 6 sizes (pattern 40.0 to 58.2 cm XS to XXL against a spec of 39.4 to 55.8) and the neck in 5 of 6 (pattern 15.1 to 22.3 cm against 18 in every size). The two files typed their own figures.
+
+`grade.mjs` is now the single rule. Size M keeps the block's drafting ratios (18 cm neck opening and 47.4 cm across shoulder on a 100 cm chest, regular tee); other sizes move by a grade per cm of body chest: neck +0.64 cm (about a quarter inch) and across shoulder +1.76 cm per 8 cm chest step, against +1.44 and +3.6 before, which scaled everything with the chest and was about twice a menswear chart's steps. Crewneck and hoodie open the neck by 1 and 3 cm. `pattern.mjs` draws the block from it and `spec.mjs` reads the drafted block, so the numbers cannot drift apart again. A factory's grade rule replaces the typical one with `grade: { neck, shoulder }` in both. The grade steps are typical figures written from general knowledge, not any factory's or standard's rule.
+
+| tee, regular | XS | S | M | L | XL | XXL |
+|---|---|---|---|---|---|---|
+| Across shoulder, pattern = spec (cm) | 41.5* | 44.45* | 47.4 | 50.35* | 53.3* | 56.25* |
+| Neck opening, pattern = spec (cm) | 16.7 | 17.4 | 18.0 | 18.6 | 19.3 | 19.9 |
+| Neckband, cut length (cm) | 35.8 | 37.5 | 39.3 | 41.1 | 42.9 | 44.7 |
+
+\* Since 2026-11-29 (the 2026-11-28 re-audit's defect 0): until then a 4 cm armhole-width floor capped XS and S alone (40.0 and 44.0 cm, steps of 4.0 and 3.4 cm into M against 1.76 above it, which a grader would send back). Now the whole run grades evenly: when the typical +1.76 cm a step would leave the smallest size's armhole under 3.25 cm wide (the narrowest at which every garment, fit and size drafts non-crossing pieces), the step is raised to the least that keeps it, here +2.95 cm, at most +3.2 cm (about 40% of the chest step); past that, as in the slim tee, every size is narrowed by the same amount (1.3 cm) and the steps stay +3.2. Oversized fits keep +1.76. The pattern's notes say which applied and the spec prints the same figure. A factory's own shoulder grade is kept as given, capped at the floor where a size runs out of room. These are judgment figures, not a standard's.
+
+The tee, long sleeve and crewneck now get the missing **neckband**: one rib strip, cut double width and folded (2 cm finished, 2.5 on the crewneck), at 85% of the whole neck seam (both halves of front and back neck, measured along the drafted curves); the hoodie's hood takes the neck. It is drawn, in the DXF, SVG and tiled PDF, in the nest (counted as rib with `only: "rib"`) and in the rectangle cutting plan (`marker.mjs`, which typed its own 0.45 x chest before).
+
+Checked by `grade.test.mjs`: for every garment, fit and size (96 cases) the shoulder point and neck corner are read off the drafted front's stitch ring and run through `sampleCheck` against the spec, all pass; grade steps; M unchanged; the armhole-floor note; a factory grade override moving pattern and spec together; band length and cut size against the measured neck seam; the cutting plan's band equals the drafted one. Unproven: no real grade rule or sewn sample compared; the 85% band ratio is typical for 1x1 rib, a firmer rib wants nearer 90%.
 
 ## Pattern pieces, graded (2026-11-09)
 
@@ -558,6 +776,64 @@ and 1.8 MB, brief downloaded, no console errors). Not checked: a real screen
 printer's index print. Whether 0.3 mm single dots hold on their mesh, how dot
 gain darkens the result, and registration on a dark garment's underbase are
 all for a proof.
+
+### Inks from the printer's stock (2026-11-16)
+
+Every ink "Chosen for the dots" picks is a custom mix, and a shop charges to
+match each colour to a sample. Most shops that print index separations have a
+shelf of ready-made inks instead. `stockinks.mjs`, the choices "From the
+printer's stock, seen from 1 m / 3 m" on the studio page, picks as many inks
+as the separation has screens from a pasted stock list (one ink per line, a
+name and `#RRGGBB` or three numbers 0-255), so nothing has to be mixed.
+
+- **Score.** The colours dots can reach are the convex hull of the inks and
+  the bare garment in linear RGB, so a subset is scored by `mixCost` from
+  `inkfit.mjs` (mean Lab distance from sampled painting colours to what the
+  dots can mix, plus the grain term for that viewing distance).
+- **Search.** Two starts, each improved by swap descent (replace one chosen
+  ink with one unchosen while the score falls): each flat ink's nearest stock
+  ink, and greedy forward selection. The chosen inks go on the screens by the
+  assignment closest in Lab to the flat inks, so print order holds.
+- **Check.** The nearest-ink pick (what a person matching by eye would do)
+  and both searched sets are dotted with the real index separation and scored
+  by the eye model; the closest wins, so it is never worse than the pick by
+  eye on that measure. The brief lists screen, stock ink name and colour.
+- **The starter shelf** filled in on the page (`STARTER_STOCK`, 25 inks) is
+  made up: common colour names with approximate colours, not any ink maker's
+  swatches. A printer's own list is what to use.
+
+Measured (`eval/index-stock.mjs`, the nine paintings at 640 px, 28 cm, the
+starter shelf; mean delta E after the eye blur; full output
+`eval/index-stock-2026-11-16.md`):
+
+| Garment, inks | Seen from | Dots, flat (custom) inks | Nearest stock ink each | Chosen from stock | Freely mixed (`inkfit.mjs`) | Chosen closer than nearest |
+|---|---|---|---|---|---|---|
+| white, 3 | 1 m | 12.14 | 15.32 | 13.62 | 10.95 | 7 of 9 |
+| white, 3 | 3 m | 9.79 | 12.24 | 7.65 | 6.31 | 9 of 9 |
+| white, 4 | 1 m | 10.64 | 14.07 | 12.25 | 9.55 | 7 of 9 |
+| white, 4 | 3 m | 8.34 | 10.94 | 5.93 | 4.51 | 8 of 9 |
+| white, 6 | 1 m | 8.94 | 11.89 | 10.95 | 7.85 | 7 of 9 |
+| white, 6 | 3 m | 6.68 | 8.17 | 4.85 | 3.78 | 8 of 9 |
+| near-black, 4 | 1 m | 11.04 | 14.18 | 11.51 | 9.20 | 9 of 9 |
+| near-black, 4 | 3 m | 8.78 | 11.36 | 5.17 | 4.37 | 9 of 9 |
+
+- Matching each flat ink to its nearest shelf ink costs 1.5 to 3.4 delta E
+  against the custom flat inks. The search wins back 0.9 to 2.7 of that at
+  1 m and all of it and more at 3 m, where the chosen stock set beats the
+  custom flat inks in 32 of 36 runs (12 of 36 at 1 m).
+- What custom mixing still buys over the chosen stock set: 0.8 to 1.4 delta E
+  at 3 m, 2.3 to 3.1 at 1 m. So for a print seen across a room, stock inks
+  come close to custom ones; for a print seen up close, mixing is worth its fee
+  on this measure.
+- The search picks far-apart inks (Starry Night on white, 3 inks: lemon
+  yellow, cyan, black) where the eye would pick look-alikes (nearest 12.41, chosen 7.51 at
+  3 m). Swap descent from the nearest inks won 25 of 36 runs at 1 m and 30 at
+  3 m, greedy selection 5 and 4, and the nearest inks were kept 6 and 2 times.
+- A choice takes 0.3 to 5.5 s on one CPU at 640 px (more inks, longer).
+
+Not checked: a real printer's shelf (real inks are not the starter colours)
+and a real proof. The eye model is the same rough blur as above; dot gain and
+the single-dot cleanup run after the choice, not inside it.
 
 ### Inks chosen for the dots (2026-11-14)
 

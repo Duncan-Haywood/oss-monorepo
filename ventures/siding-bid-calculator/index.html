@@ -14,7 +14,7 @@
     :root { color-scheme: light; font-family: system-ui, sans-serif; color: #1b2430; background: #e8eef4; }
     body { max-width: 1100px; margin: 0 auto; padding: 32px 18px; }
     header { max-width: 760px; margin-bottom: 26px; }
-    h1 { font-size: clamp(2rem, 6vw, 3.4rem); line-height: .98; margin: 0 0 12px; letter-spacing: -.05em; }
+    h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: .98; margin: 0 0 12px; letter-spacing: -.05em; }
     p { line-height: 1.5; }
     .eyebrow { font-size: .8rem; font-weight: 700; letter-spacing: .08em; color: #9a4b16; margin: 0 0 6px; }
     .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, .7fr); gap: 18px; align-items: start; }
@@ -340,7 +340,7 @@
     <p><strong>No warranty.</strong> This free tool is not legal, tax, financial, or engineering advice, and it does not tell you what to charge or whether a wall may be resided. It is not a manufacturer, building-code, or insurance inspection. Verify every figure against your own payroll, insurance, and supply costs, and against a qualified professional, before relying on it or submitting a bid. To the maximum extent permitted by law, the authors accept no liability for loss or damage from its use.</p>
     <p><strong>Nothing leaves your browser.</strong> Every number stays on this device. Usage counts are anonymous tallies of which features were used, stored locally, and never include the address, wall sizes, wages, or prices. A share link encodes only the quote fields in the page hash; it is not sent to us.</p>
     <p>Tearing off the roof on the same elevation? The <a href="../roofing-bid-calculator/">roofing bid calculator</a> converts each section&rsquo;s footprint to squares by its pitch, with tear-off layers and dump &mdash; nothing uploaded.</p>
-    <p class="support">Free and open source. If it wins you a job, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> &mdash; <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If it wins you a job, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> &mdash; <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -352,7 +352,7 @@
       loadCompany,
       saveCompany,
       forgetCompany,
-      renderProposalHtml,
+      renderProposalHtml, escapeHtml,
     } from './proposal.mjs';
     import { encodeShare, decodeShare } from './share.mjs';
     import { withTerms, splitTerms, decodeTerms, readTerms, applyTerms,
@@ -567,7 +567,7 @@
         : worked
           .slice()
           .sort((a, b) => b.grossSqFt - a.grossSqFt)
-          .map(wall => `<li><span>${wall.name} (${wall.lengthFt}×${wall.heightFt})</span><span>${wall.areaShare.toFixed(0)}% of wall area</span>
+          .map(wall => `<li><span>${escapeHtml(wall.name)} (${wall.lengthFt}×${wall.heightFt})</span><span>${wall.areaShare.toFixed(0)}% of wall area</span>
             <span class="bar"><span style="width:${wall.areaShare.toFixed(1)}%"></span></span></li>`)
           .join('');
 

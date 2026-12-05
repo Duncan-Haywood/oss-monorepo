@@ -27,24 +27,32 @@ const ITEM_ALIASES = {
 
 export function parseCsv(text) {
   const rows = [];
-  let row = [], field = "", quoted = false;
-  const src = String(text ?? "").replace(/^﻿/, "");
+  // Each row carries a non-enumerable `line`: the file line it starts on,
+  // so a reader can name it after blank lines or quoted line breaks.
+  let row = [], field = "", quoted = false, line = 1, start = 1;
+  const src = String(text ?? "").replace(/^\uFEFF/, "");
+  // Plain characters are copied a run at a time (src.slice from `from`),
+  // not one by one onto `field`: same rows, a fraction of the string work.
+  let from = 0;
   for (let i = 0; i < src.length; i++) {
     const c = src[i];
     if (quoted) {
-      if (c === '"') { if (src[i + 1] === '"') { field += '"'; i++; } else quoted = false; }
-      else field += c;
-    } else if (c === '"') quoted = true;
-    else if (c === ",") { row.push(field); field = ""; }
+      if (c === '"') {
+        field += src.slice(from, i);
+        if (src[i + 1] === '"') { field += '"'; i++; } else quoted = false;
+        from = i + 1;
+      } else if (c === "\n" || (c === "\r" && src[i + 1] !== "\n")) line++;
+    } else if (c === '"') { field += src.slice(from, i); quoted = true; from = i + 1; }
+    else if (c === ",") { row.push(field + src.slice(from, i)); field = ""; from = i + 1; }
     else if (c === "\n" || c === "\r") {
+      row.push(field + src.slice(from, i)); field = "";
       if (c === "\r" && src[i + 1] === "\n") i++;
-      row.push(field); field = "";
-      if (row.some((f) => f.trim() !== "")) rows.push(row);
-      row = [];
-    } else field += c;
+      if (row.some((f) => f.trim() !== "")) rows.push(Object.defineProperty(row, "line", { value: start }));
+      row = []; start = ++line; from = i + 1;
+    }
   }
-  row.push(field);
-  if (row.some((f) => f.trim() !== "")) rows.push(row);
+  row.push(field + src.slice(from));
+  if (row.some((f) => f.trim() !== "")) rows.push(Object.defineProperty(row, "line", { value: start }));
   return rows;
 }
 
@@ -71,7 +79,7 @@ export function parseMoney(value) {
   let s = String(value ?? "").trim();
   if (!s || /^-+$/.test(s)) return 0;
   let neg = false;
-  if (/^\(.*\)$/.test(s)) { neg = true; s = s.slice(1, -1); }
+  if (/\([^()]*\d[^()]*\)/.test(s)) { neg = true; s = s.replace(/[()]/g, ""); }
   if (/^\s*-/.test(s)) neg = true;
   s = s.replace(/[^0-9.,]/g, "");
   if (s.includes(",") && s.includes(".")) {
@@ -125,7 +133,7 @@ export function normalizeStatement(table) {
   const rows = [], skipped = [];
   for (let i = h + 1; i < table.length; i++) {
     const r = table[i];
-    const line = i + 1;
+    const line = table[i].line ?? i + 1;
     const date = parseDate(get(r, "date"));
     if (!date) { skipped.push({ line, reason: `unreadable date “${get(r, "date")}”` }); continue; }
     const amount = parseMoney(get(r, "amount"));
@@ -155,7 +163,7 @@ export function normalizeItems(table) {
   const items = [], skipped = [];
   for (let i = h + 1; i < table.length; i++) {
     const r = table[i];
-    const line = i + 1;
+    const line = table[i].line ?? i + 1;
     const orderId = get(r, "orderId").replace(/\D/g, "");
     if (!orderId) { skipped.push({ line, reason: "no order id" }); continue; }
     const qty = parseInt(get(r, "quantity"), 10) || 1;

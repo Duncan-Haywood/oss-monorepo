@@ -81,6 +81,15 @@ test("NL elfproef weighs the check digit at -1, not +1", () => {
   // example the Dutch tax authority format uses.
 });
 
+test("NL btw-id issued since 2020 passes on mod 97-10, not only the elfproef", () => {
+  // python-stdnum nl.btw's own example: a sole trader's number with no BSN in it.
+  assert.deepEqual(inspectPartyVat({ id: "S1", name: "A", vat_id: "NL002455799B11" }, "supplier"), []);
+  // One suffix digit off fails both checks.
+  assert.deepEqual(inspectPartyVat({ id: "S1", name: "A", vat_id: "NL002455799B12" }, "supplier").map((f) => f.rule), ["INV-023"]);
+  // A suffix of 00 is never issued, although it passes the elfproef.
+  assert.deepEqual(inspectPartyVat({ id: "S1", name: "A", vat_id: "NL123456782B00" }, "supplier").map((f) => f.rule), ["INV-023"]);
+});
+
 test("IE legacy letter-second-character shape rearranges before weighing", () => {
   // The 8-character Irish shape covers two different real numbers: the
   // common one is 7 digits plus a check letter (already covered by
@@ -718,4 +727,25 @@ test("a Czech 10-digit birth number must name a real day, not 31 February", () =
     assert.equal(findings[0].rule, "INV-023");
   }
   assert.deepEqual(inspectPartyVat({ id: "S1", name: "A", vat_id: "CZ8402290006" }, "supplier"), []);
+});
+
+// Quality audit 2026-11-19: no test had a remainder-10 Bulgarian or Czech number. Each case below
+// is one where the first weighted sum lands on the special remainder; the next check digit up must
+// fail. Cross-checked against python-stdnum and the Python CLI on 9,000 numbers
+// (eval/vat-remainder10-2026-11-25.md).
+test("BG and CZ numbers whose check digit comes from the remainder-10 branch", () => {
+  const rule = (v) => inspectPartyVat({ vat_id: v }, "seller").map((f) => f.rule).filter((r) => r === "INV-023");
+  const cases = {
+    BG955103765: "first sum leaves 10, second weight set gives 5",
+    BG088448100: "both sums leave 10, check digit 0",
+    BG6003050840: "10-digit EGN whose weighted sum leaves 10, so the check digit is 0 (python-stdnum bg.vat agrees; 2026-11-27)",
+    CZ30803331: "11 - 0 = 11 maps to 1",
+    CZ30686130: "11 - 1 = 10 maps to 0",
+    CZ5409060900: "birth number whose first nine digits leave 10, last digit 0",
+  };
+  for (const [number, why] of Object.entries(cases)) {
+    assert.deepEqual(rule(number), [], `${number}: ${why}`);
+    const bumped = number.slice(0, -1) + ((Number(number.at(-1)) + 1) % 10);
+    assert.deepEqual(rule(bumped), ["INV-023"], bumped);
+  }
 });

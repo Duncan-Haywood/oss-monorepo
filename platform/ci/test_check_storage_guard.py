@@ -57,14 +57,18 @@ class Tree(unittest.TestCase):
 
     def test_default_root_is_the_ventures_dir_and_not_empty(self):
         import check_storage_guard as g
-        seen = []
-        orig = g.check_tree
+        seen, ran = [], []
+        orig, orig_contract = g.check_tree, g.run_contract
         g.check_tree = lambda root: seen.append(Path(root)) or []
+        # test_repo_is_clean runs the real contract; here it only has to get
+        # the same root (stubbed 2026-11-21: it was a second 0.8 s node run).
+        g.run_contract = lambda root: ran.append(Path(root)) or (0, "")
         try:
             main(["x"])
         finally:
-            g.check_tree = orig
+            g.check_tree, g.run_contract = orig, orig_contract
         self.assertTrue(list(seen[0].glob("*/usage.mjs")), seen[0])
+        self.assertEqual(ran, seen)
 
     def test_repo_is_clean(self):
         self.assertEqual(main(["x"]), 0)
@@ -141,6 +145,57 @@ EVENT_MUTANTS = {
 }
 
 
+# The third design (recordUsage(storage, optedOut, event), readOptOut,
+# writeOptOut; 195 copies). These are the four mutants of
+# mini-split-bid-calculator's copy that escaped its suite on 2026-11-17, plus
+# Do Not Track ignored.
+PARAM_GOOD = (Path(__file__).resolve().parents[2] / "ventures" / "mini-split-bid-calculator" / "usage.mjs").read_text()
+PARAM_MUTANTS = {
+    "stored opt-out ignored without a browser signal": (
+        "readOptOut(storage) || honorsBrowserSignal()", "readOptOut(storage) && honorsBrowserSignal()"),
+    "a stored array kept": (
+        "typeof current !== 'object' || Array.isArray(current)", "typeof current !== 'object' && Array.isArray(current)"),
+    "a throwing navigator read as opted out": (
+        "globalThis.navigator?.globalPrivacyControl === true;\n  } catch {\n    return false;",
+        "globalThis.navigator?.globalPrivacyControl === true;\n  } catch {\n    return true;"),
+    "a blocked store read as an opt-out": (
+        "    // A blocked or full store must never be read as consent.\n    return false;",
+        "    // A blocked or full store must never be read as consent.\n    return true;"),
+    "Do Not Track ignored": ("globalThis.navigator?.doNotTrack === '1' || ", ""),
+    "opt-out keeps counters": (
+        "try { storage.removeItem('mini-split-bid-usage'); } catch { /* storage is optional */ }", ""),
+    # 2026-11-18: escaped graphql-introspection-exposure-check's suite and the
+    # contract; the stamp read "2026-11-18T".
+    "a malformed day stamp": (
+        "new Date().toISOString().slice(0, 10)", "new Date().toISOString().slice(0, 11)"),
+    "a timestamp where a day belongs": (
+        "new Date().toISOString().slice(0, 10)", "new Date().toISOString()"),
+}
+
+class DayStamp(unittest.TestCase):
+    """dayStampProblems, called on fixed values (not today's clock)."""
+
+    def problems(self, value):
+        import json, subprocess
+        js = ("import { dayStampProblems } from './platform/ci/usage_contract.mjs';"
+              f"console.log(JSON.stringify(dayStampProblems({json.dumps(value)}, new Date('2026-11-18T12:00:00Z'))));")
+        out = subprocess.run(["node", "--input-type=module", "-e", js], cwd=Path(__file__).resolve().parents[2],
+                             capture_output=True, text=True, check=True).stdout
+        return json.loads(out)
+
+    def test_today_passes(self):
+        self.assertEqual(self.problems({"run": 2, "last_day": "2026-11-18", "days": {"2026-11-18": 1}}), [])
+
+    def test_bad_stamps_fail(self):
+        for bad in ["2026-11-18T", "2026-11-18T12:00:00.000Z", "2026-11-1", "2026-11-17", ""]:
+            with self.subTest(bad):
+                self.assertEqual(len(self.problems({"last_day": bad})), 1)
+        self.assertEqual(len(self.problems({"days": {"2026-11-18T": 1}})), 1)
+
+    def test_counts_and_other_strings_are_ignored(self):
+        self.assertEqual(self.problems({"run": 3, "last_event": "check_run"}), [])
+
+
 class Contract(unittest.TestCase):
     def tree(self, d, src, name="a"):
         v = Path(d) / name
@@ -176,6 +231,21 @@ class Contract(unittest.TestCase):
                 code, out = run_contract(d)
                 self.assertEqual(code, 1, out)
 
+    def test_a_correct_param_counter_passes(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.tree(d, PARAM_GOOD)
+            code, out = run_contract(d)
+            self.assertEqual(code, 0, out)
+            self.assertIn("1 files OK", out)
+
+    def test_each_param_counter_mutant_fails(self):
+        for label, (old, new) in PARAM_MUTANTS.items():
+            self.assertIn(old, PARAM_GOOD, label)
+            with self.subTest(label), tempfile.TemporaryDirectory() as d:
+                self.tree(d, PARAM_GOOD.replace(old, new))
+                code, out = run_contract(d)
+                self.assertEqual(code, 1, out)
+
     def test_a_module_that_throws_on_import_fails(self):
         with tempfile.TemporaryDirectory() as d:
             self.tree(d, 'throw new Error("boom");\n')
@@ -190,10 +260,6 @@ class Contract(unittest.TestCase):
             code, out = run_contract(d)
             self.assertEqual(code, 0, out)
             self.assertIn("0 files OK", out)
-
-
-if __name__ == "__main__":
-    unittest.main()
 
 
 class BareStorageArgs(unittest.TestCase):
@@ -332,3 +398,7 @@ class InlineReads(unittest.TestCase):
             (v / "index.html").write_text("<p>it's</p>\n<script>\nb.onclick = () => { localStorage.clear(); };\n</script>\n")
             self.assertEqual([p.split(d)[1] for p in check_tree(d)],
                              ["/a/index.html:3: inline script reads `localStorage` outside try"])
+
+
+if __name__ == "__main__":
+    unittest.main()

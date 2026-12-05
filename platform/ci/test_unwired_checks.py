@@ -1,4 +1,6 @@
+import ast
 import io
+import re
 import sys
 import tempfile
 import unittest
@@ -79,6 +81,7 @@ class Unwired(unittest.TestCase):
 
         with mock.patch.object(u, "unwired", return_value=["check_a.py"]), \
                 mock.patch.object(u, "unwired_tests", return_value=["test_b.py"]), \
+                mock.patch.object(u, "unwired_portfolio_tests", return_value=["portfolio/d/test_d.py"]), \
                 mock.patch.object(u, "unwired_node_suites", return_value=["c.test.mjs"]), \
                 mock.patch.object(u, "unwired_extra", return_value=[]), \
                 mock.patch.object(u.main_health, "label", side_effect=lambda p: p), \
@@ -88,7 +91,8 @@ class Unwired(unittest.TestCase):
                 redirect_stdout(io.StringIO()):
             results = u.run_everything()
         self.assertEqual([r[:2] for r in results],
-                         [("c.test.mjs", 0), ("check_a.py", 0), ("test_b.py", 0)])
+                         [("c.test.mjs", 0), ("check_a.py", 0), ("portfolio/d/test_d.py", 0),
+                          ("test_b.py", 0)])
         self.assertEqual(seen.count(("suite", "test_b.py")), 2)
         self.assertIn(("check", "check_a.py"), seen)
         self.assertIn(("node", "c.test.mjs"), seen)
@@ -112,6 +116,78 @@ class Unwired(unittest.TestCase):
     def test_a_red_suite_says_how_to_rerun_it_with_unittest(self):
         text = u.report([("test_doc_index.py", 1, "FAILED (failures=1)")])
         self.assertIn("cd platform/ci && python3 -m unittest test_doc_index", text)
+
+
+class CoveredByTreeTest(unittest.TestCase):
+    """COVERED_BY_TREE_TEST (2026-11-26): a check whose suite already runs it on
+    the tree is not run a second time, unless that suite is not green."""
+
+    TREE_ASSERT = re.compile(
+        r"\.main\((\[\])?\)\s*(,\s*0\s*\)|==\s*0)"            # main([]) == 0 / assertEqual(main(), 0)
+        r"|\[sys\.executable,\s*str\((pathlib\.)?Path\(\w+\.__file__\)\)\]"  # the script, no arguments
+        r"|\[sys\.executable,\s*str\(script\)\]"
+        r"|\[sys\.executable,\s*str\(here\s*/\s*\"check_\w+\.py\"\)\]"  # the script by name
+        r"|\bcode\s*=\s*\w+\.main\(\[\]\)[\s\S]*assertEqual\(code,\s*0\b")  # code = main([]) ... (code, 0
+
+    def test_every_named_test_still_runs_its_check_on_the_tree(self):
+        here = Path(u.__file__).resolve().parent
+        for check, test in u.COVERED_BY_TREE_TEST.items():
+            with self.subTest(check=check):
+                self.assertTrue((here / check).is_file())
+                src = (here / f"test_{check}").read_text(encoding="utf-8")
+                tree = ast.parse(src)
+                fns = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == test]
+                self.assertEqual(len(fns), 1, f"test_{check} has no single {test}")
+                body = ast.get_source_segment(src, fns[0])
+                self.assertRegex(body, self.TREE_ASSERT)
+                stem = check[:-3]
+                # main() with no argument list only matches the script when main takes none.
+                if re.search(r"\.main\(\)", body) and not re.search(r"\.main\(\[\]\)", body):
+                    csrc = (here / check).read_text(encoding="utf-8")
+                    self.assertRegex(csrc, r"(?m)^def main\(\s*(\)|root[^,)]*=)", stem)
+
+    def _run(self, suite_result):
+        ran = []
+
+        def check(p):
+            ran.append(p)
+            return p, 0, "ran"
+
+        with mock.patch.object(u, "unwired", return_value=["check_x.py", "check_y.py"]), \
+                mock.patch.object(u, "unwired_tests", return_value=["test_check_x.py"]), \
+                mock.patch.object(u, "unwired_portfolio_tests", return_value=[]), \
+                mock.patch.object(u, "unwired_node_suites", return_value=[]), \
+                mock.patch.object(u, "unwired_extra", return_value=[]), \
+                mock.patch.dict(u.COVERED_BY_TREE_TEST, {"check_x.py": "test_t", "check_y.py": "test_t"}), \
+                mock.patch.object(u.main_health, "label", side_effect=lambda p: p), \
+                mock.patch.object(u.main_health, "run", side_effect=check), \
+                mock.patch.object(u, "run_suite", return_value=("test_check_x.py", *suite_result)), \
+                redirect_stdout(io.StringIO()):
+            results = u.run_everything()
+        return ran, {n: (rc, out) for n, rc, out in results}
+
+    def test_a_green_suite_covers_its_check(self):
+        ran, results = self._run((0, "OK"))
+        # check_y has no suite in the pool, so it runs as before.
+        self.assertEqual(ran, ["check_y.py"])
+        self.assertEqual(results["check_x.py"][0], 0)
+        self.assertIn("covered by test_check_x.py", results["check_x.py"][1])
+        self.assertEqual(sorted(results), ["check_x.py", "check_y.py", "test_check_x.py"])
+
+    def test_a_red_or_skipped_suite_runs_the_check_itself(self):
+        for suite_result in ((1, "FAIL"), (0, f"{u.SKIPPED} needs yaml"),
+                             (u.main_health.TIMED_OUT, "timed out")):
+            with self.subTest(suite=suite_result):
+                ran, results = self._run(suite_result)
+                self.assertEqual(sorted(ran), ["check_x.py", "check_y.py"])
+                self.assertEqual(results["check_x.py"], (0, "ran"))
+
+    def test_checks_only_runs_every_check(self):
+        ran = []
+        with mock.patch.object(u, "unwired", return_value=["check_parse_sign.py"]), \
+                mock.patch.object(u.main_health, "run", side_effect=lambda p: (ran.append(p), (p, 0, ""))[1]):
+            u.run_everything(checks_only=True)
+        self.assertEqual(ran, ["check_parse_sign.py"])
 
 
 class PullRequestTrigger(unittest.TestCase):
@@ -196,12 +272,26 @@ class PullRequestTrigger(unittest.TestCase):
             t = Path(d) / "test_plain.py"
             t.write_text("def test_x():\n    assert 1 == 2\n")
             name, rc, out = u.run_suite(t)
-            if u.has_module("pytest"):
+            if u.pytest_python():
                 self.assertNotEqual(rc, 0)
             else:
                 self.assertTrue(out.startswith(u.SKIPPED))
 
 
+    def test_a_plain_suite_runs_under_another_python_that_has_pytest(self):
+        # 2026-11-17: this python3 lacked pytest, /usr/bin/python3.x had it,
+        # and every plain suite showed as a skip.
+        u.pytest_python.cache_clear()
+        try:
+            with mock.patch.object(u, "has_module", side_effect=lambda n, py=sys.executable: py == "/other/python3"), \
+                    mock.patch("pyenv.candidates", return_value=[sys.executable, "/other/python3"]):
+                self.assertEqual(u.pytest_python(), "/other/python3")
+            with mock.patch.object(u, "has_module", return_value=False), \
+                    mock.patch("pyenv.candidates", return_value=[sys.executable]):
+                u.pytest_python.cache_clear()
+                self.assertIsNone(u.pytest_python())
+        finally:
+            u.pytest_python.cache_clear()
 
     def test_node_suites_resolve_globs_from_the_steps_working_directory(self):
         """2026-11-14: platform/proposal/term-ids.test.mjs was red on main and
@@ -230,7 +320,25 @@ class PullRequestTrigger(unittest.TestCase):
         names = [u.node_name(p) for p in u.unwired_node_suites()]
         self.assertIn("platform/devlog/devlog.test.mjs", names)
         self.assertIn("platform/proposal/term-ids.test.mjs", names)
-        self.assertNotIn("platform/pages/home.test.mjs", names)  # portfolio-pages.yml runs it
+        self.assertNotIn("platform/pages/home.test.mjs", names)  # priv-portfolio-pages.yml runs it
+
+    def test_underscore_named_node_suites_count(self):
+        """2026-11-17: the six platform/ci/test_check_*.mjs suites matched no
+        workflow and not the `*.test.mjs` glob, so no pull request ran them."""
+        with tempfile.TemporaryDirectory() as d:
+            root, wf = Path(d), Path(d) / "wf"
+            wf.mkdir()
+            (root / "platform/ci").mkdir(parents=True)
+            for f in ("test_check_a.mjs", "test_check_b.mjs", "check_a.mjs", "test_x.py"):
+                (root / "platform/ci" / f).write_text("")
+            (wf / "t.yml").write_text(
+                "jobs:\n  t:\n    steps:\n      - run: node --test platform/ci/test_check_b.mjs\n")
+            names = [u.node_name(p, root) for p in u.unwired_node_suites(root, wf)]
+            self.assertEqual(names, ["platform/ci/test_check_a.mjs"])
+        self.assertIn("platform/ci/test_check_enter_reload.mjs",
+                      [u.node_name(p) for p in u.unwired_node_suites()])
+        self.assertIn("cd platform/ci && node --test test_check_a.mjs",
+                      u.report([("platform/ci/test_check_a.mjs", 1, "boom")]))
 
     def test_run_node_suite_reports_red_green_and_a_named_slow_skip(self):
         with tempfile.TemporaryDirectory() as d:
@@ -251,6 +359,114 @@ class PullRequestTrigger(unittest.TestCase):
             self.assertTrue(out.startswith(u.SKIPPED))
         self.assertIn("cd platform/s && node --test r.test.mjs",
                       u.report([("platform/s/r.test.mjs", 1, "boom")]))
+
+    def test_a_declared_but_uninstalled_npm_package_is_a_skip_not_a_red(self):
+        # platform/aws/stacks/saas-starter (PR 18765) imports @aws-sdk/client-s3
+        # from its own package.json; no workflow runs npm ci there, so every
+        # venture PR's changed-ventures job went red on main's code.
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "platform/s/test").mkdir(parents=True)
+            (root / "platform/s/package.json").write_text(
+                '{"dependencies": {"@aws-sdk/client-s3": "3.0.0"}}')
+            (root / "platform/s/test/n.test.mjs").write_text(
+                "import { test } from 'node:test';\nimport '@aws-sdk/client-s3';\ntest('x', () => {});\n")
+            (root / "platform/s/test/t.test.mjs").write_text(
+                "import { test } from 'node:test';\nimport 'not-declared-pkg';\ntest('x', () => {});\n")
+            name, rc, out = u.run_node_suite(root / "platform/s/test/n.test.mjs", root=root)
+            self.assertEqual(rc, 0, out)
+            self.assertTrue(out.startswith(u.SKIPPED), out)
+            self.assertIn("@aws-sdk/client-s3", out)
+            # An import nobody declared is a real break and stays red.
+            name, rc, out = u.run_node_suite(root / "platform/s/test/t.test.mjs", root=root)
+            self.assertNotEqual(rc, 0)
+
+
+class PortfolioSuites(unittest.TestCase):
+    """portfolio/**/test_*.py that no pull-request workflow runs (2026-11-19)."""
+
+    def wired(self, rel, workflow):
+        steps = u._steps(workflow)
+        return u.suite_is_wired(rel, steps)
+
+    def test_a_module_named_from_its_own_folder_is_wired(self):
+        wf = ("on:\n  pull_request:\njobs:\n  t:\n    steps:\n"
+              "      - working-directory: portfolio/router\n"
+              "        run: python3 -m unittest test_allocate\n")
+        self.assertTrue(self.wired("portfolio/router/test_allocate.py", wf))
+        self.assertFalse(self.wired("portfolio/ledger/test_allocate.py", wf))
+
+    def test_a_longer_module_name_does_not_wire_its_prefix(self):
+        # test_validate_usage named in portfolio-validate.yml hid test_validate.py.
+        wf = ("on:\n  pull_request:\njobs:\n  t:\n    steps:\n"
+              "      - working-directory: portfolio/router\n"
+              "        run: python3 -m unittest test_validate_usage\n")
+        self.assertFalse(self.wired("portfolio/router/test_validate.py", wf))
+
+    def test_a_path_filter_alone_does_not_wire_a_suite(self):
+        wf = ("on:\n  pull_request:\n    paths:\n      - portfolio/ledger/test_x.py\n"
+              "jobs:\n  t:\n    steps:\n      - run: python3 other.py\n")
+        # The path is in the text, so the lenient path rule counts it: a
+        # workflow that filters on a suite almost always runs it.
+        self.assertTrue(self.wired("portfolio/ledger/test_x.py", wf))
+        self.assertFalse(self.wired("portfolio/ledger/test_y.py", wf))
+
+    def test_a_folder_run_from_a_defaults_working_directory_wires_everything_below(self):
+        wf = ("on:\n  pull_request:\ndefaults:\n  run:\n"
+              "    working-directory: portfolio/pipeline/probes/p\n"
+              "jobs:\n  t:\n    steps:\n      - run: pip install pytest\n"
+              "      - run: python3 -m pytest -q\n")
+        self.assertTrue(self.wired("portfolio/pipeline/probes/p/tests/test_a.py", wf))
+        self.assertFalse(self.wired("portfolio/pipeline/probes/q/test_a.py", wf))
+
+    def test_the_real_tree(self):
+        names = [u.suite_name(p) for p in u.unwired_portfolio_tests()]
+        self.assertIn("portfolio/ledger/test_no_duplicate_yaml_keys.py", names)
+        self.assertIn("portfolio/router/test_validate.py", names)
+        self.assertNotIn("portfolio/router/test_allocate.py", names)
+        self.assertFalse([n for n in names if "/probes/mcp-drift-watch/" in n])
+
+    def test_a_portfolio_suite_says_how_to_rerun_it(self):
+        self.assertIn("cd portfolio/ledger && python3 -m pytest -q test_x.py",
+                      u.reproduce("portfolio/ledger/test_x.py"))
+
+
+class Triggers(unittest.TestCase):
+    """A suite this script runs is seen only on a pull request that starts
+    ventures-tests.yml (red-team finding 2026-11-25: platform/billing)."""
+
+    WF = ("on:\n  pull_request:\n    paths:\n      - \"ventures/**\"\n"
+          "      # a comment\n      - 'platform/ci/**'\n      - platform/pages/*.mjs\n"
+          "  push:\n    paths:\n      - \"push/only/**\"\njobs: {}\n")
+
+    def test_only_the_pull_request_paths_are_read(self):
+        self.assertEqual(u.pr_path_globs(self.WF),
+                         ["ventures/**", "platform/ci/**", "platform/pages/*.mjs"])
+        self.assertEqual(u.pr_path_globs("on:\n  pull_request:\njobs: {}\n"), [])
+
+    def test_a_star_stays_in_its_folder_and_a_double_star_does_not(self):
+        self.assertTrue(u.path_glob_re("platform/pages/*.mjs").match("platform/pages/a.mjs"))
+        self.assertFalse(u.path_glob_re("platform/pages/*.mjs").match("platform/pages/x/a.mjs"))
+        self.assertTrue(u.path_glob_re("platform/**").match("platform/billing/server.mjs"))
+
+    def test_a_suite_whose_folder_no_glob_covers_is_reported(self):
+        globs = u.pr_path_globs(self.WF)
+        got = u.untriggered([u.ROOT / "platform/billing/billing.test.mjs",
+                             u.ROOT / "platform/ci/x.test.mjs",
+                             u.ROOT / "platform/pages/y.test.mjs",
+                             u.ROOT / "push/only/z.test.mjs"], globs, u.ROOT)
+        self.assertEqual(got, ["platform/billing/billing.test.mjs", "push/only/z.test.mjs"])
+
+    def test_the_real_workflow_starts_for_every_suite_it_runs(self):
+        self.assertEqual(u.untriggered_suites(), [])
+
+    def test_the_real_workflow_installs_what_the_plain_suites_need(self):
+        # 2026-11-27: with no pytest or pyyaml on the runner, 29 suites were
+        # named skips on every ventures-tests run (job 140742180981).
+        wf = (u.ROOT / ".github/workflows/ventures-tests.yml").read_text(encoding="utf-8")
+        installs = [ln for ln in wf.splitlines()
+                    if "pip install" in ln and not ln.lstrip().startswith("#")]
+        self.assertTrue(any("pytest" in ln and "pyyaml" in ln for ln in installs), installs)
 
 if __name__ == "__main__":
     unittest.main()

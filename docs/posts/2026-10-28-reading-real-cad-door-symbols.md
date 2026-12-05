@@ -3,6 +3,7 @@ title: "What a real CAD door symbol did to our wall-framing import"
 date: 2026-10-28
 description: "Four real CAD door symbols, put in a made-up house, showed our DXF reader counting one double door as several 4-inch doors. Here is the fix."
 tags: [wall-framing-takeoff, construction, dxf]
+folded_into: writing/framing-takeoff-from-a-dxf-floor-plan/
 ---
 
 Our wall-framing takeoff reads a DXF floor plan and builds the wall list from

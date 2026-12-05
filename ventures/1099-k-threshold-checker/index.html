@@ -13,7 +13,7 @@
   <style>
     :root { color-scheme: light; --ink:#17251f; --muted:#5b6b63; --paper:#f5f1e8; --card:#fffdf8; --accent:#b44f2f; --line:#d9d2c4; }
     * { box-sizing:border-box; } body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.5 system-ui,sans-serif; } main { max-width:1100px; margin:auto; padding:36px 20px 60px; }
-    h1 { max-width:760px; font:700 clamp(2rem,5.5vw,3.6rem)/1.02 Georgia,serif; letter-spacing:-.03em; margin:0 0 16px; } h2 { font:700 1.5rem Georgia,serif; } .intro { max-width:720px; color:var(--muted); font-size:1.1rem; } .value { border-left:4px solid var(--accent); padding:10px 16px; max-width:720px; }
+    h1 { max-width:760px; font:700 clamp(2rem,5.5vw,3rem)/1.02 Georgia,serif; letter-spacing:-.03em; margin:0 0 16px; } h2 { font:700 1.5rem Georgia,serif; } .intro { max-width:720px; color:var(--muted); font-size:1.1rem; } .value { border-left:4px solid var(--accent); padding:10px 16px; max-width:720px; }
     .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px; margin-top:24px; box-shadow:0 8px 28px #3c2e1812; }
     .row { display:grid; grid-template-columns:repeat(6,1fr); gap:12px; align-items:end; } label { display:grid; gap:5px; color:var(--muted); font-size:.85rem; } input, select { width:100%; padding:11px; border:1px solid #bdb4a5; border-radius:8px; font:inherit; color:var(--ink); background:white; }
     button { border:0; border-radius:8px; padding:12px 16px; font-weight:700; cursor:pointer; background:var(--ink); color:white; } button.secondary { background:#e7dfd0; color:var(--ink); } button.danger { background:#fff; color:#a42c22; border:1px solid #a42c22; padding:6px 10px; font-weight:600; } .actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; }
@@ -27,11 +27,8 @@
 <body><main>
   <h1>Will you get a 1099-K this year?</h1>
   <p class="answer-source" data-answer-lead>For 2025 and later, a platform must issue a Form 1099-K only when it paid you more than $20,000 and more than 200 transactions in the year. Source: One Big Beautiful Bill Act (signed 2025-07-04) and IRS Fact Sheet 2025-08. Tax year 2024 used $5,000. As of 2026-10-24.</p>
-  <p class="intro">A private checker for gig and marketplace sellers (eBay, Etsy, Poshmark, Venmo, PayPal, Cash App, StockX, and others). The federal reporting threshold has changed four times since 2022 — enter what a platform paid you and get a per-platform answer against the right year's figure, plus four states' own stricter rule.</p>
-  <p class="value"><strong>After using this, you can now</strong> see which of your platforms are likely to send a 1099-K and which are not, per platform and per year, which used to mean re-deriving four years of threshold whiplash by hand. See <a href="why-did-the-1099-k-threshold-keep-changing.html">the full threshold timeline explained</a>, or <a href="vs-checking-the-threshold-yourself.html">how this compares to checking it yourself</a>.</p>
-  <p class="privacy">Already have a 1099-K in hand and want to know what it means for your taxable profit — backing out refunds, fees, and cost of goods? The <a href="../1099k-reconciliation-worksheet/">1099-K reconciliation worksheet</a> handles that side of the same question — nothing uploaded there either.</p>
-  <p class="privacy">Selling on platforms in the EU instead? The EU equivalent is DAC7: the <a href="../dac7-seller-reporting-checker/">DAC7 seller reporting checker</a> shows whether a platform will report your sales to the tax authority.</p>
-  <p class="privacy">Selling into several states, not just several platforms? A 1099-K is about payment reporting, not sales tax — the <a href="../economic-nexus-threshold-tracker/">economic nexus threshold tracker</a> answers the separate question of which states you may owe sales tax registration in.</p>
+  <p class="intro">For sellers on eBay, Etsy, Venmo, PayPal and others: enter what each platform paid you and get its answer against the right year's figure (changed four times since 2022), plus four states' stricter rules. Private: nothing leaves your browser.</p>
+  <p class="value"><strong>After using this, you can now</strong> see which of your platforms are likely to send a 1099-K and which are not, per platform and per year, which used to mean re-deriving four years of threshold whiplash by hand.</p>
 
   <section class="card">
     <h2>Tax year</h2>
@@ -53,6 +50,14 @@
 
   <section class="card privacy"><label><input type="checkbox" id="usage"> Count anonymous local feature use in this browser (off by default)</label><p>Platform names and amounts stay on this device. Nothing is uploaded. Usage counts contain only feature names and are never sent anywhere.</p></section>
 
+  <section class="card related-links" aria-labelledby="related-links">
+    <h2 id="related-links">Related guides and tools</h2>
+    <p class="privacy">See <a href="why-did-the-1099-k-threshold-keep-changing.html">the full threshold timeline explained</a>, or <a href="vs-checking-the-threshold-yourself.html">how this compares to checking it yourself</a>.</p>
+    <p class="privacy">Already have a 1099-K in hand and want to know what it means for your taxable profit — backing out refunds, fees, and cost of goods? The <a href="../1099k-reconciliation-worksheet/">1099-K reconciliation worksheet</a> handles that side of the same question — nothing uploaded there either.</p>
+    <p class="privacy">Selling on platforms in the EU instead? The EU equivalent is DAC7: the <a href="../dac7-seller-reporting-checker/">DAC7 seller reporting checker</a> shows whether a platform will report your sales to the tax authority.</p>
+    <p class="privacy">Selling into several states, not just several platforms? A 1099-K is about payment reporting, not sales tax — the <a href="../economic-nexus-threshold-tracker/">economic nexus threshold tracker</a> answers the separate question of which states you may owe sales tax registration in.</p>
+  </section>
+
   <section class="card">
     <h2>Common questions</h2>
     <h3>What is the 1099-K threshold for 2026?</h3>
@@ -69,7 +74,7 @@
     <p>Possibly, but this tool has not independently verified all fifty states' own reporting statutes — only these four, which are confirmed to set a threshold stricter than the federal one. If your state is not listed, this checker applies the federal threshold only; check your state's own department of revenue if you want to rule out a state-specific rule.</p>
   </section>
 
-  <footer><strong>No warranty.</strong> This tool is free and as-is. It is not legal, financial, or tax advice, and it does not know what any specific platform actually did or will do. It is not the IRS TIN Matching program, and it does not file anything. A "likely" or "unlikely" estimate is a starting point for your own review, not a determination. To the maximum extent permitted by law, the authors accept no liability for any loss or damage arising from its use.<p class="support">Free and open source. If it saved you from an unpleasant surprise in January, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p></footer>
+  <footer><strong>No warranty.</strong> This tool is free and as-is. It is not legal, financial, or tax advice, and it does not know what any specific platform actually did or will do. It is not the IRS TIN Matching program, and it does not file anything. A "likely" or "unlikely" estimate is a starting point for your own review, not a determination. To the maximum extent permitted by law, the authors accept no liability for any loss or damage arising from its use.<p class="support">Free to use and source available. If it saved you from an unpleasant surprise in January, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p></footer>
 </main><script type="module">
     // Remember the visitor's usage-counting choice between visits, before
     // anything is recorded or the control could otherwise be read in its

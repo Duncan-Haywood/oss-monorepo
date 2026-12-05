@@ -33,7 +33,60 @@ through a 4.7 ohm resistor, and a 0.5 s on-delay timer module, which then
 closes the contactor's coil. Pressing the e-stop drops both. The wireless
 e-stop relay stays in series ahead of them. The ESP32 also reads the switch (GPIO 4) so it
 latches a software e-stop and reports it in telemetry; clearing needs the
-button released *and* a `CLEAR_ESTOP` command.
+button released *and* a `CLEAR_ESTOP` command. Since 2026-11-18 the feeder
+also needs RESET pressed at the machine before its motors get power again
+(next section).
+
+## Reset at the machine (feeder, 2026-11-18)
+
+Before this, releasing the e-stop (or the fob) re-powered the motors at once,
+and the only other step was a `CLEAR_ESTOP`, which can come from a phone or a
+script anywhere on the network (the 2026-11-08 quality audit named it). An
+emergency stop's reset should not restart a machine, and the restart should be
+a deliberate act at the machine (ISO 13850 asks the same). Now:
+
+```
+ +24 V --[fob relay]--[e-stop NC]--S--+--[RESET NO]--+--H--+--(K0 coil)-- 0 V
+                                      |              |     |
+                                      +--[K0 NO]-----+     +--[RESET NC]--P--+--(precharge relay coil)
+                                         (hold)                              +--(0.5 s timer)--(contactor coil)
+```
+
+- **K0** is a small 24 V relay (the same 10 A class as the precharge relay).
+  Its coil is on node S, after the fob and the e-stop, through RESET's NO
+  contact in parallel with K0's own NO contact, so once set it holds itself.
+  Any cut of S (e-stop, fob, a broken wire, the pack disconnected) drops it,
+  and nothing but RESET sets it again.
+- **RESET** is a 22 mm momentary push button with one NO and one NC contact,
+  mounted beside the e-stop. Its NC contact feeds the precharge relay and the
+  timer from K0's node. Pressing RESET sets K0 but opens P, so power comes back
+  0.5 s after the button is **let go**, never while it is held: a button jammed
+  or taped down never powers the motors. Pressing it while the machine runs
+  drops the bus, like the fob.
+- **At switch-on** K0 is open, so the motors have no power until someone presses
+  RESET. The Pi and the ESP32 are before the contactor and start as before.
+- **What the board sees.** Nothing new is wired to the ESP32 (it has no free
+  pin): with K0 open the contactor's coil is off, so GPIO 15 reads it and
+  telemetry carries `FLAG_BUS_OFF`. `CLEAR_ESTOP` still clears the board's own
+  latch, but the motors stay unpowered; the drill runner and the phone page
+  (`tennisbots serve`) now say to press RESET on the feeder.
+- **The fault that defeats it:** RESET's NO contact welded shut with the button
+  let go. Then K0 sets itself on any release and the machine behaves as the
+  old wiring did (power on release, `CLEAR_ESTOP` still needed). A safety relay
+  module with a monitored manual reset (one that resets only on the button's
+  falling edge and checks its own contacts) closes that too, at more cost;
+  check yours on every build: press the e-stop, release it, and confirm the
+  wheels do not turn and the page reports the bus off until RESET.
+
+`Feeder.estop_reset_chain` (cad) steps this logic at 1 ms and
+`check_estop_reset` runs it through switch-on, RESET held, e-stop and fob
+releases, RESET taped down, RESET while running and the welded contact; the
+build fails if a release re-powers the bus by itself, or if the coil current
+the hold contact and RESET's NC carry (about 0.32 A with assumed coils: the
+precharge relay 0.04 A, the timer 0.03 A, the contactor 0.25 A) passes their
+ratings. The simulated feeder (`tests/feeder_sim.py`) has the latch too
+(`press_reset()`). Coil currents and contact ratings are assumptions: read your
+parts' sheets.
 
 ## ESP32 pins, feeder role
 
@@ -57,8 +110,14 @@ button released *and* a `CLEAR_ESTOP` command.
 | 36 | Battery voltage via 100k/10k divider |
 | 12 | Ball lift gearmotor MOSFET (PWM). The module must pull its input down: GPIO 12 high at reset makes the ESP32 pick 1.8 V flash and not boot |
 | 2 | Hopper agitator gearmotor MOSFET (PWM; low through reset, so the motor stays off while the board boots) |
-| 0 | Lift over-current: LM393 comparator output (open collector, 10k pull-up to 3.3 V; low = the lift draws over its trip current, about 2.5 A). High at reset because the lift is off then, so the board boots normally (cad/README.md "Lift jam cutoff") |
+| 0 | Lift over-current: LM393 comparator output (open collector, 10k pull-up to 3.3 V; low = the lift draws over its trip current, about 1.6 A). High at reset because the lift is off then, so the board boots normally (cad/README.md "Lift jam cutoff") |
 | 17 / 16 | UART2 TX / RX to the Pi |
+
+No GPIO is left: on a WROOM-32 module only 1 and 3 remain, and they are UART0,
+the USB console the firmware is flashed over. That is why the empty-hopper
+check (2026-11-16) reads the launcher wheels' tachometers instead of a
+break-beam over the column (`firmware/esp32/README.md`, "Empty hopper"). A
+future sensor needs a pin freed first, or an I/O expander on two of them.
 
 Until 2026-11-14 the lift and agitator were on GPIO 16 and 17, the UART's
 own pins: the UART, opened last, took them back, so neither motor would have
@@ -75,21 +134,42 @@ pack (1.1 kJ in 6 s on the simulated feeder), and a hot stall draws only
 about 1.4 times the 3 A branch fuse, which a blade fuse can carry for minutes.
 Wiring:
 
-- a 0.05 ohm 3 W 1% shunt between the lift MOSFET module's source (its `-`
-  output side ground) and the deck's ground, so it carries the motor's current
-  only while the MOSFET conducts (the flyback diode's current bypasses it);
-- 10k from the shunt's top to an LM393's `-` input, 100 nF from that input to
-  ground (1 ms: it averages the 20 kHz PWM and brush spikes);
-- 100k from 3.3 V to the `+` input and 3.9k from it to ground (0.124 V: a trip
-  at 2.48 A, 2.18 to 2.78 A over the rail, resistor and offset tolerances);
+- a 0.01 ohm 1 W 1% shunt (2512, four-terminal if you can) in the lift
+  motor's `+` lead, between the lift's branch fuse and the motor, with the
+  flyback diode's cathode on the motor side of it: the shunt is inside the loop
+  the diode closes, so it carries the motor's current while the MOSFET is on
+  and while the diode freewheels, and its reading does not depend on the duty
+  (cad/README.md "Lift current sense inside the diode loop");
+- an INA186A2 current-sense amplifier (gain 50 V/V; its inputs take -0.2 to
+  40 V common mode whatever its supply, so it sits on the 29.2 V pack): `IN+`
+  and `IN-` on Kelvin leads across the shunt, `VS` 3.3 V with 100 nF, `REF` to
+  ground. Its output is 0.5 V per amp, 2.7 V at a cold stall on the held duty; at full
+  duty on a full pack (no battery reading) it saturates at the rail, which still trips;
+- 10k from the amplifier's output to an LM393's `-` input, 100 nF from that
+  input to ground (1 ms: it averages the motor's current ripple and brush spikes);
+- 100k from 3.3 V to the `+` input and 33k from it to ground (0.819 V: a trip
+  at 1.64 A, 1.51 to 1.77 A over the rail, resistors, shunt, the amplifier's
+  gain error and offset and the comparator's offset). It is the same at every
+  duty, so on a full 29.2 V pack, where the firmware holds the duty to 0.82
+  (`LIFT_V_REF_MV`, below), the trip stays at 1.77 A at most, 1.30 times under
+  the 2.30 A the motor draws while the slip hub (set to 0.9 N m, 1.0 until the
+  sense moved high side) slides. History
+  (all 2026-11-15): a 0.05 ohm shunt in the MOSFET module's source, which sees
+  current only while the MOSFET conducts, so its trip in motor amps was the
+  divider's over the duty: 3.9k and 2.48 A until the slip hub, 2.7k and 1.74 A
+  until the duty followed the battery, then 2.4k, 1.55 A at full duty and 2.20 A
+  at 0.82 (1.14 times under the slide);
 - the LM393 powered from 3.3 V, its open-collector output to GPIO 0 with a 10k
   pull-up to 3.3 V (most dev boards already carry one for their BOOT button);
   the unused half's inputs to ground and 3.3 V.
 
-The firmware (`controller.LiftRun`) ignores the comparator for 300 ms after
+The firmware (`controller.LiftRun`) ignores the comparator for 400 ms after
 each start, cuts the motor when it reads low on two ticks 10 ms apart, rests
 2 s, tries once more, and then leaves the lift off with `FLAG_LIFT_JAM` set
-until the e-stop is pressed and released (the bus dropping clears it). The
+until the e-stop is pressed and released (the bus dropping clears it). Above
+24 V on the battery reading (GPIO 36) it runs the lift at 24 V / reading
+(smoothed over 0.5 s, never under 0.82), so the belt keeps its 24 V speed on a
+full pack (cad/README.md "Lift duty follows the battery"). The
 drill runner logs the flag once and carries on: the hopper still holds balls.
 Numbers and their assumptions: the manifest's "lift jam" line and
 `tests/lift_jam_sweep.py`.

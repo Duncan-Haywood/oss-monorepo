@@ -11,6 +11,7 @@ of what you actually buy before cutting metal.
 
 from __future__ import annotations
 
+import copy
 import functools
 import math
 from dataclasses import dataclass, field
@@ -47,6 +48,40 @@ def _bezier_stats(pts: tuple, n: int = 24) -> tuple[float, float, float]:
 
 
 COLLAR_SOCKET_MM = 25.0  # depth of the hose socket in the sleeve take-up's printed collar
+SPIGOT_BOLT_R = 64.0  # M4 ring of the sleeve socket under the shelf (48 until 2026-11-10; the sleeve's wall now sits there)
+SPIGOT_FLANGE = 9.0   # sleeve socket's flange under the shelf (5.0 until 2026-11-20: shorter than the insert)
+SPIGOT_FLANGE_R = SPIGOT_BOLT_R + 10.0
+
+
+_SETTLE_BLOCK = 64
+
+
+# `Feeder._bounce_train` results by the exact inputs they read (perf note 2026-11-18); cleared when full.
+_BOUNCE_TRAINS: dict = {}
+_BOUNCE_TRAINS_MAX = 4096
+
+
+def _settle_contracts(r: float, l: float, c: float, g: float, h: float) -> bool:
+    """True when one RK4 step of `Feeder.contactor_bounce_train`'s closed-contact ODE cannot grow the deviation
+    from equilibrium in the energy norm C ev^2 + L ei^2 (perf note 2026-11-15). In the scaled state
+    (sqrt(C) v, sqrt(L) i) the ODE is a skew part plus damping, and the RK4 step is the 2 x 2 matrix
+    M = I + X + X^2/2 + X^3/6 + X^4/24 with X = h A; this returns whether M's largest singular value is at most
+    1 - 1e-12. While it is, |i - i_eq| stays under the norm, so the settle loop may stop early with the same peak."""
+    s = h / math.sqrt(l * c)
+    x = ((-g / c * h, s), (-s, -r / l * h))
+
+    def mul(a, b):
+        return ((a[0][0] * b[0][0] + a[0][1] * b[1][0], a[0][0] * b[0][1] + a[0][1] * b[1][1]),
+                (a[1][0] * b[0][0] + a[1][1] * b[1][0], a[1][0] * b[0][1] + a[1][1] * b[1][1]))
+    x2 = mul(x, x)
+    x3 = mul(x2, x)
+    x4 = mul(x3, x)
+    m = [[(1.0 if p == q else 0.0) + x[p][q] + x2[p][q] / 2 + x3[p][q] / 6 + x4[p][q] / 24 for q in (0, 1)]
+         for p in (0, 1)]
+    a, b, cc, d = m[0][0], m[0][1], m[1][0], m[1][1]
+    t, det = a * a + b * b + cc * cc + d * d, a * d - b * cc
+    smax = math.sqrt((t + math.sqrt(max(t * t - 4 * det * det, 0.0))) / 2)
+    return smax <= 1 - 1e-12
 
 
 @functools.lru_cache(maxsize=4096)
@@ -301,6 +336,86 @@ def _seg_dist_2d(q: tuple, a: tuple, b: tuple) -> float:
     return math.hypot(q[0] - a[0] - t * vx, q[1] - a[1] - t * vz)
 
 
+def _count_below(rows: list, mass: list, lam: float) -> int:
+    """Eigenvalues of K x = lam M x below `lam` (Sylvester's inertia: the negative pivots of an LDL^T of K - lam M).
+
+    K is symmetric, given as its lower triangle in profile form: rows[i] = (first column j0, [K[i][j0], ..., K[i][i]]);
+    M is diagonal. Fill stays inside each row's profile, so a banded matrix with a few dense border rows (the lift
+    belt's loop, both of whose ends sit on the drive pulley) costs little. No pivoting: a zero pivot is nudged
+    (2026-11-15, `Feeder.lift_strand_modes`)."""
+    n = len(rows)
+    first = [r[0] for r in rows]
+    lrow: list = [None] * n
+    d = [0.0] * n
+    neg = 0
+    for i in range(n):
+        j0, vals = rows[i]
+        li = list(vals)
+        li[-1] -= lam * mass[i]
+        for j in range(j0, i):
+            lj, fj = lrow[j], first[j]
+            s = li[j - j0]
+            for k in range(max(j0, fj), j):
+                s -= li[k - j0] * d[k] * lj[k - fj]
+            li[j - j0] = s / d[j]
+        s = li[-1]
+        for k in range(j0, i):
+            s -= li[k - j0] * li[k - j0] * d[k]
+        if s == 0.0:
+            s = -1e-300
+        d[i] = s
+        lrow[i] = li
+        neg += s < 0.0
+    return neg
+
+
+def _modes_below(rows: list, mass: list, f_max_hz: float, tol: float = 1e-5) -> list:
+    """Every natural frequency (Hz) of K x = lam M x under `f_max_hz`, by bisection on `_count_below`."""
+    lam_max = (2 * math.pi * f_max_hz) ** 2
+    n = _count_below(rows, mass, lam_max)
+    out = []
+    lo = 0.0
+    for idx in range(n):
+        a, b = lo, lam_max
+        while b - a > tol * max(b, 1e-9):
+            c = 0.5 * (a + b)
+            if _count_below(rows, mass, c) > idx:
+                b = c
+            else:
+                a = c
+        lam = 0.5 * (a + b)
+        out.append(math.sqrt(max(lam, 0.0)) / (2 * math.pi))
+        lo = a
+    return out
+
+
+def _string_beam_rows(h: float, tension: list, ei: float) -> list:
+    """Finite-difference stiffness of a pinned-pinned tensioned beam on N + 1 nodes h metres apart, unknowns the N - 1
+    interior deflections: -(T w')' + EI w'''' with tension[i] the tension between node i and i + 1, and w = w'' = 0 at
+    both ends (a ghost node w_-1 = -w_1). Each row is times h, so the masses are node masses in kg."""
+    n = len(tension) - 1
+    b = ei / h ** 3
+    rows = []
+    for i in range(n):                                 # interior node i + 1
+        t_l, t_r = tension[i], tension[i + 1]
+        diag = (t_l + t_r) / h + 6 * b
+        if i == 0:
+            diag -= b                                  # pinned end's ghost node
+        if i == n - 1:
+            diag -= b
+        j0 = max(0, i - 2)
+        vals = []
+        for j in range(j0, i + 1):
+            if j == i - 2:
+                vals.append(b)
+            elif j == i - 1:
+                vals.append(-t_l / h - 4 * b)
+            else:
+                vals.append(diag)
+        rows.append((j0, vals))
+    return rows
+
+
 @functools.lru_cache(maxsize=4096)
 def _lead_range(f: tuple, df: tuple, e: tuple, de: tuple, keep_out: tuple, r_min: float, rb: float,
                 step: float = 5.0, hmax: float = 220.0, n: int = 40, target: float | None = None) -> tuple | None:
@@ -393,6 +508,13 @@ class Collector:
     motor_face_inset: float = 5.0  # motor output face inside the base edge
     clamp_len: float = 45.0       # printed clamp grips this much gearbox
     clamp_wall: float = 8.0
+    clamp_w: float = 64.0         # clamp width across the motor (x)
+    clamp_bolt_x: float = 25.5    # cap bolts at x = +/- this: an insert pocket 4 mm clear of the motor bore (2026-11-20)
+
+    # M4 heat-set inserts (short, 5.7 mm long). Check your insert's datasheet: most M4 short inserts want a
+    # 5.6 mm hole. The pilots before 2026-11-20 were 4.0-4.4 mm, which no M4 insert fits.
+    insert_hole_d: float = 5.6
+    insert_depth: float = 6.5
 
     # Pickup drum ("ball mower" rod cage). Balls squeeze between rods.
     drum_len: float = 450.0       # inside length between the end discs
@@ -414,11 +536,19 @@ class Collector:
     arm_end_r: float = 20.0
     pivot_x: float = 120.0
     pivot_z: float = 70.0
-    arm_gap: float = 3.0          # spacer between drum cover and arm
+    arm_gap: float = 4.0          # axle spacer length past the cover: the hatch lifts 3 mm off its seat in it
+    pivot_shoulder: float = 40.0  # ISO 7379 8 mm shoulder bolt (M6 thread): the arm and pivot block fit its shoulder
+    pivot_float: float = 0.5      # shoulder left past the stack, so the arm swings once the nut is tight
+    axle_spacer_od: float = 12.0  # 8 mm ID spacer from the arm to the 608's inner race (inner race land ~12.1 mm)
+    rivet_nut_hole_d: float = 7.0  # M5 rivet nut body (the disc holes were 5.5 mm before 2026-11-20)
 
     # Caster at the rear.
     caster_x: float = -225.0
     caster_height: float = 25.0   # bought-in ball caster, mounting face to ground
+    # Its flange (2026-11-21): two M4 holes on this pitch along x, screwed up into heat-set inserts in the caster
+    # adapter's underside. Assumed figures for a two-hole flange caster; set them from the one you buy and rebuild.
+    caster_hole_pitch: float = 38.0
+    caster_flange: tuple[float, float, float] = (50.0, 22.0, 3.0)   # x, y, thickness
 
     # Electronics tray on standoffs.
     tray_t: float = 3.0
@@ -426,6 +556,12 @@ class Collector:
     tray_x1: float = -85.0
     tray_half_w: float = 115.0
     standoff_h: float = 30.0
+    # Raspberry Pi on four M2.5 x 6 mm female-female standoffs (2026-11-21): an M2.5 x 5 up through the tray into
+    # each, an M2.5 x 4 down through the board. The standoff is taken as threaded right through, so each screw may
+    # use half its length; the two tips must not meet.
+    pi_standoff_h: float = 6.0
+    pi_pcb_t: float = 1.6
+    pi_board: tuple[float, float] = (56.0, 85.0)  # x, y: Pi 4/5 board, holes 3.5 mm in from the corner on 49 x 58
 
     # Battery envelope (24 V LiFePO4, 10 Ah class), strapped through base slots.
     battery: tuple[float, float, float] = (80.0, 180.0, 100.0)  # x, y, z
@@ -434,7 +570,32 @@ class Collector:
     # Mast (camera) socket.
     mast_d: float = 20.0
     mast_len: float = 1000.0
-    mast_x: float = -235.0
+    mast_x: float = -225.0        # over the caster: the socket and the caster adapter share one set of bolts
+
+    # Yoke-lift switches, the front bumper (2026-11-21). Each arm carries a cam lobe behind its pivot; a roller-lever
+    # microswitch on a printed tower sits on the horizontal line behind the pivot, its lever in the arm's plane. The
+    # lobe pushes the roller out once the drum has risen `bump_lift_mm` and holds it there for every larger lift (the
+    # azimuth home switch's ramp, `Feeder.home_switch_design`, turned on its side). Switch figures are the same
+    # D2F-L3 class assumptions as the feeder's home switch.
+    bump_lift_mm: float = 10.0        # drum rise at its axle where the switch should click (firmware: forward stops)
+    bump_rest_mm: float = 3.0         # the lobe must not touch the roller below this rise (court bumps, a loose pivot)
+    bump_sw_body: tuple = (12.8, 6.5, 5.8)  # along the lever's sweep (z here), along its travel (x), across (y)
+    bump_sw_hole_pitch: float = 6.5   # its two mounting holes (M2 self-tapping into the tower; assumption)
+    bump_sw_lever_mm: float = 5.0     # body face to the roller's far edge, free (assumption)
+    bump_sw_roller_r: float = 2.4     # roller radius; its axis along y
+    bump_sw_roller_w: float = 3.0     # roller width (inside the arm's 5 mm)
+    bump_sw_pretravel_mm: float = 1.2  # roller travel to the click (assumption)
+    bump_sw_overtravel_mm: float = 1.0  # roller travel past the click before the lever bottoms (assumption)
+    bump_sw_repeat_mm: float = 0.05   # operating-position repeatability at the roller (assumption)
+    bump_sw_op_tol_mm: float = 0.3    # operating-position tolerance part to part, at the roller (assumption)
+    bump_runout_mm: float = 0.3       # the arm's 8.4 mm hole on the 8 mm shoulder (0.2) plus the lobe's cut error
+    bump_free_clear_mm: float = 1.0   # roller's free edge outside the radius the ramp starts from
+    bump_roller_r: float = 50.0       # roller's free near edge, mm from the pivot axis (30 put first touch 0.4 mm up)
+    bump_cam_ramp_deg: float = 45.0   # lobe lead-in against the roller's travel (roller levers take up to about 45)
+    bump_cam_end_deg: float = 45.0    # arm lift (deg) to which the lobe holds the switch closed (past the stop)
+    bump_slot_mm: float = 1.5         # tower's travel either way along x in its base-plate slots, to set the click
+    bump_tower_t: float = 14.0        # tower thickness along y, inboard of the switch
+    bump_tower_len: float = 24.0      # tower length along x (two M4 inserts 12 mm apart)
 
     notes: list[str] = field(default_factory=list)
 
@@ -517,6 +678,156 @@ class Collector:
         tray_ok = self.tray_x0 > self.base_x0 + 10 and self.tray_x1 < -self.motor_d
         if not tray_ok:
             bad.append("electronics tray does not fit between the rear edge and the motors")
+        if abs(self.mast_x - self.caster_x) > 1e-9:
+            bad.append("mast socket and caster adapter share their four bolts: mast_x must equal caster_x")
+        # the caster's inserts: inside the 56 mm adapter by 2 mm, and 2 mm clear of the four M4 x 20 counterbores
+        ins = self.insert_hole_d / 2
+        cx = self.caster_hole_pitch / 2
+        if cx + ins > 28 - 2 or math.hypot(20 - cx, 20) - 4.0 - ins < 2:
+            bad.append("caster flange holes: an insert would break out of the adapter or into an M4 x 20 counterbore")
+        if self.caster_flange[0] < self.caster_hole_pitch + 8:
+            bad.append("caster flange too short for its hole pitch")
+        bore = self.motor_d / 2 + 0.2
+        if self.clamp_bolt_x - self.insert_hole_d / 2 - bore < 3 or self.clamp_w / 2 - self.clamp_bolt_x - self.insert_hole_d / 2 < 2:
+            bad.append("motor clamp cap bolts: under 3 mm of plastic to the motor bore or 2 mm to the clamp's side")
+        if self.arm_gap < self.cover_t + 0.5:
+            bad.append("arm gap: the hatch cover cannot lift clear of the rod clamp ring to come off")
+        if self.pivot_depth < 20:
+            bad.append("pivot block under 20 mm deep: use a longer pivot shoulder bolt")
+        bad += self.check_bump_switch()
+        return bad
+
+    @property
+    def pivot_depth(self) -> float:
+        """Pivot block depth along y: arm plus block fill the shoulder, less the float."""
+        return self.pivot_shoulder - self.pivot_float - self.arm_t
+
+    # ---- yoke-lift switches (2026-11-21) --------------------------------------
+    @property
+    def arm_len(self) -> float:
+        return math.hypot(self.drum_x - self.pivot_x, self.drum_z - self.pivot_z)
+
+    @property
+    def arm_rest_deg(self) -> float:
+        """The pivot-to-axle line's angle above horizontal with the drum on the ground."""
+        return math.degrees(math.atan2(self.drum_z - self.pivot_z, self.drum_x - self.pivot_x))
+
+    def drum_rise_mm(self, lift_deg: float) -> float:
+        """How far the drum's axle rises when the arms turn up by `lift_deg` from rest."""
+        a0 = math.radians(self.arm_rest_deg)
+        return self.arm_len * (math.sin(a0 + math.radians(lift_deg)) - math.sin(a0))
+
+    def lift_for_rise(self, rise_mm: float) -> float:
+        """Arm lift (deg) that raises the axle by `rise_mm`."""
+        a0 = math.radians(self.arm_rest_deg)
+        return math.degrees(math.asin(math.sin(a0) + rise_mm / self.arm_len) - a0)
+
+    def bump_switch_design(self) -> dict:
+        """Where the yoke-lift switch and each arm's cam lobe sit, and when the switch clicks.
+
+        Angles are arm lift from rest. The roller sits on the horizontal line behind the pivot (world angle 180 deg in
+        the x-z plane); as the arm turns up, arm material that sat `lift` degrees above that line comes down onto it.
+        Radii about the pivot: the ramp starts `bump_free_clear_mm` inside the roller's free near edge and rises at
+        `bump_cam_ramp_deg` to the lobe, pretravel plus half the overtravel outside that edge, so the click lands in
+        the middle of the lever's usable travel and stays pressed to `bump_cam_end_deg`. A radial error `d` at the
+        roller moves the click by `d / tan(ramp)` of arc, which the arm turns into axle rise at `arm_len` over the cam
+        radius. As on the feeder's home cam, a round roller is met `rho (1/cos - 1) / tan` of arc early and the ramp
+        is set that much further along."""
+        r_c = self.bump_roller_r
+        r_base = r_c - self.bump_free_clear_mm
+        depth = self.bump_sw_pretravel_mm + self.bump_sw_overtravel_mm / 2
+        r_lobe = r_c + depth
+        tan = math.tan(math.radians(self.bump_cam_ramp_deg))
+        r_mid = (r_base + r_lobe) / 2
+        ramp_deg = math.degrees((r_lobe - r_base) / tan / r_mid)
+        trip = self.lift_for_rise(self.bump_lift_mm)
+        early = math.degrees(self.bump_sw_roller_r * (1 / math.cos(math.radians(self.bump_cam_ramp_deg)) - 1)
+                             / tan / r_mid)
+        ramp0 = trip - math.degrees((r_c + self.bump_sw_pretravel_mm - r_base) / tan / r_mid) + early
+        ramp1 = ramp0 + ramp_deg
+        contact = ramp0 + math.degrees((r_c - r_base) / tan / r_mid) - early
+        tw, rw, hz = self.bump_sw_body
+        r_body_in = r_c + self.bump_sw_lever_mm
+        r_body_out = r_body_in + rw
+        y_mid = self.arm_inner_y + self.arm_t / 2
+        per_mm = lambda d: math.degrees(d / tan / r_c)   # noqa: E731  roller radial mm -> lift deg
+        rise = lambda deg: self.drum_rise_mm(trip + deg) - self.bump_lift_mm   # noqa: E731
+        tol = per_mm(self.bump_sw_op_tol_mm)
+        slot = per_mm(self.bump_slot_mm)
+        return {
+            "r_roller": r_c, "r_base": r_base, "r_lobe": r_lobe, "depth_mm": depth,
+            "r_body_in": r_body_in, "r_body_out": r_body_out, "y_mid": y_mid,
+            "y_tower_face": y_mid - hz / 2,
+            "x_body": self.pivot_x - (r_body_in + r_body_out) / 2,
+            "trip_deg": trip, "ramp0_deg": ramp0, "ramp1_deg": ramp1, "contact_deg": contact,
+            "contact_rise_mm": self.drum_rise_mm(contact), "end_rise_mm": self.drum_rise_mm(self.bump_cam_end_deg),
+            "repeat_rise_mm": rise(per_mm(self.bump_sw_repeat_mm)),
+            "tol_rise_mm": (rise(-tol), rise(tol)),
+            "slot_rise_mm": (rise(-slot), rise(slot)),
+            "travel_window_mm": (self.bump_sw_pretravel_mm + self.bump_runout_mm,
+                                 self.bump_sw_pretravel_mm + self.bump_sw_overtravel_mm - self.bump_runout_mm),
+        }
+
+    def bump_cam_profile(self, step_deg: float = 2.0) -> list[tuple[float, float]]:
+        """The lobe's outline as (radius about the pivot, lift angle) pairs: from inside the pivot boss out along the
+        ramp to the lobe's radius, round the lobe to `bump_cam_end_deg`, and back in round the boss."""
+        h = self.bump_switch_design()
+        r_in = self.arm_end_r - 2.0
+        n = 8
+        pts = [(r_in, h["ramp0_deg"])]
+        pts += [(h["r_base"] + (h["r_lobe"] - h["r_base"]) * k / n,
+                 h["ramp0_deg"] + (h["ramp1_deg"] - h["ramp0_deg"]) * k / n) for k in range(n + 1)]
+        m = max(1, math.ceil((self.bump_cam_end_deg - h["ramp1_deg"]) / step_deg))
+        pts += [(h["r_lobe"], h["ramp1_deg"] + (self.bump_cam_end_deg - h["ramp1_deg"]) * k / m) for k in range(1, m + 1)]
+        pts += [(r_in, self.bump_cam_end_deg - (self.bump_cam_end_deg - h["ramp0_deg"]) * k / m) for k in range(m)]
+        return pts
+
+    def arm_stop_deg(self, step: float = 0.05) -> float:
+        """Arm lift at which the lobe's ramp comes down onto the base plate: the yoke's hard stop. A lobe point drawn
+        at lift k sits (lift - k) degrees below the line behind the pivot once the arm is up by `lift`."""
+        pts = [(r, k) for r, k in self.bump_cam_profile() if r > self.arm_end_r]
+        lift = 0.0
+        while lift < 90.0:
+            low = min(self.pivot_z - r * math.sin(math.radians(lift - k)) for r, k in pts if lift > k)  \
+                if any(lift > k for _, k in pts) else self.pivot_z
+            if low <= self.base_top:
+                return lift
+            lift += step
+        return 90.0
+
+    def check_bump_switch(self) -> list[str]:
+        bad = []
+        h = self.bump_switch_design()
+        lo, hi = h["travel_window_mm"]
+        if not lo <= h["depth_mm"] <= hi:
+            bad.append(f"bump cam depth {h['depth_mm']:.2f} mm is outside the switch's usable travel {lo:.2f}-{hi:.2f} mm")
+        if h["contact_rise_mm"] < self.bump_rest_mm:
+            bad.append(f"bump cam meets the roller at {h['contact_rise_mm']:.1f} mm of drum rise, under "
+                       f"bump_rest_mm {self.bump_rest_mm:g}: the switch would ride the cam at rest")
+        if self.bump_sw_lever_mm < 2 * self.bump_sw_roller_r + 0.2:
+            bad.append("bump switch roller would sit inside the switch body (lever shorter than the roller)")
+        if self.bump_free_clear_mm < self.bump_runout_mm + 0.2:
+            bad.append("bump switch roller could rub the arm before the ramp")
+        if h["r_body_in"] - self.bump_slot_mm < h["r_lobe"] + 1.0:
+            bad.append("bump switch body (at the slots' inner end) comes within 1 mm of the cam lobe")
+        if h["r_base"] - self.bump_slot_mm < self.arm_end_r + 2.0:
+            bad.append("bump cam ramp starts inside the arm's pivot boss: move the roller out")
+        if self.bump_cam_end_deg < h["ramp1_deg"] + 10:
+            bad.append("bump cam lobe is under 10 deg long past its ramp")
+        stop = self.arm_stop_deg()
+        if self.bump_cam_end_deg < stop:
+            bad.append(f"bump cam lobe ends at {self.bump_cam_end_deg:g} deg of lift, before the arm's stop at "
+                       f"{stop:.1f} deg: lifted further, the switch reads clear")
+        if self.bump_sw_roller_w > self.arm_t - 1.0:
+            bad.append("bump switch roller is wider than the arm less 1 mm")
+        tower_x1 = h["x_body"] + self.bump_tower_len / 2 + self.bump_slot_mm
+        if tower_x1 > self.pivot_x - 22 - 1.0:
+            bad.append("bump switch tower (at the slots' front end) comes within 1 mm of the pivot block")
+        if h["y_tower_face"] > self.arm_inner_y - 0.2:
+            bad.append("bump switch body sticks inboard of the arm's plane: the tower would rub the arm")
+        if h["y_tower_face"] - self.bump_tower_t < self.motor_face_y - 0.0 and \
+                h["x_body"] - self.bump_tower_len / 2 - self.bump_slot_mm < self.clamp_w / 2 + 1.0:
+            bad.append("bump switch tower runs into a motor clamp")
         return bad
 
 
@@ -592,6 +903,25 @@ class Feeder:
     drag_coeff: float = 1.2
     design_wind: float = 8.0      # m/s steady (Beaufort 5)
     foot_half_y: float = 1450.0
+    # Levelling feet (2026-11-22, `levelling_foot_design`, `check_levelling_foot`; feeder `foot_block`). Until then the
+    # BOM had an M6 foot with 155 mm of stud screwed straight up into a T-nut in the beam's bottom slot: the stud's tip
+    # can only sit between catching the T-nut and the slot's floor (guide.TNUT, 4 mm of travel), the listed stud would
+    # have run 25 mm past the slot's floor, and 130 mm of bare M6 stood as a cantilever under the wind's side load.
+    # Now a printed block bolts under the beam with two M5 and holds a captive M6 nut low down; the stud travels in
+    # the block's bore above it and a thin jam nut locks it under the block.
+    foot_pad_h: float = 25.0          # swivel pad's height, ground to the stud's root (assumed, typical 40 mm pad)
+    foot_stud_len: float = 80.0       # stud from the pad's root (a stock M6 x 80 foot)
+    foot_block_z: float = 55.0        # block's bottom face over the ground
+    foot_block_wall: float = 5.0      # block under the captive nut: the jam nut clamps it
+    foot_flange_t: float = 6.0        # block's flange under the beam, the M5 x 12's grip
+    foot_screw_dy: float = 30.0       # each M5 along the beam from the stud
+    foot_adjust_mm: float = 12.0      # the feet must reach this far up or down from level ground (assumed: a court's
+    #                                   fall and crown over the 2.9 m between them, and the tyres' squash)
+    foot_wind_share: float = 0.5      # share of the design wind one foot's pad may take sideways: the wheels are not
+    #                                   braked, so the two feet may take it all (assumed, conservative)
+    foot_stud_yield_mpa: float = 320.0   # class 4.8 zinc-plated steel, a typical foot's stud (assumed: read yours)
+    foot_stud_margin: float = 2.0     # yield over the stud's bending stress at the design wind
+    foot_tnut_pull_n: float = 500.0   # allowed pull on one M5 slot-6 T-nut (assumed, conservative: read the sheet)
 
     # Feed: balls queue in a column that drops into the pocket of a sliding
     # shuttle between the head plates; the shuttle carries one ball forward to
@@ -611,7 +941,7 @@ class Feeder:
     retain_len: float = 32.0      # arm length from its root to the free end
     petg_e_mpa: float = 1500.0    # printed PETG bending modulus across layers (assumption)
     petg_strain_max: float = 0.02  # working strain limit for a printed arm (assumption)
-    ball_g: float = 57.0          # ITF ball mass is 56 to 59.4 g
+    ball_g: float = 57.7          # ITF ball mass is 56 to 59.4 g; the flight model's ball (ballistics.DEFAULT_BALL)
     wheel_pull_n: float = 60.0    # force the wheels put on a ball along the path (assumption: measure it)
     # Launch: top speed and spin the head must reach, and the traction the nip must give.
     launch_v_max: float = 25.0    # m/s off the muzzle (assumption: a fast practice drive)
@@ -633,6 +963,19 @@ class Feeder:
     sleeve_wall_mm: float = 3.0       # rigid tube wall (assumption: a drain or ducting tube; measure yours)
     sleeve_top_mm: float = 20.0       # outlet to the sleeve's top end (the printed socket under the sloped shelf)
     collar_h_mm: float = 40.0         # printed collar bonded on the hose's top end, slides in the sleeve
+    collar_tab_mm: float = 12.0       # the collar's tab: as tall as this, and reaching this far past the sleeve's slot
+    # Take-up spring and its bracket (2026-11-20; a loose part "on a bracket behind the sleeve" until then). All the
+    # spring's figures are assumptions for a small constant-force spring: check them against the one you buy.
+    cf_band_w: float = 12.7           # band width (1/2 in., a common width for 2-10 N springs)
+    cf_band_t: float = 0.10           # band thickness
+    cf_coil_od: float = 30.0          # the coil's outside diameter with the band wound up
+    cf_spring_id: float = 17.0        # the coil's natural inside diameter (relaxed, off its drum)
+    cf_spool_d: float = 20.0          # printed spool the coil turns on: makers ask 10-20% over the natural ID
+    cf_spool_flange_t: float = 1.5    # the spool's two flanges
+    cf_wraps_left: float = 1.5        # turns kept on the spool at full extension (makers' minimum)
+    cf_band_margin: float = 5.0       # the band's tangent point above the tab's top at the highest pose
+    spring_cheek_t: float = 6.0       # the bracket's two cheeks
+    spring_axle_len: float = 40.0     # M4 axle screw through both cheeks and the spool, nyloc on the far side
     hose_id: float = 72.0
     hose_od: float = 82.0
     hose_min_bend: float = 150.0  # smallest bend radius the hose tolerates
@@ -653,6 +996,16 @@ class Feeder:
     post_front_x: float = -380.0
     post_rear_x: float = -640.0
     shelf_post_y: float = 290.0    # 225 until 2026-11-10 (turned 30 deg at 15-35 deg nose up, the head's plates cut into the front posts); 245 until 2026-11-12 (clear to 31.6 deg only, short of the hard stops' reach)
+    # Post-top wedges (2026-11-21): the posts' tops are cut square and the shelf falls 12 deg, so until now a
+    # post touched the shelf only along its net-side edge (a 4.3 mm gap at the rear edge) and the shelf's M5s,
+    # drilled normal to the plate, met the post's vertical tapped bores 12 deg off. A printed PETG wedge now fills
+    # the gap and the M5s run vertical through a printed taper washer, an oversized shelf hole and the wedge.
+    post_wedge_min_t: float = 3.0     # wedge's thin (net-side) end; the posts are cut this much shorter
+    post_washer_min_t: float = 1.5    # taper washer's thin (uphill) side, under the screw head
+    post_washer_d: float = 12.0       # taper washer's outside diameter (an M5 button head is 9.5 mm)
+    shelf_post_hole: float = 6.6      # shelf hole for the vertical M5: 5 / cos 12 + 5 tan 12 = 6.17 mm, plus 0.4 play
+    print_min_wall: float = 1.2       # thinnest printed section the checks accept, mm (three 0.4 mm perimeters)
+    petg_mu: float = 0.3              # PETG on aluminium (assumed; a dry, clean plate)
     # Hopper frame loads and bracing (all assumptions to replace with a measurement).
     tub_mass_kg: float = 1.6          # empty storage tub
     side_load_g: float = 0.25         # sway load at the shelf as a fraction of the full hopper's weight
@@ -793,6 +1146,18 @@ class Feeder:
     cable_clip_dir_deg: float = 90.0  # head frame: the loop leaves the clip this way (90 = up, toward the ball path)
     cable_clamp_z: float = 420.0      # fixed clamp on the turntable axis, under the mast plate: the twist runs from here
     bearing_bore_d: float = 60.0      # lazy-susan bearing's open centre (assumption: read yours)
+    # The bearing's two rings (2026-11-21, `bearing_design`): two pressed-steel flanges stacked with the balls between,
+    # each flange `bearing_ring_t` thick, its race a band at `bearing_race_r`; each ring has four M5 holes on the bolt
+    # circle and one access hole on it, as a stacked lazy-susan has (all assumptions: read your bearing's drawing).
+    bearing_ring_t: float = 2.0       # flange thickness, mm
+    bearing_race_r: float = 70.5      # race band's centre radius, mm
+    bearing_race_w: float = 5.0       # race band's width, mm
+    bearing_race_gap: float = 0.5     # the race bands' halves stand this far apart (the balls, not drawn, fill it)
+    bearing_bolt_r: float = 60.0      # both rings' bolt circle (fixed ring at 0, 90, 180, 270 deg; turning at 45 + 90k)
+    bearing_access_d: float = 12.0    # access hole in each ring, and in the mast plate under the fixed ring's
+    bearing_access_turn_deg: float = 180.0   # turning ring's access hole, at azimuth 0: over a fixed-ring bolt
+    bearing_access_fixed_deg: float = 225.0  # fixed ring's (and the mast plate's) access hole: under a turning-ring bolt
+    bearing_screw_len: float = 16.0   # M5 button head + nyloc, both rings
     electronics_x: float = -600.0     # ESP32, ESCs and the servo's buck on the deck's M3 grid, behind the battery
     servo_supply_v: float = 6.0       # buck output for the shuttle servo (standard-size servos take 4.8 to 6.8 V)
     servo_stall_v: float = 5.0        # the voltage `servo_stall_nm` is quoted at
@@ -958,7 +1323,21 @@ class Feeder:
                                       # braking: one 10 ms tick, up to 20 ms for the next 50 Hz pulse, and one frame
                                       # of the ESC's own input filter (assumption)
     contactor_dropout_ms: float = 5.0  # coil de-energised to contacts open: the fast end, the worst case here
-    regen_diode: bool = True          # Schottky across the contactor and precharge relay, anode on the switched bus:
+    # Reset at the machine (2026-11-18, `estop_reset_chain`, `check_estop_reset`; quality audit 2026-11-08). Before, the
+    # e-stop and the fob fed the precharge relay and the timer straight, so releasing them re-powered the motors and a
+    # CLEAR_ESTOP from a phone anywhere on the network was the only other step. Now a small latch relay K0 sits after
+    # them: its coil through the RESET button's NO contact or its own hold contact, so it drops on any cut and stays
+    # dropped until someone presses RESET on the feeder. The precharge relay and the timer take their feed from K0's
+    # node through RESET's NC contact, so power comes back as the button is let go, not while it is held: a button
+    # jammed or taped down never powers the motors. Coil figures are assumptions: read your parts' sheets.
+    estop_reset_latch: bool = True    # False: the pre-2026-11-18 wiring, a release re-powers the bus
+    latch_relay_a: float = 10.0       # K0's contacts (the same 24 V 10 A class relay as the precharge's)
+    latch_coil_a: float = 0.04        # K0's own coil (a 24 V sugar-cube relay draws about 0.9 W)
+    precharge_coil_a: float = 0.04    # the precharge relay's coil
+    timer_module_a: float = 0.03      # the on-delay timer module's own draw
+    contactor_coil_a: float = 0.25    # the contactor's coil (24 V coils on 30-50 A DC contactors: about 3-6 W)
+    reset_button_dc_a: float = 1.0    # RESET's contact rating switching a 24 V DC coil (DC-13; 22 mm blocks: 1-3 A)
+    regen_diode: bool = True         # Schottky across the contactor and precharge relay, anode on the switched bus:
                                       # returns braking current to the pack with the contactor open, and cannot power
                                       # the bus from the pack, so the e-stop still isolates every motor
     regen_diode_vf: float = 0.55      # its forward drop at the braking current (assumption: a 45 V 20 A class part)
@@ -1065,6 +1444,13 @@ class Feeder:
     lift_cap_sweep_clear: float = 1.0  # pad's far corner turns this far inside the finger tips' sweep round a pulley
     lift_cap_pin_x: float = 7.5       # the two M3 through the plate and the cleat, this far off the belt's back
     lift_cap_pin_y: float = 7.0       # and this far either side of the ball line
+    # The caps' M3 joint (2026-11-21, `lift_flight_design`, guide joint "lift flight cap through its cleat"): an ISO
+    # 10642 countersunk screw through the plate (5 mm) and the cleat (3 mm), a washer on the cleat's PU trailing face
+    # and a nyloc. A plain nut on a cleat that creeps under it and flexes round both pulleys every lap is held only by
+    # its preload, and PU gives that up; the nyloc stays put when the preload goes. 8 mm of stack, 0.5 of washer and a
+    # 4 mm nyloc with two threads proud ask for 13.5 mm, so the screw is 14 (12 until 2026-11-21: a nyloc never fit).
+    lift_cap_screw: float = 14.0      # M3 countersunk screw's length, head included (a countersunk is measured overall)
+    lift_cap_csk_d: float = 6.9       # the plate's 90 deg countersink at the face: over the head's 6.72 mm maximum
     lift_stall_factor: float = 2.5    # gearmotor's stall torque over its rated (assumption: read yours); a jam meets it
     lift_cap_allow_mpa: float = 20.0  # bending stress allowed in a printed PETG plate printed flat (assumption)
     # Lift jam cutoff (2026-11-15, `lift_jam_cutoff`, `check_lift_jam`; firmware `controller.LiftRun`, config LIFT_JAM_*;
@@ -1079,22 +1465,182 @@ class Feeder:
     lift_rotor_kgm2: float = 3.0e-6   # rotor inertia at the motor's own shaft (assumption: a 555-size motor)
     lift_gear_ratio: float = 30.0     # gearbox (assumption: a 6,000 rpm motor down to 200 rpm)
     lift_hot_rise_k: float = 80.0     # winding over ambient when hot: copper's resistance rises 0.393 %/K
-    lift_shunt_ohm: float = 0.05      # low-side shunt between the MOSFET module's source and ground (3 W, 1%)
-    lift_shunt_w: float = 3.0
+    # Where the shunt sits (2026-11-15, cad/README.md "Lift current sense inside the diode loop"): "high", in the
+    # motor's + lead between the lift fuse and the motor, with the flyback diode's cathode on the motor side of it,
+    # read by an INA186-class current-sense amplifier, so the motor's current flows through it while the MOSFET is
+    # on and while the diode freewheels, and the filtered reading is I x R x gain at any duty; "low", in the MOSFET
+    # module's source as first landed, where the filter sees duty x I (0.05 ohm, 2.4k: the figures before it moved).
+    lift_sense_side: str = "high"
+    lift_shunt_ohm: float = 0.01      # the shunt (1%, 2512 or a four-terminal part): 0.05 ohm low-side before
+    lift_shunt_tol: float = 0.01      # its tolerance (high side only: the low-side figures as landed left it out)
+    lift_shunt_w: float = 1.0         # its rating: 3 W for the 0.05 ohm low-side part
+    lift_sense_gain: float = 50.0     # INA186A2 (TI SBOS318B: gains 25/50/100/200/500 V/V for A1-A5, inputs -0.2 to
+                                      # 40 V common mode whatever the supply, so it sits on the 29.2 V pack)
+    lift_sense_gain_tol: float = 0.01   # INA186 gain error, maximum (datasheet: +-1%)
+    lift_sense_amp_offset_v: float = 50e-6  # INA186 input offset, maximum (datasheet: +-50 uV)
     lift_sense_r1: float = 100e3      # comparator's reference divider from 3.3 V: top (1%)
-    lift_sense_r2: float = 3.9e3      # and bottom (1%)
-    lift_sense_rc_s: float = 1.0e-3   # 10k + 100 nF from the shunt to the comparator: averages the 20 kHz PWM
+    lift_sense_r2: float = 33e3      # and bottom (1%): 3.9k before the slip coupling, 2.7k until the duty followed the
+                                      # battery, 2.4k low side after it; 33k high side (819 mV, 1.64 A), searched over the E24
+                                      # values for 0.005-0.02 ohm and gains 25-200 with every lift rule passing (2026-11-15)
+    lift_sense_rc_s: float = 1.0e-3   # 10k + 100 nF from the amplifier's output (the shunt, low side) to the comparator
     lift_sense_offset_v: float = 0.009  # LM393 input offset over temperature, worst case (datasheet: 9 mV)
+    # The amplifier against the 20 kHz PWM (2026-11-15, cad/README.md "Sense amplifier against the PWM ripple";
+    # `lift_sense_ripple`, `check_lift_sense_ripple`; tests/lift_sense_ripple_sweep.py). TI SBOS318B, frequency response
+    # (CLOAD 10 pF), as quoted from the datasheet: -3 dB bandwidth 45, 37, 35, 33 and 27 kHz for A1 to A5; slew rate
+    # 0.3 V/us (VS 5 V, VOUT 0.5 to 4.5 V); gain error specified for VOUT 0.1 V to VS - 0.1 V.
+    lift_pwm_hz: float = 20000.0      # firmware main.py: PWM(Pin(LIFT_PIN), freq=20000)
+    lift_sense_bw_hz: float = 37e3    # INA186A2's -3 dB bandwidth (A1 45k, A3 35k, A4 33k, A5 27k)
+    lift_sense_slew_v_us: float = 0.3  # INA186 slew rate
+    lift_sense_headroom_v: float = 0.1  # output kept this far under its 3.3 V supply (the gain error's test range)
+    lift_sense_ripple_share: float = 0.1  # ripple at the comparator, in motor amps, under this share of the trip's spread
+    lift_sense_slew_factor: float = 3.0   # the amplifier's slew rate over the steepest ripple edge it must follow
     lift_rail_tol: float = 0.03       # 3.3 V rail
     lift_res_tol: float = 0.01
-    lift_duty: float = 1.0            # config LIFT_DUTY: with the shunt in the MOSFET's source the filter sees duty x I
+    lift_duty: float = 1.0            # config LIFT_DUTY: with the shunt low side (in the MOSFET's source) the filter sees duty x I
     lift_stall_trip_margin: float = 1.25  # hot stall current at the low-battery cut over the highest trip current
-    lift_jam_blank_ms: float = 300.0  # config LIFT_JAM_BLANK_MS: over-current ignored this long after each start
+    lift_jam_blank_ms: float = 400.0  # config LIFT_JAM_BLANK_MS: over-current ignored this long after each start (300 before the slip hub lowered the trip)
     lift_jam_trip_ms: float = 10.0    # config LIFT_JAM_TRIP_MS: over-current on two ticks 10 ms apart cuts the motor
     lift_jam_rest_ms: float = 2000.0  # config LIFT_JAM_REST_MS: off this long before a retry
     lift_jam_retries: int = 1         # config LIFT_JAM_RETRIES: then it stays off (FLAG_LIFT_JAM) until the bus drops
     lift_blank_factor: float = 3.0    # blanking over the longest a normal start stays over the trip current
+    lift_ramp_ms: float = 100.0       # config LIFT_RAMP_MS: each start ramps the duty up this long (2026-11-15, the jaw
+                                      # coupling's play rang a switched start to 2.3x its torque; tests/lift_jam_sweep.py)
+    lift_v_ref: float = 24.0          # config LIFT_V_REF_MV / 1000: over it the duty is lift_duty x lift_v_ref / battery, so the
+                                      # belt keeps its 24 V speed to 29.2 V (2026-11-15, "Lift duty follows the battery"); 0: fixed
+    lift_duty_min: float = 0.82       # config LIFT_DUTY_MIN: the regulated duty's floor (24 / 29.2 = 0.822); the jam rules are
+                                      # taken at it, so a reading over the charger's voltage cannot lift the trip further
     ball_k_n_m: float = 14300.0       # a ball's stiffness: ITF forward deformation 5.6-7.4 mm under 8.165 kg; the stiff end
+    # Lift slip coupling (2026-11-15, `lift_slip_design`, `check_lift_slip`; cad `lift_slip_hub`; tests/lift_jam_sweep.py).
+    # The cutoff stops a held stall, but the gearmotor's rotor (18 kg at the belt through 30:1) met a jammed ball within
+    # a quarter period, before any cut, and put 149-172 N on one flight cap (it allows 156 N). A friction slip hub
+    # between the gearmotor's shaft and the drive pulley lets the rotor run on while the belt stops: the cap then sees
+    # the hub's slip torque plus the belt's own 1.4 kg, and the motor's current while it slides is over the cutoff's
+    # trip, so the cutoff still cuts and latches. Friction figures are assumptions; the slip torque is set on the bench.
+    lift_slip_nm: float = 0.9         # slip torque the hub is set to (bench: a belt strip round the pulley, 71 N on a scale;
+                                      # 1.0 N m, 79 N, from "Lift duty follows the battery" until the high-side sense made
+                                      # the trip the same at every duty: cad/README.md "Slip hub back to 0.9 N m", 2026-11-15)
+    lift_slip_tol: float = 0.2        # +- on it: setting, wear, damp, temperature (assumption)
+    lift_slip_kinetic: float = 0.8    # sliding over sticking friction of the facing on aluminium (assumption)
+    lift_slip_mu: float = 0.3         # facing on the pulley's face, sliding (assumption: a fibre or cork-composite washer)
+    lift_slip_faces: int = 2          # a facing each side of the pulley
+    lift_slip_od: float = 20.0        # facing washers and the D-bore plates, mm (inside the pulley's flange)
+    lift_slip_id: float = 6.5         # facing washers ride the shaft
+    lift_slip_facing_t: float = 1.5   # facing washer thickness
+    lift_slip_plate_t: float = 2.0    # laser-cut steel plate with a 6 mm D bore: keyed to the shaft, slides along it
+    lift_slip_spring_t: float = 0.5   # disc springs between plate B and collar B: DIN 2093 B 12.5 x 6.2 x 0.5 class, four in
+                                      # series (was one A 12.5 x 6.2 x 0.7 to 2026-11-16: cad/README.md "Slip hub wear")
+    lift_slip_collar_w: float = 6.0   # 6 mm shaft collars (12 mm OD), set screw on the shaft's flat
+    lift_slip_collar_d: float = 12.0
+    lift_slip_start_factor: float = 1.5  # lowest sticking torque over what a cold start passes through the hub
+    lift_slip_trip_margin: float = 1.1   # motor's current while the hub slides at its lowest, over the highest trip
+    # Slip hub wear (2026-11-16, `lift_slip_spring`, `lift_slip_wear`, `check_lift_slip_wear`; tests/lift_jam_sweep.py
+    # --wear). The disc springs' load comes from their geometry (Almen-Laszlo, DIN 2093 without bearing flats), so the
+    # hub's torque after the facings lose thickness is read off the springs' curve, not assumed. One A-series disc set to
+    # the hub's 208 N sits 65 um into its 300 um stroke at about 3 N/um: 10 um of facing loss cost 15% of the torque and
+    # 40 um cost 61%. Four B-series discs in series sit 670 um in and keep 95% after 40 um.
+    lift_slip_spring_h0: float = 0.35    # cone height (free height less thickness); B 12.5: l0 0.85 (read yours)
+    lift_slip_spring_de: float = 12.5
+    lift_slip_spring_di: float = 6.2
+    lift_slip_spring_count: int = 4      # discs stacked in series, alternating: the stroke and the wear budget scale with it
+    lift_slip_spring_e_mpa: float = 206e3
+    lift_slip_spring_nu: float = 0.3
+    lift_slip_spring_flat_max: float = 0.8  # the set deflection at most this share of the stack's stroke (stay off flat)
+    lift_slip_set_tol: float = 0.05      # bench setting: the scale's reading and the set screw's shift (of lift_slip_tol)
+    lift_slip_mu_spread: float = 0.10    # facing friction over damp, heat and glaze after bedding in (of lift_slip_tol)
+    lift_slip_loss_um: float = 15.0      # facing thickness lost after the final set, both facings: compression set left
+                                         # once the hub is bedded in and set again (assumed; cork-rubber creeps most). Fresh
+                                         # facings lose more as they bed in, so the bench set is done twice (plate notes)
+    lift_slip_wear_mm3_kj: float = 5.0   # facing's specific wear by sliding (assumed: dry lining about 0.3, cork-rubber more)
+    lift_slip_jams: int = 300            # jams the hub must take before it needs a re-set on the bench
+    lift_slip_facing_cte: float = 1.5e-4  # facing's thickness per K (cork-rubber; lining about 3e-5): grows warm, shrinks cold
+    lift_slip_temp_k: tuple = (-15.0, 25.0)  # facing temperature from the bench set's: a cold court to a hot box
+    lift_slip_loss_sweep_um: tuple = (0.0, 10.0, 20.0, 40.0, 80.0, 160.0)
+    # Lift drive shaft (2026-11-15, `lift_shaft_design`, `check_lift_shaft`; cad `lift_shaft_parts`, `lift_motor_spacer`).
+    # The slip hub's stack needs 63 mm of 6 mm D shaft past the gearmotor's face, and a stock 37 mm gearmotor has
+    # about 15. So the pulley rides a separate 6 mm D shaft carried in a flanged bearing in each of the boot's +-y walls,
+    # and a jaw coupling inside a printed spacer joins it to the gearmotor's own shaft. The bearings take the belt's
+    # load; the coupling passes torque and forgives the spacer's print error, so the gearmotor's output bearing
+    # carries nothing sideways (it carried the whole belt load 38 mm out before).
+    gm_shaft_len: float = 15.0        # 37 mm gearmotor's 6 mm D output shaft past its face (assumption: read yours)
+    lift_gm_len: float = 75.0         # the lift's gearmotor, face to back: a 37 mm, 520-motor class with no encoder
+                                      # (the lift needs none; assumption: measure yours). The base drive's 100 mm
+                                      # (`gearmotor_len`, encoder included) would put its back into the +y drive
+                                      # bracket at y = 450 once the spacer sets it out
+    lift_gm_bracket_clear: float = 3.0  # its back end short of the +y drive bracket's inner face
+    gm_radial_n: float = 50.0         # its output's allowed side load at gm_radial_at mm from the face (assumption: read yours)
+    gm_radial_at: float = 10.0
+    lift_bearing_od: float = 19.0     # F626-2Z flanged ball bearing, 6 x 19 x 6 mm, flange 22 x 1.5
+    lift_bearing_w: float = 6.0
+    lift_bearing_flange_d: float = 22.0
+    lift_bearing_flange_t: float = 1.5
+    lift_bearing_c0_n: float = 1000.0  # its static load rating (626 class about 1 kN, assumption: read yours)
+    # The bearings' press fit in printed PETG (2026-11-15, `bearing_fit_ring_design`; cad/README.md "Bearing fit test
+    # ring"). A printed hole comes out smaller than drawn by an amount that depends on the printer, the slicer and the
+    # hole's axis, so the drawn size is set from a test ring printed on the same machine, not from a figure here.
+    lift_bearing_fit_mm: float = 0.05  # each pocket's bore drawn this far over the bearing's radius (set from the ring)
+    bearing_ring_steps: tuple = (-0.03, 0.00, 0.03, 0.05, 0.08, 0.12)   # the ring's six bores, radius over, mm (the
+                                      # first is drawn under size, for a printer with hole compensation)
+    bearing_ring_pitch: float = 44.0  # cell size: each bore has 22 mm of material round its centre
+    print_hole_under_mm: float = 0.15  # a sideways-printed hole's diameter short of drawn (FDM holes commonly print
+                                      # 0.1-0.3 mm small; assumption: the ring measures yours)
+    print_hole_under_sweep: tuple = (0.0, 0.05, 0.15, 0.25, 0.35)   # hole compensation on, to an over-extruding printer
+    petg_hoop_e_mpa: float = 2000.0   # PETG modulus round the bore (1.9-2.1 GPa moulded; the higher figure is the
+                                      # conservative one for the hoop check; petg_e_mpa is the bending modulus across layers)
+    petg_nu: float = 0.38             # PETG Poisson's ratio
+    petg_steel_mu: float = 0.3        # steel ring on printed PETG, dry (assumption)
+    fit_hoop_allow_mpa: float = 10.0  # sustained hoop stress at a printed bore (PETG creeps; same allowance as the gear teeth)
+    fit_slip_mm: float = 0.05         # diametral clearance up to which a bearing still slides in snug, not rattling
+    fit_dt_k: float = 25.0            # the boot warmer than when the bearing went in (sun, the gearmotor beside it)
+    petg_cte: float = 6.0e-5          # PETG expansion per K (the hole grows away from the steel ring)
+    steel_cte: float = 1.2e-5
+    lift_bearing_race_d: float = 16.0  # the outer ring's raceway diameter, 626 class (assumption: read yours)
+    lift_bearing_cn_min_um: float = 2.0  # least radial internal clearance of a CN 626 (ISO 5753, bore 6-10 mm)
+    lift_coupler_d: float = 20.0      # jaw (spider) coupling, 6 to 6 mm bores, 20 mm OD x 25 mm, clamp or set-screw hubs
+    lift_coupler_l: float = 25.0
+    lift_coupler_spider: float = 4.0  # the spider's gap between the two hubs' bores
+    lift_coupler_nm: float = 2.0      # its rated torque (20 mm aluminium jaw class, assumption: read yours)
+    lift_coupler_factor: float = 1.5  # rated torque over the slip hub's highest sticking torque
+    # Coupling dynamics (2026-11-15, `lift_coupler_model`; tests/lift_jam_sweep.py, a three-inertia plant). The spider
+    # is an elastomer spring between the rotor (through the gearbox) and the drive shaft, and a worn or loose spider
+    # leaves a gap the jaws cross before they bite. Every figure is an assumed class figure, swept in the test.
+    lift_coupler_k_nm_rad: float = 20.0   # torsional stiffness, 20 mm jaw with a 92-98 Shore A spider (assumption)
+    lift_coupler_k_sweep: tuple = (5.0, 20.0, 80.0)   # soft spider to a hard one, N m/rad
+    lift_coupler_backlash_deg: float = 1.0   # total free play at the output: a used spider (assumption; 0 new, preloaded)
+    lift_coupler_backlash_sweep: tuple = (0.0, 1.0, 3.0, 5.0)   # 5: a worn spider plus the gearbox's own play
+    lift_coupler_zeta: float = 0.06   # the spider's damping ratio (relative damping about 0.75, polyurethane; assumption)
+    # The belt as a spring (2026-11-15; cad/README.md "Lift belt stretch"; `lift_belt_model`): each strand is c_spec / centre
+    # stiff, the two in parallel while the slack strand keeps tension; part of the belt's mass rides on that spring.
+    lift_belt_zeta: float = 0.05      # the belt mode's damping ratio (PU on steel cords, small; assumption)
+    lift_belt_cspec_sweep: tuple = (0.5, 1.0, 2.0)   # c_spec as a share of `lift_belt_cspec_n`: the sheet's figure is unread
+    # Tooth jump at the drive pulley (2026-11-15; cad/README.md "Lift tooth jump"; `lift_tooth_jump_design`). A hood
+    # jam slackens the down strand, so the 16-tooth drive pulley holds the whole pull on its 8 teeth in mesh with
+    # nothing on the slack side. Two checks: tooth strength against the catalogue's specific tooth force, and
+    # ratcheting (the belt climbing out over the teeth), which no catalogue figure covers. Figures are assumptions.
+    lift_jam_belt_n: float = 90.0     # largest net belt pull at a hood jam (tests/lift_jam_sweep.py --belt and --chain, every
+                                      # c_spec; 89 until the duty was held to the battery, then 100 with the 1.0 N m hub,
+                                      # eval/lift-belt-chain-2026-11-15.txt; 90 with the 0.9 N m hub, eval/lift-slip-0p9-2026-11-15.txt)
+    lift_tooth_fuspec_n_mm: float = 3.6   # AT5 specific tooth force per mm of width at 0 rpm (Optibelt ALPHA LINEAR and
+                                      # Ammeraal PU AT5 sheets, as quoted in search results: 3.6 and 3.64; sheets unread)
+    lift_tooth_fuspec_1200_n_mm: float = 2.478  # the same at 1200 rpm (Optibelt, as quoted; straight line between)
+    lift_tooth_mesh_max: int = 12     # catalogues count at most 12 teeth in mesh
+    lift_tooth_flank_deg: float = 25.0  # AT flank half-angle (a 50 deg trapezoid; assumption: read your profile)
+    lift_tooth_flank_sweep: tuple = (25.0, 30.0, 35.0)   # 30 and 35: a loaded tooth bends and meets the flank steeper
+    lift_tooth_mu: float = 0.0        # PU flank on aluminium; 0 is the worst case for climbing
+    lift_tooth_mu_sweep: tuple = (0.0, 0.15, 0.3)
+    lift_tooth_root_mm: float = 2.5   # AT5 tooth's width at its root along the belt (assumption)
+    lift_tooth_g_mpa: float = 15.0    # PU's shear modulus (92 Shore A class; assumption): sets the tooth's stiffness
+    lift_tooth_g_sweep: tuple = (8.0, 15.0, 40.0)
+    lift_tooth_jump_factor: float = 1.5   # wrap's hold over the flanks' push-out at the nominal figures
+    # Strands as strings (2026-11-15; cad/README.md "Lift strand modes"; `lift_strand_modes`, tests/lift_strand_sweep.py)
+    lift_flight_kg: float = 0.005     # a welded cleat and its printed cap (as `lift_motor_model` counts them; weigh one)
+    lift_coupler_hub_l: float = 10.5  # each aluminium hub's length (the bore length above)
+    lift_shaft_clear: float = 1.5     # coupling to the bearing's flange, and to the gearmotor's face at least
+    lift_shaft_allow_mpa: float = 80.0  # stainless D shaft in rotating bending at the running load (fatigue; assumption)
+    lift_shaft_static_mpa: float = 120.0  # at a jam's load: a few turns while the hub slides, so against yield
+                                      # (303/304 about 205 MPa, assumption) over 1.7, not fatigue
+    lift_shaft_E_mpa: float = 193000.0  # stainless steel
+    lift_shaft_defl_mm: float = 0.05  # largest sag at the pulley under the worst belt load
+    lift_spacer_end: float = 4.0      # printed spacer: the gearmotor end's thickness (the motor's M3s seat on it)
 
     # Hopper agitator (2026-11-13): balls piled over a 75 mm outlet for 67 mm balls bridge it (two or three on the floor
     # round the hole, each held in by the others), and the feed column then runs dry. A printed two-arm stirrer turns
@@ -1322,7 +1868,50 @@ class Feeder:
     def post_len(self) -> float:
         """Mean post length, deck to shelf underside."""
         xs = (self.post_front_x, self.post_rear_x)
-        return sum(self.shelf_underside_z(x + 10.0) for x in xs) / 2 - (self.rail_top + self.plate_t)
+        return sum(self.post_top_z(x) for x in xs) / 2 - (self.rail_top + self.plate_t)
+
+    def post_top_z(self, x: float) -> float:
+        """A hopper post's square-cut top: the shelf's underside over its net-side edge, less the wedge's thin end."""
+        return self.shelf_underside_z(x + 10.0) - self.post_wedge_min_t
+
+    def post_wedge_rise(self) -> float:
+        """How much thicker a wedge is at its rear (uphill) edge than at its net-side edge: 20 mm of post at the slope."""
+        return 20.0 * math.tan(math.radians(self.shelf_slope_deg))
+
+    def post_screw_stack(self) -> tuple[float, float, float]:
+        """(washer, shelf, wedge) lengths a vertical M5 on the post's centre line passes through, mm."""
+        t = math.tan(math.radians(self.shelf_slope_deg))
+        washer = self.post_washer_min_t + self.post_washer_d / 2 * t
+        shelf = self.plate_t / math.cos(math.radians(self.shelf_slope_deg))
+        wedge = self.post_wedge_min_t + 10.0 * t
+        return washer, shelf, wedge
+
+    def post_shelf_screw_len(self) -> int:
+        """Shortest stock M5 length (5 mm steps) with at least 2 d of thread in the post's tapped bore."""
+        grip = sum(self.post_screw_stack())
+        return int(math.ceil((grip + 10.0) / 5.0) * 5)
+
+    def check_post_wedge(self) -> list[str]:
+        """The shelf meets each post over its whole top, and the vertical M5 through the slope fits."""
+        bad = []
+        s = math.radians(self.shelf_slope_deg)
+        if self.post_wedge_min_t < 2.5 * self.print_min_wall:
+            bad.append(f"post wedge thin end {self.post_wedge_min_t:g} mm is under {2.5 * self.print_min_wall:g} mm "
+                       "(a wall either side of the screw hole's top edge)")
+        if self.post_washer_min_t < self.print_min_wall:
+            bad.append(f"taper washer thin side {self.post_washer_min_t:g} mm is under {self.print_min_wall:g} mm")
+        need = 5.0 / math.cos(s) + self.plate_t * math.tan(s)
+        if self.shelf_post_hole < need + 0.3:
+            bad.append(f"shelf hole {self.shelf_post_hole:g} mm does not pass a vertical M5 through a {self.plate_t:g} mm "
+                       f"plate at {self.shelf_slope_deg:g} deg (needs {need:.2f} + 0.3)")
+        if self.post_washer_d < self.shelf_post_hole + 2 * 2.0:
+            bad.append(f"taper washer {self.post_washer_d:g} mm leaves under 2 mm of seat round the {self.shelf_post_hole:g} mm hole")
+        # the full tub presses on the sloped wedge faces; its downhill share must not slide the shelf on friction alone
+        if math.tan(s) >= self.petg_mu:
+            bad.append(f"at {self.shelf_slope_deg:g} deg the shelf would slide on the wedges (tan {math.tan(s):.2f} >= "
+                       f"mu {self.petg_mu:g}); the screws would carry it in bending")
+        return bad
+
 
     def brace_ends(self, axis: str) -> tuple[tuple[float, float], tuple[float, float]]:
         """Centre-line ends (a, z) of a diagonal in the x-z plane (axis 'x', a = x) or the y-z plane ('y', a = y).
@@ -1566,19 +2155,30 @@ class Feeder:
             bad.append("cheeks reach past the muzzle")
         bad += self.check_feed()
         bad += self.check_hopper_frame()
+        bad += self.check_post_wedge()
         bad += self.check_launch()
         bad += self.check_azimuth()
         bad += self.check_home_switch()
+        bad += self.check_bearing()
+        bad += self.check_levelling_foot()
         bad += self.check_az_stops()
         bad += self.check_cables()
         bad += self.check_deck_cables()
         bad += self.check_power()
         bad += self.check_inrush()
         bad += self.check_regen()
+        bad += self.check_estop_reset()
         bad += self.check_trough()
         bad += self.check_lift()
         bad += self.check_lift_jam()
+        bad += self.check_lift_sense_ripple()
+        bad += self.check_lift_slip()
+        bad += self.check_lift_tooth()
+        bad += self.check_lift_strand()
+        bad += self.check_lift_shaft()
+        bad += self.check_bearing_fit_ring()
         bad += self.check_agitator()
+        bad += self.check_spring_bracket()
         return bad
 
     # ---- azimuth drive (2026-11-10) -------------------------------------------
@@ -1848,6 +2448,110 @@ class Feeder:
             bad.append("home switch is taller than the bearing gap")
         if abs((self.home_sw_deg - 90.0 + 180) % 360 - 180) < 25:
             bad.append("home switch sits by the pinion")
+        return bad
+
+    # ---- turntable bearing's rings and screws (2026-11-21) ----------------------
+
+    def bearing_design(self) -> dict:
+        """The lazy-susan's two rings and their eight M5 screws. Both rings' screw heads sit in the gap between the
+        flanges: the fixed ring's screws go down through it and the mast plate (nyloc under the plate, head reached
+        through the turning ring's access hole), the turning ring's up through it and the turntable plate (head reached
+        from below through the mast plate's and the fixed ring's access holes, nyloc on the plate). The heads pass
+        each other as the turntable turns, so the gap must hold two heads."""
+        t, d = self.bearing_ring_t, 5
+        gap = self.bearing_h - 2 * t
+        head_k, head_d = 2.75, 9.5                          # ISO 7380 M5 button head, mm
+        nyloc, pitch = 5.0, 0.8                             # DIN 985 M5
+        grip = t + self.plate_t
+        past = self.bearing_screw_len - grip
+        need = nyloc + 2 * pitch
+        # the gap at the heads' radius: between the flanges, inside the race band
+        r_head_out = self.bearing_bolt_r + head_d / 2
+        r_race_in = self.bearing_race_r - self.bearing_race_w / 2
+        return {
+            "gap_mm": gap, "head_pass_mm": gap - 2 * head_k, "grip_mm": grip, "past_mm": past, "need_mm": need,
+            "head_to_race_mm": r_race_in - r_head_out,
+            "access_clear_mm": (self.bearing_access_d - head_d) / 2,
+            "access_to_race_mm": r_race_in - (self.bearing_bolt_r + self.bearing_access_d / 2),
+            "access_to_bore_mm": self.bearing_bolt_r - self.bearing_access_d / 2 - self.bearing_bore_d / 2,
+            "old_past_mm": 12.0 - grip, "old_nut_need_mm": 4.7 + 2 * pitch,   # the M5 x 12 + ISO 4032 nut it replaced
+            "tail_top_z": self.turntable_top + past,
+        }
+
+    def check_bearing(self) -> list[str]:
+        bad = []
+        b = self.bearing_design()
+        if b["head_pass_mm"] < 0.3:
+            bad.append(f"turntable bearing: the two rings' M5 heads pass {b['head_pass_mm']:.2f} mm apart in the "
+                       f"{b['gap_mm']:.1f} mm gap (0.3 needed)")
+        if b["past_mm"] < b["need_mm"]:
+            bad.append(f"turntable bearing: M5 x {self.bearing_screw_len:g} leaves {b['past_mm']:g} mm past the "
+                       f"{b['grip_mm']:g} mm stack, {b['need_mm']:g} needed for the nyloc and two threads")
+        if b["head_to_race_mm"] < 1.0:
+            bad.append("turntable bearing: the screw heads reach the race band")
+        if b["access_clear_mm"] < 0.5:
+            bad.append("turntable bearing: an M5 button head does not pass the access hole")
+        if b["access_to_race_mm"] < 1.0 or b["access_to_bore_mm"] < 1.0:
+            bad.append("turntable bearing: the access hole breaks into the race or the bore")
+        if self.bearing_race_r + self.bearing_race_w / 2 > self.bearing_d / 2 - 0.5:
+            bad.append("turntable bearing: the race band runs off the rings")
+        return bad
+
+    # ---- levelling feet (2026-11-22) -------------------------------------------
+
+    def levelling_foot_design(self) -> dict:
+        """The two levelling feet under the net beam's ends, old mount against new. A swivel pad's ball does not take a
+        moment, so the bare stud between the pad and what holds it is a cantilever loaded by the pad's side force."""
+        d3 = 4.773                                            # M6 coarse minor diameter (ISO 724), mm
+        z_sec = math.pi * d3 ** 3 / 32                        # its section modulus, mm^3
+        pitch, nut_h, jam_h = 1.0, 5.0, 3.2                   # ISO 4032 M6 nut, ISO 4035 thin (jam) nut
+        side_n = self.wind_force_n * self.foot_wind_share
+        tip = self.foot_pad_h + self.foot_stud_len            # the stud's tip over the ground, pad on level ground
+        # old: the stud straight into a T-nut in the beam's bottom slot (the BOM's 155 mm stud, until 2026-11-22)
+        TNUT = (4.0, 8.0)                                     # guide.TNUT (that module needs build123d)
+        old_lever = self.rail_z - self.foot_pad_h + self.foot_adjust_mm
+        old = {"travel_mm": TNUT[1] - TNUT[0], "tip_past_face_mm": self.foot_pad_h + 155.0 - self.rail_z,
+               "lever_mm": old_lever, "stress_mpa": side_n * old_lever / z_sec}
+        # new: the captive nut sits on the block's bottom wall; the stud may rise to the beam's face
+        nut_top = self.foot_block_z + self.foot_block_wall + nut_h
+        down = tip - (nut_top + 2 * pitch)                    # pad can drop this far and the nut still holds
+        up = self.rail_z - tip                                # pad can rise this far before the tip meets the beam
+        lever = self.foot_block_z - self.foot_pad_h + self.foot_adjust_mm   # ground fallen away: the longest
+        bare_min = self.foot_block_z - jam_h - (self.foot_pad_h + self.foot_adjust_mm)   # ground risen: the least
+        col_h = self.rail_z - self.foot_flange_t - self.foot_block_z
+        z_col = (24.0 * 20.0 ** 3 / 12 - math.pi * 6.6 ** 4 / 64) / 10.0   # 20 (x) by 24 mm column less its bore
+        m_root = side_n * (self.rail_z - self.foot_flange_t - self.foot_pad_h + self.foot_adjust_mm)
+        # the flange tips about its edge (10 mm off the screws' line, the beam's face is 20 wide): the two screws pull
+        tnut_n = m_root / 10.0 / 2
+        stress = side_n * lever / z_sec
+        return {"side_n": side_n, "tip_z": tip, "down_mm": down, "up_mm": up, "lever_mm": lever,
+                "bare_min_mm": bare_min, "jam_h_mm": jam_h, "stress_mpa": stress,
+                "margin": self.foot_stud_yield_mpa / stress, "column_h_mm": col_h,
+                "column_mpa": m_root / z_col, "tnut_pull_n": tnut_n, "old": old,
+                "old_margin": self.foot_stud_yield_mpa / old["stress_mpa"]}
+
+    def check_levelling_foot(self) -> list[str]:
+        bad = []
+        f = self.levelling_foot_design()
+        a = self.foot_adjust_mm
+        if f["down_mm"] < a:
+            bad.append(f"levelling foot: the pad drops only {f['down_mm']:.1f} mm before the stud leaves the captive "
+                       f"nut's threads ({a:g} needed)")
+        if f["up_mm"] < a:
+            bad.append(f"levelling foot: the pad rises only {f['up_mm']:.1f} mm before the stud meets the beam ({a:g} "
+                       f"needed)")
+        if f["bare_min_mm"] < f["jam_h_mm"] + 2.0:
+            bad.append("levelling foot: no room for a spanner on the jam nut over the pad at its highest")
+        if f["margin"] < self.foot_stud_margin:
+            bad.append(f"levelling foot: the M6 stud bends at {f['stress_mpa']:.0f} MPa over {f['lever_mm']:.0f} mm at "
+                       f"the design wind, {f['margin']:.2f}x its yield ({self.foot_stud_margin:g} wanted)")
+        if f["column_mpa"] > 10.0:
+            bad.append(f"levelling foot: the printed block's column bends at {f['column_mpa']:.1f} MPa (10 allowed)")
+        if f["tnut_pull_n"] > self.foot_tnut_pull_n:
+            bad.append(f"levelling foot: each M5 T-nut pulls {f['tnut_pull_n']:.0f} N ({self.foot_tnut_pull_n:g} "
+                       f"allowed)")
+        if f["column_h_mm"] < self.foot_block_wall + 10.0:
+            bad.append("levelling foot: the block is too short for its captive nut")
         return bad
 
     # ---- azimuth hard stops (2026-11-12) --------------------------------------
@@ -2571,13 +3275,14 @@ class Feeder:
         sy = self.az_centre_dist
         stepper = ((sx, sy, self.mast_top_z - self.stepper_body_mm - 2.0), (sx, sy, zl), (post_x + 6.0, sy, zl))
         rl = self.bundle_od(self.lift_wires) / 2
-        ly = self.lift_y + self.lift_depth / 2 + self.lift_wall + self.gearmotor_len      # gearmotor's back end
+        ly = self.lift_y + self.lift_shaft_geometry()["motor_face_y"] + self.lift_gm_len  # gearmotor's back end
         lx = self.lift_x_pulley
+        yb = (ly + self.base_half_w) / 2                     # between its back and the +y drive bracket
         xg = post_x - self.rail_w / 2 - 10.0                  # the gap between the deck's front edge and the rear mast rail
         y_turn = self.base_half_w - self.rail_w - 20.0        # inside the side rail
         z_motor = self.lift_z_bottom
         lift = ((post_x - 60.0, y, dt + rl), (post_x - 60.0, y_turn, dt + rl), (xg, y_turn, dt + rl), (xg, y_turn, z_motor),
-                (xg, ly + 10.0, z_motor), (lx, ly + 10.0, z_motor))
+                (xg, yb, z_motor), (lx, yb, z_motor))
         return {"main": main, "stepper": stepper, "lift": lift}
 
     @staticmethod
@@ -2932,17 +3637,36 @@ class Feeder:
                     a += w / max(vx, 1e-6)
             return a
 
+        # The loop below is `draw` inlined (perf note 2026-11-15): the loads drawing during a step are fixed for
+        # that step, so their watts are listed once per step and summed in the same order as `draw`, which keeps
+        # every float the same. Without start-up loads (the common case) the per-load loops vanish.
+        idle, stop_v, start_v = self.bus_idle_a, self.switched_stop_v, self.switched_start_v
+        ks, durs = range(len(loads)), [dur for _, _, dur in loads]
+        watts = [w for _, w, _ in loads]
         for _ in range(n):
-            for k in range(len(loads)):
-                if on[k] and vb < self.switched_stop_v:
+            act = []
+            for k in ks:
+                if on[k] and vb < stop_v:
                     on[k] = False
-                elif not on[k] and vb >= self.switched_start_v:
+                elif not on[k] and vb >= start_v:
                     on[k] = True
                     starts[k] += 1
-            k1 = ((v_pack - vb) / rp - draw(vb)) / c_bus
+                if on[k] and used[k] < durs[k]:
+                    act.append(watts[k])
+            a = idle
+            if act:
+                x = 1e-6 if vb < 1e-6 else vb
+                for w in act:
+                    a += w / x
+            k1 = ((v_pack - vb) / rp - a) / c_bus
             vm = vb + k1 * dt / 2
-            vb += ((v_pack - vm) / rp - draw(vm)) / c_bus * dt
-            for k in range(len(loads)):
+            a = idle
+            if act:
+                x = 1e-6 if vm < 1e-6 else vm
+                for w in act:
+                    a += w / x
+            vb += ((v_pack - vm) / rp - a) / c_bus * dt
+            for k in ks:
                 if on[k]:
                     used[k] += dt
         return {"v_pack": v_pack, "bus_v": vb, "gap_v": v_pack - vb, "load_a": draw(vb),
@@ -2985,7 +3709,25 @@ class Feeder:
         current stops (its 1/2 L i^2 goes into the arc) and the bus relaxes toward Vpack - load x Rp. A short close can
         open before the bus has caught up, so a re-close can start from a larger gap than one long bounce leaves.
         Returns each make's peak and each break's current. RK4 at a 60th of the loop's fastest time constant."""
-        d = self.contactor_inrush()
+        return self._bounce_train(self.contactor_inrush(), load_a, n, open_frac)
+
+    def _bounce_train(self, d: dict, load_a: float, n: int, open_frac: float) -> dict:
+        """`contactor_bounce_train` given `contactor_inrush()` as `d`. The result depends only on the numbers read
+        below, and the CAD suite's mutated Feeders repeat them: 1,330 of 1,899 trains (perf note 2026-11-18), so each
+        result is kept under those numbers' exact bit patterns and handed out as a deep copy."""
+        pre = d["precharge"]
+        key = tuple((type(x).__name__, x.hex() if isinstance(x, float) else x) for x in (
+            d["r_ohm"], d["l_h"], d["c_f"], self.battery_v_max, self.precharge_ohm,
+            pre["residual_v"] if pre else None, self.contactor_bounce_ms, load_a, n, open_frac))
+        hit = _BOUNCE_TRAINS.get(key)
+        if hit is None:
+            hit = self._bounce_train_run(d, load_a, n, open_frac)
+            if len(_BOUNCE_TRAINS) >= _BOUNCE_TRAINS_MAX:
+                _BOUNCE_TRAINS.clear()
+            _BOUNCE_TRAINS[key] = hit
+        return copy.deepcopy(hit)
+
+    def _bounce_train_run(self, d: dict, load_a: float, n: int, open_frac: float) -> dict:
         r, l, c = d["r_ohm"], d["l_h"], d["c_f"]
         vp = self.battery_v_max
         rp = self.precharge_ohm + r if self.precharge_ohm > 0 else math.inf
@@ -2996,23 +3738,57 @@ class Feeder:
         settle = 20 * max(r * c, math.sqrt(l * c))
         h0 = min(math.sqrt(l * c), r * c, l / r) / 60
 
-        def deriv(vv, ii):
-            ip = (vp - vv) / rp if rp != math.inf else 0.0
-            return (ii + ip - load_a) / c, (vp - r * ii - vv) / l
-
         makes, breaks, arc_j = [], [], 0.0
+        has_rp = rp != math.inf
+        g = 0.0 if rp == math.inf else 1 / rp
+        i_eq = load_a / (1 + r * g)  # where the closed loop settles: C dv/dt = 0 and L di/dt = 0
+        v_eq = vp - r * i_eq
         for k in range(n + 1):
             dur = t_shut if k < n else settle
             steps = max(int(math.ceil(dur / h0)), 1)
             h, peak, gap = dur / steps, 0.0, vp - v
-            for _ in range(steps):
-                a1, b1 = deriv(v, i)
-                a2, b2 = deriv(v + a1 * h / 2, i + b1 * h / 2)
-                a3, b3 = deriv(v + a2 * h / 2, i + b2 * h / 2)
-                a4, b4 = deriv(v + a3 * h, i + b3 * h)
-                v += (a1 + 2 * a2 + 2 * a3 + a4) * h / 6
-                i += (b1 + 2 * b2 + 2 * b3 + b4) * h / 6
-                peak = max(peak, i)
+            # Only the settle phase's peak is used, never its end state, so it may stop once the current provably
+            # cannot reach the peak again (perf note 2026-11-15, `_settle_contracts`); the shut phases run in full.
+            stop = k == n and _settle_contracts(r, l, c, g, h)
+            done = 0
+            while done < steps:
+                blk = min(_SETTLE_BLOCK, steps - done) if stop else steps - done
+                done += blk
+                # RK4 on the closed-contact ODE above, written out inline rather than through a `deriv(v, i)` helper
+                # (65 M calls in the CAD suite; perf note 2026-11-15). Same float operations in the same order as that
+                # helper had, so results are bit-identical; `if i > peak` is what max(peak, i) picked.
+                if has_rp:
+                    for _ in range(blk):
+                        a1, b1 = (i + (vp - v) / rp - load_a) / c, (vp - r * i - v) / l
+                        vv, ii = v + a1 * h / 2, i + b1 * h / 2
+                        a2, b2 = (ii + (vp - vv) / rp - load_a) / c, (vp - r * ii - vv) / l
+                        vv, ii = v + a2 * h / 2, i + b2 * h / 2
+                        a3, b3 = (ii + (vp - vv) / rp - load_a) / c, (vp - r * ii - vv) / l
+                        vv, ii = v + a3 * h, i + b3 * h
+                        a4, b4 = (ii + (vp - vv) / rp - load_a) / c, (vp - r * ii - vv) / l
+                        v += (a1 + 2 * a2 + 2 * a3 + a4) * h / 6
+                        i += (b1 + 2 * b2 + 2 * b3 + b4) * h / 6
+                        if i > peak:
+                            peak = i
+                else:  # no precharge resistor: the precharge current is 0.0, kept as `+ 0.0` so the floats match
+                    for _ in range(blk):
+                        a1, b1 = (i + 0.0 - load_a) / c, (vp - r * i - v) / l
+                        vv, ii = v + a1 * h / 2, i + b1 * h / 2
+                        a2, b2 = (ii + 0.0 - load_a) / c, (vp - r * ii - vv) / l
+                        vv, ii = v + a2 * h / 2, i + b2 * h / 2
+                        a3, b3 = (ii + 0.0 - load_a) / c, (vp - r * ii - vv) / l
+                        vv, ii = v + a3 * h, i + b3 * h
+                        a4, b4 = (ii + 0.0 - load_a) / c, (vp - r * ii - vv) / l
+                        v += (a1 + 2 * a2 + 2 * a3 + a4) * h / 6
+                        i += (b1 + 2 * b2 + 2 * b3 + b4) * h / 6
+                        if i > peak:
+                            peak = i
+                if stop and done < steps:
+                    ev, ei = v - v_eq, i - i_eq
+                    # |i - i_eq| can never exceed the energy norm sqrt(C/L ev^2 + ei^2) while each step contracts it;
+                    # the margins cover rounding (about 1e-8 A over a whole settle) with a factor of 100 to spare.
+                    if i_eq + math.sqrt(c / l * ev * ev + ei * ei) * (1 + 1e-6) + 1e-6 * (1 + abs(peak)) < peak:
+                        break
             makes.append({"gap_v": gap, "peak_a": peak})
             if k == n:
                 break
@@ -3032,9 +3808,9 @@ class Feeder:
         """Every bounce train in `bounce_counts` x `bounce_open_fracs`, with the idle loads and with the stepper driver
         enabled, and the worst make and break of each."""
         stepper = next(b for b in self.power_distribution()["branches"] if b["name"] == "azimuth stepper driver")
-        out = {}
+        d, out = self.contactor_inrush(), {}  # once per call, not once per train (perf note 2026-11-18)
         for name, load in (("idle", self.bus_idle_a), ("stepper enabled", self.bus_idle_a + stepper["run_a"])):
-            runs = [self.contactor_bounce_train(load, n, f) for n in self.bounce_counts for f in self.bounce_open_fracs]
+            runs = [self._bounce_train(d, load, n, f) for n in self.bounce_counts for f in self.bounce_open_fracs]
             worst = max(runs, key=lambda x: x["peak_a"])
             out[name] = {"runs": runs, "worst": worst, "break_a": max(x["break_a"] for x in runs),
                          "arc_j": max(x["arc_j"] for x in runs), "makes_max": max(len(x["makes"]) for x in runs)}
@@ -3183,6 +3959,104 @@ class Feeder:
                 "slow_j": slow_j, "slows_per_pct": self.pack_wh * 3600 * 0.01 / slow_j,
                 # a loaded reading admits braking from a pack resting higher than the threshold: the top cell then
                 "loaded_top_cell_v": (top + hold_sag + rise) / self.pack_cells + self.cell_spread_v}
+
+    def estop_reset_chain(self, events: list[tuple[float, str, bool]], until_s: float,
+                          no_welded: bool = False) -> dict:
+        """The feeder's control chain as switch logic (2026-11-18), stepped at 1 ms from power-up (the pack connected at
+        t = 0). `events` are (t_s, "estop" | "fob" | "reset", pressed / cut / held). The e-stop's NC contact and the
+        fob's relay are in series and feed node S. With `estop_reset_latch`, K0's coil sits on S through RESET's NO
+        contact in parallel with K0's own hold contact, and the precharge relay and the timer take their feed P from
+        K0 through RESET's NC contact; without it P is S. The timer closes the contactor's coil once P has been on for
+        `precharge_delay_s` without a break and drops it with P. `no_welded` is RESET's NO contact stuck closed with
+        the button let go (its NC still closed), the single fault that defeats the latch.
+        Returns the contactor coil's on intervals [(on_s, off_s or None)] and the latch's state at the end."""
+        ev = sorted(events)
+        state = {"estop": False, "fob": False, "reset": False}
+        k0 = False
+        p_since = None
+        coil = False
+        spans: list[list] = []
+        n = int(round(until_s * 1000))
+        j = 0
+        for ms in range(n + 1):
+            t = ms / 1000
+            while j < len(ev) and ev[j][0] <= t + 1e-9:
+                state[ev[j][1]] = ev[j][2]
+                j += 1
+            s = not state["estop"] and not state["fob"]
+            if self.estop_reset_latch:
+                k0 = s and (state["reset"] or no_welded or k0)
+                p = k0 and not state["reset"]
+            else:
+                p = s
+            if not p:
+                p_since = None
+            elif p_since is None:
+                p_since = t
+            on = p and t - p_since >= self.precharge_delay_s - 1e-9
+            if on and not coil:
+                spans.append([t, None])
+            elif coil and not on:
+                spans[-1][1] = t
+            coil = on
+        return {"spans": [tuple(x) for x in spans], "latched": k0, "coil_on": coil}
+
+    def estop_reset(self) -> dict:
+        """The reset scenarios `check_estop_reset` judges (2026-11-18). Times in seconds from power-up; the drill
+        scenarios start from a reset pressed at 1.0 s and let go at 1.3 s, so the bus is up from 1.3 s + the delay."""
+        d = self.precharge_delay_s
+        up = [(1.0, "reset", True), (1.3, "reset", False)]
+        out = {
+            "power_up": self.estop_reset_chain([], 10.0),
+            "reset_held": self.estop_reset_chain([(1.0, "reset", True)], 10.0),
+            "reset": self.estop_reset_chain(up, 10.0),
+            "estop_released": self.estop_reset_chain(up + [(4.0, "estop", True), (5.0, "estop", False)], 30.0),
+            "fob_restored": self.estop_reset_chain(up + [(4.0, "fob", True), (5.0, "fob", False)], 30.0),
+            "reset_after_release": self.estop_reset_chain(
+                up + [(4.0, "estop", True), (5.0, "estop", False), (8.0, "reset", True), (8.2, "reset", False)], 30.0),
+            "reset_taped_down": self.estop_reset_chain(
+                up + [(4.0, "estop", True), (4.5, "reset", True), (5.0, "estop", False)], 30.0),
+            "reset_while_running": self.estop_reset_chain(up + [(4.0, "reset", True), (4.4, "reset", False)], 10.0),
+            "no_welded": self.estop_reset_chain([(4.0, "estop", True), (5.0, "estop", False)], 30.0, no_welded=True),
+            "power_up_reset_at": 1.3 + d,
+            "after_reset_at": 8.2 + d,
+        }
+        # what K0's hold contact and RESET's NC contact carry once the bus is up: both coils ahead of the contactor,
+        # the timer module and the contactor's coil (the timer's own contact switches the last from P)
+        out["feed_a"] = self.precharge_coil_a + self.timer_module_a + self.contactor_coil_a
+        return out
+
+    def check_estop_reset(self) -> list[str]:
+        """Releasing the e-stop or the fob must not re-power the motors by itself (2026-11-18; ISO 13850 asks the same
+        of an emergency stop: its reset must not restart the machine, and a restart is a separate, deliberate act)."""
+        bad = []
+        r = self.estop_reset()
+        if not self.estop_reset_latch:
+            return ["no reset latch: releasing the e-stop or the fob re-powers the motors with nobody at the machine, and "
+                    "a CLEAR_ESTOP from any phone on the network is then the only other step (set estop_reset_latch)"]
+        if r["power_up"]["spans"]:
+            bad.append("the bus comes up at power-up without RESET")
+        if r["reset_held"]["spans"]:
+            bad.append("the bus comes up while RESET is held: a jammed button would restart the machine")
+        sp = r["reset"]["spans"]
+        if not sp or abs(sp[0][0] - r["power_up_reset_at"]) > 0.002 or sp[0][1] is not None:
+            bad.append(f"RESET let go at 1.3 s does not bring the bus up at {r['power_up_reset_at']:.1f} s and hold it: {sp}")
+        for k in ("estop_released", "fob_restored", "reset_taped_down"):
+            s = r[k]["spans"]
+            if len(s) != 1 or s[0][1] is None or r[k]["coil_on"]:
+                bad.append(f"{k.replace('_', ' ')}: the bus comes back without a RESET at the machine ({s})")
+        s = r["reset_after_release"]["spans"]
+        if len(s) != 2 or abs(s[1][0] - r["after_reset_at"]) > 0.002:
+            bad.append(f"RESET after the e-stop's release does not bring the bus back at {r['after_reset_at']:.1f} s ({s})")
+        s = r["reset_while_running"]["spans"]
+        if len(s) < 1 or s[0][1] is None or abs(s[0][1] - 4.0) > 0.002:
+            bad.append(f"RESET pressed while running does not drop the bus ({s})")
+        a = r["feed_a"]
+        if a > self.latch_relay_a + 1e-9:
+            bad.append(f"K0's hold contact carries {a:.2f} A, over its {self.latch_relay_a:g} A")
+        if a > self.reset_button_dc_a + 1e-9:
+            bad.append(f"RESET's NC contact carries {a:.2f} A of coil current, over its {self.reset_button_dc_a:g} A DC rating")
+        return bad
 
     def check_regen(self) -> list[str]:
         bad = []
@@ -3650,8 +4524,9 @@ class Feeder:
     def lift_tension_design(self) -> dict:
         """Tension, take-up travel and setting figures for the top pulley.
 
-        Tension: the bottom pulley drives, so the down strand is the slack one there. With a static tension T0 at the
-        drive pulley the strands carry T0 +- pull / 2; `lift_tension_factor` = 1 keeps half the pull in the slack strand
+        Tension: the bottom pulley drives and pulls in the down strand, so running, the down strand is the tight one
+        there and the up strand, which it pays out, the slack one (until 2026-11-15 this said the reverse; the figures
+        are symmetric, so none changed). With a static tension T0 at the drive pulley the strands carry T0 +- pull / 2; `lift_tension_factor` = 1 keeps half the pull in the slack strand
         (a 16-tooth pulley has only 8 teeth in mesh, so it must not go slack). Each strand also hangs its own weight from
         the top pulley, so the top pulley carries 2 (T0 + strand weight).
 
@@ -3660,8 +4535,9 @@ class Feeder:
         adds half that to the centre distance. The head must come down to the shortest belt's free centre less
         `lift_install_mm` (the belt slips on with the head there) and up to the longest belt's tensioned centre.
 
-        Setting it: a strand of length L, mass m per metre and tension T rings at f = sqrt(T / m) / (2 L); pushed
-        sideways at mid-span with a force P it moves P L / (4 T).
+        Setting it: a bare strand of length L, mass m per metre and tension T rings at f = sqrt(T / m) / (2 L)
+        (`ring_hz`); with the flights' mass it rings lower, `lift_pluck_design`, which is the figure a builder counts.
+        Pushed sideways at mid-span with a force P it moves P L / (4 T), whatever its mass.
         """
         d = self.lift_design()
         g = 9.81
@@ -3691,6 +4567,9 @@ class Feeder:
 
     M3_NUT_AC = 6.4                    # M3 nut across corners
     M3_HOLE = 3.4
+    M3_WASHER_OD = 7.0                 # ISO 7089 M3 washer
+    M3_CSK_HEAD_D = 6.72               # ISO 10642 M3 head diameter, maximum (5.54 minimum, a worn or cheap head)
+    M3_CSK_HEAD_K = 1.86               # its head height, maximum
 
     def lift_flight_design(self) -> dict:
         """A flight's printed cap on its welded cleat, in the flight's own frame: x off the belt's back, z along the
@@ -3728,7 +4607,8 @@ class Feeder:
         z_plate = self.lift_finger_w * self.lift_finger_t ** 2 / 6
         jam_mpa = jam_n * self.lift_finger_l / z_plate
         jam_peel_n = jam_n * self.lift_finger_l / arm
-        nut_low = self.lift_cap_pin_x - self.M3_NUT_AC / 2
+        nut_low = self.lift_cap_pin_x - max(self.M3_NUT_AC, self.M3_WASHER_OD) / 2
+        csk_depth = (self.lift_cap_csk_d - self.M3_HOLE) / 2               # a 90 deg cone: depth = radial step
         return {
             "pad_mm": pad_l, "pad_z": (z_pad1, z_pad0), "cleat_z": (z_cleat0, z_cleat1), "arm_mm": arm,
             "arm_cleat_mm": arm_cleat, "pad_push_n": n_pad, "cleat_push_n": n_cleat,
@@ -3737,6 +4617,9 @@ class Feeder:
             "pin_edge_mm": self.lift_cleat_h - self.lift_cap_pin_x - self.M3_HOLE / 2,
             "pad_gap_mm": self.lift_gap - self.lift_cap_pad_t,
             "cap_len_mm": h - z_pad1,
+            # a 90 deg head in a 90 deg seat sits this far proud of the plate's leading face (negative: under it)
+            "csk_depth_mm": csk_depth, "head_proud_mm": (self.M3_CSK_HEAD_D - self.lift_cap_csk_d) / 2,
+            "screw_past_mm": self.lift_cap_screw - self.lift_finger_t - self.lift_cleat_t,
         }
 
     def check_lift(self) -> list[str]:
@@ -3796,7 +4679,12 @@ class Feeder:
         if f["jam_peel_n"] > self.lift_cleat_weld_n:
             bad.append(f"lift cleat's weld peels at a stalled jam ({f['jam_peel_n']:.0f} N over "
                        f"{self.lift_cleat_weld_n:g} N)")
-        if self.lift_cap_pin_y + self.M3_NUT_AC / 2 > self.lift_belt_w / 2 or self.lift_cap_cheek < 1.5:
+        if f["head_proud_mm"] > 0.0:
+            bad.append(f"lift flight caps' countersinks ({self.lift_cap_csk_d:g} mm) are narrower than an M3 countersunk "
+                       f"head ({self.M3_CSK_HEAD_D:g} mm): it stands {f['head_proud_mm']:.2f} mm proud on the seat's rim")
+        if f["csk_depth_mm"] > self.M3_CSK_HEAD_K or f["csk_depth_mm"] > self.lift_finger_t / 2:
+            bad.append("lift flight caps' countersinks are deeper than the head or half the plate")
+        if self.lift_cap_pin_y + max(self.M3_NUT_AC, self.M3_WASHER_OD) / 2 > self.lift_belt_w / 2 or self.lift_cap_cheek < 1.5:
             bad.append("lift flight caps' screws or cheeks do not fit the cleat's width")
         if self.lift_belt_w / 2 + self.lift_cap_cheek > self.lift_finger_w / 2 + 1e-9:
             bad.append("lift flight caps' cheeks stand outside the plate")
@@ -3825,6 +4713,18 @@ class Feeder:
                 "m_eff_kg": j / (r * r), "l_h": self.lift_motor_mh / 1000,
                 "tau_e_s": self.lift_motor_mh / 1000 / rw, "tau_m_s": j * rw / (kt * ke)}
 
+    def lift_duty_at(self, volts: float) -> float:
+        """The lift's running duty on a battery at `volts` (firmware `LiftRun.run_duty`): `lift_duty`, scaled by
+        `lift_v_ref` / volts above `lift_v_ref`, never under `lift_duty_min`; `lift_v_ref` 0 keeps it fixed."""
+        if not self.lift_v_ref:
+            return self.lift_duty
+        return self.lift_duty * max(self.lift_duty_min, min(1.0, self.lift_v_ref / volts))
+
+    def lift_shunt_series(self, duty: float) -> float:
+        """The shunt's share of the lift motor's mean loop resistance at `duty`: all of it high side (in the diode's
+        loop it carries the current all cycle), duty x R low side (in the MOSFET's source it carries it only while on)."""
+        return self.lift_shunt_ohm if self.lift_sense_side == "high" else duty * self.lift_shunt_ohm
+
     def lift_jam_cutoff(self) -> dict:
         """Trip current, its spread, and what it does to a start and to a jam (2026-11-15).
 
@@ -3840,7 +4740,20 @@ class Feeder:
         same on the real firmware with the electrical lag and the filter.
 
         Stall: with the cutoff a stalled motor is cut after at most blank + trip + one 10 ms tick (+ the filter), and
-        retried `lift_jam_retries` times; without it the stall holds for the run-on (and again after every ball fed)."""
+        retried `lift_jam_retries` times; without it the stall holds for the run-on (and again after every ball fed).
+
+        Duty (2026-11-15, "Lift duty follows the battery"): the shunt sees current only while the MOSFET conducts, so
+        the trip in motor amps is the reference over duty x R_shunt, and a duty held down on a full pack raises it. The
+        motor's mean voltage is duty x V less I x (winding + lead) less duty x I x R_shunt. So every rule is taken at
+        both packs at its own duty (`lift_duty_at`): the stall margin at the worse of the hot 24 V and hot 29.2 V
+        stalls, the start at the worse of the two cold starts. `trip_*_a` stay the full-duty figures (at the cut).
+
+        High side (`lift_sense_side` "high", 2026-11-15, "Lift current sense inside the diode loop"): the shunt is in
+        the motor's + lead inside the loop the flyback diode closes, so it carries the motor's current at every point
+        of the PWM cycle, and an INA186-class amplifier gives gain x I x R_shunt at any duty. The trip in motor amps is
+        the reference over gain x R_shunt, its spread taking the amplifier's gain error and input offset and the
+        shunt's tolerance as well, and it is the same on both packs (`trip_hi_a_full_pack` = `trip_hi_a`). The motor's
+        mean voltage is duty x V less I x (winding + lead + R_shunt)."""
         m = self.lift_motor_model()
         g = lambda tol: 3.3 * (1 + tol * self.lift_rail_tol)          # noqa: E731
         def vref(sign):
@@ -3848,17 +4761,43 @@ class Feeder:
             r2 = self.lift_sense_r2 * (1 + sign * self.lift_res_tol)
             return g(sign) * r2 / (r1 + r2) + sign * self.lift_sense_offset_v
         v_nom = 3.3 * self.lift_sense_r2 / (self.lift_sense_r1 + self.lift_sense_r2)
-        to_a = 1 / (self.lift_shunt_ohm * self.lift_duty)
-        i_nom, i_lo, i_hi = v_nom * to_a, vref(-1) * to_a, vref(1) * to_a
+        # the lowest duty the firmware can drive is the floor, which the full pack's duty sits at or over
+        d_lo = self.lift_duty_at(self.battery_v_min)
+        d_hi = self.lift_duty * self.lift_duty_min if self.lift_v_ref else self.lift_duty
+        high = self.lift_sense_side == "high"
+        if high:
+            rs, gain = self.lift_shunt_ohm, self.lift_sense_gain
+            def amps(sign):
+                return (vref(sign) / (gain * (1 - sign * self.lift_sense_gain_tol) * rs * (1 - sign * self.lift_shunt_tol))
+                        + sign * self.lift_sense_amp_offset_v / rs)
+            i_nom, i_lo, i_hi = v_nom / (gain * rs), amps(-1), amps(1)
+        else:
+            to_a = 1 / (self.lift_shunt_ohm * d_lo)
+            i_nom, i_lo, i_hi = v_nom * to_a, vref(-1) * to_a, vref(1) * to_a
+
+        def trip_at(i_trip, duty):
+            """The trip in motor amps at `duty`: fixed high side; low side, the cut's figure scaled by d_lo / duty."""
+            return i_trip if high else i_trip * d_lo / duty
         d = self.lift_design()
         i_run = self.lift_motor_noload_a + d["torque_nm"] / m["kt"]
         trip_nm_lo = m["kt"] * (i_lo - self.lift_motor_noload_a)
         hot_ohm = m["winding_ohm"] * (1 + 0.00393 * self.lift_hot_rise_k)
-        series = m["lead_ohm"] + self.lift_shunt_ohm
-        i_stall_hot = self.battery_v_min / (hot_ohm + series)
-        i_stall_cold = self.battery_v_max / (m["winding_ohm"] + series)
-        start_over_s = (m["tau_m_s"] * math.log((i_stall_cold - i_run) / (i_lo - i_run))
-                        if i_lo > i_run and i_stall_cold > i_lo else math.inf)
+
+        def stall(v, duty, ohm):
+            return duty * v / (ohm + m["lead_ohm"] + self.lift_shunt_series(duty))
+
+        def over_s(i_stall, i_trip):
+            if not (i_trip > i_run and i_stall > i_trip):
+                return math.inf if i_trip <= i_run else 0.0
+            return m["tau_m_s"] * math.log((i_stall - i_run) / (i_trip - i_run))
+
+        packs = ((self.battery_v_min, d_lo), (self.battery_v_max, d_hi))
+        margins = [stall(v, du, hot_ohm) / trip_at(i_hi, du) for v, du in packs]
+        starts = [over_s(stall(v, du, m["winding_ohm"]), trip_at(i_lo, du)) for v, du in packs]
+        i_stall_hot = stall(self.battery_v_min, d_lo, hot_ohm)
+        i_stall_cold = max(stall(v, du, m["winding_ohm"]) for v, du in packs)
+        start_over_s = max(starts)
+        i_unreg = stall(self.battery_v_max, self.lift_duty, m["winding_ohm"])   # no good battery reading: fixed duty
         dwell_s = (self.lift_jam_blank_ms + self.lift_jam_trip_ms + 10.0) / 1000 + 3 * self.lift_sense_rc_s
         stall_w = i_stall_cold ** 2 * m["winding_ohm"]
         run_on_s = d["run_on_s"]
@@ -3869,12 +4808,15 @@ class Feeder:
         return {
             "vref_v": v_nom, "trip_a": i_nom, "trip_lo_a": i_lo, "trip_hi_a": i_hi, "run_a": i_run,
             "trip_nm_lo": trip_nm_lo, "trip_factor": trip_nm_lo / d["torque_nm"],
-            "stall_hot_a": i_stall_hot, "stall_cold_a": i_stall_cold, "stall_margin": i_stall_hot / i_hi,
+            "stall_hot_a": i_stall_hot, "stall_cold_a": i_stall_cold, "stall_margin": min(margins),
+            "stall_margin_lo_v": margins[0], "stall_margin_hi_v": margins[1], "duty_lo_v": d_lo, "duty_hi_v": d_hi,
+            "trip_hi_a_full_pack": trip_at(i_hi, d_hi), "trip_lo_a_full_pack": trip_at(i_lo, d_hi),
+            "sense": self.lift_sense_side, "sense_v_per_a": (self.lift_sense_gain if high else 1.0) * self.lift_shunt_ohm, "start_over_lo_v_s": starts[0], "start_over_hi_v_s": starts[1],
             "start_over_s": start_over_s, "blank_s": self.lift_jam_blank_ms / 1000, "dwell_s": dwell_s,
             "stall_w": stall_w, "attempt_j": stall_w * dwell_s, "cutoff_j": stall_w * dwell_s * (1 + self.lift_jam_retries),
             "uncut_j": stall_w * run_on_s, "run_on_s": run_on_s, "fuse_a": fuse, "fuse_ratio": i_stall_hot / fuse,
-            "shunt_stall_w": i_stall_cold ** 2 * self.lift_shunt_ohm, "shunt_run_w": i_run ** 2 * self.lift_shunt_ohm,
-            "shunt_drop_v": i_stall_cold * self.lift_shunt_ohm, "plate_allow_n": plate_n, "weld_allow_n": weld_n,
+            "shunt_stall_w": i_unreg ** 2 * self.lift_shunt_ohm, "stall_unregulated_a": i_unreg, "shunt_run_w": i_run ** 2 * self.lift_shunt_ohm,
+            "shunt_drop_v": i_unreg * self.lift_shunt_ohm, "plate_allow_n": plate_n, "weld_allow_n": weld_n,
             "motor": m,
         }
 
@@ -3885,8 +4827,9 @@ class Feeder:
             bad.append(f"lift jam cutoff can trip at {c['trip_lo_a']:.2f} A ({c['trip_nm_lo']:.2f} N m), under "
                        f"{self.lift_torque_factor:g}x the full belt's torque: raise lift_sense_r2")
         if c["stall_margin"] < self.lift_stall_trip_margin:
-            bad.append(f"lift jam cutoff may never trip: a hot stall at {self.battery_v_min:g} V draws {c['stall_hot_a']:.2f} A, "
-                       f"{c['stall_margin']:.2f}x the highest trip ({c['trip_hi_a']:.2f} A); "
+            v = self.battery_v_min if c["stall_margin_lo_v"] <= c["stall_margin_hi_v"] else self.battery_v_max
+            bad.append(f"lift jam cutoff may never trip: a hot stall at {v:g} V, at its duty, is only "
+                       f"{c['stall_margin']:.2f}x the highest trip there; "
                        f"{self.lift_stall_trip_margin:g}x wanted: lower lift_sense_r2 or raise lift_shunt_ohm")
         if not math.isfinite(c["start_over_s"]):
             bad.append("lift jam cutoff's trip is under the full belt's running current: every run would trip")
@@ -3895,8 +4838,913 @@ class Feeder:
                        f"{c['start_over_s'] * 1000:.0f} ms a start stays over the trip current: it would trip on starting")
         if c["shunt_stall_w"] > self.lift_shunt_w:
             bad.append(f"lift shunt takes {c['shunt_stall_w']:.1f} W at stall, over its {self.lift_shunt_w:g} W")
+        if 2 * self.lift_ramp_ms > self.lift_jam_blank_ms:
+            bad.append(f"lift soft start's {self.lift_ramp_ms:g} ms ramp is over half the {self.lift_jam_blank_ms:g} ms "
+                       f"blanking: the motor would reach full duty with too little blanking left to settle")
         if self.lift_jam_trip_ms < 10.0:
             bad.append("lift jam cutoff needs over-current on two ticks (10 ms) so one stray reading cannot trip it")
+        return bad
+
+    def lift_sense_ripple(self, duty: float | None = None, volts: float | None = None, amps: float | None = None) -> dict:
+        """The 20 kHz PWM ripple through the high-side sense path, analytic (2026-11-15; cad/README.md "Sense amplifier
+        against the PWM ripple"; tests/lift_sense_ripple_sweep.py checks it against a switched simulation).
+
+        Ripple: with the motor's electrical time constant (L / R, 0.46 ms) long against the 50 us period, the current is
+        a triangle, rising while the MOSFET conducts (the pack less the back-EMF and the loop's I x R across L) and
+        falling while the diode freewheels (the diode's drop plus the same across L). With the mean voltage balancing
+        them, its peak to peak is (V + Vd) x D x (1 - D) / (L x f), largest at D = 0.5 (the soft start passes it) and
+        zero at full duty. High side the shunt carries the whole triangle; the amplifier's single pole and the 1 ms RC
+        pass each harmonic of the asymmetric triangle at their gains (harmonic n of a triangle rising for D of the
+        period: pp x |sin(pi n D)| / (pi^2 n^2 D (1 - D))), and the ripple left at the comparator is twice their sum,
+        an upper bound. A linear filter passes the mean untouched; what could move it is non-linear: the amplifier
+        slewing (the steepest edge is the on-phase's, (V + Vd) x (1 - D) / L x gain x R) or its output reaching the
+        rail on the triangle's peaks (which reads low). Delay: the pole's 1 / (2 pi BW).
+
+        `duty`, `volts`, `amps` default to the worst case each rule wants: D = 0.5 at the charger's voltage (most
+        ripple), and the held duty's cold stall for the rail."""
+        m = self.lift_motor_model()
+        c = self.lift_jam_cutoff()
+        v = self.battery_v_max if volts is None else volts
+        d = 0.5 if duty is None else duty
+        vd = 0.7
+        f, l, g = self.lift_pwm_hz, m["l_h"], c["sense_v_per_a"]
+        if self.lift_sense_side != "high":
+            g = self.lift_shunt_ohm        # low side the comparator sees the shunt itself (and only while on)
+        pp_a = (v + vd) * d * (1 - d) / (l * f)
+        bw = self.lift_sense_bw_hz if self.lift_sense_side == "high" else math.inf
+        rc = self.lift_sense_rc_s
+
+        def gain_at(hz):
+            amp = 1 / math.sqrt(1 + (hz / bw) ** 2) if math.isfinite(bw) else 1.0
+            return amp / math.sqrt(1 + (2 * math.pi * hz * rc) ** 2)
+        comp_pp_v = 0.0
+        if 0 < d < 1:
+            for n in range(1, 60):
+                comp_pp_v += 2 * pp_a * g * abs(math.sin(math.pi * n * d)) / (math.pi ** 2 * n * n * d * (1 - d)) * gain_at(n * f)
+        edge_v_us = (v + vd) * (1 - d) / l * g / 1e6
+        i_mean = c["stall_cold_a"] if amps is None else amps
+        rail = 3.3 * (1 - self.lift_rail_tol) - self.lift_sense_headroom_v
+        peak_v = (i_mean + pp_a / 2) * g
+        spread_a = c["trip_hi_a"] - c["trip_lo_a"]
+        return {"duty": d, "volts": v, "pp_a": pp_a, "amp_pp_v": pp_a * g * (1 / math.sqrt(1 + (f / bw) ** 2) if math.isfinite(bw) else 1.0),
+                "comp_pp_v": comp_pp_v, "comp_pp_a": comp_pp_v / g, "spread_a": spread_a,
+                "ripple_share": comp_pp_v / g / spread_a, "edge_v_us": edge_v_us,
+                "slew_factor": self.lift_sense_slew_v_us / edge_v_us if edge_v_us > 0 else math.inf,
+                "delay_us": 1e6 / (2 * math.pi * bw) if math.isfinite(bw) else 0.0, "rail_v": rail, "peak_v": peak_v,
+                "clips": peak_v > rail, "rc_corner_hz": 1 / (2 * math.pi * rc)}
+
+    def check_lift_sense_ripple(self) -> list[str]:
+        bad = []
+        if self.lift_sense_side != "high":
+            return bad
+        r = self.lift_sense_ripple()
+        if r["ripple_share"] > self.lift_sense_ripple_share:
+            bad.append(f"lift sense: {r['comp_pp_a'] * 1000:.0f} mA of PWM ripple reaches the comparator at D = 0.5, over "
+                       f"{self.lift_sense_ripple_share:.0%} of the trip's {r['spread_a'] * 1000:.0f} mA spread: lengthen "
+                       f"lift_sense_rc_s or raise lift_pwm_hz")
+        worst_edge = max(self.lift_sense_ripple(duty=dd)["edge_v_us"] for dd in (0.1, 0.5, 0.82))
+        if self.lift_sense_slew_v_us < self.lift_sense_slew_factor * worst_edge:
+            bad.append(f"lift sense amplifier's {self.lift_sense_slew_v_us:g} V/us slew is under "
+                       f"{self.lift_sense_slew_factor:g}x the ripple's steepest edge ({worst_edge:.3f} V/us): it would "
+                       f"slew-limit and bend the mean it reads")
+        held = self.lift_sense_ripple(duty=self.lift_duty_at(self.battery_v_max))
+        c = self.lift_jam_cutoff()
+        vref_hi = c["trip_hi_a"] * c["sense_v_per_a"]
+        if held["clips"] and held["rail_v"] < 2 * vref_hi:
+            bad.append(f"lift sense amplifier clips at {held['rail_v']:.2f} V on the held duty's stall, under twice the "
+                       f"highest reference ({vref_hi:.2f} V): a clipped stall might not read over the trip")
+        return bad
+
+    def lift_slip_design(self) -> dict:
+        """The drive pulley's friction slip hub (2026-11-15; cad/README.md "Lift slip coupling").
+
+        Two inertias joined by friction: the motor side (the rotor through the gearbox, `lift_rotor_kgm2` x ratio^2) and
+        the belt side (belt, caps and balls at the pulley's radius). Stuck, the hub passes whatever keeps them turning
+        together; past its sticking torque it slides and passes the sliding torque, `lift_slip_kinetic` of it, until the
+        two speeds meet again.
+
+        Start: from rest the motor puts out its cold stall torque; stuck, the belt side takes the full belt's torque
+        plus its share of the acceleration, J_belt / J_total of the rest. The lowest sticking torque must be
+        `lift_slip_start_factor` times that and `lift_torque_factor` times the full belt's torque.
+        Trip: while it slides at speed the motor draws its no-load current plus sliding torque / kt; at the lowest
+        sliding torque that must be `lift_slip_trip_margin` over the cutoff's highest trip, or a jam would slide for
+        the whole run-on with nothing cut and no flag.
+        Impact (estimate; tests/lift_jam_sweep.py runs it on the real firmware): stuck, the hub slips once the ball's
+        force is T_stick / r / (1 - J_belt / J_total); then the belt side is a mass on the ball's spring under the
+        sliding torque, so its peak is F0 + sqrt((F_slip - F0)^2 + k m v^2), F0 = (T_slide - T_belt) / r, at the
+        highest torques and the cold pack's speed. It must stay under the cap plate's allowance.
+        Spring: the axial force F that makes T = mu F r_eff n (r_eff of an annulus, 2/3 (R^3 - r^3) / (R^2 - r^2))."""
+        m = self.lift_motor_model()
+        c = self.lift_jam_cutoff()
+        d = self.lift_design()
+        r = m["r_m"]
+        j_m = self.lift_rotor_kgm2 * self.lift_gear_ratio ** 2
+        j_b = m["moving_kg"] * r * r
+        share = j_b / (j_m + j_b)
+        t_belt = d["torque_nm"]
+        t_f = m["kt"] * self.lift_motor_noload_a
+        t_stall_cold = m["kt"] * (c["stall_cold_a"] - self.lift_motor_noload_a)
+        t_start = t_belt + share * (t_stall_cold - t_f - t_belt)
+        lo, hi = self.lift_slip_nm * (1 - self.lift_slip_tol), self.lift_slip_nm * (1 + self.lift_slip_tol)
+        slide_lo, slide_hi = lo * self.lift_slip_kinetic, hi * self.lift_slip_kinetic
+        i_slide_lo = self.lift_motor_noload_a + slide_lo / m["kt"]
+        v_cold = d["speed_m_s"] * self.battery_v_max / self.supply_v
+        f0 = (slide_hi - t_belt) / r
+        f_slip = hi / r / (1 - share)
+        peak = f0 + math.sqrt((f_slip - f0) ** 2 + self.ball_k_n_m * m["moving_kg"] * v_cold ** 2)
+        ro, ri = self.lift_slip_od / 2000, self.lift_slip_id / 2000
+        r_eff = 2 / 3 * (ro ** 3 - ri ** 3) / (ro ** 2 - ri ** 2)
+        spring_n = self.lift_slip_nm / (self.lift_slip_mu * r_eff * self.lift_slip_faces)
+        w0 = m["noload_rad_s"] * self.battery_v_max / self.supply_v
+        slide_w = slide_hi * w0
+        # the stack along the shaft from the pulley's faces (the pulley is belt_w + 5 wide, centred on lift_y)
+        half = (self.lift_belt_w + 5.0) / 2
+        motor_side = self.lift_slip_facing_t + self.lift_slip_plate_t + self.lift_slip_collar_w
+        far_side = motor_side + self.lift_slip_spring()["stack_mm"]
+        wall_in = self.lift_depth / 2
+        shaft_mm = wall_in + self.lift_wall + half + far_side         # from the gearmotor's face
+        rigid_shaft_mm = wall_in + self.lift_wall + half
+        return {
+            "j_motor": j_m, "j_belt": j_b, "belt_share": share, "start_nm": t_start, "stick_lo_nm": lo,
+            "stick_hi_nm": hi, "slide_lo_nm": slide_lo, "slide_hi_nm": slide_hi, "start_factor": lo / t_start,
+            "belt_factor": lo / t_belt, "slide_lo_a": i_slide_lo, "trip_margin": i_slide_lo / c["trip_hi_a_full_pack"],
+            "peak_n": peak, "plate_allow_n": c["plate_allow_n"],
+            "plate_margin": c["plate_allow_n"] / peak, "set_n": self.lift_slip_nm / r, "set_lo_n": lo / r,
+            "set_hi_n": hi / r, "r_eff_mm": r_eff * 1000, "spring_n": spring_n, "slide_w": slide_w,
+            "slide_j": slide_w * c["dwell_s"], "half_pulley_mm": half, "motor_side_mm": motor_side,
+            "far_side_mm": far_side, "wall_gap_mm": wall_in - half - motor_side, "far_gap_mm": wall_in - half - far_side,
+            "shaft_mm": shaft_mm, "rigid_shaft_mm": rigid_shaft_mm,
+        }
+
+    def check_lift_slip(self) -> list[str]:
+        bad = []
+        s = self.lift_slip_design()
+        if s["start_factor"] < self.lift_slip_start_factor:
+            bad.append(f"lift slip hub may slip on a start: its lowest {s['stick_lo_nm']:.2f} N m is "
+                       f"{s['start_factor']:.2f}x the {s['start_nm']:.2f} N m a cold start passes "
+                       f"({self.lift_slip_start_factor:g}x wanted): raise lift_slip_nm")
+        if s["belt_factor"] < self.lift_torque_factor:
+            bad.append(f"lift slip hub's lowest {s['stick_lo_nm']:.2f} N m is under {self.lift_torque_factor:g}x the full "
+                       f"belt's torque: raise lift_slip_nm")
+        if s["trip_margin"] < self.lift_slip_trip_margin:
+            bad.append(f"lift slip hub sliding at {s['slide_lo_nm']:.2f} N m draws {s['slide_lo_a']:.2f} A, "
+                       f"{s['trip_margin']:.2f}x the cutoff's highest trip at the lowest duty "
+                       f"({self.lift_slip_trip_margin:g}x wanted): "
+                       f"a jam would slide unseen; lower lift_sense_r2 or raise lift_slip_nm")
+        if s["peak_n"] > s["plate_allow_n"]:
+            bad.append(f"lift slip hub lets a jam put {s['peak_n']:.0f} N on a flight cap, over its plate's "
+                       f"{s['plate_allow_n']:.0f} N: lower lift_slip_nm or lift_slip_tol")
+        if min(s["wall_gap_mm"], s["far_gap_mm"]) < 2.0:
+            bad.append(f"lift slip hub's stack leaves {min(s['wall_gap_mm'], s['far_gap_mm']):.1f} mm to the boot's wall "
+                       f"(2 mm wanted)")
+        sp = self.lift_slip_spring()
+        if sp["set_share"] > self.lift_slip_spring_flat_max:
+            bad.append(f"lift slip hub needs {s['spring_n']:.0f} N of spring, {sp['set_share']:.0%} of the disc stack's "
+                       f"stroke ({sp['flat_n']:.0f} N flat; {self.lift_slip_spring_flat_max:.0%} wanted): a bigger facing "
+                       f"or a stiffer spring")
+        return bad + self.check_lift_slip_wear()
+
+    def disc_spring_n(self, s_mm: float, t: float = None, h0: float = None) -> float:
+        """One disc spring's load at deflection `s_mm` (Almen-Laszlo, as DIN 2093 for springs without bearing flats):
+        F = 4E/(1-nu^2) t^4/(K1 De^2) (s/t) [(h0/t - s/t)(h0/t - s/2t) + 1], K1 = (1/pi) ((d-1)/d)^2 /
+        ((d+1)/(d-1) - 2/ln d), d = De/Di. Checked against DIN 2093 A 8 (8 x 4.2 x 0.4, h0 0.2): 210 N at 0.75 h0."""
+        t = self.lift_slip_spring_t if t is None else t
+        h0 = self.lift_slip_spring_h0 if h0 is None else h0
+        de, di = self.lift_slip_spring_de, self.lift_slip_spring_di
+        d = de / di
+        k1 = ((d - 1) / d) ** 2 / ((d + 1) / (d - 1) - 2 / math.log(d)) / math.pi
+        e = self.lift_slip_spring_e_mpa / (1 - self.lift_slip_spring_nu ** 2)
+        a, b = h0 / t, s_mm / t
+        return 4 * e * t ** 4 / (k1 * de * de) * b * ((a - b) * (a - b / 2) + 1)
+
+    def lift_slip_spring(self) -> dict:
+        """The slip hub's disc stack (2026-11-16; cad/README.md "Slip hub wear"): `lift_slip_spring_count` discs in
+        series share the load and add their deflections. The set deflection is where the stack gives the hub's axial
+        force (T = mu F r_eff n); the rate there is what turns lost facing thickness into lost torque."""
+        ro, ri = self.lift_slip_od / 2000, self.lift_slip_id / 2000
+        r_eff = 2 / 3 * (ro ** 3 - ri ** 3) / (ro ** 2 - ri ** 2)
+        need = self.lift_slip_nm / (self.lift_slip_mu * r_eff * self.lift_slip_faces)
+        n, h0 = self.lift_slip_spring_count, self.lift_slip_spring_h0
+        stroke = n * h0
+
+        def load(s_total):
+            return self.disc_spring_n(min(max(s_total, 0.0), stroke) / n)
+
+        lo, hi = 0.0, stroke
+        for _ in range(60):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if load(mid) < need else (lo, mid)
+        s_set = (lo + hi) / 2
+        rate = (load(s_set + 1e-3) - load(s_set - 1e-3)) / 2e-3 / 1000          # N per um
+        return {"need_n": need, "set_mm": s_set, "stroke_mm": stroke, "set_share": s_set / stroke,
+                "flat_n": load(stroke), "rate_n_um": rate, "stack_mm": n * (self.lift_slip_spring_t + h0) - s_set,
+                "load": load}
+
+    def lift_slip_wear(self) -> dict:
+        """The hub's torque as the facings lose thickness (2026-11-16; cad/README.md "Slip hub wear").
+
+        The bench set fixes collar B, so every micron the facings lose (bedding-in, compression set, sliding wear, a
+        cold facing shrinking) comes off the disc stack's deflection, and a warm facing growing adds to it. The torque
+        scales with the stack's load: T(L) = T_set F(s_set - L) / F(s_set). The band the jam sweep proves
+        (`lift_slip_tol` either side of `lift_slip_nm`) must hold the worn hub at its lowest setting and friction,
+        T_set (1 - set_tol)(1 - mu_spread) F(s_set - L)/F(s_set), and the new hub at its highest, warm,
+        T_set (1 + set_tol)(1 + mu_spread) F(s_set + growth)/F(s_set).
+        Loss L = `lift_slip_loss_um` (bedding and set) + the cold shrink + `lift_slip_jams` jams of sliding wear at
+        `lift_slip_wear_mm3_kj` over the facings' faces (each jam slides `lift_slip_design`'s slide_j). The budget is
+        the largest L that keeps the worn corner in the band."""
+        sp = self.lift_slip_spring()
+        d = self.lift_slip_design()
+        f0, load, s_set = sp["need_n"], sp["load"], sp["set_mm"]
+        both_t_um = 2 * self.lift_slip_facing_t * 1000
+        shrink_um = -self.lift_slip_temp_k[0] * self.lift_slip_facing_cte * both_t_um
+        grow_um = self.lift_slip_temp_k[1] * self.lift_slip_facing_cte * both_t_um
+        area = math.pi / 4 * (self.lift_slip_od ** 2 - self.lift_slip_id ** 2)          # one face, mm^2
+        jam_um = self.lift_slip_wear_mm3_kj * 1e-3 * d["slide_j"] / (self.lift_slip_faces * area) * 1000
+        loss_um = self.lift_slip_loss_um + shrink_um + self.lift_slip_jams * jam_um
+
+        def ratio(l_um):
+            return load(s_set - l_um / 1000) / f0
+
+        low_k = (1 - self.lift_slip_set_tol) * (1 - self.lift_slip_mu_spread)
+        high_k = (1 + self.lift_slip_set_tol) * (1 + self.lift_slip_mu_spread)
+        floor = 1 - self.lift_slip_tol
+        a, b = 0.0, s_set * 1000
+        if low_k * ratio(0) < floor:
+            budget = 0.0
+        else:
+            for _ in range(60):
+                m = (a + b) / 2
+                a, b = (m, b) if low_k * ratio(m) >= floor else (a, m)
+            budget = a
+        nm = self.lift_slip_nm
+        return {
+            "set_um": s_set * 1000, "rate_n_um": sp["rate_n_um"], "shrink_um": shrink_um, "grow_um": grow_um,
+            "jam_um": jam_um, "loss_um": loss_um, "budget_um": budget,
+            "jams_to_budget": max(0.0, budget - self.lift_slip_loss_um - shrink_um) / jam_um if jam_um > 0 else math.inf,
+            "lo_nm": nm * low_k * ratio(loss_um), "hi_nm": nm * high_k * ratio(-grow_um),
+            "band_lo_nm": nm * floor, "band_hi_nm": nm * (1 + self.lift_slip_tol),
+            "sweep": [(l, ratio(l), nm * low_k * ratio(l)) for l in self.lift_slip_loss_sweep_um],
+        }
+
+    def check_lift_slip_wear(self) -> list[str]:
+        w = self.lift_slip_wear()
+        bad = []
+        if w["lo_nm"] < w["band_lo_nm"]:
+            bad.append(f"lift slip hub's facings lose {w['loss_um']:.0f} um after the set (bedding, a cold shrink, "
+                       f"{self.lift_slip_jams} jams), over the disc stack's {w['budget_um']:.0f} um budget: the worn hub "
+                       f"falls to {w['lo_nm']:.2f} N m, under the {w['band_lo_nm']:.2f} N m the jam sweep proves; more "
+                       f"discs in series (lift_slip_spring_count) or thinner ones")
+        if w["hi_nm"] > w["band_hi_nm"]:
+            bad.append(f"lift slip hub's warm facings ({w['grow_um']:.0f} um of growth at {w['rate_n_um']:.2f} N/um) "
+                       f"lift it to {w['hi_nm']:.2f} N m, over the {w['band_hi_nm']:.2f} N m the jam sweep proves; more "
+                       f"discs in series or a facing that grows less")
+        return bad
+
+    @staticmethod
+    def d_shaft_section(d: float = 6.0, flat: float = 0.5, n: int = 720) -> dict:
+        """Section of a D shaft (diameter d, flat cut `flat` deep): area, the least second moment about any axis
+        through the centroid, the section modulus about that axis to the farthest fibre, and a torsion modulus
+        taken from the round of the across-flat size (conservative)."""
+        r = d / 2
+        xf = r - flat
+        pts = []
+        for k in range(n):
+            a = 2 * math.pi * k / n
+            x, y = r * math.cos(a), r * math.sin(a)
+            pts.append((min(x, xf), y if x <= xf else math.copysign(math.sqrt(max(r * r - xf * xf, 0.0)), y)))
+        A = cx = cy = 0.0
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1]):
+            c = x0 * y1 - x1 * y0
+            A += c / 2
+            cx += (x0 + x1) * c / 6
+            cy += (y0 + y1) * c / 6
+        cx, cy = cx / A, cy / A
+        ixx = iyy = 0.0
+        q = [(x - cx, y - cy) for x, y in pts]
+        for (x0, y0), (x1, y1) in zip(q, q[1:] + q[:1]):
+            c = x0 * y1 - x1 * y0
+            ixx += (y0 * y0 + y0 * y1 + y1 * y1) * c / 12      # about the x axis (bending that puts the flat in y)
+            iyy += (x0 * x0 + x0 * x1 + x1 * x1) * c / 12
+        z_x = ixx / max(abs(y) for _, y in q)
+        z_y = iyy / max(abs(x) for x, _ in q)
+        d_flat = r + xf
+        return {"area": A, "i_min": min(ixx, iyy), "z_min": min(z_x, z_y), "zp": math.pi * d_flat ** 3 / 16,
+                "centroid_x": cx}
+
+    def lift_shaft_design(self) -> dict:
+        """The lift's drive shaft (2026-11-15; cad/README.md "Lift drive shaft").
+
+        Along y from the ball line (+y is the gearmotor's side): the boot's motor face is recessed to the channel's
+        wall, y_out = depth / 2. A flanged bearing sits in a counterbored pocket just inside it, and another in the
+        -y wall with its flange flush with that wall's outer face. The jaw coupling starts `lift_shaft_clear` past the
+        near flange; the gearmotor's face is set so its shaft fills the coupling's hub but stops `lift_shaft_clear`
+        short of the spider at least, and the printed spacer between the boot and the motor is that long. The D shaft
+        runs from 0.5 mm short of the spider to 0.5 mm inside the far bearing's outer face.
+
+        Loads: the belt's two strands both pull up on the drive pulley. Taut, they sum to 2 T0 whatever the torque;
+        past T = 2 T0 r the slack strand goes slack and the sum is T / r. The largest torque the pulley can pass is the
+        slip hub's highest sticking torque (past it the hub slides), so the worst belt load is max(2 T0, T_hi / r).
+        The shaft is simply supported by the two bearings with that load at the pulley, plus the torque, combined by
+        von Mises on the D section's weakest axis. Running, 2 T0 turns with the shaft as fully reversed bending for
+        every revolution of its life: a fatigue allowance. A jam's T_hi / r lasts a few revolutions (the hub slides
+        and the cutoff stops the motor in 49-179 ms, tests/lift_jam_sweep.py): a static allowance. The sag that
+        matters for the belt is the running one.
+        Before this the pulley sat on the gearmotor's own shaft, so the whole load sat `rigid_arm_mm` out from the
+        gearbox's face: `old_gm_moment_nm` against the assumed allowance `gm_radial_n` at `gm_radial_at`."""
+        g = self.lift_shaft_geometry()
+        s = self.lift_slip_design()
+        t = self.lift_tension_design()
+        r = self.lift_pd / 2000
+        yn, yf = g["bearing_y"]
+        f_run = 2 * t["t0_n"]
+        f_jam = max(f_run, s["stick_hi_nm"] / r)
+        a, b = yn, -yf
+        span = a + b
+        sec = self.d_shaft_section()
+        m_nmm = f_jam * a * b / span
+        sigma = m_nmm / sec["z_min"]
+        tau = s["stick_hi_nm"] * 1000 / sec["zp"]
+        vm = math.sqrt(sigma ** 2 + 3 * tau ** 2)
+        t_run = self.lift_design()["torque_nm"]
+        sig_run = f_run * a * b / span / sec["z_min"]
+        vm_run = math.sqrt(sig_run ** 2 + 3 * (t_run * 1000 / sec["zp"]) ** 2)
+        k = 3 * self.lift_shaft_E_mpa * sec["i_min"] * span
+        rigid_arm = self.lift_depth / 2 + self.lift_wall     # the pulley's centre from the gearmotor's face before
+        return {
+            **g, "f_run_n": f_run, "f_jam_n": f_jam, "near_n": f_jam * b / span, "far_n": f_jam * a / span,
+            "span_mm": span, "moment_nmm": m_nmm, "bend_mpa": sigma, "shear_mpa": tau, "vm_mpa": vm,
+            "vm_run_mpa": vm_run, "defl_mm": f_run * a * a * b * b / k, "defl_jam_mm": f_jam * a * a * b * b / k,
+            "section": sec, "coupler_factor": self.lift_coupler_nm / s["stick_hi_nm"],
+            "rigid_arm_mm": rigid_arm, "old_gm_moment_nm": f_jam * rigid_arm / 1000,
+            "gm_allow_nm": self.gm_radial_n * self.gm_radial_at / 1000,
+            "old_gm_ratio": f_jam * rigid_arm / (self.gm_radial_n * self.gm_radial_at),
+        }
+
+    def lift_coupler_model(self) -> dict:
+        """The drive shaft's side of the jaw coupling as an inertia, and the coupling as a spring with a gap
+        (2026-11-15; cad/README.md "Lift coupling dynamics"; tests/lift_jam_sweep.py).
+
+        Three inertias: the rotor through the gearbox (`j_motor`); the drive shaft with what is keyed to it
+        (`j_shaft`: the 6 mm D shaft, the coupling's far aluminium hub, the slip hub's two steel plates and two
+        collars, all as solid discs or tubes, the spider counted half); the pulley, belt, caps and balls (`j_belt`).
+        The coupling joins the first two: torque k (twist - gap / 2) once the jaws touch, nothing inside the gap, plus
+        the spider's damping on the coupled mode. The slip hub joins the last two. `f_*_hz` are the drive's torsional
+        modes: with the hub stuck (rotor against shaft and belt) and sliding (rotor against the shaft alone)."""
+        steel, alu, pu = 7900.0, 2700.0, 1200.0
+        g = self.lift_shaft_geometry()
+
+        def disc(rho, od, idd, l):                    # mm in, kg m^2 out
+            ro, ri, l = od / 2000, idd / 2000, l / 1000
+            m = rho * math.pi * (ro * ro - ri * ri) * l
+            return 0.5 * m * (ro * ro + ri * ri)
+
+        parts = {
+            "shaft": disc(steel, 6.0, 0.0, g["shaft_mm"]),
+            "coupler_hub": disc(alu, self.lift_coupler_d, 6.0, self.lift_coupler_hub_l),
+            "spider_half": 0.5 * disc(pu, self.lift_coupler_d, 6.0, self.lift_coupler_spider),
+            "plates": 2 * disc(steel, self.lift_slip_od, 6.0, self.lift_slip_plate_t),
+            "collars": 2 * disc(steel, self.lift_slip_collar_d, 6.0, self.lift_slip_collar_w),
+        }
+        j_s = sum(parts.values())
+        s = self.lift_slip_design()
+        j_m, j_b = s["j_motor"], s["j_belt"]
+        k = self.lift_coupler_k_nm_rad
+        stuck = math.sqrt(k * (1 / j_m + 1 / (j_s + j_b))) / (2 * math.pi)
+        sliding = math.sqrt(k * (1 / j_m + 1 / j_s)) / (2 * math.pi)
+        return {"j_motor": j_m, "j_shaft": j_s, "j_belt": j_b, "parts": parts, "k_nm_rad": k,
+                "backlash_rad": math.radians(self.lift_coupler_backlash_deg), "zeta": self.lift_coupler_zeta,
+                "f_stuck_hz": stuck, "f_sliding_hz": sliding}
+
+    def lift_belt_model(self, cspec_factor: float = 1.0) -> dict:
+        """The belt's stretch as a fourth inertia (2026-11-15; cad/README.md "Lift belt stretch"; tests/lift_jam_sweep.py).
+
+        The belt loop leaves the drive pulley on the up strand and comes back to it on the down strand, so the drive
+        pulley holds both ends. The pulley pulls the down strand in, so that is the tight one and the up strand, paid
+        out, the slack one (until 2026-11-15 this said the reverse; the model is symmetric, so no figure changed). Each strand, `centre_mm` long, is c_spec / centre stiff along its length.
+        Turning the pulley by x (at its pitch radius) against the rest of the loop pulls the tight strand by x and pays
+        the slack one out by x: tensions T0 + k x and T0 - k x, each floored at zero (the slack strand goes slack once
+        k x passes T0, and then only the tight one holds). T0 is the static tension `lift_tension_design` sets.
+
+        Mass: the loop's moving mass M (belt, caps, balls; `lift_motor_model`) as a bar fixed at both ends to the pulley,
+        2 x centre long. Its first mode is matched by a lumped mass 4 M / pi^2 at the loop's middle (the top pulley) on
+        the two strands in parallel; the rest, (1 - 4 / pi^2) M, moves with the drive pulley, so the total inertia is
+        kept. The balls ride the up strand only, so this spreads them evenly round the loop: an assumption, like the
+        belt's c_spec, which is swept (`lift_belt_cspec_sweep`).
+
+        Modes with the hub stuck: the rotor (j_motor), the jaw coupling, the shaft side and pulley (j_shaft + j_pulley),
+        the belt's spring (2 k r^2 as a torsional stiffness at the pulley), the belt's mass (j_mass). `f_belt_hz` is the
+        belt mass on its spring with the pulley held; `f_stuck_hz` and `f_upper_hz` the chain's two modes."""
+        d = self.lift_design()
+        m = self.lift_motor_model()
+        cm = self.lift_coupler_model()
+        r = m["r_m"]
+        k_strand = self.lift_belt_cspec_n * cspec_factor / (d["centre_mm"] / 1000)
+        share = 4 / math.pi ** 2
+        mass = m["moving_kg"]
+        j_mass = share * mass * r * r
+        j_pulley = (1 - share) * mass * r * r
+        k_t = 2 * k_strand * r * r
+        j1, j2, j3 = cm["j_motor"], cm["j_shaft"] + j_pulley, j_mass
+        k1 = cm["k_nm_rad"]
+        b = k1 * (1 / j1 + 1 / j2) + k_t * (1 / j2 + 1 / j3)
+        c = k1 * k_t * (j1 + j2 + j3) / (j1 * j2 * j3)
+        disc = math.sqrt(b * b - 4 * c)
+        lo, hi = (b - disc) / 2, (b + disc) / 2
+        t = self.lift_tension_design()
+        return {"k_strand_n_m": k_strand, "k_torsion_nm_rad": k_t, "mass_kg": mass, "mass_share": share,
+                "j_mass": j_mass, "j_pulley": j_pulley, "t0_n": t["t0_n"], "zeta": self.lift_belt_zeta,
+                "slack_at_n": 2 * t["t0_n"],               # net belt force at which the slack strand goes slack
+                "f_belt_hz": math.sqrt(k_t / j_mass) / (2 * math.pi),
+                "f_stuck_hz": math.sqrt(lo) / (2 * math.pi), "f_upper_hz": math.sqrt(hi) / (2 * math.pi),
+                "f_rigid_hz": cm["f_stuck_hz"]}
+
+    def lift_tooth_jump_design(self, cspec_factor: float = 1.0, g_mpa: float | None = None,
+                               flank_deg: float | None = None, mu: float | None = None, slack_n: float = 0.0,
+                               pulley_teeth: int | None = None, pull_n: float | None = None) -> dict:
+        """Will a jam's pull jump a tooth on the drive pulley? (2026-11-15; cad/README.md "Lift tooth jump").
+
+        Strength: the catalogue's specific tooth force F_Uspec (N per mm of width per tooth in mesh, falling with the
+        pulley's speed) x width x teeth in mesh (at most `lift_tooth_mesh_max`) is the pull the teeth carry.
+
+        Ratcheting: a tooth pushed along by a force Q on a flank inclined `flank_deg` to the radius, sliding against
+        friction mu, pushes the belt outward with Q tan(flank - atan mu). The wrap holds the belt down with its tension:
+        per unit length T / r, so the whole wrap holds (1 / r) x the integral of T along it. The belt jumps when the
+        teeth's summed push-out passes that hold (one tooth climbing alone hands its load on to the next).
+        How the pull spreads over the wrap is a shear-lag problem: each tooth is a spring k_t (PU in shear over its root,
+        G x root x width / height) between the pulley and the belt, and the belt between teeth stretches by T p / EA,
+        EA = c_spec. So T'' = T / L^2 with L = sqrt(EA p / k_t), T = T1 at the tight strand's entry and T2 at the slack
+        exit. Integral of T over the wrap's length l = L (T1 + T2) tanh(l / 2 L); push-out = (T1 - T2) tan(flank - atan mu).
+        With T2 = 0 the margin does not depend on the pull at all: stiff teeth crowd the load onto the first teeth,
+        where little tension is left behind them to hold the belt down. A soft tooth (L >> l) gives back the even
+        share (T1 + T2) x wrap angle / 2."""
+        z = pulley_teeth or self.lift_pulley_teeth
+        g = self.lift_tooth_g_mpa if g_mpa is None else g_mpa
+        flank = self.lift_tooth_flank_deg if flank_deg is None else flank_deg
+        mu = self.lift_tooth_mu if mu is None else mu
+        pull = self.lift_jam_belt_n if pull_n is None else pull_n
+        p = self.lift_belt_pitch / 1000
+        r = p * z / (2 * math.pi)
+        wrap = math.pi                                   # equal pulleys: half a turn each
+        l = wrap * r
+        mesh = int(z * wrap / (2 * math.pi))
+        rpm = self.lift_motor_rpm
+        f0, f1 = self.lift_tooth_fuspec_n_mm, self.lift_tooth_fuspec_1200_n_mm
+        fuspec = f0 + (f1 - f0) * min(rpm, 1200.0) / 1200.0
+        allow = fuspec * self.lift_belt_w * min(mesh, self.lift_tooth_mesh_max)
+        k_t = g * self.lift_tooth_root_mm * self.lift_belt_w / self.lift_tooth_h * 1000   # N/m per tooth
+        ea = self.lift_belt_cspec_n * cspec_factor
+        lam = math.sqrt(ea * p / k_t)
+        t2 = slack_n
+        t1 = pull + t2
+        hold = lam * (t1 + t2) * math.tanh(l / (2 * lam)) / r
+        push = (t1 - t2) * math.tan(math.radians(flank) - math.atan(mu))
+        # slack-side tension that brings this case's margin up to the factor (both strands taut: T1 + T2 = pull + 2 T2)
+        ratio = lam * math.tanh(l / (2 * lam)) / r / max(1e-9, math.tan(math.radians(flank) - math.atan(mu)))
+        t2_need = max(0.0, (self.lift_tooth_jump_factor / ratio - 1) * pull / 2)
+        return {"teeth": z, "mesh": mesh, "r_mm": r * 1000, "rpm": rpm, "fuspec_n_mm": fuspec, "allow_n": allow,
+                "pull_n": pull, "strength_margin": allow / pull, "k_tooth_n_m": k_t, "lambda_teeth": lam / p,
+                "hold_n": hold, "push_n": push, "jump_margin": hold / push if push > 0 else float("inf"),
+                "first_tooth_share": 1 - math.sinh((l - p) / lam) / math.sinh(l / lam) if t2 == 0 else None,
+                "slack_need_n": t2_need, "t0_need_n": t2_need + pull / 2 if t2_need > 0 else 0.0}
+
+    def lift_tooth_jump_sweep(self, pulley_teeth: int | None = None) -> dict:
+        """Every corner of c_spec x tooth stiffness x flank x friction with the slack strand at zero."""
+        rows = []
+        for cs in self.lift_belt_cspec_sweep:
+            for g in self.lift_tooth_g_sweep:
+                for fl in self.lift_tooth_flank_sweep:
+                    for mu in self.lift_tooth_mu_sweep:
+                        d = self.lift_tooth_jump_design(cs, g, fl, mu, pulley_teeth=pulley_teeth)
+                        rows.append({"cspec": cs, "g_mpa": g, "flank": fl, "mu": mu, "margin": d["jump_margin"],
+                                     "lambda_teeth": d["lambda_teeth"], "t0_need_n": d["t0_need_n"]})
+        rows.sort(key=lambda x: x["margin"])
+        return {"rows": rows, "worst": rows[0], "fail": [x for x in rows if x["margin"] < 1.0]}
+
+    def check_lift_tooth(self) -> list[str]:
+        bad = []
+        d = self.lift_tooth_jump_design()
+        if d["strength_margin"] < 1.0:
+            bad.append(f"lift drive pulley's {d['mesh']} teeth in mesh carry {d['allow_n']:.0f} N, under a jam's "
+                       f"{d['pull_n']:.0f} N: a wider belt or more teeth")
+        if d["jump_margin"] < self.lift_tooth_jump_factor:
+            bad.append(f"lift belt may jump a tooth on the drive pulley at a jam: the wrap holds {d['hold_n']:.0f} N "
+                       f"against the flanks' {d['push_n']:.0f} N push-out ({d['jump_margin']:.2f}x, "
+                       f"{self.lift_tooth_jump_factor:g}x wanted)")
+        return bad
+
+    # ---- lift strands' sideways modes and the loop's axial modes (2026-11-15; cad/README.md "Lift strand modes") ----
+    def lift_strand_tension(self, strand: str, loaded_every: int = 1, t0_factor: float = 1.0,
+                            running: bool = True) -> dict:
+        """Tension along one strand, bottom (drive pulley) to top, at h = flight pitch / `LIFT_FD_PER_PITCH` spacing.
+
+        The drive pulley is at the bottom and turns so the up strand leaves it: the belt it pulls in is the down strand,
+        so running, the down strand is the tight one at the drive pulley (T0 + P / 2) and the up strand the slack one
+        (T0 - P / 2), P the loaded flights' pull (`lift_design` per ball: weight, rod and strip friction). Going up,
+        each strand adds its own belt and flight weight, and the up strand each loaded flight's pull too, so both meet
+        the top pulley at T0 + P / 2 + their weight. Flights sit half a pitch off each pulley's tangent point, a ball on
+        every `loaded_every`-th flight of the up strand (0: none). Stopped, P is 0 and the friction goes."""
+        d = self.lift_design()
+        g = 9.81
+        span = d["centre_mm"] / 1000
+        pitch = d["flight_pitch_mm"] / 1000
+        npp = self.LIFT_FD_PER_PITCH
+        h = pitch / npp
+        n = max(4, round(span / h))
+        h = span / n
+        fl_nodes = [i for i in range(1, n) if (i - npp // 2) % npp == 0]
+        up_loaded = set(fl_nodes[::loaded_every]) if loaded_every else set()     # the up strand's, either way
+        loaded = up_loaded if strand == "up" else set()
+        per_ball = d["per_ball_n"] if running else self.ball_g / 1000 * g
+        pull = per_ball * len(up_loaded)
+        t0 = self.lift_tension_factor * d["pull_n"] * t0_factor     # as `lift_tension_design` sets it
+        t = t0 + (pull / 2 if strand == "down" else -pull / 2)
+        w = self.lift_belt_kg_m * g * h
+        tension = []
+        for i in range(n):                             # segment from node i to node i + 1
+            if i > 0 and i in fl_nodes:
+                t += self.lift_flight_kg * g
+                if i in loaded:
+                    t += per_ball
+            tension.append(t + w * (i + 0.5))
+        return {"h_m": h, "n": n, "span_m": span, "tension": tension, "flight_nodes": fl_nodes, "loaded_nodes": sorted(loaded),
+                "pull_n": pull, "t_bottom_n": tension[0], "t_top_n": tension[-1], "t_min_n": min(tension)}
+
+    LIFT_FD_PER_PITCH = 16              # finite-difference nodes per flight pitch (9.4 mm): mode 40 within about 1%
+
+    def lift_strand_modes(self, strand: str = "down", axis: str = "flat", loaded_every: int = 1,
+                          t0_factor: float = 1.0, edge_ei_factor: float = 1.0, ball_moves: bool = True,
+                          pin_loaded: bool = False, running: bool = True, f_max_hz: float = 100.0) -> dict:
+        """Sideways (string) modes of one strand between the pulleys' tangent points, pinned there.
+
+        `axis` "flat" moves the belt off its face (toward the balls or the spine), "edge" across its width. The strand
+        is a tensioned beam: tension from `lift_strand_tension`, the belt's mass per metre, each flight's 5 g, and on
+        the up strand a ball on each loaded flight when `ball_moves` (across the width a ball sits on the finger and is
+        free in the channel's 3 mm, so it goes with the belt or, sliding, does not: both are run). Bending stiffness:
+        flat, polyurethane alone (E = 3 G, the tooth's shear modulus) over the belt's thickness; edge, the steel cords
+        spread across the width, c_spec w^2 / 12, times `edge_ei_factor` (the cords' real spread is unread; PU alone,
+        E t w^3 / 12, is the floor). `pin_loaded`: the loaded up strand off its face, where each loaded flight's pad is
+        pressed onto the spine's strip by its ball's moment and the ball is held by the front rod, so those flights
+        are nodes (a penalty spring) and the spans between them ring on their own."""
+        tp = self.lift_strand_tension(strand, loaded_every, t0_factor, running)
+        h, n = tp["h_m"], tp["n"]
+        w_m, t_m = self.lift_belt_w / 1000, self.lift_belt_t / 1000
+        e_pu = 3 * self.lift_tooth_g_mpa * 1e6
+        if axis == "flat":
+            ei = e_pu * w_m * t_m ** 3 / 12
+        else:
+            ei_cord = self.lift_belt_cspec_n * w_m ** 2 / 12
+            ei = max(e_pu * t_m * w_m ** 3 / 12, ei_cord * edge_ei_factor)
+        rows = _string_beam_rows(h, tp["tension"], ei)
+        mass = [self.lift_belt_kg_m * h] * (n - 1)
+        for i in tp["flight_nodes"]:
+            mass[i - 1] += self.lift_flight_kg
+            if i in tp["loaded_nodes"] and ball_moves and not pin_loaded:
+                mass[i - 1] += self.ball_g / 1000
+        if pin_loaded:
+            for i in tp["loaded_nodes"]:
+                j0, vals = rows[i - 1]
+                rows[i - 1] = (j0, vals[:-1] + [vals[-1] + 1e9])
+        modes = _modes_below(rows, mass, f_max_hz) if tp["t_min_n"] > 0 else []
+        c = math.sqrt(min(tp["tension"]) / self.lift_belt_kg_m) if tp["t_min_n"] > 0 else 0.0
+        return {"modes_hz": modes, "ei_nm2": ei, "t_bottom_n": tp["t_bottom_n"], "t_top_n": tp["t_top_n"],
+                "t_min_n": tp["t_min_n"], "pull_n": tp["pull_n"], "loaded": len(tp["loaded_nodes"]),
+                "wave_m_s": c, "slack": tp["t_min_n"] <= 0}
+
+    def lift_pluck_design(self) -> dict:
+        """The tension-setting figure (2026-11-15): the stopped, empty strand's fundamental from `lift_strand_modes`,
+        with the flights' mass and the strand's own weight in the tension. The bare formula sqrt(T0 / m) / 2L that
+        `lift_tension_design` gives (`ring_hz`) leaves out the 32 flights' 5 g each, 0.033 kg/m on top of the belt's
+        0.085, so it reads high; a builder who tensions to it sets (bare / real)^2 times T0. A mode's frequency is the
+        same wherever the strand is plucked."""
+        t = self.lift_tension_design()
+        f = self.lift_strand_modes("down", "flat", loaded_every=0, running=False, f_max_hz=6.0)["modes_hz"]
+        return {"pluck_hz": f[0], "second_hz": f[1], "bare_hz": t["ring_hz"],
+                "over_tension": (t["ring_hz"] / f[0]) ** 2, "t0_n": t["t0_n"]}
+
+    def lift_speed_range(self) -> dict:
+        """The belt's speed as a share of nominal (`lift_motor_rpm`), lowest at the 24 V cut with every flight loaded
+        (the motor's resistance and its lead's drop under the full belt's current), highest on the charger's 29.2 V
+        with an empty belt (no-load current), each at its duty (`lift_duty_at`). At a fixed duty (`lift_v_ref` 0) the
+        speed followed the battery, 0.91 to 1.23; held to `lift_v_ref` it spans only the load and the IR drop
+        (2026-11-15, "Lift duty follows the battery"). `fixed_lo`/`fixed_hi` are the fixed duty's figures."""
+        m = self.lift_motor_model()
+        d = self.lift_design()
+        r = m["winding_ohm"] + m["lead_ohm"]
+        w0 = m["noload_rad_s"]
+        i_full = self.lift_motor_noload_a + d["torque_nm"] / m["kt"]
+
+        def speed(v, duty, i):
+            return (v * duty - i * (r + self.lift_shunt_series(duty))) / m["ke"] / w0
+        lo = speed(self.supply_v, self.lift_duty_at(self.supply_v), i_full)
+        hi = speed(self.battery_v_max, self.lift_duty_at(self.battery_v_max), self.lift_motor_noload_a)
+        f_lo = speed(self.supply_v, self.lift_duty, i_full)
+        f_hi = speed(self.battery_v_max, self.lift_duty, self.lift_motor_noload_a)
+        return {"lo": lo, "hi": hi, "i_full_a": i_full, "fixed_lo": f_lo, "fixed_hi": f_hi}
+
+    def lift_strand_excitations(self, speed_factor: float = 1.0) -> dict:
+        """What shakes a strand, Hz, at `speed_factor` x the belt's nominal speed. Direct: flights passing a point
+        (each one bumps onto and off the pulleys, and every loaded one onto the strip) and their 2nd and 3rd
+        harmonics, balls at the inlet's highest rate, a pulley's turn (run-out), the teeth meshing and twice that.
+        Tension: the drive's torsional modes with the hub stuck (`lift_belt_model`, 38 and 78 Hz) shake both strands'
+        tension, which drives a string mode at half the shaking frequency hardest (principal parametric resonance)
+        and at the same frequency next; and the loaded flights reaching the top shake it at the ball rate."""
+        d = self.lift_design()
+        v = d["speed_m_s"] * speed_factor
+        f_fl = v / (d["flight_pitch_mm"] / 1000)
+        b = self.lift_belt_model()
+        return {"flight": f_fl, "flight_x2": 2 * f_fl, "flight_x3": 3 * f_fl, "ball": f_fl / d["flights_per_ball"],
+                "pulley_rev": v / (math.pi * self.lift_pd / 1000), "mesh": v / (self.lift_belt_pitch / 1000),
+                "mesh_x2": 2 * v / (self.lift_belt_pitch / 1000),
+                "drive_half": b["f_stuck_hz"] / 2, "drive": b["f_stuck_hz"],
+                "drive_upper_half": b["f_upper_hz"] / 2, "drive_upper": b["f_upper_hz"]}
+
+    def lift_belt_axial_modes(self, loaded_every: int = 1, cspec_factor: float = 1.0, stuck: bool = True,
+                              balls_on_up: bool = True, f_max_hz: float = 150.0, nodes_per_pitch: int | None = None) -> dict:
+        """The belt loop's stretch modes with its mass where it really is (the open item after "Lift belt stretch").
+
+        The loop runs from the drive pulley up the up strand, over the top pulley (half a wrap, free to turn: its own
+        inertia is left out, as in `lift_belt_model`) and down the down strand back to the drive pulley, as a bar of
+        c_spec on nodes h apart, flights' 5 g every pitch all round, a ball on every `loaded_every`-th flight of the up
+        strand (or, `balls_on_up` False, the same balls spread evenly round the loop, which is what the lumped model
+        assumes). Both ends sit on the drive pulley (at its pitch radius), which with the shaft side and the half wrap
+        on it is one mass; `stuck` couples it through the jaw coupling to the rotor (the hub stuck), else the pulley is
+        held. The first held mode is what `lift_belt_model`'s `f_belt_hz` lumps; stuck, the first two are its
+        `f_stuck_hz` and `f_upper_hz`."""
+        c = self.lift_belt_chain(loaded_every, cspec_factor, balls_on_up, nodes_per_pitch)
+        n, k, mass, r, cm = c["n"], c["k_n_m"], list(c["mass"]), c["r_m"], self.lift_coupler_model()
+        rows = []
+        for i in range(n - 1):
+            j0 = max(0, i - 1)
+            rows.append((j0, [-k, 2 * k] if i > 0 else [2 * k]))
+        # the pulley: both ends of the loop on it, the shaft side and the belt on its half wrap
+        m_p = cm["j_shaft"] / r ** 2 + c["m_wrap_kg"]
+        p_row = [0.0] * (n - 1) + [2 * k]
+        p_row[0] -= k
+        p_row[n - 2] -= k
+        if stuck:
+            kc = cm["k_nm_rad"] / r ** 2
+            rows.append((0, p_row[:-1] + [p_row[-1] + kc]))
+            rows.append((n - 1, [-kc, kc]))
+            mass += [m_p, cm["j_motor"] / r ** 2]
+        else:
+            pass                                        # pulley held: the ends are fixed
+        modes = _modes_below(rows, mass, f_max_hz)
+        return {"modes_hz": modes, "balls": len(c["ball_nodes"]), "nodes": n, "moving_kg": sum(mass[:n - 1]) + c["m_wrap_kg"]}
+
+    def lift_belt_chain(self, loaded_every: int = 1, cspec_factor: float = 1.0, balls_on_up: bool = True,
+                        nodes_per_pitch: int | None = None) -> dict:
+        """The belt loop as a chain of point masses on springs (2026-11-15; `lift_belt_axial_modes` solves its modes,
+        tests/lift_jam_sweep.py `chain=` runs it in time). Node i (0 .. n - 2) sits s = (i + 1) h along the loop from
+        the drive pulley, up strand first, over the top pulley's half wrap and down the down strand; both ends are on
+        the drive pulley. Segment j (0 .. n - 1) joins node j - 1 to node j, the pulley standing in at both ends, k =
+        c_spec / h. Flights every pitch, a ball on every `loaded_every`-th flight of the up strand (or spread evenly
+        round the loop). `ball_nodes` are the loaded flights' nodes (the up strand's, either way), `up_nodes` and
+        `down_nodes` the straight strands' nodes, `top_node` the last node of the up strand (the hood). Even
+        `nodes_per_pitch` (default `LIFT_FD_PER_PITCH` // 2) put every flight on a node."""
+        d = self.lift_design()
+        r = self.lift_pd / 2000
+        span = d["centre_mm"] / 1000
+        wrap = math.pi * r
+        total = 2 * span + wrap
+        pitch = d["flight_pitch_mm"] / 1000
+        npp = nodes_per_pitch or self.LIFT_FD_PER_PITCH // 2
+        n = max(8, round(total / (pitch / npp)))
+        h = total / n
+        ea = self.lift_belt_cspec_n * cspec_factor
+        mass = [self.lift_belt_kg_m * h] * (n - 1)     # interior nodes 1 .. n - 1 (s = i h from the pulley, up strand first)
+        n_fl = d["flights"]
+        fl_s = [(k + 0.5) * pitch for k in range(n_fl) if (k + 0.5) * pitch < total]
+        up_fl = [s for s in fl_s if s < span]
+        loaded = up_fl[::loaded_every] if loaded_every else []
+        ball_kg = self.ball_g / 1000
+
+        def node(s):
+            return min(n - 2, max(0, round(s / h) - 1))
+        for s in fl_s:
+            mass[node(s)] += self.lift_flight_kg
+        if balls_on_up:
+            for s in loaded:
+                mass[node(s)] += ball_kg
+        else:
+            spread = ball_kg * len(loaded) / (n - 1)
+            mass = [m + spread for m in mass]
+        top = node(span)
+        bottom_down = node(span + wrap)
+        return {"n": n, "h_m": h, "k_n_m": ea / h, "mass": mass, "r_m": r, "m_wrap_kg": self.lift_belt_kg_m * wrap,
+                "ball_nodes": [node(s) for s in loaded], "flight_nodes": [node(s) for s in fl_s],
+                "up_flight_nodes": [node(s) for s in up_fl], "up_nodes": list(range(0, top + 1)),
+                "down_nodes": list(range(bottom_down, n - 1)), "top_node": top, "span_m": span}
+
+    def lift_strand_cases(self) -> list:
+        """The strands and axes `tests/lift_strand_sweep.py` runs, as keyword sets for `lift_strand_modes`."""
+        return [
+            {"name": "down, off its face", "strand": "down", "axis": "flat"},
+            {"name": "down, across", "strand": "down", "axis": "edge"},
+            {"name": "up empty, off its face", "strand": "up", "axis": "flat", "loaded_every": 0},
+            {"name": "up empty, across", "strand": "up", "axis": "edge", "loaded_every": 0},
+            {"name": "up loaded, across, balls go with it", "strand": "up", "axis": "edge"},
+            {"name": "up loaded, across, balls slide", "strand": "up", "axis": "edge", "ball_moves": False},
+            {"name": "up loaded, off its face, pinned at the pads", "strand": "up", "axis": "flat", "pin_loaded": True},
+        ]
+
+    def check_lift_strand(self) -> list[str]:
+        bad = []
+        for le in (1, 2):
+            t = self.lift_strand_tension("up", le)
+            if t["t_min_n"] <= 0:
+                bad.append(f"lift's up strand goes slack running with a ball on every {le} flight(s) "
+                           f"({t['t_min_n']:.1f} N at the drive pulley): raise lift_tension_factor")
+        pl = self.lift_pluck_design()
+        if not 0.0 < pl["pluck_hz"] < pl["bare_hz"]:
+            bad.append(f"lift tension-setting figure {pl['pluck_hz']:.2f} Hz is not under the bare belt's {pl['bare_hz']:.2f} Hz")
+        r = self.lift_run_on_resonance()
+        if r["hits"]:
+            bad.append(f"lift's empty belt (the run-on after each ball) rings at {', '.join(r['hits'])} inside the flights' "
+                       f"passing band ({r['flight_lo_hz']:.2f}-{r['flight_hi_hz']:.2f} Hz, x1-3, +-{r['band']:.0%}): hold the "
+                       f"belt's speed (lift_v_ref) or move lift_tension_factor")
+        return bad
+
+    def lift_run_on_resonance(self, band: float = 0.05) -> dict:
+        """The empty belt's first three string modes (both strands at T0: the run-on after each ball, `lift_strand_modes`
+        down, off its face) against the flights' passing rate and its 2nd and 3rd harmonics over the belt's speed range
+        (`lift_speed_range`), each band widened by `band` (2026-11-15, "Lift duty follows the battery"). `hits` names
+        every mode inside a band; at a fixed duty the 2.12 Hz fundamental sat in the x1 band."""
+        s = self.lift_speed_range()
+        lo, hi = self.lift_strand_excitations(s["lo"]), self.lift_strand_excitations(s["hi"])
+        modes = self.lift_strand_modes("down", "flat", loaded_every=0)["modes_hz"][:3]
+        hits = []
+        for i, f in enumerate(modes):
+            for k in ("flight", "flight_x2", "flight_x3"):
+                if lo[k] * (1 - band) <= f <= hi[k] * (1 + band):
+                    hits.append(f"n{i + 1} {f:.2f} Hz ({k})")
+        return {"modes_hz": modes, "hits": hits, "flight_lo_hz": lo["flight"], "flight_hi_hz": hi["flight"], "band": band,
+                "clearance": modes[0] / (hi["flight"] * (1 + band))}
+
+    def lift_shaft_geometry(self) -> dict:
+        """Positions along y for `lift_shaft_design` (geometry only, so the cable route can use it without the motor
+        model, which itself reads the cable route)."""
+        dep, w, B = self.lift_depth, self.lift_wall, self.lift_bearing_w
+        y_out = dep / 2
+        y_far = -(dep / 2 + w)
+        yn = y_out - B / 2                                   # bearing centres
+        yf = y_far + B / 2
+        half = (self.lift_belt_w + 5.0) / 2                  # as lift_slip_design: the pulley, then the far stack
+        near_side = self.lift_slip_facing_t + self.lift_slip_plate_t + self.lift_slip_collar_w
+        far_side = near_side + self.lift_slip_spring()["stack_mm"]
+        pocket_near = half + near_side + 1.0                 # the boot's slip-hub pocket: the motor side's stack
+        pocket = half + far_side + 1.0                       # and the far side's, with the disc stack (2026-11-16)
+        bore = (self.lift_coupler_l - self.lift_coupler_spider) / 2
+        gap = max(self.lift_shaft_clear, self.gm_shaft_len - bore)
+        c0 = y_out + self.lift_shaft_clear                   # coupling's near end
+        c1 = c0 + self.lift_coupler_l
+        face = c1 + gap
+        sh0, sh1 = y_far + 0.5, c0 + bore - 0.5
+        return {
+            "bearing_y": (yn, yf), "coupler_y": (c0, c1), "coupler_bore_mm": bore, "motor_gap_mm": gap,
+            "motor_face_y": face, "spacer_mm": face - y_out, "engage_mm": min(bore, self.gm_shaft_len - gap),
+            "shaft_y": (sh0, sh1), "shaft_mm": sh1 - sh0, "near_web_mm": yn - B / 2 - pocket_near,
+            "far_web_mm": -pocket - (yf + B / 2),
+        }
+
+    def check_lift_shaft(self) -> list[str]:
+        bad = []
+        d = self.lift_shaft_design()
+        if d["engage_mm"] < 0.6 * d["coupler_bore_mm"]:
+            bad.append(f"lift gearmotor's shaft enters the coupling only {d['engage_mm']:.1f} mm of its "
+                       f"{d['coupler_bore_mm']:.1f} mm hub (60% wanted): a longer gm_shaft_len or a shorter coupling")
+        if d["coupler_factor"] < self.lift_coupler_factor:
+            bad.append(f"lift coupling's {self.lift_coupler_nm:g} N m is {d['coupler_factor']:.2f}x the slip hub's highest "
+                       f"sticking torque ({self.lift_coupler_factor:g}x wanted): a bigger coupling")
+        if d["vm_run_mpa"] > self.lift_shaft_allow_mpa:
+            bad.append(f"lift drive shaft sees {d['vm_run_mpa']:.0f} MPa running under {d['f_run_n']:.0f} N "
+                       f"(fatigue allow {self.lift_shaft_allow_mpa:g}): bearings closer together or a larger shaft")
+        if d["vm_mpa"] > self.lift_shaft_static_mpa:
+            bad.append(f"lift drive shaft sees {d['vm_mpa']:.0f} MPa at a jam's {d['f_jam_n']:.0f} N "
+                       f"(allow {self.lift_shaft_static_mpa:g}): bearings closer together or a larger shaft")
+        if d["defl_mm"] > self.lift_shaft_defl_mm:
+            bad.append(f"lift drive shaft sags {d['defl_mm']:.3f} mm at the pulley ({self.lift_shaft_defl_mm:g} allowed)")
+        if max(d["near_n"], d["far_n"]) > self.lift_bearing_c0_n / 4:
+            bad.append(f"lift shaft bearing carries {max(d['near_n'], d['far_n']):.0f} N, over a quarter of its "
+                       f"{self.lift_bearing_c0_n:g} N static rating")
+        if min(d["near_web_mm"], d["far_web_mm"]) < 1.5:
+            bad.append(f"lift shaft bearing pocket leaves {min(d['near_web_mm'], d['far_web_mm']):.1f} mm to the slip "
+                       f"hub's pocket (1.5 mm wanted)")
+        back = self.lift_y + d["motor_face_y"] + self.lift_gm_len
+        if back > self.base_half_w - self.lift_gm_bracket_clear:
+            bad.append(f"lift gearmotor's back end at y = {back:.1f} is within {self.lift_gm_bracket_clear:g} mm of the "
+                       f"drive bracket's inner face ({self.base_half_w:.1f}): a shorter gearmotor (lift_gm_len) "
+                       f"or a shorter coupling")
+        if self.lift_coupler_d + 2.0 > self.gearmotor_d - 2 * 3.0:
+            bad.append("lift motor spacer's bore (coupling + 2 mm) leaves under 3 mm of wall inside the motor's diameter")
+        return bad
+
+    def bearing_fit(self, over: float, shrink: float, b: float | None = None) -> dict:
+        """One flanged bearing pressed into a printed bore drawn `over` mm over its radius, on a printer whose
+        sideways holes come out `shrink` mm small on the diameter (2026-11-15; cad/README.md "Bearing fit test ring").
+
+        Diametral interference i = shrink - 2 over. Below zero the bearing is loose: up to `fit_slip_mm` it slides in
+        snug, past that it rocks. Under the window's floor it presses in but goes slack when the boot warms ("light"). Above zero the steel ring (about 130 times stiffer than PETG) is taken as rigid and
+        the PETG round it as a thick-walled cylinder of outer radius b (Lame): the bore's radial give for a pressure p
+        is p r / E ((b^2 + r^2) / (b^2 - r^2) + nu), so p = E (i / 2) / (r C). The hoop stress at the bore is
+        p (b^2 + r^2) / (b^2 - r^2); the force to press it in (and the most it takes to push out) is mu p pi d L over
+        the outer ring's length in the bore (the flange sits in its counterbore). The pressure also squeezes the outer
+        ring: a ring of raceway diameter d_r loaded outside by p closes 2 p r^2 d_r / (E_s (r^2 - (d_r/2)^2)) on the
+        diameter, taken from the bearing's internal clearance. b is the cell's half-pitch unless given."""
+        r = self.lift_bearing_od / 2
+        b = self.bearing_ring_pitch / 2 if b is None else b
+        k = (b * b + r * r) / (b * b - r * r)
+        c = k + self.petg_nu
+        i = shrink - 2 * over
+        length = self.lift_bearing_w - self.lift_bearing_flange_t
+        p = max(i, 0.0) * self.petg_hoop_e_mpa / (2 * r * c)
+        rr = self.lift_bearing_race_d / 2
+        close_um = 2 * p * r * r * rr / (200000.0 * (r * r - rr * rr)) * 2 * 1000
+        if i < -self.fit_slip_mm:
+            kind = "loose"
+        elif i < 0:
+            kind = "slip"
+        elif i < self.bearing_fit_window(b)[0]:
+            kind = "light"
+        elif p * k > self.fit_hoop_allow_mpa:
+            kind = "tight"
+        else:
+            kind = "press"
+        return {"interference_mm": i, "pressure_mpa": p, "hoop_mpa": p * k, "press_n": self.petg_steel_mu * p * math.pi
+                * 2 * r * length, "race_close_um": close_um, "kind": kind, "b_mm": b, "compliance": c}
+
+    def bearing_fit_window(self, b: float | None = None) -> tuple[float, float]:
+        """The diametral interference a printed bore can take: from what `fit_dt_k` of warming takes away (PETG
+        grows about five times as fast as the steel ring) to the hoop allowance."""
+        r = self.lift_bearing_od / 2
+        b = self.bearing_ring_pitch / 2 if b is None else b
+        k = (b * b + r * r) / (b * b - r * r)
+        lo = 2 * r * (self.petg_cte - self.steel_cte) * self.fit_dt_k
+        return lo, self.fit_hoop_allow_mpa * 2 * r * (k + self.petg_nu) / (self.petg_hoop_e_mpa * k)
+
+    def bearing_fit_ring_design(self) -> dict:
+        """The ring's six bores across the swept printers, and the boot's drawn size on the assumed one.
+
+        The window (still tight when warm, to the hoop allowance) is narrower than the spread of printed-hole error across
+        printers, so no drawn size suits every printer: the ring's steps are close enough that one bore lands inside
+        the window whatever the printer's error in the sweep (`covered`), and the person reads which.
+        `boot_b_mm` is the material round the boot's pockets: out to the boot's bottom face under the pulley, which
+        the CAD shows 90-96% solid round both pockets (the counterbore and the spine's slot aside; a test checks it).
+        The ring's cells are softer than the boot, so a bore that presses firm on the ring presses firmer in the boot
+        by `boot_factor` (the ring's compliance over the boot's), and the hoop check is made on the boot."""
+        lo, hi = self.bearing_fit_window()
+        steps = list(self.bearing_ring_steps)
+        table = {s: [self.bearing_fit(o, s) for o in steps] for s in self.print_hole_under_sweep}
+        covered = {s: [o for o, f in zip(steps, rows) if f["kind"] == "press"] for s, rows in table.items()}
+        boot_b = self.lift_r_sweep + self.lift_wall   # the boot's bottom wall under the pulley (measured ~90% solid to here)
+        r = self.lift_bearing_od / 2
+        kb = (boot_b ** 2 + r * r) / (boot_b ** 2 - r * r)
+        ring = self.bearing_fit(self.lift_bearing_fit_mm, self.print_hole_under_mm)
+        boot = self.bearing_fit(self.lift_bearing_fit_mm, self.print_hole_under_mm, b=boot_b)
+        gaps = [2 * (b2 - b1) for b1, b2 in zip(steps, steps[1:])]
+        return {"window_mm": (lo, hi), "table": table, "covered": covered, "boot_b_mm": boot_b,
+                "boot_factor": ring["compliance"] / (kb + self.petg_nu), "ring": ring, "boot": boot,
+                "max_gap_mm": max(gaps) if gaps else 0.0}
+
+    def pick_bore_over(self, results: list[str]) -> dict:
+        """The drawn size to use from the fit ring: one word per bore in `bearing_ring_steps` order, each one of
+        drops, slides, presses, hard (needs a hard squeeze), cracks (whitens or cracks the ring).
+
+        Take the middle of the run of bores it presses into (the tighter of two middles), so the fit has a step of
+        margin both ways: towards slack as the boot warms and towards creep. A ring with no "presses" falls back to
+        the loosest "hard" bore that did not crack, flagged, or to nothing."""
+        words = ("drops", "slides", "presses", "hard", "cracks")
+        if len(results) != len(self.bearing_ring_steps) or any(w not in words for w in results):
+            raise ValueError(f"want {len(self.bearing_ring_steps)} words, each one of {', '.join(words)}")
+        ok = [o for o, w in zip(self.bearing_ring_steps, results) if w == "presses"]
+        if ok:
+            return {"over": sorted(ok)[(len(ok) - 1) // 2], "note": f"middle of {len(ok)} bore(s) that press in"}
+        hard = [o for o, w in zip(self.bearing_ring_steps, results) if w == "hard"]
+        if hard:
+            return {"over": max(hard), "note": "no bore pressed in easily: the loosest hard one; check it after a week"}
+        if all(w in ("drops", "slides") for w in results):
+            return {"over": None, "note": "every bore is loose: add tighter steps (smaller bearing_ring_steps) and reprint"}
+        return {"over": None, "note": "every bore is tight or cracked: add looser steps and reprint"}
+
+    def check_bearing_fit_ring(self) -> list[str]:
+        bad = []
+        d = self.bearing_fit_ring_design()
+        lo, hi = d["window_mm"]
+        steps = sorted(self.bearing_ring_steps)
+        if len(steps) < 2 or steps != list(self.bearing_ring_steps):
+            bad.append("bearing fit ring wants two or more bore steps in rising order")
+        if d["max_gap_mm"] > hi - lo:
+            bad.append(f"bearing fit ring's steps are {d['max_gap_mm']:.2f} mm apart on the diameter, wider than the "
+                       f"{hi - lo:.2f} mm window a printed bore can take: a bore could miss it on some printer")
+        missed = [s for s, c in d["covered"].items() if not c]
+        if missed:
+            bad.append(f"bearing fit ring has no bore in the press window for a printer whose holes print "
+                       f"{', '.join(f'{s:g}' for s in missed)} mm small: widen bearing_ring_steps")
+        if self.bearing_ring_pitch / 2 - self.lift_bearing_flange_d / 2 < 4.0:
+            bad.append("bearing fit ring's cells leave under 4 mm of material outside the flange's counterbore")
+        if d["boot"]["kind"] != "press":
+            bad.append(f"lift bearing pockets drawn {self.lift_bearing_fit_mm:g} mm over are {d['boot']['kind']} on a "
+                       f"printer whose holes print {self.print_hole_under_mm:g} mm small: set lift_bearing_fit_mm "
+                       f"from the fit ring")
         return bad
 
     # ---- hopper agitator (2026-11-13) ------------------------------------------
@@ -3985,6 +5833,78 @@ class Feeder:
         if d["root_stress_mpa"] > self.petg_bend_allow_mpa:
             bad.append(f"agitator arm root at the motor's stall: {d['root_stress_mpa']:.1f} MPa, over "
                        f"{self.petg_bend_allow_mpa:g} MPa for printed PETG")
+        return bad
+
+    # ---- take-up spring bracket (2026-11-20) ----------------------------------------
+
+    def shelf_plane_z(self, x: float) -> float:
+        """Underside of the shelf at world x on y = 0 (the plane through the outlet)."""
+        return self.hopper_out_z - (x - self.hopper_out_x) * math.tan(math.radians(self.shelf_slope_deg))
+
+    def spring_bracket_design(self) -> dict | None:
+        """Where the take-up's constant-force spring sits, and what its bracket must clear (None without a sleeve).
+
+        The band hangs straight down from the coil's front tangent to a screw in the rear face of the collar's tab,
+        outside the sleeve (the band is wider than the slot, so it cannot run in it). So the band's line is the tab's
+        rear face, and the coil's centre is a coil radius behind that. The tangent point has to stay above the tab
+        at the collar's highest pose (0 deg elevation) or the band would wrap the tab; the coil then has to fit
+        under the sleeve socket's flange, which sits under the shelf. The coil shrinks as band pays out, so the band
+        leans a little at the lowest pose: reported, not a fault unless it is large. The bracket hangs from the
+        shelf behind the flange on two M4 screws; the axle is an M4 screw through both cheeks and the spool."""
+        t = self.sleeve_take_up_design()
+        if t is None:
+            return None
+        s = math.radians(self.shelf_slope_deg)
+        ox, oz = self.hopper_out_x, self.hopper_out_z
+        bore = self.hose_od + self.sleeve_clear_mm
+        od = bore + 2 * self.sleeve_wall_mm
+        tab_rear_x = ox - (od / 2 + self.collar_tab_mm + 1.0)       # as feeder.take_up_parts draws the tab
+        tab_top = (oz - t["collar_travel"][0] + self.collar_h_mm, oz - t["collar_travel"][1] + self.collar_h_mm)
+        anchor = (tab_top[0] - self.collar_tab_mm / 2, tab_top[1] - self.collar_tab_mm / 2)
+        band_x = tab_rear_x - self.cf_band_t / 2
+        r1 = self.cf_coil_od / 2
+        drum_x, drum_z = band_x - r1, tab_top[0] + self.cf_band_margin
+        r0 = math.sqrt(max(r1 ** 2 - self.cf_band_t * t["stroke_mm"] / math.pi, 0.0))  # coil radius fully out
+        lean = math.degrees(math.atan2(r1 - r0, drum_z - anchor[1]))
+        flange_rear_x = ox - SPIGOT_FLANGE_R * math.cos(s)
+        flange_bottom = self.shelf_plane_z(flange_rear_x) - SPIGOT_FLANGE / math.cos(s)
+        cup_r = od / 2 + 6.0                                          # the socket's cup, as feeder.hopper_spigot
+        spool_w = self.cf_band_w + 2 * self.cf_spool_flange_t + 1.0
+        cheek_in = spool_w / 2 + 0.5
+        outer_w = 2 * (cheek_in + self.spring_cheek_t)
+        band_len = (drum_z - anchor[1]) + self.cf_wraps_left * math.pi * self.cf_spool_d + 20.0
+        # two M4 up through the shelf, behind the flange (insert pocket's edge 2 mm clear), along the coil
+        x_screw_front = flange_rear_x - 2.0 - 2.8
+        screws_x = (x_screw_front, x_screw_front - 14.0)
+        return {"band_x": band_x, "tab_rear_x": tab_rear_x, "tab_top": tab_top, "anchor_z": anchor,
+                "drum_x": drum_x, "drum_z": drum_z, "coil_r": (r1, r0), "lean_deg": lean,
+                "coil_top": drum_z + r1, "flange_rear_x": flange_rear_x, "flange_bottom": flange_bottom,
+                "cup_clear_mm": (ox - cup_r) - band_x, "spool_w": spool_w, "cheek_in": cheek_in,
+                "outer_w": outer_w, "band_len_mm": band_len, "screws_x": screws_x,
+                "pad_bottom": drum_z + r1 + 3.0, "shelf_at_drum": self.shelf_plane_z(drum_x),
+                "axle_spare_mm": self.spring_axle_len - outer_w, "spool_ratio": self.cf_spool_d / self.cf_spring_id,
+                "stroke_mm": t["stroke_mm"]}
+
+    def check_spring_bracket(self) -> list[str]:
+        d = self.spring_bracket_design()
+        if d is None:
+            return []
+        bad = []
+        if d["cup_clear_mm"] < 3.0:
+            bad.append(f"take-up spring's band passes {d['cup_clear_mm']:.1f} mm behind the sleeve socket's cup; 3 wanted")
+        if d["coil_top"] > d["flange_bottom"] - 3.0:
+            bad.append(f"take-up spring's coil reaches {d['coil_top']:.0f} mm, within 3 mm of the socket flange's "
+                       f"underside ({d['flange_bottom']:.0f} mm): lower the outlet's collar travel or use a smaller coil")
+        if d["shelf_at_drum"] - d["pad_bottom"] < 10.0:
+            bad.append("take-up spring bracket's pad over the coil is under 10 mm thick (room for an M4 insert)")
+        if not 1.1 <= d["spool_ratio"] <= 1.2:
+            bad.append(f"take-up spring's spool is {d['spool_ratio']:.2f}x its natural ID; makers ask 1.1-1.2x")
+        if d["lean_deg"] > 2.0:
+            bad.append(f"take-up spring's band leans {d['lean_deg']:.1f} deg at the lowest pose; 2 allowed")
+        need = 5.0 + 2 * 0.7   # M4 nyloc plus two threads (guide.NYLOC_H, PITCH)
+        if d["axle_spare_mm"] < need:
+            bad.append(f"take-up spring's M4 x {self.spring_axle_len:g} axle leaves {d['axle_spare_mm']:.1f} mm past "
+                       f"the {d['outer_w']:.1f} mm cheeks; {need:g} needed for the nyloc and two threads")
         return bad
 
     def check_feed(self) -> list[str]:

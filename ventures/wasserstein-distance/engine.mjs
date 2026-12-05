@@ -279,7 +279,7 @@ export function sinkhorn(a, b, C, eps, opts = {}) {
   let cmax = 0;
   for (const c of C) if (c > cmax) cmax = c;
   const f = new Float64Array(n), g = new Float64Array(m);
-  const u = new Float64Array(n), v = new Float64Array(m), Kv = new Float64Array(n), Ku = new Float64Array(m);
+  const u = new Float64Array(n), v = new Float64Array(m), Ku = new Float64Array(m);
   const K = new Float64Array(n * m);
   const build = (e) => {
     for (let i = 0; i < n; i++) {
@@ -287,6 +287,7 @@ export function sinkhorn(a, b, C, eps, opts = {}) {
       for (let j = 0; j < m; j++) K[row + j] = ai * b[j] * Math.exp((fi + g[j] - C[row + j]) / e);
     }
     u.fill(1); v.fill(1);
+    kuFresh = false;
   };
   const absorb = (e) => {
     for (let i = 0; i < n; i++) f[i] += e * Math.log(u[i]);
@@ -294,39 +295,101 @@ export function sinkhorn(a, b, C, eps, opts = {}) {
   };
   // Log-domain half-steps: used to recentre the potentials when a kernel row
   // or column underflows to zero, so the scaling step cannot divide by zero.
+  // log a_i and log b_j are taken once, not once per (i, j). logG reads C row
+  // by row (a column walk strides n*m*8 bytes through C), staging the terms
+  // in K, which is free here: every call is followed by build(), which
+  // rewrites all of K. Each column's max and sum still run over i ascending,
+  // so g is bit-identical to the column-by-column form.
+  const la = Float64Array.from(a, Math.log), lb = Float64Array.from(b, Math.log);
   const tmp = new Float64Array(Math.max(n, m));
+  const mxg = new Float64Array(m);
   const logG = (e) => {
-    for (let j = 0; j < m; j++) {
-      let mx = -Infinity;
-      for (let i = 0; i < n; i++) { const t = Math.log(a[i]) + (f[i] - C[i * m + j]) / e; tmp[i] = t; if (t > mx) mx = t; }
-      let s = 0;
-      for (let i = 0; i < n; i++) s += Math.exp(tmp[i] - mx);
-      g[j] = -e * (mx + Math.log(s));
+    mxg.fill(-Infinity);
+    for (let i = 0; i < n; i++) {
+      const row = i * m, lai = la[i], fi = f[i];
+      for (let j = 0; j < m; j++) { const t = lai + (fi - C[row + j]) / e; K[row + j] = t; if (t > mxg[j]) mxg[j] = t; }
     }
+    tmp.fill(0, 0, m);
+    for (let i = 0; i < n; i++) {
+      const row = i * m;
+      for (let j = 0; j < m; j++) tmp[j] += Math.exp(K[row + j] - mxg[j]);
+    }
+    for (let j = 0; j < m; j++) g[j] = -e * (mxg[j] + Math.log(tmp[j]));
   };
   const logF = (e) => {
     for (let i = 0; i < n; i++) {
+      const row = i * m;
       let mx = -Infinity;
-      for (let j = 0; j < m; j++) { const t = Math.log(b[j]) + (g[j] - C[i * m + j]) / e; tmp[j] = t; if (t > mx) mx = t; }
+      for (let j = 0; j < m; j++) { const t = lb[j] + (g[j] - C[row + j]) / e; tmp[j] = t; if (t > mx) mx = t; }
       let s = 0;
       for (let j = 0; j < m; j++) s += Math.exp(tmp[j] - mx);
       f[i] = -e * (mx + Math.log(s));
     }
   };
   let iterations = 0, err = Infinity;
+  // Ku = K^T u for the current u and K. Each step ends by computing it for
+  // the u it just set, while row i of K is still in cache, so the next
+  // step and columnError skip their own pass over K. kuFresh says Ku is
+  // current; build() and every other write to u clear it. The sums run in
+  // the same order as a separate pass (rows ascending), so the result is
+  // bit-identical to computing Ku afresh.
+  let kuFresh = false;
+  const fillKu = () => {
+    Ku.fill(0);
+    let i = 0;
+    for (; i + 3 < n; i += 4) {
+      const r0 = i * m, r1 = r0 + m, r2 = r1 + m, r3 = r2 + m, u0 = u[i], u1 = u[i + 1], u2 = u[i + 2], u3 = u[i + 3];
+      for (let j = 0; j < m; j++) Ku[j] = Ku[j] + K[r0 + j] * u0 + K[r1 + j] * u1 + K[r2 + j] * u2 + K[r3 + j] * u3;
+    }
+    for (; i < n; i++) { const row = i * m, ui = u[i]; for (let j = 0; j < m; j++) Ku[j] += K[row + j] * ui; }
+    kuFresh = true;
+  };
   // One scaling iteration; false when a kernel row or column has underflowed.
   const step = () => {
-    Ku.fill(0);
-    for (let i = 0; i < n; i++) { const row = i * m, ui = u[i]; for (let j = 0; j < m; j++) Ku[j] += K[row + j] * ui; }
+    if (!kuFresh) fillKu();
+    kuFresh = false;
     for (let j = 0; j < m; j++) { if (!(Ku[j] > 0)) return false; v[j] = b[j] / Ku[j]; }
-    for (let i = 0; i < n; i++) { const row = i * m; let s = 0; for (let j = 0; j < m; j++) s += K[row + j] * v[j]; Kv[i] = s; }
-    for (let i = 0; i < n; i++) { if (!(Kv[i] > 0)) return false; u[i] = a[i] / Kv[i]; }
+    // One pass over the rows: (K v)_i, then u_i = a_i / (K v)_i, then row i's
+    // share of K^T u for the next step, while the row is still in cache. As
+    // in the unfused form, an underflow at row i returns with u_0..u_{i-1}
+    // already updated (kuFresh stays false, so Ku is recomputed).
+    // Rows go four at a time: the four dot products share each v_j load and
+    // Ku_j is read and written once per four rows. Every sum still adds its
+    // terms in the unblocked order (j ascending within a row, rows ascending
+    // into Ku_j), so the floating-point result is unchanged.
+    Ku.fill(0);
+    let i = 0;
+    for (; i + 3 < n; i += 4) {
+      const r0 = i * m, r1 = r0 + m, r2 = r1 + m, r3 = r2 + m;
+      let s0 = 0, s1 = 0, s2 = 0, s3 = 0;
+      for (let j = 0; j < m; j++) {
+        const vj = v[j];
+        s0 += K[r0 + j] * vj; s1 += K[r1 + j] * vj; s2 += K[r2 + j] * vj; s3 += K[r3 + j] * vj;
+      }
+      if (!(s0 > 0)) return false;
+      const u0 = (u[i] = a[i] / s0);
+      if (!(s1 > 0)) return false;
+      const u1 = (u[i + 1] = a[i + 1] / s1);
+      if (!(s2 > 0)) return false;
+      const u2 = (u[i + 2] = a[i + 2] / s2);
+      if (!(s3 > 0)) return false;
+      const u3 = (u[i + 3] = a[i + 3] / s3);
+      for (let j = 0; j < m; j++) Ku[j] = Ku[j] + K[r0 + j] * u0 + K[r1 + j] * u1 + K[r2 + j] * u2 + K[r3 + j] * u3;
+    }
+    for (; i < n; i++) {
+      const row = i * m;
+      let s = 0;
+      for (let j = 0; j < m; j++) s += K[row + j] * v[j];
+      if (!(s > 0)) return false;
+      const ui = (u[i] = a[i] / s);
+      for (let j = 0; j < m; j++) Ku[j] += K[row + j] * ui;
+    }
+    kuFresh = true;
     iterations++;
     return true;
   };
   const columnError = () => {
-    Ku.fill(0);
-    for (let i = 0; i < n; i++) { const row = i * m, ui = u[i]; for (let j = 0; j < m; j++) Ku[j] += K[row + j] * ui; }
+    if (!kuFresh) fillKu();
     let e2 = 0;
     for (let j = 0; j < m; j++) e2 += Math.abs(Ku[j] * v[j] - b[j]);
     return e2;
@@ -351,6 +414,7 @@ export function sinkhorn(a, b, C, eps, opts = {}) {
     }
     absorb(e);
     u.fill(1); v.fill(1);
+    kuFresh = false;
   };
   if (opts.scaling !== false) for (let e = cmax; e > eps * 2; e /= 2) run(e, 50, 1e-3);
   run(eps, maxIter, tol);
@@ -484,9 +548,35 @@ export function energyTest(X, Y, { permutations = 199, seed = 42 } = {}) {
 // --------------------------------------------------------------------- CSV
 
 const isMissing = (s) => /^\s*(|na|n\/a|nan|null|none|\?|-)\s*$/i.test(String(s ?? ""));
-const numText = (s) => String(s).trim().replace(/^\((.*)\)$/, "-$1").replace(/[$€£,%\s]/g, "");
-const isNum = (s) => {
-  const t = numText(s);
+// In a decimal-comma file (detectDecimalComma: most European Excel exports,
+// semicolon- or tab-delimited) "1,5" is one and a half and "1.234,5" has a
+// thousands dot. Elsewhere a comma groups thousands.
+// Decimal comma or decimal point, read from the amounts themselves: a last
+// separator followed by one or two digits ("12,50", "1.234,56" or "12.50",
+// "1,234.56") is a vote, as is a "1.234,"/"1,234." grouping pattern. With no
+// telling value (whole numbers, "1,234") a semicolon-delimited file is taken
+// as decimal comma, as before. `table` is the parsed rows, header included.
+export function detectDecimalComma(table, delim = ",") {
+  let comma = 0, dot = 0;
+  for (const row of table) {
+    for (const cell of row) {
+      const s = String(cell ?? "").trim();
+      if (!/\d/.test(s) || /[a-z]{3,}/i.test(s.replace(/usd|eur|gbp|cad|aud/gi, ""))) continue;
+      if (/^\d{1,4}[/.-]\d{1,2}[/.-]\d{2,4}/.test(s) || /\d:\d\d/.test(s)) continue;
+      const v = s.replace(/[^0-9.,]/g, "");
+      if (/,\d{1,2}$/.test(v) || /\.\d{3},/.test(v)) comma += 1;
+      else if (/\.\d{1,2}$/.test(v) || /,\d{3}\./.test(v)) dot += 1;
+    }
+  }
+  return comma === dot ? delim === ";" : comma > dot;
+}
+
+const numText = (s, decimalComma = false) => {
+  const t = String(s).trim().replace(/^\((.*)\)$/, "-$1").replace(/[$€£%\s]/g, "");
+  return decimalComma && /^[-+]?(\d{1,3}(\.\d{3})+|\d*),\d+$/.test(t) ? t.replace(/\./g, "").replace(",", ".") : t.replace(/[$€£,%\s]/g, "");
+};
+const isNum = (s, decimalComma = false) => {
+  const t = numText(s, decimalComma);
   return t !== "" && Number.isFinite(Number(t));
 };
 
@@ -509,7 +599,7 @@ function splitLine(line, delim) {
 
 /** Parse a delimited table with a header row (comma, tab or semicolon). */
 export function parseCsv(text) {
-  const raw = String(text ?? "").replace(/^﻿/, "");
+  const raw = String(text ?? "").replace(/^\uFEFF/, "");
   const lines = raw.split(/\r\n|\n|\r/).filter((l) => l.trim() !== "");
   if (!lines.length) return { error: "The data is empty. Paste a CSV with a header row, a group column and at least one numeric column." };
   const delim = ["\t", ";", ","].map((dl) => [dl, splitLine(lines[0], dl).length]).sort((a, b) => b[1] - a[1])[0][0];
@@ -526,7 +616,7 @@ export function parseCsv(text) {
     rows.push(cells[i]);
   }
   if (!rows.length) return { error: "The CSV has a header but no data rows." };
-  return { columns, rows, delimiter: delim };
+  return { columns, rows, delimiter: delim, decimalComma: detectDecimalComma(cells, delim) };
 }
 
 /** Describe each column: numeric or not, and its distinct values (a group column has few). */
@@ -534,7 +624,7 @@ export function profileColumns(parsed) {
   return parsed.columns.map((name, j) => {
     const cells = parsed.rows.map((r) => r[j]);
     const present = cells.filter((c) => !isMissing(c));
-    const numeric = present.length > 0 && present.every(isNum);
+    const numeric = present.length > 0 && present.every((c) => isNum(c, parsed.decimalComma));
     const values = [...new Set(present)];
     const dateLike = present.length > 0 && present.slice(0, 50).every((c) => /^\d{4}-\d{2}-\d{2}/.test(c));
     return { name, numeric, missing: cells.length - present.length, distinct: values.length, values: values.slice(0, 50), dateLike };
@@ -628,7 +718,7 @@ export function analyze(input = {}) {
     const g = groups.indexOf(r[gi]);
     if (g < 0) continue;
     if (fi.some((j) => isMissing(r[j]))) { dropped++; continue; }
-    pts[g].push(fi.map((j) => Number(numText(r[j]))));
+    pts[g].push(fi.map((j) => Number(numText(r[j], parsed.decimalComma))));
   }
   if (dropped) warnings.push(`${dropped.toLocaleString("en-US")} row${dropped === 1 ? " has" : "s have"} a missing value in a chosen column and ${dropped === 1 ? "was" : "were"} left out.`);
   for (let g = 0; g < 2; g++) if (pts[g].length < 2) return { error: `Group "${groups[g]}" has ${pts[g].length} complete row${pts[g].length === 1 ? "" : "s"}; at least 2 are needed.` };

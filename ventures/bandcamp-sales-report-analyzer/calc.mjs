@@ -20,24 +20,26 @@ export function detectDelimiter(text) {
 
 export function parseCsv(text, delim = ",") {
   const rows = [];
-  let row = [], field = "", quoted = false;
-  const src = String(text ?? "").replace(/^﻿/, "");
+  // Each row carries a non-enumerable `line`: the file line it starts on,
+  // so a reader can name it after blank lines or quoted line breaks.
+  let row = [], field = "", quoted = false, line = 1, start = 1;
+  const src = String(text ?? "").replace(/^\uFEFF/, "");
   for (let i = 0; i < src.length; i++) {
     const c = src[i];
     if (quoted) {
       if (c === '"') { if (src[i + 1] === '"') { field += '"'; i++; } else quoted = false; }
-      else field += c;
+      else { field += c; if (c === "\n" || (c === "\r" && src[i + 1] !== "\n")) line++; }
     } else if (c === '"') quoted = true;
     else if (c === delim) { row.push(field); field = ""; }
     else if (c === "\n" || c === "\r") {
       if (c === "\r" && src[i + 1] === "\n") i++;
       row.push(field); field = "";
-      if (row.some((f) => f.trim() !== "")) rows.push(row);
-      row = [];
+      if (row.some((f) => f.trim() !== "")) rows.push(Object.defineProperty(row, "line", { value: start }));
+      row = []; start = ++line;
     } else field += c;
   }
   row.push(field);
-  if (row.some((f) => f.trim() !== "")) rows.push(row);
+  if (row.some((f) => f.trim() !== "")) rows.push(Object.defineProperty(row, "line", { value: start }));
   return rows;
 }
 
@@ -45,7 +47,7 @@ export function parseCsv(text, delim = ",") {
 export function parseNumber(v, decimalComma = false) {
   let s = String(v ?? "").trim();
   if (s === "" || /^[-–—\s]+$/.test(s)) return 0;
-  const neg = /^\(.*\)$/.test(s) || /^[^0-9]*[-−]/.test(s);
+  const neg = /\([^()]*\d[^()]*\)/.test(s) || /^[^0-9]*[-−–—]/.test(s);
   const m = s.match(/\d[\d.,]*/);
   if (!m) return NaN;
   s = m[0];
@@ -154,17 +156,22 @@ export function normalizeRows(table) {
   const cols = findColumns(table[h]);
   const get = (line, f) => (cols[f] === undefined ? "" : (line[cols[f]] ?? "").trim());
   const dmy = detectDmy(table.slice(h + 1).map((l) => get(l, "date")));
+  // Decide once per file whether money cells use a decimal comma ("8,50"), as European exports do: some cell ends in
+  // a comma and one or two digits, and none ends in a point and one or two digits. A thousands comma ("1,234") has three.
+  const moneyFields = ["itemPrice", "subTotal", "shipping", "sellerTax", "marketplaceTax", "fee", "net", "contribution"];
+  const tokens = table.slice(h + 1).flatMap((l) => moneyFields.map((f) => (get(l, f).match(/\d[\d.,]*/) ?? [""])[0]));
+  const decComma = tokens.some((t) => /\d,\d{1,2}$/.test(t)) && !tokens.some((t) => /\d\.\d{1,2}$/.test(t));
   const rowsIn = [];
   const skipped = [];
   const cur = new Map();
   for (let i = h + 1; i < table.length; i++) {
     const line = table[i];
-    const lineNo = i + 1;
+    const lineNo = table[i].line ?? i + 1;
     const first = String(line[0] ?? "").trim().toLowerCase();
     if (/^(total|totals|subtotal|grand total|summary)\b/.test(first)) { skipped.push({ line: lineNo, reason: "total row" }); continue; }
     const date = parseWhen(get(line, "date"), dmy);
     if (date === null) { skipped.push({ line: lineNo, reason: get(line, "date") ? "unreadable date" : "empty row" }); continue; }
-    const num = (f) => parseNumber(get(line, f));
+    const num = (f) => parseNumber(get(line, f), decComma);
     const nums = { gross: null, shipping: num("shipping"), sellerTax: num("sellerTax"), marketplaceTax: num("marketplaceTax"), fee: num("fee"), net: cols.net === undefined ? null : num("net"), contribution: num("contribution") };
     const qtyRaw = get(line, "quantity");
     const qty = qtyRaw === "" ? 1 : parseNumber(qtyRaw);
@@ -249,7 +256,7 @@ export function analyze(sales, opts = {}) {
   const pGross = sum(physical, (s) => s.gross), pFee = sum(physical, (s) => s.fee);
   const costs = a.unitCost * pUnits + a.postage * physical.length;
   const pFeeRate = pGross + pShip > 0 ? pFee / (pGross + pShip) : null;
-  const breakEven = pUnits && pFeeRate !== null && pFeeRate < 1 ? (a.unitCost + (a.postage * physical.length - pShip) / pUnits) / (1 - pFeeRate) : null;
+  const breakEven = pUnits && pFeeRate !== null && pFeeRate < 1 ? /* the fee applies to item price and shipping alike: solve (p*units + ship)(1 - rate) = costs */ ((a.unitCost * pUnits + a.postage * physical.length) / (1 - pFeeRate) - pShip) / pUnits : null;
   const out = {
     summary: {
       sales: live.length, units, gross, shipping, tax, fee, net, refunds: refunds.length, refundNet, contribution,

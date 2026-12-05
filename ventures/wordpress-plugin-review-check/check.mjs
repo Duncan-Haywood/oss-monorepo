@@ -7,8 +7,8 @@
 //   node check.mjs [path] [--readme <file>] [--plugin-file <file>] [--json]
 //
 // Exit code 0 when a readme.txt and a plugin header were found, the readme's
-// Stable tag matches the plugin header's Version (or is deliberately
-// "trunk"), every required readme/header field is present, no line echoes a
+// Stable tag matches the plugin header's Version (not "trunk", which Plugin
+// Check reports as an error), every required readme/header field is present, no line echoes a
 // superglobal with no escaping function, and no file reads $_POST with no
 // nonce-verification call anywhere in it; 1 otherwise. That makes it usable
 // as a CI gate: `node check.mjs . || exit 1`.
@@ -147,7 +147,7 @@ function formatText(result) {
   if (report.stableTagStatus === 'match') {
     lines.push(`[OK] Stable tag (${basename(readmePath ?? 'readme.txt')}) matches Version (${report.pluginHeaderPath ?? 'plugin header'}).`);
   } else if (report.stableTagStatus === 'trunk') {
-    lines.push('[i] Stable tag is "trunk" -- the directory always serves the latest commit; no version to compare.');
+    lines.push('[X] Stable tag is "trunk". Plugin Check reports this as an error (trunk_stable_tag): set Stable tag to the tagged release that matches Version.');
   } else if (report.stableTagStatus === 'mismatch') {
     lines.push(`[X] Stable tag mismatch: readme.txt says "${report.stableTagMismatch.stableTag}", the plugin header says "${report.stableTagMismatch.pluginVersion}". A mismatch here is one of the most common Plugin Directory review notes -- the directory serves whatever version Stable tag names, so a stale tag ships an old build even after you upload a new one.`);
   } else {
@@ -156,13 +156,16 @@ function formatText(result) {
   lines.push('');
 
   if (report.missingRequiredReadme.length > 0) {
-    lines.push(`[X] readme.txt is missing required field(s): ${report.missingRequiredReadme.join(', ')}. License and License URI are hard requirements for a directory submission (a GPL-compatible license must be declared); Stable tag is what the directory serves.`);
+    lines.push(`[X] readme.txt is missing required field(s): ${report.missingRequiredReadme.join(', ')}. License is a hard requirement for a directory submission (Plugin Check: no_license); Stable tag is what the directory serves.`);
+  }
+  for (const issue of report.licenseIssues ?? []) {
+    lines.push(`[X] Licence (${issue.where}): "${issue.value}". Plugin Check reports this as an error (${issue.code}): declare a GPLv2-or-later compatible licence, the same one in readme.txt and the plugin header.`);
   }
   if (report.missingRecommendedReadme.length > 0) {
     lines.push(`[i] readme.txt has no ${report.missingRecommendedReadme.join(', ')} field(s) -- recommended, not a rejection cause on its own.`);
   }
   if (report.missingRequiredHeader.length > 0) {
-    lines.push(`[X] Plugin header is missing required field(s): ${report.missingRequiredHeader.join(', ')}. Plugin Name is what WordPress needs to list the plugin at all.`);
+    lines.push(`[X] Plugin header is missing required field(s): ${report.missingRequiredHeader.join(', ')}. Plugin Name is what WordPress needs to list the plugin at all; Plugin Check errors on a missing License (plugin_header_no_license).`);
   }
   if (report.missingRecommendedHeader.length > 0) {
     lines.push(`[i] Plugin header has no ${report.missingRecommendedHeader.join(', ')} field(s) -- recommended, not a rejection cause on its own.`);

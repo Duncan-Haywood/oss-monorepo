@@ -115,6 +115,13 @@ export const JOB_PRESETS = Object.freeze([
 ]);
 
 function number(value, name, { min = 0, allowZero = true } = {}) {
+  // Number('') is 0, and a browser number box turns '1,200' into ''. A blank
+  // field priced as zero (no labor, no door, no margin) is a wrong bid with no
+  // warning, so a blank is an error. An omitted field still takes its default
+  // at the call site (`input.x ?? default`).
+  if (typeof value === 'string' && value.trim() === '') {
+    throw new Error(`${name} is blank: enter a number (0 if it does not apply)`);
+  }
   const result = Number(value);
   if (!Number.isFinite(result)) throw new Error(`${name} must be a number`);
   if (result < min) throw new Error(`${name} must be at least ${min}`);
@@ -191,8 +198,11 @@ export function suggestedGlazingKit(glazing) {
 
 /**
  * Retrofit pockets the new unit in the existing frame. New-
- * construction is a full-frame wrap: flashing, sill pan, and
- * exterior wrap hours sit on top of the set.
+ * construction is a full-frame wrap: tearing back to the rough opening,
+ * flashing tape and the house-wrap tie-in sit on top of the set. The sill
+ * pan is not in these hours; it is its own extra (addSillPan), so a
+ * new-construction job that needs one checks that box and is not charged
+ * for the pan twice.
  */
 export function suggestedInstallKit(install) {
   const id = String(install);
@@ -210,6 +220,26 @@ export function suggestedAccessKit(access) {
   if (id === 'ground') return { hoursAccess: 0 };
   if (id === 'balcony') return { hoursAccess: 1.8 };
   throw new Error('Unknown patio-door access');
+}
+
+/**
+ * Which restored (saved or shared) fields count as hand-entered. A value
+ * that differs from the kit its own restored selects would suggest is a
+ * rate the shop tuned and must survive the next kit apply; one equal to the
+ * suggestion is not, so changing a select on a later visit still moves it.
+ * Marking every restored field as edited froze the price after the first
+ * visit (quality audit 2026-11-17-patio-door-bid-calculator).
+ */
+export function restoredOverrides(values, choices = {}) {
+  const pick = (id) => values[id] ?? choices[id];
+  const kit = {
+    ...suggestedConfigKit(pick('config')),
+    ...suggestedFrameKit(pick('frame')),
+    ...suggestedGlazingKit(pick('glazing')),
+    ...suggestedInstallKit(pick('install')),
+    ...suggestedAccessKit(pick('access')),
+  };
+  return Object.keys(values).filter((id) => !(id in kit) || Number(values[id]) !== kit[id]);
 }
 
 /**
@@ -314,7 +344,7 @@ export function calculateBid(input) {
   const price = totalCost / (1 - targetMargin / 100);
   const profit = price - totalCost;
 
-  const hasProposed = input.proposedPrice !== null && input.proposedPrice !== undefined && input.proposedPrice !== '';
+  const hasProposed = String(input.proposedPrice ?? '').trim() !== '';
   const proposedPrice = hasProposed ? number(input.proposedPrice, 'Price you are considering') : null;
 
   const costShare = (amount) => (totalCost === 0 ? 0 : amount / totalCost * 100);

@@ -1,0 +1,123 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01XpHqydadcRxXkuhaCpTdhY",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T17:38:58Z",
+  "ended": "2026-11-30T17:48:18Z",
+  "wall_minutes": 9.46,
+  "tokens_in": 8005520,
+  "tokens_out": 39564,
+  "cost_usd": 3.5288,
+  "tool_calls": 63,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20752",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "First full-suite run failed platform/pages/description-length.test.mjs: the new page's meta description was 164 characters; shortened to 153."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets correctly pointed at bet #3's front door as least worked; no friction beyond the security queue being fully claimed (245/245)."
+    }
+  ],
+  "deviations": [],
+  "writeups": [
+    "docs/posts/2026-11-29-cross-border-e-invoice-rejections-explained.md (extended: Belgian structured communication update)",
+    "ventures/einvoice-preflight/README.md entry"
+  ],
+  "goal": null,
+  "notes": "Security queue: 245 alerts, all claimed (exit 3). Ideas inbox empty. Routed ventures/1; payapps had no free Next item; --bets recommended bet #3 front door. Built: Belgian structured communication (OGM) check in INV-031 (JS both copies + Python), French Belgian Peppol page measured by peppol-belgique-bench.mjs (official Peppol 3.0.22/3.1.0 pass OGM typos silently). Verification: page/remittance/Dutch-page tests 34 pass with slimdom+fontoxpath (official columns); python test_remittance 19 OK; run_venture_tests einvoice-preflight einvoice-pro: 0 suites failed, site page checks failed once on description length, fixed and re-run (19 pass).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "b6546693-7763-51b4-a388-ee341925edce",
+    "transcripts": 1,
+    "first": "2026-11-30T17:38:58Z",
+    "last": "2026-11-30T17:48:26Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 63,
+        "input": 121,
+        "output": 39564,
+        "thinking": 5956,
+        "cache_read": 7859767,
+        "cache_write_5m": 0,
+        "cache_write_1h": 145632,
+        "api_equivalent_usd": 3.5288,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 63,
+      "input": 121,
+      "output": 39564,
+      "thinking": 5956,
+      "cache_read": 7859767,
+      "cache_write_5m": 0,
+      "cache_write_1h": 145632,
+      "api_equivalent_usd": 3.5288,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.982,
+    "tool_calls": 63,
+    "tools": {
+      "Bash": 63
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 9.46,
+      "active_minutes": 9.46,
+      "model_minutes": 5.5,
+      "tool_minutes": 3.96,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "check + tests in two languages, bench, French page with sources, ~6h for a developer",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 170.0,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

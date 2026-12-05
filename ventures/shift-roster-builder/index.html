@@ -4,7 +4,7 @@
   <meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%235f1b7e'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3ES%3C/text%3E%3C/svg%3E">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Shift Roster Builder — a free weekly employee schedule maker that follows your rules</title>
-  <meta name="description" content="Free employee schedule maker for restaurants, cafes, salons, shops and clinics. List the shifts to cover and your staff's availability, hour limits and wages; get a weekly roster that avoids overtime, respects rest gaps and shows which shifts could not be filled and why. Runs in your browser; nothing is uploaded.">
+  <meta name="description" content="Free employee schedule maker for restaurants, cafes, salons and shops: a weekly roster that follows availability, hour limits and rest gaps. Nothing uploaded.">
   <meta property="og:title" content="Shift Roster Builder — free, private, in your browser">
   <meta property="og:description" content="Assign named people to shifts by availability, hour limits, rest gaps and cost, and see who your schedule depends on.">
   <link rel="canonical" href="./index.html">
@@ -81,13 +81,22 @@
     @media (min-width: 500px) { div.row3:has(#otrule) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 427px), 1fr)); } }
   </style>
   <!-- select-track:end -->
+<style>/* cta-row-phone: when the call-to-action pair wraps on a phone, each button fills its line
+   instead of leaving a ragged stack (polish 2026-11-19). Checked by platform/pages/cta-row-phone.test.mjs. */
+@media (max-width: 560px) {
+  .cta-row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .cta-row > a.cta { flex: 1 1 auto; text-align: center; margin: 0; }
+}
+</style>
+<style>/* flagship-hero */ header .eyebrow { font-size: .78rem; font-weight: 700; letter-spacing: .08em; line-height: 1.5; color: #1f4a5d; margin: 0 0 8px; } header details.hero-more { margin: 0 0 12px; } header details.hero-more summary { cursor: pointer; font-weight: 600; color: #1f4a5d; padding: 4px 0; } header details.hero-more summary:focus-visible { outline: 3px solid #1f4a5d; outline-offset: 2px; border-radius: 4px; } header details.hero-more p { margin: 6px 0 0; }</style>
 </head>
 <body>
   <header>
-    <p class="note">SHIFT ROSTER BUILDER · RUNS IN YOUR BROWSER · NOTHING UPLOADED</p>
+    <p class="note eyebrow">SHIFT ROSTER BUILDER · NOTHING UPLOADED</p>
     <h1>Build this week's schedule without the spreadsheet puzzle</h1>
-    <p>List <strong>the shifts you need covered</strong> and <strong>your people</strong> with their availability, weekly hour limits and wages. The tool assigns people to shifts so that <strong>every shift is covered if it can be</strong>, nobody works outside their availability, gets less rest than you allow, or goes into <strong>overtime</strong> when someone cheaper is free. Shifts it cannot fill come back with the reason, and it shows <strong>who the week depends on</strong>. Download the roster as a CSV.</p>
     <p class="cta-row"><a class="cta" href="#start">Build a schedule</a> <a class="cta alt" href="#start" id="cta-example">Try an example</a></p>
+    <p class="lede">List the shifts you need covered and your people, with their availability, hour limits and wages. The tool <strong>covers every shift it can</strong>, avoids overtime when someone cheaper is free, and says why any shift stays open.</p>
+    <details class="hero-more"><summary>How it assigns people</summary><p>Nobody is put on a shift outside their availability, given less rest than you allow, or pushed into overtime while someone cheaper is free. Shifts it cannot fill come back with the reason, the result shows who the week depends on, and the roster downloads as a CSV.</p></details>
     <p class="note">Your staff list never leaves this browser tab. Planning aid, not legal, tax, or financial advice. It does not know your local scheduling-notice, break or minor-labor laws.</p>
     <nav class="pf-jump" aria-label="Guides"><a href="./how-to-make-an-employee-schedule.html">How to make a schedule</a><a href="./how-to-cover-a-shift-when-someone-calls-out.html">Someone called out</a><a href="./employee-schedule-template.html">Printable template</a><a href="#guides">All guides (21)</a></nav>
   </header>
@@ -101,13 +110,13 @@
     <h2>Shifts to cover</h2>
     <label for="shifts">One requirement per line: day(s), start, end, people needed, label (optional)</label>
     <textarea id="shifts" spellcheck="false" placeholder="Mon-Fri, 6, 14, 2, open&#10;Sat, 12, 22, 2, close&#10;Fri, 22, 6, 1, night"></textarea>
-    <label for="import-shifts-file">…or convert a published-schedule export from another scheduler (one row per shift: date, start, end, position), or the saved JSON the 7shifts or When I Work API returns for shifts (choose it together with the roles or positions and locations JSON for names, time zone and closing times)</label>
+    <label for="import-shifts-file">…or convert a published-schedule export from another scheduler (one row per shift: date, start, end, position), or the saved JSON the 7shifts, When I Work, Square or Deputy API returns for shifts (choose it together with the roles, positions, jobs or areas and locations JSON for names, time zone and closing times)</label>
     <input id="import-shifts-file" type="file" multiple accept=".csv,.tsv,.txt,.json,text/csv,text/plain,application/json">
     <p id="import-shifts-pick" class="note" hidden><label for="import-shifts-loc">Location</label> <select id="import-shifts-loc"></select> <label for="import-shifts-use">Read</label> <select id="import-shifts-use"></select></p>
     <p class="note">Days can be a range (<code>Mon-Fri</code>) or a list (<code>Mon/Wed/Fri</code>). Times can be <code>9</code>, <code>9:30</code> or <code>9am</code>. An end at or before the start runs overnight into the next day. People needed makes that many separate shifts. To lock a shift to someone, add <code>fixed: Ana</code> as a last cell (use <code>fixed: Ana + Ben</code> to pin two copies); the tool plans everyone else around it. Several shops? Add <code>site: Harbour</code> to each shift and <code>sites: Main | Harbour</code> to each person (no cell = anywhere): one build plans every site, so hour limits, rest and no double-booking hold across them, and the report splits hours and payroll by site. With split shifts allowed (rest lowered), set the travel time between sites so nobody is due at two shops minutes apart. Turn on paid travel to pay that trip as hours worked (it counts toward overtime), so the roster sends people across only when it is worth it. If one shop pays more (a city with a higher minimum wage, an airport premium), set wages by site: the roster then sends the people whose pay rises least to the dearer shop. Someone paid their own rate at one shop? Add <code>wage at Airport: 24</code> (or <code>+2</code>, <code>+10%</code>) to their row; a site's minimum still applies.</p>
     <label for="file">…or upload a staff CSV</label>
     <input id="file" type="file" accept=".csv,.tsv,.txt,text/csv,text/plain">
-    <label for="import-file">…or convert a staff export from 7shifts, When I Work, Homebase or similar (name, hourly rate, hours and position columns; a Location column or "Wage at Airport" columns become sites and per-shop rates; or choose the saved 7shifts users, roles, locations, assignments and wages JSON together; availability is not in most exports)</label>
+    <label for="import-file">…or convert a staff export from 7shifts, When I Work, Homebase or similar (name, hourly rate, hours and position columns; a Location column or "Wage at Airport" columns become sites and per-shop rates; or choose the saved 7shifts users, roles, locations, assignments and wages JSON together, or the saved Deputy Employee, EmployeeAgreement, EmployeeWorkplace and Company JSON, plus EmployeeAvailability and Leave for the picked week's time off; availability is not in most exports)</label>
     <input id="import-file" type="file" multiple accept=".csv,.tsv,.txt,.json,text/csv,text/plain,application/json">
     <div class="row3">
       <div><label for="rest">Minimum rest between shifts (hours)</label><input id="rest" inputmode="decimal" value="10"></div>
@@ -186,14 +195,14 @@
 
   <section class="card" id="team-hub" aria-labelledby="h-hub">
     <h2 id="h-hub">Give your team one link: a free team page you own</h2>
-    <p>Publish the week and your staff open one link on their phone: their shifts, a calendar feed that updates when you republish, and forms to call out, swap a shift, pick up an open one, ask for time off or send availability. You see each request with who could cover it and whether a swap keeps both weeks inside your rules, and approve with one click. No per-user fee and no accounts: it runs in <em>your own</em> Cloudflare account on the free Workers plan, and the roster is built in your browser, the same as on this page.</p>
+    <p>Publish the week and your staff open one link on their phone: their shifts, a calendar feed that updates when you republish, and forms to call out, swap a shift, pick up an open one, ask for time off, send availability, or clock in and out. You see each request with who could cover it and whether a swap keeps both weeks inside your rules, and approve with one click. No per-user fee and no accounts: it runs in <em>your own</em> Cloudflare account on the free Workers plan, and the roster is built in your browser, the same as on this page.</p>
     <p><a class="button" href="https://deploy.workers.cloudflare.com/?url=https://github.com/duncan-haywood/oss-monorepo/tree/main/ventures/shift-roster-builder" rel="nofollow noopener">Deploy your team page to Cloudflare</a> <span class="note">You choose two secrets during the deploy (an admin key and a team link token). Nothing passes through us. Steps, and the Docker and Render routes: <a href="https://github.com/duncan-haywood/oss-monorepo/tree/main/ventures/shift-roster-builder#free-on-cloudflare-no-server-no-card-2026-11-15">README</a>.</span></p>
-    <p class="note">Checked on Cloudflare's local runtime (wrangler dev), not yet on a live Cloudflare account. Not a time clock, payroll or push-notification app.</p>
+    <p class="note">Checked on Cloudflare's local runtime (wrangler dev), not yet on a live Cloudflare account. Since 2026-11-15 staff can also clock in and out on the team page and you get a timesheet against the schedule with a CSV for payroll and an overtime and gross-pay estimate under federal, California, Alaska, Colorado or Nevada rules, with meal-period flags for 13 more states (since 2026-11-16 with optional per-person clock PINs and an optional site geofence that keeps only the distance, never where anyone was), and paid sick leave or PTO balances earned per hour worked at the rate and caps you set (no state rule preset). Since 2026-11-16 the hub also logs every change to a posted week with when it was made and who asked, and prices fair-workweek predictability pay under Seattle, Oregon, Chicago, Philadelphia, Los Angeles or New York City (fast food) numbers or your own. Not payroll or a push-notification app.</p>
   </section>
 
   <section class="card" id="pack-card" aria-labelledby="h-pack" hidden>
     <h2 id="h-pack">Branded staff schedule pack</h2>
-    <p class="note">This week on your own letterhead: your logo and colours, a wall grid, and one page per person to print or save as PDF and send. No pay appears on it. Unlock it with a licence key. The code is MIT, so the key is an honest-buyer convenience, not copy protection; the roster and every other download here stay free. Refunds: within 30 days of purchase on request to the address on your receipt (the seller of record handles payment, tax and refunds). Nothing you type is uploaded; only the key is sent to the licence server.</p>
+    <p class="note">This week on your own letterhead: your logo and colours, a wall grid, and one page per person to print or save as PDF and send. No pay appears on it. Unlock it with a licence key. The code is FSL-1.1-MIT, so the key is an honest-buyer convenience, not copy protection; the roster and every other download here stay free. Refunds: within 30 days of purchase on request to the address on your receipt (the seller of record handles payment, tax and refunds). Nothing you type is uploaded; only the key is sent to the licence server.</p>
     <p id="pack-buy-row" hidden><a id="pack-buy" class="cta" rel="noopener" target="_blank">Buy a licence key</a></p>
     <p><label>Licence key <input id="pack-key" aria-label="Licence key" style="width:18em" autocomplete="off"></label> <button type="button" class="secondary" id="pack-check">Check key</button> <span id="pack-state" role="status"></span></p>
     <div id="pack-fields" hidden>
@@ -318,20 +327,21 @@
     <p>Related tools: the <a href="../shift-cover-optimizer/">shift-cover optimizer</a> (how many people each hour needs, and the cheapest shift lengths; it now reads a POS or booking export of timestamped orders), the <a href="../restaurant-labor-cost-daypart-analyzer/">restaurant labor cost daypart analyzer</a> and the <a href="../tip-pool-compliance-calculator/">tip pool compliance calculator</a>.</p>
     <p>Running a fixed rotation instead of a weekly rota? The <a href="../shift-rotation-schedule-generator/">shift rotation schedule generator</a> builds Pitman, DuPont, 4-on-4-off and 24/48 calendars with an .ics export.</p>
     <p>After the roster is set, <a href="../meeting-action-items/">meeting action items</a> turns the staff-meeting notes into who-does-what-by-when and a follow-up message.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
-  <p class="more-pages">Also: <a href="availability.html">Send Your Work Availability To Your Manager</a> · <a href="shifts-from-sales.html">Shifts From Your Sales</a></p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+  <p class="more-pages">Also: <a href="availability.html">Send Your Work Availability To Your Manager</a> · <a href="shifts-from-sales.html">Shifts From Your Sales</a> · <a href="staff-schedule-pack-for-small-businesses.html">A branded staff schedule pack, with a sample</a></p>
   </footer>
 
   <script type="module">
-    import { importStaffCsv } from "./import-staff.mjs";
-    import { importShiftsCsv } from "./import-shifts.mjs";
-    import { import7shifts, import7shiftsStaff } from "./import-7shifts.mjs";
-    import { importWhenIWork, looksLikeWhenIWork } from "./import-wheniwork.mjs";
     import { staffPackHtml } from "./staffpack.mjs";
-    import { buyLink, checkLicence } from "./licence.mjs";
-    import { CHECKOUT_URL, VALIDATE_URL } from "./checkout.mjs";
+    import { wireBuyButton, checkLicence } from "./licence.mjs";
     import { planWeeks, planFairness, parseAvailability, placeBreaks, placeRestBreaks, scheduleChanges, carryOverStaff, scheduleFlags, seniorityClaims, unsupervisedStretches, loneStretches, shortShifts, seventhDayPay, parseStaff, parseShifts, buildRoster, steadyRoster, steadyText, coverSlackText, optimalityText, laborPercent, budgetCheck, dailyLabor, salesPerLaborHour, coverageGrid, fairnessReport, hoursThresholds, tipPool, siteSplit, trimOptions, coverOptions, coverChain, absencePlan, swapOptions, checkTrade, rosterCsv, hoursCsv, rosterIcs, splitShiftPay, rosterMessages, openShiftPost, mergeAvailabilityReplies, sampleStaff, sampleShifts, TEMPLATES, keepFromCsv, pinStarted, fmtClock, money, money2, num, DAYS } from "./calc.mjs";
     import { record, setUsageOptOut, usageOptedOut } from "./usage.mjs";
+    // The seven importers (about 46 kB gzip, a quarter of the page's script) run only when a file is
+    // chosen in the two import boxes, so they load then, once, instead of with the page. A failed load
+    // clears the memo, so choosing the file again retries.
+    const onDemand = (load) => { let p = null; return () => (p ??= load().catch((e) => { p = null; throw e; })); };
+    const staffImporters = onDemand(() => Promise.all([import("./import-staff.mjs"), import("./import-7shifts.mjs"), import("./import-deputy-staff.mjs")]).then(([a, b, c]) => ({ ...a, ...b, ...c })));
+    const shiftImporters = onDemand(() => Promise.all([import("./import-shifts.mjs"), import("./import-7shifts.mjs"), import("./import-wheniwork.mjs"), import("./import-square.mjs"), import("./import-deputy.mjs")]).then((ms) => Object.assign({}, ...ms)));
 
     const $ = (sel) => document.querySelector(sel);
     const status = $("#form-status"), report = $("#report");
@@ -649,14 +659,14 @@
       document.body.classList.remove("print-wall");
     });
     {
-      const buy = buyLink(CHECKOUT_URL);
+      const buy = wireBuyButton($("#pack-buy"), { onKey: (k) => { $("#pack-key").value = k; $("#pack-check").click(); }, onStatus: (m) => { if (m) $("#pack-state").textContent = m; } });
       let packLogo = "";
-      // Dark until a checkout link is set in checkout.mjs: no card, no Buy button.
-      if (buy) { $("#pack-buy").href = buy; $("#pack-buy-row").hidden = false; $("#pack-card").hidden = false; }
+      // Dark until checkout.mjs carries a Paddle price id (platform/billing/catalogue.mjs): no card, no Buy button.
+      if (buy) { $("#pack-buy-row").hidden = false; $("#pack-card").hidden = false; }
       $("#pack-logo").addEventListener("change", (e) => { const f = e.target.files[0]; if (!f) { packLogo = ""; return; } const r = new FileReader(); r.onload = () => { packLogo = String(r.result); }; r.readAsDataURL(f); });
       $("#pack-check").addEventListener("click", async () => {
         $("#pack-state").textContent = "Checking...";
-        const v = await checkLicence($("#pack-key").value, { url: VALIDATE_URL });
+        const v = await checkLicence($("#pack-key").value);
         $("#pack-state").textContent = v.valid ? "Key accepted." : "Not unlocked: " + v.reason + (buy ? "" : " (the staff pack is not on sale yet)");
         $("#pack-fields").hidden = !v.valid;
         if (v.valid) record("staff_pack_unlocked");
@@ -686,7 +696,7 @@
         const ta = document.createElement("textarea"); ta.readOnly = true; ta.rows = Math.min(8, m.text.split("\n").length + 1);
         ta.value = m.text; ta.setAttribute("aria-label", "Message for " + m.person); ta.style.width = "100%";
         const b = document.createElement("button"); b.type = "button"; b.className = "secondary"; b.textContent = "Copy for " + m.person;
-        b.addEventListener("click", () => { ta.select(); try { navigator.clipboard.writeText(m.text); } catch (e) { document.execCommand("copy"); } record("messages_copied"); });
+        b.addEventListener("click", async () => { ta.select(); try { await navigator.clipboard.writeText(m.text); } catch (e) { ta.select(); if (!document.execCommand("copy")) { b.textContent = "Copy blocked: select the text and copy it"; return; } } b.textContent = "Copied"; record("messages_copied"); });
         row.append(ta, b); box.append(row);
       }
       record("messages_made");
@@ -701,7 +711,7 @@
       const ta = document.createElement("textarea"); ta.readOnly = true; ta.rows = Math.min(10, post.text.split("\n").length + 1);
       ta.value = post.text; ta.setAttribute("aria-label", "Post for the open shifts"); ta.style.width = "100%";
       const b = document.createElement("button"); b.type = "button"; b.className = "secondary"; b.textContent = "Copy the post";
-      b.addEventListener("click", () => { ta.select(); try { navigator.clipboard.writeText(post.text); } catch (e) { document.execCommand("copy"); } record("open_post_copied"); });
+      b.addEventListener("click", async () => { ta.select(); try { await navigator.clipboard.writeText(post.text); } catch (e) { ta.select(); if (!document.execCommand("copy")) { b.textContent = "Copy blocked: select the text and copy it"; return; } } b.textContent = "Copied"; record("open_post_copied"); });
       box.append(ta, b);
       record("open_post_made");
     });
@@ -724,11 +734,12 @@
     // Share link: the setup rides in the URL fragment, which browsers never send to a server.
     const b64 = (str) => btoa(String.fromCharCode(...new TextEncoder().encode(str))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
     const unb64 = (t) => new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)));
-    $("#share-link").addEventListener("click", () => {
+    $("#share-link").addEventListener("click", async () => {
       const url = location.href.split("#")[0] + "#setup=" + b64(JSON.stringify(snapshot()));
-      try { navigator.clipboard.writeText(url); } catch (e) { /* shown below */ }
-      status.textContent = url.length > 8000 ? "That link is very long and some apps will cut it; use Save setup file instead." : "Share link copied. Anyone who opens it gets this setup; click the button to build.";
       try { history.replaceState(null, "", url); } catch (e) { /* optional */ }
+      // Awaited: a refused copy (iframe policy, lost focus, plain http) must not be reported as copied.
+      try { await navigator.clipboard.writeText(url); } catch (e) { status.textContent = "Copy was blocked by the browser. The share link is now in the address bar: copy it from there."; return; }
+      status.textContent = url.length > 8000 ? "That link is very long and some apps will cut it; use Save setup file instead." : "Share link copied. Anyone who opens it gets this setup; click the button to build.";
       record("share_link_copied");
     });
     const shareHash = /^#setup=([A-Za-z0-9_-]+)$/.exec(location.hash);
@@ -770,22 +781,27 @@
     });
     $("#import-file").addEventListener("change", (e) => {
       const fs = [...e.target.files]; if (!fs.length) return;
-      // Saved 7shifts JSON (users, roles, locations, each user's assignments and wages) or a staff CSV.
-      Promise.all(fs.map((x) => x.text())).then((texts) => {
+      // Saved Deputy JSON (Employee, EmployeeAgreement, EmployeeWorkplace, Company; EmployeeAvailability and Leave become dated
+      // off: cells when a week is picked), saved 7shifts JSON (users, roles,
+      // locations, each user's assignments and wages) or a staff CSV.
+      Promise.all([Promise.all(fs.map((x) => x.text())), staffImporters()]).then(([texts, { importStaffCsv, import7shiftsStaff, importDeputyStaff, looksLikeDeputyStaff }]) => {
         const f = { name: fs.length === 1 ? fs[0].name : `${fs.length} files` };
         const json = texts.every((t) => /^\s*[[{]/.test(t.replace(/^\uFEFF/, "")));
-        const r = json ? import7shiftsStaff(texts) : importStaffCsv(texts[0]); if (r.rows) { $("#staff").value = r.staffText; persist(); } status.textContent = r.rows ? `Imported ${r.rows} ${r.rows === 1 ? "person" : "people"} from ${f.name}. ${r.notes.join(" ")}${r.skipped.length ? " Skipped: " + r.skipped.join("; ") + "." : ""}` : r.notes.join(" ");
-      });
+        const r = json ? (looksLikeDeputyStaff(texts) ? importDeputyStaff : import7shiftsStaff)(texts, $("#weekstart").value ? { week: $("#weekstart").value } : {}) : importStaffCsv(texts[0]); if (r.rows) { $("#staff").value = r.staffText; persist(); } status.textContent = r.rows ? `Imported ${r.rows} ${r.rows === 1 ? "person" : "people"} from ${f.name}. ${r.notes.join(" ")}${r.skipped.length ? " Skipped: " + r.skipped.join("; ") + "." : ""}` : r.notes.join(" ");
+      }, () => { status.textContent = "Could not load the importer. Check the connection and choose the file again."; });
     });
     // A schedule export with several locations, or with planned and worked (or first and final) shifts side by side,
     // gets two pickers; the file stays in memory only, so changing a picker re-reads it without another upload.
-    let shiftsFile = null;
+    let shiftsFile = null, shiftsMod = null;
     const famLabel = { schedule: "rostered shifts", final: "final shifts", "": "shifts", initial: "first-published shifts", timesheet: "worked times (timesheets)" };
     const runShiftsImport = () => {
       if (!shiftsFile) return;
       const loc = $("#import-shifts-loc").value, use = $("#import-shifts-use").value;
-      // Saved When I Work or 7shifts API responses are JSON (told apart by their fields); everything else is read as a CSV export.
-      const r = shiftsFile.json ? (looksLikeWhenIWork(shiftsFile.texts) ? importWhenIWork : import7shifts)(shiftsFile.texts, { location: loc || undefined }) : importShiftsCsv(shiftsFile.text, { location: loc || undefined, use: use === "" ? undefined : use });
+      // Saved Deputy, Square, When I Work or 7shifts API responses are JSON (told apart by their fields; Deputy first, by its
+      // capitalised StartTime, then Square since its
+      // locations response looks like When I Work's); everything else is read as a CSV export.
+      const { importShiftsCsv, import7shifts, importWhenIWork, looksLikeWhenIWork, importSquare, looksLikeSquare, importDeputy, looksLikeDeputy } = shiftsMod;
+      const r = shiftsFile.json ? (looksLikeDeputy(shiftsFile.texts) ? importDeputy : looksLikeSquare(shiftsFile.texts) ? importSquare : looksLikeWhenIWork(shiftsFile.texts) ? importWhenIWork : import7shifts)(shiftsFile.texts, { location: loc || undefined }) : importShiftsCsv(shiftsFile.text, { location: loc || undefined, use: use === "" ? undefined : use });
       if (r.shifts) { $("#shifts").value = r.shiftsText; persist(); }
       status.textContent = r.shifts ? `Imported ${r.shifts} shift ${r.shifts === 1 ? "line" : "lines"} from ${shiftsFile.name}. ${r.notes.join(" ")}${r.skipped.length ? " Skipped: " + r.skipped.join("; ") + "." : ""}` : r.notes.join(" ");
       return r;
@@ -796,7 +812,8 @@
     };
     $("#import-shifts-file").addEventListener("change", (e) => {
       const files = [...e.target.files]; if (!files.length) return;
-      Promise.all(files.map((f) => f.text())).then((texts) => {
+      Promise.all([Promise.all(files.map((f) => f.text())), shiftImporters()]).then(([texts, mod]) => {
+        shiftsMod = mod;
         const json = texts.every((t) => /^\s*[{[]/.test(t));
         shiftsFile = { name: files.map((f) => f.name).join(", "), text: texts[0], texts, json };
         $("#import-shifts-loc").value = ""; $("#import-shifts-use").value = "";
@@ -807,7 +824,7 @@
         $("#import-shifts-loc").hidden = $("#import-shifts-loc").previousElementSibling.hidden = r.locations.length < 2;
         $("#import-shifts-use").hidden = $("#import-shifts-use").previousElementSibling.hidden = r.families.length < 2;
         $("#import-shifts-pick").hidden = r.locations.length < 2 && r.families.length < 2;
-      });
+      }, () => { status.textContent = "Could not load the importer. Check the connection and choose the file again."; });
     });
     $("#import-shifts-loc").addEventListener("change", runShiftsImport);
     $("#import-shifts-use").addEventListener("change", runShiftsImport);

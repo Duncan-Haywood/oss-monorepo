@@ -1,4 +1,5 @@
 ---
+folded_into: writing/framing-plan-checks-what-the-takeoff-refuses-before-you-order/
 title: "A wall that meets a door: one more plan error the framing takeoff now refuses"
 seo_title: "Wall framing takeoff now refuses a tee wall inside a door"
 date: 2026-11-02

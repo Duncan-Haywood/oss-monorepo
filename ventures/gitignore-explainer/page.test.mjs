@@ -97,10 +97,12 @@ test("the guide's git output is what the engine says", async () => {
 
 test("links: sibling, guide, robots, sitemap, README, llms.txt, LICENSE and VENTURE.yaml", () => {
   assert.match(page("index.html"), /href="\.\.\/codeowners-shadow-check\/"/);
+  assert.match(page("index.html"), /href="\.\.\/gitattributes-explainer\/"/);
+  assert.match(page("index.html"), /href="\.\.\/editorconfig-explainer\/"/);
   assert.match(page("index.html"), /href="why-gitignore-negation-does-not-work\.html"/);
   assert.match(page("robots.txt"), /Allow: \//);
   assert.match(page("README.md"), /No warranty/);
   assert.match(page("llms.txt"), /^# \.gitignore Explainer/);
-  assert.match(page("LICENSE"), /MIT License/);
+  assert.match(page("LICENSE"), /Functional Source License/);
   assert.match(page("VENTURE.yaml"), /^name: gitignore-explainer$/m);
 });

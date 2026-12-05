@@ -56,6 +56,7 @@
 // (and removes it when nothing needs it). Not part of CI: it needs Playwright,
 // which is not a dependency of this repo.
 
+import { requirePlaywright } from './load-playwright.mjs';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -205,8 +206,11 @@ function serve(root) {
   const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript',
     '.mjs': 'text/javascript', '.svg': 'image/svg+xml', '.json': 'application/json' };
   const server = http.createServer((req, res) => {
-    let f = path.join(root, decodeURIComponent(req.url.split('?')[0]));
-    if (!f.startsWith(root)) { res.writeHead(403); res.end(); return; }
+    const base = path.resolve(root);
+    const asked = path.resolve(base, `.${decodeURIComponent(req.url.split('?')[0])}`);
+    const within = path.relative(base, asked);
+    if (within === '..' || within.startsWith(`..${path.sep}`) || path.isAbsolute(within)) { res.writeHead(403); res.end(); return; }
+    let f = asked;
     try { if (fs.statSync(f).isDirectory()) f = path.join(f, 'index.html'); } catch { /* 404 below */ }
     if (!fs.existsSync(f)) { res.writeHead(404); res.end(); return; }
     res.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream' });
@@ -225,7 +229,7 @@ async function main() {
       return fs.existsSync(f) && fs.readFileSync(f, 'utf8').includes('<select');
     }).sort();
   }
-  const { default: pw } = await import(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright/index.js');
+  const pw = await requirePlaywright();
   const server = await serve(VENTURES);
   const origin = `http://127.0.0.1:${server.address().port}`;
   const browser = await pw.chromium.launch();

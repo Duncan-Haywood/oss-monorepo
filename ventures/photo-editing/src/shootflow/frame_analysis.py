@@ -10,8 +10,13 @@ Python, so nothing beyond ffmpeg is needed:
 - ``noise_sigma`` / ``noise``: sensor grain as a standard deviation in 8-bit
   levels (Immerkaer's 3x3 mask, read with a median so edges do not count), and
   a 0..1 level of it; heavy grain costs up to 15% of ``technical_score``.
-- ``exposure``: closeness of mean luma to mid-grey, minus clipped shadows and
-  highlights.
+- ``exposure``: closeness of mean luma to mid-grey (level 120 of 255, about
+  sRGB 18% grey), minus clipped shadows and highlights. Luma is Rec. 709 /
+  sRGB (0.2126 R' + 0.7152 G' + 0.0722 B', ``LUMA_WEIGHTS``), applied the same
+  way to every source: ffmpeg's own ``format=gray`` uses BT.601 weights
+  (0.299, 0.587, 0.114) on RGB input, which reads a saturated red 22 levels too
+  bright and a green 33 too dark. The fixed target is a known limit: a
+  deliberately low-key or high-key frame scores as under or over exposed.
 - ``contrast``: luma standard deviation.
 - ``motion``: mean absolute difference between sampled frames (video only).
 - ``framing``: where the detail sits in the frame (detail-energy centroid against
@@ -21,6 +26,17 @@ Python, so nothing beyond ffmpeg is needed:
   0..1 score that is 1.0 when level; a crooked horizon costs a little story score.
 - ``dhash``: 64-bit difference hash of the middle frame, for near-duplicate
   grouping by Hamming distance.
+- ``dhash_crops``: the same hash over a 5 x 5 grid of windows, each 88% of the
+  frame, so two frames of one burst that the camera panned or zoomed a few
+  percent between can still be matched window to window (``crop_distance``).
+- ``dhash_zooms``: the hash over smaller windows (90-96% of the frame, 5 x 5
+  positions each), so a frame zoomed 4-10% tighter than its neighbour matches
+  that neighbour's window of the same size (``zoom_distance``).
+- ``dhash_fine``: the same 88% windows at 24 more offsets (1% and 2% of the
+  frame on either axis), so with the crop windows they form a 7 x 7 grid whose
+  offsets differ by every whole percent from 0 to 12: a pan that moves the
+  content by an amount between the crop grid's 3% steps still finds a window
+  pair within half a percent of it (``fine_distance``).
 
 These are technical signals. There is no face detector and no semantic model
 here, so ``framing`` finds where the detail is, not what it is, and ``story``
@@ -30,10 +46,12 @@ is a proxy; the analysis payload says so.
 from __future__ import annotations
 
 import math
+import operator
 import re
 import subprocess
 from dataclasses import dataclass
 import tempfile
+from collections.abc import Sequence
 from pathlib import Path
 
 from shootflow.ffmpeg_media import FfmpegMediaError, FfmpegTools
@@ -44,6 +62,8 @@ FRAME_WIDTH = 320
 FRAME_HEIGHT = 180
 MAX_VIDEO_FRAMES = 12
 _FRAME_BYTES = FRAME_WIDTH * FRAME_HEIGHT
+# Rec. 709 / sRGB luma weights for gamma-encoded R'G'B'; they sum to 1.
+LUMA_WEIGHTS = (0.2126, 0.7152, 0.0722)
 _DURATION_PATTERN = re.compile(r"Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)")
 _SHARPNESS_HALF_POINT = 60.0
 _DECODE_TIMEOUT_SECONDS = 300.0
@@ -85,6 +105,9 @@ class FrameMetrics:
     noise_sigma: float
     frames_sampled: int
     duration_seconds: float | None
+    dhash_crops: tuple[str, ...] = ()
+    dhash_zooms: tuple[str, ...] = ()
+    dhash_fine: tuple[str, ...] = ()
 
     @property
     def level(self) -> float:
@@ -193,6 +216,9 @@ def metrics_from_frames(
         clipped_shadows=round(shadows, 6),
         clipped_highlights=round(highlights, 6),
         dhash=dhash_hex(middle, width, height),
+        dhash_crops=crop_dhashes(middle, width, height),
+        dhash_zooms=zoom_dhashes(middle, width, height),
+        dhash_fine=fine_dhashes(middle, width, height),
         tilt_degrees=round(tilt, 3),
         tilt_confidence=round(tilt_confidence, 6),
         noise_sigma=round(noise_sigma, 3),
@@ -369,6 +395,543 @@ def dhash_hex(frame: bytes, width: int = FRAME_WIDTH, height: int = FRAME_HEIGHT
     return f"{bits:016x}"
 
 
+# Crop windows for burst grouping: each window is (1 - margin) of the frame, at
+# CROP_STEPS x CROP_STEPS offsets from the top-left to the bottom-right corner.
+# Measured 2026-11-17 on 331 real photos (eval/cull-crop-grouping-2026-11-17.md).
+CROP_MARGIN = 0.12
+CROP_STEPS = 5
+_CROP_CENTRE = (CROP_STEPS * CROP_STEPS) // 2
+
+
+def _integral(frame: bytes, width: int, height: int) -> list[list[int]]:
+    rows = [[0] * (width + 1)]
+    for y in range(height):
+        previous = rows[-1]
+        running = 0
+        row = [0]
+        base = y * width
+        for x in range(width):
+            running += frame[base + x]
+            row.append(previous[x + 1] + running)
+        rows.append(row)
+    return rows
+
+
+def _window_dhash(table: list[list[int]], x0: float, y0: float, w: float, h: float) -> int:
+    cols, rows = 9, 8
+    xs = [round(x0 + col * w / cols) for col in range(cols + 1)]
+    ys = [round(y0 + row * h / rows) for row in range(rows + 1)]
+    bits = 0
+    for row in range(rows):
+        top, bottom = table[ys[row]], table[ys[row + 1]]
+        span = ys[row + 1] - ys[row]
+        cells = [
+            (bottom[xs[c + 1]] - bottom[xs[c]] - top[xs[c + 1]] + top[xs[c]]) / (span * (xs[c + 1] - xs[c]))
+            for c in range(cols)
+        ]
+        for col in range(cols - 1):
+            bits = (bits << 1) | (1 if cells[col] > cells[col + 1] else 0)
+    return bits
+
+
+def crop_dhashes(frame: bytes, width: int = FRAME_WIDTH, height: int = FRAME_HEIGHT) -> tuple[str, ...]:
+    """Difference hashes of CROP_STEPS x CROP_STEPS windows, row by row; the middle one is centred."""
+
+    table = _integral(frame, width, height)
+    hashes = []
+    for j in range(CROP_STEPS):
+        for i in range(CROP_STEPS):
+            x0 = CROP_MARGIN * width * i / (CROP_STEPS - 1)
+            y0 = CROP_MARGIN * height * j / (CROP_STEPS - 1)
+            bits = _window_dhash(table, x0, y0, (1 - CROP_MARGIN) * width, (1 - CROP_MARGIN) * height)
+            hashes.append(f"{bits:016x}")
+    return tuple(hashes)
+
+
+def crop_distance(crops_a: Sequence[int], crops_b: Sequence[int]) -> int:
+    """Smallest Hamming distance between one frame's centre window and any window of the other.
+
+    A pan or zoom of a few percent moves the shared content by about one
+    window step, so one of these pairs lines it up again. Takes parsed hashes
+    (ints) because the cull compares every pair of photos. Returns 64 when
+    either frame has no crop hashes.
+    """
+
+    if len(crops_a) != CROP_STEPS * CROP_STEPS or len(crops_b) != len(crops_a):
+        return 64
+    centre_a, centre_b = crops_a[_CROP_CENTRE], crops_b[_CROP_CENTRE]
+    best = 64
+    for a, b in zip(crops_a, crops_b):
+        best = min(best, (a ^ centre_b).bit_count(), (centre_a ^ b).bit_count())
+    return best
+
+
+def _pan_pairs() -> tuple[tuple[int, int], ...]:
+    """(window of a, window of b) for each window offset ``crop_distance`` cannot reach.
+
+    ``crop_distance`` holds one frame at its centre window, so it reaches
+    offsets of up to half the margin. A wider pan needs an off-centre window on
+    both sides: for each offset beyond that, the one pair nearest the middle of
+    both frames.
+    """
+
+    n, c = CROP_STEPS, CROP_STEPS // 2
+    out = []
+    for dy in range(1 - n, n):
+        for dx in range(1 - n, n):
+            if abs(dx) <= c and abs(dy) <= c:
+                continue
+            candidates = [
+                (ay * n + ax, (ay - dy) * n + (ax - dx))
+                for ay in range(n)
+                for ax in range(n)
+                if 0 <= ay - dy < n and 0 <= ax - dx < n
+            ]
+
+            def spread(pair: tuple[int, int]) -> int:
+                return sum(abs(k // n - c) + abs(k % n - c) for k in pair)
+
+            out.append(min(candidates, key=spread))
+    return tuple(out)
+
+
+_PAN_PAIRS = _pan_pairs()
+
+
+def _pan_other_pairs() -> tuple[tuple[int, int], ...]:
+    """Every other (window of a, window of b) at the offsets ``_PAN_PAIRS`` covers with one pair.
+
+    A 10% pan moves the content 11.1%, between the grid's 9% and 12% offsets,
+    and the one pair nearest the middle often sits a few bits too far apart
+    while another pair at the same offset lines up (eval/cull-pan-all-pairs-2026-11-18.md).
+    """
+
+    n, c = CROP_STEPS, CROP_STEPS // 2
+    chosen = set(_PAN_PAIRS)
+    out = []
+    for dy in range(1 - n, n):
+        for dx in range(1 - n, n):
+            if abs(dx) <= c and abs(dy) <= c:
+                continue
+            out += [
+                pair
+                for ay in range(n)
+                for ax in range(n)
+                if 0 <= ay - dy < n and 0 <= ax - dx < n
+                and (pair := (ay * n + ax, (ay - dy) * n + (ax - dx))) not in chosen
+            ]
+    return tuple(out)
+
+
+_PAN_OTHER_PAIRS = _pan_other_pairs()
+# itemgetter and map keep the comparison in C: the cull runs it for most pairs.
+_PAN_A = operator.itemgetter(*(x for x, _ in _PAN_PAIRS))
+_PAN_B = operator.itemgetter(*(y for _, y in _PAN_PAIRS))
+
+
+def pan_other_distance(crops_a: Sequence[int], crops_b: Sequence[int]) -> int:
+    """Smallest Hamming distance over ``_PAN_OTHER_PAIRS``; 64 when either frame has no crop hashes."""
+
+    if len(crops_a) != CROP_STEPS * CROP_STEPS or len(crops_b) != len(crops_a):
+        return 64
+    return min((crops_a[x] ^ crops_b[y]).bit_count() for x, y in _PAN_OTHER_PAIRS)
+
+
+def pan_distance(crops_a: Sequence[int], crops_b: Sequence[int]) -> int:
+    """Smallest Hamming distance over the window pairs offset further than ``crop_distance`` reaches.
+
+    A pan of s keeps 1 - s of the scene, so after scaling to the frame the
+    content moves s / (1 - s): 8.7% for an 8% pan and 11.1% for 10%, past the
+    6% the centre window reaches with a 12% margin. Both directions are covered
+    because ``_PAN_PAIRS`` holds every offset with its opposite. Returns 64 when
+    either frame has no crop hashes (eval/cull-pan-windows-2026-11-18.md).
+    """
+
+    if len(crops_a) != CROP_STEPS * CROP_STEPS or len(crops_b) != len(crops_a):
+        return 64
+    return min(map(int.bit_count, map(int.__xor__, _PAN_A(crops_a), _PAN_B(crops_b))))
+
+
+# Packed form for the cull's all-pairs scan: each frame's windows in _PAN_PAIRS
+# order as one integer of 64-bit lanes, so one XOR compares all 56 pairs and a
+# lane-wise (SWAR) popcount answers "is any lane within the limit" in about a
+# dozen big-integer operations instead of 56 Python-level ones.
+_PAN_LANES = len(_PAN_PAIRS)
+
+
+def _lanes(byte: int) -> int:
+    """``byte`` repeated in every byte of every lane."""
+
+    return int.from_bytes(bytes([byte]) * (8 * _PAN_LANES), "little")
+
+
+_M1, _M2, _M4 = _lanes(0x55), _lanes(0x33), _lanes(0x0F)
+_LANE_LOW = sum(0xFF << (64 * k) for k in range(_PAN_LANES))
+_LANE_ONE = _LANE_LOW // 0xFF  # 1 in each lane's low byte
+_LANE_HIGH = _LANE_ONE * 0x80
+
+
+def _pack(hashes: Sequence[int]) -> int:
+    out = 0
+    for k, h in enumerate(hashes):
+        out |= h << (64 * k)
+    return out
+
+
+def pan_pack(crops: Sequence[int]) -> tuple[int, ...]:
+    """(a side, b side) of a frame's crop hashes packed for ``pan_within``; () when incomplete."""
+
+    if len(crops) != CROP_STEPS * CROP_STEPS:
+        return ()
+    return (_pack(_PAN_A(crops)), _pack(_PAN_B(crops)))
+
+
+def pan_within(packed_a: tuple[int, ...], packed_b: tuple[int, ...], limit: int) -> bool:
+    """Whether ``pan_distance`` of the two frames is at most ``limit`` (0-63), from ``pan_pack`` of each.
+
+    Same decision as ``pan_distance(a, b) <= limit``; False when either frame
+    has no crop hashes.
+    """
+
+    if not packed_a or not packed_b or limit < 0:
+        return False
+    x = packed_a[0] ^ packed_b[1]
+    x -= (x >> 1) & _M1
+    x = (x & _M2) + ((x >> 2) & _M2)
+    x = (x + (x >> 4)) & _M4
+    x += x >> 8
+    x += x >> 16
+    x += x >> 32
+    # Each lane's low byte is now its popcount (0-64). Adding 127 - limit sets
+    # the byte's top bit exactly when the count is above the limit.
+    counts = (x & _LANE_LOW) + _LANE_ONE * (127 - limit)
+    return counts & _LANE_HIGH != _LANE_HIGH
+
+
+# Crop and wide-pan windows in one packed check (2026-11-18,
+# eval/cull-crop-gate-2026-11-18.md). Once the crop pass's gate rose to the pan
+# pass's 44 bits both ran for most pairs, so the cull now compares a frame's
+# 49 crop pairs (its centre window against each window of the other, and each
+# of its windows against the other's centre; the centre pair once) and its 56
+# wide-pan pairs in one XOR of 105 lanes, each kind against its own limit.
+_CROP_LANE_A = (_CROP_CENTRE,) * (CROP_STEPS * CROP_STEPS) + tuple(
+    k for k in range(CROP_STEPS * CROP_STEPS) if k != _CROP_CENTRE
+)
+_CROP_LANE_B = tuple(range(CROP_STEPS * CROP_STEPS)) + (_CROP_CENTRE,) * (CROP_STEPS * CROP_STEPS - 1)
+_CROP_LANES = len(_CROP_LANE_A)
+_WINDOW_A = operator.itemgetter(*_CROP_LANE_A, *(x for x, _ in _PAN_PAIRS))
+_WINDOW_B = operator.itemgetter(*_CROP_LANE_B, *(y for _, y in _PAN_PAIRS))
+_WINDOW_LANES = _CROP_LANES + _PAN_LANES
+_W_BYTES = 8 * _WINDOW_LANES
+_WM1, _WM2, _WM4 = (int.from_bytes(bytes([b]) * _W_BYTES, "little") for b in (0x55, 0x33, 0x0F))
+_W_LOW = sum(0xFF << (64 * k) for k in range(_WINDOW_LANES))
+_W_HIGH = (_W_LOW // 0xFF) * 0x80
+_CROP_ONE = sum(1 << (64 * k) for k in range(_CROP_LANES))
+_PAN_ONE = sum(1 << (64 * k) for k in range(_CROP_LANES, _WINDOW_LANES))
+_WINDOW_BIAS: dict[tuple[int, int], int] = {}
+
+
+def window_pack(crops: Sequence[int]) -> tuple[int, ...]:
+    """(a side, b side) of a frame's crop hashes packed for ``windows_within``; () when incomplete."""
+
+    if len(crops) != CROP_STEPS * CROP_STEPS:
+        return ()
+    return (_pack(_WINDOW_A(crops)), _pack(_WINDOW_B(crops)))
+
+
+def windows_within(packed_a: tuple[int, ...], packed_b: tuple[int, ...], crop_limit: int, pan_limit: int) -> bool:
+    """Whether ``crop_distance`` is at most ``crop_limit`` or ``pan_distance`` at most ``pan_limit``.
+
+    From ``window_pack`` of each frame. A limit below 0 switches that kind off;
+    False when either frame has no crop hashes.
+    """
+
+    if not packed_a or not packed_b:
+        return False
+    crop_limit, pan_limit = max(-1, min(63, crop_limit)), max(-1, min(63, pan_limit))
+    if crop_limit < 0 and pan_limit < 0:
+        return False
+    bias = _WINDOW_BIAS.get((crop_limit, pan_limit))
+    if bias is None:
+        # 127 - limit added to a lane's count (0-64) sets its top bit exactly
+        # when the count is above the limit; at limit -1 the bit is always set.
+        bias = _WINDOW_BIAS[(crop_limit, pan_limit)] = _CROP_ONE * (127 - crop_limit) + _PAN_ONE * (127 - pan_limit)
+    x = packed_a[0] ^ packed_b[1]
+    x -= (x >> 1) & _WM1
+    x = (x & _WM2) + ((x >> 2) & _WM2)
+    x = (x + (x >> 4)) & _WM4
+    # One multiply sums each lane's eight byte counts into its top byte (no
+    # carry: a lane's bytes total at most 64), about 20% faster than three
+    # shift-and-adds on these 6,720-bit integers.
+    x = ((x * 0x0101010101010101) >> 56) & _W_LOW
+    return (x + bias) & _W_HIGH != _W_HIGH
+
+
+# The other wide-pan pairs (2026-11-18, eval/cull-pan-all-pairs-2026-11-18.md)
+# packed on their own: 208 lanes, checked only for the pairs the cull's index
+# finds within their limit, so most pairs never pay for the bigger integers.
+_OTHER_LANES = len(_PAN_OTHER_PAIRS)
+_OTHER_A = operator.itemgetter(*(x for x, _ in _PAN_OTHER_PAIRS))
+_OTHER_B = operator.itemgetter(*(y for _, y in _PAN_OTHER_PAIRS))
+_O_BYTES = 8 * _OTHER_LANES
+_OM1, _OM2, _OM4 = (int.from_bytes(bytes([b]) * _O_BYTES, "little") for b in (0x55, 0x33, 0x0F))
+_O_LOW = sum(0xFF << (64 * k) for k in range(_OTHER_LANES))
+_O_ONE = _O_LOW // 0xFF
+_O_HIGH = _O_ONE * 0x80
+
+
+def other_pack(crops: Sequence[int]) -> tuple[int, ...]:
+    """(a side, b side) of a frame's crop hashes packed for ``other_within``; () when incomplete."""
+
+    if len(crops) != CROP_STEPS * CROP_STEPS:
+        return ()
+    return (_pack(_OTHER_A(crops)), _pack(_OTHER_B(crops)))
+
+
+def other_within(packed_a: tuple[int, ...], packed_b: tuple[int, ...], limit: int) -> bool:
+    """Whether ``pan_other_distance`` is at most ``limit``, from ``other_pack`` of each frame.
+
+    False when either frame has no crop hashes or ``limit`` is below 0.
+    """
+
+    if not packed_a or not packed_b or limit < 0:
+        return False
+    x = packed_a[0] ^ packed_b[1]
+    x -= (x >> 1) & _OM1
+    x = (x & _OM2) + ((x >> 2) & _OM2)
+    x = (x + (x >> 4)) & _OM4
+    x = ((x * 0x0101010101010101) >> 56) & _O_LOW
+    return (x + _O_ONE * (127 - min(63, limit))) & _O_HIGH != _O_HIGH
+
+
+# Fine offsets (2026-11-18, eval/cull-fine-offsets-2026-11-18.md). The crop
+# grid's windows sit at 0, 3, 6, 9 and 12% of the frame, so two windows can be
+# offset only by multiples of 3%. A pan of s moves the content s / (1 - s): a
+# 10% pan moves it 11.1%, 0.9% from the nearest 12%, and on real photos that
+# residue alone costs 6-10 bits where the exact offset costs 0-3. The marks
+# below (a sparse ruler) add windows at 1% and 2% on each axis; the differences
+# of {0, 1, 2, 3, 6, 9, 12} are every whole percent from 0 to 12, so every
+# whole-percent offset has a window pair and no pan is more than 0.5% off one.
+FINE_MARKS = (0, 1, 2, 3, 6, 9, 12)  # percent of the frame; the crop grid is (0, 3, 6, 9, 12)
+_FINE_N = len(FINE_MARKS)
+_FINE_EXTRA = tuple(
+    (j, i) for j in range(_FINE_N) for i in range(_FINE_N)
+    if FINE_MARKS[i] % 3 or FINE_MARKS[j] % 3
+)
+
+
+def _fine_grid() -> tuple[int, ...]:
+    """Index of each 7 x 7 grid cell, row by row, in (crop hashes + fine hashes)."""
+
+    out = []
+    for jj in range(_FINE_N):
+        for ii in range(_FINE_N):
+            x, y = FINE_MARKS[ii], FINE_MARKS[jj]
+            if x % 3 == 0 and y % 3 == 0:
+                out.append((y // 3) * CROP_STEPS + x // 3)
+            else:
+                out.append(CROP_STEPS * CROP_STEPS + _FINE_EXTRA.index((jj, ii)))
+    return tuple(out)
+
+
+_FINE_GRID = _fine_grid()
+
+
+def fine_dhashes(frame: bytes, width: int = FRAME_WIDTH, height: int = FRAME_HEIGHT) -> tuple[str, ...]:
+    """Difference hashes of the 88% windows at the fine marks the crop grid lacks (24), row by row."""
+
+    table = _integral(frame, width, height)
+    out = []
+    for j, i in _FINE_EXTRA:
+        x0 = width * FINE_MARKS[i] / 100
+        y0 = height * FINE_MARKS[j] / 100
+        bits = _window_dhash(table, x0, y0, (1 - CROP_MARGIN) * width, (1 - CROP_MARGIN) * height)
+        out.append(f"{bits:016x}")
+    return tuple(out)
+
+
+def _fine_pairs() -> tuple[tuple[int, int], ...]:
+    """(cell of a, cell of b) on the 7 x 7 grid for each whole-percent offset the 3% lattice misses.
+
+    Offsets that are multiples of 3% on both axes are left to the crop and
+    wide-pan passes. For each other offset, the pair nearest the middle of
+    both frames, as ``_pan_pairs`` does.
+    """
+
+    n, marks = _FINE_N, FINE_MARKS
+    mid = 6
+    out = []
+    for dy in range(-12, 13):
+        for dx in range(-12, 13):
+            if dx % 3 == 0 and dy % 3 == 0:
+                continue
+            candidates = [
+                (ay * n + ax, by * n + bx)
+                for ay in range(n) for ax in range(n) for by in range(n) for bx in range(n)
+                if marks[ax] - marks[bx] == dx and marks[ay] - marks[by] == dy
+            ]
+
+            def spread(pair: tuple[int, int]) -> int:
+                return sum(abs(marks[k // n] - mid) + abs(marks[k % n] - mid) for k in pair)
+
+            out.append(min(candidates, key=spread))
+    return tuple(out)
+
+
+_FINE_PAIRS = _fine_pairs()
+_FINE_A = operator.itemgetter(*(_FINE_GRID[a] for a, _ in _FINE_PAIRS))
+_FINE_B = operator.itemgetter(*(_FINE_GRID[b] for _, b in _FINE_PAIRS))
+_FINE_LANES = len(_FINE_PAIRS)
+_F_BYTES = 8 * _FINE_LANES
+_FM1, _FM2, _FM4 = (int.from_bytes(bytes([b]) * _F_BYTES, "little") for b in (0x55, 0x33, 0x0F))
+_F_LOW = sum(0xFF << (64 * k) for k in range(_FINE_LANES))
+_F_ONE = _F_LOW // 0xFF
+_F_HIGH = _F_ONE * 0x80
+
+
+def _fine_windows(crops: Sequence[int], fine: Sequence[int]) -> tuple[int, ...] | None:
+    if len(crops) != CROP_STEPS * CROP_STEPS or len(fine) != len(_FINE_EXTRA):
+        return None
+    return (*crops, *fine)
+
+
+def fine_distance(crops_a: Sequence[int], fine_a: Sequence[int], crops_b: Sequence[int], fine_b: Sequence[int]) -> int:
+    """Smallest Hamming distance over the window pairs at whole-percent offsets off the 3% lattice.
+
+    Takes each frame's crop hashes and fine hashes (ints). Returns 64 when
+    either frame lacks them (a frame analysed before 2026-11-18).
+    """
+
+    wa, wb = _fine_windows(crops_a, fine_a), _fine_windows(crops_b, fine_b)
+    if wa is None or wb is None:
+        return 64
+    return min(map(int.bit_count, map(int.__xor__, _FINE_A(wa), _FINE_B(wb))))
+
+
+def fine_pack(crops: Sequence[int], fine: Sequence[int]) -> tuple[int, ...]:
+    """(a side, b side) of a frame's windows packed for ``fine_within``; () when incomplete."""
+
+    windows = _fine_windows(crops, fine)
+    if windows is None:
+        return ()
+    return (_pack(_FINE_A(windows)), _pack(_FINE_B(windows)))
+
+
+def fine_within(packed_a: tuple[int, ...], packed_b: tuple[int, ...], limit: int) -> bool:
+    """Whether ``fine_distance`` is at most ``limit`` (0-63), from ``fine_pack`` of each frame."""
+
+    if not packed_a or not packed_b or limit < 0:
+        return False
+    x = packed_a[0] ^ packed_b[1]
+    x -= (x >> 1) & _FM1
+    x = (x & _FM2) + ((x >> 2) & _FM2)
+    x = (x + (x >> 4)) & _FM4
+    x = ((x * 0x0101010101010101) >> 56) & _F_LOW
+    return (x + _F_ONE * (127 - min(63, limit))) & _F_HIGH != _F_HIGH
+
+
+# Zoom windows (2026-11-18, eval/cull-zoom-windows-2026-11-18.md): the equal-size
+# crop windows line up a pan exactly but a zoom only roughly, so a frame zoomed
+# in by z is compared whole against the other frame's window of size 1 - z.
+# ZOOM_STEPS x ZOOM_STEPS positions per scale, from the top-left to the
+# bottom-right corner. Picked on 165 tune photos.
+ZOOM_SCALES = (0.96, 0.94, 0.92, 0.90)
+ZOOM_STEPS = 5
+
+
+def zoom_dhashes(frame: bytes, width: int = FRAME_WIDTH, height: int = FRAME_HEIGHT) -> tuple[str, ...]:
+    """Difference hashes of the zoom windows: scale by scale, then row by row."""
+
+    table = _integral(frame, width, height)
+    hashes = []
+    for scale in ZOOM_SCALES:
+        for j in range(ZOOM_STEPS):
+            for i in range(ZOOM_STEPS):
+                x0 = (1 - scale) * width * i / (ZOOM_STEPS - 1)
+                y0 = (1 - scale) * height * j / (ZOOM_STEPS - 1)
+                hashes.append(f"{_window_dhash(table, x0, y0, scale * width, scale * height):016x}")
+    return tuple(hashes)
+
+
+def zoom_distance(hash_a: int, zooms_a: Sequence[int], hash_b: int, zooms_b: Sequence[int]) -> int:
+    """Smallest Hamming distance between one frame's whole-frame hash and any zoom window of the other.
+
+    Either frame may be the tighter one, so both directions are tried. Takes
+    parsed hashes (ints). Returns 64 when either frame has no zoom hashes
+    (a catalogue analysed before 2026-11-18).
+    """
+
+    expected = len(ZOOM_SCALES) * ZOOM_STEPS * ZOOM_STEPS
+    if len(zooms_a) != expected or len(zooms_b) != expected:
+        return 64
+    # map() keeps the loop in C: the cull calls this for every pair within
+    # ZOOM_CANDIDATE_MAX_DISTANCE, a sizeable share of all pairs.
+    return min(
+        min(map(int.bit_count, map(hash_b.__xor__, zooms_a))),
+        min(map(int.bit_count, map(hash_a.__xor__, zooms_b))),
+    )
+
+
+def _zoom_blocks() -> tuple[tuple[int, ...], ...]:
+    """Index groups of nearby zoom windows: per scale, the 5 x 5 positions cut 3 + 2 by 3 + 2."""
+
+    halves = (tuple(range(0, 3)), tuple(range(3, ZOOM_STEPS)))
+    per_scale = ZOOM_STEPS * ZOOM_STEPS
+    return tuple(
+        tuple(s * per_scale + y * ZOOM_STEPS + x for y in ys for x in xs)
+        for s in range(len(ZOOM_SCALES))
+        for ys in halves
+        for xs in halves
+    )
+
+
+_ZOOM_BLOCKS = _zoom_blocks()
+
+ZoomIndex = tuple[tuple[int, int, tuple[int, ...]], ...]
+
+
+def zoom_index(zooms: Sequence[int]) -> ZoomIndex:
+    """(pivot, radius, member hashes) per block of nearby windows, for ``zoom_distance_within``.
+
+    The pivot is the block's medoid and the radius its largest distance to a
+    member, so by the triangle inequality no member is closer to a hash ``h``
+    than ``distance(h, pivot) - radius``. Empty when ``zooms`` is incomplete.
+    """
+
+    if len(zooms) != len(ZOOM_SCALES) * ZOOM_STEPS * ZOOM_STEPS:
+        return ()
+    out = []
+    for block in _ZOOM_BLOCKS:
+        members = tuple(zooms[k] for k in block)
+        radius, pivot = min((max((c ^ m).bit_count() for m in members), c) for c in members)
+        out.append((pivot, radius, members))
+    return tuple(out)
+
+
+def _nearest_within(hash_: int, index: ZoomIndex, limit: int) -> int:
+    best = limit + 1
+    for pivot, radius, members in index:
+        if (hash_ ^ pivot).bit_count() - radius >= best:
+            continue
+        best = min(best, min(map(int.bit_count, map(hash_.__xor__, members))))
+    return best
+
+
+def zoom_distance_within(hash_a: int, index_a: ZoomIndex, hash_b: int, index_b: ZoomIndex, limit: int) -> int:
+    """``zoom_distance`` when it is at most ``limit``, otherwise some value above ``limit``.
+
+    Same answer as ``zoom_distance`` for every decision of the form
+    ``distance <= limit``, but skips blocks of windows that cannot get there
+    (on 331 real photos, 86% of the scans for pairs inside the cull's candidate
+    distance). Takes ``zoom_index`` of each frame.
+    """
+
+    if not index_a or not index_b:
+        return 64
+    best = _nearest_within(hash_b, index_a, limit)
+    return min(best, _nearest_within(hash_a, index_b, min(limit, best - 1)))
+
+
 def hamming_distance(hash_a: str, hash_b: str) -> int:
     return bin(int(hash_a, 16) ^ int(hash_b, 16)).count("1")
 
@@ -376,7 +939,7 @@ def hamming_distance(hash_a: str, hash_b: str) -> int:
 def _decode_frames(
     tools: FfmpegTools, source: Path, *, media_type: str, duration: float | None
 ) -> list[bytes]:
-    scale = f"scale={FRAME_WIDTH}:{FRAME_HEIGHT}:flags=area,format=gray"
+    scale = f"scale={FRAME_WIDTH}:{FRAME_HEIGHT}:flags=area,{luma_filter()}"
     command = [tools.ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-i", f"file:{source}"]
     if media_type == "video":
         span = duration if duration and duration > 0 else float(MAX_VIDEO_FRAMES)
@@ -403,6 +966,20 @@ def _decode_frames(
         raise FfmpegMediaError(f"ffmpeg could not decode {source.name}: {detail or 'no stderr'}")
     data = completed.stdout
     return [data[i : i + _FRAME_BYTES] for i in range(0, len(data) - _FRAME_BYTES + 1, _FRAME_BYTES)]
+
+
+def luma_filter() -> str:
+    """The ffmpeg filter chain that turns any picture into Rec. 709 luma.
+
+    Each source goes to planar RGB first (YUV decoded with its own matrix),
+    then every channel becomes ``LUMA_WEIGHTS`` . (R', G', B'), so the final
+    ``format=gray`` sees R' = G' = B' and its own weights no longer matter.
+    """
+
+    mix = ":".join(
+        f"{out}{source}={weight}" for out in "rgb" for source, weight in zip("rgb", LUMA_WEIGHTS)
+    )
+    return f"format=gbrp,colorchannelmixer={mix},format=gray"
 
 
 def _probe_stream(tools: FfmpegTools, source: Path) -> tuple[float | None, float | None]:

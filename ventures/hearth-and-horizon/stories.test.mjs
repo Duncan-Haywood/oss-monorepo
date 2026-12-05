@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { buildAll, loadAudio, loadStories, speechFor } from './generate.mjs';
-import { SHELVES, markdownToHtml, markdownToSpeech, parseStory, renderFeed, spliceReadme } from './stories.mjs';
+import { SHELVES, TITLE_MAX, shelfById, storyTitle, markdownToHtml, markdownToSpeech, parseStory, renderFeed, spliceReadme } from './stories.mjs';
 
 const stories = loadStories();
 
@@ -128,6 +128,14 @@ test('BIBLE.md holds no Done entries (run node bible_done.mjs)', async () => {
   assert.match(done, /## Shelf A\n\n- \*\(Done: X\.\)\* a\n  b\n- \*\(Done: Z\.\)\* f\n\n## Shelf B\n\n- \*\(Done: Y\.\)\* e\n$/);
 });
 
+test('BIBLE.md\'s setting timeline is in year order (run node bible_done.mjs)', async () => {
+  const { sortTimeline } = await import('./bible_done.mjs');
+  const bible = readFileSync(new URL('BIBLE.md', import.meta.url), 'utf8');
+  assert.ok(sortTimeline(bible) === bible, 'run node ventures/hearth-and-horizon/bible_done.mjs to sort it');
+  const sample = '## Setting timeline\n\nIntro.\n\n| Year | Fact |\n|---|---|\n| 2060s | a |\n| 2045-46 | b |\n| 2045 | c |\n| 1954 | d |\n\n## Next\n| 1 | x |\n';
+  assert.equal(sortTimeline(sample), '## Setting timeline\n\nIntro.\n\n| Year | Fact |\n|---|---|\n| 1954 | d |\n| 2045-46 | b |\n| 2045 | c |\n| 2060s | a |\n\n## Next\n| 1 | x |\n');
+});
+
 test('bible_done moves a Done marker written at the end of a proposal', async () => {
   const { split, leadDone } = await import('./bible_done.mjs');
   assert.deepEqual(leadDone(['- *Open:* c *(Done: Q, here, 2050.)*']), ['- *(Done: Q, here, 2050.)* *Open:* c']);
@@ -167,4 +175,49 @@ test('overlap.mjs finds terms in stories and DONE-only entries', async () => {
   assert.deepEqual([none.stories.length, none.done.length], [0, 0]);
   const [sump, cap] = overlap(['sump', 'caps*'], [{ ...stories[0], body: 'an assumption' }], done);
   assert.deepEqual([sump.stories.length, cap.done], [0, ['Old One']]);
+});
+
+test('overlap.mjs --unused drops a subject a story, DONE entry or proposal uses', async () => {
+  const { parseSubjects, unusedSubjects, doneEntries, nextUpText, overlap } = await import('./overlap.mjs');
+  const pool = parseSubjects('# c\nhearth-and-horizon | winch, capstan | a\nhearth-and-horizon | weir | b\nhearth-and-horizon | sluice | c\nhearth-and-horizon | Venturi | d\nlittle-lamps | Martha | e\n');
+  assert.equal(pool.length, 5);
+  assert.deepEqual(pool[0].terms, ['winch', 'capstan']);
+  const stories = [{ title: 'S', shelf: 'hearth-and-horizon', slug: 's', setting: '', summary: '', body: 'a weir and Martha the welder' }];
+  const done = doneEntries('## Hearth & Horizon\n- *(Done: Old, X.)* a capstan\n');
+  assert.equal(done[0].shelf, 'hearth-and-horizon');
+  const next = nextUpText('## Next up\n- *Sluice* proposed\n## What not to do\n- Venturi\n');
+  // winch via synonym in DONE, weir in a story, sluice proposed; Venturi is
+  // outside Next up; Martha is a science fiction name, not a Little Lamp.
+  assert.deepEqual(unusedSubjects(pool, stories, done, next).map((c) => c.terms[0]), ['Venturi', 'Martha']);
+  assert.deepEqual(unusedSubjects(pool, stories, done, next, 'little-lamps').map((c) => c.terms[0]), ['Martha']);
+  const [inBody] = overlap(['weir'], stories, done, null, { titles: true });
+  assert.equal(inBody.stories.length, 0);
+});
+
+test('subjects.txt lines parse into a known shelf, terms and an angle', async () => {
+  const { parseSubjects } = await import('./overlap.mjs');
+  const { SHELVES } = await import('./stories.mjs');
+  const ids = new Set(SHELVES.map((s) => s.id));
+  const pool = parseSubjects(readFileSync(new URL('subjects.txt', import.meta.url), 'utf8'));
+  const bad = pool.filter((c) => !ids.has(c.shelf) || !c.terms.length || !c.angle).map((c) => c.terms.join(','));
+  assert.deepEqual(bad, []);
+});
+
+test('every story page title fits a search result, keeping the longest description that fits', () => {
+  const audio = loadAudio();
+  for (const s of stories) assert.ok(storyTitle(s, shelfById(s.shelf), Boolean(audio[s.slug])).length <= Math.max(TITLE_MAX, s.title.length), s.slug);
+  const lamps = SHELVES.find((s) => s.title === 'Little Lamps');
+  assert.equal(storyTitle({ title: 'Kevin and the Blackbird' }, lamps, true), 'Kevin and the Blackbird: a Catholic bedtime story (text and audio)');
+  assert.equal(storyTitle({ title: 'Isidore and the Angels Who Ploughed' }, lamps, true), 'Isidore and the Angels Who Ploughed: a Catholic bedtime story');
+});
+
+test('a story page meta description fits 160 characters, cut on a word with an ellipsis', async () => {
+  const { metaDescription } = await import('./stories.mjs');
+  assert.equal(metaDescription('Short.'), 'Short.');
+  const long = 'A seventeen-year-old runs a coin stall at a Flemish parish fête, €5 a go, the prize doubling with every toss until the king comes up, capped at the €128 in the float tin.';
+  const d = metaDescription(long);
+  assert.ok(d.length <= 160, `${d.length}`);
+  assert.ok(d.endsWith('…'));
+  assert.ok(long.startsWith(d.slice(0, -1)));
+  assert.ok(!/[ ,]…$/.test(d));
 });

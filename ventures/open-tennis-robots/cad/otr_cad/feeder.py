@@ -58,9 +58,13 @@ from build123d import (
     Mode,
     Plane,
     Polygon,
+    Pos,
+    Rectangle,
     RectangleRounded,
     RegularPolygon,
+    SlotArc,
     SlotOverall,
+    Edge,
     ThreePointArc,
     Transition,
     Wire,
@@ -70,7 +74,7 @@ from build123d import (
 )
 
 from .collector import ROT_XZ, ROT_Y_AXIS, Part, _holes
-from .params import Feeder
+from .params import SPIGOT_BOLT_R, SPIGOT_FLANGE, Feeder
 
 BATTERY_X = -450.0  # battery centre on the deck
 AZ_BOSS_D = 23.0       # NEMA 17 pilot boss is 22 mm across
@@ -82,7 +86,35 @@ CABLE_HOLE_D = 14.0    # a 14 mm hole with a snap-in grommet (10 mm bore) for th
 CLIP_W = 20.0          # standoff clip and its bundle channel, along y
 CLIP_CHANNEL_H = 20.0  # the channel the bundle is tied in, below the clip point
 CABLE_BAR_X = -190.0   # (= head_x - post_dx) the 2020 crossbar between the rear mast posts, for the axis clamp
-SPIGOT_BOLT_R = 64.0  # M4 ring of the sleeve socket under the shelf (48 until 2026-11-10; the sleeve's wall now sits there)
+# Heat-set insert pockets, and the depths the assembly guide checks each screw against (feeder_guide.joints). Until
+# 2026-11-20 the cheek feet, gear sector, feed floor and roof, sleeve socket and agitator mount had 4.0 mm pilots
+# where their M4 inserts go (an M4 insert wants about 5.6 mm), the collector's fault of the same day.
+INSERT_HOLE_D = 5.6      # M4 heat-set insert, 5.7 mm long
+INSERT_DEPTH = 6.5
+FEED_PILOT_DEPTH = 12.0  # feed floor and roof: pocket and pilot in from each side
+SERVO_LEG_POCKET = 10.0  # servo bracket legs
+CHEEK_FOOT_V = 25.0      # cheek foot, up from the turntable plate
+CHEEK_FOOT_W = 20.0      # cheek foot, across (pilot right through)
+STOP_POCKET = 7.5        # azimuth stop block (6.0 until 2026-11-20: an M4 x 10 then reached 5 of the insert's 5.7 mm)
+SPIGOT_POCKET = 8.0
+AGIT_POCKET = 7.0        # agitator motor mount
+SPRING_POCKET = 8.0      # take-up spring bracket's pad
+TROUGH_WEB = 6.0         # trough hanger: plastic under the screw head, the counterbore open behind it
+POLE_FOOT_FLOOR = 6.0    # pole foot: plastic under each screw head at the bottom of its counterbore
+CABLE_CLAMP_WEB = 6.0    # cable clamp: plastic under its screw head, against the crossbar's face
+
+
+def _insert_cut(blk, loc: Location, pilot: float):
+    """Cut an M4 insert pocket (INSERT_HOLE_D x INSERT_DEPTH) and a 4 mm pilot to `pilot` mm, both going down local z
+    from `loc`'s origin (the part's face)."""
+    blk = blk - Cylinder(INSERT_HOLE_D / 2, INSERT_DEPTH).moved(loc * Location((0, 0, -INSERT_DEPTH / 2)))
+    return blk - Cylinder(2.0, pilot).moved(loc * Location((0, 0, -pilot / 2)))
+
+
+def _cores(points):
+    """The two core bores of each 2040 end at (x, y), the 40 mm side along y: a screw into the end goes into these,
+    not the end's centre, which is the web between the cells (holes at the centres until 2026-11-20)."""
+    return [(x, y + s * 10.0) for x, y in points for s in (-1, 1)]
 
 
 # ---------------------------------------------------------------- helpers
@@ -112,7 +144,10 @@ def _head_plate_sketch(p: Feeder, *, motors: bool):
             _holes(SERVO_LEGS, 4.4)               # M4 into the servo bracket's legs
             _holes([(p.cable_clip_x, CABLE_HOLE_Z)], CABLE_HOLE_D)  # the head's wires, out to the motors and servo (grommet)
         if not motors:
-            _holes([(p.elev_pin_x, p.elev_pin_z)], 6.4)  # elevation actuator's pin (M6), guard side
+            _holes([(p.elev_pin_x, p.elev_pin_z)], 5.5)  # elevation actuator's pin (M5 thread; the shoulder seats on it)
+            ac, ar, a0, da, aw = anchor_relief(p)        # the anchor bolt's tail and nut pass here above ~25 deg
+            with Locations((0, 0)):
+                SlotArc(Edge.make_circle(ar, Plane.XY.move(Location((*ac, 0))), a0, a0 + da), aw, mode=Mode.SUBTRACT)
         _holes(_feed_screws(p), 4.4)             # M4 into the feed floor and roof
     return s.sketch
 
@@ -173,6 +208,21 @@ def elev_anchor_world(p: Feeder) -> tuple[float, float]:
     return p.head_x + p.elev_anchor_dx, p.pivot_z + p.elev_anchor_dz
 
 
+ANCHOR_RELIEF_MARGIN = (3.0, 2.0)   # deg past each end of the elevation range; mm round the nut's corners
+
+
+def anchor_relief(p: Feeder):
+    """(centre, radius, start deg, sweep deg, width) of the arc slot in the guard plate (head frame) that the anchor
+    bolt's tail and nut pass through as the head tilts (2026-11-21). They stand 4.5 mm inboard of the cheek's tab,
+    into the 2.5 mm gap to the guard plate, and the anchor sits inside the plate's outline above about 25 deg."""
+    phi = math.degrees(math.atan2(p.elev_anchor_dz, p.elev_anchor_dx))
+    r = math.hypot(p.elev_anchor_dx, p.elev_anchor_dz)
+    m_deg, m_mm = ANCHOR_RELIEF_MARGIN
+    corner = THIN_NUT[5][1] / math.sqrt(3)
+    return ((0.0, p.pivot_z_rel), r, phi - p.elev_max - m_deg, p.elev_max - p.elev_min + 2 * m_deg,
+            2 * (corner + m_mm))
+
+
 def _cheek_face(p: Feeder, tab: bool):
     z0 = p.turntable_top
     z1 = p.pivot_z + 25.0
@@ -185,7 +235,7 @@ def _cheek_face(p: Feeder, tab: bool):
             z_top = az + ELEV_TAB_PAD
             with Locations(((x0 + x1) / 2, (z0 + z_top) / 2)):
                 RectangleRounded(x1 - x0, z_top - z0, 8)
-            _holes([(ax, az)], 6.4)
+            _holes([(ax, az)], 5.5)   # M5 clearance: the anchor's 6 mm shoulder seats on the tab (2026-11-21)
             hx, _, hz = p.elev_lead_hole()
             _holes([(hx, hz)], p.elev_lead_hole_d)   # the actuator's lead, through a snap-in grommet (2026-11-14)
         _holes([(p.head_x, p.pivot_z)], 8.4)
@@ -209,7 +259,7 @@ def trunnion_cheek_elev(p: Feeder) -> Part:
                 [Location((0, -y_in, 0), ROT_XZ)],
                 flat=face, thickness=p.plate_t,
                 notes="Guard-side (-y) cheek: holds the pivot bolt, and its rear tab carries the elevation actuator's "
-                      "anchor (M6 shoulder bolt). Same feet as the other cheek. The grommet hole under the pivot, "
+                      "anchor (6 mm shoulder bolt, M5 thread). Same feet as the other cheek. The grommet hole under the pivot, "
                       "between the feet, passes the actuator's lead.")
 
 
@@ -236,8 +286,9 @@ def mast_plate(p: Feeder) -> Part:
     with BuildSketch() as s:
         with Locations((p.head_x, 0)):
             RectangleRounded(2 * p.post_dx + 60, 2 * p.post_half_y + 80, 10)
-        _holes([(x, y) for x, y in _post_xy(p)], 5.5)
-        _holes([(p.head_x + x, y) for x, y in _ring(60, 4)], 5.5)
+        _holes(_cores(_post_xy(p)), 5.5)        # two M5 into each post's end
+        _holes(bearing_holes(p, False), 5.5)
+        _holes([bearing_access_xy(p, False)], p.bearing_access_d)  # under the fixed ring's: the turning ring's screws
         Polygon(*_mast_notch(p), align=None, mode=Mode.SUBTRACT)  # the head's rear dips past it, nose up and turned
         with Locations((p.head_x, 0)):
             Circle(20, mode=Mode.SUBTRACT)  # cables to the turntable
@@ -350,7 +401,7 @@ def az_stop_block(p: Feeder) -> Part:
     b0, b1, h, yc = _stop_block_dims(p)
     blk = Box(b1 - b0, p.stop_block_depth, h).moved(Location((0, 0, h / 2)))
     for d in (-STOP_INSERT_DT, STOP_INSERT_DT):
-        blk = blk - Cylinder(2.8, 6.0).moved(Location((0, d, 3.0)))
+        blk = _insert_cut(blk, Location((0, d, 0), (180, 0, 0)), STOP_POCKET)
     z0 = p.mast_top_z + p.plate_t
     locs = []
     for deg, side in _stop_frames(p):
@@ -404,7 +455,7 @@ def turntable_plate(p: Feeder) -> Part:
         Polygon(*wedge, align=None)                       # carries the gear sector's bolts
         with Locations((p.head_x, 0)):
             Circle(p.az_trim_r, mode=Mode.INTERSECT)      # inside the pinion's tip circle at every azimuth
-        _holes([(p.head_x + x, y) for x, y in _ring(60, 4, 45)], 5.5)
+        _holes(bearing_holes(p, True), 5.5)
         _holes([(x, sy * yy) for x, yy in _foot_xy(p) for sy in (-1, 1)], 4.4)
         _holes(_az_bolts(p), 4.4)
         with Locations((p.head_x, 0)):
@@ -471,7 +522,7 @@ def base_deck(p: Feeder) -> Part:
         n = 5
         xs = [x0 + 30 + i * (x1 - x0 - 60) / (n - 1) for i in range(n)]
         _holes([(x, sy * hw) for x in xs for sy in (-1, 1)], 5.5)
-        _holes(_shelf_posts(p), 5.5)  # hopper posts, M5 from below into their tapped ends
+        _holes(_cores(_shelf_posts(p)), 5.5)  # hopper posts, two M5 from below into each one's tapped core bores
         _holes(deck_cable_saddle_holes(p), 5.5)  # deck-side cable saddles (2026-11-14)
         # Battery strap slots (25 mm strap).
         bx = BATTERY_X
@@ -483,6 +534,22 @@ def base_deck(p: Feeder) -> Part:
     return Part("base_deck", "laser", "aluminium 5052", 1, extrude(face, p.plate_t),
                 [Location((0, 0, p.rail_top))], flat=face, thickness=p.plate_t,
                 notes="Sits on the rails (M5 and T-nuts); holds the battery and electronics.")
+
+
+# Idler axles (2026-11-21). Until then each idler wheel turned on an M8 x 60 through one 608 pressed into a 22 mm
+# bore in the 5 mm bracket: a 7 mm bearing seated over 5 mm of its width, carrying the wheel's load 25.5 mm off its
+# own centre, a moment a single deep-groove bearing takes only by tilting through its clearance. Now the axle is
+# fixed: the bolt's head on the bracket's inside face, through the bracket, a spacer on the hub bearing's inner race,
+# the wheel (two 608s and a spacer tube in its hub, as a scooter wheel's) and a second spacer, nyloc outside. The
+# nyloc clamps the inner races and the tube to the bracket, so the axle does not turn and the wheel's two bearings,
+# 40 mm apart, carry it. `feeder_guide.joints` checks the length ("idler axle").
+IDLER_AXLE_HOLE = 8.4          # M8 clearance (ISO 273 fine)
+IDLER_SPACER = (8.2, 12.0)     # bore, OD: touches only a 608's inner race (its land is about 12 mm; the shield starts past it)
+IDLER_AXLE_LEN = 65            # M8 x 65: 10.5 mm needed past the 49 mm stack, 16 there (an M8 x 60 leaves 11, 0.5 to spare)
+
+
+def idler_axle_spec() -> str:
+    return f"M8 x {IDLER_AXLE_LEN} hex bolt + nyloc nut (idler axle)"
 
 
 def wheel_bracket(p: Feeder, drive: bool) -> Part:
@@ -497,16 +564,65 @@ def wheel_bracket(p: Feeder, drive: bool) -> Part:
             _holes([(wx + x, p.wheel_d / 2 + y) for x, y in _ring(15.5, 6)], 3.4)
         else:
             with Locations((wx, p.wheel_d / 2)):
-                Circle(22 / 2, mode=Mode.SUBTRACT)  # 608 bearing
+                Circle(IDLER_AXLE_HOLE / 2, mode=Mode.SUBTRACT)  # fixed M8 axle (a 22 mm 608 bore until 2026-11-21)
         _holes([(wx + dx, p.rail_z + p.rail_h / 2) for dx in (-15, 15)], 5.5)
     face = s.sketch
     x = p.base_half_w
     name = "drive_bracket" if drive else "idler_bracket"
     note = ("Gearmotor (37 mm class, M3 on a 31 mm circle) bolts to the inside face." if drive
-            else "608 bearing in the bore, 8 mm axle bolt.")
+            else f"Fixed M8 axle: {idler_axle_spec()} from the inside face, clamped through the wheel's hub bearings.")
     return Part(name, "laser", "aluminium 5052", 2, extrude(face, p.bracket_t),
                 [Location((0, x + p.bracket_t, 0), ROT_XZ), Location((0, -x, 0), ROT_XZ)],
                 flat=face, thickness=p.bracket_t, notes=note + " M5 into the side rail's T-slot.")
+
+
+def post_wedge_solid(p: Feeder):
+    """A post wedge in its own frame: origin at the post's top centre, bottom level, top at the shelf's slope (falling
+    toward +x), with a vertical M5 clearance hole over each core bore."""
+    t0, rise = p.post_wedge_min_t, p.post_wedge_rise()
+    prof = Plane.XZ * Polygon((-10.0, 0.0), (10.0, 0.0), (10.0, t0), (-10.0, t0 + rise), align=None)
+    blk = extrude(prof, 20.0, both=True)
+    for sy in (-1, 1):
+        blk -= Cylinder(5.5 / 2, 4 * (t0 + rise)).moved(Location((0.0, sy * 10.0, 0.0)))
+    return blk
+
+
+def post_washer_solid(p: Feeder):
+    """A taper washer in its own frame: origin on the screw's axis at its level top face, under side at the shelf's
+    slope (thinnest uphill, at -x)."""
+    r, t0 = p.post_washer_d / 2, p.post_washer_min_t
+    tt = math.tan(math.radians(p.shelf_slope_deg))
+    h = t0 + 2 * r * tt + 2.0
+    disc = Cylinder(r, h).moved(Location((0, 0, -h / 2))) - Cylinder(5.5 / 2, 2 * h)
+    prof = Plane.XZ * Polygon((-r - 1, 0.0), (r + 1, 0.0), (r + 1, -(t0 + (2 * r + 1) * tt)), (-r - 1, -(t0 - tt)),
+                              align=None)
+    return disc & extrude(prof, r + 1, both=True)
+
+
+def _post_screw_tops(p: Feeder) -> list[tuple[float, float, float]]:
+    """World (x, y, z) of each shelf screw's head face: the taper washer's level top, on a post's core bore."""
+    washer, shelf, _ = p.post_screw_stack()
+    return [(x, y, p.shelf_underside_z(x) + shelf + washer) for x, y in _cores(_shelf_posts(p))]
+
+
+def post_wedge_parts(p: Feeder) -> list[Part]:
+    wedge_locs = [Location((x, y, p.post_top_z(x))) for x, y in _shelf_posts(p)]
+    rise = p.post_wedge_rise()
+    return [
+        Part("hopper_post_wedge", "print", "PETG", 4, post_wedge_solid(p), wedge_locs,
+             spec=f"20 x 40 mm, {p.post_wedge_min_t:g} mm at the net-side edge to {p.post_wedge_min_t + rise:.2f} mm "
+                  f"at the rear, {p.shelf_slope_deg:g} deg; two 5.5 mm holes 20 mm apart; 100% infill",
+             notes="Sits on a hopper post's square-cut top, thick edge away from the net, and fills the gap to the "
+                   "sloped shelf over the whole end, so the shelf bears on the post's full 20 x 40 mm and not on one "
+                   "edge. The shelf's two M5s pass through it vertically into the post's core bores."),
+        Part("hopper_post_washer", "print", "PETG", 8, post_washer_solid(p),
+             [Location(pt) for pt in _post_screw_tops(p)],
+             spec=f"{p.post_washer_d:g} mm OD, 5.5 mm bore, {p.post_washer_min_t:g} to "
+                  f"{p.post_washer_min_t + p.post_washer_d * math.tan(math.radians(p.shelf_slope_deg)):.2f} mm, "
+                  f"{p.shelf_slope_deg:g} deg taper; 100% infill",
+             notes="Under each shelf screw's head, thin side uphill (away from the net): squares the head to the "
+                   "vertical screw on the sloped shelf."),
+    ]
 
 
 def hopper_shelf(p: Feeder) -> Part:
@@ -515,10 +631,12 @@ def hopper_shelf(p: Feeder) -> Part:
     a_o = p.shelf_l / 2 - 55.0
     with BuildSketch() as sk:
         RectangleRounded(p.shelf_l, p.shelf_w, 10)
-        _holes([((x + 0.0 - cx) / math.cos(s), y) for x, y in _shelf_posts(p)], 5.5)
+        _holes([((x + 0.0 - cx) / math.cos(s), y) for x, y in _cores(_shelf_posts(p))], p.shelf_post_hole)
         with Locations((a_o, 0)):
             Circle(80.0 / 2, mode=Mode.SUBTRACT)
         _holes([(a_o + x, y) for x, y in _ring(SPIGOT_BOLT_R, 4, 45)], 4.4)
+        if p.spring_bracket_design() is not None:
+            _holes([(a_o + x, 0.0) for x in spring_screws(p)], 4.4)                  # take-up spring bracket
         xs, ys = p.agit_xy
         _holes([(xs, ys)], p.agit_shelf_hole)                                         # agitator shaft
         _holes([(xs + x, ys + y) for x, y in _ring(p.agit_mount_bolt_r, 3, 90)], 4.4)  # its motor mount, M4 from above
@@ -529,8 +647,8 @@ def hopper_shelf(p: Feeder) -> Part:
     return Part("hopper_shelf", "laser", "aluminium 5052", 1, extrude(face, p.plate_t),
                 [Location((ox, 0, oz), (0, p.shelf_slope_deg, 0))], flat=face, thickness=p.plate_t,
                 notes=f"Tub shelf, falls {p.shelf_slope_deg:g} deg toward the net so balls roll to the outlet. "
-                      "Posts bolt up through it (M5, end-tapped), the sleeve socket under the outlet hole, the agitator's "
-                      "motor mount under the small hole beside it.")
+                      "Posts bolt up through it (vertical M5 into their tapped ends, through oversized holes, a taper washer above and a wedge below), the sleeve socket under the outlet hole, the agitator's "
+                      "motor mount under the small hole beside it, the take-up spring's bracket behind the socket.")
 
 
 # ---------------------------------------------------------------- hopper agitator (2026-11-13)
@@ -584,7 +702,7 @@ def agitator_motor_mount(p: Feeder) -> Part:
         blk = blk - Cylinder(1.7, t + 2).moved(Location((x, y, -t / 2)))
         blk = blk - Cylinder(3.25, 3.5).moved(Location((x, y, -1.75)))
     for x, y in _ring(p.agit_mount_bolt_r, 3, 90):
-        blk = blk - Cylinder(2.0, 7.0).moved(Location((x, y, -3.5)))
+        blk = _insert_cut(blk, Location((x, y, 0)), AGIT_POCKET)
     return Part("hopper_agitator_mount", "print", "PETG", 1, blk, [_agit_loc(p)],
                 notes="Agitator gearmotor's mount: screw the motor's face to it first (M3 from the counterbores in its top), "
                       "then bolt it up under the shelf (M4 from above into its three heat-set inserts). Print top down, 6 walls.")
@@ -609,12 +727,12 @@ def _feed_w(p: Feeder) -> float:
     return 2 * (p.plate_half_y - p.feed_clear)
 
 
-def _pilots(blk, p: Feeder, pts, depth: float = 12.0):
-    """M4 pilot holes drilled inward along y from both sides at head-frame (x, z)."""
+def _pilots(blk, p: Feeder, pts, depth: float = FEED_PILOT_DEPTH):
+    """M4 insert pockets and pilots inward along y from both sides at head-frame (x, z)."""
     w = _feed_w(p)
     for x, z in pts:
         for sy in (-1, 1):
-            blk = blk - Cylinder(2.0, depth).moved(Location((x, sy * (w / 2 - depth / 2), z), ROT_Y_AXIS))
+            blk = _insert_cut(blk, Location((x, sy * w / 2, z), (sy * -90.0, 0, 0)), depth)
     return blk
 
 
@@ -673,7 +791,18 @@ def feed_shuttle(p: Feeder) -> Part:
                       f"{p.shuttle_pin_back:g} mm ahead of the rear end takes the drive pin. 6 walls.")
 
 
-SHUTTLE_DRIVE = ("feed_shuttle", "shuttle_rod", "shuttle_crank")
+SHUTTLE_DRIVE = ("feed_shuttle", "shuttle_rod", "shuttle_crank", "shuttle_pin", "crank_pin")
+SHUTTLE_PIN_SHOULDER = 12.0   # rod, the 1 mm gap, the motor plate's slot and the shuttle's 0.8 mm clearance (+0.2)
+CRANK_PIN_SHOULDER = 6.0      # the crank and the 1 mm gap between crank and rod
+SHUTTLE_INSERT_DEPTH = 10.0   # the shuttle's insert pocket, from its +y face
+CRANK_INSERT_LEN = 4.0        # short M4 heat-set insert in the rod's crank end (a 5.7 mm one is longer than the rod)
+SERVO_CRADLE_T = 8.0   # the servo bracket's cradle, which the tab screws' inserts go through
+
+
+def servo_tab_screw(p: Feeder) -> tuple[float, float]:
+    """(head-frame x, world y of the head's seat) of the servo's +x tab screw."""
+    body_cx = p.crank_x - p.servo_shaft_from_end + p.servo_l / 2
+    return body_cx + p.servo_flange_l / 2 - 3.5, p.servo_top_y + p.servo_flange_below + 2.5
 ROD_W = 12.0      # rod and crank width
 LEG_R = 7.0
 
@@ -702,8 +831,9 @@ def shuttle_drive_locs(p: Feeder, theta_deg: float) -> dict[str, Location]:
     zc = p.shuttle_zc
     rod_a = math.degrees(math.atan2(cz - zc, cx - xs))
     crank_a = math.degrees(math.atan2(cz - zc, cx - p.crank_x))
+    rod = Location((p.head_x + xs, _rod_y(p), p.launch_z + zc), (0, -rod_a, 0))
     return {"feed_shuttle": _head_loc(p, xs - p.shuttle_kinematics(0)[0], 0, 0),
-            "shuttle_rod": Location((p.head_x + xs, _rod_y(p), p.launch_z + zc), (0, -rod_a, 0)),
+            "shuttle_rod": rod, "shuttle_pin": rod, "crank_pin": rod,
             "shuttle_crank": Location((p.head_x + p.crank_x, _crank_y(p), p.launch_z + zc), (0, -crank_a, 0))}
 
 
@@ -712,10 +842,11 @@ def shuttle_drive_parts(p: Feeder) -> list[Part]:
     plate turns a crank; a rod joins the crank pin to a pin in the shuttle's side through a slot in the plate."""
     locs = shuttle_drive_locs(p, 0.0)
     pin = p.shuttle_pin_d + 0.4
-    rod = Part("shuttle_rod", "print", "PETG", 1, _bar(p.shuttle_rod_mm, p.shuttle_rod_t, ROD_W, pin, pin),
+    rod = Part("shuttle_rod", "print", "PETG", 1, _bar(p.shuttle_rod_mm, p.shuttle_rod_t, ROD_W, 5.6, pin),
                [locs["shuttle_rod"]],
-               notes=f"Shuttle pin to crank pin, {p.shuttle_rod_mm:g} mm between {pin:g} mm holes; M4 shoulder bolts "
-                     "(5 mm shoulder) through both. Print flat, 100% infill.")
+               notes=f"Shuttle pin to crank pin, {p.shuttle_rod_mm:g} mm apart: a {pin:g} mm hole at the shuttle end, which "
+                     f"turns on the shuttle pin's shoulder, and a 5.6 mm pocket at the crank end for a short M4 heat-set "
+                     f"insert ({CRANK_INSERT_LEN:g} mm), pressed flush from the crank side. Print flat, 100% infill.")
     crank = Part("shuttle_crank", "print", "PETG", 1, _bar(p.crank_r, p.shuttle_rod_t, 16.0, pin, 3.2),
                  [locs["shuttle_crank"]],
                  notes=f"Crank, {p.crank_r:g} mm throw ({p.feed_stroke:g} mm stroke over {p.servo_range_deg:g} deg of "
@@ -723,7 +854,7 @@ def shuttle_drive_parts(p: Feeder) -> list[Part]:
                        "horn's own holes, drilled to suit). Print flat, 100% infill.")
     y0 = p.drive_y0
     y_flange = p.servo_top_y + p.servo_flange_below
-    cr_t = 8.0
+    cr_t = SERVO_CRADLE_T
     xs0 = p.crank_x - p.servo_shaft_from_end
     body_cx = xs0 + p.servo_l / 2
     zc = p.shuttle_zc
@@ -753,7 +884,20 @@ def shuttle_drive_parts(p: Feeder) -> list[Part]:
                  spec=f"Standard-size digital servo, {p.servo_stall_nm * 100 / 9.81:.0f} kg cm class ({p.servo_stall_nm:g} N m stall), "
                       f"{p.servo_s_per_60:g} s per 60 deg, {p.servo_range_deg:g} deg between the gate pulses, metal gears, "
                       f"round aluminium horn (drawn {p.servo_l:g} x {p.servo_w:g} x {p.servo_h:g} mm, tabs {p.servo_flange_l:g} mm)")
-    return [rod, crank, bracket, servo]
+    ry = _rod_y(p)
+    half = p.shuttle_rod_t / 2
+    face = _feed_w(p) / 2 - 0.2 - ry                     # the shuttle's +y face, in the rod's frame
+    seat = _crank_y(p) + half - ry                       # the crank's outer face
+    spin = shoulder_bolt_y(4, SHUTTLE_PIN_SHOULDER, half, -1, 0.0, nut=False)
+    cpin = shoulder_bolt_y(4, CRANK_PIN_SHOULDER, seat, -1, 0.0, nut=False).moved(Location((p.shuttle_rod_mm, 0, 0)))
+    assert abs(half - SHUTTLE_PIN_SHOULDER - face) < 0.3, "shuttle pin's shoulder does not end on the shuttle's face"
+    pins = [Part("shuttle_pin", "cots", "", 1, spin, [locs["shuttle_pin"]],
+                 spec=f"M4 shoulder bolt, 5 x {SHUTTLE_PIN_SHOULDER:g} mm shoulder, 5 mm thread: through the rod and the "
+                      "motor plate's slot into the shuttle's insert; its shoulder ends on the shuttle's face"),
+            Part("crank_pin", "cots", "", 1, cpin, [locs["crank_pin"]],
+                 spec=f"M4 shoulder bolt, 5 x {CRANK_PIN_SHOULDER:g} mm shoulder, 5 mm thread: through the crank into the "
+                      "rod's insert (the crank turns on the shoulder); medium threadlocker")]
+    return [rod, crank, bracket, servo, *pins]
 
 
 def _sleeve_d(p: Feeder) -> tuple[float, float]:
@@ -769,7 +913,7 @@ def hopper_spigot(p: Feeder) -> Part:
     bore, od = _sleeve_d(p)
     ox, oz = p.hopper_out_x, p.hopper_out_z
     shelf = Location((ox, 0, oz), (0, p.shelf_slope_deg, 0))
-    flange = Cylinder(SPIGOT_BOLT_R + 10.0, 5.0).moved(Location((0, 0, -2.5))).moved(shelf)
+    flange = Cylinder(SPIGOT_BOLT_R + 10.0, SPIGOT_FLANGE).moved(Location((0, 0, -SPIGOT_FLANGE / 2))).moved(shelf)
     top = oz - p.sleeve_top_mm                         # sleeve's top end, under the flange all round
     cup_h = 40.0
     z_hi = oz + (od / 2 + 6.0) * math.tan(s) + 2.0     # reaches the shelf plane all round, then cut flush
@@ -780,7 +924,7 @@ def hopper_spigot(p: Feeder) -> Part:
     blk = blk - Cylinder((od + 0.5) / 2, cup_h).moved(Location((ox, 0, top - cup_h / 2)))
     blk = blk - Box(30.0, 10.0, cup_h + 2.0).moved(Location((ox - od / 2 - 5.0, 0, top - cup_h / 2)))  # the sleeve's slot, carried on
     for x, y in _ring(SPIGOT_BOLT_R, 4, 45):
-        blk = blk - Cylinder(2.0, 14).moved(Location((x, y, -4.0))).moved(shelf)
+        blk = _insert_cut(blk, shelf * Location((x, y, 0)), SPIGOT_POCKET)
     return Part("hopper_spigot", "print", "PETG", 1, blk, [Location((0, 0, 0))],
                 notes=f"Sleeve socket under the shelf's outlet hole: flange on the sloped shelf (M4 heat-set inserts), a vertical "
                       f"cup {od + 0.5:g} mm across and {cup_h:g} mm deep for the sleeve's top end. Print flange down, 6 walls.")
@@ -791,8 +935,9 @@ def hopper_spigot(p: Feeder) -> Part:
 def cheek_foot(p: Feeder) -> Part:
     h = 60.0
     blk = Box(24, 20, h).moved(Location((0, 0, h / 2)))
-    blk = blk - Cylinder(2.0, 25).moved(Location((0, 0, 12.5)))                              # M4 up from the plate
-    blk = blk - Cylinder(2.0, 24).moved(Location((0, 0, 30), ROT_Y_AXIS))                    # M4 through the cheek
+    blk = _insert_cut(blk, Location((0, 0, 0), (180, 0, 0)), CHEEK_FOOT_V)                  # M4 up from the plate
+    for sy in (-1, 1):                         # M4 through the cheek: a pocket in each face (the same part both sides)
+        blk = _insert_cut(blk, Location((0, sy * 10.0, 30), (sy * -90.0, 0, 0)), CHEEK_FOOT_W)
     placements = []
     y_foot = p.plate_half_y + p.plate_t + p.cheek_gap + p.plate_t + 10.0
     for x, _ in _foot_xy(p):
@@ -808,7 +953,7 @@ def az_gear_sector(p: Feeder) -> Part:
         Polygon(*[(p.head_x + x, y) for x, y in az_gear_profile(p)], align=None)
     blk = extrude(sk.sketch, face_mm)
     for x, y in _az_bolts(p):
-        blk = blk - Cylinder(2.0, face_mm).moved(Location((x, y, face_mm / 2)))   # M4 heat-set insert, from the top
+        blk = _insert_cut(blk, Location((x, y, face_mm)), face_mm)                # M4 heat-set insert, from the top
     z0 = p.mast_top_z + p.plate_t + p.az_gear_gap_mm
     return Part("az_gear_sector", "print", "PETG", 1, blk, [Location((0, 0, z0))],
                 notes=f"Azimuth gear: module {p.az_module:g}, {p.az_gear_teeth} teeth on the full circle "
@@ -817,14 +962,63 @@ def az_gear_sector(p: Feeder) -> Part:
                       f"Print flat, 100% infill, 0.1 mm layers for the flanks; grease the teeth.")
 
 
+FOOT_BLOCK_W = (20.0, 24.0)   # levelling foot block's column, x by y (the beam's bottom face is 20 wide)
+FOOT_NUT_SLOT = (10.3, 5.3)   # captive M6 nut's slot: width (over the nut's 10 mm flats) and height
+
+
+def foot_block_screws(p: Feeder) -> list[tuple[float, float]]:
+    """World (x, y) of the levelling foot blocks' M5 screws up into the net beam's bottom slot."""
+    return [(-10.0, s * p.foot_half_y + dy) for s in (1, -1) for dy in (p.foot_screw_dy, -p.foot_screw_dy)]
+
+
+def foot_block(p: Feeder) -> Part:
+    """Under each end of the net beam (2026-11-22): a flange screwed up into the bottom slot (two M5 x 12 into
+    T-nuts) and a column down to `foot_block_z` with an M6 nut slid into a slot from the rear, low in it, and a bore up
+    to the beam's face: the foot's stud travels in the bore and a thin jam nut under the column locks it. Origin on
+    the stud's axis at the ground; the column's slot opens to -x (behind the net)."""
+    cx, cy = FOOT_BLOCK_W
+    z0, z1, ft = p.foot_block_z, p.rail_z, p.foot_flange_t
+    col = Box(cx, cy, z1 - ft - z0).moved(Location((0, 0, (z0 + z1 - ft) / 2)))
+    fl_y = 2 * p.foot_screw_dy + 16.0
+    blk = col + Box(cx, fl_y, ft).moved(Location((0, 0, z1 - ft / 2)))
+    blk = blk - Cylinder(3.3, z1 - z0 + 1).moved(Location((0, 0, (z0 + z1) / 2)))
+    sw, sh = FOOT_NUT_SLOT
+    x_in = 6.0                                     # past the nut's far corner (5.8 from its axis)
+    blk = blk - Box(x_in + cx / 2 + 1, sw, sh).moved(
+        Location(((x_in - cx / 2 - 1) / 2, 0, z0 + p.foot_block_wall + sh / 2)))
+    for dy in (p.foot_screw_dy, -p.foot_screw_dy):
+        blk = blk - Cylinder(2.75, ft + 1).moved(Location((0, dy, z1 - ft / 2)))
+    return Part("foot_block", "print", "PETG", 2, blk,
+                [Location((-10, s * p.foot_half_y, 0)) for s in (1, -1)],
+                notes=f"Levelling foot block: two M5 x 12 up through its flange into T-nuts in the net beam's bottom "
+                      f"slot; an M6 nut slides into the slot from the rear and the foot's stud screws up through it "
+                      f"(the pad rises {p.levelling_foot_design()['up_mm']:.0f} mm or drops "
+                      f"{p.levelling_foot_design()['down_mm']:.0f} mm from level), locked by a thin jam nut under "
+                      f"the column. Print standing on the flange, 6 walls, 40% infill.")
+
+
+POLE_FOOT_SCREWS = (-50.0, -30.0)   # foot-frame y of its two screws, inboard of the pole (the pole stands at the beam's end)
+
+
+def pole_foot_screws(p: Feeder) -> list[tuple[float, float]]:
+    """World (x, y) of the pole feet's screws into the net beam's top slot."""
+    return [(-10.0, s * (p.net_w / 2 + dy)) for s in (1, -1) for dy in POLE_FOOT_SCREWS]
+
+
 def pole_foot(p: Feeder) -> Part:
+    """Socket for a vertical net pole on the beam's end, with a tongue inboard that carries its two screws down into
+    the beam's top slot (2026-11-20: the screw hole ran across the foot above the beam, so it reached nothing)."""
     h = 60.0
-    blk = Box(50, 50, h).moved(Location((0, 0, h / 2)))
+    y0, y1 = -65.0, 25.0
+    blk = Box(50, y1 - y0, h).moved(Location((0, (y0 + y1) / 2, h / 2)))
     blk = blk - Cylinder(p.pole_d / 2 + 0.25, 40).moved(Location((0, 0, h - 20)))
-    blk = blk - Cylinder(2.75, 52).moved(Location((0, 0, 10), (0, 90, 0)))
+    for y in POLE_FOOT_SCREWS:
+        blk = blk - Cylinder(2.75, POLE_FOOT_FLOOR + 0.2).moved(Location((0, y, POLE_FOOT_FLOOR / 2)))
+        blk = blk - Cylinder(5.5, h).moved(Location((0, y, POLE_FOOT_FLOOR + h / 2)))
     return Part("pole_foot", "print", "PETG", 2, blk,
-                [Location((-10, s * p.net_w / 2, p.rail_top)) for s in (1, -1)],
-                notes="Sockets a 25 mm vertical pole 40 mm deep; M5 screws and T-nuts into the beam. 6 walls.")
+                [Location((-10, p.net_w / 2, p.rail_top)), Location((-10, -p.net_w / 2, p.rail_top), (0, 0, 180))],
+                notes="Sockets a 25 mm vertical pole 40 mm deep at the beam's end; two M5 x 12 down its counterbores "
+                      "into T-nuts in the beam's top slot. 6 walls.")
 
 
 def pole_elbow(p: Feeder) -> Part:
@@ -878,14 +1072,14 @@ def extrusions(p: Feeder) -> list[Part]:
                     spec=f"2040 T-slot, cut {post_len:g} mm, M5 tapped both ends",
                     notes="Four posts carry the mast plate."))
     for name, x in (("hopper_post_rear", p.post_rear_x), ("hopper_post_front", p.post_front_x)):
-        top = p.shelf_underside_z(x + 10.0)
+        top = p.post_top_z(x)
         ln = top - (p.rail_top + p.plate_t)
         out.append(Part(name, "stock", "aluminium extrusion", 2, Box(w, h, ln),
                         [Location((x, sy * p.shelf_post_y, p.rail_top + p.plate_t + ln / 2)) for sy in (-1, 1)],
                         spec=f"2040 T-slot, cut {ln:.0f} mm, M5 tapped both ends",
-                        notes="Stands on the deck (20 mm along the net's x); carries the hopper shelf. "
-                              "Its top is level, touching the shelf at the net-side edge: shim the other edge. "
-                              "Braced by the hopper_brace parts."))
+                        notes="Stands on the deck (20 mm along the net's x); carries the hopper shelf on a printed "
+                              "post wedge, so the end is cut square. Braced by the hopper_brace parts."))
+    out += post_wedge_parts(p)
     # Diagonal braces, 2020 on the outer faces so they clear the posts: x braces (one per side) stop
     # sway toward and away from the net, the y brace (behind the rear pair) stops sway along it.
     (xa, xz), (xb, xzb) = p.brace_ends("x")
@@ -964,9 +1158,9 @@ def take_up_parts(p: Feeder) -> list[Part]:
                   notes=f"Hangs from the outlet socket, open at the bottom. The hose's collar slides {t['stroke_mm']:.0f} mm in it "
                         f"(free hose {t['free_mm'][0]:.0f} to {t['free_mm'][1]:.0f} mm over the elevation and azimuth range). Deburr the bore.")
     cd = bore - 2.0
-    tab = 12.0
-    collar = Cylinder(cd / 2, p.collar_h_mm) + Box(tab + (od - cd) / 2 + 2.0, slot_w - 2.0, 12.0).moved(
-        Location((-(cd / 2 + (tab + (od - cd) / 2 + 2.0) / 2 - 1.0), 0, p.collar_h_mm / 2 - 6.0)))
+    tab = p.collar_tab_mm
+    collar = Cylinder(cd / 2, p.collar_h_mm) + Box(tab + (od - cd) / 2 + 2.0, slot_w - 2.0, tab).moved(
+        Location((-(cd / 2 + (tab + (od - cd) / 2 + 2.0) / 2 - 1.0), 0, p.collar_h_mm / 2 - tab / 2)))
     sock = 25.0
     collar = collar - Cylinder((p.hose_od + 0.5) / 2, sock).moved(Location((0, 0, -p.collar_h_mm / 2 + sock / 2)))
     funnel_h = p.collar_h_mm - sock
@@ -977,11 +1171,130 @@ def take_up_parts(p: Feeder) -> list[Part]:
                notes=f"Bond the hose's top end {sock:g} mm into the socket. The funnel narrows {cd - 6:g} to {p.hose_id:g} mm so a ball "
                      f"dropping down the sleeve cannot catch the hose's rim. The tab through the sleeve's slot takes the spring's "
                      f"band and keeps the collar from turning. Print funnel up, 6 walls.")
-    spring = Part("take_up_spring", "cots", "", 1, Cylinder(25.0, 30.0).moved(Location((0, 0, 0), ROT_Y_AXIS)),
-                  [Location((ox - od / 2 - 45.0, 0, top - 35.0))],
-                  spec=f"Constant-force spring, {t['spring_n']:g} N (assumed: holds the hose's top end against a {t['spring_n']:g} N "
-                       f"hose pull), at least {t['stroke_mm'] + 20:.0f} mm of band, drum on a bracket behind the sleeve")
-    return [sleeve, col, spring]
+    return [sleeve, col, *spring_parts(p)]
+
+
+def _shelf_cut(p: Feeder, blk):
+    """Cut away everything above the shelf's underside (the plane through the outlet)."""
+    shelf = Location((p.hopper_out_x, 0, p.hopper_out_z), (0, p.shelf_slope_deg, 0))
+    return blk - Box(600.0, 600.0, 300.0).moved(Location((0, 0, 150.0))).moved(shelf)
+
+
+def spring_screws(p: Feeder) -> list[float]:
+    """Shelf-frame x (from the outlet, along the slope) of the spring bracket's two M4 screws, on y = 0."""
+    d = p.spring_bracket_design()
+    c = math.cos(math.radians(p.shelf_slope_deg))
+    return [(x - p.hopper_out_x) / c for x in d["screws_x"]]
+
+
+def spring_parts(p: Feeder) -> list[Part]:
+    """The take-up's constant-force spring, its printed spool and the bracket that hangs them from the shelf
+    (`Feeder.spring_bracket_design`, 2026-11-20; until then the spring was a loose envelope "on a bracket behind the
+    sleeve" and the assembly guide said to improvise one). The coil sits a coil radius behind the collar tab's rear
+    face, so its band hangs straight down that face to the tab; it fits between the tab's highest reach and the
+    sleeve socket's flange. Two cheeks carry an M4 axle through the spool; a pad joins them under the shelf, behind
+    the flange, with two M4 heat-set inserts for screws from above."""
+    d = p.spring_bracket_design()
+    if d is None:
+        return []
+    dx, dz = d["drum_x"], d["drum_z"]
+    r1 = d["coil_r"][0]
+    ci, ct = d["cheek_in"], p.spring_cheek_t
+    ow = d["outer_w"]
+    z_top = p.shelf_plane_z(dx - 20.0) + 5.0
+    blk = None
+    for sy in (-1, 1):
+        x0, x1 = dx - 11.0, dx + 9.0
+        z0 = dz - 10.0
+        cheek = Box(x1 - x0, ct, z_top - z0).moved(Location(((x0 + x1) / 2, sy * (ci + ct / 2), (z0 + z_top) / 2)))
+        blk = cheek if blk is None else blk + cheek
+    px0, px1 = dx - 16.0, d["flange_rear_x"] - 1.0
+    blk = blk + Box(px1 - px0, ow, z_top - d["pad_bottom"]).moved(
+        Location(((px0 + px1) / 2, 0, (z_top + d["pad_bottom"]) / 2)))
+    shelf = Location((p.hopper_out_x, 0, p.hopper_out_z), (0, p.shelf_slope_deg, 0))
+    blk = blk - Cylinder(SPIGOT_BOLT_R + 11.0, SPIGOT_FLANGE + 2.0).moved(
+        Location((0, 0, -(SPIGOT_FLANGE + 2.0) / 2 + 0.5))).moved(shelf)                  # the socket's flange, 1 mm clear
+    blk = _shelf_cut(p, blk)
+    blk = blk - Cylinder(2.2, ow + 2.0).moved(Location((dx, 0, dz), ROT_Y_AXIS))          # M4 axle
+    for lx in spring_screws(p):
+        blk = _insert_cut(blk, shelf * Location((lx, 0, 0)), SPRING_POCKET)
+    bracket = Part("take_up_spring_bracket", "print", "PETG", 1, blk, [Location((0, 0, 0))],
+                   notes=f"Hangs the take-up spring behind the sleeve socket: two M4 x 12 from above the shelf into its "
+                         f"heat-set inserts, an M4 x {p.spring_axle_len:g} axle through both cheeks and the spool. "
+                         f"Print pad down, 4 walls; drill the axle hole 4.4 mm if it prints tight.")
+    sw = d["spool_w"]
+    ft = p.cf_spool_flange_t
+    hub_w = sw - 2 * ft
+    spool = Cylinder(p.cf_spool_d / 2, hub_w)
+    for sy in (-1, 1):
+        spool = spool + Cylinder(r1 + 2.0, ft).moved(Location((0, 0, sy * (hub_w + ft) / 2)))
+    spool = spool - Cylinder(2.25, sw + 2.0)
+    spool_p = Part("take_up_spool", "print", "PETG", 1, spool.moved(Location((0, 0, 0), ROT_Y_AXIS)),
+                   [Location((dx, 0, dz))],
+                   notes=f"Spool the spring's coil turns on: {p.cf_spool_d:g} mm hub ({d['spool_ratio']:.2f}x the "
+                         f"coil's natural {p.cf_spring_id:g} mm bore, as makers ask), flanges either side of the "
+                         f"{p.cf_band_w:g} mm band, 4.5 mm bore running on the M4 axle. Print on a flange, 100% infill.")
+    coil = (Cylinder(r1, p.cf_band_w) - Cylinder(p.cf_spool_d / 2, p.cf_band_w + 2.0)).moved(
+        Location((0, 0, 0), ROT_Y_AXIS))
+    t = p.sleeve_take_up_design()
+    spring = Part("take_up_spring", "cots", "", 1, coil, [Location((dx, 0, dz))],
+                  spec=f"Constant-force spring, {t['spring_n']:g} N (assumed: holds the hose's top end against a "
+                       f"{t['spring_n']:g} N hose pull), {p.cf_band_w:g} mm band, natural bore about "
+                       f"{p.cf_spring_id:g} mm, coil under {p.cf_coil_od:g} mm across, at least "
+                       f"{d['band_len_mm']:.0f} mm of band, a hole in its free end",
+                  notes=f"On the spool in the bracket; the band hangs from the coil's front, {d['band_x'] - p.hopper_out_x:.0f} mm "
+                        f"behind the outlet's axis, to an M3 x 8 screw in the collar tab's rear face. It leans "
+                        f"{d['lean_deg']:.2f} deg at the lowest pose as the coil empties.")
+    return [bracket, spool_p, spring]
+
+
+# ---------------------------------------------------------------- turntable bearing's rings (2026-11-21)
+
+def bearing_holes(p: Feeder, turning: bool) -> list[tuple[float, float]]:
+    """World (x, y) of a ring's four M5 holes at azimuth 0: the fixed ring's at 0, 90, 180 and 270 deg, the
+    turning ring's at 45 deg plus multiples of 90 (the turntable plate's and mast plate's existing holes)."""
+    return [(p.head_x + x, y) for x, y in _ring(p.bearing_bolt_r, 4, 45 if turning else 0)]
+
+
+def bearing_access_xy(p: Feeder, turning: bool) -> tuple[float, float]:
+    a = math.radians(p.bearing_access_turn_deg if turning else p.bearing_access_fixed_deg)
+    return (p.head_x + p.bearing_bolt_r * math.cos(a), p.bearing_bolt_r * math.sin(a))
+
+
+def _bearing_ring(p: Feeder, turning: bool):
+    """One ring: a flat flange from the bore to the rim, with its half of the race band standing into the gap."""
+    t = p.bearing_ring_t
+    half = (p.bearing_h - 2 * t - p.bearing_race_gap) / 2
+    ri, ro = p.bearing_race_r - p.bearing_race_w / 2, p.bearing_race_r + p.bearing_race_w / 2
+    flange = Cylinder(p.bearing_d / 2, t) - Cylinder(p.bearing_bore_d / 2, t + 2)
+    band = (Cylinder(ro, half) - Cylinder(ri, half + 2)).moved(Location((0, 0, (t + half) / 2 * (-1 if turning else 1))))
+    ring = flange + band
+    for x, y in bearing_holes(p, turning):
+        ring = ring - Cylinder(2.75, t + 2).moved(Location((x - p.head_x, y, 0)))
+    ax, ay = bearing_access_xy(p, turning)
+    ring = ring - Cylinder(p.bearing_access_d / 2, t + 2).moved(Location((ax - p.head_x, ay, 0)))
+    z0 = p.mast_top_z + p.plate_t
+    z = z0 + p.bearing_h - t / 2 if turning else z0 + t / 2
+    return ring.moved(Location((p.head_x, 0, z)))
+
+
+def bearing_rings(p: Feeder) -> list[Part]:
+    b = p.bearing_design()
+    fixed = Part("turntable_bearing", "cots", "", 1, _bearing_ring(p, False), [Location((0, 0, 0))],
+                 spec=f"Lazy-susan bearing, {p.bearing_d:g} mm round, {p.bearing_h:g} mm tall, {p.bearing_bore_d:g} mm "
+                      f"open centre: two stacked {p.bearing_ring_t:g} mm steel flanges with the balls between, each with "
+                      f"4 x 5.5 mm holes on a {2 * p.bearing_bolt_r:g} mm circle and one {p.bearing_access_d:g} mm access "
+                      f"hole on it; at least {b['gap_mm']:g} mm between the flanges at the holes (assumed: read yours)",
+                 notes="The fixed (lower) ring, drawn; its turning ring is the next line. Four M5 x 16 down through it "
+                       "and the mast plate, nylocs under the plate.")
+    turning = Part("turntable_bearing_ring", "cots", "", 1, _bearing_ring(p, True), [Location((0, 0, 0))],
+                   spec="The lazy-susan's turning (upper) ring: comes with the bearing above, not bought on its own",
+                   notes="Four M5 x 16 up through it and the turntable plate from the gap, nylocs on the plate; its "
+                         "access hole passes the key to the fixed ring's screw heads.")
+    return [fixed, turning]
+
+
+BEARING_SCREW = "M5 x 16 button head + nyloc nut (turntable bearing)"
 
 
 def envelopes(p: Feeder) -> list[Part]:
@@ -1008,9 +1321,7 @@ def envelopes(p: Feeder) -> list[Part]:
     so = Cylinder(5.0, 2 * p.plate_half_y).moved(Location((0, 0, 0), ROT_Y_AXIS))
     out.append(Part("head_standoff", "cots", "", 4, so, [_head_loc(p, x, 0, z) for x, z in _standoffs(p)],
                     spec=f"M5 female-female standoff, {2 * p.plate_half_y:g} mm"))
-    bearing = Cylinder(p.bearing_d / 2, p.bearing_h).moved(Location((p.head_x, 0, p.mast_top_z + p.plate_t + p.bearing_h / 2)))
-    out.append(Part("turntable_bearing", "cots", "", 1, bearing, [Location((0, 0, 0))],
-                    spec=f"Lazy-susan bearing, {p.bearing_d:g} mm, {p.bearing_h:g} mm tall, 4 x M5 on a 120 mm circle each ring"))
+    out += bearing_rings(p)
     sq = 42.3
     out.append(Part("az_stepper", "cots", "", 1, Box(sq, sq, p.stepper_body_mm).moved(Location((0, 0, -p.stepper_body_mm / 2))),
                     [Location((p.head_x, p.az_centre_dist, p.mast_top_z))],
@@ -1026,14 +1337,26 @@ def envelopes(p: Feeder) -> list[Part]:
     wheel_b = Cylinder(p.wheel_d / 2, p.wheel_w).moved(Location((0, 0, 0), ROT_Y_AXIS))
     wl = [Location((x, s * p.wheel_y, p.wheel_d / 2)) for x in p.wheel_x for s in (1, -1)]
     out.append(Part("wheel", "cots", "", 4, wheel_b, wl,
-                    spec=f"{p.wheel_d:g} x {p.wheel_w:g} mm non-marking wheel, 6 mm D hub (drive) or 8 mm bore (idler)"))
+                    spec=f"{p.wheel_d:g} x {p.wheel_w:g} mm non-marking wheel, {p.wheel_w:g} mm hub: 6 mm D hub (drive) "
+                         f"or two 608 bearings and a spacer tube in the hub, 8 mm bore (idler, as a scooter wheel's)"))
+    gap = p.wheel_y - p.wheel_w / 2 - p.base_half_w - p.bracket_t
+    sp = (Cylinder(IDLER_SPACER[1] / 2, gap) - Cylinder(IDLER_SPACER[0] / 2, gap + 1)).moved(Location((0, 0, 0), ROT_Y_AXIS))
+    yo = (p.base_half_w + p.bracket_t + gap / 2, p.wheel_y + p.wheel_w / 2 + gap / 2)
+    out.append(Part("idler_axle_spacer", "cots", "", 4, sp,
+                    [Location((p.wheel_x[1], s * y, p.wheel_d / 2)) for y in yo for s in (1, -1)],
+                    spec=f"Steel bearing spacer, {IDLER_SPACER[0]:g} x {IDLER_SPACER[1]:g} x {gap:g} mm (a 608's "
+                         f"inner-race spacer): one between the idler bracket and the hub's inner race, one under the nyloc"))
     gm = Cylinder(p.gearmotor_d / 2, p.gearmotor_len).moved(Location((0, 0, 0), ROT_Y_AXIS))
     ygm = p.base_half_w - p.gearmotor_len / 2
     out.append(Part("gearmotor", "cots", "", 2, gm, [Location((p.wheel_x[0], s * ygm, p.wheel_d / 2)) for s in (1, -1)],
                     spec="37 mm gearmotor, 24 V, ~200 rpm, 6 mm D shaft, quadrature encoder"))
-    foot = Cylinder(20, p.rail_z).moved(Location((0, 0, p.rail_z / 2)))
+    foot = (Cylinder(20, p.foot_pad_h).moved(Location((0, 0, p.foot_pad_h / 2)))
+            + Cylinder(3.0, p.foot_stud_len).moved(Location((0, 0, p.foot_pad_h + p.foot_stud_len / 2))))
     out.append(Part("levelling_foot", "cots", "", 2, foot, [Location((-10, s * p.foot_half_y, 0)) for s in (1, -1)],
-                    spec="M10 levelling foot with a 40 mm rubber pad, 155 mm of stud; T-nut in the beam"))
+                    spec=f"M6 x {p.foot_stud_len:g} swivel levelling foot, 40 mm rubber pad about {p.foot_pad_h:g} mm "
+                         f"tall, up into the captive nut of a printed foot block under the beam, with a thin jam nut "
+                         f"(155 mm of stud into a T-nut, as listed until 2026-11-22: 4 mm of travel and a stud that "
+                         f"bent in the design wind; cad/README.md, \"Levelling feet\")"))
     bx, by, bz = 90.0, 200.0, 130.0
     out.append(Part("battery", "cots", "", 1, Box(bx, by, bz).moved(Location((0, 0, bz / 2))),
                     [Location((BATTERY_X, 0, p.rail_top + p.plate_t))],
@@ -1089,11 +1412,21 @@ def cable_clamp(p: Feeder) -> Part:
     x0, x1 = CABLE_BAR_X + 10.0, p.head_x + bore / 2 + 4.0
     arm = Box(x1 - x0, 20.0, 20.0).moved(Location(((x0 + x1) / 2, 0, p.cable_clamp_z)))
     arm = arm - Cylinder(bore / 2, 22).moved(Location((p.head_x, 0, p.cable_clamp_z)))
-    arm = arm - Cylinder(2.75, x1 - x0 - 2 * bore).moved(Location((x0 + (x1 - x0 - 2 * bore) / 2, 0, p.cable_clamp_z), (0, 90, 0)))  # M5 to the bar
+    # M5 to the bar: through a 6 mm web, its head in a pocket open on top (drop it in, turn it with a key's short
+    # leg). Until 2026-11-20 the hole ran blind from the bar's face, so no screw could be put in it.
+    w = CABLE_CLAMP_WEB
+    arm = arm - Cylinder(2.75, w + 0.2).moved(Location((x0 + w / 2, 0, p.cable_clamp_z), (0, 90, 0)))
+    arm = arm - Box(26.0, 11.0, 16.0).moved(Location((x0 + w + 13.0, 0, p.cable_clamp_z + 2.5)))
     arm = arm - Box(2.5, 22, 4.0).moved(Location((p.head_x - bore / 2 - 2.0, 0, p.cable_clamp_z)))
     return Part("cable_clamp", "print", "PETG", 1, arm, [Location((0, 0, 0))],
-                notes="M5 and a T-nut into the cable crossbar's front slot. Zip-tie the bundle at the bore: the run "
+                notes="An M5 x 12 and a T-nut into the cable crossbar's front slot, its head dropped into the pocket on top. "
+                      "Zip-tie the bundle at the bore: the run "
                       "from here up to the gland twists as the head turns, so keep it free of ties.")
+
+
+def cable_clamp_screw(p: Feeder) -> float:
+    """World x of the cable clamp's screw head seat (the far face of its web)."""
+    return CABLE_BAR_X + 10.0 + CABLE_CLAMP_WEB
 
 
 def cable_bar(p: Feeder) -> Part:
@@ -1305,13 +1638,24 @@ STEPSTICK = (15.24, 20.32)       # header rows apart, board length
 CARRIER = (50.0, 40.0, 4.0)      # x, y, thickness; M3 holes at (+-20, +-15) from its centre
 CARRIER_HOLES = [(sx * 20.0, sy * 15.0) for sx in (-1, 1) for sy in (-1, 1)]
 CARRIER_XY = (-605.0, 155.0)     # holes on the deck's M3 grid (x = -645 + 10k, y = 10k), clear of the run's start at x -560
+CARRIER_STANDOFF = 6.0           # the standoffs under the block, mm
+CARRIER_SCREW_LEN = 20           # M3 screw from the block's top through standoff and deck to a nut below
+
+
+def carrier_screw_len() -> int:
+    return CARRIER_SCREW_LEN
+
+
+def carrier_screw() -> str:
+    return f"M3 x {CARRIER_SCREW_LEN} screw + nut (stepper driver carrier)"
 
 
 def stepper_driver_carrier(p: Feeder) -> Part:
     lx, ly, t = CARRIER
-    blk = Box(lx, ly, t).moved(Location((0, 0, t / 2 + 6.0)))
-    for hx_, hy_ in CARRIER_HOLES:                          # 6 mm standoffs over the screw heads' nuts
-        blk = blk + Cylinder(4.0, 6.0).moved(Location((hx_, hy_, 3.0)))
+    h = CARRIER_STANDOFF
+    blk = Box(lx, ly, t).moved(Location((0, 0, t / 2 + h)))
+    for hx_, hy_ in CARRIER_HOLES:                          # standoffs lift the block off the deck
+        blk = blk + Cylinder(4.0, h).moved(Location((hx_, hy_, h / 2)))
         blk = blk - Cylinder(1.7, 20).moved(Location((hx_, hy_, 5.0)))
     hx, hy = STEPSTICK
     # two header windows (2.54 mm pitch rows, 8 pins) and the driver's footprint pocket for the solder side
@@ -1325,7 +1669,7 @@ def stepper_driver_carrier(p: Feeder) -> Part:
                 notes="Carries the azimuth stepper's StepStick driver (TMC2209 or A4988 class) in two 1x8 female headers "
                       "on a scrap of 2.54 mm perfboard pushed into the windows, with a 4-way and a 2-way screw terminal "
                       "(motor out, 24 V in) at the +y end and a 100 uF 35 V capacitor across 24 V at the terminal. Four "
-                      "M3 x 16 into the deck's M3 grid (40 x 30 mm). Set the driver's current to the manifest's "
+                      f"M3 x {CARRIER_SCREW_LEN} into the deck's M3 grid (40 x 30 mm), nuts under the deck. Set the driver's current to the manifest's "
                       "stepper_amps and its microstep pins to firmware AZ_MICROSTEPS; stick its heatsink on; STEP/DIR to "
                       "GPIO 14/21, EN to GND.")
 
@@ -1375,11 +1719,13 @@ def trough_hangers(p: Feeder) -> list[Part]:
         blk = blk - Box(x1, 32.0, max(z1 - zc, 0) + 1).moved(Location((p.trough_x0 - 1 + x1 / 2, 0, zc + (max(z1 - zc, 0) + 1) / 2)))
         for zb in (p.rail_z + 10.0, p.rail_z + 30.0):
             blk = blk - Cylinder(2.75, 2 * p.trough_x0).moved(Location((0, 0, zb), (0, 90, 0)))
-            blk = blk - Cylinder(5.5, p.trough_x0).moved(Location((6.0 + p.trough_x0 / 2, 0, zb), (0, 90, 0)))
+            # the counterbore runs out through the hanger, so the screw goes in and a key reaches it (until 2026-11-20 it
+            # stopped 30 mm in, closed behind on the hangers whose saddle sits high, and the screws were M5 x 35)
+            blk = blk - Cylinder(5.5, x1).moved(Location((TROUGH_WEB + x1 / 2, 0, zb), (0, 90, 0)))
         blk = blk - Box(4.0, 32.0, 2.5).moved(Location((xc, 0, zc - ro - 4.0)))   # zip-tie slot under the gutter
         name = f"trough_hanger_{'abcdefghij'[k]}"
         out.append(Part(name, "print", "PETG", 1, blk, [Location((0, yh, 0))],
-                        notes=f"At y = {yh:+g} mm (saddle {zc - ro:.0f} mm up). Two M5 x 35 button heads and T-nuts into the "
+                        notes=f"At y = {yh:+g} mm (saddle {zc - ro:.0f} mm up). Two M5 x 12 button heads and T-nuts into the "
                               f"net beam's front slots (through the counterbores, before the gutter goes in); zip-tie the "
                               f"gutter in the saddle."))
     return out
@@ -1452,7 +1798,10 @@ def trough_sump(p: Feeder) -> Part:
 # ---------------------------------------------------------------- ball lift (2026-11-13)
 
 LIFT_PARTS = ("lift_boot", "lift_base_plate", "lift_spine", "lift_belt", "lift_pulley", "lift_motor", "lift_rod",
-              "lift_clip", "lift_head", "lift_jack_screw", "lift_chute", "lift_strut", "lift_flight_cap")
+              "lift_clip", "lift_head", "lift_jack_screw", "lift_chute", "lift_strut", "lift_flight_cap",
+              "lift_slip_plate", "lift_slip_facing", "lift_slip_spring", "lift_slip_collar", "lift_shaft",
+              "lift_shaft_bearing", "lift_shaft_coupler", "lift_motor_spacer",
+              "lift_bearing_fit_ring")
 
 
 def _stadium(p: Feeder, r: float, z0: float, z1: float, half_w: float, x: float | None = None):
@@ -1513,8 +1862,13 @@ def lift_boot(p: Feeder) -> Part:
     z_sp = p.lift_z_bottom + p.lift_r_in + 3.0
     blk = blk - Box(20.6, 40.6, z1 - z_sp + 1).moved(Location((p.lift_x_pulley, p.lift_y, (z_sp + z1 + 1) / 2)))
     blk = blk - Cylinder(4.0, y1 - y0 + 2).moved(Location((p.lift_x_pulley, p.lift_y, zb), (90, 0, 0)))
+    hub = p.lift_slip_design()                     # the drive pulley's slip hub turns in a pocket either side of the belt
+    near, far = hub["half_pulley_mm"] + hub["motor_side_mm"] + 1.0, hub["half_pulley_mm"] + hub["far_side_mm"] + 1.0
+    blk = blk - Cylinder(max(p.lift_slip_od, p.lift_slip_collar_d) / 2 + 1.5, near + far).moved(
+        Location((p.lift_x_pulley, p.lift_y + (near - far) / 2, zb), (90, 0, 0)))   # the disc stack is on -y
     mp = p.lift_y + dep / 2 + w
     blk = blk - Box(40.0, 2 * w, 40.0).moved(Location((p.lift_x_pulley, mp, zb))).moved(Location((0, 0, 0)))
+    blk = blk - lift_bearing_pockets(p) - lift_spacer_inserts(p)
     return Part("lift_boot", "print", "PETG", 1, blk, [Location((0, 0, 0))],
                 notes=f"Hangs under the lift base plate between the mast rails (four M5 up through the plate); the spine's "
                       f"foot sits in its slot. The bottom pulley's 6 mm D shaft is the gearmotor's, through the +y wall; the "
@@ -1561,10 +1915,43 @@ def lift_belt_envelope(p: Feeder):
     return _stadium(p, p.lift_r_sweep, zb, zt, hw) - _stadium(p, p.lift_r_in, zb, zt, hw + 1)
 
 
+def lift_cleat_solid(p: Feeder):
+    """The drawn flight's welded cleat in the flight's frame (see `lift_flight_cap_solid`), with its two M3 holes."""
+    f = p.lift_flight_design()
+    zc0, zc1 = f["cleat_z"]
+    cleat = Box(p.lift_cleat_h, p.lift_belt_w, zc1 - zc0).moved(Location((p.lift_cleat_h / 2, 0, (zc0 + zc1) / 2)))
+    for s in (1, -1):
+        cleat = cleat - Cylinder(p.M3_HOLE / 2, 2 * (zc1 - zc0)).moved(
+            Location((p.lift_cap_pin_x, s * p.lift_cap_pin_y, (zc0 + zc1) / 2)))
+    return cleat
+
+
+def lift_cap_fastener_solid(p: Feeder):
+    """The drawn cap's two screws, washers and nylocs in the flight's frame, from the plate's leading face (a flush
+    countersunk head) to the screw's tip behind the cleat: what rides on the cap round the pulleys."""
+    h = p.lift_finger_t / 2
+    zc0 = p.lift_flight_design()["cleat_z"][0]
+    out = None
+    for s in (1, -1):
+        y = s * p.lift_cap_pin_y
+        shank = Cylinder(1.5, p.lift_cap_screw).moved(Location((p.lift_cap_pin_x, y, h - p.lift_cap_screw / 2)))
+        washer = Cylinder(p.M3_WASHER_OD / 2, 0.5).moved(Location((p.lift_cap_pin_x, y, zc0 - 0.25)))
+        nut = Cylinder(p.M3_NUT_AC / 2, 4.0).moved(Location((p.lift_cap_pin_x, y, zc0 - 0.5 - 2.0)))
+        one = shank + washer + nut
+        out = one if out is None else out + one
+    return out
+
+
 def lift_belt(p: Feeder) -> Part:
-    """The belt and its flights as the envelope they sweep, less the one flight cap drawn on its own."""
-    d = p.lift_design()
-    shell = lift_belt_envelope(p) - lift_flight_cap_solid(p).moved(lift_flight_cap_location(p))
+    """The belt and its flights as the envelope they sweep, less the one flight cap drawn on its own. Round the drawn
+    cap the envelope is cut back to the belt's back and its cleat is drawn, so the cap's M3 joint reads plate and
+    cleat from the CAD (until 2026-11-21 the swept envelope filled the space the nuts sit in)."""
+    d, f = p.lift_design(), p.lift_flight_design()
+    h = p.lift_finger_t / 2
+    loc = lift_flight_cap_location(p)
+    z_lo = min(f["pad_z"][0], h - p.lift_cap_screw) - 2.0
+    clear = Box(p.lift_r_sweep, p.lift_finger_w + 2, h - z_lo).moved(Location((p.lift_r_sweep / 2, 0, (h + z_lo) / 2)))
+    shell = (lift_belt_envelope(p) - clear.moved(loc)) + lift_cleat_solid(p).moved(loc)
     return Part("lift_belt", "cots", "", 1, shell, [Location((0, 0, 0))],
                 spec=f"AT5 polyurethane timing belt, steel cords, {p.lift_belt_w:g} mm wide, {d['belt_teeth']} teeth "
                      f"({d['belt_mm']:.0f} mm), welded endless; {d['flights']} straight PU cleats welded to its back every "
@@ -1598,7 +1985,8 @@ def lift_flight_cap_solid(p: Feeder):
     for s in (1, -1):
         y = s * p.lift_cap_pin_y
         cap = cap - Cylinder(p.M3_HOLE / 2, 2 * h + 2).moved(Location((p.lift_cap_pin_x, y, 0)))
-        cap = cap - Cone(p.M3_HOLE / 2, 3.2, 1.75).moved(Location((p.lift_cap_pin_x, y, h - 1.75 / 2 + 1e-3)))
+        k = f["csk_depth_mm"]                                  # 90 deg, over an ISO 10642 head (3.2 mm, 81 deg, until 2026-11-21)
+        cap = cap - Cone(p.M3_HOLE / 2, p.lift_cap_csk_d / 2, k).moved(Location((p.lift_cap_pin_x, y, h - k / 2 + 1e-3)))
     return cap
 
 
@@ -1613,8 +2001,8 @@ def lift_flight_cap(p: Feeder) -> Part:
     d, f = p.lift_design(), p.lift_flight_design()
     return Part("lift_flight_cap", "print", "PETG", d["flights"], lift_flight_cap_solid(p), [lift_flight_cap_location(p)],
                 notes=f"One per welded cleat ({d['flights']}; one drawn). The {p.lift_finger_w:g} mm plate is the flight a "
-                      f"ball sits on; two M3 x 12 countersunk screws go through it and the cleat (nuts on the cleat's "
-                      f"trailing face) and its cheeks wrap the cleat's ends. The {f['pad_mm']:.1f} mm pad behind lies loose "
+                      f"ball sits on; two M3 x {p.lift_cap_screw:g} countersunk screws go through it and the cleat, heads "
+                      f"in {p.lift_cap_csk_d:g} mm 90 deg countersinks (washer and nyloc on the cleat's trailing face) and its cheeks wrap the cleat's ends. The {f['pad_mm']:.1f} mm pad behind lies loose "
                       f"on the belt's back: on the straight it takes the ball's moment {f['arm_mm']:.1f} mm from the cleat "
                       f"(the belt presses the spine's strip with {f['pad_push_n']:.2f} N a ball, against "
                       f"{f['cleat_push_n']:.2f} N with the cleat alone), and round a pulley the belt wraps away under it. "
@@ -1625,17 +2013,247 @@ def lift_flight_cap(p: Feeder) -> Part:
 def lift_pulleys(p: Feeder) -> list[Part]:
     r = p.lift_r_in - 0.3
     w = p.lift_belt_w + 5.0
-    cyl = Cylinder(r, w).moved(Location((0, 0, 0), (90, 0, 0)))
+    cyl = (Cylinder(r, w) - Cylinder(4.0, w + 1)).moved(Location((0, 0, 0), (90, 0, 0)))   # bore: the shafts pass
     return [Part("lift_pulley", "cots", "", 2, cyl,
                  [Location((p.lift_x_pulley, p.lift_y, z)) for z in (p.lift_z_bottom, p.lift_z_top)],
                  spec=f"AT5 timing pulley, {p.lift_pulley_teeth} teeth (pitch diameter {p.lift_pd:.1f} mm), flanged, for "
-                      f"{p.lift_belt_w:g} mm belt: one with a 6 mm D bore (gearmotor), one with 8 mm bearings on an axle "
+                      f"{p.lift_belt_w:g} mm belt: one with a plain 6 mm bore and no grub screws (the gearmotor's, driven "
+                      f"through the slip hub on the lift's drive shaft), one with 8 mm bearings on an axle "
                       f"(drawn at the belt's tooth-tip circle)"),
             Part("lift_motor", "cots", "", 1,
-                 Cylinder(p.gearmotor_d / 2, p.gearmotor_len).moved(Location((0, 0, 0), (90, 0, 0))),
-                 [Location((p.lift_x_pulley, p.lift_y + p.lift_depth / 2 + p.lift_wall + p.gearmotor_len / 2, p.lift_z_bottom))],
+                 Cylinder(p.gearmotor_d / 2, p.lift_gm_len).moved(Location((0, 0, 0), (90, 0, 0))),
+                 [Location((p.lift_x_pulley, p.lift_y + p.lift_shaft_geometry()["motor_face_y"] + p.lift_gm_len / 2,
+                            p.lift_z_bottom))],
                  spec=f"37 mm gearmotor, 24 V, ~{p.lift_motor_rpm:g} rpm, 6 mm D shaft (the base drive's class; "
-                      f"{p.lift_motor_nm:g} N m rated assumed), on a MOSFET from GPIO 12")]
+                      f"{p.lift_motor_nm:g} N m rated assumed), no encoder, at most {p.lift_gm_len:g} mm face to back "
+                      f"(the spacer sets it out; a longer one meets the drive bracket), on a MOSFET from GPIO 12")]
+
+
+def lift_slip_plate_face(p: Feeder):
+    """A disc with a 6 mm D bore (0.5 mm flat, cut 0.05 mm over): keyed to the gearmotor's shaft, free to slide on it."""
+    r = p.lift_slip_od / 2
+    bore = Circle(3.05) & Pos(-0.25, 0) * Rectangle(5.6, 6.4)
+    return Circle(r) - bore
+
+
+def lift_slip_hub(p: Feeder) -> list[Part]:
+    """The drive pulley's friction slip hub (2026-11-15, `Feeder.lift_slip_design`; cad/README.md "Lift slip coupling").
+
+    Along the gearmotor's shaft (+y is the motor's side): collar A (set screw on the flat) holds plate A, keyed by its D
+    bore, against a facing washer on the pulley's +y face; on the -y face another facing, plate B, the disc spring and
+    collar B, pushed in until the pulley slips at the set torque, then locked. The pulley has a plain 6 mm bore (no
+    grub screws) and turns on the shaft's round; it is driven only through the two facings."""
+    s = p.lift_slip_design()
+    x, y0, z = p.lift_x_pulley, p.lift_y, p.lift_z_bottom
+    h = s["half_pulley_mm"]
+    sp = p.lift_slip_spring()
+    ft, pt, st, cw = p.lift_slip_facing_t, p.lift_slip_plate_t, sp["stack_mm"], p.lift_slip_collar_w
+    n, dt = p.lift_slip_spring_count, st / p.lift_slip_spring_count
+
+    def along(t, y_mid):
+        return Location((x, y_mid, z), (90, 0, 0)), t
+
+    def disc(r_out, r_in, t):
+        return Cylinder(r_out, t) - Cylinder(r_in, t + 1)
+
+    face = lift_slip_plate_face(p)
+    plate = extrude(face, pt)
+    # extrude runs along the face's +z, which (90, 0, 0) turns to -y: a plate placed at y covers [y - t, y]
+    plates = [Location((x, y0 + h + ft + pt, z), (90, 0, 0)), Location((x, y0 - h - ft, z), (90, 0, 0))]
+    facings = [Location((x, y0 + h + ft / 2, z), (90, 0, 0)), Location((x, y0 - h - ft / 2, z), (90, 0, 0))]
+    spring_y = y0 - h - ft - pt - st / 2              # the stack's middle; each disc drawn flat at its loaded height
+    springs = [Location((x, y0 - h - ft - pt - dt * (i + 0.5), z), (90, 0, 0)) for i in range(n)]
+    collars = [Location((x, y0 + h + ft + pt + cw / 2, z), (90, 0, 0)),
+               Location((x, y0 - h - ft - pt - st - cw / 2, z), (90, 0, 0))]
+    return [
+        Part("lift_slip_plate", "laser", "steel 2 mm (mild or stainless)", 2, plate, plates, flat=face, thickness=pt,
+             notes=f"Slip hub's pressure plates: the D bore keys them to the gearmotor's shaft; deburr both faces flat "
+                   f"(they are the friction faces against the facings). Set the hub to {p.lift_slip_nm:g} N m: on the "
+                   f"bench, the shaft in a vice, wrap a strip of the belt teeth-in round the pulley and pull it with a "
+                   f"luggage scale; tighten collar B until it slips at {s['set_n']:.0f} N, then lock its set screw. "
+                   f"Bed the facings in: pull the strip through about 20 slips (or hold a flight and run the lift "
+                   f"for 10 s), then set it again; fresh facings lose tens of microns as they bed in, and every "
+                   f"micron lost after the set costs about {p.lift_slip_spring()['rate_n_um']:.2f} N of the hub's "
+                   f"{s['spring_n']:.0f} N. Check it with the scale again after {p.lift_slip_jams} jams or a season."),
+        Part("lift_slip_facing", "cots", "", 2, disc(p.lift_slip_od / 2, p.lift_slip_id / 2, ft), facings,
+             spec=f"Friction facing washer {p.lift_slip_od:g} x {p.lift_slip_id:g} x {ft:g} mm, cut from clutch or brake "
+                  f"lining sheet or cork-rubber gasket sheet (oil-free; friction about {p.lift_slip_mu:g} assumed)"),
+        Part("lift_slip_spring", "cots", "", n, disc(p.lift_slip_spring_de / 2, p.lift_slip_spring_di / 2, dt * 0.95),
+             springs,
+             spec=f"Disc spring DIN 2093 {p.lift_slip_spring_de:g} x {p.lift_slip_spring_di:g} x "
+                  f"{p.lift_slip_spring_t:g} mm, free height {p.lift_slip_spring_t + p.lift_slip_spring_h0:.2f} mm "
+                  f"(B series), {n} stacked in series (alternating, cone to cone): about {sp['flat_n']:.0f} N flat by "
+                  f"DIN 2093's formula; the hub needs {s['spring_n']:.0f} N at {sp['set_mm']:.2f} mm of the stack's "
+                  f"{sp['stroke_mm']:.2f} mm (cad/README.md \"Slip hub wear\")"),
+        Part("lift_slip_collar", "cots", "", 2, disc(p.lift_slip_collar_d / 2, 3.0, cw), collars,
+             spec=f"Shaft collar, 6 mm bore, {p.lift_slip_collar_d:g} mm OD x {cw:g} mm, M3 set screw onto the shaft's flat"),
+    ]
+
+
+# The lift's drive shaft (2026-11-15, `Feeder.lift_shaft_design`; cad/README.md "Lift drive shaft"). Every y below
+# is from the ball line, +y the gearmotor's side.
+LIFT_FACE_SCREW, LIFT_EAR_SCREW = 8, 8   # M3 lengths: gearmotor face through the spacer's end wall; the ears
+SPACER_EAR_Z = 27.0          # the spacer's two ear screws, above and below the shaft
+SPACER_TUBE_OD, SPACER_TUBE_ID = 44.0, 38.0
+GM_SCREW_R, GM_BOSS_D = 15.5, 13.0   # 37 mm gearmotor: six M3 on a 31 mm circle round a 12 mm boss (read yours)
+
+
+def _axle_cyl(r: float, y0: float, y1: float, p: Feeder):
+    """A cylinder on the drive pulley's axis covering y0..y1 (from the ball line)."""
+    return Cylinder(r, y1 - y0).moved(Location((p.lift_x_pulley, p.lift_y + (y0 + y1) / 2, p.lift_z_bottom), (90, 0, 0)))
+
+
+def lift_bearing_pockets(p: Feeder):
+    """The two flanged bearings' seats: each a bore `lift_bearing_fit_mm` over (set from the fit ring) and a counterbore that takes the flange flush with
+    the face it is pressed in from (the motor recess's floor on +y, the boot's outer wall on -y)."""
+    d = p.lift_shaft_design()
+    dep, w, B, ft = p.lift_depth, p.lift_wall, p.lift_bearing_w, p.lift_bearing_flange_t
+    y_out, y_far = dep / 2, -(dep / 2 + w)
+    rb, rf = p.lift_bearing_od / 2 + p.lift_bearing_fit_mm, p.lift_bearing_flange_d / 2 + 0.2
+    near = _axle_cyl(rb, y_out - B, y_out + 0.01, p) + _axle_cyl(rf, y_out - ft, y_out + 0.01, p)
+    far = _axle_cyl(rb, y_far - 0.01, y_far + B, p) + _axle_cyl(rf, y_far - 0.01, y_far + ft, p)
+    assert d["near_web_mm"] > 0 and d["far_web_mm"] > 0
+    return near + far
+
+
+def lift_spacer_inserts(p: Feeder):
+    """Two M3 heat-set insert holes (4.0 mm x 6 mm) in the boot's +y face, above and below the shaft."""
+    y1 = p.lift_depth / 2 + p.lift_wall
+    holes = None
+    for dz in (-SPACER_EAR_Z, SPACER_EAR_Z):
+        h = Cylinder(2.0, 6.0).moved(Location((p.lift_x_pulley, p.lift_y + y1 - 3.0, p.lift_z_bottom + dz), (90, 0, 0)))
+        holes = h if holes is None else holes + h
+    return holes
+
+
+def lift_motor_spacer_solid(p: Feeder):
+    """Printed spacer in place (y from the ball line): a 40 x 40 plug in the boot's motor recess that holds the near
+    bearing's flange in, a 40 x 64 flange on the boot's face with an ear screw above and below, then a tube to the
+    gearmotor's face, whose end wall takes the motor's six M3s from inside. A window on top reaches the coupling's
+    set screws."""
+    d = p.lift_shaft_design()
+    w = p.lift_wall
+    y_out = p.lift_depth / 2
+    y1 = y_out + w
+    yf = d["motor_face_y"]
+    x, y0, z = p.lift_x_pulley, p.lift_y, p.lift_z_bottom
+    plug = Box(40.0 - 0.4, w, 40.0 - 0.4).moved(Location((x, y0 + y_out + w / 2, z)))
+    flange = Box(40.0, 3.0, 2 * SPACER_EAR_Z + 10.0).moved(Location((x, y0 + y1 + 1.5, z)))
+    tube = _axle_cyl(SPACER_TUBE_OD / 2, y1 + 3.0, yf, p)
+    body = plug + flange + tube
+    body = body - _axle_cyl(p.lift_coupler_d / 2 + 1.0, y_out - 1, y1 + 3.0 + 0.01, p)
+    body = body - _axle_cyl(SPACER_TUBE_ID / 2, y1 + 3.0 - 0.01, yf - p.lift_spacer_end, p)
+    body = body - _axle_cyl(GM_BOSS_D / 2, yf - p.lift_spacer_end - 0.01, yf + 0.01, p)
+    for k in range(6):
+        a = math.radians(30 + 60 * k)
+        body = body - Cylinder(1.7, p.lift_spacer_end + 0.02).moved(
+            Location((x + GM_SCREW_R * math.cos(a), y0 + yf - p.lift_spacer_end / 2, z + GM_SCREW_R * math.sin(a)), (90, 0, 0)))
+    for dz in (-SPACER_EAR_Z, SPACER_EAR_Z):
+        body = body - Cylinder(1.7, 3.02).moved(Location((x, y0 + y1 + 1.5, z + dz), (90, 0, 0)))
+    c0, c1 = d["coupler_y"]
+    w0 = max(c0, y1 + 3.0)   # from the flange's outer face: cut from c0 it took the top ear's seat (2026-11-21)
+    body = body - Box(12.0, c1 - w0, 30.0).moved(Location((x, y0 + (w0 + c1) / 2, z + 15.0)))   # set-screw window, top
+    return body
+
+
+def lift_motor_spacer(p: Feeder) -> Part:
+    d = p.lift_shaft_design()
+    return Part("lift_motor_spacer", "print", "PETG", 1, lift_motor_spacer_solid(p), [Location((0, 0, 0))],
+                notes=f"Holds the lift gearmotor {d['spacer_mm']:.1f} mm out from the boot's motor recess so the jaw "
+                      f"coupling fits between them. Screw the gearmotor's face to the end wall first (six M3 x {LIFT_FACE_SCREW} from inside, "
+                      f"through the open end), push the coupling's motor hub on the motor's shaft through the top window "
+                      f"(shaft fills the hub; tighten onto the flat), then slide the spacer's plug into the recess over the "
+                      f"drive shaft's end and the spider and fix the ears with two M3 x {LIFT_EAR_SCREW} into heat-set inserts. The plug "
+                      f"holds the near bearing's flange in. Print flange down, 5 walls, 40% infill.")
+
+
+FIT_RING_COLS, FIT_RING_FOOT = 3, (30.0, 3.0)   # cells across; the foot it stands on (depth, thickness)
+
+
+def fit_ring_cells(p: Feeder) -> list[tuple[float, float, float]]:
+    """(x, z, over) of each bore of the fit ring in its own frame: rows of FIT_RING_COLS, left to right from the top
+    row, origin under the middle of the foot, the bores' axes along y."""
+    n, a = len(p.bearing_ring_steps), p.bearing_ring_pitch
+    rows = -(-n // FIT_RING_COLS)
+    out = []
+    for k, over in enumerate(p.bearing_ring_steps):
+        row, col = divmod(k, FIT_RING_COLS)
+        out.append(((col - (FIT_RING_COLS - 1) / 2) * a, FIT_RING_FOOT[1] + (rows - row - 0.5) * a, over))
+    return out
+
+
+def bearing_fit_ring_solid(p: Feeder):
+    """The bearing fit test: an upright wall `lift_bearing_w` thick with one bearing pocket per step of
+    `bearing_ring_steps`, each cut as the boot's are (bore through, the flange's counterbore from the front, +y) and
+    printed the same way, axis sideways. k dimples over a bore mark the k-th step. A foot along the bottom keeps it
+    standing on the bed."""
+    n, a = len(p.bearing_ring_steps), p.bearing_ring_pitch
+    rows = -(-n // FIT_RING_COLS)
+    B, ft = p.lift_bearing_w, p.lift_bearing_flange_t
+    w, h = FIT_RING_COLS * a, rows * a
+    fd, fz = FIT_RING_FOOT
+    body = Box(w, B, h).moved(Location((0, 0, fz + h / 2))) + Box(w, fd, fz).moved(Location((0, 0, fz / 2)))
+    rf = p.lift_bearing_flange_d / 2 + 0.2
+    for k, (x, z, over) in enumerate(fit_ring_cells(p)):
+        rb = p.lift_bearing_od / 2 + over
+        body = body - Cylinder(rb, B + 0.02).moved(Location((x, 0, z), (90, 0, 0)))
+        body = body - Cylinder(rf, ft + 0.01).moved(Location((x, B / 2 - ft / 2 + 0.005, z), (90, 0, 0)))
+        for j in range(k + 1):
+            dx = (j - k / 2) * 4.0
+            body = body - Cylinder(1.0, 1.0 + 0.01).moved(Location((x + dx, B / 2 - 0.5 + 0.005, z + rf + 4.5), (90, 0, 0)))
+    return body
+
+
+def lift_bearing_fit_ring(p: Feeder) -> Part:
+    """A test print, not on the machine: no placement, so it is outside the assembly, the sweeps and the mass."""
+    d = p.bearing_fit_ring_design()
+    steps = ", ".join(f"{k + 1} dot{'s' if k else ''} {o:.2f}" for k, o in enumerate(p.bearing_ring_steps))
+    first = (d["covered"].get(p.print_hole_under_mm) or [None])[0]
+    expect = (f"The model expects the first press fit at {first:.2f} mm over" if first is not None else
+              "The model expects no press fit") + f" on a printer whose sideways holes print {p.print_hole_under_mm:g} mm small (assumed). "
+    return Part("lift_bearing_fit_ring", "print", "PETG", 1, bearing_fit_ring_solid(p), [],
+                notes=f"Test print, before the lift boot: one bearing pocket per drawn size, cut and printed as the boot's "
+                      f"are. Print it standing on its foot (the bores sideways, as the boot's are when it prints floor "
+                      f"down), same printer, filament and slicer settings as the boot. Bores, radius over the bearing's "
+                      f"{p.lift_bearing_od:g} mm (dots over each): {steps}. Press one spare F626 into each from the "
+                      f"counterbore side in a vise (a 22 mm socket on the flange) and note a word for each: drops, slides "
+                      f"(in snug), presses, hard (a hard squeeze) or cracks (whitens or cracks the ring). `python -m otr_cad "
+                      f"fit-ring` with the six words takes the middle of the bores it presses into; set "
+                      f"lift_bearing_fit_mm to that and rebuild: cad/README.md \"Bearing fit test ring\". " + expect + "4 walls, 40% infill.")
+
+
+def lift_shaft_parts(p: Feeder) -> list[Part]:
+    """The drive shaft, its two flanged bearings and the jaw coupling, drawn in place."""
+    d = p.lift_shaft_design()
+    x, y0, z = p.lift_x_pulley, p.lift_y, p.lift_z_bottom
+    sh0, sh1 = d["shaft_y"]
+    c0, c1 = d["coupler_y"]
+    B, ft = p.lift_bearing_w, p.lift_bearing_flange_t
+    dep, w = p.lift_depth, p.lift_wall
+    y_out, y_far = dep / 2, -(dep / 2 + w)
+    shaft = extrude(Circle(3.0) & Pos(-0.25, 0) * Rectangle(5.5, 6.0), sh1 - sh0)
+    brg = (Cylinder(p.lift_bearing_od / 2, B) + Cylinder(p.lift_bearing_flange_d / 2, ft).moved(Location((0, 0, (B - ft) / 2)))
+           - Cylinder(3.0, B + 1))
+    return [
+        Part("lift_shaft", "stock", "stainless steel 6 mm D shaft", 1, shaft,
+             [Location((x, y0 + sh1, z), (90, 0, 0))],
+             spec=f"6 mm D shaft (0.5 mm flat), stainless, cut {d['shaft_mm']:.0f} mm; deburr both ends",
+             notes=f"The lift's drive shaft: from inside the jaw coupling ({d['engage_mm']:.1f} mm of the motor hub's "
+                   f"{d['coupler_bore_mm']:.1f} mm is the gearmotor's own shaft) through the near bearing, the slip hub "
+                   f"and the pulley, to 0.5 mm inside the far bearing's outer face. Its D flat keys the slip hub's plates "
+                   f"and collars and takes the coupling's set screws."),
+        Part("lift_shaft_bearing", "cots", "", 2, brg,
+             [Location((x, y0 + y_out - B / 2, z), (-90, 0, 0)), Location((x, y0 + y_far + B / 2, z), (90, 0, 0))],
+             spec=f"Flanged ball bearing F626-2Z, 6 x {p.lift_bearing_od:g} x {B:g} mm, flange {p.lift_bearing_flange_d:g} "
+                  f"x {ft:g} mm (static rating about {p.lift_bearing_c0_n:g} N assumed)",
+             notes="Press one into the boot's motor recess and one into the -y wall from outside, flanges flush (a drop of "
+                   "retaining compound on the -y one; the spacer's plug holds the +y one)."),
+        Part("lift_shaft_coupler", "cots", "", 1,
+             Cylinder(p.lift_coupler_d / 2, p.lift_coupler_l) - Cylinder(3.0, p.lift_coupler_l + 1),
+             [Location((x, y0 + (c0 + c1) / 2, z), (90, 0, 0))],
+             spec=f"Jaw (spider) shaft coupling, 6 mm to 6 mm, {p.lift_coupler_d:g} mm OD x {p.lift_coupler_l:g} mm, "
+                  f"set-screw or clamp hubs (rated {p.lift_coupler_nm:g} N m or more)"),
+    ]
 
 
 def lift_rods(p: Feeder) -> Part:
@@ -1779,12 +2397,13 @@ def lift_tensioner_parts(p: Feeder) -> list[Part]:
     screw = (Cylinder(4.0, k).moved(Location((0, 0, k / 2)))
              + Cylinder(2.5, shank_top - zc - k).moved(Location((0, 0, k + (shank_top - zc - k) / 2))))
     t = p.lift_tension_design()
+    pl = p.lift_pluck_design()
     return [Part("lift_jack_screw", "cots", "", 2, screw,
                  [Location((p.lift_x_pulley, p.lift_y + s * p.lift_jack_y, zc)) for s in (1, -1)],
                  spec="M5 x 25 hex bolt + M5 nut (captive in the head) + M5 jam nut: the top pulley's jack screws",
                  notes=f"Stand on the top rod clip; turning them out raises the head. Set {t['t0_n']:.0f} N at the drive "
-                       f"pulley: a strand plucked at mid-height swings about {t['ring_hz']:.1f} times a second, or a 1 N push "
-                       f"there moves it about {t['push_1n_mm']:.0f} mm. Then tighten the four side M5s and lock each jack "
+                       f"pulley, belt stopped and empty: a plucked strand swings about {pl['pluck_hz']:.1f} times a second, or a 1 N push at mid-height "
+                       f"moves it about {t['push_1n_mm']:.0f} mm. Then tighten the four side M5s and lock each jack "
                        f"with its jam nut up against the head.")]
 
 
@@ -1814,7 +2433,8 @@ def lift_strut(p: Feeder) -> Part:
 
 def lift_parts(p: Feeder) -> list[Part]:
     return [lift_boot(p), lift_base_plate(p), lift_spine(p), lift_belt(p), *lift_pulleys(p), lift_rods(p), lift_clips(p),
-            lift_head(p), *lift_tensioner_parts(p), lift_chute(p), lift_strut(p), lift_flight_cap(p)]
+            lift_head(p), *lift_tensioner_parts(p), lift_chute(p), lift_strut(p), lift_flight_cap(p), *lift_slip_hub(p),
+            *lift_shaft_parts(p), lift_motor_spacer(p), lift_bearing_fit_ring(p)]
 
 
 _ALL_PARTS_CACHE: list[tuple[Feeder, list[Part]]] = []
@@ -1825,19 +2445,57 @@ def all_parts(p: Feeder) -> list[Part]:
     ask for them about 60 times per package build, so the last few results are kept (keyed by equal params; Feeder
     holds a list, so it is not hashable). Callers get a fresh list; nothing here mutates a Part or its shape, since
     `placed()` and `rotate()` return copies (2026-11-13, P066)."""
-    for q, parts in _ALL_PARTS_CACHE:
-        if q == p:
-            return list(parts)
-    parts = _build_all_parts(p)
-    _ALL_PARTS_CACHE.insert(0, (p, parts))
+    return list(_cached(p)[1])
+
+
+def _cached(p: Feeder) -> tuple:
+    """The `_ALL_PARTS_CACHE` entry for `p`: (params, parts, placed), where `placed` is filled on first use by
+    `_placed_named`."""
+    for entry in _ALL_PARTS_CACHE:
+        if entry[0] == p:
+            return entry
+    entry = (p, _build_all_parts(p), [])
+    _ALL_PARTS_CACHE.insert(0, entry)
+    for _, _, gone in _ALL_PARTS_CACHE[4:]:
+        for _, _, s in gone:
+            _BBOX.pop(id(s), None)
     del _ALL_PARTS_CACHE[4:]
-    return list(parts)
+    return entry
+
+
+# id -> [solid, its bounding box or None] for the shared solids `_placed_named` hands out (2026-11-20).
+_BBOX: dict[int, list] = {}
+
+
+def _placed_named(p: Feeder) -> list[tuple[str, str, object]]:
+    """(part name, "name[i]", solid) for every placed solid of `p`, as `part.placed()` makes them, built once per
+    cached parts list. The sweeps pose about 70 copies of the machine and each one used to `moved()` (a deep copy)
+    every solid again: ~13 s of a feeder build (2026-11-20). The solids are shared, so callers only read them,
+    intersect them or `rotate()` them (which returns a copy); none may change one in place."""
+    entry = _cached(p)
+    if not entry[2]:
+        for part in entry[1]:
+            for i, s in enumerate(part.placed()):
+                entry[2].append((part.name, f"{part.name}[{i}]", s))
+                _BBOX[id(s)] = [s, None]
+    return entry[2]
+
+
+def bbox(s):
+    """`s.bounding_box()` (the exact, "optimal" box), remembered for the shared solids of `_placed_named`: the fixed
+    parts are the same objects at every pose, and the sweeps asked for their boxes ~12,000 times per build."""
+    hit = _BBOX.get(id(s))
+    if hit is None or hit[0] is not s:
+        return s.bounding_box()
+    if hit[1] is None:
+        hit[1] = s.bounding_box()
+    return hit[1]
 
 
 def _build_all_parts(p: Feeder) -> list[Part]:
     return [head_motor_plate(p), head_guard_plate(p), trunnion_cheek(p), trunnion_cheek_elev(p), mast_plate(p), turntable_plate(p),
             base_deck(p), wheel_bracket(p, True), wheel_bracket(p, False),
-            cheek_foot(p), az_gear_sector(p), pole_foot(p), pole_elbow(p), camera_clamp(p),
+            cheek_foot(p), az_gear_sector(p), foot_block(p), pole_foot(p), pole_elbow(p), camera_clamp(p),
             feed_floor(p), feed_roof_column(p), feed_shuttle(p), *shuttle_drive_parts(p), home_switch_bracket(p), *home_switch_parts(p), az_stop_block(p), az_stop_pads(p), hopper_shelf(p), hopper_spigot(p), feed_hose(p),
             *take_up_parts(p), *extrusions(p), *poles(p), *envelopes(p), *elev_actuator_parts(p),
             cable_clip(p), cable_gland(p), cable_clamp(p), cable_bar(p), *elev_lead_parts(p),
@@ -1877,30 +2535,97 @@ def elev_actuator_shapes(p: Feeder, elev_deg: float) -> list:
             _seg(ELEV_ROD_R, at(body_end), at(L - ELEV_EYE_MM), p.elev_act_y)]
 
 
+# Shoulder bolts (2026-11-21, cad/README.md "Shoulder bolts and motor screws"): {thread d: (shoulder d, thread
+# length, head d, head height)}. M5: ISO 7379's 6 mm shoulder, thread 9.5 mm, head 10 x 4.5; M4: the 5 mm shoulder
+# sold with a 5 mm thread, head about 9 x 4 mm (catalogue figures; read the bolt you buy). The thread is all that
+# passes the clamped part, so it, not the shoulder, decides what nut fits. The actuator's eyes are "for M6" (about a
+# 6.3 mm hole): an 8 mm shoulder (the M6-thread size) does not go through them, a 6 mm one does.
+SHOULDER = {4: (5.0, 5.0, 9.0, 4.0), 5: (6.0, 9.5, 10.0, 4.5)}
+THIN_NUT = {4: (2.2, 7.0), 5: (2.7, 8.0)}   # DIN 439 thin hex nut: (height, across flats)
+ELEV_EYE_W = 8.0      # the actuator's clevis eyes, thickness along the pin (assumed: measure yours)
+EYE_FLOAT = 0.5       # left on each shoulder so the eye turns with the nut tight
+ELEV_PIN_SHOULDER, ELEV_ANCHOR_SHOULDER = 40.0, 30.0
+EYE_SPACER_OD = 12.0  # printed sleeves either side of each eye, on the 6 mm shoulder
+
+
+def shoulder_bolt_y(d: int, shoulder: float, y_seat: float, sign: int, clamp_t: float, nut: bool = True):
+    """A shoulder bolt along y in its own (x, z) frame: head behind `y_seat`, shoulder from the seat for `shoulder`
+    mm going `sign`, then the thread; a DIN 439 thin nut on the clamped part's far face (`clamp_t` past the
+    shoulder's end) when `nut`. The whole bolt is drawn, so the sweeps see its head, tail and nut."""
+    sd, th, hd, hh = SHOULDER[d]
+    y_end = y_seat + sign * shoulder
+    s = _y_cyl(hd / 2, y_seat - sign * hh, y_seat) + _y_cyl(sd / 2, y_seat, y_end) + \
+        _y_cyl(d / 2, y_end, y_end + sign * th)
+    if nut:
+        nh, af = THIN_NUT[d]
+        y_far = y_end + sign * clamp_t
+        s = s + _y_cyl(af / math.sqrt(3), y_far, y_far + sign * nh)
+    return s
+
+
+def elev_pin_spec_short(anchor: bool = False) -> str:
+    return f"Shoulder bolt 6 x {ELEV_ANCHOR_SHOULDER if anchor else ELEV_PIN_SHOULDER:g}, M5, + thin nut"
+
+
+def elev_pin_layout(p: Feeder) -> dict:
+    """y of each layer on the elevation actuator's two pins (all on the -y side, going +y from the head): the head's
+    seat, outer spacer, eye, inner spacer, clamped plate's outer face. The eye sits on the actuator's plane; the
+    spacers fill the rest of each catalogue shoulder, so the eye cannot wander along it."""
+    out = {}
+    for name, face, shoulder in (("pin", -(p.plate_half_y + p.plate_t), ELEV_PIN_SHOULDER),
+                                 ("anchor", -(p.plate_half_y + p.plate_t + p.cheek_gap + p.plate_t), ELEV_ANCHOR_SHOULDER)):
+        seat = face - shoulder
+        e0, e1 = p.elev_act_y - ELEV_EYE_W / 2, p.elev_act_y + ELEV_EYE_W / 2
+        out[name] = {"seat": seat, "eye": (e0, e1), "face": face, "outer_mm": e0 - seat,
+                     "inner_mm": face - e1 - EYE_FLOAT,
+                     "shoulder": shoulder}
+    return out
+
+
 def elev_actuator_parts(p: Feeder) -> list[Part]:
     body, rod = elev_actuator_shapes(p, 0.0)
-    y_out = p.elev_act_y - 10.0
-    y_guard = -(p.plate_half_y + p.plate_t)
-    y_cheek = -(p.plate_half_y + p.plate_t + p.cheek_gap + p.plate_t)
     ax, az = elev_anchor_world(p)
-    pin = _y_cyl(3.0, y_guard, y_out)
-    bolt = _y_cyl(3.0, y_cheek, y_out)
+    lay = elev_pin_layout(p)
+    pin = shoulder_bolt_y(5, ELEV_PIN_SHOULDER, lay["pin"]["seat"], 1, p.plate_t)
+    bolt = shoulder_bolt_y(5, ELEV_ANCHOR_SHOULDER, lay["anchor"]["seat"], 1, p.plate_t)
+    sd = SHOULDER[5][0]
+
+    def sleeve(k, inner):
+        L = lay[k]
+        y0, y1 = (L["eye"][1] + EYE_FLOAT, L["face"]) if inner else (L["seat"], L["eye"][0])
+        return _y_cyl(EYE_SPACER_OD / 2, y0, y1) - _y_cyl(sd / 2 + 0.2, y0 - 1, y1 + 1)
+
+    def spacers(k, loc, what):
+        L = lay[k]
+        return [Part(f"elev_{k}_spacer_{side}", "print", "PETG", 1, sleeve(k, side == "inner"), [loc],
+                     notes=f"Sleeve on the {what}, {EYE_SPACER_OD:g} mm OD, {sd + 0.4:g} mm bore, "
+                           f"{L[side + '_mm']:.1f} mm long: " + ("between the eye and the aluminium" if side == "inner"
+                                                              else "under the bolt's head") +
+                           f". With its pair it keeps the eye on the actuator's plane (y {p.elev_act_y:g}; the eye taken "
+                           f"as {ELEV_EYE_W:g} mm thick: shorten the inner one if yours is thicker). Print upright, 100% infill.")
+                for side in ("outer", "inner")]
+
+    nut = f"M5 thin nut (DIN 439, {THIN_NUT[5][0]:g} mm) + medium threadlocker"
     return [
         Part("elev_actuator", "cots", "", 1, body, [Location((0, 0, 0))],
              spec=f"Linear actuator, 12-24 V, {p.elev_act_stroke:g} mm stroke, {p.elev_act_force_n:g} N class, clevis "
                   f"eyes for M6, retracted {p.elev_act_closed:g} mm hole to hole (drawn at 0 deg; posed per pose in the sweeps)"),
         Part("elev_actuator_rod", "cots", "", 1, rod, [Location((0, 0, 0))], spec="The elev_actuator's own rod (not bought separately), drawn at 0 deg"),
         Part("elev_pin", "cots", "", 1, pin, [_head_loc(p, p.elev_pin_x, 0, p.elev_pin_z)],
-             spec="M6 shoulder bolt, 40 mm shoulder, + nyloc: through the guard plate (nut inside), the actuator's rod eye"),
+             spec=f"Shoulder bolt, ISO 7379, 6 x {ELEV_PIN_SHOULDER:g} mm shoulder, M5 thread, + {nut}: through two spacers, the "
+                  "actuator's rod eye and the guard plate (nut inside the head)"),
+        *spacers("pin", _head_loc(p, p.elev_pin_x, 0, p.elev_pin_z), "guard plate's pin"),
         Part("elev_anchor_bolt", "cots", "", 1, bolt, [Location((ax, 0, az))],
-             spec="M6 shoulder bolt, 30 mm shoulder, + nyloc: through the guard-side cheek's tab, the actuator's anchor eye"),
+             spec=f"Shoulder bolt, ISO 7379, 6 x {ELEV_ANCHOR_SHOULDER:g} mm shoulder, M5 thread, + {nut}: through two spacers, "
+                  "the actuator's anchor eye and the guard-side cheek's tab (nut inboard)"),
+        *spacers("anchor", Location((ax, 0, az)), "anchor bolt"),
     ]
 
 
 # ---------------------------------------------------------------- elevation sweep
 
 HEAD_PARTS = {"head_motor_plate", "head_guard_plate", "launcher_wheel", "launcher_motor", "head_standoff",
-              "feed_floor", "feed_roof_column", "feed_shuttle", "elev_pin",
+              "feed_floor", "feed_roof_column", "feed_shuttle", "elev_pin", "elev_pin_spacer_outer", "elev_pin_spacer_inner", "shuttle_pin", "crank_pin",
               "shuttle_rod", "shuttle_crank", "shuttle_servo_bracket", "shuttle_servo", "cable_clip"}
 
 
@@ -1912,13 +2637,12 @@ def swept_solids(p: Feeder, elev_deg: float) -> list[tuple[str, object]]:
     lead = elev_lead_solid(p, elev_deg)
     if lead is not None:
         posed["elev_lead"] = lead
-    for part in all_parts(p):
-        for i, s in enumerate(part.placed()):
-            if part.name in HEAD_PARTS:
-                s = s.rotate(axis, -elev_deg)
-            elif part.name in posed:
-                s = posed[part.name]
-            out.append((f"{part.name}[{i}]", s))
+    for name, label, s in _placed_named(p):
+        if name in HEAD_PARTS:
+            s = s.rotate(axis, -elev_deg)
+        elif name in posed:
+            s = posed[name]
+        out.append((label, s))
     return out
 
 
@@ -1936,9 +2660,10 @@ def feed_stroke_solids(p: Feeder, elev_deg: float, theta_deg: float) -> tuple[li
     return moving, other
 
 
-TURNTABLE_PARTS = HEAD_PARTS | {"turntable_plate", "trunnion_cheek", "trunnion_cheek_elev", "cheek_foot", "az_gear_sector",
-                                 "elev_anchor_bolt", "cable_gland", *ELEV_ACT_PARTS, "elev_lead_fixed", "elev_lead"}
-HOSE_PARTS = {"feed_hose", "take_up_sleeve", "take_up_collar", "take_up_spring"}  # the hose bends; checked by the take-up model
+TURNTABLE_PARTS = HEAD_PARTS | {"turntable_plate", "turntable_bearing_ring", "trunnion_cheek", "trunnion_cheek_elev", "cheek_foot", "az_gear_sector",
+                                 "elev_anchor_bolt", "elev_anchor_spacer_outer", "elev_anchor_spacer_inner", "cable_gland", *ELEV_ACT_PARTS, "elev_lead_fixed", "elev_lead"}
+HOSE_PARTS = {"feed_hose", "take_up_sleeve", "take_up_collar"}  # the hose bends; checked by the take-up model (the spring's
+# parts stay put on their bracket since 2026-11-20, so the sweeps check them)
 COTS_MASS_KG = {"launcher_motor": 0.60, "launcher_wheel": 0.35, "head_standoff": 0.015,
                 "elev_actuator": 0.60, "shuttle_servo": 0.06}  # assumptions: weigh yours
 
@@ -2024,61 +2749,77 @@ def gravity_table(p: Feeder, steps: int = 4) -> dict[float, float]:
 # ---------------------------------------------------------------- BOM extras and summary
 
 def fasteners(p: Feeder) -> list[tuple[str, int, str]]:
+    """Every loose fastener. The assembly guide (`feeder_guide.steps`) hands out every one, and checks the lengths of
+    those whose stacks the CAD draws (`feeder_guide.joints`); the 2026-11-20 changes are in cad/README.md, "Feeder
+    assembly guide"."""
     return [
-        ("M8 x 110 bolt + nyloc nut + 4 washers", 1, "head pivot through the cheeks"),
-        ("M5 female-female standoff, 80 mm", 4, "between the head plates"),
-        ("M5 x 12 button head", 4 + 4 + 8 + 10 + 8, "standoffs, mast plate to posts, turntable, deck, brackets"),
-        ("M5 T-nut (slot 6)", 10 + 8 + 4 + 4 + 2 + 2, "deck, brackets, feet and mast rails"),
-        ("M5 x 16 button head", 8 + 4 + 4, "posts to rails, pole feet"),
+        ("M8 x 120 bolt + nyloc nut + 4 washers", 1, "head pivot through the cheeks"),
+        ("M5 x 12 button head", 8 + 8 + 10 + 8, "standoffs (both ends), mast plate to posts, deck, brackets"),
+        ("M5 T-nut (slot 6)", 10 + 8 + 4, "deck, wheel brackets, pole feet"),
+        ("M5 x 30 button head (frame)", 16, "side and mast rails' tapped ends, through the beam, rear rail and side rails"),
+        ("M5 x 50 button head (mast posts)", 8, "up through the mast rails into the posts' core bores"),
+        ("M5 x 12 button head (pole feet)", 4, "pole feet down into T-nuts in the net beam's top slot"),
+        (BEARING_SCREW, 8, "the lazy-susan's rings to the mast plate and the turntable plate, heads in the gap between the rings"),
         ("M4 x 12 socket cap screw", 4 + 4, "cheek feet to the turntable plate and the cheeks"),
         ("M4 heat-set insert, 5.7 mm long", 4 + 4, "cheek feet"),
         ("M4 x 12 socket cap screw (motors)", 8, "launcher motors to the motor plate"),
+        ("M4 x 25 socket cap screw (camera clamps)", 2, "pinch screws, into 3.3 mm holes drilled at assembly"),
         ("M3 x 8 screw", 12, "gearmotor faces"),
-        ("M3 x 10 screw", 4, "azimuth stepper to the mast plate (from above)"),
-        ("M3 x 8 socket cap screw + washer + nut (home switch)", 2, "home switch bracket to the mast plate"),
+        ("M3 x 8 screw (azimuth stepper)", 4, "azimuth stepper to the mast plate (from above; its threads are ~4.5 mm deep)"),
+        ("M3 x 12 socket cap screw + washer + nut (home switch)", 2, "home switch bracket to the mast plate"),
         ("M2 x 10 self-tapping screw", 2, "home switch to its bracket"),
         ("M4 x 12 socket cap screw (azimuth)", 3, "turntable plate down into the gear sector"),
         ("M4 heat-set insert, 5.7 mm long (azimuth)", 3, "gear sector"),
-        ("M4 x 10 socket cap screw (stops)", 4, "mast plate up into the two azimuth stop blocks"),
+        ("M4 x 12 socket cap screw (stops)", 4, "mast plate up into the two azimuth stop blocks"),
         ("M4 heat-set insert, 5.7 mm long (stops)", 4, "azimuth stop blocks"),
         ("Contact adhesive (polyurethane to PETG)", 1, "stop pads to their blocks"),
-        ("608 bearing, 8 x 22 x 7", 2, "idler wheels"),
-        ("M8 x 60 bolt + nyloc nut", 2, "idler axles"),
-        ("M10 T-nut (levelling foot)", 2, "beam ends"),
+        (idler_axle_spec(), 2, "idler axles, fixed to the brackets (the wheels' hub bearings turn)"),
+        ("M5 x 12 button head + T-nut (levelling feet)", 4, "foot blocks up into the net beam's bottom slot"),
+        ("M6 nut + M6 thin jam nut (levelling feet)", 2, "captive in each foot block, and locking the foot's stud"),
         ("M4 x 12 socket cap screw (feed)", 8, "feed floor and roof to the head plates (through the plates, into inserts)"),
         ("M4 heat-set insert, 5.7 mm long (feed)", 8 + 4, "feed floor, roof and sleeve socket"),
-        ("M4 x 10 socket cap screw (spigot)", 4, "sleeve socket to the shelf"),
-        ("M5 x 16 button head (hopper)", 4 + 4, "posts to the deck (from below) and to the shelf"),
-        ("M5 T-nut or tapped end (hopper)", 8, "posts, deck and shelf"),
+        ("M4 x 12 socket cap screw (spigot)", 4, "sleeve socket to the shelf"),
+        ("M4 x 12 button head (spring bracket)", 2, "take-up spring's bracket up under the shelf, from above (under the tub)"),
+        ("M4 heat-set insert, 5.7 mm long (spring bracket)", 2, "take-up spring's bracket"),
+        (f"M4 x {p.spring_axle_len:g} socket cap screw + nyloc nut (spring axle)", 1, "take-up spring's spool axle, through both cheeks"),
+        ("M3 x 8 pan head screw (spring band)", 1, "take-up spring's band end to the collar's tab"),
+        ("M5 x 16 button head (hopper)", 8, "posts to the deck, from below, two per end"),
+        (f"M5 x {p.post_shelf_screw_len()} button head (hopper shelf)", 8,
+         "shelf to the posts, vertical through a taper washer, the shelf and a post wedge, two per post"),
         ("2020 corner bracket with M5 screws and T-nuts", 6, "hopper braces, two per brace"),
-        ("M4 x 30 shoulder bolt (5 mm shoulder) + nyloc", 2, "shuttle drive: shuttle pin (into its insert) and crank pin"),
-        ("M4 x 30 socket cap screw (servo)", 3 + 2, "motor plate into the servo bracket's legs; servo tabs into the bracket"),
+        ("2020 corner bracket with M5 screws and T-nuts (cable crossbar)", 2, "cable crossbar to the rear mast posts"),
+        ("M4 heat-set insert, 4 mm long (crank pin)", 1, "shuttle rod's crank end, pressed flush from the crank side"),
+        ("Medium-strength threadlocker", 1, "crank pin into the rod's insert; the elevation pins' thin nuts"),
+        ("M4 x 12 socket cap screw (servo legs)", 3, "motor plate into the servo bracket's legs, from inside the head"),
+        ("M4 x 10 socket cap screw (servo tabs)", 2, "servo tabs into the bracket"),
         ("M4 heat-set insert, 5.7 mm long (servo)", 3 + 2 + 1, "servo bracket legs and tabs, shuttle side"),
         ("Hose clamp, 80-90 mm", 1, "hose at the column socket"),
         ("Flexible-PVC adhesive or epoxy", 1, "hose's top end into the take-up collar"),
         ("25 mm strap, 1 m", 2, "tub to the shelf"),
-        ("M5 x 35 button head + T-nut (trough)", 2 * len(p.trough_hanger_y), "trough hangers to the net beam's front face"),
+        ("M5 x 12 button head + T-nut (trough)", 2 * len(p.trough_hanger_y), "trough hangers to the net beam's front face"),
         ("M5 x 40 button head + T-nut (sump)", 2, "trough sump's rear tab to the net beam"),
         ("Half-round gutter end cap, 125 mm class", 2, "trough's outer ends"),
         ("Zip ties, 4.8 mm (trough)", len(p.trough_hanger_y), "gutter into each hanger's saddle"),
         ("M5 x 12 button head + T-nut (lift)", 4 + 4 + 2 * len(p.lift_clip_z()) + 4, "lift base plate to the mast rails and boot; rod clips and head to the spine"),
         ("2040 corner bracket with M5 screws and T-nuts (lift)", 2, "spine to the lift base plate"),
         ("2020 corner bracket with M5 screws and T-nuts (lift)", 2, "lift strut to the spine and the hopper post"),
-        ("M3 x 8 screw (lift)", 4, "lift gearmotor's face to the boot"),
+        (f"M3 x {LIFT_FACE_SCREW} screw (lift)", 6, "lift gearmotor's face to its spacer, from inside the spacer before it goes on the boot"),
+        (f"M3 x {LIFT_EAR_SCREW} socket cap screw + M3 heat-set insert, 4 mm long (lift)", 2, "lift motor spacer's ears to the boot"),
         ("8 mm axle, 60 mm, + two 608 bearings + e-clips", 1, "lift's top pulley in the head"),
         ("PU cleat welding by the belt supplier (flights)", p.lift_design()["flights"], "cleats on the belt's back at the flight pitch (lift_belt spec)"),
-        ("M3 x 12 countersunk screw + nut (flight caps)", 2 * p.lift_design()["flights"], "each flight cap through its cleat"),
+        (f"M3 x {p.lift_cap_screw:g} countersunk screw (ISO 10642) + washer + nyloc nut (flight caps)", 2 * p.lift_design()["flights"], "each flight cap through its cleat; the nyloc holds when the PU cleat creeps"),
         ("UHMW-PE tape, 25 mm wide, self-adhesive", 1, f"both 20 mm faces of the lift spine ({2 * (p.lift_z_top - p.lift_z_bottom) / 1000:.1f} m)"),
         ("Logic-level N-MOSFET module, 24 V 5 A, + flyback diode", 1, "lift gearmotor from GPIO 12 (module with a gate pull-down)"),
         ("M3 x 10 socket cap screw (agitator)", 4, "agitator gearmotor's face to its mount, from the mount's counterbores"),
-        ("M4 x 10 button head (agitator)", 3, "agitator motor mount up under the shelf, from above (the tub sits over the heads)"),
+        ("M4 x 12 button head (agitator)", 3, "agitator motor mount up under the shelf, from above (the tub sits over the heads)"),
         ("M4 heat-set insert, 5.7 mm long (agitator)", 3, "agitator motor mount"),
         ("M3 x 6 set screw + M3 heat-set insert", 1, "agitator hub onto the shaft's flat"),
         ("Logic-level N-MOSFET module, 24 V 2 A, + flyback diode", 1, "agitator gearmotor from GPIO 2 (module with a gate pull-down)"),
-        ("M5 x 12 button head + nyloc nut (deck cables)", 2 * len(p.deck_cable_ties()["deck"]), "deck-side cable saddles through the deck"),
+        ("M5 x 16 button head + nyloc nut (deck cables)", 2 * len(p.deck_cable_ties()["deck"]), "deck-side cable saddles through the deck"),
+        ("M5 x 12 button head + T-nut (cable clamp)", 1, "axis cable clamp to the crossbar's front slot"),
         ("M5 x 10 button head + T-nut (deck cables)", 2 * len(p.deck_cable_ties()["post"]) + len(p.deck_cable_ties()["crossbar"]),
          "cable saddles on the +y rear mast post, hangers under the cable crossbar"),
-        ("M3 x 16 screw + nut (stepper driver carrier)", 4, "carrier to the deck's M3 grid"),
+        (carrier_screw(), 4, "carrier to the deck's M3 grid"),
     ]
 
 
@@ -2091,9 +2832,9 @@ COTS_EXTRA = [
     ("6 V 5 A buck converter (servo supply)", 1, "shuttle servo, on the deck beside the ESP32: 20 AWG supply and return to the servo (manifest cables line)"),
     ("Spiral wrap, 10 mm, 1 m", 1, "the head's wires in the free loop: loose, so each wire bends on its own"),
     ("Snap-in grommet for a 14 mm hole", 1, "the head's wires through the motor plate"),
+    ("25 mm hook-and-loop strap, 600 mm (battery)", 1, "battery, through the deck's two slots"),
     ("Snap-in grommet for a 10 mm hole, 6 mm bore or more", 1, "the elevation actuator's lead through the guard-side cheek"),
     ("Zip ties, 2.5 mm", 14, "cable gland, clamp and clip; the clamp arm's hanger; the actuator's lead to its body (two, side by side)"),
-    ("Storage tub, about 440 x 340 x 250 mm", 1, "hopper; see the part notes for the cut"),
     ("Stepper driver, 2 A class (TMC2209 or A4988), StepStick format, + heatsink", 1, "azimuth stepper, on the printed carrier on the deck"),
     ("1x8 female header, 2.54 mm, + 2.54 mm perfboard scrap", 2, "stepper driver carrier"),
     ("Screw terminal blocks, 5.08 mm, 4-way and 2-way", 1, "stepper driver carrier: motor out, 24 V in"),
@@ -2104,13 +2845,16 @@ COTS_EXTRA = [
     ("TCRT5000 reflective sensor", 2, "wheel tachometers"),
     ("22 mm NC mushroom e-stop + 24 V coil contactor, 30 A DC or more", 1, "hard power cut; everything but the Pi's buck is after it; its coil through the on-delay timer (manifest inrush line)"),
     ("Precharge resistor 4.7 ohm, aluminium-housed 50 W class", 1, "across the contactor's contacts in series with the precharge relay; must survive the manifest inrush line's fault energy or fail open"),
-    ("24 V relay, 10 A contacts", 1, "precharge relay: its coil through the e-stop, ahead of the contactor"),
+    ("24 V relay, 10 A contacts", 1, "precharge relay: its coil through the e-stop, the reset latch and RESET's NC contact, ahead of the contactor"),
+    ("24 V relay, 10 A contacts (SPDT or better)", 1, "reset latch K0: coil after the e-stop and the fob through RESET's NO contact in parallel with its own NO hold contact; feeds the precharge relay and the timer through RESET's NC contact (manifest estop reset line)"),
+    ("22 mm momentary push button, 1 NO + 1 NC, flush, blue, labelled RESET", 1, "on the feeder beside the e-stop: the motors get power only when it is pressed and let go at the machine (hardware/electronics.md \"Reset at the machine\")"),
     ("24 V on-delay timer relay module, set 0.5 s", 1, "closes the contactor's coil after the precharge (manifest inrush line)"),
     ("PC817 optocoupler + 10k 0.5 W resistor", 1, "contactor coil sense: LED across the coil through the 10k, transistor from ESP32 GPIO 15 to GND (cad/README.md \"Stepper ENABLE after the contactor\")"),
     ("4.7k resistor", 1, "stepper driver EN pull-up to 3.3 V, EN to ESP32 GPIO 5: the driver stays off until the contactor has closed"),
-    ("Current-sense resistor 0.05 ohm 3 W 1% (2512 or through-hole)", 1, "lift jam cutoff: between the lift MOSFET module's source and ground (manifest lift jam line)"),
-    ("LM393 dual comparator (DIP-8 or SOIC on an adapter) + 100 nF decoupling", 1, "lift jam cutoff: shunt to its - input through 10k with 100 nF to ground, open-collector output to ESP32 GPIO 0 (hardware/electronics.md \"Lift jam cutoff\")"),
-    ("Resistors 1%: 100k, 3.9k, two 10k; capacitor 100 nF", 1, "lift jam cutoff: reference divider from 3.3 V, input filter, output pull-up (most dev boards already pull GPIO 0 up)"),
+    ("Current-sense resistor 0.01 ohm 1 W 1% (2512, four-terminal if you can)", 1, "lift jam cutoff: in the lift motor's + lead, between the lift fuse and the motor, inside the flyback diode's loop (diode cathode on the motor side of it; manifest lift jam line)"),
+    ("INA186A2 current-sense amplifier, 50 V/V (SOT-23 on an adapter) + 100 nF decoupling", 1, "lift jam cutoff: IN+ and IN- across the shunt (Kelvin leads), VS 3.3 V, REF to ground, output to the LM393's filter (hardware/electronics.md \"Lift jam cutoff\")"),
+    ("LM393 dual comparator (DIP-8 or SOIC on an adapter) + 100 nF decoupling", 1, "lift jam cutoff: the amplifier's output to its - input through 10k with 100 nF to ground, open-collector output to ESP32 GPIO 0 (hardware/electronics.md \"Lift jam cutoff\")"),
+    ("Resistors 1%: 100k, 33k, two 10k; capacitor 100 nF", 1, "lift jam cutoff: reference divider from 3.3 V, input filter, output pull-up (most dev boards already pull GPIO 0 up)"),
     ("Schottky diode, 45 V 20 A or more (TO-220 class)", 1, "regen return across the contactor and precharge relay: anode on the switched bus, cathode between the main fuse and the contactor (manifest regen line)"),
     ("Wireless e-stop relay remote, latching", 1, "second cut-off"),
     ("5 V 5 A buck converter", 1, "Pi supply"),
@@ -2176,28 +2920,91 @@ def lift_line(p: Feeder) -> str:
 def _tension_text(p: Feeder) -> str:
     t = p.lift_tension_design()
     return (f"two jack screws raise the head {t['travel_mm']:.1f} mm on the spine to tension the belt to {t['t0_n']:.0f} N "
-            f"at the drive pulley (slack strand {t['slack_n']:.1f} N; a strand plucked at mid-height swings "
-            f"{t['ring_hz']:.1f} times a second)")
+            f"at the drive pulley (slack strand {t['slack_n']:.1f} N; stopped and empty, a plucked strand swings "
+            f"{p.lift_pluck_design()['pluck_hz']:.1f} times a second, flights' mass included)")
 
 
 def lift_jam_line(p: Feeder) -> str:
     c = p.lift_jam_cutoff()
     m = c["motor"]
-    return (f"lift jam: a {p.lift_shunt_ohm:g} ohm shunt under the lift MOSFET, a {p.lift_sense_rc_s * 1000:g} ms filter "
+    if c["sense"] == "high":
+        where = (f"a {p.lift_shunt_ohm:g} ohm shunt in the lift motor's + lead inside the flyback diode's loop, an "
+                 f"INA186-class amplifier at {p.lift_sense_gain:g} V/V ({c['sense_v_per_a']:g} V/A at any duty), a "
+                 f"{p.lift_sense_rc_s * 1000:g} ms filter")
+        duty = (f"the trip is the same at the {c['duty_hi_v']:.2f} duty a {p.battery_v_max:g} V pack gets, where a hot "
+                f"stall is {c['stall_margin_hi_v']:.2f}x it")
+    else:
+        where = f"a {p.lift_shunt_ohm:g} ohm shunt under the lift MOSFET, a {p.lift_sense_rc_s * 1000:g} ms filter"
+        duty = (f"at the {c['duty_hi_v']:.2f} duty a {p.battery_v_max:g} V pack gets, the trip rises to "
+                f"{c['trip_hi_a_full_pack']:.2f} A at most and a hot stall is {c['stall_margin_hi_v']:.2f}x it")
+    return (f"lift jam: {where} "
             f"and an LM393 against {c['vref_v'] * 1000:.0f} mV pull GPIO 0 low over {c['trip_a']:.2f} A "
             f"({c['trip_lo_a']:.2f}-{c['trip_hi_a']:.2f} A over the parts' tolerances); a full belt runs at "
             f"{c['run_a']:.2f} A, so the lowest trip leaves {c['trip_nm_lo']:.2f} N m ({c['trip_factor']:.1f}x the "
             f"belt's need), and a hot stall at {p.battery_v_min:g} V draws {c['stall_hot_a']:.2f} A "
-            f"({c['stall_margin']:.2f}x the highest trip; {c['fuse_ratio']:.2f}x the {c['fuse_a']:g} A fuse, which may "
-            f"never open). Firmware ignores it {p.lift_jam_blank_ms:g} ms after each start (a start stays over it about "
+            f"({c['stall_margin_lo_v']:.2f}x the highest trip; {duty}; {c['fuse_ratio']:.2f}x the {c['fuse_a']:g} A "
+            f"fuse, which may never open). Firmware ignores it {p.lift_jam_blank_ms:g} ms after each start (a start stays over it about "
             f"{c['start_over_s'] * 1000:.0f} ms: mechanical time constant {m['tau_m_s'] * 1000:.0f} ms), cuts on "
             f"{p.lift_jam_trip_ms:g} ms over, rests {p.lift_jam_rest_ms / 1000:g} s, retries {p.lift_jam_retries}x, "
             f"then stays off (FLAG_LIFT_JAM) until the e-stop drops the bus. A stall costs {c['attempt_j']:.0f} J in the "
             f"winding per try against {c['uncut_j']:.0f} J over an uncut {c['run_on_s']:.1f} s run-on. The first "
-            f"impact is the rotor's inertia ({m['m_eff_kg']:.0f} kg at the belt) on the ball's stiffness, which no "
-            f"cutoff stops: tests/lift_jam_sweep.py puts the peak on a flight at 102-172 N for the assumed rotor, "
-            f"against {c['plate_allow_n']:.0f} N for the cap's plate and {c['weld_allow_n']:.0f} N for the weld "
-            f"(motor, gearbox and ball figures assumed)")
+            f"impact, the rotor's inertia ({m['m_eff_kg']:.0f} kg at the belt) on the ball, is the slip hub's (next line) "
+            f"(motor, gearmotor and ball figures assumed)")
+
+
+def lift_slip_line(p: Feeder) -> str:
+    s = p.lift_slip_design()
+    w = p.lift_slip_wear()
+    c = p.lift_jam_cutoff()
+    return (f"lift slip hub: the drive pulley turns on the gearmotor's shaft between two {p.lift_slip_od:g} mm facings "
+            f"and D-bore steel plates, squeezed by {p.lift_slip_spring_count} disc springs in series (about "
+            f"{s['spring_n']:.0f} N at a friction of "
+            f"{p.lift_slip_mu:g}), set to slip at {p.lift_slip_nm:g} N m ({s['set_n']:.0f} N on a belt strip round "
+            f"the pulley; {s['stick_lo_nm']:.2f}-{s['stick_hi_nm']:.2f} N m over +-{p.lift_slip_tol:.0%}). A cold start "
+            f"passes {s['start_nm']:.2f} N m through it ({s['start_factor']:.1f}x under the lowest; the belt side is "
+            f"{s['belt_share']:.0%} of the inertia); sliding at its lowest the motor draws {s['slide_lo_a']:.2f} A, "
+            f"{s['trip_margin']:.2f}x the cutoff's highest trip, so a jam is still cut and flagged. A jam's estimated "
+            f"peak on a flight is {s['peak_n']:.0f} N against the plate's {c['plate_allow_n']:.0f} N (rigid: up to "
+            f"214 N on tests/lift_jam_sweep.py, where the hub gives 51-88 N). It rides the lift's own drive shaft "
+            f"(lift shaft line), not the gearmotor's (friction and spring figures assumed; set on the bench). Wear: the "
+            f"stack loses {w['rate_n_um']:.2f} N per micron of facing lost after the set, so the band holds "
+            f"{w['budget_um']:.0f} um against {w['loss_um']:.0f} um of assumed set, cold shrink and "
+            f"{p.lift_slip_jams} jams (cad/README.md \"Slip hub wear\")")
+
+
+def bearing_fit_line(p: Feeder) -> str:
+    d = p.bearing_fit_ring_design()
+    lo, hi = d["window_mm"]
+    cov = "; ".join(f"{s:g} mm small: {', '.join(f'{o:.2f}' for o in c) or 'none'}" for s, c in d["covered"].items())
+    b = d["boot"]
+    return (f"bearing fit: an F626 in printed PETG wants {lo:.3f}-{hi:.3f} mm of diametral interference (the floor is what "
+            f"{p.fit_dt_k:g} K of warming takes back, the ceiling {p.fit_hoop_allow_mpa:g} MPa hoop at the bore), but a "
+            f"sideways printed hole comes out 0-0.35 mm small depending on the printer, so the pockets are sized from "
+            f"lift_bearing_fit_ring.stl. Its bores ({', '.join(f'{o:.2f}' for o in p.bearing_ring_steps)} mm over on the radius) "
+            f"put at least one in the window across that spread (press bores by printer error: {cov}). Drawn "
+            f"{p.lift_bearing_fit_mm:g} over on the assumed {p.print_hole_under_mm:g} mm printer: {b['interference_mm']:.2f} mm, "
+            f"{b['pressure_mpa']:.1f} MPa, hoop {b['hoop_mpa']:.1f} MPa, about {b['press_n']:.0f} N to press in, the "
+            f"raceway closing {b['race_close_um']:.1f} um (a CN 626 has {p.lift_bearing_cn_min_um:g}-13 um: buy C3 if the "
+            f"ring's pick is its tightest press bore). The ring's cells press {d['boot_factor']:.2f}x softer than the boot "
+            f"(Lame, 22 mm against {d['boot_b_mm']:.0f} mm of PETG round the bore). "
+            f"`python -m otr_cad fit-ring <word per bore>` picks the size (assumed PETG and printer figures; the ring "
+            f"is the measurement)")
+
+
+def lift_shaft_line(p: Feeder) -> str:
+    d = p.lift_shaft_design()
+    return (f"lift shaft: the slip hub needs {p.lift_slip_design()['shaft_mm']:.0f} mm of 6 mm D shaft past the "
+            f"gearmotor's face and a stock one has about {p.gm_shaft_len:g}, so the pulley rides a {d['shaft_mm']:.0f} mm "
+            f"stainless D shaft in two F626 flanged bearings {d['span_mm']:.0f} mm apart in the boot's walls, joined to "
+            f"the gearmotor by a {p.lift_coupler_d:g} x {p.lift_coupler_l:g} mm jaw coupling inside a {d['spacer_mm']:.0f} mm "
+            f"printed spacer (motor shaft {d['engage_mm']:.1f} mm into its hub). Belt load {d['f_run_n']:.0f} N running "
+            f"(2 T0), {d['f_jam_n']:.0f} N at a jam (the hub's highest torque over the radius): shaft "
+            f"{d['vm_run_mpa']:.0f} MPa running (allow {p.lift_shaft_allow_mpa:g}) and {d['vm_mpa']:.0f} MPa at a jam "
+            f"(allow {p.lift_shaft_static_mpa:g}), sag {d['defl_mm'] * 1000:.0f} um running, bearings "
+            f"{max(d['near_n'], d['far_n']):.0f} N at most. The gearbox now carries torque only; with the pulley on its "
+            f"own shaft the jam load sat {d['rigid_arm_mm']:.0f} mm out, {d['old_gm_moment_nm']:.1f} N m against an "
+            f"assumed {d['gm_allow_nm']:.1f} N m. The gearmotor must be at most {p.lift_gm_len:g} mm face to back (no "
+            f"encoder) to clear the drive bracket (shaft length, bearing, coupling and allowance figures assumed)")
 
 
 def agitator_line(p: Feeder) -> str:
@@ -2325,6 +3132,21 @@ def regen_line(p: Feeder) -> str:
               f"starts while the wheels hold speed reads {g['hold_sag_v']:.2f} V low, so the highest cell can reach "
               f"{g['loaded_top_cell_v']:.2f} V")
     return s
+
+
+def estop_reset_line(p: Feeder) -> str:
+    if not p.estop_reset_latch:
+        return "estop reset: no latch; releasing the e-stop or the fob re-powers the motors"
+    r = p.estop_reset()
+    return (f"estop reset: the e-stop and the fob feed a latch relay (K0) that holds through its own contact and is set "
+            f"only by RESET on the feeder; the precharge relay and the timer take their feed through RESET's NC contact, "
+            f"so power returns {p.precharge_delay_s:g} s after RESET is let go, never while it is held. Simulated: no "
+            f"power at switch-on, none after an e-stop or fob release, none with RESET held or taped down, none from a "
+            f"CLEAR_ESTOP alone; RESET pressed while running drops the bus. K0's hold contact and RESET's NC carry "
+            f"{r['feed_a']:.2f} A of coil current (assumed: precharge relay {p.precharge_coil_a:g} A, timer "
+            f"{p.timer_module_a:g} A, contactor coil {p.contactor_coil_a:g} A; RESET rated {p.reset_button_dc_a:g} A DC). "
+            f"One fault defeats it: RESET's NO contact welded, which is the old wiring's behaviour (a release re-powers "
+            f"the bus) with the board's CLEAR_ESTOP still needed")
 
 
 def inrush_line(p: Feeder) -> str:
@@ -2505,9 +3327,13 @@ def summary(p: Feeder, mass_g: float, rules, clash, contacts, ground_ok, hopper_
     checks.insert(-3, power_line(p))
     checks.insert(-3, inrush_line(p))
     checks.insert(-3, regen_line(p))
+    checks.insert(-3, estop_reset_line(p))
     checks.insert(-3, trough_line(p))
     checks.insert(-3, lift_line(p))
     checks.insert(-3, lift_jam_line(p))
+    checks.insert(-3, lift_slip_line(p))
+    checks.insert(-3, lift_shaft_line(p))
+    checks.insert(-3, bearing_fit_line(p))
     checks.insert(-3, agitator_line(p))
     derived = {"wheel_gap_mm": p.wheel_gap, "ball_squeeze_mm": round(p.ball_d - p.wheel_gap, 1),
                "base_width_mm": round(width), "net_w_mm": p.net_w, "wind_force_n": round(p.wind_force_n, 1),

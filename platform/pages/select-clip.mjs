@@ -32,6 +32,7 @@
 // a dependency of this repo. It reports; it does not fail on a count, because
 // a page-level fix (a wider track, a shorter label) is a judgement per page.
 
+import { requirePlaywright } from './load-playwright.mjs';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -95,8 +96,11 @@ function serve(dist) {
   const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript',
     '.mjs': 'text/javascript', '.svg': 'image/svg+xml', '.json': 'application/json' };
   const server = http.createServer((req, res) => {
-    let f = path.join(dist, decodeURIComponent(req.url.split('?')[0]));
-    if (!f.startsWith(dist)) { res.writeHead(403); res.end(); return; }
+    const base = path.resolve(dist);
+    const asked = path.resolve(base, `.${decodeURIComponent(req.url.split('?')[0])}`);
+    const within = path.relative(base, asked);
+    if (within === '..' || within.startsWith(`..${path.sep}`) || path.isAbsolute(within)) { res.writeHead(403); res.end(); return; }
+    let f = asked;
     try { if (fs.statSync(f).isDirectory()) f = path.join(f, 'index.html'); } catch { /* 404 below */ }
     if (!fs.existsSync(f)) { res.writeHead(404); res.end(); return; }
     res.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream' });
@@ -110,7 +114,7 @@ async function main() {
   const widths = (process.env.WIDTH || '390,1280').split(',').map(Number);
   const only = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null;
   const pages = pagesWithSelect(dist, only);
-  const { default: pw } = await import(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright/index.js');
+  const pw = await requirePlaywright();
   const server = await serve(dist);
   const origin = `http://127.0.0.1:${server.address().port}`;
   const browser = await pw.chromium.launch();

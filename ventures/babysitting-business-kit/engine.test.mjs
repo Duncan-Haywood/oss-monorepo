@@ -227,3 +227,29 @@ test("household-employee flag survives a year with no threshold on file (red-tea
   assert.ok(flag, "flag missing for 2027");
   assert.match(flag, /2026/);
 });
+
+test("a sit that starts after midnight pays the late extra (quality audit 2026-12-01)", () => {
+  // 00:30-03:00: 3 h minimum × $20 = 60, plus 2.5 h inside the 23:00-06:00 window × $5 = 12.50.
+  const q = E.quote({ start: "00:30", end: "03:00", kids: 1 });
+  assert.equal(q.total, 72.5);
+  // Unchanged: an evening sit across midnight still counts only the hours after 23:00.
+  assert.equal(E.quote({ start: "18:00", end: "00:30", kids: 1 }).total, 6.5 * 20 + 1.5 * 5);
+  // A lateAfter past midnight is not double-counted: 01:00-03:00 with late at 00:30 is 2 h late.
+  const r = { ...E.DEFAULT_PROFILE.rates, lateAfter: "00:30" };
+  assert.equal(E.quote({ start: "01:00", end: "03:00", kids: 1 }, r).total, 60 + 2 * 5);
+});
+
+test("exact thresholds: $3,000 household line, July 1 mileage, cancel window edge (quality audit 2026-12-01)", () => {
+  // Pub 926: "$3,000 or more" in 2026.
+  const desk = E.emptyDesk();
+  desk.families = [{ id: "f", name: "Exact" }];
+  desk.bookings = [{ id: "1", familyId: "f", date: "2026-03-10", start: "08:00", end: "18:00", payments: [{ amount: 3000, date: "2026-03-31", method: "cash" }] }];
+  assert.ok(E.taxSummary(desk, 2026, "2026-04-01").flags.some((f) => /household employee/.test(f)));
+  // IRS: 76 cents for driving on or after July 1 2026.
+  assert.equal(E.mileageRate("2026-06-30"), 0.725);
+  assert.equal(E.mileageRate("2026-07-01"), 0.76);
+  // Cancelling exactly cancelHours (24) before the start is outside the fee window.
+  const sit = { date: "2026-11-10", start: "18:00", end: "22:00", kids: 1 };
+  assert.equal(E.cancellationFee(sit, "2026-11-09T18:00:00Z"), 0);
+  assert.equal(E.cancellationFee(sit, "2026-11-09T18:01:00Z"), 40);
+});

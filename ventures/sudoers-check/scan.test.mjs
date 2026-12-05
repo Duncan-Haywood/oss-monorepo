@@ -282,3 +282,110 @@ test("fixtures are accepted by the original sudo's visudo where it is installed"
     execFileSync("visudo", ["-c", "-q", "-f", path.join(here, "fixtures", f)], { stdio: "pipe" });
   }
 });
+
+test("a Defaults binding made of commas does not backtrack exponentially (ReDoS)", () => {
+  // `Defaults:` followed by commas and no space used to split 2^n ways: 32 commas took over 20 s.
+  const t0 = performance.now();
+  scan(`Defaults:${",".repeat(40)}\nDefaults:alice,bob env_reset\n`);
+  assert.ok(performance.now() - t0 < 1000, "scan took over a second");
+});
+
+test("Defaults:ALIAS !authenticate expands the User_Alias, so its members' rules are passwordless", () => {
+  // Real defect (red team 2026-11-15): the binding was compared as the literal word ADMINS, so
+  // `ADMINS ALL=(ALL) ALL` was reported as asking for a password and nopasswd-all never fired.
+  const r = scan("User_Alias ADMINS = alice, bob\nDefaults:ADMINS !authenticate\nADMINS ALL=(ALL) ALL\n");
+  assert.ok(types(r).includes("nopasswd-all"));
+  assert.deepEqual(r.rootPaths.map((p) => [p.who, p.password]), [["alice, bob", false]]);
+  // A negated member is excluded from the binding.
+  const ex = scan("User_Alias ADMINS = alice, bob\nDefaults:ADMINS,!bob !authenticate\nbob ALL=(ALL) ALL\nalice ALL=(ALL) ALL\n");
+  assert.deepEqual(ex.rootPaths.map((p) => [p.who, p.password]), [["bob", true], ["alice", false]]);
+});
+
+test("a global Defaults !authenticate makes every rule passwordless, and a plain authenticate does not", () => {
+  assert.deepEqual(scan("Defaults !authenticate\ndave ALL=(ALL) ALL\n").rootPaths.map((p) => [p.who, p.password]), [["dave", false]]);
+  assert.deepEqual(scan("Defaults authenticate\ndave ALL=(ALL) ALL\n").rootPaths.map((p) => [p.who, p.password]), [["dave", true]]);
+});
+
+test("an @include names one file: another pasted file is not taken for it", () => {
+  const r = scanFiles([
+    { name: "/etc/sudoers", text: "@include /etc/sudoers.local\n" },
+    { name: "/etc/other", text: "bob ALL=(ALL) NOPASSWD: ALL\n" },
+  ]);
+  assert.ok(r.notes.some((n) => n.includes("/etc/sudoers.local was not pasted")));
+  assert.ok(r.notes.some((n) => n.includes("/etc/other is not included from /etc/sudoers")));
+});
+
+test("env_keep wildcards match by their own prefix only", () => {
+  assert.ok(!types(scan('Defaults env_keep += "HOME_*"\n')).includes("env-keep-dangerous"));
+  assert.ok(types(scan('Defaults env_keep += "LD_*"\n')).includes("env-keep-dangerous"));
+});
+
+test("negated-command-bypass names the subtracted commands", () => {
+  assert.match(one(scan("carol ALL=(ALL) ALL, !/usr/bin/su -\n"), "negated-command-bypass").detail, /ALL with !\/usr\/bin\/su - for carol/);
+});
+
+test("runas lists: the last matching item decides whether root is reachable (sudoers(5))", () => {
+  // Quality census 2026-11-15-8ced: "(!root, ALL)" was read as excluding root; real sudo grants root.
+  assert.equal(one(scan("nobody ALL = (!root, ALL) NOPASSWD: ALL\n"), "nopasswd-all").severity, "high");
+  assert.equal(one(scan("nobody ALL = (ALL, !root) NOPASSWD: ALL\n"), "nopasswd-all").severity, "medium");
+  assert.equal(one(scan("nobody ALL = (ALL, !#0) NOPASSWD: ALL\n"), "nopasswd-all").severity, "medium");
+});
+
+// Quality re-audit 2026-11-21: each expectation below is what real sudo 1.9.15p5 did with the
+// same file bind-mounted over /etc/sudoers (runuser -u daemon -- sudo -n ...), recorded in
+// portfolio/quality/audits/2026-11-21-sudoers-check.json.
+const daemonRoot = (pre) => scanFiles([{ name: "/etc/sudoers", text: `root ALL=(ALL:ALL) ALL\n${pre}\ndaemon ALL=(ALL) ALL\n` }]);
+const daemonPath = (r) => r.rootPaths.find((p) => p.who === "daemon" && p.how === "any command (ALL)");
+
+test("Defaults>root !authenticate makes a runas-root rule passwordless; a non-root binding does not", () => {
+  assert.equal(daemonPath(daemonRoot("Defaults>root !authenticate")).password, false);
+  assert.equal(daemonPath(daemonRoot("Runas_Alias R = root\nDefaults>R !authenticate")).password, false);
+  assert.equal(daemonPath(daemonRoot("Defaults>!root,ALL !authenticate")).password, false);
+  assert.equal(daemonPath(daemonRoot("Defaults>ALL,!root !authenticate")).password, true);
+  assert.equal(daemonPath(daemonRoot("Defaults>daemon !authenticate")).password, true);
+  // root never needs a password, so its own stock rule is not reported.
+  assert.ok(!daemonRoot("Defaults>root !authenticate").findings.some((f) => f.type === "nopasswd-all" && f.line === 1));
+});
+
+test("scoped authenticate Defaults apply in sudo's order: file order, then command Defaults", () => {
+  assert.equal(daemonPath(daemonRoot("Defaults:daemon !authenticate\nDefaults>root authenticate")).password, true);
+  assert.equal(daemonPath(daemonRoot("Defaults>root authenticate\nDefaults:daemon !authenticate")).password, false);
+  assert.equal(daemonPath(daemonRoot("Defaults:daemon authenticate\nDefaults !authenticate")).password, false);
+  assert.equal(daemonPath(daemonRoot("Defaults>root authenticate\nDefaults !authenticate")).password, false);
+  // A per-user authenticate after a global !authenticate wins (sudo asks daemon for a password).
+  assert.equal(daemonPath(daemonRoot("Defaults !authenticate\nDefaults:daemon authenticate")).password, true);
+  const r = scanFiles([{ name: "/etc/sudoers", text: "Defaults!/usr/bin/vim authenticate\nDefaults>root !authenticate\ndaemon ALL=(ALL) /usr/bin/vim\n" }]);
+  assert.ok(r.rootPaths.some((p) => p.how.startsWith("/usr/bin/vim") && p.password === true));
+});
+
+test("Defaults!cmnd !authenticate inside an ALL rule makes that command passwordless root", () => {
+  const r = daemonRoot("Cmnd_Alias ED = /usr/bin/vim, /usr/bin/id\nDefaults!ED !authenticate");
+  assert.equal(daemonPath(r).password, true);
+  assert.ok(r.rootPaths.some((p) => p.who === "daemon" && p.how.startsWith("/usr/bin/vim") && p.password === false));
+  assert.ok(!r.rootPaths.some((p) => p.how.startsWith("/usr/bin/id")), "a harmless command is not a root path");
+  assert.equal(one(r, "authenticate-off").severity, "medium");
+  // An explicit PASSWD: tag wins over the Defaults (sudo asks for a password).
+  const pw = scanFiles([{ name: "/etc/sudoers", text: "Defaults!/usr/bin/vim !authenticate\ndaemon ALL=(ALL) PASSWD: ALL\n" }]);
+  assert.ok(!pw.rootPaths.some((p) => p.password === false));
+});
+
+test("a checked-out tree maps @includedir /etc/sudoers.d to its own sudoers.d", () => {
+  const files = fixture("risky").map((f) => ({ ...f, name: f.name.replace(/^\/etc\//, "repo/fixtures/risky/") }));
+  const r = scanFiles(files);
+  const ivan = r.findings.find((f) => f.file.endsWith("ivan.conf"));
+  assert.equal(ivan?.type, "includedir-file-ignored");
+  assert.equal(r.findings.filter((f) => f.file.endsWith("ivan.conf")).length, 1, "ivan.conf's rules are not read");
+  assert.ok(!r.notes.some((n) => /not included from/.test(n)), r.notes.join("\n"));
+  // The same tree under /etc gives the same findings, file names aside.
+  const strip = (x) => x.findings.map((f) => `${path.basename(f.file)}:${f.line}:${f.type}`).sort();
+  assert.deepEqual(strip(r), strip(scanFiles(fixture("risky"))));
+});
+
+test("a later ALL rule that runs as another user does not override NOPASSWD as root", () => {
+  // Real sudo 1.9.15p5: daemon runs sudo -n -u root /usr/bin/id with no password here.
+  const r = scanFiles([{ name: "/etc/sudoers", text: "daemon ALL=(root) NOPASSWD: /usr/bin/id\ndaemon ALL=(nobody) ALL\n" }]);
+  assert.ok(!types(r).includes("nopasswd-overridden"), JSON.stringify(r.findings));
+  // ...while a later ALL rule as root does (sudo asks for a password).
+  const o = scanFiles([{ name: "/etc/sudoers", text: "daemon ALL=(root) NOPASSWD: /usr/bin/id\ndaemon ALL=(ALL) ALL\n" }]);
+  assert.ok(types(o).includes("nopasswd-overridden"));
+});

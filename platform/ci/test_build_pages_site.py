@@ -182,6 +182,29 @@ class OffsiteLinkRepointing(unittest.TestCase):
         # link is left exactly as the venture wrote it.
         self.assertIn('href="../../elsewhere/NOTES.md"', repointed)
 
+    def test_a_tracked_path_missing_from_a_sparse_checkout_is_still_repointed(self):
+        """pages.yml checks out no research/, docs/ or prompts/. A link into
+        one must come out as it does from a full tree, so git's index answers
+        when the disk does not."""
+        out = self.tmp / "_site"
+        tracked = (
+            frozenset({"research/model/README.md"}),
+            frozenset({"research", "research/model"}),
+        )
+        with unittest.mock.patch.object(bp, "REPO_ROOT", self.tmp), \
+                unittest.mock.patch.object(bp, "_TRACKED", tracked):
+            result = bp.repoint_offsite_links(
+                '<a href="../../research/model/">m</a>'
+                '<a href="../../research/model/README.md">r</a>'
+                '<a href="../../research/missing/">x</a>',
+                page_source=self.tmp / "ventures" / "w" / "index.html",
+                page_dest=out / "w" / "index.html",
+                out_dir=out,
+            )
+        self.assertIn(f'href="{bp.SOURCE_TREE_PREFIX}research/model"', result)
+        self.assertIn(f'href="{bp.SOURCE_URL_PREFIX}research/model/README.md"', result)
+        self.assertIn('href="../../research/missing/"', result)
+
     def test_absolute_and_fragment_links_are_untouched(self):
         html = (
             '<a href="https://example.com/x">a</a>'
@@ -457,6 +480,20 @@ class LinkChecking(unittest.TestCase):
         (self.tmp / "guide.html").write_text('<a href="./#compare">x</a>', encoding="utf-8")
         (self.tmp / "same.html").write_text('<a href="#nope">x</a>', encoding="utf-8")
         self.assertEqual(len(links.check_site(self.tmp)), 2)
+
+    def test_a_data_attribute_is_neither_an_anchor_nor_a_link(self):
+        """`data-id="compare"` is no scroll target and `data-src` loads nothing:
+        `\\b(?:id|name)=` matched after the hyphen, so a dead `#compare`
+        passed and a lazy-load `data-src` with no file failed (red team
+        2026-11-17, the same regex as check_form_clobbering's false positive)."""
+        (self.tmp / "index.html").write_text('<div data-id="compare" aria-name="x">x</div>', encoding="utf-8")
+        (self.tmp / "guide.html").write_text('<a href="./#compare">x</a>', encoding="utf-8")
+        problems = links.check_site(self.tmp)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("compare", problems[0])
+        (self.tmp / "guide.html").unlink()
+        (self.tmp / "lazy.html").write_text('<img data-src="./later.png" src="data:,">', encoding="utf-8")
+        self.assertEqual(links.check_site(self.tmp), [])
 
     def test_accepts_a_fragment_that_matches_an_id(self):
         (self.tmp / "index.html").write_text('<section id="compare">x</section>', encoding="utf-8")

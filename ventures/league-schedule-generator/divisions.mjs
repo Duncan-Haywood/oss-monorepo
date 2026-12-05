@@ -7,7 +7,14 @@
 //   3. a team plays at the same venue as on its previous night where it can (fewer trips).
 // Each division keeps the circle-method round robin of calc.mjs (home/away balance and byes), so only
 // the dates, courts and times are decided here.
-import { csvCell, csvRows, roundRobin, relabelPlan, mulberry32, parseDate, parseDateList, parseWeekdays, parseTimes, parseNameList, parseCourtClosures, parseOfficials, dayIso, dayOfWeek, courtClosedOn, dayLabel, htmlEsc, icsEscape, icsFold, icsAlarm, parseResults, standings, tieBreakNotes, standingsCsv, parsePointSystem, playoffBracket, seedOrder, bracketText, weeklyUpdate, playoffRace, remainingFixtures, raceText, forfeitReport } from "./calc.mjs";
+import { csvCell, htmlEsc, icsEscape, icsFold, icsAlarm, standingsCsv } from "./outputs.mjs";
+import { csvRows, relabelPlan, parseTimes, parseNameList, parseCourtClosures, courtClosedOn, forfeitReport } from "./fields.mjs";
+import { roundRobin } from "./rounds.mjs";
+import { mulberry32 } from "./rng.mjs";
+import { parseDate, parseDateList, dateOrder, MIXED_ORDER, parseWeekdays, dayIso, dayOfWeek, dayLabel } from "./dates.mjs";
+import { parseOfficials } from "./officials.mjs";
+import { parseResults, standings, tieBreakNotes, parsePointSystem, weeklyUpdate, playoffRace, remainingFixtures, raceText } from "./standings.mjs";
+import { playoffBracket, seedOrder, bracketText } from "./brackets.mjs";
 
 const MAX_NIGHTS = 800;
 const W_CLASH = 1000;
@@ -105,10 +112,11 @@ export function parseTravel(text, venues) {
   const estimated = [];
   const names = [...coords.keys()];
   for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) {
-    const k = [names[i], names[j]].sort().join("|");
+    const pair = [names[i], names[j]].sort();
+    const k = pair.join("|");
     if (travel[k] !== undefined) continue;
     travel[k] = estimateDriveMinutes(coords.get(names[i]), coords.get(names[j]));
-    estimated.push(k.replace("|", " - ") + `: ${travel[k]}`);
+    estimated.push(pair.join(" - ") + `: ${travel[k]}`);
   }
   return { travel, errors, estimated };
 }
@@ -452,6 +460,8 @@ const BALANCE_WINDOW = 6; // nights a make-up may be weighed over when keeping h
  */
 export function parseDivisionBlackouts(text, divisions) {
   const blackouts = {}, errors = [];
+  const order = dateOrder(text);
+  if (order.mixed) errors.push(MIXED_ORDER);
   for (const [i, raw] of String(text ?? "").split(/\r?\n/).entries()) {
     const line = raw.trim();
     if (!line) continue;
@@ -461,7 +471,7 @@ export function parseDivisionBlackouts(text, divisions) {
     const di = divisions.findIndex((d) => d.name.toLowerCase() === dn.trim().toLowerCase());
     const ti = di < 0 || !tn.length ? -1 : divisions[di].teams.findIndex((t) => t.toLowerCase() === tn.join("/").trim().toLowerCase());
     if (ti < 0) { errors.push(`Line ${i + 1}: "${m[1].trim()}" is not a Division/Team in this league.`); continue; }
-    const { days, errors: e } = parseDateList(m[2]);
+    const { days, errors: e } = parseDateList(m[2], order.order ?? null);
     for (const x of e) errors.push(`Line ${i + 1}: ${x}`);
     const k = `${di}/${ti}`;
     blackouts[k] = [...new Set([...(blackouts[k] || []), ...days])].sort((a, b) => a - b);
@@ -640,7 +650,7 @@ export function applyDivisionRainouts(schedule, text, { balance = false, flip = 
       const pool = options.some((o) => !o.fresh) ? options.filter((o) => !o.fresh) : options;
       if (pool.length) placed = pool.reduce((a, o) => (o.breaks < a.breaks ? o : a));
       if (!placed) { errors.push(`${label}: ${why || "no play night found"}; left where it was.`); night.matches.push(mt); continue; }
-      const rec = { ...mt, court: placed.court, time: cfg.times[placed.ti], venue: cfg.venues[placed.court] || placed.court };
+      const rec = { ...mt, court: placed.court, time: cfg.times[placed.ti], venue: cfg.venues[placed.court] || placed.court, moves: (mt.moves || 0) + 1 };
       let target = nightOf(placed.d);
       if (!target) { target = { day: placed.d, matches: [] }; s.nights.push(target); }
       target.matches.push(rec);
@@ -1126,6 +1136,134 @@ export function divisionsPlayoffs(result, { perDivision = 2, wildcards = 0, sepa
 }
 
 /**
+ * Promotion and relegation into next season for tiered divisions ("Premier > Division 1 > Division 2").
+ * From `divisionsStandings(...)` on the finished (or nearly finished) season: the top `up` teams of each
+ * division below the top move up one tier, and the bottom `down` teams of each division above the last move
+ * down one. Divisions not named in the ladder (age groups, say) are copied unchanged.
+ *
+ * With `playoff: true` each boundary also has a play-off between the last team that stays up (place
+ * size - down) and the first team that stays down (place up + 1); `winners` lists play-off winners by name.
+ * A play-off with no winner named is left as the table has it (the upper team stays) and listed as pending.
+ * `leaving` names teams that will not return (dropped from next season); `joining` adds new entrants,
+ * one "Division: Team, Team" line each.
+ *
+ * Never guesses at a boundary: a place decided only by entry order (level on every tie-break), and games still
+ * to play, come back as warnings; a team name already used in its new division is an error and no text is made.
+ * Returns { divisionsText, moves: [{team, from, to, reason}], playoffs: [{upper, lower, upperDivision,
+ * lowerDivision, winner}], warnings, errors, text }.
+ */
+export function divisionsPromotion(schedule, result, { ladder = "", up = 1, down = null, playoff = false, winners = "", leaving = "", joining = "" } = {}) {
+  const errors = [], warnings = [], moves = [], playoffs = [];
+  const nUp = Math.max(0, Math.trunc(Number(up)) || 0);
+  const nDown = down === null || down === "" || down === undefined ? nUp : Math.max(0, Math.trunc(Number(down)) || 0);
+  const byName = new Map(schedule.divisions.map((d, i) => [d.name.toLowerCase(), i]));
+  const tableOf = new Map(result.tables.map((t) => [t.division.toLowerCase(), t]));
+  const tierNames = String(ladder || "").split(/>|\r?\n/).map((s) => s.trim()).filter(Boolean);
+  const tiers = tierNames.length ? tierNames : schedule.divisions.map((d) => d.name);
+  const tierIdx = [];
+  for (const n of tiers) {
+    const i = byName.get(n.toLowerCase());
+    if (i === undefined) errors.push(`Ladder: no division called "${n}".`);
+    else if (tierIdx.includes(i)) errors.push(`Ladder: "${n}" is named twice.`);
+    else tierIdx.push(i);
+  }
+  if (!errors.length && tierIdx.length < 2) errors.push("Ladder: name at least two divisions, top first, like \"Premier > Division 1\".");
+  const fail = () => ({ divisionsText: "", moves, playoffs, warnings, errors, text: "" });
+  if (errors.length) return fail();
+  const next = schedule.divisions.map((d) => ({ name: d.name, double: Boolean(d.double), teams: [...d.teams] }));
+  const ranked = tierIdx.map((i) => {
+    const t = tableOf.get(schedule.divisions[i].name.toLowerCase());
+    return t ? t.rows.map((r) => r.name) : [...schedule.divisions[i].teams];
+  });
+  tierIdx.forEach((i, k) => {
+    const div = schedule.divisions[i], size = div.teams.length;
+    const moveUp = k > 0 ? nUp : 0, moveDown = k < tierIdx.length - 1 ? nDown : 0;
+    const extra = playoff ? (moveUp ? 1 : 0) + (moveDown ? 1 : 0) : 0;
+    if (moveUp + moveDown + extra > size) errors.push(`${div.name}: ${moveUp} up and ${moveDown} down${extra ? ` plus ${extra} play-off place${extra === 1 ? "" : "s"}` : ""} is more than its ${size} teams.`);
+    const t = tableOf.get(div.name.toLowerCase());
+    if (!t || !t.rows.some((r) => r.played)) { warnings.push(`${div.name}: no results, so its places are entry order, not a table.`); return; }
+    const left = remainingFixtures(div, []).length - t.rows.reduce((a, r) => a + r.played, 0) / 2;
+    if (left > 0) warnings.push(`${div.name}: ${left} game${left === 1 ? "" : "s"} still to play, so these places can change.`);
+    const notes = tieBreakNotes(t.rows);
+    const cuts = [];
+    if (moveUp) cuts.push(moveUp);
+    if (moveDown) cuts.push(size - moveDown);
+    if (playoff && moveUp) cuts.push(moveUp + 1);
+    if (playoff && moveDown) cuts.push(size - moveDown - 1);
+    for (const c of cuts) {
+      const n = notes.find((x) => x.rank === c && x.unresolved);
+      if (n) warnings.push(`${div.name}: ${n.above} and ${n.below} are level on every tie-break at place ${c}, a promotion or relegation line. Decide it (a play-off or a draw), then type the result or a points adjustment.`);
+    }
+  });
+  if (errors.length) return fail();
+  const winnerSet = new Set(String(winners || "").split(/[,\n]/).map((s) => s.trim().toLowerCase()).filter(Boolean));
+  const usedWinners = new Set();
+  // Who goes where, decided on this season's tables before any team moves.
+  const goes = [];
+  for (let k = 0; k + 1 < tierIdx.length; k++) {
+    const upper = schedule.divisions[tierIdx[k]], lower = schedule.divisions[tierIdx[k + 1]];
+    const uRank = ranked[k], lRank = ranked[k + 1];
+    const downers = nDown ? uRank.slice(uRank.length - nDown) : [];
+    const uppers = nUp ? lRank.slice(0, nUp) : [];
+    for (const t of downers) goes.push({ team: t, from: upper.name, to: lower.name, fromI: tierIdx[k], toI: tierIdx[k + 1], reason: `place ${uRank.indexOf(t) + 1} of ${uRank.length}, relegated` });
+    for (const t of uppers) goes.push({ team: t, from: lower.name, to: upper.name, fromI: tierIdx[k + 1], toI: tierIdx[k], reason: `place ${lRank.indexOf(t) + 1} of ${lRank.length}, promoted` });
+    if (playoff && nUp && nDown && uRank.length - nDown - 1 >= 0 && lRank.length > nUp) {
+      const a = uRank[uRank.length - nDown - 1], b = lRank[nUp];
+      const win = winnerSet.has(a.toLowerCase()) ? a : winnerSet.has(b.toLowerCase()) ? b : null;
+      if (winnerSet.has(a.toLowerCase()) && winnerSet.has(b.toLowerCase())) { errors.push(`Play-off ${a} v ${b}: both are named as winners.`); continue; }
+      if (win) usedWinners.add(win.toLowerCase());
+      playoffs.push({ upper: a, lower: b, upperDivision: upper.name, lowerDivision: lower.name, winner: win });
+      if (win === b) {
+        goes.push({ team: b, from: lower.name, to: upper.name, fromI: tierIdx[k + 1], toI: tierIdx[k], reason: `place ${nUp + 1} of ${lRank.length}, won the play-off against ${a}` });
+        goes.push({ team: a, from: upper.name, to: lower.name, fromI: tierIdx[k], toI: tierIdx[k + 1], reason: `place ${uRank.length - nDown} of ${uRank.length}, lost the play-off to ${b}` });
+      }
+    }
+  }
+  for (const w of winnerSet) if (!usedWinners.has(w)) errors.push(`Play-off winner "${w}" is not in any play-off${playoff ? "" : " (tick the play-off option)"}.`);
+  for (const g of goes) next[g.fromI].teams = next[g.fromI].teams.filter((t) => t !== g.team);
+  for (const g of goes) {
+    if (next[g.toI].teams.some((t) => t.toLowerCase() === g.team.toLowerCase())) errors.push(`${g.team} cannot move to ${g.to}: a team of that name is already there. Rename one of them first.`);
+    else next[g.toI].teams.push(g.team);
+    moves.push({ team: g.team, from: g.from, to: g.to, reason: g.reason });
+  }
+  for (const raw of String(leaving || "").split(/[,\n]/)) {
+    const name = raw.trim();
+    if (!name) continue;
+    const m = name.match(/^([^/]+)\/(.+)$/);
+    const hits = next.filter((d) => (!m || d.name.toLowerCase() === m[1].trim().toLowerCase()) && d.teams.some((t) => t.toLowerCase() === (m ? m[2] : name).trim().toLowerCase()));
+    if (!hits.length) { errors.push(`Leaving: no team "${name}".`); continue; }
+    if (hits.length > 1) { errors.push(`Leaving: "${name}" is in ${hits.map((d) => d.name).join(" and ")}; write it as Division/Team.`); continue; }
+    const t = (m ? m[2] : name).trim().toLowerCase();
+    hits[0].teams = hits[0].teams.filter((x) => x.toLowerCase() !== t);
+    moves.push({ team: name.replace(/^[^/]+\//, ""), from: hits[0].name, to: null, reason: "leaving" });
+  }
+  for (const raw of String(joining || "").split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) continue;
+    const m = line.match(/^([^:]+):(.*)$/);
+    const d = m && next.find((x) => x.name.toLowerCase() === m[1].trim().toLowerCase());
+    if (!d) { errors.push(`Joining "${line}": start it with a division, like "${tiers[tiers.length - 1]}: New Team".`); continue; }
+    for (const t of m[2].split(",").map((s) => s.trim()).filter(Boolean)) {
+      if (d.teams.some((x) => x.toLowerCase() === t.toLowerCase())) { errors.push(`Joining: ${d.name} already has ${t}.`); continue; }
+      d.teams.push(t);
+      moves.push({ team: t, from: null, to: d.name, reason: "new entrant" });
+    }
+  }
+  for (const d of next) if (d.teams.length < 2) errors.push(`${d.name}: only ${d.teams.length} team${d.teams.length === 1 ? "" : "s"} next season; a division needs two.`);
+  if (errors.length) return fail();
+  const divisionsText = next.map((d) => `${d.name}: ${d.teams.join(", ")}${d.double ? " (double)" : ""}`).join("\n");
+  const say = (m) => m.from && m.to ? `${m.team}: ${m.from} -> ${m.to} (${m.reason})` : m.to ? `${m.team}: joins ${m.to}` : `${m.team}: leaves ${m.from}`;
+  const lines = [];
+  if (moves.length) lines.push("Changes for next season:", ...moves.map((m) => "  " + say(m)));
+  else lines.push("No team changes division.");
+  const pend = playoffs.filter((p) => !p.winner);
+  if (pend.length) lines.push("", "Play-offs still to play (the upper team is kept until a winner is named):", ...pend.map((p) => `  ${p.upper} (${p.upperDivision}) v ${p.lower} (${p.lowerDivision})`));
+  if (warnings.length) lines.push("", ...warnings.map((w) => "Check: " + w));
+  lines.push("", "Next season's divisions:", divisionsText);
+  return { divisionsText, moves, playoffs, warnings, errors, text: lines.join("\n") + "\n" };
+}
+
+/**
  * The weekly group-chat post for a multi-division league: for each division, last round's scores,
  * the top of its table and the next round's fixtures (the single-league `weeklyUpdate`, run per
  * division on the results typed in `divisionsStandings` format). Results that `divisionsStandings`
@@ -1251,7 +1389,7 @@ export function divisionsStandingsCsv(result) {
   for (const t of result.tables) {
     const rows = standingsCsv(t.rows).trim().split(/\r?\n/);
     if (!lines.length) lines.push(`Division,${rows[0]}`);
-    for (const r of rows.slice(1)) lines.push(`"${(/^[=+\-@\t\r]/.test(t.division) ? "'" + t.division : t.division).replace(/"/g, '""')}",${r}`);
+    for (const r of rows.slice(1)) lines.push(`"${(/^[=+\-@\t\r]/.test(t.division) && !/^-?\d+(\.\d+)?$/.test(t.division) ? "'" + t.division : t.division).replace(/"/g, '""')}",${r}`);
   }
   return lines.join("\r\n") + "\r\n";
 }
@@ -1412,7 +1550,7 @@ export function assignDivisionDuties(schedule, duties) {
     const playing = [];
     for (const m of night.matches) for (const [t, d] of [[m.homeName, m.division], [m.awayName, m.division]]) {
       const k = key(d, t);
-      if (!teams.has(k)) teams.set(k, { division: d, team: t, total: 0, byDuty: {}, last: -Infinity });
+      if (!teams.has(k)) teams.set(k, { division: d, team: t, total: 0, byDuty: Object.create(null), last: -Infinity }); // duty names are typed: no inherited keys
       if (!playing.includes(k)) playing.push(k);
     }
     const used = new Set();
@@ -1545,7 +1683,7 @@ export function singleAsDivisions(schedule, { name = "" } = {}) {
   for (const r of schedule.rounds || []) {
     if (!byDay.has(r.day)) byDay.set(r.day, { day: r.day, matches: [], byes: [] });
     const night = byDay.get(r.day);
-    for (const m of r.matches) night.matches.push({ division: name, home: m.home, away: m.away, homeName: m.homeName, awayName: m.awayName, court: m.court, time: m.time, venue: m.court, round: r.label, ...(m.official !== undefined ? { official: m.official } : {}) });
+    for (const m of r.matches) night.matches.push({ division: name, home: m.home, away: m.away, homeName: m.homeName, awayName: m.awayName, court: m.court, time: m.time, venue: m.court, round: r.label, ...(m.fixture ? { fixture: m.fixture } : {}), ...(m.moves ? { moves: m.moves } : {}), ...(m.official !== undefined ? { official: m.official } : {}) });
     if (r.bye !== null && r.bye !== undefined && schedule.teams[r.bye] !== undefined) night.byes.push({ division: name, team: schedule.teams[r.bye] });
   }
   const nights = [...byDay.values()].sort((a, b) => a.day - b.day);
@@ -1623,7 +1761,11 @@ export function divisionsIcs(schedule, { division = null, team = null, stamp = n
       if (division !== null && m.division !== division) return;
       if (team !== null && m.homeName !== team && m.awayName !== team) return;
       const summary = team !== null ? `${team} vs ${m.homeName === team ? m.awayName : m.homeName} (${m.homeName === team ? "home" : "away"})` : `[${m.division}] ${m.homeName} vs ${m.awayName}`;
-      out.push("BEGIN:VEVENT", `UID:${m.division}-${m.homeName}-${m.awayName}-${compact(night.day)}-${i}@league-schedule-generator`.replace(/\s+/g, "_"), `DTSTAMP:${dtstamp}`);
+      // The id names the fixture (division, round, pair), not its night, so a re-sent file after a
+      // rainout updates the event instead of leaving the old night behind.
+      const lo = Math.min(m.home, m.away), hi = Math.max(m.home, m.away);
+      const uid = m.fixture ? `${m.division}-fixture-${m.fixture}` : Number.isInteger(m.round) && Number.isInteger(lo) ? `${m.division}-r${m.round}-${lo}-${hi}` : `${m.division}-${m.homeName}-${m.awayName}-${compact(night.day)}-${i}`;
+      out.push("BEGIN:VEVENT", `UID:${uid}@league-schedule-generator`.replace(/\s+/g, "_"), `DTSTAMP:${dtstamp}`, `SEQUENCE:${m.moves || 0}`);
       if (m.time) {
         const [hh, mm] = m.time.split(":").map(Number);
         const end = hh * 60 + mm + minutes;
@@ -1888,7 +2030,7 @@ export function rainoutOptions(f) {
   return { balance: on(f.balance), flip: on(f.flip), relocate: on(f.relocate), swapNights: on(f.swapNights) };
 }
 
-// node divisions.mjs spec.json  ->  text read-out (add --csv for the CSV, --notices for the rainout change notices, --deadline DATE for whether the season ends in time (exit 2 if not), --bookings for a per-venue facility booking request, --cost rates.txt [--extra N] [--split games] for the season facility cost and a fee per team (exit 2 if a venue has no rate), --results results.txt --weekly for the group-chat update, --grid for the season grid CSV, --history for next season's venueHistory, or --suggest-weight to pick fairnessWeight). spec.json holds the form fields.
+// node divisions.mjs spec.json  ->  text read-out (add --csv for the CSV, --notices for the rainout change notices, --deadline DATE for whether the season ends in time (exit 2 if not), --bookings for a per-venue facility booking request, --cost rates.txt [--extra N] [--split games] for the season facility cost and a fee per team (exit 2 if a venue has no rate), --results results.txt --weekly for the group-chat update, --grid for the season grid CSV, --history for next season's venueHistory, --results results.txt --promote [N] for next season's divisions after promotion and relegation (spec fields ladder, promote, relegate, playoff, playoffWinners, leaving, joining), or --suggest-weight to pick fairnessWeight). spec.json holds the form fields.
 if (typeof process !== "undefined" && process.argv && process.argv[1] && import.meta.url === (await import("node:url")).pathToFileURL(process.argv[1]).href) {
   const { readFileSync } = await import("node:fs");
   const file = process.argv[2];
@@ -2026,6 +2168,15 @@ if (typeof process !== "undefined" && process.argv && process.argv[1] && import.
       process.exit(0);
     }
     const r = divisionsStandings(s, readFileSync(rf, "utf8"), { points: raw.points || "3-1-0", headToHead: !!raw.headToHead });
+    if (process.argv.includes("--promote")) {
+      const n = process.argv[process.argv.indexOf("--promote") + 1];
+      const up = n && /^\d+$/.test(n) ? n : raw.promote ?? 1;
+      const pr = divisionsPromotion(s, r, { ladder: raw.ladder || "", up, down: raw.relegate ?? null, playoff: !!raw.playoff, winners: raw.playoffWinners || "", leaving: raw.leaving || "", joining: raw.joining || "" });
+      for (const e of [...r.errors, ...pr.errors]) console.error(`Promotion: ${e}`);
+      if (pr.errors.length) process.exit(1);
+      process.stdout.write(pr.text);
+      process.exit(0);
+    }
     const pi = process.argv.indexOf("--playoffs");
     if (pi > 0) {
       const wi = process.argv.indexOf("--wildcards");

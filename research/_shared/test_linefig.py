@@ -1,3 +1,5 @@
+import math
+import re
 import subprocess
 import sys
 import unittest
@@ -55,6 +57,53 @@ class LineFig(unittest.TestCase):
         # x = 6 lies past the data, so the right-most point no longer sits at the plot's edge
         self.assertNotIn('<circle cx="624.0"', two)
 
+    def test_table_xtext_keeps_category_labels(self):
+        rows = ["== C", "cause effect", "seed -0.4", "robot 1.2", "steer 0.3"]
+        xs, ys = linefig.table(rows, "== C", 0, [1], xtext=True)
+        self.assertEqual((xs, ys), (["seed", "robot", "steer"], [[-0.4, 1.2, 0.3]]))
+        # a header row whose y cell is text still drops out
+        self.assertNotIn("cause", xs)
+
+    def test_table_xtext_with_pipe_labels_containing_spaces(self):
+        rows = ["== P", "| method | v |", "|---|---|", "| social force | 2.5 |", "| ORCA, fitted | 3.5 |"]
+        xs, ys = linefig.table(rows, "== P", 0, [1], sep="|", xtext=True)
+        self.assertEqual((xs, ys), (["social force", "ORCA, fitted"], [[2.5, 3.5]]))
+
+    def test_bars_one_rect_per_value_and_no_legend_for_one_series(self):
+        svg = linefig.svg_bars("T", "alt", "v", ["a", "b", "c"], [("s", [1, 2, 3])])
+        self.assertEqual(len(re.findall(r'<rect x="[\d.]+" y="[\d.]+" width', svg)), 3)
+        self.assertNotIn('height="10" fill=', svg)  # legend swatch
+
+    def test_bars_grouped_with_legend_whiskers_and_ref(self):
+        series = [("one", [1.0, -2.0]), ("two", [0.5, 0.25])]
+        errs = [[(0.8, 1.2), (-2.5, -1.5)], None]
+        svg = linefig.svg_bars("T", "alt", "v", ["x", "y"], series, errs=errs, ref=1.5)
+        self.assertEqual(svg.count('stroke-width="1.5"'), 2)
+        self.assertEqual(svg.count('stroke-dasharray'), 1)
+        self.assertEqual(svg.count('height="10" fill='), 2)
+        self.assertIn(">-2<", svg)
+
+    def test_bars_negative_bar_sits_left_of_zero(self):
+        svg = linefig.svg_bars("T", "alt", "v", ["neg", "pos"], [("s", [-1.0, 1.0])])
+        zero = float(re.search(r'<line x1="([\d.]+)" x2="\1" y1="\d+" y2="\d+" stroke="#555"/>', svg).group(1))
+        rects = [(float(x), float(w)) for x, w in re.findall(r'<rect x="([\d.]+)" y="[\d.]+" width="([\d.]+)" height="1', svg)]
+        self.assertAlmostEqual(rects[0][0] + rects[0][1], zero, places=0)
+        self.assertAlmostEqual(rects[1][0], zero, places=0)
+
+    def test_bars_escape_labels_and_check_lengths(self):
+        svg = linefig.svg_bars("A & B", "a<b", "v", ["x<y"], [("s", [1])])
+        self.assertIn("A &amp; B", svg)
+        self.assertIn("x&lt;y", svg)
+        with self.assertRaises(ValueError):
+            linefig.svg_bars("T", "a", "v", ["x", "y"], [("s", [1])])
+
+    def test_bars_fit_the_width(self):
+        names = ["series number %d" % k for k in range(6)]
+        series = [(n, [k + 1.0, -k - 0.5]) for k, n in enumerate(names)]
+        svg = linefig.svg_bars("T", "a", "v", ["a long category label", "b"], series)
+        xs = [float(x) for x in re.findall(r'<(?:rect|text) x="([\d.]+)"', svg)]
+        self.assertTrue(all(0 <= x <= 640 for x in xs), max(xs))
+
     def test_svg_has_series_and_alt(self):
         svg = linefig.svg_lines("T", "alt text", "x", "y", [("s", [1, 2, 3], [2, 4, 8])])
         self.assertIn('aria-label="alt text"', svg)
@@ -74,7 +123,43 @@ class LineFig(unittest.TestCase):
         self.assertIn(">0.5<", svg)
         self.assertNotIn(">0.853125<", svg)
 
+    def test_logy_under_three_decades_gets_readable_ticks(self):
+        svg = linefig.svg_lines("t", "a", "x", "y", [("s", [1, 2, 3], [0.17, 1, 2.2])], logy=True, hline=1)
+        labels = re.findall(r'text-anchor="end" font-family="sans-serif" font-size="11">([^<]*)<', svg)
+        self.assertEqual(labels, ["0.2", "0.5", "1", "2"])
+        self.assertEqual(linefig._log_ticks(-3, 2), [0.001, 0.01, 0.1, 1, 10, 100])
+        narrow = linefig._log_ticks(math.log10(1.1), math.log10(1.8))
+        self.assertGreaterEqual(len(narrow), 3)
+        self.assertTrue(all(1.1 <= v <= 1.8 for v in narrow))
+
+    def test_hline_at_zero_is_drawn(self):
+        # a zero reference line (effects that change sign) was dropped because 0 is falsy
+        svg = linefig.svg_lines("t", "a", "x", "y", [("s", [1, 2], [-1.0, 1.0])], hline=0)
+        self.assertIn('stroke-dasharray="4 3"', svg)
+        self.assertNotIn('stroke-dasharray="4 3"', linefig.svg_lines("t", "a", "x", "y", [("s", [1, 2], [-1.0, 1.0])]))
+
+    def test_five_series_get_five_colours_inside_the_width(self):
+        names = ["real (HERMES)", "SF", "CFSM", "ORCA", "Vadere OSM"]
+        series = [(n, [1, 2], [k, k + 1]) for k, n in enumerate(names)]
+        svg = linefig.svg_lines("t", "a", "x", "y", series)
+        strokes = re.findall(r'<polyline [^>]*stroke="(#[0-9a-f]+)"', svg)
+        self.assertEqual(len(set(strokes)), 5)
+        for x, text in re.findall(r'<text x="([\d.]+)" y="\d+" [^>]*font-size="11">([^<]+)</text>', svg):
+            if text in names:
+                self.assertLessEqual(float(x) + linefig.CHAR_W * len(text), 640)
+
+    def test_short_legends_keep_the_original_pitch(self):
+        self.assertEqual(linefig.legend_slots(["a", "b", "c"], 64, 624), [(64, 0), (234, 0), (404, 0)])
+
+    def test_long_legends_wrap_and_grow_the_figure(self):
+        names = ["a rather long series label %d" % i for i in range(5)]
+        slots = linefig.legend_slots(names, 64, 624)
+        self.assertGreater(max(r for _, r in slots), 0)
+        svg = linefig.svg_lines("t", "a", "x", "y", [(n, [1, 2], [1, 2]) for n in names])
+        self.assertNotIn('viewBox="0 0 640 380"', svg)
+
 
 if __name__ == "__main__":
     unittest.main()
+
 

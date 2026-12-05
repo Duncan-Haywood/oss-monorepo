@@ -13,7 +13,7 @@
     :root { font-family: system-ui, sans-serif; color: #202a35; background: #f4efe7; }
     body { max-width: 940px; margin: 0 auto; padding: 34px 18px; }
     header { max-width: 700px; margin-bottom: 24px; } .eyebrow { color: #9a4c25; font-weight: 800; letter-spacing: .1em; font-size: .78rem; }
-    h1 { font-size: clamp(2.2rem, 7vw, 4.4rem); line-height: .95; letter-spacing: -.06em; margin: 8px 0 16px; } p { line-height: 1.5; }
+    h1 { font-size: clamp(2.2rem, 7vw, 3rem); line-height: .95; letter-spacing: -.06em; margin: 8px 0 16px; } p { line-height: 1.5; }
     .grid { display: grid; grid-template-columns: 1fr .85fr; gap: 18px; align-items: start; } section { background: #fffdf9; border: 1px solid #dacfc1; border-radius: 16px; padding: 21px; margin-bottom: 18px; box-shadow: 0 8px 22px #4a2e1a0d; }
     h2 { margin: 0 0 5px; font-size: 1.2rem; } .hint { color: #5b625f; font-size: .88rem; margin-top: 0; }
     .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; } label { display: grid; gap: 5px; font-weight: 650; font-size: .88rem; } input { width: 100%; box-sizing: border-box; padding: 11px; border: 1px solid #b8aea3; border-radius: 8px; font: inherit; background: white; }
@@ -103,7 +103,7 @@
     <p><strong>No warranty.</strong> Free and as-is. Not legal, tax, financial, or shipping advice. Verify the output with a qualified freight professional; you remain responsible for decisions made from it. No data is uploaded. Your last entry is kept in this browser's local storage so it survives a refresh, and a shareable link carries your numbers only in the URL you choose to send &mdash; never to a server. Usage counting is local and opt-out. <button id="clearUsage" type="button">Clear local usage count</button></p>
     <p>Auditing an accessorial invoice rather than estimating class? The <a href="../freight-accessorial-auditor/">freight accessorial invoice auditor</a> checks duplicate and over-expected charges against your rate card &mdash; nothing uploaded.</p>
     <p>Shipping parcels rather than pallets? Parcel carriers price on a DIM divisor instead of a density band &mdash; the <a href="../parcel-dim-weight-calculator/">dimensional weight calculator</a> works out the billable weight and the box size that ends the penalty.</p>
-    <p>Free and open source. If it saved you a reclass dispute with the carrier, the <a href="LICENSE">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> is optional and never changes what the tool does.</p>
+    <p>Free to use and source available. If it saved you a reclass dispute with the carrier, the <a href="LICENSE">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> is optional and never changes what the tool does.</p>
   </footer>
   <script type="module">
     import { estimateFreightClass } from './calc.mjs';

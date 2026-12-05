@@ -1,5 +1,184 @@
 # Research log
 
+## 2026-11-25 · Why do the case2869_pegase overload stalls stall? Outcome. The trust box: every failed hard QP is non-empty without it (33 of 33 settled), the margins clear 1 of 38, and with no box and no margins the linear model always relieves every rating (34 of 34). Needed box 1.04 to 102 times the round's box
+- Plan (2026-11-24), outcome and Next (2026-11-25): `research/infra-dcopf/LOG.md`; numbers in `research/infra-dcopf/experiments/diag_overload_stall.txt`. D0, D2 held; D1, D3, D5 refuted; D4 untestable.
+- Next: a step rule that decouples step length from the box (the hard QP without the box, then backtracking along the step on the AC check), fixed on development and held-out first.
+
+## 2026-11-24 · Why do the case2869_pegase overload stalls stall? Hard-QP emptiness on every failed round (plan)
+- Plan, diagnostic and predictions D0 to D5: `research/infra-dcopf/LOG.md` (2026-11-24); script `research/infra-dcopf/experiments/diag_overload_stall.py`. Diagnostic only: the frozen repair is rerun unchanged.
+
+## 2026-11-24 · Method of record on the confirmation split: outcome. Rule CF lowers the cost of all 18 finishers of 33 unused cases, never dearer than CP (cheaper on 10, P = 0.002); mean gap +0.767 to +0.662 points, median +0.115 to +0.089. On reactive-stage points CP is stuck on 7 of 8, CF moves all 8
+- Plan, outcome and Next: `research/infra-dcopf/LOG.md` (2026-11-24); numbers in `research/infra-dcopf/experiments/results_confirm_cf.txt`. M0 to M4 and M6 held; M5 refuted (arm J mean +1.139 against a +1.000 bar, held up by case2848_rte TYP at +6.208 %).
+- Next: the 15 confirmation non-finishers, starting with the case2869_pegase overload stalls (2 to 4 overloads).
+
+## 2026-11-24 · Method of record on the confirmation split: frozen repair, reactive stage and rule CF on its 18 finishers (plan)
+- Plan, arms J and R and predictions M0 to M6: `research/infra-dcopf/LOG.md` (2026-11-24); script `research/infra-dcopf/experiments/run_confirm_cf.py`. Rule CP is run alongside for comparison; nothing is tuned on this split.
+
+## 2026-11-23 · Rule CF: outcome. Never dearer than rule CP on any of 83 finishers, cheaper on 28; frozen-start mean gap development +0.229 to +0.209, held-out +0.508 to +0.494 (below CS on both). Adoption met: CF replaces CP in the method of record
+- Plan, outcome and Next: `research/infra-dcopf/LOG.md` (2026-11-23); numbers in `research/infra-dcopf/experiments/results_fallback.txt`. T0 to T7 held.
+- The fallback fired on 183 rounds, 111 accepted. Next: the method of record (frozen repair, reactive stage, rule CF) on the confirmation split, fixed before it runs.
+
+## 2026-11-23 · Rule CF: the cost phase with the frozen margins and the slack cap only on an empty margined QP (plan)
+- Plan, rule CF (`vlin.cost_phase(fallback={**MARGIN, "cap": True})`) and predictions T0 to T7: `research/infra-dcopf/LOG.md` (2026-11-23); script `research/infra-dcopf/experiments/run_fallback.py`. Same starts, cases and protocol as rules CP and CS.
+
+## 2026-11-23 · Rule CS: outcome. Empty QPs 185 to 10 of 803 rounds and a step on 76 of 83 finishers (CP 56), but not-clean trials 88 to 275; frozen mean gap development +0.229 to +0.218, held-out +0.508 to +0.516, so adoption is not met and rule CP stays
+- Plan, outcome and Next: `research/infra-dcopf/LOG.md` (2026-11-23); numbers in `research/infra-dcopf/experiments/results_slackcap.txt`. S0, S1, S2, S4, S5 held; S3, S6 refuted.
+- CP and CS win on different cases. Next: keep the frozen margins and use the slack cap only on a round whose margined QP is empty.
+
+## 2026-11-23 · Rule CS: the cost phase with each bound's margin capped at its own slack at the point (plan)
+- Plan, rule CS (`margin["cap"]` in `vlin.rows`/`vlin.solve`, used by `vlin.cost_phase`) and predictions S0 to S6: `research/infra-dcopf/LOG.md` (2026-11-23); script `research/infra-dcopf/experiments/run_slackcap.py`. Same starts, cases and protocol as rule CP.
+
+## 2026-11-23 · Rule CP: outcome. The cost phase lowers the mean gap for both starts on both splits (adoption met): development frozen +0.39 to +0.23 points, held-out +0.58 to +0.51; K1+CP stays +0.55 points dearer than frozen+CP held-out (dearer on 9 of 10, P = 0.021), so the frozen start stays
+- Plan, outcome and Next: `research/infra-dcopf/LOG.md` (2026-11-23); numbers in `research/infra-dcopf/experiments/results_costphase.txt`. C0, C5, C6 held; C1 to C4 refuted. 83 of 83 reruns reproduce their stored runs.
+- 27 of 83 finishers take no cost step; most of their rounds are empty hard QPs, the clean point sitting inside a rating's margin band. Next: the phase with each row's margin capped at its own slack at the clean point.
+
+## 2026-11-23 · Rule CP: a post-feasibility cost phase from the first clean point (plan)
+- Plan, rule CP (`vlin.cost_phase`: up to 10 hard cost QPs in a 5 % box from the first clean point, accepting only clean, cheaper trials) and predictions C0 to C6: `research/infra-dcopf/LOG.md` (2026-11-23); script `research/infra-dcopf/experiments/run_costphase.py`. Starts F (frozen) and K1, development and held-out finishers.
+
+## 2026-11-22 · Rules K1 and Kr: outcome. K1 (round 1 never arms) loses no development finisher, 32 of 34 (case240 SAD back, case118 API kept); held-out 10 of 19 as frozen, 8 of 10 common finishers sooner at +0.65 cost points; Kr 31 of 34 and 10 of 19. F7 not met, the frozen repair stays
+- Plan, outcome and Next: `research/infra-dcopf/LOG.md` (2026-11-22); numbers in `research/infra-dcopf/experiments/results_kfirst.txt`. F0 to F4 held for K1, F6 refuted; for Kr F2 refuted.
+- No K variant finishes a held-out overload stall; the case1354_pegase cases end 1 to 2 overloads short. Next: a post-feasibility cost phase scored from frozen and K1 starts.
+
+## 2026-11-22 · Rules K1 and Kr: rule K without the unboxed round 1's remainder (plan)
+- Plan, rules K1 (`k_first="skip"`) and Kr (`k_first="scale"`) and predictions F0 to F7: `research/infra-dcopf/LOG.md` (2026-11-22); script `research/infra-dcopf/experiments/run_kfirst.py`. Development and held-out, against the frozen repair and rule K.
+
+## 2026-11-22 · Rule K: outcome. Not adopted: development 31 of 34 as frozen (gains case118 API at round 29, a stall since 2026-11-13; loses case240 SAD), held-out 10 of 19 as frozen, no overload stall finishes; held-out common finishers 8 of 10 sooner (median &minus;3.5 rounds, P = 0.039) at +0.47 cost points
+- Plan, outcome and Next: `research/infra-dcopf/LOG.md` (2026-11-22); numbers in `research/infra-dcopf/experiments/results_kmargin.txt`. K0, K1, K3, K5 held; K2, K4, K6 refuted; K7 (adoption) not met.
+- case240 SAD's loss: a margin armed on round 1's unboxed step stays at its cap through accepted rounds and empties every hard QP (30 elastic rounds; frozen is hard from round 3).
+
+## 2026-11-22 · Rule K: a curvature-aware thermal margin on rows whose AC remainder broke the rating (plan)
+- Plan, rule K (`vlin.slp(kmargin=cap)`: an armed row's bound pulled in by its observed remainder, decayed by 4 per halving, capped at 0.05) and predictions K0 to K7: `research/infra-dcopf/LOG.md` (2026-11-22); script `research/infra-dcopf/experiments/run_kmargin.py`. Development and held-out, against the frozen repair.
+
+## 2026-11-21 · Confirmation split, J+R and a third DC solver: outcome. The IPOPT reactive stage finishes 8 of 22 unfinished cases at +0.008 to +0.212 %; J or J+R 15 of 23 under the protocol (J 9), 18 of 33 over the split; HiGHS solves case2853_sdet API's DC OPF (H1 refuted), so all 33 reach the repair
+- Plan, outcome and Next: `research/infra-dcopf/LOG.md` (2026-11-21); numbers in `research/infra-dcopf/experiments/results_confirm_reactive.txt` and `results_dc_highs.txt`. G0 to G5 held.
+- 10 of the 22 unfinished cases failed only on reactive limits under 0.1 MVAr in total; 8 of those finish after the reactive stage. No case with real overloads finishes.
+
+## 2026-11-21 · Confirmation split: J+R on all 22 unfinished cases, HiGHS on case2853_sdet API (plan)
+- Plan, gate G0, predictions G1 to G5 and H1: `research/infra-dcopf/LOG.md` (2026-11-21); scripts `run_confirm_reactive.py`, `diag_dc_highs.py`.
+
+## 2026-11-21 · Confirmation split, second-solver DC start: outcome. Clarabel starts 9 of the 10 no-start cases, all 9 reach full load, the frozen repair finishes 1 (case2742_goc API, +1.394 %); split tally 10 of 33 (32 reach the repair); R0 to R5 held
+- Plan, outcome and Next: `research/infra-dcopf/LOG.md` (2026-11-21); numbers in `research/infra-dcopf/experiments/results_confirm_rescue.txt`.
+- case2383wp_k TYP and SAD miss only on reactive limits (64 and 55 units, 0.09 MVAr in total); case2853_sdet API has no DC start on Clarabel either (InsufficientProgress / MaxIterations, not a certificate).
+
+## 2026-11-21 · Confirmation split: a second-solver DC start for the 10 cases with no PIPS DC start (plan)
+- Plan, cases, start rule and predictions R0 to R5: `research/infra-dcopf/LOG.md` (2026-11-21); script `research/infra-dcopf/experiments/run_confirm_rescue.py`. A separate arm; the 23 scored cases are untouched.
+
+## 2026-11-21 · Confirmation split: outcome, complete. Rules C and P each finish 7 of 23 against the frozen repair's 9 (lost 2, gained 0); Q2 to Q4 refuted, final. The frozen repair stays; the widening line closes as a finisher rule
+- Plan, outcome and Next: `research/infra-dcopf/LOG.md` (2026-11-21); numbers in `research/infra-dcopf/experiments/results_confirm.txt`. All 12 pending cases ran; none reversed the partial result.
+- Where all three finish (7 cases), the widened runs are 0.3 points cheaper on average; 11 of the 20 cases meet only a round-1 failed hard QP, where C and P take the same single widening.
+
+## 2026-11-20 · Confirmation split: partial outcome. On the 11 of 23 cases scored so far rule P (and rule C, identical there) loses 2 frozen finishers (case2848_rte TYP, case2868_rte TYP), gains none; Q3 refuted, final; frozen repair stays unless 12 pending cases reverse it
+- Plan, outcome and Next: `research/infra-dcopf/LOG.md` (2026-11-20); numbers in `research/infra-dcopf/experiments/results_confirm.txt`. Frozen arm complete: 23 of 33 reach the repair, 9 finish. Both losses come from a round-1 widening, before any halving, so rule P's guard does not apply.
+- The C and P job hit the 2-hour background limit after 16 of 40 runs; parts are cached and `run_confirm.py CP` resumes the 12 pending cases.
+
+## 2026-11-20 · Confirmation split: frozen, rule C and rule P on 33 unused PGLib cases of 2,001 to 2,999 buses (plan)
+- Plan, split, adoption rule and predictions Q0 to Q6: `research/infra-dcopf/LOG.md` (2026-11-20); script `research/infra-dcopf/experiments/run_confirm.py`.
+
+## 2026-11-20 · Rule P: outcome. All seven predictions held: development 32 of 34, held-out 11 of 19 (10 of 18 without case1888 API), none lost against the frozen repair or rule C. Leading candidate; needs the unused split
+- Plan, outcome and Next: `research/infra-dcopf/LOG.md` (2026-11-20); numbers in `research/infra-dcopf/experiments/results_enlarge_pre.txt`. P0 to P6 held.
+- 53 of 76 development and 123 of 152 held-out failed hard QPs came after a halving and went to the elastic chain. case1888 API finishes at round 17 (+0.268 %); case200 and case57 API return near their frozen cost (+0.237 %, +0.710 %; rule C +2.299 %, +1.440 %).
+- Next: a confirmation split of PGLib-OPF cases above 2,000 buses with frozen, C and P fixed before it runs.
+
+## 2026-11-20 · Rule P: rule C with the enlarged step only before the first halving (plan)
+- Plan, rule P (`enlarge_pre=True`) and predictions P0 to P6: `research/infra-dcopf/LOG.md` (2026-11-20); script `research/infra-dcopf/experiments/run_enlarge_pre.py`. Held-out is reported with and without case1888 API, where the rule came from.
+
+## 2026-11-20 · Why does every widening variant lose held-out case1888 API? Outcome. A 20-round budget miss, not a stall; withholding any one of rule C's three firings finishes it, each cheaper than the frozen point
+- Plan, outcome and Next: `research/infra-dcopf/LOG.md` (2026-11-20); numbers in `research/infra-dcopf/experiments/diag_case1888.txt`. K0, K2, K4, K5 held; K1, K3 refuted.
+- 12 of rule C's 15 tail trials are accepted; it ends at the merit the frozen run had at round 11. The widened steps trade voltage violations (35 to 7) for overloads (178 %, 211 %) that curvature-limited hard QPs repay slowly: rows predicted at 99.9 % land up to 8 points over.
+- Withholding the round-1, 2 or 5 firing finishes at round 18, 20 or 17, at +0.537, +0.229 or +0.268 % against the frozen +0.617 %.
+
+## 2026-11-20 · Why does every widening variant lose held-out case1888 API? (plan)
+- Plan, a per-round trace of the repair on case1888_rte API under the frozen repair and rule C, three single-firing ablations of rule C, and predictions K0 to K5: `research/infra-dcopf/LOG.md` (2026-11-20); script `research/infra-dcopf/experiments/diag_case1888.py`.
+
+## 2026-11-20 · Rule C: outcome. All seven predictions held: development finishers 32 of 34 (none lost, case73 API clean at +3.26 %), held-out 10 of 19 as frozen (case500 SAD in, case1888 API out), 0 repeats. The leading candidate, not yet adopted
+- Plan, outcome and Next: `research/infra-dcopf/LOG.md` (2026-11-20); numbers in `research/infra-dcopf/experiments/results_enlarge_rel.txt`. C1 to C7 held.
+- With the cap at twice the current stored box the rule fired on 25 and declined on 50 of 75 failed development QPs; case30 API and case200 API finish again (later and dearer than frozen) and case73 API keeps rule E's finish.
+- Next: diagnose case1888 API (lost by every widening variant) and confirm rule C on an unused split before it replaces the frozen repair.
+
+## 2026-11-20 · Rule C: cap the widened box at twice the current stored box (plan)
+- Plan, rule C (rule E with its cap at 2 times the current stored boxes, so every halving also halves what widening can reach) and predictions C1 to C7: `research/infra-dcopf/LOG.md` (2026-11-20); script `research/infra-dcopf/experiments/run_enlarge_rel.py`. Frozen on the 34 development cases, scored on the 19 held-out cases that reach the repair.
+
+## 2026-11-19 · Rule E-once: outcome. 0 repeats and case73 API still clean (round 12, +3.26 %), but a two-round cycle (rejected widened step, tiny accepted elastic step that re-arms the rule) loses case30 API and held-out case793 API; development 31 of 34 (as frozen), held-out 9 of 19 (frozen 10). Not adopted
+- Plan, outcome and Next: `research/infra-dcopf/LOG.md` (2026-11-19); numbers in `research/infra-dcopf/experiments/results_enlarge_once.txt`. O1, O2, O4, O6 held; O3, O5 refuted.
+- Next: cap the widened box at twice the current stored box (so each rejection also shrinks what widening can reach), frozen on development, scored held-out.
+
+## 2026-11-19 · Rule E-once: enlarge the box at most once per base point (plan)
+- Plan, rule O (rule E, but at most one enlarged step per base point: after a rejected enlarged step the frozen elastic chain runs at the unchanged box) and predictions O1 to O6: `research/infra-dcopf/LOG.md` (2026-11-19); script `research/infra-dcopf/experiments/run_enlarge_once.py`. Frozen on the 34 development cases, scored on the 19 held-out cases that reach the repair.
+
+## 2026-11-19 · Box enlargement before the elastic fallback: outcome. case73 API clean at round 12 (+3.26 %) under the full margins, but 68 of 94 firings rebuild the QP just rejected; development 31 to 30 of 34, held-out 10 to 8 of 19. Not adopted
+- Plan, outcome and Next: `research/infra-dcopf/LOG.md` (2026-11-19); numbers in `research/infra-dcopf/experiments/results_enlarge.txt`. E2, E5, E7 held; E3, E4, E6 refuted; E1 untestable.
+- The LP finds a scale that makes the hard QP solvable on 94 of 112 failed development rounds and the enlarged QP solves on all 94. But after a rejected enlarged step the base point is unchanged and the needed scale doubles as the box halves, so the same QP comes back: case30 API and case200 API (finished by the frozen repair) and case118 API repeat one rejected step for about 20 rounds. Gains come from firings on rounds 1 to 3 (case73 API, held-out case500 SAD).
+- Next: the same enlargement at most once per base point (after a rejected enlarged step, the elastic chain), frozen on development, scored held-out.
+
+## 2026-11-19 · Box enlargement before the elastic fallback (plan)
+- Plan, rule E (on a failed hard QP, one LP finds the smallest non-empty box scale, capped at twice the first box; re-solve the hard QP at 1.1 times it before the elastic fallback) and predictions E1 to E7: `research/infra-dcopf/LOG.md` (2026-11-19); script `research/infra-dcopf/experiments/run_enlarge.py`. Frozen on the 34 development cases, scored on the 19 held-out cases that reach the repair.
+
+## 2026-11-19 · Why is the hard QP infeasible on the development stalls? Outcome. The trust box, not the margins: the linearised set without the box is non-empty on all 58 failed rounds
+- Plan, outcome and Next: `research/infra-dcopf/LOG.md` (2026-11-19); numbers in `research/infra-dcopf/experiments/results_iis.txt`. I1, I2, I5, I6 held; I3, I4 refuted.
+- HiGHS confirms every failed hard QP is empty (58 of 58). Removing the trust box makes every one non-empty; removing the margins fixes 13. case73 API needs 1.08 to 1.11 times its first box on rounds 3 to 25 while rejections halve the box 18 times; case118 API needs 0.19 to 0.90 of it, shrinking more slowly than the box. case118 API's IISs (78 to 94 rows) tie thermal rows to units at P<sub>max</sub> and the balance row.
+- Next: enlarge the box to the smallest non-empty scale before the elastic fallback (frozen on development, scored held-out).
+
+## 2026-11-19 · Why is the hard QP infeasible on the development stalls? An IIS of every round (plan)
+- Plan and predictions I1 to I6 (box, margins, or both; an irreducible infeasible subset per round, checked by HiGHS): `research/infra-dcopf/LOG.md` (2026-11-19); script `research/infra-dcopf/experiments/run_iis.py`.
+
+## 2026-11-18 · A merit that matches the QP: outcome. Inert in development (31 of 34 either way; case118 API still stalls, every round from 3 an elastic QP); held-out finishers 10 to 8 of 19, cheaper by 0.13 points where both finish. Not adopted
+- Plan, outcome and Next: `research/infra-dcopf/LOG.md` (2026-11-18); numbers in `research/infra-dcopf/experiments/results_summerit.txt`. S2, S3, S4, S5 held; S1, S6 refuted.
+- The merits disagree on 5 trials in development. case118 API's stall is the hard QP's infeasibility, not the acceptance test, which withdraws the 2026-11-17 reading. Held-out S loses case793 API and case588 TYP and is slower on 3 of 8 common finishers, but lands cheaper clean points (mean &minus;0.13 points, up to &minus;0.56). The frozen worst-excess merit stands.
+
+## 2026-11-18 · A merit that matches the QP: accept a step on the summed thermal excess (plan)
+- Plan, rule S (the merit's worst thermal excess replaced by the summed excess, every round) and predictions S1 to S6: `research/infra-dcopf/LOG.md` (2026-11-18); script `research/infra-dcopf/experiments/run_summerit.py`. Frozen on the 34 development cases, scored on the 19 held-out cases that reach the repair.
+
+## 2026-11-17 · A margin-backoff rule for an empty margin-shifted set: outcome. Development 32 of 34 (case73 API clean at round 8, +0.96 %), none lost; held-out it fires on 1 of 19 and changes no verdict
+- Plan, outcome and Next: `research/infra-dcopf/LOG.md` (2026-11-17); numbers in `research/infra-dcopf/experiments/results_backoff.txt`. B1, B2, B4, B5, B6 held; B3, B7 refuted.
+- Rule B fires on case73 API and case24 API (margins halved once). case73 API finishes for the first time; case24 API finishes two rounds sooner at +0.17 % instead of +0.71 %. case240 TYP and SAD stay empty at an eighth of the margins, so the rule declines and their frozen finishes stand.
+- Held-out it fires only on case588 API: same round (19), cost +0.66 % instead of +0.87 %. The two-solver panel prevented PIPS-only firings on case179 SAD and case793 API. The check costs up to 57 minutes on a 1,354-bus case, so it is a stall diagnostic, not a per-case step.
+
+## 2026-11-17 · A margin-backoff rule for an empty margin-shifted set (plan)
+- Plan, rule B (a two-solver check of the margin-shifted AC OPF before round 1; on an empty set, halve every margin up to three times) and predictions B1 to B7: `research/infra-dcopf/LOG.md` (2026-11-17); script `research/infra-dcopf/experiments/run_backoff.py`. Frozen on the 34 development cases, scored on the held-out 24.
+
+## 2026-11-17 · Do the two development stalls come from the repair's own safety margins? Outcome. case73 API: its margin-shifted AC OPF has no solution on PIPS or IPOPT; case118 API: it solves; zero margins finish neither and lose 5 to 21 finishers
+- Plan, outcome and Next: `research/infra-dcopf/LOG.md` (2026-11-17); numbers in `research/infra-dcopf/experiments/results_margin.txt`. A1, M2, Z3 held; M1, M3, Z1, Z2, Z4 refuted. Reproduction gate passed on all 34 cases.
+- case73 API's AC optimum sits on its voltage bounds (all 14 generator buses at the ceiling, 7 PQ buses at the floor) and 10 branch ends at their rating; pulling in thermal and voltage bounds together leaves no AC point (each alone is solvable, +0.41 % and +1.99 %). The repair stalls because it aims at an empty set.
+- The shifted OPF is empty on 4 of 34 cases by both solvers, and the repair still finishes 3 of them; the 0.001 pu voltage margin costs up to +6.9 % (case57 API) at the shifted optimum.
+
+## 2026-11-17 · Do the two development stalls come from the repair's own safety margins? (plan)
+- Plan and predictions A1, M1 to M3 (margin-shifted AC OPF) and Z1 to Z4 (the repair with margins removed): `research/infra-dcopf/LOG.md` (2026-11-17); script `research/infra-dcopf/experiments/run_margin.py`.
+
+## 2026-11-17 · What stalls the repair on case73 and case118 API: outcome. case73 API is a local infeasibility of the repair's controls (the l1 voltage violation is within 1.6 &times; 10<sup>&minus;5</sup> of stationary); case118 API is the acceptance test; acceptance on the penalty changes no verdict
+- Plan, outcome and Next: `research/infra-dcopf/LOG.md` (2026-11-17); numbers in `research/infra-dcopf/experiments/results_elastic.txt`. S1, S2, V1 refuted; S3, S4, V2 held.
+- On case73 API from round 22 the elastic QP can lower the margin-shifted voltage violation by at most 8.8 &times; 10<sup>&minus;6</sup> at any box scale from 1 to 10<sup>&minus;3</sup>: two PQ buses sit up to 0.002 pu below V<sub>min</sub>, 14 of 33 setpoints are on their upper bound and the lines on their margins. Proposition 2 applies; the earlier Q7 reading (not stationary, because the step scales with the box) is withdrawn: the step moves along directions that leave the violation flat.
+- On case118 API every late elastic step lowers the QP's penalty (sum of overloads) and is rejected by the merit (worst overload). Accepting elastic rounds on the penalty instead finishes neither case and loses none of the 31 development finishers (one finishes a round later, +0.68 % instead of +0.34 %).
+
+## 2026-11-17 · Is case73 API's stall a stationary point of the elastic penalty? (plan)
+- Plan and predictions S1 to S4 (arm T, the elastic QP's own penalty logged per round with a box probe) and V1, V2 (arm P, acceptance on the penalty on elastic rounds): `research/infra-dcopf/LOG.md` (2026-11-17); script `research/infra-dcopf/experiments/run_elastic.py`.
+
+## 2026-11-17 · Milestone 7, theory half: a step-based convergence statement replacing H4. Halvings bounded by a logarithm (H* &le; 12); accepted rounds, 162 of 228 misses, have no a priori bound; case73 API's stall is not first-order stationarity
+- Statement and proofs: [`theory.md`](theory.md) (Proposition 1, Theorems 1 to 3, Proposition 2; assumptions A1 smooth power flow along the steps, A2 hard-QP feasibility). Plan, predictions Q1 to Q7 and outcome: `research/infra-dcopf/LOG.md` (2026-11-17); numbers in `research/infra-dcopf/experiments/results_theory.txt` (from the 2026-11-13 traces, no new solves).
+- **Q1 to Q4 held:** halvings never exceed H&#770;* (range 1 to 12, observed 0 to 5); the finishing step is inside the worst-case radius on only 4 of 31 finishers; steps shrink before the finish on 28 of 28. **Q5 to Q7 refuted:** round 1's curvature does not predict the path (15 of 39); the path-length bound is 24x loose (median); case73 API's elastic step scales with its box over a 250-fold halving, so Proposition 2's d = 0 hypothesis is not met, which corrects the 2026-11-13 "stationary point" reading.
+- Next: log the elastic penalty decrease on case73 and case118 API; a box tied to the violation (makes the accepted-round count a priori), held-out; acceptance on the elastic QP's own penalty.
+
+## 2026-11-16 · The five unscored cases with a second-solver start: outcome. 13 of 24 with the reactive stage (was 12); J alone stays at 10
+- Plan and outcome: `research/infra-dcopf/LOG.md` (2026-11-16); numbers in `research/infra-dcopf/experiments/results_dc_rescue.txt`.
+- E1 (full-load power flow on at least 3 of 5) and E2 (J clean on at least 1) refuted: 2 of 5 and 0 of 5. case2000 API ends J one Q limit short and the IPOPT reactive stage makes it **fully feasible at +0.193 %**; case1951 API ends at one 104.5 % overload and its reactive stage hit the 45-minute limit. SNEM's warm-start angles were NaN (the x = 0 ties); with them fixed (declared variant) the continuation stalls at 75 to 84 % of load.
+- Next: a certifying DC solver for every case's start, the SNEM stall, the near misses, the post-feasibility cost phase.
+
+## 2026-11-16 · Why the DC OPF has no solution on five held-out cases: outcome. On 4 of 5 the reference DC solver fails, not the network
+- Plan, outcome and the follow-up plan: `research/infra-dcopf/LOG.md` (2026-11-16); numbers in `research/infra-dcopf/experiments/results_dc_infeasible.txt`.
+- A second solver (the same B-theta DC OPF on Clarabel) agrees with PYPOWER's PIPS on all 89 problems both solve (within 1e-5) and solves **26 that PIPS reports as having no solution**. case2000_goc API is feasible under MATPOWER's own convention; the SNEM network has two x = 0 bus ties that make MATPOWER's B infinite, and with them at 1e-4 pu its DC OPF solves; case1951_rte API is the one genuine case, infeasible by 1.61 MW on one rating row under b = 1/(x tap) and feasible under PowerModels' convention.
+- D1 (PM on PIPS matches PGLib) and D2 (ratings cause it) refuted as written; D4 held on Clarabel. Next: the five cases through the unchanged repair from a second-solver start (E1 to E3).
+
+## 2026-11-16 · Why the DC OPF has no solution on five held-out cases (plan)
+- Plan and predictions D1 to D4 with control C0: `research/infra-dcopf/LOG.md` (2026-11-16); script `research/infra-dcopf/experiments/diag_dc_infeasible.py`. The five unscored cases (case1803_snem x3, case1951_rte API, case2000_goc API): data, ratings, angle limits or the DC convention?
+
+## 2026-11-15 · Milestone 6 under one protocol: outcome. 10 of 24 fully feasible within 20 rounds, 12 of 24 with the IPOPT reactive stage, none lost against the earlier protocol
+- Plan, predictions and outcome: `research/infra-dcopf/LOG.md` (2026-11-15); numbers in `research/infra-dcopf/experiments/results_heldout_slack.txt`.
+- One protocol on all 24 held-out cases: reference at the largest live unit, DC start, continuation to the full-load power flow, frozen 20-round J-m-a, IPOPT reactive stage, cost against PGLib's published objective. Controls: identical statuses on the 6 cases whose reference does not move, and on the 5 RTE cases of the previous step.
+- **R1 to R4 and R6 held, R5 refuted.** Scored 19 of 24 (5 have no DC OPF solution: SNEM x3, case1951 API, case2000 API). J fully feasible on **10 of 24**, J or J+R on **12 of 24** (DC dispatch: 0); paired on the 19 the earlier protocol scored, 3 gained and 0 lost. Clean points +0.01 to +2.12 %, mean +0.50 %; only case588 TYP above +1 %. H2 as written stays refuted (1 of 24 within 10 rounds).
+- Next: why the DC OPF has no solution on five cases; the post-feasibility cost phase; the restated convergence theorem.
+
+## 2026-11-15 · Milestone 6 under one protocol (plan): all 24 held-out cases with the slack at the largest unit and the PGLib/IPOPT reference
+- Plan and predictions R1 to R6 with controls C0, C1: `research/infra-dcopf/LOG.md` (2026-11-15, "Held-out cases under one protocol"); script `research/infra-dcopf/experiments/run_heldout_slack.py`.
+
 ## 2026-11-14 · Milestone 6 Next (1) and (2): the stall is a fold on all six; repair-and-continue clears case300 TYP only
 - Plan, predictions and outcome: `research/infra-dcopf/LOG.md` (2026-11-14, "Past the loading limit"); numbers in `research/infra-dcopf/experiments/results_fold.txt` and `results_fold_fallback.txt`; figure `fold_sigma.svg`.
 - **Fold test, F1 to F3 held:** the Newton Jacobian's smallest singular value falls to 5 to 9 % of its no-load value at every stall, &sigma;<sub>min</sub><sup>2</sup> is linear in load near it (R<sup>2</sup> &ge; 0.996) with the fitted fold 0.001 to 0.004 past the stall, and the AC-optimum control keeps 84 % at full load. The DC dispatch at the file's voltage setpoints is past the loading limit on all six.

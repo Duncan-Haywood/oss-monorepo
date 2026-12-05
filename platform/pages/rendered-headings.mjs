@@ -18,6 +18,7 @@
 //
 // Not in CI: it needs a build and a browser. Exit 1 when any page skips.
 // Why: docs/reports/polish-2026-11-12-finding-headings.md (270 pages fixed).
+import { requirePlaywright } from './load-playwright.mjs';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -39,7 +40,7 @@ function defaultSlugs() {
     const f = path.join(ventures, s, 'index.html');
     if (!fs.existsSync(f) || !fs.existsSync(path.join(dist, s, 'index.html'))) return false;
     const html = fs.readFileSync(f, 'utf8');
-    return [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].some((m) => /<h[3-6][\s>]/.test(m[1]));
+    return [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\b[^>]*>/gi)].some((m) => /<h[3-6][\s>]/.test(m[1]));
   }).sort();
 }
 
@@ -79,12 +80,15 @@ async function varyStates({ run, max }) {
 
 const invokedDirectly = process.argv[1] && import.meta.url.endsWith(path.basename(process.argv[1]));
 if (invokedDirectly) {
-  const { default: pw } = await import('/opt/node-tools/node_modules/playwright/index.js');
+  const pw = await requirePlaywright();
   const vary = !process.argv.includes('--no-vary');
   const slugs = arg('slugs')?.split(',').filter(Boolean) ?? defaultSlugs();
   const srv = http.createServer((q, r) => {
-    let p = path.join(dist, decodeURIComponent(q.url.split('?')[0]));
-    if (p.endsWith(path.sep) || p.endsWith('/')) p = path.join(p, 'index.html');
+    const rel = decodeURIComponent(q.url.split('?')[0]);
+    let p = path.resolve(dist, `.${rel}`);
+    const within = path.relative(dist, p);
+    if (within === '..' || within.startsWith(`..${path.sep}`) || path.isAbsolute(within)) { r.writeHead(403); r.end(); return; }
+    if (rel.endsWith('/')) p = path.join(p, 'index.html');
     fs.readFile(p, (e, d) => {
       if (e) { r.writeHead(404); r.end(); return; }
       r.writeHead(200, { 'content-type': TYPES[path.extname(p)] || 'application/octet-stream' });

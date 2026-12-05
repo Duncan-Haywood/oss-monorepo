@@ -1,0 +1,399 @@
+{
+  "date": "2026-12-01",
+  "subject": "ventures/irs-iris-1099-csv-check",
+  "stratum": "venture",
+  "seed": "2026-12-01-2be4",
+  "drawn_by": "reaudit",
+  "prior_audit": "portfolio/quality/audits/2026-11-12-irs-iris-1099-csv-check.json",
+  "auditor": "agent session (Claude), see run record",
+  "status": "audited",
+  "professional": "a payroll / information-returns specialist who files 1099-NEC and 1099-MISC batches through IRIS for small-business clients",
+  "scores": {
+    "correctness": 2,
+    "completeness": 3,
+    "verification": 3,
+    "craft": 2,
+    "claims": 2,
+    "fitness": 2,
+    "domain": 2
+  },
+  "evidence": {
+    "correctness": "Recomputed against the IRS's own TY2025 template formatting guidelines (downloaded from irs.gov this session) and the 2025 and Rev. Dec 2026 1099-MISC/NEC instructions. Right: dashed TIN formats per type (EIN XX-XXXXXXX, SSN XXX-XX-XXXX, UND plain), QI-EIN/UND accepted, FM/MH/PW accepted, 2026 MISC $2,000 amounts. Wrong where a filer acts: an NEC row with Box 1 blank and Box 2 = Y errors 'No reportable amount' (guidelines column AL: 'Box 1 must be filled in or Box 2 must be checked'); the guidelines' own CF/SF example \"AL,CA,DE\" warns as 'not a yes or no'; a 36-character address, 'Acme, Inc.', 'St. Louis' city and digits in a first name all pass clean though the guidelines forbid them; ZIP 75201-1234 passes though digits only are allowed; pre-2026 MISC box 12/15 treated as reportable from $0.01, the 2025 instructions say at least $600.",
+    "completeness": "Every feature the README lists runs: template and legacy layouts read, findings with line numbers, record count and total checks, repair() with a change list, masked TINs, findings CSV. 61 tests pass. The gaps are rule accuracy, not missing features.",
+    "verification": "node --test '*.test.mjs': 61 pass, 0 fail. quality_mutate: ITIN 94-99 -> 95-99 SURVIVED (still, as in the prior audit); withheld > reportable -> > 2x CAUGHT (survived in the prior audit); QI-EIN dash format removed CAUGHT; NEC threshold >= 2026 -> > 2026 CAUGHT. 3 of 4 caught, and the tests now pin the dashed TIN convention the guidelines require.",
+    "craft": "calc.mjs read in full (655 lines; validate() about 290 lines in one function). Defects: the UNKNOWN/NONE TIN-type hack suppresses the blank-TIN error; a UND-typed TIN falls into the SSN branch and gets the info 'Recipient TIN Type is blank'; relabel() rewrites finding text with a regex per label. No dead code found; repair() is careful and lists every change.",
+    "claims": "Page fixed since the prior audit: 'safe fix' now adds the required dashes, and the FAQ no longer says dashes are optional. Still contradictory: index.html (twice) and llms.txt say the rules are from memory and the template was not read on irs.gov, while README says the TY2025 guidelines were checked on irs.gov 2026-11-11; the page's 'Names and addresses' list states the wrong charset (& - . , ' /) and 'about 40 characters a line'. Served page https://marisstella.app/irs-iris-1099-csv-check/ loaded (200) and carries the same text. Disclaimer and IRS-independence notice present.",
+    "fitness": "Walked the job of a bookkeeper uploading a 1099-NEC batch: a direct-sales-only recipient row (Box 2 checked) is refused, a correct CF/SF list warns, and rows IRIS would reject for '.' or ',' in a business name or a 36-character street pass clean. A user would fix false errors and miss real ones.",
+    "domain": "Compared with the guidelines column by column (C, T, U, F/W, H-K/Y-AB, M/N/AD/AE, O/AF, Q/AH, AI, AJ, AK-AM, AP) and the instructions' thresholds. TIN, state and 2026-threshold rules now match; name/address/city/ZIP/CF-SF/Box-2/Payer-TIN-type rules depart."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "Recipient SSN written 412-34-5678 with type SSN",
+      "method": "IRS TY2025 IRIS template formatting guidelines, 1099-NEC/1099-MISC PDFs in irs.gov/pub/irs-efile/ty2025-template-formatting-guidelines.zip (downloaded 2026-12-01), column U",
+      "command": "node /tmp/claude-0/probe/probe.mjs (builds one-row template files from sampleFile() and prints validate() codes), on the pre-fix calc.mjs",
+      "expected": "clean",
+      "observed": "clean",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "repair() of an undashed SSN 412345678",
+      "method": "IRS TY2025 IRIS template formatting guidelines, 1099-NEC/1099-MISC PDFs in irs.gov/pub/irs-efile/ty2025-template-formatting-guidelines.zip (downloaded 2026-12-01), column U: XXX-XX-XXXX",
+      "command": "node -e repair(...) via probe.mjs",
+      "expected": "412-34-5678",
+      "observed": "412-34-5678",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "QI-EIN type with 45-6789012",
+      "method": "IRS TY2025 IRIS template formatting guidelines, 1099-NEC/1099-MISC PDFs in irs.gov/pub/irs-efile/ty2025-template-formatting-guidelines.zip (downloaded 2026-12-01), column T lists QI-EIN",
+      "command": "node /tmp/claude-0/probe/probe.mjs (builds one-row template files from sampleFile() and prints validate() codes), on the pre-fix calc.mjs",
+      "expected": "clean",
+      "observed": "clean",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Recipient state FM",
+      "method": "IRS TY2025 IRIS template formatting guidelines, 1099-NEC/1099-MISC PDFs in irs.gov/pub/irs-efile/ty2025-template-formatting-guidelines.zip (downloaded 2026-12-01), column AG links the IRS state abbreviation list (FM included)",
+      "command": "node /tmp/claude-0/probe/probe.mjs (builds one-row template files from sampleFile() and prints validate() codes), on the pre-fix calc.mjs",
+      "expected": "clean",
+      "observed": "clean",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "NEC Box 1 blank, Box 2 = Y",
+      "method": "IRS TY2025 IRIS template formatting guidelines, 1099-NEC/1099-MISC PDFs in irs.gov/pub/irs-efile/ty2025-template-formatting-guidelines.zip (downloaded 2026-12-01), columns AL/AM",
+      "command": "node /tmp/claude-0/probe/probe.mjs (builds one-row template files from sampleFile() and prints validate() codes), on the pre-fix calc.mjs",
+      "expected": "no error",
+      "observed": "error:no-amount",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "CF/SF = AL,CA,DE",
+      "method": "IRS TY2025 IRIS template formatting guidelines, 1099-NEC/1099-MISC PDFs in irs.gov/pub/irs-efile/ty2025-template-formatting-guidelines.zip (downloaded 2026-12-01), column AP example",
+      "command": "node /tmp/claude-0/probe/probe.mjs (builds one-row template files from sampleFile() and prints validate() codes), on the pre-fix calc.mjs",
+      "expected": "clean",
+      "observed": "warning:flag-value",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Business name 'Acme, Inc.'",
+      "method": "IRS TY2025 IRIS template formatting guidelines, 1099-NEC/1099-MISC PDFs in irs.gov/pub/irs-efile/ty2025-template-formatting-guidelines.zip (downloaded 2026-12-01), column W: letters, digits, space, - # ( ) & '",
+      "command": "node /tmp/claude-0/probe/probe.mjs (builds one-row template files from sampleFile() and prints validate() codes), on the pre-fix calc.mjs",
+      "expected": "warning",
+      "observed": "clean",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Recipient address of 36 characters",
+      "method": "IRS TY2025 IRIS template formatting guidelines, 1099-NEC/1099-MISC PDFs in irs.gov/pub/irs-efile/ty2025-template-formatting-guidelines.zip (downloaded 2026-12-01), column AD: max 35",
+      "command": "node /tmp/claude-0/probe/probe.mjs (builds one-row template files from sampleFile() and prints validate() codes), on the pre-fix calc.mjs",
+      "expected": "warning",
+      "observed": "clean",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Recipient ZIP 75201-1234",
+      "method": "IRS TY2025 IRIS template formatting guidelines, 1099-NEC/1099-MISC PDFs in irs.gov/pub/irs-efile/ty2025-template-formatting-guidelines.zip (downloaded 2026-12-01), column AH: digits only, 5/9/12",
+      "command": "node /tmp/claude-0/probe/probe.mjs (builds one-row template files from sampleFile() and prints validate() codes), on the pre-fix calc.mjs",
+      "expected": "flagged",
+      "observed": "clean",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Payer TIN Type ITIN",
+      "method": "IRS TY2025 IRIS template formatting guidelines, 1099-NEC/1099-MISC PDFs in irs.gov/pub/irs-efile/ty2025-template-formatting-guidelines.zip (downloaded 2026-12-01), column C: SSN or EIN",
+      "command": "node /tmp/claude-0/probe/probe.mjs (builds one-row template files from sampleFile() and prints validate() codes), on the pre-fix calc.mjs",
+      "expected": "warning",
+      "observed": "clean",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "pre-2026 MISC box 12 409A deferrals reporting amount",
+      "method": "Instructions for Forms 1099-MISC and 1099-NEC (Rev. January 2025), irs.gov/pub/irs-prior/i1099mec--2025.pdf, 'At least $600 in ... 9. Section 409A deferrals (box 12); or 10. Nonqualified deferred compensation (box 15)'",
+      "command": "pdftotext i1099mec--2025.pdf; grep; calc.mjs MISC_MIN",
+      "expected": "600",
+      "observed": "0.01 (box 12 and box 15)",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "2026 MISC box 1 rents amount",
+      "method": "Instructions (Rev. December 2026), irs.gov/pub/irs-pdf/i1099mec.pdf: 'At least $2,000 in: 1. Rents (box 1)'",
+      "command": "pdftotext i1099mec.pdf; grep; calc.mjs MISC_MIN_2026",
+      "expected": "2000",
+      "observed": "2000",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "page says dashes are optional / stripping is a safe fix (prior defect 1)",
+      "method": "index.html read",
+      "command": "grep -n 'dash' index.html",
+      "expected": "no such claim",
+      "observed": "safe fixes now write the dashed format",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "page and llms.txt provenance agree with README",
+      "method": "read README, index.html, llms.txt, VENTURE.yaml and the served page",
+      "command": "curl https://marisstella.app/irs-iris-1099-csv-check/ | grep -c 'from memory'",
+      "expected": "one consistent statement",
+      "observed": "page/llms.txt: not read on irs.gov, from memory; README: checked on irs.gov",
+      "result": "fail"
+    },
+    {
+      "dimension": "verification",
+      "what": "test suite",
+      "method": "run",
+      "command": "node --test '*.test.mjs'",
+      "expected": "green",
+      "observed": "61 pass, 0 fail",
+      "result": "pass"
+    },
+    {
+      "dimension": "craft",
+      "what": "UND-typed TIN handling",
+      "method": "run",
+      "command": "node /tmp/claude-0/probe/probe.mjs (builds one-row template files from sampleFile() and prints validate() codes), on the pre-fix calc.mjs",
+      "expected": "no 'type blank' note",
+      "observed": "info:tin-type-blank",
+      "result": "fail"
+    }
+  ],
+  "mutations": [
+    {
+      "where": "calc.mjs:213",
+      "change": "(g >= 94 && g <= 99) -> (g >= 95 && g <= 99)",
+      "caught": false,
+      "test_cmd": "node --test calc.test.mjs page.test.mjs template.test.mjs repair-fuzz.test.mjs usage.test.mjs"
+    },
+    {
+      "where": "calc.mjs:496",
+      "change": "withheld > reportable -> withheld > reportable * 2",
+      "caught": true,
+      "test_cmd": "node --test calc.test.mjs page.test.mjs template.test.mjs repair-fuzz.test.mjs usage.test.mjs"
+    },
+    {
+      "where": "calc.mjs:192",
+      "change": "EIN || QI-EIN dash format -> EIN only",
+      "caught": true,
+      "test_cmd": "node --test calc.test.mjs page.test.mjs template.test.mjs repair-fuzz.test.mjs usage.test.mjs"
+    },
+    {
+      "where": "calc.mjs:240",
+      "change": "year >= 2026 -> year > 2026",
+      "caught": true,
+      "test_cmd": "node --test calc.test.mjs page.test.mjs template.test.mjs repair-fuzz.test.mjs usage.test.mjs"
+    }
+  ],
+  "prior_defects": [
+    {
+      "index": 0,
+      "severity": "high",
+      "basis": "assumed",
+      "status": "closed",
+      "what": "safe fix strips the dashes the guidelines require",
+      "evidence": "tinFormat() writes XX-XXXXXXX / XXX-XX-XXXX by type; repair turns 412345678 into 412-34-5678; sample uses dashed TINs"
+    },
+    {
+      "index": 1,
+      "severity": "high",
+      "basis": "assumed",
+      "status": "closed",
+      "what": "page calls dash removal a safe fix, dashes optional",
+      "evidence": "index.html safe-fix text and FAQ now describe the dashed format"
+    },
+    {
+      "index": 2,
+      "severity": "medium",
+      "basis": "assumed",
+      "status": "partial",
+      "what": "TIN type values",
+      "evidence": "QI-EIN and UND accepted; UNKNOWN/NONE still accepted and hide a blank TIN; Payer TIN Type still accepts ITIN/ATIN",
+      "closed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21171"
+    },
+    {
+      "index": 3,
+      "severity": "medium",
+      "basis": "assumed",
+      "status": "open",
+      "what": "Box 2 only is 'no reportable amount'",
+      "evidence": "probe: error:no-amount",
+      "closed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21171"
+    },
+    {
+      "index": 4,
+      "severity": "medium",
+      "basis": "assumed",
+      "status": "open",
+      "what": "CF/SF treated as Y/N",
+      "evidence": "probe: AL,CA,DE -> warning:flag-value",
+      "closed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21171"
+    },
+    {
+      "index": 5,
+      "severity": "medium",
+      "basis": "assumed",
+      "status": "open",
+      "what": "name/address/city charset and limits",
+      "evidence": "probe: 'Acme, Inc.', 36-char address, 'Dallas 2', 'J0rdan' all clean; '#' and '()' warned",
+      "closed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21171"
+    },
+    {
+      "index": 6,
+      "severity": "medium",
+      "basis": "assumed",
+      "status": "closed",
+      "what": "STATES omits FM, MH, PW",
+      "evidence": "calc.mjs:121 lists them; probe FM clean"
+    },
+    {
+      "index": 7,
+      "severity": "low",
+      "basis": "assumed",
+      "status": "open",
+      "what": "ZIP rule",
+      "evidence": "probe: 75201-1234 clean, 12-digit ZIP error:zip",
+      "closed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21171"
+    },
+    {
+      "index": 8,
+      "severity": "low",
+      "basis": "assumed",
+      "status": "open",
+      "what": "provenance stated inconsistently",
+      "evidence": "index.html lines 62 and 102 and llms.txt still say not read on irs.gov / from memory",
+      "closed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21171"
+    },
+    {
+      "index": 9,
+      "severity": "low",
+      "basis": "assumed",
+      "status": "partial",
+      "what": "tests pin wrong TIN convention; ITIN and withheld mutations survive",
+      "evidence": "tests now pin the dashed format; withheld mutation caught; ITIN 94-99 mutation still survives",
+      "closed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21171"
+    },
+    {
+      "index": 10,
+      "severity": "low",
+      "basis": "assumed",
+      "status": "open",
+      "what": "pre-2026 MISC box 12 at $0.01",
+      "evidence": "confirmed in the 2025 instructions ($600), and box 15 has the same error",
+      "closed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21171"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "medium",
+      "what": "NEC row with Box 1 blank and Box 2 (direct sales $5,000+) = Y is an error 'No reportable amount'; guidelines column AL accept Box 1 or Box 2 (prior defect 3, still open)",
+      "where": "ventures/irs-iris-1099-csv-check/calc.mjs:484",
+      "category": "logic-error",
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21171"
+    },
+    {
+      "severity": "medium",
+      "what": "CF/SF column read as a Y/N flag; the guidelines define a comma-separated state list (their example \"AL,CA,DE\" warns) (prior defect 4)",
+      "where": "ventures/irs-iris-1099-csv-check/calc.mjs:420",
+      "category": "domain-rule",
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21171"
+    },
+    {
+      "severity": "medium",
+      "what": "Name, address and city rules depart from the guidelines: business names allow . , / and warn on # ( ); person names (letters, spaces, hyphens, max 20) unchecked; address max 40 not 35, no charset; city charset unchecked (prior defect 5)",
+      "where": "ventures/irs-iris-1099-csv-check/calc.mjs:125",
+      "category": "domain-rule",
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21171"
+    },
+    {
+      "severity": "medium",
+      "what": "Payer TIN Type accepts ITIN/ATIN (column C allows SSN, EIN); Recipient TIN Type accepts unlisted UNKNOWN/NONE, which also silence the blank-TIN check (prior defect 2, partly open)",
+      "where": "ventures/irs-iris-1099-csv-check/calc.mjs:407",
+      "category": "domain-rule",
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21171"
+    },
+    {
+      "severity": "low",
+      "what": "ZIP 12345-6789 passes and a 12-digit ZIP errors; guidelines: digits only, exactly 5, 9 or 12 (prior defect 7)",
+      "where": "ventures/irs-iris-1099-csv-check/calc.mjs:459",
+      "category": "domain-rule",
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21171"
+    },
+    {
+      "severity": "low",
+      "what": "index.html (hero note, rules card, FAQ) and llms.txt say every rule is from memory and the template was not read on irs.gov; README says the guidelines were checked there; the page's name/address list states the wrong charset and limits (prior defect 8)",
+      "where": "ventures/irs-iris-1099-csv-check/index.html:62",
+      "category": "stale-docs",
+      "origin": "maintenance",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21171"
+    },
+    {
+      "severity": "low",
+      "what": "pre-2026 MISC box 12 (409A deferrals) and box 15 (NQDC) reporting amounts set to $0.01; the 2025 instructions say at least $600 (prior defect 10, now confirmed and extended to box 15)",
+      "where": "ventures/irs-iris-1099-csv-check/calc.mjs:34",
+      "category": "source-data",
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21171"
+    },
+    {
+      "severity": "low",
+      "what": "ITIN middle-digit range 94-99 can shrink to 95-99 with every test green (prior defect 9, partly open)",
+      "where": "ventures/irs-iris-1099-csv-check/calc.mjs:213",
+      "category": "untested-core",
+      "origin": "tests",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21171"
+    },
+    {
+      "severity": "low",
+      "what": "A UND-typed TIN is checked as an SSN and gets the note 'Recipient TIN Type is blank'",
+      "where": "ventures/irs-iris-1099-csv-check/calc.mjs:390",
+      "category": "logic-error",
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21171"
+    },
+    {
+      "severity": "low",
+      "what": "Office Code (exactly 4 digits) and Form Account Number (max 20, not equal to a TIN) rules in the guidelines are not checked",
+      "where": "ventures/irs-iris-1099-csv-check/calc.mjs:399",
+      "category": "scope-gap",
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21171"
+    },
+    {
+      "severity": "low",
+      "what": "The Rev. December 2026 instructions describe a 1099-NEC box 1a; the checker knows only the TY2025 template and accepts Tax Year 2026 rows against it. Not fixed: no TY2026 template guidelines were found",
+      "where": "ventures/irs-iris-1099-csv-check/calc.mjs:72",
+      "category": "scope-gap",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "State/payer state number (24 alphanumeric), Special Data Entries and payer phone rules in the guidelines are not checked. Not fixed",
+      "where": "ventures/irs-iris-1099-csv-check/calc.mjs:426",
+      "category": "scope-gap",
+      "origin": "spec"
+    }
+  ],
+  "fix_prs": [
+    "https://github.com/Duncan-Haywood/oss-monorepo/pull/21171"
+  ],
+  "verdict": "Of the 2026-11-12 audit's 11 defects, the fix PR #15073 closed 4 (both highs: TINs are now written in the dashed format the IRS template guidelines require, and the page no longer calls stripping them a safe fix; FM/MH/PW accepted), half-closed 2 and left 5 open, which its README listed as known gaps. Checked against the IRS's own TY2025 template formatting guidelines and the 2025 and December 2026 form instructions, all downloaded from irs.gov this session: a direct-sales-only 1099-NEC row is still refused, the guidelines' own CF/SF example warns, names and addresses IRIS forbids pass clean, ZIP+4 with a dash passes, and the pre-2026 box 12/15 amounts are wrong. 61 tests pass and 3 of 4 seeded mutations are caught. Scores are before the fix in PR #21171, which closes every open item listed except the TY2026 box 1a question and the unchecked state-number, special-data and phone rules. Not at the bar: correctness, claims, fitness and domain stay at 2 until a later re-audit confirms the fix."
+}

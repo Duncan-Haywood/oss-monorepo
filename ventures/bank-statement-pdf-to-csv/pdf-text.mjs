@@ -5,7 +5,8 @@
 // follows the text operators (Tf, Td, TD, Tm, T*, Tj, TJ, ', ") and the
 // graphics state's cm/q/Q so that every run of text comes out with an x and a
 // "row" position, then groups runs into lines. It does not render anything and
-// does not do OCR: a scanned statement has no text to read, and says so.
+// does no OCR itself: a scanned statement has no text to read, says so, and
+// ocr.mjs reads its pictures when the visitor asks.
 //
 // Fonts: a ToUnicode CMap is used when the font has one (this is what makes
 // subset TrueType and Identity-H fonts readable). Without one, a simple font
@@ -270,7 +271,9 @@ export function textRuns(content, fonts) {
       width = size * 0.5 * text.length * Math.abs(tm[0] || 1);
       tx = width / (Math.abs(ctm[0]) || 1);
     }
-    if (text !== '') runs.push({ text, x: trm[4], y: trm[5], size, flip: ctm[3] < 0 || tm[3] < 0, unreadable: Boolean(font && font.unreadable && text === ''), width, exact: Boolean(sw) });
+    // A run is flipped only when its final matrix (Tm x CTM) is: browser "Print to PDF" pages draw
+    // with a y-down CTM and a y-down Tm that cancel out (pdf-flip.test.mjs, 2026-11-19).
+    if (text !== '') runs.push({ text, x: trm[4], y: trm[5], size, flip: trm[3] < 0, unreadable: Boolean(font && font.unreadable && text === ''), width, exact: Boolean(sw) });
     else if (font && font.unreadable && str.length) runs.push({ text: '', x: trm[4], y: trm[5], size, flip: false, unreadable: true });
     tm = mul([1, 0, 0, 1, tx, 0], tm);
   };

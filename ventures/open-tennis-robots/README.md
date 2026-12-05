@@ -12,12 +12,13 @@ tennis practice better:
   machine or a coach, and stays out of keep-out zones around the player and
   the feeder.
 
-**Try the shot planner and route demo in your browser:**
+**Try the shot planner, the drill builder and the route demo in your browser:**
 https://marisstella.app/open-tennis-robots/
 
-Everything is MIT-licensed. You can build it, change it, and **sell it**
-under your own brand ([seller's guide](sell/README.md), including a
-one-command Amazon listing tool).
+Everything is FSL-1.1-MIT-licensed. You can build it, change it and use it.
+Selling it as a product is a Competing Use until each version turns MIT, two
+years after release; before then, ask for permission ([seller's guide](sell/README.md),
+including a one-command Amazon listing tool for when you may).
 
 ## Manufacture it
 
@@ -32,13 +33,27 @@ or [browse it](manufacturing/collector/) (GitHub renders the STLs in 3D):
 - `print/*.stl`: PETG printed parts
 - `step/*.step`: every part, plus the assembly, for any CAD or CAM tool
 - `bom.csv` (every part and fastener), `cut_list.csv` and assembly drawings
+- [`guide/ASSEMBLY.md`](manufacturing/collector/guide/ASSEMBLY.md): a 14-step
+  assembly guide with one drawing a step, generated from the same model
+  (2026-11-20). Its build checks every bolt's length against the stack the
+  CAD puts under it, hands out every BOM line to the unit, and lifts the
+  emptying hatch off a hung drum. Writing it found six faults in the
+  package that a builder would have hit; they are fixed
+  ([`cad/README.md`](cad/README.md), "Assembly guide")
 
 Every build checks for part-to-part collisions, bolt-hole alignment, ground
 contact and design rules, and is byte-reproducible. CI fails if the
 committed package goes stale.
 
 **The feeder has a first package too** ([`manufacturing/feeder-package.zip`](manufacturing/feeder-package.zip),
-[browse](manufacturing/feeder/)): launcher head plates, trunnion cheeks and
+[browse](manufacturing/feeder/)), with its own 25-step
+[assembly guide](manufacturing/feeder/guide/ASSEMBLY.md) since 2026-11-20:
+25 bolted joints measured against the CAD, every BOM line handed out, every
+screw into an extrusion's end checked against its core bores. Writing it found
+the feeder could not be built as committed (holes over the posts' webs, a pivot
+bolt 9 mm short, servo screws that bottom out, a pole foot and a cable clamp no
+screw could fasten, M10 feet in a slot-6 beam); all fixed
+([`cad/README.md`](cad/README.md), "Feeder assembly guide"). Launcher head plates, trunnion cheeks and
 turntable, the 2040 base with drive and idler brackets, mast, 3 m net beam,
 net poles, elbows and a stereo camera bar. Its build also tilts the head
 through its whole elevation range to check it never hits the mast, and
@@ -70,7 +85,13 @@ into the tub, about 53 a minute on paper, and the firmware runs it for 16 s
 after each ball fed ([`cad/README.md`](cad/README.md), "Ball lift"); since
 2026-11-15 a shunt and comparator on GPIO 0 let it cut a jammed lift within
 about 30-90 ms, retry once and then report `FLAG_LIFT_JAM`
-([`cad/README.md`](cad/README.md), "Lift jam cutoff"). Hopper
+([`cad/README.md`](cad/README.md), "Lift jam cutoff"; its shunt sits inside the
+motor-diode loop behind an INA186-class amplifier, so the trip, 1.51-1.77 A,
+no longer rises when the firmware turns the duty down on a full pack: "Lift
+current sense inside the diode loop"), and a friction slip hub
+on the drive pulley keeps the jam's first impact on a flight to 51-88 N on the
+simulated feeder, against 98-214 N with the pulley keyed to the shaft
+([`cad/README.md`](cad/README.md), "Lift slip coupling"). Hopper
 agitator (2026-11-13): a two-arm stirrer on a small gearmotor sweeps over the
 tub's outlet at a ball's centre height while balls are being fed, so balls
 bridging the outlet cannot leave the feed column empty
@@ -117,6 +138,9 @@ tennisbots collect --balls 60 --practice
 # On the feeder's Raspberry Pi: run a drill on the machine over its serial port
 pip install "tennisbots[serial]"   # or pip install pyserial
 tennisbots run drill.example.json --port /dev/ttyAMA0
+
+# ...or serve a page on the Pi and send drills to it from the drill builder on a phone
+tennisbots serve --port /dev/ttyAMA0     # prints the page's address and the key that starts a drill
 ```
 
 Coordinates are metres. The origin is the centre of the net, x points
@@ -161,6 +185,89 @@ drill.json ──> launcher.aim ──> wheel rpm, angles      catcher.plan (cro
 collector camera ──> vision.Homography ──> collector.Planner ──> drive.PurePursuit ──> ESP32
 ```
 
+## Drill builder on the page (2026-11-18)
+
+The page has a drill builder (`drill.mjs`, `#drills`): tap the court to add balls,
+edit each one's speed, spin and pause, start from five ready-made drills, save the
+`drill.json` that `tennisbots run` plays, open one, or share it as a link (the drill
+is base64 in the link's `#fragment`, so it never reaches a server). Every ball is
+checked the way `host.plan_drill` checks it (the same flight model, the head's
+-15..45 deg / +-30 deg range that the firmware clamps to, the 500-7,000 rpm wheel
+window), but every bad ball is listed at once instead of stopping at the first.
+
+It also estimates how soon after one ball the machine can feed the next, from the
+firmware's own figures: the shuttle's back stroke, the turntable's trapezoidal move
+(60 deg/s, 120 deg/s^2), the elevation actuator's travel through the CAD geometry
+under its pot loop (full speed, then proportional, then the 0.35 duty floor), the
+wheels' power-capped ramp plus a 0.4 s lag and the 150 ms steady hold, and the
+runner's hold after a slow wheel's ball. A pause more than 0.3 s shorter than that
+is marked "may run late"; the runner never feeds early, so such a drill just runs
+slower than written. `drill.test.mjs` pins every constant to `config.py`,
+`host.py` and `controller.py`, and checks the ramp against a step-by-step run of
+the firmware's `WheelRamp` law.
+
+Checked against the real firmware on the simulated feeder (`tests/drill_gap_check.py`,
+every drill's pauses forced to 0.1 s so the machine sets the pace;
+`eval/drill-gap-check-2026-11-18.txt`): on the five presets the estimate of each
+release-to-release time ran 0.20 s long on average (-0.11 to +0.81 s, short on 6
+of 33); on 42 gaps from six seeded random drills written after the model, 0.23 s
+long on average (-0.34 to +0.65 s, short on 9, within 0.3 s on 25). Two model
+fixes came from the first run and are in the shipped estimate: a constant
+9 deg/s tilt read up to 0.9 s short (the pot loop slows over the last 12.5 mm),
+and leaving out the board's 6-revolution steady gate before each stroke read
+every gap short. The wheel term runs long because the board's speed loop follows
+the ramp closer than a plain 0.4 s lag; a 0.25 s lag would centre it on these
+drills, but that would be fitting the simulator, whose wheel physics is itself an
+assumption, so it was left at the simulator's own value. The repository's own
+`drill.example.json` gets one "may run late" mark at 3 s (ball 4, a 3,400 rpm
+change on the top wheel); the simulator feeds it on time, about 0.6 s inside the
+estimate. Not measured on a built machine.
+
+The same work found a crash in the page's shot planner: `sim.mjs`'s `aim` lacked
+`launcher.aim`'s 2026-11-11 check for a bracket that spans a jump (just below,
+the ball hits the net; just above, it lands past the target), so a short, fast
+shot across the court from an offset machine (for example 1 m past the net at
+65-80 km/h from 4 m left) showed "Cannot read properties of undefined". It now
+gives `launcher.aim`'s message, and `sim.test.mjs` checks three such shots.
+
+## Running a drill from the page (2026-11-18)
+
+`tennisbots serve` (`src/tennisbots/remote.py`) runs a small web server on the feeder's
+Pi (Python's standard library, nothing to install past pyserial). The drill builder's
+**Send to my machine** button opens that server's page with the drill in the link's
+fragment (`http://raspberrypi.local:8080/#drill=...`, the same code as a share link).
+A page served over HTTPS cannot call a plain-HTTP address on a home network, so the
+builder hands the drill over by opening the Pi's own page rather than calling it, and
+the drill never touches this site's server.
+
+The Pi's page re-checks the drill with `host.plan_drill` (the runner's own planner) and
+shows each ball's aim and wheel speeds, then runs it with `host.run_drill` on a thread:
+the same aim, settle, feed and release-confirm loop as `tennisbots run`, the same aborts,
+the same calibration-drill hold and shot log (`--shot-log`). It shows a live runner log
+and the result, including the ESC-lag and contact-time survey advice.
+
+- **Stop needs nothing.** Anyone who can open the page can stop the machine. Stop makes
+  the runner's next tick raise its abort, so it sends `ESTOP` (wheels halted, a queued ball
+  dropped). The stop stays latched; **Clear stop** sends `CLEAR_ESTOP`, which the firmware
+  refuses while the physical e-stop or the fob is down, and the page says so.
+- **Start needs a key.** The server makes a random key at start-up and prints it on the
+  Pi's terminal; the page asks for it once. `--no-key` turns that off for a bench with
+  nobody else on the network.
+- **Other web pages cannot drive it.** POSTs must be `application/json` (a cross-site page
+  cannot send that without a CORS pre-flight, which the server never grants), an `Origin`
+  must be the server's own, and the `Host` must be an IP address, `localhost`, a `.local`
+  name or one given with `--allow-host` (which stops DNS rebinding). The page has a strict
+  content security policy.
+
+Tested against the firmware on the simulated feeder (`tests/test_remote.py`, 9 tests): a
+page drill runs clean (4 of 4 balls); Stop after the first ball sends `ESTOP`, no queued
+ball leaves in the next 3 s, Clear is refused with the button held and accepted after,
+and the drill then runs again; a silent board aborts with "no telemetry"; and over real
+HTTP, a missing or wrong key (401), `text/plain` (415), a foreign `Origin` (403) and a
+foreign `Host` (421) each start nothing, while Stop works without the key. Checked in a
+browser against that simulated feeder at phone width. Not yet run on a built machine.
+The physical e-stop and the fob remain the safety stop; this page is a convenience.
+
 ## Running a drill on the machine (2026-11-11)
 
 `tennisbots run` (`src/tennisbots/host.py`) is the loop between the planner and
@@ -186,6 +293,90 @@ timed elevation modes: four balls, each released within 0.6 deg of its planned
 elevation, 0.05 deg of its azimuth and 3.5% of both wheel speeds, at least 3 s
 apart. E-stop pressed mid-drill, a lost `FEED` frame, a pot wire coming off and
 a silent board each abort with no further ball. No real board has run it.
+
+**An empty tub (2026-11-16).** The firmware judges every feed stroke by the
+launcher wheels' speed drop, since a ball takes its momentum from them (8.8% per
+wheel on a flat shot with the CAD's figures) and an empty pocket leaves them
+steady. A dry stroke sets `FLAG_HOPPER_EMPTY`; the runner stops there, names the
+shot that went dry and how many flew, stops the wheels without latching the
+e-stop, and exits 3. No sensor was added because the feeder's ESP32 has no pin
+left for one. The drop is measured from the wheel's own speed when the ball met
+it, not its target: a stroke fed as the speed gate opens starts with the wheel
+still closing on its target, and against the target 29 of 972 such simulated
+strokes were judged wrong (none now). Margins over 27 simulated builds and the
+reasoning: [`firmware/esp32/README.md`](firmware/esp32/README.md), "Empty
+hopper" and "The verdict from the pre-ball speed".
+
+**A shot log and a launcher fit without a radar gun (2026-11-16).** The same
+drop is the ball's momentum, so every judged stroke now reaches the Pi as a
+`LAUNCH` record (each wheel's speed before the ball and its drop).
+`tennisbots run drill.calibration.json --shot-log shots.jsonl` logs them and
+`tennisbots fit-launcher shots.jsonl` fits the launcher's speed and spin
+efficiencies, the numbers the planner aims with. On 18 simulated builds the
+speed efficiency came within 3.9% (10.9% if the drops are read naively) and
+the spin efficiency within 11.7%; one radar session pins the wheel's inertia.
+Later that day, the firmware began fitting each drop to the wheel's pulse times
+instead of reading only the lowest revolution, which shows 62-99.5% of the
+drop. The fit came within 1.9% (speed) and 6.6% (spin), and it no longer
+needs the speed loop's recovery time. Later still, the board fits each drop
+with the speed loop's own logged ESC commands driving a first-order wheel
+instead of a free parabola: each drop within 0.3% (sd) of the simulator's,
+and the calibration drill's spin efficiency within 1.6% on 18 builds and 1.9%
+on 12 held-out ones (8.1% and 7.8% before). That is the method's best case,
+since the simulated wheel is that model; a real wheel's log is the next check.
+Since 2026-11-16 the board reports the ESC lag its fit runs with, the shot log
+keeps each drill's ESC-lag survey, and `tennisbots run` stops a calibration
+drill before its first ball when the two disagree (exit 4, the value to set;
+`--esc-lag-ok` overrides it). `tennisbots esc-lag shots.jsonl` prints the last
+survey's advice. On 72 simulated builds, every board set more than 15% off its
+survey was held, and none was held after a re-flash to the pick (worst spin error
+1.9%, against up to 16.1% if run anyway): firmware/esp32/README.md, "Checked
+before a calibration drill".
+
+Before trusting the contact-time survey, log one wheel's tach spinning steadily
+(`firmware/esp32/tach_log.py` from the ESP32's REPL) and run `tennisbots
+tach-jitter periods.txt`: it prints the tach's edge jitter and whether the survey
+can see through it. On the simulator the survey named and advised 14 of 18 spread
+contact times on a clean tach and none of 54 from 1.5 us of jitter, going quiet
+rather than wrong (firmware/esp32/README.md, "The take survey's jitter limit").
+If the log reads 0.55 us or more, log the same wheel again with
+`tach_log.run(34, 600, capture=True)`, which times the edges with the ESP32's
+MCPWM capture unit instead of the pin interrupt: if that reads lower, set
+`TACH_CAPTURE = True` in config.py. On the simulator the capture kept the survey
+naming 36 of 54 spread contacts at 1.5-3 us of handler jitter (the pin interrupt:
+0 of 54); it is off by default because it has not run on a board yet
+(firmware/esp32/README.md, "A tach timed in hardware").
+If the survey says `TAKE_US = 0` but you suspect a short contact (a soft or
+worn ball, a wheel gap set wide), run the survey twice as long:
+`tennisbots run drill.survey-long.json` is the calibration drill's twelve shots
+fed twice (24 balls). Short contacts show only on the few balls whose contact
+falls across a revolution's edge, and the longer drill gives about 1.7 times as
+many of them. On 36 matched simulated builds with a 1.3-2.0 ms contact it named
+26 against the standard drill's 17, lost none the standard drill named, and told
+none of 36 instant-contact builds to set a take (firmware/esp32/README.md,
+"Straddling wheels per drill against the survey's length").
+Do not go longer: feeding the same twelve shots a third time (36 balls) named
+27 of 36 against 26 and found no more 1.3 ms contacts (firmware/esp32/README.md,
+"The 36-shot survey drill: the instant set it lacked").
+Hitting the same 24 placements harder (34-40 m/s,
+`eval/feed-phase-drill-fast-2026-11-20.json`) names a few more short contacts
+(over 432 simulated builds, 68 in 100 against 61) but told 4 of 216
+instant-contact builds to set a take against the long drill's 2, so it is not
+the default (firmware/esp32/README.md, "The fast survey drill at the shipped
+margins, on fresh seeds").
+[`firmware/esp32/README.md`](firmware/esp32/README.md), "Shot log", "The
+drop from the pulse times" and "A recovery shaped by the loop's own commands".
+
+**A drill that re-aims itself from its own shots (2026-11-16).** `tennisbots
+run drill.json --shot-log shots.jsonl --refit-after 4` fits the launcher from
+the drill's own wheel speed drops every 4 shots and re-plans the remaining
+shots' wheel speeds, printing how far they would have landed off. On 12
+simulated builds whose launcher differed from the planner's default, shots 5
+to 16 landed up to 5.2 m off unchanged and at most 0.74 m off re-planned
+(1.2 m before the pulse-time drops); the
+planner also now refuses a wheel under 500 rpm, where the simulated wheel
+never settled.
+[`firmware/esp32/README.md`](firmware/esp32/README.md), "Re-planning a drill from its own shots".
 
 ### Wheel speed loop (2026-11-11)
 
@@ -308,11 +499,14 @@ PYTHONPATH=src python3 -m tennisbots.fixtures          # regenerate fixtures aft
    gives a measured `ReturnDistribution` to replace the guess.
 5. Build the moving base and net. Compare the measured catch rate with the
    simulation.
-6. Phone app for drills (Web Bluetooth or a local web server on the Pi).
+6. Phone app for drills: the page's drill builder (2026-11-18, below) plans, checks
+   and saves drills; sending one to the machine through a local web server on the Pi
+   works (`tennisbots serve`, below); Web Bluetooth is still open.
 7. Spin estimation from longer tracks, to cut prediction error on topspin
    returns (the main error source; see `tests/test_robots.py`).
 8. UWB or line-based localisation for the collector on unlit courts.
-9. An illustrated assembly guide and a kit for sellers.
+9. An illustrated assembly guide (the collector's and the feeder's landed 2026-11-20, generated from the CAD)
+   and a kit for sellers.
 
 ### Known gaps (quality audit, 2026-11-08)
 
@@ -322,15 +516,22 @@ catch rate untested, and the base target unclamped in firmware. Both were
 fixed on 2026-11-14: tests now pin the catch window, hand-computed drag and
 Magnus accelerations, exact study counts and the README's 3.0 m / 2.5 m/s
 cell (274 of 300), and `SET_BASE` clamps the target to the +/- 4.0 m rail.
-Still open:
+Both items the audit left open are now closed:
 
-- **The feed interlock** (wheels within 5% of target before a ball is
-  released) lives only in the board layer, `firmware/esp32/main.py`, which
-  no test drives; `safety.md` relies on it.
-- **E-stop reset** takes the button released plus a `CLEAR_ESTOP` from the
-  Pi. That is a separate reset after release, but it can come from a phone
-  or script away from the machine; a reset at the machine (a button on the
-  feeder that must be pressed after release) is the safer design.
+- **The feed interlock** (wheels held within 3% of target before a ball is
+  released; `safety.md` said 5%, the gate's figure before 2026-11-11, until
+  2026-11-18) is driven through `firmware/esp32/main.py` by the simulated board
+  (`tests/feeder_sim.py`): `tests/test_host.py` holds the gate shut after a FEED
+  and checks no ball leaves until it reopens, and caps the wait.
+- **E-stop reset at the machine** (2026-11-18). Releasing the e-stop or the fob
+  no longer re-powers the feeder's motors, and no command from the Pi or a phone
+  can: a latch relay after them is set only by a RESET button on the feeder, and
+  power returns 0.5 s after RESET is let go, never while it is held
+  ([`hardware/electronics.md`](hardware/electronics.md), "Reset at the machine").
+  The CAD build checks the logic (`Feeder.check_estop_reset`), the BOM carries the
+  relay and the button, and the simulated feeder, the drill runner and the phone
+  page all know it (`tests/test_host.py` `ResetAtTheMachineTest`,
+  `tests/test_remote.py`). Not yet wired on a built machine.
 
 ## Safety, warranty, privacy
 

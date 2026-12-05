@@ -5,7 +5,7 @@
 // to the address that wrote in, with a List-Unsubscribe header, never to a suppressed address, and at most
 // SEND_MAX_PER_DAY a day. Anything automatic is M5 and waits on the owner.
 //
-// Env: IMAP_HOST IMAP_USER IMAP_PASS [IMAP_PORT=993] [IMAP_SECURE=true] [IMAP_BOX=INBOX] [TLS_CA_FILE=ca.pem] ADMIN_TOKEN (required)
+// Env: IMAP_HOST IMAP_USER IMAP_PASS [IMAP_PORT=993] [IMAP_SECURE=true; false when IMAP_PORT=143] [IMAP_STARTTLS=true] [IMAP_BOX=INBOX] [TLS_CA_FILE=ca.pem] ADMIN_TOKEN (required)
 //      [SMTP_HOST SMTP_PORT=587 SMTP_SECURE=false SMTP_USER SMTP_PASS SEND_FROM SEND_MAX_PER_DAY=20] [DATA_DIR=./data] [PORT=8787] [HOST=127.0.0.1] [POLL_MINUTES=10] [SINCE_DAYS=7] [OFFER_JSON=path]
 //      [SENT_BOX=auto|off|<mailbox name>] [SENT_SINCE_DAYS=60]: also read the Sent folder's headers (Date, To, Cc, Subject only) as the daily queue's done list
 //      [PIPEDRIVE_API_TOKEN] [HUBSPOT_TOKEN]: write each read reply back as a note on the existing contact (and set the CRM opt-out on an unsubscribe)
@@ -204,7 +204,8 @@ export function createAgent(env = process.env, { now = () => Date.now(), fetchIm
     const oauth = oauthWanted(env);
     const need = (oauth ? ["IMAP_HOST", "IMAP_USER"] : ["IMAP_HOST", "IMAP_USER", "IMAP_PASS"]).filter((k) => !env[k]);
     if (need.length) { state.lastError = `missing ${need.join(", ")}`; save(); return 0; }
-    const c = new Imap({ host: env.IMAP_HOST, port: Number(env.IMAP_PORT || 993), secure: env.IMAP_SECURE !== "false", ca });
+    const port = Number(env.IMAP_PORT || 993);
+    const c = new Imap({ host: env.IMAP_HOST, port, secure: env.IMAP_SECURE ? env.IMAP_SECURE !== "false" : port !== 143, starttls: env.IMAP_STARTTLS !== "false", ca });
     try {
       await c.connect(); if (oauth) await c.loginXoauth2(env.IMAP_USER, await getToken()); else await c.login(env.IMAP_USER, env.IMAP_PASS); await c.examine(env.IMAP_BOX || "INBOX");
       const since = state.lastUid ? `UID ${state.lastUid + 1}:*` : `SINCE ${imapDate(now() - Number(env.SINCE_DAYS || 7) * 864e5)}`;
@@ -285,12 +286,14 @@ export function createAgent(env = process.env, { now = () => Date.now(), fetchIm
     const msg = buildMessage({ from, to, subject: it.outbound || /^re:/i.test(it.subject) ? it.subject : "Re: " + it.subject, body: it.draft.body, inReplyTo: /^<.+>$/.test(it.id) ? it.id : undefined, date: new Date(now()) });
     it.sendingAt = new Date(now()).toISOString(); save();
     try {
-      const reply = await sendMail({ host: env.SMTP_HOST, port: Number(env.SMTP_PORT || 587), secure: env.SMTP_SECURE === "true", starttls: env.SMTP_STARTTLS !== "false", ca, user: oauthWanted(env) ? (env.SMTP_USER || env.IMAP_USER) : env.SMTP_USER, pass: env.SMTP_PASS, getToken: oauthWanted(env) ? getToken : undefined }, msg);
+      const reply = await sendMail({ host: env.SMTP_HOST, port: Number(env.SMTP_PORT || 587), secure: env.SMTP_SECURE ? env.SMTP_SECURE === "true" : Number(env.SMTP_PORT) === 465, starttls: env.SMTP_STARTTLS !== "false", ca, user: oauthWanted(env) ? (env.SMTP_USER || env.IMAP_USER) : env.SMTP_USER, pass: env.SMTP_PASS, getToken: oauthWanted(env) ? getToken : undefined }, msg);
       it.sentAt = new Date(now()).toISOString(); it.sentMessageId = msg.id; delete it.sendingAt;
       audit("sent", { id, to, messageId: msg.id, server: reply }); save();
       return it;
     } catch (e) {
-      const error = String(e.message || e).replace(env.SMTP_PASS || "\0", "***");
+      // Only the message reaches the page and the audit log, never the error object (and so never its stack).
+      // sendMail only throws Error objects; anything else is reported generically rather than stringified.
+      const error = (e instanceof Error ? e.message : "sending failed").replace(env.SMTP_PASS || "\0", "***");
       delete it.sendingAt; audit("send_error", { id, to, error }); save();
       return { error };
     }
@@ -303,7 +306,7 @@ export function createAgent(env = process.env, { now = () => Date.now(), fetchIm
     const url = new URL(req.url, "http://x");
     if (url.pathname === "/healthz") return json(res, 200, { ok: true, lastPoll: state.lastPoll, lastError: state.lastError });
     if (!authed(req)) { res.writeHead(401, { "content-type": "text/plain", "www-authenticate": "Bearer" }); return res.end("Add ?token=YOUR_ADMIN_TOKEN"); }
-    if (req.method === "GET" && url.pathname === "/") { res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "referrer-policy": "no-referrer" }); return res.end(page(state, url.searchParams.get("token") || "", !!env.SMTP_HOST, !!(crm && Object.keys(crm.stages).length), daysOff(), upcomingHolidays(daysOff(), iso(now()), 5))); }
+    if (req.method === "GET" && url.pathname === "/") { res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "referrer-policy": "no-referrer" }); const queryToken = url.searchParams.get("token") || ""; return res.end(page(state, env.ADMIN_TOKEN && safeEq(queryToken, env.ADMIN_TOKEN) ? String(env.ADMIN_TOKEN) : "", !!env.SMTP_HOST, !!(crm && Object.keys(crm.stages).length), daysOff(), upcomingHolidays(daysOff(), iso(now()), 5))); }
     if (req.method === "GET" && url.pathname === "/voice.mjs") { res.writeHead(200, { "content-type": "text/javascript; charset=utf-8", "cache-control": "no-store" }); return res.end(readFileSync(new URL("../voice.mjs", import.meta.url))); }
     if (req.method === "GET" && url.pathname === "/api/queue") return json(res, 200, { lastPoll: state.lastPoll, lastError: state.lastError, items: state.items });
     if (req.method === "GET" && url.pathname === "/api/prospects.csv") { res.writeHead(200, { "content-type": "text/csv" }); return res.end(toCsv(state.prospects, ["email", "first_name", "company", "status", "stage", "paused_until", "last_reply"])); }
@@ -402,7 +405,7 @@ ${it.decision === "pending" ? `<button data-d="approved">Approve</button> <butto
 <p><button id="cd-follow">Draft the follow-up</button> <button id="cd-dictate" hidden>Dictate notes</button> <button id="cd-read" hidden>Read it aloud</button></p>
 <p id="cd-status" role="status"></p><pre id="cd-out" hidden style="white-space:pre-wrap"></pre>
 <p id="cd-voice" hidden style="font-size:14px;opacity:.8">Voice is optional and uses your browser's own speech tools; in Chrome and Edge dictation sends audio to the browser maker's speech service. Say "next point" for a new line. This page records and stores nothing.</p></section>
-<script>const T=${JSON.stringify(token)};const H={authorization:"Bearer "+T,"content-type":"application/json"};
+<script>const T=${JSON.stringify(token).replace(/</g, "\\u003c")};const H={authorization:"Bearer "+T,"content-type":"application/json"};
 const dqEl=(tag,text,attrs)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;for(const k in attrs||{})e.setAttribute(k,attrs[k]);return e};
 const dqMark=async(email,step,undo,outcome)=>{const r=await fetch("/api/daily/done",{method:"POST",headers:H,body:JSON.stringify({email,step,undo,outcome})});if(!r.ok){alert((await r.json()).error);return}dqBuild()};
 const dqBuild=async(tasks)=>{const body={holidays:document.getElementById("dq-holidays").value};if(tasks)body.tasks=tasks;const r=await fetch("/api/daily",{method:"POST",headers:H,body:JSON.stringify(body)});const j=await r.json();const o=document.getElementById("dq-out");if(!r.ok){document.getElementById("dq-status").textContent=j.error;return}

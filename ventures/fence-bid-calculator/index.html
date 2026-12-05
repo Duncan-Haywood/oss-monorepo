@@ -14,7 +14,7 @@
     :root { color-scheme: light; font-family: system-ui, sans-serif; color: #2a241c; background: #f3eee4; }
     body { max-width: 1100px; margin: 0 auto; padding: 32px 18px; }
     header { max-width: 740px; margin-bottom: 26px; }
-    h1 { font-size: clamp(2rem, 6vw, 3.5rem); line-height: .98; margin: 0 0 12px; letter-spacing: -.05em; }
+    h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: .98; margin: 0 0 12px; letter-spacing: -.05em; }
     p { line-height: 1.5; }
     .eyebrow { font-size: .8rem; font-weight: 700; letter-spacing: .08em; color: #8a5a22; margin: 0 0 6px; }
     .seo-link { margin: 10px 0 0; font-size: .9rem; }
@@ -290,7 +290,7 @@
     <p>Pricing a deck build on the same property instead of a fence run? The
       <a href="../deck-bid-calculator/">deck bid calculator</a> prices height, material,
       railing, and stairs &mdash; nothing uploaded.</p>
-    <p class="support">Free and open source. If it wins you a job, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> &mdash; <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If it wins you a job, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> &mdash; <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -516,7 +516,7 @@
       el('overhead').textContent = money(result.overhead);
       el('cost').textContent = money(result.totalCost);
       el('profit').textContent = money(result.profit);
-      el('perLf').textContent = result.pricePerLf === null ? 'n/a' : `$${result.pricePerLf.toFixed(2)}/ft`;
+      el('perLf').textContent = result.pricePerLf === null ? 'n/a' : `$${result.pricePerLf.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/ft`;
       el('hourlyRate').textContent = result.effectiveHourlyRate === null ? 'n/a' : `${money(result.effectiveHourlyRate)}/h`;
       el('breakEven').textContent = money(result.breakEvenPrice);
       el('posts').textContent = `${result.totalPosts} (${result.totalTerminals} terminals, ${result.totalGates} gates)`;
@@ -540,7 +540,7 @@
       } else {
         verdict.hidden = false;
         verdict.className = `verdict${result.proposed.belowBreakEven ? ' bad' : ''}`;
-        const per = result.proposed.perLf === null ? 'n/a' : `$${result.proposed.perLf.toFixed(2)}/ft`;
+        const per = result.proposed.perLf === null ? 'n/a' : `$${result.proposed.perLf.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/ft`;
         verdict.innerHTML = result.proposed.belowBreakEven
           ? `At ${money(result.proposed.price)} (${per}) this job <strong>loses ${money(Math.abs(result.proposed.profit))}</strong> before you take anything out of it. Your walk-away price is ${money(result.breakEvenPrice)}.`
           : `At ${money(result.proposed.price)} (${per}) you keep <strong>${money(result.proposed.profit)}</strong> — a ${result.proposed.margin.toFixed(1)}% margin.`;

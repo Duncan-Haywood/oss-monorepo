@@ -124,12 +124,15 @@ export function analyze(jobIn, frequencies, addOns = []) {
   const losing = lines.filter((l) => l.profit < 0);
   const neededList = Math.max(...lines.map((l) => l.listPriceNeeded));
   const binding = lines.find((l) => l.listPriceNeeded === neededList);
+  // The "one-time price" the owner types excludes add-ons, which are added on top, so
+  // the price to type is the needed list price less the add-on revenue.
+  const neededBase = Math.max(0, neededList - addRevenue);
   let verdict;
   if (!below.length) verdict = `Every frequency clears your ${o.targetMarginPct}% target margin at a ${money2(o.basePrice + addRevenue)} list price.`;
-  else verdict = `${below.length} of ${lines.length} frequency line(s) fall below your ${o.targetMarginPct}% target; to clear all of them, list a one-time clean at ${money2(neededList)} or more (${binding.label} sets that).`;
+  else verdict = `${below.length} of ${lines.length} frequency line(s) fall below your ${o.targetMarginPct}% target; to clear all of them, set your one-time price to ${money2(neededBase)} or more${addRevenue > 0 ? ` before add-ons (${money2(neededList)} with them)` : ""} (${binding.label} sets that).`;
   if (losing.length) warnings.push(`${losing.map((l) => l.label).join(", ")} loses money on every visit at these figures.`);
 
-  return { job: o, addMinutes, addRevenue, cleanHours, driveHours, mileage, lines, verdict, neededListPrice: neededList, warnings };
+  return { job: o, addMinutes, addRevenue, cleanHours, driveHours, mileage, lines, verdict, neededListPrice: neededList, neededBasePrice: neededBase, warnings };
 }
 
 export function sampleJob() {
@@ -144,7 +147,7 @@ const f2 = (v) => (Number.isFinite(v) ? v.toFixed(2) : "");
 export function reportCsv(r) {
   const out = [["Frequency", "Visits per year", "Price per visit", "Cost per visit", "Profit per visit", "Margin %", "Price floor for target", "Max discount % off list", "Annual profit"]];
   for (const l of r.lines) out.push([l.label, l.visitsPerYear, f2(l.price), f2(l.cost), f2(l.profit), f2(l.marginPct), f2(l.floor), f2(l.maxDiscountPct), f2(l.annualProfit)]);
-  const q = (c) => { const s = String(c); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const q = (c) => { let s = String(c); if (/^[=+\-@\t\r]/.test(s) && !/^-?\d[\d,.]*$/.test(s)) s = "'" + s; return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }; // formula injection guard (CWE-1236)
   return out.map((row) => row.map(q).join(",")).join("\n") + "\n";
 }
 

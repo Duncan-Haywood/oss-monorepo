@@ -73,7 +73,7 @@
     :root { color-scheme: light; font-family: system-ui, sans-serif; color: #131b2e; background: #eef2f8; }
     body { max-width: 1100px; margin: 0 auto; padding: 32px 18px; }
     header { max-width: 760px; margin-bottom: 26px; }
-    h1 { font-size: clamp(2rem, 6vw, 3.2rem); line-height: .98; margin: 0 0 12px; letter-spacing: -.05em; }
+    h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: .98; margin: 0 0 12px; letter-spacing: -.05em; }
     p { line-height: 1.5; }
     .eyebrow { font-size: .8rem; font-weight: 700; letter-spacing: .08em; color: #1c5ea3; margin: 0 0 6px; }
     .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, .85fr); gap: 18px; align-items: start; }
@@ -125,13 +125,14 @@
       .layout > *, .fields > * { min-width: 0; }
     }
   </style>
+<style>/* hero-fold */ header details.hero-more { margin: 0 0 12px; } header details.hero-more summary { cursor: pointer; font-weight: 600; color: inherit; padding: 4px 0; } header details.hero-more summary:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; border-radius: 4px; } header details.hero-more p { margin: 6px 0 0; }</style>
 </head>
 <body>
   <header>
     <p class="eyebrow">FOR DISCOGS SELLERS</p>
     <h1>Discogs takes 9% of your shipping too.</h1>
     <p class="answer-source" data-answer-lead>Discogs charges a 9% selling fee on the item price plus buyer-paid shipping, with a minimum of $0.10 and a maximum of $150 per order. Source: Discogs Help Center, "What Are The Fees For Selling On Discogs?" (9% since 2023-05-22; payment processing is charged separately). As of 2026-10-25.</p>
-    <p>Discogs charges a 9% selling fee on the item price <em>plus</em> the shipping the buyer pays (minimum $0.10, maximum $150 per order), and payment processing comes out on top. Put in a record, what you charged, what the postage cost you and what you paid for it, and see what lands in your account, the price that hits a profit target, and where on the price ladder the fixed fees stop mattering.</p>
+    <details class="hero-more"><summary>What it calculates</summary><p>Discogs charges a 9% selling fee on the item price <em>plus</em> the shipping the buyer pays (minimum $0.10, maximum $150 per order), and payment processing comes out on top. Put in a record, what you charged, what the postage cost you and what you paid for it, and see what lands in your account, the price that hits a profit target, and where on the price ladder the fixed fees stop mattering.</p></details>
     <p class="seo-link"><a href="./how-much-does-discogs-take.html">How much does Discogs take per sale?</a></p>
   </header>
 
@@ -163,7 +164,7 @@
       <section id="ladder-section">
         <h2>Fee ladder</h2>
         <p class="hint">The same shipping, postage and costs at different item prices: where a cheap record stops paying for its own fixed fees, and where the $150 cap flattens the take on a grail.</p>
-        <table class="ladder">
+        <table class="stack ladder">
           <thead><tr><th>Item price</th><th>Discogs takes</th><th>Of the total</th><th>You keep</th><th>Profit</th></tr></thead>
           <tbody id="ladderBody"></tbody>
         </table>
@@ -227,7 +228,7 @@ Rare Private Press 12", 1800, 12, 400</textarea>
     <p><strong>Best-effort hosting, no SLA.</strong> These tools are free, experimental, and may be slow, broken, moved, or taken offline without notice. We do not promise uptime, backups of anything you type, or that a URL will keep working. Do not use this as a system of record.</p>
     <p><strong>Nothing leaves your browser.</strong> Every number stays on this device. Prices, costs, and payouts are never uploaded and never appear in a usage count — those are anonymous tallies of which features were used, stored locally. We don't have accounts, tracking cookies, or an analytics vendor. Saving your numbers writes them to this browser's local storage on this device only, and <em>Forget saved numbers</em> deletes them. <em>Copy shareable link</em> puts the same numbers in the page's URL fragment instead of a server.</p>
     <p>Not affiliated with, endorsed by, or sponsored by Discogs. Discogs is a trademark of its owner, named here only to describe the published fee this tool computes against (Discogs Help Center, "What Are The Fees For Selling On Discogs?": 9% on item and shipping, $0.10 minimum, $150 maximum). Discogs can change its fees at any time, and the processing rate is yours to confirm — verify against your own payout statement before you price a crate.</p>
-    <p>Free and open source. If it changes how you price a record collection, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p>Free to use and source available. If it changes how you price a record collection, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
     <p>Want Discogs ranked against eBay, Etsy, Reverb and a direct sale on this exact record? The <a id="whereToSellLink" href="../where-to-sell-calculator/">where-to-sell calculator</a> prices Discogs the way this page does and puts it beside those channels, with what each is worth per month of shelf time. It opens with this item's price and cost already filled in and Discogs switched on, no retyping. Selling other media or gear? See the <a href="../reverb-fee-calculator/">Reverb fee calculator</a> or the <a href="../ebay-fee-calculator/">eBay fee calculator</a>. Weighing this against checking the maths by hand? See <a href="vs-doing-the-fee-math-yourself.html">this calculator vs. doing Discogs fee math yourself</a>.</p>
   </footer>
 

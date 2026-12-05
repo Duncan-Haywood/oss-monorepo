@@ -46,7 +46,10 @@ export function parseMapping(text) {
 export const mappingText = (mapping = defaultMapping()) => CATEGORY_ORDER.map((k) => `${k} = ${mapping[k]}`).join("\n");
 
 const dollars = (c) => ((t) => (c < 0 && /[1-9∞]/.test(t) ? "-" : "") + t)((Math.abs(c) / 100).toFixed(2));
-export const money = (c, cur = "USD") => ((t) => (c < 0 && /[1-9∞]/.test(t) ? "-" : "") + t)(Math.abs(c / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + cur);
+// One formatter, built once: toLocaleString with options builds a new Intl.NumberFormat on every call,
+// which was most of a large file's read time (same locale and options, so the same text).
+const MONEY_FMT = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+export const money = (c, cur = "USD") => ((t) => (c < 0 && /[1-9∞]/.test(t) ? "-" : "") + t)(MONEY_FMT.format(Math.abs(c / 100)) + " " + cur);
 
 // ---- parsing ----------------------------------------------------------------
 
@@ -63,7 +66,7 @@ function splitLine(line, d) {
   return out;
 }
 
-const norm = (h) => h.trim().toLowerCase().replace(/^﻿/, "").replace(/[\s_]+/g, "-").replace(/\(.*\)$/, "").replace(/-+$/, "");
+const norm = (h) => h.trim().toLowerCase().replace(/^\uFEFF/, "").replace(/[\s_]+/g, "-").replace(/\(.*\)$/, "").replace(/-+$/, "");
 
 export function parseAmount(s) {
   const t = String(s ?? "").trim().replace(/\s/g, "");
@@ -97,7 +100,7 @@ const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8,
 export function parseMoney(s) {
   const t = String(s ?? "").trim();
   if (t === "" || /^-+$/.test(t)) return null;
-  const neg = /^\(.*\)$/.test(t) || /^[^0-9]*[-−]/.test(t) || /[-−]$/.test(t);
+  const neg = /\([^()]*\d[^()]*\)/.test(t) || /^[^0-9]*[-−–—]/.test(t) || /[-−]$/.test(t);
   const core = t.replace(/[^0-9.,]/g, "");
   if (!core) return NaN;
   const v = parseAmount(core);
@@ -213,7 +216,10 @@ export function buildJournals(payouts, opts = {}) {
       const add = (k, amt) => { if (!amt) return; const e = m.get(k) || { net: 0, count: 0 }; e.net += amt; e.count++; m.set(k, e); };
       const k = categoryOf(r);
       add(k, r.gross);
-      add(k === "sales" ? "taxes" : "fees", -r.fee);
+      // Etsy writes fee, ad, label and tax rows with Amount "--" and the charge in "Fees & Taxes", so
+      // that column follows the row's own kind (an Etsy Ads row stays advertising, a label stays a
+      // label, an unknown row stays uncategorised). On a sale it is tax; on a refund, a fee credit.
+      add(k === "sales" ? "taxes" : k === "refunds" || k === "deposits" ? "fees" : k, -r.fee);
     }
     if (undated) findings.push({ severity: "warning", title: `${undated} row${undated === 1 ? "" : "s"} in ${s.id} had no date`, detail: "They were placed in the payout's final month.", line: 0 });
     const keys = [...periods.keys()].sort();
@@ -261,7 +267,7 @@ export function validate(text, opts = {}) {
 
 // ---- exports -----------------------------------------------------------------
 
-const csvCell = (v) => { const s = String(v ?? ""); return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+const csvCell = (v) => { let s = String(v ?? ""); if (/^[=+\-@\t\r]/.test(s) && !/^-?\d[\d,.]*$/.test(s)) s = "'" + s; return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }; // formula injection guard (CWE-1236)
 const csvRow = (a) => a.map(csvCell).join(",");
 const fmtDate = (iso, order) => { if (!iso) return ""; const [y, m, d] = iso.split("-"); return order === "dmy" ? `${d}/${m}/${y}` : order === "mdy" ? `${m}/${d}/${y}` : iso; };
 const journalsOf = (journals, id) => journals.filter((j) => j.payoutId === id).length;

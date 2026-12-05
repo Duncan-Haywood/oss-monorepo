@@ -13,7 +13,7 @@
   <style>
     :root { color-scheme: light; --ink:#17251f; --muted:#5b6b63; --paper:#f5f1e8; --card:#fffdf8; --accent:#b44f2f; --line:#d9d2c4; }
     * { box-sizing:border-box; } body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.5 system-ui,sans-serif; } main { max-width:1100px; margin:auto; padding:36px 20px 60px; }
-    h1 { max-width:760px; font:700 clamp(2rem,5.5vw,3.6rem)/1.02 Georgia,serif; letter-spacing:-.03em; margin:0 0 16px; } h2 { font:700 1.5rem Georgia,serif; } .intro { max-width:720px; color:var(--muted); font-size:1.1rem; }
+    h1 { max-width:760px; font:700 clamp(2rem,5.5vw,3rem)/1.02 Georgia,serif; letter-spacing:-.03em; margin:0 0 16px; } h2 { font:700 1.5rem Georgia,serif; } .intro { max-width:720px; color:var(--muted); font-size:1.1rem; }
     .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px; margin-top:24px; box-shadow:0 8px 28px #3c2e1812; }
     .row { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; align-items:end; } label { display:grid; gap:5px; color:var(--muted); font-size:.85rem; } input, select { width:100%; padding:11px; border:1px solid #bdb4a5; border-radius:8px; font:inherit; color:var(--ink); background:white; }
     button { border:0; border-radius:8px; padding:12px 16px; font-weight:700; cursor:pointer; background:var(--ink); color:white; } button.secondary { background:#e7dfd0; color:var(--ink); } button.danger { background:#fff; color:#a42c22; border:1px solid #a42c22; padding:6px 10px; font-weight:600; } .actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; }
@@ -75,7 +75,7 @@
     <p>No. Most states look at the current or previous calendar year, but several (including Connecticut, Tennessee, Texas, and Vermont) use a trailing 12-month window instead, and a few states' own guidance differs in wording from state to state. This tool asks for a trailing-12-month figure as the safest common input, but does not model each state's exact measurement-period rule — confirm your specific state's counting window on its own department-of-revenue site.</p>
   </section>
 
-  <footer><strong>No warranty.</strong> This tool is free and as-is. It is not legal, tax, or financial advice, and does not replace a qualified tax preparer or state guidance. Threshold figures are compiled from secondary sources (state department-of-revenue guidance as aggregated by third-party nexus-tracking publishers), not an independent fifty-state statute review — thresholds change by state legislation and this tool can be out of date. A "crossed" or "not crossed" result is a starting point for your own review, not a determination of a filing or registration obligation. You are responsible for reviewing and verifying its output, and for confirming any threshold with the state's own department of revenue, before relying on it. To the maximum extent permitted by law, the authors accept no liability for any loss or damage arising from its use.<p>Related tool: once you collect tax, the <a href="../exemption-certificate-audit-check/">exemption certificate audit check</a> finds exempt sales that have no certificate behind them.</p><p class="support">Free and open source. If it saved you from an unpleasant surprise, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p></footer>
+  <footer><strong>No warranty.</strong> This tool is free and as-is. It is not legal, tax, or financial advice, and does not replace a qualified tax preparer or state guidance. Threshold figures are compiled from secondary sources (state department-of-revenue guidance as aggregated by third-party nexus-tracking publishers), not an independent fifty-state statute review — thresholds change by state legislation and this tool can be out of date. A "crossed" or "not crossed" result is a starting point for your own review, not a determination of a filing or registration obligation. You are responsible for reviewing and verifying its output, and for confirming any threshold with the state's own department of revenue, before relying on it. To the maximum extent permitted by law, the authors accept no liability for any loss or damage arising from its use.<p>Related tool: once you collect tax, the <a href="../exemption-certificate-audit-check/">exemption certificate audit check</a> finds exempt sales that have no certificate behind them.</p><p class="support">Free to use and source available. If it saved you from an unpleasant surprise, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p></footer>
 </main><script type="module">
     // Remember the visitor's usage-counting choice between visits, before
     // anything is recorded or the control could otherwise be read in its
@@ -135,7 +135,12 @@
   import { readOrders, analyzeOrders, toEntries, planToCsv, sampleCsv } from './orders.mjs';
   const $ = (q) => document.querySelector(q);
   const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const usd = (n) => '$' + Number(n).toLocaleString('en-US', { maximumFractionDigits: 0 });
+  const usd = (n) => {
+    const format = (n) => '$' + Number(n).toLocaleString('en-US', { maximumFractionDigits: 0 });
+    if (!(Number(n) < 0)) return format(n);
+    const text = format(Math.abs(n));
+    return /[1-9]/.test(text) ? `-${text}` : text;
+  };
   const entriesKey = 'economic-nexus-threshold-tracker-entries';
   const eventsKey = 'economic-nexus-threshold-tracker-events';
   const track = (event) => {

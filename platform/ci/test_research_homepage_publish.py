@@ -19,6 +19,43 @@ BASE = "https://example.test/site/"
 LD = re.compile(r'<script type="application/ld\+json">(.*?)</script>', re.S)
 
 
+CHROME = {
+    "header": '<header class="pfs-test">site</header>',
+    "topic_header": '<header class="pfs-test">site › {{TOPIC}}</header>',
+    "project_header": '<header class="pfs-test">site › {{TOPIC}} › {{TITLE}}</header>',
+    "footer": "<p>links</p>", "style_file": "pf-site.css"}
+_BUILDS = {}
+
+
+def builds():
+    """The module's three builds (bare, with a base URL, with a base URL and site chrome), started
+    together on first use and shared by the classes that only read them. They ran one after
+    another in setUpClass until 2026-11-20, 3 x 3.5 s on a 4-core box; 2026-11-16 had already
+    merged two identical bare builds into one."""
+    if not _BUILDS:
+        tmp = tempfile.TemporaryDirectory()
+        unittest.addModuleCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        chrome = root / "chrome.json"
+        chrome.write_text(json.dumps(CHROME))
+        args = {"bare": [], "base": ["--base-url", BASE], "chrome": ["--base-url", BASE, "--site-chrome", str(chrome)]}
+        procs = {}
+        for name, extra in args.items():
+            out = root / name / "research"
+            procs[name] = (out, subprocess.Popen([sys.executable, str(BUILD), "--out", str(out), *extra],
+                                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True))
+        for name, (out, proc) in procs.items():
+            stdout, stderr = proc.communicate()
+            if proc.returncode:
+                raise subprocess.CalledProcessError(proc.returncode, proc.args, stdout, stderr)
+            _BUILDS[name] = out
+    return _BUILDS
+
+
+def bare_build():
+    return builds()["bare"]
+
+
 def graph(html):
     nodes = []
     for block in LD.findall(html):
@@ -30,15 +67,8 @@ def graph(html):
 class ResearchPublishTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.tmp = tempfile.TemporaryDirectory()
-        cls.out = Path(cls.tmp.name)
-        subprocess.run([sys.executable, str(BUILD), "--out", str(cls.out), "--base-url", BASE],
-                       check=True, capture_output=True, text=True)
+        cls.out = builds()["base"]
         cls.projects = [p for p in cls.out.iterdir() if (p / "index.html").is_file() and p.name not in ("topics", "fonts")]
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.tmp.cleanup()
 
     def test_every_project_page_is_a_scholarly_article_at_its_own_url(self):
         self.assertGreater(len(self.projects), 100)
@@ -91,6 +121,25 @@ class ResearchPublishTest(unittest.TestCase):
         for name in ("Inter.woff2", "Newsreader.woff2", "JetBrainsMono.woff2"):
             self.assertTrue((self.out / "fonts" / name).is_file(), name)
 
+    def test_project_and_topic_pages_share_one_stylesheet_each(self):
+        # The constant head CSS (fonts, tokens, rules, topic colours) is one file per template,
+        # not 11 KB inlined on each of 1,081 pages
+        # (docs/history/research-pages-perf-2026-11-28-shared-stylesheet.md).
+        topics = [t / "index.html" for t in (self.out / "topics").iterdir()]
+        for name, pages, root in (("project.css", [d / "index.html" for d in self.projects], "../"),
+                                  ("topic.css", topics, "../../")):
+            css = (self.out / name).read_text()
+            self.assertIn("@font-face{font-family:'Inter'", css)
+            self.assertIn("url(fonts/Inter.woff2)", css)  # relative to research/, where the faces are
+            self.assertIn("--c:var(--t-", css)  # every topic's colour variable
+            self.assertNotIn("{{", css)
+            self.assertGreater(len(pages), 10)
+            for page in pages:
+                html = page.read_text()
+                self.assertIn(f'<link rel="stylesheet" href="{root}{name}">', html, page)
+                self.assertIn(f'<link rel="preload" href="{root}fonts/Inter.woff2"', html, page)
+                self.assertNotIn("<style>", html, page)
+
     def test_figures_reserve_their_box(self):
         imgs = 0
         for d in self.projects:
@@ -106,8 +155,36 @@ class ResearchPublishTest(unittest.TestCase):
         self.assertLess(len(html), 2_000 * len(self.projects))
 
 
-if __name__ == "__main__":
-    unittest.main()
+class ResearchSiteChromeTest(unittest.TestCase):
+    """With the parent site's header (as platform/pages/build.mjs publishes it), a topic or project
+    page carries that header and its trail only: the page's own "← All projects | GitHub" bar used
+    to sit under it, 56 px repeating the trail's Research link (polish, 2026-11-15)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.out = builds()["chrome"]
+        cls.bare = bare_build()
+
+    def pages(self, root):
+        topics = [t / "index.html" for t in (root / "topics").iterdir()]
+        projects = [p / "index.html" for p in root.iterdir()
+                    if (p / "index.html").is_file() and p.name not in ("topics", "fonts")]
+        return topics, projects
+
+    def test_site_header_replaces_the_page_bar(self):
+        topics, projects = self.pages(self.out)
+        self.assertGreater(len(projects), 100)
+        for f in [self.out / "index.html", *topics, *projects]:
+            html = f.read_text()
+            self.assertEqual(html.count('<header class="pfs-test">'), 1, f)
+            self.assertNotIn('<header class="topbar">', html, f)
+
+    def test_standalone_project_bar_names_where_it_goes(self):
+        topics, projects = self.pages(self.bare)
+        for f in projects:
+            bar = re.search(r'<header class="topbar">(.*?)</header>', f.read_text(), re.S).group(1)
+            self.assertIn("← All research", bar, f)
+            self.assertIn(f"/tree/main/research/{f.parent.name}\"", bar, f)
 
 
 class ResearchIndexLengthTest(unittest.TestCase):
@@ -116,13 +193,7 @@ class ResearchIndexLengthTest(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.tmp = tempfile.TemporaryDirectory()
-        cls.out = Path(cls.tmp.name)
-        subprocess.run([sys.executable, str(BUILD), "--out", str(cls.out)], check=True, capture_output=True, text=True)
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.tmp.cleanup()
+        cls.out = bare_build()
 
     def test_logs_newest_cards_then_every_log_listed(self):
         index = (self.out / "index.html").read_text()
@@ -157,10 +228,13 @@ class ResearchIndexLengthTest(unittest.TestCase):
             self.assertIn(f'href="../../{slug}/"', body)
             self.assertEqual(body.count('<p class="res">'), 1, slug)
             self.assertIn("<details><summary>Result and abstract</summary>", body)
-        self.assertIn("-webkit-line-clamp:2", page)
-        self.assertIn(".proj:has(details[open]) .res{display:block", page)
+        # The rules live in the stylesheet every topic page links (research/topic.css).
+        self.assertIn('<link rel="stylesheet" href="../../topic.css">', page)
+        css = (self.out / "topic.css").read_text()
+        self.assertIn("-webkit-line-clamp:2", css)
+        self.assertIn(".proj:has(details[open]) .res{display:block", css)
         self.assertIn('<form class="find" role="search" hidden', page)
-        self.assertIn(".find[hidden]{display:none}", page)
+        self.assertIn(".find[hidden]{display:none}", css)
 
     def test_empty_topic_filter_hands_its_words_to_the_index_search(self):
         """A filter that matches nothing in its topic links to the index search with the same words,
@@ -175,9 +249,13 @@ class ResearchIndexLengthTest(unittest.TestCase):
     def test_no_page_shows_an_escaped_entity_or_raw_emphasis(self):
         # Authors type &minus; and *word* in LOG.md and README ledes; the page must show
         # "−" and italics, not "&minus;" or literal asterisks (1,075 did before 2026-11-14).
+        # Only a real entity name counts: "A&S;" (Abramowitz & Stegun, then a semicolon) is
+        # text, and escaping it to &amp;S; is what makes the page show it as typed.
+        import html.entities
         bad = re.compile(r"&amp;(#\d+|#x[0-9a-fA-F]+|[a-zA-Z][a-zA-Z0-9]*);")
         hits = [f"{p.relative_to(self.out)}: {m.group(0)}" for p in sorted(self.out.rglob("*.html"))
-                for m in bad.finditer(p.read_text())]
+                for m in bad.finditer(p.read_text())
+                if m.group(1).startswith("#") or m.group(1) + ";" in html.entities.html5]
         self.assertEqual(hits[:5], [], f"{len(hits)} double-escaped entities")
         page = (self.out / "abstention-scoring" / "index.html").read_text()
         self.assertNotIn("Eliciting drift *variance*", page)
@@ -211,6 +289,47 @@ class InlineMarkdownTest(unittest.TestCase):
         self.assertEqual(self.b.inline_md("[t](https://e.x)"), '<a href="https://e.x">t</a>')
 
 
+class TitleIndexTest(unittest.TestCase):
+    """title_index (2026-11-16) replaced a scan of every other project per page; the
+    answers must match that scan on the real registry and on made-up clashes."""
+
+    @classmethod
+    def setUpClass(cls):
+        InlineMarkdownTest.setUpClass.__func__(cls)
+
+    def check(self, themes, without_index=False):
+        b = self.b
+        # The old answer: compare with every other project (each clipped title computed once here).
+        every = [(q["slug"], q["title"], b.title_tag(b.plain(q["title"]))) for t in themes for q in t["projects"]]
+        index = b.title_index(themes)
+        for t in themes:
+            for p in t["projects"]:
+                clip = b.title_tag(b.plain(p["title"]))
+                old = (any(s != p["slug"] and title == p["title"] for s, title, _ in every),
+                       any(s != p["slug"] and c == clip for s, _, c in every))
+                got = (b.shared_title(p, themes, index), b.clipped_title_taken(p, themes, index))
+                self.assertEqual(got, old, p["slug"])
+                if without_index:
+                    self.assertEqual((b.shared_title(p, themes), b.clipped_title_taken(p, themes)), old)
+
+    def test_matches_the_pairwise_scan_on_the_registry(self):
+        sys.path.insert(0, str(BUILD.parent))
+        try:
+            import registry
+            themes = registry.load(ROOT / "research")["themes"]
+        finally:
+            sys.path.remove(str(BUILD.parent))
+        self.check(themes)
+
+    def test_matches_the_pairwise_scan_on_clashes(self):
+        long = "Does a very long question title clip to the same forty-eight characters"
+        self.check([
+            {"projects": [{"slug": "a", "title": "Same"}, {"slug": "b", "title": "Same"},
+                          {"slug": "c", "title": long + " here?"}, {"slug": "d", "title": long + " there?"}]},
+            {"projects": [{"slug": "a", "title": "Same"}, {"slug": "e", "title": "<em>Alone</em> &amp; unique"}]},
+        ], without_index=True)
+
+
 class LogFormatTest(unittest.TestCase):
     """A research LOG.md with no `## <date> · <title>` entry is silently dropped from its project page
     and from the index (2026-11-12: research/marine-colregs fell out that way)."""
@@ -220,3 +339,43 @@ class LogFormatTest(unittest.TestCase):
                  if not p.parent.name.startswith(("_", "."))
                  and not any(l.startswith("## ") for l in p.read_text().splitlines())]
         self.assertEqual(empty, [], "these LOG.md files need `## <date> · <title>` entry headings")
+
+
+class ResearchTreeTest(unittest.TestCase):
+    """research_tree (2026-11-17) replaced 2,161 Path.rglob walks of research/ with one;
+    the three readers must see the same files the rglob calls saw."""
+
+    @classmethod
+    def setUpClass(cls):
+        InlineMarkdownTest.setUpClass.__func__(cls)
+
+    def test_matches_rglob_on_a_made_up_tree(self):
+        b = self.b
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for rel in ("alpha/src/pkg/core.py", "alpha/tests/test_core.py", "alpha/test_top.py",
+                        "alpha/__pycache__/core.cpython-311.py", "alpha/.hidden/secret.py",
+                        "alpha/data/notes.txt", "alpha/deep/a/b/c/leaf.py", "beta/run.py",
+                        "beta/test_x.PY", "_shared/linefig.py", "top.py", "README.md"):
+                f = root / rel
+                f.parent.mkdir(parents=True, exist_ok=True)
+                f.write_text("import numpy\nfrom pkg import x\ndef test_a():\n    pass\n")
+            (root / "empty").mkdir()
+            saved = b.RESEARCH, b._TREE, b._OWN
+            b.RESEARCH, b._TREE, b._OWN = root, None, None
+            try:
+                for slug in ("alpha", "beta", "_shared", "empty", "missing"):
+                    for pattern in ("*.py", "test*.py"):
+                        self.assertEqual(sorted(b.slug_files(slug, pattern)),
+                                         sorted(f for f in (root / slug).rglob(pattern) if f.is_file()),
+                                         (slug, pattern))
+                self.assertEqual(b.own_modules(),
+                                 {f.stem for f in root.rglob("*.py")} | {d.name for d in root.rglob("*") if d.is_dir()})
+                self.assertEqual(b.test_count("alpha"), 2)
+                self.assertEqual(b.third_party_imports("alpha"), {"numpy"})
+            finally:
+                b.RESEARCH, b._TREE, b._OWN = saved
+
+
+if __name__ == "__main__":
+    unittest.main()

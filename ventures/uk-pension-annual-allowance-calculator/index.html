@@ -57,7 +57,7 @@
 <body>
   <header>
     <p class="note">UK PENSION ANNUAL ALLOWANCE CALCULATOR · RUNS IN YOUR BROWSER · NOTHING UPLOADED</p>
-    <h1>Paying a lot into a pension? Check your tapered annual allowance, carry forward and any tax charge.</h1>
+    <h1>Paying a lot into a pension? Check your annual allowance and any tax charge.</h1>
     <p>Enter your income and what went into your pensions. You get your allowance (tapered for high earners), the unused allowance you can carry forward from the last three years, how much more you can pay in, and the annual allowance charge on any excess. Works for defined contribution, salary sacrifice and final salary schemes such as the NHS.</p>
     <p class="note">A first read written from published rules without a live lookup. England, Wales and Northern Ireland rates. Confirm current figures. Not tax advice.</p>
   </header>
@@ -137,7 +137,7 @@
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related tools: the <a href="../uk-100k-tax-trap-calculator/">UK £100k tax trap calculator</a>, the <a href="../uk-child-benefit-charge-calculator/">UK Child Benefit charge calculator</a> and the <a href="../uk-dividend-tax-calculator/">UK dividend tax calculator</a>.</p>
     <p>More UK tools: the <a href="../uk-money-tools-finder/">UK money tools finder</a> lists every free UK tax and pay calculator by situation.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
   <script type="module">
     import { compute, SAMPLE, summaryText, taperTable, PRIOR } from "./calc.mjs";
@@ -146,7 +146,7 @@
     const $ = (sel) => document.querySelector(sel);
     const status = $("#form-status"), report = $("#report");
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-    const gbp = (n) => "£" + Number(n).toLocaleString("en-GB", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    const gbp = (n) => "£" + Number(n).toLocaleString("en-GB", { minimumFractionDigits: 0, maximumFractionDigits: 2 }).replace(/\.\d$/, (m) => m + "0");
     let last = null;
     const map = { year: "year", income: "income", own: "own", sacrificed: "sacrificed", employer: "employer", dbInput: "dbInput", dbOwn: "dbOwn", mpaa: "mpaa", used1: "used1", used2: "used2", used3: "used3", aa1: "aa1", aa2: "aa2", aa3: "aa3" };
     const IDLE = "Fill in the figures, then click Check my allowance.";

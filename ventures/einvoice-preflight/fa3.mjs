@@ -14,6 +14,7 @@
 
 import { roundHalfUpToCents } from "./checks.mjs";
 import { parseXmlTree } from "./ubl.mjs";
+import { xmlValueFindings } from "./xmlvalues.mjs";
 import { checkAgainstFa3Schema } from "./fa3-xsd.mjs";
 
 const TOLERANCE = 0.01;
@@ -301,7 +302,8 @@ function checkKsefTransport(source, text, root, out) {
       "Write the file as UTF-8 and set encoding=\"UTF-8\" in the declaration, or drop the declaration.", "/"));
   }
   // Processing instructions other than the XML declaration (comments and CDATA removed first).
-  const bare = text.replace(/<!--[\s\S]*?-->/g, "").replace(/<!\[CDATA\[[\s\S]*?\]\]>/g, "");
+  let bare = text, prev;
+  do { prev = bare; bare = bare.replace(/<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>/g, ""); } while (bare !== prev);
   const realPis = [...bare.matchAll(/<\?([A-Za-z_:][\w.:-]*)/g)].filter((m, i) => !(m[1] === "xml" && i === 0 && /^\uFEFF?\s*$/.test(bare.slice(0, m.index))));
   if (realPis.length) {
     const names = [...new Set(realPis.map((m) => m[1]))].join(", ");
@@ -350,6 +352,8 @@ export function checkFa3(source, { today = warsawToday() } = {}) {
   // A bad tax rate keeps its own, more specific PL-004 below rather than the schema's generic PL-015.
   const out = checkAgainstFa3Schema(root, text).filter((f) => !(f.rule === "PL-015" && /\/P_12$/.test(f.path)));
   if (out.some((f) => f.rule === "PL-017")) return { findings: out, skipped: ["every other check (the XML is cut off)"] };
+  // INV-065 (2026-11-17): a number or date with a no-break space (xmlvalues.mjs).
+  out.push(...xmlValueFindings({ children: [root] }));
   const skipped = [];
   checkKsefTransport(source, text, root, out);
   const head = child(root, "Naglowek");

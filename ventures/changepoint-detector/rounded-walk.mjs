@@ -141,6 +141,14 @@ function golden(fn, lo, hi, iters) {
   return best;
 }
 
+// The coordinate ascent below re-asks the filter questions it already answered: when a round moves
+// neither s nor p, the next round's golden searches probe exactly the same points (one stale-feed test:
+// 10,640 roundedWalkLogLik calls, 3,040 distinct). The likelihood is a pure function of its arguments,
+// so each fit keeps its answers by argument (a JS number's string form round-trips exactly); the fits
+// and their results are unchanged (docs/history/ci-perf-2026-11-19-rounded-walk-fit-memo.md).
+function memo2(fn) { const m = new Map(); return (x, y) => { const key = `${x},${y}`; let v = m.get(key); if (v === undefined) { v = fn(x, y); m.set(key, v); } return v; }; }
+function memo3(fn) { const m = new Map(); return (x, y, z) => { const key = `${x},${y},${z}`; let v = m.get(key); if (v === undefined) { v = fn(x, y, z); m.set(key, v); } return v; }; }
+
 export const STALE_LR = { G: 10, sMin: 0.15, sMax: 6, pMax: 0.95, iters: 18, rounds: 3, threshold: 5.41, minSteps: 30, maxSteps: 2000 };
 
 /**
@@ -151,7 +159,7 @@ export function staleLikelihoodRatio(k, opts = {}) {
   const o = { ...STALE_LR, ...opts };
   if (k.length - 1 < o.minSteps || k.length - 1 > o.maxSteps) return null;
   if (o.nus) return staleLRHeavy(k, o);
-  const L = (s, p) => roundedWalkLogLik(k, s, p, o.G);
+  const L = memo2((s, p) => roundedWalkLogLik(k, s, p, o.G));
   const ls = [Math.log(o.sMin), Math.log(o.sMax)];
   const m0 = golden((x) => L(Math.exp(x), 0), ls[0], ls[1], o.iters);
   // M1 by coordinate ascent from M0's fit; the best point seen is kept, so l1 >= l0.
@@ -174,7 +182,7 @@ function staleLRHeavy(k, o) {
   const ls = [Math.log(o.sMin), Math.log(o.sMax)];
   let best0 = null, best1 = null;
   for (const nu of o.nus) {
-    const L = (s, p) => roundedWalkLogLik(k, s, p, o.G, nu);
+    const L = memo2((s, p) => roundedWalkLogLik(k, s, p, o.G, nu));
     const m0 = golden((x) => L(Math.exp(x), 0), ls[0], ls[1], o.iters);
     let s = Math.exp(m0.x), p = 0, l1 = m0.f;
     for (let r = 0; r < o.rounds; r++) {
@@ -259,14 +267,36 @@ export function roundedWalkLogLikMarkov(k, s, pEnter, pStay, G = 10, nu = Infini
 // M1 fit, so l1 here >= round four's l1 >= l0. Returns round four's result with `lr` replaced by the
 // Markov statistic and round four's kept as `lrIid`. Under M0 (pEnter = 0) pStay is not identified, so
 // the boundary mix does not apply; the threshold is set by simulation (eval/update-rate-stale-lr-5.mjs).
-export const STALE_LR_MARKOV = { ...STALE_LR_HEAVY, markov: true };
+// maxJump (2026-11-18, README "Currency pegs: the update-rate check against documented dates"): the grid's
+// kernel spans the stretch's largest move, and the work grows roughly with its square (5 ticks 16 s, 20 to
+// 40 ticks about a minute on 120 steps); a pegged rate with one bad print 950 ticks off (Malaysia,
+// 1998-1999) ran for hours. A one-tick stretch with a move over 50 ticks is not a slow walk, so the test
+// is not run (null), as for a stretch too short or long. Every simulated cell the threshold and the
+// pre-registered rounds used moves at most 45 ticks (seeds 6, 31, 20261216, 20261217), so no verdict moves.
+export const STALE_LR_MARKOV = { ...STALE_LR_HEAVY, markov: true, maxJump: 50 };
+// The test is a pure function of the ticks and the options, and one analysis asks it the same
+// question many times: consensus re-runs the update-rate check under each of its settings on the
+// same stretch (frozen-juice's ppi: 7 calls, one distinct stretch, 3.6 s each). The last few
+// answers are kept, keyed on the ticks and options, and each caller gets its own copy
+// (docs/history/ci-perf-2026-11-16-stale-lr-memo.md).
+const markovMemo = new Map(), MARKOV_MEMO_SIZE = 16;
+const memoKey = (k, opts) => `${k.length}:${Array.prototype.join.call(k, ',')}|${JSON.stringify(opts, (_, v) => (typeof v === 'number' && !Number.isFinite(v) ? String(v) : v))}`;
 export function staleLRMarkov(k, opts = {}) {
-  const o = { ...STALE_LR, ...STALE_LR_HEAVY, ...opts };
+  const key = memoKey(k, opts);
+  if (markovMemo.has(key)) { const r = markovMemo.get(key); return r && { ...r }; }
+  const r = staleLRMarkovFit(k, opts);
+  if (markovMemo.size >= MARKOV_MEMO_SIZE) markovMemo.delete(markovMemo.keys().next().value);
+  markovMemo.set(key, r);
+  return r && { ...r };
+}
+function staleLRMarkovFit(k, opts) {
+  const o = { ...STALE_LR, ...STALE_LR_HEAVY, maxJump: STALE_LR_MARKOV.maxJump, ...opts };
   if (k.length - 1 < o.minSteps || k.length - 1 > o.maxSteps) return null;
+  if (o.maxJump != null) for (let t = 1; t < k.length; t++) if (Math.abs(k[t] - k[t - 1]) > o.maxJump) return null;
   const ls = [Math.log(o.sMin), Math.log(o.sMax)];
   let best0 = null, best1 = null, bestM = null;
   for (const nu of o.nus) {
-    const L = (s, p) => roundedWalkLogLik(k, s, p, o.G, nu);
+    const L = memo2((s, p) => roundedWalkLogLik(k, s, p, o.G, nu));
     const m0 = golden((x) => L(Math.exp(x), 0), ls[0], ls[1], o.iters);
     let s = Math.exp(m0.x), p = 0, l1 = m0.f;
     for (let r = 0; r < o.rounds; r++) {
@@ -277,7 +307,7 @@ export function staleLRMarkov(k, opts = {}) {
     }
     if (!best0 || m0.f > best0.l) best0 = { l: m0.f, s: Math.exp(m0.x), nu };
     if (!best1 || l1 > best1.l) best1 = { l: l1, s, p, nu };
-    const LM = (s2, pe, ps) => roundedWalkLogLikMarkov(k, s2, pe, ps, o.G, nu);
+    const LM = memo3((s2, pe, ps) => roundedWalkLogLikMarkov(k, s2, pe, ps, o.G, nu));
     let ms = s, pe = p, ps = p, lm = l1;
     for (let r = 0; r < o.rounds; r++) {
       const bq = golden((q) => LM(ms, pe, q), 0, o.pMax, o.iters);

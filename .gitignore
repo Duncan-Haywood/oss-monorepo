@@ -15,6 +15,9 @@ node_modules/
 __pycache__/
 *.py[cod]
 .pytest_cache/
+# setuptools writes these on every `pip install -e`; tracked copies were rewritten
+# by test steps and voided run_workflow_locally.py sweeps (UNSTABLE CHECKOUT).
+*.egg-info/
 .mypy_cache/
 .ruff_cache/
 
@@ -65,3 +68,7 @@ ventures/shed-designer/shed-lumber-list-by-size.html
 # make-gallery.mjs's note of the sources it last searched from (lets repeat build calls skip)
 ventures/shed-designer/.gallery-stamp
 .redteam/
+MUJOCO_LOG.TXT
+
+# Built or downloaded Python wheels (four landed by accident in PR #18854).
+*.whl

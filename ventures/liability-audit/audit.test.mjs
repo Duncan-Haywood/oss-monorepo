@@ -28,7 +28,8 @@ test('secret-in-tree: live keys are found and masked; placeholders, fakes and fi
   const key = `sk_live_${'4eC39HqLyjWDarjtT1zdp7dc'}`;
   const r = run([
     { path: 'src/pay.js', text: `const stripe = require('stripe')('${key}');` },
-    { path: 'src/aws.py', text: 'AWS_KEY = "AKIAIOSFODNN7EXAMPLE"\nOTHER = "AKIAABCDEFGHIJKLMNOP"' },
+    // Assembled at run time so the fixture is not itself a key-shaped literal in the tree.
+    { path: 'src/aws.py', text: `AWS_KEY = "${'AKIA'}IOSFODNN7EXAMPLE"\nOTHER = "${'AKIA'}ABCDEFGHIJKLMNOP"` },
     { path: '.env.example', text: `STRIPE_KEY=${key}` },
     { path: 'test/fixtures.js', text: `const k = '${key}';` },
   ]);
@@ -179,4 +180,11 @@ test('codeView keeps line numbers while blanking samples', () => {
   assert.equal(v.length, html.length);
   assert.equal(v.split('\n').length, html.split('\n').length);
   assert.ok(!v.includes('x'));
+});
+
+test("quality audit 2026-11-20: rel=sponsored on an affiliate link is not a disclosure", () => {
+  const one = (rel) => auditFiles([{ path: "p.html", text: `<p>Best blender: <a${rel} href="https://amzn.to/3abc">buy</a></p>` }], { only: ["affiliate-links-no-disclosure"] }).findings.length;
+  assert.equal(one(""), 1);
+  assert.equal(one(' rel="sponsored"'), 1);
+  assert.equal(auditFiles([{ path: "p.html", text: `<p>As an Amazon Associate I earn from qualifying purchases.</p><a rel="sponsored" href="https://amzn.to/3abc">buy</a>` }], { only: ["affiliate-links-no-disclosure"] }).findings.length, 0);
 });

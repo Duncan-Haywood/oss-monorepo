@@ -97,7 +97,7 @@
     :root { color-scheme: light; font-family: system-ui, sans-serif; color: #1b2433; background: #eef2f8; }
     body { max-width: 1080px; margin: 0 auto; padding: 32px 18px; }
     header { max-width: 760px; margin-bottom: 26px; }
-    h1 { font-size: clamp(2rem, 6vw, 3.4rem); line-height: .98; margin: 0 0 12px; letter-spacing: -.05em; }
+    h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: .98; margin: 0 0 12px; letter-spacing: -.05em; }
     p { line-height: 1.5; }
     .eyebrow { font-size: .8rem; font-weight: 700; letter-spacing: .08em; color: #1f4f8a; margin: 0 0 6px; }
     .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, .9fr); gap: 18px; align-items: start; }
@@ -363,7 +363,7 @@
     <p>Comparing Walmart to other marketplaces on the same item? The <a href="../marketplace-fee-compare/">marketplace fee comparison</a> ranks Walmart against eBay, Etsy, Amazon, TikTok Shop and your own store side by side from one set of inputs, then points here for the parts a headline referral rate cannot carry.</p>
     <p>Is Walmart even the right channel for this item? The <a id="whereToSellLink" href="../where-to-sell-calculator/">where-to-sell calculator</a> ranks Walmart against eBay, Etsy, Amazon, Reverb and your own store side by side &mdash; it opens with this listing&rsquo;s price, shipping label and cost already filled in and Walmart switched on, no retyping.</p>
     <p>Selling the same SKU on TikTok Shop too? The <a href="../tiktok-shop-fee-calculator/">TikTok Shop fee calculator</a> prices the referral fee, creator commission, returns that keep the affiliate payout, and the announced October 2026 rate change for the same item.</p>
-    <p>Free and open source. If it saved you from an unprofitable buy, the <a href="LICENSE">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> is optional and never changes what the tool does. MIT licensed.</p>
+    <p>Free to use and source available. If it saved you from an unprofitable buy, the <a href="LICENSE">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> is optional and never changes what the tool does. FSL-1.1-MIT licensed.</p>
   </footer>
   <script type="module">
     import {
@@ -401,7 +401,7 @@
       "promoTakePct", "promoDays", "monthDays",
     ];
     const money = (value) => {
-      const format = (value) => `$${value.toFixed(2)}`;
+      const format = (value) => `$${value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
       const text = format(Math.abs(value));
       return value < 0 && /[1-9]/.test(text) ? `-${text}` : text;
     };
@@ -452,7 +452,7 @@
         const field = document.getElementById("fulfillmentFee");
         field.placeholder = result.suggestedFulfillment.toFixed(2);
         document.getElementById("sizeHint").textContent =
-          `(${result.sizeTierLabel}, default $${result.suggestedFulfillment.toFixed(2)})`;
+          `(${result.sizeTierLabel}, default $${result.suggestedFulfillment.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })})`;
         if (field.value === "" || field.dataset.auto === "1") {
           syncingFee = true;
           field.value = result.suggestedFulfillment.toFixed(2);
@@ -493,7 +493,7 @@
         if (result.match) {
           const verb = result.matchStillProfitable ? "still profits" : "loses money";
           document.getElementById("matchResult").textContent =
-            `${money(result.match.selected.profit)} at $${result.matchPrice.toFixed(2)} (${verb})`;
+            `${money(result.match.selected.profit)} at $${result.matchPrice.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} (${verb})`;
         } else {
           document.getElementById("matchResult").textContent = "no match price entered";
         }

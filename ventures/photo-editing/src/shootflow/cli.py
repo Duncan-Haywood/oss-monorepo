@@ -759,6 +759,8 @@ def _run_develop_command(args: argparse.Namespace, *, stdout: TextIO) -> None:
         preview_quality=args.preview_quality,
         warp_kernel=args.warp_kernel,
         demosaic=args.demosaic,
+        noise_from_frame=getattr(args, "noise_from_frame", True),
+        noise_read=getattr(args, "noise_read", "ship"),
         lens_db=_load_lens_db(args.lens_db) if args.lens_db else None,
         lens_name=args.lens,
         lens_focal=args.lens_focal,
@@ -1254,12 +1256,12 @@ def _build_parser() -> argparse.ArgumentParser:
 
     develop = subparsers.add_parser(
         "develop",
-        help="Develop DNG (or Canon CR2, Sony ARW, Nikon NEF, Olympus ORF or Panasonic RW2, with --dcp) raw files into 16-bit TIFF (or PNG) masters for the grade stage (stdlib only).",
+        help="Develop DNG and Hasselblad 3FR raw files (or, with --dcp, Canon CRW, CR2 and CR3, Sony ARW, Nikon NEF, Olympus ORF, Panasonic RW2, Samsung SRW, Pentax PEF, Fujifilm RAF, Minolta MRW and Kodak DCR) into 16-bit TIFF (or PNG) masters for the grade stage (stdlib only).",
     )
     develop.add_argument(
         "files",
         nargs="+",
-        help="DNG files, or Canon CR2, Sony ARW, Nikon NEF, Olympus ORF or Panasonic RW2 files with --dcp (convert CR3 and others with Adobe DNG Converter).",
+        help="DNG or Hasselblad 3FR files, or other makers' raws (CRW, CR2, CR3, ARW, NEF, ORF, RW2, SRW, PEF, RAF, MRW, DCR) with --dcp (convert any other format with Adobe DNG Converter).",
     )
     develop.add_argument("--out", required=True, help="Folder for the masters; existing files are never overwritten.")
     develop.add_argument("--format", choices=("tif", "png", "png16"), default="tif", help="tif (16-bit, default), png (8-bit) or png16.")
@@ -1330,13 +1332,41 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     develop.add_argument(
         "--demosaic",
-        choices=("auto", "bilinear", "directional"),
+        choices=("auto", "bilinear", "directional", "learned", "noise-aware"),
         default="auto",
         help=(
-            "How the sensor's colour mosaic becomes full colour: 'auto' (default) uses the directional demosaic on "
-            "Fujifilm X-Trans files when numpy is installed and bilinear otherwise; 'directional' (X-Trans, numpy) "
-            "builds green along four directions and keeps the most even, which cuts the false colour bilinear "
-            "leaves on edges; 'bilinear' averages each 3x3 window (both engines, same bytes)."
+            "How the sensor's colour mosaic becomes full colour: 'auto' (default) uses the noise-aware demosaic "
+            "when numpy is installed (since 2026-11-19; Bayer half size bins and reports directional) and bilinear "
+            "otherwise; 'directional' (numpy; the default until 2026-11-19) builds green along the edges "
+            "(four directions on Fujifilm X-Trans, row and column on Bayer) and follows the smoother one, which cuts "
+            "the zippering and false colour bilinear leaves on edges; 'learned' (Bayer, numpy; in C when a compiler is present) is directional "
+            "with a per-pixel detail weight from a fitted model: a little sharper and truer on real photos, about 3x slower; "
+            "'noise-aware' (numpy; the DNG's NoiseProfile, else a noise model read from the frame) blends directional toward bilinear wherever the "
+            "edge-keeping adds less than the sensor noise, which helps high-ISO and smooth frames; "
+            "'bilinear' averages each 3x3 window (both engines, same bytes)."
+        ),
+    )
+    develop.add_argument(
+        "--noise-from-frame",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help=(
+            "With --demosaic noise-aware on a file that carries no NoiseProfile (ARW, NEF, CR2, RW2, RAF and other "
+            "raws, many DNGs): read the sensor noise from the frame itself (patch PCA on low-texture patches). On "
+            "by default since 2026-11-17: on held-out tests no Bayer or X-Trans tile lost over 0.1 dB of detail "
+            "against directional. --no-noise-from-frame falls back to the directional demosaic instead."
+        ),
+    )
+    develop.add_argument(
+        "--noise-read",
+        choices=("ship", "mpcws"),
+        default="ship",
+        help=(
+            "With a noise model read from the frame (Bayer raws with no NoiseProfile): 'ship' (the default) or "
+            "'mpcws', a read with an earlier colour ramp that falls back to 'ship' where it collapses. On 111 "
+            "real-noise phone bursts mpcws gained about 0.08 dB colour and 0.12 dB luma, on 11 camera raws with drawn "
+            "noise 0.12 dB colour and 0.22 dB luma, and on 9 more 0.12 dB colour and 0.20 dB luma, but on one tile of "
+            "those 9 it lost 0.13 dB luma where the true noise model did not, so it is opt-in."
         ),
     )
     develop.add_argument(
@@ -1989,6 +2019,7 @@ def _preview_ingest_json(plan: CopyPlan) -> str:
                 }
                 for item in plan.items
             ],
+            "left_on_card": _left_on_card_json(plan),
             "notes": [
                 "preview only - no files were copied",
                 "source media will not be deleted",
@@ -2000,6 +2031,13 @@ def _preview_ingest_json(plan: CopyPlan) -> str:
         indent=2,
         sort_keys=True,
     ) + "\n"
+
+
+def _left_on_card_json(plan: CopyPlan) -> list[str]:
+    """Files on the card the copy does not take (not media, not card housekeeping):
+    a format nobody listed shows up here instead of being lost when the card is formatted."""
+
+    return [path.as_posix() for path in plan.left_on_card]
 
 
 def _execute_ingest_json(plan: CopyPlan, report: CopyReport) -> str:
@@ -2020,6 +2058,7 @@ def _execute_ingest_json(plan: CopyPlan, report: CopyReport) -> str:
             "skipped": report.skipped,
             "item_count": len(plan.items),
             "total_bytes": total_bytes,
+            "left_on_card": _left_on_card_json(plan),
             "notes": [
                 "no source files were deleted",
                 "all copied files were verified by SHA-256 checksum",
@@ -2473,6 +2512,7 @@ def _card_dump_preview_json(report: CardDumpWorkflowReport) -> dict[str, object]
         "shoot_slug": report.preview_plan.shoot_slug,
         "item_count": len(report.preview_plan.items),
         "total_bytes": total_bytes,
+        "left_on_card": _left_on_card_json(report.preview_plan),
         "items": [
             {
                 "relative_path": item.relative_path.as_posix(),

@@ -28,22 +28,26 @@
   {
    "severity": "high",
    "what": "Reykjavik shows negative daylight ('-3h -51m') and 'night' while the sun is up for 13 days around the June solstice: sunset falls after local midnight and solarEvent's +/-1-day nudge relocates it to the previous local day, so sunset < sunrise. Contradicts the 'accurate to about a minute outside the polar circles' claim.",
-   "where": "ventures/world-clock-widget/site/solar.mjs:~230 (solarEvent), daylightMinutes, isDaylight; Swift twin Sources/WorldClockCore/SolarCalculator.swift"
+   "where": "ventures/world-clock-widget/site/solar.mjs:~230 (solarEvent), daylightMinutes, isDaylight; Swift twin Sources/WorldClockCore/SolarCalculator.swift",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/14327"
   },
   {
    "severity": "medium",
    "what": "Tests tolerate a ~2-3 minute systematic sunrise/sunset error: changing OFFICIAL_ZENITH from 90.83 to 90.33 leaves all 53 tests passing.",
-   "where": "ventures/world-clock-widget/site/solar.test.mjs (reference-value tolerance)"
+   "where": "ventures/world-clock-widget/site/solar.test.mjs (reference-value tolerance)",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20306"
   },
   {
    "severity": "medium",
    "what": "Equinox 'sunrise before sunset for every city' test explicitly avoids the Reykjavik solstice case where the invariant fails, so the invariant is never checked where it breaks.",
-   "where": "ventures/world-clock-widget/site/solar.test.mjs:94"
+   "where": "ventures/world-clock-widget/site/solar.test.mjs:94",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20306"
   },
   {
    "severity": "medium",
    "what": "iOS app and widget (~800 lines Swift UI) never compiled or run; VENTURE.yaml says 'code is complete and tested' while README says 'unverified'.",
-   "where": "ventures/world-clock-widget/VENTURE.yaml, Sources/WorldClockApp, Sources/WorldClockWidget"
+   "where": "ventures/world-clock-widget/VENTURE.yaml, Sources/WorldClockApp, Sources/WorldClockWidget",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20306"
   },
   {
    "severity": "low",
@@ -56,6 +60,6 @@
    "where": "ventures/world-clock-widget/site/index.html"
   }
  ],
- "fix_prs": [],
+ "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/14327", "https://github.com/Duncan-Haywood/oss-monorepo/pull/20306"],
  "verdict": "The browser tool is a small, careful, well-commented piece of work whose time-zone conversions are exactly right (15/15 against zoneinfo incl. DST edges) and whose sunrise/sunset agree with an independent NOAA calculation within a minute at mid latitudes, so a user can mostly rely on it. It does not meet the bar: Reykjavik, which is outside the polar circle, gets negative daylight and a false 'night' for 13 days around the solstice, contradicting the page's own accuracy claim; the 53 tests stay green when the solar zenith is shifted by 30 arcminutes (a 2-3 minute error); and the iPhone/widget half of the product that gives the venture its name has never been compiled. Recommended small fix: in solarEvent, resolve the local day by choosing the candidate (shift of -1, 0 or +1 UTC days from raw) whose local date equals the requested date and which keeps sunset after sunrise, add a Reykjavik 21 June test asserting daylight about 21h, and tighten the sunrise reference tolerance to 2 minutes."
 }

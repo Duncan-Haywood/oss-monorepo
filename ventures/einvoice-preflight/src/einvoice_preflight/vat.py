@@ -156,6 +156,12 @@ def _classify(country: str, body: str) -> str:
         return "checksum" if _ie_shape(body) else "bad-format"
     if country in {"GB", "UK"}:
         return "checksum" if body.isdigit() and len(body) in (9, 12) else "bad-format"
+    if country == "NO":
+        # Organisasjonsnummer, nine digits, optionally followed by MVA (as vat.mjs).
+        return "checksum" if re.fullmatch(r"\d{9}(MVA)?", body, re.ASCII) else "bad-format"
+    if country == "CH":
+        # UID: E plus nine digits, optionally followed by MWST, TVA or IVA (as vat.mjs).
+        return "checksum" if re.fullmatch(r"E\d{9}(MWST|TVA|IVA)?", body, re.ASCII) else "bad-format"
     lengths = _FORMAT_ONLY.get(country)
     if lengths is None:
         return "unknown"
@@ -205,6 +211,10 @@ def _checksum_ok(country: str, body: str) -> bool:
         return _gb(body)
     if country == "XI":
         return _gb(body)
+    if country == "NO":
+        return _mod11_check(body[:9], [3, 2, 7, 6, 5, 4, 3, 2])
+    if country == "CH":
+        return _mod11_check(body[1:10], [5, 4, 3, 2, 7, 6, 5, 4])
     if country in _EXTRA:
         return _EXTRA[country][1](body)
     return False
@@ -212,6 +222,12 @@ def _checksum_ok(country: str, body: str) -> bool:
 
 def _w(text: str, weights: list[int]) -> int:
     return sum(int(d) * w for d, w in zip(text, weights))
+
+
+def _mod11_check(nine: str, weights: list[int]) -> bool:
+    """Brønnøysund organisasjonsnummer / Swiss UID: 11 - (sum mod 11); 11 is 0, 10 never issued."""
+    check = 11 - _w(nine[:8], weights) % 11
+    return check != 10 and (0 if check == 11 else check) == int(nine[8])
 
 
 def _mod11_retry(body: str, retry: list[int]) -> bool:
@@ -386,6 +402,10 @@ def _be(body: str) -> bool:
 
 
 def _nl(body: str) -> bool:
+    # A suffix of 00 or a body of nine zeros is never issued (python-stdnum
+    # nl.btw refuses both; Peppol's R056 pattern lets them through).
+    if body[10:] == "00" or body[:9] == "000000000":
+        return False
     # Elfproef (11-proof): weights 9..2 on the first eight digits, then the
     # ninth (check) digit at weight -1, not +1. range(9, 0, -1) gave every
     # digit including the last a positive weight, which fails real valid
@@ -393,7 +413,16 @@ def _nl(body: str) -> bool:
     # typo'd ones the same way.
     total = sum(int(digit) * weight for digit, weight in zip(body[:8], range(9, 1, -1)))
     total -= int(body[8])
-    return total % 11 == 0
+    # Since 2020 a sole trader's btw-id carries no BSN and is checked with
+    # ISO 7064 mod 97-10 over "NL" + the number (N=23, L=21, B=11), as an
+    # IBAN is (python-stdnum nl.btw accepts either check; NL002455799B11).
+    return total % 11 == 0 or _nl_mod97(body)
+
+
+def _nl_mod97(body: str) -> bool:
+    if len(body) != 12 or not body[:9].isdigit() or body[9] != "B" or not body[10:].isdigit():
+        return False
+    return int("2321" + body[:9] + "11" + body[10:]) % 97 == 1
 
 
 def _at(body: str) -> bool:

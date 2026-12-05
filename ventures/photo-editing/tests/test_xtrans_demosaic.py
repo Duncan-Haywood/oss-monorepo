@@ -150,6 +150,26 @@ class DirectionalTests(unittest.TestCase):
         err = lambda a: float(np.mean((a - truth)[6:-6, 6:-6] ** 2))  # noqa: E731
         self.assertLess(err(new), err(old))
 
+    def test_median_green_false_leaves_green_as_the_pass_left_it(self):
+        import numpy as np
+
+        from shootflow.xtrans_demosaic import directional
+
+        # median_green=False (2026-11-16, measured and not the default: eval/xtrans-fresh-truths-2026-11-16.md):
+        # the median sets red and blue only, so green equals the no-median green exactly, sensels keep their own
+        # values, bands still equal one piece, and the C path is not asked for it.
+        c = self.mosaic(_edge_truth(h=120, w=36))[0] + np.random.default_rng(9).uniform(0, 0.05, (120, 36))
+        rb_only = directional(c, XE1_PATTERN, median_green=False, band_rows=None)
+        none = directional(c, XE1_PATTERN, median_passes=0, band_rows=None)
+        np.testing.assert_array_equal(rb_only[..., 1], none[..., 1])
+        self.assertFalse(np.array_equal(rb_only, none))
+        self.assertFalse(np.array_equal(rb_only, directional(c, XE1_PATTERN, band_rows=None)))
+        np.testing.assert_array_equal(
+            directional(c, XE1_PATTERN, median_green=False, band_rows=24, threads=2), rb_only
+        )
+        with self.assertRaises(RuntimeError):
+            directional(c, XE1_PATTERN, median_green=False, native=True)
+
     def test_unknown_choice_refused(self):
         import numpy as np
 
@@ -184,11 +204,13 @@ class DeveloperChoiceTests(unittest.TestCase):
         return rd.develop(raw, rd.DevelopSettings(dcp=dcp, **kw))
 
     @unittest.skipUnless(has_numpy(), "numpy not installed")
-    def test_auto_is_directional_on_xtrans_with_numpy(self):
+    def test_auto_is_noise_aware_on_xtrans_with_numpy(self):
+        # since 2026-11-19 (eval/auto-noise-aware-2026-11-19.md); directional before. X-Trans half size
+        # demosaics at full size, so it takes noise-aware too.
         raw = self.raw()
         for half in (False, True):
             w, h, px, rep = self.develop(raw, engine="numpy", half=half)
-            self.assertEqual(rep.demosaic, "directional")
+            self.assertEqual(rep.demosaic, "noise-aware")
             _, _, bil, rep_b = self.develop(raw, engine="numpy", half=half, demosaic="bilinear")
             self.assertEqual(rep_b.demosaic, "bilinear")
             self.assertEqual(len(px), len(bil))
@@ -197,9 +219,9 @@ class DeveloperChoiceTests(unittest.TestCase):
     @unittest.skipUnless(has_numpy(), "numpy not installed")
     def test_explicit_equals_auto(self):
         raw = self.raw(width=31, height=26)
-        a = self.develop(raw, engine="numpy", demosaic="directional")
+        a = self.develop(raw, engine="numpy", demosaic="noise-aware")
         b = self.develop(raw, engine="numpy")
-        self.assertEqual(b[3].demosaic, "directional")
+        self.assertEqual(b[3].demosaic, "noise-aware")
         self.assertEqual(list(a[2]), list(b[2]))
 
     def test_python_engine_falls_back_to_bilinear(self):
@@ -213,8 +235,9 @@ class DeveloperChoiceTests(unittest.TestCase):
             self.develop(raw, engine="python", demosaic="directional")
         with self.assertRaisesRegex(rd.DevelopError, "unknown demosaic"):
             self.develop(raw, engine="python", demosaic="ahd")
+        # Bayer has its own directional demosaic since 2026-11-15 (tests/test_bayer_demosaic.py): numpy only too
         bayer = raf.parse_raf(make_raf("bayer")[0])
-        with self.assertRaisesRegex(rd.DevelopError, "for X-Trans"):
+        with self.assertRaisesRegex(rd.DevelopError, "needs the numpy engine"):
             self.develop(bayer, engine="python", demosaic="directional")
         _, _, _, rep = self.develop(bayer, engine="python")
         self.assertEqual(rep.demosaic, "bilinear")

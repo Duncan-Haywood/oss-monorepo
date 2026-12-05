@@ -13,7 +13,7 @@
     :root { color-scheme: light; font-family: system-ui, sans-serif; color: #243038; background: #e7eef2; }
     body { max-width: 1060px; margin: 0 auto; padding: 32px 18px; }
     header { max-width: 720px; margin-bottom: 26px; }
-    h1 { font-size: clamp(2rem, 6vw, 3.6rem); line-height: .98; margin: 0 0 12px; letter-spacing: -.05em; }
+    h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: .98; margin: 0 0 12px; letter-spacing: -.05em; }
     p { line-height: 1.5; }
     .eyebrow { font-size: .8rem; font-weight: 700; letter-spacing: .08em; color: #486f84; margin: 0 0 6px; }
     .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, .75fr); gap: 18px; align-items: start; }
@@ -318,7 +318,7 @@
     <p><strong>Nothing leaves your browser.</strong> Every number stays on this device. Your bid is saved in this browser so it is still here next visit, and &ldquo;Start a fresh bid&rdquo; deletes it; a bid link you copy holds those same numbers in the address itself, so treat one like your rate sheet. Usage counts are anonymous tallies of which features were used, stored locally, and never include your eave, wages, costs, or prices.</p>
     <p>Looking up <a href="how-much-to-charge-for-soffit-and-fascia.html">how much to charge for soffit and fascia</a>? The article walks the wrap-versus-replace math this calculator uses. Already run a field-service platform? See <a href="vs-jobber.html">this calculator vs. Jobber</a>. Still pricing off a published $-per-foot special? See <a href="vs-a-flat-rate-per-lineal-foot.html">this calculator vs. a flat rate per lineal foot</a>.</p>
     <p>Pricing a skylight cut-in or replace on the same roof instead of soffit and fascia? The <a href="../skylight-install-bid-calculator/">skylight install bid calculator</a> prices unit count, type, and new cut-in versus replace-existing &mdash; nothing uploaded.</p>
-    <p class="support">Free and open source. If it wins you a job, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> &mdash; <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If it wins you a job, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> &mdash; <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -458,7 +458,7 @@
       el('overhead').textContent = money(result.overhead);
       el('cost').textContent = money(result.totalCost);
       el('profit').textContent = money(result.profit);
-      el('perLf').textContent = result.pricePerLf === null ? 'n/a' : `$${result.pricePerLf.toFixed(2)}`;
+      el('perLf').textContent = result.pricePerLf === null ? 'n/a' : money(result.pricePerLf);
       el('hourlyRate').textContent = result.effectiveHourlyRate === null ? 'n/a' : `${money(result.effectiveHourlyRate)}/h`;
       el('breakEven').textContent = money(result.breakEvenPrice);
 

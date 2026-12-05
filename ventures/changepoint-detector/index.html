@@ -4,12 +4,12 @@
   <meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e1b39'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EC%3C/text%3E%3C/svg%3E">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Changepoint Detector — find when a time series changed (PELT + Bayesian)</title>
-  <meta name="description" content="Free changepoint detection for any time series. Paste a CSV and see when the level or volatility changed, with exact PELT segmentation and Bayesian online changepoint probabilities (Adams &amp; MacKay 2007; Killick et al. 2012). Runs in your browser; nothing is uploaded.">
+  <meta name="description" content="Free changepoint detection: paste a time series CSV and see when its level or volatility changed, with exact PELT and Bayesian online changepoint probabilities.">
   <meta property="og:title" content="Changepoint Detector — when did your series change?">
   <meta property="og:description" content="PELT and Bayesian online changepoint detection on your own data, in your browser, with the papers cited.">
   <link rel="canonical" href="./index.html">
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Changepoint Detector", "applicationCategory": "ScientificApplication", "operatingSystem": "Any modern browser", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Detect changes in the level or volatility of a time series with PELT (Killick, Fearnhead and Eckley 2012) and Bayesian online changepoint detection (Adams and MacKay 2007). Paste a CSV, get the segments, the change dates and a probability for each. Runs in your browser.", "featureList": "changepoint detection, PELT, Bayesian online changepoint detection, change in mean, change in variance, regime change detection, structural break detection, time series segmentation, CSV upload, CSV download", "citation": [{"@type": "ScholarlyArticle", "name": "Bayesian Online Changepoint Detection", "author": "Ryan Prescott Adams; David J. C. MacKay", "datePublished": "2007", "url": "https://arxiv.org/abs/0710.3742"}, {"@type": "ScholarlyArticle", "name": "Optimal Detection of Changepoints With a Linear Computational Cost", "author": "Rebecca Killick; Paul Fearnhead; Idris A. Eckley", "datePublished": "2012", "url": "https://doi.org/10.1080/01621459.2012.737745"}]}</script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is changepoint detection?", "acceptedAnswer": {"@type": "Answer", "text": "Changepoint detection finds the points in a series where its behaviour changed: the average level stepped up or down, or the volatility grew or shrank. It answers \"did something change, and when?\" for sales, sensor readings, response times, prices or any measurement taken in order."}}, {"@type": "Question", "name": "What is the difference between PELT and Bayesian online changepoint detection?", "acceptedAnswer": {"@type": "Answer", "text": "PELT looks at the whole series at once and returns the single best segmentation under a penalty for each extra change; it is exact, not a heuristic. Bayesian online changepoint detection reads the series one point at a time and gives a probability that a new segment started at each point. Use PELT for the answer and the Bayesian probability for how sure to be; a change both methods agree on is strong evidence."}}, {"@type": "Question", "name": "Which penalty should I choose?", "acceptedAnswer": {"@type": "Answer", "text": "BIC is the default and a sensible one: it charges each extra change about log(n) per parameter, so it rarely invents changes in long series. AIC charges less and finds more, smaller changes. You can also type your own number; a larger penalty means fewer changes."}}, {"@type": "Question", "name": "Should I detect a change in mean or in mean and variance?", "acceptedAnswer": {"@type": "Answer", "text": "Choose mean if you care about shifts in level and the noise looks roughly constant. Choose mean and variance if the series can become calmer or more volatile, for example error rates or returns. The mean-and-variance model needs at least ten points per segment by default (you can change this), because a variance fitted to two or three points is unreliable."}}, {"@type": "Question", "name": "Does a detected changepoint prove that something caused the change?", "acceptedAnswer": {"@type": "Answer", "text": "No. It shows that the data before and after are better described as two segments than one. Whether a price change, a release or an outage caused it is a separate question that needs your knowledge of what happened then."}}, {"@type": "Question", "name": "Is my data uploaded?", "acceptedAnswer": {"@type": "Answer", "text": "No. The file is read and analysed in this browser tab. There are no accounts, cookies or analytics vendors."}}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is changepoint detection?", "acceptedAnswer": {"@type": "Answer", "text": "Changepoint detection finds the points in a series where its behaviour changed: the average level stepped up or down, or the volatility grew or shrank. It answers \"did something change, and when?\" for sales, sensor readings, response times, prices or any measurement taken in order."}}, {"@type": "Question", "name": "What is the difference between PELT and Bayesian online changepoint detection?", "acceptedAnswer": {"@type": "Answer", "text": "PELT looks at the whole series at once and returns the single best segmentation under a penalty for each extra change; it is exact, not a heuristic. Bayesian online changepoint detection reads the series one point at a time and gives a probability that a new segment started at each point. Use PELT for the answer and the Bayesian probability for how sure to be; a change both methods agree on is strong evidence."}}, {"@type": "Question", "name": "Which penalty should I choose?", "acceptedAnswer": {"@type": "Answer", "text": "BIC is the default and a sensible one: it charges each extra change about log(n) per parameter, so on independent noise it rarely invents changes in long series. On sticky or smooth real series it can over-cut (the level model cuts the benchmark's bitcoin series 150 times): read the agreed changes, or allow for autocorrelated noise. AIC charges less and finds more, smaller changes. You can also type your own number; a larger penalty means fewer changes."}}, {"@type": "Question", "name": "Should I detect a change in mean or in mean and variance?", "acceptedAnswer": {"@type": "Answer", "text": "Choose mean if you care about shifts in level and the noise looks roughly constant. Choose mean and variance if the series can become calmer or more volatile, for example error rates or returns. The mean-and-variance model needs at least ten points per segment by default (you can change this), because a variance fitted to two or three points is unreliable."}}, {"@type": "Question", "name": "Does a detected changepoint prove that something caused the change?", "acceptedAnswer": {"@type": "Answer", "text": "No. It shows that the data before and after are better described as two segments than one. Whether a price change, a release or an outage caused it is a separate question that needs your knowledge of what happened then."}}, {"@type": "Question", "name": "Is my data uploaded?", "acceptedAnswer": {"@type": "Answer", "text": "No. The file is read and analysed in this browser tab. There are no accounts, cookies or analytics vendors."}}]}</script>
   <style>
     :root { font: 16px system-ui, sans-serif; color: #1b1f2a; background: #f2f4f7; }
     body { max-width: 1000px; margin: auto; padding: 28px; }
@@ -52,13 +52,22 @@
     @media (min-width: 440px) { div.grid:has(#shape) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 452px), 1fr)); } }
   </style>
   <!-- select-track:end -->
+<style>/* cta-row-phone: when the call-to-action pair wraps on a phone, each button fills its line
+   instead of leaving a ragged stack (polish 2026-11-19). Checked by platform/pages/cta-row-phone.test.mjs. */
+@media (max-width: 560px) {
+  .cta-row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .cta-row > a.cta { flex: 1 1 auto; text-align: center; margin: 0; }
+}
+</style>
+<style>/* flagship-hero */ header .eyebrow { font-size: .78rem; font-weight: 700; letter-spacing: .08em; line-height: 1.5; color: #1f4a5d; margin: 0 0 8px; } header details.hero-more { margin: 0 0 12px; } header details.hero-more summary { cursor: pointer; font-weight: 600; color: #1f4a5d; padding: 4px 0; } header details.hero-more summary:focus-visible { outline: 3px solid #1f4a5d; outline-offset: 2px; border-radius: 4px; } header details.hero-more p { margin: 6px 0 0; }</style>
 </head>
 <body>
   <header>
-    <p class="note">CHANGEPOINT DETECTOR · RESEARCH ALGORITHMS IN YOUR BROWSER · NOTHING UPLOADED</p>
+    <p class="note eyebrow">CHANGEPOINT DETECTOR · NOTHING UPLOADED</p>
     <h1>When did your series change?</h1>
     <p class="cta-row"><a class="cta" href="#data-h">Analyse a series</a> <a class="cta alt" href="#data-h" id="cta-example">Try the Nile river example</a></p>
-    <p>Paste or upload a time series — sales, sign-ups, sensor readings, latency, prices — and find the points where its <strong>level</strong> or its <strong>volatility</strong> shifted. Two published methods run side by side: <strong>PELT</strong> returns the exact best segmentation, and <strong>Bayesian online changepoint detection</strong> gives the probability that a change happened at each point.</p>
+    <p class="lede">Paste or upload a time series (sales, sign-ups, sensor readings, latency, prices) and find the points where its <strong>level</strong> or its <strong>volatility</strong> shifted.</p>
+    <details class="hero-more"><summary>The two methods it runs</summary><p>Two published methods run side by side: PELT returns the exact best segmentation, and Bayesian online changepoint detection gives the probability that a change happened at each point.</p></details>
     <p class="note">Nothing you enter leaves this browser tab. Statistical analysis of data you supply, not advice. Not legal, tax, or financial advice.</p>
   </header>
 <main>
@@ -74,7 +83,7 @@
         <select id="shape"><option value="one">One column</option><option value="multi">Several columns measured at the same points</option></select></div>
       <div><label for="columns">Columns (several-columns mode; names or numbers, comma-separated; blank = every numeric column)</label><input id="columns" type="text" placeholder="e.g. temp, co2" disabled></div>
       <div><label for="jointNoise">One segmentation for all columns: noise per column (several-columns mode, level model)</label>
-        <select id="jointNoise" disabled><option value="auto">Floor only the columns that over-cut (default)</option><option value="off">Plain: each column's step-to-step scatter</option><option value="floor2">Floor every column at 2x its local-line scatter</option><option value="ar1floor">Autocorrelation and a floor on every column (fewest cuts)</option></select></div>
+        <select id="jointNoise" disabled><option value="auto">Floor only the columns that over-cut (default)</option><option value="off">Plain: each column's step-to-step scatter</option><option value="floor2">Floor every column at 2x its local-line scatter</option><option value="ar1floor">Autocorrelation and a floor on every column (fewest cuts; can mute autocorrelated columns)</option></select></div>
       <div><label for="column">Value column (name or number; blank = last numeric)</label><input id="column" type="text" placeholder="e.g. volume"></div>
       <div><label for="model">Look for a change in</label>
         <select id="model"><option value="mean">Level (mean)</option><option value="meanvar">Level and volatility</option><option value="trend">Level or slope (trending series)</option><option value="poisson">Rate of counts (Poisson)</option><option value="drift">Sudden jumps on a level that wanders (random walk)</option></select></div>
@@ -87,13 +96,20 @@
       <div><label for="trend">Trend under the steps</label><select id="trend"><option value="">None</option><option value="1">One straight slope</option><option value="bend">Slope changes once</option><option value="bends">Slope changes up to three times</option></select></div>
       <div><label for="jointKnots"><input id="jointKnots" type="checkbox"> Score every pair of slope changes (slower; with "up to three times")</label></div>
       <div><label for="knotMargin">Where slope changes may sit</label><select id="knotMargin"><option value="0.1">Middle 80% (default; finds early or late bends)</option><option value="0.2">Middle 60% (the old default)</option></select></div>
-      <div><label for="overdispersion">Clumpy or sticky counts (counts model)</label><select id="overdispersion"><option value="">Assume Poisson</option><option value="1">Scale the penalty by the dispersion</option><option value="nb">Negative-binomial cost</option></select></div>
+      <div><label for="overdispersion">Clumpy or sticky counts (counts model)</label><select id="overdispersion"><option value="">Assume Poisson</option><option value="1">Scale the penalty by the dispersion</option><option value="nb">Negative-binomial cost</option><option value="nb1">Negative-binomial cost, clumping grows with the level (NB1, slower)</option></select></div>
       <div><label for="holidays">Known holidays (counts model; dates or row numbers, comma-separated)</label><input id="holidays" type="text" placeholder="e.g. 2024-12-25, 2025-01-01"></div>
       <div><label for="log"><input id="log" type="checkbox"> Take logs first (level, volatility or slope models; positive values, e.g. sales or prices that grow by a percentage)</label></div>
       <div><label for="slopeBreaks"><input id="slopeBreaks" type="checkbox"> Also test for a change of growth rate (40+ points; tick &ldquo;take logs&rdquo; for percentage growth). A weak test: a miss does not rule a break out</label></div>
-      <div><label for="hingeTest"><input id="hingeTest" type="checkbox"> Also test one change of slope on the levels (30&ndash;600 points; for a series that wanders about a trend, like temperature; refuses one that drifts like GDP)</label></div>
+      <div><label for="hingeTest"><input id="hingeTest" type="checkbox"> Also test one change of slope on the levels (30&ndash;600 points; for a series that wanders about a trend, like temperature; refuses one that drifts like GDP, and most real series under 100 points)</label></div>
+      <div><label for="twoHingeTest"><input id="twoHingeTest" type="checkbox"> Also test two changes of slope (30&ndash;300 points; a curve that speeds up and levels off, or rises, holds and falls; same guard, so it still refuses most sticky series under 60 points)</label></div>
+      <div><label for="knownDate">Test a date you name (a law, launch or price change: the label of the first row after it; uses the seasonal period and &ldquo;take logs&rdquo; when set)</label><input id="knownDate" type="text" placeholder="e.g. 1983-02"></div>
+      <div><label for="donors">Compare with other columns at that date (synthetic control): <code>all</code>, or column names, comma-separated. The column above is the treated one; the rest of the file must be complete series of the same thing elsewhere (other states, stores or regions)</label><input id="donors" type="text" placeholder="e.g. all, or UT, MT, NV"></div>
+      <div><label for="anticipation">Points people saw it coming (synthetic control; 0 = none): end the fit this many points before the date, for a law passed or a price rise announced before it took effect. Not sure how early? Give a range such as <code>0-4</code>: every lead is shown and one p is read for the range</label><input id="anticipation" type="text" value="0" pattern="\s*\d+(\s*-\s*\d+)?\s*" autocomplete="off"></div>
+      <div><label for="shapeWord">Word the donors ranked above it (synthetic control): &ldquo;faded&rdquo;, &ldquo;grew&rdquo; or &ldquo;held&rdquo; for each one's own gap</label><select id="shapeWord"><option value="plain" selected>on its own (default)</option><option value="panel">against the panel's own growth (long compounding series such as GDP per head; opt-in)</option></select></div>
+      <div><label for="covariates">Optional covariates for the balance table: one row per unit (its column name first, then numbers), a header naming them</label><textarea id="covariates" rows="3" placeholder="state,ln income,price&#10;CA,9.9,1.08&#10;UT,9.4,0.97"></textarea></div>
       <div><label for="bursts"><input id="bursts" type="checkbox"> Cut back isolated spikes before fitting (counts model; e.g. a post going viral)</label></div>
       <div><label for="drift"><input id="drift" type="checkbox"> Seasonal shape drifts (needs a period)</label></div>
+      <div><label for="spells"><input id="spells" type="checkbox"> Look for short spells of fewer updates (dated daily rows: a feed that published on fewer days for a month or so, then went back to its old schedule)</label></div>
       <div><label for="period">Seasonal period in points (0 = none)</label><input id="period" type="number" min="0" step="1" value="0"></div>
       <div><label for="ar1">Autocorrelated noise (level model)</label><select id="ar1"><option value="">Assume independent</option><option value="1">Allow for it</option><option value="joint">Allow for it (joint fit)</option></select></div>
       <div><label for="noiseFloor">Smooth or trending series (level model)</label><select id="noiseFloor"><option value="">No noise floor</option><option value="local25">Floor at twice the scatter about a local line (fewer cuts on smooth series)</option></select></div>
@@ -102,6 +118,7 @@
     </div>
     <button type="button" id="run">Find changepoints</button>
     <button type="button" class="secondary" id="example">Load example: Nile river flow 1871–1970</button>
+    <button type="button" class="secondary" id="example-prop99">Load example: California's 1989 tobacco tax against 38 states (synthetic control)</button>
     <button type="button" class="secondary" id="example-fx">Load example: franc, pound and yen, 2012–2018 (several columns)</button>
     <p class="note" id="working" role="status" hidden>Working in the background: a long series takes a few seconds (several columns run the six-setting check on each column). The page stays usable, and a new run replaces this one.</p>
   </section>
@@ -119,6 +136,15 @@
     <h3 id="segments-h">Segments</h3>
     <div class="scroll"><table id="segments"></table></div>
     <button type="button" class="secondary" id="download">Download per-point results (CSV)</button>
+  </section>
+
+  <section class="card" aria-labelledby="synth-h" id="synth-results" hidden>
+    <h2 id="synth-h">Against a synthetic control</h2>
+    <p class="note">The treated column against a weighted blend of the other columns that tracked it before your date, with a placebo test that gives every donor the same date (Abadie, Diamond and Hainmueller 2010). Still in this tab.</p>
+    <div id="synth-body" aria-live="polite"></div>
+    <div class="legend"><span>— treated column</span><span style="color:#c0392b">- - synthetic control</span><span style="color:#888">┆ your date</span></div>
+    <div id="synth-chart"></div>
+    <button type="button" class="secondary" id="synth-download">Download treated, synthetic and gap (CSV)</button>
   </section>
 
   <section class="card" aria-labelledby="replay-h" id="replay-card" hidden>
@@ -156,9 +182,31 @@
     <button type="button" class="secondary" id="multi-download">Download per-point results (CSV)</button>
   </section>
 
+  <section class="card" id="turns-card" aria-labelledby="turns-h">
+    <h2 id="turns-h">Peaks and troughs: when did the cycle turn?</h2>
+    <p>A changepoint asks where a level jumped. A turning point asks where a series stopped rising and started falling, and back: the dates of a business's good and bad stretches, or of a recession. This dates them by Bry and Boschan's rule, the one official business-cycle daters use: a peak is the highest point within 5 months either side (2 quarters for quarterly data), peaks and troughs alternate, and every phase lasts at least 6 months (2 quarters) and every cycle 15 months (5 quarters); a monthly composite of several columns allows phases of 3 months, which dated short business contractions better in simulations. It reads the data box above: the Value column in one-column mode, or with &ldquo;several columns&rdquo; chosen, a composite index of the Columns you list (orders, revenue, active customers, hours), so one noisy line does not decide the dates.</p>
+    <div class="grid">
+      <div><label for="turns-frequency">Rows are</label><select id="turns-frequency"><option value="monthly">Months</option><option value="quarterly">Quarters</option></select></div>
+      <div><label for="turns-minphase">Shortest phase in rows (blank = 3 months for several columns, 6 for one; 2 quarters)</label><input id="turns-minphase" type="number" min="1" max="24" step="1" placeholder="auto"></div>
+      <div><label for="turns-bigmove">Keep a phase shorter than that when it moves at least (%; blank = never; monthly only)</label><input id="turns-bigmove" type="number" min="0" step="any" value="5"></div>
+      <div><label for="turns-sduntil">Several columns: measure each column's volatility only up to this row (optional, e.g. 2019-12 to keep 2020 from setting the weights)</label><input id="turns-sduntil" type="text" placeholder="e.g. 2019-12"></div>
+    </div>
+    <button type="button" id="turns-run">Date peaks and troughs</button>
+    <button type="button" class="secondary" id="example-turns">Load example: US payrolls, real income, production and sales, 1967&ndash;2026</button>
+    <p class="error" id="turns-error" role="alert"></p>
+    <div id="turns-results" hidden>
+      <p class="summary" id="turns-summary"></p>
+      <div class="legend"><span>&mdash; series (log scale)</span><span style="color:#c0392b">&#9650; peak</span><span style="color:#1f5f86">&#9660; trough</span><span style="color:#888">&#9646; contraction</span></div>
+      <div id="turns-chart"></div>
+      <div id="turns-body" aria-live="polite"></div>
+      <p class="note">How far to trust it: on FRED's payrolls, real income less transfers, industrial production and real sales, 1967&ndash;2026, the composite dated all 16 of NBER's peaks and troughs within 3 months (with 6-month phases no false turn; with the composite default of 3, also the 2002&ndash;03 soft patch NBER did not date); any one of those series alone missed 2 to 6 (README, &ldquo;A composite of NBER's monthly indicators&rdquo;). The last turn can move as new data arrive: a peak needs months of decline after it before it is confirmed. Weekly or daily data: total it to months first. A dated turn is a description of the data, not a forecast.</p>
+      <button type="button" class="secondary" id="turns-download">Download the series with its turns (CSV)</button>
+    </div>
+  </section>
+
   <section class="card" id="report-card" aria-labelledby="report-h" hidden>
     <h2 id="report-h">Branded change report</h2>
-    <p class="note">The result above on your own letterhead: your name and logo, the chart, the plain-language reading, the change and segment tables and a statement of assumptions (with several columns: each column's chart and agreed changes and the one segmentation for all of them), as one page to print or save as PDF. Unlock it with a licence key. The code is MIT, so the key is an honest-buyer convenience, not copy protection; the detector, the CSV and everything else stay free. Refunds: within 30 days of purchase on request to the address on your receipt (the seller of record handles payment, tax and refunds). Nothing you type is uploaded; only the key is sent to the licence server.</p>
+    <p class="note">The result above on your own letterhead: your name and logo, the chart, the plain-language reading, the change and segment tables and a statement of assumptions (with several columns: each column's chart and agreed changes and the one segmentation for all of them), as one page to print or save as PDF. Unlock it with a licence key. The code is FSL-1.1-MIT, so the key is an honest-buyer convenience, not copy protection; the detector, the CSV and everything else stay free. Refunds: within 30 days of purchase on request to the address on your receipt (the seller of record handles payment, tax and refunds). Nothing you type is uploaded; only the key is sent to the licence server.</p>
     <p id="report-buy-row" hidden><a id="report-buy" class="cta" rel="noopener" target="_blank">Buy a licence key</a></p>
     <p><label>Licence key <input id="report-key" aria-label="Licence key" style="width:18em" autocomplete="off"></label> <button type="button" class="secondary" id="report-check">Check key</button> <span id="report-state" role="status"></span></p>
     <div id="report-fields" hidden>
@@ -176,7 +224,7 @@
     <div class="grid">
       <div><label for="watch-url">CSV link (optional; blank = the data box above)</label><input id="watch-url" type="url" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=csv"></div>
       <div><label for="watch-name">Watch name</label><input id="watch-name" type="text" placeholder="blank = the link, or &ldquo;pasted series&rdquo;"></div>
-      <div><label for="watch-detector">How eager</label><select id="watch-detector"><option value="">Quiet (default; may miss steps under 2 noise sd)</option><option value="bocpd">Middle (more real changes, about twice the false alerts)</option><option value="pelt">Eager (every marked change in our test set, about six times the alerts)</option><option value="drift">Wandering level (a price or stock level that drifts all the time: alerts on jumps, not the drift)</option></select></div>
+      <div><label for="watch-detector">How eager</label><select id="watch-detector"><option value="">Quiet (default; may miss steps under 2 noise sd)</option><option value="bocpd">Middle (more real changes, about twice the false alerts; for counts, hears most 20% falls and allows for steady growth, not a wandering level)</option><option value="pelt">Eager (every marked change in our test set, about six times the alerts)</option><option value="drift">Wandering level (a price or stock level that drifts all the time: alerts on jumps, not the drift)</option></select></div>
     </div>
     <p class="note">The value column, model (level, level and volatility, or counts), seasonal period and logs come from the boxes above; the wandering-level model is watched with "Wandering level" (no seasonal period), other models as a level. A link must allow reading from a web page (a Google Sheet published as CSV does); if it does not, paste the rows instead.</p>
     <button type="button" id="watch-check">Check for new changes</button>
@@ -190,7 +238,7 @@
     <p><strong>PELT</strong> (Pruned Exact Linear Time; Killick, Fearnhead &amp; Eckley 2012) minimises the total cost of a segmentation — twice the negative Gaussian log-likelihood of each segment, plus a penalty for every change — over <em>every</em> possible set of changes. Dynamic programming makes this exact; pruning discards candidate change locations that can never be optimal, which makes it about linear in the length of the series. For a change in level, the noise standard deviation is estimated once from the median absolute difference of successive points, so the level shifts themselves do not inflate it.</p>
     <p><strong>Bayesian online changepoint detection</strong> (Adams &amp; MacKay 2007) keeps a posterior distribution over the <em>run length</em> — how many points since the last change — and updates it with each new point. Each segment has an unknown mean and variance with a Normal-Inverse-Gamma prior, so predictions are Student-t and the update is exact. The prior is centred on your data (its median and robust noise variance) and kept weak. Because the probability of a change <em>at</em> the newest point always equals the hazard, this tool reports, for each point, the posterior probability — seen five points later — that a new segment began there.</p>
     <p><strong>Jumps on a level that wanders</strong> (the last choice under &ldquo;Look for a change in&rdquo;) follows Romano, Rigaill, Runge &amp; Fearnhead (2022): between changes the level is a random walk, so a slow wander costs only its small per-step variance and only a jump too big for the walk counts as a change. Each stretch is scored by a local-level Kalman filter and the best set of jumps is found exactly; the noise sd comes from lag differences and the size of the wander is chosen together with the jumps, so one big step is not absorbed as wander. On the Nile it finds 1899 alone. Use it when the plain level model cuts a smooth or drifting series into a staircase. It ignores the season, trend, logs and autocorrelation boxes and has no Bayesian view.</p>
-    <p><strong>Limits.</strong> Both methods assume the points within a segment are independent around a constant level; strong seasonality or autocorrelation shows up as extra changes, so remove a known seasonal pattern first. Gradual trends are approximated as steps unless you choose the level-or-slope model, which fits a straight line per segment. BIC, the default penalty, still splits roughly one series in ten of pure noise of length 300 (our tests measure this), so treat a single small change with care. A changepoint is a statement about the data, not about what caused it.</p>
+    <p><strong>Limits.</strong> Both methods assume the points within a segment are independent around a constant level; strong seasonality or autocorrelation shows up as extra changes, so remove a known seasonal pattern first. Gradual trends are approximated as steps unless you choose the level-or-slope model, which fits a straight line per segment. BIC, the default penalty, still splits roughly one series in ten of pure noise of length 300 (our tests measure this), so treat a single small change with care. A change of shape at an unchanged level and spread (one waveform giving way to another) is outside what this finds: on 75 such labelled series (TSSB) the agreed changes scored below reporting none, and on long repeating waveforms such as heartbeats every setting can agree on the cycle's own peaks; use a shape-based method such as ClaSP for that. A changepoint is a statement about the data, not about what caused it.</p>
     <p>Source, tests and a command-line version: <a href="https://github.com/duncan-haywood/oss-monorepo/tree/main/ventures/changepoint-detector">GitHub</a>. AI agents can call the same engine: <code>node platform/agents/tools.mjs call changepoint-detector analyze --input '{"values":[...]}'</code>.</p>
     <h3>Cite the methods</h3>
 <pre>@article{adams2007bayesian,
@@ -223,7 +271,7 @@
     <h3>What is the difference between PELT and Bayesian online changepoint detection?</h3>
     <p>PELT looks at the whole series at once and returns the single best segmentation under a penalty for each extra change; it is exact, not a heuristic. Bayesian online changepoint detection reads the series one point at a time and gives a probability that a new segment started at each point. Use PELT for the answer and the Bayesian probability for how sure to be; a change both methods agree on is strong evidence.</p>
     <h3>Which penalty should I choose?</h3>
-    <p>BIC is the default and a sensible one: it charges each extra change about log(n) per parameter, so it rarely invents changes in long series. AIC charges less and finds more, smaller changes. You can also type your own number; a larger penalty means fewer changes.</p>
+    <p>BIC is the default and a sensible one: it charges each extra change about log(n) per parameter, so on independent noise it rarely invents changes in long series. On sticky or smooth real series it can over-cut (the level model cuts the benchmark's bitcoin series 150 times): read the agreed changes, or allow for autocorrelated noise. AIC charges less and finds more, smaller changes. You can also type your own number; a larger penalty means fewer changes.</p>
     <h3>Should I detect a change in mean or in mean and variance?</h3>
     <p>Choose mean if you care about shifts in level and the noise looks roughly constant. Choose mean and variance if the series can become calmer or more volatile, for example error rates or returns. The mean-and-variance model needs at least ten points per segment by default (you can change this), because a variance fitted to two or three points is unreliable.</p>
     <h3>Does a detected changepoint prove that something caused the change?</h3>
@@ -237,11 +285,11 @@
     <p><strong>No warranty.</strong> This tool is provided free and as-is, without warranty of any kind, express or implied. It is not legal, tax, or financial advice, and it does not replace a qualified statistician. Results are statistical estimates from the data you enter. You are responsible for reviewing and verifying its output before relying on it. To the maximum extent permitted by law, the authors accept no liability for any loss or damage arising from its use.</p>
     <p><strong>Independent.</strong> An independent implementation from the published papers; not affiliated with or endorsed by the papers' authors or their institutions.</p>
     <p><strong>Best-effort hosting, no SLA.</strong> These tools are free, experimental, and may be slow, broken, moved, or taken offline without notice. Do not use this as a system of record — nothing you enter is saved anywhere.</p>
-    <p>Everything runs in your browser. Your data is never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>analysis_run</code>, <code>agreed_run</code>, <code>drift_run</code>, <code>watch_check</code>, <code>watch_replay</code>, <code>watch_eagerness</code>, <code>example_loaded</code>, <code>file_opened</code>, <code>report_downloaded</code>, <code>report_unlocked</code>, <code>report_opened</code>) are counted only in local storage on your device, never with any of your data, and are switched off by Do Not Track.</p>
+    <p>Everything runs in your browser. Your data is never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>analysis_run</code>, <code>agreed_run</code>, <code>drift_run</code>, <code>watch_check</code>, <code>watch_replay</code>, <code>watch_eagerness</code>, <code>example_loaded</code>, <code>file_opened</code>, <code>report_downloaded</code>, <code>report_unlocked</code>, <code>report_opened</code>, and on the watch page <code>watch_repo_zip</code> and <code>watch_repo_link</code>) are counted only in local storage on your device, never with any of your data, and are switched off by Do Not Track.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
-    <p>More research algorithms on your own data: <a href="../conformal-prediction-intervals/">conformal prediction intervals</a> and the <a href="../matrix-profile-explorer/">matrix profile explorer</a> for repeated patterns and anomalies. For time-to-event data (churn, failures, relapse), the <a href="../survival-analysis/">survival analysis tool</a> gives Kaplan-Meier curves, log-rank tests and Cox hazard ratios. Testing a change you made on purpose? The <a href="../ab-test-significance-calculator/">A/B test significance calculator</a>. To check which of many test results survive multiple-testing correction, use <a href="../fdr-multiple-testing/">Benjamini-Hochberg and q-values</a>. To separate a seasonal pattern from the trend before looking for a change, use <a href="../stl-decomposition/">STL decomposition</a>. For measurements from a production line or lab with subgroups, run rules and Cpk, use <a href="../spc-control-charts/">SPC control charts</a>.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
-  <p class="more-pages">Also: <a href="how-do-you-know-if-a-time-series-really-changed.html">How Do You Know If a Time Series Really Changed? (Free Changepoint Detection)</a> · <a href="watch-a-metric-for-changes.html">Get alerted when a metric really shifts (free, self-hosted daily watch)</a></p>
+    <p>More research algorithms on your own data: the <a href="../kalman-smoother/">Kalman smoother</a> for the level under a noisy series, with gaps filled and outliers told apart from level shifts; <a href="../conformal-prediction-intervals/">conformal prediction intervals</a> and the <a href="../matrix-profile-explorer/">matrix profile explorer</a> for repeated patterns and anomalies. For time-to-event data (churn, failures, relapse), the <a href="../survival-analysis/">survival analysis tool</a> gives Kaplan-Meier curves, log-rank tests and Cox hazard ratios. Testing a change you made on purpose? The <a href="../ab-test-significance-calculator/">A/B test significance calculator</a>. To check which of many test results survive multiple-testing correction, use <a href="../fdr-multiple-testing/">Benjamini-Hochberg and q-values</a>. To separate a seasonal pattern from the trend before looking for a change, use <a href="../stl-decomposition/">STL decomposition</a>. For measurements from a production line or lab with subgroups, run rules and Cpk, use <a href="../spc-control-charts/">SPC control charts</a>.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+  <p class="more-pages">Also: <a href="how-do-you-know-if-a-time-series-really-changed.html">How Do You Know If a Time Series Really Changed? (Free Changepoint Detection)</a> · <a href="watch-a-metric-for-changes.html">Get alerted when a metric really shifts (free, self-hosted daily watch)</a> · <a href="change-report-for-analysts.html">A printable change report for analysts, with samples</a></p>
   </footer>
 
   <script type="module">
@@ -249,13 +297,15 @@
     import { PANEL, runSetting, mergeConsensus, agreedText, levelRunFromMain } from "./consensus.mjs";
     import { record, setUsageOptOut, usageOptedOut } from "./usage.mjs";
     import { chartSvg, changeReportHtml, esc, fmt } from "./report.mjs";
-    import { buyLink, checkLicence } from "./licence.mjs";
-    import { CHECKOUT_URL, VALIDATE_URL } from "./checkout.mjs";
+    import { wireBuyButton, checkLicence } from "./licence.mjs";
     import { analyzeJob } from "./analyze-job.mjs";
-    import { watchCheck, recordText, replayText, eagernessText, budgetFromPlain, suggestFor, HINT_BUDGET } from "./watch-core.mjs";
+    import { synthHtml, synthChartSvg, synthCsv } from "./synth-view.mjs";
+    import { watchCheck, recordText, replayText, eagernessText, budgetFromPlain, suggestFor, HINT_BUDGET, COUNT_MIDDLE } from "./watch-core.mjs";
     import { multiChartSvg, agreedTableHtml, jointTableHtml, multiSummary, multiCsv } from "./multi-view.mjs";
     import { parseColumns } from "./multivariate.mjs";
     import { multiReportHtml } from "./multi-report.mjs";
+    import { turnsResult } from "./turns-cli.mjs";
+    import { turnsHtml, turnsChartSvg, turnsSummary, turnsCsv } from "./turns-view.mjs";
     import { driftReportHtml } from "./drift-report.mjs";
     import { driftPagePenalty, driftIgnored, driftSummary, driftNotes, driftChartSvg, driftTableHtml, driftSegmentsHtml, driftCsv } from "./drift-view.mjs";
 
@@ -340,7 +390,7 @@
       try {
         if (typeof Worker === "undefined") throw new Error("no workers");
         const k = Math.max(1, Math.min(tasks.length, navigator.hardwareConcurrency || 2));
-        for (let i = 0; i < k; i++) workers.push(new Worker("./consensus-worker.mjs", { type: "module" }));
+        for (let i = 0; i < k; i++) workers.push(takePanelWarm() || new Worker("./consensus-worker.mjs", { type: "module" }));
       } catch (e) { workers.forEach((w) => w.terminate()); return done(null); }
       const job = { id: Math.random(), workers, runs: cols.map(() => new Array(PANEL.length)), done: 0, next: 0 };
       columnJob = job;
@@ -369,7 +419,7 @@
       const { p, r } = out.result;
       lastMulti = { p, r };
       $("#multi-summary").textContent = multiSummary(r);
-      $("#multi-warnings").innerHTML = [r.overcutWarning, ...(r.updateRateWarnings || [])].filter(Boolean).map((w) => `<p class="note" role="note"><strong>Read with care:</strong> ${esc(w)}</p>`).join("");
+      $("#multi-warnings").innerHTML = [r.overcutWarning, r.mutedWarning, ...(r.updateRateWarnings || [])].filter(Boolean).map((w) => `<p class="note" role="note"><strong>Read with care:</strong> ${esc(w)}</p>`).join("");
       $("#multi-chart").innerHTML = multiChartSvg(p, r);
       $("#multi-agreed").innerHTML = agreedTableHtml(r);
       $("#multi-joint").innerHTML = jointTableHtml(r, p);
@@ -383,6 +433,12 @@
     // a newer run stops an older panel. Without workers it runs here, on up to 2,000 points.
     const AGREED_SYNC_MAX = 2000;
     let agreedJob = null;
+    // One idle panel worker started with the main one (warmMain) and taken as the first worker of the
+    // first panel: a worker loads its modules from memory only once another with the same file has, so
+    // without it the first panel's workers each revalidate the whole graph, one after another.
+    let panelWarm = null;
+    function dropPanelWarm() { if (panelWarm) { panelWarm.terminate(); panelWarm = null; } }
+    function takePanelWarm() { const w = panelWarm; panelWarm = null; return w; }
     function stopAgreed() {
       if (agreedJob) { agreedJob.workers.forEach((w) => w.terminate()); agreedJob = null; }
     }
@@ -402,7 +458,7 @@
       try {
         if (typeof Worker === "undefined") throw new Error("no workers");
         const k = Math.max(1, Math.min(total - (pre ? 1 : 0), navigator.hardwareConcurrency || 2));
-        for (let i = 0; i < k; i++) workers.push(new Worker("./consensus-worker.mjs", { type: "module" }));
+        for (let i = 0; i < k; i++) workers.push(takePanelWarm() || new Worker("./consensus-worker.mjs", { type: "module" }));
       } catch (e) {
         workers.forEach((w) => w.terminate());
         if (n > AGREED_SYNC_MAX) { showAgreed(`not run on ${n} points in this browser (it has no background workers); the six-setting panel takes about five times the main analysis. The command line runs it with --consensus.`); return; }
@@ -438,16 +494,24 @@
     }
 
     function run() {
+      $("#synth-results").hidden = true; lastSynth = null;
       if ($("#shape").value === "multi") { stopAgreed(); return runMulti(); }
       $("#multi-results").hidden = true;
       $("#error").textContent = "";
       const penalty = $("#penalty").value === "custom" ? Number($("#penaltyValue").value) : $("#penalty").value;
-      const opts = { csv: $("#csv").value, column: $("#column").value.trim() || null, model: $("#model").value, robust: $("#model").value === "meanvar" && $("#robust").checked, garch: $("#model").value === "meanvar" && !$("#robust").checked && $("#garch").checked, period: Number($("#period").value) || 0, drift: $("#drift").checked, overdispersion: $("#overdispersion").value === "nb" ? "nb" : $("#overdispersion").value === "1", jointKnots: $("#jointKnots").checked, bursts: $("#bursts").checked, log: $("#log").checked, slopeBreaks: $("#slopeBreaks").checked, hingeTest: $("#hingeTest").checked, holidays: $("#holidays").value.split(",").map((h) => h.trim()).filter(Boolean), knotMargin: Number($("#knotMargin").value), trend: $("#trend").value === "1" ? true : $("#trend").value || false, ar1: $("#ar1").value === "joint" ? "joint" : $("#ar1").value === "1", penalty, ...($("#noiseFloor").value === "local25" && $("#model").value === "mean" ? { noiseFloor: 2, noiseFloorOrder: "local", noiseFloorWindow: 25 } : {}), hazardLambda: Number($("#hazard").value), threshold: Number($("#threshold").value) };
+      const opts = { csv: $("#csv").value, column: $("#column").value.trim() || null, model: $("#model").value, robust: $("#model").value === "meanvar" && $("#robust").checked, garch: $("#model").value === "meanvar" && !$("#robust").checked && $("#garch").checked, period: Number($("#period").value) || 0, drift: $("#drift").checked, overdispersion: $("#overdispersion").value === "nb" || $("#overdispersion").value === "nb1" ? $("#overdispersion").value : $("#overdispersion").value === "1", jointKnots: $("#jointKnots").checked, bursts: $("#bursts").checked, log: $("#log").checked, spells: $("#spells").checked, slopeBreaks: $("#slopeBreaks").checked, hingeTest: $("#hingeTest").checked, twoHingeTest: $("#twoHingeTest").checked, knownDate: $("#knownDate").value.trim() || null, holidays: $("#holidays").value.split(",").map((h) => h.trim()).filter(Boolean), knotMargin: Number($("#knotMargin").value), trend: $("#trend").value === "1" ? true : $("#trend").value || false, ar1: $("#ar1").value === "joint" ? "joint" : $("#ar1").value === "1", penalty, ...($("#noiseFloor").value === "local25" && $("#model").value === "mean" ? { noiseFloor: 2, noiseFloorOrder: "local", noiseFloorWindow: 25 } : {}), hazardLambda: Number($("#hazard").value), threshold: Number($("#threshold").value) };
       const agreedBase = { csv: $("#csv").value, column: $("#column").value.trim() || null, log: $("#log").checked, period: Number($("#period").value) || 0, penalty };
       const wantAgreed = $("#model").value === "mean";
       stopAgreed();
       if (opts.model === "drift") return runDrift(opts);
-      startMain({ kind: "one", opts }, (out) => {
+      // Synthetic control (synth-cli.mjs, the CLI's --donors and --covariates): needs the date and a named treated column.
+      const donorList = $("#donors").value.split(",").map((d) => d.trim()).filter(Boolean);
+      let synth = null;
+      if (donorList.length) {
+        if (!opts.knownDate || !opts.column) { stopMain(); $("#results").hidden = true; $("#error").textContent = "A synthetic control needs the date you name and the treated column's name in the Column box."; return; }
+        synth = { csv: opts.csv, column: opts.column, date: opts.knownDate, donors: donorList.map((d) => (d.toLowerCase() === "all" ? "all" : d)), log: opts.log, covariatesCsv: $("#covariates").value.trim() || null, anticipation: $("#anticipation").value.trim() || 0, shapeWord: $("#shapeWord").value };
+      }
+      startMain({ kind: "one", opts, ...(synth ? { synth } : {}) }, (out) => {
         if (out.error) { $("#results").hidden = true; $("#error").textContent = out.error; return; }
         show(out.result, wantAgreed ? agreedBase : null, opts);
       });
@@ -501,19 +565,31 @@
       lastAgreed = "";
       stopAgreed();
       if (agreedBase) runAgreed(agreedBase, r.n, levelRunFromMain(opts, r));
-      $("#warnings").innerHTML = ["rangeWarning", "driftWarning", "cycleWarning", "overcutWarning", "updateRateWarning"].filter((k) => r[k]).map((k) => `<p class="note" role="note"><strong>Read with care:</strong> ${esc(r[k])}</p>`).join("") + (r.garch ? `<p class="note" role="note"><strong>GARCH search:</strong> ${esc(r.garch.note)}</p>` : "");
+      $("#warnings").innerHTML = ["rangeWarning", "driftWarning", "cycleWarning", "overcutWarning", "updateRateWarning", "spellsWarning", "clumpingWarning"].filter((k) => r[k]).map((k) => `<p class="note" role="note"><strong>Read with care:</strong> ${esc(r[k])}</p>`).join("") + (r.garch ? `<p class="note" role="note"><strong>GARCH search:</strong> ${esc(r.garch.note)}</p>` : "");
       $("#slopeResult").innerHTML = r.slopeBreaks
         ? `<p class="note" role="note"><strong>Growth-rate test (bar ${esc(r.slopeBreaks.critical)}):</strong> ${r.slopeBreaks.breaks.length ? r.slopeBreaks.breaks.map((b) => `${esc(b.label)}: ${esc(b.slopeBefore)} → ${esc(b.slopeAfter)} per step (Wald ${esc(b.wald)})`).join("; ") : "no change of growth rate clears the bar."} ${esc(r.slopeBreaks.note)}</p>`
         : "";
       if (r.hingeTest) {
         const h = r.hingeTest;
         $("#slopeResult").innerHTML += h.refused
-          ? `<p class="note" role="note"><strong>Slope test on the levels:</strong> not run. ${esc(h.reason)}.</p>`
-          : `<p class="note" role="note"><strong>Slope test on the levels:</strong> ${h.significant ? "a change of slope" : "no significant change of slope"}, best at ${esc(h.label)}: ${esc(h.slopeBefore)} → ${esc(h.slopeAfter)} per step (F ${esc(h.f)}, bootstrap bar ${esc(h.bar95)}, p ${esc(h.p)}). ${esc(h.note)}</p>`;
+          ? `<p class="note" role="note"><strong>Slope test on the ${h.scale === "log" ? "logs" : "levels"}:</strong> not run. ${esc(h.reason)}.</p>`
+          : `<p class="note" role="note"><strong>Slope test on the ${h.scale === "log" ? "logs" : "levels"}:</strong> ${h.significant ? "a change of slope" : "no significant change of slope"}, best at ${esc(h.label)}: ${esc(h.slopeBefore)} → ${esc(h.slopeAfter)} per step (F ${esc(h.f)}, bootstrap bar ${esc(h.bar95)}, p ${esc(h.p)}).${h.admittedByCut ? ` Tested although the straight line's residuals are sticky (rho ${esc(h.rhoLine)}): the bend cuts that to ${esc(h.rhoHinge)}, more than 99% of random walks this long are cut (${esc(h.cutBar)}).` : ""} ${esc(h.note)}</p>`;
+      }
+      if (r.twoHingeTest) {
+        const h = r.twoHingeTest;
+        $("#slopeResult").innerHTML += h.refused
+          ? `<p class="note" role="note"><strong>Two-bend test on the ${h.scale === "log" ? "logs" : "levels"}:</strong> not run. ${esc(h.reason)}.</p>`
+          : `<p class="note" role="note"><strong>Two-bend test on the ${h.scale === "log" ? "logs" : "levels"}:</strong> ${h.significant ? "two changes of slope" : "no significant pair of slope changes"}, best at ${esc(h.label1)} and ${esc(h.label2)}: ${h.slopes.map(esc).join(" → ")} per step (F ${esc(h.f)}, bootstrap bar ${esc(h.bar95)}, p ${esc(h.p)}).${h.admittedByCut ? ` Tested although the straight line's residuals are sticky (rho ${esc(h.rhoLine)}): the two bends cut that to ${esc(h.rhoTwo)}, more than 99% of random walks this long are cut (${esc(h.cutBar)}).` : ""} ${esc(h.note)}</p>`;
+      }
+      if (r.knownDate) {
+        const h = r.knownDate, on = h.scale === "log" ? "logs (a step of -0.1 is about a 10% fall)" : "levels";
+        $("#slopeResult").innerHTML += h.refused
+          ? `<p class="note" role="note"><strong>Test at ${esc(h.date)}:</strong> not run. ${esc(h.reason)}.</p>`
+          : `<p class="note" role="note"><strong>Test at the date you named (${esc(h.lastBefore)} &rarr; ${esc(h.firstAfter)}), on the ${on}:</strong> ${h.calibrated ? (h.significant ? "the line before the date does not carry on through it" : "no significant step or change of slope") : "estimates only, no calibrated p-value here"}. Step ${esc(h.step)} (95% range ${esc(h.stepRange95[0])} to ${esc(h.stepRange95[1])}, p ${esc(h.pStep)}); slope ${esc(h.slopeBefore)} per step before, change ${esc(h.slopeChange)} (p ${esc(h.pSlope)}); joint p ${esc(h.p)} (bootstrap, ${esc(h.reps)} replicates; the F table would say ${esc(h.pTable)}). AR(1) rho ${esc(h.rho)}.${h.calibrated ? "" : ` <strong>Not a calibrated test here:</strong> a plain line's residuals look like a wander (rho ${esc(h.rhoLine)}) and the series was let through only because a step at the date cuts that stickiness more than random walks are cut (${esc(h.cutBar)}). On simulated series let through this way, the p-value came out under 0.05 for 77% with no change and 91% with a real step, so it cannot tell them apart (a bootstrap that conditions on the same guard could not either).`}${h.placebo ? ` <strong>In-time placebos</strong> (the same test before your date only, where your event cannot act): ${h.placebo.dates.length ? h.placebo.dates.map((d) => `${esc(d.label)} ${d.refused ? "not tested" : `p ${esc(d.p)}`}`).join(", ") : "none, the before-period is too short"}; ${esc(h.placebo.fired)} of ${esc(h.placebo.tested)} at p &le; 0.05. ${h.placebo.warn ? "<strong>Warning:</strong> the line before your date is not a stable baseline, so a small p at your date may be that instability, not your event." : "No warning (the placebos cannot see a bend that grows after your date)."}` : ""} ${esc(h.note)}</p>`;
       }
       $("#chart").innerHTML = chartSvg(r);
       $("#changes").innerHTML = r.pelt.changepoints.length
-        ? `<tr><th>New segment from</th><th class="n">Mean before</th><th class="n">Mean after</th><th class="n">Shift (noise sd)</th><th class="n">SD before → after</th><th class="n">Bayesian prob. (±3 points)</th></tr>` +
+        ? `<tr><th>New segment from</th><th class="n">Mean before</th><th class="n">Mean after</th><th class="n">Shift (noise sd)</th><th class="n">SD before → after</th><th class="n">Peak Bayesian prob. (±3 points)</th></tr>` +
           r.pelt.changepoints.map((c) => `<tr><td>${esc(c.label)}</td><td class="n">${fmt(c.meanBefore)}</td><td class="n">${fmt(c.meanAfter)}</td><td class="n">${fmt(c.shiftInNoiseSd)}</td><td class="n">${fmt(c.sdBefore)} → ${fmt(c.sdAfter)}</td><td class="n">${Math.round(c.bocpdProbWithin3 * 100)}%</td></tr>`).join("")
         : `<tr><td>No change found at this penalty.</td></tr>`;
       $("#segments").innerHTML = `<tr><th>From</th><th>To</th><th class="n">Points</th><th class="n">Mean</th><th class="n">SD</th></tr>` +
@@ -523,6 +599,19 @@
       lastReplayJob = { kind: "replay", csv: opts.csv, column: opts.column, opts: { model: wm, penalty: opts.penalty, ...(opts.period ? { period: opts.period } : {}), ...(opts.log && wm !== "poisson" ? { log: true } : {}) }, replayedAs: wm === opts.model ? null : opts.model };
       resetReplay(r.n >= 10);
       record("analysis_run");
+      if (r.knownDate) record("known_date_run");
+      showSynth(r);
+    }
+
+    let lastSynth = null;
+    function showSynth(r) {
+      lastSynth = r.synth || null;
+      if (!r.synth && !r.synthError) { $("#synth-results").hidden = true; return; }
+      $("#synth-body").innerHTML = r.synth ? synthHtml(r.synth) : `<p class="error" role="alert">Synthetic control not run: ${esc(r.synthError.replace(/--(known-date|donors|covariates|column|window|anticipation)/g, (m, w) => ({ "known-date": "the date", donors: "the donor list", covariates: "the covariates box", column: "the Column box", window: "the window", anticipation: "the points-seen-coming box" })[w]))}</p>`;
+      $("#synth-chart").innerHTML = r.synth ? synthChartSvg(r.synth) : "";
+      $("#synth-download").hidden = !r.synth;
+      $("#synth-results").hidden = false;
+      if (r.synth) record(r.synth.balance ? "synth_balance_run" : "synth_run");
     }
 
 
@@ -604,6 +693,58 @@
     $("#eager-run").addEventListener("click", runEagerness);
     $("#eager-use").addEventListener("click", () => { $("#watch-detector").value = $("#eager-use").dataset.value; $("#watch-detector").focus(); });
     $("#run").addEventListener("click", run);
+    // Peaks and troughs (turns-cli.mjs, the CLI's --turns): Bry-Boschan dating on one column, or on a
+    // composite index of several. Fast (milliseconds on 700 months), so it runs here, not in the worker.
+    let lastTurns = null;
+    function runTurns() {
+      $("#turns-error").textContent = "";
+      const multi = $("#shape").value === "multi";
+      const cols = $("#columns").value.split(",").map((c) => c.trim()).filter(Boolean);
+      const bm = $("#turns-bigmove").value.trim();
+      const frequency = $("#turns-frequency").value;
+      try {
+        if (multi && cols.length < 2) throw new Error("A composite needs two or more names in the Columns box (or choose one column).");
+        const r = turnsResult({ csv: $("#csv").value, column: multi ? null : $("#column").value.trim() || null, columns: multi ? cols : null, frequency, bigMove: frequency === "monthly" ? (bm === "" ? "off" : Number(bm) / 100) : null, sdUntil: multi ? $("#turns-sduntil").value.trim() || null : null, minPhase: $("#turns-minphase").value.trim() || null, withSeries: true });
+        lastTurns = r;
+        $("#turns-summary").textContent = turnsSummary(r);
+        $("#turns-chart").innerHTML = turnsChartSvg(r);
+        $("#turns-body").innerHTML = turnsHtml(r);
+        $("#turns-results").hidden = false;
+        record("turns_run");
+      } catch (e) {
+        lastTurns = null; $("#turns-results").hidden = true;
+        $("#turns-error").textContent = String(e.message || e).replace(/--turns --columns/g, "A composite").replace(/--(columns|column)/g, "the Columns box").replace(/--sd-until/g, "The volatility row").replace(/--big-move/g, "The short-phase move").replace(/--min-phase/g, "The shortest phase").replace(/--turns/g, "Dating");
+      }
+    }
+    $("#turns-run").addEventListener("click", runTurns);
+    $("#example-turns").addEventListener("click", async () => {
+      const { TURNS_CSV, TURNS_COLUMNS, TURNS_SD_UNTIL } = await import("./example-turns.mjs");
+      $("#csv").value = TURNS_CSV; $("#shape").value = "multi"; $("#columns").value = TURNS_COLUMNS; $("#columns").disabled = false; $("#jointNoise").disabled = false; $("#column").disabled = true;
+      $("#turns-frequency").value = "monthly"; $("#turns-bigmove").value = "5"; $("#turns-minphase").value = ""; $("#turns-sduntil").value = TURNS_SD_UNTIL;
+      record("example_loaded"); runTurns();
+    });
+    $("#turns-download").addEventListener("click", () => {
+      if (!lastTurns) return;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([turnsCsv(lastTurns)], { type: "text/csv" }));
+      a.download = "turning-points.csv";
+      a.click();
+      URL.revokeObjectURL(a.href);
+      record("report_downloaded");
+    });
+    $("#example-prop99").addEventListener("click", async () => {
+      const { PROP99_CSV, PROP99_COVARIATES, PROP99_DONORS } = await import("./example-prop99.mjs");
+      $("#csv").value = PROP99_CSV; $("#shape").value = "one"; $("#columns").disabled = true; $("#column").disabled = false; $("#column").value = "CA"; $("#model").value = "mean";
+      $("#knownDate").value = "1989"; $("#donors").value = PROP99_DONORS; $("#covariates").value = PROP99_COVARIATES; $("#log").checked = false; $("#period").value = "0";
+      record("example_loaded"); run();
+    });
+    $("#synth-download").addEventListener("click", () => {
+      if (!lastSynth) return;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([synthCsv(lastSynth)], { type: "text/csv" }));
+      a.download = "synthetic-control.csv";
+      a.click();
+    });
     $("#example-fx").addEventListener("click", async () => {
       const { FX_CSV } = await import("./example-fx.mjs");
       $("#csv").value = FX_CSV; $("#shape").value = "multi"; $("#columns").value = ""; $("#columns").disabled = false; $("#column").disabled = true; $("#model").value = "meanvar";
@@ -645,7 +786,10 @@
       const state = watchLoad(name);
       try {
         const det = $("#watch-detector").value || (m === "drift" ? "drift" : undefined);
-        const out = watchCheck({ csv, state, column: col || null, model, detector: det, period: period > 1 && det !== "drift" ? period : undefined, log: $("#log").checked && model !== "poisson" ? true : undefined });
+        // For counts, Middle is PELT with the negative-binomial cost and a gated growth term (README "A middle setting for over-dispersed counts", "The joint growth fit, gated"):
+        // plain bocpd is not a step between the count default and pelt on counts that swing beyond Poisson.
+        const how = model === "poisson" && det === "bocpd" ? COUNT_MIDDLE : { detector: det };
+        const out = watchCheck({ csv, state, column: col || null, model, ...how, period: period > 1 && det !== "drift" ? period : undefined, log: $("#log").checked && model !== "poisson" ? true : undefined });
         const kept = watchSave(name, out.state);
         const head = `Watch: ${name} (${out.column ?? "values"}, ${out.n} points${det === "drift" ? "; jumps on a wandering level" : model !== m ? "; watched as a level" : ""})`;
         watchShow([head, out.text, "", "On record:", recordText(out.state), kept ? "" : "\nThis browser would not keep the list (private window or site data blocked): the next check starts fresh."].join("\n"));
@@ -683,14 +827,14 @@
       record("report_downloaded");
     });
     {
-      const buy = buyLink(CHECKOUT_URL);
+      const buy = wireBuyButton($("#report-buy"), { onKey: (k) => { $("#report-key").value = k; $("#report-check").click(); }, onStatus: (m) => { if (m) $("#report-state").textContent = m; } });
       let logo = "";
-      // Dark until a checkout link is set in checkout.mjs: no card, no Buy button.
-      if (buy) { $("#report-buy").href = buy; $("#report-buy-row").hidden = false; $("#report-card").hidden = false; }
+      // Dark until checkout.mjs carries a Paddle price id (platform/billing/catalogue.mjs): no card, no Buy button.
+      if (buy) { $("#report-buy-row").hidden = false; $("#report-card").hidden = false; }
       $("#report-logo").addEventListener("change", (e) => { const f = e.target.files[0]; if (!f) { logo = ""; return; } const r = new FileReader(); r.onload = () => { logo = String(r.result); }; r.readAsDataURL(f); });
       $("#report-check").addEventListener("click", async () => {
         $("#report-state").textContent = "Checking...";
-        const v = await checkLicence($("#report-key").value, { url: VALIDATE_URL });
+        const v = await checkLicence($("#report-key").value);
         $("#report-state").textContent = v.valid ? "Key accepted." : "Not unlocked: " + v.reason + (buy ? "" : " (the report is not on sale yet)");
         $("#report-fields").hidden = !v.valid;
         if (v.valid) record("report_unlocked");
@@ -708,6 +852,27 @@
     }
     $("#optout").addEventListener("click", (event) => { setUsageOptOut(true); event.target.textContent = "Usage counting is off"; event.target.disabled = true; });
     if (usageOptedOut()) { const c = document.getElementById("optout"); if (c) { c.textContent = "Usage counting is off"; c.disabled = true; } }
+    // Start the main worker while the page is idle, so the first press does not wait for it to load.
+    // A worker gets none of the page's modulepreload links: with every file served max-age=0,
+    // must-revalidate it revalidates ~30 modules one import level at a time (a chain 9 deep),
+    // 1.35 s of the first result at a 150 ms round trip against 0.07 s for the second
+    // (docs/history/changepoint-detector-page-perf-2026-11-23.md). A later worker with the same file
+    // loads from memory, so one idle panel worker is started too (panelWarm). A warm worker that fails
+    // to load is dropped; startMain and the panels then make their own, or run the job here.
+    function warmMain() {
+      if (mainWorker || typeof Worker === "undefined") return;
+      try {
+        const w = new Worker("./analyze-worker.mjs", { type: "module" });
+        w.onerror = (e) => { e.preventDefault(); if (mainWorker === w) { w.terminate(); mainWorker = null; } };
+        mainWorker = w;
+      } catch (e) { /* startMain tries again, or runs the job here */ }
+      try {
+        const pw = new Worker("./consensus-worker.mjs", { type: "module" });
+        pw.onerror = (e) => { e.preventDefault(); if (panelWarm === pw) dropPanelWarm(); };
+        panelWarm = pw;
+      } catch (e) { panelWarm = null; }
+    }
+    if ("requestIdleCallback" in window) requestIdleCallback(warmMain, { timeout: 2000 }); else setTimeout(warmMain, 500);
   </script>
 <script>document.getElementById("cta-example").addEventListener("click",function(){var b=document.getElementById("example");if(b)b.click();});</script>
 </body>

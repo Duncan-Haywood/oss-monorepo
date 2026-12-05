@@ -13,7 +13,7 @@
     :root { color-scheme: light; font-family: system-ui, sans-serif; color: #3d2f24; background: #f4eee4; }
     body { max-width: 1060px; margin: 0 auto; padding: 32px 18px; }
     header { max-width: 720px; margin-bottom: 26px; }
-    h1 { font-size: clamp(2rem, 6vw, 3.6rem); line-height: .98; margin: 0 0 12px; letter-spacing: -.05em; }
+    h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: .98; margin: 0 0 12px; letter-spacing: -.05em; }
     p { line-height: 1.5; }
     .eyebrow { font-size: .8rem; font-weight: 700; letter-spacing: .08em; color: #8b5a2b; margin: 0 0 6px; }
     .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, .75fr); gap: 18px; align-items: start; }
@@ -324,7 +324,7 @@
     <p>Looking up <a href="how-much-to-charge-to-remove-popcorn-ceiling.html">how much to charge to remove popcorn ceiling</a>? The article walks the scrape-and-skim math this calculator uses. See also: <a href="vs-jobber.html">this calculator vs. Jobber</a> and <a href="./vs-a-flat-price-per-square-foot.html">this calculator vs. a flat price per square foot</a>.</p>
     <p>Pricing a hang-and-finish drywall job instead of popcorn removal? The <a href="../drywall-bid-calculator/">drywall bid calculator</a> prices rooms, finish levels, and texture &mdash; nothing uploaded.</p>
     <p>Ceiling test came back positive? Abatement is a separately licensed activity this calculator does not price. The <a href="../asbestos-abatement-bid-calculator/">asbestos abatement bid calculator</a> prices that job by OSHA/EPA containment class instead.</p>
-    <p class="support">Free and open source. If it wins you a job, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> &mdash; <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If it wins you a job, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> &mdash; <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -466,7 +466,7 @@
       el('overhead').textContent = money(result.overhead);
       el('cost').textContent = money(result.totalCost);
       el('profit').textContent = money(result.profit);
-      el('perSqFt').textContent = result.pricePerSqFt === null ? 'n/a' : `$${result.pricePerSqFt.toFixed(2)}`;
+      el('perSqFt').textContent = result.pricePerSqFt === null ? 'n/a' : money(result.pricePerSqFt);
       el('hourlyRate').textContent = result.effectiveHourlyRate === null ? 'n/a' : `${money(result.effectiveHourlyRate)}/h`;
       el('breakEven').textContent = money(result.breakEvenPrice);
 

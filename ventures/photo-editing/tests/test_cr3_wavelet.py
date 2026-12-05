@@ -26,7 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from shootflow import cr3, cr3_wavelet as cw, ljpeg_native
 from shootflow import raw_develop as rd
-from test_cr3 import MID, SENSOR_H, SENSOR_W, _emit_error, _emit_run, _Writer, _zig, encode_band, make_cr3, sensor
+from test_cr3 import MID, SENSOR_H, SENSOR_W, _emit_error, _emit_run, _Writer, _zig, busy_sensor, differing, encode_band, make_cr3, sensor
 
 
 def forward_53(x: list[int]) -> tuple[list[int], list[int]]:
@@ -217,6 +217,72 @@ def make_craw(values: list[int], levels: int = 3) -> bytes:
     return make_cr3(values, version=0x200, levels=levels, sample=sample, header_size=len(header))
 
 
+def make_craw_old(values: list[int], levels: int = 3, qps=None, word_extra: int = 0) -> bytes:
+    """A whole C-RAW CR3 in the older layout (CMP1 version 0x100 with wavelet levels, as the EOS R100, M50, RP and
+    250D write it): a 0xFF01 tile header with no QP stream, and 0xFF03 subband headers of one 32-bit word each
+    (band number in the top four bits, QP in bits 19-26, padding in the low 19). ``qps`` gives each subband's
+    QP (default 4: step 1, lossless); the bands are divided by their step here, so a step above 1 is lossy."""
+
+    w2, h2 = SENSOR_W // 2, SENSOR_H // 2
+    nb = 3 * levels + 1
+    qps = qps or [4] * nb
+    header = b""
+    plane_blobs = []
+    for plane in range(4):
+        oy, ox = plane >> 1, plane & 1
+        rows = [[values[(2 * y + oy) * SENSOR_W + 2 * x + ox] - MID for x in range(w2)] for y in range(h2)]
+        bands = forward_plane(rows, levels)
+        coded = []
+        for b, band in enumerate(bands):
+            step = cw.q_step(qps[b])
+            band = [[int(v / step) for v in line] for line in band] if step > 1 else band
+            coded.append(encode_band(band) if b == 0 else (encode_highpass(band) if band and band[0] else b""))
+        blob = b"".join(c + bytes(3) for c in coded)
+        sub = b""
+        for b, c in enumerate(coded):
+            sub += struct.pack(">HHII", 0xFF03, 8, len(c) + 3, (b << 28) | (qps[b] << 19) | 3 | word_extra)
+        header += struct.pack(">HHIB3s", 0xFF02, 8, len(blob), (plane << 4) | 8, bytes(3)) + sub
+        plane_blobs.append(blob)
+    tile = struct.pack(">HHIHH", 0xFF01, 8, sum(map(len, plane_blobs)), 0, 0)
+    header = tile + header + bytes(4)
+    sample = header + b"".join(plane_blobs)
+    return make_cr3(values, version=0x100, levels=levels, sample=sample, header_size=len(header))
+
+
+class OldStyleCrawTests(unittest.TestCase):
+    """The older C-RAW layout (no QP grid, one step per subband). Real files against LibRaw: EOS R100, M50, M6
+    Mark II, EOS R, RP, 250D, 90D, SL3 (``eval/canon-cr3-every-body-2026-11-18.md``)."""
+
+    def test_reads_back_sensel_for_sensel_at_step_one(self):
+        values = sensor()
+        for levels in (3, 1):
+            with self.subTest(levels=levels):
+                raw = rd.parse_raw(make_craw_old(values, levels))
+                self.assertEqual(list(raw.values), values)
+
+    def test_each_band_takes_its_own_step_on_both_engines(self):
+        values = sensor(seed=3)
+        qps = [4] + [16, 16, 22] * 2 + [26, 26, 28]  # steps 1, 4, 4, 8, 12, 12, 16
+        blob = make_craw_old(values, 3, qps)
+        box = cr3.Container(blob)
+        sample = blob[box.raw.offset : box.raw.offset + box.raw.size]
+        layout = cw.read_layout(sample, box.head.header_size, 3, 4, SENSOR_W // 2, SENSOR_H // 2)
+        self.assertEqual([(b.mult, b.base) for b in layout.tiles[0].planes[0].bands], [(0, cw.q_step(q)) for q in qps])
+        python = cr3.parse_cr3(blob, engine="python").values
+        self.assertGreater(differing(python, values), 0)  # lossy: the steps were applied
+        self.assertLess(max(abs(a - b) for a, b in zip(python, values)), 200)
+        if ljpeg_native.craw_function() is not None:
+            self.assertEqual(differing(cr3.parse_cr3(blob, engine="c").values, python), 0)
+
+    def test_refusals(self):
+        with self.assertRaisesRegex(rd.DevelopError, "per-line quantisation"):
+            rd.parse_raw(make_craw_old(sensor(), word_extra=0x08000000))
+        with self.assertRaisesRegex(rd.DevelopError, "zero step"):
+            rd.parse_raw(make_craw_old(sensor(), qps=[0] * 10))
+        with self.assertRaisesRegex(rd.DevelopError, "DNG Converter"):
+            rd.parse_raw(make_cr3(version=0x200, levels=0))
+
+
 class TransformTests(unittest.TestCase):
     def test_inverse_undoes_the_forward_53(self):
         rng = random.Random(1)
@@ -263,11 +329,13 @@ class QuantisationTests(unittest.TestCase):
     def test_dequantise(self):
         band = cw.Subband(9, 0, 1, 8, 2)
         band.shift = 2
+        band.width, band.height = 5, 1
         lines = [[1, 0, -3, 2, 5]]
         cw.dequantise(lines, band, [[10, 20]])
         # base 2 + (step * 8 >> 3): 12 for columns 0-3, 22 for column 4.
         self.assertEqual(lines, [[12, 0, -36, 24, 110]])
         clamp = cw.Subband(1, 0, 1, 0, -5)
+        clamp.width = clamp.height = 1
         lines = [[7]]
         cw.dequantise(lines, clamp, [[1]])
         self.assertEqual(lines, [[7]])  # a step below 1 is held at 1
@@ -316,6 +384,98 @@ class ReadTests(unittest.TestCase):
     def test_unknown_codec_version_is_refused_naming_the_dng_route(self):
         with self.assertRaisesRegex(rd.DevelopError, "DNG Converter"):
             rd.parse_raw(make_cr3(version=0x300, levels=3))
+
+
+class TiledCrawTests(unittest.TestCase):
+    """A C-RAW CR3 whose sensor is stored in several tiles (``tests/craw_tiled.py`` codes them; real R8 and R3
+    frames re-stored this way are read back by LibRaw 0.22 in ``tools/cr3_craw_tiled_libraw_check.py``)."""
+
+    def test_one_tile_geometry_is_band_sizes(self):
+        for w, h, levels in ((3094, 2060, 3), (27, 23, 3), (60, 50, 2), (31, 22, 1)):
+            geo = cw.tile_geometry(w, h, levels, 0)
+            self.assertEqual([g[:2] for g in geo], cw.band_sizes(w, h, levels))
+            self.assertTrue(all(g[2:] == (0, 0, 0, 0) for g in geo))
+
+    def test_a_left_neighbour_lends_one_high_coefficient(self):
+        alone, left = cw.tile_geometry(1548, 2060, 3, 0), cw.tile_geometry(1548, 2060, 3, cw.LEFT)
+        for b, (own, lent) in enumerate(zip(alone, left)):
+            high_across = b and (b - 1) % 3 != 1  # HL and HH
+            self.assertEqual(lent[0], own[0] + (1 if high_across else 0))
+            self.assertEqual(lent[2], 1 if high_across else 0)
+
+    def test_inverse_runs_across_a_seam(self):
+        import craw_tiled as ct
+
+        rng = random.Random(4)
+        x = [rng.randint(-900, 900) for _ in range(120)]
+        for start, n in ((27, 29), (40, 30), (33, 22)):
+            with self.subTest(start=start, n=n):
+                region = x[start - 20 : start + n + 20]
+                low, ls, high, hs = ct.forward_1d(region, -20, False, False)
+                lo = low[-ls : -ls + (n + 1) // 2 + 2]
+                hi = high[-1 - hs : -1 - hs + n // 2 + 3]
+                self.assertEqual(cw.inverse_53(lo, hi, n, first=True, last=True), x[start : start + n])
+
+    def _file(self, size, tile, levels, **kw):
+        import craw_tiled as ct
+
+        values = busy_sensor(*size)
+        sample, header_size = ct.craw_sample(values, *size, tile, levels, MID, **kw)
+        return values, make_cr3(values=values, version=0x200, levels=levels, size=size, tile=tile, sample=sample,
+                                header_size=header_size)
+
+    def test_tiled_c_raw_reads_back_sensel_for_sensel(self):
+        engines = ["python"] + (["c"] if ljpeg_native.craw_function() else [])
+        # 2 x 2 uneven, 2 across, 2 down, odd plane tiles (29 and 27) in a 3 x 2 grid, a 3 x 3 grid; 1-3 levels.
+        cases = (((120, 100), (64, 52), 3), ((120, 100), (76, 100), 3), ((120, 100), (120, 52), 2),
+                 ((172, 108), (58, 54), 3), ((300, 220), (110, 80), 3), ((120, 100), (64, 52), 1))
+        for size, tile, levels in cases:
+            values, data = self._file(size, tile, levels)
+            for engine in engines:
+                with self.subTest(size=size, tile=tile, levels=levels, engine=engine):
+                    _head, out = cr3.decode_sensor(data, cr3.Container(data), engine=engine)
+                    self.assertEqual(differing(out, values), 0)
+
+    def test_quantised_tiles_engines_agree(self):
+        if ljpeg_native.craw_function() is None:
+            self.skipTest("no C compiler")
+        rng = random.Random(9)
+
+        def qp(_y, _x, w, h):
+            return [[rng.randint(30, 44) for _ in range((w + 7) // 8)] for _ in range((h + 1) // 2)]
+
+        mults = [(0, 1)] + [(4, 0), (4, 0), (8, 0)] * 2 + [(8, 0), (8, 0), (16, 0)]
+        values, data = self._file((172, 108), (58, 54), 3, qp=qp, mults=mults)
+        _h, py = cr3.decode_sensor(data, cr3.Container(data), engine="python")
+        _h, c = cr3.decode_sensor(data, cr3.Container(data), engine="c")
+        self.assertEqual(differing(c, py), 0)
+        self.assertGreater(differing(py, values), 0)  # the steps were applied: lossy
+        self.assertLess(max(abs(a - b) for a, b in zip(py, values)), 400)
+
+    def test_a_too_narrow_margin_is_refused_by_the_encoder(self):
+        import craw_tiled as ct
+
+        values = busy_sensor(120, 100)
+        with self.assertRaises(ct.MarginError):
+            ct.craw_sample(values, 120, 100, (64, 52), 3, MID, margin=2)
+
+    def test_a_tile_header_naming_another_tile_is_refused(self):
+        _values, data = self._file((120, 100), (64, 52), 2)
+        blob = bytearray(data)
+        at = blob.index(b"\xff\x11\x00\x10", blob.index(b"\xff\x11\x00\x10") + 4)  # the second tile's header
+        struct.pack_into(">H", blob, at + 8, 3)
+        with self.assertRaisesRegex(rd.DevelopError, "tile header 1 is not valid"):
+            rd.parse_raw(bytes(blob))
+
+    def test_parse_raw_develops_a_tiled_c_raw_frame(self):
+        values, data = self._file((120, 100), (64, 52), 3)
+        raw = rd.parse_raw(data)
+        self.assertEqual((raw.width, raw.height), (120, 100))
+        self.assertEqual(differing(raw.values, values), 0)
+        self.assertEqual(cr3.camera_model(data, readable=True), "Canon EOS R8")
+        self.assertTrue(any("stacked one above another" in n for n in raw.notes))  # a 2 x 2 grid has a row seam
+        _values, side = self._file((120, 100), (64, 100), 3)
+        self.assertFalse(any("stacked" in n for n in rd.parse_raw(side).notes))
 
 
 if __name__ == "__main__":

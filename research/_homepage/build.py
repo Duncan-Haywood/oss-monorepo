@@ -13,7 +13,9 @@ research/<slug>/. Directories under research/ starting with `_` or `.` are not p
 projects.json or README.md, or if either lists a project that does not exist.
 """
 import argparse
+import fnmatch
 import html
+import os
 import json
 import re
 import shutil
@@ -39,10 +41,50 @@ def readme_ledes():
     return ledes
 
 
+_TREE = None
+
+
+def research_tree():
+    """One walk of research/ for the three readers that each used to rglob it (2026-11-17: 2,161
+    rglob walks of the 456 MB tree were a third of the build). Returns (py, dirs, files_by_slug):
+    `py` is every entry anywhere under research/ whose name matches *.py, `dirs` every directory
+    name below research/, and files_by_slug[slug] every file under research/<slug>/ as relative
+    parts. Same match rules as Path.rglob: hidden entries included, symlinked dirs not entered."""
+    global _TREE
+    if _TREE is None:
+        py, dirs, by_slug = [], set(), {}
+        stack = [((), RESEARCH)]
+        while stack:
+            rel, path = stack.pop()
+            try:
+                with os.scandir(path) as it:
+                    entries = list(it)
+            except PermissionError:
+                continue
+            for e in entries:
+                is_dir = e.is_dir(follow_symlinks=False)
+                if fnmatch.fnmatchcase(e.name, "*.py"):
+                    py.append(e.name)
+                if is_dir:
+                    dirs.add(e.name)
+                    stack.append((rel + (e.name,), e.path))
+                elif rel and e.is_file():
+                    by_slug.setdefault(rel[0], []).append(rel[1:] + (e.name,))
+        _TREE = (py, dirs, by_slug)
+    return _TREE
+
+
+def slug_files(slug, pattern):
+    """Path.rglob(pattern) over research/<slug>/, files only, from the shared walk."""
+    root = RESEARCH / slug
+    return [root.joinpath(*parts) for parts in research_tree()[2].get(slug, ())
+            if fnmatch.fnmatchcase(parts[-1], pattern)]
+
+
 def test_count(slug):
     return sum(
         len(re.findall(r"^\s*def test_", f.read_text(errors="ignore"), re.M))
-        for f in (RESEARCH / slug).rglob("test*.py")
+        for f in slug_files(slug, "test*.py")
     )
 
 
@@ -58,8 +100,8 @@ _OWN = None
 def own_modules():
     global _OWN
     if _OWN is None:
-        _OWN = ({f.stem for f in RESEARCH.rglob("*.py")}
-                | {d.name for d in RESEARCH.rglob("*") if d.is_dir()})
+        py, dirs, _ = research_tree()
+        _OWN = {Path(n).stem for n in py} | dirs
     return _OWN
 
 
@@ -67,7 +109,7 @@ def third_party_imports(slug):
     std = set(sys.stdlib_module_names) | {"__future__"}
     found = set()
     root = RESEARCH / slug
-    for f in root.rglob("*.py"):
+    for f in slug_files(slug, "*.py"):
         parts = f.relative_to(root).parts
         if "tests" in parts or "__pycache__" in parts:
             continue
@@ -79,6 +121,238 @@ def third_party_imports(slug):
 
 def plain(s):
     return html.unescape(re.sub(r"<[^>]+>", " ", s))
+
+
+# Summary paragraphs. A programme's summary grows by a milestone per run and is stored as one
+# HTML string; until 2026-11-18 the page printed it as one <p>, so research/cell-fidelity showed
+# 6,894 words with no break. `summary_paragraphs` breaks it where the text itself says a new part
+# starts (a milestone, a step, the limits) and then splits any part still longer than PARA_WORDS
+# at sentence ends. A summary that is short and has no such marker stays one paragraph.
+PARA_WORDS = 110
+_PARA_START = re.compile(
+    r"(?:<strong>\s*)?(?:Milestone|Step|Stage|Phase|Session|Round|Part)\s+[\w.-]+\b"
+    r"|(?:Limits?|Limitations?|Caveats?)\s*:")
+_ABBREV = re.compile(r"(?:\b(?:e\.g|i\.e|cf|vs|al|approx|Fig|Figs|Eq|Eqs|No|Nos|Ref|Refs|St|Dr|Mr|Ms|Jr|Inc|Ltd|Co|ca|resp|incl|etc)"
+                     r"|\b[A-Z])\.$")
+_ENDS = (".", "!", "?", ".)", ".&rdquo;", '."')
+_STOPS = "<() "
+_STOP = re.compile(r"[<() ]")
+_INLINE = {"em", "strong", "code", "sup", "sub", "a", "b", "i", "span", "abbr", "small", "mark", "var", "kbd", "q"}
+
+
+def _words(s):
+    return len(plain(s).split())
+
+
+def summary_paragraphs(summary, limit=PARA_WORDS):
+    """The summary as a list of HTML paragraphs (inner HTML, no <p>). Breaks are only placed
+    outside tags, outside any open inline element and outside parentheses, so no paragraph
+    splits a <code> run or an aside."""
+    s = summary.strip()
+    if re.search(r"<(?:p|ul|ol|li|table|div|h\d|blockquote|pre)\b", s, re.I):
+        return [s]  # already structured: leave it alone
+    hard, soft = set(), []  # character offsets where a paragraph may start
+    depth, parens, i, n = 0, 0, 0, len(s)
+    prev_end = False  # the text before this point ends a sentence
+    while i < n:
+        if s[i] not in _STOPS:
+            # Jump to the next character the loop acts on. A skipped run only matters through
+            # prev_end, which any non-space character clears (the per-character walk was 0.5 s
+            # of a 2.8 s build on 2026-11-20).
+            m = _STOP.search(s, i)
+            k = m.start() if m else n
+            if not s[i:k].isspace():
+                prev_end = False
+            i = k
+            continue
+        if s[i] == "<" and s.startswith("<br", i):
+            j = s.index(">", i) + 1
+            while True:  # a run of <br>s and spaces is one break
+                k = j
+                while k < n and s[k].isspace():
+                    k += 1
+                if s.startswith("<br", k):
+                    j = s.index(">", k) + 1
+                else:
+                    break
+            hard.add(("br", i, k))
+            i, prev_end = k, False
+            continue
+        if s[i] == "<":
+            j = s.find(">", i)
+            if j < 0:
+                break
+            m = re.match(r"<(/?)(\w+)", s[i:j + 1])
+            if m and m.group(2).lower() in _INLINE:
+                if depth == 0 and parens == 0 and not m.group(1) and prev_end and _PARA_START.match(s, i):
+                    hard.add(("at", i, i))
+                depth += -1 if m.group(1) else 1
+                depth = max(depth, 0)
+            i = j + 1
+            continue
+        c = s[i]
+        if c == "(":
+            parens += 1
+        elif c == ")":
+            parens = max(parens - 1, 0)
+        if depth == 0 and parens == 0 and c == " " and i > 0:
+            # the text before this space, trailing whitespace dropped, read in place: copying
+            # s[:i] and searching it at every space made this quadratic (2026-11-20, 1.5 s of a
+            # 5.7 s build). _ABBREV ends in `\.$` and is at most 8 characters long, so a search
+            # from 16 back is the same search (\b still sees the character before `pos`).
+            j = i
+            while j > 0 and s[j - 1].isspace():
+                j -= 1
+            ends = s.endswith(_ENDS, 0, j) and not _ABBREV.search(s, max(0, j - 16), j)
+            if ends:
+                k = i
+                while k < n and s[k] == " ":
+                    k += 1
+                if k < n and (s[k].isupper() or s[k].isdigit() and _PARA_START.match(s, k) or s[k] == "<"):
+                    if _PARA_START.match(s, k):
+                        hard.add(("at", k, k))
+                    elif s[k] != "<":
+                        soft.append(k)
+                    prev_end = True
+                    i = k
+                    continue
+            prev_end = False
+        elif not c.isspace():
+            prev_end = False
+        i += 1
+    # cut at the hard breaks
+    parts, last = [], 0
+    for kind, a, b in sorted(hard, key=lambda h: h[1]):
+        if a > last:
+            parts.append((last, a))
+        last = b
+    parts.append((last, n))
+    out = []
+    for a, b in parts:
+        chunk = s[a:b].strip()
+        if not chunk:
+            continue
+        cuts = [k for k in soft if a < k < b]
+        if _words(chunk) <= limit or not cuts:
+            out.append(chunk)
+            continue
+        # greedy: start a new paragraph at the first sentence end past ~limit*0.7 words, but
+        # never leave a tail shorter than a third of the limit
+        start = a
+        for k in cuts:
+            if _words(s[start:k]) >= limit * 0.7 and _words(s[k:b]) >= limit / 3:
+                out.append(s[start:k].strip())
+                start = k
+        out.append(s[start:b].strip())
+    return [p for p in out if p] or [s]
+
+
+LEDE_WORDS = 90  # the project page's header line
+LEDE_CARD_WORDS = 60  # a lede on a card that links to the page
+
+
+_LEDES = {}  # (lede, limit) -> its cut: a lede is shown on its page and on up to ~8 cards
+
+
+def short_lede(lede, limit=LEDE_WORDS):
+    key = (lede, limit)
+    if key not in _LEDES:
+        _LEDES[key] = _short_lede(lede, limit)
+    return _LEDES[key]
+
+
+def _short_lede(lede, limit):
+    """A lede cut to at most `limit` words at a clause boundary (a "; " or a sentence end outside
+    tags and parentheses), marked with an ellipsis; a lede already that short is returned as is.
+    A programme's README bullet grows a clause per milestone (research/buildbot-sheathing's had
+    2,209 words on 2026-11-18) and was printed whole in its page header and in the cards on its
+    neighbours' pages. If the first clause alone is over twice the limit, the lede is left whole
+    rather than cut mid-claim."""
+    if _words(lede) <= limit:
+        return _full_stop(lede)
+    cuts = _clause_ends(lede)
+    # A closing disclosure ("Stylised, nothing built.", "Simulated only, not yet built.") is the
+    # lede's honesty line; a cut that drops it makes a simulated result read as a built one
+    # (26 page headers did on 2026-11-22). Keep it after the ellipsis and cut the rest shorter.
+    keep = ""
+    if cuts and _DISCLOSURE.match(tail := lede[cuts[-1] + 1:].strip()) and _words(tail) <= DISCLOSURE_WORDS:
+        keep, limit, cuts = " " + _full_stop(tail[:1].upper() + tail[1:]), limit - _words(tail), cuts[:-1]
+    fits = [k for k in cuts if _words(lede[:k]) <= limit]
+    if fits:
+        k = fits[-1]
+    elif cuts and _words(lede[:cuts[0]]) <= 2 * limit:
+        k = cuts[0]
+    else:
+        return _full_stop(lede)
+    return lede[:k].rstrip(" ;,:.") + "&hellip;" + keep
+
+
+# The closing clause of a lede that says what kind of result it is. Matched at the clause start.
+_DISCLOSURE = re.compile(r"(?i)(?:stylised|stylized|simulated|simulation only|synthetic|preliminary|"
+                         r"untested|not yet built|nothing built|no real\b)")
+DISCLOSURE_WORDS = 12
+
+
+def _full_stop(lede):
+    """A README bullet often ends without a full stop; a page header is a sentence, so give it one
+    (82 of 1,080 headers ended bare on 2026-11-22). Leaves "?", "!", ")" and closing tags alone."""
+    end = re.sub(r"(?:<[^>]+>|\s)+$", "", lede)
+    return lede + "." if end and (end[-1].isalnum() or end[-1] == "%") else lede
+
+
+def _clause_ends(lede):
+    """Positions of each "; " or sentence-ending ". " outside inline tags and parentheses."""
+    cuts, depth, parens, i = [], 0, 0, 0
+    while i < len(lede):
+        c = lede[i]
+        if c == "<":
+            j = lede.find(">", i)
+            if j < 0:
+                break
+            m = re.match(r"<(/?)(\w+)", lede[i:j + 1])
+            if m and m.group(2).lower() in _INLINE:
+                depth = max(depth + (-1 if m.group(1) else 1), 0)
+            i = j + 1
+            continue
+        if c == "(":
+            parens += 1
+        elif c == ")":
+            parens = max(parens - 1, 0)
+        elif c == " " and depth == 0 and parens == 0 and (lede[i - 1] == ";" or (
+                lede[i - 1] == "." and not _ABBREV.search(lede, max(0, i - 16), i))):
+            cuts.append(i - 1)
+        elif c == " " and depth == 0 and parens == 0 and lede[i - 2:i] == ".)":
+            cuts.append(i)  # a sentence closed inside its own parentheses: keep the ")"
+        i += 1
+    return cuts
+
+
+# A summary past SUMMARY_FOLD words shows its first SUMMARY_OPEN words and folds the rest into a
+# <details> (still in the HTML, so search engines and answer engines read all of it).
+SUMMARY_FOLD = 700
+SUMMARY_OPEN = 300
+
+
+_PARAS = {}  # summary -> its paragraphs: a project page and its topic card both split it
+
+
+def summary_html(summary, indent="  ", fold=False):
+    if summary not in _PARAS:
+        _PARAS[summary] = summary_paragraphs(summary)
+    ps = _PARAS[summary]
+    lines = [f"{indent}<p>{p}</p>" for p in ps]
+    total = sum(_words(p) for p in ps)
+    if not fold or total <= SUMMARY_FOLD:
+        return "\n".join(lines)
+    shown, words = 0, 0
+    while shown < len(ps) - 1 and words < SUMMARY_OPEN:
+        words += _words(ps[shown])
+        shown += 1
+    rest = total - words
+    return "\n".join(lines[:shown] + [
+        f'{indent}<details class="summary-more"><summary>Show the rest of the summary '
+        f'({len(ps) - shown} more paragraph{"s" if len(ps) - shown != 1 else ""}, {rest:,} words)</summary>']
+        + lines[shown:] + [f"{indent}</details>"])
 
 
 def duplicate_bullets():
@@ -106,7 +380,26 @@ def validate(data, ledes):
             for k in ("slug", "title", "summary"):
                 if not p.get(k):
                     errors.append(f"projects.json: research/{p.get('slug')} has no {k}")
+            errors += [f"research/{p.get('slug')}: {e}" for e in card_text_errors(p.get("summary", ""))]
     return errors
+
+
+# A sed replacement containing `&` expands each `&` to the matched text, which
+# turned "4&ndash;5" into "4<old phrase>ndash;5" in 11 summaries and pasted
+# 70 KB of other cards into one (quality audit 2026-11-17, ambient-startcount).
+BARE_ENTITY_RE = re.compile(r"(?<=[\w)%])(?:nbsp|ndash|mdash|minus|times|thinsp|plusmn|rsquo|radic|le|ge|lt|gt);(?=\S)")
+
+
+def card_text_errors(summary):
+    """Signs of a corrupted card summary: an HTML entity whose `&` was eaten,
+    or other cards' markup pasted in."""
+    errs = []
+    m = BARE_ENTITY_RE.search(summary)
+    if m:
+        errs.append(f"summary has an entity without its '&' near {summary[max(0, m.start() - 40):m.end() + 10]!r}")
+    if "<h2>" in summary:
+        errs.append(f"summary holds page markup ({len(summary)} characters)")
+    return errs
 
 
 # One page per theme at research/topics/<id>/: the level between the index and a project.
@@ -139,9 +432,8 @@ SITE_NAME = "Maris Stella Labs"
 FONT_FILES = ("Inter.woff2", "Newsreader.woff2", "JetBrainsMono.woff2")
 
 
-def font_faces(prefix):
-    """The @font-face rules for a page `prefix` levels below research/ ('' for the index)."""
-    url = f"{prefix}fonts/"
+def font_rules(url):
+    """The @font-face rules, with the faces at `url` (a folder, relative to the page or stylesheet)."""
     latin = ("U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, "
              "U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD")
     faces = [("Inter", "Inter.woff2", "100 900", ""), ("Newsreader", "Newsreader.woff2", "200 800", ""),
@@ -150,8 +442,43 @@ def font_faces(prefix):
         f"@font-face{{font-family:'{fam}';font-style:normal;font-weight:{w};font-display:swap;"
         f"src:url({url}{file}) format('woff2');unicode-range:{latin}}}"
         for fam, file, w, _ in faces)
-    return (f'<link rel="preload" href="{url}Inter.woff2" as="font" type="font/woff2" crossorigin>\n'
-            f"<style>{rules}</style>\n")
+    return rules
+
+
+def font_preload(url):
+    return f'<link rel="preload" href="{url}Inter.woff2" as="font" type="font/woff2" crossorigin>\n'
+
+
+def font_faces(prefix):
+    """The @font-face rules for a page `prefix` levels below research/ ('' for the index)."""
+    url = f"{prefix}fonts/"
+    return font_preload(url) + f"<style>{font_rules(url)}</style>\n"
+
+
+# Project and topic pages share one constant head stylesheet per template: the
+# site tokens, the template's rules and every topic's colour variable. Inlined,
+# that was 11.2 KB (fonts included) repeated on all 1,081 project pages, 12 MB
+# of every build and a fresh 11 KB for each page a reader opened. Now it is one
+# file at research/<name>, written once and cached by the browser after the
+# first page (docs/history/research-pages-perf-2026-11-28-shared-stylesheet.md;
+# the same move as the blog's pf-writing.css, 2026-11-26).
+def shared_stylesheet(tmpl, fill, out, name, root):
+    """`tmpl` with its `{{FONTS}}<style>...</style>` head replaced by a font preload and a
+    link to research/<name>, which this writes: the font rules, then the style block with
+    `fill`'s placeholders filled. The cascade order is the inline blocks' order. Raises if
+    the block has a placeholder `fill` does not cover (it would differ per page)."""
+    start = tmpl.index("{{FONTS}}<style>")
+    body_start = start + len("{{FONTS}}<style>")
+    end = tmpl.index("</style>", body_start)
+    body = tmpl[body_start:end]
+    for key, val in fill.items():
+        body = body.replace("{{" + key + "}}", val)
+    leftover = re.findall(r"\{\{\w+\}\}", body)
+    if leftover:
+        raise ValueError(f"{name}: per-page placeholders in the shared stylesheet {leftover}")
+    (out / name).write_text(font_rules("fonts/") + "\n" + body)
+    link = font_preload(f"{root}fonts/") + f'<link rel="stylesheet" href="{root}{name}">'
+    return tmpl[:start] + link + tmpl[end + len("</style>"):]
 
 
 def json_ld(data):
@@ -281,7 +608,11 @@ def md_spans(text, links=False, slug=None):
     `slug`, a relative link ("paper/draft.md") goes to that file in research/<slug>/ on GitHub;
     without it a relative link shows its text only (it used to show as raw "[...](...)": three
     sensing-selfcal log lines did until 2026-11-14)."""
-    t = ENTITY.sub(r"&\1;", html.escape(text, quote=False))
+    # Each pass runs only when its marker character is in the text: a pattern cannot match
+    # without it, so the output is unchanged (2026-11-20: 290,000 sub calls were 1 s of a build).
+    t = html.escape(text, quote=False)
+    if "&amp;" in t:
+        t = ENTITY.sub(r"&\1;", t)
     codes = []
 
     def keep(m):
@@ -291,10 +622,13 @@ def md_spans(text, links=False, slug=None):
         codes.append(f"<code>{code}</code>")
         return f"\x00{len(codes) - 1}\x00"
 
-    t = CODE.sub(keep, t)
-    t = STRONG.sub(r"<strong>\1</strong>", t)
-    t = EM.sub(r"<em>\1</em>", t)
-    if links:
+    if "`" in t:
+        t = CODE.sub(keep, t)
+    if "*" in t:
+        if "**" in t:
+            t = STRONG.sub(r"<strong>\1</strong>", t)
+        t = EM.sub(r"<em>\1</em>", t)
+    if links and "](" in t:
         def link(m):
             label, href = m.group(1), html.unescape(m.group(2))
             if re.match(r"https?://", href):
@@ -303,6 +637,8 @@ def md_spans(text, links=False, slug=None):
                 return f'<a href="{REPO_URL}/blob/main/research/{slug}/{html.escape(href.lstrip("./"))}">{label}</a>'
             return label
         t = LINK.sub(link, t)
+    if not codes:
+        return t
     return re.sub(r"\x00(\d+)\x00", lambda m: codes[int(m.group(1))], t)
 
 
@@ -334,26 +670,54 @@ def read_log(slug):
     return entries
 
 
+# A research log shows its newest entry, and more while the open part stays under LOG_OPEN_WORDS;
+# older entries fold, one <details> each. Until 2026-11-18 every entry was printed open:
+# research/cell-fidelity's 116 entries (75,919 words) made a 350,000 px phone page.
+LOG_OPEN_WORDS = 500
+
+
 def log_html(slug):
     entries = read_log(slug)
     if not entries:
         return ""
     out = ['  <h2 id="log">Research log</h2>',
            f'  <p class="log-intro">Ongoing: each run adds a batch and an entry, newest first. Source: <a href="{REPO_URL}/blob/main/research/{slug}/LOG.md">LOG.md</a>.</p>']
-    for head, body in entries:
-        out.append(f'  <article class="log-entry"><h3>{inline_md(head, slug)}</h3>')
+    # Each body line is rendered once with the slug, for the page. The word count reads the
+    # slug-less rendering, which differs only for a line with a [text](target) link, so only
+    # those lines are rendered twice (2026-11-20: every line was, 0.75 s of a build).
+    shown_md = {}
+    for _, body in entries:
+        for _, t in body:
+            if t not in shown_md:
+                shown_md[t] = inline_md(t, slug)
+    words = [sum(_words(inline_md(t) if "](" in t else shown_md[t]) for _, t in body) for _, body in entries]
+    shown = 1  # the newest entry is always open; more while the open part stays short
+    while shown < len(entries) and sum(words[:shown + 1]) <= LOG_OPEN_WORDS:
+        shown += 1
+    if len(entries) - shown < 2:  # folding one entry away saves nothing
+        shown = len(entries)
+    for i, (head, body) in enumerate(entries):
+        if i == shown:  # the older entries fold, one <details> each, inside one more
+            older = len(entries) - shown
+            out.append(f'  <details class="log-older"><summary>Show {older} earlier entr{"ies" if older != 1 else "y"}</summary>')
+        if i < shown:
+            out.append(f'  <article class="log-entry"><h3>{inline_md(head, slug)}</h3>')
+        else:
+            out.append(f'  <details class="log-entry"><summary><h3>{inline_md(head, slug)}</h3></summary>')
         items, paras = [], []
         for kind, text in body:
             if kind == "li":
-                items.append(f"<li>{inline_md(text, slug)}</li>")
+                items.append(f"<li>{shown_md[text]}</li>")
             else:
                 if items:
                     paras.append("<ul>" + "".join(items) + "</ul>")
                     items = []
-                paras.append(f"<p>{inline_md(text, slug)}</p>")
+                paras.append(f"<p>{shown_md[text]}</p>")
         if items:
             paras.append("<ul>" + "".join(items) + "</ul>")
-        out.append("    " + "\n    ".join(paras) + "\n  </article>")
+        out.append("    " + "\n    ".join(paras) + ("\n  </article>" if i < shown else "\n  </details>"))
+    if len(entries) > shown:
+        out.append("  </details>")
     return "\n".join(out)
 
 
@@ -364,8 +728,11 @@ def with_site_chrome(page, chrome, root, replace_topbar, header_key="header", fi
 
     `chrome` is the JSON platform/pages/build.mjs writes from site-nav.mjs, so the
     markup is defined once, in JavaScript, for every page on the site. On the
-    research index the site header replaces this page's own top bar; on a project
-    page it sits above it, and the bar stays as the "← All projects" sub-nav.
+    research index, a topic page and a project page the site header replaces the
+    page's own top bar. (Until 2026-11-15 topic and project pages kept the bar under
+    the header as a "← All projects | GitHub" row: 56 px that repeated the trail's
+    Research link, led to the topic index rather than a project list, and pointed
+    GitHub at the whole repository. The project's own code links sit in "Links".)
 
     Topic and project pages take the breadcrumb variants (`topic_header`, `project_header`);
     `fill` supplies their other placeholders as already-escaped text."""
@@ -402,15 +769,31 @@ def text(s):
     return html.escape(plain(s).strip(), quote=True)
 
 
-def shared_title(p, themes):
+def title_index(themes):
+    """({title: slugs}, {clipped <title> text: slugs}) over every project in `themes`.
+
+    Built once per build and handed to each project page. Until 2026-11-16 each of the 1,080
+    pages re-clipped every other project's title to compare (1.16 M `plain` calls), about
+    half of a build; tests build the site four times
+    (docs/history/ci-perf-2026-11-16-research-title-index.md)."""
+    full, clipped = {}, {}
+    for t in themes:
+        for q in t["projects"]:
+            full.setdefault(q["title"], set()).add(q["slug"])
+            clipped.setdefault(title_tag(plain(q["title"])), set()).add(q["slug"])
+    return full, clipped
+
+
+def shared_title(p, themes, index=None):
     """Whether another project has the same title, so the page title needs the slug to be unique."""
-    return any(q["title"] == p["title"] and q["slug"] != p["slug"] for t in themes for q in t["projects"])
+    full, _ = index or title_index(themes)
+    return bool(full.get(p["title"], set()) - {p["slug"]})
 
 
-def clipped_title_taken(p, themes):
+def clipped_title_taken(p, themes, index=None):
     """True when another project's <title> clips to the same text as this one's."""
-    mine = title_tag(plain(p["title"]))
-    return any(title_tag(plain(q["title"])) == mine and q["slug"] != p["slug"] for t in themes for q in t["projects"])
+    _, clipped = index or title_index(themes)
+    return bool(clipped.get(title_tag(plain(p["title"])), set()) - {p["slug"]})
 
 
 def topic_chips(themes, current, root):
@@ -441,12 +824,12 @@ def more_in_topic(theme, i, ledes):
     ps = theme["projects"]
     picks = [ps[(i + k) % len(ps)] for k in range(1, min(MORE_IN_TOPIC, len(ps) - 1) + 1)]
     return "\n".join(
-        f'    <li><a href="../{q["slug"]}/">{q["title"]}</a><span>{ledes[q["slug"]]}</span></li>' for q in picks
+        f'    <li><a href="../{q["slug"]}/">{q["title"]}</a><span>{short_lede(ledes[q["slug"]], LEDE_CARD_WORDS)}</span></li>' for q in picks
     )
 
 
 def project_page(p, theme, lede, tests, tokens, theme_vars, tmpl, out, base_url=None, chrome=None,
-                 themes=(), index=0, ledes=None):
+                 themes=(), index=0, ledes=None, titles=None):
     slug = p["slug"]
     if not (RESEARCH / slug / "README.md").is_file():
         raise ValueError(f"research/{slug} has no README.md")
@@ -484,12 +867,11 @@ def project_page(p, theme, lede, tests, tokens, theme_vars, tmpl, out, base_url=
     links = "\n".join(f'    <li><a{" class=primary" if prim else ""} href="{u}">{l}</a></li>' for u, l, prim in project_links(slug))
     page = tmpl
     for key, val in {
-        "FONTS": font_faces("../"),
-        "TOKENS": tokens, "THEME_VARS": theme_vars, "SLUG": slug, "TITLE": p["title"], "LEDE": lede, "SUMMARY": p["summary"],
+        "SLUG": slug, "TITLE": p["title"], "LEDE": short_lede(lede), "SUMMARY": summary_html(p["summary"], fold=True),
         "DESC": html.escape(plain(p["summary"])[:240]), "THEME_ID": theme["id"], "THEME_NAME": theme["name"],
         "STATS": stats, "FIGURE": figure, "LOG": log_html(slug), "LINKS": links, "REPO_URL": REPO_URL, "REPO": REPO,
-        "TITLE_TEXT": text(p["title"]) + (f" (research/{slug})" if shared_title(p, themes) else ""),
-        "TITLE_TAG": html.escape(title_tag(plain(p["title"]))) + (f" (research/{slug})" if shared_title(p, themes) or clipped_title_taken(p, themes) else ""), "THEME_COUNT": str(len(theme["projects"])),
+        "TITLE_TEXT": text(p["title"]) + (f" (research/{slug})" if shared_title(p, themes, titles) else ""),
+        "TITLE_TAG": html.escape(title_tag(plain(p["title"]))) + (f" (research/{slug})" if shared_title(p, themes, titles) or clipped_title_taken(p, themes, titles) else ""), "THEME_COUNT": str(len(theme["projects"])),
         "PAGER": pager(theme, index), "MORE": more_in_topic(theme, index, ledes or {}),
         "TOPICS": topic_chips(themes, theme["id"], "../"),
     }.items():
@@ -501,7 +883,7 @@ def project_page(p, theme, lede, tests, tokens, theme_vars, tmpl, out, base_url=
         page = published_page(page, slug, base_url, chrome is None)
         page = page.replace("</head>", project_ld(p, theme, base_url) + "</head>", 1)
     if chrome:
-        page = with_site_chrome(page, chrome, "../../", replace_topbar=False, header_key="project_header",
+        page = with_site_chrome(page, chrome, "../../", replace_topbar=True, header_key="project_header",
                                 fill={"TOPIC_ID": theme["id"], "TOPIC": text(theme["name"]), "TITLE": text(p["title"])})
     (d / "index.html").write_text(page)
 
@@ -512,7 +894,7 @@ def topic_card(p, lede, tests):
     count = f" · {tests} tests" if tests else ""
     return (f'  <article class="proj" id="{p["slug"]}"><h2><a href="../../{p["slug"]}/">{p["title"]}</a></h2>'
             f'<p class="meta">research/{p["slug"]}{count}</p><p class="res">{lede}</p>'
-            f'<details><summary>Result and abstract</summary><p>{p["summary"]}</p></details></article>')
+            f'<details><summary>Result and abstract</summary>{summary_html(p["summary"], "")}</details></article>')
 
 
 def topic_page(theme, themes, ledes, tests, tokens, theme_vars, tmpl, out, base_url=None, chrome=None):
@@ -521,8 +903,7 @@ def topic_page(theme, themes, ledes, tests, tokens, theme_vars, tmpl, out, base_
     d.mkdir(parents=True, exist_ok=True)
     page = tmpl
     for key, val in {
-        "FONTS": font_faces("../../"),
-        "TOKENS": tokens, "THEME_VARS": theme_vars, "THEME_ID": theme["id"], "THEME_NAME": theme["name"],
+        "THEME_ID": theme["id"], "THEME_NAME": theme["name"],
         "THEME_NAME_TEXT": text(theme["name"]), "THEME_COUNT": str(len(theme["projects"])), "BLURB": theme["blurb"],
         "DESC": text(theme["blurb"]), "TOPICS": topic_chips(themes, theme["id"], "../../"),
         "PROJECTS": "\n".join(topic_card(p, ledes[p["slug"]], tests[p["slug"]]) for p in theme["projects"]),
@@ -539,7 +920,7 @@ def topic_page(theme, themes, ledes, tests, tokens, theme_vars, tmpl, out, base_
             [(text(p["title"]), f"research/{p['slug']}/") for p in theme["projects"]],
             [("Research", "research/"), (text(theme["name"]), f"research/{TOPICS_DIR}/{theme['id']}/")]) + "</head>", 1)
     if chrome:
-        page = with_site_chrome(page, chrome, "../../../", replace_topbar=False, header_key="topic_header",
+        page = with_site_chrome(page, chrome, "../../../", replace_topbar=True, header_key="topic_header",
                                 fill={"TOPIC": text(theme["name"])})
     (d / "index.html").write_text(page)
 
@@ -608,7 +989,7 @@ def card(p, theme, lede, tests):
     return f"""    <article class="card" id="{p['slug']}" data-search="{search}">
       <div class="card-top"><span class="slug">{p['slug']}</span>{badge}</div>
       <h3><a href="{p['slug']}/">{p['title']}</a></h3>
-      <p class="lede">{lede}</p>
+      <p class="lede">{short_lede(lede, LEDE_CARD_WORDS)}</p>
       <div class="card-foot"><a href="{p['slug']}/">Abstract and results →</a><a href="{url}">Code →</a></div>
     </article>"""
 
@@ -674,7 +1055,7 @@ def build(out, base_url=None, chrome=None):
     )
     featured = "\n".join(
         f"""    <a class="feat t-{t['id']}" href="#{s}"><span class="theme-tag">{t['name']}</span>
-      <h3>{p['title']}</h3><p>{ledes[s]}</p><span class="go">Read more →</span></a>"""
+      <h3>{p['title']}</h3><p>{short_lede(ledes[s], LEDE_CARD_WORDS)}</p><span class="go">Read more →</span></a>"""
         for s in data["featured"] for p, t in [by_slug[s]]
     )
     log_section = logs_section(by_slug, ledes)
@@ -727,19 +1108,21 @@ def build(out, base_url=None, chrome=None):
     for name in FONT_FILES:
         shutil.copyfile(HERE / "fonts" / name, out / "fonts" / name)
     # One home page per project: _site/<slug>/index.html. Any failure fails the build.
-    tmpl = (HERE / "project.html").read_text()
     head = (HERE / "template.html").read_text()
     tokens = head[head.index("<style>") + len("<style>"):head.index("*{box-sizing")].strip()
+    shared = {"TOKENS": tokens, "THEME_VARS": theme_vars}
+    tmpl = shared_stylesheet((HERE / "project.html").read_text(), shared, out, "project.css", "../")
     failures = []
+    titles = title_index(data["themes"])
     for t in data["themes"]:
         for i, p in enumerate(t["projects"]):
             try:
                 project_page(p, t, ledes[p["slug"]], tests[p["slug"]], tokens, theme_vars, tmpl, out, base_url, chrome,
-                             data["themes"], i, ledes)
+                             data["themes"], i, ledes, titles)
             except Exception as e:  # noqa: BLE001
                 failures.append(f"project page for research/{p['slug']}: {e}")
     # One page per topic: research/topics/<id>/index.html.
-    topic_tmpl = (HERE / "topic.html").read_text()
+    topic_tmpl = shared_stylesheet((HERE / "topic.html").read_text(), shared, out, "topic.css", "../../")
     for t in data["themes"]:
         try:
             topic_page(t, data["themes"], ledes, tests, tokens, theme_vars, topic_tmpl, out, base_url, chrome)

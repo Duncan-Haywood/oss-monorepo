@@ -1,0 +1,136 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01XpHqycv1f5Jw33yM5qZCWr",
+  "track": "creative",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T11:38:59Z",
+  "ended": "2026-12-01T11:45:53Z",
+  "wall_minutes": 7.08,
+  "tokens_in": 6863925,
+  "tokens_out": 98826,
+  "cost_usd": 5.7411,
+  "tool_calls": 88,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21030",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "ventures/hearth-and-horizon/BIBLE.md",
+      "issue": "Next up is empty for Hearth & Horizon and overlap.mjs --unused lists 5 candidates, of which ranked voting, raffle counts and compound interest are already told (Three Winners for One Hall, The Forty Tickets, The Roof Fund That Fell Behind); the 'unused' check matches subject phrases, not angles, so a new-story run has little to start from."
+    },
+    {
+      "file": "prompts/creative/prompt-0.md",
+      "issue": "The North star paragraph asks creative runs to prefer for-profit targets, but none of the listed deliverables (story, bible, revision, distribution, podcast) touches a paid product; the line has nothing to act on within this track."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/creative/prompt-0.md",
+      "why": "Chose a revision pass over a new story: Next up empty, subjects list nearly exhausted, audio over cap, and the sixth pass named this batch as next.",
+      "did": "Seventh revision pass on the 7 Hearth & Horizon stories of 2026-11-28 to 11-30; extended the existing revision-pass post instead of a new post.",
+      "result": "16 slips fixed in 24 passages, every model held; one check added to BIBLE.md."
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-14-hearth-and-horizon-fourth-revision-pass.md (new section: seventh pass)",
+    "docs/reports/hearth-and-horizon-revision-2026-12-01.md"
+  ],
+  "goal": null,
+  "notes": "Project: Hearth & Horizon (science fiction shelf). Pieces revised: the-column-that-never-got-shorter, the-wall-built-twice, forty-four-in-february, the-light-that-stays-in, the-ninth-morning, the-beads-that-leap, the-chain-on-the-chapel-wall. Security queue: 15 alerts all claimed, none workable. Verification: node generate.mjs (8 files), node --test in ventures/hearth-and-horizon 22/22 pass, check_posts.py ok, risk_review: nothing blocked (only a 'phone' keyword hit in story HTML, which is prose).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "c2796b9f-321d-5cca-a14f-f9ec62c510e0",
+    "transcripts": 5,
+    "first": "2026-12-01T11:38:59Z",
+    "last": "2026-12-01T11:46:04Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 81,
+        "input": 159,
+        "output": 98826,
+        "thinking": 55707,
+        "cache_read": 6440569,
+        "cache_write_5m": 303262,
+        "cache_write_1h": 119935,
+        "api_equivalent_usd": 5.7411,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 81,
+      "input": 159,
+      "output": 98826,
+      "thinking": 55707,
+      "cache_read": 6440569,
+      "cache_write_5m": 303262,
+      "cache_write_1h": 119935,
+      "api_equivalent_usd": 5.7411,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.938,
+    "tool_calls": 88,
+    "tools": {
+      "Bash": 76,
+      "Agent": 4,
+      "SubagentHandback": 4,
+      "Read": 3,
+      "ReadNotifications": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.08,
+      "active_minutes": 4.96,
+      "model_minutes": 3.92,
+      "tool_minutes": 1.04,
+      "waiting_on_human_minutes": 2.12,
+      "human_prompts": 3,
+      "stalls": 0,
+      "subagent_minutes": 11.78
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "an editor re-checking 7 stories (~42k words) with a calculator, ~50 min each",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 104.5,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

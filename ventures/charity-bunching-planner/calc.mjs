@@ -30,10 +30,10 @@ export const DEFAULTS = {
   years: 10,
   maxGap: 4,
   annualGift: 8000,
-  standardDeduction: 32000,
+  standardDeduction: 32200,
   otherItemized: 22000,
   agi: 180000,
-  ratePct: 32,
+  ratePct: 22,
   stateRatePct: 5,
   nonItemizerCap: 2000,
   inflationPct: 2.5,
@@ -46,7 +46,7 @@ export const DEFAULTS = {
 export function num(v) {
   if (typeof v === "number") return v;
   const s = String(v ?? "").replace(/[$,%\s]/g, "");
-  return s === "" ? NaN : Number(s);
+  return /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(s) ? Number(s) : NaN; // plain decimals: not "Infinity" or "0x10" (red team 2026-11-23)
 }
 const nz = (x) => (Number.isFinite(x) && x > 0 ? x : 0);
 

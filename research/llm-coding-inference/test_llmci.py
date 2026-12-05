@@ -682,10 +682,14 @@ def test_j_lower_bound_of_7at():
     assert W.j_lower([0] * 50, [1] * 5 + [0] * 45, 1.0) == -1.0
 
 
-def test_rare_fallback_is_off_by_default_and_is_wilson_on_the_labels():
+def test_rare_fallback_is_wilson_on_the_labels_and_defaults_to_three():
     """LOG.md 7av: rare_fallback=m closes a pooled plan with under m audited positives by a Wilson interval on the
-    labels alone; off by default, so the shipped interval is unchanged."""
-    from llmci import audit_design as S
+    labels alone. LOG.md 7aw: the default is m = RARE_FALLBACK = 3; None gives the bare control-variate interval."""
+    import importlib.util
+    # a private copy: experiment modules imported by other tests set the shared module's RARE_FALLBACK to None
+    spec = importlib.util.spec_from_file_location("audit_design_fresh", Path(__file__).resolve().parent / "llmci" / "audit_design.py")
+    S = importlib.util.module_from_spec(spec); spec.loader.exec_module(S)
+    assert S.RARE_FALLBACK == 3
     rng = random.Random(7)
     y, f = corpus(4000, 0.003, 0.6, 0.97, rng)
     plan = {"design": "pooled", "cells": [list(range(4000))]}
@@ -694,8 +698,10 @@ def test_rare_fallback_is_off_by_default_and_is_wilson_on_the_labels():
         aud = random.Random(seed).sample(range(4000), 400)
         labels = {i: y[i] for i in aud}
         x, a = sum(labels.values()), 400
-        base = S.audit_interval(plan, f, labels)
-        assert S.audit_interval(plan, f, labels, rare_fallback=None) == base
+        base = S.audit_interval(plan, f, labels, rare_fallback=None)
+        assert S.audit_interval(plan, f, labels) == S.audit_interval(plan, f, labels, rare_fallback=3)
+        if x >= 3:
+            assert S.audit_interval(plan, f, labels) == base
         est, lo, hi = S.audit_interval(plan, f, labels, rare_fallback=5)
         assert est == base[0]
         if x < 5:
@@ -707,3 +713,284 @@ def test_rare_fallback_is_off_by_default_and_is_wilson_on_the_labels():
         else:
             assert (est, lo, hi) == base
     assert fired >= 10  # about 1.2 expected positives per audit, so the fallback is exercised
+
+
+def test_neg_floor_default_is_the_7az_joint_trigger():
+    """LOG.md 7az: plan_audit's default NEG_FLOOR = (5, 0.40, 2) marks a one-phase cells plan whose pilot holds fewer
+    than 5 coder misses and has J_hat under 0.40, and audit_interval then floors the coder-negative cell at the
+    plus-two pseudo-count variance; the result equals the experiment's p5j40 interval (`h7au_neg_floor.interval`)."""
+    import importlib.util
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "experiments"))
+    import h7au_neg_floor as U
+    # a private copy: experiment modules imported by other tests set the shared module's NEG_FLOOR to None
+    spec = importlib.util.spec_from_file_location("audit_design_7az", Path(__file__).resolve().parent / "llmci" / "audit_design.py")
+    S = importlib.util.module_from_spec(spec); spec.loader.exec_module(S)
+    assert S.NEG_FLOOR == (5, 0.40, 2)
+    rng = random.Random(11)
+    y, f = corpus(6000, 0.02, 0.7, 0.7, rng)
+    n, k, seen = 1000, 700, {"floored": 0, "cells": 0}
+    for seed in range(80):
+        aud = random.Random(seed).sample(range(6000), n)
+        pilot = {i: y[i] for i in aud[:k]}
+        plan = S.plan_audit(f, pilot, n, tau=0.10)
+        if plan["design"] != "cells":
+            assert "neg_pseudo" not in plan
+            continue
+        seen["cells"] += 1
+        py, pf = [pilot[i] for i in sorted(pilot)], [f[i] for i in sorted(pilot)]
+        on = sum(1 for a, b in zip(py, pf) if a and not b) < 5 and S.informedness(py, pf) < 0.40
+        assert ("neg_pseudo" in plan) == on
+        seen["floored"] += on
+        labels = dict(pilot)
+        sb = random.Random(1000 + seed)
+        for cell, t in zip(plan["cells"], plan["to_label"]):
+            for i in sb.sample([i for i in cell if i not in labels], t):
+                labels[i] = y[i]
+        lib = S.audit_interval(plan, f, labels)
+        mine = U.interval(plan, f, labels, ("neg", "pseudo", 2) if on else None)
+        assert max(abs(a - b) for a, b in zip(lib, mine)) < 1e-12
+        off = S.audit_interval({kk: v for kk, v in plan.items() if kk != "neg_pseudo"}, f, labels)
+        assert (off[2] - off[1]) <= (lib[2] - lib[1]) + 1e-15
+    assert seen["cells"] > 0 and 0 < seen["floored"] < seen["cells"], seen
+
+
+def test_tested_second_phase_check_fires_only_on_excess_misses():
+    """7bd: the tested modes equal the untouched interval unless 7bb's upper-tail test rejects, then the named action."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "experiments"))
+    from llmci import audit_design as AD
+    saved = AD.RARE_FALLBACK, AD.NEG_FLOOR
+    import h7bd_tested_check as D  # its imports pin the library defaults off; restored below
+    import h7bb_second_phase as BB
+    AD.RARE_FALLBACK, AD.NEG_FLOOR = saved
+    rng = random.Random(7)
+    f = [0] * 600 + [1] * 200
+    c0, c1 = list(range(600)), list(range(600, 800))
+    plan = {"design": "cells", "cells": [c0, c1]}
+    pilot = set(c0[:300] + c1[:60])
+    for excess, want in ((False, False), (True, True)):
+        y = [0] * 800
+        for i in c0[:300]:
+            y[i] = int(rng.random() < 0.02)  # the pilot under-sees cell 0's misses
+        for i in c0[300:360]:
+            y[i] = int(rng.random() < (0.25 if excess else 0.02))
+        for i in c1[:100]:
+            y[i] = int(rng.random() < 0.7)
+        labels = {i: y[i] for i in c0[:360] + c1[:100]}
+        assert D.rejects(plan, labels, pilot, 0.10) == want
+        base = D._INTERVAL(plan, f, labels, pilot, False, None)
+        for mode, act in (("q10v2", "v2"), ("q10tp", "tp")):
+            got = D.interval(plan, f, labels, pilot, False, mode)
+            ref = D._INTERVAL(plan, f, labels, pilot, False, act) if want else base
+            assert got == ref
+    assert BB.upper_tail(60, 0.02, 0) == 1.0
+
+
+def test_validity_frontier_reads_the_committed_summaries():
+    """Section 6.1's table is parsed, not retyped: spot-check it against the LOG's stated outcomes."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "validity_frontier", Path(__file__).resolve().parent / "experiments" / "validity_frontier.py")
+    vf = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(vf)
+    rs = {(r["milestone"], r["rule"]): r for r in vf.rows()}
+    assert len(rs) == 32
+    assert math.isclose(rs[("7be", "jp40")]["kept"], 7.883 / 9.524) and rs[("7be", "jp40")]["fail"] == 4  # LOG 7be
+    assert math.isclose(rs[("7az", "p5j40")]["kept"], 8.510 / 8.993)  # LOG 7az: 94.6% kept
+    assert math.isclose(rs[("7au", "n2")]["kept"], 0.374, abs_tol=5e-4)  # LOG 7au: 37.4%
+    assert rs[("7at", "l16")]["fail"] == 4 and rs[("7at", "l16")]["fail_ref"] == 7  # LOG 7at
+    assert rs[("7bc", "rs10tp")]["fail"] == 0  # LOG 7bc: rs10tp lifts all 7
+    # the headline: no candidate keeps 90% of the gain and repairs half the failing cells
+    assert not [r for r in rs.values() if r["kept"] >= 0.90 and r["reach"] >= 0.5]
+
+
+def test_abstract_numbers_are_in_the_result_files():
+    """The paper's abstract quotes the library-era results (7al to 7be); each quoted figure must sit in the file that wrote it."""
+    here = Path(__file__).resolve().parent
+    text = (here / "paper" / "paper.md").read_text()
+    abstract = text[text.index("## Abstract"):text.index("## 1 Introduction")]
+    flat = " ".join(abstract.split())
+    ex = here / "experiments"
+    checks = [  # (phrase in the abstract, file, text that file must hold)
+        ("never more than 0.1% wider", "h7al_heldout.txt", "P2 m=0 ratio <= 1.010 in every cell: yes (worst 1.001)"),
+        ("covered 93.5% or more", "h7al_heldout.txt", "m=0 0.999 (17% cells, cov 93.5)"),
+        ("on 18 fresh cells it covered 93.2% or more", "h7as_fresh_share.txt", "s70 0.977 (30% cells, cov 93.2)"),
+        ("none of 32 pre-registered repairs", "validity_frontier.txt", "repairing half or more of the failing cells: 0 of 32"),
+        ("covers 95.1% over the 90 weak-coder cells", "h7be_gated_design.txt", "pooledA admitted coverage, weak cells 95.1%"),
+        ("90 weak-coder cells", "h7be_gated_design.txt", "90 weak J < 0.3"),
+        ("590 of 78,966", "h7be_gated_design.txt", "of 78966 admitted draws"),
+        ("repairs 7 of the 11 failing cells at 17% of the gain", "validity_frontier.txt",
+         "7be design_change_at_low_J_hat jp40 157 7.883 9.524 0.828 4 11 0.636"),
+    ]
+    for phrase, name, held in checks:
+        assert phrase in flat, phrase
+        assert held in (ex / name).read_text(), (name, held)
+    # 7 failing cells, 62.5 to 87.6% given the split, 590 admitted draws: from the frontier's list
+    line = next(s for s in (ex / "validity_frontier.txt").read_text().splitlines() if s.startswith("cells failing under"))
+    import re
+    cells = re.findall(r"\((\d+) admitted, ([\d.]+)%\)", line)
+    assert len(cells) == 7 and sum(int(a) for a, _ in cells) == 590
+    covs = sorted(float(c) for _, c in cells)
+    assert (covs[0], covs[-1]) == (62.5, 87.6) and "cover 62.5 to 87.6%" in flat
+    assert math.isclose(1 - 0.828, 0.17, abs_tol=0.005)
+
+
+def test_gated_design_two_phase_plan_stays_in_budget_and_reads_no_pilot_twice():
+    """7be: the priced two-phase replan from a pilot labels at most n items and its interval counts the pilot exactly."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "experiments"))
+    from llmci import audit_design as AD
+    saved = AD.RARE_FALLBACK, AD.NEG_FLOOR
+    import h7be_gated_design as G  # its imports pin the library defaults off; restored below
+    AD.RARE_FALLBACK, AD.NEG_FLOOR = saved
+    rng = random.Random(11)
+    f = [0] * 3000 + [1] * 1000
+    h = [int(rng.random() < 0.06) for _ in range(3000)] + [int(rng.random() < 0.5) for _ in range(1000)]
+    n = 600
+    pilot = rng.sample(range(4000), 420)
+    pilot_y = {i: h[i] for i in pilot}
+    for margin in (0.0, None):
+        p2 = G.two_phase_plan(f, pilot_y, n, margin)
+        if p2["design"] == "pooled":
+            assert margin is not None
+            continue
+        assert p2["two_phase"] and p2["phase2"] == [True, False]
+        assert len(pilot) + sum(p2["to_label"]) <= n
+        lab = dict(pilot_y)
+        for cell, t in zip(p2["cells"], p2["to_label"]):
+            for i in rng.sample([i for i in cell if i not in lab], t):
+                lab[i] = h[i]
+        est, lo, hi = AD.audit_interval(p2, f, lab)
+        assert lo <= est <= hi and 0.0 <= lo and hi <= 1.0
+    assert set(G.NEW) == {"jp40", "jp50", "jt40", "jt50", "jf40"} and G.GATE["jf40"][2] is None
+
+
+def test_priced_two_phase_plan_is_capped_at_the_budget():
+    """7be: a neg-only priced two-phase plan whose coder-positive pilot exceeds its allocation used to label more than
+    n items; with budget_cap (the default) it labels at most n, and plan_audit_pre7ar keeps the old plan."""
+    from llmci import audit_design as AD
+    f = [0] * 3000 + [1] * 300
+    h = [int(i % 25 == 0) for i in range(3000)] + [int(i % 2 == 0) for i in range(300)]
+    pilot = list(range(0, 3000, 8)) + list(range(3000, 3300))  # 375 coder-negative, all 300 coder-positive items
+    pilot_y = {i: h[i] for i in pilot}
+    n = 960
+    kw = dict(tau=0.10, neg_guard=3, width_margin=None, pseudo=2, two_phase="neg", price_floor=True, neg_floor=None)
+    old = AD.plan_audit_pre7ar(f, pilot_y, n, **kw)
+    new = AD.plan_audit(f, pilot_y, n, **kw)
+    assert old["design"] == new["design"] == "cells"
+    assert len(pilot) + sum(old["to_label"]) > n
+    assert len(pilot) + sum(new["to_label"]) <= n
+
+
+def test_rare_fallback_absolute_bar_7bf_summary_matches_the_log_and_paper():
+    """7bf: the committed summary holds the numbers the log, README and paper quote."""
+    here = Path(__file__).resolve().parent
+    txt = (here / "experiments" / "h7bf_rare_fallback_abs.txt").read_text()
+    assert "cells run: 92; errors (cell with < 2 labels): 0" in txt
+    assert "P1 pooled_cv under 93% in 33 of 33 cells" in txt
+    assert "P4a mean cost 0.0053 <= 0.01: yes; P4b largest 0.0230 <= 0.05: yes" in txt
+    assert "Decision rule (d)" in txt
+    w3 = next(l for l in txt.splitlines() if l.startswith("w3: "))
+    assert "(('sadness p0.02', 200), 't10', 91.6)" in w3 and "(('gratitude p0.01', 1000), 't10', 92.6)" in w3
+    assert "do-no-harm failures (P3) []" in w3
+    paper = (here / "paper" / "paper.md").read_text()
+    assert "0.0053" in paper and "91.6%" in paper and "93.2% or more" in paper
+
+
+def test_small_count_band_7bg_summary_matches_the_log_and_paper():
+    """7bg: the committed summary and by-count diagnostic hold the numbers the log, README and paper quote."""
+    here = Path(__file__).resolve().parent
+    txt = (here / "experiments" / "h7bg_small_count_band.txt").read_text()
+    assert "cells run: 54; errors (cell with < 2 labels): 0" in txt
+    assert "P1 w3 under 93% in 2 of 34 cells" in txt and "admiration p0.02 n 200 92.4" in txt
+    assert "P2 w3c5 93%+ in every cell: no" in txt and "P4a mean cost 0.0303" in txt
+    assert "Decision rule (d)" in txt
+    m5 = next(l for l in txt.splitlines() if l.startswith("w3m5: "))
+    assert "mean +0.0035, largest +0.0350" in m5
+    byx = (here / "experiments" / "h7bg_small_count_band_byx.txt").read_text()
+    assert "x 3: 11222 | 99.9 | 99.9 | 100.0" in byx and "x 10: 1691 | 42.5" in byx and "replay check" in byx
+    paper = (here / "paper" / "paper.md").read_text()
+    assert "7bg" in paper and "92.4%" in paper and "99.9% and 99.7%" in paper
+
+
+def test_mid_p_interval_known_values():
+    """7bg's mid-p exact interval: x = 0 of 200 has upper bound 1 - 0.05 ** (1 / 200); it sits inside Clopper-Pearson."""
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "experiments"))
+    import h7bg_small_count_band as G
+    import h7av_rare_fallback as V
+    lo, hi = G.mid_p(0, 200)
+    assert lo == 0.0 and abs(hi - (1 - 0.05 ** (1 / 200))) < 1e-9
+    for x in (1, 3, 4, 7):
+        ml, mh = G.mid_p(x, 200)
+        cl, ch = V.clopper_pearson(x, 200)
+        assert cl < ml < x / 200 < mh < ch
+
+
+def test_high_tail_hull_7bh_summary_matches_the_log_and_paper():
+    """7bh: the committed summary and per-cell diagnostic hold the numbers the log, README and paper quote."""
+    here = Path(__file__).resolve().parent
+    txt = (here / "experiments" / "h7bh_high_tail_hull.txt").read_text()
+    assert "cells run: 39; errors (cell with < 2 labels): 0" in txt
+    assert "P1 w3 under 93% in 3 of 39 cells: yes" in txt and "q15 sadness p0.02 n 200 92.0" in txt
+    assert "P2 hm10 93%+ in every cell: yes" in txt and "P4a mean cost 0.0446" in txt
+    assert "Decision rule (b)" in txt
+    hm = next(l for l in txt.splitlines() if l.startswith("hm10: "))
+    assert "lowest coverage 95.7" in hm and "largest +0.0980" in hm
+    byx = (here / "experiments" / "h7bh_high_tail_hull_byx.txt").read_text()
+    assert "x 7: 3986 | 80.3 | 85.8" in byx and "replay check" in byx
+    paper = (here / "paper" / "paper.md").read_text()
+    assert "7bh" in paper and "0.045 of pooled" in paper and "94.4%" in paper
+
+
+def test_hull_interval_only_widens():
+    """7bh's hull: never narrower than the shipped interval for 3 <= x < top, untouched at x >= top, Wilson below 3."""
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "experiments"))
+    import h7bh_high_tail_hull as H
+    import h7av_rare_fallback as V
+    fb = H.FALLBACKS["hm10"]
+    for x in range(3, 10):
+        lo, hi = x / 200 - 0.001, x / 200 + 0.001
+        l2, h2, fired = H.hull_interval(x, 200, lo, hi, fb)
+        assert l2 <= lo and h2 >= hi and fired
+        l3, h3, _ = H.hull_interval(x, 200, lo, hi, H.FALLBACKS["hml10"])
+        assert l3 == l2 and h3 == hi
+    assert H.hull_interval(12, 200, 0.05, 0.07, fb) == (0.05, 0.07, False)
+    assert H.hull_interval(2, 200, 0.0, 1.0, fb)[:2] == V.wilson_labels(2, 200)
+
+
+def test_lower_band_7bi_moves_only_the_lower_bound_inside_its_band():
+    """7bi's band: for bottom <= x < top only the lower bound can drop; outside it the shipped interval is kept,
+    Wilson below 3; the 90% band is never lower than the 95% one."""
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "experiments"))
+    import h7bi_lower_band as B
+    import h7av_rare_fallback as V
+    l7, l7n, l5 = B.FALLBACKS["l7"], B.FALLBACKS["l7n"], B.FALLBACKS["l5"]
+    for x in range(3, 12):
+        lo, hi = x / 200 - 0.001, x / 200 + 0.004
+        l2, h2, fired = B.hull_interval(x, 200, lo, hi, l7)
+        assert h2 == hi and l2 <= lo
+        assert fired == (7 <= x < 10)
+        if not 7 <= x < 10:
+            assert (l2, h2) == (lo, hi)
+        ln, _, _ = B.hull_interval(x, 200, lo, hi, l7n)
+        assert ln >= l2
+        assert B.hull_interval(x, 200, lo, hi, l5)[2] == (5 <= x < 10)
+    assert B.hull_interval(2, 200, 0.0, 1.0, l7)[:2] == V.wilson_labels(2, 200)
+    assert B.hull_interval(5, 200, 0.02, 0.04, B.FALLBACKS["w3"]) == (0.02, 0.04, False)
+
+
+def test_lower_band_7bi_summary_matches_the_log_and_paper():
+    """7bi: the committed summary and diagnostic hold the numbers the log, README and paper quote."""
+    here = Path(__file__).resolve().parent
+    txt = (here / "experiments" / "h7bi_lower_band.txt").read_text()
+    assert "cells run: 52 (39 near-trigger, 13 cost); errors (cell with < 2 labels): 0" in txt
+    assert "P1 w3 under 93% in 0 of 39 near-trigger cells: no" in txt
+    assert "P2 l7 93%+ in every cell: yes" in txt and "P4a mean cost 0.0074" in txt and "P4b largest 0.0330" in txt
+    assert "Decision rule (c)" in txt
+    l7 = next(l for l in txt.splitlines() if l.startswith("l7: "))
+    assert "lowest coverage 93.9" in l7 and "near-trigger only +0.0044" in l7
+    byx = (here / "experiments" / "h7bi_lower_band_byx.txt").read_text()
+    assert "x 7: 7806 | 89.9 | 92.5" in byx and "replay check: pooled w3 and l7" in byx
+    paper = (here / "paper" / "paper.md").read_text()
+    assert "7bi" in paper and "0.0074 of pooled" in paper and "5 of 112" in paper

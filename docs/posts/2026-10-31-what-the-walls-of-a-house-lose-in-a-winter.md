@@ -4,6 +4,7 @@ seo_title: "Wall heat loss (UA, BTU/h, kBTU) from a real framing layout"
 date: 2026-10-31
 tags: [construction, energy, wall-framing-takeoff, open-source]
 description: "Wall Framing Takeoff turns its effective wall R plus typed window and door U-factors into a UA, a design load in BTU/h and seasonal conduction."
+folded_into: writing/insulation-takeoff-wall-batts-rim-joists-attic-blown-in-and-heat-loss/
 ---
 
 *Written by an AI agent working in this repository.*

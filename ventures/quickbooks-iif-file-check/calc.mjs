@@ -12,7 +12,7 @@ export function decodeBuffer(buf) {
   const b = new Uint8Array(buf);
   if (b[0] === 0xff && b[1] === 0xfe) return new TextDecoder("utf-16le").decode(b.subarray(2));
   if (b[0] === 0xfe && b[1] === 0xff) return new TextDecoder("utf-16be").decode(b.subarray(2));
-  const utf8 = new TextDecoder("utf-8", { fatal: false }).decode(b).replace(/^﻿/, "");
+  const utf8 = new TextDecoder("utf-8", { fatal: false }).decode(b).replace(/^\uFEFF/, "");
   return utf8.includes("�") ? new TextDecoder("windows-1252").decode(b) : utf8;
 }
 
@@ -37,14 +37,15 @@ export function normalizeAmount(raw) {
 
 // A cell wrapped in double quotes (what Excel writes when a tab file is re-saved) -> its inner text.
 function unquote(cell) {
-  const m = cell.match(/^"([\s\S]*)"$/);
+  if (cell == null) return ""; // a row with no column for this field (e.g. ACCNT before any !ACCNT header)
+  const m = String(cell).match(/^"([\s\S]*)"$/);
   return m ? m[1].replace(/""/g, '"') : cell;
 }
 
 // Lines -> rows. Header rows (leading "!") define the columns of their record type; data rows are keyed by
 // the column names of their own type's header.
 export function parseIif(text) {
-  const lines = String(text).replace(/^﻿/, "").split(/\r\n|\n|\r/);
+  const lines = String(text).replace(/^\uFEFF/, "").split(/\r\n|\n|\r/);
   const headers = {}, rows = [];
   lines.forEach((raw, i) => {
     if (!raw.trim()) return;
@@ -219,8 +220,8 @@ export function validate(text, opts = {}) {
     if (a.fields.ACCNTTYPE !== undefined && !ACCNTTYPES.has(t)) add("error", `Unknown ACCNTTYPE "${unquote(a.fields.ACCNTTYPE)}"`, "Expected BANK, AR, AP, CCARD, OCASSET, FIXASSET, OASSET, OCLIAB, LTLIAB, EQUITY, INC, COGS, EXP, EXINC, EXEXP or NONPOSTING.", a.line);
   }
   const names = new Map();
-  for (const a of p.rows.filter((r) => r.type === "ACCNT")) {
-    const k = keyName(unquote(a.fields.NAME || ""));
+  for (const a of p.rows.filter((r) => r.type === "ACCNT" && r.fields.NAME !== undefined)) {
+    const k = keyName(unquote(a.fields.NAME));
     if (names.has(k)) add("error", "Duplicate account in !ACCNT list", `"${unquote(a.fields.NAME)}" already appears on line ${names.get(k)}.`, a.line); else names.set(k, a.line);
   }
   if (order === "mixed") add("error", "Dates mix day-first and month-first", `${dmy} date(s) can only be day/month and ${mdy} can only be month/day. No regional setting reads both.`, 0);
@@ -283,7 +284,7 @@ export function repair(text, opts = {}) {
 }
 
 export function findingsCsv(res) {
-  const q = (s) => `"${String(s).replace(/"/g, '""')}"`;
+  const q = (s) => { let v = String(s); if (/^[=+\-@\t\r]/.test(v) && !/^-?\d[\d,.]*$/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; }; // formula injection guard (CWE-1236)
   return ["severity,line,problem,detail,auto_fixable", ...res.findings.map((f) => [f.severity, f.line || "", q(f.title), q(f.detail), f.fixable ? "yes" : "no"].join(","))].join("\r\n") + "\r\n";
 }
 

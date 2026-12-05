@@ -61,3 +61,7 @@ test("the guide's worked numbers match the engine", async () => {
     assert.ok(doc.includes(a) && doc.includes(b), line);
   }
 });
+
+test("no page says 120 days a year makes you resident", async () => {
+  for (const f of ["index.html", DOCS]) assert.doesNotMatch(await read(f), /120 days a year (is not safe|still make)/, f);
+});

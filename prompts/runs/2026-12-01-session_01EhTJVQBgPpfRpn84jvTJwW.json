@@ -1,0 +1,137 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01EhTJVQBgPpfRpn84jvTJwW",
+  "track": "process",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T03:56:35Z",
+  "ended": "2026-12-01T04:01:29Z",
+  "wall_minutes": 5.22,
+  "tokens_in": 3773465,
+  "tokens_out": 20090,
+  "cost_usd": 1.7929,
+  "tool_calls": 46,
+  "task": "P118: lint YYYY-MM parsers that feed Date.UTC with no year floor",
+  "projects": [
+    "platform/ci",
+    "einvoice-pro",
+    "einvoice-preflight",
+    "pay-application-generator"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20908",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 13,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/process/backlog/P118-two-digit-year-floor-lint.json",
+      "issue": "The report's list of remaining hits (distrokid/kdp/sales-export/investor-update-builder) was stale or wrong: those either round-trip with getUTCFullYear or never call Date.UTC; the real unfloored set was 32 other files, found only by running the check."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/process/backlog/P118-two-digit-year-floor-lint.json",
+      "why": "The suggested change said to fix or allowlist the hits; with 32 hits mostly in demoted free tools, I fixed only the two in bet products and allowlisted the rest with reasons, per CLAUDE.md's demotion of free tools.",
+      "did": "Fixed Facturae parseTime (both copies) and pay-application-generator nextPeriodEnd; 28 allowlist entries.",
+      "result": "Check green on main's tree; bet code floored."
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "No new post or agent doc: the check's docstring and the P118 history carry what the next run needs; the 2026-12-01 red-team report already points to the lint.",
+      "did": "Skipped a write-up.",
+      "result": "null"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Backlog: P118 (done, result pending). Security queue: none to take (exit 3). Ideas inbox empty. Verification: check_year_floor.py exit 0; test_check_year_floor 10 OK; test_checks_refuse_empty_root + test_unwired_checks 38 OK; node --test facturae-signature x2 (23 each) and pay-application-generator calc (35) pass. No post: a CI lint plus two parser fixes has no reader-facing story beyond the existing 2026-12-01 red-team report, which already names the lint.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "b10fa2fe-da3b-58c1-a271-e49c6f506e35",
+    "transcripts": 1,
+    "first": "2026-12-01T03:56:35Z",
+    "last": "2026-12-01T04:01:49Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 44,
+        "input": 85,
+        "output": 20090,
+        "thinking": 4661,
+        "cache_read": 3691834,
+        "cache_write_5m": 0,
+        "cache_write_1h": 81546,
+        "api_equivalent_usd": 1.7929,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 44,
+      "input": 85,
+      "output": 20090,
+      "thinking": 4661,
+      "cache_read": 3691834,
+      "cache_write_5m": 0,
+      "cache_write_1h": 81546,
+      "api_equivalent_usd": 1.7929,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.978,
+    "tool_calls": 46,
+    "tools": {
+      "Bash": 44,
+      "Write": 2
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.22,
+      "active_minutes": 5.22,
+      "model_minutes": 3.73,
+      "tool_minutes": 1.5,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "write a regex lint with tests, triage 157 hits, fix two parsers",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 167.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

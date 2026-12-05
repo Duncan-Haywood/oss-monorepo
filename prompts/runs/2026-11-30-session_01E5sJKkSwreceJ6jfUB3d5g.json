@@ -1,0 +1,139 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01E5sJKkSwreceJ6jfUB3d5g",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T07:18:30Z",
+  "ended": "2026-11-30T07:25:31Z",
+  "wall_minutes": 7.23,
+  "tokens_in": 3933378,
+  "tokens_out": 21878,
+  "cost_usd": 1.9621,
+  "tool_calls": 46,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20602",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "First run_venture_tests pass failed one test: the new page's description was 162 characters (budget 160); shortened, and the site suite then passed 254/254.",
+    "A shell heredoc that wrote the test file was refused by the harness's rm safety check (the test's rmSync cleanup); wrote it with the Write tool instead."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py --bets",
+      "issue": "It pointed to the einvoice 'port first' work as free, but a --slug port-breakdown claim came back NEAR three live port claims (edition-drift-acks 20 min old). The suggestion could check live claims before naming the port."
+    },
+    {
+      "file": "platform/ci/run_venture_tests.py",
+      "issue": "seller-books exits 1 in a cloud session because check_irs_underpayment_rates.py cannot reach irs.gov (proxy 403) and the unwired tree checks read no changed path. Neither is about the diff, but both make the summary line FAIL."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "No new blog post: the deliverable is itself a customer-facing marketing page on the product's site, aimed at the search 'Link My Books alternative'.",
+      "did": "Linked the page from /compare, /a2x-alternative, llms.txt and the sitemap instead of writing a post.",
+      "result": "The page is in the site's llms and sitemap; usage is not yet measured."
+    }
+  ],
+  "writeups": [
+    "ventures/seller-books/apps/seller-books-site/src/pages.mjs (/link-my-books-alternative)"
+  ],
+  "goal": null,
+  "notes": "Security queue empty (exit 3); ideas inbox empty; routed to ventures/1. Bets #1 to #6 had no free, ungated ROADMAP items. Bet #6 already has many guide pages, and the einvoice port had already been claimed, so this run claimed seller-books/link-my-books-alternative. linkmybooks.com did not resolve, so facts come from WebSearch excerpts dated 2026-11-30, with sources linked. Verification: node --test on the site, 254/254 passing; venture_lint clean; risk_review found nothing blocking.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "71530239-d533-51bf-83a0-1dabcd45ea4a",
+    "transcripts": 1,
+    "first": "2026-11-30T07:18:30Z",
+    "last": "2026-11-30T07:25:44Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 44,
+        "input": 88,
+        "output": 21878,
+        "thinking": 2362,
+        "cache_read": 3838733,
+        "cache_write_5m": 0,
+        "cache_write_1h": 94557,
+        "api_equivalent_usd": 1.9621,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 44,
+      "input": 88,
+      "output": 21878,
+      "thinking": 2362,
+      "cache_read": 3838733,
+      "cache_write_5m": 0,
+      "cache_write_1h": 94557,
+      "api_equivalent_usd": 1.9621,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.976,
+    "tool_calls": 46,
+    "tools": {
+      "Bash": 39,
+      "ToolSearch": 2,
+      "WebSearch": 2,
+      "WebFetch": 1,
+      "Write": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.23,
+      "active_minutes": 7.23,
+      "model_minutes": 4.69,
+      "tool_minutes": 2.54,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 2.0,
+      "basis": "a marketer researching a competitor's pricing and writing a sourced comparison page with tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 200.0
+    },
+    "leverage": 101.9,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

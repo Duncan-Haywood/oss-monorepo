@@ -83,7 +83,7 @@ export function binarize(img, t = threshold(img)) {
 // `staffV1: true` gives the finder as it was before 2026-11-14 (no line
 // trimming, no outer-pair spacing, no median-spacing check), for
 // eval/thick-line-check.mjs.
-export function findStaves(bin, { minCover = 0.2, linesPerStaff = 4, staffV1 = false } = {}) {
+export function findStaves(bin, { minCover = 0.2, linesPerStaff = 4, staffV1 = false, staffJoin = true } = {}) {
   const { width, height, ink } = bin;
   const rowInk = new Array(height).fill(0);
   for (let y = 0; y < height; y++) {
@@ -140,7 +140,7 @@ export function findStaves(bin, { minCover = 0.2, linesPerStaff = 4, staffV1 = f
     if (c.idx.some((k) => used.has(k))) continue;
     const group = c.idx.map((k) => lines[k]);
     const mean = (group[linesPerStaff - 1].y - group[0].y) / (linesPerStaff - 1);
-    const extent = staffExtent(bin, group);
+    const extent = staffExtent(bin, group, { join: staffJoin && !staffV1 });
     if (extent.right - extent.left < 8 * mean) continue;
     c.idx.forEach((k) => used.add(k));
     staves.push({ lines: group, space: mean, top: group[0].y, bottom: group[linesPerStaff - 1].y, ...extent });
@@ -190,7 +190,19 @@ export function trimLine(bin, top, bottom) {
   return [top + Math.max(0, a - 1), top + Math.min(long.length - 1, b + 1)];
 }
 
-function staffExtent(bin, lines) {
+// Staff lines broken by a short white gap (STAFF_JOIN, 2026-11-18,
+// eval/staff-gap-check.md). The 1908 Graduale prints some staves with
+// every line broken for 5-15 px, at a bar line or mid-phrase (leaf 434
+// staff 3 after "re-", leaf 489 staff 2 between its clef and the rest),
+// and the longest unbroken stretch alone was read, so everything on the
+// other side was lost: the cephalicus on 3421 "non" and ten notes beside
+// it, or a staff's clef. Two stretches, each over minLen spaces, are now
+// one staff when the gap between them is at most `gap` spaces and neither
+// is a decorated initial's box (its frame crosses the lines; between the
+// lines it is over `dense` inked, where a staff stretch, heads and all,
+// is far under). `findStaves(bin, { staffJoin: false })` reads as before.
+export const STAFF_JOIN = { gap: 0.5, minLen: 3, dense: 0.35 };
+function staffExtent(bin, lines, { join = true } = {}) {
   const { width, ink } = bin;
   const covered = new Uint8Array(width);
   for (const l of lines) {
@@ -200,18 +212,40 @@ function staffExtent(bin, lines) {
       covered[x] += any;
     }
   }
-  // the longest stretch where every line has ink (gaps of a few pixels
+  // every stretch where every line has ink (gaps of a few pixels
   // allowed): a page frame's vertical rule crosses the lines but is not staff
-  let best = [0, -1], start = -1, miss = 0;
+  const runs = [];
+  let start = -1, miss = 0;
   for (let x = 0; x <= width; x++) {
     const on = x < width && covered[x] >= lines.length - 1;
     if (on) { if (start < 0) start = x; miss = 0; }
     else if (start >= 0 && ++miss > 4) {
-      const end = x - miss;
-      if (end - start > best[1] - best[0]) best = [start, end];
+      runs.push([start, x - miss]);
       start = -1; miss = 0;
     }
   }
+  if (join && runs.length > 1) {
+    const space = (lines[lines.length - 1].y - lines[0].y) / (lines.length - 1);
+    // ink between the lines (line rows and 2 px either side left out)
+    const between = (a, b) => {
+      let n = 0, c = 0;
+      for (let y = Math.round(lines[0].y); y <= Math.round(lines[lines.length - 1].y); y++) {
+        if (lines.some((l) => y >= l.top - 2 && y <= l.bottom + 2)) continue;
+        for (let x = a; x <= b; x++) { n++; c += ink[y * width + x]; }
+      }
+      return n ? c / n : 0;
+    };
+    const ok = (r) => r[1] - r[0] > STAFF_JOIN.minLen * space && between(r[0], r[1]) <= STAFF_JOIN.dense;
+    const merged = [runs[0]];
+    for (const r of runs.slice(1)) {
+      const last = merged[merged.length - 1];
+      if (r[0] - last[1] - 1 <= STAFF_JOIN.gap * space && ok(last) && ok(r)) last[1] = r[1];
+      else merged.push(r);
+    }
+    runs.splice(0, runs.length, ...merged);
+  }
+  let best = [0, -1];
+  for (const r of runs) if (r[1] - r[0] > best[1] - best[0]) best = r;
   const [left, right] = best;
   return { left, right };
 }
@@ -224,7 +258,10 @@ export const STROKE_TOP_FALL = 0.4;
 // least minFall spaces, and the wide rest starts within join spaces of its
 // right end's height. Set from one stroke (GregoBase 3679, leaf 721).
 export const BROKEN_STROKE = { minFall: 0.15, join: 0.35 };
-export function readStaff(bin, staff, { minH = 0.4, maxH = 0.85, strokeTop = true, brokenStroke = true } = {}) {
+// Set on the twelve tuning lists (eval/fleck-check.md): a fleck is 1-4 px at
+// 37 px a space; a head is 0.5-0.65 spaces wide.
+export const FLECK = { gap: 0.12, dc: 0.15, minW: 0.4, maxW: 0.8, fill: 0.4, reach: 1.0 };
+export function readStaff(bin, staff, { minH = 0.4, maxH = 0.85, strokeTop = true, brokenStroke = true, hookOnLine = true, oneStep = true, oneStepGap = true, fleck = true } = {}) {
   const { width, ink } = bin;
   const s = staff.space;
   const y0 = Math.max(0, Math.round(staff.top - 2.1 * s));
@@ -271,6 +308,50 @@ export function readStaff(bin, staff, { minH = 0.4, maxH = 0.85, strokeTop = tru
   const out = [];
   const posOf = (c) => Math.round((staff.bottom - c) / (s / 2));
   const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+  // A head split by a white fleck (FLECK): worn print leaves a few white
+  // columns inside a square, every run in them falls under minH, and the two
+  // halves are each narrower than the 0.25-space cut, so the note was lost
+  // (GregoBase 3439 nae, leaf 598; eval/fleck-check.md). Two pieces that are
+  // both under the cut, a gap of at most FLECK.gap spaces apart, at the same
+  // height (centres within FLECK.dc spaces) and together a head's width are
+  // joined into one, when every column between them is inked over FLECK.fill
+  // of the head's height and the head lies within FLECK.reach spaces of the staff.
+  if (fleck) {
+    for (let i = 0; i < heads.length; i++) {
+      const p = heads[i];
+      if (!p || p.lastX - p.x0 + 1 >= 0.25 * s) continue;
+      for (let j = 0; j < heads.length; j++) {
+        const q = heads[j];
+        if (!q || q === p || q.lastX - q.x0 + 1 >= 0.25 * s) continue;
+        const gap = q.x0 - p.lastX - 1;
+        if (gap < 1 || gap > FLECK.gap * s) continue;
+        if (Math.abs(mean(q.cs) - mean(p.cs)) > FLECK.dc * s) continue;
+        // on or near the staff: the lyric under it is set in bold letters
+        // that come apart into pieces of a head's height (leaf 356, staff 8)
+        const cm = mean([...p.cs, ...q.cs]);
+        if (cm > staff.bottom + FLECK.reach * s || cm < staff.top - FLECK.reach * s) continue;
+        const w = q.lastX - p.x0 + 1;
+        if (w < FLECK.minW * s || w > FLECK.maxW * s) continue;
+        // the fleck is inside the head: every column between the pieces has
+        // ink over FLECK.fill of the head's height (two letters of the lyric
+        // under a staff have white between them)
+        const top = Math.min(...p.runs.map((r) => r.a), ...q.runs.map((r) => r.a));
+        const bot = Math.max(...p.runs.map((r) => r.b), ...q.runs.map((r) => r.b));
+        let filled = true;
+        for (let x = p.lastX + 1; x < q.x0 && filled; x++) {
+          let n = 0;
+          for (let y = top; y <= bot; y++) n += isInk(x, y) ? 1 : 0;
+          if (n < FLECK.fill * (bot - top + 1)) filled = false;
+        }
+        if (!filled) continue;
+        heads[i] = { x0: p.x0, lastX: q.lastX, cs: [...p.cs, ...q.cs], runs: [...p.runs, ...q.runs], fleck: true };
+        heads[j] = null;
+        i--;
+        break;
+      }
+    }
+    for (let i = heads.length - 1; i >= 0; i--) if (!heads[i]) heads.splice(i, 1);
+  }
   for (const h of heads) {
     const w = h.lastX - h.x0 + 1;
     if (w < 0.25 * s) continue; // rhombi keep only a few full-height columns
@@ -365,8 +446,25 @@ export function readStaff(bin, staff, { minH = 0.4, maxH = 0.85, strokeTop = tru
   // a liquescent's small note hangs off its head on a short stem
   // (liquescentTail); it is kept on the head and read after it (readPage)
   for (const o of out) {
-    const t = liquescentTail(isInk, o, out, staff, y0, y1);
+    const t = liquescentTail(isInk, o, out, staff, y0, y1, { onLine: hookOnLine, bin });
     if (t) o.liq = t;
+  }
+  // a one-step cephalicus: its small note is joined under the head's right
+  // half, too short to be a tail and too small to be a head (oneStepCephalicus),
+  // tried only on heads liquescentTail gave no tail
+  if (oneStep) {
+    for (const o of [...out]) {
+      if (!o.feat || o.liq || o.strokeTop || o.brokenStroke || !out.includes(o)) continue;
+      const t = oneStepCephalicus(isInk, o, staff, y0, y1, { gap: oneStepGap });
+      if (!t) continue;
+      o.liq = t;
+      o.oneStep = true;
+      // the small note (or the lower half of a run split in two) read as a head of its own
+      for (let i = out.length - 1; i >= 0; i--) {
+        const u = out[i];
+        if (u !== o && u.x1 >= t.rx0 && u.x0 <= o.x1 + 0.1 * s && u.y - o.y >= ONE_STEP.lowFrom * s && u.y - o.y <= ONE_STEP.lowTo * s) out.splice(i, 1);
+      }
+    }
   }
   // Two more things a quilisma never is (eval/quilisma-stroke-check.md):
   // the top note of a stack (a quilisma is the lowest note of its neume, so
@@ -515,8 +613,8 @@ export function headShape(f) {
 // eval/shape-fresh-pages.json (51 of 57 liquescents found at the right
 // pitch, 2 of 4,524 other heads given a tail) and then tested on pieces
 // scanned only after they were frozen: eval/liquescent-check-report.md.
-export const LIQ = { minLen: 0.6, maxLen: 2.4, gap: 0.2, minThick: 0.1, minEnd: 0.2, maxEnd: 0.4 };
-export function liquescentTail(isInk, h, heads, staff, y0, y1) {
+export const LIQ = { minLen: 0.6, maxLen: 2.4, gap: 0.2, minThick: 0.1, minEnd: 0.2, maxEnd: 0.4, onLine: 0.06, straddle: 0.08 };
+export function liquescentTail(isInk, h, heads, staff, y0, y1, { onLine = true, bin = null } = {}) {
   const s = staff.space;
   const c = Math.round(h.y);
   const k = Math.max(1, Math.round(0.12 * s));
@@ -551,18 +649,151 @@ export function liquescentTail(isInk, h, heads, staff, y0, y1) {
     ws.sort((p, q) => p - q);
     const endW = ws.length ? ws[Math.floor(ws.length / 2)] : 0;
     if (endW < LIQ.minEnd * s || endW >= LIQ.maxEnd * s) continue;
-    const y = yE - dir * 0.25 * s;
+    // a hook (or small head) whose end sits on a staff line: the line's
+    // rows count as ink only where ink runs out the far side too, so the
+    // trace stopped at the line's near edge and the small note was read a
+    // step too close to its head. Once the tail is accepted as it stands,
+    // its end is moved on to the line's far edge (LIQ.onLine; this never
+    // decides whether there is a tail, only where it ends) -- but only when
+    // the small note straddles the line: in the tail's column the ink runs
+    // past the line's far edge, as measured half a space to a space either
+    // side, by LIQ.straddle spaces. A small note in the space beside a line
+    // only touches it, and moving its end read it a step too far (8 such
+    // notes on the earlier piece lists, eval/hook-on-line-check.md).
+    let yR = yE;
+    const l = onLine && bin ? staff.lines.find((q) => { const d = dir > 0 ? q.top - yE : yE - q.bottom; return d >= 1 && d <= Math.max(1, LIQ.onLine * s); }) : null;
+    if (l) {
+      // the far end of the ink in column x that crosses the line: from the
+      // line's near edge, past any white rows inside the line, to where the
+      // ink stops (the line's own far edge, or what hangs past it)
+      const near = dir > 0 ? l.top : l.bottom, farEdge = dir > 0 ? l.bottom : l.top;
+      const reach = (x) => {
+        const at = (y) => bin.ink[y * bin.width + x] === 1;
+        let y = near;
+        while (!at(y) && dir * (farEdge - y) > 0) y += dir;
+        if (!at(y)) return 0;
+        while (Math.abs(y - near) < s / 2 && at(y + dir)) y += dir;
+        return dir * (y - near);
+      };
+      const ref = [];
+      for (const side of [-1, 1]) for (let d = Math.round(0.5 * s); d <= s; d += 2) ref.push(reach(bx + side * d));
+      ref.sort((p, q) => p - q);
+      if (reach(bx) - ref[Math.floor(ref.length / 2)] >= Math.max(2, LIQ.straddle * s)) yR = dir > 0 ? l.bottom : l.top;
+    }
+    const y = yR - dir * 0.25 * s, y0E = yE - dir * 0.25 * s;
     const hit = heads.some((o) => o !== h && Math.sign(o.y - h.y) === dir && Math.abs(o.y - h.y) > 0.3 * s &&
-      Math.abs(o.y - y) < 0.4 * s && o.x0 <= bx + 0.6 * s && o.x1 >= bx - 0.3 * s);
+      Math.abs(o.y - y0E) < 0.4 * s && o.x0 <= bx + 0.6 * s && o.x1 >= bx - 0.3 * s);
     if (hit) continue;
     if (!best || len > best.len) best = { len, x: bx, y, pos: Math.round((staff.bottom - y) / (s / 2)) };
   }
   return best && { x: best.x, y: best.y, pos: best.pos };
 }
 
+// A one-step cephalicus (fe~ printed with the small note on the line or
+// in the space just below its head): the head, a hairline stem down its
+// left side, and the small note joined under the head's right half. Head
+// and small note together are about a space tall, so readStaff takes them
+// for one head (or splits the run into two plain heads), and the hook is
+// too short for liquescentTail (GregoBase 3490 con- and 3508 et, both gf~;
+// eval/one-step-cephalicus-check.md). Measured in a window ONE_STEP.from to
+// ONE_STEP.to spaces below the head's centre, where a small note one step
+// down sits and the head's own ink has ended:
+//   - the head's right part (from ONE_STEP.split of its width) has rows
+//     inked across at least half its columns, in a run noteW spaces or
+//     wider (a podatus's stem is narrower; a white counter up to gap
+//     spaces inside the small note is bridged), for minRows spaces or more,
+//   - its left part (past the stem) is at most maxLeft inked, so it is not
+//     a second full head (a podatus or two touching heads),
+//   - the right part's ink stops by ONE_STEP.maxEnd spaces (not a longer
+//     tail or a stem), and
+//   - the head is level (its centre falls at most maxFall spaces across
+//     it; a porrectus stroke's top piece falls further), and
+//   - a stem at the head's left edge runs down stem spaces or more, and
+//     is a hairline (stemW spaces or less across) beside the small note:
+//     the upper head of a quilisma podatus has the quilisma there.
+// The small note is read one step under the head.
+export const ONE_STEP = { from: 0.55, to: 0.85, split: 0.45, minRows: 0.15, maxLeft: 0.3, maxEnd: 0.95, stem: 0.95, stemW: 0.2, noteW: 0.18, maxFall: 0.12, lowFrom: 0.3, lowTo: 0.9, gap: 0.1 };
+export function oneStepCephalicus(isInk, h, staff, y0, y1, { gap = true } = {}) {
+  const s = staff.space;
+  const c = h.y, w = h.x1 - h.x0 + 1;
+  if (w < 0.35 * s) return null;
+  // a level head: a porrectus stroke's top piece falls to its right
+  if (h.feat && Math.abs(h.feat.fall) > ONE_STEP.maxFall) return null;
+  const rx0 = Math.round(h.x0 + ONE_STEP.split * w);
+  const lx0 = Math.round(h.x0 + 0.15 * w);
+  const ya = Math.round(c + ONE_STEP.from * s), yb = Math.min(y1, Math.round(c + ONE_STEP.to * s));
+  // the longest run of ink across a row, from a little left of the right
+  // part to a little past the head (a small note is wider than a stem)
+  // A gap of up to ONE_STEP.gap spaces inside the run is bridged: some
+  // printings draw the small note with a white counter, so only its bottom
+  // rows are solid and its upper rows are two bars either side of the
+  // counter (GregoBase 3478 e, 3481 cer-, 3448 in; eval/one-step-hollow-check.md).
+  const gapMax = gap ? Math.round(ONE_STEP.gap * s) : 0;
+  const runIn = (y, xa, xb) => {
+    let best = 0, start = -1, last = -1;
+    for (let x = xa; x <= xb; x++) {
+      if (!isInk(x, y)) continue;
+      if (start < 0 || x - last - 1 > gapMax) start = x;
+      last = x;
+      if (last - start + 1 > best) best = last - start + 1;
+    }
+    return best;
+  };
+  const rxa = Math.round(rx0 - 0.1 * s), rxb = Math.round(h.x1 + 0.1 * s);
+  let rows = 0, left = 0, leftN = 0;
+  for (let y = ya; y <= yb; y++) {
+    let r = 0;
+    for (let x = rx0; x <= h.x1; x++) r += isInk(x, y) ? 1 : 0;
+    if (r >= 0.5 * (h.x1 - rx0 + 1) && runIn(y, rxa, rxb) >= ONE_STEP.noteW * s) rows++;
+    for (let x = lx0; x < rx0; x++) { left += isInk(x, y) ? 1 : 0; leftN++; }
+  }
+  if (rows < ONE_STEP.minRows * s || !leftN || left / leftN > ONE_STEP.maxLeft) return null;
+  // the right part's ink ends: no row inked across half of it past maxEnd
+  const yEnd = Math.round(c + ONE_STEP.maxEnd * s);
+  if (yEnd <= y1) {
+    let r = 0;
+    for (let x = rx0; x <= h.x1; x++) r += isInk(x, yEnd) ? 1 : 0;
+    if (r >= 0.5 * (h.x1 - rx0 + 1)) return null;
+  }
+  // a stem down the head's left edge (it may be outside the piece: its
+  // columns' runs are too long to be a head)
+  // and a hairline: under the head, as far down as the small note, every row's
+  // ink around it is at most ONE_STEP.stemW spaces across (a quilisma or a
+  // lower head joined there is wider)
+  let stem = false;
+  for (let x = Math.round(h.x0 - 0.3 * s); x <= lx0 && !stem; x++) {
+    let y = Math.round(c), gap = 0, end = y;
+    while (y < y1 && y - c < 2 * s) { y++; if (isInk(x, y)) { end = y; gap = 0; } else if (++gap > 0.1 * s) break; }
+    if (end - c < ONE_STEP.stem * s) continue;
+    let thin = true;
+    for (let y2 = ya; y2 <= yb && thin; y2++) {
+      if (!isInk(x, y2)) continue;
+      let a = x, b = x;
+      while (isInk(a - 1, y2) && x - a < s) a--;
+      while (isInk(b + 1, y2) && b - x < s && b + 1 < lx0) b++;
+      if (b - a + 1 > ONE_STEP.stemW * s) thin = false;
+    }
+    if (thin) stem = true;
+  }
+  if (!stem) return null;
+  const y = c + 0.5 * s;
+  return { x: Math.round((rx0 + h.x1) / 2), y, pos: h.pos - 1, rx0 };
+}
+
 // The clef is the first glyph on the staff: its two blocks sit either side
 // of the clef line. Returns {line position, number of heads it used}.
-export function findClef(bin, staff) {
+//
+// An F clef is a square with a stem down its right side, then the C clef's
+// two blocks. Where the stem and the blocks' left curve touch, their tall
+// columns are one run and the glyph's middle is the F line. Where a white gap
+// of a pixel or two parts them, only the stem was read before 2026-11-19, and
+// its middle sits about a space below the line, so the whole staff was read
+// two steps high (leaf 434 staff 3, GregoBase 3421, eval/clef-bridge-check.md).
+// The run now carries on over a gap of up to CLEF_BRIDGE spaces, to columns
+// whose ink stays inside the search window; `readPage(img, { clefBridge: false })`
+// reads as before.
+export const CLEF_BRIDGE = 0.15;
+export function findClef(bin, staff, { clefBridge = true } = {}) {
   const { width, ink } = bin;
   const s = staff.space;
   const ya = Math.round(staff.top - 1.2 * s), yb = Math.round(staff.bottom + 1.2 * s);
@@ -583,9 +814,22 @@ export function findClef(bin, staff) {
   while (x < staff.left + 3 * s && !tall(x)) x++;
   if (x >= staff.left + 3 * s) return null;
   let lo = Infinity, hi = -Infinity, x1 = x;
-  for (; x1 < x + 1.4 * s && tall(x1); x1++) {
-    const [a, b] = longest(x1);
-    lo = Math.min(lo, a); hi = Math.max(hi, b);
+  const gapMax = clefBridge ? Math.round(CLEF_BRIDGE * s) : 0;
+  for (let c = x; c < x + 1.4 * s;) {
+    if (tall(c)) {
+      const [a, b] = longest(c);
+      lo = Math.min(lo, a); hi = Math.max(hi, b);
+      x1 = ++c;
+      continue;
+    }
+    // across the gap only to a glyph's columns: a run reaching the window's
+    // edge is a page frame or an initial's border (leaf 652 staff 2), never a clef
+    let g = c;
+    while (g - c < gapMax && g < x + 1.4 * s && !tall(g)) g++;
+    if (g === c || g >= x + 1.4 * s || !tall(g)) break;
+    const [ga, gb] = longest(g);
+    if (ga <= ya || gb >= yb) break;
+    c = g;
   }
   x1 = Math.max(x1, Math.round(x + 0.75 * s)); // the blocks reach right of the stem
   // the c clef's two blocks sit either side of its line, so the glyph's
@@ -755,7 +999,7 @@ export function readPage(img, opts = {}) {
     }
     const back = (x, y) => y + shiftOf(x, t, raw.width);
     const heads = readStaff(bin, staff, opts);
-    const clef = findClef(bin, staff);
+    const clef = findClef(bin, staff, opts);
     let notes = clef ? heads.filter((h) => h.x0 > clef.x1) : heads;
     // a clef printed inside the staff: its blocks are not notes, and the
     // notes after it are read against it (findClefChanges)
@@ -798,7 +1042,9 @@ export function gabcSteps(src) {
   const re = /([^()]*)\(([^)]*)\)/g;
   let m;
   while ((m = re.exec(clean))) {
-    const text = m[1].replace(/<[^>]*>/g, '').trim();
+    let text = m[1], prevText;
+    do { prevText = text; text = text.replace(/<[^>]*>/g, ''); } while (text !== prevText);
+    text = text.trim();
     let g = m[2].split('|')[0].replace(/\[[^\]]*\]/g, '');
     const clefs = [...g.matchAll(/(?:^|[^a-m])([cf])b?([1-5])/g)];
     // a clef token is a whole group like (c4) or (cb3), or after @/ :: in a clef change

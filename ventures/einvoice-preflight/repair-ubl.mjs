@@ -40,7 +40,7 @@ export const fmt = (n) => roundHalfUpToCents(n).toFixed(2);
 // Half up to the baisa (three decimals), through toPrecision so 0.0475 is not 0.047.
 export const roundBaisa = (n) => {
   const sign = n < 0 ? -1 : 1;
-  return (sign * Math.round(Number((Math.abs(n) * 1000).toPrecision(12)))) / 1000;
+  return (sign * Math.round(Number((Math.abs(n) * 1000).toPrecision(15)))) / 1000;
 };
 // Two decimals when the amount has no baisa part, three when it has.
 export const fmtBaisa = (n) => {
@@ -53,7 +53,7 @@ export const fmtAs = (n, written) => {
   const dp = Math.min(4, Math.max(2, /\.(\d+)/.exec(String(written ?? "").trim())?.[1].length ?? 2));
   const f = 10 ** dp;
   const sign = n < 0 ? -1 : 1;
-  const v = (sign * Math.round(Number((Math.abs(n) * f).toPrecision(12)))) / f;
+  const v = (sign * Math.round(Number((Math.abs(n) * f).toPrecision(15)))) / f;
   return v.toFixed(dp).replace(/(\.\d\d\d*?)0+$/, "$1");
 };
 export const tagRe = (name, flags = "g") => new RegExp(`<((?:[\\w.-]+:)?${name})(\\s[^>]*)?>([\\s\\S]*?)</\\1>`, flags);
@@ -279,6 +279,11 @@ export function repairUbl(source) {
     const { id, pct } = category(l.b.inner, "ClassifiedTaxCategory");
     const rate = pct ?? (id && /^[EZO]$/.test(id) ? 0 : null);
     let vat = num(firstChild(tt.inner, "TaxAmount", ["TaxSubtotal"])?.value);
+    // "130,43" (a decimal comma) is no XML decimal: left as written, never a crash (2026-11-26).
+    if (Number.isNaN(vat) || Number.isNaN(rate)) {
+      skipped.push(`Line ${i + 1}'s TaxTotal has a VAT amount or rate that is not a plain number (XML decimals use a dot); it was left as written.`);
+      return;
+    }
     if (vat !== null && rate !== null) {
       const want = roundHalfUpToCents((l.net * rate) / 100);
       // Within 0.01 is kept: a price that already includes VAT (869.57 + 130.43 = 1000.00
@@ -297,6 +302,10 @@ export function repairUbl(source) {
       const taxable = num(firstChild(s.inner, "TaxableAmount")?.value);
       const r = c.pct ?? (c.id && /^[EZO]$/.test(c.id) ? 0 : null);
       if (taxable === null || r === null) return;
+      if (Number.isNaN(taxable) || Number.isNaN(r)) {
+        skipped.push(`Line ${i + 1}'s prepayment ${k + 1} has a taxable amount or rate that is not a plain number (XML decimals use a dot); it was left as written.`);
+        return;
+      }
       const t = roundHalfUpToCents((taxable * r) / 100);
       set(sub, "TaxAmount", ["TaxCategory"], `/lines/${i}/prepayment/${k}/tax`, fmt(t), `Prepayment VAT (KSA-32) is the prepayment taxable amount (KSA-31) times ${r}% (BR-KSA-79).`);
       prepaySum = roundHalfUpToCents(prepaySum + taxable + t);

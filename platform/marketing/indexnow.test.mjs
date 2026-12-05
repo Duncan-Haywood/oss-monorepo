@@ -24,6 +24,8 @@ import {
   resolveBaseUrl,
   scopeToSite,
   parseArgs,
+  batches,
+  submitInBatches,
 } from './indexnow.mjs';
 import { INDEXNOW_KEY, indexNowKeyFileName } from '../pages/build.mjs';
 
@@ -104,6 +106,45 @@ test('submit reports a rejected submission without throwing', async (t) => {
 
 test('MAX_URLS_PER_REQUEST matches the protocol ceiling', () => {
   assert.equal(MAX_URLS_PER_REQUEST, 10000);
+});
+
+// 2026-11-15: the site reached 10,023 URLs and the old guard refused every
+// deploy's announcement (Portfolio Pages run 43732427513, deploy-cloudflare).
+test('batches splits at the ceiling and keeps every URL once, in order', () => {
+  const urls = Array.from({ length: 10023 }, (_, i) => `https://example.test/p${i}/`);
+  const out = batches(urls);
+  assert.deepEqual(out.map((b) => b.length), [10000, 23]);
+  assert.deepEqual(out.flat(), urls);
+  assert.deepEqual(batches(urls.slice(0, 10000)).map((b) => b.length), [10000]);
+  assert.deepEqual(batches([]), []);
+  assert.throws(() => batches(urls, 0));
+});
+
+test('submitInBatches sends each batch with the same host and key, and stops at a refusal', async () => {
+  const urls = Array.from({ length: 5 }, (_, i) => `https://example.test/p${i}/`);
+  const seen = [];
+  const sent = await submitInBatches({
+    baseUrl: 'https://example.test/',
+    urls,
+    size: 2,
+    send: async (payload) => {
+      seen.push(payload);
+      return { status: 202, ok: true, body: '' };
+    },
+  });
+  assert.deepEqual(sent.map((s) => s.size), [2, 2, 1]);
+  assert.deepEqual(seen.flatMap((p) => p.urlList), urls);
+  assert.equal(new Set(seen.map((p) => `${p.host} ${p.key} ${p.keyLocation}`)).size, 1);
+
+  let calls = 0;
+  const refused = await submitInBatches({
+    baseUrl: 'https://example.test/',
+    urls,
+    size: 2,
+    send: async () => (++calls === 2 ? { status: 403, ok: false, body: 'bad key' } : { status: 202, ok: true, body: '' }),
+  });
+  assert.equal(calls, 2);
+  assert.deepEqual(refused.map((s) => s.result.status), [202, 403]);
 });
 
 // --- the published surface, not just the catalogue index -------------------
@@ -266,6 +307,15 @@ test('CLI dry run prints what would be submitted and makes no network call', () 
     // means both halves landed and neither replaced the other.
     assert.match(out, new RegExp(`${FIXTURE_PAGE_COUNT + CATALOG.categories.length} URL\\(s\\)`));
     assert.match(out, /example\.test/);
+  }));
+
+test('CLI dry run over the ceiling plans batches instead of refusing', () =>
+  withFixtureDir(async (dir) => {
+    const extra = Array.from({ length: 10050 }, (_, i) => ({ slug: `t${i}`, url: `${CATALOG.url}t${i}/` }));
+    await fs.writeFile(path.join(dir, 'catalog.json'), JSON.stringify({ ...CATALOG, tools: [...CATALOG.tools, ...extra] }));
+    const out = execFileSync(process.execPath, [SCRIPT, '--dir', dir], { encoding: 'utf8' });
+    assert.match(out, /batches: +2 requests \(10000 \+ \d+; at most 10000 each\)/);
+    assert.match(out, /Dry run — no request sent/);
   }));
 
 test('CLI refuses an empty URL list rather than submitting nothing', () =>
@@ -563,7 +613,15 @@ test('parseArgs refuses unknown flags and a flag with no value', () => {
   assert.throws(() => parseArgs(['--sumbit']), /unknown argument "--sumbit"/);
   assert.throws(() => parseArgs(['--ref']), /--ref needs a value/);
   assert.throws(() => parseArgs(['--dir', '--submit']), /--dir needs a value/);
-  assert.deepEqual(parseArgs(['--submit', '--ref', 'x']), { submit: true, ref: 'x', dir: null, baseUrl: null });
+  assert.deepEqual(parseArgs(['--submit', '--ref', 'x']), {
+    submit: true,
+    ref: 'x',
+    dir: null,
+    baseUrl: null,
+    previous: null,
+    manifestOut: null,
+  });
+  assert.equal(parseArgs(['--previous', 'p.json', '--manifest-out', 'm.json']).previous, 'p.json');
 });
 
 test('the CLI exits 2 on a typo rather than doing a dry run', () => {
@@ -582,4 +640,72 @@ test('the CLI prints one line, not a stack trace, for a bad --base-url or an unr
     assert.equal(ref.status, 1);
     assert.match(ref.stderr, /^indexnow: could not read 'catalog\.json'/);
     assert.doesNotMatch(ref.stderr, /\n\s+at /);
+  }));
+
+// --previous / --manifest-out: announce only what changed since the last
+// deploy (indexnow.mjs, "Changed URLs only", 2026-11-28). The fixture gets a file for each
+// page its sitemaps list, so every URL has something to hash.
+async function writePages(dir) {
+  const all = new Set(Object.values(CHILD_SITEMAPS).flat());
+  for (const url of all) {
+    let rel = url.slice(BASE.length);
+    if (rel === '' || rel.endsWith('/')) rel += 'index.html';
+    await fs.mkdir(path.join(dir, path.dirname(rel)), { recursive: true });
+    await fs.writeFile(path.join(dir, rel), `<html>${url}</html>`);
+  }
+}
+
+test('the CLI writes a manifest, then announces only the page that changed', () =>
+  withFixtureDir(async (dir) => {
+    await writePages(dir);
+    const manifest = path.join(dir, 'previous.json');
+    const first = spawnSync(process.execPath, [SCRIPT, '--dir', dir, '--manifest-out', manifest], { encoding: 'utf8' });
+    assert.equal(first.status, 0, first.stderr);
+    assert.match(first.stdout, /wrote \d+ page hash\(es\)/);
+    const saved = JSON.parse(await fs.readFile(manifest, 'utf8'));
+    assert.equal(saved.pages[`${BASE}gutter-guard-bid-calculator/guide.html`].length, 16);
+
+    await fs.writeFile(path.join(dir, 'gutter-guard-bid-calculator/guide.html'), '<html>edited</html>');
+    const second = spawnSync(process.execPath, [SCRIPT, '--dir', dir, '--previous', manifest], { encoding: 'utf8' });
+    assert.equal(second.status, 0, second.stderr);
+    assert.match(second.stdout, /indexnow: 1 URL\(s\)/);
+    assert.match(second.stdout, /0 added, 1 changed, 0 removed/);
+    assert.match(second.stdout, /guide\.html/);
+  }));
+
+test('the CLI says there is nothing to announce when no page changed', () =>
+  withFixtureDir(async (dir) => {
+    await writePages(dir);
+    const manifest = path.join(dir, 'previous.json');
+    execFileSync(process.execPath, [SCRIPT, '--dir', dir, '--manifest-out', manifest], { stdio: 'pipe' });
+    const res = spawnSync(process.execPath, [SCRIPT, '--dir', dir, '--previous', manifest, '--submit'], { encoding: 'utf8' });
+    assert.equal(res.status, 0, res.stderr);
+    assert.match(res.stdout, /nothing to announce/);
+    assert.doesNotMatch(res.stdout, /POST /);
+  }));
+
+test('the CLI falls back to every URL when the previous manifest is missing or junk', () =>
+  withFixtureDir(async (dir) => {
+    await writePages(dir);
+    const all = spawnSync(process.execPath, [SCRIPT, '--dir', dir], { encoding: 'utf8' });
+    const count = all.stdout.match(/indexnow: (\d+) URL\(s\)/)[1];
+    for (const previous of [path.join(dir, 'absent.json'), path.join(dir, 'catalog.json')]) {
+      const res = spawnSync(process.execPath, [SCRIPT, '--dir', dir, '--previous', previous], { encoding: 'utf8' });
+      assert.equal(res.status, 0, res.stderr);
+      assert.match(res.stdout, new RegExp(`indexnow: ${count} URL\\(s\\)`));
+      assert.match(res.stdout, /missing or not a manifest/);
+    }
+  }));
+
+test('the CLI uses indexnow-previous.json in --dir when no --previous is given', () =>
+  withFixtureDir(async (dir) => {
+    await writePages(dir);
+    execFileSync(process.execPath, [SCRIPT, '--dir', dir, '--manifest-out', path.join(dir, 'indexnow-previous.json')], {
+      stdio: 'pipe',
+    });
+    await fs.writeFile(path.join(dir, 'about.html'), '<html>new about</html>');
+    const res = spawnSync(process.execPath, [SCRIPT, '--dir', dir], { encoding: 'utf8' });
+    assert.equal(res.status, 0, res.stderr);
+    assert.match(res.stdout, /indexnow: 1 URL\(s\)/);
+    assert.match(res.stdout, /0 added, 1 changed, 0 removed/);
   }));

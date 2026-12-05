@@ -2,6 +2,15 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
+const stripTags = (s) => {
+  let prev;
+  do {
+    prev = s;
+    s = s.replace(/<[^>]*>/g, "");
+  } while (s !== prev);
+  return s;
+};
+
 const page = (name) => readFileSync(new URL(`./${name}`, import.meta.url), "utf8");
 const NETWORK = /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|importScripts|import\(/;
 
@@ -24,7 +33,7 @@ test("JSON-LD blocks parse and the FAQ matches the page", () => {
   assert.equal(blocks[0].offers.price, "0");
   assert.equal(blocks[1]["@type"], "FAQPage");
   assert.ok(blocks[1].mainEntity.length >= 5);
-  const text = html.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&");
+  const text = stripTags(html).replace(/&amp;/g, "&");
   for (const q of blocks[1].mainEntity) {
     assert.ok(html.includes(`<h3>${q.name}</h3>`), q.name);
     assert.ok(text.includes(q.acceptedAnswer.text), `answer to "${q.name}" is not shown on the page`);
@@ -52,7 +61,7 @@ test("every input has a label and nothing is sent anywhere", () => {
     assert.ok(/aria-label=/.test(tag) || (id && html.includes(`<label for="${id}">`)), `unlabelled: ${tag}`);
   }
   assert.doesNotMatch(html, NETWORK);
-  for (const f of ["engine.mjs", "example-data.mjs", "usage.mjs", "cli.mjs"]) assert.doesNotMatch(page(f), NETWORK, f);
+  for (const f of ["engine.mjs", "online.mjs", "example-data.mjs", "usage.mjs", "cli.mjs"]) assert.doesNotMatch(page(f), NETWORK, f);
   assert.doesNotMatch(html, /<form[^>]+action=/i);
   assert.doesNotMatch(html, /<(script|link|img)[^>]+(src|href)=["']https?:/);
 });
@@ -62,7 +71,8 @@ test("the module script imports only local files and parses", async () => {
   const scripts = [...html.matchAll(/<script type="module">([\s\S]*?)<\/script>/g)];
   assert.equal(scripts.length, 1);
   assert.deepEqual([...html.matchAll(/from "([^"]+)"/g)].map((m) => m[1]), ["./engine.mjs", "./example-data.mjs", "./usage.mjs"]);
-  assert.doesNotMatch(page("engine.mjs"), /^\s*import\s/m);
+  assert.deepEqual([...page("engine.mjs").matchAll(/^\s*import .* from "([^"]+)"/gm)].map((m) => m[1]), ["./online.mjs"]);
+  assert.doesNotMatch(page("online.mjs"), /^\s*import\s/m);
   assert.doesNotThrow(() => new Function(scripts[0][1].replace(/^\s*import .*$/gm, "")));
   for (const m of html.matchAll(/import \{([^}]+)\} from "\.\/([\w-]+\.mjs)"/g)) {
     const mod = await import(`./${m[2]}`);
@@ -101,7 +111,7 @@ test("page cites the papers with BibTeX and states its limits", () => {
 
 test("usage events named on the page are the ones the code records", () => {
   const html = page("index.html");
-  for (const e of ["analysis_run", "example_loaded", "report_downloaded"]) {
+  for (const e of ["analysis_run", "example_loaded", "online_run", "online_example_loaded", "report_downloaded"]) {
     assert.match(html, new RegExp(`record\\("${e}"\\)`));
     assert.match(html, new RegExp(`<code>${e}</code>`));
   }
@@ -116,12 +126,12 @@ test("robots, sitemap, README, LICENSE, VENTURE.yaml and llms.txt exist", () => 
   assert.match(page("README.md"), /No warranty/);
   assert.match(page("README.md"), /https:\/\/marisstella\.app\/fdr-multiple-testing\//);
   assert.match(page("README.md"), /## Verification/);
-  assert.match(page("LICENSE"), /MIT License/);
+  assert.match(page("LICENSE"), /Functional Source License/);
   assert.match(page("VENTURE.yaml"), /^name: fdr-multiple-testing$/m);
   assert.match(page("llms.txt"), /Benjamini-Hochberg/);
 });
 
 test("footer links the sibling research-algorithm tools", () => {
   const html = page("index.html");
-  for (const s of ["changepoint-detector", "conformal-prediction-intervals", "matrix-profile-explorer", "survival-analysis", "synthetic-control"]) assert.match(html, new RegExp(`href="\\.\\./${s}/"`));
+  for (const s of ["changepoint-detector", "conformal-prediction-intervals", "matrix-profile-explorer", "survival-analysis", "synthetic-control", "meta-analysis"]) assert.match(html, new RegExp(`href="\\.\\./${s}/"`));
 });
