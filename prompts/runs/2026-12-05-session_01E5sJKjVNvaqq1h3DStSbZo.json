@@ -38,6 +38,12 @@
       "why": "No blog post: a typing fix in one form section and new tests are not post material, and the owner asked for consolidated posts over one per PR; the agent doc is docs/reports/redteam-2026-12-05-payapps-hours-typing.md.",
       "did": "agent doc only",
       "result": "n/a"
+    },
+    {
+      "file": ".github/prompts/duplicate-work.md",
+      "why": "Included PR #21609's clock fix for two red worker tests (byte-identical hunks) because main was red and blocked this and six other payapps PRs; identical text merges cleanly into those PRs.",
+      "did": "copied the patch",
+      "result": "payapps job green expected"
     }
   ],
   "writeups": [
@@ -1431,6 +1437,12 @@
       {
         "file": "ventures/payapps/apps/payapps/src/client/components/il-ctp-section.tsx",
         "issue": "Three Illinois CTP hours inputs re-formatted the value on every keystroke (value=formatHours(state), onChange parseHours(text) ?? 0): typing 1.5 saved 15 hours, a typo silently saved 0, inputMode numeric hid the decimal key. Reproduced with a key-by-key test against the old file (expected '1.5', got '15').",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21669"
+      },
+      {
+        "file": "ventures/payapps/apps/payapps/test/worker/digest.test.ts, ga-affidavit.test.ts",
+        "issue": "main red: two clock-dependent worker tests (digest fixture dates aged past two weeks; GA affidavit 'in 7 days' fails on a Saturday). Every payapps PR was blocked; six open PRs carried a fix. Took PR #21609's exact patch so the others merge main cleanly.",
         "patched": true,
         "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21669"
       }
