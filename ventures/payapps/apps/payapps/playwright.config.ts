@@ -33,6 +33,11 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   timeout: 90_000,
   expect: { timeout: 15_000 },
+  // No git metadata in the report. On GitHub pull requests Playwright otherwise runs
+  // `git cat-file -e <base>^{commit}` before it starts the web server, and in CI's shallow blob:none
+  // checkout that missing commit triggers a lazy fetch: 25-39 s of every payapps e2e job
+  // (docs/history/bet-e2e-git-info-perf-2026-12-05.md). The run page already names the commit.
+  captureGitInfo: { commit: false, diff: false },
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : [["list"]],
   use: {
     baseURL,
