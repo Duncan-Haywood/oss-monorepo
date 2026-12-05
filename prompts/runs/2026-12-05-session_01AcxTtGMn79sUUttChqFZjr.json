@@ -27,12 +27,14 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 4,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "Merge refused (HTTP 405, required status check risk-review expected): priv-risk-review.yml and priv-security-gate.yml end in startup_failure on every pull_request_target run since ~2026-12-02 23:00 UTC, repo-wide; main has not moved since 2026-12-02 03:26 UTC. Already reported to the owner (PR #21621). PR #21673 is left open with all 32 other checks green; it lands once the gates start again (a push or merge of main fires them)."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -42,6 +44,10 @@
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "Claiming einvoice-preflight printed that it 'lives in ventures/einvoice-pro/apps/einvoice-preflight'; it is in both places (free and paid editions), which briefly read as if ventures/einvoice-preflight were stale."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "`checks --ready --wait` printed green with 32 check runs while the three required gates had never run; the merge then returned a bare 405 and I diagnosed the outage from scratch (PR #21660, open, fixes this)."
     }
   ],
   "deviations": [],
@@ -50,7 +56,7 @@
     "docs/posts/2026-10-20-we-almost-rewrote-it-in-rust.md (new 2026-12-05 section)"
   ],
   "goal": "faster CI for bet #3's checker; the same engine serves the free page and the paid hosted edition",
-  "notes": "Metric: wall time of `node --test` in ventures/einvoice-preflight (CI einvoice-preflight CI / browser-test, median 98 s per ci_profile.py over 600 runs). Before/after interleaved in one 4-core container (worktree at origin/main vs branch): 105.2 -> 79.6 s and 102.6 -> 77.6 s (first separate reading 100.9 -> 76.6 s), about -24%. Paid edition checker suite (node --test --test-concurrency=4 *.test.mjs): 30.2 -> 27.6 s. Engine on 30 examples x3: context selection 5.0 -> 2.65 s with identical assertion-call count (67,191). Correctness: whole suite run once with plain-node.mjs comparing old (HEAD) vs new engine on every call (isDeepStrictEqual, 0 mismatches over 2,919 tests); 133 XML files x2 profiles identical; 156,806 context evaluations node-identical.",
+  "notes": "Metric: wall time of `node --test` in ventures/einvoice-preflight (CI einvoice-preflight CI / browser-test, median 98 s per ci_profile.py over 600 runs). Before/after interleaved in one 4-core container (worktree at origin/main vs branch): 105.2 -> 79.6 s and 102.6 -> 77.6 s (first separate reading 100.9 -> 76.6 s), about -24%. Paid edition checker suite (node --test --test-concurrency=4 *.test.mjs): 30.2 -> 27.6 s. Engine on 30 examples x3: context selection 5.0 -> 2.65 s with identical assertion-call count (67,191). Correctness: whole suite run once with plain-node.mjs comparing old (HEAD) vs new engine on every call (isDeepStrictEqual, 0 mismatches over 2,919 tests); 133 XML files x2 profiles identical; 156,806 context evaluations node-identical. Not merged: blocked by the repo-wide gate startup_failure outage (PR #21621); owner not re-notified because PR #21621 says they already were.",
   "corrections": [],
   "redteam": null,
   "usage": {
