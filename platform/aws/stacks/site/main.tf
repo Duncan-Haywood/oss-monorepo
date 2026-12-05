@@ -48,12 +48,12 @@ module "site" {
   publisher = {
     # IAM names in a stack start with the stack's name (stacks/github-oidc
     # limits each stack's apply role to "<stack>-*").
-    role_name                = "site-publish"
-    oidc_provider_arn        = local.github_oidc_provider_arn
-    subject                  = "repo:${var.github_repository}:environment:${var.publish_environment}"
+    role_name         = "site-publish"
+    oidc_provider_arn = local.github_oidc_provider_arn
+    subject           = "repo:${var.github_repository}:environment:${var.publish_environment}"
     # GitHub's immutable subject form (docs/reports/2026-11-26-github-oidc-subject-form.md):
     # with use_immutable_subject on, the token carries owner and repository IDs.
-    extra_subjects = var.github_repository_id_form == null ? [] : ["repo:${var.github_repository_id_form}:environment:${var.publish_environment}"]
+    extra_subjects           = var.github_repository_id_form == null ? [] : ["repo:${var.github_repository_id_form}:environment:${var.publish_environment}"]
     permissions_boundary_arn = var.permissions_boundary_arn
   }
 }
