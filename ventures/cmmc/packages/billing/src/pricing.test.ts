@@ -191,9 +191,32 @@ describe("cost model primitives", () => {
   it("prices tokens per model; unknown models are priced as Opus 5.5", () => {
     const u = tokens(1_000_000, 1_000_000, 1_000_000, 1_000_000);
     assert.equal(llmCostMicros(u), 29_200_000);
-    assert.equal(llmCostMicros(u, "claude-haiku-5-5"), 735_000);
+    // Sonnet 5.5: $2 / $10, cache read $0.10, 5-minute cache write $2.50.
+    assert.equal(llmCostMicros(u, "claude-sonnet-5-5"), 14_600_000);
     assert.equal(llmCostMicros(u, "not-a-model"), llmCostMicros(u));
     assert.equal(markup({ cents: 1_200, interval: "year" }, 50_000), 20);
+  });
+
+  it("prices a Haiku 5.5 prompt over 100K tokens on the long-prompt rate card (5x)", () => {
+    // $0.10 / $0.50 per MTok up to a 100K-token prompt, $0.50 / $2.50 above it; cache reads
+    // 0.1x and 5-minute cache writes 1.25x the input rate on either card. The prompt is every
+    // input token: uncached + cache read + cache write.
+    const short = tokens(60_000, 10_000, 20_000, 20_000); // 100K-token prompt: short card
+    assert.equal(llmCostMicros(short, "claude-haiku-5-5"), 6_000 + 5_000 + 200 + 2_500);
+    const long = tokens(60_000, 10_000, 20_000, 20_001); // 100,001: long card
+    assert.equal(llmCostMicros(long, "claude-haiku-5-5"), 30_000 + 25_000 + 1_000 + 12_501);
+    const u = tokens(1_000_000, 1_000_000, 1_000_000, 1_000_000);
+    assert.equal(llmCostMicros(u, "claude-haiku-5-5"), 3_675_000);
+    // Models with one rate card are unaffected by prompt length.
+    assert.equal(
+      llmCostMicros(tokens(200_000, 0), "claude-opus-5-5"),
+      2 * llmCostMicros(tokens(100_000, 0), "claude-opus-5-5"),
+    );
+  });
+
+  it("MoR fee applies to a 1-cent charge; only zero or negative charges are free", () => {
+    assert.equal(merchantFeeMicros(1), 500_500);
+    assert.equal(merchantFeeMicros(-100), 0);
   });
 
   it("deriveLargestQuota returns 0 when even one unit is unprofitable", () => {

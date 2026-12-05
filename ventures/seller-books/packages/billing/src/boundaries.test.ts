@@ -68,10 +68,19 @@ describe("model price table (redteam 2026-11-29)", () => {
   // A mistyped input price went unnoticed: no test read the table. Every model's 5-minute cache
   // write is 1.25x its input price (the ModelPrice doc), so a wrong input or cache-write figure fails.
   it("every model's cache write is 1.25x its input price, and all prices are positive", () => {
-    for (const [model, p] of Object.entries(MODEL_PRICES)) {
-      assert.ok(Math.abs(p.cacheWritePerMTok - 1.25 * p.inputPerMTok) < 1e-9, model);
-      for (const v of Object.values(p)) assert.ok(v > 0, model);
-      assert.ok(p.cacheReadPerMTok < p.inputPerMTok && p.inputPerMTok < p.outputPerMTok, model);
+    for (const [model, { longPrompt, ...card }] of Object.entries(MODEL_PRICES)) {
+      // A long-prompt card (Haiku 5.5 above 100K tokens) obeys the same ratios and costs more.
+      const cards = longPrompt ? [card, longPrompt.rates] : [card];
+      if (longPrompt) {
+        assert.ok(longPrompt.aboveTokens > 0, model);
+        assert.ok(longPrompt.rates.inputPerMTok > card.inputPerMTok, model);
+        assert.ok(longPrompt.rates.outputPerMTok > card.outputPerMTok, model);
+      }
+      for (const p of cards) {
+        assert.ok(Math.abs(p.cacheWritePerMTok - 1.25 * p.inputPerMTok) < 1e-9, model);
+        for (const v of Object.values(p)) assert.ok(v > 0, model);
+        assert.ok(p.cacheReadPerMTok < p.inputPerMTok && p.inputPerMTok < p.outputPerMTok, model);
+      }
     }
   });
 });
