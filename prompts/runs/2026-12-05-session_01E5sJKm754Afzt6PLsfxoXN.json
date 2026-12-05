@@ -1,0 +1,134 @@
+{
+  "date": "2026-12-05",
+  "session": "https://claude.ai/code/session_01E5sJKm754Afzt6PLsfxoXN",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-05T03:17:37Z",
+  "ended": "2026-12-05T03:34:00Z",
+  "wall_minutes": 16.55,
+  "tokens_in": 13890310,
+  "tokens_out": 57875,
+  "cost_usd": 5.3652,
+  "tool_calls": 104,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21624",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompt.md",
+      "issue": "Nothing in prompt.md, CLAUDE.md or `roadmap_claim.py --bets` says that merging has been blocked since 2026-12-02 (pull_request_target startup_failure, PR #21421). I found it only after opening the PR, by looking at why main had not moved in three days. A banner in `--bets` or `security_next.py` for 'main frozen: no merges since X' would save each run from discovering it."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "Run in the foreground, `--bets` exceeded the 120 s tool timeout. The prompt says 'about 30 s'; it took about 3 min here."
+    },
+    {
+      "file": "ventures/einvoice-preflight",
+      "issue": "gesetze-im-internet.de is not reachable from this session (DNS refused), so \u00a7 10 Abs. 1 UStG could not be quoted verbatim; the page paraphrases it."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "Every session merges its own PR. That is impossible while the required pull_request_target gates fail to start (owner setting, PR #21421).",
+      "did": "Left PR #21624 open and ready, with tests run locally, and notified the owner.",
+      "result": "Not merged; it waits on the owner's Actions event-policy change like the ~100 other open PRs."
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-29-cross-border-e-invoice-rejections-explained.md (new section: court fees and other pass-through amounts)",
+    "ventures/einvoice-preflight/README.md (INV-084 entry)"
+  ],
+  "goal": null,
+  "notes": "Bet #3 front door: e-rechnung-durchlaufende-posten.html, 10 ways measured. The measurement found two product bugs, both fixed in the free and paid editions: INV-084 (category O beside other categories had no built-in finding) and the creator's O-only XRechnung failing BR-DE-14/DE-R-014. Steuerfrei and Kleinunternehmer pages updated to the new results. run_venture_tests.py einvoice-preflight einvoice-pro: 2 suites, 0 failed (3209 + 3410 tests), site page checks ok.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "aac97c1f-0341-53b9-b466-7d5e57ae8bc3",
+    "transcripts": 1,
+    "first": "2026-12-05T03:17:37Z",
+    "last": "2026-12-05T03:34:10Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 97,
+        "input": 187,
+        "output": 57875,
+        "thinking": 12551,
+        "cache_read": 13706929,
+        "cache_write_5m": 0,
+        "cache_write_1h": 183194,
+        "api_equivalent_usd": 5.3652,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 97,
+      "input": 187,
+      "output": 57875,
+      "thinking": 12551,
+      "cache_read": 13706929,
+      "cache_write_5m": 0,
+      "cache_write_1h": 183194,
+      "api_equivalent_usd": 5.3652,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.987,
+    "tool_calls": 104,
+    "tools": {
+      "Bash": 100,
+      "Write": 2,
+      "ToolSearch": 1,
+      "WebFetch": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 16.55,
+      "active_minutes": 16.55,
+      "model_minutes": 8.67,
+      "tool_minutes": 7.89,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
