@@ -239,3 +239,22 @@ test("missing base-uri is medium where scripts run, low where the script list is
   assert.equal(sev("default-src 'none'; script-src 'self'"), "medium");
   assert.equal(sev("script-src 'nonce-q8d1fXo2mZb7J3kVt9rLwA==' 'strict-dynamic'"), "medium");
 });
+
+// Quality audit 2026-12-05 (round 142). Handlers follow script-src-attr, else
+// script-src (CSP3 section 6.8), so a nonced script-src-elem does not protect
+// them; and a nonced stylesheet passes the style-src pre-request check.
+test("script-src 'unsafe-inline' with a nonced script-src-elem still flags handlers", () => {
+  const p = parsePolicyList("script-src 'unsafe-inline'; script-src-elem 'nonce-AAAAAAAAAAAAAAAAAAAAAA=='");
+  assert.ok(ids(lint(p)).includes("unsafe-inline-attr"));
+  const plain = parsePolicyList("script-src 'unsafe-inline'");
+  assert.ok(ids(lint(plain)).includes("unsafe-inline"));
+  assert.ok(!ids(lint(plain)).includes("unsafe-inline-attr"));
+  assert.ok(ids(lint(parsePolicyList("script-src 'self'; script-src-attr 'unsafe-inline'"))).includes("unsafe-inline-attr"));
+});
+
+test("a stylesheet carrying a matching nonce is allowed", () => {
+  const p = parsePolicyList("style-src 'nonce-AAAAAAAAAAAAAAAAAAAAAA=='");
+  assert.equal(checkFetch(p, "style", "https://cdn.test/a.css", { nonce: "AAAAAAAAAAAAAAAAAAAAAA==" }).allowed, true);
+  assert.equal(checkFetch(p, "style", "https://cdn.test/a.css", { nonce: "BBBBBBBBBBBBBBBBBBBBBB==" }).allowed, false);
+  assert.equal(checkFetch(p, "style", "https://cdn.test/a.css").allowed, false);
+});
