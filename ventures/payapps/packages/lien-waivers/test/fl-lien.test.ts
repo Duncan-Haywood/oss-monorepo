@@ -172,19 +172,13 @@ test("FL claim of lien refuses a missing owner, a bad amount, unpaid over total,
 test("FL claim of lien: a $0.00 total is one error, not also 'unpaid is more', and dates are still checked", () => {
   const r = renderNotice(flClaimOfLien(), { ...DATA, totalValue: "$0.00" });
   assert.ok(!r.ok);
-  assert.deepEqual(
-    !r.ok && r.errors.map((e) => e.field),
-    ["totalValue"],
-  );
+  assert.deepEqual(!r.ok && r.errors.map((e) => e.field), ["totalValue"]);
   const both = renderNotice(flClaimOfLien(), {
     ...DATA,
     totalValue: "$0.00",
     lastFurnishedOn: "2026-02-01",
   });
-  assert.deepEqual(
-    !both.ok && both.errors.map((e) => e.field),
-    ["totalValue", "lastFurnishedOn"],
-  );
+  assert.deepEqual(!both.ok && both.errors.map((e) => e.field), ["totalValue", "lastFurnishedOn"]);
 });
 
 test("FL claim of lien dates: 90 days to record, 15 days after recording to serve, calendar days", () => {

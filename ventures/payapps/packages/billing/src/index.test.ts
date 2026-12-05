@@ -10,7 +10,9 @@ import * as barrel from "./index.ts";
 
 const source = readFileSync(new URL("./index.ts", import.meta.url), "utf8");
 const lines = source.split("\n").filter((l: string) => l.trim() && !l.trim().startsWith("//"));
-const targets = [...source.matchAll(/^export \* from "(\.\/[\w.-]+\.ts)";$/gm)].map((m) => m[1] ?? "");
+const targets = [...source.matchAll(/^export \* from "(\.\/[\w.-]+\.ts)";$/gm)].map(
+  (m) => m[1] ?? "",
+);
 
 test("billing index: every non-comment line is a plain `export * from` of a sibling module", () => {
   assert.ok(targets.length > 0, "index.ts re-exports nothing");
