@@ -19,6 +19,7 @@ import type {
 } from "@shared/controls";
 import type { DocEventKind, DocKind, DocOrigin, DocStatus } from "@shared/document-control";
 import type { ObjectiveResult, PoamStatus } from "@shared/enums";
+import type { FodKind, FodResult } from "@shared/fod-log";
 import type { IrAction, IrContact, IrPhase, IrTestKind } from "@shared/incident-response";
 import type { Affects, ClauseAnswer, IncidentRole, TimelineEntry, Tri } from "@shared/incidents";
 import type { AuditStatus, CaSource, FindingKind } from "@shared/internal-audits";
@@ -525,6 +526,39 @@ export const suspectPart = sqliteTable(
   (t) => [
     index("suspect_part_org_aware_idx").on(t.orgId, t.awareOn),
     uniqueIndex("suspect_part_org_ref_idx").on(t.orgId, t.ref),
+  ],
+);
+
+/**
+ * The FOD log (foreign object prevention, AS9100D's addition inside ISO 9001 8.5.4; @shared/fod-log):
+ * one walk, close-out inspection or tool count, or one lost tool or foreign object reported. The area
+ * and the NCR number are kept as written (migration 0037).
+ */
+export const fodCheck = sqliteTable(
+  "fod_check",
+  {
+    id: text("id").primaryKey(),
+    orgId: orgRef(),
+    ref: text("ref").notNull(),
+    on: text("on_date").notNull(),
+    kind: text("kind").$type<FodKind>().notNull().default("walk"),
+    area: text("area").notNull(),
+    by: text("checked_by").notNull().default(""),
+    result: text("result").$type<FodResult>().notNull().default("clear"),
+    what: text("what").notNull().default(""),
+    partRef: text("part_ref").notNull().default(""),
+    productAffected: bool("product_affected").notNull().default(false),
+    action: text("action").notNull().default(""),
+    ncrRef: text("ncr_ref").notNull().default(""),
+    resolvedOn: text("resolved_on"),
+    notes: text("notes").notNull().default(""),
+    createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index("fod_check_org_on_idx").on(t.orgId, t.on),
+    uniqueIndex("fod_check_org_ref_idx").on(t.orgId, t.ref),
   ],
 );
 

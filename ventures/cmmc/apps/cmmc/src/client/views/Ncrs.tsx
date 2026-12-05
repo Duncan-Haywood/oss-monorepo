@@ -24,6 +24,7 @@ import { useState } from "react";
 import { api } from "../lib/api";
 import type { OrgInfo } from "../lib/types";
 import { btnCls, btnGhostCls, Card, ErrorText, Field, inputCls } from "../ui";
+import { FodLogCard } from "./FodLog";
 import { NcrImport } from "./NcrImport";
 
 export interface NcrItem {
@@ -244,6 +245,7 @@ export function NcrsView({
         </Card>
       )}
       {data?.cost && data.cost.costed > 0 && <CostCard cost={data.cost} />}
+      <FodLogCard orgId={orgId} info={info} onUpgrade={onUpgrade} />
     </div>
   );
 }
