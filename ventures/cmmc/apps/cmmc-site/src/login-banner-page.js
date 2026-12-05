@@ -1,4 +1,4 @@
-// The free login banner builder on /cmmc-login-banner. Reads the form and rewrites the four <pre>
+// The free login banner builder on /cmmc-login-banner. Reads the form and rewrites the five <pre>
 // outputs with textContent only, so nothing typed ever passes through HTML parsing. Nothing is sent
 // or stored. The wording is login-banner-lib.mjs's, copied as login-banner-lib.js by build.mjs.
 
@@ -18,6 +18,7 @@ function update() {
   $("banner-out-windows").textContent = b.windows;
   $("banner-out-plain").textContent = b.plain;
   $("banner-out-ssh").textContent = b.sshConfig;
+  $("banner-out-mac").textContent = b.mac;
 }
 
 if (form) {

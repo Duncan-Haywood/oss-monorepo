@@ -9,4 +9,9 @@ file's sha256 and finds every quotation on the page in one of them, word for wor
 | `ms-interactive-logon-message-text.txt` | Microsoft Learn, "Interactive logon: Message text for users attempting to log on", `https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/interactive-logon-message-text-for-users-attempting-to-log-on` (page last updated 2017-04-19) | article text from its title to "Additional resources", tags stripped, one block per line; the site's "Feedback" and "Summarize this article" buttons removed |
 | `openbsd-sshd-config-banner.txt` | OpenBSD manual page `sshd_config(5)`, `https://man.openbsd.org/sshd_config` | the `Banner` entry, tags stripped, whitespace folded |
 
-Apple's support pages answered 429 (rate limited) from the session, so the page gives no macOS steps.
+| `mscp-os_policy_banner_loginwindow_enforce.yaml.txt` | NIST macOS Security Compliance Project, `https://github.com/usnistgov/macos_security/blob/main/rules/os/os_policy_banner_loginwindow_enforce.yaml`, commit `cc1cc8c857fab06877e7fc5cb52ae217efdea1fc` (CC BY 4.0) | the rule file as cloned, byte for byte; read 2 Dec 2026. `.txt` so Biome does not reformat it |
+| `mscp-os_policy_banner_ssh_enforce.yaml.txt` | same project, `rules/os/os_policy_banner_ssh_enforce.yaml`, same commit | as above |
+
+Apple's support guides still answered 429 (rate limited) on 2 Dec 2026, so the macOS steps come from NIST's macOS
+Security Compliance Project, which is written with Apple and whose two banner rules map to AC.L2-3.1.9. The work
+is licensed CC BY 4.0; the page credits it in its source list.

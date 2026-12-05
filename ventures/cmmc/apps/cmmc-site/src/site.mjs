@@ -603,6 +603,15 @@ export const SOURCES = [
     checked: "2026-12-01",
     note: "The Banner keyword; entry text kept in fixtures/banner/.",
   },
+  {
+    id: "nist-mscp-banner",
+    title:
+      "macOS Security Compliance Project: policy banner rules (os_policy_banner_loginwindow_enforce, os_policy_banner_ssh_enforce)",
+    url: "https://github.com/usnistgov/macos_security/tree/main/rules/os",
+    publisher: "NIST, with Apple and contributors (CC BY 4.0)",
+    checked: "2026-12-02",
+    note: "Rule files read at commit cc1cc8c8 and kept in fixtures/banner/; both rules map to CMMC AC.L2-3.1.9.",
+  },
 ];
 
 /** @param {string} id */
