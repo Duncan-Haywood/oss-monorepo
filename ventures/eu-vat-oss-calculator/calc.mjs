@@ -140,8 +140,9 @@ export function parseAmount(raw, decimal = "auto") {
   let neg = false;
   if (/^\(.*\)$/.test(s)) { neg = true; s = s.slice(1, -1); }
   s = s.replace(/[\s  ']/g, "").replace(/[A-Za-z€$£¥]/g, "");
-  if (s.endsWith("-")) { neg = !neg; s = s.slice(0, -1); }
-  if (s.startsWith("-")) { neg = !neg; s = s.slice(1); }
+  // One sign only: "(-5)" or "-5-" is malformed, not +5.
+  if (s.endsWith("-")) { if (neg) return null; neg = true; s = s.slice(0, -1); }
+  if (s.startsWith("-")) { if (neg) return null; neg = true; s = s.slice(1); }
   else if (s.startsWith("+")) s = s.slice(1);
   if (!s || /[^0-9.,]/.test(s)) return null;
   let ambiguous = false;

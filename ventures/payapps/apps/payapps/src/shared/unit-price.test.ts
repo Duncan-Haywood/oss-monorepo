@@ -86,6 +86,9 @@ describe("unitPricingProblem", () => {
     ).toBeNull();
     expect(isUnitPriced({ unit: "CY", unitPriceMicros: 145_500_000 })).toBe(true);
     expect(isUnitPriced({ unit: null, unitPriceMicros: null })).toBe(false);
+    // Both halves are needed: a unit with no price, or a price with no unit, is still lump sum.
+    expect(isUnitPriced({ unit: "CY", unitPriceMicros: null })).toBe(false);
+    expect(isUnitPriced({ unit: null, unitPriceMicros: 145_500_000 })).toBe(false);
   });
   it("names both figures when quantity x price misses the scheduled value", () => {
     expect(

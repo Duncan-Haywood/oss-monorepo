@@ -306,6 +306,9 @@ describe("finding the schedule of values", () => {
   it("reads money the way spreadsheets show it", () => {
     expect(readMoney("$ -")).toEqual({ cents: 0 });
     expect(readMoney("(1,234.50)")).toMatchObject({ cents: -123_450 });
+    expect(readMoney("(-1,234.50)")).toMatchObject({
+      error: expect.stringMatching(/two minus signs/),
+    });
     expect(readMoney("1.234,5")).toMatchObject({ cents: 123_450 });
     expect(readMoney("12,34,5")).toHaveProperty("error");
   });
