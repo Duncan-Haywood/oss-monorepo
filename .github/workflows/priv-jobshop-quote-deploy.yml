@@ -157,8 +157,12 @@ jobs:
           cf_get() {
             local out="" try
             for try in 1 2 3 4; do
-              out="$(curl -sS --retry 2 "${auth[@]}" "$1" | jq -r "$2" 2>/dev/null || true)"
+              body="$(curl -sS --retry 2 "${auth[@]}" "$1" || true)"
+              out="$(printf '%s' "$body" | jq -r "$2" 2>/dev/null || true)"
               [[ -n "$out" ]] && break
+              # Say why: Cloudflare's own error codes and messages (never the token), so a lost
+              # permission or a missing subdomain is readable in the log instead of guessed at.
+              echo "Cloudflare said: $(printf '%s' "$body" | jq -c '[.errors[]? | {code, message}]' 2>/dev/null || echo 'a non-JSON reply')" >&2
               [[ $try -lt 4 ]] && { echo "Cloudflare lookup empty (try $try of 4): ${1%%\?*}" >&2; sleep $((5 * 2 ** (try - 1))); }
             done
             printf '%s' "$out"
