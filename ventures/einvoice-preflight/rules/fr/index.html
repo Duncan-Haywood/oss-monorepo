@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Erreurs de facture électronique expliquées : BR-FR, EN 16931, Peppol</title>
-<meta name="description" content="Ce que signifient 215 erreurs BR-FR, XRechnung (BR-DE), EN 16931 (BR-CO, BR-S) et Peppol et comment les corriger, avec XML corrigé.">
+<meta name="description" content="Ce que signifient 237 erreurs BR-FR, XRechnung (BR-DE), EN 16931 (BR-CO, BR-S) et Peppol et comment les corriger, avec XML corrigé.">
 <link rel="canonical" href="https://example.invalid/einvoice-preflight/rules/fr/">
 <link rel="alternate" hreflang="en" href="https://example.invalid/einvoice-preflight/rules/en/">
 <link rel="alternate" hreflang="de" href="https://example.invalid/einvoice-preflight/rules/de/">
@@ -11,14 +11,14 @@
 <link rel="alternate" hreflang="nl" href="https://example.invalid/einvoice-preflight/rules/nl/">
 <link rel="alternate" hreflang="x-default" href="https://example.invalid/einvoice-preflight/rules/en/">
 <meta property="og:title" content="Erreurs de facture électronique expliquées : BR-FR, EN 16931, Peppol">
-<meta property="og:description" content="Ce que signifient 215 erreurs BR-FR, XRechnung (BR-DE), EN 16931 (BR-CO, BR-S) et Peppol et comment les corriger, avec XML corrigé.">
+<meta property="og:description" content="Ce que signifient 237 erreurs BR-FR, XRechnung (BR-DE), EN 16931 (BR-CO, BR-S) et Peppol et comment les corriger, avec XML corrigé.">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"D'où viennent ces identifiants de règles ?","acceptedAnswer":{"@type":"Answer","text":"Des artefacts de validation officiels : le Schematron XRechnung de la KoSIT pour les règles BR-DE, les artefacts de validation EN 16931 du CEN/TC 434 pour les règles BR-, et les règles BIS Billing 3 d'OpenPeppol pour les règles PEPPOL-. Chaque page cite la version et donne le lien."}},{"@type":"Question","name":"Un avertissement est-il un rejet ?","acceptedAnswer":{"@type":"Answer","text":"Non. Dans les référentiels officiels, une règle de gravité avertissement ou information ne rejette pas la facture à elle seule, mais une plateforme destinataire peut être plus stricte. Une erreur (fatal) la rejette."}}]}</script>
 <style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{margin:0}main{max-width:860px;margin:auto;padding:1.5rem 16px}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem;margin:0}h1{font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.12;margin:.3rem 0 .6rem}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1rem 1.2rem;margin:1rem 0}h2{margin:.2rem 0 .6rem;font-size:1.2rem}blockquote{margin:.4rem 0;padding:.5rem .8rem;border-left:4px solid #0b5f8a;background:#f5f8fb}dl{display:grid;grid-template-columns:max-content 1fr;gap:.3rem 1rem;margin:.6rem 0 0}dt{font-weight:600}dd{margin:0}pre{background:#15202b;color:#f1f5f9;padding:.8rem;border-radius:10px;overflow-x:auto;font-size:.85rem}pre .ln{display:block;padding-left:calc((var(--i) + 2) * 1ch);text-indent:calc((var(--i) + 2) * -1ch)}@media (max-width:700px){pre{white-space:pre-wrap;overflow-wrap:anywhere}}.note,footer{color:#3d4f5f;font-size:.88rem}.cta{background:#fffaf0;border-color:#e2c48a}.button{display:inline-block;background:#0b5f8a;color:#fff;padding:.5rem .9rem;border-radius:8px;text-decoration:none;font-weight:600}.state{display:inline-block;font-size:.78rem;font-weight:700;background:#fde7b0;color:#5b3d00;border-radius:999px;padding:.1rem .6rem}nav.langs a{margin-right:.8rem}ul.rules{columns:2 260px;padding-left:1.1rem}ul.rules li{margin:.2rem 0;break-inside:avoid}</style>
 </head><body><main>
 <header>
 <p class="eyebrow">E-invoice Preflight</p>
 <h1>Erreurs de validation des factures électroniques, expliquées</h1>
-<p>215 règles de validation qui rejettent ou signalent des factures électroniques, chacune avec sa signification, ses causes fréquentes, sa correction et un extrait XML corrigé. Les identifiants et messages viennent des référentiels officiels cités sur chaque page.</p>
+<p>237 règles de validation qui rejettent ou signalent des factures électroniques, chacune avec sa signification, ses causes fréquentes, sa correction et un extrait XML corrigé. Les identifiants et messages viennent des référentiels officiels cités sur chaque page.</p>
 <nav class="langs" aria-label="Autres langues"><a href="../en/index.html" hreflang="en" lang="en">English</a><a href="../de/index.html" hreflang="de" lang="de">Deutsch</a><a href="../nl/index.html" hreflang="nl" lang="nl">Nederlands</a></nav>
 </header>
 <section>
@@ -42,6 +42,9 @@
 <li><a href="br-15.html"><strong>BR-15</strong></a>: Le montant à payer est absent</li>
 <li><a href="br-16.html"><strong>BR-16</strong></a>: La facture n'a aucune ligne</li>
 <li><a href="br-17.html"><strong>BR-17</strong></a>: Le bénéficiaire du paiement n'a pas de nom, ou c'est le vendeur lui-même</li>
+<li><a href="br-18.html"><strong>BR-18</strong></a>: Le représentant fiscal du vendeur n'a pas de nom</li>
+<li><a href="br-19.html"><strong>BR-19</strong></a>: Le représentant fiscal du vendeur n'a pas d'adresse</li>
+<li><a href="br-20.html"><strong>BR-20</strong></a>: L'adresse du représentant fiscal n'a pas de code pays</li>
 <li><a href="br-21.html"><strong>BR-21</strong></a>: Une ligne de facture n'a pas de numéro</li>
 <li><a href="br-22.html"><strong>BR-22</strong></a>: Une ligne de facture n'a pas de quantité</li>
 <li><a href="br-23.html"><strong>BR-23</strong></a>: La quantité d'une ligne n'a pas de code d'unité</li>
@@ -49,6 +52,7 @@
 <li><a href="br-25.html"><strong>BR-25</strong></a>: Une ligne de facture n'a pas de nom d'article</li>
 <li><a href="br-26.html"><strong>BR-26</strong></a>: Une ligne de facture n'a pas de prix net</li>
 <li><a href="br-27.html"><strong>BR-27</strong></a>: Prix net de l'article négatif</li>
+<li><a href="br-28.html"><strong>BR-28</strong></a>: Le prix brut d'une ligne est négatif</li>
 <li><a href="br-29.html"><strong>BR-29</strong></a>: La période de facturation se termine avant de commencer</li>
 <li><a href="br-30.html"><strong>BR-30</strong></a>: La période d'une ligne se termine avant de commencer</li>
 <li><a href="br-31.html"><strong>BR-31</strong></a>: Une remise au niveau du document n'a pas de montant</li>
@@ -61,10 +65,19 @@
 <li><a href="br-42.html"><strong>BR-42</strong></a>: Une remise de ligne n'a pas de motif</li>
 <li><a href="br-43.html"><strong>BR-43</strong></a>: Des frais de ligne n'ont pas de montant</li>
 <li><a href="br-44.html"><strong>BR-44</strong></a>: Des frais de ligne n'ont pas de motif</li>
+<li><a href="br-45.html"><strong>BR-45</strong></a>: Une ventilation de TVA n'a pas de base d'imposition</li>
+<li><a href="br-46.html"><strong>BR-46</strong></a>: Une ventilation de TVA n'a pas de montant de TVA</li>
+<li><a href="br-47.html"><strong>BR-47</strong></a>: Une ventilation de TVA n'a pas de code de catégorie</li>
 <li><a href="br-48.html"><strong>BR-48</strong></a>: Une ventilation de TVA n'a pas de taux</li>
 <li><a href="br-49.html"><strong>BR-49</strong></a>: Moyens de paiement sans code de type</li>
 <li><a href="br-50.html"><strong>BR-50</strong></a>: Virement indiqué mais le numéro de compte est vide</li>
+<li><a href="br-51.html"><strong>BR-51</strong></a>: La facture montre trop d'un numéro de carte</li>
+<li><a href="br-52.html"><strong>BR-52</strong></a>: Un document justificatif n'a pas de référence</li>
+<li><a href="br-53.html"><strong>BR-53</strong></a>: Le total de TVA dans la devise de comptabilisation manque</li>
+<li><a href="br-54.html"><strong>BR-54</strong></a>: Un attribut d'article n'a pas de nom ou pas de valeur</li>
 <li><a href="br-55.html"><strong>BR-55</strong></a>: Une référence à une facture antérieure n'a pas de numéro de facture</li>
+<li><a href="br-56.html"><strong>BR-56</strong></a>: Le représentant fiscal du vendeur n'a pas de numéro de TVA</li>
+<li><a href="br-57.html"><strong>BR-57</strong></a>: L'adresse de livraison n'a pas de code pays</li>
 <li><a href="br-61.html"><strong>BR-61</strong></a>: Virement sans compte bénéficiaire</li>
 <li><a href="br-62.html"><strong>BR-62</strong></a>: Adresse électronique du vendeur sans identifiant de schéma</li>
 <li><a href="br-63.html"><strong>BR-63</strong></a>: Adresse électronique de l'acheteur sans identifiant de schéma</li>
@@ -93,6 +106,10 @@
 <li><a href="br-cl-25.html"><strong>BR-CL-25</strong></a>: Schéma de l'adresse électronique hors de la liste CEF EAS</li>
 <li><a href="br-co-03.html"><strong>BR-CO-03</strong></a>: Date d'exigibilité de la TVA et code de cette date donnés ensemble</li>
 <li><a href="br-co-04.html"><strong>BR-CO-04</strong></a>: Une ligne de facture n'a pas de code de catégorie de TVA</li>
+<li><a href="br-co-05.html"><strong>BR-CO-05</strong></a>: Le code et le texte d'une remise de document se contredisent</li>
+<li><a href="br-co-06.html"><strong>BR-CO-06</strong></a>: Le code et le texte de frais de document se contredisent</li>
+<li><a href="br-co-07.html"><strong>BR-CO-07</strong></a>: Le code et le texte d'une remise de ligne se contredisent</li>
+<li><a href="br-co-08.html"><strong>BR-CO-08</strong></a>: Le code et le texte de frais de ligne se contredisent</li>
 <li><a href="br-co-09.html"><strong>BR-CO-09</strong></a>: Le numéro de TVA ne commence pas par un code pays valide</li>
 <li><a href="br-co-10.html"><strong>BR-CO-10</strong></a>: La somme des montants nets des lignes ne correspond pas aux lignes</li>
 <li><a href="br-co-11.html"><strong>BR-CO-11</strong></a>: La somme des remises ne correspond pas aux remises au niveau du document</li>
@@ -104,6 +121,11 @@
 <li><a href="br-co-17.html"><strong>BR-CO-17</strong></a>: Le montant de TVA de la ventilation ne correspond pas à base × taux</li>
 <li><a href="br-co-18.html"><strong>BR-CO-18</strong></a>: La facture n'a pas de ventilation de TVA</li>
 <li><a href="br-co-19.html"><strong>BR-CO-19</strong></a>: Une période de facturation sans date de début ni de fin</li>
+<li><a href="br-co-20.html"><strong>BR-CO-20</strong></a>: La période d'une ligne n'a ni date de début ni date de fin</li>
+<li><a href="br-co-21.html"><strong>BR-CO-21</strong></a>: Une remise de document n'a ni motif ni code motif</li>
+<li><a href="br-co-22.html"><strong>BR-CO-22</strong></a>: Des frais de document n'ont ni motif ni code motif</li>
+<li><a href="br-co-23.html"><strong>BR-CO-23</strong></a>: Une remise de ligne n'a ni motif ni code motif</li>
+<li><a href="br-co-24.html"><strong>BR-CO-24</strong></a>: Des frais de ligne n'ont ni motif ni code motif</li>
 <li><a href="br-co-26.html"><strong>BR-CO-26</strong></a>: Le vendeur n'a ni identifiant, ni numéro d'immatriculation, ni numéro de TVA</li>
 <li><a href="br-dec-23.html"><strong>BR-DEC-23</strong></a>: Montant net de ligne avec plus de deux décimales</li>
 <li><a href="br-e-01.html"><strong>BR-E-01</strong></a>: Les lignes exonérées exigent exactement une ventilation de TVA E</li>

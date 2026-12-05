@@ -3,7 +3,7 @@
 //
 // Order: (1) a deterministic template per rule id (explain-catalog.mjs); (1b) for an official
 // CEN, KoSIT, Peppol or French rule id, the explanation from our public rule page
-// (explain-catalog-official.mjs, 194 rules, linked); (2) for the long tail (anything without a
+// (explain-catalog-official.mjs, 237 rules, linked); (2) for the long tail (anything without a
 // template) the model, through the `llm`
 // port, clearly marked `source: "llm"`; (3) when no model is configured, the call fails, or the
 // output does not pass the guard, the checker's own English text, marked `source: "checker"`.

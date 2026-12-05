@@ -784,6 +784,14 @@ and einvoice-site's worked example puts its one wrong digit on that (`-04`). The
 free edition. `auditpack.test.mjs` holds both clean examples to zero official errors. Open: the site copy
 still promises plain text for every BR-* rule (`apps/einvoice-site/content/i18n/*.mjs`); soften it or
 template the rest of BR-CO and Peppol.
+**Closed 2026-12-04** (einvoice-rule-pages-br-co), both halves: the rest of BR-CO and of the core
+BR-nn rules (22: BR-18 to -20, -28, -45 to -47, -51 to -54, -56, -57, BR-CO-05 to -08, -20 to -24) now
+have public rule pages in all four languages, each claim checked under the official rules
+(`ventures/einvoice-preflight/rules/data/en16931-f.json`, `rules/README.md`), so the official templates
+here went from 215 to 237 rules; and the site's "Explain" bullet in all four languages now names what
+is explained in plain language (our checks and the official rules written up) and says any other rule
+comes with at least its official message. Still without a template: the VAT-category -03, -04, -06,
+-07 rules, BR-B, BR-IG, BR-IP, most BR-CL and BR-DEC rules, and the rest of Peppol.
 
 Closed the same day: comments no longer feed the PRO scanners (an old PayableAmount in a comment
 failed a valid invoice), and BR-CO-16 with a non-zero rounding amount has a test.
