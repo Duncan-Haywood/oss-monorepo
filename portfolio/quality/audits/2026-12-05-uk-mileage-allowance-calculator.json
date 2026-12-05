@@ -1,0 +1,217 @@
+{
+  "date": "2026-12-05",
+  "subject": "ventures/uk-mileage-allowance-calculator",
+  "stratum": "venture",
+  "seed": "2026-12-05-g-6c52",
+  "drawn_by": "sample",
+  "auditor": "agent session (Claude), quality round 147, see run record",
+  "status": "audited",
+  "professional": "a UK chartered tax adviser or payroll/expenses specialist who prepares P87 claims and sole-trader returns; they check first the AMAP rate table and 10,000-mile step, that relief is only the shortfall on the employee's own mileage, that passenger payments are treated as employer-paid only, and that simplified mileage is offered only for the vehicles s94D allows",
+  "scores": {
+    "correctness": 2,
+    "completeness": 3,
+    "verification": 2,
+    "craft": 3,
+    "claims": 2,
+    "fitness": 2,
+    "domain": 2
+  },
+  "evidence": {
+    "correctness": "Ran compute() on 7 cases worked by hand from the HMRC AMAP table and ITEPA/ITTOIA rules (gov.uk and legislation.gov.uk refused by the session proxy, so the rules are recalled, cross-checked against the repo's own uk-simplified-expenses-calculator). Four pass to the penny: the 14,000-mile 30p example (5,500 / shortfall 1,300 / relief 260), 12,000 miles at 45p (excess 400), motorcycle 12,000 at 20p (2,880 / 480 / 96), and self-employed 12,000 miles with actual costs (5,000 / 2,100 / actual 4,800, simplified larger). Three fail: unpaid passenger miles produce £20 of employee relief that does not exist; a self-employed bicycle gets a £600 simplified deduction s94D does not allow; self-employed passenger miles add £50. Happy path right, rule errors a tax adviser hits in the first hour: 2.",
+    "completeness": "Claimed features: AMAP rates by vehicle, 10,000-mile step, passenger payments, employee shortfall/excess, self-employed simplified vs actual, summary download, print, usage opt-out. All present and work end to end in Chromium (Playwright, 390 px, no console errors, no external requests, no horizontal scroll). No TODO, no dead links (sibling links tested by page.test.mjs). 3.",
+    "verification": "node --test '*.test.mjs': 23 pass, 0 fail, 58 ms (README's root glob also green). Four mutants via quality_mutate.py: Class 4 dropped from saving caught; actual/simplified comparison flipped caught; total-miles validation removed caught; passenger taken out of the shortfall SURVIVED (and is the correct rule). Tests assert the author's beliefs, including the wrong passenger treatment, so they would not catch a rule error. 2.",
+    "craft": "Read calc.mjs, index.html script, calc.test.mjs, page.test.mjs. Small pure module, input parsing strips £ and commas, errors returned rather than thrown, HTML escaped before innerHTML. Minor: compute() accepts 0% but the UI does not offer it; amounts shown without thousands separators; class4 shown and read for employees though ignored. 3.",
+    "claims": "Backed: rates stated and match HMRC; 'written from the published rates without a live lookup, verify on GOV.UK'; no-warranty and not-tax-advice on page, README, summary; 'nothing uploaded' (no fetch/XHR in page or module, none in Playwright request log); usage events listed match record() calls; licence in llms.txt matches LICENSE. Not backed: FAQ text and JSON-LD 'Passengers add 5p a mile' unqualified, which presents a wrong rule as fact. 2.",
+    "fitness": "Walked the employee job: miles and employer rate in, shortfall and relief out, P87 vs Self Assessment pointer, summary download. Works for the common car case. A user with unpaid passenger miles or a self-employed cyclist gets a wrong claim figure they could file; a non-taxpayer cannot select 0%. Free lead-magnet tool, no paid path built. 2.",
+    "domain": "Compared against HMRC AMAP (ITEPA 2003 ss229-233, EIM31240), Mileage Allowance Relief, P87 £2,500 threshold and 4-year window (correct), Scottish band rates offered (19/20/21/42/45/48, correct), and ITTOIA 2005 s94D simplified expenses for vehicles (cars and goods vehicles 45p/25p per vehicle, motorcycles 24p). Departures: passenger payments treated as an entitlement in both modes, bicycles allowed under simplified expenses, NIC on excess payments not mentioned. 2."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "Worked example: employee, car, 14,000 business miles, employer pays 30p, 20% taxpayer",
+      "method": "HMRC AMAP rates (EIM31240 / GOV.UK 'Expenses and benefits: business travel mileage', 45p first 10,000 then 25p; recalled, gov.uk refused by the session proxy): 10,000x0.45 + 4,000x0.25 = 5,500; paid 4,200; shortfall 1,300; relief 20% = 260",
+      "command": "node -e (scratch harness importing calc.mjs compute(); see run record) {}",
+      "expected": "allowance 5500, paid 4200, shortfall 1300, relief 260",
+      "observed": "allowance 5500, paid 4200, short 1300, relief 260; page shows '£5500.00 approved · £260.00 tax relief to claim'",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Employee paid a flat 45p for 12,000 miles (over the 10,000 step)",
+      "method": "hand: approved 4,500 + 2,000x0.25 = 5,000; paid 5,400; taxable excess 400 (ITEPA s229 approved amount is aggregate over the year)",
+      "command": "node -e (scratch harness importing calc.mjs compute(); see run record) {miles:12000, employerPence:45}",
+      "expected": "excess 400, no relief",
+      "observed": "allow 5000, paid 5400, excess 400, relief 0",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Motorcycle 12,000 miles at employer 20p",
+      "method": "hand: AMAP motorcycle 24p flat (no 10,000 step): 2,880; paid 2,400; shortfall 480; relief 96",
+      "command": "node -e (scratch harness importing calc.mjs compute(); see run record) {vehicle:motorcycle, miles:12000, employerPence:20}",
+      "expected": "2880 / 480 / 96",
+      "observed": "2880 / 480 / 96",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Employee, 8,000 car miles paid at 45p, 2,000 passenger miles the employer does not pay",
+      "method": "ITEPA 2003 s233: passenger payments up to 5p are exempt only when paid; Mileage Allowance Relief (s231) is computed on the s229 approved amount for the employee's own business travel, so no relief arises for unpaid passenger miles. Expected shortfall 3,600-3,600 = 0",
+      "command": "node -e (scratch harness importing calc.mjs compute(); see run record) {miles:8000, employerPence:45, passengerMiles:2000}",
+      "expected": "shortfall 0, relief 0",
+      "observed": "shortfall 100, relief 20; page: '£3700.00 approved · £20.00 tax relief to claim'",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Self-employed, bicycle, 3,000 business miles",
+      "method": "ITTOIA 2005 s94D simplified expenses: cars, goods vehicles and motorcycles only; the sibling tool ventures/uk-simplified-expenses-calculator/calc.mjs:68 also labels bicycle miles 'not claimable in a normal sole trader return'",
+      "command": "node -e (scratch harness importing calc.mjs compute(); see run record) {status:self-employed, vehicle:bicycle, miles:3000}",
+      "expected": "no simplified-mileage deduction for a bicycle",
+      "observed": "deduction 600, saving 156 (20% + 6% Class 4)",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Self-employed car 5,000 miles with 1,000 passenger miles, 20% + 6% Class 4",
+      "method": "ITTOIA s94D flat rates have no passenger element: 5,000x0.45 = 2,250; saving 2,250x0.26 = 585",
+      "command": "node -e (scratch harness importing calc.mjs compute(); see run record) {status:self-employed, miles:5000, passengerMiles:1000}",
+      "expected": "deduction 2250, saving 585",
+      "observed": "deduction 2300 (5p passenger added), saving 598",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Self-employed 12,000 miles, 40% + 2% Class 4, running costs 6,000 over 15,000 total miles",
+      "method": "hand: simplified 4,500+500 = 5,000, saving 5,000x0.42 = 2,100; actual 6,000x12/15 = 4,800 < 5,000 so simplified is larger",
+      "command": "node -e (scratch harness importing calc.mjs compute(); see run record) {status:self-employed, miles:12000, taxRate:40, class4:2, runningCosts:6000, totalMiles:15000}",
+      "expected": "5000 / 2100 / actual 4800 / simplified",
+      "observed": "5000 / 2100 / 4800 / simplified",
+      "result": "pass"
+    },
+    {
+      "dimension": "completeness",
+      "what": "Page loads and computes in Chromium at 390 px; example, self-employed and employee runs; no console errors, no external requests, no horizontal scroll",
+      "method": "Playwright, files served with page.route",
+      "command": "node scratchpad/uk/pw.cjs",
+      "expected": "three results, 0 errors, 0 external requests, scrollWidth 390",
+      "observed": "as expected",
+      "result": "pass"
+    },
+    {
+      "dimension": "verification",
+      "what": "Test suite",
+      "method": "node --test",
+      "command": "cd ventures/uk-mileage-allowance-calculator && node --test '*.test.mjs' (also the README's repo-root glob)",
+      "expected": "green",
+      "observed": "23 pass, 0 fail, 58 ms; README command also 23 pass",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "FAQ (HTML and FAQPage JSON-LD): 'Passengers add 5p a mile for each passenger carried on business'",
+      "method": "ITEPA s233 / ITTOIA s94D as above",
+      "command": "grep -c 'Passengers add 5p' index.html",
+      "expected": "passenger rate stated as employer-paid only",
+      "observed": "2 occurrences, unqualified; read with the tool's output it tells employees they can claim relief on unpaid passenger miles and sole traders they can add 5p",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "Disclaimer, 'from memory, verify on GOV.UK', privacy and usage-event claims",
+      "method": "page.test.mjs plus Playwright request log",
+      "command": "node --test page.test.mjs; Playwright request log",
+      "expected": "present and true",
+      "observed": "no-warranty and not-tax-advice on page, README, summary text; usage events on page match record() calls; no network request observed",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "llms.txt licence and live URL",
+      "method": "LICENSE head; served-copy rewrite of github.io origin is a deploy step (source-only)",
+      "command": "head -1 LICENSE; cat llms.txt",
+      "expected": "FSL-1.1-MIT matches",
+      "observed": "matches; github.io URL in source is rewritten at deploy",
+      "result": "pass"
+    }
+  ],
+  "mutations": [
+    {
+      "where": "calc.mjs:81",
+      "change": "out.saving = r2(allowance * (rate + c4)); -> out.saving = r2(allowance * rate);",
+      "caught": true,
+      "test_cmd": "node --test *.test.mjs"
+    },
+    {
+      "where": "calc.mjs:88",
+      "change": "out.better = out.actual > allowance -> out.better = out.actual < allowance",
+      "caught": true,
+      "test_cmd": "node --test *.test.mjs"
+    },
+    {
+      "where": "calc.mjs:68",
+      "change": "const diff = r2(allowance - paid); -> const diff = r2(a.amount - paid);",
+      "caught": false,
+      "test_cmd": "node --test *.test.mjs"
+    },
+    {
+      "where": "calc.mjs:56",
+      "change": "totalMiles < miles) errors -> totalMiles < 0) errors",
+      "caught": true,
+      "test_cmd": "node --test *.test.mjs"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "high",
+      "what": "Employee result adds the 5p passenger rate to the approved amount before computing the shortfall, so it reports tax relief on passenger miles the employer did not pay (8,000 miles at 45p + 2,000 unpaid passenger miles: 'claim £20 relief'; correct is none: ITEPA s233 passenger payments are exempt only when paid and are outside Mileage Allowance Relief)",
+      "where": "ventures/uk-mileage-allowance-calculator/calc.mjs:68",
+      "category": "domain-rule",
+      "origin": "spec"
+    },
+    {
+      "severity": "high",
+      "what": "Self-employed mode offers a 20p-a-mile simplified deduction for bicycles; ITTOIA 2005 s94D simplified mileage covers cars, goods vehicles and motorcycles only (the repo's own uk-simplified-expenses-calculator says the same)",
+      "where": "ventures/uk-mileage-allowance-calculator/calc.mjs:7",
+      "category": "domain-rule",
+      "origin": "spec"
+    },
+    {
+      "severity": "medium",
+      "what": "Self-employed mode adds 5p a mile for passengers to the simplified deduction; s94D has no passenger element",
+      "where": "ventures/uk-mileage-allowance-calculator/calc.mjs:60",
+      "category": "domain-rule",
+      "origin": "spec"
+    },
+    {
+      "severity": "medium",
+      "what": "FAQ and FAQPage JSON-LD state 'Passengers add 5p a mile' with no qualification, backing the two wrong outputs above",
+      "where": "ventures/uk-mileage-allowance-calculator/index.html:23",
+      "category": "overclaim",
+      "origin": "claims"
+    },
+    {
+      "severity": "medium",
+      "what": "No test covers passenger miles in the employee shortfall or self-employed paths beyond the rate itself; a mutant removing passenger from the shortfall survived",
+      "where": "ventures/uk-mileage-allowance-calculator/calc.test.mjs:30",
+      "category": "untested-core",
+      "origin": "tests"
+    },
+    {
+      "severity": "low",
+      "what": "Employee excess tax estimate ignores Class 1 NIC, whose disregard is 45p for every business mile (no 25p step), so excess over 10,000 miles is NIC-free up to 45p while income tax applies at 25p; the page does not say NIC is left out",
+      "where": "ventures/uk-mileage-allowance-calculator/calc.mjs:73",
+      "category": "scope-gap",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "compute() accepts a 0% tax rate but the page's select has no 0% option, so a non-taxpayer cannot see that no relief is due; money is shown without thousands separators (£5500.00)",
+      "where": "ventures/uk-mileage-allowance-calculator/index.html:84",
+      "category": "input-handling",
+      "origin": "implementation"
+    }
+  ],
+  "fix_prs": [],
+  "verdict": "Not at the bar. A clean, small, private calculator whose headline numbers are right on the common path (car, employee, under- or over-paid), but it misapplies two tax rules a UK tax adviser would spot at once: it gives employees relief on passenger miles the employer did not pay, and it lets the self-employed claim simplified mileage for bicycles and passenger miles. Its FAQ states the passenger rule wrongly and its tests encode the same belief, so a seeded fix to the rule survived them. Fixed in this round's PR (calc.mjs, FAQ, two tests); a later round re-audits."
+}
