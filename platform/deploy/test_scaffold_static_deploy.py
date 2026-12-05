@@ -65,6 +65,21 @@ class NginxBase(unittest.TestCase):
                    if NGINX_FROM.search(df.read_text()) and not upgrade.match(df.read_text())]
         self.assertEqual(missing, [], "nginx Dockerfiles without the apk upgrade step")
 
+    def test_images_never_start_busybox_httpd(self):
+        """nginx serves every static venture. The pinned base's busybox carries
+        CVE-2026-140044, a flaw in its httpd applet (alerts #1969/#1970/#1973),
+        accepted in platform/security/baseline.yaml only because no image runs
+        that applet; this keeps the reason true."""
+        httpd = re.compile(r"\bhttpd\b")
+        texts = {"scaffold": scaffold_dockerfile()}
+        for df in sorted((REPO / "ventures").glob("*/Dockerfile")):
+            if NGINX_FROM.search(df.read_text()):
+                texts[str(df.relative_to(REPO))] = df.read_text()
+                for conf in df.parent.glob("*.conf"):
+                    texts[str(conf.relative_to(REPO))] = conf.read_text()
+        self.assertEqual([k for k, v in texts.items() if httpd.search(v)], [],
+                         "nginx images that start busybox httpd")
+
 
 if __name__ == "__main__":
     unittest.main()

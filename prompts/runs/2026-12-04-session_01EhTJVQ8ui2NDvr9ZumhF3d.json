@@ -1,0 +1,140 @@
+{
+  "date": "2026-12-04",
+  "session": "https://claude.ai/code/session_01EhTJVQ8ui2NDvr9ZumhF3d",
+  "track": "security",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-04T02:55:53Z",
+  "ended": "2026-12-04T03:00:05Z",
+  "wall_minutes": 4.37,
+  "tokens_in": 1879220,
+  "tokens_out": 10750,
+  "cost_usd": 0.9818,
+  "tool_calls": 27,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21529",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "platform/ci/pyenv.py run -- -m pytest used a python without pytest; the documented PY=$(pyenv.py pytest) form worked",
+    "Merge refused (HTTP 405): the required risk-review and Security gate workflows (pull_request_target) have ended in startup_failure on every PR since about 2026-12-03 00:00 UTC, and main has not moved since 2026-12-02 03:26 UTC. The cause is not visible through the REST API (main's workflow files are unchanged and validate_workflows.py passes), so I notified the owner. PR #21529 is left ready.",
+    "changed-ventures is red only because check_site_fresh found the live site 48 h stale: the deploy-cloudflare job fails with Cloudflare Authentication error 10000 (token), which only the owner can fix. I notified them."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "alerts/<n>.md (security-alerts branch)",
+      "issue": "For trivy-image findings on a shared digest-pinned base, 'fix the root cause' usually means a digest bump that upstream hasn't made yet. The alert doesn't say to check the registry digest and whether Alpine has shipped the package, so I had to work that out from scan.py and the #1857 baseline entry."
+    },
+    {
+      "file": ".github/prompts/cloud-session.md",
+      "issue": "dl-cdn.alpinelinux.org and pkgs.alpinelinux.org are blocked and there is no docker daemon, so package versions could only be checked through raw.githubusercontent.com/alpinelinux/aports"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/security/prompt-0.md",
+      "why": "A security fix rarely carries a post, and this one has none: it is a baseline acceptance plus a guard test.",
+      "did": "no post",
+      "result": "n/a"
+    },
+    {
+      "file": "alerts/1969.md",
+      "why": "The alert says to put a false positive's baseline entry in a PR of its own. This PR is only the baseline entries plus the test that backs one of them, so it is already that PR.",
+      "did": "one PR with the baseline entries and the guard test",
+      "result": "risk_review found nothing to block"
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "why": "The merge step cannot complete: the required gates fail to start repo-wide, an owner-level blocker.",
+      "did": "left PR #21529 ready and notified the owner",
+      "result": "unmerged at end of run"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Claimed #1969 plus batch #1970-#1973: Trivy-image findings on nginx:1.30-alpine-slim (digest unchanged upstream). OpenSSL CVE: fixed in the built image by apk upgrade (3.23-stable has 3.5.10-r0), accepted in the baseline. Busybox httpd CVE: no fixed package yet and httpd is never started; accepted in the baseline, with a new test that keeps httpd out of nginx images. Unmerged: the required gates are in startup_failure repo-wide.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "bb9b40a1-401a-57c9-b6fb-e36a3ad5786a",
+    "transcripts": 1,
+    "first": "2026-12-04T02:55:53Z",
+    "last": "2026-12-04T03:00:15Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 27,
+        "input": 51,
+        "output": 10750,
+        "thinking": 2067,
+        "cache_read": 1829074,
+        "cache_write_5m": 0,
+        "cache_write_1h": 50095,
+        "api_equivalent_usd": 0.9818,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 27,
+      "input": 51,
+      "output": 10750,
+      "thinking": 2067,
+      "cache_read": 1829074,
+      "cache_write_5m": 0,
+      "cache_write_1h": 50095,
+      "api_equivalent_usd": 0.9818,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.973,
+    "tool_calls": 27,
+    "tools": {
+      "Bash": 27
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 4.37,
+      "active_minutes": 4.37,
+      "model_minutes": 2.06,
+      "tool_minutes": 2.3,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

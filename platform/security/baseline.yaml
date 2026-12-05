@@ -21,6 +21,16 @@ accepted:
     reason: "libssl3 and libcrypto3 3.5.9-r1 in the digest-pinned nginx:1.30-alpine-slim base every static venture builds from (upstream has not rebuilt the tag; the registry still serves the same digest on 2026-12-01). trivy-image scans only the FROM ref, but each of these Dockerfiles runs apk upgrade --no-cache right after FROM, which installs Alpine's fixed 3.5.9-r2 before anything runs; platform/deploy/test_scaffold_static_deploy.py keeps the step in every nginx Dockerfile and in the scaffold. The images serve static files only and nginx has no QUIC listener configured. Alerts #1857, #1858."
     added: 2026-12-01
   - tool: trivy-image
+    rule: CVE-2026-107494
+    path: ventures/*/Dockerfile
+    reason: "libcrypto3 and libssl3 3.5.9-r1 (an OpenSSL QUIC frame-queueing denial of service, fixed in 3.5.10-r0) in the digest-pinned nginx:1.30-alpine-slim base every static venture builds from; upstream has not rebuilt the tag (the registry still serves the same digest on 2026-12-04). trivy-image scans only the FROM ref, but each of these Dockerfiles runs apk upgrade --no-cache right after FROM, and Alpine's 3.23-stable aports already carries openssl 3.5.10-r0, so the built image gets the fix; platform/deploy/test_scaffold_static_deploy.py keeps that step in every nginx Dockerfile. The images serve static files and configure no QUIC listener. Alerts #1971, #1972."
+    added: 2026-12-04
+  - tool: trivy-image
+    rule: CVE-2026-140044
+    path: ventures/*/Dockerfile
+    reason: "busybox and busybox-binsh 1.37.0-r31 in the digest-pinned nginx:1.30-alpine-slim base: the flaw is an information disclosure in the busybox httpd applet when its document root is left unconfigured. These images serve through nginx and never start busybox httpd (no RUN, CMD, ENTRYPOINT or config names it; platform/deploy/test_scaffold_static_deploy.py fails if one does). The fixed 1.37.0-r32 is not yet in Alpine's 3.23-stable aports on 2026-12-04, so apk upgrade cannot install it; remove this entry once upstream rebuilds the tag or the package ships. Alerts #1969, #1970, #1973."
+    added: 2026-12-04
+  - tool: trivy-image
     rule: CVE-2026-102276
     path: ventures/einvoice-pro/apps/einvoice-preflight/Dockerfile*
     reason: "brace-expansion 2.0.2 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm); the build stage runs npm only to install saxon-js and its peers, and the runtime stage deletes npm, npx, corepack and yarn, so the shipped image does not contain it (that step is added to both Dockerfiles by PR #19635). The same base is already on main in ventures/einvoice-preflight/Dockerfile."
