@@ -18,6 +18,16 @@ Open `index.html`. No build step, no dependencies. `node --test` runs the suite.
 - `usage.mjs` - local-only feature counters with an opt-out.
 - `how-to-budget-a-band-tour.html` - step-by-step guide.
 
+## Known gaps
+
+From quality audit round 144 ([`2026-12-05-band-tour-profit-planner.json`](../../portfolio/quality/audits/2026-12-05-band-tour-profit-planner.json)):
+
+- Per diem and rooms are charged per show, not per tour day: off days and drive-only days cost nothing.
+- One commission field, on the venue fee only; a manager's cut of merch is not modelled.
+- Ticket fees and sales tax taken off the gross before a door split are not modelled (enter them in the deal's expenses).
+- The 60 cents/mile van default is uncited.
+- The on-the-way verdict boundary and the drop-savings figure are untested.
+
 **No warranty.** Free and as-is; planning arithmetic, not tax, legal or contract
 advice. Check every figure against your contracts.
 

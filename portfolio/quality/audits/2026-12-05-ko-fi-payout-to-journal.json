@@ -1,0 +1,252 @@
+{
+  "date": "2026-12-05",
+  "subject": "ventures/ko-fi-payout-to-journal",
+  "stratum": "venture",
+  "seed": "2026-12-05-d-3771",
+  "round": 144,
+  "auditor": "agent session (Claude), see run record",
+  "status": "audited",
+  "professional": "a bookkeeper who reconciles creator-platform payouts (Ko-fi, Patreon, Gumroad) into Xero and QuickBooks for several clients. They check first that every journal balances and clears to the deposit, that income is booked gross with the Ko-fi and PayPal/Stripe fee on its own line, that VAT/sales tax goes to a liability and not income, how refunds land, that one currency per journal is enforced, and that free-text supporter messages (commas, quotes, line breaks) cannot shift or drop rows.",
+  "scores": {
+    "correctness": 2,
+    "completeness": 3,
+    "verification": 2,
+    "craft": 2,
+    "claims": 3,
+    "fitness": 2,
+    "domain": 2
+  },
+  "evidence": {
+    "correctness": "Drove the shipped calc.mjs with scratchpad/kofi/run.mjs and run2.mjs (synthetic Ko-fi-shaped CSVs; no real export available, web fetch of ko-fi.com, stripe.com, paypal.com and marisstella.app refused by the session proxy, so fee schedules are cited from memory as published through 2025: Stripe US standard 2.9% + $0.30; PayPal US goods-and-services 3.49% + $0.49; Ko-fi 0% on donations and 5% platform fee on memberships, shop and commissions on the free plan). Pass: a $25 shop order via Stripe with Ko-fi 5% (fee 0.725+0.30+1.25 = 2.275, Received 22.73) books Cr Shop 25.00, Dr Fees 2.27, Dr Clearing 22.73, balanced; a $5 PayPal donation on 10-31 (fee 0.66, Received 4.34) and a $10 PayPal membership with 5% on 11-01 (fee 1.34, Received 8.66) split into two journals dated 2026-10-31 and 2026-11-01, each clearing its own net, deposit 13.00 agrees; Xero amounts (-5.00, 0.66, 4.34), QBO debit/credit columns and IIF TRNS/SPL lines sum to zero per journal; a quoted \"1,234.56\" Given / \"1,190.70\" Received reads to cents (fee 43.86); a message containing a comma and doubled quotes parses. Fail: a supporter message with a line break (Ko-fi messages are free text) splits the record because the file is split on newlines before quotes are read (calc.mjs:120): the row is skipped with two 'Row has no net total' warnings and, with no deposit typed, the journal silently lacks the $5 income; a USD and a EUR row in one export are summed into one USD journal (10.00 income) with only a warning; the deposit box parses '1,234.56' as 1.23 (index.html:175), so a correct deposit is reported as a mismatch; a SalesTax column of 4.00 on a 24.00 GBP ebook is ignored and the full 24.00 credited to Shop Income, because with a derived fee taxInNet (calc.mjs:187) can never be true. Happy path right, edges wrong: 2.",
+    "completeness": "Claimed features checked by running them: TransactionType to four income accounts (pass, incl. loose 'Tip', 'Membership'), fee as Given minus Received (pass), deposit check against a typed deposit or a Payout row (pass; mismatch reported with amount), month-end split (pass, two journals dated inside their months), unknown types to uncategorised and listed (pass), account mapping (pass, test), Xero/QBO/IIF/plain CSV exports (pass), findings CSV (test), local-only usage counters with opt-out and DNT (usage.test.mjs, 6 tests). README test command `node --test 'ventures/ko-fi-payout-to-journal/**/*.test.mjs'` from repo root: 37/37. served-copy.mjs: no placeholder or retired origin in the served llms.txt, sitemap, robots or canonicals. No TODO or stub. Every stated feature works end to end on well-formed input: 3.",
+    "verification": "`cd ventures/ko-fi-payout-to-journal && node --test`: 37 tests, 37 pass, 0 fail, ~72 ms. Six seeded mutants via quality_mutate.py: caught 'subscr' classified as donation (calc.mjs:103), a 1.00 tolerance on the deposit check (calc.mjs:225), journal date forced to month end (calc.mjs:243). Survived: shipping dropped from the derived fee (calc.mjs:179), the mixed-currency warning removed entirely (calc.mjs:172), and refunds never booked (calc.mjs:190). No test covers refunds, tax, mixed currency, multi-line or quoted-comma fields: 3 of 6 survive, 2.",
+    "craft": "Read calc.mjs (all 373 lines), index.html inline module, page.test.mjs, calc.test.mjs. Good: integer cents throughout, pure functions, CSV formula-injection guard (csvCell), IIF field sanitising, one cached Intl.NumberFormat. Against: the line-first CSV reader cannot handle quoted newlines (calc.mjs:120); the deposit box uses parseFloat(value.replace(',', '.')) instead of the module's own parseAmount (index.html:175); the payout-id, platform/processing-fee, refunded and tax machinery is carried over from the Patreon/Gumroad sibling engines and is unreachable or inert for the Ko-fi layout the page documents (e.g. taxInNet is always false when the fee is derived); 'item' is listed twice in the alias list (calc.mjs:142); the header comment repeats 'proves the rows add up' (calc.mjs:9). 2.",
+    "claims": "Checked against code: 'nothing is uploaded' (page.test asserts no fetch/XHR, imports local only: pass); disclaimer 'No warranty ... not legal, tax, banking, accounting ... advice' (index.html:145: pass); usage tracking via usage.mjs (index.html:157) with opt-out, DNT/GPC: pass; independence from Ko-fi/Xero/Intuit: pass; 'Received more than Given is flagged as probably swapped': pass (warning); 'never drops' unknown types: pass; 'sales tax or VAT collected on shop orders is not separated' (index.html:140): true and disclosed; 'Unverified: column names and importer layouts are from memory' (README:11, VENTURE.yaml, page): disclosed. Partial: 'European 1.234,56 and US 1,234.56 both work' holds for file rows but not the deposit box; 'Only dates, types, and the Given and Received amounts are used' (index.html:71) omits currency and item. Limits are stated honestly and prominently: 3.",
+    "fitness": "Walked a bookkeeper's month: download the Ko-fi CSV, paste, type the PayPal/Stripe total, post to Xero. Works for a single-currency creator whose supporters write one-line messages and who has no refunds or VAT. Ko-fi pays each transaction straight into PayPal or Stripe, so the 'deposit' must be summed by hand from PayPal activity, and PayPal-side refunds, chargebacks and currency conversions that move that balance are not modelled; a UK/EU creator selling digital goods gets VAT booked as income; a multi-line message drops a sale. The export layout itself has never been checked against a real Ko-fi file (stated). A bookkeeper would hit these in the first hour: 2.",
+    "domain": "Double-entry method is right: income credited gross per stream, fees debited, net to a clearing account that the deposit then clears, one balanced journal per month with the final journal dated at the last transaction (A2X/Synder-style settlement clearing). Departures from bookkeeping practice: VAT/sales tax not separated to a liability on the Ko-fi path; refunds have no path in the Ko-fi layout (a negative 'Refund' row goes to Uncategorised, the fee not reversed); multiple currencies summed into one journal; and the fee split (Ko-fi 5% vs processor) is lumped into one account, which is acceptable but the derivation Given - Received relies on unverified export semantics (whether Received is net of the PayPal fee, which Ko-fi may not know). 2."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "$25 Ko-fi shop order via Stripe on the free plan: gross, fee and clearing",
+      "method": "Stripe US standard pricing 2.9% + $0.30 and Ko-fi 5% platform fee on shop sales (both from memory of the published pages through 2025; fetch refused); hand calculation 0.725 + 0.30 + 1.25 = 2.275 -> Received 22.73",
+      "command": "node scratchpad/kofi/run.mjs (C1)",
+      "expected": "Cr Ko-fi Shop Income 25.00; Dr Ko-fi Fees 2.27; Dr Ko-fi Clearing 22.73; deposit 22.73 agrees",
+      "observed": "Cr Shop 25.00; Dr Fees 2.27; Dr Clearing 22.73; no findings",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Month-end split: $5 PayPal donation on 2026-10-31 and $10 PayPal membership on 2026-11-01",
+      "method": "PayPal US goods-and-services 3.49% + $0.49 (memory of paypal.com merchant fees page), Ko-fi 0% on donations / 5% on memberships; accrual practice: each month's revenue and fees in its own period, clearing per period",
+      "command": "node scratchpad/kofi/run.mjs (C2), expected deposit 13.00",
+      "expected": "Oct journal 2026-10-31: Cr 5.00, Dr fee 0.66, Dr clearing 4.34; Nov journal: Cr 10.00, Dr fee 1.34, Dr clearing 8.66; total clearing 13.00 agrees",
+      "observed": "exactly that; Nov journal dated 2026-11-01 (last transaction date, as documented)",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Every exported journal balances (Xero signed amount, QBO debit/credit, IIF TRNS+SPL sum to zero)",
+      "method": "double-entry rule: debits equal credits per entry; Xero manual journal convention debits positive, credits negative; IIF lines of a transaction sum to zero",
+      "command": "node scratchpad/kofi/run2.mjs (toXeroJournalCsv, toQboJournalCsv, toIif on C2)",
+      "expected": "-5.00 + 0.66 + 4.34 = 0; -10.00 + 1.34 + 8.66 = 0 in all three formats",
+      "observed": "all three formats sum to zero per journal; QBO JournalNo 'all rows-2026-10'",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Supporter message containing a line break inside a quoted field",
+      "method": "RFC 4180 s.2 rule 6: fields containing line breaks are enclosed in double quotes and belong to the same record",
+      "command": "node scratchpad/kofi/run.mjs (C4) and run2.mjs (ML no deposit)",
+      "expected": "2 rows, donation income 10.00, clearing 8.68",
+      "observed": "1 row read, 'Row has no net total' x2, journal 5.00 / 4.34; with no deposit typed: 0 rows, 'No sales rows found'",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Quoted amounts with thousands separators and a message with a comma and doubled quotes",
+      "method": "RFC 4180 quoting; hand calculation 1,234.56 - 1,190.70 = 43.86",
+      "command": "node scratchpad/kofi/run.mjs (C3, C5)",
+      "expected": "Cr Commission 1,234.56; Dr Fees 43.86; Dr Clearing 1,190.70; message row parses",
+      "observed": "as expected for both",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Export with one USD and one EUR row",
+      "method": "bookkeeping practice: a journal is in one currency; foreign amounts are converted or journalled separately",
+      "command": "node scratchpad/kofi/run.mjs (C6)",
+      "expected": "refuse or split by currency (error, or two journals)",
+      "observed": "one USD journal: Cr Donation 10.00, Dr Fees 1.56, Dr Clearing 8.44 (EUR summed as USD); only a warning",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Shop order with VAT: Given 24.00 incl. SalesTax 4.00, Received 23.00 (GBP)",
+      "method": "VAT/sales tax collected is a liability, not income (standard double-entry treatment, e.g. HMRC VAT Notice 700 output tax)",
+      "command": "node scratchpad/kofi/run2.mjs (VAT)",
+      "expected": "Cr Shop 20.00, Cr Sales Tax Payable 4.00, Dr Fees 1.00, Dr Clearing 23.00, or at least a finding",
+      "observed": "Cr Shop 24.00, Dr Fees 1.00, Dr Clearing 23.00, no finding (page discloses tax is not separated)",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Deposit typed in the page box with a thousands separator",
+      "method": "the page's own claim that US 1,234.56 and European 1.234,56 both work; compared with calc.parseAmount",
+      "command": "node scratchpad/kofi/run2.mjs (box: replica of index.html:175)",
+      "expected": "123456 cents for '1,234.56' and '1.234,56'",
+      "observed": "123 cents for both (parseAmount gives 123456); the page would report a false mismatch",
+      "result": "fail"
+    },
+    {
+      "dimension": "completeness",
+      "what": "Negative refund row (TransactionType Refund) after a sale",
+      "method": "bookkeeper's expectation: refund debits a refunds/contra-income account",
+      "command": "node scratchpad/kofi/run.mjs (C7)",
+      "expected": "Dr Ko-fi Refunds 25.00 (fee treatment stated)",
+      "observed": "Dr Ko-fi Uncategorised 25.00 with a warning; refunds category unreachable for the Ko-fi layout",
+      "result": "partial"
+    },
+    {
+      "dimension": "completeness",
+      "what": "CRLF file with blank lines and a trailing all-commas row",
+      "method": "CSV edge cases a spreadsheet re-save produces",
+      "command": "node scratchpad/kofi/run.mjs (C8)",
+      "expected": "1 row, blank rows ignored silently",
+      "observed": "1 row correct; the ',,,,,,,,,' row raises a spurious 'Row has no net total' warning",
+      "result": "partial"
+    },
+    {
+      "dimension": "verification",
+      "what": "Full test suite",
+      "method": "node test runner, subject root and the README's repo-root command",
+      "command": "cd ventures/ko-fi-payout-to-journal && node --test; node --test 'ventures/ko-fi-payout-to-journal/**/*.test.mjs'",
+      "expected": "green",
+      "observed": "37 tests, 37 pass, 0 fail (both commands)",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "Disclaimer, independence line and usage tracking on the page",
+      "method": "grep index.html; usage.test.mjs",
+      "command": "grep -n 'No warranty\\|usage.mjs' index.html",
+      "expected": "disclaimer present; local usage counters with opt-out",
+      "observed": "index.html:145 'No warranty ... not legal, tax, banking, accounting ... advice'; usage.mjs imported at index.html:157 with setUsageOptOut; DNT honoured (test)",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "'Received more than Given is flagged as probably swapped' and 'unknown types never dropped'",
+      "method": "run the broken sample and a 'Gift Card' type",
+      "command": "node --test (calc.test.mjs:51, :60) and run.mjs",
+      "expected": "warning for Received > Given; Gift Card to Uncategorised and listed",
+      "observed": "both as claimed",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "Served llms.txt, sitemap and canonicals",
+      "method": "platform/pages/served-copy.mjs (marisstella.app refused by proxy, 403)",
+      "command": "node platform/pages/served-copy.mjs ko-fi-payout-to-journal",
+      "expected": "no placeholder or retired origin",
+      "observed": "none left; source github.io link in llms.txt is rewritten at deploy (source-only, not filed)",
+      "result": "pass"
+    },
+    {
+      "dimension": "domain",
+      "what": "Clearing-account method and journal dating",
+      "method": "settlement-clearing practice used by A2X/Synder for marketplace payouts: gross income, fees, net to clearing, deposit clears it",
+      "command": "node scratchpad/kofi/run.mjs (C2)",
+      "expected": "per-month journals balanced to clearing, summing to the deposit",
+      "observed": "as expected; reconciliation table journalled 13.00 = stated 13.00",
+      "result": "pass"
+    }
+  ],
+  "mutations": [
+    {"where": "calc.mjs:179", "change": "derived fee amts.price + amts.shipping - net -> amts.price - net", "caught": false, "test_cmd": "node --test"},
+    {"where": "calc.mjs:103", "change": "donation regex also matches 'subscr'", "caught": true, "test_cmd": "node --test"},
+    {"where": "calc.mjs:225", "change": "deposit check s.stated !== sum -> Math.abs(s.stated - sum) > 100", "caught": true, "test_cmd": "node --test"},
+    {"where": "calc.mjs:172", "change": "mixed-currency check -> if (false)", "caught": false, "test_cmd": "node --test"},
+    {"where": "calc.mjs:190", "change": "refund line never pushed (if (refunded) -> if (false))", "caught": false, "test_cmd": "node --test"},
+    {"where": "calc.mjs:243", "change": "final journal date endDate -> lastDay(ym)", "caught": true, "test_cmd": "node --test"}
+  ],
+  "defects": [
+    {
+      "severity": "high",
+      "what": "The CSV is split on newlines before quotes are read, so a supporter message containing a line break (Ko-fi messages are free text, and the export's Message column precedes Received/Given) breaks the record: the sale is skipped with only 'Row has no net total' warnings, and with no deposit typed the journal silently omits that income.",
+      "where": "ventures/ko-fi-payout-to-journal/calc.mjs:120",
+      "category": "input-handling",
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21630"
+    },
+    {
+      "severity": "medium",
+      "what": "The deposit box parses with parseFloat(value.replace(',', '.')), so '1,234.56' and '1.234,56' both become 1.23 and a correct deposit is reported as a mismatch; the module's own parseAmount handles both.",
+      "where": "ventures/ko-fi-payout-to-journal/index.html:175",
+      "category": "input-handling",
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21630"
+    },
+    {
+      "severity": "medium",
+      "what": "Rows in different currencies are summed into one journal under the first currency with only a warning (USD 5.00 + EUR 5.00 -> USD 10.00 income); the journal is postable and wrong.",
+      "where": "ventures/ko-fi-payout-to-journal/calc.mjs:172",
+      "category": "logic-error",
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21630"
+    },
+    {
+      "severity": "medium",
+      "what": "With the derived fee (the Ko-fi layout), taxInNet is algebraically always false, so a SalesTax/VAT column is ignored without a finding and the tax is credited to income. Disclosed on the page, but a tax column that is read and then silently dropped should at least raise a finding.",
+      "where": "ventures/ko-fi-payout-to-journal/calc.mjs:187",
+      "category": "domain-rule",
+      "origin": "spec"
+    },
+    {
+      "severity": "medium",
+      "what": "Refunds have no path in the documented Ko-fi layout: the refunds category needs a 'refunded' column the export does not have, so a negative Refund row goes to Uncategorised and the fee is not reversed. The refund logic that exists is untested (mutant removing it survived).",
+      "where": "ventures/ko-fi-payout-to-journal/calc.mjs:181",
+      "category": "scope-gap",
+      "origin": "spec"
+    },
+    {
+      "severity": "medium",
+      "what": "3 of 6 seeded mutants survive: no test covers mixed currencies, refunds, shipping in the derived fee, tax, quoted commas or multi-line fields.",
+      "where": "ventures/ko-fi-payout-to-journal/calc.test.mjs:1",
+      "category": "untested-core",
+      "origin": "tests"
+    },
+    {
+      "severity": "medium",
+      "what": "The export's column names and the meaning of Given/Received (whether Received is net of the PayPal/Stripe fee, which Ko-fi may not see) are from memory and never checked against a real export; the whole fee derivation rests on it. Disclosed in README, VENTURE.yaml and the page.",
+      "where": "ventures/ko-fi-payout-to-journal/calc.mjs:178",
+      "category": "source-data",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "Payout-id, platform/processing-fee and refunded-column machinery copied from the sibling journal engines is unreachable for the Ko-fi layout; 'item' appears twice in the alias list; the header comment repeats 'proves the rows add up'.",
+      "where": "ventures/ko-fi-payout-to-journal/calc.mjs:142",
+      "category": "code-craft",
+      "origin": "implementation"
+    },
+    {
+      "severity": "low",
+      "what": "A trailing all-commas row (common after a spreadsheet re-save) raises a 'Row has no net total' warning instead of being ignored like a blank line.",
+      "where": "ventures/ko-fi-payout-to-journal/calc.mjs:166",
+      "category": "input-handling",
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21630"
+    },
+    {
+      "severity": "low",
+      "what": "'Only dates, types, and the Given and Received amounts are used' omits currency and item, which are read and shown.",
+      "where": "ventures/ko-fi-payout-to-journal/index.html:71",
+      "category": "overclaim",
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21630"
+    }
+  ],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21630"],
+  "verdict": "Does not meet the bar (correctness 2, verification 2, median 2); finished (completeness 3). The double-entry core is right: recomputed against Stripe and PayPal US fee schedules and Ko-fi's 5% platform fee (cited from memory; the vendors' pages were unreachable), a shop order and a month-straddling donation/membership pair book gross income, the fee on its own line and net to clearing, split into balanced per-month journals that agree with the deposit, and the Xero, QBO and IIF exports all balance. The page is honest about its unverified export layout and carries the disclaimer and local usage counters. But a bookkeeper's first edge cases break it: a supporter message with a line break drops the sale (silently, if no deposit is typed), USD and EUR rows are summed into one journal, the deposit box reads '1,234.56' as 1.23, VAT is credited to income and refunds go to Uncategorised; 3 of 6 seeded mutants survive the 37-test suite. Scores: correctness 2, completeness 3, verification 2, craft 2, claims 3, fitness 2, domain 2."
+}
