@@ -1,0 +1,136 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01E5sJKkWC5LryXGewix1GQR",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-02T02:09:25Z",
+  "ended": "2026-12-02T02:17:58Z",
+  "wall_minutes": 14.64,
+  "tokens_in": 4398166,
+  "tokens_out": 16724,
+  "cost_usd": 1.841,
+  "tool_calls": 53,
+  "task": "Land stalled bet PRs named by roadmap_claim.py --bets 'Finish first'",
+  "projects": [
+    "jobshop-quote",
+    "einvoice-preflight"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21254",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "supersede_check.py 21215 ran past the 110 s timeout and was killed; superseding was checked by hand (#21181 merged, same feature)"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "'Finish first' listed 6 bet PRs as quiet; by the time I reached them 4 conflicted with main and 2 (#21215, #21169) were already superseded by merged PRs (#21181, #21170). Listing would save time if it ran supersede detection (same slug or same added files already on main)."
+    },
+    {
+      "file": "ventures/einvoice-preflight (rule ids)",
+      "issue": "Three parallel PRs (#21210, #21138, #21202) each took INV-076. Rule ids are handed out by 'next free number' with no claim, so parallel runs collide; a claim per id (roadmap_claim --slug rule-INV-0NN) or a check in CI for duplicate ids across open PRs would prevent the rework."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "No new post: this run re-landed another session's finished page (the page is itself the marketing/search page) rather than writing new content.",
+      "did": "Merged #21216 as-is, closed #21215 and #21169 as superseded, re-landed #21138 with the rule renumbered.",
+      "result": "Two finished bet PRs shipped; two duplicates closed with reasons."
+    }
+  ],
+  "writeups": [
+    "ventures/einvoice-preflight/e-rechnung-innergemeinschaftliche-lieferung.html (re-landed from #21138)"
+  ],
+  "goal": null,
+  "notes": "Security queue: none to take (13 claimed). Ideas inbox empty. Route: ventures/1. --bets 'Finish first' named 6 stalled bet PRs. #21216 (jobshop-quote ISO 2768 table 2 radii/chamfers): checks green (an older cancelled risk-review run had a newer success), mergeable clean; reviewed diff (table values f/m 0.2/0.5/1, c/v 0.4/1/2) and merged via land_pr.py. #21218 claimed by another run. #21215 closed: #21181 merged the same Customers page. #21169 closed: #21170 merged the same re-land of #21134. #21138 re-landed here as PR #21254: main had given INV-076 to the delivery-date check (#21210), so its intra-community rule became INV-077 in both editions. Verification: free edition node --test 2705 pass 0 fail; paid edition 2810 pass 0 fail; edition_drift no drift; venture-preflight einvoice-preflight clean. #21202 (SEPA-Lastschrift) also uses INV-076 and still needs a re-land with INV-078; left for the next run (claim reland-21202 released).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "c1400680-a572-5c0d-a626-15db28275c1c",
+    "transcripts": 1,
+    "first": "2026-12-02T02:09:25Z",
+    "last": "2026-12-02T02:24:03Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 52,
+        "input": 98,
+        "output": 16724,
+        "thinking": 3560,
+        "cache_read": 4317747,
+        "cache_write_5m": 0,
+        "cache_write_1h": 80321,
+        "api_equivalent_usd": 1.841,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 52,
+      "input": 98,
+      "output": 16724,
+      "thinking": 3560,
+      "cache_read": 4317747,
+      "cache_write_5m": 0,
+      "cache_write_1h": 80321,
+      "api_equivalent_usd": 1.841,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.982,
+    "tool_calls": 53,
+    "tools": {
+      "Bash": 53
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 14.64,
+      "active_minutes": 14.64,
+      "model_minutes": 2.58,
+      "tool_minutes": 12.06,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "review and merge one PR, triage two duplicates, resolve a rule-id collision across two editions and re-verify",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 163.0,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
