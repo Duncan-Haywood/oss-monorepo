@@ -98,6 +98,25 @@ before and after:
 On a runner, the `Prompts` step should drop by about half from its 14 s
 median. I estimate that from the local ratio and have not measured it.
 
+## Re-land, 2026-12-05 (PR #21615)
+
+PR #21282 stalled: its `adversarial-gate` failed on a missing
+`platform/security/locks/pyyaml.txt`, an infrastructure fault of that day, not
+its diff. A perf run on 2026-12-05 found the same 16 s test independently
+(per-test timing of `unittest discover -s prompts`), wrote the same vitest
+index, then found this PR with `slug_dupe.py` and re-landed it instead
+(`roadmap_claim.py perf --slug reland-21282`). Lesson for the next run: run
+`slug_dupe.py` with the obvious slug *before* profiling, not after.
+
+Re-measured on `main` at 6aa46378f, same container, same commands:
+
+| measure | before | after |
+|---|---:|---:|
+| `python3 -m unittest discover -s prompts` (200 tests, wall) | 31.3 s | 15.5 s |
+| `uninstalled_apps()` over the whole tree | 15.4 s | 0.5 s |
+| `vitest_guards`, old vs new, every `.ts` in the 6 vitest apps | 1,893 files, 470 guarded | 0 differences |
+| `redteam.py targets` | stopped after minutes | 12.2 s, exit 0 |
+
 ## Not changed, ranked for the next run
 
 1. `test_promptctl.py` (9.9 s locally): the next largest file in the same suite.
