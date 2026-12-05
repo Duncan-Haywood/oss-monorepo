@@ -112,6 +112,14 @@ describe("planBudgetMoves", () => {
     ]);
   });
 
+  it("lets a deduct take a line's budget to exactly $0 (only below $0 is skipped)", () => {
+    const plan = planBudgetMoves([item("b", -3_000_000)], lines);
+    expect(plan.skipped).toEqual([]);
+    expect(plan.moves).toEqual([
+      { sovLineId: "b", beforeCents: 3_000_000, afterCents: 0, split: null },
+    ]);
+  });
+
   it("ignores items with no change, or changes that cancel out", () => {
     expect(planBudgetMoves([item("a", null), item("b", 0)], lines)).toEqual({
       moves: [],

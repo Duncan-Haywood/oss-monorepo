@@ -66,3 +66,14 @@ test('bad swaps are dropped and only web links are kept', () => {
   assert.deepEqual(cleanSwaps({ k: { name: 'a', price: 1 }, bad: { price: 1 } }), { k: { name: 'a', price: 1 } });
   assert.deepEqual(cleanSwaps([1, 2]), {});
 });
+
+test('a swapped name a spreadsheet would run as a formula is written as text in the CSV', () => {
+  const { est } = sidedEstimate();
+  const line = est.shopping.find((r) => r.section === 'Siding' && /T1-11/.test(r.name));
+  const out = applySwaps(est, { [swapKey(line)]: { name: '=HYPERLINK("https://example.com","2x4")', price: 3, store: '-1+1' } }, 7);
+  const csv = shoppingCsv(out);
+  assert.match(csv, /"'=HYPERLINK\(""https:\/\/example.com"",""2x4""\)"/);
+  assert.ok(!/(^|,)[=+\-@]/m.test(csv.replace(/"[^"]*"/g, '""')), 'no unquoted cell starts with a formula character');
+  // A plain number stays a number a spreadsheet can sum.
+  assert.match(csv, /,3\.00,/);
+});

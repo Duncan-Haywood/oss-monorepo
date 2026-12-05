@@ -274,7 +274,6 @@ ventures/self-serve-dog-wash-profit-calculator/calc.mjs
 ventures/self-storage-unit-mix-optimizer/calc.mjs
 ventures/severance-package-calculator/calc.mjs
 ventures/shaved-ice-stand-profit-calculator/calc.mjs
-ventures/shed-designer/estimate.mjs
 ventures/shift-cover-optimizer/calc.mjs
 ventures/shipping-box-size-optimizer/calc.mjs
 ventures/shoe-repair-shop-profit-calculator/calc.mjs

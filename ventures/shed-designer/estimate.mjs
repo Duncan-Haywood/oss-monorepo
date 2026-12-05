@@ -795,6 +795,18 @@ export function lumberUses(est) {
   return out;
 }
 
+/**
+ * One CSV cell. Text a spreadsheet would run as a formula (a cell starting with =, +, - or an at sign, a tab or a
+ * carriage return: CSV injection, CWE-1236) gets a leading apostrophe, so a swapped product typed as
+ * "-2x4 stud" or "=HYPERLINK(...)" opens as text; a plain number such as "-12.50" stays a number. A
+ * comma, quote or line break quotes the cell, quotes doubled (RFC 4180).
+ * @param {string} c
+ */
+export function csvCell(c) {
+  const s = /^[=+\-@\t\r]/.test(c) && !/^-?\d+(\.\d+)?$/.test(c) ? `'${c}` : c;
+  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
 /** CSV of the cut sheet: one row per set of identical boards, its cuts and the offcut of each. */
 export function cutSheetCsv(est) {
   const rows = [['boards', 'material', 'stock length', 'cuts (mark: length)', 'offcut each', 'why this long']];
@@ -809,7 +821,7 @@ export function cutSheetCsv(est) {
   if (est.lapCuts) {
     for (const b of groupBoards(est.lapCuts.boards)) rows.push([String(b.count), 'lap siding', `${b.stock / 12}'`, b.cuts.map((c) => fmtIn(c)).join('; '), fmtIn(b.offcut)]);
   }
-  return rows.map((r) => r.map((c) => (/[",\n]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c)).join(',')).join('\n') + '\n';
+  return rows.map((r) => r.map(csvCell).join(',')).join('\n') + '\n';
 }
 
 /**
@@ -852,5 +864,5 @@ export function shoppingCsv(est) {
   });
   rows.push(['', 'Total', '', '', '', est.total.toFixed(2), '', '']);
   for (const u of est.unpriced) rows.push(['Not in the total', u, '1', 'each', '', '', 'no unit picked', '']);
-  return rows.map((r) => r.map((c) => (/[",\n]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c)).join(',')).join('\n') + '\n';
+  return rows.map((r) => r.map(csvCell).join(',')).join('\n') + '\n';
 }
