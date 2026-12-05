@@ -1,0 +1,151 @@
+{
+  "date": "2026-12-05",
+  "session": "https://claude.ai/code/session_01E5sJKmtiw2Jmg5f6nNrMgn",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-05T14:17:48Z",
+  "ended": "2026-12-05T14:29:45Z",
+  "wall_minutes": 12.44,
+  "tokens_in": 15876016,
+  "tokens_out": 65316,
+  "cost_usd": 6.1019,
+  "tool_calls": 115,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21665",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "roadmap_claim.py --bets took over 120 s in the foreground and was killed; re-ran in the background (~6 min).",
+    "PR cannot merge: every pull_request_target run (Risk review, Security gate) ends startup_failure since 2026-12-02, so the required risk-review, security-scan and adversarial-gate checks never report (owner-side, PR #21421, PR #21621)."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets 'Finish first' and 'DEPLOY RED ... land it' still tell runs to re-land stalled PRs while main is frozen by the gate outage; reland-21447 has 13 claim branches. It should say GATES DOWN and skip those lines (PR #21419 does this but cannot land either)."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets 'Start here' pointed at bet #3's front door, but every German e-invoice search topic already has a claim branch or open PR (15+ waiting); about 10 minutes spent finding that out. Counting open PRs and claim branches, not only merged front-door PRs, would have pointed elsewhere."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "Start here named bet #3 front door; its topics were all claimed or in open PRs.",
+      "did": "Took the other suggestion --bets printed: bet #4 cmmc, least-worked growth topic (AS9100 additions), a FOD log slice.",
+      "result": "Feature, tests and docs done in one PR; waits on the gate outage."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "why": "Merging is impossible while the required pull_request_target gates fail at startup (owner setting).",
+      "did": "Opened PR #21665 and marked it ready with local verification; did not re-land other stalled PRs.",
+      "result": "Unmerged at end of run."
+    },
+    {
+      "file": "prompts/goals.md",
+      "why": "No blog post: an in-app feature for a product with no customers yet; the marketing site's records list was updated instead.",
+      "did": "README, ROADMAP, marketing records list and Privacy Policy updated.",
+      "result": null
+    }
+  ],
+  "writeups": [
+    "ventures/cmmc/apps/cmmc/ROADMAP.md (Done entry, FOD log)",
+    "ventures/cmmc/apps/cmmc/README.md (FOD log row)"
+  ],
+  "goal": null,
+  "notes": "Security queue empty (90 claimed). Ideas inbox empty. Main frozen since 2026-12-02 03:26 UTC (pull_request_target startup_failure) and deploys red (Cloudflare token rejected); both already reported to the owner in PR #21421/#21621. Built a FOD log for the CMMC + ISO 9001 workspace (bet #4): shared logic, D1 migration 0037, worker service and routes, NCRs-tab card, 34 new tests. Final tree: cmmc unit 1061 and worker 305 tests pass; run_venture_tests.py cmmc ok (1912 tests), biome ci ok.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "13c12e87-1d7b-5692-aa59-18e23e5e6f4b",
+    "transcripts": 1,
+    "first": "2026-12-05T14:17:48Z",
+    "last": "2026-12-05T14:30:15Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 107,
+        "input": 207,
+        "output": 65316,
+        "thinking": 10558,
+        "cache_read": 15668170,
+        "cache_write_5m": 0,
+        "cache_write_1h": 207639,
+        "api_equivalent_usd": 6.1019,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 107,
+      "input": 207,
+      "output": 65316,
+      "thinking": 10558,
+      "cache_read": 15668170,
+      "cache_write_5m": 0,
+      "cache_write_1h": 207639,
+      "api_equivalent_usd": 6.1019,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.987,
+    "tool_calls": 115,
+    "tools": {
+      "Bash": 106,
+      "Write": 4,
+      "Monitor": 3,
+      "ToolSearch": 1,
+      "TaskStop": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 12.44,
+      "active_minutes": 12.26,
+      "model_minutes": 9.18,
+      "tool_minutes": 3.09,
+      "waiting_on_human_minutes": 0.18,
+      "human_prompts": 2,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 8.0,
+      "basis": "senior full-stack dev: shared logic, migration, API, React card, 34 tests, docs",
+      "rate_usd_per_hour": 100.0,
+      "usd": 800.0
+    },
+    "leverage": 131.1,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
