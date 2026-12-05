@@ -71,14 +71,14 @@ export function AffirmationsView({
           <span>
             Each date gets alarms 60 and 7 days ahead. Approved security policies' review dates,
             training refresher dates (how many people are due on each date, no names), suppliers'
-            current-through dates (how many suppliers on each date, no names) and the ISO 9001 dates
-            (controlled documents' reviews, planned internal audits and corrective actions, as a
-            count per day, no titles), gauges' calibration due dates (how many gauges on each date,
-            no gauge ids) and the next management review with its open actions' due dates (a count
-            per day, no action text) are in the same file. Download it again after recording a new
-            affirmation, a policy review, a training, a supplier's new status, a document review, an
-            audit, a calibration or a management review: most calendars move the dates, some add a
-            copy.
+            current-through dates and next performance review dates (how many suppliers on each
+            date, no names) and the ISO 9001 dates (controlled documents' reviews, planned internal
+            audits and corrective actions, as a count per day, no titles), gauges' calibration due
+            dates (how many gauges on each date, no gauge ids) and the next management review with
+            its open actions' due dates (a count per day, no action text) are in the same file.
+            Download it again after recording a new affirmation, a policy review, a training, a
+            supplier's new status or performance review, a document review, an audit, a calibration
+            or a management review: most calendars move the dates, some add a copy.
           </span>
         </div>
       )}

@@ -235,6 +235,42 @@ describe("supplier current-through dates in the calendar", () => {
   });
 });
 
+describe("supplier performance review dates in the calendar", () => {
+  const ics = renderAffirmationCalendar({
+    orgId: "org_abc123",
+    orgName: "Acme",
+    schedules: [affirmationSchedule([], 2, today)],
+    supplierReviewDue: [
+      { due: "2027-01-15", suppliers: 1 },
+      { due: "2027-03-01", suppliers: 3 },
+      { due: "nope", suppliers: 1 },
+      { due: "2027-04-01", suppliers: 0 },
+    ],
+    now,
+  });
+  const lines = unfold(ics);
+
+  it("adds one event per date with a count, never a name, and a UID per org and date", () => {
+    expect(lines.filter((l) => l.includes("supplier-review"))).toEqual([
+      "UID:cmmc-org_abc123-supplier-review-20270115@cmmc-workspace",
+      "UID:cmmc-org_abc123-supplier-review-20270301@cmmc-workspace",
+    ]);
+    expect(lines).toContain("SUMMARY:Supplier performance review due: 1 supplier");
+    expect(lines).toContain("SUMMARY:Supplier performance review due: 3 suppliers");
+    expect(lines).toContain("DTSTART;VALUE=DATE:20270301");
+  });
+
+  it("cites ISO 9001 8.4.1, says the interval is the shop's and skips empty dates", () => {
+    const desc = lines.find((l) => l.startsWith("DESCRIPTION:The next performance review"));
+    expect(desc).toContain("ISO 9001 clause 8.4.1");
+    expect(desc).toContain("AS9100D 8.4.1.1 c");
+    expect(desc).toContain("your organization's choice");
+    expect(ics).not.toContain("20270401");
+    const enc = new TextEncoder();
+    for (const l of ics.split("\r\n")) expect(enc.encode(l).length).toBeLessThanOrEqual(75);
+  });
+});
+
 describe("ISO 9001 dates in the calendar", () => {
   const ics = renderAffirmationCalendar({
     orgId: "org_abc123",

@@ -13,6 +13,19 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Supplier performance review dates in the calendar (2026-12-03, supplier-review-calendar, readable on every plan):
+  closes the supplier review entry's "Not done: review dates in the calendar file". Each supplier's next
+  performance review (last recorded review plus the shop's 3/6/12/24-month interval, AS9100D 8.4.1.1 c and
+  ISO 9001 8.4.1) is now an event in `GET /affirmations/calendar.ics` and the subscribable
+  `/api/calendar/<token>.ics` link, with the same 60- and 7-day alarms as the other dates. Events are grouped
+  by date and say how many suppliers, never which (the link names no one in the shop's supply chain, as the
+  current-through dates already do); a past date is kept so an overdue review still shows; a supplier never
+  reviewed has no date and stays on the Receiving log card. `supplierReviewDueDates` in
+  `src/shared/supplier-receipts.ts`, `supplierReviewDueDatesFor` in `src/worker/services/suppliers/receipts.ts`;
+  tests in `supplier-receipts.test.ts`, `affirmation-ics.test.ts` and `test/worker/supplier-review.test.ts`
+  (counts not names, a year after the review, nothing in another org's file). The Affirmations tab's line on
+  what the file holds names the new dates. Not done: a review history (only the latest review is kept).
+
 - Suspect and counterfeit parts register (2026-12-01, suspect-parts-register, Level 2 + Quality to record, readable
   on every plan): the in-app side of the AS9100D 8.1.4 row, which until now pointed at the Suppliers tab with nothing
   there for it, and the app home for the free counterfeit parts register on the marketing site (counterfeit-parts-

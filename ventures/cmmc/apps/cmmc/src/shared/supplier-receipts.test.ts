@@ -14,6 +14,7 @@ import {
   type SupplierPerformance,
   type SupplierReviewStatus,
   supplierPerformance,
+  supplierReviewDueDates,
   supplierReviewFacts,
   supplierReviews,
   validateReceipt,
@@ -351,5 +352,23 @@ describe("supplier review", () => {
     expect(facts.suppliers).toContain(
       "Supplier performance reviews due today: 1 supplier of 1 with deliveries (Acme).",
     );
+  });
+});
+
+describe("supplierReviewDueDates", () => {
+  it("counts suppliers per next review date, oldest first, skipping ones with no date", () => {
+    expect(
+      supplierReviewDueDates([
+        { nextReviewOn: "2027-03-01" },
+        { nextReviewOn: null },
+        { nextReviewOn: "2026-10-01" },
+        { nextReviewOn: "2027-03-01" },
+        { nextReviewOn: "not a date" },
+      ]),
+    ).toEqual([
+      { due: "2026-10-01", suppliers: 1 },
+      { due: "2027-03-01", suppliers: 2 },
+    ]);
+    expect(supplierReviewDueDates([])).toEqual([]);
   });
 });

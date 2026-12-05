@@ -436,6 +436,32 @@ export function supplierReviews(
   });
 }
 
+/**
+ * The days supplier performance reviews fall due, grouped by date, for the calendar file and the
+ * subscribable link: a count per date, never a supplier's name (the link names no one in the shop's
+ * supply chain). Only suppliers with a recorded review have a date; one never reviewed is due now and
+ * shows on the Receiving log card instead. A date already passed is kept, so an overdue review still
+ * shows. Pure.
+ */
+export interface SupplierReviewDueDate {
+  /** YYYY-MM-DD */
+  due: string;
+  suppliers: number;
+}
+
+export function supplierReviewDueDates(
+  statuses: readonly Pick<SupplierReviewStatus, "nextReviewOn">[],
+): SupplierReviewDueDate[] {
+  const counts = new Map<string, number>();
+  for (const s of statuses) {
+    if (!s.nextReviewOn || !isIsoDate(s.nextReviewOn)) continue;
+    counts.set(s.nextReviewOn, (counts.get(s.nextReviewOn) ?? 0) + 1);
+  }
+  return [...counts]
+    .map(([due, suppliers]) => ({ due, suppliers }))
+    .sort((a, b) => a.due.localeCompare(b.due));
+}
+
 /** The words for a flag, as the card and the management review print them. */
 export function reviewFlagText(flag: ReviewFlag, policy: ReviewPolicy): string {
   switch (flag) {

@@ -1,5 +1,5 @@
 // A subscribable calendar link for the affirmation due dates: the same file as
-// GET /affirmations/calendar.ics (affirmation dates, policy review dates, training refresher dates, suppliers' current-through dates, controlled documents' review dates, planned internal audits and corrective-action dates), served from /api/calendar/<token>.ics without a session, so a
+// GET /affirmations/calendar.ics (affirmation dates, policy review dates, training refresher dates, suppliers' current-through dates, suppliers' performance review dates, controlled documents' review dates, planned internal audits and corrective-action dates), served from /api/calendar/<token>.ics without a session, so a
 // calendar app can refresh it on its own and a new affirmation moves the dates with no re-download.
 //
 // The token is 32 random bytes; only its SHA-256 is stored, so the link is shown once, when an
@@ -26,6 +26,7 @@ import { reviewDueDatesFor } from "../management-review";
 import { trainingDueDatesFor } from "../personnel";
 import { policyReviewDates } from "../security-policies";
 import { supplierDueDatesFor } from "../suppliers";
+import { supplierReviewDueDatesFor } from "../suppliers/receipts";
 import { listAffirmations } from "./index";
 
 /** A fetch is recorded at most this often, so a calendar polling every few minutes costs no writes. */
@@ -132,6 +133,7 @@ export async function calendarForToken(ctx: AppContext, token: string): Promise<
     policyReviews,
     trainingDue,
     supplierDue,
+    supplierReviewDue,
     documentReviews,
     qualityDue,
     incidentHolds,
@@ -143,6 +145,7 @@ export async function calendarForToken(ctx: AppContext, token: string): Promise<
     policyReviewDates(ctx, row.orgId),
     trainingDueDatesFor(ctx, row.orgId),
     supplierDueDatesFor(ctx, row.orgId),
+    supplierReviewDueDatesFor(ctx, row.orgId),
     documentReviewDatesFor(ctx, row.orgId),
     qualityDueDatesFor(ctx, row.orgId),
     incidentHoldDatesFor(ctx, row.orgId),
@@ -157,6 +160,7 @@ export async function calendarForToken(ctx: AppContext, token: string): Promise<
     policyReviews,
     trainingDue,
     supplierDue,
+    supplierReviewDue,
     documentReviews,
     qualityDue,
     incidentHolds,

@@ -429,6 +429,7 @@ import {
   receiptsCsvFor,
   recordSupplierReview,
   setReviewPolicy,
+  supplierReviewDueDatesFor,
   updateReceipt,
 } from "../../services/suppliers/receipts";
 import {
@@ -1895,7 +1896,7 @@ routes.get("/customer-answers.docx", async (c) => {
 routes.get("/affirmations", async (c) =>
   c.json(await listAffirmations(c.var.ctx, c.var.tenant.orgId)),
 );
-// The due dates (and approved policies' review dates, training refresher dates, suppliers' current-through dates, controlled documents' review dates, planned audits and corrective-action dates, gauges' calibration due dates, the next management review and its open actions) as an iCalendar file with alarms 60 and 7 days ahead: reminders without the app
+// The due dates (and approved policies' review dates, training refresher dates, suppliers' current-through dates, suppliers' performance review dates, controlled documents' review dates, planned audits and corrective-action dates, gauges' calibration due dates, the next management review and its open actions) as an iCalendar file with alarms 60 and 7 days ahead: reminders without the app
 // sending email. Every member may download it, like the list it is built from.
 routes.get("/affirmations/calendar.ics", async (c) => {
   const t = c.var.tenant;
@@ -1905,6 +1906,7 @@ routes.get("/affirmations/calendar.ics", async (c) => {
     policyReviews,
     trainingDue,
     supplierDue,
+    supplierReviewDue,
     documentReviews,
     qualityDue,
     incidentHolds,
@@ -1917,6 +1919,7 @@ routes.get("/affirmations/calendar.ics", async (c) => {
     policyReviewDates(c.var.ctx, t.orgId),
     trainingDueDatesFor(c.var.ctx, t.orgId),
     supplierDueDatesFor(c.var.ctx, t.orgId),
+    supplierReviewDueDatesFor(c.var.ctx, t.orgId),
     documentReviewDatesFor(c.var.ctx, t.orgId),
     qualityDueDatesFor(c.var.ctx, t.orgId),
     incidentHoldDatesFor(c.var.ctx, t.orgId),
@@ -1931,6 +1934,7 @@ routes.get("/affirmations/calendar.ics", async (c) => {
     policyReviews,
     trainingDue,
     supplierDue,
+    supplierReviewDue,
     documentReviews,
     qualityDue,
     incidentHolds,
