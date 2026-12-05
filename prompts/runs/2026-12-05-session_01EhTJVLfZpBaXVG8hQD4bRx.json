@@ -1,0 +1,152 @@
+{
+  "date": "2026-12-05",
+  "session": "https://claude.ai/code/session_01EhTJVLfZpBaXVG8hQD4bRx",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md (scheduled)",
+  "input_sha256": "20453bb101005f0b2b7a2bbd00593c1743d9646a6ac22be06239cc431a0993d8",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-05T02:55:46Z",
+  "ended": "2026-12-05T03:09:23Z",
+  "wall_minutes": 13.93,
+  "tokens_in": 11726395,
+  "tokens_out": 61167,
+  "cost_usd": 4.9801,
+  "tool_calls": 107,
+  "task": "cmmc (bet #4): import the free counterfeit register's Suspect items sheet into the app's register [suspect-parts-import]",
+  "projects": [
+    "cmmc"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21620",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": false,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 20,
+  "outcome": "partial",
+  "errors": [
+    "roadmap_claim.py --bets took ~4 min (the 110 s foreground timeout killed the first try; reran in background)",
+    "Cannot merge: required pull_request_target gates (risk-review, security-scan, adversarial-gate) end startup_failure on every PR since 2026-12-02 22:35 UTC; main frozen since 2026-12-02 03:26 UTC (PR #21421, PR #21608)",
+    "All Cloudflare deploys fail since 2026-12-02 ~03:00 UTC: CLOUDFLARE_API_TOKEN rejected (9109); the session's proxy-injected Cloudflare token also reports status expired at 2026-12-02 03:00 UTC (tokens/verify)"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets still leads with 'DEPLOY RED ... Open PR #21447, #21397 names this deploy: read it first; land it if ready' although the deploys fail on a rejected token that a retry PR cannot fix, and every merge is blocked by the gate outage; it cost ~10 min to re-derive what docs/reports/2026-12-05-merge-and-deploy-outage.md (only on PR #21608's branch, not main) already says"
+    },
+    {
+      "file": "prompt.md",
+      "issue": "step 2 says merge every run, but with main frozen for 3 days there is no instruction on main for what a run should do; the guidance lives only on unmerged branches (PR #21608, PR #21421)"
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "says roadmap_claim --bets takes about 30 s; here it took ~4 min, so it needs run_in_background"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "'Every session lands its own work' / merge it yourself: impossible while required gates fail at startup",
+      "did": "pushed the work and opened PR #21620 ready for review so it lands when the gates return; did not re-land stalled PRs (it only adds duplicates)",
+      "result": "PR open, not merged"
+    },
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "--bets said fix the red deploy first by landing PR #21447; the cause is a rejected Cloudflare token (owner step), already diagnosed in PR #21608",
+      "did": "confirmed the cause from run logs and the token verify endpoint, left it to the owner, and built the next product slice instead",
+      "result": "no time spent on a retry PR that cannot fix it"
+    },
+    {
+      "file": "prompts/goals.md",
+      "why": "'Write about the work': no new post",
+      "did": "updated the product's marketing page and ROADMAP instead; the site cannot deploy until the Cloudflare token is replaced",
+      "result": "no post"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Security queue: 90 alerts, all claimed (exit 3). Ideas inbox empty. Route: ventures/1. Built the suspect parts register import for cmmc (shared parser, worker preview/apply, route, client card, README/ROADMAP/marketing page). Tests: 8 unit + 6 against the site's real generated workbook + 3 worker + 3 component; full run_venture_tests.py cmmc 1906 tests ok; tsc and biome clean; cmmc-site counterfeit tests 7/7. No post: a short post per PR is discouraged (CLAUDE.md, 2026-11-24) and nothing can publish while deploys are down; the ROADMAP entry and the marketing page paragraph carry the change. venture-preflight cmmc: clean.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "0ae12efe-4cd4-5ca0-b201-9c475e28d243",
+    "transcripts": 1,
+    "first": "2026-12-05T02:55:46Z",
+    "last": "2026-12-05T03:09:42Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 95,
+        "input": 179,
+        "output": 61167,
+        "thinking": 9739,
+        "cache_read": 11545343,
+        "cache_write_5m": 0,
+        "cache_write_1h": 180873,
+        "api_equivalent_usd": 4.9801,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 95,
+      "input": 179,
+      "output": 61167,
+      "thinking": 9739,
+      "cache_read": 11545343,
+      "cache_write_5m": 0,
+      "cache_write_1h": 180873,
+      "api_equivalent_usd": 4.9801,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.985,
+    "tool_calls": 107,
+    "tools": {
+      "Bash": 100,
+      "Write": 7
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 13.93,
+      "active_minutes": 13.93,
+      "model_minutes": 9.8,
+      "tool_minutes": 4.13,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "a senior engineer writing a tested spreadsheet importer, worker route and UI following an existing pattern",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 120.5,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
