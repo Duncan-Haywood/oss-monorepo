@@ -27,19 +27,28 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 6,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     {
       "what": "my first share-of-aid test assumed groups[1] was the 50-student band; the sample's first group is full-pay, so it failed until corrected",
       "fixed": true
+    },
+    {
+      "what": "Merge refused (HTTP 405): required check risk-review never reports. Every pull_request_target run (Risk review, Security gate) has concluded startup_failure since about 2026-12-02 22:33 UTC (200 of 200 recent Risk review runs); main has had no merge since 2026-12-02 03:26. Actions settings are not readable through the session proxy, so the cause (likely a repository Actions setting or policy change) needs the owner.",
+      "fixed": false
     }
   ],
   "integrity_issues": [],
-  "doc_friction": [],
+  "doc_friction": [
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "No guidance for a required pull_request_target check that ends in startup_failure on every PR; land_pr.py checks reports 'green' (the startup-failed runs are not check runs on the head SHA) and only merge reveals the 405."
+    }
+  ],
   "deviations": [
     {
       "file": "prompts/quality/prompt-0.md",
