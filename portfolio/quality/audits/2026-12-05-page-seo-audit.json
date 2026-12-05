@@ -1,0 +1,260 @@
+{
+  "date": "2026-12-05",
+  "subject": "ventures/page-seo-audit",
+  "stratum": "venture",
+  "seed": "2026-12-05-j-2eef",
+  "round": 150,
+  "auditor": "agent session (Claude), see run record",
+  "status": "audited",
+  "professional": "a senior technical SEO consultant who runs on-page and indexability audits for client sites. They check first that the tool never gives a clean score to a page that is de-indexed (every robots-directive form Google honours), that canonical and hreflang rules follow Google Search Central, that a CI gate fails closed, and that the tool's own pages pass the checks it sells.",
+  "scores": {
+    "correctness": 2,
+    "completeness": 3,
+    "verification": 1,
+    "craft": 2,
+    "claims": 2,
+    "fitness": 2,
+    "domain": 2
+  },
+  "evidence": {
+    "correctness": "Ran the shipped engine on 17 crafted pages (scratchpad/seo/probe.mjs, probe2.mjs) and recomputed by hand and against Google Search Central rules. Right: the worked example scores 100 - 20x1 - 7x7 - 2x5 = 21, grade D, AI-readiness 1/6 = 17% (engine and the page in Playwright both show 'Score 21/100 (D) · AI-readiness 17%'); static word count 203 for a page with 2 + 200 + 1 words; title-length boundaries 19 and 66 flag, 61 does not (as coded); hreflang set without a self-reference flagged, as Google requires each version to list itself. Wrong: the critical noindex check reads only the first <meta name=\"robots\"> and only the literal 'noindex'. `<meta name=\"googlebot\" content=\"noindex\">`, `<meta name=\"robots\" content=\"none\">` (Google: equivalent to noindex, nofollow) and a second robots meta saying noindex after one saying index (Google combines directives, the more restrictive wins) all score 100/100, grade A, AI-readiness 100% (defect 0). An inline SVG with an accessible <title> in the body raises '2 <title> tags' and costs 7 points although svg:title is not an HTML title element (defect 1). Two identical canonical links are scored critical 'conflicting canonicals' (-20) (defect 5); a canonical placed in <body>, which Google ignores, is accepted (defect 4). Held at 2: the headline arithmetic is right but the check the guide ranks first ('can remove you from results') gives a clean pass on three common de-indexed forms.",
+    "completeness": "README 'What it checks' list walked item by item against analyze.mjs and probes: noindex, title presence/length, description presence/length, h1 count, empty h1, heading skips, canonical present/absolute/duplicate, viewport, lang, OG and twitter:card, JSON-LD parse/@type/@context, FAQ nudge, alt, width/height, duplicate title, relative og:image, href=\"#\", nofollow, og:url vs canonical, hreflang self, meta refresh, vague link text, JS-only shell: every listed check exists and fires on a crafted page. CLI: file input, URL input, --json and --min-score all run; exit 2 on a missing file and on no args, exit 1 below the threshold. Browser page: loaded in Playwright, the worked example renders 13 findings in severity order, non-HTML input refused, opt-out button toggles. Gaps rather than stubs: noindex covers one of several robots forms (scored under correctness). No TODO/FIXME.",
+    "verification": "`node --test` in ventures/page-seo-audit: 29 tests, 29 pass, 0 fail, 64 ms. Seven seeded mutants with quality_mutate.py: caught the noindex regex break (analyze.mjs:113) and the inverted hreflang self-check (:129); survived title upper bound 65 -> 75 (:115), warning weight 7 -> 5 (:103, the README's stated scoring formula), thin-content threshold 150 -> 100 words (:159), AI-readiness 'one h1' -> 'one or more' (:167) and grade A cut 90 -> 80 (:169). 2 of 7 caught: the score, grade, AI-readiness and every length threshold are unpinned; tests assert finding ids only on clear-cut inputs.",
+    "craft": "Read analyze.mjs (177 lines), cli.mjs, index.html inline module, usage.mjs, both test files. Good: pure engine shared by page and CLI, comment stripping in a fixpoint loop, script/style/template bodies blanked before tag reading, out-of-range character references guarded, DOM built with textContent (no innerHTML from pasted input), storage access wrapped. Against: regex HTML parsing without element context, so svg:title counts as a page title and head-only elements (canonical, robots) are read from anywhere (defects 1, 4); `meta()` returns only the first match, so duplicate robots/description tags are invisible; cli.mjs:17-18 parses `--min-score` with Number() and no check, so `--min-score abc` or `--min-score=90` silently disables the gate (exit 0 on a 25/100 page, defect 3); cli.mjs:23 never checks res.ok, so a 404 or 500 body is audited as the page (defect 2); norm() lowercases whole URLs although paths are case-sensitive; img-size skips images that also lack alt (analyze.mjs:139).",
+    "claims": "Checked: 'Scoring: 100 minus 20 per critical, 7 per warning, 2 per note' (analyze.mjs:103,162: backed, recomputed on the worked example); 'AI-readiness figure is six of those signals' (analyze.mjs:167: backed); 'Nothing is uploaded; the page makes no network calls' (Playwright: only index.html, analyze.mjs, usage.mjs requested from origin: backed); 'Exit 0 ok, 1 below --min-score, 2 unreadable input' (backed for files; a URL returning 404 exits 0, and a malformed --min-score exits 0); disclaimer 'No warranty' and 'not a ranking guarantee' present on both pages and in CLI output; usage tracking via usage.mjs local counters with DNT/GPC and an opt-out (localStorage showed {example_loaded:1, audit_run:2}). Undercut: the guide says of the canonical 'Make it absolute' and the tool warns on relative canonicals and missing og:image, yet both shipped pages use relative canonicals ('./index.html', still relative in the served copy from platform/pages/served-copy.mjs) and have no og:image, so the tool scores its own pages 84/100 and page.test.mjs:37 whitelists exactly those findings (defect 6). 'fail mobile-friendly checks' (analyze.mjs:132) cites a Google test retired in December 2023. llms.txt:5 carries the calculator boilerplate 'estimates from the numbers typed in, not legal, tax, financial ... advice', which does not describe an HTML audit (defect 7).",
+    "fitness": "Walked the consultant's job: paste a client page's source, read ranked findings, then wire `cli.mjs audit <build output> --min-score 85` into CI. The paste flow works and the fixes are actionable for the mechanical issues (title, description, OG, JSON-LD syntax, alt). It would not be trusted as an indexability gate: a page de-indexed via googlebot meta, robots 'none' or a second robots tag passes at 100; the CLI fetches URLs but ignores the X-Robots-Tag header and the HTTP status, so a staging header noindex or a 404 passes too; a typo in --min-score turns the gate off silently. For the free-tool lead-magnet purpose it is usable; as the CI gate its README pitches, it fails open on the most expensive error.",
+    "domain": "Compared against Google Search Central: robots meta tag / X-Robots-Tag spec (user-agent-specific names such as googlebot, 'none' = noindex, nofollow, multiple directives combined with the more restrictive applying, header form); 'Specify a canonical' (rel=canonical honoured only in <head>, absolute URLs recommended, relative supported); hreflang (each version lists itself, x-default); redirects (instant meta refresh read as permanent, server-side 301 preferred: matches the tool); FAQ rich results limited to well-known government and health sites since August 2023 (the tool still nudges every page with two question headings to add FAQPage, framed for AI assistants: defensible but no longer a Google SERP gain); Mobile-Friendly Test retired December 2023. Departures: robots handling (defect 0), canonical location (defect 4), identical duplicate canonicals treated as a conflict (defect 5), SVG title (defect 1). Title/description lengths are stated as rough character guides; Google truncates by pixel width and sets no limit, which the tool's wording ('about', 'usually') respects."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "Score, grade and AI-readiness of the page's own worked example",
+      "method": "hand calculation from the README formula (100 - 20/critical - 7/warning - 2/note; AI-readiness = 6 signals) after classifying each finding by hand",
+      "command": "node scratchpad/seo/probe.mjs (last line); Playwright scratchpad/seo/pw.cjs click #load-example",
+      "expected": "1 critical, 7 warnings, 5 notes: 100 - 20 - 49 - 10 = 21, grade D; signals true: not-noindex only = 1/6 = 17%",
+      "observed": "engine: 21 D 17 {critical:1, warning:7, info:5}; page: 'Score 21/100 (D) · AI-readiness 17%'",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "noindex via a googlebot-specific robots meta",
+      "method": "Google Search Central, robots meta tag spec: name=\"googlebot\" applies the rule to Google only",
+      "command": "node scratchpad/seo/probe.mjs (googlebotNoindex)",
+      "expected": "critical 'Page is set to noindex'; AI-readiness below 100",
+      "observed": "score 100, no findings, AI-readiness 100",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "robots meta content=\"none\"",
+      "method": "Google Search Central, robots meta tag spec: 'none' is equivalent to noindex, nofollow",
+      "command": "node scratchpad/seo/probe.mjs (robotsNone)",
+      "expected": "critical noindex finding",
+      "observed": "score 100, no findings",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Two robots metas: index,follow then noindex",
+      "method": "Google Search Central, robots meta tag spec: directives from multiple tags are combined; with conflicting rules the more restrictive applies",
+      "command": "node scratchpad/seo/probe.mjs (secondRobotsNoindex)",
+      "expected": "critical noindex finding",
+      "observed": "score 100, no findings",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Inline SVG with an accessible <title> in the body",
+      "method": "HTML Living Standard: a document's title element is the HTML title in head (zero or one); SVG 2 <title> in foreign content is a different element giving the graphic's accessible name",
+      "command": "node scratchpad/seo/probe.mjs (svgTitle)",
+      "expected": "no finding, score 100",
+      "observed": "title-many warning '2 <title> tags', score 93",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "hreflang alternates that omit the page itself are flagged; a self-including set stays clean",
+      "method": "Google Search Central, 'Tell Google about localized versions': each language version must list itself as well as the others",
+      "command": "node --test (analyze.test.mjs hreflang tests) and node scratchpad/seo/probe.mjs (xDefaultOnly)",
+      "expected": "fr-only set without self flagged; en+fr set with self clean",
+      "observed": "flagged and clean respectively",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Static word count of a page with a 2-word h1, 200 body words and a 1-word link",
+      "method": "hand count",
+      "command": "node scratchpad/seo/probe2.mjs",
+      "expected": "203",
+      "observed": "203",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Canonical link placed in <body> instead of <head>",
+      "method": "Google Search Central, 'How to specify a canonical URL': the rel=canonical link element is only accepted in the <head> section",
+      "command": "node scratchpad/seo/probe.mjs (canonicalInBody)",
+      "expected": "warning that there is no usable canonical",
+      "observed": "score 100, accepted silently",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Two identical canonical links",
+      "method": "Google guidance: conflicting canonical signals are the problem; repeating the same URL states one preferred URL",
+      "command": "node scratchpad/seo/probe2.mjs",
+      "expected": "no finding, or at most a note",
+      "observed": "canonical-many critical 'Conflicting canonicals are ignored by engines', score 80",
+      "result": "fail"
+    },
+    {
+      "dimension": "completeness",
+      "what": "Every check listed in README 'What it checks' exists and fires",
+      "method": "walk the list against analyze.mjs and crafted inputs",
+      "command": "node --test; node scratchpad/seo/probe.mjs",
+      "expected": "each listed check produces its finding",
+      "observed": "all listed checks present and firing",
+      "result": "pass"
+    },
+    {
+      "dimension": "completeness",
+      "what": "Browser page end to end at phone width",
+      "method": "Playwright chromium, files served with page.route, viewport 375 px",
+      "command": "NODE_PATH=$(npm root -g) node scratchpad/seo/pw.cjs",
+      "expected": "example renders findings, non-HTML refused, no errors, no horizontal scroll",
+      "observed": "13 findings in severity order; 'That does not look like HTML'; no console errors; scrollWidth 375",
+      "result": "pass"
+    },
+    {
+      "dimension": "verification",
+      "what": "Full test suite",
+      "method": "node test runner",
+      "command": "cd ventures/page-seo-audit && node --test",
+      "expected": "green",
+      "observed": "29 tests, 29 pass, 0 fail, 64 ms",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "'Exit 0 ok, 1 below --min-score, 2 unreadable input'",
+      "method": "run the CLI on a missing file, a 25/100 file, a URL answering HTTP 404, and malformed --min-score values",
+      "command": "node cli.mjs audit nope.html; node cli.mjs audit bad.html --min-score 85; node scratchpad/seo/probe2.mjs",
+      "expected": "2; 1; a 404 is unreadable input (2); a bad threshold is a usage error (2)",
+      "observed": "2; 1; 404 audited and exit 0; '--min-score abc' and '--min-score=90' exit 0 on a 25/100 page",
+      "result": "partial"
+    },
+    {
+      "dimension": "claims",
+      "what": "'Nothing is uploaded; the page makes no network calls'",
+      "method": "Playwright request log",
+      "command": "NODE_PATH=$(npm root -g) node scratchpad/seo/pw.cjs",
+      "expected": "only the page's own files",
+      "observed": "index.html, analyze.mjs, usage.mjs only",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "Disclaimer and usage tracking",
+      "method": "page text and localStorage after use",
+      "command": "grep 'No warranty' index.html seo-checklist-for-a-single-page.html; pw.cjs localStorage dump",
+      "expected": "disclaimer on both pages; local counters with opt-out",
+      "observed": "'No warranty' and 'not a ranking guarantee' on both; {example_loaded:1, audit_run:2}; opt-out toggles",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "The tool's own pages pass the checks its guide teaches ('Make it absolute'; og:image)",
+      "method": "run the tool on its own served copy",
+      "command": "node platform/pages/served-copy.mjs page-seo-audit; grep canonical /tmp/served-copy/page-seo-audit/*.html; pw.cjs guide self-audit",
+      "expected": "absolute canonical, og:image present, score near 100",
+      "observed": "canonicals './index.html' and './seo-checklist-for-a-single-page.html' in the served copy; no og:image; guide scores 84/100; page.test.mjs:37 whitelists these findings",
+      "result": "fail"
+    },
+    {
+      "dimension": "domain",
+      "what": "CLI URL mode reads robots directives Google honours from the HTTP response",
+      "method": "Google Search Central, X-Robots-Tag header is equivalent to the robots meta",
+      "command": "read cli.mjs:20-24",
+      "expected": "X-Robots-Tag and status checked when fetching",
+      "observed": "only res.text() is used; headers and status ignored",
+      "result": "fail"
+    }
+  ],
+  "mutations": [
+    {"where": "analyze.mjs:115", "change": "p.title.length > 65 -> p.title.length > 75", "caught": false, "test_cmd": "node --test"},
+    {"where": "analyze.mjs:103", "change": "WEIGHT warning 7 -> 5", "caught": false, "test_cmd": "node --test"},
+    {"where": "analyze.mjs:159", "change": "if (p.words < 150) -> if (p.words < 100)", "caught": false, "test_cmd": "node --test"},
+    {"where": "analyze.mjs:167", "change": "AI-readiness h1.length === 1 -> h1.length >= 1", "caught": false, "test_cmd": "node --test"},
+    {"where": "analyze.mjs:169", "change": "grade A cut score >= 90 -> score >= 80", "caught": false, "test_cmd": "node --test"},
+    {"where": "analyze.mjs:113", "change": "/noindex/i -> /noindexx/i", "caught": true, "test_cmd": "node --test"},
+    {"where": "analyze.mjs:129", "change": "!p.hreflangs.some(...) -> p.hreflangs.some(...)", "caught": true, "test_cmd": "node --test"}
+  ],
+  "defects": [
+    {
+      "severity": "high",
+      "what": "noindex is missed in three forms Google honours: <meta name=\"googlebot\" content=\"noindex\">, robots content=\"none\", and a second robots meta saying noindex after an earlier index tag (meta() returns the first match only). Each scores 100/100, grade A, AI-readiness 100%, so the CI gate passes a de-indexed page.",
+      "where": "ventures/page-seo-audit/analyze.mjs:45",
+      "category": "domain-rule",
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21656"
+    },
+    {
+      "severity": "medium",
+      "what": "An inline SVG <title> (the accessible-name pattern) is counted as a second page <title>: false 'title-many' warning, -7 points.",
+      "where": "ventures/page-seo-audit/analyze.mjs:83",
+      "category": "logic-error",
+      "origin": "implementation"
+    },
+    {
+      "severity": "medium",
+      "what": "CLI URL mode ignores the HTTP status and headers: a 404/500 body is audited as the page (a 404 with good markup scored 100, exit 0) and an X-Robots-Tag: noindex header is never read.",
+      "where": "ventures/page-seo-audit/cli.mjs:23",
+      "category": "scope-gap",
+      "origin": "spec"
+    },
+    {
+      "severity": "medium",
+      "what": "--min-score is parsed with Number() and no validation; '--min-score abc' or '--min-score=90' makes the gate a no-op (exit 0 on a 25/100 page) instead of a usage error.",
+      "where": "ventures/page-seo-audit/cli.mjs:18",
+      "category": "input-handling",
+      "origin": "implementation"
+    },
+    {
+      "severity": "low",
+      "what": "rel=canonical and robots metas are read from anywhere in the document; Google accepts a canonical only in <head>, so a body canonical passes as if valid.",
+      "where": "ventures/page-seo-audit/analyze.mjs:48",
+      "category": "domain-rule",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "Two identical canonical links are scored critical ('Conflicting canonicals are ignored', -20) although they state one URL; the check counts tags instead of distinct URLs.",
+      "where": "ventures/page-seo-audit/analyze.mjs:135",
+      "category": "domain-rule",
+      "origin": "spec"
+    },
+    {
+      "severity": "medium",
+      "what": "The tool's own pages fail the checks it teaches: both canonicals are relative ('./index.html', unchanged in the served copy and pointing at the non-clean URL while the sitemap lists /page-seo-audit/), no og:image; it scores its own guide 84/100, and page.test.mjs whitelists exactly those findings.",
+      "where": "ventures/page-seo-audit/index.html:10",
+      "category": "overclaim",
+      "origin": "claims"
+    },
+    {
+      "severity": "low",
+      "what": "Stale or mismatched wording: the viewport finding cites 'mobile-friendly checks' (Google's Mobile-Friendly Test was retired December 2023); llms.txt carries calculator boilerplate ('estimates from the numbers typed in, not legal, tax, financial ... advice').",
+      "where": "ventures/page-seo-audit/llms.txt:5",
+      "category": "stale-docs",
+      "origin": "maintenance"
+    },
+    {
+      "severity": "medium",
+      "what": "Tests pin finding ids only: the README's scoring weights, the grade cuts, the AI-readiness signals and the title/word thresholds can all change with every test green (5 of 7 seeded mutants survived).",
+      "where": "ventures/page-seo-audit/analyze.test.mjs:16",
+      "category": "untested-core",
+      "origin": "tests"
+    }
+  ],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21656"],
+  "verdict": "A tidy, private, zero-dependency on-page checker whose listed checks all exist and whose score arithmetic is right (the worked example recomputes to 21/100, D, 17%), but it does not meet the bar. The check its own guide ranks first, noindex, passes a page de-indexed by a googlebot meta, robots 'none' or a second robots tag at 100/100, and the CLI that the README pitches as a CI gate also ignores HTTP status and X-Robots-Tag and silently disables itself on a malformed --min-score. An inline SVG title draws a false duplicate-title warning, its own pages carry the relative canonicals and missing og:image it warns about, and 5 of 7 seeded mutants in scoring and thresholds survive the 29 tests. Scores: correctness 2, completeness 3, verification 1, craft 2, claims 2, fitness 2, domain 2."
+}

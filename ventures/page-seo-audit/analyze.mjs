@@ -76,7 +76,14 @@ export function parse(html) {
     title: titleM ? squash(titleM[1]) : null,
     description: meta("name", "description"),
     viewport: meta("name", "viewport"),
-    robots: meta("name", "robots"),
+    // Google combines every robots and googlebot meta and obeys the most
+    // restrictive rule; "none" means "noindex, nofollow" (Google Search
+    // Central, "Robots meta tag specifications"). Quality round 150.
+    robots: (() => {
+      const all = metas.filter((m) => /^(robots|googlebot)$/i.test(m.name || "") && m.content != null)
+        .map((m) => squash(m.content).replace(/\bnone\b/gi, "noindex, nofollow"));
+      return all.length ? all.join(", ") : null;
+    })(),
     lang: htmlTag ? attrs(htmlTag).lang || null : null,
     canonical: rel("canonical")?.href ?? null,
     canonicalCount: links.filter((l) => (l.rel || "").toLowerCase().split(/\s+/).includes("canonical")).length,
