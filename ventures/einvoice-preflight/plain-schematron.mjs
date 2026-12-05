@@ -225,6 +225,129 @@ function locate(node) {
   return `/${parts.join("/")}`;
 }
 
+// Choosing a rule's context nodes, which was half of every run (perf pass 2026-12-05,
+// docs/history/einvoice-preflight-context-select-perf-2026-12-05.md). A rule's context is
+// an XSLT pattern, selected here as //(context): the context expression once per node of the
+// document. Two shortcuts, each giving the same nodes or the same error:
+//  - a context whose every union branch is absolute, such as XRechnung's
+//    (/ubl:Invoice | /cn:CreditNote)[...], selects the same nodes from any node, so it is
+//    evaluated once instead of once per node (//(/a) is /a);
+//  - a branch whose leading steps (before any predicate) name an element the document does
+//    not hold selects nothing and evaluates no predicate, so a context made only of such
+//    branches is answered without asking fontoxpath. 90% of context time went to contexts
+//    that came back empty. A context fontoxpath refuses on its own (a static error) is never
+//    answered this way: compiles() asks it once against an empty document.
+function topSplit(expr) {
+  const out = [];
+  let depth = 0;
+  let quote = "";
+  let start = 0;
+  for (let i = 0; i < expr.length; i++) {
+    const c = expr[i];
+    if (quote) { if (c === quote) quote = ""; continue; }
+    if (c === "'" || c === '"') { quote = c; continue; }
+    if (c === "(" || c === "[" || c === "{") depth++;
+    else if (c === ")" || c === "]" || c === "}") { if (--depth < 0) return null; }
+    else if (depth === 0 && c === "|") {
+      if (expr[i + 1] === "|" || expr[i - 1] === "|") return null; // || is string concatenation
+      out.push(expr.slice(start, i).trim());
+      start = i + 1;
+    }
+  }
+  if (depth !== 0 || quote) return null;
+  out.push(expr.slice(start).trim());
+  return out;
+}
+
+// A branch is a plain path when nothing at its top level but a path can occur: no space,
+// operator or comma outside brackets and strings.
+function plainPath(branch) {
+  let depth = 0;
+  let quote = "";
+  for (let i = 0; i < branch.length; i++) {
+    const c = branch[i];
+    if (quote) { if (c === quote) quote = ""; continue; }
+    if (c === "'" || c === '"') { quote = c; continue; }
+    if (c === "(" || c === "[" || c === "{") depth++;
+    else if (c === ")" || c === "]" || c === "}") depth--;
+    else if (depth === 0 && !/[\w.:\-/@*]/.test(c)) return false;
+  }
+  return branch.length > 0;
+}
+
+const pathBranches = (expr) => {
+  const bs = topSplit(expr);
+  return bs && bs.every(plainPath) ? bs : null;
+};
+
+function absoluteBranch(b) {
+  if (b.startsWith("/")) return true;
+  if (!b.startsWith("(")) return false;
+  let depth = 0;
+  let quote = "";
+  for (let i = 0; i < b.length; i++) {
+    const c = b[i];
+    if (quote) { if (c === quote) quote = ""; continue; }
+    if (c === "'" || c === '"') { quote = c; continue; }
+    if (c === "(" || c === "[" || c === "{") depth++;
+    else if (c === ")" || c === "]" || c === "}") {
+      if (--depth === 0) {
+        const rest = b.slice(i + 1);
+        const inner = pathBranches(b.slice(1, i).trim());
+        return !!inner && inner.every(absoluteBranch) && (rest === "" || rest.startsWith("[") || rest.startsWith("/"));
+      }
+    }
+  }
+  return false;
+}
+
+// The expression that selects a rule's context nodes.
+export function contextSelect(context) {
+  if (context.startsWith("/")) return context;
+  const bs = pathBranches(context);
+  return bs && bs.every(absoluteBranch) ? context : `//(${context})`;
+}
+
+const QNAME = /^([A-Za-z_][\w.-]*):([A-Za-z_][\w.-]*)$/;
+// A context's union branches, each with the prefixed element names its leading steps require
+// (the steps before the first predicate or bracket; null when it names none), or null when
+// the context is not a union of plain paths.
+export function contextNames(context) {
+  const bs = pathBranches(context);
+  if (!bs) return null;
+  return bs.map((b) => {
+    const cut = b.search(/[[({]/);
+    let head = cut < 0 ? b : b.slice(0, cut);
+    if (cut >= 0 && b[cut] !== "[") head = head.slice(0, head.lastIndexOf("/") + 1); // a function call is no name
+    const names = [];
+    for (const step of head.split("/")) {
+      if (step === "") continue;
+      const m = step.match(QNAME);
+      if (!m) break;
+      names.push([m[1], m[2]]);
+    }
+    return { branch: b, names: names.length ? names : null };
+  });
+}
+
+// Every element's expanded name in a document, once per document.
+const docNames = new WeakMap();
+function elementNames(doc) {
+  let names = docNames.get(doc);
+  if (names) return names;
+  names = new Set();
+  const stack = [doc];
+  while (stack.length) {
+    for (let n = stack.pop().firstChild; n; n = n.nextSibling) {
+      if (n.nodeType !== 1) continue;
+      names.add(`${n.namespaceURI ?? ""}|${n.localName}`);
+      if (n.firstChild) stack.push(n);
+    }
+  }
+  docNames.set(doc, names);
+  return names;
+}
+
 const CAST_ERROR = /FORG0001|FOCA0002/;
 // NON_XML_SPACE, CASTABLE, spaceName and visibleSpaces live in xmlvalues.mjs, shared
 // with the built-in readers' INV-065 since 2026-11-17.
@@ -267,8 +390,9 @@ function registerXmlWhitespace(fontoxpath) {
   }
 }
 
-// xmlWhitespace: false runs fontoxpath's own whitespace, only for the before/after measurement.
-export function createPlainRunner({ fontoxpath, parseXml, xmlWhitespace = true }) {
+// xmlWhitespace: false runs fontoxpath's own whitespace, and contextShortcuts: false selects
+// every context as //(context), only for the before/after measurements and their tests.
+export function createPlainRunner({ fontoxpath, parseXml, xmlWhitespace = true, contextShortcuts = true }) {
   const { evaluateXPathToNodes, evaluateXPathToBoolean, evaluateXPath } = fontoxpath;
   registerXmlWhitespace(fontoxpath);
   const rewritten = new Map();
@@ -277,6 +401,58 @@ export function createPlainRunner({ fontoxpath, parseXml, xmlWhitespace = true }
     let r = rewritten.get(expr);
     if (r === undefined) { r = xmlWhitespaceRewrite(expr); rewritten.set(expr, r); }
     return r;
+  };
+
+  // Per rule set and context: the select expression, and per union branch the element
+  // names ("uri|local") its leading steps need, null for a branch that names none.
+  const planned = new WeakMap();
+  const plans = (rules) => {
+    let byContext = planned.get(rules);
+    if (!byContext) { byContext = new Map(); planned.set(rules, byContext); }
+    return (context) => {
+      let entry = byContext.get(context);
+      if (entry) return entry;
+      const select = contextSelect(context);
+      const branches = contextNames(context)?.map(({ branch, names }) => ({
+        branch,
+        names: names && names.every(([p]) => rules.ns[p]) ? names.map(([p, l]) => `${rules.ns[p]}|${l}`) : null,
+      }));
+      entry = { plain: context.startsWith("/") ? context : `//(${context})`, select, branches: branches && branches.some((b) => b.names) ? branches : null, absolute: select === context, sub: new Map(), ok: undefined };
+      byContext.set(context, entry);
+      return entry;
+    };
+  };
+  // The select expression for this document: the branches that name an absent element select
+  // nothing and evaluate nothing, so they are left out; "" when no branch is left. Leaving one
+  // out also drops any static error it holds, so that is done only for an expression
+  // fontoxpath compiles (compiles()).
+  const selectIn = (entry, present, xpath) => {
+    if (!contextShortcuts) return entry.plain;
+    if (!entry.branches) return entry.select;
+    const live = entry.branches.filter((b) => !b.names || b.names.every((n) => present.has(n)));
+    if (live.length === entry.branches.length || !compiles(entry, xpath)) return entry.select;
+    const key = live.map((b) => b.branch).join(" | ");
+    let select = entry.sub.get(key);
+    if (select === undefined) {
+      select = !live.length ? "" : entry.absolute ? key : `//(${key})`;
+      entry.sub.set(key, select);
+    }
+    return select;
+  };
+  // Whether fontoxpath takes a select expression at all: asked once, on an empty document,
+  // so a context it refuses is still evaluated (and reported skipped) as before.
+  let stub;
+  const compiles = (entry, xpath) => {
+    if (entry.ok === undefined) {
+      try {
+        stub ??= parseXml("<x/>");
+        evaluateXPathToNodes(entry.select, stub, null, null, xpath);
+        entry.ok = true;
+      } catch {
+        entry.ok = false;
+      }
+    }
+    return entry.ok;
   };
 
   // Findings of one compiled rule set: [{ id, flag, text, path }].
@@ -290,11 +466,13 @@ export function createPlainRunner({ fontoxpath, parseXml, xmlWhitespace = true }
     };
     const out = [];
     out.skipped = [];
+    const present = elementNames(doc);
+    const plan = plans(rules);
     for (const pattern of rules.patterns) {
       const seen = new Set(); // within a pattern, the first rule that matches a node owns it
       for (const rule of pattern.rules) {
-        const context = ws(rule.context);
-        const select = context.startsWith("/") ? context : `//(${context})`;
+        const select = selectIn(plan(ws(rule.context)), present, xpath);
+        if (!select) continue;
         let nodes;
         try {
           nodes = evaluateXPathToNodes(select, doc, null, null, xpath);

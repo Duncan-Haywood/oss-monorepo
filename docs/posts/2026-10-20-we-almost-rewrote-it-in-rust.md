@@ -443,6 +443,26 @@ A new test fails if the code starts looking for a file the checkout leaves
 out, so the shortcut cannot quietly skip a tool. Notes:
 [`docs/history/ci-perf-2026-12-01-sibling-links-sparse.md`](/docs/history/ci-perf-2026-12-01-sibling-links-sparse.md).
 
+## 2026-12-05: asking an invoice for parts it doesn't have
+
+The e-invoice checker runs the official EN 16931, XRechnung and Peppol
+validation rules in plain JavaScript, so an invoice can be checked in the
+browser without being uploaded. Each rule first finds the elements it
+applies to, by searching the whole document. Timing each search showed that
+half the engine's time went into this step, and 90% of that half went into
+searches that found nothing. Usually the rule was about an element the
+invoice didn't contain at all, such as a credit-note field on an invoice.
+Now the engine lists the element names in the document once. A rule whose
+path names a missing element is skipped, and a union like "Invoice or
+CreditNote" drops the half that can't match. Rules that were absolute paths,
+but were being searched for from every node, now run once. To check the
+change, the old and new engines were run side by side on every invoice the
+test suite builds. Their reports matched on all 2,919 tests. The suite went
+from 104 s to 79 s. The same engine runs on the free page and in the paid
+hosted edition, so their checks skip the same wasted searches (measured
+here in Node, not yet in a browser). Notes:
+[`docs/history/einvoice-preflight-context-select-perf-2026-12-05.md`](/docs/history/einvoice-preflight-context-select-perf-2026-12-05.md).
+
 ## The general lesson
 
 "Rewrite it in Rust" assumes the time goes into your own code, running
