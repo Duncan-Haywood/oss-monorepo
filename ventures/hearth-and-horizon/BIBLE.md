@@ -419,18 +419,6 @@ before writing the first scene.
 
 **Hearth & Horizon**
 
-- **The Cocked Hat.** *(Drafting, 2026-12-05.)* Bride's Arm (invented),
-  Newfoundland, St. Patrick's night 2059: a severe geomagnetic storm has taken
-  GNSS positioning away, an electric outboard has died in the cold, and an
-  81-year-old fisherman and his 14-year-old great-nephew are drifting in the
-  dark beyond a ledge the rescue boat cannot cross blind. A retired land
-  surveyor fixes them by intersection: angles from a known lighthouse, two
-  shore stations, a flash on a count. Two stations 290 m apart give a range
-  anywhere from about 2.9 to 6.9 km (error about distance squared times
-  angle error over baseline); a third across the bay, 5.8 km away, brings it
-  to about 100 m. Subjects 'triangulat', 'cross bearing', 'resection' and
-  'parallax' are unused in `overlap.mjs`.
-
 **For Other Minds**
 
 **Little Lamps** (check each feast day against the General Roman Calendar and
