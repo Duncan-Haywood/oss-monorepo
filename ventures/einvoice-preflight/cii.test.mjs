@@ -141,3 +141,12 @@ test("document notes (BT-22) are read alongside the payment terms", () => {
   );
   assert.deepEqual(parseCiiInvoice(source).notes, ["Thanks", "Reverse charge — VAT to be accounted for by the recipient"]);
 });
+
+test("a CII legal registration ID (BT-30) with no schemeID maps to an empty scheme, not \"undefined\"", () => {
+  // Red team 2026-12-04: `attrs && attrs.schemeID` turned to `||` still passed every suite.
+  const xml = example("nlcius-cii-invoice.xml");
+  const withScheme = parseCiiInvoice(xml);
+  assert.deepEqual(withScheme.supplier.legal_id, { id: "12345678", scheme: "0106" });
+  const bare = parseCiiInvoice(xml.replace('<ram:ID schemeID="0106">12345678</ram:ID>', "<ram:ID>12345678</ram:ID>"));
+  assert.deepEqual(bare.supplier.legal_id, { id: "12345678", scheme: "" });
+});

@@ -190,6 +190,11 @@ def suite_for(path: Path, repo: Path = REPO) -> tuple[list[str], Path] | None:
     if rel.startswith(EXCLUDED_PREFIXES) or path.name.startswith("test_") \
             or ".test." in path.name or "/tests/" in f"/{rel}":
         return None
+    if "vendor" in path.relative_to(repo).parts[:-1]:
+        # A vendor/ tree is a copy kept level with its source by a parity test (payapps'
+        # src/client/vendor/takeoff/, takeoff-vendor-parity.test.ts): mutating the copy
+        # measures that test, not the code. The source file is the target (2026-12-04).
+        return None
     if path.suffix == ".ts":
         return _ts_suite(path, repo)
     lang = lang_of(path)
@@ -213,6 +218,11 @@ def suite_for(path: Path, repo: Path = REPO) -> tuple[list[str], Path] | None:
                 guards = venture_guards(path, vdir, repo)
                 if guards:
                     return ["node", "--test", *guards], repo
+                if _in_vitest_app(path, repo) and not venture_guards(path, vdir, repo, reached_only=True):
+                    # No node test reaches it; in a vitest app its tests are .test.ts
+                    # files the glob never runs, so every mutant would read as escaped
+                    # (payapps vendor/takeoff/roof.mjs: 0 of 10, 2026-12-04).
+                    return None
                 return cmd, repo
             return None
         sibling = path.with_name(path.stem + ".test.mjs")
@@ -250,7 +260,17 @@ def suite_for(path: Path, repo: Path = REPO) -> tuple[list[str], Path] | None:
 VENTURE_SCAN = (".mjs", ".js", ".cjs", ".ts", ".html")
 
 
-def venture_guards(path: Path, vdir: Path, repo: Path = REPO) -> list[str]:
+def _in_vitest_app(path: Path, repo: Path = REPO) -> bool:
+    """True when the nearest package.json above `path` sits beside a vitest unit config."""
+    d = path.parent
+    while d != repo and repo in d.parents:
+        if (d / "package.json").is_file():
+            return (d / VITEST_UNIT_CONFIG).is_file()
+        d = d.parent
+    return False
+
+
+def venture_guards(path: Path, vdir: Path, repo: Path = REPO, *, reached_only: bool = False) -> list[str]:
     """The venture's *.test.mjs files that reach `path`, directly or through other files.
 
     The whole-venture glob made every file of a large plain-JS venture read as ">20s (too
@@ -259,7 +279,8 @@ def venture_guards(path: Path, vdir: Path, repo: Path = REPO) -> list[str]:
     the file, nor any file that does, cannot catch its mutant, so the narrower suite measures
     the same thing. References are read loosely (the basename in quotes or after a slash:
     imports, readFileSync, script tags), which over-includes rather than misses; an empty
-    result, or one that is every suite anyway, falls back to the glob.
+    result, or one that is every suite anyway, falls back to the glob; `reached_only`
+    returns the reaching suites as found, so a caller can tell those two apart.
     """
     files = [f for f in vdir.rglob("*") if f.suffix in VENTURE_SCAN and f.is_file()
              and "node_modules" not in f.parts]
@@ -277,6 +298,8 @@ def venture_guards(path: Path, vdir: Path, repo: Path = REPO) -> list[str]:
                 hit.add(f)
             else:
                 frontier.append(f)
+    if reached_only:
+        return sorted(t.relative_to(repo).as_posix() for t in hit)
     if not hit or hit == tests:
         return []
     return sorted(t.relative_to(repo).as_posix() for t in hit)
