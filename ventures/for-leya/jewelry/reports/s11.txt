@@ -1,0 +1,16 @@
+s11 | Lily of the Valley | nodding lily-of-the-valley bells with a white stone in each mouth, arching stems, long leaves; bridal | white CZ, metal leaves
+s11-ring-spray | ring | 8 | 8 | 4.09/4.32 g | 4 white flush | arching stem, four graduated bells
+s11-ring-posy | ring | 7 | 8 | 4.07/4.26 g | 3 white | three bells fanning from a knot of stems
+s11-ring-half-eternity | ring | 7 | 9 | 4.19/4.35 g | 7x1.5 | seven small bells along the band
+s11-ring-stacker | ring | 6 | 9 | 1.66/1.69 g | 1x1.5 | slim band, one bell and a leaf
+s11-ring-twin | ring | 8 | 8 | 3.64/3.81 g | 2x2.5 | two bells nodding apart, toi et moi
+s11-ring-bypass | ring | 6 | 7 | 3.20/3.30 g | 2x2 | bypass with a bell on each end
+s11-cuff-spray | bracelet | 7 | 8 | 13.99/14.53 g | 9 white | nine graduated bells on a wavy stem
+s11-bangle | bracelet | 5 | 9 | 13.07/13.47 g | 8x2 | slim bangle with eight bells (plain)
+s11-chain-bracelet | bracelet | 7 | 8 | 1.22/1.33 g | 2x2 | two bells and a bud station
+s11-pendant | necklace | 9 | 8 | 2.63/2.95 g | 4 white | curving raceme of four graduated bells (hero)
+s11-station-necklace | necklace | 8 | 8 | 2.93/3.24 g | 5 white | arched stem bar with five bells
+s11-studs | earrings | 6 | 8 | 0.55/0.60 g | 2 white | one bell under a leaf
+s11-drops | earrings | 9 | 8 | 1.66/1.82 g | 3 white | three graduated bells falling from the ear wire (hero)
+s11-anklet | anklet | 7 | 9 | 0.82/0.87 g | 2x1.5 | two little bells and a bud
+s11-tiara | tiara | 8 | 8 | 16.99/18.05 g | 19 white | arches of bells rising to a crown bud

@@ -37,13 +37,22 @@
     .price { font-weight: 800; font-size: 1.05rem; color: #14532d; }
     .finding { border-bottom: 1px solid #ece9f7; padding: 12px 0; }
     .finding:last-child { border-bottom: 0; }
-    .finding h4 { margin: 0 0 4px; font-size: .98rem; }
+    .finding h3 { margin: 0 0 4px; font-size: .98rem; }
     .pill { display: inline-block; font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; margin-right: 8px; background: #ece5f7; color: #5b4fa8; }
     .stats { font-size: .85rem; color: #4b4a58; margin-bottom: 10px; }
     .error { color: #9a3412; font-weight: 600; }
     footer { margin-top: 28px; border-top: 1px solid #d9d5e8; padding-top: 16px; }
     th[scope="row"] { font-weight: normal; font-size: inherit; text-transform: none; letter-spacing: normal; color: inherit; }
 </style>
+  <!-- select-track:start -->
+  <style>
+    /* A grid whose longest drop-down choice is wider than its column gets columns wide enough for
+       it, so the choice reads in full instead of being cut under the arrow. Written by
+       platform/pages/select-track.mjs (docs/reports/polish-2026-11-14-select-track.md); re-run it
+       after changing the options. */
+    @media (min-width: 580px) { div.grid:has(#usage-term) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 298px), 1fr)); } }
+  </style>
+  <!-- select-track:end -->
 </head>
 <body>
   <header>
@@ -58,10 +67,6 @@
     <p class="note">Nothing is uploaded. Your numbers are read in this
     browser and never leave your device — see the privacy note in the
     footer.</p>
-    <p class="note">Quoting a written translation instead of a recorded script? See the <a href="../translator-project-quote/">translator project quote calculator</a> for per-word, fuzzy-match, and rush pricing on that kind of language work.</p>
-    <p class="note"><a href="how-much-should-i-charge-for-a-voice-over-project.html">How much should I charge for a voice-over project?</a> &mdash; the usage-term multiplier and audiobook PFH pricing worked through on real numbers.</p>
-    <p class="note">On <a href="vs-voices-com.html">Voices.com</a>'s marketplace, or thinking about joining? See <a href="vs-voices-com.html">how this free calculator differs</a> from a marketplace listing, its membership fee, and its 20% commission.</p>
-    <p class="note">Used to quoting one flat project rate no matter how the buyer plans to use the recording? See <a href="vs-a-flat-rate-regardless-of-usage.html">what a flat quote gives away</a> once broadcast or a buyout is on the table.</p>
   </header>
 <main>
 
@@ -169,6 +174,14 @@
     quote, guarantee, or valuation performed on your behalf.</p>
   </section>
 
+  <section class="card related-links" aria-labelledby="related-links">
+    <h2 id="related-links">Related guides and tools</h2>
+    <p class="note">Quoting a written translation instead of a recorded script? See the <a href="../translator-project-quote/">translator project quote calculator</a> for per-word, fuzzy-match, and rush pricing on that kind of language work.</p>
+    <p class="note"><a href="how-much-should-i-charge-for-a-voice-over-project.html">How much should I charge for a voice-over project?</a> &mdash; the usage-term multiplier and audiobook PFH pricing worked through on real numbers.</p>
+    <p class="note">On <a href="vs-voices-com.html">Voices.com</a>'s marketplace, or thinking about joining? See <a href="vs-voices-com.html">how this free calculator differs</a> from a marketplace listing, its membership fee, and its 20% commission.</p>
+    <p class="note">Used to quoting one flat project rate no matter how the buyer plans to use the recording? See <a href="vs-a-flat-rate-regardless-of-usage.html">what a flat quote gives away</a> once broadcast or a buyout is on the table.</p>
+  </section>
+
   <section class="card">
     <h2>Common questions</h2>
     <h3>How much should I charge for a voice-over project?</h3>
@@ -187,7 +200,7 @@
     <p><strong>Best-effort hosting, no SLA.</strong> These tools are free, experimental, and may be slow, broken, moved, or taken offline without notice. We do not promise uptime, backups of anything you type, or that a URL will keep working. Do not use this as a system of record — nothing you enter is saved anywhere by this tool.</p>
     <p>Everything runs in your browser. Your numbers are never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>quote-calculated</code>, <code>example-loaded</code>) are counted only in local storage on your device and can be deleted with the button below. Do Not Track and Global Privacy Control are honoured.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -220,7 +233,7 @@
     };
 
     function money(n) {
-      const format = (n) => `$${n.toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+      const format = (n) => `$${n.toLocaleString('en-US', { maximumFractionDigits: 2 })}`;
       const text = format(Math.abs(n));
       return n < 0 && /[1-9]/.test(text) ? `-${text}` : text;
     }
@@ -232,7 +245,7 @@
       }
       els.findings.innerHTML = findings.map((f) => `
         <div class="finding">
-          <h4><span class="pill">${f.severity}</span>${f.title}</h4>
+          <h3><span class="pill">${f.severity}</span>${f.title}</h3>
           <p>${f.detail}</p>
         </div>`).join("");
     }
@@ -256,7 +269,7 @@
         extraRevisionFee: Number(els.extraRevisionFee.value),
       };
       const result = computeProjectQuote(input);
-      els.stats.textContent = `${result.finishedMinutes.toLocaleString()} estimated finished minute(s) of audio at the read pace entered above.`;
+      els.stats.textContent = `${result.finishedMinutes.toLocaleString('en-US')} estimated finished minute(s) of audio at the read pace entered above.`;
       els.resultBody.innerHTML = `
         <tr><th scope="row">Base fee (before usage term)</th><td class="price">${money(result.baseFee)}</td></tr>
         <tr><th scope="row">Usage term (${USAGE_TERM_LABELS[input.usageTerm] ?? "Web / unrestricted digital use"})</th><td class="price">×${result.usageMultiplier}</td></tr>
@@ -274,7 +287,7 @@
         epmRatePerFinishedHour: Number(els.epmRate.value),
       };
       const result = computeAudiobookQuote(input);
-      els.stats.textContent = `${result.finishedHours.toLocaleString()} estimated finished hour(s), at the words-per-finished-hour conversion entered above.`;
+      els.stats.textContent = `${result.finishedHours.toLocaleString('en-US')} estimated finished hour(s), at the words-per-finished-hour conversion entered above.`;
       els.resultBody.innerHTML = `
         <tr><th scope="row">Narration fee (finished hours × your rate)</th><td class="price">${money(result.narrationFee)}</td></tr>
         <tr><th scope="row">Editing / proofing / mastering fee</th><td class="price">${money(result.epmFee)}</td></tr>

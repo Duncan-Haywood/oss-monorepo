@@ -20,12 +20,14 @@
  * (neck edge solved to the neck seam) and a kangaroo pocket; hem and cuff rib bands are optional (`rib: true`, crewneck and hoodie).
  */
 import { garmentMeasurements, BODY_CHEST_CM } from "./fit.mjs";
+import { SLEEVE_CM_M } from "./tryon.mjs";
+import { neckAndShoulder, gradeRule, NECKBAND, ARMHOLE_MIN_WIDTH_CM } from "./grade.mjs";
 
 const r2 = v => Math.round(v * 100) / 100;
 const KAPPA = 0.5522847498;
 
 export const DRAFTED = Object.freeze(["tee", "longsleeve", "crewneck", "hoodie"]);
-export const DEFAULTS = Object.freeze({ seamCm: 1, neckSeamCm: 0.6, hemCm: 2.5, capEaseCm: 1.0, sleeveLenCm: { tee: 22, longsleeve: 62, crewneck: 62, hoodie: 63 }, rib: false, hemRibCm: 6, cuffRibCm: 6, hemRibRatio: 0.85, cuffRibRatio: 0.85 });
+export const DEFAULTS = Object.freeze({ seamCm: 1, neckSeamCm: 0.6, hemCm: 2.5, capEaseCm: 1.0, sleeveLenCm: { ...SLEEVE_CM_M } /* at size M; graded +1 cm a size step */, rib: false, zip: false, zipSeamCm: 1.5, facing: false, facingWidthCm: 4, hemRibCm: 6, cuffRibCm: 6, hemRibRatio: 0.85, cuffRibRatio: 0.85 });
 
 /* ---------- geometry ---------- */
 
@@ -107,18 +109,24 @@ export function offsetRing(ring, dists) {
 
 /* ---------- drafting ---------- */
 
-/** Key points of the body block for one size (cm, y down, x from the fold). */
-export function bodyBlock(g) {
+/**
+ * Key points of the body block for one size (cm, y down, x from the fold).
+ * Neck width and shoulder point come from grade.mjs, the same rule the spec
+ * sheet prints (until 2026-11-23 they were 0.09 and 0.225 of each size's chest
+ * here and typed separately in spec.mjs, and the two disagreed).
+ */
+export function bodyBlock(g, { garment = "tee", sizeChart = BODY_CHEST_CM, grade } = {}) {
   const bc = g.bodyChest, Q = g.flatWidth / 2;
-  const hn = 0.09 * bc;                                  // half neck width
+  const ns = neckAndShoulder(g, { garment, sizeChart, grade });
+  const hn = ns.halfNeckCm;                              // half neck width
   const frontDrop = 0.08 * bc, backDrop = 2.5;
-  const sx = Math.min(Q - 4, 0.225 * bc + 0.1 * (g.chest - bc)); // shoulder point, from the fold
+  const sx = Math.min(Q - ARMHOLE_MIN_WIDTH_CM, ns.shoulderPointCm); // shoulder point, from the fold (the cap binds only under a factory's own shoulder grade)
   const sd = 0.04 * bc;                                  // shoulder slope drop
-  const ad = 0.235 * bc + 0.1 * (g.chest - bc);          // armhole depth from the high point
-  return { Q, hn, frontDrop, backDrop, sx, sd, ad, L: g.length };
+  const ad = ns.armholeDepthCm;                          // armhole depth from the high point, graded in grade.mjs (until 2026-11-25 0.235 x each size's chest, +1.88 cm a size)
+  return { Q, hn, frontDrop, backDrop, sx, sd, ad, L: g.length, flatBicep: ns.flatBicepCm };
 }
 
-function armholeCurve(b, side) {
+export function armholeCurve(b, side) {
   const sc = side === "front" ? 1.25 : 0.6;               // front scoops deeper than back
   const P0 = [b.sx, b.sd], P3 = [b.Q, b.ad];
   const span = b.Q - b.sx, drop = b.ad - b.sd;
@@ -128,6 +136,7 @@ function armholeCurve(b, side) {
 }
 
 function bodyPiece(b, side, o) {
+  const open = !!(o.zip && side === "front"); // zip front: cut as two halves, centre-front seam instead of a fold
   const fd = side === "front" ? b.frontDrop : b.backDrop;
   const neck = flat([0, fd], [b.hn * KAPPA, fd], [b.hn, KAPPA * fd], [b.hn, 0], 24);
   const shoulder = [[b.hn, 0], [b.sx, b.sd]];
@@ -138,10 +147,10 @@ function bodyPiece(b, side, o) {
     { kind: "armhole", pts: arm },
     { kind: "side", pts: [[b.Q, b.ad], [b.Q, b.L]] },
     { kind: "hem", pts: [[b.Q, b.L], [0, b.L]] },
-    { kind: "fold", pts: [[0, b.L], [0, fd]] },
+    { kind: open ? "cf" : "fold", pts: [[0, b.L], [0, fd]] },
   ];
   return {
-    name: side, qty: 1, cutOnFold: true, segs,
+    name: side, qty: open ? 2 : 1, cutOnFold: !open, segs,
     armholeLen: len(arm),
     notches: [{ at: arm[Math.round(arm.length * 0.45)], label: side === "front" ? "F1" : "B1" }, { at: [b.sx, b.sd], label: "shoulder" }],
     grain: [[b.Q * 0.5, b.ad + 2], [b.Q * 0.5, b.L - 4]],
@@ -173,11 +182,20 @@ export function solveCap(w, targetFront, targetBack) {
 
 function sleevePiece(g, b, front, back, garment, o) {
   const bc = g.bodyChest;
-  const w = 0.22 * bc + 0.1 * (g.chest - bc) + 1;            // bicep width, flat
-  const sl = o.sleeveLenCm[garment] - (o.rib ? o.cuffRibCm : 0);
-  const hemW = garment === "tee" ? w - 2.5 : Math.max(0.13 * bc, w * 0.62);
+  // The piece is the whole sleeve opened out, so its width is the sleeve's full
+  // girth at the bicep: twice the flat (laid-down) bicep measurement. Until
+  // 2026-11-13 the flat figure was used as the full width, a 24 cm sleeve at M
+  // that the drape (arms added) stretched 37% round a 31 cm upper arm.
+  const flatBicep = Number(o.bicepCm) > 0 ? Number(o.bicepCm) : b.flatBicep; // o.bicepCm: the designer's own flat bicep; else graded from M (grade.mjs; until 2026-11-25 0.17 x each size's chest)
+  const w = 2 * flatBicep;
   const solved = solveCap(w, front.armholeLen + o.capEaseCm / 2, back.armholeLen + o.capEaseCm / 2);
   if (!solved.ok) return { error: "no sleeve cap reaches the armhole length at this width" };
+  // Sleeve length is measured from the shoulder point (the cap's top) to the cuff, as in
+  // the spec sheet (spec.mjs, tryon.mjs). Until 2026-11-13 it ran from the underarm,
+  // so every sleeve came out a cap height (9 to 17 cm) too long.
+  const sl = o.sleeveGradedCm - (o.rib ? o.cuffRibCm : 0) - solved.h;
+  if (!(sl > 3)) return { error: "the sleeve is shorter than its cap: lengthen the sleeve" };
+  const hemW = garment === "tee" ? w * 0.85 : Math.max(0.21 * bc, w * 0.52);
   const cp = solved.cap.pts;
   const hemL = [-hemW / 2, sl], hemR = [hemW / 2, sl];
   const segs = [
@@ -188,7 +206,7 @@ function sleevePiece(g, b, front, back, garment, o) {
   ];
   const t = solved.t;
   return {
-    name: "sleeve", qty: 2, cutOnFold: false, segs, solved,
+    name: "sleeve", qty: 2, cutOnFold: false, segs, solved, girthCm: w, lengthCm: solved.h + sl,
     notches: [
       { at: [t, -solved.h], label: "shoulder" },
       { at: solved.cap.left[Math.round(solved.cap.left.length * 0.55)], label: "F" },
@@ -219,6 +237,13 @@ function ribPiece(name, length, h, qty) {
     notches: [1, 2, 3].map(i => ({ at: [W * i / 4, 0], label: `${i}/4` })).concat([{ at: [0, h], label: "fold" }]),
     grain: [[W * 0.2, h], [W * 0.8, h]],
   };
+}
+
+/** Centre-front facing strip for a zip front: two strips (one per half), each as long as the zip opening and twice the finished width (folded). */
+function facingPiece(length, w) {
+  const H = 2 * w;
+  const segs = [[[0, 0], [length, 0]], [[length, 0], [length, H]], [[length, H], [0, H]], [[0, H], [0, 0]]].map(pts => ({ kind: "ribJoin", pts }));
+  return { name: "zipFacing", qty: 2, cutOnFold: false, segs, notches: [{ at: [0, w], label: "fold" }], grain: [[length * 0.2, w], [length * 0.8, w]] };
 }
 
 /** Length of a polyline's first segment run of the given kind. */
@@ -272,7 +297,7 @@ function pocketPiece(g) {
 }
 
 function finish(piece, o) {
-  const allow = { neck: o.neckSeamCm, shoulder: o.seamCm, armhole: o.seamCm, side: o.seamCm, hem: o.hemCm, fold: 0, cap: o.seamCm, sleeveSeam: o.seamCm, sleeveHem: o.hemCm, hoodNeck: o.seamCm, hoodFace: o.faceCm ?? o.hemCm, ribJoin: o.seamCm, hoodCrown: o.seamCm, pocketOpening: o.seamCm + 0.5, pocketJoin: o.seamCm };
+  const allow = { neck: o.neckSeamCm, shoulder: o.seamCm, armhole: o.seamCm, side: o.seamCm, hem: o.hemCm, fold: 0, cf: o.zipSeamCm, cap: o.seamCm, sleeveSeam: o.seamCm, sleeveHem: o.hemCm, hoodNeck: o.seamCm, hoodFace: o.faceCm ?? o.hemCm, ribJoin: o.seamCm, hoodCrown: o.seamCm, pocketOpening: o.seamCm + 0.5, pocketJoin: o.seamCm };
   const ring = [], dists = [];
   piece.segs.forEach(s => {
     const pts = s.pts;
@@ -315,6 +340,11 @@ export function draft(garment, size, { fit = "regular", sizeChart = BODY_CHEST_C
   const g = garmentMeasurements(garment, fit, sizeChart)[size];
   if (!g) return { ok: false, error: `Size ${size} is not in the size chart.` };
   const o = { ...DEFAULTS, ...opt, sleeveLenCm: { ...DEFAULTS.sleeveLenCm, ...(opt.sleeveLenCm || {}) } };
+  // sleeveLenCm is the size-M length (shoulder point to cuff); each size step from M adds or takes 1 cm,
+  // as the spec sheet (spec.mjs) and the cuff check (tryon.mjs) grade it. Until 2026-11-22 the pattern
+  // drew one length in every size, so the drafted sleeve contradicted the tech pack's spec table.
+  const step = ["XS", "S", "M", "L", "XL", "XXL"].indexOf(size);
+  o.sleeveGradedCm = o.sleeveLenCm[garment] + (step < 0 ? 0 : step - 2);
   for (const k of ["seamCm", "neckSeamCm", "hemCm", "capEaseCm"]) {
     if (!(Number.isFinite(o[k]) && o[k] >= 0 && o[k] <= 10)) return { ok: false, error: `${k} must be a number from 0 to 10.` };
   }
@@ -324,9 +354,18 @@ export function draft(garment, size, { fit = "regular", sizeChart = BODY_CHEST_C
     for (const k of ["hemRibRatio", "cuffRibRatio"]) if (!(Number.isFinite(o[k]) && o[k] >= 0.6 && o[k] <= 1)) return { ok: false, error: `${k} must be a number from 0.6 to 1.` };
     o.faceCm = o.hemCm; o.hemCm = o.seamCm; // the band takes the hem allowance's place
   }
-  const b = bodyBlock(g);
+  if (opt.zip) {
+    if (garment !== "hoodie") return { ok: false, error: "A zip front is drafted for the hoodie only." };
+    if (!(Number.isFinite(o.zipSeamCm) && o.zipSeamCm >= 0.5 && o.zipSeamCm <= 4)) return { ok: false, error: "zipSeamCm must be a number from 0.5 to 4." };
+  }
+  if (opt.facing) {
+    if (!opt.zip) return { ok: false, error: "A zip facing needs a zip front (zip: true)." };
+    if (!(Number.isFinite(o.facingWidthCm) && o.facingWidthCm >= 2 && o.facingWidthCm <= 8)) return { ok: false, error: "facingWidthCm must be a number from 2 to 8." };
+  }
+  try { gradeRule(o.grade); } catch (e) { return { ok: false, error: e.message }; }
+  const b = bodyBlock(g, { garment, sizeChart, grade: o.grade });
   if (o.rib) b.L -= o.hemRibCm;
-  if (!(b.Q - b.sx > 3 && b.ad > b.sd + 8 && b.L > b.ad + 10)) return { ok: false, error: "This size and fit leave no room for an armhole and a body length." };
+  if (!(b.Q - b.sx >= ARMHOLE_MIN_WIDTH_CM - 1e-6 && b.ad > b.sd + 8 && b.L > b.ad + 10)) return { ok: false, error: "This size and fit leave no room for an armhole and a body length." };
   const front = bodyPiece(b, "front", o), back = bodyPiece(b, "back", o);
   const sleeve = sleevePiece(g, b, front, back, garment, o);
   if (sleeve.error) return { ok: false, error: sleeve.error };
@@ -337,19 +376,53 @@ export function draft(garment, size, { fit = "regular", sizeChart = BODY_CHEST_C
     const hemOpening = 4 * b.Q, cuffOpening = sleeveHemWidth(sleeve) * 2;
     ribs = [ribPiece("hemRib", hemOpening * o.hemRibRatio, o.hemRibCm, 1), ribPiece("cuffRib", cuffOpening * o.cuffRibRatio, o.cuffRibCm, 2)];
   }
-  const pieces = [front, back, sleeve, hood, pocket, ...ribs].filter(Boolean).map(p => finish(p, o));
+  // Neckband (tee, long sleeve, crewneck; the hoodie's hood takes the neck): a rib strip cut double width and
+  // folded, stretched onto the whole neck seam (front and back, both halves) at NECKBAND.ratio. Missing until
+  // 2026-11-23 (quality audit: "no neckband piece").
+  let neckband = null;
+  if (garment !== "hoodie") {
+    const neckOpening = 2 * (segLen(front, "neck") + segLen(back, "neck"));
+    neckband = ribPiece("neckband", neckOpening * NECKBAND.ratio, NECKBAND.widthCm[garment], 1);
+    neckband.neckOpening = neckOpening;
+  }
+  let facing = null;
+  if (o.zip && o.facing) facing = facingPiece(len(front.segs.find(x => x.kind === "cf").pts), o.facingWidthCm);
+  const pieces = [front, back, sleeve, hood, pocket, neckband, ...ribs, facing].filter(Boolean).map(p => finish(p, o));
   const s = sleeve.solved;
   const checks = {
     frontArmholeCm: r2(front.armholeLen), backArmholeCm: r2(back.armholeLen),
     capFrontCm: r2(s.frontLen), capBackCm: r2(s.backLen),
     capEaseCm: r2(s.frontLen + s.backLen - front.armholeLen - back.armholeLen),
     capHeightCm: r2(s.h), capHeightRatio: r2(s.h / (front.armholeLen + back.armholeLen)),
+    sleeveBicepGirthCm: r2(sleeve.girthCm), sleeveLengthCm: r2(sleeve.lengthCm), // girth = the piece's width; length from the shoulder point (cap top) to the cuff seam
     allSimple: pieces.every(p => p.simple),
   };
+  const notes0 = [];
+  checks.neckWidthCm = r2(2 * b.hn); checks.acrossShoulderCm = r2(2 * b.sx); // the spec sheet's neck and shoulder points (spec.mjs reads these)
+  const ns = neckAndShoulder(g, { garment, sizeChart, grade: o.grade });
+  checks.shoulderGradeStepCm = r2(ns.shoulderGradePerCm * 8); // across shoulder per 8 cm body-chest step, the same in every size of the run
+  checks.shoulderSetByArmhole = b.sx < ns.shoulderPointCm - 1e-9;
+  if (ns.shoulderGradeRaised) notes0.push(`Shoulder grade: the typical +${r2(gradeRule(o.grade).shoulder * 8)} cm across shoulder per 8 cm chest step would leave the run's smallest size an armhole under ${ARMHOLE_MIN_WIDTH_CM} cm wide at this fit, so the whole run grades the shoulder +${checks.shoulderGradeStepCm} cm a step instead, evenly from M${ns.shoulderNarrowedCm > 0.005 ? `, and every size's shoulder ${r2(ns.shoulderNarrowedCm)} cm narrower than the block's ratio (a steeper grade than that would be unusual)` : ""} (the spec sheet prints the same). A factory's own shoulder grade replaces this (grade: { shoulder }).`);
+  if (checks.shoulderSetByArmhole) notes0.push(`Shoulder: the grade asks for ${r2(ns.acrossShoulderCm)} cm across, but the block keeps the armhole at least ${ARMHOLE_MIN_WIDTH_CM} cm wide at this chest, so it is ${checks.acrossShoulderCm} cm (the spec sheet prints the same). A pattern maker would narrow the shoulder or add chest ease here.`);
+  if (neckband) {
+    checks.neckOpeningCm = r2(neckband.neckOpening); checks.neckbandLengthCm = r2(neckband.ribLen); checks.neckbandWidthCm = NECKBAND.widthCm[garment];
+    notes0.push(`Neckband: cut one ${checks.neckbandLengthCm} x ${r2(2 * checks.neckbandWidthCm)} cm rib strip plus seam allowance, join it into a loop, fold it to ${checks.neckbandWidthCm} cm and stretch it onto the ${checks.neckOpeningCm} cm neck seam (${Math.round(NECKBAND.ratio * 100)}%, a typical ratio for 1x1 rib; a firmer rib wants nearer 90%, check on the sample).`);
+  }
   if (o.rib) {
     checks.hemOpeningCm = r2(4 * b.Q); checks.hemRibLengthCm = r2(ribs[0].ribLen);
     checks.cuffOpeningCm = r2(sleeveHemWidth(sleeve) * 2); checks.cuffRibLengthCm = r2(ribs[1].ribLen);
     checks.bodyLengthCm = r2(b.L); checks.finishedBodyLengthCm = r2(b.L + o.hemRibCm);
+  }
+  const notes = notes0;
+  if (o.zip) {
+    const fd = front.segs.find(x => x.kind === "cf").pts;
+    checks.zipOpeningCm = r2(len(fd)); // centre-front stitch line, neck to hem (with rib: to the band seam)
+    checks.zipFrontPiecesCut = 2; checks.zipSeamAllowanceCm = o.zipSeamCm;
+    notes.push(`Zip front: cut two front halves (one mirrored), each with a ${o.zipSeamCm} cm centre-front allowance. Buy an open-end zip of about ${Math.ceil((checks.zipOpeningCm + (o.rib ? o.hemRibCm : 0)) / 5) * 5} cm; the stitch line is ${checks.zipOpeningCm} cm before any hem band or hood-neck turn-back.`);
+  }
+  if (facing) {
+    checks.zipFacingLengthCm = r2(checks.zipOpeningCm); checks.zipFacingWidthCm = o.facingWidthCm; checks.zipFacingPiecesCut = 2;
+    notes.push(`Zip facing: cut two ${checks.zipFacingLengthCm} cm strips, ${o.facingWidthCm} cm finished width (cut ${2 * o.facingWidthCm} cm plus seam allowance, folded in half), one behind each front edge to cover the zip tape. Typed width; the zip tape width and the hood-neck turn-back are not checked.`);
   }
   if (hood) {
     checks.neckSeamCm = r2(segLen(front, "neck") + segLen(back, "neck"));
@@ -357,7 +430,6 @@ export function draft(garment, size, { fit = "regular", sizeChart = BODY_CHEST_C
     checks.hoodHeightCm = r2(hood.hoodHeight); checks.hoodDepthCm = r2(hood.hoodDepth);
     checks.pocketWidthCm = r2(pocket.pocketW); checks.pocketHeightCm = r2(pocket.pocketH);
   }
-  const notes = [];
   if (checks.capHeightRatio < 0.22) notes.push("The sleeve cap is flat (a drop shoulder); the sleeve will hang with little shaping.");
   if (checks.capHeightRatio > 0.4) notes.push("The sleeve cap is tall; check the armhole depth against the sleeve width.");
   return { ok: true, garment, size, fit, block: b, pieces, checks, notes, seam: { seamCm: o.seamCm, neckSeamCm: o.neckSeamCm, hemCm: o.hemCm } };
@@ -376,13 +448,16 @@ export function grade(garment, sizes, opts = {}) {
   const ordered = drafts.slice().sort((a, b) => sizeChart[a.size] - sizeChart[b.size]);
   const keys = [
     ["Half chest (side seam out)", d => d.block.Q], ["Armhole depth", d => d.block.ad], ["Shoulder point from fold", d => d.block.sx],
+    ["Neck width (stitch line)", d => d.checks.neckWidthCm], ["Across shoulder", d => d.checks.acrossShoulderCm],
     ["Body length", d => d.block.L], ["Front armhole length", d => d.checks.frontArmholeCm], ["Sleeve cap height", d => d.checks.capHeightCm],
   ];
   const table = keys.map(([label, f]) => {
     const vals = ordered.map(d => r2(f(d)));
     return { label, values: Object.fromEntries(ordered.map((d, i) => [d.size, vals[i]])), steps: vals.slice(1).map((v, i) => r2(v - vals[i])) };
   });
-  const monotone = table.every(row => row.steps.every(v => v >= -1e-9));
+  // Grade points must grow with the size. The cap height is solved, not graded: it may dip a few mm where the
+  // shoulder is held back by the armhole floor (shoulderSetByArmhole), so it is reported but not required to grow.
+  const monotone = table.every(row => row.label === "Sleeve cap height" || row.steps.every(v => v >= -1e-9));
   return { ok: true, garment, sizes: ordered.map(d => d.size), drafts: ordered, table, monotone };
 }
 

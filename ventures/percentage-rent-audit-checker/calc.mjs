@@ -15,13 +15,13 @@ function num(v, name, { min = 0, max = Infinity, fallback } = {}) {
   }
   const n = Number(v);
   if (!Number.isFinite(n)) throw new Error(`${name} must be a number`);
-  if (n < min || n > max) throw new Error(`${name} must be between ${min} and ${max}`);
+  if (n < min || n > max) throw new Error(`${name} must be ${max === Infinity ? `${min} or more` : min === -Infinity ? `${max} or less` : `between ${min} and ${max}`}`);
   return n;
 }
 
 export function money(n) {
   const v = Math.round(Math.abs(n) * 100) / 100;
-  return (n < 0 ? "-$" : "$") + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return ((t) => (n < 0 && /[1-9∞]/.test(t) ? "-$" : "$") + t)(v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 }
 
 // Natural breakpoint: the sales level at which the percentage rate produces exactly the base rent.

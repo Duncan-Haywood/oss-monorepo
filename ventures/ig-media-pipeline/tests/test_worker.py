@@ -277,3 +277,16 @@ def test_cli_worker_passes_args(tmp_path, monkeypatch):
     monkeypatch.setattr(worker, "serve", lambda c, **kw: seen.update(kw) or 0)
     assert worker.cli_worker(cfg(tmp_path), types.SimpleNamespace(once=True, interval=5)) == 0
     assert seen == {"once": True, "interval": 5}
+
+
+def test_counts_only_queries_allowlisted_tables(tmp_path):
+    # code-scanning #1626: table names are checked and quoted, never formatted in at call time
+    with pytest.raises(ValueError):
+        worker._table("assets; DROP TABLE assets")
+    with pytest.raises(ValueError):
+        worker._table("sqlite_master")
+    assert worker._table("edits") == '"edits"'
+    assert set(worker._COUNT_SQL) == set(worker.COUNT_TABLES)
+    assert set(worker._SHIPPED_SQL) == set(worker.SHIPPED_TABLES)
+    out = worker.counts(Store(tmp_path / "db.sqlite"))
+    assert set(worker.COUNT_TABLES) <= set(out)

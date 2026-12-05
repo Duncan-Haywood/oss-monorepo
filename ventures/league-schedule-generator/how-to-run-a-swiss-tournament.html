@@ -4,7 +4,7 @@
   <meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%23471b7e'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EL%3C/text%3E%3C/svg%3E">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>How To Run A Swiss-System Tournament: Pairings Explained</title>
-  <meta name="description" content="How Swiss pairings work: rounds needed, pairing by score, byes for an odd number of players, Buchholz tie-breaks, and a worked six-player example. Then pair your next round for free.">
+  <meta name="description" content="How Swiss pairings work: rounds needed, pairing by score, byes for an odd number of players, Buchholz tie-breaks, and a worked six-player example.">
   <meta property="og:title" content="How To Run A Swiss-System Tournament: Pairings Explained">
   <meta property="og:description" content="Rounds, pairings, byes and tie-breaks, with a six-player example. Free, private, in your browser.">
   <link rel="canonical" href="./how-to-run-a-swiss-tournament.html">
@@ -27,14 +27,14 @@
   <p><a href="./">&larr; League schedule generator</a></p>
   <h1>How to run a Swiss-system tournament, with a worked example</h1>
   <p>A Swiss tournament is for a club night or a weekend event with more players than there is time for a round robin. Nobody is knocked out, everyone plays every round, and each round pairs people who are doing about equally well. Chess clubs, darts leagues, board-game and card-game events use it.</p>
-  <p><a class="cta" href="./">Open the free pairing tool</a> (it is the Swiss card on the page; pair each round by pasting in the results so far)</p>
+  <p><a class="cta" href="./swiss-pairing.html">Open the free Swiss pairing program</a> (pair a round, enter each board's result, save, pair the next; TRF files in and out)</p>
   <h2>A worked example</h2>
-  <p>Six invented players, seeded in the order they signed up. Six players need 3 rounds. Round 1 has no scores yet, so the seed order decides: the top half plays the bottom half.</p>
+  <p>Six invented players, seeded in the order they signed up. Six players need 3 rounds. Round 1 has no scores yet, so the seed order decides: the top half plays the bottom half. The top seed has white on board 1 and colours alternate down the boards, so the top three seeds do not all start with white.</p>
   <table>
     <thead><tr><th>Round 1</th><th>White</th><th>Black</th></tr></thead>
     <tbody>
       <tr><td>Board 1</td><td>Ana</td><td>Dee</td></tr>
-      <tr><td>Board 2</td><td>Ben</td><td>Eli</td></tr>
+      <tr><td>Board 2</td><td>Eli</td><td>Ben</td></tr>
       <tr><td>Board 3</td><td>Cy</td><td>Fay</td></tr>
     </tbody>
   </table>
@@ -42,12 +42,12 @@
   <table>
     <thead><tr><th>Round 2</th><th>White</th><th>Black</th></tr></thead>
     <tbody>
-      <tr><td>Board 1</td><td>Ana</td><td>Ben</td></tr>
-      <tr><td>Board 2</td><td>Fay</td><td>Dee</td></tr>
-      <tr><td>Board 3</td><td>Eli</td><td>Cy</td></tr>
+      <tr><td>Board 1</td><td>Ben</td><td>Ana</td></tr>
+      <tr><td>Board 2</td><td>Fay</td><td>Eli</td></tr>
+      <tr><td>Board 3</td><td>Dee</td><td>Cy</td></tr>
     </tbody>
   </table>
-  <p>Fay, on 1 point, plays Dee, on 0, because the other two 1-point players already meet each other: the tool shows that as a "floater" and says so rather than hiding it. Colours alternate, so nobody is white three times running. The pairing is checked by a separate validator before it is shown.</p>
+  <p>Three players on 1 point cannot all meet each other, so one board must pair a 1-point player with a 0-point one: the tool calls that a "floater" and says so rather than hiding it. Which three boards? FIDE's Dutch system splits the 1-point group by seed: the top half (Ana) meets the bottom half in order (Ben), and the lowest player left over (Fay) floats down to the 0-point group. Ana had white in round 1 and is due black, Ben had black and is due white, so board 1 gives both their colours. Fay (due white) meets Eli (due black), and Dee (due white) meets Cy (due black): every player gets the colour they are due, with the single float. Colours alternate, so nobody is white three times running or two games ahead on one colour. Score groups are paired from the top down, as the Dutch system does: the top group is settled first (as many boards inside it as possible, then colours, then the top-half-against-bottom-half order), its leftover players float to the next group, and at every step the tool checks that everyone below can still be paired without a rematch. Near the end of a long event it also avoids a round that would leave no fresh opponents for the next one. Replayed against six real chess events, it reproduces about 95% of the boards the arbiters published from round 2 on. It also remembers who floated: a player paired down last round (or given the bye) is kept from being paired down again, and a player paired up from being paired up again, weighed after score gaps and colours as FIDE's Dutch rules rank it. The pairing is checked by a separate validator before it is shown.</p>
   <p><a class="cta" href="./">Pair your own round</a></p>
   <h2>Questions</h2>
   <h3>How many rounds does a Swiss tournament need?</h3>
@@ -63,7 +63,7 @@
 </main>
 <footer>
     <p><strong>No warranty.</strong> Free and as-is, without warranty of any kind. This page is general information, not legal or financial advice. Check every pairing before you announce it; your event's own rules and tie-breaks apply. The example players are invented.</p>
-    <p>Everything the tool does runs in your browser; player names and results are never uploaded. Free and open source: <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional.</p>
+    <p>Everything the tool does runs in your browser; player names and results are never uploaded. Free to use and source available: <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional.</p>
   </footer>
 </body>
 </html>

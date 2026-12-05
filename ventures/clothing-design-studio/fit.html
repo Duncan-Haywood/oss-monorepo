@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Free T-Shirt and Hoodie Size Finder, and a Size Run for Your First Order</title>
-  <meta name="description" content="Free size finder for t-shirts, long-sleeves, sweatshirts and hoodies: enter a chest measurement, pick how the garment is cut and the look you want, and see the size and the ease in every size. Brands also get a size run: how many of each size to order for their audience.">
+  <title>Free T-Shirt and Hoodie Size Finder, and a Size Run for Your Order</title>
+  <meta name="description" content="Free size finder for tees, sweatshirts and hoodies: your chest measurement, cut and look give the size and ease in each size, plus a size run for brands.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%236b1e2c'/%3E%3Cpath%20d='M8%2010h16M16%206v4M8%2010l-2%2016h20l-2-16'%20stroke='%23efe4cc'%20stroke-width='2'%20fill='none'/%3E%3C/svg%3E">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Size finder and size run for t-shirts and hoodies">
@@ -90,7 +90,8 @@
       <div class="row"><div><label for="fwidth">Fabric width, usable, cm</label><input id="fwidth" type="number" min="60" max="300" step="1" value="150"></div>
         <div><label for="fplies">Most plies per lay</label><input id="fplies" type="number" min="1" max="200" step="1" value="60"></div>
         <div><label for="ftable">Cutting table, cm</label><input id="ftable" type="number" min="100" step="10" value="1000"></div>
-        <div><label for="fnest"><input id="fnest" type="checkbox"> Nest the real outlines (tee, long sleeve, crewneck; takes several seconds)</label></div></div>
+        <div><label for="fnest"><input id="fnest" type="checkbox"> Nest the real outlines (tee, long sleeve, crewneck; takes several seconds)</label></div>
+        <div><label for="frib">Rib hem and cuffs (crewneck, hoodie; needs nesting)</label> <select id="frib"><option value="">None (plain hem)</option><option value="self">Bands cut from the body cloth</option><option value="separate">Bands on a separate rib knit</option></select> <label for="fribw">rib knit width cm</label> <input id="fribw" type="number" value="150" min="30" max="300" style="width:5em"></div></div>
       <label for="fplus">Factory surcharge per piece for XL and XXL (optional)</label><input id="fplus" type="number" min="0" step="0.1" value="0">
     </section>
 
@@ -133,7 +134,7 @@
   <footer>
     <p><strong>No warranty.</strong> This tool is provided free and as-is, without warranty of any kind, express or implied. It is not financial, legal or professional styling advice, and it does not replace a qualified professional. Its suggestions follow simple published rules (neutrals with one accent, pieces chosen by style, season and occasion), not anyone's taste. <strong>You are responsible for reviewing and verifying its output before relying on it.</strong> To the maximum extent permitted by law, the authors accept no liability for any loss or damage arising from its use.</p>
     <p><strong>Privacy.</strong> Everything runs in your browser; your answers are not uploaded. Anonymous counts of which features are used stay in this browser.</p>
-    <p>Free and open source (MIT). <a href="https://github.com/duncan-haywood/oss-monorepo/tree/main/ventures/clothing-design-studio">Source code</a> · <a href="https://marisstella.app/custom-development/R-0005/">Feedback</a> · <a href="https://github.com/sponsors/Duncan-Haywood">Sponsor (github.com/sponsors/Duncan-Haywood)</a></p>
+    <p>Free to use and source visible (all rights reserved). <a href="https://github.com/duncan-haywood/oss-monorepo/tree/main/ventures/clothing-design-studio">Source code</a> · <a href="https://marisstella.app/custom-development/R-0005/">Feedback</a> · <a href="https://github.com/sponsors/Duncan-Haywood">Sponsor (github.com/sponsors/Duncan-Haywood)</a></p>
   </footer>
 
   <script type="module">
@@ -192,14 +193,14 @@
       }
     }
     function markerHtml(garment, sizes, fit, sizeChart, rc) {
-      const mp = cuttingPlan(garment, sizes, { fit, sizeChart, fabricWidthCm: Math.max(60, Number($("#fwidth").value) || 150), maxPlies: Math.min(200, Math.max(1, Math.round(Number($("#fplies").value) || 60))), maxMarkerCm: Math.max(100, Number($("#ftable").value) || 1000), nested: $("#fnest").checked });
+      const mp = cuttingPlan(garment, sizes, { fit, sizeChart, fabricWidthCm: Math.max(60, Number($("#fwidth").value) || 150), maxPlies: Math.min(200, Math.max(1, Math.round(Number($("#fplies").value) || 60))), maxMarkerCm: Math.max(100, Number($("#ftable").value) || 1000), nested: $("#fnest").checked, searchSteps: $("#fnest").checked ? 60 : 0, rib: $("#frib").value || null, ribWidthCm: Number($("#fribw").value) || 150 });
       if (!mp.ok) return `<h3>Cutting plan</h3><p class="notes">${esc(mp.error)}</p>`;
       return `<h3>Cutting plan from the pattern pieces</h3><p>Packing the pieces of each size onto ${esc($("#fwidth").value)} cm cloth needs about <span class="big">${mp.metresToBuy}</span> m (${mp.metresPerPiece} m a piece, ${mp.utilisationPct}% of the cloth covered), against ${rc.fabricMetresToBuy} m from the area rule above.</p>` +
         `<table><tr><th>Lay</th><th>Sizes (pieces per size in the marker)</th><th class="num">Lays x plies</th><th class="num">Marker</th><th class="num">Cloth</th></tr>` +
         mp.groups.map((g, i) => `<tr><td>${i + 1}</td><td>${Object.entries(g.ratio).map(([s, r]) => `${esc(s)} x${r}`).join(", ")}</td><td class="num">${g.lays} x ${g.plies}</td><td class="num">${g.markerLengthCm} cm</td><td class="num">${g.metres} m</td></tr>`).join("") + `</table>` +
         mp.groups.map((g, i) => `<details><summary>Lay ${i + 1} drawn to scale (${g.markerLengthCm} cm long)</summary><div style="overflow:auto;max-width:100%">${markerSvg(g)}</div>${g.nestingGainPct && !g.nested ? `<p class="tag">The drawing is the rectangle packing; the ${g.nestingGainPct}% nesting gain shortens the quoted length only.</p>` : ""}</details>`).join("") +
         `<p><a download="cut-ticket.csv" href="data:text/csv;charset=utf-8,${encodeURIComponent(cutTicketCsv(mp))}">Download the cut ticket (CSV)</a></p>` +
-        `<p class="notes">${mp.notes.map(esc).join("<br>")}</p><p class="tag">${mp.nested ? "Pieces are the drafted outlines (1 cm seams) laid on the grain by a greedy raster nest." : "Pieces are drawn as rectangles on the grain with 1.5 cm seam allowance."} A factory's CAD marker nests the curves and will differ; type its figure into "metres per garment" when you have it.</p>`;
+        `${mp.rib ? `<p><b>Rib knit to buy: ${mp.ribMetresToBuy} m</b> at ${mp.rib.widthCm} cm wide, besides the ${mp.metresToBuy} m of body cloth.</p>` : ""}<p class="notes">${mp.notes.map(esc).join("<br>")}</p><p class="tag">${mp.nested ? "Pieces are the drafted outlines (1 cm seams) laid on the grain by a raster nest with a 60-step search over the piece order." : "Pieces are drawn as rectangles on the grain with 1.5 cm seam allowance."} A factory's CAD marker nests the curves and will differ; type its figure into "metres per garment" when you have it.</p>`;
     }
     document.querySelectorAll("section select, section input").forEach(el => el.addEventListener("input", () => { render(); recordUsage("fit_calc"); }));
     render(); recordUsage("fit_open");

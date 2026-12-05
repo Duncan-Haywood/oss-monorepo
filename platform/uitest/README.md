@@ -16,7 +16,7 @@ render but never respond.
   Action, and the same command works in GitLab, CircleCI, Jenkins or on a laptop.
 - **CI-native output**: JUnit XML, a Markdown job summary, JSON, and screenshots
   of every failure.
-- MIT licensed, no telemetry, and nothing from this project runs between you
+- FSL-1.1-MIT licensed, no telemetry, and nothing from this project runs between you
   and your model.
 
 ```yaml
@@ -71,6 +71,10 @@ node platform/uitest/uitest.mjs --serve dist --crawl 20
 node platform/uitest/uitest.mjs uitest.json --start "npm run dev" \
   --wait-for http://localhost:5173 --out uitest-report
 ```
+
+The start command runs without a shell: words, quotes and leading `NAME=value`
+settings work, while pipes, `&&`, `;`, redirects and `$` expansion are refused
+with a message. Put anything more in a `package.json` script and start that.
 
 If Playwright is installed somewhere other than your project, set
 `PLAYWRIGHT=/path/to/node_modules/playwright/index.js`. `CHROME_PATH` reuses a
@@ -231,6 +235,11 @@ Guardrails:
 - The smoke check's "nothing changed" warning reads visible text. A page that
   only updates an input's value, or draws on a canvas, gets the warning
   without being broken.
+- Without a key, the smoke check fails a page only on a few broken values:
+  `NaN`, `undefined`, `Infinity` or `[object Object]` that appear after its
+  fills and clicks and were not there before. A wrong but plausible number,
+  or an error written in words, needs a scripted `expectText` step or an
+  agent goal with a key.
 
 ## In this repository
 
@@ -238,7 +247,7 @@ Guardrails:
   sibling links resolving:
   `node platform/uitest/uitest.mjs --serve ventures --path /<slug>/ --crawl 5`
   (see `.github/prompts/verify-and-merge.md`).
-- `.github/workflows/uitest-ci.yml` tests the tool and runs its own action.
+- `.github/workflows/priv-uitest-ci.yml` tests the tool and runs its own action.
   Its manual run takes a venture path and a goal, and uses the repository's
   model key only when the person dispatching it ticks the box.
 - Tests: `node --test platform/uitest/*.test.mjs`. The browser half skips

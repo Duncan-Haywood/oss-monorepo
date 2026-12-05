@@ -20,16 +20,26 @@
 import { templateOf } from './compose.mjs';
 import { THREADS, GRAPH } from './adapters.mjs';
 
+/** Text without markup: removes tags until none are left, so `<<b>script>` cannot reassemble one. */
+const stripTags = (s) => {
+  let prev;
+  do { prev = s; s = s.replace(/<[^>]+>/g, ''); } while (s !== prev);
+  return s;
+};
+
 export const PRIOR_POSTS = 5;
 export const MIN_POSTS = 5;
 
-const URL_RE = /https?:\/\/duncan-haywood\.github\.io\/oss-monorepo\/[^\s)"']*/;
+// Posts made before 2026-11-14 link to the retired github.io host; read both and
+// file them under the served page, so one tool's readings stay together.
+const URL_RE = /https?:\/\/(?:marisstella\.app|duncan-haywood\.github\.io\/oss-monorepo)\/[^\s)"']*/;
+const OLD_HOST_RE = /^https?:\/\/duncan-haywood\.github\.io\/oss-monorepo\//;
 const sum = (o) => Object.values(o).reduce((a, n) => a + (Number.isFinite(n) ? n : 0), 0);
 
 /** A normalised post reading. `metrics.views` is kept out of `engagement` because not every platform reports it. */
 export function reading(platform, { id, text, date, metrics }) {
   const { views, ...interactions } = metrics;
-  const page = (String(text || '').match(URL_RE)?.[0] || '').replace(/[?#].*$/, '') || null;
+  const page = (String(text || '').match(URL_RE)?.[0] || '').replace(/[?#].*$/, '').replace(OLD_HOST_RE, 'https://marisstella.app/') || null;
   return { platform, id: String(id), date: date ? String(date).slice(0, 10) : null, page, template: templateOf(text), views: Number.isFinite(views) ? views : null, metrics: interactions, engagement: sum(interactions) };
 }
 
@@ -59,7 +69,8 @@ export const READERS = {
       const base = env.MASTODON_INSTANCE.replace(/\/$/, '');
       const acct = await getJson(fetchImpl, `${base}/api/v1/accounts/lookup?acct=${encodeURIComponent(env.MASTODON_ACCT)}`);
       const list = await getJson(fetchImpl, `${base}/api/v1/accounts/${acct.id}/statuses?limit=40&exclude_replies=true&exclude_reblogs=true`);
-      const strip = (h) => String(h || '').replace(/<a [^>]*href="([^"]+)"[^>]*>.*?<\/a>/g, '$1').replace(/<br\s*\/?>/g, '\n').replace(/<\/p><p>/g, '\n\n').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
+      const breaks = (h) => String(h || '').replace(/<a [^>]*href="([^"]+)"[^>]*>.*?<\/a>/g, '$1').replace(/<br\s*\/?>/g, '\n').replace(/<\/p><p>/g, '\n\n');
+      const strip = (h) => stripTags(breaks(h)).replace(/&amp;/g, '&');
       return list.map((s) => reading('mastodon', {
         id: s.id, text: strip(s.content), date: s.created_at,
         metrics: { likes: s.favourites_count ?? 0, reposts: s.reblogs_count ?? 0, replies: s.replies_count ?? 0 },

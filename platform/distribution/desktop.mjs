@@ -3,7 +3,7 @@
  * them, into a Tauri v2 project that builds an offline macOS (.dmg), Windows
  * (.msi, .exe) and Linux (.AppImage, .deb) app. The page and the files it
  * imports ship inside the app; nothing is fetched at run time. Off by default;
- * this writes inputs only. `.github/workflows/distribute-desktop.yml` builds
+ * this writes inputs only. `.github/workflows/priv-distribute-desktop.yml` builds
  * unsigned installers when the owner sets `DISTRIBUTE_DESKTOP=true` and runs
  * it by hand. Code signing, notarisation and store or winget submission are
  * the owner's steps. See portfolio/distribution/README.md.
@@ -25,9 +25,10 @@
  * (network calls, remote files, inline handlers) is skipped here.
  */
 import fs from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readMeta, toolUrl, BASE_URL } from './bluesky.mjs';
+import { readMeta, toolUrl, BASE_URL, PUBLISHER } from './bluesky.mjs';
 import { tagUrl } from './attribution.mjs';
 import { buildExtension, extensionName } from './webext.mjs';
 import { packageId, shortDescription } from './android.mjs';
@@ -219,7 +220,7 @@ function cargoToml(crate, description) {
 name = ${JSON.stringify(crate)}
 version = ${JSON.stringify(VERSION)}
 description = ${JSON.stringify(description)}
-license = "MIT"
+license = "FSL-1.1-MIT"
 repository = ${JSON.stringify(REPO_URL)}
 edition = "2021"
 
@@ -280,7 +281,7 @@ a{color:#12594a}span{color:#4a5752;font-size:.93rem}footer{margin-top:24px;font-
 </head>
 <body>
 <h1>${esc(title)}</h1>
-<p>${tools.length} free, open-source (MIT) tools. They run on this computer, offline; nothing you type is sent anywhere.</p>
+<p>${tools.length} free, source-available (FSL-1.1-MIT) tools. They run on this computer, offline; nothing you type is sent anywhere.</p>
 <ul>
 ${items}
 </ul>
@@ -332,7 +333,7 @@ export async function buildDesktop({ target, root = REPO_ROOT, slugs, baseUrl = 
     license = ext.files.LICENSE;
     tools = [{ slug: target, name, description }];
   }
-  const identifier = packageId(suite ? `suite-${target}` : target, baseUrl);
+  const identifier = packageId(suite ? `suite-${target}` : target);
   const crate = crateName(suite ? `${target}-tools` : target);
   files.LICENSE = license;
   Object.assign(files, iconFiles());
@@ -358,12 +359,12 @@ export async function buildDesktop({ target, root = REPO_ROOT, slugs, baseUrl = 
       targets: 'all',
       category: 'Productivity',
       shortDescription: shortDescription(description),
-      longDescription: `${description}\n\nFree and open source (MIT). Runs offline with no account, no ads and no tracking; nothing you type leaves this computer. An aid, not legal, tax, financial or professional advice.`,
-      publisher: new URL(baseUrl).hostname.split('.')[0],
+      longDescription: `${description}\n\nFree to use and source available (FSL-1.1-MIT). Runs offline with no account, no ads and no tracking; nothing you type leaves this computer. An aid, not legal, tax, financial or professional advice.`,
+      publisher: PUBLISHER,
       homepage: tagUrl(homepage, 'desktop'),
-      license: 'MIT',
+      license: 'FSL-1.1-MIT',
       licenseFile: '../LICENSE',
-      copyright: 'MIT License',
+      copyright: 'Copyright (c) 2026 Duncan Haywood',
       icon: ['icons/32x32.png', 'icons/128x128.png', 'icons/128x128@2x.png', 'icons/icon.icns', 'icons/icon.ico'],
       // Ad-hoc signature: Apple Silicon will not launch an unsigned bundle at all. Not a Developer ID.
       macOS: { minimumSystemVersion: '10.15', signingIdentity: '-' },
@@ -374,7 +375,7 @@ export async function buildDesktop({ target, root = REPO_ROOT, slugs, baseUrl = 
     name: crate,
     version: VERSION,
     private: true,
-    license: 'MIT',
+    license: 'FSL-1.1-MIT',
     scripts: { tauri: 'tauri', build: 'tauri build' },
     devDependencies: { '@tauri-apps/cli': TAURI_CLI },
   }, null, 2)}\n`;
@@ -397,7 +398,7 @@ export function wingetSegment(s) {
 
 /** The three files of a winget-pkgs submission (version, installer, defaultLocale). */
 export function wingetManifests({ name, description, homepage, version = VERSION, installerUrl = INSTALLER_URL_PLACEHOLDER, sha256 = SHA256_PLACEHOLDER }) {
-  const owner = new URL(BASE_URL).hostname.split('.')[0];
+  const owner = PUBLISHER;
   const pkgId = `${wingetSegment(owner)}.${wingetSegment(name)}`;
   const y = (v) => JSON.stringify(v); // JSON strings are valid YAML scalars
   const head = (type) => `# yaml-language-server: $schema=https://aka.ms/winget-manifest.${type}.${WINGET_SCHEMA}.schema.json\nPackageIdentifier: ${pkgId}\nPackageVersion: ${version}\n`;
@@ -405,7 +406,7 @@ export function wingetManifests({ name, description, homepage, version = VERSION
   return {
     [`${pkgId}.yaml`]: `${head('version')}DefaultLocale: en-US\n${tail('version')}`,
     [`${pkgId}.installer.yaml`]: `${head('installer')}InstallerType: wix\nInstallers:\n  - Architecture: x64\n    InstallerUrl: ${y(installerUrl)}\n    InstallerSha256: ${sha256.toUpperCase()}\n${tail('installer')}`,
-    [`${pkgId}.locale.en-US.yaml`]: `${head('defaultLocale')}PackageLocale: en-US\nPublisher: ${y(owner)}\nPublisherUrl: ${y(BASE_URL)}\nPackageName: ${y(name)}\nPackageUrl: ${y(tagUrl(homepage, 'desktop'))}\nLicense: MIT\nLicenseUrl: ${y(`${REPO_URL}/blob/main/LICENSE`)}\nShortDescription: ${y(shortDescription(description))}\nTags:\n  - offline\n  - open-source\n${tail('defaultLocale')}`,
+    [`${pkgId}.locale.en-US.yaml`]: `${head('defaultLocale')}PackageLocale: en-US\nPublisher: ${y(owner)}\nPublisherUrl: ${y(BASE_URL)}\nPackageName: ${y(name)}\nPackageUrl: ${y(tagUrl(homepage, 'desktop'))}\nLicense: FSL-1.1-MIT\nLicenseUrl: ${y(`${REPO_URL}/blob/main/LICENSE`)}\nShortDescription: ${y(shortDescription(description))}\nTags:\n  - offline\n  - open-source\n${tail('defaultLocale')}`,
   };
 }
 
@@ -432,7 +433,7 @@ To redraw the icons from one 1024 px PNG: \`npx tauri icon path/to/icon.png\`.
 
 ## Or let the workflow build all three
 
-\`.github/workflows/distribute-desktop.yml\` is \`workflow_dispatch\` only and does nothing unless the repository variable \`DISTRIBUTE_DESKTOP\` is \`true\`. Run it with \`${target}\` as the target: it builds on macOS, Windows and Ubuntu runners and attaches the unsigned installers and filled-in winget manifests to a pre-release.
+\`.github/workflows/priv-distribute-desktop.yml\` is \`workflow_dispatch\` only and does nothing unless the repository variable \`DISTRIBUTE_DESKTOP\` is \`true\`. Run it with \`${target}\` as the target: it builds on macOS, Windows and Ubuntu runners and attaches the unsigned installers and filled-in winget manifests to a pre-release.
 
 ## Signing and notarisation (owner steps)
 
@@ -453,7 +454,7 @@ The workflow does not read any of these secrets today. Wiring them in is a follo
 
 Identifier: \`${identifier}\`. Executable: \`${crate}\`. Source: ${REPO_URL}/tree/main/platform/distribution/desktop.mjs
 
-Free and open source (MIT). No warranty; an aid, not legal, tax, financial or professional advice.
+Free to use and source available (FSL-1.1-MIT). No warranty; an aid, not legal, tax, financial or professional advice.
 `;
 }
 
@@ -463,7 +464,7 @@ export async function discover(root = REPO_ROOT) {
   const dir = path.join(root, 'ventures');
   const out = [];
   for (const e of await fs.readdir(dir, { withFileTypes: true })) {
-    if (e.isDirectory() && await fs.stat(path.join(dir, e.name, 'index.html')).then(() => true, () => false)) out.push(e.name);
+    if (e.isDirectory() && existsSync(path.join(dir, e.name, 'index.html'))) out.push(e.name);
   }
   return out.sort();
 }

@@ -1,0 +1,101 @@
+name: Conflict markers
+
+# Fails a pull request that still carries a merge-conflict marker anywhere in
+# the tree.
+#
+# This has its own workflow, with no path filter, on purpose. `Portfolio
+# validate` already runs a stack of checks but only on the paths it lists, and
+# the point of this one is that it cannot know in advance which file a bad
+# resolution landed in. It reads tracked files and exits in well under a
+# second, so running it on every pull request costs nothing worth filtering
+# for.
+#
+# What it is here to catch: on 2026-08-26 a merge was resolved carefully in the
+# four files the venture's own suite loads, then committed with `git add -A`.
+# Two files that suite never imports -- a VENTURE.yaml and the append-only
+# monthly ledger -- went in with their markers intact, every test stayed green,
+# and `main` went red on a schema check that runs on every portfolio PR. Unrelated
+# branches then showed a red check that read as their own fault. A test suite
+# structurally cannot catch this in a file it does not load, and most of this
+# repo's YAML and Markdown is loaded by nothing.
+#
+# It publishes nothing, pushes nothing, and calls no paid API -- a test runner,
+# not the unattended-automation kind of workflow CLAUDE.md gates.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same pull request cancels the superseded run; `main`
+# keeps every run (platform/ci/validate_workflows.py, invariant 9).
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  conflict-markers:
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.CI_RUNNER || 'ubuntu-latest' }}
+    # Checkout, Python setup, and a scan of tracked files for conflict
+    # markers -- normally under 15s. See hetzner-gitops-ci.yml's
+    # timeout-minutes addition for why an unbounded job is worth capping on a
+    # metered-minutes account.
+    timeout-minutes: 10
+    steps:
+      # A pull request reads only the files its merge commit changes, from git
+      # objects (`--changed HEAD^1`; check_conflict_markers.py says why that
+      # misses nothing): a blob-less, two-commit clone with only platform/ci
+      # in the tree. Every unchanged file equals the base, which the push run
+      # on `main` below scans whole. The full checkout was 59 of this job's
+      # 75 s median (docs/history/ci-at-scale-2026-12-01.md).
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        if: github.event_name == 'pull_request'
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          filter: blob:none
+          sparse-checkout: platform/ci
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        if: github.event_name != 'pull_request'
+        with:
+          persist-credentials: false
+          # Every tracked file except formats git never writes conflict markers into
+          # (P048: the MP3s alone are half the tree's bytes). The script fails if any
+          # other tracked file is missing, so this cannot narrow what it checks.
+          # No `filter: blob:none`: the pattern keeps 99% of files, and a blob-less
+          # checkout then fetches them one batch at ~0.7 ms a file, slower than a
+          # plain depth-1 fetch (48 s median vs 43 s for full checkouts, P086).
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !*.mp3
+            !*.png
+            !*.zip
+            !*.webp
+            !*.woff2
+            !*.ttf
+            !*.ico
+            !*.gif
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+
+      - name: Check no file this pull request changes carries a conflict marker
+        if: github.event_name == 'pull_request'
+        run: python3 platform/ci/check_conflict_markers.py --changed HEAD^1
+
+      - name: Check no tracked file carries an unresolved conflict marker
+        if: github.event_name != 'pull_request'
+        run: python3 platform/ci/check_conflict_markers.py
+
+      - name: Guard unit tests
+        working-directory: platform/ci
+        env:
+          CONFLICT_MARKERS_BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
+        run: python3 -m unittest test_check_conflict_markers

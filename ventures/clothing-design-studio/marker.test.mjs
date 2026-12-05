@@ -44,7 +44,8 @@ test("cutting plan covers the order, within ply and table limits, and reports sp
   for (const [s, n] of Object.entries(want)) assert.ok(cut[s] >= n, s);
   const spares = Object.values(p.extraPieces).reduce((a, b) => a + b, 0);
   assert.ok(spares <= 12, `spares ${spares}`);
-  assert.ok(Math.abs(p.metresPerPiece * p.pieces - p.metresToBuy) < 0.5);
+  // metresPerPiece is rounded to 0.01 m, so over n pieces the product can drift by up to n x 0.005 m
+  assert.ok(Math.abs(p.metresPerPiece * p.pieces - p.metresToBuy) <= 0.005 * p.pieces + 1e-9);
   assert.ok(Math.abs(p.groups.reduce((a, g) => a + g.metres, 0) - p.metresToBuy) < 0.05);
 });
 
@@ -61,6 +62,7 @@ test("a short cutting table forces more lays; an impossible one is refused", () 
   const tight = cuttingPlan("tee", { M: 120 }, { maxMarkerCm: 300, maxPlies: 5 });
   assert.ok(tight.ok && tight.groups[0].lays > roomy.groups[0].lays);
   assert.ok(tight.groups[0].markerLengthCm <= 300);
+  assert.equal(cuttingPlan("crewneck", { XL: 2 }, { nested: true, rib: "separate", ribWidthCm: 80 }).ok, false);
   assert.equal(cuttingPlan("tee", { M: 500 }, { maxMarkerCm: 100, maxPlies: 1 }).ok, false);
 });
 
@@ -123,4 +125,35 @@ test("nested cutting plan lays the real outlines, uses less cloth than rectangle
   const h = cuttingPlan("hoodie", { M: 4 }, { nested: true });
   assert.ok(h.ok && h.nested);
   assert.ok(h.metresToBuy < cuttingPlan("hoodie", { M: 4 }).metresToBuy);
+});
+
+test("rib bands: laid in the body cloth, or on their own rib knit with its own metres", () => {
+  const self = cuttingPlan("crewneck", { M: 4 }, { nested: true, rib: "self" });
+  const plain = cuttingPlan("crewneck", { M: 4 }, { nested: true });
+  const sep = cuttingPlan("crewneck", { M: 4 }, { nested: true, rib: "separate", ribWidthCm: 150 });
+  assert.ok(self.ok && plain.ok && sep.ok);
+  assert.ok(sep.ribMetresToBuy > 0 && sep.rib.widthCm === 150);
+  assert.equal(self.ribMetresToBuy, undefined);
+  assert.ok(self.metresToBuy >= sep.metresToBuy, "bands in the body cloth cost at least as much body cloth");
+  assert.ok(/own rib knit|laid apart/.test(sep.notes.join(" ")));
+  assert.equal(cuttingPlan("tee", { M: 4 }, { nested: true, rib: "self" }).ok, false);
+  assert.equal(cuttingPlan("crewneck", { M: 4 }, { rib: "self" }).ok, false);
+  assert.equal(cuttingPlan("crewneck", { M: 4 }, { nested: true, rib: "x" }).ok, false);
+});
+
+// Quality audit 2026-11-22 (portfolio/quality/audits/2026-11-22-clothing-design-studio.json#2): the marker typed
+// its own sleeve table (tee 22, hoodie 62 cm, ungraded) that disagreed with the spec sheet and the pattern.
+test("marker sleeves are the spec sheet's graded sleeve length plus seam, in every size and garment", async () => {
+  const { specSheet } = await import("./spec.mjs");
+  const { SEAM_ALLOWANCE_CM } = await import("./marker.mjs");
+  for (const garment of ["tee", "longsleeve", "crewneck", "hoodie"]) {
+    const spec = specSheet({ garment });
+    for (const [size, row] of Object.entries(spec.sizes)) {
+      const sleeve = patternPieces(garment, size).find(p => p.name === "sleeve");
+      assert.ok(Math.abs(sleeve.l - (row.sleeve + 2 * SEAM_ALLOWANCE_CM)) <= 0.1, `${garment} ${size}: marker ${sleeve.l}, spec ${row.sleeve} + seams`);
+    }
+  }
+  // graded: XXL is 3 cm longer than M, XS 2 cm shorter
+  const l = s => patternPieces("tee", s).find(p => p.name === "sleeve").l;
+  assert.ok(Math.abs(l("XXL") - l("M") - 3) <= 0.1 && Math.abs(l("M") - l("XS") - 2) <= 0.1);
 });

@@ -14,6 +14,27 @@
 // piece so the margin is never undershot by rounding. Pure functions, no
 // network, no dependencies.
 
+// Comma-separated, with spreadsheet-style double quotes so an exported
+// "$1,200" or "Smith, LLC" stays one field ("" inside quotes is a quote).
+const splitCsvLine = (line) => {
+  if (!line.includes('"')) return line.split(",").map((s) => s.trim());
+  const out = [];
+  let cur = "";
+  let quoted = false;
+  for (let i = 0; i < line.length; i += 1) {
+    const ch = line[i];
+    if (quoted) {
+      if (ch === '"' && line[i + 1] === '"') { cur += '"'; i += 1; }
+      else if (ch === '"') quoted = false;
+      else cur += ch;
+    } else if (ch === '"' && cur.trim() === "") { quoted = true; cur = ""; }
+    else if (ch === ",") { out.push(cur.trim()); cur = ""; }
+    else cur += ch;
+  }
+  out.push(cur.trim());
+  return out;
+};
+
 export const MODEL_NOTE =
   "Cost = garments + thread/backing per 1000 stitches + labor and machine overhead for the clock time (setup + hoops + hooping) + digitizing. " +
   "Quote = cost / (1 - target margin), at least the minimum charge, plus any rush surcharge, rounded up to the cent per piece. " +
@@ -86,9 +107,30 @@ const FIELDS = [
   ["flatPer1000", "flat rate per 1000 stitches", 0, 1000, false],
 ];
 
+// "12 48 1,500" is three breaks (1,500 is one quantity); "12,48,1500" is a comma list.
+// A part that only makes sense as a thousands group ("1,000,2,000" -> "000") is NaN, so it is rejected.
 export function parseQtyList(v) {
   if (Array.isArray(v)) return v.map(Number);
-  return String(v ?? "").split(/[\s,;]+/).filter(Boolean).map(Number);
+  const out = [];
+  for (const raw of String(v ?? "").split(/[\s;]+/)) {
+    const tok = raw.replace(/^,+|,+$/g, "");
+    if (!tok) continue;
+    if (/^\d{1,3}(,\d{3})+$/.test(tok)) { out.push(Number(tok.replace(/,/g, ""))); continue; }
+    for (const part of tok.split(",")) out.push(/^0\d/.test(part) || part === "" ? NaN : Number(part));
+  }
+  return out;
+}
+
+// A typed amount: optional "$", "%" and spaces, an optional minus, then plain
+// decimal digits. A comma is accepted only as a thousands separator
+// ("1,234.50"), so a European "4,50" is an error rather than $450; hex, binary,
+// exponent and "Infinity" spellings Number() would take are errors too.
+const AMOUNT_RE = /^-?(?:\d{1,3}(?:,\d{3})+|\d+)?(?:\.\d+)?$/;
+export function parseAmount(raw) {
+  if (typeof raw === "number") return raw;
+  const s = String(raw).replace(/[$%\s]/g, "");
+  if (!s || s === "-" || !AMOUNT_RE.test(s) || !/\d/.test(s)) return NaN;
+  return Number(s.replace(/,/g, ""));
 }
 
 // Returns { job, errors }. Missing or blank fields take the default; present
@@ -99,7 +141,7 @@ export function normalizeJob(input = {}) {
   for (const [key, label, lo, hi, integer] of FIELDS) {
     const raw = input[key];
     if (raw === undefined || raw === null || raw === "") { job[key] = DEFAULTS[key]; continue; }
-    const v = Number(String(raw).replace(/[$,%\s]/g, ""));
+    const v = parseAmount(raw);
     if (!Number.isFinite(v) || v < lo || v > hi || (integer && !Number.isInteger(v))) {
       errors.push(`${label} must be ${integer ? "a whole number" : "a number"} from ${lo} to ${hi}`);
       job[key] = DEFAULTS[key];
@@ -108,7 +150,7 @@ export function normalizeJob(input = {}) {
   const offer = input.offerPerPiece;
   if (offer === undefined || offer === null || offer === "") job.offerPerPiece = null;
   else {
-    const v = Number(String(offer).replace(/[$,\s]/g, ""));
+    const v = parseAmount(offer);
     if (!Number.isFinite(v) || v < 0) { errors.push("offered price per piece must be a number, zero or more"); job.offerPerPiece = null; }
     else job.offerPerPiece = v;
   }
@@ -332,7 +374,7 @@ export function parseJobs(text) {
   String(text || "").split(/\r?\n/).forEach((raw, i) => {
     const line = raw.trim();
     if (!line || line.startsWith("#")) return;
-    const cells = line.split(",").map((c) => c.trim());
+    const cells = splitCsvLine(line);
     if (/^name$/i.test(cells[0])) return;
     const where = `line ${i + 1}`;
     if (!cells[0]) { errors.push(`${where}: the job needs a name`); return; }

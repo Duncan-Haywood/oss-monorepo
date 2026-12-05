@@ -16,7 +16,9 @@ import { encodeInputs, decodeInputs } from './share.mjs';
   const usagePreference = 'cash-runway-planner-usage-preference';
   // A few ventures import this file under `node --test`, with no DOM or a
   // stub one. Remembering a preference must not be what breaks that.
-  if (typeof document === 'undefined' || typeof localStorage === 'undefined') return;
+  if (typeof document === 'undefined') return;
+  // Even `typeof localStorage` throws when the visitor blocks site data.
+  try { if (typeof localStorage === 'undefined') return; } catch { return; }
   if (typeof document.getElementById !== 'function') return;
   const usageControl = document.getElementById('usage');
   if (!usageControl || typeof usageControl.addEventListener !== 'function') return;
@@ -261,7 +263,13 @@ export function shortfallPlans(rows, { items = [], weeklyIncome = 0, weeklyCosts
     if (outflow) usedOutflow.add(outflow);
     if (inflow) usedInflow.add(inflow);
 
-    const withVerdict = (item) => item && { ...item, amount: Number(item.amount), week: Number(item.week), clears: Number(item.amount) >= deficit };
+    // A delay lifts only the weeks from its own week on, so it closes the gap
+    // only if it is large enough AND lands no later than the first negative
+    // week; one dated inside the run leaves the earlier weeks short (quality
+    // audit 2026-11-22). Pulling an inflow forward is pulled to before the run.
+    const firstWeek = rows[startIndex].week;
+    const withVerdict = (item) => item && { ...item, amount: Number(item.amount), week: Number(item.week),
+      clears: Number(item.amount) >= deficit && (item.kind === 'in' || Number(item.week) <= firstWeek) };
     return {
       week: rows[startIndex].week,
       troughWeek: trough.week,
@@ -429,7 +437,9 @@ if (typeof document !== 'undefined') {
   });
   document.querySelector('#reset').addEventListener('click', () => {
     try { localStorage.removeItem('cash-runway-draft'); } catch { /* site data blocked; the reset still clears the form */ }
-    form.reset();
+    // From the prototype: the form holds <button id="reset">, which makes
+    // `form.reset` that button, so `form.reset()` threw on every click.
+    HTMLFormElement.prototype.reset.call(form);
     output.textContent = 'Enter your numbers to see the forecast.';
   });
   // A share link has to reproduce the sender's forecast exactly, including

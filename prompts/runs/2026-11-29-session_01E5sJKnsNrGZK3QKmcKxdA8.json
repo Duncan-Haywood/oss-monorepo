@@ -1,0 +1,127 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01E5sJKnsNrGZK3QKmcKxdA8",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T14:18:13Z",
+  "ended": "2026-11-29T14:24:35Z",
+  "wall_minutes": 6.55,
+  "tokens_in": 2996497,
+  "tokens_out": 18707,
+  "cost_usd": 1.7604,
+  "tool_calls": 32,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20415",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "portfolio/quality/README.md",
+      "issue": "mark-fixed needs a PR URL before the PR exists; used a PENDING placeholder and sed-replaced it after create_pull_request. An --pr-from-branch option would save a step."
+    },
+    {
+      "file": "platform/ci/quality_audit.py",
+      "issue": "queue has no --offline flag, unlike sample; the README lists --offline only for sample, so this is minor."
+    }
+  ],
+  "deviations": [],
+  "writeups": [
+    "docs/posts/2026-11-29-quality-fix-bonding-capacity-is-the-lesser-limit.md"
+  ],
+  "goal": null,
+  "notes": "Mode: fix (quality_audit.py mode draw, 0 high defects open). Security queue empty (exit 3); ideas inbox empty. Subject: ventures/surety-bond-capacity-calculator (construction, near bet #1), claimed. Fixed defects 0 (no net worth bound) and 1 (working capital used as typed; statement level is now guidance only, so a reaudit may call it partial). node --test 39/39; seeded mutants calc.mjs:135 (aggregate=min->wc only) and calc.mjs:54 (adjustments ignored) both caught. Playwright 390px: no console errors, scrollWidth 390. Fix PR: #20415. No sample round, so no share-meeting-bar figure this run.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "ad23aa74-b2cb-53c2-8c3b-158e73549782",
+    "transcripts": 1,
+    "first": "2026-11-29T14:18:13Z",
+    "last": "2026-11-29T14:24:46Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 31,
+        "input": 66,
+        "output": 18707,
+        "thinking": 3369,
+        "cache_read": 2895567,
+        "cache_write_5m": 0,
+        "cache_write_1h": 100864,
+        "api_equivalent_usd": 1.7604,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 31,
+      "input": 66,
+      "output": 18707,
+      "thinking": 3369,
+      "cache_read": 2895567,
+      "cache_write_5m": 0,
+      "cache_write_1h": 100864,
+      "api_equivalent_usd": 1.7604,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.966,
+    "tool_calls": 32,
+    "tools": {
+      "Bash": 28,
+      "ToolSearch": 2,
+      "WebSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 6.55,
+      "active_minutes": 6.55,
+      "model_minutes": 3.71,
+      "tool_minutes": 2.83,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "a developer adding two inputs, model change, tests and a post to a small calculator",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 170.4,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

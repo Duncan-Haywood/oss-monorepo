@@ -1,4 +1,5 @@
 ---
+folded_into: writing/framing-plan-checks-what-the-takeoff-refuses-before-you-order/
 title: "Six more raw TypeErrors gone from the wall-framing takeoff"
 seo_title: "Wall framing takeoff: input checks for floor and CSV exports"
 date: 2026-11-09

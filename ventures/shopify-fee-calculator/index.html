@@ -57,7 +57,7 @@
     :root { color-scheme: light; font-family: system-ui, sans-serif; color: #12241c; background: #e8f3ec; }
     body { max-width: 1040px; margin: 0 auto; padding: 32px 18px; }
     header { max-width: 740px; margin-bottom: 26px; }
-    h1 { font-size: clamp(2rem, 6vw, 3.6rem); line-height: .98; margin: 0 0 12px; letter-spacing: -.05em; }
+    h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: .98; margin: 0 0 12px; letter-spacing: -.05em; }
     p { line-height: 1.5; }
     .eyebrow { font-size: .8rem; font-weight: 700; letter-spacing: .08em; color: #0d6b45; margin: 0 0 6px; }
     .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, .9fr); gap: 18px; align-items: start; }
@@ -102,20 +102,21 @@
    four others. */
 @media (max-width:700px){table{display:block;overflow-x:auto;max-width:100%}.layout,.fields,.grid{grid-template-columns:minmax(0,1fr)}.layout>*,.fields>*{min-width:0}}
 </style>
+<style>/* hero-fold */ header details.hero-more { margin: 0 0 12px; } header details.hero-more summary { cursor: pointer; font-weight: 600; color: inherit; padding: 4px 0; } header details.hero-more summary:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; border-radius: 4px; } header details.hero-more p { margin: 6px 0 0; }</style>
 </head>
 <body>
   <header>
     <p class="eyebrow">FOR SHOPIFY MERCHANTS</p>
     <h1>Know what each Shopify order really leaves — and what price hits your target.</h1>
     <p class="answer-source" data-answer-lead>On Shopify's monthly-billed plans, Basic costs $39, Grow $105 and Advanced $399 a month, and Shopify Payments charges 2.9%, 2.7% and 2.5% plus $0.30 per online card order; using a third-party processor adds a separate Shopify transaction fee on top of that processor's own fee. Source: Shopify pricing page, cross-checked against independent plan reviews by web search because shopify.com was not fetchable from this build. As of 2026-11-03.</p>
-    <p>
+    <details class="hero-more"><summary>What it calculates</summary><p>
       Enter your plan, payment path, and costs to see net profit, margin, and
       the listing price that hits your target. The comparison shows the extra
       Shopify third-party transaction fee that generic calculators skip, then
       ranks Basic, Grow, Advanced, and Plus at your monthly volume so you can
       see whether a higher plan’s lower rates cover its extra subscription.
       Everything runs in this page; nothing is uploaded.
-    </p>
+    </p></details>
   </header>
   <main class="layout">
     <section>
@@ -201,7 +202,7 @@
       <hr>
       <h2>Same volume, every plan</h2>
       <p id="planHeadline" class="note">Enter monthly orders to compare plans.</p>
-      <table>
+      <table class="stack">
         <thead>
           <tr>
             <th>Plan</th>
@@ -426,12 +427,12 @@
     <p>Importing products by CSV? The <a href="../shopify-product-csv-check/">Shopify product CSV check</a> finds blank handles, repeated variants, bad prices and Excel-damaged SKUs with their line numbers before you upload &mdash; nothing leaves your browser.</p>
     <p>Already have a store's orders? Drop the Shopify orders export into the <a href="../shopify-discount-leakage-analyzer/">Shopify discount leakage analyzer</a> to see which discount codes pay for themselves. It runs in your browser and the file is never uploaded.</p>
     <p>Already selling? Drop your Payments Transactions export into the <a href="../shopify-payments-fee-analyzer/">Shopify Payments fee analyzer</a> to see your real effective rate by card brand, source and currency, and what refunds and chargebacks cost — it runs in your browser and the file is never uploaded.</p>
-    <p>Free and open source. If it saved you from an underpriced order, the <a href="LICENSE">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> is optional and never changes what the tool does. MIT licensed.</p>
+    <p>Free to use and source available. If it saved you from an underpriced order, the <a href="LICENSE">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> is optional and never changes what the tool does. FSL-1.1-MIT licensed.</p>
     <p>Selling the same item somewhere else too? The <a id="whereToSellLink" href="../where-to-sell-calculator/">where-to-sell calculator</a> ranks your own store against eBay, Etsy, Amazon and a direct sale on one item — it opens with this order's price, shipping and cost already filled in and your own store switched on, no retyping. It can also hand numbers the other way, into this page.</p>
   </footer>
   <script type="module">
     import { applyPlanPreset, calculateOrder, comparePlans, comparePromos, compareShopPayInstallments, compareShippingLabels, compareOnlineVsPos, defaultPromoSet, promoComparisonSummary } from "./calc.mjs";
-    import { recordUsage, readOptOut, writeOptOut } from "./usage.mjs";
+    import { recordUsage, readOptOut, writeOptOut, usageStorage } from "./usage.mjs";
     import {
       encodeShareState, decodeShareState, decodeInputs,
       FIELD_IDS, ORDER_FIELDS as ids, PROMO_FIELDS as promoIds,
@@ -441,7 +442,7 @@
     import { whereToSellUrl } from "./to-where-to-sell.mjs";
 
     const money = (value) => {
-      const format = (value) => `$${value.toFixed(2)}`;
+      const format = (value) => `$${value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
       const text = format(Math.abs(value));
       return value < 0 && /[1-9]/.test(text) ? `-${text}` : text;
     };
@@ -653,8 +654,8 @@
       document.getElementById("shopifyTxnRate").value = filled.shopifyTxnRate;
       document.getElementById("monthlyPlan").value = filled.monthlyPlan;
       update();
-      recordUsage(localStorage, document.getElementById("usageOptOut").checked, "plan_preset_applied");
-      recordUsage(localStorage, document.getElementById("usageOptOut").checked, "plan_upgrade_compared");
+      recordUsage(usageStorage(), document.getElementById("usageOptOut").checked, "plan_preset_applied");
+      recordUsage(usageStorage(), document.getElementById("usageOptOut").checked, "plan_upgrade_compared");
     }
 
     document.getElementById("plan").addEventListener("change", applyPlan);
@@ -671,25 +672,25 @@
           : id === "monthlyOrders"
             ? "plan_upgrade_compared"
             : "order_profit_calculated";
-      recordUsage(localStorage, document.getElementById("usageOptOut").checked, event);
+      recordUsage(usageStorage(), document.getElementById("usageOptOut").checked, event);
     }));
     promoIds.forEach((id) => document.getElementById(id).addEventListener("change", () => {
-      recordUsage(localStorage, document.getElementById("usageOptOut").checked, "promos_compared");
+      recordUsage(usageStorage(), document.getElementById("usageOptOut").checked, "promos_compared");
     }));
     installmentIds.forEach((id) => document.getElementById(id).addEventListener("change", () => {
-      recordUsage(localStorage, document.getElementById("usageOptOut").checked, "shop_pay_installments_compared");
+      recordUsage(usageStorage(), document.getElementById("usageOptOut").checked, "shop_pay_installments_compared");
     }));
     labelIds.forEach((id) => document.getElementById(id).addEventListener("change", () => {
-      recordUsage(localStorage, document.getElementById("usageOptOut").checked, "shipping_labels_compared");
+      recordUsage(usageStorage(), document.getElementById("usageOptOut").checked, "shipping_labels_compared");
     }));
     posIds.forEach((id) => document.getElementById(id).addEventListener("change", () => {
-      recordUsage(localStorage, document.getElementById("usageOptOut").checked, "pos_online_compared");
+      recordUsage(usageStorage(), document.getElementById("usageOptOut").checked, "pos_online_compared");
     }));
     document.querySelectorAll('input[name="paymentMethod"]').forEach((el) => {
       el.addEventListener("change", () => {
         update();
-        recordUsage(localStorage, document.getElementById("usageOptOut").checked, "payment_path_compared");
-        recordUsage(localStorage, document.getElementById("usageOptOut").checked, "plan_upgrade_compared");
+        recordUsage(usageStorage(), document.getElementById("usageOptOut").checked, "payment_path_compared");
+        recordUsage(usageStorage(), document.getElementById("usageOptOut").checked, "plan_upgrade_compared");
       });
     });
     document.getElementById("usageOptOut").addEventListener("change", update);
@@ -700,7 +701,7 @@
         const url = `${location.origin}${location.pathname}#${token}`;
         await navigator.clipboard.writeText(url);
         status.textContent = "Share link copied. It stays in this browser until you send it.";
-        recordUsage(localStorage, document.getElementById("usageOptOut").checked, "share_link_copied");
+        recordUsage(usageStorage(), document.getElementById("usageOptOut").checked, "share_link_copied");
       } catch (error) {
         status.textContent = error.message || "Could not copy a share link.";
       }
@@ -716,7 +717,7 @@
         ].join(" ");
         await navigator.clipboard.writeText(text);
         status.textContent = "Order summary copied.";
-        recordUsage(localStorage, document.getElementById("usageOptOut").checked, "order_summary_copied");
+        recordUsage(usageStorage(), document.getElementById("usageOptOut").checked, "order_summary_copied");
       } catch (error) {
         status.textContent = error.message || "Could not copy a summary.";
       }
@@ -730,11 +731,11 @@
     if (hash) {
       try {
         applyShare(decodeShareState(hash));
-        recordUsage(localStorage, document.getElementById("usageOptOut").checked, "share_link_opened");
+        recordUsage(usageStorage(), document.getElementById("usageOptOut").checked, "share_link_opened");
       } catch {
         const applied = applyPartial(decodeInputs(hash));
         if (applied > 0) {
-          recordUsage(localStorage, document.getElementById("usageOptOut").checked, "handoff_opened");
+          recordUsage(usageStorage(), document.getElementById("usageOptOut").checked, "handoff_opened");
           document.getElementById("shareStatus").textContent =
             `Loaded ${applied} value${applied === 1 ? "" : "s"} from the link. Everything else is this page's own starting figure — check the plan and the payment rates against your own Shopify billing.`;
         } else {
@@ -745,7 +746,7 @@
     document.getElementById("whereToSellLink").addEventListener("click", () => {
       // Records only that the handoff happened, never the item — this is the
       // one signal that will say whether the reverse handoff is worth keeping.
-      recordUsage(localStorage, document.getElementById("usageOptOut").checked, "handoff_where_to_sell");
+      recordUsage(usageStorage(), document.getElementById("usageOptOut").checked, "handoff_where_to_sell");
     });
     update();
 
@@ -757,16 +758,16 @@
     {
       const usageControl = document.getElementById('usageOptOut');
       if (usageControl && 'checked' in usageControl) {
-        usageControl.checked = readOptOut(localStorage);
-        usageControl.addEventListener('change', () => writeOptOut(localStorage, usageControl.checked));
+        usageControl.checked = readOptOut(usageStorage());
+        usageControl.addEventListener('change', () => writeOptOut(usageStorage(), usageControl.checked));
       } else if (usageControl) {
         const paint = () => {
-          usageControl.textContent = readOptOut(localStorage)
+          usageControl.textContent = readOptOut(usageStorage())
             ? 'Usage counting is off'
             : 'Turn off local usage counting';
         };
         usageControl.addEventListener('click', () => {
-          writeOptOut(localStorage, !readOptOut(localStorage));
+          writeOptOut(usageStorage(), !readOptOut(usageStorage()));
           paint();
         });
         paint();

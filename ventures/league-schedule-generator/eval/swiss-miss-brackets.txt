@@ -1,0 +1,5 @@
+# node eval/swiss-miss-brackets.mjs <fixtures>, after S1-v-S2 transpositions and MDPs placed first (2026-11-22). Before: 27 of 48 rounds differ (first difference who floats 2, only who meets whom 25).
+international_chessopen_graz_2026_a      r 4 first diff at score 2.5 (42 there) FLOATERS  ours down [112,152] theirs [21,112]
+prague_international_chess_festival_2026 r 5 first diff at score 1 (52 there) FLOATERS  ours down [14,238,320,329,355] theirs [14,238,320,329,332]
+
+rounds 2+: 48, with a differing board: 2; first difference is who floats: 2, only who meets whom: 0

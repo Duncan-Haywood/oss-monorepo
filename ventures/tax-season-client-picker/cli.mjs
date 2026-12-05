@@ -9,6 +9,7 @@
 
 import fs from "node:fs/promises";
 import { parseJobs, plan, summarize, money, MODEL_NOTE } from "./engine.mjs";
+import { pathToFileURL } from "node:url";
 
 const FLAGS = { "--hours-per-day": "hoursPerDay", "--booked": "booked", "--booked-due": "bookedDue" };
 
@@ -46,6 +47,7 @@ export async function run(argv, io = { readFile: (f) => fs.readFile(f, "utf8") }
   if (args.sub !== "plan") return bad("Expected the plan command");
   const file = args.positional[0];
   if (!file) return bad("Give a clients file, or - for stdin");
+  if (args.positional.length > 1) return bad("Give one clients file");
   const opts = {};
   for (const [flag, v] of Object.entries(args.opts)) {
     if (v === undefined || v === "") return bad(`${flag} needs a value`);
@@ -86,7 +88,7 @@ async function readStdin() {
   return Buffer.concat(chunks).toString("utf8");
 }
 
-if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   run(process.argv.slice(2)).then(({ exitCode, output }) => {
     (exitCode ? console.error : console.log)(output);
     process.exitCode = exitCode;

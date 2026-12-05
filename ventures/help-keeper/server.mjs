@@ -8,6 +8,7 @@ import { newState, updateSettings, saveArticle, removeArticle, importMarkdown, b
 import { plain } from "./markdown.mjs";
 import { WIDGET_JS } from "./widget.mjs";
 import { homePage, collectionPage, searchPage, articlePage, notFound, adminPage, editPage, gapsPage, importPage } from "./render.mjs";
+import { pathToFileURL } from "node:url";
 
 const env = process.env;
 const readBody = (req, max = 400_000) => new Promise((resolve, reject) => {
@@ -43,7 +44,7 @@ export function handler(cfg) {
   cfg.flush = () => { if (dirty) { cfg.save(); dirty = false; } };
   return async (req, res) => {
     const url = new URL(req.url, "http://x");
-    const ip = (cfg.trustProxy && String(req.headers["x-forwarded-for"] || "").split(",")[0].trim()) || req.socket.remoteAddress || "?";
+    const ip = (cfg.trustProxy && String(req.headers["x-forwarded-for"] || "").split(",").pop().trim()) || req.socket.remoteAddress || "?";
     const base = cfg.baseUrl || `${req.headers["x-forwarded-proto"] || "http"}://${req.headers.host}`;
     const rcfg = { ...cfg, baseUrl: cfg.baseUrl || "" };
     const send = (code, body, type = "text/html; charset=utf-8", headers = {}) => {
@@ -138,7 +139,7 @@ export function handler(cfg) {
 
 function readJson(path, fallback) { try { return JSON.parse(fs.readFileSync(path, "utf8")); } catch (e) { if (e.code === "ENOENT") return fallback; throw e; } }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   if (!env.ADMIN_KEY || env.ADMIN_KEY.length < 12) { console.error("ADMIN_KEY (12+ characters) is required"); process.exit(1); }
   const statePath = env.STATE || "state.json";
   const saved = readJson(statePath, null);

@@ -117,7 +117,7 @@
   </form>
   <p id="summary" class="note"></p>
   <p id="verdict"></p>
-  <table>
+  <table class="stack">
     <thead>
       <tr>
         <th scope="col">Path</th>
@@ -169,7 +169,7 @@
   </footer>
   <script type="module">
     import { compareReturns, returnsNote } from "./calc.mjs";
-    import { recordUsage } from "./usage.mjs";
+    import { recordUsage, usageStorage } from "./usage.mjs";
 
     const ids = [
       "salePrice", "referralRate", "length", "width", "height", "weightLb",
@@ -179,7 +179,7 @@
     ];
     const money = (value) => {
       const sign = value < 0 ? "−" : "";
-      return `${sign}$${Math.abs(value).toFixed(2)}`;
+      return `${sign}$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     };
 
     function update() {
@@ -206,7 +206,7 @@
     ids.forEach((id) => {
       document.getElementById(id).addEventListener("input", update);
       document.getElementById(id).addEventListener("change", () => {
-        recordUsage(localStorage, false, "returns_compared");
+        recordUsage(usageStorage(), false, "returns_compared");
       });
     });
     update();

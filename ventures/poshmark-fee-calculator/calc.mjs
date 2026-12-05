@@ -11,7 +11,7 @@
 // tool exists to make visible:
 //
 // 1. The flat $2.95 fee is a *worse* deal than 20% would be on almost every
-//    item it applies to. 20% of $2.95 is $14.75 — call it the break-even
+//    item it applies to. $2.95 is 20% of $14.75 — call it the break-even
 //    price. Above $14.75 (and below $15, where the flat fee still applies),
 //    $2.95 is a bargain against what 20% would have charged. Below $14.75 the
 //    flat fee costs more than 20% would, and the gap widens fast as price
@@ -19,11 +19,12 @@
 //    for cost is common in a Poshmark closet clearing out low-value pieces —
 //    this is the arithmetic that says whether that price is worth listing at
 //    all.
-// 2. Because the switch happens at exactly $15.00, negotiating an offer or a
-//    bundle discount that drops the final price from $15+ to under $15 can
-//    cost the seller more than the discount itself: the fee jumps from 20% of
-//    the higher price to a flat $2.95, and near the boundary $2.95 can be
-//    close to — or even more than — the discount just given away.
+// 2. Because the switch happens at exactly $15.00, an offer or bundle
+//    discount that drops the final price from $15+ to under $15 moves the fee
+//    from 20% of the higher price (at least $3.00) to a flat $2.95. The fee
+//    always falls, so the seller never loses more than the discount; but the
+//    saving is small, so nearly all of the discount comes out of payout (and
+//    a cut from exactly $15.00 to $14.99 raises payout by four cents).
 //
 // Every rate is a constant lifted from Poshmark's own published US seller
 // fee schedule (poshmark.com "Selling — How Poshmark Works"), not a live
@@ -82,9 +83,10 @@ export function commissionFor(salePrice) {
  * most one solution: solve the flat tier first (payout = price - 2.95, valid
  * for price < $15, i.e. payout < $15 - $2.95), and fall back to the percent
  * tier (payout = 0.8 × price, valid for price >= $15, i.e. payout >= $12)
- * otherwise. A target in the narrow overlap ($12.00-$12.05) is achievable in
- * either tier; the flat-tier price (just under $15) is returned because it is
- * the lower of the two and therefore the easier sale.
+ * otherwise. A target in the narrow overlap ($12.00 up to, not including,
+ * $12.05) is achievable in either tier; the flat-tier price (just under $15)
+ * is returned because it is the lower of the two and therefore the easier
+ * sale.
  */
 export function priceForTargetPayout(targetPayout) {
   if (!Number.isFinite(targetPayout)) return null;
@@ -138,16 +140,16 @@ export function calculateSale(input) {
   if (tier === 'flat' && salePrice > 0) {
     if (extraVersusPercent > 0) {
       notes.push(
-        `The flat $${FLAT_FEE.toFixed(2)} fee costs $${extraVersusPercent.toFixed(2)} more than 20% would have — an effective rate of ${effectiveRate.toFixed(1)}% on this price. Below $${BREAK_EVEN_PRICE.toFixed(2)}, the flat fee is always the worse deal, and it gets worse the cheaper the item.`,
+        `The flat $${FLAT_FEE.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} fee costs $${extraVersusPercent.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} more than 20% would have — an effective rate of ${effectiveRate.toFixed(1)}% on this price. Below $${BREAK_EVEN_PRICE.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}, the flat fee is always the worse deal, and it gets worse the cheaper the item.`,
       );
     } else if (extraVersusPercent < 0) {
       notes.push(
-        `Between $${BREAK_EVEN_PRICE.toFixed(2)} and $${COMMISSION_THRESHOLD.toFixed(2)}, the flat fee is a bargain against 20% — you save $${Math.abs(extraVersusPercent).toFixed(2)} versus the percent tier.`,
+        `Between $${BREAK_EVEN_PRICE.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} and $${COMMISSION_THRESHOLD.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}, the flat fee is a bargain against 20% — you save $${Math.abs(extraVersusPercent).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} versus the percent tier.`,
       );
     }
   }
   if (tier === 'percent' && salePrice < COMMISSION_THRESHOLD + 1) {
-    notes.push(`At $${salePrice.toFixed(2)} you are just over the $${COMMISSION_THRESHOLD.toFixed(2)} line — $0.01 lower and the fee would drop to a flat $${FLAT_FEE.toFixed(2)}.`);
+    notes.push(`At $${salePrice.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} you are just over the $${COMMISSION_THRESHOLD.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} line — $0.01 lower and the fee would drop to a flat $${FLAT_FEE.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}.`);
   }
   if (profit < 0) {
     notes.push('This sale loses money after the Poshmark fee, what you paid for the item, and packaging.');
@@ -223,20 +225,20 @@ export function compareOffer(input) {
   if (crossesThreshold) {
     if (payoutDrop < 0) {
       notes.push(
-        `Crossing under $${COMMISSION_THRESHOLD.toFixed(2)} drops the commission so much that you actually keep $${Math.abs(payoutDrop).toFixed(2)} more at the lower price.`,
+        `Crossing under $${COMMISSION_THRESHOLD.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} drops the commission so much that you actually keep $${Math.abs(payoutDrop).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} more at the lower price.`,
       );
     } else {
       notes.push(
-        `Of the $${priceDrop.toFixed(2)} discount, Poshmark's commission absorbed $${commissionDrop.toFixed(2)} (crossing into the flat $${FLAT_FEE.toFixed(2)} fee) and $${payoutDrop.toFixed(2)} came out of your own payout.`,
+        `Of the $${priceDrop.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} discount, Poshmark's commission absorbed $${commissionDrop.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} (crossing into the flat $${FLAT_FEE.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} fee) and $${payoutDrop.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} came out of your own payout.`,
       );
     }
-    notes.push(`Once you are under $${COMMISSION_THRESHOLD.toFixed(2)}, the fee is fixed at $${FLAT_FEE.toFixed(2)} no matter how low you go — Poshmark stops sharing in any further discount.`);
+    notes.push(`Once you are under $${COMMISSION_THRESHOLD.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}, the fee is fixed at $${FLAT_FEE.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} no matter how low you go — Poshmark stops sharing in any further discount.`);
   } else if (priceDrop < 0) {
-    notes.push(`The offer is $${Math.abs(priceDrop).toFixed(2)} above the listed price, so there is no discount to weigh. Check that the two prices are not swapped.`);
+    notes.push(`The offer is $${Math.abs(priceDrop).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} above the listed price, so there is no discount to weigh. Check that the two prices are not swapped.`);
   } else if (priceDrop > 0) {
     const shareLabel = listedPrice >= COMMISSION_THRESHOLD
-      ? `Poshmark absorbed $${commissionDrop.toFixed(2)} of the $${priceDrop.toFixed(2)} discount (20% of it) — you absorbed the other $${payoutDrop.toFixed(2)}.`
-      : `The fee stayed flat at $${FLAT_FEE.toFixed(2)}, so the entire $${priceDrop.toFixed(2)} discount came out of your own payout.`;
+      ? `Poshmark absorbed $${commissionDrop.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} of the $${priceDrop.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} discount (20% of it) — you absorbed the other $${payoutDrop.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}.`
+      : `The fee stayed flat at $${FLAT_FEE.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}, so the entire $${priceDrop.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} discount came out of your own payout.`;
     notes.push(shareLabel);
   }
 

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Clothing Price by Market: Shelf Price with VAT for the EU, UK and US</title>
-  <meta name="description" content="Free price calculator for new clothing brands: from your landed cost and target margin, the shelf price in Italy, France, Germany, Spain, the Netherlands, the UK and the US, with VAT included where shoppers see it, and the real margin at a rounded price.">
+  <meta name="description" content="Free price calculator for clothing brands: from landed cost and margin, the shelf price in five EU countries, the UK and US, with VAT and the rounded margin.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%236b1e2c'/%3E%3Cpath%20d='M8%2010h16M16%206v4M8%2010l-2%2016h20l-2-16'%20stroke='%23efe4cc'%20stroke-width='2'%20fill='none'/%3E%3C/svg%3E">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Clothing price by market: shelf price with VAT">
@@ -80,7 +80,7 @@
   <footer>
     <p><strong>No warranty.</strong> This tool is provided free and as-is, without warranty of any kind, express or implied. It is not financial, legal or professional styling advice, and it does not replace a qualified professional. Tax rates and exchange rates are typed by you or are editable placeholders; they change, and this is not tax advice. <strong>You are responsible for reviewing and verifying its output before relying on it.</strong> To the maximum extent permitted by law, the authors accept no liability for any loss or damage arising from its use.</p>
     <p><strong>Privacy.</strong> Everything runs in your browser; your answers are not uploaded. Anonymous counts of which features are used stay in this browser.</p>
-    <p>Free and open source (MIT). <a href="https://github.com/duncan-haywood/oss-monorepo/tree/main/ventures/clothing-design-studio">Source code</a> · <a href="https://marisstella.app/custom-development/R-0005/">Feedback</a> · <a href="https://github.com/sponsors/Duncan-Haywood">Sponsor (github.com/sponsors/Duncan-Haywood)</a></p>
+    <p>Free to use and source visible (all rights reserved). <a href="https://github.com/duncan-haywood/oss-monorepo/tree/main/ventures/clothing-design-studio">Source code</a> · <a href="https://marisstella.app/custom-development/R-0005/">Feedback</a> · <a href="https://github.com/sponsors/Duncan-Haywood">Sponsor (github.com/sponsors/Duncan-Haywood)</a></p>
   </footer>
 
   <script type="module">
@@ -98,7 +98,7 @@
       const rows = marketPrices({ landed: +$("#landed").value, quantity: Math.max(1, +$("#qty").value), currencyRates: rates, vat, ending: +$("#ending").value, audience: $("#aud").value }, plan, cur);
       $("#result").innerHTML = `<table><tr><th>Market</th><th>VAT %</th><th>Shelf price</th><th>Net of tax</th><th>Profit / sale</th><th>Margin</th></tr>${rows.map(r => r.error
         ? `<tr><td>${esc(r.label || r.market)}</td><td colspan="5" class="placeholder">${esc(r.error)}</td></tr>`
-        : `<tr><td>${esc(r.label)}</td><td><input data-m="${r.market}" type="number" min="0" max="40" step="0.5" value="${r.vatPct}" ${MARKETS[r.market].tax === "excluded" ? "disabled" : ""}></td><td class="num"><b>${esc(money(r.shelfPrice, r.currency))}</b></td><td class="num">${esc(money(r.netOfTax, r.currency))}</td><td class="num">${esc(money(r.profitPerSale, r.currency))}</td><td class="num">${r.marginPct}%</td></tr>`).join("")}</table>`;
+        : `<tr><td>${esc(r.label)}</td><td><input data-m="${r.market}" aria-label="VAT % for ${esc(r.label)}" type="number" min="0" max="40" step="0.5" value="${r.vatPct}" ${MARKETS[r.market].tax === "excluded" ? "disabled" : ""}></td><td class="num"><b>${esc(money(r.shelfPrice, r.currency))}</b></td><td class="num">${esc(money(r.netOfTax, r.currency))}</td><td class="num">${esc(money(r.profitPerSale, r.currency))}</td><td class="num">${r.marginPct}%</td></tr>`).join("")}</table>`;
       $("#result").querySelectorAll("input[data-m]").forEach(i => i.addEventListener("change", () => { vat[i.dataset.m] = +i.value; render(); }));
     }
     function renderOss() {

@@ -133,7 +133,7 @@ function buildReport(csvText, fileName) {
   }
   const observations = checkRows(rows);
   return {
-    generatedOn: new Date().toISOString().slice(0, 10),
+    generatedOn: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10),
     fileName: fileName || "picks.csv",
     rowsChecked: rows.length,
     status: observations.length ? "observations" : "no-observations",
@@ -156,7 +156,7 @@ function toMarkdown(report) {
   } else {
     lines.push("## Observations", "", "| Row | Kind | Detail |", "|---|---|---|");
     for (const obs of report.observations) {
-      lines.push(`| ${obs.row} | ${obs.kind} | ${describeObservation(obs).replace(/\|/g, "\\|")} |`);
+      lines.push(`| ${obs.row} | ${obs.kind} | ${describeObservation(obs).replace(/\\/g, "\\\\").replace(/\|/g, "\\|")} |`);
     }
   }
   lines.push("", "## Limitations", "");

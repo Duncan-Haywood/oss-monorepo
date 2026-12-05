@@ -26,7 +26,7 @@ function exampleSurvey() {
   return ["Core editor, Templates, Exports, Integrations, Team roles, Audit log, API access", ...rows.map((r) => r.map(r1).join(", "))].join("\n");
 }
 
-export const money = (n) => (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString("en-US", { maximumFractionDigits: n % 1 === 0 ? 0 : 2 });
+export const money = (n) => ((t) => (n < 0 && /[1-9∞]/.test(t) ? "-$" : "$") + t)(Math.abs(n).toLocaleString("en-US", { maximumFractionDigits: n % 1 === 0 ? 0 : 2 }));
 
 const nums = (text) => String(text ?? "").split(/[,;\t]+/).map((t) => t.trim()).filter((t) => t !== "");
 
@@ -109,6 +109,32 @@ export function evaluate(rows, prices, costs) {
   return { prices: prices.slice(), buyers, revenue, profit, paying, total, none: total - paying };
 }
 
+// Profit alone, with the same choice rule and the same summation order as evaluate(), so the number is bit-identical;
+// the searches below call it millions of times and build the full result only for a winner (no per-call arrays).
+function flatten(rows, k) {
+  const n = rows.length, V = new Float64Array(n * k), W = new Float64Array(n);
+  rows.forEach(({ v, w }, i) => { W[i] = w; for (let t = 0; t < k; t++) V[i * k + t] = v[t]; });
+  return { n, k, V, W, buyers: new Float64Array(k) };
+}
+
+function profitOf(fl, prices, costs) {
+  const { n, k, V, W, buyers } = fl;
+  buyers.fill(0);
+  for (let i = 0, o = 0; i < n; i++, o += k) {
+    let best = -1, bestS = -1e-9;
+    for (let t = 0; t < k; t++) {
+      const v = V[o + t];
+      if (v <= 0) continue;
+      const s = v - prices[t];
+      if (s > bestS + 1e-12 || (Math.abs(s - bestS) <= 1e-12 && best >= 0 && prices[t] > prices[best])) { best = t; bestS = s; }
+    }
+    if (best >= 0) buyers[best] += W[i];
+  }
+  let profit = 0;
+  for (let t = 0; t < k; t++) profit += buyers[t] * (prices[t] - costs[t]);
+  return profit;
+}
+
 function candidates(rows, t, cost, cap) {
   const set = new Set();
   for (const r of rows) if (r.v[t] > 0 && r.v[t] >= cost) set.add(Math.round(r.v[t] * 100) / 100);
@@ -122,32 +148,108 @@ function candidates(rows, t, cost, cap) {
 }
 
 // Ladder search: ordered prices (each plan costs at least the one below) over a grid of surveyed values.
-function ladder(rows, costs, cap) {
+// `sweep` (the default) prices the last plan with the counting pass in lastLevel() when every weight is a whole number;
+// sweep: false always takes the plain loop. Both return the same prices (calc.test.mjs pins it).
+function ladder(rows, costs, cap, sweep = true) {
   const k = costs.length;
   const cands = [];
   for (let t = 0; t < k; t++) cands.push(candidates(rows, t, costs[t], cap));
   if (cands.some((c) => c.length === 0)) return null;
-  let best = null;
+  // Each depth keeps every respondent's best plan among the prices fixed so far (same order, same tie rule as choose()),
+  // so the last plan's loop compares one plan per respondent instead of k.
+  const { n, V, W, buyers } = flatten(rows, k);
+  const bi = Array.from({ length: k + 1 }, () => new Int32Array(n).fill(-1));
+  const bs = Array.from({ length: k + 1 }, () => new Float64Array(n).fill(-1e-9));
+  let best = null, bestProfit = 0;
   const cur = new Array(k);
+  const fast = sweep && wholeWeights(W) ? lastLevel(n, k, V, W, cands[k - 1], costs, cur) : null;
+  const leaf = (profit) => { if (!best || profit > bestProfit + 1e-9) { best = cur.slice(); bestProfit = profit; } };
   (function go(t) {
-    if (t === k) {
-      const e = evaluate(rows, cur, costs);
-      if (!best || e.profit > best.profit + 1e-9) best = e;
-      return;
-    }
+    const pi = bi[t], ps = bs[t], ni = bi[t + 1], ns = bs[t + 1], last = t === k - 1;
+    if (last && fast) { fast(pi, ps, leaf); return; }
     for (const p of cands[t]) {
       if (t > 0 && p < cur[t - 1]) continue;
       cur[t] = p;
-      go(t + 1);
+      if (last) buyers.fill(0);
+      for (let i = 0, o = t; i < n; i++, o += k) {
+        let b = pi[i], bS = ps[i];
+        const v = V[o];
+        if (v > 0) {
+          const s = v - p;
+          if (s > bS + 1e-12 || (Math.abs(s - bS) <= 1e-12 && b >= 0 && p > cur[b])) { b = t; bS = s; }
+        }
+        if (last) { if (b >= 0) buyers[b] += W[i]; } else { ni[i] = b; ns[i] = bS; }
+      }
+      if (!last) { go(t + 1); continue; }
+      let profit = 0;
+      for (let u = 0; u < k; u++) profit += buyers[u] * (cur[u] - costs[u]);
+      leaf(profit);
     }
   })(0);
-  return best;
+  return best && evaluate(rows, best, costs);
+}
+
+// Whole-number weights whose total is a safe integer: every partial sum of them is exact in any order, so the counting
+// pass below gives bit-identical buyer totals to the plain loop's index-order sums. Fractional weights keep the plain loop.
+function wholeWeights(W) {
+  let sum = 0;
+  for (const w of W) { if (!Number.isInteger(w)) return false; sum += w; }
+  return sum <= Number.MAX_SAFE_INTEGER;
+}
+
+// The last plan's prices, all at once. For a respondent whose best plan so far is b (surplus bS), "switches to the last
+// plan at price p" is the plain loop's own test. Above the lowest allowed candidate every p exceeds cur[b] (prices are
+// ordered and candidates distinct), so the test is true for a run of candidates and then false: a binary search finds
+// the run's end, and difference arrays add the respondent's weight to every candidate in it. The lowest allowed candidate
+// (where p may equal cur[b]) is tested directly. Buyers per plan then come from integer sums, exact in any order.
+function lastLevel(n, k, V, W, cands, costs, cur) {
+  const t = k - 1, m = cands.length;
+  const tot = new Float64Array(k + 1), diff = new Float64Array((k + 1) * (m + 1)), first = new Float64Array(k + 1);
+  return (pi, ps, leaf) => {
+    let j0 = 0;
+    if (t > 0) while (j0 < m && cands[j0] < cur[t - 1]) j0++;
+    if (j0 === m) return;
+    tot.fill(0); diff.fill(0); first.fill(0);
+    const p0 = cands[j0];
+    for (let i = 0, o = t; i < n; i++, o += k) {
+      const b = pi[i], bS = ps[i], u = b + 1, w = W[i];
+      tot[u] += w;
+      const v = V[o];
+      if (!(v > 0)) continue;
+      let s = v - p0;
+      if (s > bS + 1e-12 || (Math.abs(s - bS) <= 1e-12 && b >= 0 && p0 > cur[b])) first[u] += w;
+      // Largest j in (j0, m) where the respondent still switches; lo = j0 means none.
+      let lo = j0, hi = m;
+      while (hi - lo > 1) {
+        const mid = (lo + hi) >> 1, p = cands[mid];
+        s = v - p;
+        if (s > bS + 1e-12 || (Math.abs(s - bS) <= 1e-12 && b >= 0 && p > cur[b])) lo = mid; else hi = mid;
+      }
+      if (lo > j0) { diff[u * (m + 1) + j0 + 1] += w; diff[u * (m + 1) + lo + 1] -= w; }
+    }
+    const run = new Float64Array(k + 1), sw = new Float64Array(k + 1), buyers = new Float64Array(k);
+    for (let j = j0; j < m; j++) {
+      cur[t] = cands[j];
+      for (let u = 0; u <= k; u++) {
+        if (j > j0) run[u] += diff[u * (m + 1) + j];
+        sw[u] = j === j0 ? first[u] : run[u];
+      }
+      let into = 0;
+      for (let u = 0; u <= k; u++) into += sw[u];
+      for (let u = 0; u < t; u++) buyers[u] = tot[u + 1] - sw[u + 1];
+      buyers[t] = into;
+      let profit = 0;
+      for (let u = 0; u < k; u++) profit += buyers[u] * (cur[u] - costs[u]);
+      leaf(profit);
+    }
+  };
 }
 
 // Exact one-price-at-a-time search: with the other prices fixed, profit only changes where some respondent switches plan,
 // which happens at their own value or where this plan's surplus equals their best alternative, so only those prices are tested.
 function refine(rows, costs, start) {
   const k = costs.length;
+  const fl = flatten(rows, k);
   let best = start;
   for (let guard = 0, improved = true; improved && guard < 60; guard++) {
     improved = false;
@@ -169,8 +271,7 @@ function refine(rows, costs, start) {
       for (const p of pts) {
         if (p < costs[t] || p < lo - 1e-9 || p > hi + 1e-9 || p === best.prices[t]) continue;
         const trial = best.prices.slice(); trial[t] = p;
-        const e = evaluate(rows, trial, costs);
-        if (e.profit > best.profit + 1e-9) { best = e; improved = true; }
+        if (profitOf(fl, trial, costs) > best.profit + 1e-9) { best = evaluate(rows, trial, costs); improved = true; }
       }
     }
   }
@@ -178,9 +279,9 @@ function refine(rows, costs, start) {
 }
 
 // Best prices for one placement of features. `exact` slides the prices to their exact best values afterwards.
-export function priceLadder(rows, level, costs, { exact = false } = {}) {
+export function priceLadder(rows, level, costs, { exact = false, sweep = true } = {}) {
   const pr = planValues(rows, level, costs.length);
-  const base = ladder(pr, costs, exact ? FINAL_CANDIDATES : INNER_CANDIDATES);
+  const base = ladder(pr, costs, exact ? FINAL_CANDIDATES : INNER_CANDIDATES, sweep);
   if (!base) return null;
   const res = exact ? refine(pr, costs, base) : base;
   return { ...res, level: level.slice() };
@@ -349,7 +450,7 @@ export function analyze(shared) {
 }
 
 export function toCsv(a) {
-  const q = (s) => `"${String(s).replace(/"/g, '""')}"`;
+  const q = (s) => { let v = String(s); if (/^[=+\-@\t\r]/.test(v) && !/^-?\d[\d,.]*$/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; }; // formula injection guard (CWE-1236)
   const lines = [["feature", "first_included_in", "share_of_respondents_who_value_it", "average_value_where_valued"].map(q).join(",")];
   a.impact.forEach((m) => lines.push([q(m.name), q(m.level === 0 ? "not offered" : a.tiers[m.level - 1]), m.reach.toFixed(4), m.avg.toFixed(2)].join(",")));
   lines.push("");

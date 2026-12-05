@@ -30,13 +30,15 @@ test("pageRank sums to 1 and favours the page everything links to", () => {
 test("audit of the example site finds its orphan, weak page, dead ends and broken link", () => {
   const r = analyze(SITE, { home: HOME });
   assert.equal(r.summary.pages, 9); assert.equal(r.summary.noindex, 1);
-  assert.ok(r.orphans.includes("https://example.test/blog/patient-payment-plans"));
-  assert.ok(r.orphans.includes("https://example.test/blog/fee-schedule-review"));
-  assert.ok(!r.orphans.includes("https://example.test/old-draft"), "noindex pages are not audited as orphans");
-  assert.ok(r.bodyOrphans.includes("https://example.test/pricing"), "linked from the menu only");
+  // Exact membership in the URL lists (an array lookup, not a substring test).
+  const listed = (list, url) => list.some((u) => u === url);
+  assert.ok(listed(r.orphans, "https://example.test/blog/patient-payment-plans"));
+  assert.ok(listed(r.orphans, "https://example.test/blog/fee-schedule-review"));
+  assert.ok(!listed(r.orphans, "https://example.test/old-draft"), "noindex pages are not audited as orphans");
+  assert.ok(listed(r.bodyOrphans, "https://example.test/pricing"), "linked from the menu only");
   assert.deepEqual(r.broken.map((b) => b.to), ["https://example.test/missing-page"]);
-  assert.ok(r.deadEnds.includes("https://example.test/pricing"));
-  assert.equal(r.pages.find((p) => p.url === HOME.replace(/\/$/, "/")).depth, 0);
+  assert.ok(listed(r.deadEnds, "https://example.test/pricing"));
+  assert.equal(r.pages.find((p) => p.url === HOME).depth, 0);
 });
 
 test("suggestions put the target's own words as anchor text in a page that does not yet link", () => {
@@ -84,4 +86,25 @@ test("a 2,000-page synthetic site analyzes in a few seconds", () => {
   }
   const t = Date.now(); const r = analyze(pages, { home: "https://big.test/p/0" });
   assert.equal(r.summary.pages, 2000); assert.ok(Date.now() - t < 20000, `took ${Date.now() - t}ms`);
+});
+
+test("quality audit 2026-11-20: relative links on folder pages, clean URLs to .html files, http and www links", () => {
+  const pg = (url, links) => ({ url, html: `<html><head><title>${url}</title></head><body><main><p>text</p>${links.map((h) => `<a href="${h}">go</a>`).join("")}</main></body></html>` });
+  // MkDocs-style: /guide/install/ links ../config/ (means /guide/config/, not /config)
+  const r1 = analyze([
+    pg("https://s.test/index.html", ["guide/install/"]),
+    pg("https://s.test/guide/install/index.html", ["../config/"]),
+    pg("https://s.test/guide/config/index.html", ["../../"]),
+  ]);
+  assert.equal(r1.summary.orphans, 0);
+  assert.equal(r1.summary.brokenInternal, 0);
+  // Flat .html build linked with clean URLs; plus http:// and www. links to the same site
+  const r2 = analyze([
+    pg("https://s.test/index.html", ["/about", "http://s.test/pricing.html"]),
+    pg("https://s.test/about.html", ["https://www.s.test/"]),
+    pg("https://s.test/pricing.html", ["/about"]),
+  ]);
+  assert.equal(r2.summary.orphans, 0);
+  assert.equal(r2.summary.brokenInternal, 0);
+  assert.equal(r2.pages.find((p) => p.url === "https://s.test/").inlinks, 1); // the www. link counts
 });

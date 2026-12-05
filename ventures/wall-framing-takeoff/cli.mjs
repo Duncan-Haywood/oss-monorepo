@@ -30,7 +30,7 @@ import { layoutDormer, layoutShedDormer, dormerText } from "./dormer.mjs";
 import { layoutFasteners, fastenerText } from "./fasteners.mjs";
 import { layoutStair, linkStairReaction, stairCuts, stairText, layoutStairWithLanding, landingCuts, landingText, checkWinders, layoutWinders, winderText, STAIR_LIMITS } from "./stairs.mjs";
 import { layoutRoof, roofCuts, roofText } from "./roof.mjs";
-import { resolveHeaders, headerText } from "./headers.mjs";
+import { resolveHeaders, headerText, hasHeaderTable } from "./headers.mjs";
 import { gangOpenings } from "./ganged.mjs";
 import { doorsToFloor, shallowHeaders, trimOpenings } from "./shallowheaders.mjs";
 import { openingSizes, wallHeights } from "./ifcwasm.mjs";
@@ -47,6 +47,7 @@ import { procurement, procurementText, procurementCsv } from "./procurement.mjs"
 import { schedule, scheduleText, scheduleCsv, resolveRates, templateSchedule } from "./schedule.mjs";
 import { planFromDxf } from "./dxf.mjs";
 import { stackFloors } from "./stackfloors.mjs";
+import { pathToFileURL } from "node:url";
 
 /** `--wall-layer=RE`, `--door-layer=RE`, `--window-layer=RE`: layer-name patterns (case-insensitive) for drawings whose layers are not named like "wall". */
 function layerOptions(argv) {
@@ -74,7 +75,7 @@ Usage:
   node cli.mjs 1st.json --stack=2nd.json,3rd.json      (a drawing takes its heights: 2nd.dxf+2nd-plan.json) order several floors' plan files together (ids get the file name in front; one lumber list, one cutting-stock order)
   node cli.mjs plan.json --add-board=2x4:20ft[:price]  add a longer board to the lumber list (repeatable; a DXF or IFC read has the 16 ft default only; unpriced boards cost per foot like the longest of that size)
   node cli.mjs plan.json --whole-house  shorthand for --doors-to-floor --shallow-headers --trim-openings --skip-refused: frame a whole-house read through the model's own height conflicts, each change noted (placeholders, check them against the source model)
-  node cli.mjs plan.json --doors-to-floor  a door whose bottom is more than 2 in above the floor in the model (a 39 in sill on a French door) is framed down to the floor, leaf height kept, with a note
+  node cli.mjs plan.json --doors-to-floor  a door whose bottom is more than 2 in above the floor in the model (a 39 in sill on a French door) is framed down to the floor, leaf height kept; one only a threshold (2 in or less) above it is framed taller to reach the floor; each with a note
   node cli.mjs plan.json --shallow-headers --trim-openings  with --shallow-headers, an opening taller than the room under the plates for even a 2x4 header is framed shorter by the excess, with a note
   node cli.mjs plan.json --shallow-headers  where a header is deeper than the room under the top plates, use the deepest listed header that fits (2x10 to 2x8 to 2x6 to 2x4) and note it for your engineer; the span is not checked
   node cli.mjs plan.json --whole-house --fixed-plan  print the plan after the fixes above, as JSON, and stop (feeds allowance-bench.mjs)
@@ -92,7 +93,7 @@ Usage:
   node cli.mjs plan.json --ventilation  size attic vents (IRC R806 net free area, 1/150 or 1/300) and count the ridge vent and soffit vents (needs a roof; plan ventilation: ratio, atticSqFt, ridgeVent, upperShare, ridgeNfaPerFt, soffitUnitNfa, soffitUnitWidth, ridgePrice, soffitPrice)
   node cli.mjs plan.json --gutters    add gutters, downspouts, hangers, caps and elbows along the roof's eaves (needs a roof; plan gutters: gutterStock, downspoutStock, eaveHeight, hangerSpacing, maxRunFeet, sqFtPerDownspout, strapSpacing, waste, and a price for each part)
   node cli.mjs plan.json --dormer     frame a gable dormer from plan.dormer: width, eaveHeight, pitch, mainPitch (defaults to the roof pitch), spacing, studSize, rafterSize, valleySize, ridgeSize, window {width, height, sill}
-  node cli.mjs plan.json --eaves       add soffit panels, fascia boards and J-channel under the roof overhangs (needs a roof; plan eaves: panelWidth, panelStock, fasciaStock, channelStock, waste, rakeSoffit, ventedPanelNfa, frieze, friezeStock, friezePrice, panelPrice, fasciaPrice, channelPrice)
+  node cli.mjs plan.json --eaves       add soffit panels, fascia boards and J-channel under the roof overhangs (needs a roof; plan eaves: panelWidth, panelStock, panelRun (across, the default, or along), fasciaStock, channelStock, waste, rakeSoffit, ventedPanelNfa, frieze, friezeStock, friezePrice, panelPrice, fasciaPrice, channelPrice)
   node cli.mjs plan.json --siding      add exterior lap siding courses, house wrap and corner boards (plan siding: exposure, stock, waste, wrapRollSqFt, wrapLap, corners, cornerStock, height, boardPrice, wrapPrice, cornerPrice, style, boardWidth, openingTrim, trimWidth, trimStock, trimPrice)
   node cli.mjs plan.json --paver       add the plan's paver patio or walk (plan "paver": {areas: [{width, length, subtract?}] in feet, edgeFeet, paver: {length, width, thickness, joint, baseDepth, sandDepth, baseOverhang, compaction, waste, prices}}): pavers, dig, base, bedding sand, fabric, edge restraint, joint sand
   node cli.mjs plan.json --stucco      add cement stucco over metal lath on the exterior walls: barrier, lath, plaster bags, weep screed, casing and corner bead, control joints (plan stucco: scratch, brown, finish thickness in, rebound, bagYieldCuFt, maxRunFt, maxPanelSqFt, corners, prices)
@@ -179,9 +180,12 @@ let keyNote = "";
 export const BARE_FLAGS = ["--budget", "--csv", "--deck", "--doors-to-floor", "--dormer", "--double-line", "--drawings", "--drilling", "--drywall", "--eaves", "--electrical", "--example", "--fasteners", "--fireblock", "--fixed-plan", "--floor", "--flooring", "--foundation", "--gang", "--gutters", "--headers", "--help", "--horizontal", "--hvac", "--insulation", "--json", "--level-bids", "--openings", "--orders", "--overhang", "--paint", "--panel-order", "--panel-sheets", "--paver", "--pdf", "--plan-only", "--plumbing", "--proposal", "--pull-lists", "--risk", "--roof", "--schedule", "--schedule-template", "--sensitivity", "--shallow-headers", "--sheathing", "--siding", "--single-line", "--skip-refused", "--stairs", "--stucco", "--trim", "--trim-openings", "--ventilation", "--wall-tile", "--whole-house"];
 export const VALUE_FLAGS = ["--add-board", "--compare", "--door-layer", "--ifc-json", "--orders", "--panel-max", "--rim-lap", "--sheathing-psf", "--stack", "--storey", "--swing", "--units", "--wall-layer", "--window-layer"];
 
+/** @param {string} a @param {string} b @returns {number} */
 function editDistance(a, b) {
+  /** @type {number[]} */
   let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
   for (let i = 1; i <= a.length; i++) {
+    /** @type {number[]} */
     const cur = [i];
     for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
     prev = cur;
@@ -200,7 +204,7 @@ export function unknownFlag(argv) {
     if (eq >= 0 && BARE_FLAGS.includes(name) && !VALUE_FLAGS.includes(name)) return `${name} takes no value (you wrote ${a}). Try ${name} on its own.`;
     if (eq < 0 && VALUE_FLAGS.includes(name) && !BARE_FLAGS.includes(name)) return `${name} needs a value, such as ${name}=...; see --help.`;
     const all = [...BARE_FLAGS, ...VALUE_FLAGS];
-    const near = all.map((f) => [editDistance(name, f), f]).sort((x, y) => x[0] - y[0])[0];
+    const near = /** @type {[number, string][]} */ (all.map((f) => [editDistance(name, f), f])).sort((x, y) => x[0] - y[0])[0];
     return `Unknown option ${name}.${near && near[0] <= 3 ? ` Did you mean ${near[1]}${VALUE_FLAGS.includes(near[1]) && !BARE_FLAGS.includes(near[1]) ? "=..." : ""}?` : ""} --help lists the options.`;
   }
   return "";
@@ -221,6 +225,13 @@ function runMain(argv, readInput = (p) => readFileSync(p === "-" ? 0 : p, "utf8"
   if (flags.has("--help") || flags.has("-h")) return { code: 0, out: HELP };
   const flagErr = unknownFlag(argv);
   if (flagErr) return { code: 1, out: flagErr };
+  // Two output formats at once used to print whichever branch came first, with no word that the other was dropped.
+  const formats = ["--json", "--csv", "--pdf"].filter((f) => flags.has(f));
+  if (formats.length > 1) return { code: 1, out: `${formats.join(" and ")} each choose the output format; give only one.` };
+  // --drawings prints HTML sheets; beside --json or --csv it used to win and drop the other format with no word.
+  if (flags.has("--drawings") && (flags.has("--json") || flags.has("--csv"))) return { code: 1, out: `--drawings prints the HTML shop drawings; it cannot be combined with ${flags.has("--json") ? "--json" : "--csv"} (use --pdf for the sheets as a file).` };
+  // --pdf is the same sheets as a file; with --drawings it used to win and print the PDF with no word that the HTML was dropped.
+  if (flags.has("--drawings") && flags.has("--pdf")) return { code: 1, out: "--drawings prints HTML and --pdf prints the same sheets as a PDF file; give only one." };
   // A mistyped size must stop the run, not quietly turn the feature off (a "--panel-max=zzz" used to print the plain order).
   for (const [flag, kind] of [["--rim-lap=", "length"], ["--panel-max=", "length"], ["--sheathing-psf=", "number"]]) {
     const raw = argv.find((a) => a.startsWith(flag))?.slice(flag.length);
@@ -236,6 +247,15 @@ function runMain(argv, readInput = (p) => readFileSync(p === "-" ? 0 : p, "utf8"
   let plan;
   let dxfNotes = "";
   keyNote = "";
+  if (!/\.(dxf|ifc)$/i.test(args[0])) {
+    // These options only steer the reading of a drawing; on a plan JSON they used to be ignored without a word.
+    const drawingOnly = argv.find((a) => /^--(units|storey|wall-layer|door-layer|window-layer|ifc-json)=/.test(a) || a === "--double-line" || a === "--single-line");
+    if (drawingOnly) return { code: 1, out: `${drawingOnly.split("=")[0]} only applies when the input is a .dxf or .ifc file; ${args[0]} is read as a plan JSON.` };
+  }
+  // These shape the panel output, which only exists with a positive --panel-max; alone they used to print the plain order.
+  const panelOnly = argv.find((a) => a === "--panel-order" || a === "--pull-lists" || a === "--panel-sheets" || a.startsWith("--sheathing-psf="));
+  if (panelOnly && !(parseLength(argv.find((a) => a.startsWith("--panel-max="))?.slice(12) ?? "0") > 0)) return { code: 1, out: `${panelOnly.split("=")[0]} only applies with --panel-max=<length> (such as --panel-max=12ft).` };
+  if (argv.some((a) => a.startsWith("--swing=")) && !flags.has("--sensitivity")) return { code: 1, out: "--swing= only applies with --sensitivity." };
   try {
     if (/\.(dxf|ifc)$/i.test(args[0])) {
       const units = argv.find((a) => a.startsWith("--units="))?.slice(8);
@@ -364,11 +384,12 @@ function runMain(argv, readInput = (p) => readFileSync(p === "-" ? 0 : p, "utf8"
   }
   /** @type {ReturnType<typeof resolveHeaders> | null} */
   let headers = null;
-  if (plan.headerTable) {
+  // Any table counts: a per-stud `headerTables` or a wall's own `headerTable` used to be skipped here (red team 2026-11-26).
+  if (hasHeaderTable(plan)) {
     headers = resolveHeaders(plan);
     if (!headers.ok) return { code: 1, out: `The header table has problems:\n${headers.errors.map((e) => `  - ${e}`).join("\n")}` };
     plan = headers.plan;
-  } else if (flags.has("--headers")) return { code: 2, out: "The plan has no `headerTable` (rows of {upTo, header, plies?} from your span table)." };
+  } else if (flags.has("--headers")) return { code: 2, out: "The plan has no `headerTable` (rows of {upTo, header, plies?} from your span table; or `headerTables` keyed by stud size, or a wall's own `headerTable`)." };
   let floor = null;
   if (flags.has("--floor") || plan.floor) {
     if (!plan.floor) return { code: 2, out: "The plan has no `floor` object (width, depth, joist, spacing, beam)." };
@@ -424,7 +445,7 @@ function runMain(argv, readInput = (p) => readFileSync(p === "-" ? 0 : p, "utf8"
   if (flags.has("--drywall") || plan.drywall) {
     plan.drywall = plan.drywall || {};
     for (const k of ["height"]) if (typeof plan.drywall[k] === "string") plan.drywall[k] = parseLength(plan.drywall[k]);
-    for (const c of plan.drywall.ceiling || []) for (const k of ["width", "depth"]) if (typeof c[k] === "string") c[k] = parseLength(c[k]);
+    if (Array.isArray(plan.drywall.ceiling)) for (const c of plan.drywall.ceiling) if (c && typeof c === "object") for (const k of ["width", "depth"]) if (typeof c[k] === "string") c[k] = parseLength(c[k]);
     drywall = layoutDrywall(plan.drywall, plan, roof);
     if (!drywall.ok) return { code: 1, out: `The drywall has problems:\n${drywall.errors.map((e) => `  - ${e}`).join("\n")}` };
   }
@@ -569,8 +590,8 @@ function runMain(argv, readInput = (p) => readFileSync(p === "-" ? 0 : p, "utf8"
     if (!pr.ok) return { code: 1, out: procurementText(pr).join("\n") };
     return { code: 0, out: flags.has("--json") ? JSON.stringify(pr, null, 2) : flags.has("--csv") ? procurementCsv(pr).trimEnd() : procurementText(pr).join("\n") };
   }
-  if (flags.has("--schedule") && flags.has("--csv")) return { code: 0, out: scheduleCsv(schedule(resolveRates(plan.schedule, r))).trimEnd() };
-  if (flags.has("--schedule") && flags.has("--json")) return { code: 0, out: JSON.stringify(schedule(resolveRates(plan.schedule, r)), null, 2) };
+  if (flags.has("--schedule") && flags.has("--csv")) { const sc = schedule(resolveRates(plan.schedule, r)); return { code: sc.ok === false ? 1 : 0, out: scheduleCsv(sc).trimEnd() }; }
+  if (flags.has("--schedule") && flags.has("--json")) { const sc = schedule(resolveRates(plan.schedule, r)); return { code: sc.ok === false ? 1 : 0, out: JSON.stringify(sc, null, 2) }; }
   if (flags.has("--level-bids")) {
     if (!Array.isArray(plan.bids) || !plan.bids.length) return { code: 1, out: 'plan has no "bids" list (each: { bidder, lines: [{ item, qty, unitPrice | amount }] })' };
     const lv = levelBids(budget(r, plan.prices || {}, plan.allowances || {}), plan.bids);
@@ -651,15 +672,16 @@ function runMain(argv, readInput = (p) => readFileSync(p === "-" ? 0 : p, "utf8"
   if (r.dormer) lines.push("", "DORMER", ...dormerText(r.dormer));
   if (r.roof) lines.push("", "ROOF", ...roofText(r.roof));
   if (flags.has("--budget")) lines.push("", "BUDGET", ...budgetText(budget(r, plan.prices || {}, plan.allowances || {})));
-  if (flags.has("--schedule")) lines.push("", "SCHEDULE", ...scheduleText(schedule(resolveRates(plan.schedule, r))));
+  let scheduleRefused = false;
+  if (flags.has("--schedule")) { const sc = schedule(resolveRates(plan.schedule, r)); scheduleRefused = sc.ok === false; lines.push("", "SCHEDULE", ...scheduleText(sc)); }
   if (gangNotes.length) lines.push("", "GANGED OPENINGS", ...gangNotes.map((n) => `  - ${n}`));
   if (headers && (flags.has("--headers") || headers.notes.length)) lines.push("", "HEADERS", ...headerText(headers));
   if (r.notes.length) lines.push("", "NOTES", ...r.notes.map((n) => `  - ${n}`));
   lines.push("", "Header sizes and jack counts are your inputs and are not checked against a span table or code.");
-  return { code: 0, out: dxfNotes + lines.join("\n") };
+  return { code: scheduleRefused ? 1 : 0, out: dxfNotes + lines.join("\n") };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { code, out, bytes } = main(process.argv.slice(2));
   if (bytes) process.stdout.write(bytes);
   else if (code && process.argv.includes("--json") && !/^\s*[\[{]/.test(out)) {

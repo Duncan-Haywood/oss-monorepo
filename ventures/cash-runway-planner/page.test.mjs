@@ -61,7 +61,7 @@ test('every .html file in the venture is reachable from the sitemap', () => {
   const htmlFiles = readdirSync(dir).filter((name) => name.endsWith('.html'));
   for (const name of htmlFiles) {
     if (name === 'index.html') continue;
-    assert.match(sitemap, new RegExp(name.replace(/\./g, '\\.')), `${name} is missing from sitemap.xml`);
+    assert.match(sitemap, new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), `${name} is missing from sitemap.xml`);
   }
 });
 
@@ -81,4 +81,9 @@ test('index links one hop to the invoice-payment-terms-calculator sibling', () =
     'index must link ../invoice-payment-terms-calculator/ so a crawler reaches that tool in one hop',
   );
   assert.match(siblingHtml, /invoice payment terms calculator/i);
+});
+
+test("index links the Excel model audit for forecasts kept in a spreadsheet", () => {
+  const html = fs.readFileSync(new URL("./index.html", import.meta.url), "utf8");
+  assert.match(html, /href="\.\.\/excel-model-audit\/"/);
 });

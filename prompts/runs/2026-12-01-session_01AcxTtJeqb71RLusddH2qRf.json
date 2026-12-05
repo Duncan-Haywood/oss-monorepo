@@ -1,0 +1,144 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01AcxTtJeqb71RLusddH2qRf",
+  "track": "explore",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T20:07:14Z",
+  "ended": "2026-12-01T20:16:13Z",
+  "wall_minutes": 9.31,
+  "tokens_in": 5629361,
+  "tokens_out": 27901,
+  "cost_usd": 2.6516,
+  "tool_calls": 52,
+  "task": "explore: bet #6 front door, how many roof trusses (how-many-trusses)",
+  "projects": [
+    "residential-takeoff",
+    "wall-framing-takeoff"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21162",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": 0,
+  "review_findings": null,
+  "tests_added": 4,
+  "outcome": "success",
+  "errors": [
+    "The first local run_venture_tests.py --changed failed 1 test in each edition: page.test.mjs wants the footer's 'not checked against any span table or code' wording, which I had reworded to add truss designs. Reworded to keep the phrase; 168/168 then passed in each edition."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py --bets",
+      "issue": "Every bet's Next list is gated (54 of 71 wait on demand) and the 'Not done' notes I sampled (payapps notice log, seller-books prior-year AGI) had already been closed by later entries, so picking work took ~15 tool calls of reading before landing on a front-door page. A 'Not done' note closed by a later entry could be filtered out automatically."
+    },
+    {
+      "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/page.test.mjs",
+      "issue": "The footer disclaimer is matched by a regex on the exact phrase 'not checked against any (span table or )?code'; a page that rewords the line for its own subject fails it with no hint in the page template. A comment in the footer template or a looser regex would save the round trip."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/explore/prompt-0.md",
+      "why": "The explore slot invites a new idea; with web research unproven from this container and every bet's product Next list gated on demand, I took the --bets tool's recommendation (a front door for the least-worked bet) rather than a novel idea.",
+      "did": "Built a bench-backed front-door page for bet #6 instead of a new paid-bet proposal.",
+      "result": "Merged a page pinned to the engine by tests; no new bet idea screened."
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "Writing goes to consolidated posts; no docs/posts entry was written because the page itself is the SEO/marketing write-up aimed at a buyer search, like the sibling how-many-* pages.",
+      "did": "Page plus ROADMAP Done entry; no separate post.",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "ventures/residential-takeoff/apps/wall-framing-takeoff/how-many-trusses.html (customer-facing front-door page, both editions)",
+    "ventures/residential-takeoff/apps/wall-framing-takeoff/ROADMAP.md (Done entry)"
+  ],
+  "goal": "$10k MRR via bet #6 (residential takeoff) front-door traffic",
+  "notes": "Idea: a front-door page for 'how many roof trusses do I need', bench-backed. Security queue: 12 alerts, all claimed (exit 3). IDEAS.md and requests: none. Route drew explore/0. Bench: length/spacing+1 vs roof.mjs truss layout, 20-60 ft by inch at 24/19.2/16 in (24 in: 381 match, 100 one over, 0 under); four houses at 6:12, trusses@24 vs 2x8 rafters@16: 96 vs 300 pieces, 192 vs 284 ties, 238 sheets both, 14,662 vs 16,756 sheathing nails. Local checks: run_venture_tests.py --changed (3 suites; 1776/1779 then the one failure fixed; page.test.mjs + bench test 168/168 in each edition after fix), risk_review.py: nothing triggered. Next if it pays off: a hip truss-set explainer and a truss-roof line in the paid takeoff's sample bid package.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "0b440bc6-b617-5829-8082-b5fe43a91c94",
+    "transcripts": 1,
+    "first": "2026-12-01T20:07:14Z",
+    "last": "2026-12-01T20:16:33Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 51,
+        "input": 96,
+        "output": 27901,
+        "thinking": 5403,
+        "cache_read": 5505243,
+        "cache_write_5m": 0,
+        "cache_write_1h": 124022,
+        "api_equivalent_usd": 2.6516,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 51,
+      "input": 96,
+      "output": 27901,
+      "thinking": 5403,
+      "cache_read": 5505243,
+      "cache_write_5m": 0,
+      "cache_write_1h": 124022,
+      "api_equivalent_usd": 2.6516,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.978,
+    "tool_calls": 52,
+    "tools": {
+      "Bash": 51,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 9.31,
+      "active_minutes": 9.31,
+      "model_minutes": 5.39,
+      "tool_minutes": 3.92,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "bench script, page with two tables and FAQ, tests, wiring in two editions",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 150.9,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

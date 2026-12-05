@@ -81,6 +81,15 @@ test("NL elfproef weighs the check digit at -1, not +1", () => {
   // example the Dutch tax authority format uses.
 });
 
+test("NL btw-id issued since 2020 passes on mod 97-10, not only the elfproef", () => {
+  // python-stdnum nl.btw's own example: a sole trader's number with no BSN in it.
+  assert.deepEqual(inspectPartyVat({ id: "S1", name: "A", vat_id: "NL002455799B11" }, "supplier"), []);
+  // One suffix digit off fails both checks.
+  assert.deepEqual(inspectPartyVat({ id: "S1", name: "A", vat_id: "NL002455799B12" }, "supplier").map((f) => f.rule), ["INV-023"]);
+  // A suffix of 00 is never issued, although it passes the elfproef.
+  assert.deepEqual(inspectPartyVat({ id: "S1", name: "A", vat_id: "NL123456782B00" }, "supplier").map((f) => f.rule), ["INV-023"]);
+});
+
 test("IE legacy letter-second-character shape rearranges before weighing", () => {
   // The 8-character Irish shape covers two different real numbers: the
   // common one is 7 digits plus a check letter (already covered by
@@ -146,8 +155,8 @@ test("Cyprus check letter (2026-11-08)", () => {
   assert.deepEqual(dig.map((item) => item.rule), ["INV-023"]);
 });
 
-test("variants without a checksum here stay shape-only", () => {
-  for (const number of ["CZ715319274", "LV01011012345"]) {
+test("variants without a checksum here stay shape-only or pass their own rule", () => {
+  for (const number of ["CZ530101123", "LV32867300679"]) {
     const kind = inspectPartyVat({ id: "S1", name: "A", vat_id: number }, "supplier").map((item) => item.rule);
     assert.ok(!kind.includes("INV-023"), number);
   }
@@ -164,7 +173,7 @@ test("Bulgarian 10-digit and Czech birth-number check digits (2026-11-09)", () =
   assert.deepEqual(find("CZ7103192746"), ["INV-023"]);
   assert.deepEqual(find("CZ7113192745"), ["INV-023"]); // month 13
   assert.deepEqual(find("CZ7103322745"), ["INV-023"]); // day 32
-  assert.ok(!find("CZ715319274").includes("INV-023")); // 9 digits: no check digit before 1954
+  assert.ok(!find("CZ530101123").includes("INV-023")); // 9 digits: no check digit before 1954
 });
 
 test("Norway and Switzerland check digits", () => {
@@ -633,4 +642,110 @@ test("Andorra NRT and Faroese V-number get a shape test, Guinea NIFp a Luhn test
   assert.deepEqual(rules("GN12345"), ["INV-022"]);
   assert.deepEqual(rules("GN123456782"), []);
   assert.deepEqual(rules("GN123456789"), ["INV-023"]);
+});
+
+test("Czech 8-digit numbers cannot start 9; 9-digit specials starting 6 have a check digit (2026-11-10)", () => {
+  const find = (v) => inspectPartyVat({ id: "S1", name: "A", vat_id: v }, "supplier").map((item) => item.rule);
+  // Examples are python-stdnum's: 25123891 (legal entity) and 640903926 (special case).
+  assert.deepEqual(find("CZ25123891"), []);
+  assert.deepEqual(find("CZ640903926"), []);
+  assert.deepEqual(find("CZ640903927"), ["INV-023"]);
+  assert.deepEqual(find("CZ651714069"), []); // the check digit's raw remainder goes negative in JS
+  // 9 as first digit with a correct check digit: 90000001 has check digit 1 by the legal-entity formula.
+  assert.deepEqual(find("CZ90000001"), ["INV-023"]);
+});
+
+test("BG other-form, MT and GB branch/post-2010 numbers python-stdnum accepts are not flagged (2026-11-10)", () => {
+  const ok = ["BG2871577350", "BG4990639480", "GB443489680", "GB391366393", "GB426560749110", "MT43376757", "MT16206152"];
+  for (const v of ok) assert.deepEqual(inspectPartyVat({ vat_id: v }, "seller"), [], v);
+  assert.notEqual(inspectPartyVat({ vat_id: "MT43376758" }, "seller").length, 0);
+});
+
+test("letters in digit-only VAT numbers and a leading zero in DK or PT are bad-format (differential vs python-stdnum, 2026-11-11)", () => {
+  for (const v of ["CZA97957793", "EEU93038463", "HUA1266236", "ROA637736264", "DK08772789", "PT055118372"]) {
+    assert.deepEqual(inspectPartyVat({ vat_id: v }, "seller").map((f) => f.rule), ["INV-022"], v);
+  }
+  assert.deepEqual(inspectPartyVat({ vat_id: "CY10259033P" }, "seller"), []);
+  assert.deepEqual(inspectPartyVat({ vat_id: "CZ699001257" }, "seller").map((f) => f.rule).filter((r) => r === "INV-022"), []);
+});
+
+// python-stdnum differential, 2026-11-11 (eval/vat-differential-reverse.py): prefix rules.
+const vatFlagged = (v) => inspectPartyVat({ vat_id: v }, "seller").length > 0;
+test("BE 10-digit numbers must start 0 or 1", () => {
+  assert.equal(vatFlagged("BE6185580330"), true);
+});
+test("IT office code must be 001-100, 120, 121, 888 or 999", () => {
+  assert.equal(vatFlagged("IT00743110157"), false);
+  assert.equal(vatFlagged("IT00743111015"), true);
+});
+test("RO numbers with a leading zero are flagged", () => {
+  assert.equal(vatFlagged("RO053937617"), true);
+  assert.equal(vatFlagged("RO18547290"), false);
+});
+test("CZ 9-digit birth numbers need a real date before 1954", () => {
+  assert.equal(vatFlagged("CZ530101123"), false);
+  assert.equal(vatFlagged("CZ541301123"), true);
+  assert.equal(vatFlagged("CZ640903926"), false);
+});
+test("LV personal codes: old format needs a real date, 32 prefix a check digit", () => {
+  assert.equal(vatFlagged("LV40003521600"), false);
+  assert.equal(vatFlagged("LV16117519997"), false);
+  assert.equal(vatFlagged("LV16137519997"), true);
+  assert.equal(vatFlagged("LV32867300679"), false);
+  assert.equal(vatFlagged("LV32867300677"), true);
+});
+
+test("French TVA letter keys, the I/O ban and the SIREN Luhn digit", () => {
+  // Vectors from python-stdnum 2.2 `fr.tva` (docstring and generated); 4Z123456782 is its example.
+  assert.deepEqual(inspectPartyVat({ id: "S1", name: "A", vat_id: "FR4Z123456782" }, "supplier"), []);
+  const bad = ["FRZ4123456782", "FRIO334175221", "FR4Z123456783", "FR40303265046"];
+  for (const number of bad) {
+    assert.ok(inspectPartyVat({ id: "S1", name: "A", vat_id: number }, "supplier").length, number);
+  }
+  // Monaco numbers (SIREN 000...) carry no Luhn digit.
+  assert.equal(frMonacoCheck(), true);
+});
+function frMonacoCheck() {
+  // key from (12 + 3 * (siren mod 97)) mod 97 for siren 000123456
+  const siren = "000123456";
+  const key = String((12 + 3 * (Number(siren) % 97)) % 97).padStart(2, "0");
+  return inspectPartyVat({ id: "S1", name: "A", vat_id: `FR${key}${siren}` }, "supplier").length === 0;
+}
+
+test("TR accepts a 10-digit VKN and an 11-digit TCKN, each with its own check digits", () => {
+  const bad = (n) => inspectPartyVat({ vat_id: `TR${n}` }, "seller").length > 0;
+  assert.equal(bad("12345678"), true);
+  assert.equal(bad("10000000146"), false); // valid T.C. Kimlik number (stdnum tckimlik docs)
+  assert.equal(bad("10000000147"), true);
+});
+
+test("a Czech 10-digit birth number must name a real day, not 31 February", () => {
+  // 850231/0003 passes mod 11 but 31 February 1985 never happened; 855231/0008 is the same for a woman (+50).
+  for (const vat_id of ["CZ8502310003", "CZ8552310008"]) {
+    const findings = inspectPartyVat({ id: "S1", name: "A", vat_id }, "supplier");
+    assert.equal(findings.length, 1, vat_id);
+    assert.equal(findings[0].rule, "INV-023");
+  }
+  assert.deepEqual(inspectPartyVat({ id: "S1", name: "A", vat_id: "CZ8402290006" }, "supplier"), []);
+});
+
+// Quality audit 2026-11-19: no test had a remainder-10 Bulgarian or Czech number. Each case below
+// is one where the first weighted sum lands on the special remainder; the next check digit up must
+// fail. Cross-checked against python-stdnum and the Python CLI on 9,000 numbers
+// (eval/vat-remainder10-2026-11-25.md).
+test("BG and CZ numbers whose check digit comes from the remainder-10 branch", () => {
+  const rule = (v) => inspectPartyVat({ vat_id: v }, "seller").map((f) => f.rule).filter((r) => r === "INV-023");
+  const cases = {
+    BG955103765: "first sum leaves 10, second weight set gives 5",
+    BG088448100: "both sums leave 10, check digit 0",
+    BG6003050840: "10-digit EGN whose weighted sum leaves 10, so the check digit is 0 (python-stdnum bg.vat agrees; 2026-11-27)",
+    CZ30803331: "11 - 0 = 11 maps to 1",
+    CZ30686130: "11 - 1 = 10 maps to 0",
+    CZ5409060900: "birth number whose first nine digits leave 10, last digit 0",
+  };
+  for (const [number, why] of Object.entries(cases)) {
+    assert.deepEqual(rule(number), [], `${number}: ${why}`);
+    const bumped = number.slice(0, -1) + ((Number(number.at(-1)) + 1) % 10);
+    assert.deepEqual(rule(bumped), ["INV-023"], bumped);
+  }
 });

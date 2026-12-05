@@ -4,7 +4,7 @@
 // business is placed in a wave by one typed number; nothing is looked up.
 //   node whichapplies.mjs                 write which-e-invoice-mandate-applies.html
 //   node whichapplies.mjs --check         exit 1 if the page is stale
-//   node whichapplies.mjs DE 500000       print the answer for Germany, EUR 500,000
+//   node whichapplies.mjs DE 500000       print the answer for Germany, EUR 500,000 (exit 2 on bad input)
 // Cut-offs come from secondary guides on the country pages (several are marked
 // there as unread primary texts); confirm with the tax authority. Not advice.
 import fs from "node:fs";
@@ -40,10 +40,10 @@ export const COUNTRIES = {
       { when: (x) => x > 200000000, date: "2026-02-01", what: "KSeF was mandatory for you from 1 February 2026 (sales above PLN 200 million)." },
       { when: () => true, date: "2026-04-01", what: "KSeF was mandatory for you from 1 April 2026 (most other VAT payers), unless you are in the smallest wave described below." } ] },
   OM: { name: "Oman", currency: "OMR", input: "number", prompt: "Annual supplies (OMR)", page: "oman-fawtara-e-invoice-mandate.html",
-    always: "Reported only from secondary sources; the Gazette text is unread on the country page.",
+    always: "From Decision 189/2026 (Official Gazette 1660, read on the country page): tax invoices in an approved electronic format, issued within 15 days. The Tax Authority may exempt a taxpayer on request.",
     waves: [
-      { when: (x) => x > 5000000, date: "2027-04-01", what: "Fawtara is reported as mandatory (annual supplies above OMR 5 million), Decision 189/2026." },
-      { when: () => true, date: "2027-10-01", what: "Fawtara is reported as mandatory for the others." } ] },
+      { when: (x) => x > 5000000, date: "2027-04-01", what: "Electronic tax invoices are compulsory for you from 1 April 2027 (annual supplies above OMR 5 million), Decision 189/2026 Article 3." },
+      { when: () => true, date: "2027-10-01", what: "Electronic tax invoices are compulsory for you from 1 October 2027 (annual supplies of OMR 5 million or less), Decision 189/2026 Article 3." } ] },
   MY: { name: "Malaysia", currency: "MYR", input: "number", prompt: "Annual turnover (MYR)", page: "malaysia-myinvois-e-invoice-mandate.html",
     always: "Documents go to LHDN's MyInvois system, which validates them; sources disagree on the smallest wave and a relaxation period is reported to run to 31 December 2027.",
     waves: [
@@ -79,7 +79,7 @@ export function render() {
   const style = hub.match(/<style>[\s\S]*?<\/style>/)[0];
   const icon = hub.match(/<link rel="icon"[^>]*>/)[0];
   const title = "Which e-invoicing deadline applies to my business? Check by country and size";
-  const desc = "Type your country and yearly turnover and see the date your e-invoicing duty starts in Germany, Spain, the UAE, Poland, Oman, Malaysia or France. Runs in your browser; nothing is sent.";
+  const desc = "Enter your country and yearly turnover to see when your e-invoicing duty starts: Germany, Spain, UAE, Poland, Oman, Malaysia, France. Nothing is sent.";
   const data = Object.fromEntries(Object.entries(COUNTRIES).map(([k, c]) => [k, {
     name: c.name, input: c.input, prompt: c.prompt, always: c.always, note: c.note ?? null, page: c.page,
     waves: c.waves.map((w) => ({ date: w.date, what: w.what, test: w.when.toString() })) }]));
@@ -89,7 +89,7 @@ export function render() {
 <html lang="en">
 <head>
 <meta charset="utf-8">${icon}<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(title)} | E-invoice Preflight</title>
+<title>Which e-invoicing deadline applies to my business? Country and size</title>
 <meta name="description" content="${esc(desc)}">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="${SITE}${PAGE}">
@@ -128,7 +128,7 @@ ${rows}
 <footer>
 <p><strong>No warranty.</strong> This tool is provided free and as-is, without warranty of any kind, express or implied. It is not legal, tax, financial, or accounting advice, and it does not replace a qualified professional. <strong>You are responsible for reviewing and verifying its output before you rely on it.</strong> A rule can be defined by headcount, a related group, or a different year's figure than the one you type; confirm with your tax authority.</p>
 <p><strong>Nothing leaves your browser.</strong> No tracking, no cookies.</p>
-<p class="support">Free and open source. The <a href="LICENSE" rel="noopener">code is under an MIT licence</a>; <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> is optional and never changes what the tool does.</p>
+<p class="support">Free to use and source available. The <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a>; <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> is optional and never changes what the tool does.</p>
 </footer>
 </main>
 <script>
@@ -158,7 +158,14 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const h = render();
     if (!fs.existsSync(here(PAGE)) || fs.readFileSync(here(PAGE), "utf8") !== h) { console.error(`${PAGE} is stale: run node whichapplies.mjs`); process.exit(1); }
   } else if (a.length === 2) {
-    const r = answer(a[0].toUpperCase(), COUNTRIES[a[0].toUpperCase()]?.input === "class" ? a[1] : Number(a[1]));
+    // A blank argument is not 0 (Number("") is 0): refuse it, as the page does.
+    a[1] = a[1].trim();
+    if (COUNTRIES[a[0].toUpperCase()]?.input === "class") a[1] = a[1].toLowerCase();
+    let r;
+    try {
+      if (a[1] === "") throw new Error("turnover must be a number of at least 0");
+      r = answer(a[0].toUpperCase(), COUNTRIES[a[0].toUpperCase()]?.input === "class" ? a[1] : Number(a[1]));
+    } catch (e) { console.error(e.message); process.exit(2); }
     console.log(`${r.country}: ${r.date}\n${r.what}\n${r.always}${r.note ? "\n" + r.note : ""}`);
   } else { fs.writeFileSync(here(PAGE), render()); console.log(`wrote ${PAGE}`); }
 }

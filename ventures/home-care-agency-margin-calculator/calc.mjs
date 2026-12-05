@@ -54,8 +54,8 @@ export const DEFAULTS = Object.freeze({
 const PRIVATE_NAME = /^(private|self[ -]?pay|cash|direct|family|out[ -]of[ -]pocket)/i;
 export const isPrivatePay = (name) => PRIVATE_NAME.test(String(name).trim());
 
-export const money = (n) => (n < 0 ? "-$" : "$") + Math.abs(Math.round(n)).toLocaleString("en-US");
-export const money2 = (n) => (n < 0 ? "-$" : "$") + Math.abs(n).toFixed(2);
+export const money = (n) => ((t) => (n < 0 && /[1-9∞]/.test(t) ? "-$" : "$") + t)(Math.abs(Math.round(n)).toLocaleString("en-US"));
+export const money2 = (n) => ((t) => (n < 0 && /[1-9∞]/.test(t) ? "-$" : "$") + t)(Math.abs(n).toFixed(2));
 export const pct = (v, d = 0) => `${(v * 100).toFixed(d)}%`;
 
 function splitLine(line, sep) {
@@ -204,7 +204,7 @@ export function analyze(rows, opts = {}) {
 }
 
 export function reportCsv(r) {
-  const q = (s) => `"${String(s).replace(/"/g, '""')}"`;
+  const q = (s) => { let v = String(s); if (/^[=+\-@\t\r]/.test(v) && !/^-?\d[\d,.]*$/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; }; // formula injection guard (CWE-1236)
   const lines = ["payer,bill_rate,paid_share,cost_per_billed_hour,margin_per_hour,margin_pct,monthly_margin,rate_for_target_margin,break_even_refill"];
   for (const row of r.rows) {
     const sc = r.scenarios.find((s) => s.payer === row.payer);

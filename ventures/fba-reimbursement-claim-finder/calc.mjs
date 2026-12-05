@@ -8,10 +8,16 @@
 // when this was written. Pure functions, no DOM, no network.
 
 export const DEFAULT_UNIT_VALUE = 20;
-// Amazon usually reimburses lost inventory on its own after a wait, so a very
-// recent loss is not yet a claim. The window to file is commonly 18 months from
-// the event; both are editable defaults because Amazon changes them.
-export const WAIT_DAYS = 45;
+// Amazon's FBA inventory reimbursement policy (Seller Central help G200213130,
+// supplychain.amazon.com/support/reimbursements) has allowed 60 days to file a
+// claim for units lost or damaged in its fulfilment centres since late 2024; it
+// was 18 months before. Amazon also reimburses most warehouse losses on its own.
+// With a 60-day window there is no room to wait, so the default wait is 0 and the
+// "expiring" band is the last 14 days. All are editable because Amazon changes them.
+export const WAIT_DAYS = 0;
+export const WINDOW_DAYS = 60;
+export const EXPIRING_DAYS = 14;
+// Used only when a caller passes windowMonths (the pre-2024 18-month rule, or a marketplace that differs).
 export const WINDOW_MONTHS = 18;
 export const EXPIRING_MONTHS = 3;
 // Inbound shipments that arrive short have a much shorter claim window than lost inventory
@@ -54,7 +60,7 @@ const REIMB_ALIASES = {
 export function parseNumber(v, decimalComma = false) {
   let s = String(v ?? "").trim();
   if (s === "" || /^[-–—\s]+$/.test(s)) return 0;
-  const neg = /^\(.*\)$/.test(s) || /^[-−]/.test(s);
+  const neg = /\([^()]*\d[^()]*\)/.test(s) || /^[^0-9]*[-−–—]/.test(s);
   s = s.replace(/[^0-9.,]/g, "");
   s = decimalComma ? s.replace(/\./g, "").replace(",", ".") : s.replace(/,/g, "");
   const n = Number(s);
@@ -78,24 +84,26 @@ export function detectDelimiter(text) {
 
 export function parseCsv(text, delim = ",") {
   const rows = [];
-  let row = [], field = "", quoted = false;
-  const src = String(text ?? "").replace(/^﻿/, "");
+  // Each row carries a non-enumerable `line`: the file line it starts on,
+  // so a reader can name it after blank lines or quoted line breaks.
+  let row = [], field = "", quoted = false, line = 1, start = 1;
+  const src = String(text ?? "").replace(/^\uFEFF/, "");
   for (let i = 0; i < src.length; i++) {
     const c = src[i];
     if (quoted) {
       if (c === '"') { if (src[i + 1] === '"') { field += '"'; i++; } else quoted = false; }
-      else field += c;
+      else { field += c; if (c === "\n" || (c === "\r" && src[i + 1] !== "\n")) line++; }
     } else if (c === '"') quoted = true;
     else if (c === delim) { row.push(field); field = ""; }
     else if (c === "\n" || c === "\r") {
       if (c === "\r" && src[i + 1] === "\n") i++;
       row.push(field); field = "";
-      if (row.some((f) => f.trim() !== "")) rows.push(row);
-      row = [];
+      if (row.some((f) => f.trim() !== "")) rows.push(Object.defineProperty(row, "line", { value: start }));
+      row = []; start = ++line;
     } else field += c;
   }
   row.push(field);
-  if (row.some((f) => f.trim() !== "")) rows.push(row);
+  if (row.some((f) => f.trim() !== "")) rows.push(Object.defineProperty(row, "line", { value: start }));
   return rows;
 }
 
@@ -103,10 +111,10 @@ export function parseWhen(v, dmy = false) {
   const s = String(v ?? "").trim();
   if (!s) return null;
   let y, mo, d, rest = "";
-  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(.*)$/);
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?!\d)(.*)$/);
   if (m) { y = +m[1]; mo = +m[2]; d = +m[3]; rest = m[4]; }
   else {
-    m = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})(.*)$/);
+    m = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})(?!\d)(.*)$/);
     if (!m) return null;
     const a = +m[1], b = +m[2];
     y = +m[3]; if (y < 100) y += 2000;
@@ -128,21 +136,33 @@ export function parseWhen(v, dmy = false) {
 }
 
 export function detectDmy(values) {
-  let first = false, second = false;
+  // Dots ("03.06.2026") are the European day.month.year form; no locale
+  // writes month.day.year, so a dotted file is day-first unless a second part
+  // is above 12 (red team 2026-11-15).
+  let first = false, second = false, dotted = false;
   for (const v of values) {
-    const m = String(v ?? "").trim().match(/^(\d{1,2})[/.-](\d{1,2})[/.-]\d{2,4}/);
+    const m = String(v ?? "").trim().match(/^(\d{1,2})([/.-])(\d{1,2})\2\d{2,4}/);
     if (!m) continue;
     if (+m[1] > 12) first = true;
-    if (+m[2] > 12) second = true;
+    if (+m[3] > 12) second = true;
+    if (m[2] === ".") dotted = true;
   }
-  return first && !second;
+  return (first || dotted) && !second;
 }
 
 const DAY = 86400000;
 const r2 = (n) => Math.round(n * 100) / 100;
 const isBlank = (s) => s === "" || /^[-–—\s]+$/.test(s);
-const usd = (n) => (n < 0 ? "-" : "") + "$" + Math.abs(n).toFixed(0);
-const addMonths = (t, m) => { const d = new Date(t); d.setUTCMonth(d.getUTCMonth() + m); return d.getTime(); };
+const usd = (n) => ((t) => (n < 0 && /[1-9∞]/.test(t) ? "-" : "") + t)("$" + Math.abs(n).toFixed(0));
+// Calendar months, clamped to the target month's last day: 31 Aug + 6 months is 28 Feb, not 3 March.
+// (setUTCMonth alone rolls the 29th-31st into the next month, which put a claim deadline 1-3 days late.)
+export const addMonths = (t, m) => {
+  const d = new Date(t), day = d.getUTCDate();
+  d.setUTCDate(1);
+  d.setUTCMonth(d.getUTCMonth() + m);
+  d.setUTCDate(Math.min(day, new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate()));
+  return d.getTime();
+};
 const ymd = (t) => new Date(t).toISOString().slice(0, 10);
 
 function findColumns(header, aliases) {
@@ -183,10 +203,11 @@ export function normalizeLedger(table, { decimalComma = false } = {}) {
     const raw = get(line, f);
     if (isBlank(raw)) return 0;
     const n = parseNumber(raw, decimalComma);
-    return Number.isFinite(n) ? Math.abs(n) : null;
+    // Lost and Damaged are negative in the ledger; Found keeps its sign so a found-then-reversed pair nets to 0.
+    return Number.isFinite(n) ? (f === "found" ? n : Math.abs(n)) : null;
   };
   for (let i = h + 1; i < table.length; i++) {
-    const line = table[i], lineNo = i + 1;
+    const line = table[i], lineNo = table[i].line ?? i + 1;
     if (isTotal(line)) { skipped.push({ line: lineNo, reason: "total row" }); continue; }
     const when = parseWhen(get(line, "date"), dmy);
     if (!when) { skipped.push({ line: lineNo, reason: "date not readable" }); continue; }
@@ -226,7 +247,7 @@ export function normalizeReimbursements(table, { decimalComma = false } = {}) {
   const dmy = detectDmy(table.slice(h + 1).map((l) => get(l, "date")));
   const items = [], skipped = [];
   for (let i = h + 1; i < table.length; i++) {
-    const line = table[i], lineNo = i + 1;
+    const line = table[i], lineNo = table[i].line ?? i + 1;
     if (isTotal(line)) { skipped.push({ line: lineNo, reason: "total row" }); continue; }
     const sku = get(line, "sku");
     if (!sku) { skipped.push({ line: lineNo, reason: "no SKU" }); continue; }
@@ -262,7 +283,7 @@ export function normalizeShipments(table, { decimalComma = false } = {}) {
   const dmy = detectDmy(table.slice(h + 1).map((l) => get(l, "date")));
   const items = [], skipped = [];
   for (let i = h + 1; i < table.length; i++) {
-    const line = table[i], lineNo = i + 1;
+    const line = table[i], lineNo = table[i].line ?? i + 1;
     if (isTotal(line)) { skipped.push({ line: lineNo, reason: "total row" }); continue; }
     const sku = get(line, "sku");
     if (!sku) { skipped.push({ line: lineNo, reason: "no SKU" }); continue; }
@@ -334,10 +355,15 @@ export function inboundClaimText(r) {
 
 // ledgerItems: normalizeLedger(...).items. reimbItems: normalizeReimbursements(...).items or null when no
 // reimbursement file was given. asOf is "today" in ms so the aging is testable.
-export function analyze(ledgerItems, reimbItems, { asOf = Date.now(), defaultUnitValue = DEFAULT_UNIT_VALUE, waitDays = WAIT_DAYS, windowMonths = WINDOW_MONTHS } = {}) {
+export function analyze(ledgerItems, reimbItems, { asOf = Date.now(), defaultUnitValue = DEFAULT_UNIT_VALUE, waitDays = WAIT_DAYS, windowDays = WINDOW_DAYS, windowMonths } = {}) {
   const haveReimb = Array.isArray(reimbItems);
   const unitDefault = Number.isFinite(defaultUnitValue) && defaultUnitValue >= 0 ? defaultUnitValue : DEFAULT_UNIT_VALUE;
-  const expiringBefore = addMonths(asOf, EXPIRING_MONTHS);
+  const byMonths = Number.isFinite(windowMonths) && windowMonths > 0;
+  if (!byMonths) windowDays = Number.isFinite(windowDays) && windowDays > 0 ? windowDays : WINDOW_DAYS;
+  const windowEnd = (t) => (byMonths ? addMonths(t, windowMonths) : t + windowDays * DAY);
+  const windowLabel = byMonths ? `${windowMonths}-month` : `${windowDays}-day`;
+  const expiringLabel = byMonths ? `${EXPIRING_MONTHS} months` : `${EXPIRING_DAYS} days`;
+  const expiringBefore = byMonths ? addMonths(asOf, EXPIRING_MONTHS) : asOf + EXPIRING_DAYS * DAY;
   const bySku = new Map();
   const slot = (sku) => { const k = norm(sku); if (!bySku.has(k)) bySku.set(k, { sku, title: "", fnsku: "", events: [], found: 0, unknown: 0, reimbUnits: 0, reimbCash: 0, reimbPaidUnits: 0 }); return bySku.get(k); };
   for (const x of ledgerItems) {
@@ -364,7 +390,7 @@ export function analyze(ledgerItems, reimbItems, { asOf = Date.now(), defaultUni
     const damaged = s.events.reduce((n, e) => n + e.damaged, 0);
     const missing = lost + damaged;
     if (!missing && !s.unknown && !s.reimbUnits) continue;
-    const offset = s.found + Math.max(0, s.reimbUnits);
+    const offset = Math.max(0, s.found) + Math.max(0, s.reimbUnits);
     let left = offset;
     const open = [];
     for (const e of s.events) {
@@ -378,7 +404,7 @@ export function analyze(ledgerItems, reimbItems, { asOf = Date.now(), defaultUni
     const bucket = { wait: 0, claim: 0, expiring: 0, expired: 0 };
     let claimBy = null;
     for (const o of open) {
-      const end = addMonths(o.t, windowMonths);
+      const end = windowEnd(o.t);
       const state = asOf - o.t < waitDays * DAY ? "wait" : end < asOf ? "expired" : end < expiringBefore ? "expiring" : "claim";
       bucket[state] += o.units;
       o.state = state; o.end = end;
@@ -402,19 +428,19 @@ export function analyze(ledgerItems, reimbItems, { asOf = Date.now(), defaultUni
     skus: rows.length, lost: sum((r) => r.lost), damaged: sum((r) => r.damaged), found: sum((r) => r.found), reimbursed: sum((r) => r.reimbursed),
     unclaimed: sum((r) => r.unclaimed), claimNowUnits: sum((r) => r.claim + r.expiring), expiringUnits: sum((r) => r.expiring), waitUnits: sum((r) => r.wait), expiredUnits: sum((r) => r.expired),
     claimNowValue: r2(sum((r) => r.claimNowValue)), expiringValue: r2(sum((r) => r.expiring * r.unitValue)), waitValue: r2(sum((r) => r.waitValue)), expiredValue: r2(sum((r) => r.expiredValue)),
-    from: Math.min(...ledgerDates), to: Math.max(...ledgerDates), haveReimb, asOf, windowMonths, waitDays, defaultUnitValue: unitDefault,
+    from: Math.min(...ledgerDates), to: Math.max(...ledgerDates), haveReimb, asOf, windowMonths: byMonths ? windowMonths : null, windowDays: byMonths ? null : windowDays, windowLabel, waitDays, defaultUnitValue: unitDefault,
     unknown: sum((r) => r.unknown),
   };
   const withClaim = rows.filter((r) => r.claim + r.expiring > 0);
   const findings = [];
   if (!haveReimb) findings.push({ severity: "high", title: "No reimbursements file was given, so every lost and damaged unit shows as unclaimed", detail: "Amazon pays for a lot of lost and damaged inventory on its own. Add the Reimbursements report (Seller Central → Reports → Fulfillment → Reimbursements) to see what is really left; until then treat the figures below as an upper bound." });
-  if (summary.claimNowUnits > 0) findings.push({ severity: "high", title: `About ${summary.claimNowUnits} unit${summary.claimNowUnits === 1 ? "" : "s"} worth ${usd(summary.claimNowValue)} look unclaimed and are still inside the ${windowMonths}-month window`, detail: withClaim.slice(0, 5).map((r) => `${r.sku}: ${r.claim + r.expiring} unit(s) at ${usd(r.unitValue)} (${r.valueSource})`).join("; ") + `. Units are counted as missing when the ledger shows them lost or damaged and neither found later nor reimbursed. Check each against Seller Central before opening a case; Amazon decides every claim.` });
+  if (summary.claimNowUnits > 0) findings.push({ severity: "high", title: `About ${summary.claimNowUnits} unit${summary.claimNowUnits === 1 ? "" : "s"} worth ${usd(summary.claimNowValue)} look unclaimed and are still inside the ${windowLabel} window`, detail: withClaim.slice(0, 5).map((r) => `${r.sku}: ${r.claim + r.expiring} unit(s) at ${usd(r.unitValue)} (${r.valueSource})`).join("; ") + `. Units are counted as missing when the ledger shows them lost or damaged and neither found later nor reimbursed. Check each against Seller Central before opening a case; Amazon decides every claim.` });
   if (summary.expiringUnits > 0) {
     const soon = withClaim.filter((r) => r.expiring > 0);
-    findings.push({ severity: "high", title: `${summary.expiringUnits} unit${summary.expiringUnits === 1 ? "" : "s"} (${usd(summary.expiringValue)}) reach the ${windowMonths}-month limit within ${EXPIRING_MONTHS} months`, detail: "File these first: " + soon.slice(0, 5).map((r) => `${r.sku} by ${ymd(r.claimBy)}`).join("; ") + `. The ${windowMonths}-month limit is a common Amazon rule and is editable above because Amazon changes it.` });
+    findings.push({ severity: "high", title: `${summary.expiringUnits} unit${summary.expiringUnits === 1 ? "" : "s"} (${usd(summary.expiringValue)}) reach the ${windowLabel} limit within ${expiringLabel}`, detail: "File these first: " + soon.slice(0, 5).map((r) => `${r.sku} by ${ymd(r.claimBy)}`).join("; ") + `. The ${windowLabel} limit is ${byMonths ? "a value you set" : "Amazon's current rule for warehouse losses"} and is editable above because Amazon changes it.` });
   }
   if (summary.waitUnits > 0) findings.push({ severity: "info", title: `${summary.waitUnits} unit${summary.waitUnits === 1 ? "" : "s"} (${usd(summary.waitValue)}) went missing in the last ${waitDays} days`, detail: "Amazon often reimburses these automatically after an investigation. Check again once they are older." });
-  if (summary.expiredUnits > 0) findings.push({ severity: "info", title: `${summary.expiredUnits} unit${summary.expiredUnits === 1 ? "" : "s"} (${usd(summary.expiredValue)}) are older than ${windowMonths} months`, detail: "Probably past the claim window. Some sellers still ask and are refused; the tool does not count them in the claim total." });
+  if (summary.expiredUnits > 0) findings.push({ severity: "info", title: `${summary.expiredUnits} unit${summary.expiredUnits === 1 ? "" : "s"} (${usd(summary.expiredValue)}) are past the ${windowLabel} window`, detail: "Probably past the claim window. Some sellers still ask and are refused; the tool does not count them in the claim total." });
   const over = rows.filter((r) => r.overpaid > 0 && r.unclaimed === 0 && r.reimbursed > 0);
   if (over.length) findings.push({ severity: "info", title: `${over.length} SKU${over.length === 1 ? " was" : "s were"} reimbursed for more units than the ledger shows missing`, detail: over.slice(0, 5).map((r) => `${r.sku}: ${r.reimbursed} reimbursed vs ${r.lost + r.damaged} missing`).join("; ") + ". Nothing to claim there. The extra payments may relate to inbound shipments or periods outside this ledger." });
   if (summary.unknown > 0) findings.push({ severity: "medium", title: `${summary.unknown} unit${summary.unknown === 1 ? "" : "s"} appear as “Unknown Events” in the ledger`, detail: "The ledger does not balance for these units. That is a question for Seller Support rather than a lost or damaged claim, and they are not counted above." });
@@ -426,7 +452,7 @@ export function analyze(ledgerItems, reimbItems, { asOf = Date.now(), defaultUni
   return { rows, findings, summary };
 }
 
-export const money = (n) => (Number.isFinite(n) ? (n < 0 ? "-" : "") + Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "–");
+export const money = (n) => (Number.isFinite(n) ? ((t) => (n < 0 && /[1-9∞]/.test(t) ? "-" : "") + t)(Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })) : "–");
 export const dateStr = ymd;
 
 // A case text a seller can adapt for Seller Support; it states only what the
@@ -446,7 +472,7 @@ export function summaryText(r) {
   const s = r.summary;
   const lines = [
     `FBA inventory ledger ${ymd(s.from)} to ${ymd(s.to)}: ${s.skus} SKU(s), ${s.lost} lost and ${s.damaged} damaged unit(s), ${s.found} found, ${s.reimbursed} reimbursed`,
-    s.haveReimb ? `Possibly unclaimed and still inside the ${s.windowMonths}-month window: ${s.claimNowUnits} unit(s), about ${usd(s.claimNowValue)}` : `No reimbursements file: upper bound of ${s.unclaimed} unit(s) unmatched`,
+    s.haveReimb ? `Possibly unclaimed and still inside the ${s.windowLabel || `${s.windowMonths}-month`} window: ${s.claimNowUnits} unit(s), about ${usd(s.claimNowValue)}` : `No reimbursements file: upper bound of ${s.unclaimed} unit(s) unmatched`,
   ];
   for (const x of r.rows.filter((q) => q.claim + q.expiring > 0).slice(0, 8)) lines.push(`  ${x.sku}: ${x.claim + x.expiring} unit(s) at ${usd(x.unitValue)}${x.claimBy ? `, file by ${ymd(x.claimBy)}` : ""}`);
   lines.push("Made with the FBA Reimbursement Claim Finder (nothing uploaded). Estimates from the files supplied; Amazon decides every claim.");
@@ -463,7 +489,7 @@ export function sampleCsv(asOf = Date.now()) {
   row(d(200), "MUG-BLU-001", "Blue enamel camp mug 4-pack", 3, 2, 1);
   row(d(30), "MUG-BLU-001", "Blue enamel camp mug 4-pack", 2, 0, 0);
   row(d(120), "YOGA-STR-002", "Cork yoga strap", 4, 0, 0);
-  row(d(80), "LAMP-DSK-003", "Bamboo desk lamp", 0, 3, 0, 2);
+  row(d(50), "LAMP-DSK-003", "Bamboo desk lamp", 0, 3, 0, 2);
   row(d(20), "LAMP-DSK-003", "Bamboo desk lamp", 1, 0, 0);
   row(d(300), "TEA-SMP-004", "Loose tea sampler", 5, 0, 0);
   const reimb = ["approval-date,reimbursement-id,reason,sku,fnsku,asin,product-name,quantity-reimbursed-cash,quantity-reimbursed-inventory,quantity-reimbursed-total,amount-per-unit,amount-total"];
@@ -478,4 +504,24 @@ export function sampleCsv(asOf = Date.now()) {
   ship.push(["FBA15EXAMP3", d(10), "TEA-SMP-004", 300, 290].join(","));
   ship.push(["FBA15EXAMP4", d(240), "TEA-SMP-004", 100, 94].join(","));
   return { ledger: ledger.join("\n"), reimbursements: reimb.join("\n"), shipments: ship.join("\n") };
+}
+
+// Decimal comma or decimal point, read from the amounts themselves: a last
+// separator followed by one or two digits ("12,50", "1.234,56" or "12.50",
+// "1,234.56") is a vote, as is a "1.234,"/"1,234." grouping pattern. With no
+// telling value (whole numbers, "1,234") a semicolon-delimited file is taken
+// as decimal comma, as before. `table` is the parsed rows, header included.
+export function detectDecimalComma(table, delim = ",") {
+  let comma = 0, dot = 0;
+  for (const row of table) {
+    for (const cell of row) {
+      const s = String(cell ?? "").trim();
+      if (!/\d/.test(s) || /[a-z]{3,}/i.test(s.replace(/usd|eur|gbp|cad|aud/gi, ""))) continue;
+      if (/^\d{1,4}[/.-]\d{1,2}[/.-]\d{2,4}/.test(s) || /\d:\d\d/.test(s)) continue;
+      const v = s.replace(/[^0-9.,]/g, "");
+      if (/,\d{1,2}$/.test(v) || /\.\d{3},/.test(v)) comma += 1;
+      else if (/\.\d{1,2}$/.test(v) || /,\d{3}\./.test(v)) dot += 1;
+    }
+  }
+  return comma === dot ? delim === ";" : comma > dot;
 }

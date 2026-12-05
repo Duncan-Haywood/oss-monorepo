@@ -3,6 +3,7 @@ title: "A shed floor framed like a house floor: what 24-inch joists save"
 date: 2026-10-30
 tags: [shed-designer, framing, structure, cost]
 description: "Shed floor joists at 16 inches run at 15% of capacity. Joists at 24 inches, as the subfloor's own span rating allows, save $28 to $91 a shed."
+folded_into: writing/reading-the-shed-instructions-like-a-carpenter/
 ---
 
 The [shed designer](https://duncan-haywood.github.io/oss-monorepo/shed-designer/) framed every floor the way a house is framed: 2x6 joists 16" apart. A builder who walked through it with us said most members check at about 15% of their capacity. The floor joists are a good example. On the 8x12 starter they sit on skids 48" apart and use **15%** of what they can carry under 40 psf live plus 10 psf dead.

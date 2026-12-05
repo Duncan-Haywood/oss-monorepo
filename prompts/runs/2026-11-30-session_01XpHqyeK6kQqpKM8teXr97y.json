@@ -1,0 +1,131 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01XpHqyeK6kQqpKM8teXr97y",
+  "track": "process",
+  "prompt_version": 2,
+  "input": "follow the instructions in ./prompt.md",
+  "input_sha256": "a95acf6830a32a2c29069de8f58ac9e91b9d15222370af23d20d85212df760f1",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T19:39:24Z",
+  "ended": "2026-11-30T19:45:51Z",
+  "wall_minutes": 6.61,
+  "tokens_in": 4336310,
+  "tokens_out": 16917,
+  "cost_usd": 1.9666,
+  "tool_calls": 45,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20784",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "First fold-candidates edit left a duplicated stop word and stemmed after the stop-word filter; caught by the new tests and fixed before commit."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompt.md",
+      "issue": "Step 0: 21 queued, 21 claimed, 0 workable; the claims were all from the last few hours (alerts #1758-#1823), so no stale claim, just a cost of one call."
+    },
+    {
+      "file": "platform/ci/friction_rank.py",
+      "issue": "--live cluster 8 (wait_for.py, 'fix may not have held') was re-triggered by two 2026-11-30 records that only describe using --timeout and the task notification correctly, not a bug; cost a read of a 520-line tool to rule out."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "goals.md (Write about the work)",
+      "why": "No post: two small internal tool fixes for agents, nothing a customer or searcher would read; the PR body and commit message carry the why.",
+      "did": "Wrote no post or agent doc",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Process critique mode (backlog had only owner/blocked rows). Picked from measure 'Doc friction by file' and the last day's records: run_venture_tests --times perf write-up count (claim perf-writeup-count) and fold-candidates wrong-topic target + no --help (claim fold-candidates-topic-match). Verified: test_suite_file_times 9 OK, test_run_venture_tests 60 OK, fold-candidates.test.mjs 8 pass; --times 10 shows residential-takeoff 2 write-ups (was 0). risk_review: nothing triggered. No backlog ids touched.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "a81bc561-4db8-5829-ad72-7052bf393fb8",
+    "transcripts": 1,
+    "first": "2026-11-30T19:39:24Z",
+    "last": "2026-11-30T19:46:00Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 44,
+        "input": 83,
+        "output": 16917,
+        "thinking": 3918,
+        "cache_read": 4238698,
+        "cache_write_5m": 0,
+        "cache_write_1h": 97529,
+        "api_equivalent_usd": 1.9666,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 44,
+      "input": 83,
+      "output": 16917,
+      "thinking": 3918,
+      "cache_read": 4238698,
+      "cache_write_5m": 0,
+      "cache_write_1h": 97529,
+      "api_equivalent_usd": 1.9666,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.977,
+    "tool_calls": 45,
+    "tools": {
+      "Bash": 45
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 6.61,
+      "active_minutes": 6.61,
+      "model_minutes": 2.71,
+      "tool_minutes": 3.9,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 2.0,
+      "basis": "two small tool fixes with tests, an engineer's estimate",
+      "rate_usd_per_hour": 100.0,
+      "usd": 200.0
+    },
+    "leverage": 101.7,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
