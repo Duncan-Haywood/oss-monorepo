@@ -28,13 +28,19 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "Merge refused (HTTP 405): required checks risk-review, security-scan and adversarial-gate never report. Every pull_request_target run repo-wide (Risk review, Security gate) has concluded startup_failure with 0 jobs since between 2026-12-02T22:33Z and 2026-12-03T05:22Z; main has had no merge since 2026-12-02T03:26Z (100 open PRs). The workflow files are unchanged and the same action pins pass in pull_request workflows; the proxy refuses actions/permissions, so the cause could not be read. Owner notified."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "portfolio/quality/README.md",
       "issue": "The flagship stratum maps grants to ventures/grants, which does not exist in this repo; the code is private-monorepo/apps/grants. The sample output printed 'ventures/grants' with no hint that a private clone is needed (found via portfolio/flagships.yaml and cloud-session.md)."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "No guidance for required pull_request_target checks that end startup_failure with zero jobs repo-wide; land_pr.py checks --wait exited 0 while the three required checks were absent, and only merge's 405 revealed it."
     }
   ],
   "deviations": [
