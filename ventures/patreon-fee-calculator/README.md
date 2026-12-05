@@ -2,7 +2,7 @@
 
 Patreon creators can use this free browser-local calculator to find real monthly payout from three pledge tiers — after their plan's platform fee (10% Standard, or 5%/8%/12% on a legacy Lite/Pro/Premium page) and per-charge payment processing fees — plus any other income they supply, then check it against a monthly payout goal. **After using this, you can tell whether billing patrons "per creation" instead of monthly is quietly costing you more in fees for the exact same pledge.**
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/patreon-fee-calculator/
+**Live tool:** https://marisstella.app/patreon-fee-calculator/
 
 Open `index.html` directly, or serve this directory with `python3 -m http.server`. The deterministic calculation works with no account, API key, upload, or paid dependency.
 
@@ -26,4 +26,4 @@ Everything runs in your browser. Your plan, patron counts, pledges, billing choi
 
 This calculator produces arithmetic observations from numbers and rates you supply. It does not audit your payout history, confirm a deposit amount, or replace your own accountant. Not affiliated with, endorsed by, or sponsored by Patreon. Patreon is a trademark of Patreon, Inc., named here only to describe what this tool calculates — its platform fee percentages and payment processing rates change over time; verify every figure against your own current Patreon creator dashboard.
 
-MIT licensed. See `LICENSE`.
+FSL-1.1-MIT licensed. See `LICENSE`.

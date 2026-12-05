@@ -4,7 +4,7 @@ A free browser tool for homeowners replacing a furnace: **enter your gas use, yo
 the heat pump's COP and the two quotes, and see the heating cost per million BTU, the break-even COP, payback
 against a new furnace and AC, and the lifetime difference.** Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/heat-pump-vs-furnace-calculator/
+**Live tool:** https://marisstella.app/heat-pump-vs-furnace-calculator/
 
 After using this, you can now **see the seasonal COP at which a heat pump costs the same to run as your gas
 furnace on your own prices**, which used to take a spreadsheet and a therm-to-kWh conversion.
@@ -42,5 +42,5 @@ Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

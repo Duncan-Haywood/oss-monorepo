@@ -23,7 +23,7 @@ owner: duncan
 # "keygen alternative", "self hosted license keys". Volume not measured with
 # an external tool.
 #
-# Path to revenue (payments stay off): free and MIT as the lead magnet;
+# Path to revenue (payments stay off): free and FSL-1.1-MIT as the lead magnet;
 # done-for-you setup, a hosted copy under the deployer's own name, or GitHub
 # Sponsors are the paid steps; hosting under the public name and billing are
 # owner-gated.
@@ -59,5 +59,5 @@ kill_criteria:
   - A user reports a license issued twice for one payment, or a refunded license still validating online; the idempotency and revocation paths come before any new feature.
 
 links:
-  production: https://duncan-haywood.github.io/oss-monorepo/license-keeper/
+  production: https://marisstella.app/license-keeper/
   analytics: null

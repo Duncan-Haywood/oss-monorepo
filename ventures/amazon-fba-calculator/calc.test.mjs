@@ -1006,7 +1006,7 @@ test("bulkBuySummary names the extra cash and the COGS that still ties", () => {
   }));
   assert.match(text, /\$1\.61/);
   assert.match(text, /\$803\.33/);
-  assert.match(text, /\$3335\.95/);
+  assert.match(text, /\$3,335\.95/);
   assert.match(text, /\$8\.11/);
   assert.match(text, /26\.0 months/);
 });
@@ -2112,7 +2112,7 @@ test("compareAwd: default 400-unit lot still prefers AWD replenish over FBA now"
   assert.equal(comparison.fba.sold, 400);
   assert.equal(comparison.awd.leftover, 0);
   assert.match(comparison.summary, /\$165\.33 more on 400 units/);
-  assert.match(comparison.summary, /\$4723\.93 vs \$4558\.60/);
+  assert.match(comparison.summary, /\$4,723\.93 vs \$4,558\.60/);
   assert.match(comparison.summary, /\$1\.09/);
   assert.match(comparison.summary, /loses \$161\.33/);
   assert.equal(awdNote(comparison), comparison.summary);
@@ -2334,4 +2334,28 @@ test("compareRemoteFulfillment ignores a typed return mix and rejects impossible
   assert.throws(() => compareRemoteFulfillment({ ...NARF_BASE, caSessions: 0 }), /greater than zero/);
   assert.throws(() => compareRemoteFulfillment({ ...NARF_BASE, narfTakePct: 140 }), /at most 100/);
   assert.throws(() => remoteFulfillmentNote({}), /missing rows/);
+});
+
+// Red-team gap tests (2026-11-03): each pins a line a seeded mutant escaped through.
+test("LIL heavy large-standard band: first band fee is $1.11", () => {
+  near(defaultLowInventoryFee({ sizeTier: "large_standard", weightLb: 5, daysOfSupply: 10 }), 1.11, "heavy thin");
+});
+
+test("compareLowInventory with no inventory entered charges no suggested fee", () => {
+  const r = compareLowInventory({});
+  assert.equal(r.applies, false);
+  assert.equal(r.suggestedFee, 0);
+});
+
+test("couponedListing feeTotal is the path fees plus the coupon fee", () => {
+  const list = calculateListing(base);
+  const c = couponedListing(base, { couponPercent: 0, couponFee: 0.6 });
+  near(c.feeTotal, list.selected.feeTotal + 0.6, "fee total includes redemption fee");
+});
+
+test("returnsSummary says a loss-making completed sale loses at any return rate", () => {
+  const typed = { fulfillmentMethod: "fba", selected: { profitBeforeReturns: -1, profit: -2, returnDrag: 1, breakEvenReturnRate: 0 } };
+  assert.match(returnsSummary({ typedRate: 10, handling: 2, unsellable: 20, typed }), /already loses money/);
+  typed.selected.breakEvenReturnRate = 0.01;
+  assert.match(returnsSummary({ typedRate: 10, handling: 2, unsellable: 20, typed }), /about 1\.0%/);
 });

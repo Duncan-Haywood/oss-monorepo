@@ -10,6 +10,11 @@ serves a redirect page for every URL (`../redirect-stubs.mjs`), and since
 `split.mjs` writes (`Refresh: 0; url=https://marisstella.app/<path>` and
 `X-Robots-Tag: noindex`), because they never run code. Paths that do run
 the router (`/research`, `/writing`, `/dev`) answer with a 301 (`router.mjs`).
+The same `_headers` files (both Workers) give images, fonts and media a day
+of browser cache (`LONG_CACHE_EXTENSIONS` in `split.mjs`); every other file
+keeps Workers' default `max-age=0, must-revalidate`, because new HTML with an
+old cached module or stylesheet can break a page until URLs carry a content
+hash (task `site-perf-hashed-modules`).
 A 301 on every path would need `run_worker_first = true`, which would meter
 every file request against the free plan's 100,000 a day.
 
@@ -23,7 +28,7 @@ Until someone decides to pay, the site is split in two:
 | Worker | Serves | Config |
 |---|---|---|
 | `monorepo-projects-site` | everything except the directories below; has the public address | `wrangler.toml`, `router.mjs` |
-| `monorepo-projects-site-shard` | `router.mjs`'s `SHARD_DIRS`: `research/`, `writing/`, `dev/`; no public address | `shard/wrangler.toml` |
+| `monorepo-projects-site-shard` | `router.mjs`'s `SHARD_DIRS`: `research/`, `writing/`, `dev/`, `changepoint-detector/`, `hearth-and-horizon/`; no public address | `shard/wrangler.toml` |
 
 Requests for static files are free and unmetered. Only requests under
 `SHARD_DIRS` run `router.mjs`, which forwards them over a service binding.
@@ -36,9 +41,36 @@ It warns at 90%. When that warning shows, add another top-level directory to
 `SHARD_DIRS` and to `run_worker_first` in `wrangler.toml`; `split.test.mjs`
 checks that the two lists agree.
 
+**2026-11-20: both halves are nearly full.** The site Worker reached 20,071
+files (the shard 17,399) and every deploy from commit e5b26c244 on failed at
+`split.mjs` for about five hours. `changepoint-detector/` (835 files) and
+`hearth-and-horizon/` (540) moved to the shard, which leaves roughly 18,700
+in each, about 94 % of the limit. Together they hold about 37,500 of the
+40,000 two free Workers allow, so moving directories only buys time. The
+lasting fixes are Workers Paid ($5 a month, 100,000 files: an owner
+decision) or a third Worker, which needs a deploy step in
+`.github/workflows/priv-portfolio-pages.yml` and so the owner's approval
+(CODEOWNERS). Count a build with `find dist -type f | wc -l` per directory
+to choose what to move; prefer low-traffic directories, since every request
+under `SHARD_DIRS` counts toward the 100,000 a day.
+
+**2026-11-23: share cards packed in the shard.** The shard had reached
+19,635 files (the site Worker 19,183). About 8,500 of the shard's files were
+`share-card.png`, one per directory page (`../share.mjs`), read only by
+link-preview fetchers. `split.mjs` now packs them into 512 files under
+`share-card-packs/` (`cardpack-build.mjs`), and `shard/worker.mjs` answers
+each card URL from its pack (`cardpack.mjs`; a card's pack is a hash of its
+path, so no index is needed). On the 2026-11-23 build the shard went from
+19,453 files to 11,494 locally (without `dev/`, which CI adds later); URLs, `og:image` tags and the GitHub Pages
+copy are unchanged. Card requests were already metered (they are under
+`SHARD_DIRS`), so the request count does not change. The site Worker's own
+~1,450 tool cards are not packed: that would need `run_worker_first` to
+match `/*/share-card.png`, which no run has checked against Cloudflare yet
+(`docs/reports/2026-11-23-share-card-packs.md`, "Next").
+
 ## Deploy
 
-`.github/workflows/portfolio-pages.yml`, job `deploy-cloudflare`, on every
+`.github/workflows/priv-portfolio-pages.yml`, job `deploy-cloudflare`, on every
 merge to `main`:
 
 1. split the site;
@@ -73,7 +105,7 @@ dashboard: Workers & Pages → `monorepo-projects-site` → Settings → Domains
 Routes → Custom domain). Cloudflare created the DNS record and certificate.
 `wrangler.toml` has no `routes` key, so `wrangler deploy` leaves the
 attachment alone and the deploy token needs no zone permissions. The workflow
-builds for that origin (`CLOUDFLARE_BASE` in `portfolio-pages.yml`), so every
+builds for that origin (`CLOUDFLARE_BASE` in `priv-portfolio-pages.yml`), so every
 canonical link, sitemap and feed names it. The workers.dev address
 forwards to it (above). `platform/edge/wrangler.toml`'s `ALLOWED_ORIGIN`
 lists both.
@@ -84,20 +116,25 @@ To manage the domain from the repository instead, add
 that zone (Cloudflare's "Edit Cloudflare Workers" template); the attach API
 itself lists Account → Workers Scripts → Edit.
 
-## Email: support@ and hello@marisstella.app
+## Email: support@, hello@ and accounts@marisstella.app
 
 Mail to the domain is Cloudflare Email Routing (free), kept as code like the
 rest of this directory: `email-routing.json` lists the addresses,
 `email-routing.mjs` makes Cloudflare match it (dry run unless `APPLY=1`),
-and `.github/workflows/cloudflare-email.yml` runs it on demand. Every address
-forwards to one inbox held in the `EMAIL_FORWARD_TO` secret, so the
-repository names it but never contains it.
+and `.github/workflows/priv-cloudflare-email.yml` runs it on demand. Every address
+is delivered to the edge Worker's agent-managed inbox
+(`platform/edge/inbox.mjs`), not forwarded to anyone (owner, 2026-11-03:
+"agent managed inbox not mine", "no forwarding"). The mail stays in the
+Worker's D1 database and is never committed, because the repository is public.
+`accounts@` is the sign-up address for the portfolio's platform accounts
+(Bluesky, Mastodon, dev.to, npm, ...); the list of those accounts and their
+setup steps is `portfolio/distribution/SETUP.md`.
 
-Owner setup, once: add the `EMAIL_FORWARD_TO` secret to the `cloudflare`
-environment, give the deploy token the Email Routing permissions the
+Owner setup, once: give the deploy token the Email Routing permissions the
 script's header lists (or add a second token), run the workflow with
-"apply" ticked, and click the verification link Cloudflare sends that inbox.
-Until then `marisstella.app` has no MX record and mail to it bounces
-(checked 2026-10-31). Sending (`noreply@`) is not part of this: a product
+"apply" ticked, and set the Worker's `INBOX_TOKEN` secret
+(`platform/edge/README.md`, "Inbox"). There is no verification link: a
+Worker destination needs none. Until then `marisstella.app` has no MX record
+and mail to it bounces (checked 2026-10-31). Sending (`noreply@`) is not part of this: a product
 that sends mail uses its own provider key (`ventures/local-site-studio`,
 `EMAIL_FROM`).

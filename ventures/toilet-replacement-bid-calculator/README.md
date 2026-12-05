@@ -9,7 +9,7 @@ owner-supplied bowl still leaves a margin on a $249 set, and whether
 Saturday / after-hours still covers — and shows the margin before the
 price goes out.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/toilet-replacement-bid-calculator/
+**Live tool:** https://marisstella.app/toilet-replacement-bid-calculator/
 
 **After using this, you can now** send a walk-away toilet-replacement
 price that sees the closet and the bowl, **which used to take**
@@ -132,7 +132,7 @@ promise uptime, backups of anything you type, or that a URL will keep
 working. Do not use this as a system of record. If a tool needs to survive,
 export your inputs and run it yourself.
 
-MIT licensed — see [`LICENSE`](LICENSE).
+FSL-1.1-MIT licensed — see [`LICENSE`](LICENSE).
 
 ## Saving and sharing a bid
 

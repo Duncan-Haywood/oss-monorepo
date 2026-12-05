@@ -5,7 +5,7 @@ crews. It prices a residential metal roof from the panel squares a per-square
 special cannot see, the tear-off, the stories, and the trim — and shows the
 margin before the price goes out.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/metal-roof-bid-calculator/
+**Live tool:** https://marisstella.app/metal-roof-bid-calculator/
 
 **After using this, you can now send a metal-roof price that includes the
 panel type, the tear-off, and the trim**, which used to take a spreadsheet
@@ -130,7 +130,7 @@ on it**, and for meeting any obligation it helps you prepare for. To the
 maximum extent permitted by law, the authors accept no liability for any
 loss or damage arising from its use.
 
-MIT licensed — see [`LICENSE`](LICENSE).
+FSL-1.1-MIT licensed — see [`LICENSE`](LICENSE).
 
 ## Saving and sharing a bid
 

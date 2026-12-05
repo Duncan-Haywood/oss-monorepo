@@ -6,7 +6,7 @@ range versions, a second `--extra-index-url` (dependency confusion), plain-http
 sources, unpinned git or URL dependencies, editable installs, duplicates and,
 optionally, exact pins with no `--hash`.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/requirements-pin-check/
+**Live tool:** https://marisstella.app/requirements-pin-check/
 
 [`index.html`](index.html) runs it in a browser: paste the file, read the table.
 Nothing is uploaded and the page makes no network requests.
@@ -38,4 +38,4 @@ still contain a vulnerable release. Not security advice. No warranty.
 node --test
 ```
 
-MIT licensed. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.
+FSL-1.1-MIT licensed. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.

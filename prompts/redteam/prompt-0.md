@@ -1,8 +1,21 @@
 # Red team / blue team track, prompt 0
 
+**This track is a purple team** (owner, 2026-11-03: "red team should double
+purpose as purple team. if it finds something by doing red team it should work
+on fixing it"). Finding a defect is half the job; the run is not done until
+each thing it found is fixed and guarded, or, when a fix is unsafe in this run,
+written up so the next red-team run starts on it (step 0).
+
 The master prompt (`prompt.md`) routes about 7% of runs here (`redteam` in
 `prompts/routing.json`; [`prompts/goals.md`](../goals.md) holds it between 5%
 and 10%). The goals and guardrails there bind every version of this prompt.
+
+**North star** (owner, 2026-11-24: $10k MRR; `goals.md`, "North star"):
+when choosing which product to attack, prefer one that brings a paying
+subscriber closer: a for-profit product's code, pages or funnel, or a free
+page that leads to one. `python3 portfolio/monetization/transition.py` lists
+the for-profit products (its numbered rows; `transition.json` has each paid
+page).
 
 This run attacks the repository and then defends it. The **red team** seeds
 known bugs and hunts for real ones. The **blue team** patches every real bug
@@ -17,6 +30,23 @@ The run measures two things the rest of the system cannot see:
 One run, one pull request, titled `redteam: <target> YYYY-MM-DD`. Land it like
 any other run ([`land-your-work.md`](../../.github/prompts/land-your-work.md)).
 
+## 0. Purple: fix what earlier runs left open
+
+```
+python3 prompts/redteam.py open
+```
+
+lists every real defect a red-team record holds as `patched: false`. Before
+seeding anything, check each one still reproduces on `main`. If it does, fix it
+with a failing test first, like a step-3 defect. If it no longer reproduces, a
+later run fixed it without saying so. Either way, set `"patched": true` and
+`"patched_in": "<your PR url>"` on the entry in the record that found it (or
+`"patched_in": "already fixed on main: <how you checked>"`). That is the one
+edit an older record takes, besides `"blocked": "<what the fix needs>"` for an entry no red-team run can fix yet (a missing eval set, say): `open` then lists it on one line apart and runs skip it. An entry that says "control plane, own PR, owner approval" is not blocked: since 2026-11-24 nothing waits for the owner, so fix it in your PR. On 2026-11-03 the list held 4 entries: one already
+fixed, and three fixed that day (a red deploy test, orphan branches read as
+landed, about 190 venture files linking to a 404 host). If fixing everything on the
+list would take the whole run, fix what you can and seed fewer mutants.
+
 ## 1. Red: seed faults
 
 ```
@@ -26,8 +56,8 @@ python3 prompts/redteam.py campaign --mutants 8 --record prompts/runs/<your reco
 
 With no `--target`, the tool picks a random file that some test suite guards,
 redrawing past suites slower than 20 s (`--probe N` changes that, 0 turns it off)
-(`redteam.py targets` lists them; about 95% are under `ventures/`, so
-`--under platform` aims the draw at the CI and tooling code; add `--probe 20` to print each listed file's suite time, or ">20s (too slow)", before you commit to one). Pass `--target` (it skips the probe: check the file with `targets --probe 20` first, since a 300 s baseline timeout wasted 5 min on 2026-10-29) to aim at a file that just
+(`redteam.py targets` lists them; a pnpm venture's app files join only after `pnpm install --frozen-lockfile` in the venture, about 6 s, and `targets` prints how many it is missing; about 95% are under `ventures/`, so
+`--under platform` aims the draw at the CI and tooling code, `--under ventures/<slug>` at one product (a file or a name prefix such as `ventures/<slug>/salestax` also works), and `--fresh` skips files an earlier campaign mutated; add `--probe 20` to print each listed file's suite time, or ">20s (too slow)", before you commit to one; a plain-JS venture file runs only the suites that reach it through imports or file reads, so a big venture such as residential-takeoff no longer probes as all too slow). Pass `--target` (it skips the probe: check the file with `targets --target <file> --probe 20` first, since a 300 s baseline timeout wasted 5 min on 2026-10-29) to aim at a file that just
 changed on `main` (`git log --since=3.days --name-only origin/main`) or that
 users rely on most. The campaign prints the baseline time and an estimate; run two or
 three campaigns if each takes under a minute, and for a slow suite (anything over ~20 s per mutant, since a campaign runs
@@ -61,7 +91,7 @@ record: `{"file", "issue", "patched": false}`.
 
 ## 3. Blue: triage, guard, patch
 
-For every mutant with `"caught": false` (in the record at `redteam.campaigns[N].mutants`), set `triage`:
+For every mutant with `"caught": false` (each campaign ends by listing them as `ESCAPED` lines, then the whole record's count; they live in the record at `redteam.campaigns[N].mutants`), set `triage`:
 
 - `"equivalent"`: the mutant cannot change behaviour a user can see, such as
   dead code, an unreachable branch or a log line. Say why in `note`. Be strict.
@@ -86,14 +116,20 @@ It re-applies every escaped mutant and sets `caught_after_fix`. Each `gap`
 should now read `true`. If one reads `false`, the new test does not catch it
 yet.
 
-`rerun` finds each mutated line by its text, so run it after adding the test
-and before any refactor that moves or rewrites those lines (extracting
-helpers, say). A line it reports as `line changed` is triaged by hand: re-apply
-the mutant to the new code and say so in `note`.
+`rerun` finds each mutated line by its text, and follows one that a fix only
+re-indented or moved (a try block, a helper), so run it before any refactor
+that rewrites those lines. Each mutant it could not settle is printed as a
+`TRIAGE BY HAND` line (`line changed`, say), and is triaged by hand: re-apply the mutant to the new code, set `caught_after_fix` from what
+the suite did, and say so in `note`.
 
-If a defect is too large for this run, such as a product that is wrong in a
-way that needs a redesign, leave `patched: false`, describe it in the PR, and
-fix only what is safe. Avoid widening the run.
+Fix what you find even when it reaches past the target: a sweep across many
+files, a sibling with the same bug, or a test that was red before you came
+(the open list's three oldest entries were each "too wide" or "unrelated",
+and each took under an hour to fix). Leave `patched: false` only when the fix
+is unsafe here: a product that needs a redesign, a file in the owner-only
+core of `.github/CODEOWNERS` that wants its own PR, or another person's open PR. Say
+in `issue` what the fix needs, so the run that picks it up from step 0 can
+start without rediscovering it.
 
 ## 4. Fix the class, not the instance
 
@@ -102,6 +138,40 @@ of ventures with no boundary tests or a `platform/ci/` check that accepts
 anything, prefer one check that catches the class. A lint in `platform/ci/`
 or a shared test helper is better than eight one-off tests. Record it in
 `notes` as the guard you added.
+
+## 4b. Automate: leave a guard that runs without a red-team run
+
+A red-team run happens on about 7% of sessions; a bug can land on any of the
+other 93%. So each run should leave the repository better at catching a class
+of error, especially a security error, with no agent in the loop (owner,
+2026-11-03: red, blue and purple team should "work towards automation systems
+to try to catch security errors even when it's not possible to do a full red
+blue team run"). In rough order of preference:
+
+- **Tighten a check that already runs.** A CI workflow that passes on the
+  input it exists to reject is the cheapest win: give it the failing input as
+  a test, then fix it.
+- **Turn the defect you just fixed into a check**, a lint under `platform/ci/`
+  or a test over every file of that kind, so the next copy fails CI instead
+  of waiting for a red-team run. A new `platform/ci/test_*.py` or `check_*.py`
+  needs no workflow edit: `unwired_checks.py` (via `ventures-tests.yml`) runs it.
+- **Dogfood our own security products on this repository.** `ventures/`
+  ships checkers for workflow injection, secret leaks, pinned actions, Docker
+  build secrets, cookie flags and more. `.github/workflows/workflow-self-audit.yml`
+  runs `ventures/workflow-audit` over our own workflows on every PR and fails on
+  a high finding. Wiring another checker in the same way (a guard on our own
+  tree that starts green) beats re-auditing by hand. Running one over our tree
+  also tests the product: the first self-audit found a path bug in its JSON
+  and SARIF output.
+- **Feed the queue.** CodeQL alerts already reach agents as files
+  (`platform/ci/security_alerts.py`, the `security-alerts` branch). A check
+  that writes its findings into a file queue like that one counts too.
+
+A new workflow that needs a secret or a write token is a `priv-*` workflow
+and owner-only (`.github/CODEOWNERS`): open it as its own small PR so the
+fixes in this run aren't held up. Any other new workflow lands like the rest
+once `ci-policy` and the risk review (`docs/security/risk-review.md`) pass. Say in `notes` which
+guard you added or tightened, and what it caught on its first run.
 
 ## 5. Record and land
 
@@ -127,4 +197,5 @@ numbers in the PR are a summary, never the source.
   generated trees out of a campaign too (`research/` is fair game since the
   mirror was retired on 2026-10-16; its suites run under the same probe limit).
 - Real defects in other people's open pull requests go in a comment on that
-  PR, not a fix pushed to their branch.
+  PR, not a fix pushed to their branch. The same defect on `main` is yours to
+  fix.

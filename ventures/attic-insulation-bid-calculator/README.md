@@ -9,7 +9,7 @@ a price-per-square-foot special goes out.
 **Open [`index.html`](index.html) directly in a browser**, or serve this
 directory statically. It is a self-contained, zero-dependency page: no build
 step, no network calls, no accounts. Live at
-<https://duncan-haywood.github.io/oss-monorepo/attic-insulation-bid-calculator/>.
+<https://marisstella.app/attic-insulation-bid-calculator/>.
 
 ```bash
 # Serve it locally
@@ -128,4 +128,4 @@ on it**, and for meeting any obligation it helps you prepare for. To the
 maximum extent permitted by law, the authors accept no liability for any
 loss or damage arising from its use.
 
-MIT licensed — see [`LICENSE`](LICENSE).
+FSL-1.1-MIT licensed — see [`LICENSE`](LICENSE).

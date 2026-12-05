@@ -2,7 +2,7 @@
 
 **Find your true cost per billable hour as an HVAC contractor, price a service call at Good, Better and Best with tiered parts and equipment markup and a callback reserve, set a diagnostic fee, and see what an average call earns at your mix of customer choices against quoting one repair price.** Browser page, no install; a price-book builder exports CSV.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/hvac-repair-tier-price-calculator/
+**Live tool:** https://marisstella.app/hvac-repair-tier-price-calculator/
 
 After using this, you can put three priced options in front of a customer from your own costs, which used to be one number copied from a competitor.
 
@@ -24,4 +24,4 @@ No network call, no account, no analytics vendor. Anonymous feature counts (`cal
 
 ## Licence
 
-MIT, no warranty. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.
+FSL-1.1-MIT, no warranty. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.

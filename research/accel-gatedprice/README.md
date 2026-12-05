@@ -2,7 +2,7 @@
 
 Eighth step of track 8 (task-specific AI accelerators) in `PROJECTS.md`. It takes two items from the "Next steps" of `accel-pdkprice`: price a **clock-gated** weight-stationary (WS) design (the integrated clock gate, ICG, is in the liberty file), and repeat the library reading with another open PDK (GF180MCU). It seemed worth doing because `accel-pdkprice` ended on "WS needs cheap idle flops", and clock gating is the standard way to make idle flops cheap. The question: if the extra accumulators of register-file WS sit behind clock gates, does WS beat output-stationary (OS) at SKY130's own prices, and how many flops may share one gate?
 
-**Live page:** https://duncan-haywood.github.io/oss-monorepo/research/accel-gatedprice/
+**Live page:** https://marisstella.app/research/accel-gatedprice/
 
 **Builds on.** `research/accel-fetchprice` (breakeven ratios, copied to `data/` with a test that it still equals the original), `research/accel-pdkprice` (the four OpenRAM macro access energies, copied to `data/sky130_sram.json` with the same kind of test; the flop figure is re-derived here and a test checks it against the 46.4 fJ there). Liberty files: SKY130 HD `tt_025C_1v80` and GF180MCU `mcu7t5v0` / `mcu9t5v0` `tt_025C` at 3.3 V and 5 V, from OpenROAD-flow-scripts at the commit pinned in `accel-pdkprice/fetch_pdk.sh` (Apache-2.0; fetched, not vendored). No lab in `prompt.md` works on this; no lab tag is claimed.
 
@@ -35,6 +35,14 @@ python3 experiments/figure.py            # needs matplotlib; writes experiments/
 - The gated flops are assumed written exactly as often as OS's accumulators. WS writes each accumulator once per product too, but this is taken from the structure, not checked in RTL.
 - The accumulator width G = 24 is the 24-bit partial sum of the earlier projects; other grouping choices (G = 1 to 576) are in `results.txt`. Only 4-bit weights, P = 8, two layer shapes.
 - GF180 is read at one corner (`tt_025C`) and only its flop and gate; the SKY130 SRAM macros are the only memory prices.
+
+## Known gaps (quality audit, 2026-11-19)
+
+From [`portfolio/quality/audits/2026-11-19-accel-gatedprice.json`](../../portfolio/quality/audits/2026-11-19-accel-gatedprice.json), not yet addressed:
+
+- **Only the extra (B-1)×P accumulators are gated.** A gated weight-stationary design gates all B accumulators per lane, because the one being written rotates, so P more gates are clocked every cycle. For the 64x70 layer at B=2 that roughly doubles the break-even weight energy at 24 flops per gate (0.080 to 0.159 pJ); the auditor's recount moves the winners from 63 to 62 of 64 and the largest flops-per-gate from 27 to 29. The headline holds, but the numbers above use the narrower model.
+- **Table energies are means over every input slew**, up to 8.6 ns in GF180, which inflates GF180 flop energy by about 30 to 60%. At a realistic slew the "7.5 to 27 times SKY130" range is nearer 5 to 17; the gate-to-flop ratio stays about 1.
+- **No clock-gating prior work is cited**, and gating idle registers is standard practice; the contribution is the per-macro pricing, not the idea.
 
 ## Next steps
 Write the gated WS engine in RTL (one `dlclkp` per accumulator) and synthesise it to count the extra cells; add the enable logic to the cost; find or generate a GF180 or ASAP7 SRAM estimate to give a second-node verdict; resolve the OpenRAM per-edge reading with ngspice.

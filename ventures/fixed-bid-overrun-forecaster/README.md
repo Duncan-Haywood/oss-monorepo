@@ -4,7 +4,7 @@ A free browser tool (and small Node CLI) for anyone billing a fixed fee: **enter
 your cost budget, how much is physically done and what you have spent, and see whether the
 job finishes inside the price.** Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/fixed-bid-overrun-forecaster/
+**Live tool:** https://marisstella.app/fixed-bid-overrun-forecaster/
 
 After using this, you can now **spot a fixed-price job that will lose money while you can
 still change scope, price or staffing**, which used to mean building an earned-value sheet
@@ -27,4 +27,4 @@ per project.
 Not modelled: change-order rights, retainage, payment timing, taxes, overhead, or whether the percent
 complete is right. No warranty; see the page footer.
 
-Tests: `node --test`. MIT licensed (`LICENSE`); no secrets, no private dependencies.
+Tests: `node --test`. FSL-1.1-MIT licensed (`LICENSE`); no secrets, no private dependencies.

@@ -4,7 +4,7 @@ A free browser tool for homeowners weighing a solar quote: **enter system size, 
 and your electricity price and export credit, and see the payback year, 25-year net gain, NPV and IRR, and
 how the answer moves under net billing, slower price increases or lower production.** Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/solar-payback-calculator/
+**Live tool:** https://marisstella.app/solar-payback-calculator/
 
 After using this, you can now **see whether a quote still pays back if your utility credits exports at a
 fraction of the retail price**, which used to take a spreadsheet you had to build and trust yourself.
@@ -41,5 +41,5 @@ Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

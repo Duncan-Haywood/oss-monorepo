@@ -8,7 +8,7 @@ threats, injury or theft claims, possible fakes, requests for a refund) are
 sorted to the top with a plain-English warning. A second card writes the
 requests that *get* reviews, within Google's rules.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/review-reply-desk/
+**Live tool:** https://marisstella.app/review-reply-desk/
 
 Open `index.html`. No build step, no dependencies. `node --test` runs the suite.
 
@@ -43,7 +43,7 @@ uploaded. With an AI key, only the one review you click Polish on goes from your
 browser to the provider you chose. Anonymous feature counts stay in local
 storage and can be switched off.
 
-MIT licence, see `LICENSE`.
+FSL-1.1-MIT licence, see `LICENSE`.
 
 ## Alternatives, and why this one
 

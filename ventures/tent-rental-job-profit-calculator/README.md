@@ -7,7 +7,7 @@ tent's cost and expected rentals, and your yearly storage/insurance/truck overhe
 target margin**, how many rentals a tent needs to **pay for itself**, break-even jobs a year, and
 compares two jobs side by side.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/tent-rental-job-profit-calculator/
+**Live tool:** https://marisstella.app/tent-rental-job-profit-calculator/
 
 Open `index.html` over any static server (ES module page). No build step, no
 dependencies. `node --test *.test.mjs` runs the suite.
@@ -20,4 +20,4 @@ dependencies. `node --test *.test.mjs` runs the suite.
 or financial advice. Not affiliated with any rental software vendor. **Privacy.** Everything
 runs in your browser; nothing is uploaded.
 
-MIT licence, see `LICENSE`.
+FSL-1.1-MIT licence, see `LICENSE`.

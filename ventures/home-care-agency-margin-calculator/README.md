@@ -8,7 +8,7 @@ for each payer, the bill rate that reaches a target margin, what each extra doll
 wage costs per month, and the refill share at which dropping a payer breaks even.
 Rows are payers, never clients or caregivers; nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/home-care-agency-margin-calculator/
+**Live tool:** https://marisstella.app/home-care-agency-margin-calculator/
 
 Open `index.html`. No build step, no dependencies. `node --test` runs the suite.
 
@@ -20,4 +20,4 @@ wage-and-hour, tax, insurance or Medicaid billing advice. It does not model
 minimum-shift rules, turnover, benefits or program rate floors. Unverified against a
 real agency's books: tested on hand-calculated examples.
 
-MIT licence, see `LICENSE`.
+FSL-1.1-MIT licence, see `LICENSE`.

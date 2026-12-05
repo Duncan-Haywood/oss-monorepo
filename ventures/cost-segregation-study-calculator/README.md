@@ -4,7 +4,7 @@ A free browser tool for owners of rental and commercial property: **estimate wha
 save in year one, and whether it still pays after the study fee, passive-loss limits and recapture on sale.**
 Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/cost-segregation-study-calculator/
+**Live tool:** https://marisstella.app/cost-segregation-study-calculator/
 
 After using this, you can now **decide whether to book a $5,000-$15,000 study before talking to a firm**, which
 used to mean taking the firm's year-one number on trust.
@@ -40,5 +40,5 @@ only in local storage, can be switched off on the page, and honour Do Not Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

@@ -130,3 +130,32 @@ test("generic CSV and empty input", () => {
   assert.match(journalsCsv(ok().journals), /^payout,period,date,category,account,debit,credit,memo\r\n/);
   assert.equal(parsePayouts("").findings[0].severity, "error");
 });
+
+test("fee-column amounts follow the row's kind: ads, labels and tax rows are not booked as fees", () => {
+  // Etsy's statement writes these rows with Amount "--" and the charge under Fees & Taxes.
+  const csv = "Date,Type,Title,Info,Currency,Amount,Fees & Taxes,Net,Tax Details\n" +
+    "\"September 3, 2026\",Sale,Payment for Order #1,,USD,$50.00,--,$50.00,--\n" +
+    "\"September 4, 2026\",Fee,Transaction fee: Mug,,USD,--,-$4.73,-$4.73,--\n" +
+    "\"September 5, 2026\",Marketing,Etsy Ads,,USD,--,-$3.00,-$3.00,--\n" +
+    "\"September 6, 2026\",Shipping,Shipping label: USPS,,USD,--,-$5.12,-$5.12,--\n" +
+    "\"September 7, 2026\",Tax,Sales tax on fees,,USD,--,-$0.40,-$0.40,--\n" +
+    "\"September 8, 2026\",Mystery,Something new,,USD,--,-$1.00,-$1.00,--\n";
+  const r = validate(csv);
+  assert.equal(r.findings.filter((f) => f.severity === "error").length, 0);
+  const by = Object.fromEntries(r.journals[0].lines.map((l) => [l.category, l.debit - l.credit]));
+  assert.equal(by.fees, 473);
+  assert.equal(by.ads, 300);
+  assert.equal(by.labels, 512);
+  assert.equal(by.taxes, 40);
+  assert.equal(by.uncategorised, 100);
+  assert.equal(by.sales, -5000);
+  assert.equal(by.clearing, 5000 - 473 - 300 - 512 - 40 - 100);
+});
+
+test("a refund's fee credit in Fees & Taxes still reduces fees", () => {
+  const csv = "Date,Type,Title,Info,Currency,Amount,Fees & Taxes,Net,Tax Details\n" +
+    "\"September 9, 2026\",Refund,Refund for Order #1,,USD,-$20.00,$0.60,-$19.40,--\n";
+  const by = Object.fromEntries(validate(csv).journals[0].lines.map((l) => [l.category, l.debit - l.credit]));
+  assert.equal(by.refunds, 2000);
+  assert.equal(by.fees, -60);
+});

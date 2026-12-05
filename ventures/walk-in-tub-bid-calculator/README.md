@@ -8,7 +8,7 @@ cast versus whirlpool versus air-jet versus extra-wide, then
 door, tile, grab bars, and floor work — and shows the margin
 before the price goes out.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/walk-in-tub-bid-calculator/
+**Live tool:** https://marisstella.app/walk-in-tub-bid-calculator/
 
 **After using this, you can now** send a walk-away walk-in-tub
 price that sees the alcove, the unit, whether they already
@@ -128,6 +128,11 @@ Events counted: `bid_calculated`, `preset_applied`, `scope_changed`,
 - Accessibility clearances, structural engineering, and plumbing
   design are not designed here — that is the contractor or the
   building official.
+- **No electrical line for jetted tubs.** A whirlpool or air-jet tub
+  needs its own GFCI-protected circuit (NEC 680.71), usually run by an
+  electrician; the tub option's "pump, GFCI" label does not add that cost,
+  so enter it in other cost. No input for water-heater capacity either
+  ([quality audit, 2026-11-19](../../portfolio/quality/audits/2026-11-19-walk-in-tub-bid-calculator.json)).
 
 ## Disclaimer
 
@@ -146,7 +151,7 @@ promise uptime, backups of anything you type, or that a URL will keep
 working. Do not use this as a system of record. If a tool needs to survive,
 export your inputs and run it yourself.
 
-MIT licensed — see [`LICENSE`](LICENSE).
+FSL-1.1-MIT licensed — see [`LICENSE`](LICENSE).
 
 ## Saving and sharing a bid
 

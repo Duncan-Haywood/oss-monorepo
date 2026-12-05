@@ -6,7 +6,7 @@ does not.** It fits a diminishing-returns curve to each channel's own history, r
 spend, finds the split of the same total budget that earns most, and back-tests itself on your last weeks. Nothing
 is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/ad-spend-saturation-optimizer/
+**Live tool:** https://marisstella.app/ad-spend-saturation-optimizer/
 
 After using this, you can now **move budget from saturated channels to ones with headroom, see whether a channel's
 next dollar loses money at your margin, and know how much to trust the advice before you act on it**.
@@ -81,5 +81,5 @@ Independent of ad platforms and analytics vendors; none is named or ranked.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

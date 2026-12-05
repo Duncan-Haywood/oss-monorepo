@@ -7,7 +7,7 @@ business share of each expense, a comparison with the simplified method, and wha
 one more weekly hour is worth. No child or family information is needed; nothing
 is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/family-child-care-time-space-calculator/
+**Live tool:** https://marisstella.app/family-child-care-time-space-calculator/
 
 Open `index.html`. No build step, no dependencies. `node --test` runs the suite.
 
@@ -19,4 +19,4 @@ advice. It does not model depreciation, recapture, Schedule A effects, income
 limits or state rules. Unverified against a filed return: tested on
 hand-calculated examples.
 
-MIT licence, see `LICENSE`.
+FSL-1.1-MIT licence, see `LICENSE`.

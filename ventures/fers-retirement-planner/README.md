@@ -2,7 +2,7 @@
 
 A free browser tool for federal employees under FERS: **enter birth month, service start, pay, sick leave and TSP and see the pension, Special Retirement Supplement and TSP income at every retirement age, the month each kind of retirement first opens, and what one more year of work adds.**
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/fers-retirement-planner/
+**Live tool:** https://marisstella.app/fers-retirement-planner/
 
 After using this, you can **see whether waiting for 62 (the 1.1% multiplier) or for 30 years (the supplement) beats retiring at your minimum retirement age**, which used to be an OPM estimate request or a spreadsheet per scenario.
 
@@ -36,5 +36,5 @@ Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Independent of OPM, the Thrift Savings Plan and any agency. Free and open source (MIT, see `LICENSE`). Optional support:
+Independent of OPM, the Thrift Savings Plan and any agency. Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

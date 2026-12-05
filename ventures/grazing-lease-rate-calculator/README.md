@@ -6,7 +6,7 @@ same month costs as hay, and the rent range where the landowner beats the altern
 beats feeding hay.** A drought table shows head and rent at 75% and 50% of the forage entered. Nothing is
 uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/grazing-lease-rate-calculator/
+**Live tool:** https://marisstella.app/grazing-lease-rate-calculator/
 
 After using this, you can now **tell what a pasture can carry and what rent per AUM both sides should
 accept**, which used to be a handshake number or a spreadsheet rebuilt for each lease.
@@ -21,4 +21,4 @@ Not modelled: water and fence development, gain- or price-indexed rent, rotation
 taxes, the lease contract. The tool holds no rates or forage data; the example numbers are made up.
 Not legal, tax or financial advice. No warranty; see the page footer.
 
-Tests: `node --test`. MIT licensed (`LICENSE`); no secrets, no private dependencies.
+Tests: `node --test`. FSL-1.1-MIT licensed (`LICENSE`); no secrets, no private dependencies.

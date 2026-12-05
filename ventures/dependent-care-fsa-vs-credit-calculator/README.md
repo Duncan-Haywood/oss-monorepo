@@ -4,7 +4,7 @@ A free browser tool for working parents: **enter your childcare spending, income
 whether a dependent care FSA or the child and dependent care tax credit saves more, and the best split
 between the two.** Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/dependent-care-fsa-vs-credit-calculator/
+**Live tool:** https://marisstella.app/dependent-care-fsa-vs-credit-calculator/
 
 After using this, you can now **pick how much to elect in your employer's dependent care FSA, knowing every
 FSA dollar shrinks the expenses the credit can use**.
@@ -39,5 +39,5 @@ Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

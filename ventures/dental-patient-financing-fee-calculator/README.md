@@ -2,7 +2,7 @@
 
 A free browser tool for dental and orthodontic practices: **compare third-party patient financing, an in-house payment plan and pay-in-full for a large treatment fee**, in what the practice keeps in today's money and in expected value once you weigh each by how many presented cases patients accept.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/dental-patient-financing-fee-calculator/
+**Live tool:** https://marisstella.app/dental-patient-financing-fee-calculator/
 
 After using this, you can **say whether patient financing earns back its merchant fee on your own numbers**, instead of taking a vendor's word that it "raises case acceptance", and see the merchant fee at which your own plan would be the better deal.
 
@@ -30,5 +30,5 @@ Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

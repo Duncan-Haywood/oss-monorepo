@@ -2,7 +2,7 @@
 
 **Find affected software components and assemble a customer-reviewed Cyber Resilience Act incident draft in minutes.** Give it a customer-owned SBOM and advisory export; it makes only exact name/ecosystem/version matches and produces JSON evidence or a copyable Article 14 draft.
 
-**Live page:** https://duncan-haywood.github.io/oss-monorepo/cra-evidence-desk/
+**Live page:** https://marisstella.app/cra-evidence-desk/
 
 Two surfaces, same rules:
 
@@ -30,6 +30,10 @@ The tool never contacts an authority, files a notification, claims compliance, i
 Package URLs are read wherever present, which is what lets a CycloneDX SBOM and an OSV advisory meet: they spell the same registry differently (`golang` vs `Go`, `cargo` vs `crates.io`) and the same Maven artifact differently (`namespace/name` vs `group:artifact`). `src/cra_evidence_desk/normalize.py` folds both onto one spelling. Nested CycloneDX sub-components are walked.
 
 Until 2026-09-03 only the plain component list was accepted, which nothing in the world emits — every real user had to hand-convert their SBOM first, in front of a tool whose entire value is not transcribing things by hand.
+
+## Known gaps
+
+From the 2026-11-20 quality census ([audit](../../portfolio/quality/audits/2026-11-20-cra-evidence-desk.json)), still open: Go module versions with a `v` prefix never match, PyPI names differing only by `_`/`-` miss each other (no PEP 503 normalisation), Alpine/Debian packages are not mapped, a mixed OSV record with a range-only package is not listed as not evaluated, `advisory_count` counts version entries rather than advisories, and the Article 14 draft lacks the content Art 14(2) and (4) ask for.
 
 ## Coverage boundary
 

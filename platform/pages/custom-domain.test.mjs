@@ -38,18 +38,22 @@
 // made repeatable on a fixture, because a verification run once and not encoded
 // is the shape CLAUDE.md records paying for repeatedly.
 
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 
-import { buildSite, DEFAULT_BASE_URL } from './build.mjs';
+import { buildSite, DEFAULT_BASE_URL, COMPARE_PATH, GUIDES_PATH } from './build.mjs';
 
 // An origin root, not a subpath — the shape a custom domain produces, and the
 // one no other test in this directory exercises.
 const APEX = 'https://catalogue.test/';
 const DEFAULT_HOST = new URL(DEFAULT_BASE_URL).host;
+const HOST_RE = DEFAULT_HOST.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const DEFAULT_ORIGIN_LINK = new RegExp(
+  `(?:\\b(?:href|src|content|action)=["']|<loc>|"(?:url|item|@id|sameAs|contentUrl|image)"\\s*:\\s*")(?:https?:)?//${HOST_RE}`,
+);
 
 // The two origins a venture's own markup can carry before the build rewrites
 // them: `PLACEHOLDER_ORIGIN` (`https://example.invalid/`), which pages were
@@ -85,10 +89,17 @@ async function site() {
     // Carries a canonical already pointing at the *default* origin — the shape
     // of a venture page written since the Pages route went up. This is the one
     // that dies if `applyBaseUrl`'s default-origin rewrite is removed.
-    'index.html': page('Alpha Calculator', '<h1>Alpha Calculator</h1>', {
-      canonical: `${DEFAULT_BASE_URL}alpha-calculator/`,
-      extra: `<p>See <a href="${DEFAULT_BASE_URL}beta-calculator/">Beta</a>.</p>`,
-    }),
+    'index.html': page(
+      'Alpha Calculator',
+      '<h1>Alpha Calculator</h1><a href="how-much-to-charge.html">How much to charge</a>',
+      {
+        canonical: `${DEFAULT_BASE_URL}alpha-calculator/`,
+        extra: `<p>See <a href="${DEFAULT_BASE_URL}beta-calculator/">Beta</a>.</p>`,
+      },
+    ),
+    // A guide, for the /guides/ test below; a comparison page belongs to
+    // /compare/, not /guides/.
+    'how-much-to-charge.html': page('How much to charge', '<h1>How much to charge</h1>'),
     'vs-jobber.html': page('This calculator vs. Jobber', '<h1>This calculator vs. Jobber</h1>', {
       canonical: `${DEFAULT_BASE_URL}alpha-calculator/vs-jobber.html`,
     }),
@@ -104,19 +115,65 @@ async function site() {
       canonical: `${PLACEHOLDER_ORIGIN}beta-calculator/`,
       extra: `<p>Docs at <a href="${PLACEHOLDER_ORIGIN}docs/guide.html">the guide</a>.</p>`,
     }),
+    // A second tool comparing itself with the same product, so /compare/
+    // groups two pages under one subject.
+    'vs-jobber.html': page('This calculator vs. Jobber', '<h1>This calculator vs. Jobber</h1>'),
   });
 
   const outDir = path.join(out, 'dist');
-  await buildSite({
+  const result = await buildSite({
     venturesDir: ventures,
     outDir,
     baseUrl: APEX,
     log: () => {},
     disableWorker: true,
+    // Markup only: no test here reads a card, and this base URL gives every
+    // card its own key, so drawing them cost ~7,000 cold draws.
+    cards: false,
   });
-  built = { outDir };
+  built = { out, outDir, comparisons: result.comparisons };
   return built;
 }
+
+// The build output is read-only once site() resolves, and three tests sweep
+// all of it: one walk and one read of each text file serve them all. Each
+// sweep had walked about 8,500 files and re-read every text one, about 2 s a
+// sweep alone; what each test asks of a file is kept, not the file
+// (docs/history/pages-test-perf-2026-11-18-temp-dirs-and-one-read.md).
+const TEXT = /\.(html|xml|txt|json|mjs|js|css|webmanifest)$/;
+let sweepMemo;
+function sweep() {
+  sweepMemo ??= site().then(async ({ outDir }) => {
+    const files = await allFiles(outDir);
+    const rows = [];
+    for (const file of files) {
+      // Text surfaces only. A binary asset cannot carry a URL we rewrote, and
+      // reading one as utf8 would produce noise rather than a finding.
+      if (!TEXT.test(file)) continue;
+      const body = await fs.readFile(file, 'utf8');
+      rows.push({
+        file,
+        // A link, canonical, <loc> or JSON-LD URL, not any mention: since
+        // 2026-11-10 the default origin is the site's own domain, which posts
+        // and the plain-text search index name in prose ("marisstella.app
+        // answered 200 ..."). Prose is not a link or a canonical signal.
+        defaultLink: DEFAULT_ORIGIN_LINK.test(body),
+        placeholder: body.includes(PLACEHOLDER_ORIGIN),
+        canonicals: file.endsWith('.html')
+          ? [...body.matchAll(/rel="canonical"\s+href="([^"]*)"/g)].map((m) => m[1])
+          : null,
+      });
+    }
+    return { files, rows };
+  });
+  return sweepMemo;
+}
+
+// The fixture build is about 350 MB; until 2026-11-18 every run left it in
+// the temp directory.
+after(async () => {
+  if (built) await fs.rm(built.out, { recursive: true, force: true });
+});
 
 /** Every file in the artifact, as absolute paths. */
 async function allFiles(dir) {
@@ -131,22 +188,16 @@ async function allFiles(dir) {
 
 test('a custom-domain build leaves no reference to the default origin', async () => {
   const { outDir } = await site();
-  const files = await allFiles(outDir);
+  const { files, rows } = await sweep();
   assert.ok(files.length > 0, 'the fixture build produced no files at all');
 
-  const offenders = [];
-  for (const file of files) {
-    // Text surfaces only. A binary asset cannot carry a URL we rewrote, and
-    // reading one as utf8 would produce noise rather than a finding.
-    if (!/\.(html|xml|txt|json|mjs|js|css|webmanifest)$/.test(file)) continue;
-    const body = await fs.readFile(file, 'utf8');
-    if (body.includes(DEFAULT_HOST)) offenders.push(path.relative(outDir, file));
-  }
+  // Which files count, and what a hit is, are set in sweep().
+  const offenders = rows.filter((r) => r.defaultLink).map((r) => path.relative(outDir, r.file));
 
   assert.deepEqual(
     offenders,
     [],
-    `these files still name the default origin (${DEFAULT_HOST}) after a build ` +
+    `these files still link the default origin (//${DEFAULT_HOST}) after a build ` +
       `under ${APEX}. A canonical tag or <loc> naming the old origin is a ` +
       'duplicate-content signal, not a visible breakage — which is why it needs ' +
       'a test rather than a page load to catch.',
@@ -167,14 +218,9 @@ test('a custom-domain build leaves no reference to the placeholder origin', asyn
   // they are only ever rewritten. Deleting the placeholder rewrite leaves this
   // test as the sole thing that goes red.
   const { outDir } = await site();
-  const files = await allFiles(outDir);
+  const { rows } = await sweep();
 
-  const offenders = [];
-  for (const file of files) {
-    if (!/\.(html|xml|txt|json|mjs|js|css|webmanifest)$/.test(file)) continue;
-    const body = await fs.readFile(file, 'utf8');
-    if (body.includes(PLACEHOLDER_ORIGIN)) offenders.push(path.relative(outDir, file));
-  }
+  const offenders = rows.filter((r) => r.placeholder).map((r) => path.relative(outDir, r.file));
 
   assert.deepEqual(
     offenders,
@@ -216,15 +262,13 @@ test('every sitemap <loc> is an absolute URL on the custom origin', async () => 
 
 test('every canonical tag names the custom origin', async () => {
   const { outDir } = await site();
-  const files = (await allFiles(outDir)).filter((f) => f.endsWith('.html'));
-  assert.ok(files.length > 0, 'the fixture build wrote no HTML');
+  const pages = (await sweep()).rows.filter((r) => r.canonicals);
+  assert.ok(pages.length > 0, 'the fixture build wrote no HTML');
 
   let seen = 0;
-  for (const file of files) {
-    const html = await fs.readFile(file, 'utf8');
-    for (const m of html.matchAll(/rel="canonical"\s+href="([^"]*)"/g)) {
+  for (const { file, canonicals } of pages) {
+    for (const href of canonicals) {
       seen += 1;
-      const href = m[1];
       assert.ok(
         href.startsWith(APEX),
         `${path.relative(outDir, file)} has a canonical off the custom origin: ${href}`,
@@ -236,4 +280,54 @@ test('every canonical tag names the custom origin', async () => {
     }
   }
   assert.ok(seen > 0, 'no canonical tags were found, so this asserted nothing');
+});
+
+// The /compare/ and /guides/ end-to-end tests. They lived in build.test.mjs
+// with a two-venture fixture build of their own, the same fixed work as the
+// build above (every post, research page and hub section) for two extra pages;
+// one fixture now serves both files' tests, one full fixture build fewer per
+// suite run (docs/history/pages-test-perf-2026-11-25-one-fixture-build.md).
+// Their URLs are on APEX, an origin root, as the old fixture's were.
+
+test('the built site publishes /compare/, links it, and lists it in the sitemap', async () => {
+  const { outDir: dist, comparisons } = await site();
+  assert.equal(comparisons.length, 1, 'both tools compare with one product');
+  assert.equal(comparisons[0].subject, 'Jobber');
+
+  const compare = await fs.readFile(path.join(dist, COMPARE_PATH, 'index.html'), 'utf8');
+  assert.ok(compare.includes('href="../alpha-calculator/vs-jobber.html"'));
+  assert.ok(compare.includes('href="../beta-calculator/vs-jobber.html"'));
+
+  const hub = await fs.readFile(path.join(dist, 'index.html'), 'utf8');
+  assert.ok(hub.includes(`href="${COMPARE_PATH}"`), 'the hub must link /compare/');
+
+  const hubSitemap = await fs.readFile(path.join(dist, 'sitemap-hub.xml'), 'utf8');
+  assert.ok(hubSitemap.includes(`<loc>${APEX}${COMPARE_PATH}</loc>`));
+
+  const llms = await fs.readFile(path.join(dist, 'llms.txt'), 'utf8');
+  assert.ok(llms.includes(`${APEX}${COMPARE_PATH}`), 'llms.txt must name /compare/');
+});
+
+test('the built site publishes /guides/, links it, and lists it in the sitemap', async () => {
+  // The end-to-end half of the guides index: the three places a page has to
+  // appear before anyone reaches it — a link a visitor can click, a sitemap
+  // entry a crawler follows, and an llms.txt line an assistant reads.
+  const { outDir: dist } = await site();
+
+  const guides = await fs.readFile(path.join(dist, GUIDES_PATH, 'index.html'), 'utf8');
+  assert.ok(guides.includes('href="../alpha-calculator/how-much-to-charge.html"'));
+  assert.ok(guides.includes('How much to charge'), 'the page’s own heading is the entry');
+  assert.ok(
+    !guides.includes('vs-jobber.html'),
+    'a comparison page has /compare/ and must not be listed twice',
+  );
+
+  const hub = await fs.readFile(path.join(dist, 'index.html'), 'utf8');
+  assert.ok(hub.includes(`href="${GUIDES_PATH}"`), 'the hub must link /guides/');
+
+  const hubSitemap = await fs.readFile(path.join(dist, 'sitemap-hub.xml'), 'utf8');
+  assert.ok(hubSitemap.includes(`<loc>${APEX}${GUIDES_PATH}</loc>`));
+
+  const llms = await fs.readFile(path.join(dist, 'llms.txt'), 'utf8');
+  assert.ok(llms.includes(`${APEX}${GUIDES_PATH}`), 'llms.txt must name /guides/');
 });

@@ -8,7 +8,7 @@ trim, shutters, a scrape of failing paint, a primer coat,
 occupied-home protection, and hard second-story access as their own
 hours — and shows the margin before the price goes out.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/exterior-painting-bid-calculator/
+**Live tool:** https://marisstella.app/exterior-painting-bid-calculator/
 
 **Open [`index.html`](index.html) directly in a browser**, or serve this
 directory statically. It is a self-contained, zero-dependency page: no build
@@ -105,4 +105,4 @@ meeting any obligation it helps you prepare for. To the maximum extent
 permitted by law, the authors accept no liability for any loss or
 damage arising from its use.
 
-MIT licensed — see [`LICENSE`](LICENSE).
+FSL-1.1-MIT licensed — see [`LICENSE`](LICENSE).

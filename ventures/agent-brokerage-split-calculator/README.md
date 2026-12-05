@@ -5,7 +5,7 @@ how many deals you close, then up to three brokerages, and see what you net afte
 deal count where one plan overtakes another, and the split you would need to ask for to match the best one.**
 Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/agent-brokerage-split-calculator/
+**Live tool:** https://marisstella.app/agent-brokerage-split-calculator/
 
 After using this, you can now **tell whether a capped or flat-fee brokerage beats a traditional split at your
 volume**, which used to mean rebuilding each brokerage's terms in a spreadsheet.
@@ -43,5 +43,5 @@ Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

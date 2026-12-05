@@ -6,7 +6,7 @@ redundant or invalid, how much disk dropping them frees, and
 `DROP INDEX CONCURRENTLY` statements to review.** It never connects to your
 database and the pasted text is not uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/postgres-index-auditor/
+**Live tool:** https://marisstella.app/postgres-index-auditor/
 
 After using this, you can now **cut write amplification and disk by removing the
 indexes nothing reads**, without installing an extension or giving a SaaS
@@ -32,5 +32,5 @@ Not modelled: foreign keys that need a supporting index, replicas, statistics
 age, bloat. Statistics reset and are per-server; the output is a list of
 candidates to check, never a decision. No warranty; see the page footer.
 
-Tests: `node --test`. MIT licensed (`LICENSE`); no secrets, no private
+Tests: `node --test`. FSL-1.1-MIT licensed (`LICENSE`); no secrets, no private
 dependencies, no personal data.

@@ -3,7 +3,7 @@
 // portfolio/requests/requests.json with nothing in it unescaped.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { renderCustomDevelopmentPage, renderCustomRequestPage, customRequestPath, REQUEST_KINDS, CUSTOM_DEV_PATH, renderHubSitemap } from './build.mjs';
+import { renderCustomDevelopmentPage, renderCustomRequestPage, renderRequestShowcase, renderRequestFigure, customRequestPath, REQUEST_KINDS, CUSTOM_DEV_PATH, renderRequestFormOptions, REQUEST_OPTIONS_FILE, renderHubSitemap, REQUEST_ASK_CLIP, REQUEST_NOTE_CLIP, noteSentences } from './build.mjs';
 import { FEEDBACK_TYPES } from '../edge/feedback.mjs';
 import { injectChrome } from './build.mjs';
 import { renderSiteFooterNav } from './site-nav.mjs';
@@ -55,7 +55,10 @@ test('the request form offers every kind, needs the licence box, and posts to th
   for (const k of REQUEST_KINDS) assert.ok(html.includes(`value="${k.id}"`), k.id);
   assert.match(html, /https:\/\/edge\.example\/feedback/);
   assert.match(html, /name="licence"/);
-  assert.match(html, /<option value="roof-pitch">Roof pitch<\/option>/);
+  // The tool list is fetched on demand from one shared file, not inlined on every page.
+  assert.ok(!html.includes('<option value="roof-pitch">'));
+  assert.ok(html.includes(`"../${REQUEST_OPTIONS_FILE}"`));
+  assert.match(renderRequestFormOptions({ surfaces }).tools, /<option value="ai-bookkeeper">AI bookkeeper<\/option><option value="roof-pitch">Roof pitch<\/option>/);
   assert.match(html, /<option value="R-0001">R-0001: Books<\/option>/);
   // Every kind maps to a type the edge accepts, so nothing is refused server side.
   for (const k of REQUEST_KINDS) assert.ok(FEEDBACK_TYPES.includes(k.type), k.id);
@@ -82,6 +85,7 @@ test('a request page shows its stage, links what to try, and presets preview fee
   assert.match(html, /href="\.\.\/\.\.\/ai-bookkeeper\/"><strong>Try it/);
   assert.match(html, /value="preview" checked/);
   assert.match(html, /<option value="R-0001" selected>/);
+  assert.ok(html.includes(`"../../${REQUEST_OPTIONS_FILE}"`), 'a request page fetches the pickers from the root');
   assert.match(html, /No warranty/);
   const declined = renderCustomRequestPage({ request: { ...one, status: 'declined', reason: 'needs a paid account' }, baseUrl: base, surfaces, feedbackUrl: 'https://edge.example' });
   assert.match(declined, /needs a paid account/);
@@ -108,4 +112,126 @@ test('offers every request kind and explains the injection screen', () => {
   assert.match(html, /template=idea\.yml&amp;title=%5Bresearch%5D/);
   assert.match(html, /id="screening"/);
   assert.match(html, /portfolio\/requests\/screen\.mjs/);
+});
+
+test('the request form offers dictation, hidden until the browser can do it', () => {
+  const html = renderCustomDevelopmentPage({ baseUrl: base, requests: [one], surfaces, feedbackUrl: 'https://edge.example' });
+  assert.match(html, /data-mic="cdf-job"/);
+  assert.match(html, /data-mic="cdf-done"/);
+  assert.match(html, /<p class="cd-mic-row" hidden>/);
+  assert.match(html, /webkitSpeechRecognition/);
+  assert.match(html, /nothing is sent to this site until you press Send/);
+  // The inline script still parses after the template literal's escaping.
+  const script = html.match(/<script>\s*(\(function\(\)\{[\s\S]*?)<\/script>/)[1];
+  assert.doesNotThrow(() => new Function(script));
+});
+
+test('a research request can name any existing research direction, grouped and escaped', async () => {
+  const { researchDirections } = await import('./build.mjs');
+  const directions = researchDirections();
+  assert.ok(directions.programmes.length > 0, 'open programmes parsed from research/PROGRAMMES.md');
+  assert.ok(directions.themes.length > 0);
+  const html = renderCustomDevelopmentPage({ baseUrl: base, requests: [], surfaces, feedbackUrl: 'https://edge.example', directions });
+  assert.match(html, /id="cdf-dir"/);
+  const { dir } = renderRequestFormOptions({ surfaces, directions });
+  assert.match(dir, /^<optgroup label="Open research programmes">/);
+  for (const p of directions.programmes) assert.ok(dir.includes(`<option value="${p.slug}">`), p.slug);
+  for (const t of directions.themes) for (const p of t.projects) assert.ok(dir.includes(`<option value="${p.slug}">`), p.slug);
+  assert.ok(REQUEST_KINDS.find((k) => k.id === 'research').direction);
+  const evil = renderRequestFormOptions({ surfaces: [{ slug: 'a"b', title: '<img src=x>' }], directions: { programmes: [], themes: [{ name: '<b>t</b>', projects: [{ slug: 'x', title: '<script>y</script>' }] }] } });
+  assert.ok(!evil.dir.includes('<script>y</script>') && !evil.dir.includes('<b>t</b>'));
+  assert.ok(!evil.tools.includes('<img') && !evil.tools.includes('a"b'));
+  // With no directions there is no empty picker.
+  assert.ok(!renderCustomDevelopmentPage({ baseUrl: base, requests: [], surfaces, feedbackUrl: 'https://edge.example' }).includes('cdf-dir'));
+});
+
+test('a long request is clipped in the list and folded on its own page', () => {
+  const sentence = (i) => `Feature ${i} landed 2026-11-0${i % 9 + 1} (with a note, e.g. a caveat. Still inside).`;
+  const long = {
+    id: 'R-0042', title: 'Long one', source: 'owner', status: 'building', received: '2026-11-01', updated: '2026-11-14',
+    ask: 'word '.repeat(300).trim(),
+    next: Array.from({ length: 80 }, (_, i) => sentence(i)).join(' '),
+  };
+  const list = renderCustomDevelopmentPage({ baseUrl: base, requests: [long] });
+  const row = list.slice(list.indexOf('<tr data-status'), list.indexOf('</tr>', list.indexOf('<tr data-status')));
+  let visible = row.replace(/data-text="[^"]*"/, '');
+  for (let previous; previous !== visible; ) {
+    previous = visible;
+    visible = visible.replace(/<[^>]+>/g, '');
+  }
+  assert.ok(visible.length < REQUEST_ASK_CLIP + REQUEST_NOTE_CLIP + 200, `row text is ${visible.length} characters`);
+  assert.match(row, /href="R-0042\/">Full status<\/a>/);
+  assert.match(row, /data-text="[^"]*feature 79 landed/, 'search still sees the whole note');
+
+  const page = renderCustomRequestPage({ request: long, baseUrl: base, requests: [long] });
+  assert.match(page, /<details class="cd-more"><summary>The whole request \(300 words\)/);
+  assert.match(page, /<summary>The full log \(\d+ more entries/);
+  assert.ok(page.includes('Feature 79 landed'), 'the full log is on the page');
+  const items = page.match(/<ul class="cd-log">([\s\S]*?)<\/ul>/)[1].match(/<li>/g).length;
+  assert.ok(items > 60 && items < 80, `${items} log entries`);
+});
+
+test('noteSentences keeps parentheses and abbreviations whole', () => {
+  assert.deepEqual(noteSentences('A landed (x. Y). B, e.g. C, too. 3 more.'), ['A landed (x. Y).', 'B, e.g. C, too.', '3 more.']);
+});
+
+test('a short request is shown whole, with no fold', () => {
+  const short = { id: 'R-0043', title: 'Short', source: 'owner', status: 'building', received: '2026-11-01', updated: '2026-11-14', ask: 'Make a thing.', next: 'Ship it.' };
+  const list = renderCustomDevelopmentPage({ baseUrl: base, requests: [short] });
+  assert.ok(!list.includes('Full status'));
+  const page = renderCustomRequestPage({ request: short, baseUrl: base, requests: [short] });
+  assert.ok(!page.includes('cd-more"><summary'));
+  assert.match(page, /Where it stands:<\/strong> Ship it\./);
+});
+
+test('shows what requests have built: one card per request whose tool has a still', () => {
+  const surfaces = [
+    { slug: 'ai-bookkeeper', title: 'AI Bookkeeper: double-entry books that learn' },
+    { slug: 'sales-agent', title: 'Sales Agent' },
+  ];
+  const requests = [
+    { id: 'R-0003', title: 'Sales', ask: 'a', source: 'owner', status: 'building', received: '2026-10-21', updated: '2026-11-15', project: 'ventures/sales-agent' },
+    { id: 'R-0001', title: 'Books', ask: 'a', source: 'owner', status: 'building', received: '2026-10-21', updated: '2026-10-30', project: 'ventures/ai-bookkeeper' },
+    { id: 'R-0004', title: 'Plans', ask: 'a', source: 'owner', status: 'building', received: '2026-11-02', updated: '2026-11-02', project: 'portfolio/monetization' },
+    { id: 'R-0009', title: 'No', ask: 'a', source: 'issue', status: 'declined', received: '2026-11-02', updated: '2026-11-02', project: 'ventures/sales-agent', reason: 'x' },
+  ];
+  const shots = [
+    { slug: 'ai-bookkeeper', file: 'ai-bookkeeper.webp', caption: 'Files a bank export <fast>', hero: 'ai-bookkeeper-hero.webp', heroWide: 'ai-bookkeeper-hero-1200.webp' },
+    { slug: 'sales-agent', file: 'sales-agent.webp', caption: 'Reads replies' },
+  ];
+  const html = renderRequestShowcase({ requests, surfaces, shots });
+  const cards = html.match(/<li class="cd-built-card">/g) || [];
+  assert.equal(cards.length, 2, 'no card for a request with no tool, or a declined one');
+  assert.ok(html.indexOf('R-0001') < html.indexOf('R-0003'), 'oldest request first');
+  assert.match(html, /<h3><a href="\.\.\/ai-bookkeeper\/">AI Bookkeeper<\/a><\/h3>/, 'the name, not the tagline');
+  assert.match(html, /src="\.\.\/showcase\/ai-bookkeeper-hero\.webp" srcset="\.\.\/showcase\/ai-bookkeeper-hero\.webp 600w, \.\.\/showcase\/ai-bookkeeper-hero-1200\.webp 1200w"/);
+  assert.match(html, /src="\.\.\/showcase\/sales-agent\.webp" width="960" height="600"/);
+  assert.match(html, /loading="lazy"/);
+  assert.ok(html.includes('Files a bank export &lt;fast&gt;'));
+  assert.equal(renderRequestShowcase({ requests, surfaces, shots: [] }), '');
+  const page = renderCustomDevelopmentPage({ baseUrl: base, requests, surfaces, showcase: { shots } });
+  assert.match(page, /id="built"/);
+  assert.ok(!page.includes('What has been built this way'), 'the prose fallback gives way to the cards');
+  assert.ok(page.indexOf('id="built"') < page.indexOf('id="request"') || !page.includes('id="request"'));
+  assert.match(renderCustomDevelopmentPage({ baseUrl: base, requests }), /What has been built this way/);
+});
+
+test("a request's own page opens with the tool it became, when that tool has a still", () => {
+  const surfaces = [{ slug: 'ai-bookkeeper', title: 'AI Bookkeeper: double-entry books that learn' }];
+  const shots = [{ slug: 'ai-bookkeeper', file: 'ai-bookkeeper.webp', caption: 'Files a bank export <fast>', hero: 'ai-bookkeeper-hero.webp', heroWide: 'ai-bookkeeper-hero-1200.webp' }];
+  const request = { id: 'R-0001', title: 'Books', ask: 'a', source: 'owner', status: 'building', received: '2026-10-21', updated: '2026-10-30', project: 'ventures/ai-bookkeeper' };
+  const fig = renderRequestFigure({ request, surfaces, shots });
+  assert.match(fig, /<figure class="cd-req-shot">/);
+  assert.match(fig, /src="\.\.\/\.\.\/showcase\/ai-bookkeeper-hero\.webp" srcset="[^"]*ai-bookkeeper-hero-1200\.webp 1200w"/);
+  assert.match(fig, /width="600" height="375"/, 'sized, so the page does not jump');
+  assert.ok(!/loading="lazy"/.test(fig), 'first thing in main: not lazy');
+  assert.match(fig, /<a href="\.\.\/\.\.\/ai-bookkeeper\/">AI Bookkeeper<\/a>/, 'the name, not the tagline');
+  assert.ok(fig.includes('files a bank export &lt;fast&gt;'), 'caption escaped');
+  assert.equal(renderRequestFigure({ request: { ...request, status: 'declined' }, surfaces, shots }), '');
+  assert.equal(renderRequestFigure({ request, surfaces, shots: [] }), '');
+  assert.equal(renderRequestFigure({ request: { ...request, project: 'portfolio/monetization' }, surfaces, shots }), '');
+  const page = renderCustomRequestPage({ request, surfaces, baseUrl: base, requests: [request], showcase: { shots } });
+  const at = page.indexOf('class="cd-req-shot"');
+  assert.ok(at > page.indexOf('<main') && at < page.indexOf('Where it is'));
+  assert.ok(!renderCustomRequestPage({ request, surfaces, baseUrl: base, requests: [request] }).includes('class="cd-req-shot"'));
 });

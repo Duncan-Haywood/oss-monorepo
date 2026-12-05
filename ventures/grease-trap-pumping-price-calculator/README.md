@@ -2,7 +2,7 @@
 
 A free browser tool for grease trap and interceptor pumping companies: **enter the trap, the truck and your costs, and get a price per visit, the pump-out interval that keeps the trap under the 25% grease-and-solids rule, and what each interval costs per year**. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/grease-trap-pumping-price-calculator/
+**Live tool:** https://marisstella.app/grease-trap-pumping-price-calculator/
 
 After using this, you can now **bid a restaurant's grease trap from the dump trips it really costs, the disposal fee and the interval it needs**, which used to take a flat per-gallon rate and a guess about how often the customer should be pumped.
 
@@ -12,4 +12,4 @@ After using this, you can now **bid a restaurant's grease trap from the dump tri
 2. Pure logic is in `calc.mjs` (`plan()`, `visitCost()`, `interval()`, `intervalTable()`, `encodeShare()`); tests: `node --test`.
 
 Modelled: visit time from drive, setup, pump rate and a share of the dump trip (one load serves several small traps), crew and truck cost per hour, disposal per gallon, manifest cost, margin as a share of the price and a minimum charge; the interval from one inspection reading against a pump-out limit; annual price by interval; disposal-fee sensitivity; a share link. Not modelled: sales tax, permits and local pretreatment fees, emergency call-outs, jetting or camera work, penalties from the local authority, local rates.
-Not legal, tax or financial advice, and not a statement of what your local authority requires: check your own FOG ordinance. No warranty; see the page footer. MIT licensed (`LICENSE`).
+Not legal, tax or financial advice, and not a statement of what your local authority requires: check your own FOG ordinance. No warranty; see the page footer. FSL-1.1-MIT licensed (`LICENSE`).

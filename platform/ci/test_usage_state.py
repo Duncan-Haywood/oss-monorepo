@@ -109,6 +109,10 @@ class ClaimScanning(unittest.TestCase):
         hits = self._scan("usage.yaml records zero observed users across 184 products.\n")
         self.assertEqual(len(hits), 1)
 
+    def test_reports_the_whole_matched_phrase(self):
+        hits = self._scan("usage.yaml records zero observed users across 184 products.\n")
+        self.assertEqual(hits[0][2], "records zero observed users")
+
     def test_finds_a_claim_that_wraps_across_a_line(self):
         """CLAUDE.md:1110 split exactly here, and a line scanner called it clean."""
         body = "while `portfolio/usage/usage.yaml` still recorded\nzero observed users across all 184 products.\n"
@@ -133,6 +137,15 @@ class ClaimScanning(unittest.TestCase):
     def test_a_marker_after_the_claim_on_an_unterminated_last_line_exempts_it(self):
         body = "an earlier line\nit recorded zero observed users, which used to say so"
         self.assertEqual(self._scan(body), [])
+
+    def test_a_marker_on_an_unterminated_line_after_the_claim_line_exempts_it(self):
+        """The window reaches the end of the file, including its last character."""
+        body = "it recorded zero observed users across 1.\nthat used to"
+        self.assertEqual(self._scan(body), [])
+
+    def test_a_claim_after_a_leading_blank_line_is_reported_on_line_two(self):
+        hits = self._scan("\nit recorded zero observed users across 1.\n")
+        self.assertEqual(hits[0][1], 2)
 
     def test_a_marker_on_the_immediately_preceding_plain_line_exempts_it(self):
         self.assertEqual(self._scan("used to open\nit recorded zero observed users across 1.\n"), [])

@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e551b'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EE%3C/text%3E%3C/svg%3E">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>E-Rechnung aus Excel: Rechnungsliste als CSV zu XRechnung</title>
+  <meta name="description" content="Rechnungen aus Excel als E-Rechnung: Liste als CSV speichern, einlesen, jede Rechnung als geprüfte XRechnung herunterladen, auch als ZIP. Ohne Upload.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://example.invalid/einvoice-preflight/e-rechnung-aus-excel.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="E-Rechnung aus Excel: CSV zu XRechnung im Browser">
+  <meta property="og:description" content="Eine Rechnungsliste aus Excel (CSV) wird zu XRechnungen, jede vor dem Download geprüft. 15 Excel-Gewohnheiten gegen die offiziellen Regeln gemessen.">
+  <meta property="og:url" content="https://example.invalid/einvoice-preflight/e-rechnung-aus-excel.html">
+  <meta property="og:locale" content="de_DE">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Ist eine Rechnung aus Excel oder Word eine E-Rechnung?","acceptedAnswer":{"@type":"Answer","text":"Nein. Eine PDF, die aus Excel oder Word gedruckt wird, ist eine sonstige Rechnung. Eine E-Rechnung im Sinne von § 14 UStG ist eine strukturierte Datei nach der Norm EN 16931, etwa eine XRechnung (XML) oder eine ZUGFeRD-PDF ab dem Profil EN 16931. Die Daten aus Excel lassen sich aber in eine solche Datei übertragen."}},{"@type":"Question","name":"Wie mache ich aus meiner Excel-Liste eine XRechnung?","acceptedAnswer":{"@type":"Answer","text":"Speichern Sie die Liste in Excel mit „Speichern unter“ als „CSV UTF-8 (durch Trennzeichen getrennt)“, eine Zeile pro Rechnungsposition. Tragen Sie auf dieser Seite einmal Ihre eigenen Angaben ein, wählen Sie die CSV-Datei und laden Sie die XRechnungen einzeln oder als ZIP herunter. Die Datei bleibt in Ihrem Browser."}},{"@type":"Question","name":"Welche Spalten braucht die CSV-Datei?","acceptedAnswer":{"@type":"Answer","text":"Mindestens Rechnungsnummer, Rechnungsdatum, Kunde, Beschreibung und Einzelpreis (netto), dazu für eine gültige XRechnung den Steuersatz, die Anschrift des Kunden mit PLZ und Ort, seine E-Mail-Adresse für Rechnungen und eine Käuferreferenz. Die Vorlage auf dieser Seite enthält alle Spalten."}},{"@type":"Question","name":"Warum fällt meine XRechnung mit BR-DE-15 durch?","acceptedAnswer":{"@type":"Answer","text":"Die XRechnung verlangt immer eine Käuferreferenz (BT-10), auch zwischen Unternehmen. Bei Behörden ist es die Leitweg-ID, bei Geschäftskunden die Referenz, die der Kunde vorgibt, etwa seine Bestell- oder Kundennummer bei Ihnen. Ohne sie weisen die offiziellen Regeln die Datei mit BR-DE-15 ab."}}]}</script>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #15202b; background: #eef2f6; }
+    body { max-width: 1080px; margin: 0 auto; padding: 32px 18px 64px; }
+    h1 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.02; letter-spacing: -.03em; margin: 0 0 12px; }
+    p, li { line-height: 1.5; }
+    a { color: #0b5f8a; overflow-wrap: anywhere; }
+    .eyebrow { font-size: .8rem; font-weight: 700; letter-spacing: .06em; color: #0b5f8a; margin: 0 0 6px; }
+    .lede { font-size: 1.05rem; max-width: 70ch; color: #3d4f5f; }
+    section { background: #fff; border: 1px solid #d3dbe4; border-radius: 14px; padding: 20px; margin-bottom: 16px; box-shadow: 0 8px 24px #15202b10; }
+    h2 { margin-top: 0; font-size: 1.15rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+    label { display: block; font-size: .82rem; font-weight: 600; color: #3d4f5f; }
+    input, select { width: 100%; box-sizing: border-box; margin-top: 3px; font: inherit; font-size: .95rem; padding: 8px; border: 1px solid #9aabbb; border-radius: 6px; background: #fff; }
+    .table-wrap { overflow-x: auto; max-width: 100%; }
+    table.data { width: 100%; border-collapse: collapse; font-size: .92rem; margin: .6rem 0; }
+    table.data th, table.data td { text-align: left; padding: 7px 9px; border-bottom: 1px solid #d3dbe4; vertical-align: top; }
+    table.data th { font-size: .78rem; color: #3d4f5f; }
+    button, .cta { background: #0b5f8a; color: #fff; border: 0; border-radius: 8px; padding: 10px 14px; font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-block; }
+    button.secondary, .cta.alt { background: #e8eef4; color: #15202b; }
+    button.small { padding: 4px 8px; font-size: .82rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: end; }
+    .err { color: #a61b1b; } .warn { color: #8a5a00; } .ok { color: #116329; font-weight: 700; }
+    .muted, .fine { font-size: .88rem; color: #3d4f5f; }
+    ul.msgs { padding-left: 1.1rem; margin: .3rem 0; font-size: .88rem; }
+    code { background: #eef3f7; padding: 0 3px; border-radius: 4px; }
+    footer { margin-top: 28px; font-size: .84rem; color: #3d4f5f; }
+  </style>
+</head>
+<body>
+<main>
+  <p class="eyebrow"><a href="./" hreflang="en">E-invoice Preflight</a> · <a href="xrechnung-erstellen.html">XRechnung erstellen</a> · <a href="e-rechnung-pruefen.html">E-Rechnung prüfen</a> · <a href="e-rechnung-pflicht-2027.html">E-Rechnungspflicht 2027</a></p>
+  <h1>E-Rechnung aus Excel: die Rechnungsliste als XRechnung</h1>
+  <p class="lede">Viele kleine Betriebe schreiben ihre Rechnungen in Excel. Eine daraus gedruckte PDF ist ab 2027 (über 800.000 Euro Vorjahresumsatz) und ab 2028 (alle) keine zulässige Rechnung an Geschäftskunden mehr. Die Daten sind aber schon da: Speichern Sie die Liste als CSV, lesen Sie sie hier ein und laden Sie für jede Rechnung eine XRechnung herunter, einzeln oder als ZIP. Jede Datei wird vor dem Download berechnet und geprüft. <strong>Nichts wird hochgeladen</strong>; alles läuft in Ihrem Browser.</p>
+  <p><a class="cta" href="#werkzeug">Zum Werkzeug</a> <a class="cta alt" href="e-rechnung-vorlage.csv" download>CSV-Vorlage herunterladen</a> <a class="cta alt" href="#gemessen">Gemessen: 15 Excel-Gewohnheiten</a></p>
+
+  <section id="werkzeug">
+    <h2>1. Ihre Angaben (einmal, für alle Rechnungen)</h2>
+    <div class="grid" id="seller">
+      <label>Firmenname <input data-k="name" autocomplete="organization"></label>
+      <label>Straße und Hausnummer <input data-k="street"></label>
+      <label>PLZ <input data-k="postal_code"></label>
+      <label>Ort <input data-k="city"></label>
+      <label>Land (ISO) <input data-k="country" maxlength="2" value="DE"></label>
+      <label>USt-IdNr. <input data-k="vat_id" placeholder="DE123456789"></label>
+      <label>Steuernummer (ohne USt-IdNr.) <input data-k="tax_number" placeholder="12/345/67890"></label>
+      <label>Rechnungs-E-Mail (elektronische Adresse, BT-34) <input data-k="endpoint_id" type="email"></label>
+      <label>Ansprechpartner <input data-k="contact_name"></label>
+      <label>Telefon <input data-k="contact_phone"></label>
+      <label>E-Mail des Ansprechpartners <input data-k="contact_email" type="email"></label>
+      <label>IBAN <input data-k="iban"></label>
+      <label>Zahlungsbedingungen <input data-k="terms" value="Zahlbar innerhalb von 30 Tagen ohne Abzug"></label>
+    </div>
+    <p class="fine"><label style="display:inline;font-weight:400"><input type="checkbox" id="remember" style="width:auto"> Angaben auf diesem Gerät merken (nur im Browser gespeichert)</label></p>
+
+    <h2 style="margin-top:1.2rem">2. Die Rechnungsliste</h2>
+    <p class="muted">Eine Zeile pro Rechnungsposition; Zeilen mit derselben Rechnungsnummer bilden eine Rechnung. In Excel: „Datei, Speichern unter, CSV UTF-8 (durch Trennzeichen getrennt)“. Semikolon, Komma oder Tabulator, Dezimalkomma und Datum als TT.MM.JJJJ werden erkannt. Spalten: siehe <a href="#spalten">unten</a> oder die <a href="e-rechnung-vorlage.csv" download>Vorlage</a>.</p>
+    <div class="grid">
+      <label>CSV-Datei <input type="file" id="file" accept=".csv,.txt,text/csv"></label>
+      <label>Format <select id="format"><option value="cii">XRechnung 3.0 als XML (CII)</option><option value="ubl">XRechnung 3.0 als XML (UBL 2.1)</option></select></label>
+    </div>
+    <div class="actions">
+      <button type="button" id="convert">E-Rechnungen erstellen</button>
+      <button type="button" class="secondary" id="sample">Mit der Vorlage ausprobieren</button>
+      <button type="button" class="secondary" id="zip" disabled>Alle bestandenen als ZIP</button>
+    </div>
+    <div id="summary" aria-live="polite"></div>
+    <div class="table-wrap"><table class="data" id="results" hidden>
+      <thead><tr><th scope="col">Rechnung</th><th scope="col">Zeilen</th><th scope="col">Kunde</th><th scope="col">Brutto</th><th scope="col">Ergebnis</th><th scope="col"></th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <p class="fine">Die Prüfung vor dem Download ist die eingebaute Form- und Rechenprüfung mit den XRechnung-Zusatzregeln, nicht das vollständige offizielle Schematron. Für die volle Prüfung öffnen Sie die Dateien im <a href="./?profil=xrechnung#drop" hreflang="en">Prüfer mit den XRechnung-Regeln</a> oder im Validator Ihres Empfängers.</p>
+  </section>
+
+  <section id="gemessen">
+    <h2>Gemessen: 15 Excel-Gewohnheiten gegen die offiziellen Regeln</h2>
+    <p>Die <a href="e-rechnung-vorlage.csv" download>Vorlage</a> (zwei Rechnungen, drei Zeilen, ausgedachte Firmen) wurde je um eine Gewohnheit verändert, mit diesem Werkzeug eingelesen, als XRechnung CII geschrieben und geprüft: mit dem Schematron der EN 16931 (CEN) und dem XRechnung-Schematron der KoSIT, und mit unserem eingebauten Prüfer. Stand 30. November 2026, gemessen mit <code>excel-bench.mjs</code>.</p>
+    <div class="table-wrap"><table class="data" id="bench">
+      <thead><tr><th scope="col">Gewohnheit in der Excel-Liste</th><th scope="col">Ergebnis</th></tr></thead>
+      <tbody>
+        <tr><td>Vorlage wie geliefert (Leitweg-ID, Anschrift, E-Mail, Dezimalkomma)</td><td>beide: besteht</td></tr>
+        <tr><td>Käuferreferenz/Leitweg-ID leer</td><td>beide: offizielle Regeln: BR-DE-15; unser Prüfer: XR-001</td></tr>
+        <tr><td>Kundenanschrift ohne PLZ und Ort</td><td>beide: offizielle Regeln: BR-DE-8, BR-DE-9; unser Prüfer: XR-006</td></tr>
+        <tr><td>keine E-Mail-Adresse des Kunden</td><td>beide: unser Prüfer: INV-005</td></tr>
+        <tr><td>kein Leistungsdatum (Rechnungsdatum wird Leistungsdatum)</td><td>beide: besteht</td></tr>
+        <tr><td>Jahr zweistellig (05.01.27)</td><td>RE-2027-001: besteht; RE-2027-002: Import weist ab (Zeile 4)</td></tr>
+        <tr><td>Datum als Excel-Zahl (46392)</td><td>RE-2027-001: besteht; RE-2027-002: Import weist ab (Zeile 4)</td></tr>
+        <tr><td>MwSt als „19 %“</td><td>beide: besteht</td></tr>
+        <tr><td>MwSt im Prozentformat gespeichert (0,19)</td><td>beide: besteht</td></tr>
+        <tr><td>Preis mit „€“ und Tausenderpunkt (1.250,00 €)</td><td>beide: besteht</td></tr>
+        <tr><td>englisches Excel: Komma als Trenner, Dezimalpunkt</td><td>beide: besteht</td></tr>
+        <tr><td>MwSt 0 ohne Steuerkategorie und Hinweis</td><td>RE-2027-001: Import weist ab (Zeile 2, Zeile 3); RE-2027-002: Import weist ab (Zeile 4)</td></tr>
+        <tr><td>Kleinunternehmer: MwSt 0, Kategorie E, Hinweis auf § 19 UStG</td><td>beide: besteht</td></tr>
+        <tr><td>Einheit „Paket“</td><td>beide: Ersteller weist ab (Einheit unbekannt)</td></tr>
+        <tr><td>zwei Zeilen einer Rechnung mit verschiedenem Datum</td><td>RE-2027-001: Import weist ab (Zeile 3); RE-2027-002: besteht</td></tr>
+      </tbody>
+    </table></div>
+    <p><strong>Was die Messung gefunden hat.</strong> Im ersten Lauf ließ das Werkzeug eine Zeile mit „MwSt 0“ und ohne Steuerkategorie durch: Der Ersteller schrieb sie als Kategorie Z (Nullsatz), und <strong>die offiziellen Regeln nahmen die Datei an</strong>. Für einen Kleinunternehmer (Kategorie E mit Hinweis auf § 19 UStG), eine Bauleistung nach § 13b UStG (AE) oder eine innergemeinschaftliche Lieferung (K) wäre das die falsche Steuerbehandlung in einer formal gültigen Datei. Seit dieser Messung weist der Import eine 0-%-Zeile ohne Steuerkategorie ab und nennt die Kategorien.</p>
+    <p>Zweitens: Die XRechnung verlangt auch zwischen Unternehmen eine <strong>Käuferreferenz</strong> (BT-10). In der ersten Fassung der Vorlage hatte nur die Rechnung an die Behörde eine (die Leitweg-ID), und die andere fiel mit BR-DE-15 durch. Bei Geschäftskunden genügt die Referenz, die der Kunde vorgibt, etwa seine Bestellnummer oder seine Kundennummer bei Ihnen; die Vorlage hat dafür jetzt die Spalte „Käuferreferenz (Leitweg-ID)“. Drittens fehlt in Excel-Listen oft die E-Mail-Adresse des Kunden für Rechnungen (BT-49). Die XRechnung 3.0 verlangt sie; das offizielle Schematron meldet ihr Fehlen nicht, unser Prüfer schon (INV-005), weil der Empfänger die Datei trotzdem ablehnen kann.</p>
+    <p class="fine">Gemessen wurden die Geschäftsregeln (Schematron), nicht das XML-Schema, an ausgedachten Daten. Ob eine Steuerbehandlung auf Ihre Umsätze zutrifft, klären Sie mit Ihrer Steuerberatung.</p>
+  </section>
+
+  <section id="spalten">
+    <h2>Welche Spalten das Werkzeug liest</h2>
+    <p>Die Kopfzeile wird nach dem Namen gelesen, Groß- und Kleinschreibung, Umlaute und Satzzeichen egal; die Reihenfolge ist frei. Unbekannte Spalten werden genannt und übersprungen.</p>
+    <div class="table-wrap"><table class="data">
+      <thead><tr><th scope="col">Angabe</th><th scope="col">Spaltennamen (Beispiele)</th><th scope="col">Pflicht</th></tr></thead>
+      <tbody>
+        <tr><td>Rechnungsnummer</td><td>Rechnungsnummer, Re-Nr., Belegnummer</td><td>ja</td></tr>
+        <tr><td>Rechnungsdatum</td><td>Rechnungsdatum, Datum</td><td>ja</td></tr>
+        <tr><td>Liefer- oder Leistungsdatum</td><td>Leistungsdatum, Lieferdatum (oder Leistungszeitraum von/bis)</td><td>nein: ohne sie gilt das Rechnungsdatum, und die Rechnung sagt das</td></tr>
+        <tr><td>Fälligkeit</td><td>Fällig am, Zahlbar bis</td><td>nein</td></tr>
+        <tr><td>Kunde</td><td>Kunde, Firma, Rechnungsempfänger</td><td>ja</td></tr>
+        <tr><td>Anschrift</td><td>Straße, PLZ, Ort, Land</td><td>PLZ und Ort für die XRechnung (BR-DE-8, -9)</td></tr>
+        <tr><td>E-Mail des Kunden für Rechnungen</td><td>E-Mail</td><td>für die XRechnung (BT-49)</td></tr>
+        <tr><td>Käuferreferenz</td><td>Käuferreferenz, Leitweg-ID, Ihr Zeichen</td><td>für die XRechnung (BR-DE-15)</td></tr>
+        <tr><td>USt-IdNr. des Kunden</td><td>USt-IdNr.</td><td>bei § 13b und EU-Lieferungen</td></tr>
+        <tr><td>Position</td><td>Beschreibung, Bezeichnung, Artikel, Leistung</td><td>ja</td></tr>
+        <tr><td>Menge und Einheit</td><td>Menge, Anzahl; Einheit (Std, Stk., m², lfm, pauschal, Tag)</td><td>nein: Menge 1, Stück</td></tr>
+        <tr><td>Einzelpreis netto</td><td>Einzelpreis, Preis, EP netto</td><td>ja</td></tr>
+        <tr><td>Steuersatz</td><td>MwSt %, USt-Satz, Steuersatz</td><td>ja</td></tr>
+        <tr><td>Steuerkategorie und Befreiungsgrund</td><td>Steuerkategorie (E, AE, K, G, Z), Befreiungsgrund</td><td>bei 0 %</td></tr>
+        <tr><td>Belegart</td><td>Belegart: Rechnung oder Gutschrift (mit Ursprungsrechnung)</td><td>nein</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>Was dieses Werkzeug nicht tut</h2>
+    <p>Es liest keine .xlsx-Datei direkt (speichern Sie als CSV), rechnet keine Bruttopreise in Nettopreise um, verschickt und archiviert nichts. Für eine einzelne Rechnung mit Ab- und Zuschlägen, Abschlagsrechnungen am Bau oder eine ZUGFeRD-PDF nutzen Sie das Formular <a href="xrechnung-erstellen.html">XRechnung erstellen</a>. Als Kleinunternehmer: <a href="e-rechnung-kleinunternehmer.html">E-Rechnung für Kleinunternehmer</a>; im Handwerk: <a href="e-rechnung-handwerker.html">E-Rechnung für Handwerker</a>; welche Fehlermeldung was bedeutet: <a href="xrechnung-fehler.html">XRechnung-Fehler</a>.</p>
+  </section>
+
+  <section>
+    <h2>Für Steuerberater und Rechnungsteams</h2>
+    <p>Ein kostenpflichtiger Dienst, der jede verletzte Regel verständlich auf Deutsch erklärt, eine korrigierte Datei vorschlägt und viele Mandanten auf einmal prüft, ist in Entwicklung. Noch ist nichts zu kaufen: <a href="https://marisstella.app/industries/eu-e-invoicing/">Frühzugang und Fristen</a>.</p>
+  </section>
+
+  <section id="faq">
+    <h2>Häufige Fragen</h2>
+    <h3>Ist eine Rechnung aus Excel oder Word eine E-Rechnung?</h3>
+    <p>Nein. Eine PDF, die aus Excel oder Word gedruckt wird, ist eine sonstige Rechnung. Eine E-Rechnung im Sinne von § 14 UStG ist eine strukturierte Datei nach der Norm EN 16931, etwa eine XRechnung (XML) oder eine ZUGFeRD-PDF ab dem Profil EN 16931. Die Daten aus Excel lassen sich aber in eine solche Datei übertragen.</p>
+    <h3>Wie mache ich aus meiner Excel-Liste eine XRechnung?</h3>
+    <p>Speichern Sie die Liste in Excel mit „Speichern unter“ als „CSV UTF-8 (durch Trennzeichen getrennt)“, eine Zeile pro Rechnungsposition. Tragen Sie auf dieser Seite einmal Ihre eigenen Angaben ein, wählen Sie die CSV-Datei und laden Sie die XRechnungen einzeln oder als ZIP herunter. Die Datei bleibt in Ihrem Browser.</p>
+    <h3>Welche Spalten braucht die CSV-Datei?</h3>
+    <p>Mindestens Rechnungsnummer, Rechnungsdatum, Kunde, Beschreibung und Einzelpreis (netto), dazu für eine gültige XRechnung den Steuersatz, die Anschrift des Kunden mit PLZ und Ort, seine E-Mail-Adresse für Rechnungen und eine Käuferreferenz. Die Vorlage auf dieser Seite enthält alle Spalten.</p>
+    <h3>Warum fällt meine XRechnung mit BR-DE-15 durch?</h3>
+    <p>Die XRechnung verlangt immer eine Käuferreferenz (BT-10), auch zwischen Unternehmen. Bei Behörden ist es die Leitweg-ID, bei Geschäftskunden die Referenz, die der Kunde vorgibt, etwa seine Bestell- oder Kundennummer bei Ihnen. Ohne sie weisen die offiziellen Regeln die Datei mit BR-DE-15 ab.</p>
+  </section>
+</main>
+<footer>
+  <p><strong>Ohne Gewähr (no warranty).</strong> Dieses Werkzeug ist kostenlos und wird ohne jede ausdrückliche oder stillschweigende Gewährleistung bereitgestellt. Es ist keine Rechts-, Steuer-, Finanz- oder Buchhaltungsberatung und ersetzt keine fachkundige Person (not legal, tax, financial, or accounting advice), kein zertifiziertes Rechnungssystem und keine Archivierung. <strong>Prüfen Sie das Ergebnis selbst und mit dem Prüfer Ihres Empfängers, bevor Sie sich darauf verlassen.</strong> Soweit gesetzlich zulässig, haften die Autoren nicht für Schäden aus der Nutzung.</p>
+  <p><strong>Nichts verlässt Ihren Browser.</strong> Rechnungsdaten werden nie hochgeladen (never uploaded); es gibt keine Konten, Cookies oder Analysedienste. Optionale anonyme Zähler auf Ihrem Gerät speichern nur den Ereignisnamen und den Tag. <label style="display:inline"><input id="usageOptOut" type="checkbox" style="width:auto"> Nicht speichern</label></p>
+  <p>Kostenlos und quelloffen (FSL-1.1-MIT). <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> ist freiwillig und ändert nichts an dem, was das Werkzeug tut.</p>
+</footer>
+
+<script type="module">
+  import { importCsv, zipFiles } from "./csv-import.mjs";
+  import { generateInvoice } from "./generate.mjs";
+  import { messageDe, pathDe } from "./create-messages-de.mjs";
+  import { recordUsage, readOptOut, writeOptOut, usageStorage } from "./usage.mjs";
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const safe = (fn) => { try { return fn(); } catch { return undefined; } };
+  const optedOut = () => $("usageOptOut").checked;
+  $("usageOptOut").checked = !!safe(() => readOptOut(usageStorage()));
+  $("usageOptOut").addEventListener("change", () => safe(() => writeOptOut(usageStorage(), optedOut())));
+  const money = (n) => new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(n);
+  const KEY = "einvoice-excel-seller";
+  const fields = () => Object.fromEntries([...document.querySelectorAll("#seller [data-k]")].map((el) => [el.dataset.k, el.value.trim()]));
+  const saved = safe(() => JSON.parse(localStorage.getItem(KEY) || "null"));
+  if (saved && typeof saved === "object") {
+    $("remember").checked = true;
+    for (const el of document.querySelectorAll("#seller [data-k]")) if (typeof saved[el.dataset.k] === "string") el.value = saved[el.dataset.k];
+  }
+  const remember = () => safe(() => ($("remember").checked ? localStorage.setItem(KEY, JSON.stringify(fields())) : localStorage.removeItem(KEY)));
+  $("remember").addEventListener("change", remember);
+
+  let preflight = null;
+  const loadPreflight = () => (preflight ||= import("./report.mjs"));
+  let passed = [];
+
+  async function run(csvText) {
+    remember();
+    safe(() => recordUsage(usageStorage(), optedOut(), "einvoice_csv_import_attempted"));
+    const f = fields();
+    const seller = {
+      name: f.name, street: f.street, postal_code: f.postal_code, city: f.city, country: f.country || "DE", vat_id: f.vat_id, tax_number: f.tax_number,
+      endpoint: f.endpoint_id ? { scheme: "EM", id: f.endpoint_id } : null,
+      contact: { name: f.contact_name, phone: f.contact_phone, email: f.contact_email },
+    };
+    const r = importCsv(csvText, { seller, payment: { iban: f.iban, account_name: f.name }, terms: f.terms });
+    const tbody = document.querySelector("#results tbody");
+    tbody.innerHTML = ""; passed = []; $("zip").disabled = true;
+    if (r.errors.length && !r.invoices.length) {
+      $("summary").innerHTML = `<p class="err"><b>Die Datei konnte nicht gelesen werden:</b></p><ul class="msgs err">${r.errors.map((e) => `<li>${esc(e)}</li>`).join("")}</ul>`;
+      $("results").hidden = true;
+      return;
+    }
+    let rep;
+    try { rep = await loadPreflight(); } catch { $("summary").innerHTML = `<p class="err">Die Prüfung wurde nicht geladen. Prüfen Sie die Verbindung und versuchen Sie es erneut.</p>`; return; }
+    const format = $("format").value;
+    let ok = 0;
+    for (const inv of r.invoices) {
+      const tr = document.createElement("tr");
+      let result = "", gross = "", action = "";
+      if (inv.errors.length) {
+        result = `<span class="err">nicht erstellt</span><ul class="msgs err">${inv.errors.map((e) => `<li>Zeile ${e.row}: ${esc(e.message)}</li>`).join("")}</ul>`;
+      } else {
+        const g = generateInvoice(inv.draft, { format, profile: "xrechnung" });
+        const list = (items, cls) => items.length ? `<ul class="msgs ${cls}">${items.map((m) => `<li>${esc(pathDe(m.path))}: ${esc(messageDe(m.message))}</li>`).join("")}</ul>` : "";
+        if (!g.ok) result = `<span class="err">nicht erstellt</span>${list(g.errors, "err")}${list(g.warnings, "warn")}`;
+        else {
+          gross = money(g.totals.due);
+          const check = rep.buildJsonReport(await rep.preflightDocuments([{ name: g.filename, source: g.xml }], { profile: "xrechnung" }));
+          const findings = (check.errors || []).filter(rep.isBlocking);
+          result = findings.length
+            ? `<span class="warn">erstellt, ${findings.length} Befund(e)</span><ul class="msgs warn">${findings.map((x) => `<li>${/^BR-/.test(x.rule) ? `<a href="rules/de/${esc(String(x.rule).toLowerCase())}.html">${esc(x.rule)}</a>` : esc(x.rule)} ${esc(x.message)}</li>`).join("")}</ul>${list(g.warnings, "warn")}`
+            : `<span class="ok">erstellt, ohne Befund</span>`;
+          if (!findings.length) { passed.push({ name: g.filename, data: g.xml }); ok++; }
+          const blob = URL.createObjectURL(new Blob([g.xml], { type: "application/xml" }));
+          action = `<a class="cta alt" style="padding:4px 8px;font-size:.82rem" href="${blob}" download="${esc(g.filename)}">XML</a>`;
+        }
+      }
+      const rows = inv.rows.length > 1 ? `${inv.rows[0]}–${inv.rows[inv.rows.length - 1]}` : String(inv.rows[0]);
+      tr.innerHTML = `<td>${esc(inv.number)}</td><td>${rows}</td><td>${esc(inv.draft.buyer.name)}</td><td>${gross}</td><td>${result}</td><td>${action}</td>`;
+      tbody.appendChild(tr);
+    }
+    $("results").hidden = false;
+    $("zip").disabled = passed.length === 0;
+    $("summary").innerHTML = `<p class="${ok === r.invoices.length ? "ok" : "warn"}">${r.invoices.length} Rechnung(en) gelesen, ${ok} ohne Befund.</p>` +
+      `<p class="muted">${r.notes.map(esc).join(" ")}</p>` + (r.errors.length ? `<ul class="msgs err">${r.errors.map((e) => `<li>${esc(e)}</li>`).join("")}</ul>` : "");
+    safe(() => recordUsage(usageStorage(), optedOut(), "einvoice_csv_import_converted"));
+  }
+
+  $("convert").onclick = async () => {
+    const file = $("file").files[0];
+    if (!file) { $("summary").innerHTML = `<p class="err">Bitte zuerst eine CSV-Datei wählen, oder „Mit der Vorlage ausprobieren“.</p>`; return; }
+    if (file.size > 5_000_000) { $("summary").innerHTML = `<p class="err">Die Datei ist größer als 5 MB; bitte in kleinere Listen teilen.</p>`; return; }
+    const buf = new Uint8Array(await file.arrayBuffer());
+    let text;
+    try { text = new TextDecoder("utf-8", { fatal: true }).decode(buf); } catch { text = new TextDecoder("windows-1252").decode(buf); }
+    await run(text);
+  };
+  $("sample").onclick = async () => {
+    const res = await fetch("e-rechnung-vorlage.csv");
+    if (!res.ok) { $("summary").innerHTML = `<p class="err">Die Vorlage wurde nicht geladen.</p>`; return; }
+    const empty = !fields().name;
+    if (empty) {
+      const demo = { name: "Muster Software GmbH", street: "Hauptstrasse 1", postal_code: "10115", city: "Berlin", country: "DE", vat_id: "DE136695976", endpoint_id: "billing@muster.example", contact_name: "Erika Muster", contact_phone: "+49 30 123456", contact_email: "billing@muster.example", iban: "DE02120300000000202051" };
+      for (const el of document.querySelectorAll("#seller [data-k]")) if (Object.hasOwn(demo, el.dataset.k)) el.value = demo[el.dataset.k];
+    }
+    await run(await res.text());
+  };
+  $("zip").onclick = () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([zipFiles(passed)], { type: "application/zip" }));
+    a.download = "e-rechnungen.zip"; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+</script>
+</body>
+</html>

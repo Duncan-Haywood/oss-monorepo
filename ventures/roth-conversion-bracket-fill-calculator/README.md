@@ -6,7 +6,7 @@ fills the bracket, the federal tax it costs, what every bracket would allow,
 and how many years a traditional IRA balance takes at that pace. Entirely
 client-side; nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/roth-conversion-bracket-fill-calculator/
+**Live tool:** https://marisstella.app/roth-conversion-bracket-fill-calculator/
 
 It also models two traps most conversion calculators miss:
 
@@ -29,4 +29,4 @@ state tax, credits, AMT; MAGI add-backs. Not tax advice.
 ## Run
 
 Static ES modules, no build step: open `index.html`, or `node --test`.
-MIT licensed; support is optional via GitHub Sponsors.
+FSL-1.1-MIT licensed; support is optional via GitHub Sponsors.

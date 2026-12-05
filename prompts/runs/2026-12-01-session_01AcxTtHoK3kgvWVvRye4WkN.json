@@ -1,0 +1,508 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01AcxTtHoK3kgvWVvRye4WkN",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T02:06:55Z",
+  "ended": "2026-12-01T02:08:31Z",
+  "wall_minutes": 10.19,
+  "tokens_in": 3971809,
+  "tokens_out": 19332,
+  "cost_usd": 1.8243,
+  "tool_calls": 49,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20885",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "A one-off scan of earlier records for payapps campaigns ran for over 120 s and was stopped (a Python start per record); `--fresh` and claim branches answered the question instead."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "Nothing lists which products were red-teamed recently. Claim branches (claim/*/redteam-*) were the fastest signal, and I found them only through slug_dupe.py. One line telling runs to check them would save a pick that collides (payapps billing was done 2026-11-29)."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "No blog post: a red-team fix to an internal scheduling guard has no reader-facing story, and the owner wants consolidated posts, not one per PR.",
+      "did": "Wrote the defect up in the record and PR body only",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Targets: jobshop-quote quote-diff.ts, unsubscribe-token.ts and shop-load.ts (3 campaigns of 8). Seeded 24, caught 16; 5 gaps covered by new tests, 3 equivalent. Guard added: shop-load planning-horizon tests (a quote, an order and a scheduled job past 10 years, plus the boundary), which hang without the fix. Sibling sweep: 18 other ventures walk dates day by day; wall-framing-takeoff/schedule.mjs already validates its inputs, and I did not audit the rest this run. Verification: jobshop-quote unit vitest 1191/1191 passed, tsc clean, biome clean.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/quote-diff.ts",
+        "test": "/home/user/oss-monorepo/ventures/jobshop-quote/apps/jobshop-quote/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/quote-diff.test.ts src/shared/currency.test.ts src/shared/quote-change-summary.test.ts  (in ventures/jobshop-quote/apps/jobshop-quote)",
+        "seed": 56203064,
+        "commit": "bedfabbcd",
+        "sites": 62,
+        "baseline_seconds": 0.5,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/quote-diff.ts",
+            "line": 101,
+            "col": 20,
+            "operator": "const-plus-one",
+            "before": "return t.length > 0 ? t : null;",
+            "after": "return t.length > 1 ? t : null;",
+            "line_text": "  return t.length > 0 ? t : null;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/quote-diff.ts",
+            "line": 151,
+            "col": 34,
+            "operator": "eq-flip",
+            "before": "partNumberKey(a.partNumber) === partNumberKey(b.partNumber) &&",
+            "after": "partNumberKey(a.partNumber) !== partNumberKey(b.partNumber) &&",
+            "line_text": "      partNumberKey(a.partNumber) === partNumberKey(b.partNumber) &&",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/quote-diff.ts",
+            "line": 152,
+            "col": 47,
+            "operator": "false-to-true",
+            "before": "sameRevision(a.revision, b.revision) !== false,",
+            "after": "sameRevision(a.revision, b.revision) !== true,",
+            "line_text": "      sameRevision(a.revision, b.revision) !== false,",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "new test: same part number, two revisions in the older quote; the matching revision must pair first"
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/quote-diff.ts",
+            "line": 208,
+            "col": 12,
+            "operator": "ge-to-gt",
+            "before": "if (i >= 0) {",
+            "after": "if (i > 0) {",
+            "line_text": "      if (i >= 0) {",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/quote-diff.ts",
+            "line": 304,
+            "col": 8,
+            "operator": "and-to-or",
+            "before": "if (a && b) {",
+            "after": "if (a || b) {",
+            "line_text": "  if (a && b) {",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/quote-diff.ts",
+            "line": 329,
+            "col": 20,
+            "operator": "const-plus-one",
+            "before": "fields.length > 0 ||",
+            "after": "fields.length > 1 ||",
+            "line_text": "    fields.length > 0 ||",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/quote-diff.ts",
+            "line": 331,
+            "col": 24,
+            "operator": "const-plus-one",
+            "before": "operations.length > 0 ||",
+            "after": "operations.length > 1 ||",
+            "line_text": "    operations.length > 0 ||",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "new test: a line whose only change is one operation reads changed"
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/quote-diff.ts",
+            "line": 333,
+            "col": 20,
+            "operator": "const-plus-one",
+            "before": "extras.length > 0;",
+            "after": "extras.length > 1;",
+            "line_text": "    extras.length > 0;",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "new test: a line whose only change is one extra reads changed"
+          }
+        ]
+      },
+      {
+        "target": "ventures/jobshop-quote/apps/jobshop-quote/src/worker/lib/unsubscribe-token.ts",
+        "test": "/home/user/oss-monorepo/ventures/jobshop-quote/apps/jobshop-quote/node_modules/.bin/vitest run --config vitest.unit.config.ts src/worker/lib/unsubscribe-token.test.ts  (in ventures/jobshop-quote/apps/jobshop-quote)",
+        "seed": 469995480,
+        "commit": "bedfabbcd",
+        "sites": 11,
+        "baseline_seconds": 0.4,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/worker/lib/unsubscribe-token.ts",
+            "line": 26,
+            "col": 4,
+            "operator": "false-to-true",
+            "before": "false,",
+            "after": "true,",
+            "line_text": "    false,",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "extractable flag on a key that is never exported: no code path calls exportKey, so sign/verify output is identical"
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/worker/lib/unsubscribe-token.ts",
+            "line": 41,
+            "col": 23,
+            "operator": "const-plus-one",
+            "before": "if (!/^[A-Za-z0-9_-]{43}$/.test(s)) return null; // 32 bytes, unpadded",
+            "after": "if (!/^[A-Za-z0-9_-]{44}$/.test(s)) return null; // 32 bytes, unpadded",
+            "line_text": "  if (!/^[A-Za-z0-9_-]{43}$/.test(s)) return null; // 32 bytes, unpadded",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/worker/lib/unsubscribe-token.ts",
+            "line": 44,
+            "col": 15,
+            "operator": "const-plus-one",
+            "before": "for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);",
+            "after": "for (let i = 1; i < bin.length; i++) out[i] = bin.charCodeAt(i);",
+            "line_text": "  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/worker/lib/unsubscribe-token.ts",
+            "line": 44,
+            "col": 20,
+            "operator": "lt-to-le",
+            "before": "for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);",
+            "after": "for (let i = 0; i <= bin.length; i++) out[i] = bin.charCodeAt(i);",
+            "line_text": "  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "writing out[bin.length] past the end of a fixed-length Uint8Array is a silent no-op; bytes and the canonical check are unchanged"
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/worker/lib/unsubscribe-token.ts",
+            "line": 47,
+            "col": 33,
+            "operator": "eq-flip",
+            "before": "return toBase64Url(out.buffer) === s ? out : null;",
+            "after": "return toBase64Url(out.buffer) !== s ? out : null;",
+            "line_text": "  return toBase64Url(out.buffer) === s ? out : null;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/worker/lib/unsubscribe-token.ts",
+            "line": 69,
+            "col": 11,
+            "operator": "or-to-and",
+            "before": "if (!sig || !orgId || !userId) return false;",
+            "after": "if (!sig && !orgId || !userId) return false;",
+            "line_text": "  if (!sig || !orgId || !userId) return false;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/worker/lib/unsubscribe-token.ts",
+            "line": 69,
+            "col": 21,
+            "operator": "or-to-and",
+            "before": "if (!sig || !orgId || !userId) return false;",
+            "after": "if (!sig || !orgId && !userId) return false;",
+            "line_text": "  if (!sig || !orgId || !userId) return false;",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "new test: a token signed for an empty member id is refused at verify"
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/worker/lib/unsubscribe-token.ts",
+            "line": 69,
+            "col": 40,
+            "operator": "false-to-true",
+            "before": "if (!sig || !orgId || !userId) return false;",
+            "after": "if (!sig || !orgId || !userId) return true;",
+            "line_text": "  if (!sig || !orgId || !userId) return false;",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/shop-load.ts",
+        "test": "/home/user/oss-monorepo/ventures/jobshop-quote/apps/jobshop-quote/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/shop-load.test.ts  (in ventures/jobshop-quote/apps/jobshop-quote)",
+        "seed": 200248521,
+        "commit": "bedfabbcd",
+        "sites": 134,
+        "baseline_seconds": 0.5,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/shop-load.ts",
+            "line": 113,
+            "col": 34,
+            "operator": "const-plus-one",
+            "before": "return new Date(Date.UTC(y, m - 1, d));",
+            "after": "return new Date(Date.UTC(y, m - 2, d));",
+            "line_text": "  return new Date(Date.UTC(y, m - 1, d));",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/shop-load.ts",
+            "line": 117,
+            "col": 31,
+            "operator": "const-plus-one",
+            "before": "return d.toISOString().slice(0, 10);",
+            "after": "return d.toISOString().slice(1, 10);",
+            "line_text": "  return d.toISOString().slice(0, 10);",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/shop-load.ts",
+            "line": 166,
+            "col": 50,
+            "operator": "le-to-lt",
+            "before": "return [...closed].filter((d) => d >= from && d <= to && !isWeekend(parseDay(d))).sort();",
+            "after": "return [...closed].filter((d) => d >= from && d < to && !isWeekend(parseDay(d))).sort();",
+            "line_text": "  return [...closed].filter((d) => d >= from && d <= to && !isWeekend(parseDay(d))).sort();",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "new test: closedBetween includes a closed day equal to the end date"
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/shop-load.ts",
+            "line": 228,
+            "col": 13,
+            "operator": "div-to-times",
+            "before": "return min / 60;",
+            "after": "return min * 60;",
+            "line_text": "  return min / 60;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/shop-load.ts",
+            "line": 239,
+            "col": 42,
+            "operator": "const-plus-one",
+            "before": "return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;",
+            "after": "return a.id < b.id ? -1 : a.id > b.id ? 2 : 0;",
+            "line_text": "  return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "comparator returns 2 instead of 1: Array.prototype.sort only reads the sign; jobOrder is used only as a sort comparator (grep)"
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/shop-load.ts",
+            "line": 301,
+            "col": 24,
+            "operator": "gt-to-ge",
+            "before": "if (problems.length > 0) {",
+            "after": "if (problems.length >= 0) {",
+            "line_text": "    if (problems.length > 0) {",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/shop-load.ts",
+            "line": 467,
+            "col": 21,
+            "operator": "max-to-min",
+            "before": "const quantity = Math.max(...p.inputs.quantities);",
+            "after": "const quantity = Math.min(...p.inputs.quantities);",
+            "line_text": "    const quantity = Math.max(...p.inputs.quantities);",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/shop-load.ts",
+            "line": 492,
+            "col": 32,
+            "operator": "plus-to-minus",
+            "before": "const totalDays = workingDays + extraDays;",
+            "after": "const totalDays = workingDays - extraDays;",
+            "line_text": "  const totalDays = workingDays + extraDays;",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/shop-load.ts",
+        "issue": "No planning horizon: costInputsSchema allows 1,000,000 parts x 100,000 min cycle and a machine at 0.5 h/day (~3.3 billion working days). finishDay/addWorkingDays walk one calendar day per loop, so leadTimes/orderLeadTime/shopLoad burned seconds to minutes of CPU (1e7 days measured at 5.6 s) and printed dates past year 9999 as '+040357-08'. One typo'd won job also pushed every later job on that machine off the plan. Fixed: MAX_PLAN_WORKING_DAYS (2,600, about 10 years); past it the quote or job gets a problem instead of a date, and a scheduled job past it is left off the machines so later jobs keep their dates.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20885"
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "3ba91ecf-bd70-5500-bb32-1912d0ba19ff",
+    "transcripts": 1,
+    "first": "2026-12-01T02:06:55Z",
+    "last": "2026-12-01T02:17:06Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 48,
+        "input": 92,
+        "output": 19332,
+        "thinking": 4047,
+        "cache_read": 3889291,
+        "cache_write_5m": 0,
+        "cache_write_1h": 82426,
+        "api_equivalent_usd": 1.8243,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 48,
+      "input": 92,
+      "output": 19332,
+      "thinking": 4047,
+      "cache_read": 3889291,
+      "cache_write_5m": 0,
+      "cache_write_1h": 82426,
+      "api_equivalent_usd": 1.8243,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.979,
+    "tool_calls": 49,
+    "tools": {
+      "Bash": 48,
+      "TaskStop": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 10.19,
+      "active_minutes": 10.19,
+      "model_minutes": 4.12,
+      "tool_minutes": 6.06,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "senior engineer: three mutation campaigns, five tests, reproducing and fixing one defect",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 164.4,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

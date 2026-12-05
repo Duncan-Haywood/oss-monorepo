@@ -26,7 +26,7 @@
     :root { color-scheme: light; font-family: system-ui, sans-serif; color: #1c2320; background: #eef1f6; }
     body { max-width: 1080px; margin: 0 auto; padding: 32px 18px; }
     header { max-width: 760px; margin-bottom: 26px; }
-    h1 { font-size: clamp(2rem, 6vw, 3.4rem); line-height: .98; margin: 0 0 12px; letter-spacing: -.05em; }
+    h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: .98; margin: 0 0 12px; letter-spacing: -.05em; }
     p { line-height: 1.5; }
     .eyebrow { font-size: .8rem; font-weight: 700; letter-spacing: .08em; color: #1a5a8a; margin: 0 0 6px; }
     .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, .9fr); gap: 18px; align-items: start; }
@@ -62,12 +62,14 @@
       .fields, .platforms { grid-template-columns: 1fr; }
     }
   </style>
+<style>/* hero-fold */ header details.hero-more { margin: 0 0 12px; } header details.hero-more summary { cursor: pointer; font-weight: 600; color: inherit; padding: 4px 0; } header details.hero-more summary:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; border-radius: 4px; } header details.hero-more p { margin: 6px 0 0; }</style>
 </head>
 <body>
   <header>
     <p class="eyebrow">FOR UPWORK AND FIVERR FREELANCERS</p>
     <h1>Same job, two very different cuts.</h1>
-    <p>Fiverr takes a flat 20% from every seller, no exceptions. Upwork&rsquo;s fee is no longer fixed &mdash; since May 2025 it quotes each freelancer a variable 0&ndash;15% per contract, shown only at proposal time. Type the same job price into both sides and see what you&rsquo;d actually keep on each, plus what to charge to hit a take-home goal.</p>
+    <p class="answer-source" data-answer-lead>Fiverr takes a flat 20% commission from every seller, so a $100 order pays out $80 before any withdrawal fee. Upwork no longer has a fixed rate: since May 1, 2025 it charges a variable freelancer service fee of 0% to 15% per contract, shown at proposal time. Source: Fiverr and Upwork help centres, as recorded in this calculator's own notes; the help centres were not re-fetched for this edit. As of 2026-11-06.</p>
+    <details class="hero-more"><summary>What it calculates</summary><p>Fiverr takes a flat 20% from every seller, no exceptions. Upwork&rsquo;s fee is no longer fixed &mdash; since May 2025 it quotes each freelancer a variable 0&ndash;15% per contract, shown only at proposal time. Type the same job price into both sides and see what you&rsquo;d actually keep on each, plus what to charge to hit a take-home goal.</p></details>
   </header>
 
   <main class="layout">
@@ -176,12 +178,12 @@
     <p><strong>Nothing leaves your browser.</strong> Job price, fee percentages, and every other figure stay on this device. Usage counts are anonymous tallies of which features were used, stored locally, and never include your numbers. Turn it off above, or with Do Not Track / Global Privacy Control.</p>
     <p>Not affiliated with, endorsed by, or sponsored by <strong>Upwork</strong> or <strong>Fiverr</strong>. Upwork is a trademark of Upwork Inc.; Fiverr is a trademark of Fiverr International Ltd. Both are named here only to describe what this calculator compares.</p>
     <p>Selling a course or digital product instead? The <a href="../course-platform-fee-calculator/">course platform fee calculator</a> compares Gumroad, Podia, Teachable, Thinkific and Kajabi the same way.</p>
-    <p>Free and open source. If it changed how you priced your next job, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> &mdash; <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> is optional and never changes what the tool does.</p>
+    <p>Free to use and source available. If it changed how you priced your next job, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> &mdash; <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> is optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
     import { comparePlatforms } from './calc.mjs';
-    import { recordUsage, readOptOut, writeOptOut } from './usage.mjs';
+    import { recordUsage, readOptOut, writeOptOut, usageStorage } from './usage.mjs';
     import { encodeInputs, decodeInputs } from './share.mjs';
 
     const NUMBER_FIELD_IDS = [
@@ -204,7 +206,7 @@
     }
 
     function count(event) {
-      recordUsage(localStorage, el('usageOptOut').checked, event);
+      recordUsage(usageStorage(), el('usageOptOut').checked, event);
     }
 
     function renderPlatform(prefix, data) {
@@ -342,8 +344,8 @@
     {
       const usageControl = document.getElementById('usageOptOut');
       if (usageControl) {
-        usageControl.checked = readOptOut(localStorage);
-        usageControl.addEventListener('change', () => writeOptOut(localStorage, usageControl.checked));
+        usageControl.checked = readOptOut(usageStorage());
+        usageControl.addEventListener('change', () => writeOptOut(usageStorage(), usageControl.checked));
       }
     }
   </script>

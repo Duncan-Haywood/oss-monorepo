@@ -6,7 +6,7 @@ rating, which complaint themes cost the most stars, the phrases only unhappy
 reviewers use, and the low-star reviews you have not replied to.** The file is
 read in the browser; nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/app-review-insights/
+**Live tool:** https://marisstella.app/app-review-insights/
 
 After using this, you can now **find the version that broke your rating, rank
 complaints by the stars they cost, and work through an oldest-first reply
@@ -36,7 +36,7 @@ Open `index.html` in a browser (or serve the folder). Tests: `node --test`.
 
 ## Licence
 
-MIT, see `LICENSE`. No warranty; not legal, tax or financial advice.
+FSL-1.1-MIT, see `LICENSE`. No warranty; not legal, tax or financial advice.
 
 ## Also
 

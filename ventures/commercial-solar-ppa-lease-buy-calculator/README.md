@@ -2,7 +2,7 @@
 
 A free browser tool for businesses, farms, nonprofits and landlords: **type a purchase quote, a PPA quote and a lease quote and see them on the same after-tax cash flows**, with NPV, payback, IRR on buying, the PPA rate at which buying stops winning, and a sensitivity to utility rate escalation.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/commercial-solar-ppa-lease-buy-calculator/
+**Live tool:** https://marisstella.app/commercial-solar-ppa-lease-buy-calculator/
 
 After using this, you can **tell which of three commercial solar quotes is worth more to you and what an installer would have to price a PPA at to beat buying**, which used to be a spreadsheet the installer built for you.
 
@@ -36,5 +36,5 @@ Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

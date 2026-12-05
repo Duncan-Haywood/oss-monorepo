@@ -3,7 +3,7 @@
 A free, offline tool that reads the CSV AWS Cost Explorer lets you download and
 answers one question: **why did the bill go up between these two periods?**
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/aws-bill-change-explainer/
+**Live tool:** https://marisstella.app/aws-bill-change-explainer/
 
 After using this, you can name the two or three lines that explain a monthly
 jump in under a minute, with no signup, no IAM role and no upload, which used
@@ -61,4 +61,4 @@ It ranks and scales the numbers in the file you give it. It cannot see why a
 line moved. The cause checklists were written 2026-10-03 from general knowledge
 of how AWS bills behave and were not checked against a live account. Not
 affiliated with Amazon Web Services. No warranty; not billing, financial or
-professional advice. MIT licence.
+professional advice. FSL-1.1-MIT licence.

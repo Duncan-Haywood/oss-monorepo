@@ -4,7 +4,7 @@ After using this, you can now see which equipment, vehicle, software or building
 with the combination worth the most in net present value checked exactly, which used to take a spreadsheet and a guess at
 which projects to leave out.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/capex-budget-prioritizer/
+**Live tool:** https://marisstella.app/capex-budget-prioritizer/
 
 Free, runs in the browser, nothing is uploaded. Open `index.html`.
 
@@ -26,4 +26,4 @@ it.** To the maximum extent permitted by law, the authors accept no liability fo
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or taken offline without
 notice. Do not use this as a system of record.
 
-MIT licence. Optional support: https://github.com/sponsors/Duncan-Haywood
+FSL-1.1-MIT licence. Optional support: https://github.com/sponsors/Duncan-Haywood

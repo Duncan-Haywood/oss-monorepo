@@ -5,7 +5,7 @@ prices a visit the way the job actually takes time — each run of trough,
 the story it sits on, the pitch, the guards, the debris, and every
 downspout — and shows the margin before the quote goes out.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/gutter-cleaning-bid-calculator/
+**Live tool:** https://marisstella.app/gutter-cleaning-bid-calculator/
 
 **After using this, you can now send a visit price (and an optional
 spring-and-fall contract) that already includes two-story access, gutter
@@ -113,4 +113,4 @@ on it**, and for meeting any obligation it helps you prepare for. To the
 maximum extent permitted by law, the authors accept no liability for any
 loss or damage arising from its use.
 
-MIT licensed — see [`LICENSE`](LICENSE).
+FSL-1.1-MIT licensed — see [`LICENSE`](LICENSE).

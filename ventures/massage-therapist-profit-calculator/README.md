@@ -8,7 +8,7 @@ own practice versus room rent versus employee split, and how many clients you ca
 lose before a price raise costs money. No client or health information is needed;
 nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/massage-therapist-profit-calculator/
+**Live tool:** https://marisstella.app/massage-therapist-profit-calculator/
 
 Open `index.html`. No build step, no dependencies. `node --test` runs the suite.
 
@@ -20,4 +20,4 @@ financial advice. It does not model payroll or self-employment tax, benefits,
 licensing, rebooking freed hours or local market prices. Unverified against a real
 practice's books: tested on hand-calculated examples.
 
-MIT licence, see `LICENSE`.
+FSL-1.1-MIT licence, see `LICENSE`.

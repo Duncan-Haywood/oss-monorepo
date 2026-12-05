@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="nl"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BR-64: De standaardidentificatie van een artikel heeft geen schema</title>
+<meta name="description" content="BR-64: Geeft een regel de standaardidentificatie van het artikel (BT-157), zoals een GTIN (het EAN-barcodenummer), dan moet ze ook zeggen tot welk schema het…">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/rules/nl/br-64">
+<link rel="alternate" hreflang="en" href="https://example.invalid/einvoice-preflight/rules/en/br-64">
+<link rel="alternate" hreflang="de" href="https://example.invalid/einvoice-preflight/rules/de/br-64">
+<link rel="alternate" hreflang="fr" href="https://example.invalid/einvoice-preflight/rules/fr/br-64">
+<link rel="alternate" hreflang="nl" href="https://example.invalid/einvoice-preflight/rules/nl/br-64">
+<link rel="alternate" hreflang="x-default" href="https://example.invalid/einvoice-preflight/rules/en/br-64">
+<meta property="og:title" content="BR-64: De standaardidentificatie van een artikel heeft geen schema">
+<meta property="og:description" content="BR-64: Geeft een regel de standaardidentificatie van het artikel (BT-157), zoals een GTIN (het EAN-barcodenummer), dan moet ze ook zeggen tot welk schema het…">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Wat betekent BR-64?","acceptedAnswer":{"@type":"Answer","text":"Geeft een regel de standaardidentificatie van het artikel (BT-157), zoals een GTIN (het EAN-barcodenummer), dan moet ze ook zeggen tot welk schema het nummer behoort. Het schema is een code uit de lijst ISO 6523 ICD: 0160 voor GTIN. Een naam zoals \"GTIN\" of \"EAN\" in plaats van de code breekt een andere regel, BR-CL-21. CII meldt bij een ontbrekend schema ook CII-SR-046."}},{"@type":"Question","name":"Hoe los ik BR-64 op?","acceptedAnswer":{"@type":"Answer","text":"Voeg voor een GTIN schemeID=\"0160\" toe aan cac:StandardItemIdentification/cbc:ID (UBL) of ram:SpecifiedTradeProduct/ram:GlobalID (CII). Gebruik voor uw eigen artikelnummers in de plaats cac:SellersItemIdentification/cbc:ID (UBL) of ram:SellerAssignedID (CII). Laat de standaardidentificatie weg als het artikel geen nummer uit een geregistreerd schema heeft."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{margin:0}main{max-width:860px;margin:auto;padding:1.5rem 16px}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem;margin:0}h1{font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.12;margin:.3rem 0 .6rem}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1rem 1.2rem;margin:1rem 0}h2{margin:.2rem 0 .6rem;font-size:1.2rem}blockquote{margin:.4rem 0;padding:.5rem .8rem;border-left:4px solid #0b5f8a;background:#f5f8fb}dl{display:grid;grid-template-columns:max-content 1fr;gap:.3rem 1rem;margin:.6rem 0 0}dt{font-weight:600}dd{margin:0}pre{background:#15202b;color:#f1f5f9;padding:.8rem;border-radius:10px;overflow-x:auto;font-size:.85rem}pre .ln{display:block;padding-left:calc((var(--i) + 2) * 1ch);text-indent:calc((var(--i) + 2) * -1ch)}@media (max-width:700px){pre{white-space:pre-wrap;overflow-wrap:anywhere}}.note,footer{color:#3d4f5f;font-size:.88rem}.cta{background:#fffaf0;border-color:#e2c48a}.button{display:inline-block;background:#0b5f8a;color:#fff;padding:.5rem .9rem;border-radius:8px;text-decoration:none;font-weight:600}.state{display:inline-block;font-size:.78rem;font-weight:700;background:#fde7b0;color:#5b3d00;border-radius:999px;padding:.1rem .6rem}nav.langs a{margin-right:.8rem}ul.rules{columns:2 260px;padding-left:1.1rem}ul.rules li{margin:.2rem 0;break-inside:avoid}</style>
+</head><body><main>
+<header>
+<p class="eyebrow">E-factuurregel uitgelegd · EN 16931</p>
+<h1>BR-64: De standaardidentificatie van een artikel heeft geen schema</h1>
+<nav class="langs" aria-label="Andere talen"><a href="../en/br-64.html" hreflang="en" lang="en">English</a><a href="../de/br-64.html" hreflang="de" lang="de">Deutsch</a><a href="../fr/br-64.html" hreflang="fr" lang="fr">Français</a><a href="index.html">Alle regels</a></nav>
+</header>
+<section>
+<h2>Officiële melding</h2>
+<blockquote lang="en">The Item standard identifier (BT-157) shall have a Scheme identifier.</blockquote>
+<dl>
+<dt>Ernst</dt><dd>Fout (de factuur wordt geweigerd)</dd>
+<dt>Gecontroleerd in</dt><dd>UBL, CII</dd>
+<dt>Bedrijfstermen</dt><dd>BT-157</dd>
+</dl>
+</section>
+<section>
+<h2>Wat betekent BR-64?</h2>
+<p>Geeft een regel de standaardidentificatie van het artikel (BT-157), zoals een GTIN (het EAN-barcodenummer), dan moet ze ook zeggen tot welk schema het nummer behoort. Het schema is een code uit de lijst ISO 6523 ICD: 0160 voor GTIN. Een naam zoals &quot;GTIN&quot; of &quot;EAN&quot; in plaats van de code breekt een andere regel, BR-CL-21. CII meldt bij een ontbrekend schema ook CII-SR-046.</p>
+<h2>Gebruikelijke oorzaken</h2>
+<ul>
+<li>Het barcodenummer is zonder het attribuut schemeID geëxporteerd.</li>
+<li>Het schema is als woord (GTIN, EAN) geschreven in plaats van de ICD-code 0160, wat BR-CL-21 dan weigert.</li>
+<li>Het eigen artikelnummer van de verkoper staat in de standaardidentificatie; het hoort in het artikelnummer van de verkoper (BT-155), dat geen schema nodig heeft.</li>
+</ul>
+</section>
+<section>
+<h2>Hoe los ik BR-64 op?</h2>
+<ol>
+<li>Voeg voor een GTIN schemeID=&quot;0160&quot; toe aan cac:StandardItemIdentification/cbc:ID (UBL) of ram:SpecifiedTradeProduct/ram:GlobalID (CII).</li>
+<li>Gebruik voor uw eigen artikelnummers in de plaats cac:SellersItemIdentification/cbc:ID (UBL) of ram:SellerAssignedID (CII).</li>
+<li>Laat de standaardidentificatie weg als het artikel geen nummer uit een geregistreerd schema heeft.</li>
+</ol>
+<h2>Gecorrigeerde XML (minimaal voorbeeld van ons)</h2>
+<p><strong>UBL</strong></p>
+<pre><code><span class="ln" style="--i:0">&lt;cac:Item&gt;</span><span class="ln" style="--i:2">  &lt;cbc:Name&gt;Printed handbook<wbr>&lt;/cbc:Name&gt;</span><span class="ln" style="--i:2">  &lt;cac:StandardItemIdentification&gt;</span><span class="ln" style="--i:4">    &lt;cbc:ID schemeID=&quot;0160&quot;&gt;4012345000016<wbr>&lt;/cbc:ID&gt;</span><span class="ln" style="--i:2">  &lt;/cac:StandardItemIdentification&gt;</span><span class="ln" style="--i:2">  &lt;!-- VAT category ... --&gt;</span><span class="ln" style="--i:0">&lt;/cac:Item&gt;</span></code></pre>
+<p><strong>CII</strong></p>
+<pre><code><span class="ln" style="--i:0">&lt;ram:SpecifiedTradeProduct&gt;</span><span class="ln" style="--i:2">  &lt;ram:GlobalID schemeID=&quot;0160&quot;&gt;4012345000016<wbr>&lt;/ram:GlobalID&gt;</span><span class="ln" style="--i:2">  &lt;ram:Name&gt;Printed handbook<wbr>&lt;/ram:Name&gt;</span><span class="ln" style="--i:0">&lt;/ram:SpecifiedTradeProduct&gt;</span></code></pre>
+<p class="note">Alleen voorbeeldwaarden. Vervang of vul de elementen in uw bestand aan; de volgorde van de elementen ligt in beide syntaxen vast.</p>
+</section>
+<section>
+<h2>Controleer uw bestand gratis</h2>
+<p>De gratis controle voert de officiële regels voor EN 16931, XRechnung en Peppol uit in uw browser. Uw bestand wordt niet geüpload.</p>
+<p><a class="button" href="../../index.html">Open de gratis controle</a></p>
+</section>
+<section class="cta">
+<p><span class="state">In ontwikkeling — vroege toegang</span></p>
+<h2>Controleren en uitleggen, voor boekhouders en factuurteams</h2>
+<p>Een betaalde dienst die elke geschonden regel in gewoon Nederlands, Duits, Frans of Engels uitlegt en een gecorrigeerd bestand voorstelt, is in ontwikkeling. <a href="https://example.invalid/industries/eu-e-invoicing/">Vroege toegang</a></p>
+</section>
+<section>
+<h2>Bron</h2>
+<p>Regel-ID en officiële melding uit: CEN/TC 434 EN 16931 validation artefacts, validation-1.3.17 (EUPL-1.2), gecompileerd uit upstream-commit 6e35e0a. De uitleg, oorzaken, oplossing en XML op deze pagina zijn van ons, niet van de uitgever van de regel. <a href="https://github.com/ConnectingEurope/eInvoicing-EN16931/tree/validation-1.3.17" rel="noopener">CEN/TC 434 EN 16931 validation artefacts validation-1.3.17</a></p>
+</section>
+<footer>
+<p><strong>Geen fiscaal of juridisch advies.</strong> Deze pagina legt uit wat een validatieregel controleert en hoe een bestand die regel doorstaat. Ze zegt niet welke btw-behandeling op uw verkoop van toepassing is; vraag dat aan uw boekhouder of belastingadviseur. <strong>Zonder garantie (no warranty):</strong> gratis en zoals het is; controleer het resultaat voordat u erop vertrouwt.</p>
+<p>Onze code en uitleg vallen onder de licentie FSL-1.1-MIT. Officiële regelmeldingen worden geciteerd onder de licentie van hun uitgever (EUPL-1.2, Apache-2.0, MPL-2.0), die op elke pagina wordt genoemd.</p>
+</footer>
+</main></body></html>

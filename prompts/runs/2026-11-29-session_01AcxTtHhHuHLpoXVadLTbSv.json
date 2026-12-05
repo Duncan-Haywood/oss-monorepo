@@ -1,0 +1,137 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01AcxTtHhHuHLpoXVadLTbSv",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T18:06:46Z",
+  "ended": "2026-11-29T18:14:03Z",
+  "wall_minutes": 7.43,
+  "tokens_in": 5436002,
+  "tokens_out": 33181,
+  "cost_usd": 2.7254,
+  "tool_calls": 52,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20457",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "biome formatting on the new test/module, fixed with biome check --write"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets suggested bet #4 front-door pages, but SSP template and scoping already exist on machine-shop-guides (a sibling venture), found only by slug_dupe; a cross-venture page list in --bets output would save the search."
+    },
+    {
+      "file": "platform/security/risk_review.py",
+      "issue": "flags source-register citation URLs as 'new outbound hosts' and the word 'email' in prose as personal data; both false positives for a static content page."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "docs/posts (goals.md, 'Write about the work')",
+      "why": "Consolidated posts are preferred over a new post per PR",
+      "did": "Extended the existing for-customers SSP template post with an ITAR section instead of a new post",
+      "result": "one post, linked to the new page"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-25-nist-800-171-ssp-template-for-small-shops.md (ITAR section added)"
+  ],
+  "goal": null,
+  "notes": "Security queue: none to take (exit 3). Ideas inbox empty. Routed ventures/1. All bets' Next items wait on demand, so took bet #4 front door (fewest front-door PRs). cmmc-site tests 182 pass 0 fail; build puts /itar-vs-cmmc in sitemap and llms.txt.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "c90f0b4a-e9b4-5229-b128-19f66ed0e12c",
+    "transcripts": 1,
+    "first": "2026-11-29T18:06:46Z",
+    "last": "2026-11-29T18:14:12Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 50,
+        "input": 98,
+        "output": 33181,
+        "thinking": 7253,
+        "cache_read": 5311003,
+        "cache_write_5m": 0,
+        "cache_write_1h": 124901,
+        "api_equivalent_usd": 2.7254,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 50,
+      "input": 98,
+      "output": 33181,
+      "thinking": 7253,
+      "cache_read": 5311003,
+      "cache_write_5m": 0,
+      "cache_write_1h": 124901,
+      "api_equivalent_usd": 2.7254,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.977,
+    "tool_calls": 52,
+    "tools": {
+      "Bash": 46,
+      "Edit": 2,
+      "Write": 2,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.43,
+      "active_minutes": 7.43,
+      "model_minutes": 5.58,
+      "tool_minutes": 1.84,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 5.0,
+      "basis": "sourcing and reading 10 regulation texts, writing a cited comparison page, tests and post section",
+      "rate_usd_per_hour": 100.0,
+      "usd": 500.0
+    },
+    "leverage": 183.5,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

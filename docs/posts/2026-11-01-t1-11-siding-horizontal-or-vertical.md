@@ -4,6 +4,7 @@ seo_title: "T1-11 siding horizontal vs vertical: cost and blocking"
 date: 2026-11-01
 tags: [construction, shed-designer, siding]
 description: "Horizontal T1-11 on an 8x12 shed takes the same 11 panels but adds Z-flashing and 31 blocks at the row joints: about $68 more. Primed adds $22."
+folded_into: writing/lap-siding-on-a-small-shed/
 ---
 
 T1-11 panel siding is usually hung vertically: each 4x8 runs up the wall, every edge lands on a stud, and

@@ -40,7 +40,7 @@ export function num(v, fallback = 0) {
   const n = typeof v === "number" ? v : Number.parseFloat(String(v ?? "").replace(/[$,%\s,]/g, ""));
   return Number.isFinite(n) ? n : fallback;
 }
-export const money = (n) => (n < 0 ? "-" : "") + "$" + Math.round(Math.abs(n)).toLocaleString("en-US");
+export const money = (n) => ((t) => (n < 0 && /[1-9∞]/.test(t) ? "-" : "") + t)("$" + Math.round(Math.abs(n)).toLocaleString("en-US"));
 
 // "15:30", "3:30pm", "3pm", "15" -> minutes after midnight, or null when blank/unreadable.
 export function parseTime(v) {
@@ -360,7 +360,7 @@ export function analyze(studentRows, dayRows, sharedIn) {
 }
 
 export function toCsv(a) {
-  const q = (v) => `"${String(v).replace(/"/g, '""')}"`;
+  const q = (x) => { let v = String(x); if (/^[=+\-@\t\r]/.test(v) && !/^-?\d[\d,.]*$/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; }; // formula injection guard (CWE-1236)
   const lines = [["Day", "Start", "End", "Student", "Fee"].map(q).join(",")];
   for (const d of a.schedule) for (const l of d.lessons) lines.push([d.name, fmtTime(l.start), fmtTime(l.end), l.student.name, l.student.fee].map(q).join(","));
   return lines.join("\n") + "\n";

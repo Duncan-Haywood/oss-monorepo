@@ -2,7 +2,7 @@
 
 A free browser tool: **type the value and cost basis of a house or stock position and see the tax each path costs: gift it now (the recipient takes your low basis), let it pass at death (the basis steps up), or sell now.** It adds the federal estate tax a gift can avoid, flags Form 709, and shows how the answer moves with the years to death. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/gift-vs-inherit-basis-calculator/
+**Live tool:** https://marisstella.app/gift-vs-inherit-basis-calculator/
 
 After using this, you can **decide whether putting a child on the deed or gifting shares is worth the lost step-up** before signing anything, instead of finding the capital gains bill when they sell.
 
@@ -32,5 +32,5 @@ Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

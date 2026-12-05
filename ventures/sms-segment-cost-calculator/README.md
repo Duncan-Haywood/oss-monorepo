@@ -5,7 +5,7 @@ segments instead of one, which character caused it, and what fixing it saves per
 month at your volume — which used to mean reading provider docs and counting
 bytes by hand.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/sms-segment-cost-calculator/
+**Live tool:** https://marisstella.app/sms-segment-cost-calculator/
 
 Open `index.html` (or the published page): paste a message, set your monthly
 volume and per-segment price, and read the encoding (GSM-7 or UCS-2), segment
@@ -29,4 +29,4 @@ node --test engine.test.mjs page.test.mjs usage.test.mjs
 Arithmetic on text and numbers you give it, at approximate list prices that are
 editable. It is not a guarantee of any provider's invoice and not telecom
 compliance advice. Consent and opt-out rules (TCPA, 10DLC) are yours.
-Nothing is uploaded; there is no network call. MIT licensed.
+Nothing is uploaded; there is no network call. FSL-1.1-MIT licensed.

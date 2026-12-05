@@ -90,7 +90,7 @@ node cli.mjs check '(a+)+$'                   # analyse one pattern</pre>
       <thead><tr><th>Language</th><th>Where regexes are read from</th></tr></thead>
       <tbody id="patterns-rows"></tbody>
     </table>
-    <p class="note">Rules: <code>nested-quantifier</code>, <code>overlapping-alternation</code> (exponential, errors); <code>adjacent-overlap</code>, <code>quadratic-end-anchor</code> (polynomial, warnings); <code>dynamic-regexp</code> (note). Patterns built by string concatenation are not guessed at. Linear-time engines (RE2, Go, Rust) are not affected by any of this.</p>
+    <p class="note">Rules: <code>nested-quantifier</code>, <code>overlapping-alternation</code>, <code>ambiguous-repeat</code> (exponential, errors; the last comes from an exact automaton check that also writes the attack string, and the same check turns a shape rule's false alarm into a warning when it proves the time is not exponential); <code>adjacent-overlap</code>, <code>quadratic-end-anchor</code> (polynomial, warnings); <code>dynamic-regexp</code> (note). Patterns built by string concatenation are not guessed at. Linear-time engines (RE2, Go, Rust) are not affected by any of this.</p>
   </section>
 
   <section class="card">
@@ -112,7 +112,7 @@ node cli.mjs check '(a+)+$'                   # analyse one pattern</pre>
     <p>Everything runs in your browser. The text you paste is never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>scan_run</code>, <code>example_loaded</code>) are counted only in local storage and can be deleted with the button below. Do Not Track and Global Privacy Control are honoured.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related checks on the same repo: <a href="../llm-call-cost-scan/">LLM Call Cost Scan</a> and <a href="../sql-migration-lock-check/">SQL Migration Lock Check</a> are the same zero-upload, CI-ready shape for LLM spend and for database locks, and <a href="../cors-misconfig-check/">CORS Misconfig Check</a> covers another web-security footgun.</p>
-    <p class="support">Free and open source. If this saved you some digging, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this saved you some digging, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -149,7 +149,7 @@ node cli.mjs check '(a+)+$'                   # analyse one pattern</pre>
       els.fixes.innerHTML = rules.map((r) => `<strong>Fix (${escapeHtml(r)}):</strong> ${escapeHtml(FIXES[r])}`).join("<br>");
       els.reportCard.hidden = false;
       record("scan_run");
-      els.reportCard.scrollIntoView({ behavior: "smooth", block: "start" });
+      els.reportCard.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     }
 
     $("#scan").addEventListener("click", renderReport);

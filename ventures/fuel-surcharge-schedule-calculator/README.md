@@ -4,7 +4,7 @@ A free browser tool for owner-operators, small carriers, dispatchers and freight
 more fuel surcharge programs, and see the surcharge each pays, the extra fuel your truck actually burned above the peg, and the gap that comes
 out of linehaul**. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/fuel-surcharge-schedule-calculator/
+**Live tool:** https://marisstella.app/fuel-surcharge-schedule-calculator/
 
 After using this, you can now **see whether a broker's fuel surcharge really covers your fuel and what to ask for**, which used to be a peg, a step
 and an mpg assumption in a rate confirmation that nobody divided out.
@@ -17,4 +17,4 @@ and an mpg assumption in a rate confirmation that nobody divided out.
 Modelled: price rounded down to the step above the peg, cents-per-mile (price over peg divided by the mpg basis) and percent-of-linehaul programs,
 loaded or all miles, the fuel burned at your real mpg and pump price against fuel at the peg, the gap, the surcharge per loaded mile that would
 break even, and a price sensitivity table. Not modelled: regional indexes, caps, minimums, index lag, per-contract mileage rules, taxes.
-Not legal or financial advice. No warranty; see the page footer. MIT licensed (`LICENSE`).
+Not legal or financial advice. No warranty; see the page footer. FSL-1.1-MIT licensed (`LICENSE`).

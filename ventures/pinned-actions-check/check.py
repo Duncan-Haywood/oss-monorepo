@@ -250,7 +250,7 @@ def render_sarif(findings, root):
                 "tool": {
                     "driver": {
                         "name": "pinned-actions-check",
-                        "informationUri": "https://duncan-haywood.github.io/monorepo-projects/pinned-actions-check/",
+                        "informationUri": "https://marisstella.app/pinned-actions-check/",
                         "rules": [
                             {
                                 "id": _SARIF_RULE_ID,
@@ -264,7 +264,7 @@ def render_sarif(findings, root):
                                         "different code at any time."
                                     )
                                 },
-                                "helpUri": "https://duncan-haywood.github.io/monorepo-projects/pinned-actions-check/how-to-pin-a-github-action-to-a-commit-sha.html",
+                                "helpUri": "https://marisstella.app/pinned-actions-check/how-to-pin-a-github-action-to-a-commit-sha.html",
                             }
                         ],
                     }
@@ -324,6 +324,10 @@ def main(argv=None):
         help="exit 2 when any mutable (unpinned) third-party action reference is found",
     )
     args = parser.parse_args(argv)
+    if not Path(args.path).exists():
+        # A mistyped path used to scan nothing and exit 0, so a CI gate with a
+        # typo passed forever (red-team 2026-11-19). Exit 1; 2 means "risk found".
+        sys.exit(f"path not found: {args.path}")
 
     findings = scan_path(args.path)
 

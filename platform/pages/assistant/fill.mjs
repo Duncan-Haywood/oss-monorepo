@@ -608,3 +608,94 @@ export function describeFills(fills, fields = []) {
     })
     .join(', ');
 }
+
+// ---------------------------------------------------------------------------
+// Which catalogue entries to show under an answer.
+//
+// The site search's stopwords (SEARCH_STOPWORDS in build.mjs) drop "what",
+// "which" and "how" but keep "does", "my", "can" and "much", which a search
+// box rarely sees and a typed question nearly always has. On /ask/ (measured
+// 2026-11-19 on the built index) "Does what I type leave my device?" matched
+// 2,204 entries and listed "Where does the sleeve end on my arm?", "Why does my
+// semver range skip prereleases?" and "Does my job qualify for 'no tax on
+// tips'?" under the page's own answer, all on "does" and "my".
+
+/** Words a question carries that say nothing about which tool it wants. */
+export const QUESTION_WORDS = new Set('do does did doing can could should would might must my me mine our ours we us much many'.split(' '));
+
+/**
+ * Rank search-index items for a question. `data` is search-index.json with
+ * `stop` a Set; `variants` and `score` are pf-search.js's searchVariants and
+ * searchScore, which give 4 for a word in an item's name and 1 for a word only
+ * in its text. A strong match scores at least 5: one of the question's words
+ * in the name and another anywhere (4 with a one-word question). Two words
+ * found only in an item's text are not enough: the text is long, and
+ * "type" + "leave" are both in the chimney-sweep calculator's. When nothing is
+ * strong the plain ranking is returned, unless `strongOnly` is set (the page
+ * already answered, so weak links only add noise).
+ *
+ * Order within that set weighs each word by how rare it is in the index
+ * (`questionWordWeights`). Whether a match is strong still uses the plain
+ * score, so the weighting only reorders. "How much does Etsy take from a
+ * sale?" shows why: "etsy" is in 0.3% of entries and "take" in 9%, yet each
+ * scored 4 in a name, so "How Much Does Discogs Take Per Sale?" tied with the
+ * Etsy pages and led on index order.
+ */
+export function rankForQuestion(data, query, { variants, score, limit = 5, strongOnly = false }) {
+  const lower = String(query).toLowerCase();
+  const words = [...new Set(lower.split(/[^a-z0-9]+/)
+    .filter((w) => w.length >= 2 && !data.stop.has(w) && !QUESTION_WORDS.has(w)))];
+  if (!words.length) return [];
+  const forms = words.map(variants);
+  const feeVerb = feeVerbOf(lower);
+  if (feeVerb) {
+    const fee = [...new Set([...variants('fees'), ...variants('fee')])];
+    const k = words.indexOf(feeVerb);
+    if (k >= 0) forms[k] = [...new Set([...forms[k], ...fee])];
+    else forms.push(fee);
+  }
+  // Per word: 4 in the name, 1 in the text, 0 (searchScore's own weights, minus
+  // its fractional short-name bonus).
+  const perWord = (item) => forms.map((v) => Math.floor(score(item.n, item.x, [v], true)));
+  const hits = data.items.map(perWord);
+  const weights = questionWordWeights(hits, forms.length);
+  const ranked = [];
+  data.items.forEach((item, i) => {
+    if (!hits[i].some((h) => h > 0)) return;
+    const weighted = hits[i].reduce((sum, h, k) => sum + h * weights[k], 0);
+    ranked.push({ item, i, value: score(item.n, item.x, forms, true), weighted });
+  });
+  ranked.sort((a, b) => b.weighted - a.weighted || b.value - a.value || a.i - b.i);
+  const bar = forms.length > 1 ? 5 : 4;
+  const strong = ranked.filter(({ value }) => value >= bar);
+  return (strong.length || strongOnly ? strong : ranked).slice(0, limit).map(({ item }) => item);
+}
+
+/**
+ * "How much does Etsy take?", "What does eBay charge?", "How much does
+ * Poshmark keep?": the verb is the site's word "fee", and no fee page says
+ * "take". Measured on the built index (2026-11-19): with the verb alone the
+ * Etsy question listed Etsy bookkeeping and "Should I put my Etsy shop on
+ * sale?", and the Poshmark one found nothing strong at all, while each
+ * marketplace's fee calculator sat in the index. So when the verb has a
+ * one-word subject that is a name (not "it", "a", "they"...), "fee" is an
+ * alternative form of it. "How long does it take" and "how much does a plumber
+ * charge" keep their own words: their subject is a pronoun or an article.
+ * Returns the verb, or null.
+ */
+const NOT_A_NAME = new Set('it this that they them he she you i we a an the my your their our his her its one someone people'.split(' '));
+export function feeVerbOf(lowerQuery) {
+  const m = /\b(?:does|do|did|will|would)\s+([a-z0-9]+)\s+(take|charge|keep|cut)\b/.exec(lowerQuery);
+  return m && !NOT_A_NAME.has(m[1]) ? m[2] : null;
+}
+
+/**
+ * Inverse document frequency of each question word: ln((N + 1) / (df + 1)),
+ * where df counts the entries the word reaches at all (`hits[i][k] > 0`). A
+ * word every entry has weighs ~0; a brand named by a few dozen weighs ~6.
+ */
+export function questionWordWeights(hits, count) {
+  const df = new Array(count).fill(0);
+  for (const row of hits) for (let k = 0; k < count; k++) if (row[k] > 0) df[k]++;
+  return df.map((d) => Math.log((hits.length + 1) / (d + 1)));
+}

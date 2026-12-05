@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { layoutDeck, sampleDeck, deckText, validateDeck } from "./deck.mjs";
+import { layoutDeck, sampleDeck, deckText, validateDeck, checkDeckLedger } from "./deck.mjs";
 
 test("16 x 12 ft deck: joists on layout, posts even, post length from the surface down", () => {
   const l = layoutDeck(sampleDeck());
@@ -216,4 +216,48 @@ test("beamCheck: a weak beam fails, bad figures are refused", () => {
   const l = layoutDeck({ ...sampleDeck(), beam: "2x6", beamCheck: { deadPsf: 15, livePsf: 60, Fb: 850, Fv: 150, E: 1200000 } });
   assert.ok(l.ok && l.beamCheck.passes === false);
   assert.equal(layoutDeck({ ...sampleDeck(), beamCheck: { deadPsf: 10, livePsf: 40, Fb: 0, Fv: 150, E: 1e6 } }).beamCheck.ok, false);
+});
+
+test("validateDeck refuses text, zero and huge optional numbers that used to give NaN, a hang or a RangeError", () => {
+  const bad = [{ overhang: "10" }, { overhang: true }, { postInset: "6" }, { postInset: 1e9 }, { maxPostSpacing: 0 }, { maxPostSpacing: "96" }, { railPostSpacing: 0 }, { screwsPerBox: 0 }, { screwsPerBox: "100" }, { screwsPerBox: 1.5 },
+    { footing: { diameter: "12" } }, { footing: { bagYield: 0 } }, { footing: [] }, { deckBoard: { width: 0 } }, { deckBoard: { gap: 100 } }, { deckBoard: { thickness: "1" } }, { blocking: { every: 1e-9 } }, { blocking: { every: "48" } }, { blocking: 3 }];
+  for (const b of bad) assert.ok(validateDeck({ ...sampleDeck(), ...b }).length, JSON.stringify(b));
+  const good = { postInset: 12, maxPostSpacing: 96, railPostSpacing: 72, screwsPerBox: 350, footing: { diameter: 12, depth: 42, bagYield: 0.6 }, deckBoard: { width: 5.5, thickness: 1, gap: 0.1875 }, blocking: { every: 96 } };
+  assert.deepEqual(validateDeck({ ...sampleDeck(), ...good }), []);
+  assert.deepEqual(validateDeck(sampleDeck()), []);
+});
+
+test("ledgerCheck: hand-worked reaction per foot and fastener spacing", () => {
+  const l = layoutDeck({ ...sampleDeck(), ledgerCheck: { deadPsf: 10, livePsf: 40, fastenerCapacity: 300 } });
+  assert.ok(l.ok && l.ledgerCheck.ok);
+  const L = l.joistSpan, c = l.overhang;
+  const perFt = 50 * (L * L - c * c) / (2 * L) / 12; // lb per ft of ledger
+  assert.ok(Math.abs(l.ledgerCheck.loadPerFoot - perFt) < 1e-9);
+  assert.ok(Math.abs(l.ledgerCheck.requiredSpacing - 300 / (perFt / 12)) < 1e-9);
+  assert.equal(l.ledgerCheck.fastenersNeeded, Math.ceil(perFt * 16 / 300)); // 16 ft ledger
+  assert.equal(l.ledgerCheck.hardwareQty, 24);
+  assert.ok(deckText(l).join("\n").includes("Ledger check"));
+});
+
+test("ledgerCheck: weak fasteners fail, loose spacing fails, freestanding and bad figures refused", () => {
+  assert.equal(layoutDeck({ ...sampleDeck(), ledgerCheck: { deadPsf: 10, livePsf: 40, fastenerCapacity: 100 } }).ledgerCheck.passes, false);
+  assert.equal(layoutDeck({ ...sampleDeck(), ledgerCheck: { deadPsf: 10, livePsf: 40, fastenerCapacity: 600, perFastenerSpacing: 8 } }).ledgerCheck.passes, true);
+  assert.equal(layoutDeck({ ...sampleDeck(), ledgerCheck: { deadPsf: 10, livePsf: 40, fastenerCapacity: 600, perFastenerSpacing: 48 } }).ledgerCheck.passes, false);
+  assert.equal(layoutDeck({ ...sampleDeck(), freestanding: true, ledgerCheck: { deadPsf: 10, livePsf: 40, fastenerCapacity: 300 } }).ledgerCheck.ok, false);
+  assert.equal(checkDeckLedger({ width: 192, joistSpan: 141, overhang: 12, hardwareQty: 24 }, { deadPsf: 10, livePsf: 40, fastenerCapacity: 0 }).ok, false);
+});
+
+test("decking rows: the last row always starts inside the deck, so it is never negative or a phantom board (18 ft deep bought 39 rows)", () => {
+  const pitch = 5.5 + 0.1875;
+  const deep = layoutDeck({ ...sampleDeck(), depth: 216 });
+  assert.equal(deep.rows, 38); // 38 boards and 37 gaps cover 215-15/16 in; the 1/16 in left is less than one gap
+  assert.ok(!deep.notes.some((n) => /last decking row/.test(n)), deep.notes.join("\n"));
+  for (let depth = 48; depth <= 360; depth += 0.0625) {
+    const l = layoutDeck({ ...sampleDeck(), depth });
+    if (!l.ok) { assert.match(l.errors.join(" "), /longer than the longest/); continue; } // past 20 ft the joist outgrows the stock list
+    const last = depth - (l.rows - 1) * pitch;
+    assert.ok(last > 0 && last <= pitch + 1e-9, `depth ${depth}: ${l.rows} rows, last row ${last}`);
+    assert.ok(!l.notes.some((n) => /last decking row is -/.test(n)), `depth ${depth}`);
+  }
+  assert.equal(layoutDeck(sampleDeck()).rows, 26); // 12 ft: unchanged, 1-13/16 in last row
 });

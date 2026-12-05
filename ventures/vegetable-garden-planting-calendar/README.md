@@ -4,7 +4,7 @@ Free, browser-only planting calendar for home and market gardeners. Enter your
 average last spring frost and first fall frost, tick your crops (34 built in),
 and get a dated plan:
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/vegetable-garden-planting-calendar/
+**Live tool:** https://marisstella.app/vegetable-garden-planting-calendar/
 
 - when to **start seeds indoors**, and when to **transplant or sow**, counted
   from the last frost (hardy crops before it, tender ones after it; an optional
@@ -42,4 +42,4 @@ too late to mature, cool crops finish before the heat, and dates stay in order.
 **Privacy.** Everything runs in your browser; dates and crop choices are never
 uploaded. Anonymous feature counts stay in local storage and can be switched off.
 
-MIT licence, see `LICENSE`.
+FSL-1.1-MIT licence, see `LICENSE`.

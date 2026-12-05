@@ -97,6 +97,13 @@ test("claimant and project names must appear; statutory states get an info note"
   assert.equal(r.findings.find((x) => x.id === "statutory-form").severity, "info");
 });
 
+test("Wyoming and Missouri get the statutory note; Missouri's names its narrow scope", () => {
+  assert.ok(ids(analyze(GOOD, { state: "WY" })).includes("statutory-form"));
+  const mo = analyze(GOOD, { state: "MO" }).findings.find((x) => x.id === "statutory-form");
+  assert.match(mo.why, /residential property only/);
+  assert.doesNotMatch(analyze(GOOD, { state: "CA" }).findings.find((x) => x.id === "statutory-form").why, /residential/);
+});
+
 test("bad numbers and empty text produce errors, not findings", () => {
   assert.equal(analyze("short").errors.length, 1);
   assert.match(analyze(GOOD, { expectedAmount: "abc" }).errors[0], /not a number/);
@@ -109,4 +116,20 @@ test("the sample trips the headline rules and the outputs render", () => {
   assert.ok(r.findings[0].severity === "high");
   assert.match(summaryText(r, SAMPLE_SETTINGS), /RESULT: Do not sign as written/);
   assert.equal(findingsCsv(r).split("\n").length, r.findings.length + 1);
+});
+
+test("extractDates skips a day the month does not have instead of reporting 2026-02-30", () => {
+  assert.deepEqual(extractDates("Through 2/30/2026 and 2026-04-31 and February 30, 2026"), []);
+  assert.deepEqual(extractDates("Through 2/29/2024").map((d) => d.iso), ["2024-02-29"]);
+});
+
+test("January dates parse and zero dollars has no minus sign", () => {
+  assert.deepEqual(extractDates("through 01/15/2026").map((d) => d.iso), ["2026-01-15"]);
+  assert.equal(throughDate("labor furnished through January 31, 2026"), "2026-01-31");
+  assert.equal(dollars(0), "$0.00");
+});
+
+test("any retainage held, even one cent, needs an exception on a progress waiver", () => {
+  const r = analyze(GOOD.replace("This release does not cover retention or items furnished after that date.", ""), { retainageHeld: "0.01" });
+  assert.ok(ids(r).includes("retainage-not-excepted"), ids(r).join(","));
 });

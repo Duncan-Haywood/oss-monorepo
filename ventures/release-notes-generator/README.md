@@ -5,7 +5,7 @@ Turn `git log` into release notes. Commits are grouped by Conventional Commit ty
 semantic version is suggested. Histories that do not follow any convention still work:
 the section is guessed from the first word and the tool says how many were guesses.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/release-notes-generator/
+**Live tool:** https://marisstella.app/release-notes-generator/
 
 [`index.html`](index.html) runs in a browser; nothing is uploaded and the page makes no
 network calls. [`how-to-write-a-changelog.html`](how-to-write-a-changelog.html) is the
@@ -36,4 +36,4 @@ section or bump. It does not publish releases or edit files. No warranty.
 node --test
 ```
 
-MIT licensed. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.
+FSL-1.1-MIT licensed. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.

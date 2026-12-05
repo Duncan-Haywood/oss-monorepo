@@ -6,7 +6,7 @@ lease on the **same client book**, and it shows both take-home and take-home
 per hour — because a bigger check that costs six unpaid hours is not always
 the better job.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/booth-rent-vs-commission/
+**Live tool:** https://marisstella.app/booth-rent-vs-commission/
 
 **After using this, you can now see which deal pays you more on your own
 book, and the client count or rent that flips it, which used to take a
@@ -125,4 +125,4 @@ promise uptime, backups of anything you type, or that a URL will keep
 working. Do not use this as a system of record. If a tool needs to
 survive, export your inputs and run it yourself.
 
-MIT licensed — see [`LICENSE`](LICENSE).
+FSL-1.1-MIT licensed — see [`LICENSE`](LICENSE).

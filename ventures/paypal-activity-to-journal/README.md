@@ -9,7 +9,7 @@ end into one journal per month per currency, each balanced to a PayPal account l
 recognises are journalled to an uncategorised account rather than dropped. The file is read locally
 and never uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/paypal-activity-to-journal/
+**Live tool:** https://marisstella.app/paypal-activity-to-journal/
 
 ## Run it
 
@@ -32,7 +32,7 @@ node --test ventures/paypal-activity-to-journal/
 
 ## License
 
-MIT. See `LICENSE`.
+FSL-1.1-MIT. See `LICENSE`.
 
 ## No warranty
 

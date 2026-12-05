@@ -3,7 +3,7 @@
 Find the OpenAI, Anthropic and Gemini calls in your code that quietly cost
 money — before they run.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/llm-call-cost-scan/
+**Live tool:** https://marisstella.app/llm-call-cost-scan/
 
 ```
 node cli.mjs scan src
@@ -40,4 +40,4 @@ No network call, no account, no analytics vendor. The browser page
 
 ## Licence
 
-MIT, no warranty. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.
+FSL-1.1-MIT, no warranty. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.

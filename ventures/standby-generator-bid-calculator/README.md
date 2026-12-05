@@ -5,7 +5,7 @@ prices a residential standby (whole-house) generator install from the machine,
 the transfer switch, the pad, the fuel line, and the setback — and shows the
 margin before the price goes out.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/standby-generator-bid-calculator/
+**Live tool:** https://marisstella.app/standby-generator-bid-calculator/
 
 **Open [`index.html`](index.html) directly in a browser**, or serve this
 directory statically. It is a self-contained, zero-dependency page: no build
@@ -127,4 +127,4 @@ and for meeting any permit, inspection, fuel-gas, or manufacturer obligation
 it helps you prepare for. To the maximum extent permitted by law, the authors
 accept no liability for any loss or damage arising from its use.
 
-MIT licensed — see [`LICENSE`](LICENSE).
+FSL-1.1-MIT licensed — see [`LICENSE`](LICENSE).

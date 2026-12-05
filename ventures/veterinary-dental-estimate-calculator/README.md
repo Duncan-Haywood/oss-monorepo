@@ -5,7 +5,7 @@ A free browser tool for veterinary clinics: enter your own fees, costs and times
 anesthesia hour, the price that reaches your target margin, a suggested estimate range, and what a
 single flat dental quote gives up over a year at your case mix. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/veterinary-dental-estimate-calculator/
+**Live tool:** https://marisstella.app/veterinary-dental-estimate-calculator/
 
 ## Model
 
@@ -18,4 +18,4 @@ The example numbers are illustrative, not a benchmark. Not veterinary, legal or 
 
 ## Run
 
-Open `index.html` in a browser. Tests: `node --test`. MIT licensed; no secrets, no accounts, no network calls.
+Open `index.html` in a browser. Tests: `node --test`. FSL-1.1-MIT licensed; no secrets, no accounts, no network calls.

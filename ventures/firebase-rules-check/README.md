@@ -7,7 +7,7 @@ exposure documented since
 Appthority's 2018 "Firebase mismanagement" report (2,300+ apps found exposed, tens of millions of
 records) and recurring in security research and bug-bounty write-ups since.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/firebase-rules-check/
+**Live tool:** https://marisstella.app/firebase-rules-check/
 
 Both Firebase products default a new project to 30 days of **test mode** — a rule that allows any
 read and write with no authentication — so a team can build first and lock rules down later. What
@@ -94,7 +94,7 @@ run yourself.
 
 ## License
 
-[MIT](LICENSE). Free and open source —
+[FSL-1.1-MIT](LICENSE). Free to use and source available —
 [support](https://github.com/sponsors/Duncan-Haywood) is entirely optional and never changes what
 the tool does.
 

@@ -4,7 +4,7 @@ Self-publish a podcast, an audiobook, an ebook or a paperback without a
 hosting company's dashboard. You can use it from a web page, from a terminal,
 or by asking an AI agent such as Claude Code to run it for you.
 
-**Use it in your browser:** https://duncan-haywood.github.io/oss-monorepo/publish-kit/
+**Use it in your browser:** https://marisstella.app/publish-kit/
 
 | You have | Publish Kit makes | Then you |
 | --- | --- | --- |
@@ -171,4 +171,4 @@ be slow, broken, moved, or taken offline without notice. Do not use this as a
 system of record.
 
 Not affiliated with Apple, Spotify, Amazon, Audible, ACX, Kobo or Google.
-MIT licensed. [Sponsor the project on GitHub](https://github.com/sponsors/Duncan-Haywood).
+FSL-1.1-MIT licensed. [Sponsor the project on GitHub](https://github.com/sponsors/Duncan-Haywood).

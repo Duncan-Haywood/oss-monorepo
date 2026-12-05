@@ -7,7 +7,7 @@ to reach the patient, and lists anything missing before it goes out. Two extras:
 check of a bill against an estimate (the $400 dispute line and the 120-day window),
 and a review of your past estimates that shows which codes you under-quote.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/good-faith-estimate-generator/
+**Live tool:** https://marisstella.app/good-faith-estimate-generator/
 
 After using this, you can **send a complete estimate on time without rebuilding the
 form each visit**, and see where your estimates drift from what you bill.
@@ -42,7 +42,7 @@ and drafting aid, not advice.
 
 ## License and privacy
 
-MIT. No warranty; not legal, tax, accounting or financial advice. Nothing leaves
+FSL-1.1-MIT. No warranty; not legal, tax, accounting or financial advice. Nothing leaves
 your browser; nothing is saved; usage counts are local, opt-out-able and honour
 Do Not Track.
 

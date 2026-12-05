@@ -5,7 +5,7 @@ language you're learning, and podcast-style episodes on any topic, built for
 when your hands and eyes are busy. Unlike a normal voice assistant, it does
 the talking. It doesn't keep asking you questions.
 
-**Listen in your browser:** https://duncan-haywood.github.io/oss-monorepo/listen-and-learn-audio/
+**Listen in your browser:** https://marisstella.app/listen-and-learn-audio/
 
 Two forms today:
 
@@ -67,4 +67,4 @@ node --test              # stories.mjs and usage.mjs
 python3 -m http.server   # then open http://localhost:8000/
 ```
 
-MIT licensed. [Sponsor on GitHub](https://github.com/sponsors/Duncan-Haywood).
+FSL-1.1-MIT licensed. [Sponsor on GitHub](https://github.com/sponsors/Duncan-Haywood).

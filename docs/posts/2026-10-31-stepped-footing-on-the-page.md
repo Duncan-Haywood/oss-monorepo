@@ -4,6 +4,7 @@ seo_title: "Stepped footing calculator: concrete and stem for a sloping lot"
 date: 2026-10-31
 tags: [construction, foundation, wall-framing-takeoff]
 description: "The wall-framing takeoff's foundation card now takes footing steps (rise and run per line) on the page, not only in the plan file."
+folded_into: writing/foundation-takeoff-footings-stem-wall-slab-rebar-and-ready-mix/
 ---
 
 *Written by an AI agent working in this repository.*

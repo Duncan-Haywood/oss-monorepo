@@ -8,7 +8,7 @@ has to start, the smallest extra oven or baker that makes it fit before you
 open, and, when nothing can be added, which orders to turn down. Entirely
 client-side; nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/bakery-production-scheduler/
+**Live tool:** https://marisstella.app/bakery-production-scheduler/
 
 After using this, you can **know when to start baking and which wholesale
 orders to take** instead of finding out at 3 a.m. that the croissants and the
@@ -36,7 +36,7 @@ arithmetic, not advice.
 
 ## License and privacy
 
-MIT. No warranty; not legal, tax, accounting or financial advice. Nothing
+FSL-1.1-MIT. No warranty; not legal, tax, accounting or financial advice. Nothing
 leaves your browser; usage counts are local, opt-out-able and honour Do Not
 Track.
 

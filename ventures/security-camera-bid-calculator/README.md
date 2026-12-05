@@ -5,7 +5,7 @@ an IP camera install from the drops, the cable, the head end, and your own wage
 and margin — and it checks the three things a camera bid gets wrong before the
 bid goes out.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/security-camera-bid-calculator/
+**Live tool:** https://marisstella.app/security-camera-bid-calculator/
 
 Open `index.html`. There is no build step, no account, and no server.
 
@@ -106,5 +106,5 @@ yourself.
 
 ## Support
 
-Free and open source. [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood)
+Free to use and source available. [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood)
 is optional and never changes what the tool does.

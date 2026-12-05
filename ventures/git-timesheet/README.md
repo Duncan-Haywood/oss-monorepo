@@ -5,7 +5,7 @@ amount to invoice at your rate — Markdown, CSV or JSON. After using this, a fr
 can send a client a readable work report in a minute, which used to mean reconstructing the week
 from memory.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/git-timesheet/
+**Live tool:** https://marisstella.app/git-timesheet/
 
 ```
 git log --no-merges --since=2026-09-01 --pretty=format:'%H|%an|%aI|%s' | node cli.mjs --rate 90 --client Acme
@@ -33,7 +33,7 @@ No network call, no account, no analytics vendor.
 
 ## Licence
 
-MIT, no warranty. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.
+FSL-1.1-MIT, no warranty. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.
 
 > **No warranty.** This tool is provided free and as-is, without warranty of any
 > kind. It is not financial advice; verify its output before relying on it.

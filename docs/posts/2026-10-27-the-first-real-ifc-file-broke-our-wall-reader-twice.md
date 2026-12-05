@@ -3,6 +3,7 @@ title: "The first real IFC file broke our wall reader twice"
 date: 2026-10-27
 description: "Wall Framing Takeoff only read hand-written IFC. buildingSMART's real sample house found two bugs: unreadable mesh walls and lengths 1000 times too long."
 tags: [wall-framing-takeoff, ifc, construction, testing]
+folded_into: writing/how-accurate-is-a-framing-takeoff-what-the-tests-check/
 ---
 
 # The first real IFC file broke our wall reader twice

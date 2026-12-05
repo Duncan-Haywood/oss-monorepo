@@ -6,7 +6,7 @@
   <title>Equipment Auction Buyer's Premium Calculator — True Out-the-Door Cost</title>
   <meta name="description" content="Free calculator for farm and heavy-equipment auction bidders: turns a hammer price into the true out-the-door total, including a capped buyer's premium, online-bidding premium, card surcharge, and sales tax — then works backward to a max bid for your budget. Nothing uploaded.">
   <meta property="og:title" content="Equipment Auction Buyer's Premium Calculator — free, no sign-up">
-  <meta property="og:description" content="Bidding on a tractor, excavator, or truck at auction? See the real out-the-door cost — capped buyer's premium, online-bid fee, card surcharge, tax — before you raise your paddle. Entirely client-side.">
+  <meta property="og:description" content="See the out-the-door cost of a tractor, excavator or truck at auction, with the capped buyer's premium, online-bid fee, card surcharge and tax.">
   <link rel="canonical" href="./index.html">
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Equipment Auction Buyer's Premium Calculator","applicationCategory":"FinanceApplication","operatingSystem":"Any modern browser","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Turns a farm or heavy-equipment auction hammer price into the true out-the-door total: a buyer's premium (with its per-lot cap), an online-bidding premium, a card surcharge, sales tax, and a flat doc/title fee — and can solve backward from a target budget to a max hammer-price bid. Entirely client-side; nothing is uploaded."}
@@ -34,7 +34,7 @@
     .amount { font-weight: 800; font-size: 1.02rem; color: #5c4412; }
     .finding { border-bottom: 1px solid #f0ecdd; padding: 12px 0; }
     .finding:last-child { border-bottom: 0; }
-    .finding h4 { margin: 0 0 4px; font-size: .98rem; }
+    .finding h3 { margin: 0 0 4px; font-size: .98rem; }
     .pill { display: inline-block; font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; margin-right: 8px; }
     .pill.high { background: #fde8e8; color: #9a3412; }
     .pill.medium { background: #fdf0d5; color: #7c5e10; }
@@ -57,17 +57,6 @@
     <p class="note">Nothing is uploaded. Your numbers are read in this
     browser and never leave your device — see the privacy note in the
     footer.</p>
-    <p class="note">Just bought the lot to flip it, not to run it? See the
-    <a href="../storage-auction-max-bid-calculator/">storage-auction max-bid
-    calculator</a> for pricing a resale purchase instead.</p>
-    <p class="note">Selling scrap metal from a salvage lot? The <a href="../scrap-metal-yard-payout-calculator/">scrap metal yard payout calculator</a> nets a hauled load at two yards after the drive.</p>
-    <p class="note">Mentally adding a flat percentage instead? See
-    <a href="./vs-a-flat-percent-rule.html">where that usually goes
-    wrong</a>.</p>
-    <p class="note">Wondering why the tax line is higher than you expected?
-    See <a href="why-is-sales-tax-charged-on-the-buyers-premium.html">why
-    sales tax applies to the buyer's premium, not just the hammer
-    price</a> for a worked example.</p>
   </header>
 <main>
 
@@ -131,6 +120,13 @@
     against the auction's own printed terms before you bid.</p>
   </section>
 
+  <section class="card related-links" aria-labelledby="related-links">
+    <h2 id="related-links">Related guides and tools</h2>
+    <p class="note">Just bought the lot to flip it, not to run it? See the <a href="../storage-auction-max-bid-calculator/">storage-auction max-bid calculator</a> for pricing a resale purchase instead.</p>
+    <p class="note">Selling scrap metal from a salvage lot? The <a href="../scrap-metal-yard-payout-calculator/">scrap metal yard payout calculator</a> nets a hauled load at two yards after the drive.</p>
+    <p class="note">Mentally adding a flat percentage instead? See <a href="./vs-a-flat-percent-rule.html">where that usually goes wrong</a>.</p>
+    <p class="note">Wondering why the tax line is higher than you expected? See <a href="why-is-sales-tax-charged-on-the-buyers-premium.html">why sales tax applies to the buyer's premium, not just the hammer price</a> for a worked example.</p>
+  </section>
   <section class="card">
     <h2>Common questions</h2>
     <h3>What is a buyer's premium?</h3>
@@ -151,7 +147,7 @@
     <p><strong>Best-effort hosting, no SLA.</strong> These tools are free, experimental, and may be slow, broken, moved, or taken offline without notice. We do not promise uptime, backups of anything you type, or that a URL will keep working. Do not use this as a system of record — nothing you enter is saved anywhere by this tool except in your own browser's local storage.</p>
     <p>Everything runs in your browser. Your numbers are never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>auction_analyzed</code>, <code>example_loaded</code>, <code>link_copied</code>) are counted only in local storage on your device and can be deleted with the button below. Do Not Track and Global Privacy Control are honoured.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener" id="sponsorLink">GitHub Sponsors</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener" id="sponsorLink">GitHub Sponsors</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -173,7 +169,7 @@
 
     function money(n) {
       if (n == null || Number.isNaN(n)) return "—";
-      const format = (n) => `$${n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      const format = (n) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
       const text = format(Math.abs(n));
       return n < 0 && /[1-9]/.test(text) ? `-${text}` : text;
     }
@@ -199,7 +195,7 @@
     function renderFindings(findings) {
       els.findings.innerHTML = findings.map((f) => `
         <div class="finding">
-          <h4><span class="pill ${f.severity}">${f.severity}</span>${f.title}</h4>
+          <h3><span class="pill ${f.severity}">${f.severity}</span>${f.title}</h3>
           <p>${f.detail}</p>
         </div>`).join("");
     }
@@ -224,7 +220,7 @@
       if (result.maxBid) {
         els.maxBidSection.hidden = false;
         els.maxBidStats.textContent = result.maxBid.unreachable
-          ? `Your $${result.maxBid.maxBudget.toLocaleString()} budget doesn't cover the fixed costs before you bid a dollar on the hammer price — see the finding below.`
+          ? `Your $${result.maxBid.maxBudget.toLocaleString('en-US')} budget doesn't cover the fixed costs before you bid a dollar on the hammer price — see the finding below.`
           : `To stay within ${money(result.maxBid.maxBudget)} all-in, bid no more than ${money(result.maxBid.hammerPrice)} on the hammer price (total out-the-door cost at that bid: ${money(result.maxBid.total)}).`;
       } else {
         els.maxBidSection.hidden = true;
@@ -234,7 +230,7 @@
       els.reportCard.hidden = false;
       els.status.textContent = "";
       record("auction_analyzed");
-      els.reportCard.scrollIntoView({ behavior: "smooth", block: "start" });
+      els.reportCard.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     }
 
     $("#calculate").addEventListener("click", runCalculate);

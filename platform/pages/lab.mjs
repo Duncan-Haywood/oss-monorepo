@@ -29,6 +29,7 @@
 
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { REPO_URL, withSiteHeader, renderSiteFooterNav } from './site-nav.mjs';
 import { EMBED_QUERY_PARAM, DEFAULT_EMBED_HEIGHT } from './embed.mjs';
 
@@ -82,7 +83,7 @@ export const EXPERIMENTS = [
     id: 'twins',
     status: 'idea',
     title: 'Agent twins of every page',
-    summary: 'A plain-Markdown copy of each page beside it (`index.md`), linked with rel="alternate", carrying the inputs, the formula and the disclaimer.',
+    summary: 'A plain-Markdown copy of each page beside it (index.md), linked with rel="alternate", carrying the inputs, the formula and the disclaimer.',
     why: 'Assistants read text better than forms. llms.txt points at the site; twins would let it point at every page.',
   },
   {
@@ -103,14 +104,14 @@ export const EXPERIMENTS = [
     id: 'research-media',
     status: 'idea',
     title: 'Research in every format',
-    summary: 'Each research project in `research/` as a short write-up, a 60-second short (its key chart, animated), a long-form walkthrough, and a podcast episode, all generated from the project’s own LOG.md, data and charts, so nothing is said that the research did not find.',
+    summary: 'Each research project in research/ as a short write-up, a 60-second short (its key chart, animated), a long-form walkthrough, and a podcast episode, all generated from the project’s own LOG.md, data and charts, so nothing is said that the research did not find.',
     why: 'Research people can build on has to reach them first; the findings, figures and logs are already committed, and a pipeline that renders them costs nothing per episode.',
   },
   {
     id: 'audio',
     status: 'idea',
     title: 'Engineering and research, read aloud',
-    summary: 'The posts in `writing/` and the research write-ups as a podcast feed, voiced in the listener’s own browser (Web Speech) at first, and by a model on the owner’s key only if the owner switches that on.',
+    summary: 'The posts in writing/ and the research write-ups as a podcast feed, voiced in the listener’s own browser (Web Speech) at first, and by a model on the owner’s key only if the owner switches that on.',
     why: 'The engineering writing already exists; audio is a second door into it at no marginal cost.',
   },
 ];
@@ -174,7 +175,7 @@ export function agentPrompt(tool, { repoUrl, embedParam, embedHeight }) {
     `${tool.description}`,
     '',
     `- Live tool: ${tool.url}`,
-    `- Source: ${repoUrl} (MIT license)`,
+    `- Source: ${repoUrl} (FSL-1.1-MIT license)`,
     `- Category: ${tool.category}`,
     '- It computes in the browser or in Node. It needs no API key, account or server, and sends nothing anywhere.',
     '',
@@ -206,7 +207,7 @@ export function agentPrompt(tool, { repoUrl, embedParam, embedHeight }) {
     '',
     '## Path C: vendor the engine (copy the computation into this codebase)',
     '',
-    `Run the \`describe\` command above. It names the source directory and the plain ES modules the page computes with. Copy those modules and anything they import, keep the MIT license notice, and link back to ${tool.url}.`,
+    `Run the \`describe\` command above. It names the source directory and the plain ES modules the page computes with. Copy those modules and anything they import, keep the FSL-1.1-MIT license notice (a competing commercial product is not allowed until a version turns MIT, two years after release), and link back to ${tool.url}.`,
     '',
     '## Whichever path',
     '',
@@ -230,7 +231,7 @@ code{font:.86em ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--cod
 h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.05;letter-spacing:-.025em;margin:.5rem 0 .8rem}
 h2{font-size:1.25rem;margin:0 0 .4rem;letter-spacing:-.01em}
 .lede{color:var(--muted);font-size:1.08rem;max-width:68ch;margin:0}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin:28px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:16px;margin:28px 0}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s}
 .card:hover{transform:translateY(-2px);box-shadow:0 10px 30px var(--glow)}
 .card .art{aspect-ratio:16/7;overflow:hidden;display:block}
@@ -426,7 +427,10 @@ export async function buildLab(outDir) {
   return EXPERIMENTS;
 }
 
-const invokedDirectly = process.argv[1] && import.meta.url.endsWith(path.basename(process.argv[1]));
+// The whole path, not the file name: `endsWith(basename(argv[1]))` also matched
+// any entry script whose name ends the same way (a `b.mjs` that imports the
+// builder wrote platform/pages/dist/lab/ on every build, 2026-11-30).
+const invokedDirectly = Boolean(process.argv[1]) && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
 if (invokedDirectly) {
   const arg = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.split('=')[1];
   const out = arg('out') ?? path.join(path.dirname(new URL(import.meta.url).pathname), 'dist');

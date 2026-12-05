@@ -11,7 +11,7 @@ behind a long list of real breaches — Verizon (14 million customer records,
 and it is exactly why AWS turns "Block Public Access" on by default for
 every new bucket today.
 
-Production: https://duncan-haywood.github.io/oss-monorepo/cloud-bucket-exposure-check/
+Production: https://marisstella.app/cloud-bucket-exposure-check/
 
 ## Why the body, not just the status code
 
@@ -127,7 +127,7 @@ notice. The CLI has no such dependency — it's a script you run yourself.
 
 ## License
 
-[MIT](LICENSE). Free and open source —
+[FSL-1.1-MIT](LICENSE). Free to use and source available —
 [support](https://github.com/sponsors/Duncan-Haywood) is entirely optional
 and never changes what the tool does.
 

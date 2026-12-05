@@ -35,7 +35,7 @@
     th { font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; color: #4c5a68; }
     .finding { border-bottom: 1px solid #ece7f2; padding: 12px 0; }
     .finding:last-child { border-bottom: 0; }
-    .finding h4 { margin: 0 0 4px; font-size: .98rem; }
+    .finding h3 { margin: 0 0 4px; font-size: .98rem; }
     .pill { display: inline-block; font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; margin-right: 8px; }
     .pill.high { background: #fde8e8; color: #9a3412; }
     .pill.medium { background: #fdf0d5; color: #7c5e10; }
@@ -51,25 +51,28 @@
     td.short { color: #9a3412; font-weight: 700; }
     textarea.small { min-height: 90px; }
   </style>
+<style>/* hero-fold */ header details.hero-more { margin: 0 0 12px; } header details.hero-more summary { cursor: pointer; font-weight: 600; color: #1f4a5d; padding: 4px 0; } header details.hero-more summary:focus-visible { outline: 3px solid #1f4a5d; outline-offset: 2px; border-radius: 4px; } header details.hero-more p { margin: 6px 0 0; }</style>
 </head>
 <body>
   <header>
     <p class="note">1099-NEC VENDOR CSV CHECKER · RUNS IN YOUR BROWSER · NOTHING UPLOADED</p>
     <h1>Who needs a 1099-NEC, and is the data good enough to file?</h1>
-    <p>Paste or drop your <strong>vendor payments CSV</strong> (name, TIN, address, total paid). It adds up each vendor, tests the total against the <strong>$600 / $2,000 reporting threshold</strong> for the year, and lists every fault with its row: <strong>missing or malformed TINs, blank addresses, bad state codes, ZIPs that lost their leading zero, duplicate vendors, one name with two TINs, probable corporations</strong> and card payments that belong on a 1099-K. Then download a clean list of the vendors who need a form.</p>
-    <p class="note">The file is read in this browser tab and never leaves your device. TINs are masked to their last four digits in the report. Independent of the IRS. Check each rule against current IRS instructions for Form 1099-NEC before you file.</p>
+    <p class="lede">Paste or drop your <strong>vendor payments CSV</strong> (name, TIN, address, total paid). It adds up each vendor, tests the total against the <strong>$600 / $2,000 reporting threshold</strong> for the year, and lists every fault with its row. Then download a clean list of the vendors who need a form.</p>
+    <details class="hero-more"><summary>What it checks</summary><p>It flags <strong>missing or malformed TINs, blank addresses, bad state codes, ZIPs that lost their leading zero, duplicate vendors, one name with two TINs, probable corporations</strong> and card payments that belong on a 1099-K.</p></details>
+    <p class="note">Read in this tab; nothing is uploaded. TINs are masked to their last four digits in the report. Independent of the IRS. Check each rule against current IRS instructions for Form 1099-NEC before you file.</p>
   </header>
 <main>
 
   <section class="card">
     <h2>1. Your vendor list</h2>
-    <p class="note">Any CSV from QuickBooks, Xero, a bank export or a spreadsheet. Recognised headers include Vendor / Payee / Name, EIN / SSN / TIN / Tax ID, Address, City, State, ZIP, and Total Paid / Amount / YTD. Optional: a "Paid by Card" column (anything except blank, no, 0, check, ACH, wire or cash counts as card) and an "Entity Type" column.</p>
+    <p class="note">Any CSV from QuickBooks, Xero, a bank export or a spreadsheet.</p>
     <label for="year">Payments made in</label>
     <select id="year"><option value="2026" selected>2026 (threshold $2,000)</option><option value="2025">2025 (threshold $600)</option><option value="2024">2024 (threshold $600)</option></select>
     <label for="file">Choose a CSV file</label>
     <input type="file" id="file" accept=".csv,.txt,text/csv,text/plain">
     <label for="paste">…or paste the CSV text</label>
     <textarea id="paste" spellcheck="false" wrap="off" placeholder="Vendor Name,EIN/SSN,Address,City,State,ZIP,Total Paid"></textarea>
+    <p class="note">Recognised headers include Vendor / Payee / Name, EIN / SSN / TIN / Tax ID, Address, City, State, ZIP, and Total Paid / Amount / YTD. Optional: a "Paid by Card" column (anything except blank, no, 0, check, ACH, wire or cash counts as card) and an "Entity Type" column.</p>
     <p>
       <button type="button" id="check">Check</button>
       <button type="button" class="secondary" id="load-example">Load a clean example</button>
@@ -126,7 +129,7 @@
     <p>Everything runs in your browser. Your file is never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>file_checked</code>, <code>example_loaded</code>, <code>list_downloaded</code>) are counted only in local storage on your device. The counts can be deleted with the button below. Do Not Track and Global Privacy Control are honoured.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related tools: the <a href="../quickbooks-import-csv-check/">QuickBooks import CSV check</a> checks a vendor import file, tax IDs included, before it goes into QuickBooks, the <a href="../xero-invoice-csv-check/">Xero invoice CSV check</a> does the same pre-flight for sales invoice import files, the <a href="../1099-vendor-tracker/">1099 vendor tracker</a> keeps the running list through the year, the <a href="../1099-k-threshold-checker/">1099-K threshold checker</a> covers the card-payment side, the <a href="../w2-efw2-file-validator/">W-2 EFW2 file validator</a> checks the employee wage file, and the <a href="../payroll-tax-deposit-penalty-calculator/">payroll tax deposit penalty calculator</a> prices a late deposit.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -151,12 +154,12 @@
       const s = r.summary;
       const errs = r.findings.filter((x) => x.severity === "error").length, warns = r.findings.filter((x) => x.severity === "warning").length;
       $("#report-stats").innerHTML = `<strong>${errs} error${errs === 1 ? "" : "s"}</strong>, ${warns} warning${warns === 1 ? "" : "s"} · ${s.rows} rows, ${s.vendors} vendor${s.vendors === 1 ? "" : "s"}, <strong>${s.needing1099} need a 1099-NEC</strong> (${dollars(s.totalNEC)} total, threshold ${dollars(r.threshold)})`;
-      $("#report-findings").innerHTML = r.findings.map((f) => `<div class="finding"><h4><span class="pill ${f.severity === "error" ? "high" : f.severity === "warning" ? "medium" : "info"}">${f.severity}</span>${f.line ? `Row ${f.line}: ` : ""}${esc(f.title)}</h4><p>${esc(f.detail)}</p></div>`).join("") || `<p>Nothing flagged.</p>`;
+      $("#report-findings").innerHTML = r.findings.map((f) => `<div class="finding"><h3><span class="pill ${f.severity === "error" ? "high" : f.severity === "warning" ? "medium" : "info"}">${f.severity}</span>${f.line ? `Row ${f.line}: ` : ""}${esc(f.title)}</h3><p>${esc(f.detail)}</p></div>`).join("") || `<p>Nothing flagged.</p>`;
       $("#vendors").innerHTML = r.vendors.map((v) => `<tr><td>${esc(v.name || "(blank)")}</td><td>${esc(maskTin(v.tin))}</td><td class="n">${dollars(v.cents)}</td><td>${v.needs1099 ? "Yes" : "No"}</td><td${v.needs1099 && !v.ready ? ' class="short"' : ""}>${v.needs1099 ? (v.ready ? "Ready" : esc(v.problems.join("; "))) : "Below threshold"}</td></tr>`).join("") || `<tr><td colspan="5">No vendors found.</td></tr>`;
       $("#download-ready").hidden = !s.needing1099;
       report.hidden = false;
       status.textContent = errs ? `Found ${errs} error(s) across ${s.rows} row(s).` : `No errors across ${s.rows} row(s).`;
-      report.scrollIntoView({ behavior: "smooth", block: "start" });
+      report.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     }
 
     $("#check").addEventListener("click", async () => {

@@ -7,7 +7,7 @@ splits each sale into short-term and long-term rows, compares the methods side b
 side with an estimated tax, lists the coins and basis still held, and exports
 Form 8949 style rows. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/crypto-cost-basis-calculator/
+**Live tool:** https://marisstella.app/crypto-cost-basis-calculator/
 
 Open `index.html`. No build step, no dependencies. `node --test` runs the suite.
 
@@ -55,7 +55,7 @@ real tax return: tested on hand-calculated examples and conservation checks.
 **Privacy.** Everything runs in your browser; your transactions are never uploaded.
 Anonymous feature counts stay in local storage and can be switched off.
 
-MIT licence, see `LICENSE`.
+FSL-1.1-MIT licence, see `LICENSE`.
 
 ## Host your own copy
 

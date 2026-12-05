@@ -6,7 +6,7 @@ the way the job actually costs — glass source, ADAS camera/sensor
 calibration, mobile trip fee, and cash versus insurance billing — and flags
 a bid where a required calibration was never actually priced.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/auto-glass-bid-calculator/
+**Live tool:** https://marisstella.app/auto-glass-bid-calculator/
 
 **After using this, you can now send a windshield bid that already includes
 the calibration line**, which used to take a flat coupon-rate guess that
@@ -126,4 +126,4 @@ a determination that any ADAS or safety system is functioning correctly
 after the work. To the maximum extent permitted by law, the authors accept
 no liability for any loss or damage arising from its use.
 
-MIT licensed — see [`LICENSE`](LICENSE).
+FSL-1.1-MIT licensed — see [`LICENSE`](LICENSE).

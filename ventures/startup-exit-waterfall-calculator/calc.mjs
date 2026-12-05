@@ -1,8 +1,8 @@
 // Startup exit waterfall: who gets paid what when a company is sold.
 // Pure arithmetic on the terms the visitor types in; no I/O, no imports.
 
-export const money = (v) => (v == null || !Number.isFinite(v) ? "n/a" : (v < 0 ? "-" : "") + "$" + Math.round(Math.abs(v)).toLocaleString("en-US"));
-export const money2 = (v) => (v == null || !Number.isFinite(v) ? "n/a" : (v < 0 ? "-" : "") + "$" + Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+export const money = (v) => (v == null || !Number.isFinite(v) ? "n/a" : ((t) => (v < 0 && /[1-9∞]/.test(t) ? "-" : "") + t)("$" + Math.round(Math.abs(v)).toLocaleString("en-US")));
+export const money2 = (v) => (v == null || !Number.isFinite(v) ? "n/a" : ((t) => (v < 0 && /[1-9∞]/.test(t) ? "-" : "") + t)("$" + Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })));
 export const pct = (v) => (v == null || !Number.isFinite(v) ? "n/a" : (Math.round(v * 1000) / 10) + "%");
 export const shares = (v) => (v == null || !Number.isFinite(v) ? "n/a" : Math.round(v).toLocaleString("en-US"));
 
@@ -50,14 +50,48 @@ export function normalize(raw) {
     preferred.push({ name, shares: s, invested: inv, multiple, claim: inv * multiple + inv * (div / 100) * years, participation: part, capTotal: part === "capped" ? cap * inv : Infinity, rank });
   }
   if (common.length + options.length === 0) return { error: "Enter at least one common holder or option pool." };
+
+  // Unconverted SAFEs and convertible notes at a sale. Each is paid the greater
+  // of its money back (a 1x non-participating claim) or its as-converted shares,
+  // so it rides the preferred machinery. The capitalization it converts against
+  // is every share typed above (common, options, preferred as converted).
+  const baseShares = common.reduce((s, c) => s + c.shares, 0) + options.reduce((s, o) => s + o.shares, 0) + preferred.reduce((s, p) => s + p.shares, 0);
+  const safeRows = [];
+  for (const r of raw.safes || []) {
+    const amt = num(r.amount), cap = num(r.cap), rank = r.rank === "" || r.rank == null ? 1 : num(r.rank);
+    if (!(amt > 0)) continue;
+    const name = String(r.name || "").trim() || "SAFE";
+    if (!Number.isFinite(cap) || cap < 0) return { error: `${name}: the post-money valuation cap must be a number of zero or more (blank or 0 means no cap: the SAFE only gets its money back).` };
+    if (!Number.isFinite(rank) || rank < 1) return { error: `${name}: seniority must be 1 or higher.` };
+    safeRows.push({ name, amt, cap, rank });
+  }
+  const f = safeRows.reduce((s, r) => s + (r.cap > 0 ? r.amt / r.cap : 0), 0);
+  if (f >= 1) return { error: "The SAFEs' post-money ownership adds up to 100% or more of the company: check the amounts and caps." };
+  for (const r of safeRows) {
+    const sh = r.cap > 0 ? (r.amt / r.cap) * baseShares / (1 - f) : 0;
+    preferred.push({ name: r.name, shares: sh, invested: r.amt, multiple: 1, claim: r.amt, participation: "none", capTotal: Infinity, rank: r.rank, instrument: "safe" });
+  }
+  for (const r of raw.notes || []) {
+    const pr = num(r.principal), rate = num(r.rate), years = num(r.years), cap = num(r.cap), rank = r.rank === "" || r.rank == null ? 1 : num(r.rank);
+    if (!(pr > 0)) continue;
+    const name = String(r.name || "").trim() || "Convertible note";
+    if (![rate, years, cap].every(Number.isFinite) || rate < 0 || rate > 50 || years < 0 || years > 30 || cap < 0) return { error: `${name}: interest 0-50% a year, 0-30 years and a pre-money cap of zero or more (0 means no cap).` };
+    if (!Number.isFinite(rank) || rank < 1) return { error: `${name}: seniority must be 1 or higher.` };
+    const amt = pr * (1 + rate / 100 * years); // simple interest
+    // Pre-money cap price = cap / capitalization. A discount needs a round price a sale does not have, so it is not modelled.
+    const sh = cap > 0 ? amt / (cap / baseShares) : 0;
+    preferred.push({ name, shares: sh, invested: pr, multiple: 1, claim: amt, participation: "none", capTotal: Infinity, rank, instrument: "note" });
+  }
   return { exit, debt, feePct, carvePct, common, options, preferred };
 }
 
 export function netProceeds(m, exit = m.exit) {
-  const fees = exit * m.feePct / 100;
-  const afterDebt = Math.max(0, exit - m.debt - fees);
+  // Debt and fees both come off the top; together they can never take more than the sale.
+  const debtPaid = Math.min(m.debt, exit);
+  const fees = Math.min(exit * m.feePct / 100, exit - debtPaid);
+  const afterDebt = Math.max(0, exit - debtPaid - fees);
   const carve = afterDebt * m.carvePct / 100;
-  return { fees, debtPaid: Math.min(m.debt, exit), carve, net: Math.max(0, afterDebt - carve) };
+  return { fees, debtPaid, carve, net: Math.max(0, afterDebt - carve) };
 }
 
 // Sum of what participants take at a per-share price p.
@@ -145,7 +179,7 @@ export function waterfallAt(m, exit = m.exit) {
   const rows = [];
   m.preferred.forEach((p, i) => {
     const total = seriesTotal(d, i);
-    rows.push({ group: "preferred", name: p.name, shares: p.shares, invested: p.invested, payout: total, pref: d.pref[i], participation: d.partic[i], converted: converts[i], perShare: total / p.shares });
+    rows.push({ group: "preferred", name: p.name, shares: p.shares, invested: p.invested, payout: total, pref: d.pref[i], participation: d.partic[i], converted: converts[i], perShare: p.shares > 0 ? total / p.shares : 0, instrument: p.instrument });
   });
   m.common.forEach((c, i) => rows.push({ group: "common", name: c.name, shares: c.shares, payout: d.common[i], perShare: d.common[i] / c.shares }));
   m.options.forEach((o, i) => rows.push({ group: "options", name: o.name, shares: o.shares, strike: o.strike, payout: d.options[i], perShare: d.options[i] / o.shares, underwater: d.options[i] <= EPS }));
@@ -240,7 +274,7 @@ export function analyze(raw) {
 
 export function reportCsv(r) {
   const lines = [["Holder", "Group", "Shares", "Invested", "Payout", "Per share", "Share of net proceeds"]];
-  const q = (v) => `"${String(v).replace(/"/g, '""')}"`;
+  const q = (x) => { let v = String(x); if (/^[=+\-@\t\r]/.test(v) && !/^-?\d[\d,.]*$/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; }; // formula injection guard (CWE-1236)
   for (const x of r.waterfall.rows) lines.push([q(x.name), x.group, Math.round(x.shares), x.invested != null ? Math.round(x.invested) : "", Math.round(x.payout), x.perShare.toFixed(4), r.waterfall.net > 0 ? (x.payout / r.waterfall.net).toFixed(4) : "0"]);
   lines.push([]);
   lines.push(["Exit price", Math.round(r.waterfall.exit)], ["Debt repaid", Math.round(r.waterfall.debtPaid)], ["Fees", Math.round(r.waterfall.fees)], ["Carve-out", Math.round(r.waterfall.carve)], ["Net to shareholders", Math.round(r.waterfall.net)]);
@@ -254,6 +288,7 @@ export const sampleTerms = () => ({
   exit: "60000000", debt: "1500000", feePct: "2", carvePct: "0",
   common: [{ name: "Founders", shares: "6000000" }, { name: "Employees (exercised)", shares: "300000" }],
   options: [{ name: "Employee options", shares: "1200000", strike: "0.40" }],
+  safes: [{ name: "Bridge SAFE", amount: "500000", cap: "30000000", rank: "1" }],
   preferred: [
     { name: "Seed", invested: "2000000", shares: "1100000", multiple: "1", participation: "none", cap: "", rank: "3", dividend: "0", years: "0" },
     { name: "Series A", invested: "8000000", shares: "1600000", multiple: "1", participation: "none", cap: "", rank: "2", dividend: "0", years: "0" },

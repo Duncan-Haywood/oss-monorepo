@@ -7,7 +7,7 @@ replacement reserve) and your loan terms. It returns the **adjusted cash flow**,
 your required debt coverage), and tests the prices you are weighing, including coverage
 if revenue falls 10% or 20%.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/laundromat-acquisition-offer-calculator/
+**Live tool:** https://marisstella.app/laundromat-acquisition-offer-calculator/
 
 Open `index.html` over any static server (ES module page). No build step, no
 dependencies. `node --test *.test.mjs` runs the suite.
@@ -19,4 +19,4 @@ dependencies. `node --test *.test.mjs` runs the suite.
 **No warranty.** Free and as-is; arithmetic on the numbers you type, not financial, tax,
 legal or lending advice. **Privacy.** Everything runs in your browser; nothing is uploaded.
 
-MIT licence, see `LICENSE`.
+FSL-1.1-MIT licence, see `LICENSE`.

@@ -1,0 +1,456 @@
+{
+ "id": "DR-008",
+ "name": "Square-neck corset-seamed cocktail mini dress",
+ "category": "dress",
+ "occasion": [
+  "cocktail",
+  "evening"
+ ],
+ "description": "Structured cocktail mini in silk faille with a square neckline on 3 cm straps, a corset-seamed bodice boned in every seam and a pointed basque waist at centre front. The skirt flares gently from the waist to mid-thigh. Bodice underlined in cotton coutil and fully lined in silk; centre back invisible zip.",
+ "design_details": [
+  "Square neckline 3 cm wide straps, neckline 16 cm wide at base size, finished with a self facing and a 2 mm edge-stitch",
+  "Six-panel corset-seamed front bodice and four-panel back, each seam carrying a spiral steel bone in a channel on the coutil",
+  "Pointed basque waist dropping 6 cm at centre front, straight at the back",
+  "Skirt: four-gore A-line mini, slight flare, hem 1 cm machine-blind-stitched over horsehair-free self facing",
+  "Centre back 50 cm invisible zip with hook and eye at the top edge",
+  "Waist stay of 2.5 cm grosgrain ribbon inside, hooked at CB, so the boned bodice does not drop",
+  "Full silk lining, bodice lining hand-felled over the boning channels"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M126 95 L128 32 L108 32 L106 100 C104 115 100 124 96 128 L106 198 L84 302 C130 312 170 312 216 302 L194 198 L204 128 C200 124 196 115 194 100 L192 32 L172 32 L174 95 Z\" fill=\"#fff\"/><path d=\"M106 100 L126 95 M194 100 L174 95\" stroke-width=\"0.8\"/><path d=\"M111 36 L110 98 M124 36 L123 94 M176 36 L177 94 M189 36 L190 98\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><path d=\"M127 101 L173 101\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><path d=\"M106 198 C125 203 140 210 150 216 C160 210 175 203 194 198\" stroke-width=\"1.2\"/><path d=\"M126 95 C122 130 126 170 136 207\" stroke-width=\"1\"/><path d=\"M174 95 C178 130 174 170 164 207\" stroke-width=\"1\"/><path d=\"M102 118 C108 150 110 175 116 201\" stroke-width=\"1\"/><path d=\"M198 118 C192 150 190 175 184 201\" stroke-width=\"1\"/><path d=\"M88 296 C130 305 170 305 212 296\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M128 110 L128 32 L108 32 L106 100 C104 115 100 124 96 128 L106 198 L84 302 C130 312 170 312 216 302 L194 198 L204 128 C200 124 196 115 194 100 L192 32 L172 32 L172 110 Z\" fill=\"#fff\"/><path d=\"M111 36 L110 98 M125 36 L125 106 M175 36 L175 106 M189 36 L190 98\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><path d=\"M130 116 L170 116\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><path d=\"M106 198 L194 198\" stroke-width=\"1.2\"/><path d=\"M150 110 L150 306\" stroke-width=\"0.8\"/><path d=\"M147 112 L147 230 M153 112 L153 230\" stroke-dasharray=\"1.5 2\" stroke-width=\"0.7\"/><path d=\"M150 230 L150 234\" stroke-width=\"1.5\"/><path d=\"M130 110 C128 140 130 170 132 198 M170 110 C172 140 170 170 168 198\" stroke-width=\"1\"/><path d=\"M102 118 C108 150 110 175 114 198 M198 118 C192 150 190 175 186 198\" stroke-width=\"1\"/><path d=\"M88 296 C130 305 170 305 212 296\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/></svg>",
+  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M60 60 L240 60 L250 300 C200 330 100 330 50 300 Z\" fill=\"#fff\"/><path d=\"M50 300 C100 330 200 330 250 300\" stroke-width=\"1\"/><path d=\"M73 66 L83 66 L75 300 L65 300 Z\" fill=\"#fff\"/><path d=\"M103 66 L113 66 L113 300 L103 300 Z\" fill=\"#fff\"/><path d=\"M127 66 L137 66 L141 300 L131 300 Z\" fill=\"#fff\"/><path d=\"M163 66 L173 66 L169 300 L159 300 Z\" fill=\"#fff\"/><path d=\"M187 66 L197 66 L197 300 L187 300 Z\" fill=\"#fff\"/><path d=\"M217 66 L227 66 L235 300 L225 300 Z\" fill=\"#fff\"/><path d=\"M78 72 L70 294\" stroke-dasharray=\"4 3\" stroke-width=\"0.8\"/><path d=\"M108 72 L108 294\" stroke-dasharray=\"4 3\" stroke-width=\"0.8\"/><path d=\"M132 72 L136 294\" stroke-dasharray=\"4 3\" stroke-width=\"0.8\"/><path d=\"M168 72 L164 294\" stroke-dasharray=\"4 3\" stroke-width=\"0.8\"/><path d=\"M192 72 L192 294\" stroke-dasharray=\"4 3\" stroke-width=\"0.8\"/><path d=\"M222 72 L230 294\" stroke-dasharray=\"4 3\" stroke-width=\"0.8\"/><path d=\"M60 60 L240 60\" stroke-width=\"1.5\"/><path d=\"M64 68 L236 68\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><path d=\"M120 240 L180 240 L180 256 L120 256 Z\" fill=\"#fff\"/><path d=\"M124 248 L176 248\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/></svg>"
+ },
+ "base_size": "M (UK 12 / US 8 / EU 40)",
+ "size_range": [
+  "XS",
+  "S",
+  "M",
+  "L",
+  "XL"
+ ],
+ "materials": [
+  {
+   "role": "shell",
+   "name": "Silk faille",
+   "composition": "100% silk",
+   "weight": "~150 gsm",
+   "width_cm": 140,
+   "consumption": 1.7,
+   "unit": "m",
+   "est_cost_per_unit": [
+    40,
+    75
+   ],
+   "alternatives": [
+    "Silk-wool blend for a matte cold-weather version",
+    "Duchess satin (silk/acetate) for more body"
+   ],
+   "notes": "Fine cross rib; cut all panels in one direction. Pressing needs a press cloth, faille shines and water-spots."
+  },
+  {
+   "role": "underlining",
+   "name": "Cotton coutil",
+   "composition": "100% cotton, herringbone",
+   "weight": "~240 gsm",
+   "width_cm": 150,
+   "consumption": 0.5,
+   "unit": "m",
+   "est_cost_per_unit": [
+    15,
+    30
+   ],
+   "alternatives": [
+    "Cotton drill (lighter, less firm)"
+   ],
+   "notes": "Bodice only, cut on straight grain with no stretch; boning channels sit on this layer."
+  },
+  {
+   "role": "lining",
+   "name": "Silk crepe de chine",
+   "composition": "100% silk",
+   "weight": "12 momme (~50 gsm)",
+   "width_cm": 114,
+   "consumption": 1.3,
+   "unit": "m",
+   "est_cost_per_unit": [
+    18,
+    32
+   ],
+   "alternatives": [
+    "Silk habotai 8 momme",
+    "Bemberg cupro for a lower cost lining"
+   ]
+  },
+  {
+   "role": "interfacing",
+   "name": "Lightweight woven fusible",
+   "composition": "Cotton or poly-cotton",
+   "weight": "~40 gsm",
+   "width_cm": 112,
+   "consumption": 0.3,
+   "unit": "m",
+   "est_cost_per_unit": [
+    5,
+    10
+   ],
+   "notes": "Neck facing and strap facings only."
+  }
+ ],
+ "trims": [
+  {
+   "name": "Spiral steel boning",
+   "spec": "6 mm, cut to length with tipped ends",
+   "qty": 12,
+   "est_cost_each": [
+    0.5,
+    1.5
+   ],
+   "placement": "All bodice panel seams and side seams, front and back"
+  },
+  {
+   "name": "Boning channel tape",
+   "spec": "10 mm cotton channel tape, metres",
+   "qty": 3.5,
+   "est_cost_each": [
+    0.6,
+    1.5
+   ]
+  },
+  {
+   "name": "Invisible zip",
+   "spec": "50 cm, coil no. 3, colour-matched",
+   "qty": 1,
+   "est_cost_each": [
+    1.5,
+    4
+   ],
+   "placement": "CB"
+  },
+  {
+   "name": "Hook and eye",
+   "spec": "Size 1, black or nickel, hand-sewn",
+   "qty": 2,
+   "est_cost_each": [
+    0.1,
+    0.4
+   ],
+   "placement": "CB top edge; waist stay"
+  },
+  {
+   "name": "Grosgrain ribbon",
+   "spec": "25 mm petersham-type, cotton or rayon, metres",
+   "qty": 0.9,
+   "est_cost_each": [
+    1,
+    3
+   ],
+   "placement": "Waist stay"
+  },
+  {
+   "name": "Thread",
+   "spec": "Silk or polyester Tex 24-27",
+   "qty": 1,
+   "est_cost_each": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "Labels",
+   "spec": "Woven main label, printed care/content label at left side seam",
+   "qty": 2,
+   "est_cost_each": [
+    0.3,
+    1.2
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Cutting",
+   "spec": "Shell and coutil cut separately, single ply, all panels same direction on the rib. Coutil hand-basted to each shell panel within the seam allowance so they act as one."
+  },
+  {
+   "area": "Bodice seams",
+   "spec": "1.5 cm seams pressed open; spiral steel boning inserted in 10 mm channels stitched over the open seam on the coutil side. Bones stop 1.5 cm below the neck edge and 1.5 cm above the waist seam."
+  },
+  {
+   "area": "Neckline and straps",
+   "spec": "Self facing on fusible interfacing, understitched, corners clipped and reinforced with a short stitch at the square corners. Straps faced, turned and joined at the shoulder."
+  },
+  {
+   "area": "Waist",
+   "spec": "Front waist seam follows the basque point; clip to the point, stay-stitch first. Grosgrain waist stay tacked to every seam at the waistline, closed with a hook and eye at CB."
+  },
+  {
+   "area": "Skirt",
+   "spec": "Four gores, 1.5 cm seams pressed open and overlocked or Hong Kong bound. Hem 4 cm self facing, blind-stitched."
+  },
+  {
+   "area": "Closure",
+   "spec": "50 cm invisible zip at CB through shell and coutil; lining hand-felled to zip tape. Hook and eye at top."
+  },
+  {
+   "area": "Lining",
+   "spec": "Bodice and skirt lining assembled separately, joined at waist, machined to the neck/armhole facings and hand-felled at the zip; skirt lining hemmed 2.5 cm shorter with a 2 cm double-turned machine hem."
+  },
+  {
+   "area": "Pressing",
+   "spec": "Press on a ham with a silk organza press cloth, low steam; no shine allowed on the faille face."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Bust",
+   "how": "Across front at bust level, doubled",
+   "base": 90,
+   "tol": 1,
+   "grade": 4
+  },
+  {
+   "code": "B",
+   "name": "Waist",
+   "how": "At natural waist (side seam level), doubled",
+   "base": 72,
+   "tol": 0.7,
+   "grade": 4
+  },
+  {
+   "code": "C",
+   "name": "Hip",
+   "how": "20 cm below waist, doubled",
+   "base": 104,
+   "tol": 1.5,
+   "grade": 4
+  },
+  {
+   "code": "D",
+   "name": "Front length",
+   "how": "High-point shoulder to hem at CF",
+   "base": 86,
+   "tol": 1,
+   "grade": 1
+  },
+  {
+   "code": "E",
+   "name": "Hem sweep",
+   "how": "Along hem edge, all round",
+   "base": 150,
+   "tol": 2,
+   "grade": 6
+  },
+  {
+   "code": "F",
+   "name": "Neckline width",
+   "how": "Inside corner to inside corner, straight",
+   "base": 16,
+   "tol": 0.5,
+   "grade": 0.5
+  },
+  {
+   "code": "G",
+   "name": "Neck drop",
+   "how": "High-point shoulder level to square neckline at CF",
+   "base": 20,
+   "tol": 0.5,
+   "grade": 0.5
+  },
+  {
+   "code": "H",
+   "name": "Basque point drop",
+   "how": "Side waist level to CF point of waist seam",
+   "base": 6,
+   "tol": 0.3,
+   "grade": 0
+  },
+  {
+   "code": "J",
+   "name": "Strap width",
+   "how": "Across strap at shoulder",
+   "base": 3,
+   "tol": 0.2,
+   "grade": 0
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "length",
+   "label": "Length",
+   "default": "mini",
+   "choices": [
+    {
+     "id": "mini",
+     "label": "Mid-thigh mini (base)"
+    },
+    {
+     "id": "above_knee",
+     "label": "Just above knee",
+     "instructions": "Lengthen skirt 10 cm, keep flare angle.",
+     "pom_delta": {
+      "D": 10,
+      "E": 16
+     },
+     "material_delta": 0.25
+    },
+    {
+     "id": "midi",
+     "label": "Cocktail midi",
+     "instructions": "Lengthen skirt 35 cm, add a 30 cm CB vent or invisible kick pleat; check walking ease on the toile.",
+     "pom_delta": {
+      "D": 35,
+      "E": 40
+     },
+     "material_delta": 0.8,
+     "labour_delta_minutes": 25
+    }
+   ]
+  },
+  {
+   "id": "neckline",
+   "label": "Neckline",
+   "default": "square",
+   "choices": [
+    {
+     "id": "square",
+     "label": "Square (base)"
+    },
+    {
+     "id": "sweetheart",
+     "label": "Sweetheart",
+     "instructions": "Re-shape the neck edge into two curves dipping 3 cm at CF; clip and reinforce the CF point; bones unchanged.",
+     "pom_delta": {
+      "G": 3
+     },
+     "labour_delta_minutes": 15
+    },
+    {
+     "id": "strapless",
+     "label": "Strapless square",
+     "instructions": "Remove straps, raise side seam 2 cm, add an inner silicone gripper tape at the top edge, bones extended to 1 cm below top; fitting essential.",
+     "pom_delta": {
+      "J": -3
+     },
+     "labour_delta_minutes": 40,
+     "cost_delta": [
+      2,
+      5
+     ]
+    }
+   ]
+  },
+  {
+   "id": "structure",
+   "label": "Bodice structure",
+   "default": "spiral",
+   "choices": [
+    {
+     "id": "light",
+     "label": "Light structure",
+     "instructions": "Use 7 mm rigid plastic (synthetic whalebone) in side and side-back seams only; omit front bones (saves roughly $4-10 in boning; not credited in costing).",
+     "labour_delta_minutes": -25
+    },
+    {
+     "id": "spiral",
+     "label": "Spiral steel in every seam (base)"
+    }
+   ]
+  },
+  {
+   "id": "skirt",
+   "label": "Skirt",
+   "default": "a_line",
+   "choices": [
+    {
+     "id": "a_line",
+     "label": "Gentle A-line (base)"
+    },
+    {
+     "id": "pencil",
+     "label": "Fitted pencil mini",
+     "instructions": "Take out flare to 2 cm ease at hip, add 12 cm CB vent, add two waist darts each side back.",
+     "pom_delta": {
+      "E": -50
+     },
+     "material_delta": -0.15,
+     "labour_delta_minutes": 15
+    },
+    {
+     "id": "full",
+     "label": "Full circle mini",
+     "instructions": "Replace gores with a half-circle skirt in two pieces; hem with 1 cm horsehair braid.",
+     "pom_delta": {
+      "E": 120
+     },
+     "material_delta": 0.6,
+     "labour_delta_minutes": 30,
+     "cost_delta": [
+      2,
+      5
+     ]
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Black",
+  "Ivory",
+  "Cobalt",
+  "Oxblood",
+  "Silver grey"
+ ],
+ "mtm_measurements": [
+  "Full bust",
+  "High bust",
+  "Underbust",
+  "Natural waist",
+  "High hip",
+  "Full hip",
+  "Bust point to bust point",
+  "Shoulder to bust point",
+  "Neck point to waist (front and back)",
+  "Side length: underarm to waist",
+  "Waist to desired hem",
+  "Shoulder width (strap placement)"
+ ],
+ "labour_minutes": [
+  300,
+  420
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Best route: a corset-seamed bodice only fits properly after a fitted toile in coutil with boning in place. Plan two fittings (toile, then shell before lining)."
+  },
+  "mtm_factory": {
+   "notes": "Only use a factory with eveningwear/corsetry experience; ask for examples of boned bodices. Send the client's high bust, underbust and bust point spacing as well as the usual three."
+  },
+  "bulk_factory": {
+   "notes": "Possible but labour-heavy; boning channels and the basque point are the slow operations. Expect a sample round just for bodice fit across sizes.",
+   "moq": [
+    30,
+    60
+   ]
+  }
+ },
+ "qc": [
+  "Bones lie smooth with no bone ends pushing through shell or lining; ends tipped",
+  "Square neck corners sharp and symmetrical within 0.3 cm; no puckering at clipped corners",
+  "Basque point centred on CF within 0.3 cm",
+  "Invisible zip runs smoothly, no fabric caught, waist seams match across the zip within 0.2 cm",
+  "No shine or water marks on the faille face",
+  "Lining does not show at neckline or hem",
+  "Measurements within tolerance on POM A-J"
+ ],
+ "care": "Dry clean only. Do not wash; steam only through a cloth. Store hung, bodice supported.",
+ "labels": "Main woven label at CB lining below the hook and eye; care/content label in left side seam of the lining 10 cm above hem.",
+ "packaging": "Hung on a padded hanger with lining-loops, bodice stuffed lightly with tissue, in a breathable garment bag.",
+ "inspiration": {
+  "source": "generic archetype",
+  "ip_notes": "Square neck, boned corset-seam bodices and basque waists are historic dressmaking conventions in the public domain. No exposed lacing, logo hardware, branded bustier pattern or signature print."
+ },
+ "open_questions": [
+  "Whether the client wants bra cups sewn into the lining (adds about 20 minutes and a pair of cups).",
+  "Faille colour availability: solid silk faille is a narrower market than satin, so check the mill's stock colours before the client chooses."
+ ]
+}

@@ -8,7 +8,7 @@ the fewest tiles, reuses leftover pieces, and shows a to-scale plan, a cut list,
 tiles and boxes to order, and a comparison of corner, centred and best-found
 starts. Metric or imperial. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/tile-layout-planner/
+**Live tool:** https://marisstella.app/tile-layout-planner/
 
 Open `index.html`. No build step, no dependencies. `node --test` runs the suite.
 
@@ -39,7 +39,7 @@ several tile sizes by box cost and searches brick-bond offsets.
 **Privacy.** Everything runs in your browser; your figures are never uploaded.
 Anonymous feature counts stay in local storage and can be switched off.
 
-MIT licence, see `LICENSE`.
+FSL-1.1-MIT licence, see `LICENSE`.
 
 ## Host your own copy
 

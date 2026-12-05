@@ -3,6 +3,7 @@ title: "Wall framing takeoff counts foundation corner bars"
 date: 2026-10-27
 description: "The foundation rebar count can now run straight bars along each side with an L-bar at every corner, instead of one bent loop."
 tags: [wall-framing-takeoff, construction, concrete]
+folded_into: writing/foundation-takeoff-footings-stem-wall-slab-rebar-and-ready-mix/
 ---
 
 The foundation count in [wall-framing-takeoff](../../ventures/wall-framing-takeoff/) used to assume each horizontal rebar layer was one loop bent at the corners on site. Many crews instead run straight bars along each side and tie an L-bar into every corner.

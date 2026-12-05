@@ -6,7 +6,7 @@ most profitable set that fits your hours, shows take-home per hour including
 the drive, and names the price each job needs to earn your target. Entirely
 client-side; nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/mobile-detailing-day-planner/
+**Live tool:** https://marisstella.app/mobile-detailing-day-planner/
 
 After using this, you can **decide which jobs to take today and which to
 reprice or move to another day**, instead of filling the calendar in booking
@@ -36,7 +36,7 @@ insurance and tax. Planning arithmetic, not advice.
 
 ## License and privacy
 
-MIT. No warranty; not legal, tax, accounting or financial advice. Nothing
+FSL-1.1-MIT. No warranty; not legal, tax, accounting or financial advice. Nothing
 leaves your browser; usage counts are local, opt-out-able and honour Do Not
 Track.
 

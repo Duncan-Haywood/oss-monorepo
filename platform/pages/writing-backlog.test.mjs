@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { researchTracks, writingBacklog } from './writing-backlog.mjs';
+import { postsLinkingSlugs, researchTracks, writingBacklog } from './writing-backlog.mjs';
 
 function repo({ projects = [], posts = {} }) {
   const root = mkdtempSync(path.join(os.tmpdir(), 'writing-backlog-'));
@@ -52,4 +52,39 @@ test('no posts yet', () => {
   const r = writingBacklog(repo({ projects: ['house-a'] }), '2026-10-20');
   assert.equal(r.lastPost, null);
   assert.equal(r.daysSinceLastPost, null);
+});
+
+test('CLI summary agrees with the JSON report: open count, and single-project prefixes hidden', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const script = new URL('./writing-backlog.mjs', import.meta.url).pathname;
+  const json = JSON.parse(execFileSync('node', [script, '--json'], { encoding: 'utf8' }));
+  const text = execFileSync('node', [script], { encoding: 'utf8' });
+  const open = json.tracks.filter((t) => t.posts.length === 0).length;
+  assert.ok(text.includes(`${open} of ${json.tracks.length} research tracks have no post`));
+  const multi = json.tracks.filter((t) => t.projects > 1);
+  const listedLines = text.split('\n').filter((l) => /^ {2}\S+\s+\d+ projects/.test(l));
+  assert.equal(listedLines.length, multi.length);
+});
+
+test('a digit-leading research directory is a track; a dot-leading one is not', () => {
+  const root = repo({ projects: ['9lives-a', '.hidden-a'] });
+  assert.deepEqual(researchTracks(root).map((t) => t.prefix), ['9lives']);
+});
+
+test('postsLinkingSlugs gives the same answer as testing every slug with includes', () => {
+  const slugs = ['house-a', 'house-ab', 'chip-x', 'c', 'eda_z.v2', '9lives-a'];
+  const bodies = [
+    'See research/house-abc/ and research/house-a.',
+    'research/research/chip-x research/',
+    'research/c research/chip-xy research/eda_z.v2/README.md',
+    'no links; Research/house-a; research /chip-x',
+    'research/9lives-a-and-more research/house-ab',
+    'research/',
+    '',
+  ];
+  const posts = bodies.map((body) => ({ body }));
+  const got = postsLinkingSlugs(posts, slugs).map((s) => [...s].sort());
+  const want = bodies.map((b) => slugs.filter((s) => b.includes(`research/${s}`)).sort());
+  assert.deepEqual(got, want);
+  assert.deepEqual(postsLinkingSlugs(posts, []).map((s) => s.size), bodies.map(() => 0));
 });

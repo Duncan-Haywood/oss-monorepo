@@ -4,7 +4,7 @@ A free tool that checks a `sitemap.xml`'s `<lastmod>` dates for the
 well-documented "freshness faking" anti-pattern Google's own sitemap
 documentation names directly:
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/sitemap-lastmod-freshness-check/
+**Live tool:** https://marisstella.app/sitemap-lastmod-freshness-check/
 
 - **Invalid or malformed format** — the sitemap protocol requires a full
   [W3C Datetime](https://www.sitemaps.org/protocol.html) (a bare date, or a
@@ -120,7 +120,7 @@ notice. The CLI has no such dependency — it's a script you run yourself.
 
 ## License
 
-[MIT](LICENSE). Free and open source —
+[FSL-1.1-MIT](LICENSE). Free to use and source available —
 [support](https://github.com/sponsors/Duncan-Haywood) is entirely optional
 and never changes what the tool does.
 

@@ -26,7 +26,7 @@
     :root { color-scheme: light; font-family: system-ui, sans-serif; color: #241c14; background: #f3eee6; }
     body { max-width: 1120px; margin: 0 auto; padding: 32px 18px; }
     header { max-width: 760px; margin-bottom: 26px; }
-    h1 { font-size: clamp(2rem, 6vw, 3.3rem); line-height: .98; margin: 0 0 12px; letter-spacing: -.05em; }
+    h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: .98; margin: 0 0 12px; letter-spacing: -.05em; }
     p { line-height: 1.5; }
     .eyebrow { font-size: .8rem; font-weight: 700; letter-spacing: .08em; color: #8a5a18; margin: 0 0 6px; }
     .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, .9fr); gap: 18px; align-items: start; }
@@ -247,7 +247,7 @@
     <p><strong>No warranty.</strong> This tool is provided free and as-is, without warranty of any kind, express or implied. It is not legal, tax, financial, or real-estate advice, and it does not replace a qualified professional, title company, escrow officer, or attorney. <strong>You are responsible for reviewing and verifying its output before relying on it</strong>, and for meeting any obligation it helps you prepare for. To the maximum extent permitted by law, the authors accept no liability for any loss or damage arising from its use.</p>
     <p><strong>Best-effort hosting, no SLA.</strong> These tools are free, experimental, and may be slow, broken, moved, or taken offline without notice. We do not promise uptime, backups of anything you type, or that a URL will keep working. Do not use this as a system of record. If a tool needs to survive, export your inputs and run it yourself.</p>
     <p>Everything runs in your browser. Your prices, loan balances, and addresses are never uploaded. There are no accounts, cookies, tracking pixels, or analytics vendors. The optional local counter records only the event name and day; never the inputs. Turn it off above, or with Do Not Track / Global Privacy Control. A share link is the one thing that carries your figures off this device — they ride in the part of the URL after the <code>#</code>, which browsers never send to any server, but anyone you send the link to can read them, so treat it like the worksheet itself.</p>
-    <p>Free and open source. If it saved you from taking the wrong offer, the <a href="LICENSE">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> is optional and never changes what the tool does. MIT licensed.</p>
+    <p>Free to use and source available. If it saved you from taking the wrong offer, the <a href="LICENSE">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> is optional and never changes what the tool does. FSL-1.1-MIT licensed.</p>
     <p>Renting the property out short-term instead of selling it? The <a href="../str-host-payout-calculator/">STR host payout calculator</a> puts one stay through Airbnb, Vrbo, and direct booking to compare cash after fees &mdash; nothing uploaded.</p>
     <p>Want the after-tax view of the same sale? The <a href="../home-sale-net-proceeds-calculator/">home sale net proceeds calculator</a> takes the cash left after costs and capital-gains tax &mdash; nothing uploaded.</p>
     <p>Own the house rather than selling it? The <a href="../property-tax-appeal-calculator/">property tax appeal calculator</a> checks whether your assessment is too high &mdash; nothing uploaded.</p>
@@ -264,7 +264,7 @@
       formatOfferComparison,
     } from "./calc.mjs";
     import { TRANSFER_TAX_STATES } from "./transfer-tax.mjs";
-    import { recordUsage, readOptOut, writeOptOut } from "./usage.mjs";
+    import { recordUsage, readOptOut, writeOptOut, usageStorage } from "./usage.mjs";
     import { encodeInputs, decodeInputs } from "./share.mjs";
 
     const SHARED_IDS = [
@@ -278,7 +278,7 @@
 
     const el = (id) => document.getElementById(id);
     const optedOut = () => el("usageOptOut").checked;
-    const count = (event) => recordUsage(localStorage, optedOut(), event);
+    const count = (event) => recordUsage(usageStorage(), optedOut(), event);
 
     function readShared() {
       return Object.fromEntries(SHARED_IDS.map((id) => [id, el(id).value]));
@@ -541,8 +541,8 @@
     {
       const usageControl = document.getElementById('usageOptOut');
       if (usageControl) {
-        usageControl.checked = readOptOut(localStorage);
-        usageControl.addEventListener('change', () => writeOptOut(localStorage, usageControl.checked));
+        usageControl.checked = readOptOut(usageStorage());
+        usageControl.addEventListener('change', () => writeOptOut(usageStorage(), usageControl.checked));
       }
     }
   </script>

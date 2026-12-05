@@ -2,7 +2,7 @@
 
 What a parcel actually bills at, before you buy the cartons.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/parcel-dim-weight-calculator/
+**Live tool:** https://marisstella.app/parcel-dim-weight-calculator/
 
 Carriers charge on the **greater** of a package's actual weight and its
 *dimensional* weight — the cube of the carton divided by a contract constant
@@ -17,11 +17,12 @@ wins, and most sellers meet it for the first time on an invoice.
 - **Pounds of air**: the gap between what is billed and what the goods weigh,
   stated in pounds rather than as a ratio, because that is the number that
   changes a carton decision.
-- **The break-even cube** — actual weight times divisor — and, where the
+- **The break-even cube** — actual weight, rounded up to the billed pound, times
+  divisor — and, where the
   footprint allows it, the packed height that reaches it on the carton you
   already have. When no achievable height gets there, it says so rather than
   suggesting you pack a mug flat.
-- **Girth and surcharge banding**: additional handling, large package, and over
+- **Length-plus-girth and surcharge banding**: additional handling, large package, and over
   the carrier maximum, from dimensions alone. No dollar figures — those are rate
   card terms that would go stale here.
 - **Carrier dimension rounding**, applied before the multiplication rather than
@@ -30,8 +31,9 @@ wins, and most sellers meet it for the first time on an invoice.
 ## Why the divisor is an input
 
 Because it is a contract term, not a constant. The published US domestic figure
-for the major parcel carriers has been 139, but negotiated accounts routinely
-carry 166, 194 or 250, and the divisor can differ between ground and air on the
+for UPS and FedEx account rates has been 139; UPS retail and USPS use 166, and
+USPS applies dimensional weight only to parcels over one cubic foot (1,728 in³),
+which this tool does not model. Negotiated accounts routinely carry 166, 194 or 250, and the divisor can differ between ground and air on the
 same account. A better divisor is often worth more to a light-goods shipper than
 a headline rate discount. `DEFAULT_DIVISOR` is a starting point the page lets you
 change; every output is recomputed from whatever is passed.

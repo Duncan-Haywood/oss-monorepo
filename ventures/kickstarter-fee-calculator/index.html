@@ -65,7 +65,7 @@
     :root { color-scheme: light; font-family: system-ui, sans-serif; color: #131a2b; background: #eef1fb; }
     body { max-width: 1100px; margin: 0 auto; padding: 32px 18px; }
     header { max-width: 760px; margin-bottom: 26px; }
-    h1 { font-size: clamp(2rem, 6vw, 3.2rem); line-height: .98; margin: 0 0 12px; letter-spacing: -.04em; }
+    h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: .98; margin: 0 0 12px; letter-spacing: -.04em; }
     p { line-height: 1.5; }
     .eyebrow { font-size: .8rem; font-weight: 700; letter-spacing: .08em; color: #1e4fd6; margin: 0 0 6px; }
     .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, .85fr); gap: 18px; align-items: start; }
@@ -106,13 +106,14 @@
       .fields { grid-template-columns: 1fr; }
     }
   </style>
+<style>/* hero-fold */ header details.hero-more { margin: 0 0 12px; } header details.hero-more summary { cursor: pointer; font-weight: 600; color: inherit; padding: 4px 0; } header details.hero-more summary:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; border-radius: 4px; } header details.hero-more p { margin: 6px 0 0; }</style>
 </head>
 <body>
   <header>
     <p class="eyebrow">FOR KICKSTARTER CREATORS</p>
     <h1>More, smaller pledges keep less of the same total raised.</h1>
     <p class="answer-source" data-answer-lead>Kickstarter charges a funded project a 5% platform fee on the total pledged, plus payment processing per pledge of 3% + $0.20 for pledges of $10 or more and 5% + $0.05 for pledges under $10; an unfunded project pays nothing. Source: Kickstarter, "Fees: United States" (kickstarter.com/help/fees). As of 2026-10-25.</p>
-    <p>Kickstarter's 5% platform fee applies to your whole raise, but payment processing (3% + $0.20, or 5% + $0.05 under $10) is charged per pledge -- so the same total split across more backers pays that flat charge more times. See your real net payout, the effective fee rate, and what one reward tier keeps on its own.</p>
+    <details class="hero-more"><summary>What it calculates</summary><p>Kickstarter's 5% platform fee applies to your whole raise, but payment processing (3% + $0.20, or 5% + $0.05 under $10) is charged per pledge -- so the same total split across more backers pays that flat charge more times. See your real net payout, the effective fee rate, and what one reward tier keeps on its own.</p></details>
     <p class="seo-link"><a href="how-much-does-kickstarter-take.html">How much does Kickstarter actually take?</a></p>
     <p class="seo-link"><a href="vs-the-flat-8-10-percent-rule-of-thumb.html">This calculator vs. the flat "8-10%" rule of thumb</a></p>
   </header>
@@ -194,12 +195,12 @@
     <p><strong>Nothing leaves your browser.</strong> Every number stays on this device. Totals, backer counts, and pledge amounts are never uploaded and never appear in a usage count &mdash; those are anonymous tallies of which features were used, stored locally. We don't have accounts, tracking cookies, or an analytics vendor.</p>
     <p>Not affiliated with, endorsed by, or sponsored by Kickstarter. Kickstarter is a trademark of its owner, named here only to describe the published fee schedule this tool computes against, which can change &mdash; confirm current rates at <a href="https://www.kickstarter.com/help/fees" rel="noopener">kickstarter.com/help/fees</a> before relying on this for a real campaign.</p>
     <p>Funding a project with recurring support instead of a one-time campaign? The <a href="../patreon-fee-calculator/">Patreon fee calculator</a> turns your pledges into real monthly take-home after the platform and processing fees, and the <a href="../merchant-of-record-fee-calculator/">merchant-of-record fee calculator</a> compares Stripe, Paddle, Lemon Squeezy and Polar if you will sell the finished product directly.</p>
-    <p>Free and open source. If it changes how you set a reward tier, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> &mdash; <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p>Free to use and source available. If it changes how you set a reward tier, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> &mdash; <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
     import { calculateCampaign, calculatePledge, CAMPAIGN_INPUT_IDS, PLEDGE_INPUT_IDS } from './calc.mjs';
-    import { recordUsage, readOptOut, writeOptOut } from './usage.mjs';
+    import { recordUsage, readOptOut, writeOptOut, usageStorage } from './usage.mjs';
 
     const el = id => document.getElementById(id);
     const money = (value) => {
@@ -209,7 +210,7 @@
     const pct = value => `${value.toFixed(1)}%`;
 
     function count(event) {
-      recordUsage(localStorage, el('usageOptOut').checked, event);
+      recordUsage(usageStorage(), el('usageOptOut').checked, event);
     }
 
     function readInput() {
@@ -313,8 +314,8 @@
     {
       const usageControl = document.getElementById('usageOptOut');
       if (usageControl) {
-        usageControl.checked = readOptOut(localStorage);
-        usageControl.addEventListener('change', () => writeOptOut(localStorage, usageControl.checked));
+        usageControl.checked = readOptOut(usageStorage());
+        usageControl.addEventListener('change', () => writeOptOut(usageStorage(), usageControl.checked));
       }
     }
   </script>

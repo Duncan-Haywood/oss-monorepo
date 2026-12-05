@@ -5,7 +5,7 @@ the way the landfill actually bills one — each pile turned into estimated
 tons — and shows the dump ticket, the loaded labor, and the walk-away number
 before a half-truck special goes out.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/junk-removal-bid-calculator/
+**Live tool:** https://marisstella.app/junk-removal-bid-calculator/
 
 **After using this, you can now see whether a quoted job covers the scale
 ticket and the crew, which used to take a spreadsheet plus a guess from the
@@ -95,4 +95,4 @@ costs and against a qualified professional before relying on it or submitting
 a bid. To the maximum extent permitted by law, the authors accept no liability
 for loss or damage arising from its use.
 
-MIT licensed — see [`LICENSE`](LICENSE).
+FSL-1.1-MIT licensed — see [`LICENSE`](LICENSE).

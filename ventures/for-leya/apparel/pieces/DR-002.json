@@ -1,0 +1,446 @@
+{
+  "id": "DR-002",
+  "name": "One-shoulder draped crepe column gown",
+  "category": "dress",
+  "occasion": [
+    "evening"
+  ],
+  "description": "Floor-length column gown with a single wide shoulder on the wearer's right, an asymmetric neckline running to the left underarm, and soft diagonal drapes gathered into the left side seam at the waist. Cut in heavy silk crepe on a fitted silk crepe de chine underlayer so the drape sits on a stable base. Back has a centre-back invisible zip and a walking slit.",
+  "design_details": [
+    "Single wide shoulder (approx. 6 cm at the shoulder seam) on the wearer's right; left side strapless",
+    "Asymmetric neckline from the right neck point to the left underarm, faced in self and edge-understitched",
+    "Four to five diagonal drape folds on the front overlay, gathered into the left side seam between waist and high hip",
+    "Overlay mounted on a fitted underlayer with bust and waist darts; drape tacked by hand to the underlayer at 4 points",
+    "Column skirt, near-straight to the floor with 2 cm flare per side below the knee",
+    "Centre-back invisible zip to the high hip; centre-back walking slit 65 cm from the hem",
+    "Internal silicone gripper tape along the strapless edge to keep the neckline in place"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M104 36 L130 22 L194 62 C197 92 188 116 184 132 C192 150 197 165 197 180 C200 250 204 320 207 378 C170 386 130 386 93 378 C96 320 100 250 103 180 C103 165 108 150 116 132 C112 116 102 92 106 64 C100 56 100 46 104 36 Z\" fill=\"#fff\"/><path d=\"M108 39 L130 28 L189 65\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M116 44 C138 72 164 106 186 136\" stroke-width=\"0.8\"/><path d=\"M124 33 C150 62 172 98 190 128\" stroke-width=\"0.8\"/><path d=\"M108 62 C130 94 158 124 184 142\" stroke-width=\"0.8\"/><path d=\"M106 86 C128 112 156 134 183 148\" stroke-width=\"0.8\"/><path d=\"M186 128 L192 132 M185 138 L192 140 M184 146 L191 148\" stroke-width=\"0.8\"/><path d=\"M96 372 C130 379 170 379 204 372\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M196 36 L170 22 L106 62 C103 92 112 116 116 132 C108 150 103 165 103 180 C100 250 96 320 93 378 C130 386 170 386 207 378 C204 320 200 250 197 180 C197 165 192 150 184 132 C188 116 198 92 194 64 C200 56 200 46 196 36 Z\" fill=\"#fff\"/><path d=\"M192 39 L170 28 L111 65\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M150 35 L150 312\" stroke-width=\"0.8\"/><path d=\"M153 37 L153 182\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M148 182 L156 182\" stroke-width=\"1\"/><path d=\"M130 100 L133 138 L130 182\" stroke-width=\"0.8\"/><path d=\"M170 100 L167 138 L170 182\" stroke-width=\"0.8\"/><path d=\"M150 312 L147 379 M150 312 L153 379\" stroke-width=\"1\"/><path d=\"M96 372 C130 379 170 379 204 372\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Heavy silk crepe (four-ply / crepe marocain type)",
+      "composition": "100% mulberry silk",
+      "weight": "~30 momme (~130 gsm)",
+      "width_cm": 135,
+      "consumption": 3.4,
+      "unit": "m",
+      "est_cost_per_unit": [
+        38,
+        75
+      ],
+      "alternatives": [
+        "Wool crepe (lighter season, matte)",
+        "Triacetate/polyester crepe for a washable, lower-cost version"
+      ],
+      "notes": "Front overlay cut on the cross-grain angle for drape needs ~0.9 m more than a plain column. Cut single ply; nap direction all one way."
+    },
+    {
+      "role": "underlayer / lining",
+      "name": "Silk crepe de chine",
+      "composition": "100% mulberry silk",
+      "weight": "16 momme (~68 gsm)",
+      "width_cm": 114,
+      "consumption": 2.3,
+      "unit": "m",
+      "est_cost_per_unit": [
+        18,
+        35
+      ],
+      "alternatives": [
+        "Silk-viscose (cupro) lining twill"
+      ],
+      "notes": "Fitted foundation for the drape and the full lining of the column."
+    },
+    {
+      "role": "interfacing",
+      "name": "Silk organza (neckline and shoulder stay)",
+      "composition": "100% silk",
+      "weight": "~35 gsm",
+      "width_cm": 140,
+      "consumption": 0.3,
+      "unit": "m",
+      "est_cost_per_unit": [
+        15,
+        25
+      ]
+    }
+  ],
+  "trims": [
+    {
+      "name": "Invisible zip",
+      "spec": "Concealed coil #3, 55 cm, colour matched",
+      "qty": 1,
+      "placement": "Centre back",
+      "est_cost_each": [
+        2,
+        5
+      ]
+    },
+    {
+      "name": "Hook and eye",
+      "spec": "Small size 1, black or nickel, hand sewn",
+      "qty": 1,
+      "placement": "Above zip at CB",
+      "est_cost_each": [
+        0.1,
+        0.4
+      ]
+    },
+    {
+      "name": "Silicone gripper tape",
+      "spec": "10 mm clear silicone-backed elastic, 35 cm",
+      "qty": 1,
+      "placement": "Inside strapless edge of neckline",
+      "est_cost_each": [
+        0.6,
+        1.5
+      ]
+    },
+    {
+      "name": "Twill tape stay",
+      "spec": "6 mm cotton twill tape, 50 cm",
+      "qty": 1,
+      "placement": "Neckline and shoulder to prevent stretch",
+      "est_cost_each": [
+        0.2,
+        0.6
+      ]
+    },
+    {
+      "name": "Lingerie guard",
+      "spec": "Rouleau loop with press stud",
+      "qty": 1,
+      "placement": "Inside right shoulder",
+      "est_cost_each": [
+        0.3,
+        1
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Silk or fine polyester (Tex 18-24), colour matched",
+      "qty": 1,
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label, printed care/content label at left side seam",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Cutting",
+      "spec": "Underlayer on straight grain. Drape overlay cut from a separate drape pattern (front only) with pleat/gather notches at left side seam. Single ply, weights not pins, crepe allowed to relax 12 h before cutting."
+    },
+    {
+      "area": "Underlayer",
+      "spec": "Bust darts and front/back waist darts, pressed towards CF/CB. Seams 1.5 cm, pressed open, edges overlocked (3-thread) or Hong Kong bound if lined separately."
+    },
+    {
+      "area": "Drape",
+      "spec": "Overlay folds pinned on the stand to the drape notches, stay-stitched at the left side seam, then basted to the underlayer at the neckline and side seam. Hand tacks (4) at fold valleys to hold the drape without visible stitching."
+    },
+    {
+      "area": "Neckline and shoulder",
+      "spec": "Self facing backed with silk organza, cotton twill tape in the neckline seam, understitched; silicone gripper hand-catchstitched inside the strapless edge."
+    },
+    {
+      "area": "Side and CB seams",
+      "spec": "1.5 cm plain seams, pressed open, overlocked separately. Left side seam includes the drape gathers; trim and grade bulk."
+    },
+    {
+      "area": "Closure",
+      "spec": "Invisible zip at CB to high hip, inserted by machine with invisible-zip foot, finished with hook and eye at top."
+    },
+    {
+      "area": "Slit and hem",
+      "spec": "CB slit 65 cm, mitred at hem, facing 3 cm. Hem levelled after 24 h hang, 3 cm turned hem hand blind-stitched; lining hem 2.5 cm shorter, attached with 3 cm French tacks at seams."
+    },
+    {
+      "area": "Stitching",
+      "spec": "12-14 SPI, size 70/10 microtex needle; press with silk organza press cloth, no direct iron on crepe face."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Bust",
+      "how": "Across front 2.5 cm below underarm, doubled",
+      "base": 90,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Waist",
+      "how": "Narrowest point, doubled",
+      "base": 74,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "Hip",
+      "how": "20 cm below waist, doubled",
+      "base": 98,
+      "tol": 1.5,
+      "grade": 4
+    },
+    {
+      "code": "D",
+      "name": "Front length",
+      "how": "Right neck point to hem, over the drape",
+      "base": 150,
+      "tol": 1.5,
+      "grade": 1.5
+    },
+    {
+      "code": "E",
+      "name": "Hem sweep",
+      "how": "Along hem edge, all round, slit closed",
+      "base": 160,
+      "tol": 3,
+      "grade": 6
+    },
+    {
+      "code": "F",
+      "name": "Shoulder width",
+      "how": "Right shoulder seam, edge to edge",
+      "base": 6,
+      "tol": 0.3,
+      "grade": 0
+    },
+    {
+      "code": "G",
+      "name": "Slit height",
+      "how": "Hem to top of CB slit",
+      "base": 65,
+      "tol": 1,
+      "grade": 0
+    },
+    {
+      "code": "H",
+      "name": "Zip length",
+      "how": "Top of CB to zip stop",
+      "base": 55,
+      "tol": 0.5,
+      "grade": 0
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "shoulder_side",
+      "label": "Shoulder side",
+      "default": "right",
+      "choices": [
+        {
+          "id": "right",
+          "label": "Right shoulder (base)"
+        },
+        {
+          "id": "left",
+          "label": "Left shoulder",
+          "instructions": "Mirror the drape and underlayer patterns; zip remains CB."
+        }
+      ]
+    },
+    {
+      "id": "slit",
+      "label": "Slit",
+      "default": "cb",
+      "choices": [
+        {
+          "id": "cb",
+          "label": "CB walking slit (base)"
+        },
+        {
+          "id": "front_leg",
+          "label": "Front leg slit on the open side",
+          "instructions": "Close CB slit; add a 70 cm front-thigh slit on the strapless side, faced, with a 1 cm stay tape at the top.",
+          "pom_delta": {
+            "G": 5
+          },
+          "material_delta": 0.1,
+          "labour_delta_minutes": 25
+        },
+        {
+          "id": "none",
+          "label": "No slit, small CB kick pleat",
+          "instructions": "Add a 25 cm CB kick pleat with lining-backed underlay.",
+          "pom_delta": {
+            "G": -40
+          },
+          "material_delta": 0.15,
+          "labour_delta_minutes": 15
+        }
+      ]
+    },
+    {
+      "id": "fit",
+      "label": "Fit",
+      "default": "close",
+      "choices": [
+        {
+          "id": "close",
+          "label": "Close column (base, ~4 cm ease at hip)"
+        },
+        {
+          "id": "relaxed",
+          "label": "Relaxed column (+6 cm ease)",
+          "instructions": "Add ease at side seams from waist to hem; lengthen drape folds by 1 cm each.",
+          "pom_delta": {
+            "A": 2,
+            "B": 6,
+            "C": 6,
+            "E": 8
+          },
+          "material_delta": 0.2
+        }
+      ]
+    },
+    {
+      "id": "sleeve",
+      "label": "Shoulder treatment",
+      "default": "strap",
+      "choices": [
+        {
+          "id": "strap",
+          "label": "Wide shoulder (base)"
+        },
+        {
+          "id": "cape",
+          "label": "Floating shoulder drape",
+          "instructions": "Add a self-fabric bias panel from the shoulder falling 60 cm down the back, rolled hem, anchored in the shoulder seam.",
+          "pom_delta": {
+            "F": 4
+          },
+          "material_delta": 0.6,
+          "labour_delta_minutes": 45
+        },
+        {
+          "id": "long_sleeve",
+          "label": "Single long fitted sleeve",
+          "instructions": "Draft one-piece fitted sleeve to client arm, set in the shoulder side, 8 cm invisible zip at wrist.",
+          "material_delta": 0.7,
+          "labour_delta_minutes": 75,
+          "cost_delta": [
+            1,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "length",
+      "label": "Length",
+      "default": "floor",
+      "choices": [
+        {
+          "id": "floor",
+          "label": "Floor (base, 1 cm off floor in chosen shoes)"
+        },
+        {
+          "id": "ankle",
+          "label": "Ankle",
+          "instructions": "Shorten 12 cm at lengthen/shorten line below knee.",
+          "pom_delta": {
+            "D": -12,
+            "E": -6
+          },
+          "material_delta": -0.3
+        },
+        {
+          "id": "train",
+          "label": "Short sweep train",
+          "instructions": "Extend CB 20 cm into a curved sweep train; adjust slit to 55 cm.",
+          "pom_delta": {
+            "D": 0,
+            "E": 40,
+            "G": -10
+          },
+          "material_delta": 0.6,
+          "labour_delta_minutes": 30
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Black",
+    "Ivory",
+    "Garnet",
+    "Midnight navy",
+    "Sage"
+  ],
+  "mtm_measurements": [
+    "Full bust",
+    "Underbust",
+    "Waist",
+    "High hip",
+    "Full hip",
+    "Across back",
+    "Shoulder point to bust point",
+    "Nape to waist",
+    "Shoulder to waist (front)",
+    "Waist to floor (with chosen shoes)",
+    "Height (with shoes worn)",
+    "Neck point to opposite underarm (diagonal across bust)"
+  ],
+  "labour_minutes": [
+    300,
+    420
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Best route. Drape is set on the stand on a toile in crepe-backed satin or poly crepe; two fittings (toile, then shell with drape basted). Hand tacking and hem after hang."
+    },
+    "mtm_factory": {
+      "notes": "Possible if the drape is converted to a fixed pleat pattern with notches; ask for samples of draped evening wear. One toile on first order of the style."
+    },
+    "bulk_factory": {
+      "notes": "Drape must be engineered into a pleated flat pattern for repeatability; expect 2 sample rounds. Silk crepe reject allowance 5%.",
+      "moq": [
+        30,
+        80
+      ]
+    }
+  },
+  "qc": [
+    "Strapless edge sits flat on the body form without gaping more than 0.5 cm; gripper fully catch-stitched",
+    "Drape folds evenly spaced (within 0.5 cm at the side seam) and no hand tacks visible from the face",
+    "Invisible zip fully concealed, top of zip level across CB within 0.2 cm",
+    "Hem level within 0.5 cm all round after 24 h hang; slit lies closed when standing",
+    "No shine or press marks on crepe face",
+    "Measurements within tolerance on POM A-H"
+  ],
+  "care": "Dry clean only. Steam from the reverse; do not iron the crepe face directly.",
+  "labels": "Main woven label on the CB facing; care/content label (100% silk shell and lining, country of origin, RN/CA no. where required) on the left side seam of the lining, 10 cm above hem.",
+  "packaging": "Hung on a padded hanger with silk hanging loops from the waist seam allowances (no weight on the single shoulder), in a breathable garment bag.",
+  "inspiration": {
+    "source": "generic archetype",
+    "ip_notes": "The one-shoulder draped column is a long-standing classical (Grecian) evening silhouette not owned by any house. No branded hardware, embellishment, print or signature pleating pattern is used."
+  },
+  "open_questions": [
+    "Client preference for shoulder side and whether a strapless-side bra or built-in cups (option to add) are needed.",
+    "Silk crepe weight to be confirmed against swatches: heavier crepe drapes more fluidly but adds cost."
+  ]
+}

@@ -2,7 +2,7 @@
 
 A free browser tool for independent pharmacies: **type your prescription types and costs and see what each kind of fill really earns** after drug acquisition cost, vials and supplies, PBM claim fees, DIR and post-sale fees, a rework allowance for rejected claims, copay card fees, delivery cost and the pharmacy staff's time, which fills use a staff hour best, the copay that hits your target margin, how insured fills compare with cash fills, and how many prescriptions a month cover fixed costs.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/independent-pharmacy-rx-margin-calculator/
+**Live tool:** https://marisstella.app/independent-pharmacy-rx-margin-calculator/
 
 After using this, you can **see which generics, brands and specialty fills earn less than they cost to dispense once fees and staff time are counted**, which used to be a spreadsheet nobody kept current.
 
@@ -32,5 +32,5 @@ Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

@@ -117,7 +117,7 @@
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related tools: the <a href="../uk-take-home-pay-calculator/">UK take-home pay calculator</a>, the <a href="../uk-pension-annual-allowance-calculator/">UK pension annual allowance calculator</a>, the <a href="../uk-self-assessment-tax-calculator/">UK Self Assessment tax calculator</a> the <a href="../uk-salary-sacrifice-calculator/">UK salary sacrifice calculator</a> and the <a href="../uk-pension-withdrawal-tax-calculator/">UK pension withdrawal tax calculator</a>.</p>
     <p>More UK tools: the <a href="../uk-money-tools-finder/">UK money tools finder</a> lists every free UK tax and pay calculator by situation.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -127,7 +127,7 @@
     const $ = (sel) => document.querySelector(sel);
     const status = $("#form-status"), report = $("#report");
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-    const gbp = (n) => (n < 0 ? "-" : "") + "£" + Math.abs(Math.round(n * 100) / 100).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const gbp = (n) => ((t) => (n < 0 && /[1-9∞]/.test(t) ? "-" : "") + t)("£" + Math.abs(Math.round(n * 100) / 100).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
     let last = null;
     const map = { dob: "dob", today: "today", currentYears: "currentYears", futureYears: "futureYears", gapYears: "gapYears", yearCost: "yearCost", fullRate: "fullRate", forecast: "forecast", lifeTo: "lifeTo" };
     const IDLE = "Enter the details, then click Check my years.";
@@ -158,7 +158,7 @@
       $("#deadlines").innerHTML = gapDeadlines(parseDate(input.today)).map((d) => `<tr><td>${esc(d.year)}</td><td class="n">${esc(d.deadline)}</td></tr>`).join("");
       report.hidden = false;
       status.textContent = "Done. Verify your record and the quote on GOV.UK before paying.";
-      report.scrollIntoView({ behavior: "smooth", block: "start" });
+      report.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
       return true;
     }
     $("#calc").addEventListener("click", () => { if (run()) record("analysis_run"); });

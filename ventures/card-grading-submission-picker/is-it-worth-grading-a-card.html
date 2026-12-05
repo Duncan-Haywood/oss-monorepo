@@ -20,6 +20,7 @@
   </style>
 </head>
 <body>
+<main>
   <p class="note"><a href="./">Card Grading Submission Picker</a> · guide</p>
   <h1>Is it worth grading a card? The break-even chance of a 10</h1>
   <p>Short answer: <strong>grade a card when your own chance of a high grade is above the break-even chance for that card</strong>, which you can work out exactly from what the card sells for raw and at each grade, the grading fee, shipping, the marketplace fee and the wait. The picker does that for a whole list, and finds the best set when you have a budget or a limit on cards per submission.</p>
@@ -39,7 +40,7 @@
     <li>With no budget the picker sends 8 of 13 cards for $1,189.00 in fees and shipping, expected $2,405.21 above selling them raw. Four cards lose to raw (a common holo and a whitened rookie by the most, a vintage card narrowly), and one card is worth $24,000 at best, above every tier in the table, so it is flagged rather than guessed at.</li>
     <li>A $260 raw card whose 10 is worth $900 and 9 is worth $420, rated at a 5 percent chance of a 10, needs about <strong>5.4 percent</strong>. Expected gain from grading is -$2.03, so it stays raw. At a 7 percent chance it would go.</li>
     <li>With a <strong>$400 budget</strong> the exact best subset is 3 cards for $374.00, expected <strong>$1,512.77</strong> above raw. Sending the highest-value cards first within the same budget gives $1,360.88, so the best subset is <strong>$151.89</strong> better.</li>
-    <li>The elite-tier card has the biggest single gain, but the $608.00 in fees and shipping does not fit a $400 budget at all, and the picker says so.</li>
+    <li>The elite-tier card gains $563.04 on its own (the Premium-tier Charizard gains more, $1,065.94), but its $608.00 in fees and shipping is more than the whole $400 budget, so it cannot be sent.</li>
   </ul>
 
   <h2>Reading the downside</h2>
@@ -63,10 +64,12 @@
   <h3>Why does a budget make the answer different?</h3>
   <p>Because ranking by gain and cutting off is not the same as the best use of a fixed budget. A single expensive tier can displace two cards that together gain more. With a budget or a card limit the picker searches subsets exactly.</p>
 
-  <footer>
+  
+</main>
+<footer>
     <p><strong>No warranty.</strong> This guide is provided free and as-is, without warranty of any kind. It is not financial, tax, legal, investment or authentication advice, and it is not a price guide or a grade prediction. You are responsible for verifying its output, for the numbers you enter, and for any loss or damage to cards sent in the mail. The worked example is illustrative arithmetic on invented numbers, not a forecast.</p>
     <p><strong>Best-effort hosting, no SLA.</strong> These tools are free, experimental, and may be slow, broken, moved, or taken offline without notice. Do not use this as a system of record.</p>
-    <p class="support">Free and open source (MIT). <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">Support</a> is optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available (FSL-1.1-MIT). <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">Support</a> is optional and never changes what the tool does.</p>
   </footer>
 </body>
 </html>

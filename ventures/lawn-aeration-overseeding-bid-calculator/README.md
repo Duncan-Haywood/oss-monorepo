@@ -7,7 +7,7 @@ overhead. It shows **true profit per job, margin and profit per crew hour**, the
 that earns your target margin**, the **price per 1,000 sq ft**, whether your minimum job fee is what
 is being billed, break-even jobs a season, and compares two jobs side by side.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/lawn-aeration-overseeding-bid-calculator/
+**Live tool:** https://marisstella.app/lawn-aeration-overseeding-bid-calculator/
 
 Open `index.html` over any static server (ES module page). No build step, no
 dependencies. `node --test *.test.mjs` runs the suite.
@@ -20,4 +20,4 @@ dependencies. `node --test *.test.mjs` runs the suite.
 or financial advice. Not affiliated with any lawn-care software vendor. **Privacy.** Everything
 runs in your browser; nothing is uploaded.
 
-MIT licence, see `LICENSE`.
+FSL-1.1-MIT licence, see `LICENSE`.

@@ -5,7 +5,7 @@ their words, what you deliver, a timeline with real dates, up to three priced
 options with deposits worked out, and an expiry date, ready to print, save as
 PDF or paste into an email.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/freelance-proposal-maker/
+**Live tool:** https://marisstella.app/freelance-proposal-maker/
 
 Free, no account, no watermark, works offline. Everything runs in your browser;
 your answers are stored in `localStorage` on your device and never uploaded.
@@ -23,7 +23,7 @@ Front of the proposal -> [Freelance Contract Maker](../freelance-contract-maker/
 [Invoice Maker](../invoice-maker/) loop, tied together by the
 [Freelance Dashboard](../freelance-dashboard/).
 
-An offer template, not legal advice; see the disclaimer on the page. MIT licensed.
+An offer template, not legal advice; see the disclaimer on the page. FSL-1.1-MIT licensed.
 
 ## Hand-off (added 2026-10-07)
 

@@ -4,7 +4,7 @@ A free browser tool for plumbers, HVAC, electricians, cleaners, landscapers and 
 crews to jobs: **paste today's jobs and your crews, and get which crew takes each job and the order of each crew's
 stops at the lowest cost**, respecting skills, hours in the day and what each job is worth. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/crew-dispatch-optimizer/
+**Live tool:** https://marisstella.app/crew-dispatch-optimizer/
 
 After using this, you can now **see what sending each job to the nearest crew costs you, which crew the day depends on,
 and what happens when jobs run long**, which used to be a dispatcher's gut feel.
@@ -37,4 +37,4 @@ Open `index.html`, or `node --test` to run the tests. No build step, no dependen
 
 ## No warranty
 
-Provided free and as-is, without warranty of any kind. Not legal, tax, or financial advice. MIT licensed.
+Provided free and as-is, without warranty of any kind. Not legal, tax, or financial advice. FSL-1.1-MIT licensed.

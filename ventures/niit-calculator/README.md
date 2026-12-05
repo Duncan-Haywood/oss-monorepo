@@ -4,7 +4,7 @@ A free browser tool: **type your income and investment income and see whether th
 tax applies, how far over the threshold you are, what an extra gain costs, and whether splitting it across two
 years saves tax.** Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/niit-calculator/
+**Live tool:** https://marisstella.app/niit-calculator/
 
 After using this, you can **decide whether to harvest a loss, make a pre-tax contribution or split a sale
 across two tax years** before the year closes, instead of finding the Form 8960 line at filing time.
@@ -37,5 +37,5 @@ Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

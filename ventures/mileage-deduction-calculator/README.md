@@ -4,7 +4,7 @@ A free browser calculator for a self-employed filer's 2026 business vehicle
 deduction: standard mileage rate versus actual expenses. Entirely
 client-side; nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/mileage-deduction-calculator/
+**Live tool:** https://marisstella.app/mileage-deduction-calculator/
 
 After using this, you can now **see which vehicle deduction is larger for
 2026 — standard mileage priced at the IRS's split-year rates, or actual
@@ -63,4 +63,4 @@ turned off on the page.
 cd ventures/mileage-deduction-calculator && node --test
 ```
 
-MIT licensed. Support via GitHub Sponsors is optional.
+FSL-1.1-MIT licensed. Support via GitHub Sponsors is optional.

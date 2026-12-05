@@ -5,7 +5,7 @@ A free browser tool (and small Node CLI) for startup founders and security leads
 ranked by value per day of effort, the evidence to collect, and a rough timeline to a Type I
 date and a Type II report.** Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/soc2-readiness-checker/
+**Live tool:** https://marisstella.app/soc2-readiness-checker/
 
 After using this, you can now **tell how far you are from a SOC 2 report and what to fix first**,
 which used to mean a sales call with a compliance vendor or a consultant's gap analysis.
@@ -25,4 +25,4 @@ which used to mean a sales call with a compliance vendor or a consultant's gap a
 Not modelled: Processing Integrity, your auditor's own tests, tooling or audit cost. It is a planning aid, not an audit,
 and cannot issue or predict a report. No warranty; see the page footer.
 
-Tests: `node --test`. MIT licensed (`LICENSE`); no secrets, no private dependencies.
+Tests: `node --test`. FSL-1.1-MIT licensed (`LICENSE`); no secrets, no private dependencies.

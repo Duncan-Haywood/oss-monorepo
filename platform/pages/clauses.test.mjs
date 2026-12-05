@@ -321,6 +321,24 @@ test('--changed-since ignores files directly under ventures/', async () => {
   }
 });
 
+test('--changed-since sees uncommitted and, off Actions, untracked venture edits', async () => {
+  // run_workflow_locally.py --for-changes selects ventures-tests.yml from the
+  // working tree; a base..HEAD diff then checked nothing (process run 2026-11-18).
+  const { root, base } = fixtureRepo({ 'ventures/CLAUDE.md': 'notes\n' });
+  try {
+    writeFileSync(path.join(root, 'ventures/clean-tool/index.html'), SLA_ONLY);
+    mkdirSync(path.join(root, 'ventures/new-tool'), { recursive: true });
+    writeFileSync(path.join(root, 'ventures/new-tool/index.html'), SLA_ONLY);
+    assert.deepEqual(touchedVentures(base, { repoRoot: root, onActions: false }), ['clean-tool', 'new-tool']);
+    assert.deepEqual(touchedVentures(base, { repoRoot: root, onActions: true }), ['clean-tool']);
+    const { code, err } = await run(['--changed-since', base], { repoRoot: root });
+    assert.equal(code, 1);
+    assert.match(err, /new-tool\/index\.html/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('--changed-since with no usable base checks every venture', () => {
   assert.equal(touchedVentures(''), null);
   assert.equal(touchedVentures('0000000000000000000000000000000000000000'), null);
@@ -348,4 +366,27 @@ test('ventures-tests.yml runs the clause check for every touched venture, as its
   assert.doesNotMatch(step, /\*\.test\.mjs/, 'the clause check is gated on the venture having tests again');
   assert.match(step, /if: \$\{\{ !cancelled\(\) \}\}/, 'a test failure would skip the clause check');
   assert.match(workflow, /pull_request:\n    paths:\n      - "ventures\/\*\*"/);
+});
+
+test('the command line reads its slug from argv[2]: an unknown slug exits non-zero', () => {
+  // main() defaults argv to process.argv.slice(2); a slice(3) would drop the slug and walk everything.
+  let code = 0;
+  try {
+    execFileSync('node', [path.join(REPO_ROOT, 'platform/pages/clauses.mjs'), 'no-such-venture-xyz'], { stdio: 'pipe' });
+  } catch (e) {
+    code = e.status;
+  }
+  assert.equal(code, 1);
+});
+
+test('a page missing only not-affiliated gets no empty no-warranty section', async () => {
+  const { root } = fixtureRepo({ 'ventures/cmp-tool/index.html': BOTH, 'ventures/cmp-tool/vs-jobber.html': BOTH });
+  try {
+    const { code, err } = await run(['cmp-tool'], { repoRoot: root });
+    assert.equal(code, 1);
+    assert.match(err, /not-affiliated \(PRODUCT_PLAYBOOK\.md 5f\)/);
+    assert.doesNotMatch(err, /no-warranty \(PRODUCT_PLAYBOOK\.md 5b\)/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });

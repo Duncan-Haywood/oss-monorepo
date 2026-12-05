@@ -5,7 +5,7 @@ preferred series with liquidation preference, participation caps, seniority and 
 is paid, the sale price at which each series is better off converting, and a sweep across sale prices.** Nothing is
 uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/startup-exit-waterfall-calculator/
+**Live tool:** https://marisstella.app/startup-exit-waterfall-calculator/
 
 After using this, you can now **see what your shares or options are actually worth at a given exit, and how much
 of the sale the preference stack takes first**, which used to take a lawyer, a cap table platform subscription, or a
@@ -22,12 +22,23 @@ spreadsheet with a circular reference.
   breakpoints by searching sale prices.
 - A sweep shows the same terms at 0.25x to 10x of the entered price.
 
-Not modelled: escrows, earn-outs, taxes, warrants, unconverted notes and SAFEs, unvested equity, anti-dilution,
+- **SAFEs and convertible notes not yet converted** (2026-11-02): each is paid the greater of its money back (a note adds simple interest) or its as-converted shares. A post-money SAFE converts to amount / cap of the whole company, SAFEs included (`S_i = (a_i/c_i) * F / (1 - sum a/c)` for F other shares); a note's pre-money cap gives amount / (cap / F) shares; no cap means money back only. Hand-checked in `calc.test.mjs` (a $1M SAFE at a $10M cap is 10% and takes $2M of a $20M sale, $1M of a $5M one). Not checked against a real SAFE or note.
+
+Not modelled: escrows, earn-outs, taxes, warrants, SAFE or note discounts and MFN terms, unvested equity, anti-dilution,
 pay-to-play, any term not on the form.
 
 ## Run
 
 Open `index.html` through any static server. Tests: `node --test`.
+
+## Known gaps
+
+From the 2026-11-26 quality audit ([`portfolio/quality/audits/2026-11-26-startup-exit-waterfall-calculator.json`](../../portfolio/quality/audits/2026-11-26-startup-exit-waterfall-calculator.json)):
+
+- The form has fixed rows (4 preferred series, 2 option pools, 2 SAFEs, 1 note, 3 common holders), so a Series C or D company, or options at several strikes, cannot be entered exactly.
+- Convertible notes get no change-of-control premium (often 1.5x to 2x principal at a sale before conversion).
+- A blank exit price is read as $0 instead of asking for one; two series with the same name confuse the "paid twice" finding.
+- No test covers the conversion breakpoint of a capped participating series.
 
 ## Disclaimer
 
@@ -46,5 +57,5 @@ Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

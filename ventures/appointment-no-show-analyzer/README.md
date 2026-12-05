@@ -5,7 +5,7 @@ tutors, personal trainers, mobile detailers): **drop in your booking export and 
 appointments you lose to no-shows and late cancellations, what it costs, and who and when.** The
 file is read in the browser. Nothing is uploaded and no scheduling-app login is needed.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/appointment-no-show-analyzer/
+**Live tool:** https://marisstella.app/appointment-no-show-analyzer/
 
 After using this, you can now **see your no-show rate and late-cancel rate, the revenue lost, the
 weekdays, hours, services and lead times that get missed, your repeat no-show clients with the
@@ -38,7 +38,8 @@ listed with the reason.
 Counted bookings are attended, no-show and client-cancelled; bookings cancelled by the business
 and still-open bookings are left out of every rate. Late cancel = client cancellation less than the
 notice window before the start (needs a cancelled-at date; otherwise counted as a cancellation of
-unknown notice). Revenue lost = price of each no-show; late-cancel revenue is shown apart as at
+unknown notice, unless the status itself reads "Late Cancel"). An amount-paid column is not read as
+the price, since a no-show usually paid nothing. Revenue lost = price of each no-show; late-cancel revenue is shown apart as at
 risk. Rows with no price use their service's average from the file, else the typed placeholder.
 Groups under 5 bookings are marked as small samples. The deposit what-if treats prevented
 no-shows as kept visits and charges the fee percentage on the rest; every input to it is the
@@ -66,5 +67,5 @@ switched off on the page, and honour Do Not Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken,
 moved, or taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

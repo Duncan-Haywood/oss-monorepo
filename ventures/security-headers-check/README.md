@@ -5,7 +5,7 @@ GET request** to a URL you choose and classifies the response's frame-
 protection and Content-Security-Policy headers into the misconfiguration
 patterns that actually get exploited:
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/security-headers-check/
+**Live tool:** https://marisstella.app/security-headers-check/
 
 - **Missing clickjacking protection** — neither a CSP `frame-ancestors`
   directive nor `X-Frame-Options` is present, so any site on the web can
@@ -115,7 +115,7 @@ notice. The CLI has no such dependency — it's a script you run yourself.
 
 ## License
 
-[MIT](LICENSE). Free and open source —
+[FSL-1.1-MIT](LICENSE). Free to use and source available —
 [support](https://github.com/sponsors/Duncan-Haywood) is entirely optional
 and never changes what the tool does.
 

@@ -2,7 +2,7 @@
 
 Milestone 11 (`mimic-codeloop`) of track 11, adversarial human imitation: replace `mimic-cursor`'s component search with a model that writes code. **Preliminary negative result: one seed per condition, 6 rounds, one 1.5B-parameter model.** Produced with AI assistance (Claude).
 
-**Live page:** https://duncan-haywood.github.io/oss-monorepo/research/mimic-codeloop/
+**Live page:** https://marisstella.app/research/mimic-codeloop/
 
 **Result.** Qwen2.5-Coder-1.5B-Instruct, rewriting a Python generator for 24 candidates (6 rounds of 4, the same per-round budget as the component search), did not move the boosted-tree reference detector off AUROC 1.000 on held-out people, with or without the detector's feature feedback. The component search at the same 24-candidate budget also sits at 1.000 (0.999 to 1.000 over 8 runs), so at this budget the two are tied at the ceiling. The informative number is how often the model's code was usable at all: 7 of 24 candidates (29%) blind and 6 of 24 (25%) with feedback. The rest were rejected by the sandbox as containing a banned token (17 of 48; I did not log which, most likely an import such as scipy), failed to load (10 of 48) or crashed or exceeded the failure cap (8 of 48). Numbers: `results.txt`, `results.json`; per-run data including every candidate's outcome and the final program: `results/`.
 
@@ -33,6 +33,15 @@ Milestone 11 (`mimic-codeloop`) of track 11, adversarial human imitation: replac
 - A larger model, more rounds or a longer budget may do better. A 1.5B model with 24 candidates is a floor. A GPU run of a 7B or larger code model is an owner step if wanted (it needs a paid GPU); the code takes any model name: `python3 codeloop.py 6 3 <model>`.
 - The component search's templates make the comparison unequal in the component search's favour on information; the model had none.
 - Rejections for banned tokens may reflect the sandbox's rules rather than the model's ability.
+
+## Known gaps (quality audit, 2026-11-19)
+
+From [`portfolio/quality/audits/2026-11-19-mimic-codeloop.json`](../../portfolio/quality/audits/2026-11-19-mimic-codeloop.json), not yet addressed:
+
+- **The comparison sits at the ceiling by design.** At 24 candidates the component-search baseline and the naive start program both score 0.998 to 1.000 on the reference detector in every run, so a tie was guaranteed before the code model ran. A budget where the baseline moves (it only falls, to 0.82 to 0.96, in later rounds of its 30) is needed before any condition can be compared.
+- **Failures are not all the model's.** 17 of the 48 rejections are the sandbox's own banned-token rule, and which token tripped it is not logged; 7 are SyntaxErrors under a 450-token output cap, with the replies not saved. Neither the error nor a retry is fed back to the model (`codeloop.py`).
+- **Prior work is not cited:** execution-feedback and evolutionary code search (FunSearch, ELM, Eureka, Self-Debug, Reflexion, CodeT).
+- Only `sandbox.py` has tests; 3 of 4 seeded bugs in the loop survived.
 
 ## Reproduce
 

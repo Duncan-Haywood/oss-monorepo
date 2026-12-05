@@ -29,13 +29,19 @@
 // prove a page shipped and its links resolve, but not that the calculator
 // computes.
 
-import { promises as fs } from 'node:fs';
+import { promises as fs, readFileSync } from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import { createHash } from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
+import { SITE_COUNT_PAGES, ungroupedCounts } from './count.mjs';
 import { checkPageIdentity, loadPages } from './page-identity.mjs';
+import { doubleEscapedInChrome } from './entities.mjs';
+import { rawMarkdownLeaks } from './raw-markdown.mjs';
+import { mapLimit } from './share.mjs';
+import { servedPath } from './served-path.mjs';
 
 const execFileAsync = promisify(execFile);
 
@@ -75,7 +81,20 @@ const REFERENCE_RE = /(?:href|src)\s*=\s*"([^"]+)"/g;
 // template placeholder as a dead link and failed the Pages build over a page
 // that is correct. The hub check below already strips scripts for this reason;
 // this applies the same rule to the per-page scan.
-const SCRIPT_OR_STYLE_RE = /<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi;
+const SCRIPT_OR_STYLE_RE = /<(script|style)\b[^>]*>[\s\S]*?<\/\1\b[^>]*>/gi;
+// Strip until nothing changes, so a block that only forms once an inner one is
+// removed (`<scr<script></script>ipt>`) is stripped too.
+const stripUntilStable = (text, re) => {
+  let previous;
+  do {
+    previous = text;
+    text = text.replace(re, '');
+  } while (text !== previous);
+  return text;
+};
+const stripScriptsAndStyles = (text) => stripUntilStable(text, SCRIPT_OR_STYLE_RE);
+const SCRIPT_ONLY_RE = /<script\b[^>]*>[\s\S]*?<\/script\b[^>]*>/gi;
+const stripScripts = (text) => stripUntilStable(text, SCRIPT_ONLY_RE);
 // Both quote styles, and `import(...)` as well as `from ...`. Every calculator
 // here loads its `calc.mjs` from an inline module script, and a specifier this
 // pattern misses is a tool that renders its form and then does nothing. These
@@ -116,11 +135,25 @@ export const WRITING_DIR = 'writing';
 // The open book (`updates.mjs`): indexed pages about what the repository ships.
 export const UPDATES_DIR = 'updates';
 export const CHANGELOG_DIR = 'changelog';
+// The work queue (`queue.mjs`): read-only view of what the agents take next.
+export const QUEUE_DIR = 'queue';
 export const ASK_DIR = 'ask';
 // The lab (`lab.mjs`): `noindex` experiments in what the site can be.
 export const LAB_DIR = 'lab';
 // The fiction section (`stories.mjs`): an indexed page linking the story ventures.
 export const STORIES_DIR = 'stories';
+// The company's product pages (`products.mjs`): /products/ and the /industries/
+// index. Marketing pages about the site's own products, not tools.
+export const PRODUCTS_DIR = 'products';
+// Industry pages (2026-11-24 pivot): industries/<id>/, one per kind of
+// business, each written by its own module (industry-nonprofits.mjs, ...).
+export const INDUSTRIES_DIR = 'industries';
+// Paths the site Worker serves from another binding, so they are never in
+// this artifact: Grant Autopilot at /grants/ (cloudflare/router.mjs, GRANTS;
+// build.mjs GRANTS_ROBOTS). A link into one is live, not dead.
+export const WORKER_SERVED_PREFIXES = Object.freeze(['grants/']);
+export const isWorkerServed = (rootRelative) =>
+  WORKER_SERVED_PREFIXES.some((prefix) => rootRelative === prefix.slice(0, -1) || rootRelative.startsWith(prefix));
 
 // Directories the site builds for itself. They are not products, so the
 // reachability check below must not demand a `data-tool` card on the hub for
@@ -146,7 +179,29 @@ export const FEEDBACK_DIR = 'feedback';
 // request queue and how to add to it, linked from the footer, not a tool.
 export const CUSTOM_DEV_DIR = 'custom-development';
 
-export const SITE_OWN_DIRS = new Set([CATEGORY_DIR, ABOUT_DIR, COMPARE_DIR, GUIDES_DIR, RESEARCH_DIR, ENGINEERING_DIR, WRITING_DIR, UPDATES_DIR, CHANGELOG_DIR, LAB_DIR, SHOWCASE_DIR, FEEDBACK_DIR, CUSTOM_DEV_DIR, ASK_DIR, STORIES_DIR]);
+// The open hardware designs page (`hardware-page.mjs`): about future products,
+// linked from the footer, not a tool.
+export const HARDWARE_DIR = 'hardware';
+
+// The Privacy Policy, Terms of Use and Cookie Policy (`legal-pages.mjs`), and the
+// site-wide Refund Policy and Pricing pages (`paid-products-legal.mjs`): about the
+// site, linked from every footer, not tools.
+export const LEGAL_DIRS = ['privacy', 'terms', 'cookies', 'refunds', 'pricing'];
+
+// PayApps' own marketing site, copied in whole by payapps-site.mjs: a site page, not a free tool.
+export const PAYAPPS_SITE_DIR = 'payapps';
+// Seller Books' own marketing site, built and copied in by seller-books-site.mjs (paid bet #5).
+export const SELLER_BOOKS_SITE_DIR = 'seller-books';
+// Job Shop Quote's own marketing site, copied in whole by jobshop-site.mjs: the same kind.
+export const JOBSHOP_SITE_DIR = 'jobshop';
+export const SITE_OWN_DIRS = new Set([PAYAPPS_SITE_DIR, SELLER_BOOKS_SITE_DIR, JOBSHOP_SITE_DIR, ...LEGAL_DIRS, HARDWARE_DIR, CATEGORY_DIR, ABOUT_DIR, COMPARE_DIR, GUIDES_DIR, RESEARCH_DIR, ENGINEERING_DIR, WRITING_DIR, UPDATES_DIR, CHANGELOG_DIR, QUEUE_DIR, LAB_DIR, SHOWCASE_DIR, FEEDBACK_DIR, CUSTOM_DEV_DIR, ASK_DIR, STORIES_DIR, INDUSTRIES_DIR, PRODUCTS_DIR]);
+
+// CMMC Workspace's own marketing site, built in by cmmc-site.mjs: a site page, not a free tool.
+export const CMMC_SITE_DIR = 'cmmc';
+SITE_OWN_DIRS.add(CMMC_SITE_DIR);
+// Residential Takeoff's paid app, copied in by residential-takeoff-app.mjs (paid bet #6).
+export const RESIDENTIAL_TAKEOFF_DIR = 'residential-takeoff';
+SITE_OWN_DIRS.add(RESIDENTIAL_TAKEOFF_DIR);
 
 // Every user-facing surface here carries a liability disclaimer
 // (PRODUCT_PLAYBOOK.md §5b). This is the marker phrase they share. A product
@@ -162,6 +217,13 @@ const DISCLAIMER_MARKER = /no warranty/i;
 // contradiction worth reporting; one declaring it and staying out is correct.
 const NOINDEX_RE = /<meta name="robots" content="noindex">/i;
 
+/** A noindex page whose zero-second refresh names its own canonical: a redirect, not a page. */
+export function isRedirectPage(html, canonicalHref) {
+  if (!NOINDEX_RE.test(html)) return false;
+  const refresh = /<meta http-equiv="refresh" content="0; url=([^"]+)">/i.exec(html);
+  return Boolean(refresh) && refresh[1] === canonicalHref;
+}
+
 // The budget a published description has to fit, restated rather than imported.
 // This file checks the artifact `build.mjs` produced and is deliberately not
 // built out of it, so importing the builder to learn its own limit would let a
@@ -171,7 +233,7 @@ export const SNIPPET_MAX = 160;
 
 // Every `<script>` on a page, with its attributes and its inline body. Used to
 // parse-check the bodies; `SCRIPT_OR_STYLE_RE` above strips them instead.
-const SCRIPT_BLOCK_RE = /<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi;
+const SCRIPT_BLOCK_RE = /<script\b([^>]*)>([\s\S]*?)<\/script\b[^>]*>/gi;
 const TYPE_ATTR_RE = /\btype\s*=\s*["']([^"']+)["']/i;
 
 // Script types the browser executes as JavaScript. A bare `<script>` with no
@@ -188,6 +250,53 @@ const EXTERNAL_PREFIXES = ['http://', 'https://', 'mailto:', 'tel:', 'data:', 'j
 const isExternal = (target) => EXTERNAL_PREFIXES.some((prefix) => target.startsWith(prefix));
 
 const exists = (target) => fs.access(target).then(() => true, () => false);
+
+/**
+ * `path.resolve(root, dir, link)`, or null when `path.relative(root, ...)` of
+ * it starts with '..' (the link leaves the site root). Same answer, cheaper.
+ *
+ * `root` is absolute and normalized (no trailing separator); `dir` is a
+ * site-relative directory from the walk ('.' or real names joined by '/').
+ * For a link that does not start with '/', the same answer comes from
+ * normalizing the segments by hand ('' and '.' dropped, '..' pops), which
+ * skips `resolve`'s and `relative`'s whole-path normalizing; an absolute link
+ * still takes `path.resolve`, as does one that climbs above the root. That work was ~3 s of a ~19 s run
+ * (docs/history/ci-perf-2026-11-19-check-link-resolution.md).
+ */
+/**
+ * A link that names the site's own origin (`https://marisstella.app/x/`),
+ * rewritten relative to the linking file's directory (`dir`, site-relative,
+ * '.' for the root) so it resolves like any other site link. Null when the
+ * link is to another origin, or when the base is unknown.
+ */
+export function siteRelativeLink(target, base, dir) {
+  if (!base || !target.startsWith(base)) return null;
+  const depth = dir === '.' || dir === '' ? 0 : dir.split(/[\\/]/).length;
+  return `${'../'.repeat(depth)}${target.slice(base.length)}` || './';
+}
+
+export function resolveUnder(root, dir, link) {
+  const slow = () => {
+    const resolved = path.resolve(root, dir, link);
+    return path.relative(root, resolved).startsWith('..') ? null : resolved;
+  };
+  if (path.sep !== '/' || link.charCodeAt(0) === 47 /* / */) return slow();
+  const stack = dir === '.' ? [] : dir.split('/');
+  for (const segment of link.split('/')) {
+    if (segment === '' || segment === '.') continue;
+    if (segment === '..') {
+      // Above the root, `path.resolve` can climb out and back in
+      // ('../dist/x' under a root named dist), so it decides.
+      if (stack.length === 0) return slow();
+      stack.pop();
+    } else stack.push(segment);
+  }
+  if (stack.length === 0) return root;
+  // `path.relative` would start with '..' for a first segment like '..x' too;
+  // the old check treated that as an escape, so this does as well.
+  if (stack[0].startsWith('..')) return null;
+  return `${root}/${stack.join('/')}`;
+}
 
 async function walk(dir, prefix = '') {
   const entries = await fs.readdir(dir, { withFileTypes: true });
@@ -221,6 +330,8 @@ async function readBasePath(site) {
 }
 
 /** Every `<loc>` in the sitemap tree, following the index into each sitemap. */
+const SITEMAP_STALE_SLACK_MS = 1000;
+
 async function collectSitemapUrls(site, basePath, relative, seen, out, problems) {
   if (seen.has(relative)) return;
   seen.add(relative);
@@ -287,12 +398,18 @@ async function collectSitemapUrls(site, basePath, relative, seen, out, problems)
  * `.mjs` parses as ESM, `.js` as a classic script, matching what the `type`
  * attribute tells the browser.
  */
-async function checkInlineScripts(site, servedPages, problems) {
+async function checkInlineScripts(site, servedPages, problems, readPage = (r) => fs.readFile(path.join(site, r), 'utf8')) {
   const scratch = await fs.mkdtemp(path.join(os.tmpdir(), 'pages-parse-'));
   const jobs = [];
+  // Most inline scripts are the site's own, injected into every page, so the
+  // same body turns up thousands of times: 7,333 blocks but 1,462 distinct
+  // ones on 2026-10-30, and one `node --check` each was two thirds of this
+  // file's run time. A body parses the same wherever it sits, so each distinct
+  // (body, goal) is checked once and its verdict reported for every page.
+  const byBody = new Map();
 
   for (const relative of servedPages) {
-    const html = await fs.readFile(path.join(site, relative), 'utf8');
+    const html = await readPage(relative);
     let index = 0;
     for (const match of html.matchAll(SCRIPT_BLOCK_RE)) {
       const [, attrs, body] = match;
@@ -315,34 +432,73 @@ async function checkInlineScripts(site, servedPages, problems) {
       if (!JS_SCRIPT_TYPES.has(type)) continue;
 
       const extension = type === 'module' || type === 'module-shim' ? 'mjs' : 'js';
-      const scratchFile = path.join(scratch, `${relative.replace(/[^\w.-]/g, '_')}.${index}.${extension}`);
+      const key = `${extension}:${createHash('sha1').update(body).digest('hex')}`;
+      const seen = byBody.get(key);
+      if (seen) {
+        seen.sites.push({ relative, index });
+        continue;
+      }
+      const scratchFile = path.join(scratch, `${jobs.length}.${extension}`);
       await fs.writeFile(scratchFile, body);
-      jobs.push({ relative, index, scratchFile });
+      const job = { scratchFile, sites: [{ relative, index }] };
+      byBody.set(key, job);
+      jobs.push(job);
     }
   }
 
-  // Bounded concurrency: one `node --check` per inline script, a few hundred on
-  // a full artifact, and spawning them all at once is what makes a check that
-  // should take seconds take minutes.
+  // Bounded concurrency: one `node --check` per distinct inline script, about
+  // 1,500 on a full artifact, and spawning them all at once is what makes a
+  // check that should take seconds take minutes.
+  //
+  // Most bodies are fine, and one process per body was the whole cost (about
+  // 1,460 spawns, ~20 s of the run). One child parses them all in-process
+  // (parse-batch.mjs); only a body it does not vouch for is spawned with
+  // `node --check`, so the verdict and its message are still node's.
+  const parsed = await parseBatch(jobs);
+  const pending = jobs.filter((_, i) => !parsed.has(i));
   const LIMIT = 8;
   let next = 0;
   async function worker() {
-    while (next < jobs.length) {
-      const job = jobs[next++];
+    while (next < pending.length) {
+      const job = pending[next++];
       try {
         await execFileAsync(process.execPath, ['--check', job.scratchFile]);
       } catch (error) {
         const detail = String(error.stderr || error.message)
           .split('\n')
           .find((line) => /^\w*(Syntax)?Error\b/.test(line.trim())) ?? 'failed to parse';
-        problems.push(
-          `${job.relative}: inline <script> block ${job.index} does not parse, so the browser runs none of it -> ${detail.trim()}`,
-        );
+        for (const { relative, index } of job.sites) {
+          problems.push(
+            `${relative}: inline <script> block ${index} does not parse, so the browser runs none of it -> ${detail.trim()}`,
+          );
+        }
       }
     }
   }
-  await Promise.all(Array.from({ length: Math.min(LIMIT, jobs.length) }, worker));
+  await Promise.all(Array.from({ length: Math.min(LIMIT, pending.length) }, worker));
   await fs.rm(scratch, { recursive: true, force: true });
+}
+
+/** Indexes of `jobs` that parse cleanly, from one child process; empty on any trouble. */
+async function parseBatch(jobs) {
+  if (!jobs.length) return new Set();
+  try {
+    const child = execFile(
+      process.execPath,
+      ['--experimental-vm-modules', '--no-warnings', fileURLToPath(new URL('./parse-batch.mjs', import.meta.url))],
+      { maxBuffer: 64 * 1024 * 1024 },
+    );
+    const done = new Promise((resolve, reject) => {
+      let out = '';
+      child.stdout.on('data', (chunk) => (out += chunk));
+      child.on('error', reject);
+      child.on('close', (code) => (code === 0 ? resolve(out) : reject(new Error(`exit ${code}`))));
+    });
+    child.stdin.end(JSON.stringify(jobs.map((job) => [job.scratchFile, path.extname(job.scratchFile).slice(1)])));
+    return new Set(JSON.parse(await done));
+  } catch {
+    return new Set();
+  }
 }
 
 /**
@@ -504,15 +660,25 @@ export const SERVED_EXTENSIONS = new Map([
   ['.ico', 'stock'],
   ['.pdf', 'stock'],
   ['.webp', 'stock'],
+  // einvoice-preflight's mandate calendar feed; standard MIME databases type .ics as text/calendar.
+  ['.ics', 'stock'],
+  // chant-forge's sample chants (corpus/*.gabc), fetched as text by its studio page; fetch().text() ignores the type.
+  ['.gabc', 'stock'],
   // shed-designer's share picture (renders/og-*-share.jpg): JPEG because not every link
   // scraper reads WebP; mime.types lists image/jpeg jpeg jpg.
   ['.jpg', 'stock'],
   ['.mp4', 'stock'],
   ['.webm', 'stock'],
+  // sed-contra's video captions (<track> and podcast:transcript); mime-db, which Cloudflare's asset server uses, types .vtt as text/vtt.
+  ['.vtt', 'stock'],
   // Podcast audio (hearth-and-horizon, podcast.mjs); nginx's mime.types maps mp3 to audio/mpeg.
   ['.mp3', 'stock'],
   // The research pages' self-hosted fonts; mime.types lists font/woff2 woff2.
   ['.woff2', 'stock'],
+  // einvoice-preflight's Factur-X writer fetches fonts/PreflightSans-*.ttf as bytes (arrayBuffer, so the type
+  // does not gate it); mime-db, which Cloudflare's asset server uses, types .ttf as font/ttf. nginx's stock
+  // mime.types has no ttf line, hence 'conf'.
+  ['.ttf', 'conf'],
   ['.mjs', 'conf'],
   ['.webmanifest', 'conf'],
   ['.csv', 'conf'],
@@ -522,6 +688,9 @@ export const SERVED_EXTENSIONS = new Map([
   // ai-bookkeeper's spreadsheet fixtures; mime.types lists xls and xlsx (1.27.0) but not tsv.
   ['.xls', 'stock'],
   ['.xlsx', 'stock'],
+  // cmmc-site's free SSP template (cmmc-level-2-ssp-template.docx); mime-db, which Cloudflare's asset server uses,
+  // and nginx's stock mime.types both type docx as application/vnd.openxmlformats-officedocument.wordprocessingml.document.
+  ['.docx', 'stock'],
   ['.tsv', 'conf'],
   ['.py', 'conf'],
   ['.gz', 'conf'],
@@ -531,9 +700,22 @@ export const SERVED_EXTENSIONS = new Map([
   ['.eml', 'stock'],
   // wall-framing-takeoff's IFC fixtures (STEP text); same note: no location block on the retired origin.
   ['.ifc', 'stock'],
+  // ids-model-check's sample models in the other two IFC forms (2026-11-16): ifcXML text and a zip holding an .ifc. The page
+  // never fetches them; a visitor who opens one directly downloads it, which is what they want from a sample model.
+  ['.ifcxml', 'stock'],
+  ['.ifczip', 'stock'],
+  // systemd-unit-hardening-check's test fixtures (fixtures/*.service, *.service.d/*.conf), plain unit-file text its page never
+  // fetches. mime-db (Cloudflare's asset server) types .conf as text/plain; .service has no entry, so a visitor who opens one
+  // directly downloads it rather than reading it, harmless for a fixture (added 2026-11-11 after PR #14794 broke the pages check).
+  ['.conf', 'stock'],
+  ['.service', 'stock'],
   // dupehound's browser build (WebAssembly); mime.types lists application/wasm wasm (nginx 1.21+),
   // and GitHub Pages serves it as application/wasm.
   ['.wasm', 'stock'],
+  // isolation-forest's UCI benchmark fixtures (data/*.data, comma-separated text) that its tests read and its
+  // page never fetches. mime-db has no .data entry, so a visitor who opens one directly downloads it, harmless for
+  // a fixture (added 2026-11-13 after PR #15447 broke the pages check).
+  ['.data', 'stock'],
 ]);
 
 /**
@@ -583,7 +765,7 @@ export function llmsTxtMissingDate(texts) {
   return undated.length === texts.size ? [] : undated;
 }
 
-export async function checkSite(site, { minProducts = 1 } = {}) {
+export async function checkSite(site, { minProducts = 1, pageCache = null } = {}) {
   const problems = [];
 
   if (!(await exists(site))) return [`${site} is not a directory`];
@@ -625,7 +807,7 @@ export async function checkSite(site, { minProducts = 1 } = {}) {
     // offline widget builds hub markup by concatenation, so its source contains
     // the literal `data-tool="' + slug + '"` — scraped raw, that reads as a link
     // to a product called `' + slug + '` and fails the check on a healthy site.
-    const markupOnly = hubHtml.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+    const markupOnly = stripScripts(hubHtml);
     const linked = new Set([...markupOnly.matchAll(/data-tool="([^"]+)"/g)].map((m) => m[1]));
     hubCategoryLinks = new Set([...markupOnly.matchAll(/data-category="([^"]+)"/g)].map((m) => m[1]));
     for (const slug of linked) {
@@ -634,7 +816,7 @@ export async function checkSite(site, { minProducts = 1 } = {}) {
     const reachable = new Set(linked);
     for (const id of hubCategoryLinks) {
       const page = await fs.readFile(path.join(site, CATEGORY_DIR, id, 'index.html'), 'utf8').catch(() => '');
-      const markup = page.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+      const markup = stripScripts(page);
       for (const m of markup.matchAll(/data-tool="([^"]+)"/g)) reachable.add(m[1]);
     }
     if (reachable.size > 0) {
@@ -684,7 +866,7 @@ export async function checkSite(site, { minProducts = 1 } = {}) {
       }
       // A category page that lists a tool the build did not publish is a 404
       // handed to the one visitor who was closest to using it.
-      const markup = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+      const markup = stripScripts(html);
       const tools = new Set([...markup.matchAll(/data-tool="([^"]+)"/g)].map((m) => m[1]));
       if (tools.size === 0) problems.push(`${relative}: lists no tools`);
       for (const slug of tools) {
@@ -716,7 +898,52 @@ export async function checkSite(site, { minProducts = 1 } = {}) {
     }
   }
 
-  for (const dir of [UPDATES_DIR, CHANGELOG_DIR, STORIES_DIR]) {
+  // CMMC Workspace's marketing site (cmmc-site.mjs): every page carries the disclaimer (its
+  // footer); reachability comes from the sitemap index and the manufacturing page's link.
+  // Residential Takeoff's app pages (residential-takeoff-app.mjs) likewise, from their footers.
+  for (const name of await fs.readdir(path.join(site, RESIDENTIAL_TAKEOFF_DIR)).catch(() => [])) {
+    if (!name.endsWith('.html')) continue;
+    const relative = path.join(RESIDENTIAL_TAKEOFF_DIR, name);
+    const html = await fs.readFile(path.join(site, relative), 'utf8');
+    if (!DISCLAIMER_MARKER.test(html)) problems.push(`${relative}: carries no disclaimer, so it must not ship`);
+  }
+  for (const name of await fs.readdir(path.join(site, CMMC_SITE_DIR)).catch(() => [])) {
+    if (!name.endsWith('.html')) continue;
+    const relative = path.join(CMMC_SITE_DIR, name);
+    const html = await fs.readFile(path.join(site, relative), 'utf8');
+    if (!DISCLAIMER_MARKER.test(html)) problems.push(`${relative}: carries no disclaimer, so it must not ship`);
+  }
+
+  // Industry pages: each carries the disclaimer. Reachability comes from the
+  // industries index and the hub sitemap, not a direct hub link.
+  const industryEntries = await fs.readdir(path.join(site, INDUSTRIES_DIR), { withFileTypes: true }).catch(() => []);
+  for (const entry of industryEntries.filter((e) => e.isDirectory())) {
+    const relative = path.join(INDUSTRIES_DIR, entry.name, 'index.html');
+    const html = await fs.readFile(path.join(site, relative), 'utf8').catch(() => null);
+    if (html === null) problems.push(`${INDUSTRIES_DIR}/${entry.name}/ has no index.html`);
+    else if (!DISCLAIMER_MARKER.test(html)) problems.push(`${relative}: carries no disclaimer, so it must not ship`);
+  }
+
+  // PayApps' marketing site: every page carries the disclaimer (its footer); reachability comes
+  // from the construction page's link and the sitemap index, checked by the walk below.
+  // Job Shop Quote's (jobshop-site.mjs) likewise, linked from the manufacturing page.
+  for (const dir of [PAYAPPS_SITE_DIR, JOBSHOP_SITE_DIR]) {
+    for (const name of await fs.readdir(path.join(site, dir)).catch(() => [])) {
+      if (!name.endsWith('.html')) continue;
+      const relative = path.join(dir, name);
+      const html = await fs.readFile(path.join(site, relative), 'utf8');
+      if (!DISCLAIMER_MARKER.test(html)) problems.push(`${relative}: carries no disclaimer, so it must not ship`);
+    }
+  }
+  // Seller Books' marketing site: the same, with its platform pages one level down.
+  for (const name of await fs.readdir(path.join(site, SELLER_BOOKS_SITE_DIR), { recursive: true }).catch(() => [])) {
+    if (!name.endsWith('.html')) continue;
+    const relative = path.join(SELLER_BOOKS_SITE_DIR, name);
+    const html = await fs.readFile(path.join(site, relative), 'utf8');
+    if (!DISCLAIMER_MARKER.test(html)) problems.push(`${relative}: carries no disclaimer, so it must not ship`);
+  }
+
+  for (const dir of [UPDATES_DIR, CHANGELOG_DIR, QUEUE_DIR, STORIES_DIR, HARDWARE_DIR, PRODUCTS_DIR, INDUSTRIES_DIR]) {
     // Optional, like the writing pages: a fixture build may write neither.
     const relative = path.join(dir, 'index.html');
     const html = await fs.readFile(path.join(site, relative), 'utf8').catch(() => null);
@@ -757,6 +984,20 @@ export async function checkSite(site, { minProducts = 1 } = {}) {
       if (hubHtml !== null && !/href="engineering\/"/.test(hubHtml)) {
         problems.push(`${ENGINEERING_DIR}/: shipped but the hub does not link it, so nobody can reach it`);
       }
+    }
+  }
+
+  // Counts a reader sees on the site's own index pages are grouped the same
+  // way everywhere ("1,073 projects"), via `formatCount` in count.mjs. Until
+  // 2026-11-11 the research index printed "1073 research projects" beside
+  // "8,985 unit tests"; a template that interpolates a bare `.length` again
+  // shows up here instead of on the page.
+  for (const relative of SITE_COUNT_PAGES) {
+    const html = await fs.readFile(path.join(site, relative), 'utf8').catch(() => null);
+    if (html === null) continue;
+    const found = ungroupedCounts(html);
+    if (found.length) {
+      problems.push(`${relative}: count written without a thousands separator (use formatCount): ${[...new Set(found)].slice(0, 3).join('; ')}`);
     }
   }
 
@@ -909,7 +1150,9 @@ export async function checkSite(site, { minProducts = 1 } = {}) {
       // the page about the site, or about a trade, instead of a tool. They are
       // not products, so the "no such product shipped" reading is wrong for
       // them; that they shipped is checked in their own blocks above.
-      if (!productDirs.includes(slug) && !SITE_OWN_DIRS.has(slug)) {
+      // A Worker-served product (Grant Autopilot at /grants/) is listed under
+      // "Products" but is never in this artifact; it shipped, elsewhere.
+      if (!productDirs.includes(slug) && !SITE_OWN_DIRS.has(slug) && !isWorkerServed(`${slug}/`)) {
         problems.push(`llms-full.txt: lists "${slug}" but no such product shipped`);
       }
     }
@@ -922,7 +1165,13 @@ export async function checkSite(site, { minProducts = 1 } = {}) {
   {
     const texts = new Map();
     for (const product of productDirs) {
-      const text = await fs.readFile(path.join(site, product, 'llms.txt'), 'utf8').catch(() => null);
+      // Sync: ~1,400 small files, and an awaited read each was ~0.5 s of waiting.
+      let text = null;
+      try {
+        text = readFileSync(path.join(site, product, 'llms.txt'), 'utf8');
+      } catch {
+        // no llms.txt for this product
+      }
       if (text !== null) texts.set(product, text);
     }
     for (const product of llmsTxtMissingDate(texts)) {
@@ -980,9 +1229,34 @@ export async function checkSite(site, { minProducts = 1 } = {}) {
   const files = await walk(site);
   const servedPages = files.filter((f) => f.endsWith('.html'));
 
+  // The walk has already listed every file, so "does this target exist" is a
+  // lookup for the tens of thousands of links that resolve. A miss still asks
+  // the disk, so a symlink or an empty directory reads as it always did.
+  const siteRoot = path.resolve(site);
+  const known = new Set();
+  for (const relative of files) {
+    for (let p = relative; p !== '.'; p = path.dirname(p)) known.add(path.join(siteRoot, p));
+  }
+  const present = (target) => known.has(target) || exists(target);
+
   problems.push(...checkServedExtensions(files));
 
-  await checkInlineScripts(site, servedPages, problems);
+  // Four passes read every served page (inline scripts, hidden-attribute
+  // contrast, canonical origin, placeholder origin). One read per page, shared.
+  // About 260 MB of HTML on the real site. Read synchronously: the first pass
+  // awaited ~9,900 promise reads one after another, about 3 s of a 22 s run
+  // spent waiting on the thread pool, where a sync read of a small page costs
+  // well under a tenth of a millisecond
+  // (docs/history/ci-perf-2026-11-15-check-sync-page-reads.md). A caller that
+  // passes `pageCache` gets the texts back, so `main` does not read them again.
+  const pageReads = pageCache ?? new Map();
+  const readPage = (relative) => {
+    let text = pageReads.get(relative);
+    if (text === undefined) pageReads.set(relative, (text = readFileSync(path.join(site, relative), 'utf8')));
+    return text;
+  };
+
+  await checkInlineScripts(site, servedPages, problems, readPage);
 
   // ---- Elements hidden in markup that CSS puts back on the page -----------
   //
@@ -993,7 +1267,7 @@ export async function checkSite(site, { minProducts = 1 } = {}) {
     const sheetCache = new Map();
     const seen = new Set();
     for (const relative of servedPages) {
-      const html = await fs.readFile(path.join(site, relative), 'utf8');
+      const html = await readPage(relative);
       if (!HIDDEN_ATTR_RE.test(html)) continue;
       const css = await linkedStylesheets(site, relative, html, sheetCache);
       if (!css) continue;
@@ -1002,6 +1276,36 @@ export async function checkSite(site, { minProducts = 1 } = {}) {
         seen.add(problem);
         problems.push(`${relative}: ${problem}`);
       }
+    }
+  }
+
+  // ---- Entities escaped twice in menus, titles and headings ----------------
+  //
+  // `&amp;rsquo;` shows a visitor the literal text "&rsquo;". The custom-
+  // development direction picker printed 50 such choices until 2026-11-14,
+  // because research titles arrive as HTML and were escaped again. Prose is
+  // left alone: posts about entities show them on purpose.
+  for (const relative of servedPages) {
+    const html = await readPage(relative);
+    if (!html.includes('&amp;')) continue;
+    const found = doubleEscapedInChrome(html);
+    if (found.length) {
+      problems.push(`${relative}: entity escaped twice in a menu, title or heading (decode authored HTML before escapeHtml): ${found.slice(0, 5).join(' ')}`);
+    }
+  }
+
+  // ---- Markdown shown as source ------------------------------------------
+  //
+  // `code`, *emphasis* or [text](path) in a page's visible text means a renderer missed it:
+  // 40 pages did until 2026-11-14 (raw-markdown.mjs says which renderers). The engineering
+  // page is exempt: it lists commit titles as GitHub shows them, asterisks and all.
+  for (const relative of servedPages) {
+    if (relative.startsWith('engineering/')) continue;
+    const html = await readPage(relative);
+    if (!/[`*[]/.test(html)) continue;
+    const found = rawMarkdownLeaks(html);
+    if (found.length) {
+      problems.push(`${relative}: Markdown shown as source text (render it, or put it in <code>): ${found.join(' | ')}`);
     }
   }
 
@@ -1078,9 +1382,16 @@ export async function checkSite(site, { minProducts = 1 } = {}) {
   if (siteBase) {
     const prefix = `${siteBase.origin}${siteBase.pathname}`;
     for (const relative of servedPages) {
-      const html = await fs.readFile(path.join(site, relative), 'utf8');
+      const html = await readPage(relative);
       const canonical = /<link\b[^>]*\brel=["']canonical["'][^>]*\bhref=["']([^"']+)["']/i.exec(html);
       if (!canonical) continue;
+      // A folded post's old URL (`foldedStub` in writing.mjs) canonicalises on
+      // the page that absorbed it, by design. Only a page that is all three
+      // (noindex, a zero-second refresh, to that same canonical) counts.
+      if (isRedirectPage(html, canonical[1])) {
+        if (!canonical[1].startsWith(prefix)) problems.push(`${relative}: redirect points outside this site -> ${canonical[1]}`);
+        continue;
+      }
       if (/^https?:/i.test(canonical[1]) && !canonical[1].startsWith(prefix)) {
         problems.push(`${relative}: canonical points outside this site -> ${canonical[1]}`);
         continue;
@@ -1097,7 +1408,9 @@ export async function checkSite(site, { minProducts = 1 } = {}) {
       // Resolving both sides and comparing is what makes the relative form
       // checkable at all: a canonical is right when it resolves to the URL the
       // page is served at, whatever spelling it uses to get there.
-      const pageUrl = new URL(relative.replace(/(^|\/)index\.html$/, '$1'), siteBase).href;
+      // Served at, as Cloudflare serves it: `page.html` at `page`
+      // (`served-path.mjs`); the `.html` spelling is a 307 to that.
+      const pageUrl = new URL(servedPath(relative), siteBase).href;
       let resolved;
       try {
         resolved = new URL(canonical[1], pageUrl).href;
@@ -1145,7 +1458,11 @@ export async function checkSite(site, { minProducts = 1 } = {}) {
         const tag = [...html.matchAll(/<meta\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi)]
           .find((m) => new RegExp(`\\b${attr}=["']${value}["']`, 'i').test(m[0]));
         if (!tag) continue;
-        const content = /\bcontent=(["'])([\s\S]*?)\1/i.exec(tag[0])?.[2] ?? '';
+        // Two quoted alternatives, not `(["'])...\1`: the same match, without
+        // the `i` backreference V8 runs about 20 times slower on two-byte
+        // pages (share.mjs, META_CONTENT).
+        const quoted = /\bcontent=(?:"([^"]*)"|'([^']*)')/i.exec(tag[0]);
+        const content = quoted ? quoted[1] ?? quoted[2] : '';
         // Entities are one character to a reader and to the count that matters.
         const length = content.replace(/&(?:[a-z][a-z0-9]*|#\d+|#x[0-9a-f]+);/gi, ' ').length;
         if (length > SNIPPET_MAX) {
@@ -1171,15 +1488,70 @@ export async function checkSite(site, { minProducts = 1 } = {}) {
   // that something did. Markup edges between HTML pages only -- see `navigable`.
   const outboundPages = new Map();
 
-  for (const relative of files) {
-    const extension = path.extname(relative).toLowerCase();
-    if (!TEXT_EXTENSIONS.has(extension)) continue;
+  // A (directory, link) pair repeats across a product's own pages and scripts:
+  // 450k lookups but 276k distinct pairs on 2026-11-15. Resolving is pure
+  // string work (path.resolve/relative/normalize were ~3.8 s self time of a
+  // 22 s run, partly from re-resolving the site root per link), so the root is
+  // resolved once and each pair once. Holds the resolved path, or null when it
+  // escapes the site root.
+  //
+  // 2026-11-19: the memo now holds the link's whole outcome (final target,
+  // whether it is skipped, whether it exists, its site-relative path), keyed
+  // also by whether the source is HTML (only non-HTML sources try bundler
+  // extensions), and a miss resolves with string concatenation when it can
+  // (`resolveUnder`). The artifact does not change while it is checked, so a
+  // disk answer is as good the second time.
+  const linkOutcomes = new Map();
+  const deployIndex = path.resolve(site, DEPLOY_DIR, 'index.html');
+  const devPrefix = path.resolve(site, DEV_DIR) + path.sep;
 
-    const text = await fs.readFile(path.join(site, relative), 'utf8');
-    if (text.includes(PLACEHOLDER_ORIGIN)) {
-      problems.push(`${relative}: still contains ${PLACEHOLDER_ORIGIN}`);
+  // Files are read synchronously (see readPage); up to 32 callbacks overlap only
+  // on the disk lookups for a link the walk did not list. Each file's problems
+  // are kept apart and joined in file order, so the report reads the same as a
+  // serial pass.
+  const ESCAPES = 0;
+  const SKIPPED = 1;
+  const DEAD = 2;
+  const siteRelative = (resolved) =>
+    resolved.startsWith(`${siteRoot}/`) ? resolved.slice(siteRoot.length + 1) : path.relative(site, resolved);
+  const linkOutcome = async (dir, cleaned, isHtml) => {
+    let resolved = resolveUnder(siteRoot, dir, cleaned);
+    if (resolved === null) return ESCAPES;
+    if (cleaned.endsWith('/')) resolved = path.join(resolved, 'index.html');
+    else if (!path.extname(resolved)) {
+      // A extension-less link is served as a directory if one is there.
+      if (await present(path.join(resolved, 'index.html'))) resolved = path.join(resolved, 'index.html');
+      // The host serves `x.html` at `x` (Cloudflare's pretty URLs), which is
+      // how the einvoice-preflight rule pages link each other.
+      else if (isHtml && await present(`${resolved}.html`)) resolved += '.html';
+      else if (!isHtml) {
+        // A bundler-style import ('./App', './src/store') names a module
+        // without its extension (React Native sources shipped as files).
+        for (const ext of ['.js', '.jsx', '.mjs', '.ts', '.tsx']) {
+          if (await present(resolved + ext)) { resolved += ext; break; }
+        }
+      }
     }
-    if (!LINKED_EXTENSIONS.has(extension)) continue;
+    // Every tool page footer links `deploy/?app=<slug>` (the "Run your own copy" link), and the page is
+    // written after this check runs.
+    if (resolved === deployIndex) return SKIPPED;
+    // Everything under dev/ (the dashboard, its stats.json and dev/analyses/)
+    // is written by publish-branch.sh after this check, on the same terms.
+    if (resolved.startsWith(devPrefix)) return SKIPPED;
+    if (!(await present(resolved))) return DEAD;
+    return { resolved, page: resolved.endsWith('.html') ? siteRelative(resolved) : null };
+  };
+
+  const linkProblems = await mapLimit(files, 32, async (relative) => {
+    const extension = path.extname(relative).toLowerCase();
+    if (!TEXT_EXTENSIONS.has(extension)) return [];
+
+    const found = [];
+    const text = extension === '.html' ? readPage(relative) : readFileSync(path.join(site, relative), 'utf8');
+    if (text.includes(PLACEHOLDER_ORIGIN)) {
+      found.push(`${relative}: still contains ${PLACEHOLDER_ORIGIN}`);
+    }
+    if (!LINKED_EXTENSIONS.has(extension)) return found;
 
     // REFERENCE_RE only makes sense against real markup: an `.html` file with
     // its <script>/<style> bodies stripped. A `.mjs`/`.js` file has no such
@@ -1191,7 +1563,7 @@ export async function checkSite(site, { minProducts = 1 } = {}) {
     // them); IMPORT_RE/DYNAMIC_IMPORT_RE below are what actually matter for a
     // script file, and they already scan the unstripped text on every
     // extension in LINKED_EXTENSIONS.
-    const markupOnly = extension === '.html' ? text.replace(SCRIPT_OR_STYLE_RE, '') : '';
+    const markupOnly = extension === '.html' ? stripScriptsAndStyles(text) : '';
     // Split rather than concatenated, because the reachability walk below may
     // only follow the first kind. A crawler navigates *markup* on a page it
     // rendered; an `import` specifier is a module the browser fetches, not a
@@ -1204,6 +1576,8 @@ export async function checkSite(site, { minProducts = 1 } = {}) {
       ...[...text.matchAll(DYNAMIC_IMPORT_RE)].map((m) => m[1]),
     ];
     const navigable = new Set(markupTargets);
+    const dir = path.dirname(relative);
+    const isHtml = extension === '.html';
     for (const target of targets) {
       // SCRIPT_OR_STYLE_RE only strips `<script>` wrappers inside HTML; a
       // `.mjs`/`.js` file has no such wrapper, so its raw source is scanned
@@ -1213,45 +1587,41 @@ export async function checkSite(site, { minProducts = 1 } = {}) {
       // above -- has a literal `${...}` between the quotes, which can never
       // be a real static path: it is JS source, not the rendered page.
       if (target.includes('${')) continue;
-      if (isExternal(target)) continue;
-      const cleaned = decodeURIComponent(target.split('#')[0].split('?')[0]);
+      // An absolute link to this site's own origin is a site link written
+      // long-hand, and dead the same way. Until 2026-11-25 it was skipped as
+      // external, so the paid-edition link on 226 einvoice-preflight pages
+      // pointed at `industries/e-invoicing/` (the page is `eu-e-invoicing/`)
+      // and 404'd live with every check green.
+      const local = siteRelativeLink(target, siteBase?.href, dir);
+      if (local === null && isExternal(target)) continue;
+      const cleaned = decodeURIComponent((local ?? target).split('#')[0].split('?')[0]);
       if (!cleaned) continue;
+      if (!cleaned.startsWith('/') && isWorkerServed(path.posix.normalize(path.posix.join(dir.split(path.sep).join('/'), cleaned)))) continue;
 
-      const from = path.resolve(site, path.dirname(relative));
-      let resolved = path.resolve(from, cleaned);
-      if (path.relative(path.resolve(site), resolved).startsWith('..')) {
-        problems.push(`${relative}: link escapes the site root -> ${target}`);
+      const key = `${isHtml ? 'h' : 'o'}${dir}\0${cleaned}`;
+      let outcome = linkOutcomes.get(key);
+      if (outcome === undefined) {
+        outcome = await linkOutcome(dir, cleaned, isHtml);
+        linkOutcomes.set(key, outcome);
+      }
+      if (outcome === ESCAPES) {
+        found.push(`${relative}: link escapes the site root -> ${target}`);
         continue;
       }
-      if (cleaned.endsWith('/')) resolved = path.join(resolved, 'index.html');
-      else if (!path.extname(resolved)) {
-        // A extension-less link is served as a directory if one is there.
-        if (await exists(path.join(resolved, 'index.html'))) resolved = path.join(resolved, 'index.html');
-        else if (extension !== '.html') {
-          // A bundler-style import ('./App', './src/store') names a module
-          // without its extension (React Native sources shipped as files).
-          for (const ext of ['.js', '.jsx', '.mjs', '.ts', '.tsx']) {
-            if (await exists(resolved + ext)) { resolved += ext; break; }
-          }
-        }
-      }
-      // Every tool page footer links `deploy/?app=<slug>` (the "Run your own copy" link), and the page is
-      // written after this check runs.
-      if (resolved === path.resolve(site, DEPLOY_DIR, 'index.html')) continue;
-      // Everything under dev/ (the dashboard, its stats.json and dev/analyses/)
-      // is written by publish-branch.sh after this check, on the same terms.
-      if (resolved.startsWith(path.resolve(site, DEV_DIR) + path.sep)) continue;
-      if (!(await exists(resolved))) problems.push(`${relative}: dead link -> ${target}`);
+      if (outcome === SKIPPED) continue;
+      if (outcome === DEAD) found.push(`${relative}: dead link -> ${target}`);
       else {
-        inboundLinks.add(resolved);
-        if (extension === '.html' && navigable.has(target) && resolved.endsWith('.html')) {
+        inboundLinks.add(outcome.resolved);
+        if (isHtml && outcome.page !== null && navigable.has(target)) {
           let edges = outboundPages.get(relative);
           if (!edges) outboundPages.set(relative, (edges = new Set()));
-          edges.add(path.relative(site, resolved));
+          edges.add(outcome.page);
         }
       }
     }
-  }
+    return found;
+  });
+  for (const found of linkProblems) problems.push(...found);
 
   // ---- Orphaned pages: a link resolving is not the same as a link existing -
   //
@@ -1346,14 +1716,39 @@ export async function checkSite(site, { minProducts = 1 } = {}) {
   }
 
   const listed = new Map();
-  await collectSitemapUrls(site, basePath, 'sitemap.xml', new Set(), listed, problems);
+  const sitemapsRead = new Set();
+  await collectSitemapUrls(site, basePath, 'sitemap.xml', sitemapsRead, listed, problems);
+  // Only build.mjs writes the sitemaps. A generator run on its own over an
+  // existing dist (`writing.mjs --out=dist`) adds pages no sitemap can list
+  // yet, and each used to print its own "absent" line, burying any real
+  // omission (two runs on 2026-11-16 reported it). Pages written after the
+  // newest sitemap are grouped into one line that says why.
+  let newestSitemap = 0;
+  for (const rel of sitemapsRead) {
+    const stat = await fs.stat(path.join(site, rel)).catch(() => null);
+    if (stat) newestSitemap = Math.max(newestSitemap, stat.mtimeMs);
+  }
+  const newerThanSitemaps = [];
+  const servedSet = new Set(servedPages);
 
   // A URL that 404s is worse than no sitemap at all: it teaches a crawler the
   // site is broken.
   for (const [urlPath, source] of listed) {
+    // Cloudflare serves `page.html` at `page` (`served-path.mjs`), which is
+    // how build.mjs lists it, so an extensionless URL resolves to that file.
     const target = urlPath === '' || urlPath.endsWith('/') ? `${urlPath}index.html` : urlPath;
-    if (!(await exists(path.join(site, target)))) {
+    const asIs = await present(path.join(siteRoot, target));
+    if (!asIs && !(await present(path.join(siteRoot, `${target}.html`)))) {
       problems.push(`${source}: lists a URL that did not ship -> /${urlPath}`);
+      continue;
+    }
+    // A sitemap is a request to index; `noindex` on the page refuses it. Search
+    // Console reports the pair as "Submitted URL marked 'noindex'" and counts it
+    // against the sitemap (einvoice-preflight/sample-audit-pack, 2026-11-27).
+    // Redirect stubs are noindex by design and are never listed, so any hit is real.
+    const file = asIs ? target : `${target}.html`;
+    if (file.endsWith('.html') && servedSet.has(file) && NOINDEX_RE.test(readPage(file))) {
+      problems.push(`${source}: lists a noindex page -> /${urlPath} (drop it from the sitemap, or drop the noindex)`);
     }
   }
 
@@ -1364,18 +1759,46 @@ export async function checkSite(site, { minProducts = 1 } = {}) {
     // indexed it would be the search result for a calculator. A page that
     // declares noindex and is then listed in a sitemap is the contradiction;
     // one that declares it and stays out is correct.
-    if (NOINDEX_RE.test(await fs.readFile(path.join(site, page), 'utf8'))) {
+    // The page was read once already (readPage); this pass used to read all
+    // ~9,900 again, one awaited read at a time.
+    if (NOINDEX_RE.test(readPage(page))) {
       continue;
     }
-    const candidates = [page];
+    const candidates = [page, servedPath(page)];
     if (page.endsWith('/index.html')) candidates.push(page.slice(0, -'index.html'.length));
     if (page === 'index.html') candidates.push('');
     if (!candidates.some((c) => listed.has(c))) {
-      problems.push(`${page}: served but absent from every sitemap`);
+      const stat = newestSitemap ? await fs.stat(path.join(site, page)).catch(() => null) : null;
+      // A second of slack: a full build writes pages and sitemaps in one pass.
+      if (stat && stat.mtimeMs > newestSitemap + SITEMAP_STALE_SLACK_MS) newerThanSitemaps.push(page);
+      else problems.push(`${page}: served but absent from every sitemap`);
     }
+  }
+  if (newerThanSitemaps.length) {
+    const shown = newerThanSitemaps.slice(0, 5).join(', ');
+    const more = newerThanSitemaps.length > 5 ? ` and ${newerThanSitemaps.length - 5} more` : '';
+    problems.push(
+      `${newerThanSitemaps.length} page(s) absent from every sitemap were written after the newest ` +
+        `sitemap (${shown}${more}): a generator ran on its own after build.mjs, which alone writes ` +
+        'sitemaps. Rebuild with build.mjs to tell a real omission from that.',
+    );
   }
 
   return problems;
+}
+
+/**
+ * Whether search hygiene (unique titles, one h1, title length) fails the run.
+ * It does on a pull request and on a local run, where the author can fix it.
+ * It does not on a deploy of `main` (push, schedule, manual run): there a
+ * duplicate title blocked every deploy for over an hour on 2026-11-03 while
+ * the site went stale. Disclaimers, leaked files, dead links and the product
+ * count stay fatal everywhere. PAGES_HYGIENE=fatal|warn overrides.
+ */
+export function hygieneIsFatal(env = process.env) {
+  if (env.PAGES_HYGIENE === 'fatal') return true;
+  if (env.PAGES_HYGIENE === 'warn') return false;
+  return !['push', 'schedule', 'workflow_dispatch'].includes(env.GITHUB_EVENT_NAME);
 }
 
 const invokedDirectly = process.argv[1] && import.meta.url.endsWith(path.basename(process.argv[1]));
@@ -1388,10 +1811,17 @@ if (invokedDirectly) {
   // does not require touching this number, while a collapse still fails.
   // Real-site search hygiene (unique titles, one h1). Kept out of checkSite
   // so the minimal fixtures in check.test.mjs need no <title>/<h1>.
-  const problems = [
-    ...(await checkSite(site, { minProducts: 20 })),
-    ...(await exists(site) ? checkPageIdentity(await loadPages(site)) : []),
-  ];
+  // checkSite has already read every page; the hygiene pass reuses the texts.
+  const pageCache = new Map();
+  const problems = await checkSite(site, { minProducts: 20, pageCache });
+  const hygiene = await exists(site) ? checkPageIdentity(await loadPages(site, { cache: pageCache })) : [];
+  if (hygieneIsFatal()) problems.push(...hygiene);
+  else if (hygiene.length > 0) {
+    // A deploy of main: the PR that caused this should have been stopped by
+    // its own run. Blocking here only freezes the live site (2026-11-03).
+    console.warn(`${hygiene.length} search-hygiene warning(s), not blocking this deploy (fix them in a PR):`);
+    for (const problem of hygiene) console.warn(`::warning title=page identity::${problem}`);
+  }
 
   if (problems.length > 0) {
     console.error(`${problems.length} problem(s) in ${site}:`);

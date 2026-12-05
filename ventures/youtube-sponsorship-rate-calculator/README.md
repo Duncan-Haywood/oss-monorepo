@@ -7,7 +7,7 @@ whitelisting rights** and **category exclusivity** — the two contract terms th
 most often change the real price. Everything runs in the browser; nothing is
 uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/youtube-sponsorship-rate-calculator/
+**Live tool:** https://marisstella.app/youtube-sponsorship-rate-calculator/
 
 ## Why this exists
 
@@ -50,4 +50,4 @@ None. There is no API key and no backend.
 
 ## Licence
 
-MIT — see `LICENSE`. Support is optional: https://github.com/sponsors/Duncan-Haywood
+FSL-1.1-MIT — see `LICENSE`. Support is optional: https://github.com/sponsors/Duncan-Haywood

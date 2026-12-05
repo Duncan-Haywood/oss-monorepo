@@ -20,7 +20,7 @@ owner: duncan
 # Hacker News asking "viral loops alternative", "open source waitlist referral",
 # "self hosted waitlist". Volume not measured with an external tool.
 #
-# Path to revenue (payments stay off): free and MIT as the lead magnet;
+# Path to revenue (payments stay off): free and FSL-1.1-MIT as the lead magnet;
 # done-for-you setup, a hosted copy under the deployer's own name, or GitHub
 # Sponsors are the paid steps; hosting under the public name and billing are
 # owner-gated.
@@ -55,5 +55,5 @@ kill_criteria:
   - A user reports a referral credited before the friend confirmed, or an email shown on a public status page; the referral and privacy paths come before any new feature.
 
 links:
-  production: https://duncan-haywood.github.io/oss-monorepo/waitlist-keeper/
+  production: https://marisstella.app/waitlist-keeper/
   analytics: null

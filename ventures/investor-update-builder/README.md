@@ -5,7 +5,7 @@ cash for a few months; it works out growth, net burn, runway, burn multiple and 
 default-alive check, then writes the update email with your highlights, lowlights, asks
 and hiring.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/investor-update-builder/
+**Live tool:** https://marisstella.app/investor-update-builder/
 
 - growth month over month and compound over the last three months;
 - net burn that excludes money raised, averaged over three months, with the month the cash runs out;
@@ -29,4 +29,4 @@ lies on the boundary.
 **Privacy.** Everything runs in your browser; nothing is uploaded. Anonymous feature
 counts stay in local storage and can be switched off.
 
-MIT licence, see `LICENSE`.
+FSL-1.1-MIT licence, see `LICENSE`.

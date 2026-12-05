@@ -32,7 +32,7 @@
     td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
     .finding { border-bottom: 1px solid #ece7f2; padding: 12px 0; }
     .finding:last-child { border-bottom: 0; }
-    .finding h4 { margin: 0 0 4px; font-size: .98rem; }
+    .finding h3 { margin: 0 0 4px; font-size: .98rem; }
     .pill { display: inline-block; font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; margin-right: 8px; }
     .pill.medium { background: #fdf0d5; color: #7c5e10; }
     .pill.info { background: #e3e9ef; color: #1f4a5d; }
@@ -127,7 +127,7 @@
     <p>Everything runs in your browser. The markup you paste is never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>markup_checked</code>, <code>example_loaded</code>, <code>markup_built</code>, <code>report_downloaded</code>) are counted only in this browser's local storage, honour Do Not Track, and can be switched off:</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related: <a href="../structured-data-drift-check/">structured data drift check</a> tests that your JSON-LD matches the visible page text.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -147,11 +147,11 @@
     };
     const render = (res, target) => {
       const rows = [];
-      for (const p of res.problems) rows.push(`<div class="finding"><h4><span class="pill ${p.level}">${p.level}</span>${esc(p.path || "Input")}</h4><p>${esc(p.message)}</p></div>`);
+      for (const p of res.problems) rows.push(`<div class="finding"><h3><span class="pill ${p.level}">${p.level}</span>${esc(p.path || "Input")}</h3><p>${esc(p.message)}</p></div>`);
       for (const e of res.entities) {
         const head = `${esc(e.types.join(", ") || "(no @type)")}${e.name ? " — " + esc(e.name) : ""}`;
         const badge = e.errors ? `<span class="pill error">${e.errors} error${e.errors > 1 ? "s" : ""}</span>` : e.eligible ? `<span class="pill ok">eligible</span>` : `<span class="pill info">no rule</span>`;
-        rows.push(`<div class="finding"><h4>${badge}${head}</h4>${e.findings.map((f) => `<p><span class="pill ${f.level}">${f.level}</span>${f.path ? `<code>${esc(f.path)}</code> ` : ""}${esc(f.message)}</p>`).join("") || "<p>No issues found.</p>"}</div>`);
+        rows.push(`<div class="finding"><h3>${badge}${head}</h3>${e.findings.map((f) => `<p><span class="pill ${f.level}">${f.level}</span>${f.path ? `<code>${esc(f.path)}</code> ` : ""}${esc(f.message)}</p>`).join("") || "<p>No issues found.</p>"}</div>`);
       }
       target.innerHTML = rows.join("");
     };

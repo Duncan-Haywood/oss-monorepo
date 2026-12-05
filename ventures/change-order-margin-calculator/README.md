@@ -5,7 +5,7 @@ materials, subcontractor cost, schedule delay, overhead, and target margin. The
 result gives a target price, a walk-away cost floor, what your contract's
 markup cap actually leaves you, and a plain-text approval summary.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/change-order-margin-calculator/
+**Live tool:** https://marisstella.app/change-order-margin-calculator/
 
 ## The two lines that decide a change order
 
@@ -67,4 +67,4 @@ verifying its output before relying on it**, and for meeting any obligation it
 helps you prepare for. To the maximum extent permitted by law, the authors
 accept no liability for any loss or damage arising from its use.
 
-MIT licensed. Publishing under the portfolio's public name remains owner-gated.
+FSL-1.1-MIT licensed. Publishing under the portfolio's public name remains owner-gated.
