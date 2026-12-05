@@ -50,3 +50,25 @@ test("validation", () => {
 test("summary mentions verification", () => {
   assert.match(summaryText(run({})), /Verify rates on GOV\.UK/);
 });
+
+test("passenger miles the employer does not pay earn no tax relief (ITEPA s233, not MAR)", () => {
+  const r = run({ miles: "8000", employerPence: "45", passengerMiles: "2000" });
+  assert.equal(r.passenger, 100);
+  assert.equal(r.shortfall, 0);
+  assert.equal(r.relief, 0);
+  assert.equal(r.excess, 0);
+  const unpaid = run({ miles: "8000", employerPence: "0", passengerMiles: "2000" });
+  assert.equal(unpaid.shortfall, 3600);
+  assert.equal(unpaid.relief, 720);
+  // paid above mileage plus passenger approved amounts is still taxable
+  const over = run({ miles: "8000", employerPence: "50", passengerMiles: "2000" });
+  assert.equal(over.excess, 300);
+});
+test("self-employed simplified mileage: no bicycles, no passenger payments (ITTOIA s94D)", () => {
+  assert.ok(run({ status: "self-employed", vehicle: "bicycle", miles: "3000" }).errors.length);
+  const r = run({ status: "self-employed", miles: "5000", passengerMiles: "1000", taxRate: "20", class4: "6" });
+  assert.equal(r.passenger, 0);
+  assert.equal(r.allowance, 2250);
+  assert.equal(r.saving, 585);
+  assert.equal(run({ status: "self-employed", vehicle: "motorcycle", miles: "1000" }).allowance, 240);
+});
