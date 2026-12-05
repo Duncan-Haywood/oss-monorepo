@@ -28,15 +28,20 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "Ran `git checkout -p` with no stdin while reverting a planted guard check; it discarded nothing (EOF), and I reverted the plant by script."
+    "Ran `git checkout -p` with no stdin while reverting a planted guard check; it discarded nothing (EOF), and I reverted the plant by script.",
+    "land_pr.py merge returned 405: required check risk-review never reported. Every pull_request_target run (Risk review, Security gate) has ended startup_failure since 2026-12-02T22:33Z, so nothing has merged to main since 2026-12-02 (PR #21421: GitHub's default block on pull_request_target; owner ask allow-pull-request-target already queued and notified). PR #21619 is open, ready, 28/28 runnable checks green."
   ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "prompts/redteam/prompt-0.md",
       "issue": "Step 3 says to triage 'line changed' mutants by hand, but a fix that rewrites one regex into two (dropNumbering) gives two copies to mutate; the 'cover each copy' note is in the equivalent bullet, not under rerun's TRIAGE BY HAND. I found the second escaping copy only by mutating both."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "'Every session lands its own work' / land_pr.py checks --wait printed 'green: 28 check run(s)' and exited 0 while 3 required checks had never reported; only merge's 405 showed it. PR #21413/#21593 fix the reporting but cannot merge for the same reason. A run should check `decision_queue.py` for a gates-down ask before building."
     }
   ],
   "deviations": [
@@ -45,6 +50,12 @@
       "why": "'Write about the work': no blog post. These are bug fixes to a paid product's file handling and a test-clock fix, not a story for customers; the PR body and this record hold the data.",
       "did": "PR body and record only",
       "result": "nothing lost; the next run can fold this into a PayApps changelog if one is wanted"
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "Merge it yourself: impossible while the required pull_request_target gates fail at startup; owner action already requested by an earlier run",
+      "did": "left PR #21619 open and ready, did not re-notify the owner (ask already queued 2026-12-03), did not swap gates to pull_request",
+      "result": "work waits on the owner's Actions setting"
     }
   ],
   "writeups": [],
