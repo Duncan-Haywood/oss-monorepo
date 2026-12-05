@@ -301,7 +301,23 @@ class Aws:
             self._accounts = {a["Name"]: a["Id"] for a in out["Accounts"] if a.get("Status", "ACTIVE") == "ACTIVE"}
         return self._accounts
 
+    def _profile(self, role: str):
+        """CUTOVER_ROLE_PROFILES, the agent-run path through Identity Center:
+        a JSON map from a role ("apps:read") to "<profile>" or
+        "<profile>@<region>", a named profile in ~/.aws/config (an SSO
+        permission set in that account). It wins over the cutover roles and
+        single-account mode for the roles it names."""
+        spec = json.loads(os.environ.get("CUTOVER_ROLE_PROFILES") or "{}").get(role)
+        if not spec:
+            return None
+        profile, _, region = spec.partition("@")
+        env = {k: v for k, v in os.environ.items() if k not in ("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN")}
+        env["AWS_PROFILE"] = profile
+        return env, region or None
+
     def _env(self, role: str):
+        if self._profile(role):
+            return self._profile(role)[0]
         if role == "mgmt" or self.single_account:
             return None
         if role not in self._creds:
@@ -315,6 +331,9 @@ class Aws:
         return self._creds[role]
 
     def call(self, role: str, args: list[str]):
+        prof = self._profile(role)
+        if prof and prof[1] and "--region" not in args:
+            args = [*args, "--region", prof[1]]
         p = self._run(args, env=self._env(role))
         return json.loads(p.stdout) if p.stdout.strip() else None
 
@@ -784,7 +803,7 @@ def prepare_global(ctx: Ctx) -> None:
 
     def adopt():
         changes = ctx.tofu.plan({**ctx.tfvars({}), "adopt": True})
-        bad = [c for c in changes if c["actions"] != ["no-op"]]
+        bad = [c for c in changes if c["actions"] != ["no-op"] and not state_only(c)]
         if bad:
             raise CutoverError("the committed Cloudflare config does not match the account; fix resources.generated.tf until only imports remain:\n"
                                + "\n".join(f"  {c['address']}: {'/'.join(c['actions'])}" for c in bad[:40]))
@@ -799,9 +818,9 @@ def prepare_global(ctx: Ctx) -> None:
     ctx.step(g, "adopt", adopt)
 
     def zero():
-        changes = [c for c in ctx.tofu.plan(ctx.tfvars(ctx.switched_hosts())) if c["actions"] != ["no-op"]]
+        changes = [c for c in ctx.tofu.plan(ctx.tfvars(ctx.switched_hosts())) if c["actions"] != ["no-op"] and not state_only(c)]
         if changes:
-            raise CutoverError("plan against Cloudflare is not empty: " + ", ".join(c["address"] for c in changes[:20]))
+            raise CutoverError("plan against Cloudflare is not empty: " + ", ".join(f"{c['address']} ({'/'.join(c['actions'])})" for c in changes[:20]))
         ctx.note("prepare: tofu plan against Cloudflare shows zero changes")
         return {"at": iso(ctx.clock.now()), "zero": True}
 
@@ -809,6 +828,13 @@ def prepare_global(ctx: Ctx) -> None:
     if not ctx.plan_only:
         g["zero-diff"] = result
         ctx.save()
+
+
+def state_only(change: dict) -> bool:
+    """terraform_data lives only in state (switch.tf's input checks): creating or
+    replacing it touches nothing on Cloudflare, and on fresh state, or when the
+    switched hosts change, it always shows as a change."""
+    return change["address"].startswith("terraform_data.")
 
 
 def prepare_app(ctx: Ctx, app: dict) -> None:
@@ -1122,7 +1148,7 @@ def switch_app(ctx: Ctx, app: dict) -> None:
                 ctx.paddle.request("PATCH", f"/notification-settings/{p['notification_setting_id']}", {"destination": p["aws_destination"]})
                 return {"destination": "aws"}
             ctx.step(s, "paddle", repoint)
-        ctx.step(s, "dns", lambda: {"changes": len(ctx.tofu.apply(ctx.tfvars(ctx.switched_hosts(extra_app=name)), targets=SWITCH_TARGETS))})
+        ctx.step(s, "dns", lambda: {"changes": len(apply_switch(ctx, ctx.tfvars(ctx.switched_hosts(extra_app=name))))})
         st["status"] = "switching-dns"
         ctx.save()
         ctx.step(s, "health", lambda: (wait_served(ctx, app), {"ok": True})[1])
@@ -1263,13 +1289,32 @@ def route53_diff(ctx: Ctx) -> str:
 # -------------------------------------------------------------- rollback ----
 
 
+def apply_switch(ctx: Ctx, tfvars: dict) -> list[dict]:
+    """The switch resources' apply. Deleting a Worker custom domain removes
+    its Workers-managed DNS record a few seconds later, so a record created
+    in the same apply is refused (Cloudflare error 81062, run 2026-12-05).
+    The retry finds the domain gone and only creates the record."""
+    for attempt in range(8):
+        try:
+            return ctx.tofu.apply(tfvars, targets=SWITCH_TARGETS)
+        except CutoverError as e:
+            if "81062" not in str(e) or attempt == 7:
+                raise
+            ctx.note("switch: Cloudflare still removing a Worker's DNS record; retrying in 10 s")
+            ctx.clock.sleep(10)
+    raise CutoverError("unreachable")
+
+
 def rollback_app(ctx: Ctx, app: dict, reason: str) -> None:
     name, s = app["name"], ctx.asteps(app["name"])
     st = ctx.state["apps"][name]
     if app_freezes(app):
         freeze(ctx, app)
-    if "dns" in s:
-        ctx.tofu.apply(ctx.tfvars(ctx.switched_hosts(without_app=name)), targets=SWITCH_TARGETS)
+    # Always, not only when the dns step finished: a switch apply that failed
+    # part way (run 2026-12-05: the apex's Worker custom domain deleted, the
+    # DNS record refused) leaves Cloudflare half moved, and the revert is
+    # idempotent.
+    apply_switch(ctx, ctx.tfvars(ctx.switched_hosts(without_app=name)))
     if "paddle" in s:
         orig = s.get("paddle-ready", {}).get("original_destination")
         if orig:
