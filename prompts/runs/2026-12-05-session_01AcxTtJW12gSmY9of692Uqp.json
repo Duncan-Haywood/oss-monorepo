@@ -26,11 +26,11 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": 0,
   "review_findings": null,
   "tests_added": 0,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     {
       "what": "First fix (upload-artifact compression-level 1) gave no gain on CI (15 s step, 93.8 MB); I wrongly read the step as network-bound",
@@ -39,6 +39,10 @@
     {
       "what": "pip install zstandard to measure zstd --long locally was denied by the auto-mode classifier",
       "fixed": "Used xz -1 -T0 (also large-window), which is what shipped"
+    },
+    {
+      "what": "land_pr.py merge returned 405: required risk-review never reported because every pull_request_target run has ended in startup_failure since ~2026-12-02 23:15 UTC (known outage, PR #21421/#21621; main frozen since 2026-12-02 03:26)",
+      "fixed": null
     }
   ],
   "integrity_issues": [],
@@ -50,6 +54,10 @@
     {
       "file": "platform/ci/ci_profile.py",
       "issue": "--steps reported a 12 s median for the upload step where 25 runs' API step times gave 15 s; it reads a different (300-run) window from --top's 600, which is easy to miss."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "'Every session lands its own work' assumes the gates run; with the pull_request_target outage (3 days) every PR stalls at merge, and only the open PRs #21593/#21413 (not on main) teach land_pr checks to say GATE DOWN, so `checks --wait` reported green before the 405."
     }
   ],
   "deviations": [
@@ -64,7 +72,7 @@
     "docs/history/ci-perf-2026-12-05-pages-artifact-zip-level.md"
   ],
   "goal": "CI runner pool time (perf track)",
-  "notes": "Metric: duration of pages.yml 'Upload the built site for inspection' step (+ new pack step), from GitHub API step started_at/completed_at. Before: median 15 s over the last 25 successful runs (range 10-20), artifact 86.0 MB. Attempt 1 (compression-level 1): 15 s, 93.8 MB, no gain. After (solid tar | xz -T0 -1, upload with compression-level 0): pack 5 s + upload 1 s = 6 s on run 47508589011, artifact 54.3 MB, 21,822 files on extraction. ~9 s x ~26 jobs/h = ~4 job-min/h saved, plus 37% less artifact storage. Single after-sample; the next perf run can re-read it with ci_profile --steps.",
+  "notes": "Metric: duration of pages.yml 'Upload the built site for inspection' step (+ new pack step), from GitHub API step started_at/completed_at. Before: median 15 s over the last 25 successful runs (range 10-20), artifact 86.0 MB. Attempt 1 (compression-level 1): 15 s, 93.8 MB, no gain. After (solid tar | xz -T0 -1, upload with compression-level 0): pack 5 s + upload 1 s = 6 s on run 47508589011, artifact 54.3 MB, 21,822 files on extraction. ~9 s x ~26 jobs/h = ~4 job-min/h saved, plus 37% less artifact storage. Single after-sample; the next perf run can re-read it with ci_profile --steps. PR green on 21 check runs; merge blocked by the gate outage, lands when the owner restores pull_request_target.",
   "corrections": [],
   "redteam": null,
   "usage": {
