@@ -318,6 +318,99 @@ class ChecksTest(unittest.TestCase):
         self.assertNotIn("POST", [m for m, _, _ in api.calls])
 
 
+class RequiredGatesTest(unittest.TestCase):
+    """#21641, 2026-12-05: every pull_request_target run ended startup_failure, the required
+    gates never reported, and `checks` printed green over the other 20 runs."""
+    REPO = lp.DEFAULT_REPO
+    GREEN = [{"id": 1, "name": "lint", "status": "completed", "conclusion": "success"},
+             {"id": 2, "name": "risk-review", "status": "completed", "conclusion": "success"}]
+
+    def api(self, runs, gate_runs=(), recent=None, draft=False):
+        base = f"repos/{self.REPO}"
+        return FakeApi({("GET", f"{base}/pulls/7"): pr(draft=draft),
+                        ("GET", f"{base}/commits/abc123def/check-runs"): {"check_runs": list(runs)},
+                        ("GET", f"{base}/actions/runs?event=pull_request_target&head_sha="):
+                            {"workflow_runs": list(gate_runs)},
+                        ("GET", f"{base}/actions/runs?event=pull_request_target&per_page="):
+                            {"workflow_runs": list(gate_runs if recent is None else recent)},
+                        ("POST", f"{base}/pulls/7/ccr/ready_for_review"): {},
+                        ("PUT", f"{base}/pulls/7/merge"): {"sha": "m"}})
+
+    def checks(self, api):
+        with unittest.mock.patch.object(lp, "required_checks", return_value=("risk-review", "security-scan")), \
+                redirect_stdout(io.StringIO()) as out:
+            code = lp.cmd_checks(args(repo=self.REPO, number=7), api, sleep=lambda s: None, clock=lambda: 0.0)
+        return code, out.getvalue()
+
+    def test_ruleset_file_names_the_gates(self):
+        req = lp.required_checks(lp.DEFAULT_REPO)
+        for name in ("risk-review", "security-scan", "adversarial-gate"):
+            self.assertIn(name, req)
+        self.assertEqual(lp.required_checks("someone/else"), ())
+        self.assertEqual(lp.required_checks(lp.DEFAULT_REPO, path="/nonexistent/x.json"), ())
+
+    def test_missing_required_is_pending_not_green(self):
+        state, lines = lp.summarize_checks(self.GREEN, ("risk-review", "security-scan"))
+        self.assertEqual(state, "pending")
+        self.assertIn("security-scan", lines[0])
+        self.assertEqual(lp.summarize_checks(self.GREEN, ("risk-review",))[0], "green")
+
+    def test_gate_that_did_not_start_is_red_with_the_reason(self):
+        gate = [{"id": 5, "name": "Security gate", "path": ".github/workflows/priv-security-gate.yml",
+                 "conclusion": "startup_failure", "head_branch": "b", "html_url": "https://x/runs/5"}]
+        code, out = self.checks(self.api(self.GREEN, gate))
+        self.assertEqual(code, 1)
+        self.assertIn("GATE DID NOT START  Security gate", out)
+        self.assertIn("repo-wide", out)
+        self.assertIn("cannot be re-run", out)
+
+    def test_only_this_prs_gate_failing_is_not_called_repo_wide(self):
+        gate = [{"id": 5, "name": "Security gate", "path": "p", "conclusion": "startup_failure"}]
+        recent = gate + [{"id": 6, "name": "Security gate", "path": "p", "conclusion": "success"}]
+        code, out = self.checks(self.api(self.GREEN, gate, recent))
+        self.assertEqual(code, 1)
+        self.assertNotIn("repo-wide", out)
+
+    def test_a_newer_gate_run_replaces_the_startup_failure(self):
+        gate = [{"id": 5, "name": "Security gate", "path": "p", "conclusion": "startup_failure"},
+                {"id": 9, "name": "Security gate", "path": "p", "conclusion": None}]
+        code, out = self.checks(self.api(self.GREEN, gate))
+        self.assertEqual(code, 3)
+        self.assertNotIn("GATE DID NOT START", out)
+
+    def test_other_checks_still_running_skip_the_gate_lookup(self):
+        api = self.api(self.GREEN + [{"id": 3, "name": "test", "status": "in_progress"}])
+        code, _ = self.checks(api)
+        self.assertEqual(code, 3)
+        self.assertFalse(any("actions/runs" in p for _, p, _ in api.calls))
+
+    def merge(self, api, allow=()):
+        with unittest.mock.patch.object(lp, "required_checks", return_value=("risk-review", "security-scan")), \
+                redirect_stdout(io.StringIO()) as out, redirect_stderr(io.StringIO()) as err:
+            code = lp.cmd_merge(args(repo=self.REPO, number=7, allow_red=list(allow)), api)
+        return code, out.getvalue(), err.getvalue(), api
+
+    def test_merge_refuses_before_the_405_and_says_why(self):
+        gate = [{"id": 5, "name": "Security gate", "path": "p", "conclusion": "startup_failure"}]
+        code, _, err, api = self.merge(self.api(self.GREEN, gate))
+        self.assertEqual(code, 1)
+        self.assertIn("security-scan", err)
+        self.assertIn("GATE DID NOT START", err)
+        self.assertNotIn("PUT", [m for m, _, _ in api.calls])
+
+    def test_merge_waits_when_gates_are_only_queued(self):
+        code, _, err, _ = self.merge(self.api(self.GREEN))
+        self.assertEqual(code, 3)
+        self.assertIn("checks --wait 1800", err)
+
+    def test_merge_allow_red_covers_a_missing_name_and_drafts_are_readied(self):
+        code, out, _, _ = self.merge(self.api(self.GREEN), allow=["security-scan"])
+        self.assertEqual(code, 0)
+        self.assertIn("merged: #7", out)
+        code, out, _, api = self.merge(self.api(self.GREEN, draft=True))
+        self.assertEqual(code, 0)
+        self.assertIn(("POST", f"repos/{self.REPO}/pulls/7/ccr/ready_for_review", {}), api.calls)
+
 
 class RegenTest(unittest.TestCase):
     def fake_git(self, diff, status):
