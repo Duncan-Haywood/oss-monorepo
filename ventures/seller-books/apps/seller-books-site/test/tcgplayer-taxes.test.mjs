@@ -142,7 +142,7 @@ describe("the TCGplayer taxes page", () => {
       TCGPLAYER_SALES_TAX_URL,
       TCGPLAYER_1099K_URL,
       TCGPLAYER_SALES_SUMMARY_URL,
-          '"@type":"FAQPage"',
+      '"@type":"FAQPage"',
     ])
       assert.ok(h.includes(u), u);
     assert.ok(
