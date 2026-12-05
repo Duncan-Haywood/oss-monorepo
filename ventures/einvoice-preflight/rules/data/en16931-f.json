@@ -1,0 +1,1309 @@
+[
+ {
+  "id": "BR-DEC-01",
+  "source": "en16931",
+  "terms": [
+   "BT-92",
+   "BG-20"
+  ],
+  "en": {
+   "title": "Document allowance amount has more than two decimals",
+   "meaning": "The document-level allowance amount (BT-92) may have at most two digits after the decimal point. The check counts the characters after the point, so a trailing zero counts: 12.500 fails just like 12.499 does. In UBL the same amount also draws UBL-DT-01, the syntax rule that every amount except prices has at most two decimals.",
+   "causes": [
+    "A percentage was applied and the result written unrounded: 3 % of 1234.56 is 37.0368.",
+    "The software writes every amount with a fixed three or four decimals.",
+    "A trailing zero from a calculation was kept (12.500)."
+   ],
+   "fix": [
+    "Round the amount to two decimals (37.0368 becomes 37.04) before writing it.",
+    "Use the rounded amount everywhere it counts: in the sum (BT-107, checked by BR-CO-11) and in the taxable amount of its VAT category (BT-116).",
+    "Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+   ]
+  },
+  "de": {
+   "title": "Nachlassbetrag (Belegebene) mit mehr als zwei Nachkommastellen",
+   "meaning": "Der Betrag des Nachlasses auf Belegebene (BT-92) darf höchstens zwei Nachkommastellen haben. Die Prüfung zählt die Zeichen nach dem Punkt, eine Null am Ende zählt also mit: 12.500 fällt ebenso durch wie 12.499. In UBL meldet derselbe Betrag zusätzlich UBL-DT-01, die Syntaxregel, nach der jeder Betrag außer Preisen höchstens zwei Nachkommastellen hat.",
+   "causes": [
+    "Ein Prozentsatz wurde angewendet und das Ergebnis ungerundet geschrieben: 3 % von 1234.56 sind 37.0368.",
+    "Die Software schreibt jeden Betrag mit fest drei oder vier Nachkommastellen.",
+    "Eine Null am Ende aus einer Berechnung blieb stehen (12.500)."
+   ],
+   "fix": [
+    "Runden Sie den Betrag vor dem Schreiben auf zwei Nachkommastellen (aus 37.0368 wird 37.04).",
+    "Verwenden Sie den gerundeten Betrag überall, wo er zählt: in der Summe (BT-107, geprüft von BR-CO-11) und in der Bemessungsgrundlage seiner Steuerkategorie (BT-116).",
+    "Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+   ]
+  },
+  "fr": {
+   "title": "Montant de remise (document) avec plus de deux décimales",
+   "meaning": "Le montant de la remise au niveau du document (BT-92) peut avoir au plus deux chiffres après le point décimal. Le contrôle compte les caractères après le point, un zéro final compte donc : 12.500 est rejeté comme 12.499. En UBL, le même montant déclenche aussi UBL-DT-01, la règle de syntaxe selon laquelle tout montant sauf les prix a au plus deux décimales.",
+   "causes": [
+    "Un pourcentage a été appliqué et le résultat écrit sans arrondi : 3 % de 1234.56 font 37.0368.",
+    "Le logiciel écrit chaque montant avec trois ou quatre décimales fixes.",
+    "Un zéro final issu d'un calcul a été conservé (12.500)."
+   ],
+   "fix": [
+    "Arrondissez le montant à deux décimales avant de l'écrire (37.0368 devient 37.04).",
+    "Utilisez le montant arrondi partout où il compte : dans la somme (BT-107, contrôlée par BR-CO-11) et dans la base imposable de sa catégorie de TVA (BT-116).",
+    "Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+   ]
+  },
+  "nl": {
+   "title": "Kortingsbedrag (document) heeft meer dan twee decimalen",
+   "meaning": "Het bedrag van de korting op documentniveau (BT-92) mag hoogstens twee cijfers na de decimale punt hebben. De controle telt de tekens na de punt, dus een nul aan het eind telt mee: 12.500 faalt net als 12.499. In UBL geeft hetzelfde bedrag ook UBL-DT-01, de syntaxisregel dat elk bedrag behalve prijzen hoogstens twee decimalen heeft.",
+   "causes": [
+    "Er is een percentage toegepast en de uitkomst onafgerond geschreven: 3 % van 1234.56 is 37.0368.",
+    "De software schrijft elk bedrag met vast drie of vier decimalen.",
+    "Een nul aan het eind uit een berekening is blijven staan (12.500)."
+   ],
+   "fix": [
+    "Rond het bedrag af op twee decimalen voordat u het schrijft (37.0368 wordt 37.04).",
+    "Gebruik het afgeronde bedrag overal waar het meetelt: in de som (BT-107, gecontroleerd door BR-CO-11) en in het belastbaar bedrag van de btw-categorie (BT-116).",
+    "Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+   ]
+  },
+  "ubl": "<cac:AllowanceCharge>\n  <cbc:ChargeIndicator>false</cbc:ChargeIndicator>\n  <cbc:AllowanceChargeReasonCode>95</cbc:AllowanceChargeReasonCode>\n  <cbc:AllowanceChargeReason>Discount</cbc:AllowanceChargeReason>\n  <cbc:MultiplierFactorNumeric>3</cbc:MultiplierFactorNumeric>\n  <cbc:Amount currencyID=\"EUR\">37.04</cbc:Amount>\n  <cbc:BaseAmount currencyID=\"EUR\">1234.56</cbc:BaseAmount>\n  <cac:TaxCategory>\n    <cbc:ID>S</cbc:ID>\n    <cbc:Percent>19</cbc:Percent>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:TaxCategory>\n</cac:AllowanceCharge>",
+  "cii": "<ram:SpecifiedTradeAllowanceCharge>\n  <ram:ChargeIndicator><udt:Indicator>false</udt:Indicator></ram:ChargeIndicator>\n  <ram:CalculationPercent>3</ram:CalculationPercent>\n  <ram:BasisAmount>1234.56</ram:BasisAmount>\n  <ram:ActualAmount>37.04</ram:ActualAmount>\n  <ram:ReasonCode>95</ram:ReasonCode>\n  <ram:Reason>Discount</ram:Reason>\n  <ram:CategoryTradeTax>\n    <ram:TypeCode>VAT</ram:TypeCode>\n    <ram:CategoryCode>S</ram:CategoryCode>\n    <ram:RateApplicablePercent>19</ram:RateApplicablePercent>\n  </ram:CategoryTradeTax>\n</ram:SpecifiedTradeAllowanceCharge>"
+ },
+ {
+  "id": "BR-DEC-02",
+  "source": "en16931",
+  "terms": [
+   "BT-93",
+   "BT-94",
+   "BG-20"
+  ],
+  "en": {
+   "title": "Document allowance base amount has more than two decimals",
+   "meaning": "The document-level allowance base amount (BT-93) may have at most two digits after the decimal point. The check counts the characters after the point, so a trailing zero counts: 12.500 fails just like 12.499 does. In UBL the same amount also draws UBL-DT-01, the syntax rule that every amount except prices has at most two decimals. The base amount is the amount the percentage (BT-94) is applied to.",
+   "causes": [
+    "The base was taken from an unrounded subtotal, for example 7 × 4.125 = 28.875.",
+    "The software writes every amount with a fixed three or four decimals.",
+    "A trailing zero from a calculation was kept (12.500)."
+   ],
+   "fix": [
+    "Round the base amount to two decimals (28.875 becomes 28.88).",
+    "Work the amount out from the rounded base and round it too: 10 % of 28.88 is 2.89.",
+    "Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+   ]
+  },
+  "de": {
+   "title": "Grundbetrag des Nachlasses (Belegebene) mit mehr als zwei Nachkommastellen",
+   "meaning": "Der Grundbetrag des Nachlasses auf Belegebene (BT-93) darf höchstens zwei Nachkommastellen haben. Die Prüfung zählt die Zeichen nach dem Punkt, eine Null am Ende zählt also mit: 12.500 fällt ebenso durch wie 12.499. In UBL meldet derselbe Betrag zusätzlich UBL-DT-01, die Syntaxregel, nach der jeder Betrag außer Preisen höchstens zwei Nachkommastellen hat. Der Grundbetrag ist der Betrag, auf den der Prozentsatz (BT-94) angewendet wird.",
+   "causes": [
+    "Der Grundbetrag wurde aus einer ungerundeten Zwischensumme übernommen, etwa 7 × 4.125 = 28.875.",
+    "Die Software schreibt jeden Betrag mit fest drei oder vier Nachkommastellen.",
+    "Eine Null am Ende aus einer Berechnung blieb stehen (12.500)."
+   ],
+   "fix": [
+    "Runden Sie den Grundbetrag auf zwei Nachkommastellen (aus 28.875 wird 28.88).",
+    "Berechnen Sie den Betrag aus dem gerundeten Grundbetrag und runden Sie auch ihn: 10 % von 28.88 sind 2.89.",
+    "Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+   ]
+  },
+  "fr": {
+   "title": "Base de remise (document) avec plus de deux décimales",
+   "meaning": "Le montant de base de la remise au niveau du document (BT-93) peut avoir au plus deux chiffres après le point décimal. Le contrôle compte les caractères après le point, un zéro final compte donc : 12.500 est rejeté comme 12.499. En UBL, le même montant déclenche aussi UBL-DT-01, la règle de syntaxe selon laquelle tout montant sauf les prix a au plus deux décimales. Le montant de base est le montant auquel s'applique le pourcentage (BT-94).",
+   "causes": [
+    "La base a été reprise d'un sous-total non arrondi, par exemple 7 × 4.125 = 28.875.",
+    "Le logiciel écrit chaque montant avec trois ou quatre décimales fixes.",
+    "Un zéro final issu d'un calcul a été conservé (12.500)."
+   ],
+   "fix": [
+    "Arrondissez le montant de base à deux décimales (28.875 devient 28.88).",
+    "Calculez le montant à partir de la base arrondie et arrondissez-le aussi : 10 % de 28.88 font 2.89.",
+    "Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+   ]
+  },
+  "nl": {
+   "title": "Basisbedrag korting (document) heeft meer dan twee decimalen",
+   "meaning": "Het basisbedrag van de korting op documentniveau (BT-93) mag hoogstens twee cijfers na de decimale punt hebben. De controle telt de tekens na de punt, dus een nul aan het eind telt mee: 12.500 faalt net als 12.499. In UBL geeft hetzelfde bedrag ook UBL-DT-01, de syntaxisregel dat elk bedrag behalve prijzen hoogstens twee decimalen heeft. Het basisbedrag is het bedrag waarop het percentage (BT-94) wordt toegepast.",
+   "causes": [
+    "Het basisbedrag komt uit een onafgerond subtotaal, bijvoorbeeld 7 × 4.125 = 28.875.",
+    "De software schrijft elk bedrag met vast drie of vier decimalen.",
+    "Een nul aan het eind uit een berekening is blijven staan (12.500)."
+   ],
+   "fix": [
+    "Rond het basisbedrag af op twee decimalen (28.875 wordt 28.88).",
+    "Bereken het bedrag uit het afgeronde basisbedrag en rond ook dat af: 10 % van 28.88 is 2.89.",
+    "Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+   ]
+  },
+  "ubl": "<cac:AllowanceCharge>\n  <cbc:ChargeIndicator>false</cbc:ChargeIndicator>\n  <cbc:AllowanceChargeReasonCode>95</cbc:AllowanceChargeReasonCode>\n  <cbc:AllowanceChargeReason>Discount</cbc:AllowanceChargeReason>\n  <cbc:MultiplierFactorNumeric>10</cbc:MultiplierFactorNumeric>\n  <cbc:Amount currencyID=\"EUR\">2.89</cbc:Amount>\n  <cbc:BaseAmount currencyID=\"EUR\">28.88</cbc:BaseAmount>\n  <cac:TaxCategory>\n    <cbc:ID>S</cbc:ID>\n    <cbc:Percent>19</cbc:Percent>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:TaxCategory>\n</cac:AllowanceCharge>",
+  "cii": "<ram:SpecifiedTradeAllowanceCharge>\n  <ram:ChargeIndicator><udt:Indicator>false</udt:Indicator></ram:ChargeIndicator>\n  <ram:CalculationPercent>10</ram:CalculationPercent>\n  <ram:BasisAmount>28.88</ram:BasisAmount>\n  <ram:ActualAmount>2.89</ram:ActualAmount>\n  <ram:ReasonCode>95</ram:ReasonCode>\n  <ram:Reason>Discount</ram:Reason>\n  <ram:CategoryTradeTax>\n    <ram:TypeCode>VAT</ram:TypeCode>\n    <ram:CategoryCode>S</ram:CategoryCode>\n    <ram:RateApplicablePercent>19</ram:RateApplicablePercent>\n  </ram:CategoryTradeTax>\n</ram:SpecifiedTradeAllowanceCharge>"
+ },
+ {
+  "id": "BR-DEC-05",
+  "source": "en16931",
+  "terms": [
+   "BT-99",
+   "BG-21"
+  ],
+  "en": {
+   "title": "Document charge amount has more than two decimals",
+   "meaning": "The document-level charge amount (BT-99) may have at most two digits after the decimal point. The check counts the characters after the point, so a trailing zero counts: 12.500 fails just like 12.499 does. In UBL the same amount also draws UBL-DT-01, the syntax rule that every amount except prices has at most two decimals.",
+   "causes": [
+    "A percentage was applied and the result written unrounded: 3 % of 1234.56 is 37.0368.",
+    "The software writes every amount with a fixed three or four decimals.",
+    "A trailing zero from a calculation was kept (12.500)."
+   ],
+   "fix": [
+    "Round the amount to two decimals (37.0368 becomes 37.04) before writing it.",
+    "Use the rounded amount everywhere it counts: in the sum (BT-108, checked by BR-CO-12) and in the taxable amount of its VAT category (BT-116).",
+    "Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+   ]
+  },
+  "de": {
+   "title": "Zuschlagsbetrag (Belegebene) mit mehr als zwei Nachkommastellen",
+   "meaning": "Der Betrag des Zuschlags auf Belegebene (BT-99) darf höchstens zwei Nachkommastellen haben. Die Prüfung zählt die Zeichen nach dem Punkt, eine Null am Ende zählt also mit: 12.500 fällt ebenso durch wie 12.499. In UBL meldet derselbe Betrag zusätzlich UBL-DT-01, die Syntaxregel, nach der jeder Betrag außer Preisen höchstens zwei Nachkommastellen hat.",
+   "causes": [
+    "Ein Prozentsatz wurde angewendet und das Ergebnis ungerundet geschrieben: 3 % von 1234.56 sind 37.0368.",
+    "Die Software schreibt jeden Betrag mit fest drei oder vier Nachkommastellen.",
+    "Eine Null am Ende aus einer Berechnung blieb stehen (12.500)."
+   ],
+   "fix": [
+    "Runden Sie den Betrag vor dem Schreiben auf zwei Nachkommastellen (aus 37.0368 wird 37.04).",
+    "Verwenden Sie den gerundeten Betrag überall, wo er zählt: in der Summe (BT-108, geprüft von BR-CO-12) und in der Bemessungsgrundlage seiner Steuerkategorie (BT-116).",
+    "Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+   ]
+  },
+  "fr": {
+   "title": "Montant des frais (document) avec plus de deux décimales",
+   "meaning": "Le montant des frais au niveau du document (BT-99) peut avoir au plus deux chiffres après le point décimal. Le contrôle compte les caractères après le point, un zéro final compte donc : 12.500 est rejeté comme 12.499. En UBL, le même montant déclenche aussi UBL-DT-01, la règle de syntaxe selon laquelle tout montant sauf les prix a au plus deux décimales.",
+   "causes": [
+    "Un pourcentage a été appliqué et le résultat écrit sans arrondi : 3 % de 1234.56 font 37.0368.",
+    "Le logiciel écrit chaque montant avec trois ou quatre décimales fixes.",
+    "Un zéro final issu d'un calcul a été conservé (12.500)."
+   ],
+   "fix": [
+    "Arrondissez le montant à deux décimales avant de l'écrire (37.0368 devient 37.04).",
+    "Utilisez le montant arrondi partout où il compte : dans la somme (BT-108, contrôlée par BR-CO-12) et dans la base imposable de sa catégorie de TVA (BT-116).",
+    "Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+   ]
+  },
+  "nl": {
+   "title": "Toeslagbedrag (document) heeft meer dan twee decimalen",
+   "meaning": "Het bedrag van de toeslag op documentniveau (BT-99) mag hoogstens twee cijfers na de decimale punt hebben. De controle telt de tekens na de punt, dus een nul aan het eind telt mee: 12.500 faalt net als 12.499. In UBL geeft hetzelfde bedrag ook UBL-DT-01, de syntaxisregel dat elk bedrag behalve prijzen hoogstens twee decimalen heeft.",
+   "causes": [
+    "Er is een percentage toegepast en de uitkomst onafgerond geschreven: 3 % van 1234.56 is 37.0368.",
+    "De software schrijft elk bedrag met vast drie of vier decimalen.",
+    "Een nul aan het eind uit een berekening is blijven staan (12.500)."
+   ],
+   "fix": [
+    "Rond het bedrag af op twee decimalen voordat u het schrijft (37.0368 wordt 37.04).",
+    "Gebruik het afgeronde bedrag overal waar het meetelt: in de som (BT-108, gecontroleerd door BR-CO-12) en in het belastbaar bedrag van de btw-categorie (BT-116).",
+    "Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+   ]
+  },
+  "ubl": "<cac:AllowanceCharge>\n  <cbc:ChargeIndicator>true</cbc:ChargeIndicator>\n  <cbc:AllowanceChargeReasonCode>FC</cbc:AllowanceChargeReasonCode>\n  <cbc:AllowanceChargeReason>Freight</cbc:AllowanceChargeReason>\n  <cbc:MultiplierFactorNumeric>3</cbc:MultiplierFactorNumeric>\n  <cbc:Amount currencyID=\"EUR\">37.04</cbc:Amount>\n  <cbc:BaseAmount currencyID=\"EUR\">1234.56</cbc:BaseAmount>\n  <cac:TaxCategory>\n    <cbc:ID>S</cbc:ID>\n    <cbc:Percent>19</cbc:Percent>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:TaxCategory>\n</cac:AllowanceCharge>",
+  "cii": "<ram:SpecifiedTradeAllowanceCharge>\n  <ram:ChargeIndicator><udt:Indicator>true</udt:Indicator></ram:ChargeIndicator>\n  <ram:CalculationPercent>3</ram:CalculationPercent>\n  <ram:BasisAmount>1234.56</ram:BasisAmount>\n  <ram:ActualAmount>37.04</ram:ActualAmount>\n  <ram:ReasonCode>FC</ram:ReasonCode>\n  <ram:Reason>Freight</ram:Reason>\n  <ram:CategoryTradeTax>\n    <ram:TypeCode>VAT</ram:TypeCode>\n    <ram:CategoryCode>S</ram:CategoryCode>\n    <ram:RateApplicablePercent>19</ram:RateApplicablePercent>\n  </ram:CategoryTradeTax>\n</ram:SpecifiedTradeAllowanceCharge>"
+ },
+ {
+  "id": "BR-DEC-06",
+  "source": "en16931",
+  "terms": [
+   "BT-100",
+   "BT-101",
+   "BG-21"
+  ],
+  "en": {
+   "title": "Document charge base amount has more than two decimals",
+   "meaning": "The document-level charge base amount (BT-100) may have at most two digits after the decimal point. The check counts the characters after the point, so a trailing zero counts: 12.500 fails just like 12.499 does. In UBL the same amount also draws UBL-DT-01, the syntax rule that every amount except prices has at most two decimals. The base amount is the amount the percentage (BT-101) is applied to.",
+   "causes": [
+    "The base was taken from an unrounded subtotal, for example 7 × 4.125 = 28.875.",
+    "The software writes every amount with a fixed three or four decimals.",
+    "A trailing zero from a calculation was kept (12.500)."
+   ],
+   "fix": [
+    "Round the base amount to two decimals (28.875 becomes 28.88).",
+    "Work the amount out from the rounded base and round it too: 10 % of 28.88 is 2.89.",
+    "Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+   ]
+  },
+  "de": {
+   "title": "Grundbetrag des Zuschlags (Belegebene) mit mehr als zwei Nachkommastellen",
+   "meaning": "Der Grundbetrag des Zuschlags auf Belegebene (BT-100) darf höchstens zwei Nachkommastellen haben. Die Prüfung zählt die Zeichen nach dem Punkt, eine Null am Ende zählt also mit: 12.500 fällt ebenso durch wie 12.499. In UBL meldet derselbe Betrag zusätzlich UBL-DT-01, die Syntaxregel, nach der jeder Betrag außer Preisen höchstens zwei Nachkommastellen hat. Der Grundbetrag ist der Betrag, auf den der Prozentsatz (BT-101) angewendet wird.",
+   "causes": [
+    "Der Grundbetrag wurde aus einer ungerundeten Zwischensumme übernommen, etwa 7 × 4.125 = 28.875.",
+    "Die Software schreibt jeden Betrag mit fest drei oder vier Nachkommastellen.",
+    "Eine Null am Ende aus einer Berechnung blieb stehen (12.500)."
+   ],
+   "fix": [
+    "Runden Sie den Grundbetrag auf zwei Nachkommastellen (aus 28.875 wird 28.88).",
+    "Berechnen Sie den Betrag aus dem gerundeten Grundbetrag und runden Sie auch ihn: 10 % von 28.88 sind 2.89.",
+    "Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+   ]
+  },
+  "fr": {
+   "title": "Base des frais (document) avec plus de deux décimales",
+   "meaning": "Le montant de base des frais au niveau du document (BT-100) peut avoir au plus deux chiffres après le point décimal. Le contrôle compte les caractères après le point, un zéro final compte donc : 12.500 est rejeté comme 12.499. En UBL, le même montant déclenche aussi UBL-DT-01, la règle de syntaxe selon laquelle tout montant sauf les prix a au plus deux décimales. Le montant de base est le montant auquel s'applique le pourcentage (BT-101).",
+   "causes": [
+    "La base a été reprise d'un sous-total non arrondi, par exemple 7 × 4.125 = 28.875.",
+    "Le logiciel écrit chaque montant avec trois ou quatre décimales fixes.",
+    "Un zéro final issu d'un calcul a été conservé (12.500)."
+   ],
+   "fix": [
+    "Arrondissez le montant de base à deux décimales (28.875 devient 28.88).",
+    "Calculez le montant à partir de la base arrondie et arrondissez-le aussi : 10 % de 28.88 font 2.89.",
+    "Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+   ]
+  },
+  "nl": {
+   "title": "Basisbedrag toeslag (document) heeft meer dan twee decimalen",
+   "meaning": "Het basisbedrag van de toeslag op documentniveau (BT-100) mag hoogstens twee cijfers na de decimale punt hebben. De controle telt de tekens na de punt, dus een nul aan het eind telt mee: 12.500 faalt net als 12.499. In UBL geeft hetzelfde bedrag ook UBL-DT-01, de syntaxisregel dat elk bedrag behalve prijzen hoogstens twee decimalen heeft. Het basisbedrag is het bedrag waarop het percentage (BT-101) wordt toegepast.",
+   "causes": [
+    "Het basisbedrag komt uit een onafgerond subtotaal, bijvoorbeeld 7 × 4.125 = 28.875.",
+    "De software schrijft elk bedrag met vast drie of vier decimalen.",
+    "Een nul aan het eind uit een berekening is blijven staan (12.500)."
+   ],
+   "fix": [
+    "Rond het basisbedrag af op twee decimalen (28.875 wordt 28.88).",
+    "Bereken het bedrag uit het afgeronde basisbedrag en rond ook dat af: 10 % van 28.88 is 2.89.",
+    "Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+   ]
+  },
+  "ubl": "<cac:AllowanceCharge>\n  <cbc:ChargeIndicator>true</cbc:ChargeIndicator>\n  <cbc:AllowanceChargeReasonCode>FC</cbc:AllowanceChargeReasonCode>\n  <cbc:AllowanceChargeReason>Freight</cbc:AllowanceChargeReason>\n  <cbc:MultiplierFactorNumeric>10</cbc:MultiplierFactorNumeric>\n  <cbc:Amount currencyID=\"EUR\">2.89</cbc:Amount>\n  <cbc:BaseAmount currencyID=\"EUR\">28.88</cbc:BaseAmount>\n  <cac:TaxCategory>\n    <cbc:ID>S</cbc:ID>\n    <cbc:Percent>19</cbc:Percent>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:TaxCategory>\n</cac:AllowanceCharge>",
+  "cii": "<ram:SpecifiedTradeAllowanceCharge>\n  <ram:ChargeIndicator><udt:Indicator>true</udt:Indicator></ram:ChargeIndicator>\n  <ram:CalculationPercent>10</ram:CalculationPercent>\n  <ram:BasisAmount>28.88</ram:BasisAmount>\n  <ram:ActualAmount>2.89</ram:ActualAmount>\n  <ram:ReasonCode>FC</ram:ReasonCode>\n  <ram:Reason>Freight</ram:Reason>\n  <ram:CategoryTradeTax>\n    <ram:TypeCode>VAT</ram:TypeCode>\n    <ram:CategoryCode>S</ram:CategoryCode>\n    <ram:RateApplicablePercent>19</ram:RateApplicablePercent>\n  </ram:CategoryTradeTax>\n</ram:SpecifiedTradeAllowanceCharge>"
+ },
+ {
+  "id": "BR-DEC-09",
+  "source": "en16931",
+  "terms": [
+   "BT-106",
+   "BG-22"
+  ],
+  "en": {
+   "title": "Sum of line net amounts has more than two decimals",
+   "meaning": "The sum of invoice line net amounts (BT-106) may have at most two digits after the decimal point. The check counts the characters after the point, so a trailing zero counts: 12.500 fails just like 12.499 does. In UBL the same amount also draws UBL-DT-01, the syntax rule that every amount except prices has at most two decimals.",
+   "causes": [
+    "The lines were added up before rounding, so the sum carries their extra decimals (99.999 + 100.001 written as 200.000).",
+    "The software writes every amount with a fixed three or four decimals.",
+    "A trailing zero from a calculation was kept (12.500)."
+   ],
+   "fix": [
+    "Round the amount to two decimals, or drop the trailing zero (200.000 becomes 200.00).",
+    "Add up the rounded line net amounts (BT-131); the result then has two decimals and BR-CO-10 holds.",
+    "Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+   ]
+  },
+  "de": {
+   "title": "Summe der Positionsnettobeträge mit mehr als zwei Nachkommastellen",
+   "meaning": "Die Summe der Positionsnettobeträge (BT-106) darf höchstens zwei Nachkommastellen haben. Die Prüfung zählt die Zeichen nach dem Punkt, eine Null am Ende zählt also mit: 12.500 fällt ebenso durch wie 12.499. In UBL meldet derselbe Betrag zusätzlich UBL-DT-01, die Syntaxregel, nach der jeder Betrag außer Preisen höchstens zwei Nachkommastellen hat.",
+   "causes": [
+    "Die Positionen wurden vor dem Runden addiert, die Summe trägt deren zusätzliche Stellen (99.999 + 100.001 als 200.000 geschrieben).",
+    "Die Software schreibt jeden Betrag mit fest drei oder vier Nachkommastellen.",
+    "Eine Null am Ende aus einer Berechnung blieb stehen (12.500)."
+   ],
+   "fix": [
+    "Runden Sie den Betrag auf zwei Nachkommastellen oder streichen Sie die Null am Ende (aus 200.000 wird 200.00).",
+    "Addieren Sie die gerundeten Positionsnettobeträge (BT-131); das Ergebnis hat dann zwei Nachkommastellen und BR-CO-10 ist erfüllt.",
+    "Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+   ]
+  },
+  "fr": {
+   "title": "Somme des montants nets de ligne avec plus de deux décimales",
+   "meaning": "La somme des montants nets des lignes (BT-106) peut avoir au plus deux chiffres après le point décimal. Le contrôle compte les caractères après le point, un zéro final compte donc : 12.500 est rejeté comme 12.499. En UBL, le même montant déclenche aussi UBL-DT-01, la règle de syntaxe selon laquelle tout montant sauf les prix a au plus deux décimales.",
+   "causes": [
+    "Les lignes ont été additionnées avant arrondi, la somme garde leurs décimales en trop (99.999 + 100.001 écrit 200.000).",
+    "Le logiciel écrit chaque montant avec trois ou quatre décimales fixes.",
+    "Un zéro final issu d'un calcul a été conservé (12.500)."
+   ],
+   "fix": [
+    "Arrondissez le montant à deux décimales, ou supprimez le zéro final (200.000 devient 200.00).",
+    "Additionnez les montants nets de ligne arrondis (BT-131) ; le résultat a alors deux décimales et BR-CO-10 est respectée.",
+    "Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+   ]
+  },
+  "nl": {
+   "title": "Som van de nettoregelbedragen heeft meer dan twee decimalen",
+   "meaning": "De som van de nettoregelbedragen (BT-106) mag hoogstens twee cijfers na de decimale punt hebben. De controle telt de tekens na de punt, dus een nul aan het eind telt mee: 12.500 faalt net als 12.499. In UBL geeft hetzelfde bedrag ook UBL-DT-01, de syntaxisregel dat elk bedrag behalve prijzen hoogstens twee decimalen heeft.",
+   "causes": [
+    "De regels zijn opgeteld vóór het afronden, dus de som houdt hun extra decimalen (99.999 + 100.001 geschreven als 200.000).",
+    "De software schrijft elk bedrag met vast drie of vier decimalen.",
+    "Een nul aan het eind uit een berekening is blijven staan (12.500)."
+   ],
+   "fix": [
+    "Rond het bedrag af op twee decimalen, of laat de nul aan het eind weg (200.000 wordt 200.00).",
+    "Tel de afgeronde nettoregelbedragen (BT-131) op; de uitkomst heeft dan twee decimalen en BR-CO-10 klopt.",
+    "Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+   ]
+  },
+  "ubl": "<cac:LegalMonetaryTotal>\n  <cbc:LineExtensionAmount currencyID=\"EUR\">350.00</cbc:LineExtensionAmount>\n  <cbc:TaxExclusiveAmount currencyID=\"EUR\">350.00</cbc:TaxExclusiveAmount>\n  <cbc:TaxInclusiveAmount currencyID=\"EUR\">398.50</cbc:TaxInclusiveAmount>\n  <cbc:AllowanceTotalAmount currencyID=\"EUR\">0.00</cbc:AllowanceTotalAmount>\n  <cbc:ChargeTotalAmount currencyID=\"EUR\">0.00</cbc:ChargeTotalAmount>\n  <cbc:PrepaidAmount currencyID=\"EUR\">98.50</cbc:PrepaidAmount>\n  <cbc:PayableRoundingAmount currencyID=\"EUR\">0.00</cbc:PayableRoundingAmount>\n  <cbc:PayableAmount currencyID=\"EUR\">300.00</cbc:PayableAmount>\n</cac:LegalMonetaryTotal>",
+  "cii": "<ram:SpecifiedTradeSettlementHeaderMonetarySummation>\n  <ram:LineTotalAmount>350.00</ram:LineTotalAmount>\n  <ram:ChargeTotalAmount>0.00</ram:ChargeTotalAmount>\n  <ram:AllowanceTotalAmount>0.00</ram:AllowanceTotalAmount>\n  <ram:TaxBasisTotalAmount>350.00</ram:TaxBasisTotalAmount>\n  <ram:TaxTotalAmount currencyID=\"EUR\">48.50</ram:TaxTotalAmount>\n  <ram:RoundingAmount>0.00</ram:RoundingAmount>\n  <ram:GrandTotalAmount>398.50</ram:GrandTotalAmount>\n  <ram:TotalPrepaidAmount>98.50</ram:TotalPrepaidAmount>\n  <ram:DuePayableAmount>300.00</ram:DuePayableAmount>\n</ram:SpecifiedTradeSettlementHeaderMonetarySummation>"
+ },
+ {
+  "id": "BR-DEC-10",
+  "source": "en16931",
+  "terms": [
+   "BT-107",
+   "BG-22"
+  ],
+  "en": {
+   "title": "Sum of allowances has more than two decimals",
+   "meaning": "The sum of document-level allowances (BT-107) may have at most two digits after the decimal point. The check counts the characters after the point, so a trailing zero counts: 12.500 fails just like 12.499 does. In UBL the same amount also draws UBL-DT-01, the syntax rule that every amount except prices has at most two decimals.",
+   "causes": [
+    "The document-level allowances (BT-92) were added up unrounded.",
+    "The software writes every amount with a fixed three or four decimals.",
+    "A trailing zero from a calculation was kept (12.500)."
+   ],
+   "fix": [
+    "Round the amount to two decimals, or drop the trailing zero (200.000 becomes 200.00).",
+    "Round each allowance (BT-92) to two decimals first, then add them up; BR-CO-11 compares the two.",
+    "Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+   ]
+  },
+  "de": {
+   "title": "Summe der Nachlässe mit mehr als zwei Nachkommastellen",
+   "meaning": "Die Summe der Nachlässe auf Belegebene (BT-107) darf höchstens zwei Nachkommastellen haben. Die Prüfung zählt die Zeichen nach dem Punkt, eine Null am Ende zählt also mit: 12.500 fällt ebenso durch wie 12.499. In UBL meldet derselbe Betrag zusätzlich UBL-DT-01, die Syntaxregel, nach der jeder Betrag außer Preisen höchstens zwei Nachkommastellen hat.",
+   "causes": [
+    "Die Nachlässe auf Belegebene (BT-92) wurden ungerundet addiert.",
+    "Die Software schreibt jeden Betrag mit fest drei oder vier Nachkommastellen.",
+    "Eine Null am Ende aus einer Berechnung blieb stehen (12.500)."
+   ],
+   "fix": [
+    "Runden Sie den Betrag auf zwei Nachkommastellen oder streichen Sie die Null am Ende (aus 200.000 wird 200.00).",
+    "Runden Sie zuerst jeden Nachlass (BT-92) auf zwei Nachkommastellen und addieren Sie dann; BR-CO-11 vergleicht beides.",
+    "Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+   ]
+  },
+  "fr": {
+   "title": "Somme des remises avec plus de deux décimales",
+   "meaning": "La somme des remises au niveau du document (BT-107) peut avoir au plus deux chiffres après le point décimal. Le contrôle compte les caractères après le point, un zéro final compte donc : 12.500 est rejeté comme 12.499. En UBL, le même montant déclenche aussi UBL-DT-01, la règle de syntaxe selon laquelle tout montant sauf les prix a au plus deux décimales.",
+   "causes": [
+    "Les remises au niveau du document (BT-92) ont été additionnées sans arrondi.",
+    "Le logiciel écrit chaque montant avec trois ou quatre décimales fixes.",
+    "Un zéro final issu d'un calcul a été conservé (12.500)."
+   ],
+   "fix": [
+    "Arrondissez le montant à deux décimales, ou supprimez le zéro final (200.000 devient 200.00).",
+    "Arrondissez d'abord chaque remise (BT-92) à deux décimales, puis additionnez ; BR-CO-11 compare les deux.",
+    "Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+   ]
+  },
+  "nl": {
+   "title": "Som van de kortingen heeft meer dan twee decimalen",
+   "meaning": "De som van de kortingen op documentniveau (BT-107) mag hoogstens twee cijfers na de decimale punt hebben. De controle telt de tekens na de punt, dus een nul aan het eind telt mee: 12.500 faalt net als 12.499. In UBL geeft hetzelfde bedrag ook UBL-DT-01, de syntaxisregel dat elk bedrag behalve prijzen hoogstens twee decimalen heeft.",
+   "causes": [
+    "De kortingen op documentniveau (BT-92) zijn onafgerond opgeteld.",
+    "De software schrijft elk bedrag met vast drie of vier decimalen.",
+    "Een nul aan het eind uit een berekening is blijven staan (12.500)."
+   ],
+   "fix": [
+    "Rond het bedrag af op twee decimalen, of laat de nul aan het eind weg (200.000 wordt 200.00).",
+    "Rond eerst elke korting (BT-92) af op twee decimalen en tel dan op; BR-CO-11 vergelijkt de twee.",
+    "Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+   ]
+  },
+  "ubl": "<cac:LegalMonetaryTotal>\n  <cbc:LineExtensionAmount currencyID=\"EUR\">350.00</cbc:LineExtensionAmount>\n  <cbc:TaxExclusiveAmount currencyID=\"EUR\">350.00</cbc:TaxExclusiveAmount>\n  <cbc:TaxInclusiveAmount currencyID=\"EUR\">398.50</cbc:TaxInclusiveAmount>\n  <cbc:AllowanceTotalAmount currencyID=\"EUR\">0.00</cbc:AllowanceTotalAmount>\n  <cbc:ChargeTotalAmount currencyID=\"EUR\">0.00</cbc:ChargeTotalAmount>\n  <cbc:PrepaidAmount currencyID=\"EUR\">98.50</cbc:PrepaidAmount>\n  <cbc:PayableRoundingAmount currencyID=\"EUR\">0.00</cbc:PayableRoundingAmount>\n  <cbc:PayableAmount currencyID=\"EUR\">300.00</cbc:PayableAmount>\n</cac:LegalMonetaryTotal>",
+  "cii": "<ram:SpecifiedTradeSettlementHeaderMonetarySummation>\n  <ram:LineTotalAmount>350.00</ram:LineTotalAmount>\n  <ram:ChargeTotalAmount>0.00</ram:ChargeTotalAmount>\n  <ram:AllowanceTotalAmount>0.00</ram:AllowanceTotalAmount>\n  <ram:TaxBasisTotalAmount>350.00</ram:TaxBasisTotalAmount>\n  <ram:TaxTotalAmount currencyID=\"EUR\">48.50</ram:TaxTotalAmount>\n  <ram:RoundingAmount>0.00</ram:RoundingAmount>\n  <ram:GrandTotalAmount>398.50</ram:GrandTotalAmount>\n  <ram:TotalPrepaidAmount>98.50</ram:TotalPrepaidAmount>\n  <ram:DuePayableAmount>300.00</ram:DuePayableAmount>\n</ram:SpecifiedTradeSettlementHeaderMonetarySummation>"
+ },
+ {
+  "id": "BR-DEC-11",
+  "source": "en16931",
+  "terms": [
+   "BT-108",
+   "BG-22"
+  ],
+  "en": {
+   "title": "Sum of charges has more than two decimals",
+   "meaning": "The sum of document-level charges (BT-108) may have at most two digits after the decimal point. The check counts the characters after the point, so a trailing zero counts: 12.500 fails just like 12.499 does. In UBL the same amount also draws UBL-DT-01, the syntax rule that every amount except prices has at most two decimals.",
+   "causes": [
+    "The document-level charges (BT-99) were added up unrounded.",
+    "The software writes every amount with a fixed three or four decimals.",
+    "A trailing zero from a calculation was kept (12.500)."
+   ],
+   "fix": [
+    "Round the amount to two decimals, or drop the trailing zero (200.000 becomes 200.00).",
+    "Round each charge (BT-99) to two decimals first, then add them up; BR-CO-12 compares the two.",
+    "Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+   ]
+  },
+  "de": {
+   "title": "Summe der Zuschläge mit mehr als zwei Nachkommastellen",
+   "meaning": "Die Summe der Zuschläge auf Belegebene (BT-108) darf höchstens zwei Nachkommastellen haben. Die Prüfung zählt die Zeichen nach dem Punkt, eine Null am Ende zählt also mit: 12.500 fällt ebenso durch wie 12.499. In UBL meldet derselbe Betrag zusätzlich UBL-DT-01, die Syntaxregel, nach der jeder Betrag außer Preisen höchstens zwei Nachkommastellen hat.",
+   "causes": [
+    "Die Zuschläge auf Belegebene (BT-99) wurden ungerundet addiert.",
+    "Die Software schreibt jeden Betrag mit fest drei oder vier Nachkommastellen.",
+    "Eine Null am Ende aus einer Berechnung blieb stehen (12.500)."
+   ],
+   "fix": [
+    "Runden Sie den Betrag auf zwei Nachkommastellen oder streichen Sie die Null am Ende (aus 200.000 wird 200.00).",
+    "Runden Sie zuerst jeden Zuschlag (BT-99) auf zwei Nachkommastellen und addieren Sie dann; BR-CO-12 vergleicht beides.",
+    "Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+   ]
+  },
+  "fr": {
+   "title": "Somme des frais avec plus de deux décimales",
+   "meaning": "La somme des frais au niveau du document (BT-108) peut avoir au plus deux chiffres après le point décimal. Le contrôle compte les caractères après le point, un zéro final compte donc : 12.500 est rejeté comme 12.499. En UBL, le même montant déclenche aussi UBL-DT-01, la règle de syntaxe selon laquelle tout montant sauf les prix a au plus deux décimales.",
+   "causes": [
+    "Les frais au niveau du document (BT-99) ont été additionnés sans arrondi.",
+    "Le logiciel écrit chaque montant avec trois ou quatre décimales fixes.",
+    "Un zéro final issu d'un calcul a été conservé (12.500)."
+   ],
+   "fix": [
+    "Arrondissez le montant à deux décimales, ou supprimez le zéro final (200.000 devient 200.00).",
+    "Arrondissez d'abord chaque frais (BT-99) à deux décimales, puis additionnez ; BR-CO-12 compare les deux.",
+    "Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+   ]
+  },
+  "nl": {
+   "title": "Som van de toeslagen heeft meer dan twee decimalen",
+   "meaning": "De som van de toeslagen op documentniveau (BT-108) mag hoogstens twee cijfers na de decimale punt hebben. De controle telt de tekens na de punt, dus een nul aan het eind telt mee: 12.500 faalt net als 12.499. In UBL geeft hetzelfde bedrag ook UBL-DT-01, de syntaxisregel dat elk bedrag behalve prijzen hoogstens twee decimalen heeft.",
+   "causes": [
+    "De toeslagen op documentniveau (BT-99) zijn onafgerond opgeteld.",
+    "De software schrijft elk bedrag met vast drie of vier decimalen.",
+    "Een nul aan het eind uit een berekening is blijven staan (12.500)."
+   ],
+   "fix": [
+    "Rond het bedrag af op twee decimalen, of laat de nul aan het eind weg (200.000 wordt 200.00).",
+    "Rond eerst elke toeslag (BT-99) af op twee decimalen en tel dan op; BR-CO-12 vergelijkt de twee.",
+    "Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+   ]
+  },
+  "ubl": "<cac:LegalMonetaryTotal>\n  <cbc:LineExtensionAmount currencyID=\"EUR\">350.00</cbc:LineExtensionAmount>\n  <cbc:TaxExclusiveAmount currencyID=\"EUR\">350.00</cbc:TaxExclusiveAmount>\n  <cbc:TaxInclusiveAmount currencyID=\"EUR\">398.50</cbc:TaxInclusiveAmount>\n  <cbc:AllowanceTotalAmount currencyID=\"EUR\">0.00</cbc:AllowanceTotalAmount>\n  <cbc:ChargeTotalAmount currencyID=\"EUR\">0.00</cbc:ChargeTotalAmount>\n  <cbc:PrepaidAmount currencyID=\"EUR\">98.50</cbc:PrepaidAmount>\n  <cbc:PayableRoundingAmount currencyID=\"EUR\">0.00</cbc:PayableRoundingAmount>\n  <cbc:PayableAmount currencyID=\"EUR\">300.00</cbc:PayableAmount>\n</cac:LegalMonetaryTotal>",
+  "cii": "<ram:SpecifiedTradeSettlementHeaderMonetarySummation>\n  <ram:LineTotalAmount>350.00</ram:LineTotalAmount>\n  <ram:ChargeTotalAmount>0.00</ram:ChargeTotalAmount>\n  <ram:AllowanceTotalAmount>0.00</ram:AllowanceTotalAmount>\n  <ram:TaxBasisTotalAmount>350.00</ram:TaxBasisTotalAmount>\n  <ram:TaxTotalAmount currencyID=\"EUR\">48.50</ram:TaxTotalAmount>\n  <ram:RoundingAmount>0.00</ram:RoundingAmount>\n  <ram:GrandTotalAmount>398.50</ram:GrandTotalAmount>\n  <ram:TotalPrepaidAmount>98.50</ram:TotalPrepaidAmount>\n  <ram:DuePayableAmount>300.00</ram:DuePayableAmount>\n</ram:SpecifiedTradeSettlementHeaderMonetarySummation>"
+ },
+ {
+  "id": "BR-DEC-12",
+  "source": "en16931",
+  "terms": [
+   "BT-109",
+   "BG-22"
+  ],
+  "en": {
+   "title": "Total without VAT has more than two decimals",
+   "meaning": "The invoice total without VAT (BT-109) may have at most two digits after the decimal point. The check counts the characters after the point, so a trailing zero counts: 12.500 fails just like 12.499 does. In UBL the same amount also draws UBL-DT-01, the syntax rule that every amount except prices has at most two decimals.",
+   "causes": [
+    "The total was built from unrounded line, allowance or charge amounts.",
+    "The software writes every amount with a fixed three or four decimals.",
+    "A trailing zero from a calculation was kept (12.500)."
+   ],
+   "fix": [
+    "Round the amount to two decimals, or drop the trailing zero (200.000 becomes 200.00).",
+    "Build it from the rounded figures: BT-106 less BT-107 plus BT-108, which BR-CO-13 checks.",
+    "Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+   ]
+  },
+  "de": {
+   "title": "Gesamtbetrag ohne USt mit mehr als zwei Nachkommastellen",
+   "meaning": "Der Gesamtbetrag ohne Umsatzsteuer (BT-109) darf höchstens zwei Nachkommastellen haben. Die Prüfung zählt die Zeichen nach dem Punkt, eine Null am Ende zählt also mit: 12.500 fällt ebenso durch wie 12.499. In UBL meldet derselbe Betrag zusätzlich UBL-DT-01, die Syntaxregel, nach der jeder Betrag außer Preisen höchstens zwei Nachkommastellen hat.",
+   "causes": [
+    "Der Gesamtbetrag wurde aus ungerundeten Positions-, Nachlass- oder Zuschlagsbeträgen gebildet.",
+    "Die Software schreibt jeden Betrag mit fest drei oder vier Nachkommastellen.",
+    "Eine Null am Ende aus einer Berechnung blieb stehen (12.500)."
+   ],
+   "fix": [
+    "Runden Sie den Betrag auf zwei Nachkommastellen oder streichen Sie die Null am Ende (aus 200.000 wird 200.00).",
+    "Bilden Sie ihn aus den gerundeten Werten: BT-106 minus BT-107 plus BT-108, wie BR-CO-13 prüft.",
+    "Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+   ]
+  },
+  "fr": {
+   "title": "Total hors TVA avec plus de deux décimales",
+   "meaning": "Le montant total hors TVA (BT-109) peut avoir au plus deux chiffres après le point décimal. Le contrôle compte les caractères après le point, un zéro final compte donc : 12.500 est rejeté comme 12.499. En UBL, le même montant déclenche aussi UBL-DT-01, la règle de syntaxe selon laquelle tout montant sauf les prix a au plus deux décimales.",
+   "causes": [
+    "Le total a été calculé à partir de montants de ligne, de remise ou de frais non arrondis.",
+    "Le logiciel écrit chaque montant avec trois ou quatre décimales fixes.",
+    "Un zéro final issu d'un calcul a été conservé (12.500)."
+   ],
+   "fix": [
+    "Arrondissez le montant à deux décimales, ou supprimez le zéro final (200.000 devient 200.00).",
+    "Calculez-le à partir des valeurs arrondies : BT-106 moins BT-107 plus BT-108, ce que contrôle BR-CO-13.",
+    "Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+   ]
+  },
+  "nl": {
+   "title": "Totaal zonder btw heeft meer dan twee decimalen",
+   "meaning": "Het totaalbedrag zonder btw (BT-109) mag hoogstens twee cijfers na de decimale punt hebben. De controle telt de tekens na de punt, dus een nul aan het eind telt mee: 12.500 faalt net als 12.499. In UBL geeft hetzelfde bedrag ook UBL-DT-01, de syntaxisregel dat elk bedrag behalve prijzen hoogstens twee decimalen heeft.",
+   "causes": [
+    "Het totaal is opgebouwd uit onafgeronde regel-, kortings- of toeslagbedragen.",
+    "De software schrijft elk bedrag met vast drie of vier decimalen.",
+    "Een nul aan het eind uit een berekening is blijven staan (12.500)."
+   ],
+   "fix": [
+    "Rond het bedrag af op twee decimalen, of laat de nul aan het eind weg (200.000 wordt 200.00).",
+    "Bouw het op uit de afgeronde bedragen: BT-106 min BT-107 plus BT-108, wat BR-CO-13 controleert.",
+    "Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+   ]
+  },
+  "ubl": "<cac:LegalMonetaryTotal>\n  <cbc:LineExtensionAmount currencyID=\"EUR\">350.00</cbc:LineExtensionAmount>\n  <cbc:TaxExclusiveAmount currencyID=\"EUR\">350.00</cbc:TaxExclusiveAmount>\n  <cbc:TaxInclusiveAmount currencyID=\"EUR\">398.50</cbc:TaxInclusiveAmount>\n  <cbc:AllowanceTotalAmount currencyID=\"EUR\">0.00</cbc:AllowanceTotalAmount>\n  <cbc:ChargeTotalAmount currencyID=\"EUR\">0.00</cbc:ChargeTotalAmount>\n  <cbc:PrepaidAmount currencyID=\"EUR\">98.50</cbc:PrepaidAmount>\n  <cbc:PayableRoundingAmount currencyID=\"EUR\">0.00</cbc:PayableRoundingAmount>\n  <cbc:PayableAmount currencyID=\"EUR\">300.00</cbc:PayableAmount>\n</cac:LegalMonetaryTotal>",
+  "cii": "<ram:SpecifiedTradeSettlementHeaderMonetarySummation>\n  <ram:LineTotalAmount>350.00</ram:LineTotalAmount>\n  <ram:ChargeTotalAmount>0.00</ram:ChargeTotalAmount>\n  <ram:AllowanceTotalAmount>0.00</ram:AllowanceTotalAmount>\n  <ram:TaxBasisTotalAmount>350.00</ram:TaxBasisTotalAmount>\n  <ram:TaxTotalAmount currencyID=\"EUR\">48.50</ram:TaxTotalAmount>\n  <ram:RoundingAmount>0.00</ram:RoundingAmount>\n  <ram:GrandTotalAmount>398.50</ram:GrandTotalAmount>\n  <ram:TotalPrepaidAmount>98.50</ram:TotalPrepaidAmount>\n  <ram:DuePayableAmount>300.00</ram:DuePayableAmount>\n</ram:SpecifiedTradeSettlementHeaderMonetarySummation>"
+ },
+ {
+  "id": "BR-DEC-13",
+  "source": "en16931",
+  "terms": [
+   "BT-110"
+  ],
+  "en": {
+   "title": "Total VAT amount has more than two decimals",
+   "meaning": "The invoice total VAT amount (BT-110) may have at most two decimals. In CII the check compares the amount with itself rounded to cents, so 48.500 passes and only a real third decimal such as 48.505 fails. In UBL this rule's official test never fires (it compares the currency with an element that the tax amount does not have); there, too many decimals in BT-110 draw UBL-DT-01 instead, and a real third decimal usually breaks BR-CO-14 and BR-CO-15 as well.",
+   "causes": [
+    "The VAT was worked out on the whole invoice or per line and not rounded: 19 % of 255.29 is 48.5051.",
+    "The software writes every amount with a fixed three or four decimals."
+   ],
+   "fix": [
+    "Round the tax amount of each VAT category (BT-117) to two decimals, then add them up for BT-110; BR-CO-14 checks that sum.",
+    "Write BT-110 with exactly two decimals in both syntaxes; a UBL file that passes here only because this rule cannot fire still fails UBL-DT-01."
+   ]
+  },
+  "de": {
+   "title": "Umsatzsteuer-Gesamtbetrag mit mehr als zwei Nachkommastellen",
+   "meaning": "Der Umsatzsteuer-Gesamtbetrag (BT-110) darf höchstens zwei Nachkommastellen haben. In CII vergleicht die Prüfung den Betrag mit sich selbst auf Cent gerundet: 48.500 besteht, nur eine echte dritte Stelle wie 48.505 fällt durch. In UBL schlägt der offizielle Test dieser Regel nie an (er vergleicht die Währung mit einem Element, das der Steuerbetrag nicht hat); dort meldet zu viele Nachkommastellen in BT-110 stattdessen UBL-DT-01, und eine echte dritte Stelle verletzt meist auch BR-CO-14 und BR-CO-15.",
+   "causes": [
+    "Die Umsatzsteuer wurde auf die ganze Rechnung oder je Position berechnet und nicht gerundet: 19 % von 255.29 sind 48.5051.",
+    "Die Software schreibt jeden Betrag mit fest drei oder vier Nachkommastellen."
+   ],
+   "fix": [
+    "Runden Sie den Steuerbetrag jeder Steuerkategorie (BT-117) auf zwei Nachkommastellen und addieren Sie sie dann zu BT-110; BR-CO-14 prüft diese Summe.",
+    "Schreiben Sie BT-110 in beiden Syntaxen mit genau zwei Nachkommastellen; eine UBL-Datei, die hier nur besteht, weil die Regel nicht anschlagen kann, fällt trotzdem bei UBL-DT-01 durch."
+   ]
+  },
+  "fr": {
+   "title": "Total de TVA avec plus de deux décimales",
+   "meaning": "Le montant total de la TVA (BT-110) peut avoir au plus deux décimales. En CII, le contrôle compare le montant à lui-même arrondi au centime : 48.500 passe et seule une vraie troisième décimale comme 48.505 est rejetée. En UBL, le test officiel de cette règle ne se déclenche jamais (il compare la devise à un élément que le montant de taxe n'a pas) ; trop de décimales dans BT-110 y déclenchent UBL-DT-01, et une vraie troisième décimale casse en général aussi BR-CO-14 et BR-CO-15.",
+   "causes": [
+    "La TVA a été calculée sur toute la facture ou par ligne sans arrondi : 19 % de 255.29 font 48.5051.",
+    "Le logiciel écrit chaque montant avec trois ou quatre décimales fixes."
+   ],
+   "fix": [
+    "Arrondissez le montant de TVA de chaque catégorie (BT-117) à deux décimales, puis additionnez-les pour BT-110 ; BR-CO-14 contrôle cette somme.",
+    "Écrivez BT-110 avec exactement deux décimales dans les deux syntaxes ; un fichier UBL qui passe ici seulement parce que la règle ne peut pas se déclencher échoue quand même à UBL-DT-01."
+   ]
+  },
+  "nl": {
+   "title": "Totaal btw-bedrag heeft meer dan twee decimalen",
+   "meaning": "Het totaal btw-bedrag (BT-110) mag hoogstens twee decimalen hebben. In CII vergelijkt de controle het bedrag met zichzelf afgerond op centen: 48.500 slaagt en alleen een echte derde decimaal zoals 48.505 faalt. In UBL slaat de officiële test van deze regel nooit aan (hij vergelijkt de valuta met een element dat het belastingbedrag niet heeft); daar geven te veel decimalen in BT-110 UBL-DT-01, en een echte derde decimaal breekt meestal ook BR-CO-14 en BR-CO-15.",
+   "causes": [
+    "De btw is over de hele factuur of per regel berekend en niet afgerond: 19 % van 255.29 is 48.5051.",
+    "De software schrijft elk bedrag met vast drie of vier decimalen."
+   ],
+   "fix": [
+    "Rond het btw-bedrag van elke categorie (BT-117) af op twee decimalen en tel ze dan op voor BT-110; BR-CO-14 controleert die som.",
+    "Schrijf BT-110 in beide syntaxen met precies twee decimalen; een UBL-bestand dat hier alleen slaagt omdat de regel niet kan aanslaan, faalt toch op UBL-DT-01."
+   ]
+  },
+  "ubl": "<cac:TaxTotal>\n  <cbc:TaxAmount currencyID=\"EUR\">48.50</cbc:TaxAmount>\n  <!-- one cac:TaxSubtotal per VAT category: 38.00 + 10.50 -->\n</cac:TaxTotal>",
+  "cii": "<ram:TaxTotalAmount currencyID=\"EUR\">48.50</ram:TaxTotalAmount>"
+ },
+ {
+  "id": "BR-DEC-14",
+  "source": "en16931",
+  "terms": [
+   "BT-112",
+   "BG-22"
+  ],
+  "en": {
+   "title": "Total with VAT has more than two decimals",
+   "meaning": "The invoice total with VAT (BT-112) may have at most two digits after the decimal point. The check counts the characters after the point, so a trailing zero counts: 12.500 fails just like 12.499 does. In UBL the same amount also draws UBL-DT-01, the syntax rule that every amount except prices has at most two decimals.",
+   "causes": [
+    "The VAT was added before it was rounded: 350.00 plus 48.5025 written as 398.5025.",
+    "The software writes every amount with a fixed three or four decimals.",
+    "A trailing zero from a calculation was kept (12.500)."
+   ],
+   "fix": [
+    "Round the amount to two decimals, or drop the trailing zero (200.000 becomes 200.00).",
+    "Round the VAT per category first, then add: BT-109 plus BT-110, which BR-CO-15 checks.",
+    "Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+   ]
+  },
+  "de": {
+   "title": "Gesamtbetrag mit USt mit mehr als zwei Nachkommastellen",
+   "meaning": "Der Gesamtbetrag mit Umsatzsteuer (BT-112) darf höchstens zwei Nachkommastellen haben. Die Prüfung zählt die Zeichen nach dem Punkt, eine Null am Ende zählt also mit: 12.500 fällt ebenso durch wie 12.499. In UBL meldet derselbe Betrag zusätzlich UBL-DT-01, die Syntaxregel, nach der jeder Betrag außer Preisen höchstens zwei Nachkommastellen hat.",
+   "causes": [
+    "Die Umsatzsteuer wurde vor dem Runden addiert: 350.00 plus 48.5025 als 398.5025 geschrieben.",
+    "Die Software schreibt jeden Betrag mit fest drei oder vier Nachkommastellen.",
+    "Eine Null am Ende aus einer Berechnung blieb stehen (12.500)."
+   ],
+   "fix": [
+    "Runden Sie den Betrag auf zwei Nachkommastellen oder streichen Sie die Null am Ende (aus 200.000 wird 200.00).",
+    "Runden Sie zuerst die Umsatzsteuer je Kategorie und addieren Sie dann: BT-109 plus BT-110, wie BR-CO-15 prüft.",
+    "Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+   ]
+  },
+  "fr": {
+   "title": "Total TVA comprise avec plus de deux décimales",
+   "meaning": "Le montant total TVA comprise (BT-112) peut avoir au plus deux chiffres après le point décimal. Le contrôle compte les caractères après le point, un zéro final compte donc : 12.500 est rejeté comme 12.499. En UBL, le même montant déclenche aussi UBL-DT-01, la règle de syntaxe selon laquelle tout montant sauf les prix a au plus deux décimales.",
+   "causes": [
+    "La TVA a été ajoutée avant arrondi : 350.00 plus 48.5025 écrit 398.5025.",
+    "Le logiciel écrit chaque montant avec trois ou quatre décimales fixes.",
+    "Un zéro final issu d'un calcul a été conservé (12.500)."
+   ],
+   "fix": [
+    "Arrondissez le montant à deux décimales, ou supprimez le zéro final (200.000 devient 200.00).",
+    "Arrondissez d'abord la TVA par catégorie, puis additionnez : BT-109 plus BT-110, ce que contrôle BR-CO-15.",
+    "Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+   ]
+  },
+  "nl": {
+   "title": "Totaal met btw heeft meer dan twee decimalen",
+   "meaning": "Het totaalbedrag met btw (BT-112) mag hoogstens twee cijfers na de decimale punt hebben. De controle telt de tekens na de punt, dus een nul aan het eind telt mee: 12.500 faalt net als 12.499. In UBL geeft hetzelfde bedrag ook UBL-DT-01, de syntaxisregel dat elk bedrag behalve prijzen hoogstens twee decimalen heeft.",
+   "causes": [
+    "De btw is opgeteld vóór het afronden: 350.00 plus 48.5025 geschreven als 398.5025.",
+    "De software schrijft elk bedrag met vast drie of vier decimalen.",
+    "Een nul aan het eind uit een berekening is blijven staan (12.500)."
+   ],
+   "fix": [
+    "Rond het bedrag af op twee decimalen, of laat de nul aan het eind weg (200.000 wordt 200.00).",
+    "Rond eerst de btw per categorie af en tel dan op: BT-109 plus BT-110, wat BR-CO-15 controleert.",
+    "Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+   ]
+  },
+  "ubl": "<cac:LegalMonetaryTotal>\n  <cbc:LineExtensionAmount currencyID=\"EUR\">350.00</cbc:LineExtensionAmount>\n  <cbc:TaxExclusiveAmount currencyID=\"EUR\">350.00</cbc:TaxExclusiveAmount>\n  <cbc:TaxInclusiveAmount currencyID=\"EUR\">398.50</cbc:TaxInclusiveAmount>\n  <cbc:AllowanceTotalAmount currencyID=\"EUR\">0.00</cbc:AllowanceTotalAmount>\n  <cbc:ChargeTotalAmount currencyID=\"EUR\">0.00</cbc:ChargeTotalAmount>\n  <cbc:PrepaidAmount currencyID=\"EUR\">98.50</cbc:PrepaidAmount>\n  <cbc:PayableRoundingAmount currencyID=\"EUR\">0.00</cbc:PayableRoundingAmount>\n  <cbc:PayableAmount currencyID=\"EUR\">300.00</cbc:PayableAmount>\n</cac:LegalMonetaryTotal>",
+  "cii": "<ram:SpecifiedTradeSettlementHeaderMonetarySummation>\n  <ram:LineTotalAmount>350.00</ram:LineTotalAmount>\n  <ram:ChargeTotalAmount>0.00</ram:ChargeTotalAmount>\n  <ram:AllowanceTotalAmount>0.00</ram:AllowanceTotalAmount>\n  <ram:TaxBasisTotalAmount>350.00</ram:TaxBasisTotalAmount>\n  <ram:TaxTotalAmount currencyID=\"EUR\">48.50</ram:TaxTotalAmount>\n  <ram:RoundingAmount>0.00</ram:RoundingAmount>\n  <ram:GrandTotalAmount>398.50</ram:GrandTotalAmount>\n  <ram:TotalPrepaidAmount>98.50</ram:TotalPrepaidAmount>\n  <ram:DuePayableAmount>300.00</ram:DuePayableAmount>\n</ram:SpecifiedTradeSettlementHeaderMonetarySummation>"
+ },
+ {
+  "id": "BR-DEC-15",
+  "source": "en16931",
+  "terms": [
+   "BT-111",
+   "BT-6"
+  ],
+  "en": {
+   "title": "VAT total in accounting currency has more than two decimals",
+   "meaning": "When the invoice states a VAT accounting currency (BT-6), the VAT total in that currency (BT-111) may have at most two decimals. In CII the check compares the amount with itself rounded to cents, so 45.640 passes and only a real third decimal fails; with no BT-6 the rule does not apply. In UBL this rule's official test never fires (it compares the currency with an element that the tax amount does not have); there, too many decimals in BT-111 draw UBL-DT-01 instead.",
+   "causes": [
+    "The VAT total was converted with the exchange rate and not rounded: 48.50 at 0.9412 is 45.6482.",
+    "The software writes every amount with a fixed three or four decimals."
+   ],
+   "fix": [
+    "Round the converted VAT total to two decimals in the accounting currency (45.6482 becomes 45.65).",
+    "Give it the accounting currency as its currencyID (in UBL a second cac:TaxTotal with only cbc:TaxAmount), and write it with exactly two decimals."
+   ]
+  },
+  "de": {
+   "title": "USt-Gesamtbetrag in Buchungswährung mit mehr als zwei Nachkommastellen",
+   "meaning": "Gibt die Rechnung eine Buchungswährung für die Umsatzsteuer an (BT-6), darf der Umsatzsteuer-Gesamtbetrag in dieser Währung (BT-111) höchstens zwei Nachkommastellen haben. In CII vergleicht die Prüfung den Betrag mit sich selbst auf Cent gerundet: 45.640 besteht, nur eine echte dritte Stelle fällt durch; ohne BT-6 gilt die Regel nicht. In UBL schlägt der offizielle Test dieser Regel nie an (er vergleicht die Währung mit einem Element, das der Steuerbetrag nicht hat); dort meldet zu viele Nachkommastellen in BT-111 stattdessen UBL-DT-01.",
+   "causes": [
+    "Der Umsatzsteuerbetrag wurde mit dem Wechselkurs umgerechnet und nicht gerundet: 48.50 zum Kurs 0.9412 sind 45.6482.",
+    "Die Software schreibt jeden Betrag mit fest drei oder vier Nachkommastellen."
+   ],
+   "fix": [
+    "Runden Sie den umgerechneten Umsatzsteuerbetrag in der Buchungswährung auf zwei Nachkommastellen (aus 45.6482 wird 45.65).",
+    "Geben Sie ihm die Buchungswährung als currencyID (in UBL ein zweites cac:TaxTotal nur mit cbc:TaxAmount) und schreiben Sie ihn mit genau zwei Nachkommastellen."
+   ]
+  },
+  "fr": {
+   "title": "TVA totale en devise comptable avec plus de deux décimales",
+   "meaning": "Quand la facture indique une devise de comptabilisation de la TVA (BT-6), le total de TVA dans cette devise (BT-111) peut avoir au plus deux décimales. En CII, le contrôle compare le montant à lui-même arrondi au centime : 45.640 passe et seule une vraie troisième décimale est rejetée ; sans BT-6, la règle ne s'applique pas. En UBL, le test officiel de cette règle ne se déclenche jamais (il compare la devise à un élément que le montant de taxe n'a pas) ; trop de décimales dans BT-111 y déclenchent UBL-DT-01.",
+   "causes": [
+    "Le total de TVA a été converti au taux de change sans arrondi : 48.50 au taux 0.9412 font 45.6482.",
+    "Le logiciel écrit chaque montant avec trois ou quatre décimales fixes."
+   ],
+   "fix": [
+    "Arrondissez le total de TVA converti à deux décimales dans la devise de comptabilisation (45.6482 devient 45.65).",
+    "Donnez-lui la devise de comptabilisation comme currencyID (en UBL un second cac:TaxTotal avec seulement cbc:TaxAmount), et écrivez-le avec exactement deux décimales."
+   ]
+  },
+  "nl": {
+   "title": "Btw-totaal in boekhoudvaluta heeft meer dan twee decimalen",
+   "meaning": "Als de factuur een boekhoudvaluta voor de btw vermeldt (BT-6), mag het btw-totaal in die valuta (BT-111) hoogstens twee decimalen hebben. In CII vergelijkt de controle het bedrag met zichzelf afgerond op centen: 45.640 slaagt en alleen een echte derde decimaal faalt; zonder BT-6 geldt de regel niet. In UBL slaat de officiële test van deze regel nooit aan (hij vergelijkt de valuta met een element dat het belastingbedrag niet heeft); daar geven te veel decimalen in BT-111 UBL-DT-01.",
+   "causes": [
+    "Het btw-totaal is met de wisselkoers omgerekend en niet afgerond: 48.50 tegen 0.9412 is 45.6482.",
+    "De software schrijft elk bedrag met vast drie of vier decimalen."
+   ],
+   "fix": [
+    "Rond het omgerekende btw-totaal af op twee decimalen in de boekhoudvaluta (45.6482 wordt 45.65).",
+    "Geef het de boekhoudvaluta als currencyID (in UBL een tweede cac:TaxTotal met alleen cbc:TaxAmount), en schrijf het met precies twee decimalen."
+   ]
+  },
+  "ubl": "<cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode>\n<cbc:TaxCurrencyCode>CHF</cbc:TaxCurrencyCode>\n<!-- ... -->\n<cac:TaxTotal>\n  <cbc:TaxAmount currencyID=\"CHF\">45.65</cbc:TaxAmount>\n</cac:TaxTotal>",
+  "cii": "<ram:TaxTotalAmount currencyID=\"EUR\">48.50</ram:TaxTotalAmount>\n<ram:TaxTotalAmount currencyID=\"CHF\">45.65</ram:TaxTotalAmount>"
+ },
+ {
+  "id": "BR-DEC-16",
+  "source": "en16931",
+  "terms": [
+   "BT-113",
+   "BG-22"
+  ],
+  "en": {
+   "title": "Paid amount has more than two decimals",
+   "meaning": "The paid amount (BT-113) may have at most two digits after the decimal point. The check counts the characters after the point, so a trailing zero counts: 12.500 fails just like 12.499 does. In UBL the same amount also draws UBL-DT-01, the syntax rule that every amount except prices has at most two decimals.",
+   "causes": [
+    "A deposit or advance was worked out as a share of the total and written unrounded: a third of 398.50 is 132.8333.",
+    "The software writes every amount with a fixed three or four decimals.",
+    "A trailing zero from a calculation was kept (12.500)."
+   ],
+   "fix": [
+    "Round the amount to two decimals, or drop the trailing zero (200.000 becomes 200.00).",
+    "Write the amount actually received, in cents (132.83), the same figure as on the advance payment invoice or the bank statement.",
+    "Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+   ]
+  },
+  "de": {
+   "title": "Bereits gezahlter Betrag mit mehr als zwei Nachkommastellen",
+   "meaning": "Der bereits gezahlte Betrag (BT-113) darf höchstens zwei Nachkommastellen haben. Die Prüfung zählt die Zeichen nach dem Punkt, eine Null am Ende zählt also mit: 12.500 fällt ebenso durch wie 12.499. In UBL meldet derselbe Betrag zusätzlich UBL-DT-01, die Syntaxregel, nach der jeder Betrag außer Preisen höchstens zwei Nachkommastellen hat.",
+   "causes": [
+    "Eine Anzahlung wurde als Anteil am Gesamtbetrag berechnet und ungerundet geschrieben: ein Drittel von 398.50 sind 132.8333.",
+    "Die Software schreibt jeden Betrag mit fest drei oder vier Nachkommastellen.",
+    "Eine Null am Ende aus einer Berechnung blieb stehen (12.500)."
+   ],
+   "fix": [
+    "Runden Sie den Betrag auf zwei Nachkommastellen oder streichen Sie die Null am Ende (aus 200.000 wird 200.00).",
+    "Schreiben Sie den tatsächlich erhaltenen Betrag auf den Cent (132.83), also denselben Wert wie auf der Anzahlungsrechnung oder dem Kontoauszug.",
+    "Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+   ]
+  },
+  "fr": {
+   "title": "Montant déjà payé avec plus de deux décimales",
+   "meaning": "Le montant déjà payé (BT-113) peut avoir au plus deux chiffres après le point décimal. Le contrôle compte les caractères après le point, un zéro final compte donc : 12.500 est rejeté comme 12.499. En UBL, le même montant déclenche aussi UBL-DT-01, la règle de syntaxe selon laquelle tout montant sauf les prix a au plus deux décimales.",
+   "causes": [
+    "Un acompte a été calculé comme part du total et écrit sans arrondi : un tiers de 398.50 font 132.8333.",
+    "Le logiciel écrit chaque montant avec trois ou quatre décimales fixes.",
+    "Un zéro final issu d'un calcul a été conservé (12.500)."
+   ],
+   "fix": [
+    "Arrondissez le montant à deux décimales, ou supprimez le zéro final (200.000 devient 200.00).",
+    "Écrivez le montant réellement reçu, au centime (132.83), le même que sur la facture d'acompte ou le relevé bancaire.",
+    "Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+   ]
+  },
+  "nl": {
+   "title": "Reeds betaald bedrag heeft meer dan twee decimalen",
+   "meaning": "Het reeds betaalde bedrag (BT-113) mag hoogstens twee cijfers na de decimale punt hebben. De controle telt de tekens na de punt, dus een nul aan het eind telt mee: 12.500 faalt net als 12.499. In UBL geeft hetzelfde bedrag ook UBL-DT-01, de syntaxisregel dat elk bedrag behalve prijzen hoogstens twee decimalen heeft.",
+   "causes": [
+    "Een voorschot is berekend als deel van het totaal en onafgerond geschreven: een derde van 398.50 is 132.8333.",
+    "De software schrijft elk bedrag met vast drie of vier decimalen.",
+    "Een nul aan het eind uit een berekening is blijven staan (12.500)."
+   ],
+   "fix": [
+    "Rond het bedrag af op twee decimalen, of laat de nul aan het eind weg (200.000 wordt 200.00).",
+    "Schrijf het werkelijk ontvangen bedrag op de cent (132.83), hetzelfde als op de voorschotfactuur of het bankafschrift.",
+    "Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+   ]
+  },
+  "ubl": "<cac:LegalMonetaryTotal>\n  <cbc:LineExtensionAmount currencyID=\"EUR\">350.00</cbc:LineExtensionAmount>\n  <cbc:TaxExclusiveAmount currencyID=\"EUR\">350.00</cbc:TaxExclusiveAmount>\n  <cbc:TaxInclusiveAmount currencyID=\"EUR\">398.50</cbc:TaxInclusiveAmount>\n  <cbc:AllowanceTotalAmount currencyID=\"EUR\">0.00</cbc:AllowanceTotalAmount>\n  <cbc:ChargeTotalAmount currencyID=\"EUR\">0.00</cbc:ChargeTotalAmount>\n  <cbc:PrepaidAmount currencyID=\"EUR\">98.50</cbc:PrepaidAmount>\n  <cbc:PayableRoundingAmount currencyID=\"EUR\">0.00</cbc:PayableRoundingAmount>\n  <cbc:PayableAmount currencyID=\"EUR\">300.00</cbc:PayableAmount>\n</cac:LegalMonetaryTotal>",
+  "cii": "<ram:SpecifiedTradeSettlementHeaderMonetarySummation>\n  <ram:LineTotalAmount>350.00</ram:LineTotalAmount>\n  <ram:ChargeTotalAmount>0.00</ram:ChargeTotalAmount>\n  <ram:AllowanceTotalAmount>0.00</ram:AllowanceTotalAmount>\n  <ram:TaxBasisTotalAmount>350.00</ram:TaxBasisTotalAmount>\n  <ram:TaxTotalAmount currencyID=\"EUR\">48.50</ram:TaxTotalAmount>\n  <ram:RoundingAmount>0.00</ram:RoundingAmount>\n  <ram:GrandTotalAmount>398.50</ram:GrandTotalAmount>\n  <ram:TotalPrepaidAmount>98.50</ram:TotalPrepaidAmount>\n  <ram:DuePayableAmount>300.00</ram:DuePayableAmount>\n</ram:SpecifiedTradeSettlementHeaderMonetarySummation>"
+ },
+ {
+  "id": "BR-DEC-17",
+  "source": "en16931",
+  "terms": [
+   "BT-114",
+   "BG-22"
+  ],
+  "en": {
+   "title": "Rounding amount has more than two decimals",
+   "meaning": "The rounding amount (BT-114) may have at most two digits after the decimal point. The check counts the characters after the point, so a trailing zero counts: 12.500 fails just like 12.499 does. In UBL the same amount also draws UBL-DT-01, the syntax rule that every amount except prices has at most two decimals.",
+   "causes": [
+    "The software stores the difference between the unrounded and the rounded total as the rounding amount, for example 0.0025.",
+    "The software writes every amount with a fixed three or four decimals.",
+    "A trailing zero from a calculation was kept (12.500)."
+   ],
+   "fix": [
+    "Round the amount to two decimals, or drop the trailing zero (200.000 becomes 200.00).",
+    "Round the amounts themselves to two decimals; BT-114 is only for rounding the amount due further, for example to 0.05 in cash, so it is whole cents (0.02) or left out.",
+    "Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+   ]
+  },
+  "de": {
+   "title": "Rundungsbetrag mit mehr als zwei Nachkommastellen",
+   "meaning": "Der Rundungsbetrag (BT-114) darf höchstens zwei Nachkommastellen haben. Die Prüfung zählt die Zeichen nach dem Punkt, eine Null am Ende zählt also mit: 12.500 fällt ebenso durch wie 12.499. In UBL meldet derselbe Betrag zusätzlich UBL-DT-01, die Syntaxregel, nach der jeder Betrag außer Preisen höchstens zwei Nachkommastellen hat.",
+   "causes": [
+    "Die Software schreibt die Differenz zwischen ungerundeter und gerundeter Summe als Rundungsbetrag, etwa 0.0025.",
+    "Die Software schreibt jeden Betrag mit fest drei oder vier Nachkommastellen.",
+    "Eine Null am Ende aus einer Berechnung blieb stehen (12.500)."
+   ],
+   "fix": [
+    "Runden Sie den Betrag auf zwei Nachkommastellen oder streichen Sie die Null am Ende (aus 200.000 wird 200.00).",
+    "Runden Sie die Beträge selbst auf zwei Nachkommastellen; BT-114 dient nur dazu, den fälligen Betrag weiter zu runden, etwa auf 0.05 bei Barzahlung, und ist daher ein Centbetrag (0.02) oder entfällt.",
+    "Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+   ]
+  },
+  "fr": {
+   "title": "Montant d'arrondi avec plus de deux décimales",
+   "meaning": "Le montant d'arrondi (BT-114) peut avoir au plus deux chiffres après le point décimal. Le contrôle compte les caractères après le point, un zéro final compte donc : 12.500 est rejeté comme 12.499. En UBL, le même montant déclenche aussi UBL-DT-01, la règle de syntaxe selon laquelle tout montant sauf les prix a au plus deux décimales.",
+   "causes": [
+    "Le logiciel écrit l'écart entre le total non arrondi et le total arrondi comme montant d'arrondi, par exemple 0.0025.",
+    "Le logiciel écrit chaque montant avec trois ou quatre décimales fixes.",
+    "Un zéro final issu d'un calcul a été conservé (12.500)."
+   ],
+   "fix": [
+    "Arrondissez le montant à deux décimales, ou supprimez le zéro final (200.000 devient 200.00).",
+    "Arrondissez les montants eux-mêmes à deux décimales ; BT-114 sert seulement à arrondir davantage le montant à payer, par exemple à 0.05 en espèces, il vaut donc des centimes entiers (0.02) ou il est omis.",
+    "Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+   ]
+  },
+  "nl": {
+   "title": "Afrondingsbedrag heeft meer dan twee decimalen",
+   "meaning": "Het afrondingsbedrag (BT-114) mag hoogstens twee cijfers na de decimale punt hebben. De controle telt de tekens na de punt, dus een nul aan het eind telt mee: 12.500 faalt net als 12.499. In UBL geeft hetzelfde bedrag ook UBL-DT-01, de syntaxisregel dat elk bedrag behalve prijzen hoogstens twee decimalen heeft.",
+   "causes": [
+    "De software schrijft het verschil tussen het onafgeronde en het afgeronde totaal als afrondingsbedrag, bijvoorbeeld 0.0025.",
+    "De software schrijft elk bedrag met vast drie of vier decimalen.",
+    "Een nul aan het eind uit een berekening is blijven staan (12.500)."
+   ],
+   "fix": [
+    "Rond het bedrag af op twee decimalen, of laat de nul aan het eind weg (200.000 wordt 200.00).",
+    "Rond de bedragen zelf af op twee decimalen; BT-114 is alleen om het te betalen bedrag verder af te ronden, bijvoorbeeld op 0.05 bij contante betaling, dus het is een heel aantal centen (0.02) of het blijft weg.",
+    "Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+   ]
+  },
+  "ubl": "<cac:LegalMonetaryTotal>\n  <cbc:LineExtensionAmount currencyID=\"EUR\">350.00</cbc:LineExtensionAmount>\n  <cbc:TaxExclusiveAmount currencyID=\"EUR\">350.00</cbc:TaxExclusiveAmount>\n  <cbc:TaxInclusiveAmount currencyID=\"EUR\">398.50</cbc:TaxInclusiveAmount>\n  <cbc:AllowanceTotalAmount currencyID=\"EUR\">0.00</cbc:AllowanceTotalAmount>\n  <cbc:ChargeTotalAmount currencyID=\"EUR\">0.00</cbc:ChargeTotalAmount>\n  <cbc:PrepaidAmount currencyID=\"EUR\">98.50</cbc:PrepaidAmount>\n  <cbc:PayableRoundingAmount currencyID=\"EUR\">0.00</cbc:PayableRoundingAmount>\n  <cbc:PayableAmount currencyID=\"EUR\">300.00</cbc:PayableAmount>\n</cac:LegalMonetaryTotal>",
+  "cii": "<ram:SpecifiedTradeSettlementHeaderMonetarySummation>\n  <ram:LineTotalAmount>350.00</ram:LineTotalAmount>\n  <ram:ChargeTotalAmount>0.00</ram:ChargeTotalAmount>\n  <ram:AllowanceTotalAmount>0.00</ram:AllowanceTotalAmount>\n  <ram:TaxBasisTotalAmount>350.00</ram:TaxBasisTotalAmount>\n  <ram:TaxTotalAmount currencyID=\"EUR\">48.50</ram:TaxTotalAmount>\n  <ram:RoundingAmount>0.00</ram:RoundingAmount>\n  <ram:GrandTotalAmount>398.50</ram:GrandTotalAmount>\n  <ram:TotalPrepaidAmount>98.50</ram:TotalPrepaidAmount>\n  <ram:DuePayableAmount>300.00</ram:DuePayableAmount>\n</ram:SpecifiedTradeSettlementHeaderMonetarySummation>"
+ },
+ {
+  "id": "BR-DEC-18",
+  "source": "en16931",
+  "terms": [
+   "BT-115",
+   "BG-22"
+  ],
+  "en": {
+   "title": "Amount due has more than two decimals",
+   "meaning": "The amount due for payment (BT-115) may have at most two digits after the decimal point. The check counts the characters after the point, so a trailing zero counts: 12.500 fails just like 12.499 does. In UBL the same amount also draws UBL-DT-01, the syntax rule that every amount except prices has at most two decimals.",
+   "causes": [
+    "The amount due was worked out from unrounded totals or an unrounded paid amount.",
+    "The software writes every amount with a fixed three or four decimals.",
+    "A trailing zero from a calculation was kept (12.500)."
+   ],
+   "fix": [
+    "Round the amount to two decimals, or drop the trailing zero (200.000 becomes 200.00).",
+    "Work it out from the rounded figures: BT-112 less BT-113 plus BT-114, which BR-CO-16 checks.",
+    "Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+   ]
+  },
+  "de": {
+   "title": "Fälliger Betrag mit mehr als zwei Nachkommastellen",
+   "meaning": "Der fällige Zahlungsbetrag (BT-115) darf höchstens zwei Nachkommastellen haben. Die Prüfung zählt die Zeichen nach dem Punkt, eine Null am Ende zählt also mit: 12.500 fällt ebenso durch wie 12.499. In UBL meldet derselbe Betrag zusätzlich UBL-DT-01, die Syntaxregel, nach der jeder Betrag außer Preisen höchstens zwei Nachkommastellen hat.",
+   "causes": [
+    "Der fällige Betrag wurde aus ungerundeten Summen oder einer ungerundeten Vorauszahlung berechnet.",
+    "Die Software schreibt jeden Betrag mit fest drei oder vier Nachkommastellen.",
+    "Eine Null am Ende aus einer Berechnung blieb stehen (12.500)."
+   ],
+   "fix": [
+    "Runden Sie den Betrag auf zwei Nachkommastellen oder streichen Sie die Null am Ende (aus 200.000 wird 200.00).",
+    "Berechnen Sie ihn aus den gerundeten Werten: BT-112 minus BT-113 plus BT-114, wie BR-CO-16 prüft.",
+    "Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+   ]
+  },
+  "fr": {
+   "title": "Montant à payer avec plus de deux décimales",
+   "meaning": "Le montant à payer (BT-115) peut avoir au plus deux chiffres après le point décimal. Le contrôle compte les caractères après le point, un zéro final compte donc : 12.500 est rejeté comme 12.499. En UBL, le même montant déclenche aussi UBL-DT-01, la règle de syntaxe selon laquelle tout montant sauf les prix a au plus deux décimales.",
+   "causes": [
+    "Le montant à payer a été calculé à partir de totaux ou d'un acompte non arrondis.",
+    "Le logiciel écrit chaque montant avec trois ou quatre décimales fixes.",
+    "Un zéro final issu d'un calcul a été conservé (12.500)."
+   ],
+   "fix": [
+    "Arrondissez le montant à deux décimales, ou supprimez le zéro final (200.000 devient 200.00).",
+    "Calculez-le à partir des valeurs arrondies : BT-112 moins BT-113 plus BT-114, ce que contrôle BR-CO-16.",
+    "Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+   ]
+  },
+  "nl": {
+   "title": "Te betalen bedrag heeft meer dan twee decimalen",
+   "meaning": "Het te betalen bedrag (BT-115) mag hoogstens twee cijfers na de decimale punt hebben. De controle telt de tekens na de punt, dus een nul aan het eind telt mee: 12.500 faalt net als 12.499. In UBL geeft hetzelfde bedrag ook UBL-DT-01, de syntaxisregel dat elk bedrag behalve prijzen hoogstens twee decimalen heeft.",
+   "causes": [
+    "Het te betalen bedrag is berekend uit onafgeronde totalen of een onafgerond betaald bedrag.",
+    "De software schrijft elk bedrag met vast drie of vier decimalen.",
+    "Een nul aan het eind uit een berekening is blijven staan (12.500)."
+   ],
+   "fix": [
+    "Rond het bedrag af op twee decimalen, of laat de nul aan het eind weg (200.000 wordt 200.00).",
+    "Bereken het uit de afgeronde bedragen: BT-112 min BT-113 plus BT-114, wat BR-CO-16 controleert.",
+    "Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+   ]
+  },
+  "ubl": "<cac:LegalMonetaryTotal>\n  <cbc:LineExtensionAmount currencyID=\"EUR\">350.00</cbc:LineExtensionAmount>\n  <cbc:TaxExclusiveAmount currencyID=\"EUR\">350.00</cbc:TaxExclusiveAmount>\n  <cbc:TaxInclusiveAmount currencyID=\"EUR\">398.50</cbc:TaxInclusiveAmount>\n  <cbc:AllowanceTotalAmount currencyID=\"EUR\">0.00</cbc:AllowanceTotalAmount>\n  <cbc:ChargeTotalAmount currencyID=\"EUR\">0.00</cbc:ChargeTotalAmount>\n  <cbc:PrepaidAmount currencyID=\"EUR\">98.50</cbc:PrepaidAmount>\n  <cbc:PayableRoundingAmount currencyID=\"EUR\">0.00</cbc:PayableRoundingAmount>\n  <cbc:PayableAmount currencyID=\"EUR\">300.00</cbc:PayableAmount>\n</cac:LegalMonetaryTotal>",
+  "cii": "<ram:SpecifiedTradeSettlementHeaderMonetarySummation>\n  <ram:LineTotalAmount>350.00</ram:LineTotalAmount>\n  <ram:ChargeTotalAmount>0.00</ram:ChargeTotalAmount>\n  <ram:AllowanceTotalAmount>0.00</ram:AllowanceTotalAmount>\n  <ram:TaxBasisTotalAmount>350.00</ram:TaxBasisTotalAmount>\n  <ram:TaxTotalAmount currencyID=\"EUR\">48.50</ram:TaxTotalAmount>\n  <ram:RoundingAmount>0.00</ram:RoundingAmount>\n  <ram:GrandTotalAmount>398.50</ram:GrandTotalAmount>\n  <ram:TotalPrepaidAmount>98.50</ram:TotalPrepaidAmount>\n  <ram:DuePayableAmount>300.00</ram:DuePayableAmount>\n</ram:SpecifiedTradeSettlementHeaderMonetarySummation>"
+ },
+ {
+  "id": "BR-DEC-19",
+  "source": "en16931",
+  "terms": [
+   "BT-116",
+   "BG-23"
+  ],
+  "en": {
+   "title": "VAT category taxable amount has more than two decimals",
+   "meaning": "The VAT category taxable amount (BT-116) may have at most two digits after the decimal point. The check counts the characters after the point, so a trailing zero counts: 12.500 fails just like 12.499 does. In UBL the same amount also draws UBL-DT-01, the syntax rule that every amount except prices has at most two decimals.",
+   "causes": [
+    "The taxable amount was added up from unrounded line amounts.",
+    "The software writes every amount with a fixed three or four decimals.",
+    "A trailing zero from a calculation was kept (12.500)."
+   ],
+   "fix": [
+    "Round each line net amount (BT-131) and each allowance and charge first, then add up those of the category.",
+    "The category's own sum rule (for standard rate BR-S-08) then holds as well.",
+    "Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+   ]
+  },
+  "de": {
+   "title": "Bemessungsgrundlage je Steuerkategorie mit mehr als zwei Nachkommastellen",
+   "meaning": "Die Bemessungsgrundlage der Steuerkategorie (BT-116) darf höchstens zwei Nachkommastellen haben. Die Prüfung zählt die Zeichen nach dem Punkt, eine Null am Ende zählt also mit: 12.500 fällt ebenso durch wie 12.499. In UBL meldet derselbe Betrag zusätzlich UBL-DT-01, die Syntaxregel, nach der jeder Betrag außer Preisen höchstens zwei Nachkommastellen hat.",
+   "causes": [
+    "Die Bemessungsgrundlage wurde aus ungerundeten Positionsbeträgen addiert.",
+    "Die Software schreibt jeden Betrag mit fest drei oder vier Nachkommastellen.",
+    "Eine Null am Ende aus einer Berechnung blieb stehen (12.500)."
+   ],
+   "fix": [
+    "Runden Sie zuerst jeden Positionsnettobetrag (BT-131) und jeden Nachlass und Zuschlag, und addieren Sie dann die der Kategorie.",
+    "Dann ist auch die Summenregel der Kategorie erfüllt (beim Normalsatz BR-S-08).",
+    "Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+   ]
+  },
+  "fr": {
+   "title": "Base imposable par catégorie avec plus de deux décimales",
+   "meaning": "La base imposable de la catégorie de TVA (BT-116) peut avoir au plus deux chiffres après le point décimal. Le contrôle compte les caractères après le point, un zéro final compte donc : 12.500 est rejeté comme 12.499. En UBL, le même montant déclenche aussi UBL-DT-01, la règle de syntaxe selon laquelle tout montant sauf les prix a au plus deux décimales.",
+   "causes": [
+    "La base imposable a été additionnée à partir de montants de ligne non arrondis.",
+    "Le logiciel écrit chaque montant avec trois ou quatre décimales fixes.",
+    "Un zéro final issu d'un calcul a été conservé (12.500)."
+   ],
+   "fix": [
+    "Arrondissez d'abord chaque montant net de ligne (BT-131) et chaque remise et frais, puis additionnez ceux de la catégorie.",
+    "La règle de somme de la catégorie (au taux normal BR-S-08) est alors respectée aussi.",
+    "Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+   ]
+  },
+  "nl": {
+   "title": "Belastbaar bedrag per categorie heeft meer dan twee decimalen",
+   "meaning": "Het belastbare bedrag per btw-categorie (BT-116) mag hoogstens twee cijfers na de decimale punt hebben. De controle telt de tekens na de punt, dus een nul aan het eind telt mee: 12.500 faalt net als 12.499. In UBL geeft hetzelfde bedrag ook UBL-DT-01, de syntaxisregel dat elk bedrag behalve prijzen hoogstens twee decimalen heeft.",
+   "causes": [
+    "Het belastbaar bedrag is opgeteld uit onafgeronde regelbedragen.",
+    "De software schrijft elk bedrag met vast drie of vier decimalen.",
+    "Een nul aan het eind uit een berekening is blijven staan (12.500)."
+   ],
+   "fix": [
+    "Rond eerst elk nettoregelbedrag (BT-131) en elke korting en toeslag af, en tel dan die van de categorie op.",
+    "Dan klopt ook de somregel van de categorie (bij normaal tarief BR-S-08).",
+    "Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+   ]
+  },
+  "ubl": "<cac:TaxSubtotal>\n  <cbc:TaxableAmount currencyID=\"EUR\">255.29</cbc:TaxableAmount>\n  <cbc:TaxAmount currencyID=\"EUR\">48.51</cbc:TaxAmount>\n  <cac:TaxCategory>\n    <cbc:ID>S</cbc:ID>\n    <cbc:Percent>19</cbc:Percent>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:TaxCategory>\n</cac:TaxSubtotal>",
+  "cii": "<ram:ApplicableTradeTax>\n  <ram:CalculatedAmount>48.51</ram:CalculatedAmount>\n  <ram:TypeCode>VAT</ram:TypeCode>\n  <ram:BasisAmount>255.29</ram:BasisAmount>\n  <ram:CategoryCode>S</ram:CategoryCode>\n  <ram:RateApplicablePercent>19</ram:RateApplicablePercent>\n</ram:ApplicableTradeTax>"
+ },
+ {
+  "id": "BR-DEC-20",
+  "source": "en16931",
+  "terms": [
+   "BT-117",
+   "BG-23"
+  ],
+  "en": {
+   "title": "VAT category tax amount has more than two decimals",
+   "meaning": "The VAT category tax amount (BT-117) may have at most two digits after the decimal point. The check counts the characters after the point, so a trailing zero counts: 12.500 fails just like 12.499 does. In UBL the same amount also draws UBL-DT-01, the syntax rule that every amount except prices has at most two decimals.",
+   "causes": [
+    "The rate was applied and the result written unrounded: 19 % of 255.29 is 48.5051.",
+    "The software writes every amount with a fixed three or four decimals.",
+    "A trailing zero from a calculation was kept (12.500)."
+   ],
+   "fix": [
+    "Work out the VAT once per category, on its taxable amount (BT-116), and round it to two decimals: 48.5051 becomes 48.51.",
+    "Add the rounded category amounts up for the VAT total (BT-110), which BR-CO-14 checks.",
+    "Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+   ]
+  },
+  "de": {
+   "title": "Steuerbetrag je Steuerkategorie mit mehr als zwei Nachkommastellen",
+   "meaning": "Der Steuerbetrag der Steuerkategorie (BT-117) darf höchstens zwei Nachkommastellen haben. Die Prüfung zählt die Zeichen nach dem Punkt, eine Null am Ende zählt also mit: 12.500 fällt ebenso durch wie 12.499. In UBL meldet derselbe Betrag zusätzlich UBL-DT-01, die Syntaxregel, nach der jeder Betrag außer Preisen höchstens zwei Nachkommastellen hat.",
+   "causes": [
+    "Der Steuersatz wurde angewendet und das Ergebnis ungerundet geschrieben: 19 % von 255.29 sind 48.5051.",
+    "Die Software schreibt jeden Betrag mit fest drei oder vier Nachkommastellen.",
+    "Eine Null am Ende aus einer Berechnung blieb stehen (12.500)."
+   ],
+   "fix": [
+    "Berechnen Sie die Umsatzsteuer einmal je Kategorie auf ihre Bemessungsgrundlage (BT-116) und runden Sie auf zwei Nachkommastellen: aus 48.5051 wird 48.51.",
+    "Addieren Sie die gerundeten Kategoriebeträge zum Umsatzsteuer-Gesamtbetrag (BT-110), wie BR-CO-14 prüft.",
+    "Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+   ]
+  },
+  "fr": {
+   "title": "Montant de TVA par catégorie avec plus de deux décimales",
+   "meaning": "Le montant de TVA de la catégorie (BT-117) peut avoir au plus deux chiffres après le point décimal. Le contrôle compte les caractères après le point, un zéro final compte donc : 12.500 est rejeté comme 12.499. En UBL, le même montant déclenche aussi UBL-DT-01, la règle de syntaxe selon laquelle tout montant sauf les prix a au plus deux décimales.",
+   "causes": [
+    "Le taux a été appliqué et le résultat écrit sans arrondi : 19 % de 255.29 font 48.5051.",
+    "Le logiciel écrit chaque montant avec trois ou quatre décimales fixes.",
+    "Un zéro final issu d'un calcul a été conservé (12.500)."
+   ],
+   "fix": [
+    "Calculez la TVA une fois par catégorie, sur sa base imposable (BT-116), et arrondissez-la à deux décimales : 48.5051 devient 48.51.",
+    "Additionnez les montants arrondis des catégories pour le total de TVA (BT-110), ce que contrôle BR-CO-14.",
+    "Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+   ]
+  },
+  "nl": {
+   "title": "Btw-bedrag per categorie heeft meer dan twee decimalen",
+   "meaning": "Het btw-bedrag per categorie (BT-117) mag hoogstens twee cijfers na de decimale punt hebben. De controle telt de tekens na de punt, dus een nul aan het eind telt mee: 12.500 faalt net als 12.499. In UBL geeft hetzelfde bedrag ook UBL-DT-01, de syntaxisregel dat elk bedrag behalve prijzen hoogstens twee decimalen heeft.",
+   "causes": [
+    "Het tarief is toegepast en de uitkomst onafgerond geschreven: 19 % van 255.29 is 48.5051.",
+    "De software schrijft elk bedrag met vast drie of vier decimalen.",
+    "Een nul aan het eind uit een berekening is blijven staan (12.500)."
+   ],
+   "fix": [
+    "Bereken de btw één keer per categorie, over het belastbaar bedrag (BT-116), en rond af op twee decimalen: 48.5051 wordt 48.51.",
+    "Tel de afgeronde categoriebedragen op voor het btw-totaal (BT-110), wat BR-CO-14 controleert.",
+    "Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+   ]
+  },
+  "ubl": "<cac:TaxSubtotal>\n  <cbc:TaxableAmount currencyID=\"EUR\">255.29</cbc:TaxableAmount>\n  <cbc:TaxAmount currencyID=\"EUR\">48.51</cbc:TaxAmount>\n  <cac:TaxCategory>\n    <cbc:ID>S</cbc:ID>\n    <cbc:Percent>19</cbc:Percent>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:TaxCategory>\n</cac:TaxSubtotal>",
+  "cii": "<ram:ApplicableTradeTax>\n  <ram:CalculatedAmount>48.51</ram:CalculatedAmount>\n  <ram:TypeCode>VAT</ram:TypeCode>\n  <ram:BasisAmount>255.29</ram:BasisAmount>\n  <ram:CategoryCode>S</ram:CategoryCode>\n  <ram:RateApplicablePercent>19</ram:RateApplicablePercent>\n</ram:ApplicableTradeTax>"
+ },
+ {
+  "id": "BR-DEC-24",
+  "source": "en16931",
+  "terms": [
+   "BT-136",
+   "BG-27"
+  ],
+  "en": {
+   "title": "Line allowance amount has more than two decimals",
+   "meaning": "The line allowance amount (BT-136) may have at most two digits after the decimal point. The check counts the characters after the point, so a trailing zero counts: 12.500 fails just like 12.499 does. In UBL the same amount also draws UBL-DT-01, the syntax rule that every amount except prices has at most two decimals.",
+   "causes": [
+    "A line percentage was applied and written unrounded: 2.5 % of 123.45 is 3.08625.",
+    "The software writes every amount with a fixed three or four decimals.",
+    "A trailing zero from a calculation was kept (12.500)."
+   ],
+   "fix": [
+    "Round the amount to two decimals (3.08625 becomes 3.09).",
+    "Take the rounded amount off the line net amount (BT-131), so the line stays consistent: 123.45 less 3.09 is 120.36.",
+    "Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+   ]
+  },
+  "de": {
+   "title": "Nachlassbetrag (Position) mit mehr als zwei Nachkommastellen",
+   "meaning": "Der Betrag des Nachlasses auf Positionsebene (BT-136) darf höchstens zwei Nachkommastellen haben. Die Prüfung zählt die Zeichen nach dem Punkt, eine Null am Ende zählt also mit: 12.500 fällt ebenso durch wie 12.499. In UBL meldet derselbe Betrag zusätzlich UBL-DT-01, die Syntaxregel, nach der jeder Betrag außer Preisen höchstens zwei Nachkommastellen hat.",
+   "causes": [
+    "Ein Prozentsatz auf der Position wurde ungerundet geschrieben: 2.5 % von 123.45 sind 3.08625.",
+    "Die Software schreibt jeden Betrag mit fest drei oder vier Nachkommastellen.",
+    "Eine Null am Ende aus einer Berechnung blieb stehen (12.500)."
+   ],
+   "fix": [
+    "Runden Sie den Betrag auf zwei Nachkommastellen (aus 3.08625 wird 3.09).",
+    "Ziehen Sie den gerundeten Betrag vom Positionsnettobetrag (BT-131) ab, damit die Position stimmig bleibt: 123.45 minus 3.09 sind 120.36.",
+    "Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+   ]
+  },
+  "fr": {
+   "title": "Montant de remise de ligne avec plus de deux décimales",
+   "meaning": "Le montant de la remise de ligne (BT-136) peut avoir au plus deux chiffres après le point décimal. Le contrôle compte les caractères après le point, un zéro final compte donc : 12.500 est rejeté comme 12.499. En UBL, le même montant déclenche aussi UBL-DT-01, la règle de syntaxe selon laquelle tout montant sauf les prix a au plus deux décimales.",
+   "causes": [
+    "Un pourcentage de ligne a été écrit sans arrondi : 2.5 % de 123.45 font 3.08625.",
+    "Le logiciel écrit chaque montant avec trois ou quatre décimales fixes.",
+    "Un zéro final issu d'un calcul a été conservé (12.500)."
+   ],
+   "fix": [
+    "Arrondissez le montant à deux décimales (3.08625 devient 3.09).",
+    "Déduisez le montant arrondi du montant net de la ligne (BT-131), pour que la ligne reste cohérente : 123.45 moins 3.09 font 120.36.",
+    "Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+   ]
+  },
+  "nl": {
+   "title": "Bedrag regelkorting heeft meer dan twee decimalen",
+   "meaning": "Het bedrag van de regelkorting (BT-136) mag hoogstens twee cijfers na de decimale punt hebben. De controle telt de tekens na de punt, dus een nul aan het eind telt mee: 12.500 faalt net als 12.499. In UBL geeft hetzelfde bedrag ook UBL-DT-01, de syntaxisregel dat elk bedrag behalve prijzen hoogstens twee decimalen heeft.",
+   "causes": [
+    "Een regelpercentage is onafgerond geschreven: 2.5 % van 123.45 is 3.08625.",
+    "De software schrijft elk bedrag met vast drie of vier decimalen.",
+    "Een nul aan het eind uit een berekening is blijven staan (12.500)."
+   ],
+   "fix": [
+    "Rond het bedrag af op twee decimalen (3.08625 wordt 3.09).",
+    "Trek het afgeronde bedrag af van het nettoregelbedrag (BT-131), zodat de regel klopt: 123.45 min 3.09 is 120.36.",
+    "Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+   ]
+  },
+  "ubl": "<cac:AllowanceCharge>\n  <cbc:ChargeIndicator>false</cbc:ChargeIndicator>\n  <cbc:AllowanceChargeReasonCode>95</cbc:AllowanceChargeReasonCode>\n  <cbc:AllowanceChargeReason>Discount</cbc:AllowanceChargeReason>\n  <cbc:MultiplierFactorNumeric>2.5</cbc:MultiplierFactorNumeric>\n  <cbc:Amount currencyID=\"EUR\">3.09</cbc:Amount>\n  <cbc:BaseAmount currencyID=\"EUR\">123.45</cbc:BaseAmount>\n</cac:AllowanceCharge>",
+  "cii": "<ram:SpecifiedTradeAllowanceCharge>\n  <ram:ChargeIndicator><udt:Indicator>false</udt:Indicator></ram:ChargeIndicator>\n  <ram:CalculationPercent>2.5</ram:CalculationPercent>\n  <ram:BasisAmount>123.45</ram:BasisAmount>\n  <ram:ActualAmount>3.09</ram:ActualAmount>\n  <ram:ReasonCode>95</ram:ReasonCode>\n  <ram:Reason>Discount</ram:Reason>\n</ram:SpecifiedTradeAllowanceCharge>"
+ },
+ {
+  "id": "BR-DEC-25",
+  "source": "en16931",
+  "terms": [
+   "BT-137",
+   "BT-138",
+   "BG-27"
+  ],
+  "en": {
+   "title": "Line allowance base amount has more than two decimals",
+   "meaning": "The line allowance base amount (BT-137) may have at most two digits after the decimal point. The check counts the characters after the point, so a trailing zero counts: 12.500 fails just like 12.499 does. In UBL the same amount also draws UBL-DT-01, the syntax rule that every amount except prices has at most two decimals. The base amount is the amount the percentage (BT-138) is applied to.",
+   "causes": [
+    "The base was taken from an unrounded subtotal, for example 7 × 4.125 = 28.875.",
+    "The software writes every amount with a fixed three or four decimals.",
+    "A trailing zero from a calculation was kept (12.500)."
+   ],
+   "fix": [
+    "Round the base amount to two decimals (28.875 becomes 28.88).",
+    "Work the amount out from the rounded base and round it too: 10 % of 28.88 is 2.89.",
+    "Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+   ]
+  },
+  "de": {
+   "title": "Grundbetrag des Nachlasses (Position) mit mehr als zwei Nachkommastellen",
+   "meaning": "Der Grundbetrag des Nachlasses auf Positionsebene (BT-137) darf höchstens zwei Nachkommastellen haben. Die Prüfung zählt die Zeichen nach dem Punkt, eine Null am Ende zählt also mit: 12.500 fällt ebenso durch wie 12.499. In UBL meldet derselbe Betrag zusätzlich UBL-DT-01, die Syntaxregel, nach der jeder Betrag außer Preisen höchstens zwei Nachkommastellen hat. Der Grundbetrag ist der Betrag, auf den der Prozentsatz (BT-138) angewendet wird.",
+   "causes": [
+    "Der Grundbetrag wurde aus einer ungerundeten Zwischensumme übernommen, etwa 7 × 4.125 = 28.875.",
+    "Die Software schreibt jeden Betrag mit fest drei oder vier Nachkommastellen.",
+    "Eine Null am Ende aus einer Berechnung blieb stehen (12.500)."
+   ],
+   "fix": [
+    "Runden Sie den Grundbetrag auf zwei Nachkommastellen (aus 28.875 wird 28.88).",
+    "Berechnen Sie den Betrag aus dem gerundeten Grundbetrag und runden Sie auch ihn: 10 % von 28.88 sind 2.89.",
+    "Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+   ]
+  },
+  "fr": {
+   "title": "Base de remise de ligne avec plus de deux décimales",
+   "meaning": "Le montant de base de la remise de ligne (BT-137) peut avoir au plus deux chiffres après le point décimal. Le contrôle compte les caractères après le point, un zéro final compte donc : 12.500 est rejeté comme 12.499. En UBL, le même montant déclenche aussi UBL-DT-01, la règle de syntaxe selon laquelle tout montant sauf les prix a au plus deux décimales. Le montant de base est le montant auquel s'applique le pourcentage (BT-138).",
+   "causes": [
+    "La base a été reprise d'un sous-total non arrondi, par exemple 7 × 4.125 = 28.875.",
+    "Le logiciel écrit chaque montant avec trois ou quatre décimales fixes.",
+    "Un zéro final issu d'un calcul a été conservé (12.500)."
+   ],
+   "fix": [
+    "Arrondissez le montant de base à deux décimales (28.875 devient 28.88).",
+    "Calculez le montant à partir de la base arrondie et arrondissez-le aussi : 10 % de 28.88 font 2.89.",
+    "Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+   ]
+  },
+  "nl": {
+   "title": "Basisbedrag regelkorting heeft meer dan twee decimalen",
+   "meaning": "Het basisbedrag van de regelkorting (BT-137) mag hoogstens twee cijfers na de decimale punt hebben. De controle telt de tekens na de punt, dus een nul aan het eind telt mee: 12.500 faalt net als 12.499. In UBL geeft hetzelfde bedrag ook UBL-DT-01, de syntaxisregel dat elk bedrag behalve prijzen hoogstens twee decimalen heeft. Het basisbedrag is het bedrag waarop het percentage (BT-138) wordt toegepast.",
+   "causes": [
+    "Het basisbedrag komt uit een onafgerond subtotaal, bijvoorbeeld 7 × 4.125 = 28.875.",
+    "De software schrijft elk bedrag met vast drie of vier decimalen.",
+    "Een nul aan het eind uit een berekening is blijven staan (12.500)."
+   ],
+   "fix": [
+    "Rond het basisbedrag af op twee decimalen (28.875 wordt 28.88).",
+    "Bereken het bedrag uit het afgeronde basisbedrag en rond ook dat af: 10 % van 28.88 is 2.89.",
+    "Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+   ]
+  },
+  "ubl": "<cac:AllowanceCharge>\n  <cbc:ChargeIndicator>false</cbc:ChargeIndicator>\n  <cbc:AllowanceChargeReasonCode>95</cbc:AllowanceChargeReasonCode>\n  <cbc:AllowanceChargeReason>Discount</cbc:AllowanceChargeReason>\n  <cbc:MultiplierFactorNumeric>10</cbc:MultiplierFactorNumeric>\n  <cbc:Amount currencyID=\"EUR\">2.89</cbc:Amount>\n  <cbc:BaseAmount currencyID=\"EUR\">28.88</cbc:BaseAmount>\n</cac:AllowanceCharge>",
+  "cii": "<ram:SpecifiedTradeAllowanceCharge>\n  <ram:ChargeIndicator><udt:Indicator>false</udt:Indicator></ram:ChargeIndicator>\n  <ram:CalculationPercent>10</ram:CalculationPercent>\n  <ram:BasisAmount>28.88</ram:BasisAmount>\n  <ram:ActualAmount>2.89</ram:ActualAmount>\n  <ram:ReasonCode>95</ram:ReasonCode>\n  <ram:Reason>Discount</ram:Reason>\n</ram:SpecifiedTradeAllowanceCharge>"
+ },
+ {
+  "id": "BR-DEC-27",
+  "source": "en16931",
+  "terms": [
+   "BT-141",
+   "BG-28"
+  ],
+  "en": {
+   "title": "Line charge amount has more than two decimals",
+   "meaning": "The line charge amount (BT-141) may have at most two digits after the decimal point. The check counts the characters after the point, so a trailing zero counts: 12.500 fails just like 12.499 does. In UBL the same amount also draws UBL-DT-01, the syntax rule that every amount except prices has at most two decimals.",
+   "causes": [
+    "A line percentage was applied and written unrounded: 2.5 % of 123.45 is 3.08625.",
+    "The software writes every amount with a fixed three or four decimals.",
+    "A trailing zero from a calculation was kept (12.500)."
+   ],
+   "fix": [
+    "Round the amount to two decimals (3.08625 becomes 3.09).",
+    "Add the rounded amount to the line net amount (BT-131), so the line stays consistent: 123.45 plus 3.09 is 126.54.",
+    "Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+   ]
+  },
+  "de": {
+   "title": "Zuschlagsbetrag (Position) mit mehr als zwei Nachkommastellen",
+   "meaning": "Der Betrag des Zuschlags auf Positionsebene (BT-141) darf höchstens zwei Nachkommastellen haben. Die Prüfung zählt die Zeichen nach dem Punkt, eine Null am Ende zählt also mit: 12.500 fällt ebenso durch wie 12.499. In UBL meldet derselbe Betrag zusätzlich UBL-DT-01, die Syntaxregel, nach der jeder Betrag außer Preisen höchstens zwei Nachkommastellen hat.",
+   "causes": [
+    "Ein Prozentsatz auf der Position wurde ungerundet geschrieben: 2.5 % von 123.45 sind 3.08625.",
+    "Die Software schreibt jeden Betrag mit fest drei oder vier Nachkommastellen.",
+    "Eine Null am Ende aus einer Berechnung blieb stehen (12.500)."
+   ],
+   "fix": [
+    "Runden Sie den Betrag auf zwei Nachkommastellen (aus 3.08625 wird 3.09).",
+    "Schlagen Sie den gerundeten Betrag auf den Positionsnettobetrag (BT-131) auf, damit die Position stimmig bleibt: 123.45 plus 3.09 sind 126.54.",
+    "Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+   ]
+  },
+  "fr": {
+   "title": "Montant des frais de ligne avec plus de deux décimales",
+   "meaning": "Le montant des frais de ligne (BT-141) peut avoir au plus deux chiffres après le point décimal. Le contrôle compte les caractères après le point, un zéro final compte donc : 12.500 est rejeté comme 12.499. En UBL, le même montant déclenche aussi UBL-DT-01, la règle de syntaxe selon laquelle tout montant sauf les prix a au plus deux décimales.",
+   "causes": [
+    "Un pourcentage de ligne a été écrit sans arrondi : 2.5 % de 123.45 font 3.08625.",
+    "Le logiciel écrit chaque montant avec trois ou quatre décimales fixes.",
+    "Un zéro final issu d'un calcul a été conservé (12.500)."
+   ],
+   "fix": [
+    "Arrondissez le montant à deux décimales (3.08625 devient 3.09).",
+    "Ajoutez le montant arrondi au montant net de la ligne (BT-131), pour que la ligne reste cohérente : 123.45 plus 3.09 font 126.54.",
+    "Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+   ]
+  },
+  "nl": {
+   "title": "Bedrag regeltoeslag heeft meer dan twee decimalen",
+   "meaning": "Het bedrag van de regeltoeslag (BT-141) mag hoogstens twee cijfers na de decimale punt hebben. De controle telt de tekens na de punt, dus een nul aan het eind telt mee: 12.500 faalt net als 12.499. In UBL geeft hetzelfde bedrag ook UBL-DT-01, de syntaxisregel dat elk bedrag behalve prijzen hoogstens twee decimalen heeft.",
+   "causes": [
+    "Een regelpercentage is onafgerond geschreven: 2.5 % van 123.45 is 3.08625.",
+    "De software schrijft elk bedrag met vast drie of vier decimalen.",
+    "Een nul aan het eind uit een berekening is blijven staan (12.500)."
+   ],
+   "fix": [
+    "Rond het bedrag af op twee decimalen (3.08625 wordt 3.09).",
+    "Tel het afgeronde bedrag op bij het nettoregelbedrag (BT-131), zodat de regel klopt: 123.45 plus 3.09 is 126.54.",
+    "Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+   ]
+  },
+  "ubl": "<cac:AllowanceCharge>\n  <cbc:ChargeIndicator>true</cbc:ChargeIndicator>\n  <cbc:AllowanceChargeReasonCode>FC</cbc:AllowanceChargeReasonCode>\n  <cbc:AllowanceChargeReason>Freight</cbc:AllowanceChargeReason>\n  <cbc:MultiplierFactorNumeric>2.5</cbc:MultiplierFactorNumeric>\n  <cbc:Amount currencyID=\"EUR\">3.09</cbc:Amount>\n  <cbc:BaseAmount currencyID=\"EUR\">123.45</cbc:BaseAmount>\n</cac:AllowanceCharge>",
+  "cii": "<ram:SpecifiedTradeAllowanceCharge>\n  <ram:ChargeIndicator><udt:Indicator>true</udt:Indicator></ram:ChargeIndicator>\n  <ram:CalculationPercent>2.5</ram:CalculationPercent>\n  <ram:BasisAmount>123.45</ram:BasisAmount>\n  <ram:ActualAmount>3.09</ram:ActualAmount>\n  <ram:ReasonCode>FC</ram:ReasonCode>\n  <ram:Reason>Freight</ram:Reason>\n</ram:SpecifiedTradeAllowanceCharge>"
+ },
+ {
+  "id": "BR-DEC-28",
+  "source": "en16931",
+  "terms": [
+   "BT-142",
+   "BT-143",
+   "BG-28"
+  ],
+  "en": {
+   "title": "Line charge base amount has more than two decimals",
+   "meaning": "The line charge base amount (BT-142) may have at most two digits after the decimal point. The check counts the characters after the point, so a trailing zero counts: 12.500 fails just like 12.499 does. In UBL the same amount also draws UBL-DT-01, the syntax rule that every amount except prices has at most two decimals. The base amount is the amount the percentage (BT-143) is applied to.",
+   "causes": [
+    "The base was taken from an unrounded subtotal, for example 7 × 4.125 = 28.875.",
+    "The software writes every amount with a fixed three or four decimals.",
+    "A trailing zero from a calculation was kept (12.500)."
+   ],
+   "fix": [
+    "Round the base amount to two decimals (28.875 becomes 28.88).",
+    "Work the amount out from the rounded base and round it too: 10 % of 28.88 is 2.89.",
+    "Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+   ]
+  },
+  "de": {
+   "title": "Grundbetrag des Zuschlags (Position) mit mehr als zwei Nachkommastellen",
+   "meaning": "Der Grundbetrag des Zuschlags auf Positionsebene (BT-142) darf höchstens zwei Nachkommastellen haben. Die Prüfung zählt die Zeichen nach dem Punkt, eine Null am Ende zählt also mit: 12.500 fällt ebenso durch wie 12.499. In UBL meldet derselbe Betrag zusätzlich UBL-DT-01, die Syntaxregel, nach der jeder Betrag außer Preisen höchstens zwei Nachkommastellen hat. Der Grundbetrag ist der Betrag, auf den der Prozentsatz (BT-143) angewendet wird.",
+   "causes": [
+    "Der Grundbetrag wurde aus einer ungerundeten Zwischensumme übernommen, etwa 7 × 4.125 = 28.875.",
+    "Die Software schreibt jeden Betrag mit fest drei oder vier Nachkommastellen.",
+    "Eine Null am Ende aus einer Berechnung blieb stehen (12.500)."
+   ],
+   "fix": [
+    "Runden Sie den Grundbetrag auf zwei Nachkommastellen (aus 28.875 wird 28.88).",
+    "Berechnen Sie den Betrag aus dem gerundeten Grundbetrag und runden Sie auch ihn: 10 % von 28.88 sind 2.89.",
+    "Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+   ]
+  },
+  "fr": {
+   "title": "Base des frais de ligne avec plus de deux décimales",
+   "meaning": "Le montant de base des frais de ligne (BT-142) peut avoir au plus deux chiffres après le point décimal. Le contrôle compte les caractères après le point, un zéro final compte donc : 12.500 est rejeté comme 12.499. En UBL, le même montant déclenche aussi UBL-DT-01, la règle de syntaxe selon laquelle tout montant sauf les prix a au plus deux décimales. Le montant de base est le montant auquel s'applique le pourcentage (BT-143).",
+   "causes": [
+    "La base a été reprise d'un sous-total non arrondi, par exemple 7 × 4.125 = 28.875.",
+    "Le logiciel écrit chaque montant avec trois ou quatre décimales fixes.",
+    "Un zéro final issu d'un calcul a été conservé (12.500)."
+   ],
+   "fix": [
+    "Arrondissez le montant de base à deux décimales (28.875 devient 28.88).",
+    "Calculez le montant à partir de la base arrondie et arrondissez-le aussi : 10 % de 28.88 font 2.89.",
+    "Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+   ]
+  },
+  "nl": {
+   "title": "Basisbedrag regeltoeslag heeft meer dan twee decimalen",
+   "meaning": "Het basisbedrag van de regeltoeslag (BT-142) mag hoogstens twee cijfers na de decimale punt hebben. De controle telt de tekens na de punt, dus een nul aan het eind telt mee: 12.500 faalt net als 12.499. In UBL geeft hetzelfde bedrag ook UBL-DT-01, de syntaxisregel dat elk bedrag behalve prijzen hoogstens twee decimalen heeft. Het basisbedrag is het bedrag waarop het percentage (BT-143) wordt toegepast.",
+   "causes": [
+    "Het basisbedrag komt uit een onafgerond subtotaal, bijvoorbeeld 7 × 4.125 = 28.875.",
+    "De software schrijft elk bedrag met vast drie of vier decimalen.",
+    "Een nul aan het eind uit een berekening is blijven staan (12.500)."
+   ],
+   "fix": [
+    "Rond het basisbedrag af op twee decimalen (28.875 wordt 28.88).",
+    "Bereken het bedrag uit het afgeronde basisbedrag en rond ook dat af: 10 % van 28.88 is 2.89.",
+    "Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+   ]
+  },
+  "ubl": "<cac:AllowanceCharge>\n  <cbc:ChargeIndicator>true</cbc:ChargeIndicator>\n  <cbc:AllowanceChargeReasonCode>FC</cbc:AllowanceChargeReasonCode>\n  <cbc:AllowanceChargeReason>Freight</cbc:AllowanceChargeReason>\n  <cbc:MultiplierFactorNumeric>10</cbc:MultiplierFactorNumeric>\n  <cbc:Amount currencyID=\"EUR\">2.89</cbc:Amount>\n  <cbc:BaseAmount currencyID=\"EUR\">28.88</cbc:BaseAmount>\n</cac:AllowanceCharge>",
+  "cii": "<ram:SpecifiedTradeAllowanceCharge>\n  <ram:ChargeIndicator><udt:Indicator>true</udt:Indicator></ram:ChargeIndicator>\n  <ram:CalculationPercent>10</ram:CalculationPercent>\n  <ram:BasisAmount>28.88</ram:BasisAmount>\n  <ram:ActualAmount>2.89</ram:ActualAmount>\n  <ram:ReasonCode>FC</ram:ReasonCode>\n  <ram:Reason>Freight</ram:Reason>\n</ram:SpecifiedTradeAllowanceCharge>"
+ }
+]

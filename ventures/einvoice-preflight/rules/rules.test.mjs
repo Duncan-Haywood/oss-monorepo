@@ -902,3 +902,62 @@ test("Peppol Netherlands (NL-R) pages' claims hold under the official Peppol rul
   assert.ok(await has(olr, "NL-R-009"));
   assert.deepEqual([...(await hits(olr.replace("<cac:AccountingSupplierParty>", `${part(byId.get("NL-R-009").ubl, "cac:OrderReference")}\n  <cac:AccountingSupplierParty>`)))], [], "UBL snippet");
 });
+
+test("decimal (BR-DEC) pages' claims hold under the official EN 16931 rules", { skip: engine }, async () => {
+  const XR = "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0";
+  const ubl = example.replace(XR, "urn:cen.eu:en16931:2017");
+  const cii = fs.readFileSync(new URL("../examples/cii-invoice.xml", import.meta.url), "utf8");
+  const hits = async (xml) => [...new Set((await runPlain(xml)).findings.map((f) => f.rule))].sort();
+  const expect = async (xml, ids, label) => assert.deepEqual(await hits(xml), [...ids].sort(), label);
+  const R = (s, a, b) => { assert.ok(s.includes(a), `anchor missing: ${a}`); return s.replace(a, b); };
+  const decF = rules.filter((r) => r.file === "en16931-f.json").map((r) => r.id);
+  // Every BR-DEC rule in the official set has a page (BR-DEC-23 is in en16931.json).
+  const all = new Set();
+  for (const set of SOURCES.en16931.sets) for (const id of officialChecks(set).keys()) if (id.startsWith("BR-DEC-")) all.add(id);
+  assert.deepEqual([...all].filter((id) => !byId.has(id)).sort(), []);
+  assert.equal(decF.length, 20);
+  // Totals: a trailing zero (same value, so no sum rule breaks) fires the rule and UBL-DT-01.
+  const tot = { "BR-DEC-09": ["LineExtensionAmount", "350.00"], "BR-DEC-10": ["AllowanceTotalAmount", "0.00"], "BR-DEC-11": ["ChargeTotalAmount", "0.00"],
+    "BR-DEC-12": ["TaxExclusiveAmount", "350.00"], "BR-DEC-14": ["TaxInclusiveAmount", "398.50"], "BR-DEC-16": ["PrepaidAmount", "98.50"],
+    "BR-DEC-17": ["PayableRoundingAmount", "0.00"], "BR-DEC-18": ["PayableAmount", "300.00"],
+    "BR-DEC-19": ["TaxableAmount", "200.00"], "BR-DEC-20": ["TaxAmount", "38.00"] };
+  for (const [id, [el, v]] of Object.entries(tot)) await expect(R(ubl, `<cbc:${el} currencyID="EUR">${v}<`, `<cbc:${el} currencyID="EUR">${v}0<`), [id, "UBL-DT-01"], `${id} trailing zero`);
+  await expect(R(cii, "<ram:LineTotalAmount>250.00</ram:LineTotalAmount>\n        <ram:AllowanceTotalAmount>", "<ram:LineTotalAmount>250.000</ram:LineTotalAmount>\n        <ram:AllowanceTotalAmount>"), ["BR-DEC-09"], "CII BR-DEC-09 counts characters");
+  await expect(R(cii, "<ram:BasisAmount>250.00</ram:BasisAmount>", "<ram:BasisAmount>250.000</ram:BasisAmount>"), ["BR-DEC-19"], "CII BR-DEC-19");
+  await expect(R(cii, "<ram:CalculatedAmount>0.00</ram:CalculatedAmount>", "<ram:CalculatedAmount>0.000</ram:CalculatedAmount>"), ["BR-DEC-20"], "CII BR-DEC-20");
+  // BR-DEC-13: never fires in UBL (UBL-DT-01 does); in CII it compares values, so 0.000 passes and 0.005 fails.
+  await expect(R(ubl, '<cbc:TaxAmount currencyID="EUR">48.50<', '<cbc:TaxAmount currencyID="EUR">48.500<'), ["UBL-DT-01"], "UBL BR-DEC-13 silent, trailing zero");
+  await expect(R(ubl, '<cbc:TaxAmount currencyID="EUR">48.50<', '<cbc:TaxAmount currencyID="EUR">48.505<'), ["BR-CO-14", "BR-CO-15", "UBL-DT-01"], "UBL BR-DEC-13 silent, real third decimal");
+  const ciiTax = (v) => R(cii, '<ram:TaxTotalAmount currencyID="EUR">0.00<', `<ram:TaxTotalAmount currencyID="EUR">${v}<`);
+  await expect(ciiTax("0.000"), [], "CII BR-DEC-13 passes 0.000");
+  await expect(ciiTax("0.005"), ["BR-CO-14", "BR-DEC-13"], "CII BR-DEC-13 fails 0.005");
+  // BR-DEC-15: the same, for the VAT total in the accounting currency.
+  const ubl15 = (v) => R(R(ubl, "<cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode>", "<cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode><cbc:TaxCurrencyCode>CHF</cbc:TaxCurrencyCode>"), "</cac:TaxTotal>", `</cac:TaxTotal>\n  <cac:TaxTotal><cbc:TaxAmount currencyID="CHF">${v}</cbc:TaxAmount></cac:TaxTotal>`);
+  await expect(ubl15("45.65"), [], "UBL BT-111 snippet values");
+  await expect(ubl15("45.6482"), ["UBL-DT-01"], "UBL BR-DEC-15 silent");
+  const cii15 = (v) => R(R(cii, "<ram:InvoiceCurrencyCode>EUR</ram:InvoiceCurrencyCode>", "<ram:TaxCurrencyCode>CHF</ram:TaxCurrencyCode><ram:InvoiceCurrencyCode>EUR</ram:InvoiceCurrencyCode>"), '<ram:TaxTotalAmount currencyID="EUR">0.00</ram:TaxTotalAmount>', `<ram:TaxTotalAmount currencyID="EUR">0.00</ram:TaxTotalAmount><ram:TaxTotalAmount currencyID="CHF">${v}</ram:TaxTotalAmount>`);
+  await expect(cii15("45.640"), [], "CII BR-DEC-15 passes a trailing zero");
+  await expect(cii15("45.6482"), ["BR-DEC-15"], "CII BR-DEC-15 fails a real third decimal");
+  // Allowances and charges: the snippets pass the decimal rules; a third decimal in amount or base fires its rule.
+  const docAc = (x) => R(ubl, "<cac:TaxTotal>", `${x}\n  <cac:TaxTotal>`);
+  const lineAc = (x) => R(ubl, "<cac:Item>", `${x}\n    <cac:Item>`);
+  const dec = (ids) => ids.filter((id) => id.startsWith("BR-DEC") || id === "UBL-DT-01");
+  const cases = [["BR-DEC-01", "BR-DEC-02", docAc], ["BR-DEC-05", "BR-DEC-06", docAc], ["BR-DEC-24", "BR-DEC-25", lineAc], ["BR-DEC-27", "BR-DEC-28", lineAc]];
+  for (const [amt, base, put] of cases) {
+    for (const id of [amt, base]) assert.deepEqual(dec(await hits(put(byId.get(id).ubl))), [], `${id} snippet`);
+    const s = byId.get(amt).ubl;
+    const am = s.match(/<cbc:Amount currencyID="EUR">([\d.]+)</)[1];
+    const bm = s.match(/<cbc:BaseAmount currencyID="EUR">([\d.]+)</)[1];
+    assert.deepEqual(dec(await hits(put(s.replace(`>${am}<`, `>${am}0<`)))), [amt, "UBL-DT-01"], `${amt} fires`);
+    assert.deepEqual(dec(await hits(put(s.replace(`>${bm}<`, `>${bm}0<`)))), [base, "UBL-DT-01"], `${base} fires`);
+  }
+  // The totals and VAT-breakdown snippets put back make the file clean.
+  await expect(R(ubl, ubl.match(/<cac:LegalMonetaryTotal>[\s\S]*?<\/cac:LegalMonetaryTotal>/)[0], byId.get("BR-DEC-09").ubl), [], "totals snippet");
+  await expect(R(cii, cii.match(/<ram:SpecifiedTradeSettlementHeaderMonetarySummation>[\s\S]*?<\/ram:SpecifiedTradeSettlementHeaderMonetarySummation>/)[0], byId.get("BR-DEC-09").cii.replace(/350\.00/g, "250.00").replace(/48\.50/g, "0.00").replace(/398\.50/g, "250.00").replace(/98\.50/g, "0.00").replace(/300\.00/g, "250.00")), [], "CII totals snippet, the base invoice's figures");
+  // The worked examples in the text are right: 3 % of 1234.56, 10 % of 28.88, 2.5 % of 123.45, 19 % of 255.29, a third of 398.50.
+  const r2 = (x) => (Math.round(x * 100) / 100).toFixed(2);
+  assert.equal(r2(1234.56 * 0.03), "37.04"); assert.equal(r2(7 * 4.125 + 1e-9), "28.88"); assert.equal(r2(28.88 * 0.1), "2.89");
+  assert.equal(r2(123.45 * 0.025), "3.09"); assert.equal(r2(123.45 - 3.09), "120.36"); assert.equal(r2(123.45 + 3.09), "126.54");
+  assert.equal(r2(255.29 * 0.19), "48.51"); assert.equal((255.29 * 0.19).toFixed(4), "48.5051"); assert.equal(r2(398.5 / 3), "132.83");
+  assert.equal((48.5 * 0.9412).toFixed(4), "45.6482"); assert.equal((1234.56 * 0.03).toFixed(4), "37.0368"); assert.equal((123.45 * 0.025).toFixed(5), "3.08625");
+});

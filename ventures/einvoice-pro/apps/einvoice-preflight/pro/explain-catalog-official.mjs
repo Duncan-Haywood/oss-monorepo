@@ -2114,6 +2114,310 @@ export const OFFICIAL_TEMPLATES = {
    "Pour une livraison ponctuelle, ajouter cbc:ActualDeliveryDate dans cac:Delivery (UBL) ou ram:OccurrenceDateTime dans ram:ActualDeliverySupplyChainEvent (CII). Pour une prestation sur une durée, ajouter cac:InvoicePeriod avec date de début et de fin (UBL) ou ram:BillingSpecifiedPeriod dans ram:ApplicableHeaderTradeSettlement (CII). Si vous préférez des périodes par ligne, en indiquer une sur chaque ligne, pas seulement sur certaines."
   ]
  },
+ "BR-DEC-01": {
+  "source": "en16931",
+  "en": [
+   "Document allowance amount has more than two decimals.",
+   "Round the amount to two decimals (37.0368 becomes 37.04) before writing it. Use the rounded amount everywhere it counts: in the sum (BT-107, checked by BR-CO-11) and in the taxable amount of its VAT category (BT-116). Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+  ],
+  "de": [
+   "Nachlassbetrag (Belegebene) mit mehr als zwei Nachkommastellen.",
+   "Runden Sie den Betrag vor dem Schreiben auf zwei Nachkommastellen (aus 37.0368 wird 37.04). Verwenden Sie den gerundeten Betrag überall, wo er zählt: in der Summe (BT-107, geprüft von BR-CO-11) und in der Bemessungsgrundlage seiner Steuerkategorie (BT-116). Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+  ],
+  "fr": [
+   "Montant de remise (document) avec plus de deux décimales.",
+   "Arrondissez le montant à deux décimales avant de l'écrire (37.0368 devient 37.04). Utilisez le montant arrondi partout où il compte : dans la somme (BT-107, contrôlée par BR-CO-11) et dans la base imposable de sa catégorie de TVA (BT-116). Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+  ],
+  "nl": [
+   "Kortingsbedrag (document) heeft meer dan twee decimalen.",
+   "Rond het bedrag af op twee decimalen voordat u het schrijft (37.0368 wordt 37.04). Gebruik het afgeronde bedrag overal waar het meetelt: in de som (BT-107, gecontroleerd door BR-CO-11) en in het belastbaar bedrag van de btw-categorie (BT-116). Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+  ]
+ },
+ "BR-DEC-02": {
+  "source": "en16931",
+  "en": [
+   "Document allowance base amount has more than two decimals.",
+   "Round the base amount to two decimals (28.875 becomes 28.88). Work the amount out from the rounded base and round it too: 10 % of 28.88 is 2.89. Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+  ],
+  "de": [
+   "Grundbetrag des Nachlasses (Belegebene) mit mehr als zwei Nachkommastellen.",
+   "Runden Sie den Grundbetrag auf zwei Nachkommastellen (aus 28.875 wird 28.88). Berechnen Sie den Betrag aus dem gerundeten Grundbetrag und runden Sie auch ihn: 10 % von 28.88 sind 2.89. Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+  ],
+  "fr": [
+   "Base de remise (document) avec plus de deux décimales.",
+   "Arrondissez le montant de base à deux décimales (28.875 devient 28.88). Calculez le montant à partir de la base arrondie et arrondissez-le aussi : 10 % de 28.88 font 2.89. Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+  ],
+  "nl": [
+   "Basisbedrag korting (document) heeft meer dan twee decimalen.",
+   "Rond het basisbedrag af op twee decimalen (28.875 wordt 28.88). Bereken het bedrag uit het afgeronde basisbedrag en rond ook dat af: 10 % van 28.88 is 2.89. Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+  ]
+ },
+ "BR-DEC-05": {
+  "source": "en16931",
+  "en": [
+   "Document charge amount has more than two decimals.",
+   "Round the amount to two decimals (37.0368 becomes 37.04) before writing it. Use the rounded amount everywhere it counts: in the sum (BT-108, checked by BR-CO-12) and in the taxable amount of its VAT category (BT-116). Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+  ],
+  "de": [
+   "Zuschlagsbetrag (Belegebene) mit mehr als zwei Nachkommastellen.",
+   "Runden Sie den Betrag vor dem Schreiben auf zwei Nachkommastellen (aus 37.0368 wird 37.04). Verwenden Sie den gerundeten Betrag überall, wo er zählt: in der Summe (BT-108, geprüft von BR-CO-12) und in der Bemessungsgrundlage seiner Steuerkategorie (BT-116). Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+  ],
+  "fr": [
+   "Montant des frais (document) avec plus de deux décimales.",
+   "Arrondissez le montant à deux décimales avant de l'écrire (37.0368 devient 37.04). Utilisez le montant arrondi partout où il compte : dans la somme (BT-108, contrôlée par BR-CO-12) et dans la base imposable de sa catégorie de TVA (BT-116). Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+  ],
+  "nl": [
+   "Toeslagbedrag (document) heeft meer dan twee decimalen.",
+   "Rond het bedrag af op twee decimalen voordat u het schrijft (37.0368 wordt 37.04). Gebruik het afgeronde bedrag overal waar het meetelt: in de som (BT-108, gecontroleerd door BR-CO-12) en in het belastbaar bedrag van de btw-categorie (BT-116). Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+  ]
+ },
+ "BR-DEC-06": {
+  "source": "en16931",
+  "en": [
+   "Document charge base amount has more than two decimals.",
+   "Round the base amount to two decimals (28.875 becomes 28.88). Work the amount out from the rounded base and round it too: 10 % of 28.88 is 2.89. Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+  ],
+  "de": [
+   "Grundbetrag des Zuschlags (Belegebene) mit mehr als zwei Nachkommastellen.",
+   "Runden Sie den Grundbetrag auf zwei Nachkommastellen (aus 28.875 wird 28.88). Berechnen Sie den Betrag aus dem gerundeten Grundbetrag und runden Sie auch ihn: 10 % von 28.88 sind 2.89. Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+  ],
+  "fr": [
+   "Base des frais (document) avec plus de deux décimales.",
+   "Arrondissez le montant de base à deux décimales (28.875 devient 28.88). Calculez le montant à partir de la base arrondie et arrondissez-le aussi : 10 % de 28.88 font 2.89. Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+  ],
+  "nl": [
+   "Basisbedrag toeslag (document) heeft meer dan twee decimalen.",
+   "Rond het basisbedrag af op twee decimalen (28.875 wordt 28.88). Bereken het bedrag uit het afgeronde basisbedrag en rond ook dat af: 10 % van 28.88 is 2.89. Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+  ]
+ },
+ "BR-DEC-09": {
+  "source": "en16931",
+  "en": [
+   "Sum of line net amounts has more than two decimals.",
+   "Round the amount to two decimals, or drop the trailing zero (200.000 becomes 200.00). Add up the rounded line net amounts (BT-131); the result then has two decimals and BR-CO-10 holds. Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+  ],
+  "de": [
+   "Summe der Positionsnettobeträge mit mehr als zwei Nachkommastellen.",
+   "Runden Sie den Betrag auf zwei Nachkommastellen oder streichen Sie die Null am Ende (aus 200.000 wird 200.00). Addieren Sie die gerundeten Positionsnettobeträge (BT-131); das Ergebnis hat dann zwei Nachkommastellen und BR-CO-10 ist erfüllt. Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+  ],
+  "fr": [
+   "Somme des montants nets de ligne avec plus de deux décimales.",
+   "Arrondissez le montant à deux décimales, ou supprimez le zéro final (200.000 devient 200.00). Additionnez les montants nets de ligne arrondis (BT-131) ; le résultat a alors deux décimales et BR-CO-10 est respectée. Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+  ],
+  "nl": [
+   "Som van de nettoregelbedragen heeft meer dan twee decimalen.",
+   "Rond het bedrag af op twee decimalen, of laat de nul aan het eind weg (200.000 wordt 200.00). Tel de afgeronde nettoregelbedragen (BT-131) op; de uitkomst heeft dan twee decimalen en BR-CO-10 klopt. Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+  ]
+ },
+ "BR-DEC-10": {
+  "source": "en16931",
+  "en": [
+   "Sum of allowances has more than two decimals.",
+   "Round the amount to two decimals, or drop the trailing zero (200.000 becomes 200.00). Round each allowance (BT-92) to two decimals first, then add them up; BR-CO-11 compares the two. Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+  ],
+  "de": [
+   "Summe der Nachlässe mit mehr als zwei Nachkommastellen.",
+   "Runden Sie den Betrag auf zwei Nachkommastellen oder streichen Sie die Null am Ende (aus 200.000 wird 200.00). Runden Sie zuerst jeden Nachlass (BT-92) auf zwei Nachkommastellen und addieren Sie dann; BR-CO-11 vergleicht beides. Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+  ],
+  "fr": [
+   "Somme des remises avec plus de deux décimales.",
+   "Arrondissez le montant à deux décimales, ou supprimez le zéro final (200.000 devient 200.00). Arrondissez d'abord chaque remise (BT-92) à deux décimales, puis additionnez ; BR-CO-11 compare les deux. Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+  ],
+  "nl": [
+   "Som van de kortingen heeft meer dan twee decimalen.",
+   "Rond het bedrag af op twee decimalen, of laat de nul aan het eind weg (200.000 wordt 200.00). Rond eerst elke korting (BT-92) af op twee decimalen en tel dan op; BR-CO-11 vergelijkt de twee. Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+  ]
+ },
+ "BR-DEC-11": {
+  "source": "en16931",
+  "en": [
+   "Sum of charges has more than two decimals.",
+   "Round the amount to two decimals, or drop the trailing zero (200.000 becomes 200.00). Round each charge (BT-99) to two decimals first, then add them up; BR-CO-12 compares the two. Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+  ],
+  "de": [
+   "Summe der Zuschläge mit mehr als zwei Nachkommastellen.",
+   "Runden Sie den Betrag auf zwei Nachkommastellen oder streichen Sie die Null am Ende (aus 200.000 wird 200.00). Runden Sie zuerst jeden Zuschlag (BT-99) auf zwei Nachkommastellen und addieren Sie dann; BR-CO-12 vergleicht beides. Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+  ],
+  "fr": [
+   "Somme des frais avec plus de deux décimales.",
+   "Arrondissez le montant à deux décimales, ou supprimez le zéro final (200.000 devient 200.00). Arrondissez d'abord chaque frais (BT-99) à deux décimales, puis additionnez ; BR-CO-12 compare les deux. Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+  ],
+  "nl": [
+   "Som van de toeslagen heeft meer dan twee decimalen.",
+   "Rond het bedrag af op twee decimalen, of laat de nul aan het eind weg (200.000 wordt 200.00). Rond eerst elke toeslag (BT-99) af op twee decimalen en tel dan op; BR-CO-12 vergelijkt de twee. Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+  ]
+ },
+ "BR-DEC-12": {
+  "source": "en16931",
+  "en": [
+   "Total without VAT has more than two decimals.",
+   "Round the amount to two decimals, or drop the trailing zero (200.000 becomes 200.00). Build it from the rounded figures: BT-106 less BT-107 plus BT-108, which BR-CO-13 checks. Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+  ],
+  "de": [
+   "Gesamtbetrag ohne USt mit mehr als zwei Nachkommastellen.",
+   "Runden Sie den Betrag auf zwei Nachkommastellen oder streichen Sie die Null am Ende (aus 200.000 wird 200.00). Bilden Sie ihn aus den gerundeten Werten: BT-106 minus BT-107 plus BT-108, wie BR-CO-13 prüft. Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+  ],
+  "fr": [
+   "Total hors TVA avec plus de deux décimales.",
+   "Arrondissez le montant à deux décimales, ou supprimez le zéro final (200.000 devient 200.00). Calculez-le à partir des valeurs arrondies : BT-106 moins BT-107 plus BT-108, ce que contrôle BR-CO-13. Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+  ],
+  "nl": [
+   "Totaal zonder btw heeft meer dan twee decimalen.",
+   "Rond het bedrag af op twee decimalen, of laat de nul aan het eind weg (200.000 wordt 200.00). Bouw het op uit de afgeronde bedragen: BT-106 min BT-107 plus BT-108, wat BR-CO-13 controleert. Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+  ]
+ },
+ "BR-DEC-13": {
+  "source": "en16931",
+  "en": [
+   "Total VAT amount has more than two decimals.",
+   "Round the tax amount of each VAT category (BT-117) to two decimals, then add them up for BT-110; BR-CO-14 checks that sum. Write BT-110 with exactly two decimals in both syntaxes; a UBL file that passes here only because this rule cannot fire still fails UBL-DT-01."
+  ],
+  "de": [
+   "Umsatzsteuer-Gesamtbetrag mit mehr als zwei Nachkommastellen.",
+   "Runden Sie den Steuerbetrag jeder Steuerkategorie (BT-117) auf zwei Nachkommastellen und addieren Sie sie dann zu BT-110; BR-CO-14 prüft diese Summe. Schreiben Sie BT-110 in beiden Syntaxen mit genau zwei Nachkommastellen; eine UBL-Datei, die hier nur besteht, weil die Regel nicht anschlagen kann, fällt trotzdem bei UBL-DT-01 durch."
+  ],
+  "fr": [
+   "Total de TVA avec plus de deux décimales.",
+   "Arrondissez le montant de TVA de chaque catégorie (BT-117) à deux décimales, puis additionnez-les pour BT-110 ; BR-CO-14 contrôle cette somme. Écrivez BT-110 avec exactement deux décimales dans les deux syntaxes ; un fichier UBL qui passe ici seulement parce que la règle ne peut pas se déclencher échoue quand même à UBL-DT-01."
+  ],
+  "nl": [
+   "Totaal btw-bedrag heeft meer dan twee decimalen.",
+   "Rond het btw-bedrag van elke categorie (BT-117) af op twee decimalen en tel ze dan op voor BT-110; BR-CO-14 controleert die som. Schrijf BT-110 in beide syntaxen met precies twee decimalen; een UBL-bestand dat hier alleen slaagt omdat de regel niet kan aanslaan, faalt toch op UBL-DT-01."
+  ]
+ },
+ "BR-DEC-14": {
+  "source": "en16931",
+  "en": [
+   "Total with VAT has more than two decimals.",
+   "Round the amount to two decimals, or drop the trailing zero (200.000 becomes 200.00). Round the VAT per category first, then add: BT-109 plus BT-110, which BR-CO-15 checks. Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+  ],
+  "de": [
+   "Gesamtbetrag mit USt mit mehr als zwei Nachkommastellen.",
+   "Runden Sie den Betrag auf zwei Nachkommastellen oder streichen Sie die Null am Ende (aus 200.000 wird 200.00). Runden Sie zuerst die Umsatzsteuer je Kategorie und addieren Sie dann: BT-109 plus BT-110, wie BR-CO-15 prüft. Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+  ],
+  "fr": [
+   "Total TVA comprise avec plus de deux décimales.",
+   "Arrondissez le montant à deux décimales, ou supprimez le zéro final (200.000 devient 200.00). Arrondissez d'abord la TVA par catégorie, puis additionnez : BT-109 plus BT-110, ce que contrôle BR-CO-15. Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+  ],
+  "nl": [
+   "Totaal met btw heeft meer dan twee decimalen.",
+   "Rond het bedrag af op twee decimalen, of laat de nul aan het eind weg (200.000 wordt 200.00). Rond eerst de btw per categorie af en tel dan op: BT-109 plus BT-110, wat BR-CO-15 controleert. Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+  ]
+ },
+ "BR-DEC-15": {
+  "source": "en16931",
+  "en": [
+   "VAT total in accounting currency has more than two decimals.",
+   "Round the converted VAT total to two decimals in the accounting currency (45.6482 becomes 45.65). Give it the accounting currency as its currencyID (in UBL a second cac:TaxTotal with only cbc:TaxAmount), and write it with exactly two decimals."
+  ],
+  "de": [
+   "USt-Gesamtbetrag in Buchungswährung mit mehr als zwei Nachkommastellen.",
+   "Runden Sie den umgerechneten Umsatzsteuerbetrag in der Buchungswährung auf zwei Nachkommastellen (aus 45.6482 wird 45.65). Geben Sie ihm die Buchungswährung als currencyID (in UBL ein zweites cac:TaxTotal nur mit cbc:TaxAmount) und schreiben Sie ihn mit genau zwei Nachkommastellen."
+  ],
+  "fr": [
+   "TVA totale en devise comptable avec plus de deux décimales.",
+   "Arrondissez le total de TVA converti à deux décimales dans la devise de comptabilisation (45.6482 devient 45.65). Donnez-lui la devise de comptabilisation comme currencyID (en UBL un second cac:TaxTotal avec seulement cbc:TaxAmount), et écrivez-le avec exactement deux décimales."
+  ],
+  "nl": [
+   "Btw-totaal in boekhoudvaluta heeft meer dan twee decimalen.",
+   "Rond het omgerekende btw-totaal af op twee decimalen in de boekhoudvaluta (45.6482 wordt 45.65). Geef het de boekhoudvaluta als currencyID (in UBL een tweede cac:TaxTotal met alleen cbc:TaxAmount), en schrijf het met precies twee decimalen."
+  ]
+ },
+ "BR-DEC-16": {
+  "source": "en16931",
+  "en": [
+   "Paid amount has more than two decimals.",
+   "Round the amount to two decimals, or drop the trailing zero (200.000 becomes 200.00). Write the amount actually received, in cents (132.83), the same figure as on the advance payment invoice or the bank statement. Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+  ],
+  "de": [
+   "Bereits gezahlter Betrag mit mehr als zwei Nachkommastellen.",
+   "Runden Sie den Betrag auf zwei Nachkommastellen oder streichen Sie die Null am Ende (aus 200.000 wird 200.00). Schreiben Sie den tatsächlich erhaltenen Betrag auf den Cent (132.83), also denselben Wert wie auf der Anzahlungsrechnung oder dem Kontoauszug. Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+  ],
+  "fr": [
+   "Montant déjà payé avec plus de deux décimales.",
+   "Arrondissez le montant à deux décimales, ou supprimez le zéro final (200.000 devient 200.00). Écrivez le montant réellement reçu, au centime (132.83), le même que sur la facture d'acompte ou le relevé bancaire. Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+  ],
+  "nl": [
+   "Reeds betaald bedrag heeft meer dan twee decimalen.",
+   "Rond het bedrag af op twee decimalen, of laat de nul aan het eind weg (200.000 wordt 200.00). Schrijf het werkelijk ontvangen bedrag op de cent (132.83), hetzelfde als op de voorschotfactuur of het bankafschrift. Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+  ]
+ },
+ "BR-DEC-17": {
+  "source": "en16931",
+  "en": [
+   "Rounding amount has more than two decimals.",
+   "Round the amount to two decimals, or drop the trailing zero (200.000 becomes 200.00). Round the amounts themselves to two decimals; BT-114 is only for rounding the amount due further, for example to 0.05 in cash, so it is whole cents (0.02) or left out. Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+  ],
+  "de": [
+   "Rundungsbetrag mit mehr als zwei Nachkommastellen.",
+   "Runden Sie den Betrag auf zwei Nachkommastellen oder streichen Sie die Null am Ende (aus 200.000 wird 200.00). Runden Sie die Beträge selbst auf zwei Nachkommastellen; BT-114 dient nur dazu, den fälligen Betrag weiter zu runden, etwa auf 0.05 bei Barzahlung, und ist daher ein Centbetrag (0.02) oder entfällt. Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+  ],
+  "fr": [
+   "Montant d'arrondi avec plus de deux décimales.",
+   "Arrondissez le montant à deux décimales, ou supprimez le zéro final (200.000 devient 200.00). Arrondissez les montants eux-mêmes à deux décimales ; BT-114 sert seulement à arrondir davantage le montant à payer, par exemple à 0.05 en espèces, il vaut donc des centimes entiers (0.02) ou il est omis. Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+  ],
+  "nl": [
+   "Afrondingsbedrag heeft meer dan twee decimalen.",
+   "Rond het bedrag af op twee decimalen, of laat de nul aan het eind weg (200.000 wordt 200.00). Rond de bedragen zelf af op twee decimalen; BT-114 is alleen om het te betalen bedrag verder af te ronden, bijvoorbeeld op 0.05 bij contante betaling, dus het is een heel aantal centen (0.02) of het blijft weg. Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+  ]
+ },
+ "BR-DEC-18": {
+  "source": "en16931",
+  "en": [
+   "Amount due has more than two decimals.",
+   "Round the amount to two decimals, or drop the trailing zero (200.000 becomes 200.00). Work it out from the rounded figures: BT-112 less BT-113 plus BT-114, which BR-CO-16 checks. Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+  ],
+  "de": [
+   "Fälliger Betrag mit mehr als zwei Nachkommastellen.",
+   "Runden Sie den Betrag auf zwei Nachkommastellen oder streichen Sie die Null am Ende (aus 200.000 wird 200.00). Berechnen Sie ihn aus den gerundeten Werten: BT-112 minus BT-113 plus BT-114, wie BR-CO-16 prüft. Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+  ],
+  "fr": [
+   "Montant à payer avec plus de deux décimales.",
+   "Arrondissez le montant à deux décimales, ou supprimez le zéro final (200.000 devient 200.00). Calculez-le à partir des valeurs arrondies : BT-112 moins BT-113 plus BT-114, ce que contrôle BR-CO-16. Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+  ],
+  "nl": [
+   "Te betalen bedrag heeft meer dan twee decimalen.",
+   "Rond het bedrag af op twee decimalen, of laat de nul aan het eind weg (200.000 wordt 200.00). Bereken het uit de afgeronde bedragen: BT-112 min BT-113 plus BT-114, wat BR-CO-16 controleert. Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+  ]
+ },
+ "BR-DEC-19": {
+  "source": "en16931",
+  "en": [
+   "VAT category taxable amount has more than two decimals.",
+   "Round each line net amount (BT-131) and each allowance and charge first, then add up those of the category. The category's own sum rule (for standard rate BR-S-08) then holds as well. Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+  ],
+  "de": [
+   "Bemessungsgrundlage je Steuerkategorie mit mehr als zwei Nachkommastellen.",
+   "Runden Sie zuerst jeden Positionsnettobetrag (BT-131) und jeden Nachlass und Zuschlag, und addieren Sie dann die der Kategorie. Dann ist auch die Summenregel der Kategorie erfüllt (beim Normalsatz BR-S-08). Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+  ],
+  "fr": [
+   "Base imposable par catégorie avec plus de deux décimales.",
+   "Arrondissez d'abord chaque montant net de ligne (BT-131) et chaque remise et frais, puis additionnez ceux de la catégorie. La règle de somme de la catégorie (au taux normal BR-S-08) est alors respectée aussi. Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+  ],
+  "nl": [
+   "Belastbaar bedrag per categorie heeft meer dan twee decimalen.",
+   "Rond eerst elk nettoregelbedrag (BT-131) en elke korting en toeslag af, en tel dan die van de categorie op. Dan klopt ook de somregel van de categorie (bij normaal tarief BR-S-08). Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+  ]
+ },
+ "BR-DEC-20": {
+  "source": "en16931",
+  "en": [
+   "VAT category tax amount has more than two decimals.",
+   "Work out the VAT once per category, on its taxable amount (BT-116), and round it to two decimals: 48.5051 becomes 48.51. Add the rounded category amounts up for the VAT total (BT-110), which BR-CO-14 checks. Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+  ],
+  "de": [
+   "Steuerbetrag je Steuerkategorie mit mehr als zwei Nachkommastellen.",
+   "Berechnen Sie die Umsatzsteuer einmal je Kategorie auf ihre Bemessungsgrundlage (BT-116) und runden Sie auf zwei Nachkommastellen: aus 48.5051 wird 48.51. Addieren Sie die gerundeten Kategoriebeträge zum Umsatzsteuer-Gesamtbetrag (BT-110), wie BR-CO-14 prüft. Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+  ],
+  "fr": [
+   "Montant de TVA par catégorie avec plus de deux décimales.",
+   "Calculez la TVA une fois par catégorie, sur sa base imposable (BT-116), et arrondissez-la à deux décimales : 48.5051 devient 48.51. Additionnez les montants arrondis des catégories pour le total de TVA (BT-110), ce que contrôle BR-CO-14. Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+  ],
+  "nl": [
+   "Btw-bedrag per categorie heeft meer dan twee decimalen.",
+   "Bereken de btw één keer per categorie, over het belastbaar bedrag (BT-116), en rond af op twee decimalen: 48.5051 wordt 48.51. Tel de afgeronde categoriebedragen op voor het btw-totaal (BT-110), wat BR-CO-14 controleert. Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+  ]
+ },
  "BR-DEC-23": {
   "source": "en16931",
   "en": [
@@ -2131,6 +2435,82 @@ export const OFFICIAL_TEMPLATES = {
   "nl": [
    "Nettoregelbedrag heeft meer dan twee decimalen.",
    "Rond elk nettoregelbedrag af op twee decimalen voordat u het schrijft; de eenheidsprijs (BT-146) mag meer decimalen houden. Bouw de documenttotalen en de btw-uitsplitsing op uit de afgeronde regelbedragen, zodat de andere somcontroles blijven slagen. Stel uw export zo in dat alle geldbedragen met precies twee decimalen worden geschreven."
+  ]
+ },
+ "BR-DEC-24": {
+  "source": "en16931",
+  "en": [
+   "Line allowance amount has more than two decimals.",
+   "Round the amount to two decimals (3.08625 becomes 3.09). Take the rounded amount off the line net amount (BT-131), so the line stays consistent: 123.45 less 3.09 is 120.36. Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+  ],
+  "de": [
+   "Nachlassbetrag (Position) mit mehr als zwei Nachkommastellen.",
+   "Runden Sie den Betrag auf zwei Nachkommastellen (aus 3.08625 wird 3.09). Ziehen Sie den gerundeten Betrag vom Positionsnettobetrag (BT-131) ab, damit die Position stimmig bleibt: 123.45 minus 3.09 sind 120.36. Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+  ],
+  "fr": [
+   "Montant de remise de ligne avec plus de deux décimales.",
+   "Arrondissez le montant à deux décimales (3.08625 devient 3.09). Déduisez le montant arrondi du montant net de la ligne (BT-131), pour que la ligne reste cohérente : 123.45 moins 3.09 font 120.36. Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+  ],
+  "nl": [
+   "Bedrag regelkorting heeft meer dan twee decimalen.",
+   "Rond het bedrag af op twee decimalen (3.08625 wordt 3.09). Trek het afgeronde bedrag af van het nettoregelbedrag (BT-131), zodat de regel klopt: 123.45 min 3.09 is 120.36. Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+  ]
+ },
+ "BR-DEC-25": {
+  "source": "en16931",
+  "en": [
+   "Line allowance base amount has more than two decimals.",
+   "Round the base amount to two decimals (28.875 becomes 28.88). Work the amount out from the rounded base and round it too: 10 % of 28.88 is 2.89. Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+  ],
+  "de": [
+   "Grundbetrag des Nachlasses (Position) mit mehr als zwei Nachkommastellen.",
+   "Runden Sie den Grundbetrag auf zwei Nachkommastellen (aus 28.875 wird 28.88). Berechnen Sie den Betrag aus dem gerundeten Grundbetrag und runden Sie auch ihn: 10 % von 28.88 sind 2.89. Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+  ],
+  "fr": [
+   "Base de remise de ligne avec plus de deux décimales.",
+   "Arrondissez le montant de base à deux décimales (28.875 devient 28.88). Calculez le montant à partir de la base arrondie et arrondissez-le aussi : 10 % de 28.88 font 2.89. Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+  ],
+  "nl": [
+   "Basisbedrag regelkorting heeft meer dan twee decimalen.",
+   "Rond het basisbedrag af op twee decimalen (28.875 wordt 28.88). Bereken het bedrag uit het afgeronde basisbedrag en rond ook dat af: 10 % van 28.88 is 2.89. Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+  ]
+ },
+ "BR-DEC-27": {
+  "source": "en16931",
+  "en": [
+   "Line charge amount has more than two decimals.",
+   "Round the amount to two decimals (3.08625 becomes 3.09). Add the rounded amount to the line net amount (BT-131), so the line stays consistent: 123.45 plus 3.09 is 126.54. Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+  ],
+  "de": [
+   "Zuschlagsbetrag (Position) mit mehr als zwei Nachkommastellen.",
+   "Runden Sie den Betrag auf zwei Nachkommastellen (aus 3.08625 wird 3.09). Schlagen Sie den gerundeten Betrag auf den Positionsnettobetrag (BT-131) auf, damit die Position stimmig bleibt: 123.45 plus 3.09 sind 126.54. Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+  ],
+  "fr": [
+   "Montant des frais de ligne avec plus de deux décimales.",
+   "Arrondissez le montant à deux décimales (3.08625 devient 3.09). Ajoutez le montant arrondi au montant net de la ligne (BT-131), pour que la ligne reste cohérente : 123.45 plus 3.09 font 126.54. Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+  ],
+  "nl": [
+   "Bedrag regeltoeslag heeft meer dan twee decimalen.",
+   "Rond het bedrag af op twee decimalen (3.08625 wordt 3.09). Tel het afgeronde bedrag op bij het nettoregelbedrag (BT-131), zodat de regel klopt: 123.45 plus 3.09 is 126.54. Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+  ]
+ },
+ "BR-DEC-28": {
+  "source": "en16931",
+  "en": [
+   "Line charge base amount has more than two decimals.",
+   "Round the base amount to two decimals (28.875 becomes 28.88). Work the amount out from the rounded base and round it too: 10 % of 28.88 is 2.89. Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+  ],
+  "de": [
+   "Grundbetrag des Zuschlags (Position) mit mehr als zwei Nachkommastellen.",
+   "Runden Sie den Grundbetrag auf zwei Nachkommastellen (aus 28.875 wird 28.88). Berechnen Sie den Betrag aus dem gerundeten Grundbetrag und runden Sie auch ihn: 10 % von 28.88 sind 2.89. Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+  ],
+  "fr": [
+   "Base des frais de ligne avec plus de deux décimales.",
+   "Arrondissez le montant de base à deux décimales (28.875 devient 28.88). Calculez le montant à partir de la base arrondie et arrondissez-le aussi : 10 % de 28.88 font 2.89. Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+  ],
+  "nl": [
+   "Basisbedrag regeltoeslag heeft meer dan twee decimalen.",
+   "Rond het basisbedrag af op twee decimalen (28.875 wordt 28.88). Bereken het bedrag uit het afgeronde basisbedrag en rond ook dat af: 10 % van 28.88 is 2.89. Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
   ]
  },
  "BR-DEX-01": {
