@@ -145,7 +145,7 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
     {
       path: "/global-shop-solutions-alternative",
       label: "Global Shop Solutions alternative",
-      title: `Global Shop Solutions alternative for quoting-first shops · ${SITE_NAME}`,
+      title: `Global Shop Solutions alternative for quoting · ${SITE_NAME}`,
       description: `Global Shop Solutions and ${SITE_NAME} side by side from each one's own pages: price, getting started, estimating, AI and connections.`,
       changefreq: "monthly",
       priority: 0.8,
