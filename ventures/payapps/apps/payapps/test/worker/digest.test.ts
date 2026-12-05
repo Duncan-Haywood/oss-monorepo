@@ -682,7 +682,9 @@ describe("weekly digest", () => {
     // so pin Date there (the test went red once those dates were more than two weeks old).
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-11-23T13:00:00Z"));
-    onTestFinished(() => vi.useRealTimers());
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
     const { orgId, userId: as, user: owner } = await setupTenant("owner");
     await grantPlan(orgId);
     await call(`/api/orgs/${orgId}/digest`, { method: "PUT", as, json: { enabled: true } });
