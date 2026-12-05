@@ -35,8 +35,9 @@ installed crown**. Those numbers cannot see the grade or the extras.
   caulk hiding a bad joint.
 - **Simple cove** is the cheap special. **Colonial** is more cuts.
   **Built-up** is two or three stacked pieces.
-- **Flat, 8-ft** is the cheap-special assumption. A cathedral or
-  tray ceiling changes the spring angle. A two-story foyer is a
+- **Flat, 8-ft** is the cheap-special assumption. A cathedral ceiling
+  adds compound transitions where the level run meets the rake; a
+  tray adds returns and steps. A two-story foyer is a
   scaffold ticket.
 - **Demo, blocking, an LED cove, and matching existing casing**
   are their own tickets. They do not live in an $8/ft dump.
