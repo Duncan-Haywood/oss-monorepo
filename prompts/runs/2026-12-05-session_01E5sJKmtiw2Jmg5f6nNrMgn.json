@@ -31,7 +31,8 @@
   "outcome": "partial",
   "errors": [
     "roadmap_claim.py --bets took over 120 s in the foreground and was killed; re-ran in the background (~6 min).",
-    "PR cannot merge: every pull_request_target run (Risk review, Security gate) ends startup_failure since 2026-12-02, so the required risk-review, security-scan and adversarial-gate checks never report (owner-side, PR #21421, PR #21621)."
+    "PR cannot merge: every pull_request_target run (Risk review, Security gate) ends startup_failure since 2026-12-02, so the required risk-review, security-scan and adversarial-gate checks never report (owner-side, PR #21421, PR #21621).",
+    "cmmc CI typecheck failed on FodLog.test.tsx (HTMLElement to HTMLSelectElement cast): local tsc had run before the test files were written. Fixed with the repo's `as unknown as` pattern; pnpm typecheck re-run clean."
   ],
   "integrity_issues": [],
   "doc_friction": [

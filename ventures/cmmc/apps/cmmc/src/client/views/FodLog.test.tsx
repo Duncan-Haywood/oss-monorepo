@@ -133,7 +133,7 @@ describe("FodLogCard", () => {
     const { posts } = setup(true);
     fireEvent.click(await screen.findByRole("button", { name: "Log a FOD check" }));
     fireEvent.change(screen.getByLabelText("Kind"), { target: { value: "lost_item" } });
-    expect((screen.getByLabelText("Result") as HTMLSelectElement).value).toBe("missing");
+    expect((screen.getByLabelText("Result") as unknown as HTMLSelectElement).value).toBe("missing");
     fireEvent.change(screen.getByLabelText("Area"), { target: { value: "Assembly" } });
     fireEvent.change(screen.getByLabelText("What is missing"), {
       target: { value: "Safety wire pliers" },
