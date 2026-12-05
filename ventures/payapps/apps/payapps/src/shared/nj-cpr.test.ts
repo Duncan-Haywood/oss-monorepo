@@ -148,6 +148,9 @@ describe("buildNjCpr", () => {
     expect(v[P[0].program]).toBe("Rivera, Ana L (Electrician)");
     expect(v[P[0].health]).toBe("21.00");
     expect(v[P[0].pension]).toBe("15.00");
+    // Benefit types the worker has no credit for stay blank, not 0.00 or a stray cent.
+    expect(v[P[0].vacation]).toBe("");
+    expect(v[P[0].training]).toBe("");
     expect(v[P[0].account]).toBe("22-1234567");
     expect(v[P[1].health]).toBe("21.00");
     expect(v[P[1].pension]).toBe("");
@@ -268,6 +271,20 @@ describe("filling the MW-562", () => {
   it("names a PDF that is not the MW-562", async () => {
     const other = await readFormFields(makeFormPdf([{ name: "Name", kind: "text" }]));
     expect(mw562Problem(other)).toMatch(/not NJDOL's fillable MW-562/);
+  });
+
+  it("calls a form with up to 50 changed fields a new revision, and more a different PDF", () => {
+    const { text, boxes } = mw562FieldNames();
+    const all = [
+      ...text.map((name) => ({ name, kind: "text" as const })),
+      ...boxes.map((name) => ({ name, kind: "checkbox" as const })),
+    ];
+    const without = (n: number) =>
+      new Map(all.slice(n).map((f) => [f.name, { ...f, maxLen: null, onState: null, value: "" }]));
+    expect(mw562Problem(without(0))).toBeNull();
+    expect(mw562Problem(without(1))).toMatch(/1 field\(s\) differ/);
+    expect(mw562Problem(without(50))).toMatch(/not the revision PayApps knows.*50 field/);
+    expect(mw562Problem(without(51))).toMatch(/not NJDOL's fillable MW-562/);
   });
 
   // NJDOL's form is not vendored (it is NJDOL's file); point NJ_MW562 at a downloaded copy to fill

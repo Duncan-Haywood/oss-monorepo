@@ -13,6 +13,9 @@ describe("hours", () => {
     expect(parseHours("")).toBe(0);
     expect(parseHours("8.125")).toBeNull();
     expect(parseHours("100")).toBeNull();
+    // A trailing point is whole hours (someone mid-way through typing "8.5").
+    expect(parseHours("8.")).toBe(800);
+    expect(parseHours(".5")).toBeNull();
     expect(payFor(850, 4_250)).toBe(36_125);
     expect(payFor(1, 50)).toBe(1); // 0.5 cent rounds half up
   });

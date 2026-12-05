@@ -1,0 +1,501 @@
+{
+  "date": "2026-12-05",
+  "session": "https://claude.ai/code/session_01AcxTtHrgwj1Nqw1XwSQszT",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-05T21:06:51Z",
+  "ended": "2026-12-05T21:08:54Z",
+  "wall_minutes": 8.32,
+  "tokens_in": 5944448,
+  "tokens_out": 24161,
+  "cost_usd": 2.3549,
+  "tool_calls": 70,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21690",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "payapps worker suite: test/worker/digest.test.ts and test/worker/ga-affidavit.test.ts fail on main today (date-dependent); already fixed in open PRs #21609, #21619, #21658, #21670, so not fixed again here",
+    "This PR cannot merge: required adversarial-gate fails on every PR since PR #21211 (sparse checkout leaves out platform/security/locks/pyyaml.txt), and the gate runs main's copy. No merge to main since 2026-12-02 03:26 UTC; 539 open PRs. Owner notified to admin-merge PR #21267."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "CLAUDE.md",
+      "issue": "'Every session lands its own work' assumes the required checks can pass; with main's adversarial-gate broken for 3 days, every run still opens a PR that cannot merge (539 open). Nothing in the start-of-run path (security_next, ideas, route) says main is jammed; this run only found out from a roadmap_claim collision."
+    },
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "Step 0 lists only defects in merged records; today's payapps red baseline (digest, ga-affidavit) is fixed in four unmerged redteam PRs that step 0 cannot see, so each new run rediscovers it."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--slug redteam-payapps-YYYY-MM-DD collides between same-day redteam runs on the same venture (taken 5 h earlier by another run); the default slug names nothing about the target file."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "why": "A red baseline elsewhere in the venture (digest, ga-affidavit) is a real defect to fix first, but four open PRs already fix it",
+      "did": "left it to those PRs, recorded it here",
+      "result": "no fifth duplicate fix; still red on main until the gate is unblocked"
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "Steps 2-5 of landing (checks --wait, merge) cannot succeed while main's adversarial-gate is broken",
+      "did": "opened the PR ready, did not wait 30 min on a check known to fail; pushed the owner a notification naming PR #21267 as the one admin merge that unblocks main",
+      "result": "PR open, unmerged"
+    },
+    {
+      "file": "prompt.md",
+      "why": "No new blog post: a red-team fix to file names and test gaps has no customer-facing story",
+      "did": "none",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Targets in payapps (bet #1): export/model.ts 33%, shared/hours.ts 75%, shared/nj-cpr.ts 62%; 22 seeded, 13 caught (59%) before, 21/22 (95.5%) after; the one left is toFixed(3) on integer hundredths (equivalent). Guard added (4b): test/unit/exports.test.ts scans payapps src for `project.number ?? ...name`; it failed on both original lines and passes after the fix. Main-wide finding: adversarial-gate verdict job broken since #21211; fix PRs #21267/#21288/#21293/#21390/#21402/#21685 all need an admin merge.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/payapps/apps/payapps/src/worker/services/export/model.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/worker/services/export/xlsx.test.ts test/unit/exports.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 169118036,
+        "commit": "6aa46378f",
+        "sites": 6,
+        "baseline_seconds": 0.5,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/worker/services/export/model.ts",
+            "line": 55,
+            "col": 31,
+            "operator": "div-to-times",
+            "before": "const whole = Math.floor(abs / 100).toLocaleString(\"en-US\");",
+            "after": "const whole = Math.floor(abs * 100).toLocaleString(\"en-US\");",
+            "line_text": "  const whole = Math.floor(abs / 100).toLocaleString(\"en-US\");",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/worker/services/export/model.ts",
+            "line": 55,
+            "col": 33,
+            "operator": "const-plus-one",
+            "before": "const whole = Math.floor(abs / 100).toLocaleString(\"en-US\");",
+            "after": "const whole = Math.floor(abs / 101).toLocaleString(\"en-US\");",
+            "line_text": "  const whole = Math.floor(abs / 100).toLocaleString(\"en-US\");",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/worker/services/export/model.ts",
+            "line": 57,
+            "col": 15,
+            "operator": "lt-to-le",
+            "before": "return cents < 0 ? `(${s})` : s;",
+            "after": "return cents <= 0 ? `(${s})` : s;",
+            "line_text": "  return cents < 0 ? `(${s})` : s;",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "test added in the target suite (red team 2026-12-05)"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/worker/services/export/model.ts",
+            "line": 57,
+            "col": 17,
+            "operator": "const-plus-one",
+            "before": "return cents < 0 ? `(${s})` : s;",
+            "after": "return cents < 1 ? `(${s})` : s;",
+            "line_text": "  return cents < 0 ? `(${s})` : s;",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "test added in the target suite (red team 2026-12-05)"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/worker/services/export/model.ts",
+            "line": 61,
+            "col": 13,
+            "operator": "eq-flip",
+            "before": "return bps === null ? \"\" : `${(bps / 100).toFixed(2)}%`;",
+            "after": "return bps !== null ? \"\" : `${(bps / 100).toFixed(2)}%`;",
+            "line_text": "  return bps === null ? \"\" : `${(bps / 100).toFixed(2)}%`;",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "test added in the target suite (red team 2026-12-05)"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/worker/services/export/model.ts",
+            "line": 67,
+            "col": 21,
+            "operator": "const-plus-one",
+            "before": ".replace(/[^a-z0-9]+/g, \"-\")",
+            "after": ".replace(/[^a-z0-10]+/g, \"-\")",
+            "line_text": "    .replace(/[^a-z0-9]+/g, \"-\")",
+            "caught": false,
+            "seconds": 0.4,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "test added in the target suite (red team 2026-12-05)"
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/hours.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/hours.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 715198409,
+        "commit": "6aa46378f",
+        "sites": 19,
+        "baseline_seconds": 0.5,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/hours.ts",
+            "line": 13,
+            "col": 24,
+            "operator": "div-to-times",
+            "before": "const s = (hundredths / 100).toFixed(2);",
+            "after": "const s = (hundredths * 100).toFixed(2);",
+            "line_text": "  const s = (hundredths / 100).toFixed(2);",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/hours.ts",
+            "line": 13,
+            "col": 39,
+            "operator": "const-plus-one",
+            "before": "const s = (hundredths / 100).toFixed(2);",
+            "after": "const s = (hundredths / 100).toFixed(3);",
+            "line_text": "  const s = (hundredths / 100).toFixed(2);",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "equivalent",
+            "caught_after_fix": false,
+            "note": "hours are integer hundredths (schema: z.number().int()), so toFixed(3) only adds a trailing 0 that the next line strips; formatHours prints the same string for every valid input"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/hours.ts",
+            "line": 21,
+            "col": 20,
+            "operator": "const-plus-one",
+            "before": "const m = /^(\\d{1,2})(?:\\.(\\d{0,2}))?$/.exec(s);",
+            "after": "const m = /^(\\d{1,3})(?:\\.(\\d{0,2}))?$/.exec(s);",
+            "line_text": "  const m = /^(\\d{1,2})(?:\\.(\\d{0,2}))?$/.exec(s);",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/hours.ts",
+            "line": 21,
+            "col": 32,
+            "operator": "const-plus-one",
+            "before": "const m = /^(\\d{1,2})(?:\\.(\\d{0,2}))?$/.exec(s);",
+            "after": "const m = /^(\\d{1,2})(?:\\.(\\d{1,2}))?$/.exec(s);",
+            "line_text": "  const m = /^(\\d{1,2})(?:\\.(\\d{0,2}))?$/.exec(s);",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "test added in the target suite (red team 2026-12-05)"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/hours.ts",
+            "line": 21,
+            "col": 34,
+            "operator": "const-plus-one",
+            "before": "const m = /^(\\d{1,2})(?:\\.(\\d{0,2}))?$/.exec(s);",
+            "after": "const m = /^(\\d{1,2})(?:\\.(\\d{0,3}))?$/.exec(s);",
+            "line_text": "  const m = /^(\\d{1,2})(?:\\.(\\d{0,2}))?$/.exec(s);",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/hours.ts",
+            "line": 23,
+            "col": 28,
+            "operator": "plus-to-minus",
+            "before": "return Number(m[1]) * 100 + Number((m[2] ?? \"\").padEnd(2, \"0\"));",
+            "after": "return Number(m[1]) * 100 - Number((m[2] ?? \"\").padEnd(2, \"0\"));",
+            "line_text": "  return Number(m[1]) * 100 + Number((m[2] ?? \"\").padEnd(2, \"0\"));",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/hours.ts",
+            "line": 23,
+            "col": 40,
+            "operator": "const-plus-one",
+            "before": "return Number(m[1]) * 100 + Number((m[2] ?? \"\").padEnd(2, \"0\"));",
+            "after": "return Number(m[1]) * 100 + Number((m[3] ?? \"\").padEnd(2, \"0\"));",
+            "line_text": "  return Number(m[1]) * 100 + Number((m[2] ?? \"\").padEnd(2, \"0\"));",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/hours.ts",
+            "line": 23,
+            "col": 57,
+            "operator": "const-plus-one",
+            "before": "return Number(m[1]) * 100 + Number((m[2] ?? \"\").padEnd(2, \"0\"));",
+            "after": "return Number(m[1]) * 100 + Number((m[2] ?? \"\").padEnd(3, \"0\"));",
+            "line_text": "  return Number(m[1]) * 100 + Number((m[2] ?? \"\").padEnd(2, \"0\"));",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/nj-cpr.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/nj-cpr.test.ts test/unit/certified-payroll-page.test.tsx  (in ventures/payapps/apps/payapps)",
+        "seed": 326643803,
+        "commit": "6aa46378f",
+        "sites": 100,
+        "baseline_seconds": 1.4,
+        "baseline_skipped": 1,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/nj-cpr.ts",
+            "line": 120,
+            "col": 18,
+            "operator": "const-plus-one",
+            "before": "const m = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(iso);",
+            "after": "const m = /^(\\d{5})-(\\d{2})-(\\d{2})$/.exec(iso);",
+            "line_text": "  const m = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(iso);",
+            "caught": true,
+            "seconds": 1.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/nj-cpr.ts",
+            "line": 146,
+            "col": 26,
+            "operator": "eq-flip",
+            "before": "if (k === \"st\" || k === \"ot\") text.push(...Object.values(v as Record<string, string>));",
+            "after": "if (k === \"st\" || k !== \"ot\") text.push(...Object.values(v as Record<string, string>));",
+            "line_text": "      if (k === \"st\" || k === \"ot\") text.push(...Object.values(v as Record<string, string>));",
+            "caught": true,
+            "seconds": 1.2,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/nj-cpr.ts",
+            "line": 169,
+            "col": 23,
+            "operator": "const-plus-one",
+            "before": "if (missing.length > 50) {",
+            "after": "if (missing.length > 51) {",
+            "line_text": "  if (missing.length > 50) {",
+            "caught": false,
+            "seconds": 1.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "test added in the target suite (red team 2026-12-05)"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/nj-cpr.ts",
+            "line": 217,
+            "col": 67,
+            "operator": "neq-flip",
+            "before": "else if (new Date(`${payroll.weekEnding}T00:00:00Z`).getUTCDay() !== 6) {",
+            "after": "else if (new Date(`${payroll.weekEnding}T00:00:00Z`).getUTCDay() === 6) {",
+            "line_text": "  else if (new Date(`${payroll.weekEnding}T00:00:00Z`).getUTCDay() !== 6) {",
+            "caught": true,
+            "seconds": 1.2,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/nj-cpr.ts",
+            "line": 260,
+            "col": 42,
+            "operator": "true-to-false",
+            "before": "put(C.end, njDate(payroll.weekEnding, true), \"Week\", \"payroll end date\");",
+            "after": "put(C.end, njDate(payroll.weekEnding, false), \"Week\", \"payroll end date\");",
+            "line_text": "    put(C.end, njDate(payroll.weekEnding, true), \"Week\", \"payroll end date\");",
+            "caught": true,
+            "seconds": 1.3,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/nj-cpr.ts",
+            "line": 268,
+            "col": 36,
+            "operator": "true-to-false",
+            "before": "values[MW562.certBoxes.eSign] = true;",
+            "after": "values[MW562.certBoxes.eSign] = false;",
+            "line_text": "    values[MW562.certBoxes.eSign] = true;",
+            "caught": true,
+            "seconds": 1.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/nj-cpr.ts",
+            "line": 381,
+            "col": 18,
+            "operator": "const-plus-one",
+            "before": "vacation: 0,",
+            "after": "vacation: 1,",
+            "line_text": "        vacation: 0,",
+            "caught": false,
+            "seconds": 1.2,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "test added in the target suite (red team 2026-12-05)"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/nj-cpr.ts",
+            "line": 382,
+            "col": 18,
+            "operator": "const-plus-one",
+            "before": "training: 0,",
+            "after": "training: 1,",
+            "line_text": "        training: 0,",
+            "caught": false,
+            "seconds": 1.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "test added in the target suite (red team 2026-12-05)"
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/payapps/apps/payapps/src/worker/services/export/model.ts",
+        "issue": "exportFileName (and changeOrderFileName in src/shared/change-order-request.ts) used `project.number ?? project.name`, so a blank or whitespace project number (projectFields.number is optText: trimmed, \"\" kept, not nulled) produced 'payapp-1.pdf' / 'co-2.pdf' with no job in the file name, while every PDF header treats \"\" as no number. Now `number?.trim() || name`; tests in test/unit/exports.test.ts and change-order-request.test.ts.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21690"
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "5215adf6-e192-5275-ac27-0a844fda03f4",
+    "transcripts": 1,
+    "first": "2026-12-05T21:06:51Z",
+    "last": "2026-12-05T21:15:10Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 68,
+        "input": 130,
+        "output": 24161,
+        "thinking": 4826,
+        "cache_read": 5856850,
+        "cache_write_5m": 0,
+        "cache_write_1h": 87468,
+        "api_equivalent_usd": 2.3549,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 68,
+      "input": 130,
+      "output": 24161,
+      "thinking": 4826,
+      "cache_read": 5856850,
+      "cache_write_5m": 0,
+      "cache_write_1h": 87468,
+      "api_equivalent_usd": 2.3549,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.985,
+    "tool_calls": 70,
+    "tools": {
+      "Bash": 69,
+      "PushNotification": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 8.32,
+      "active_minutes": 8.32,
+      "model_minutes": 5.54,
+      "tool_minutes": 2.78,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "seeding and triaging 22 mutants, one fix, a lint test, diagnosing the jammed gate",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 127.4,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
