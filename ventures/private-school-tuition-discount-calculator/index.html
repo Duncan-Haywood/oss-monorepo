@@ -57,7 +57,7 @@
       <div><label for="loss">Students lost per 1% sticker increase (%)</label><input type="number" id="loss" min="0" step="0.05" max="10" value="0.2"></div>
     </div>
     <h2 style="margin-top:20px">2. Students by financial-aid group</h2>
-    <p class="note">One row per group of similar awards. Full-pay families are a group with an award of zero. Up to eight.</p>
+    <p class="note">One row per group of similar awards. Full-pay families are a group with an award of zero. Up to eight. Include every discount off the sticker price: need-based aid, merit awards, staff tuition remission and sibling discounts. Enter them as separate groups if you want to compare with peer figures that report need-based aid and the total discount separately.</p>
     <div class="scroll"><table id="bands"><thead><tr><th>Group</th><th>Students</th><th>Average award ($)</th><th></th></tr></thead><tbody></tbody></table></div>
     <button type="button" class="secondary" id="add-band">Add a group</button>
     <button type="button" id="solve">Calculate</button>
@@ -82,7 +82,7 @@
     <h2>How it is built</h2>
     <p><strong>Net tuition:</strong> students times sticker price, less the average award of each group times its students. The discount rate is total aid divided by gross tuition.</p>
     <p><strong>Break-even enrollment:</strong> fixed costs divided by what each student adds after their extra cost, at your current aid mix. <strong>Highest useful award:</strong> sticker price minus the extra cost of a student; below it, one more student adds money.</p>
-    <p><strong>Increases:</strong> each scenario raises the sticker price and either holds every award at today's dollars or scales awards with the price, then removes the share of families you expect to lose. The test suite checks that these figures tie to the plain arithmetic.</p>
+    <p><strong>Increases:</strong> each scenario raises the sticker price and either holds every award at today's dollars or scales awards with the price, then removes the share of families you expect to lose. That loss is taken evenly from every group; in practice, aided families can leave faster when awards are held flat, so treat the held-aid surplus as the optimistic case. The test suite checks that these figures tie to the plain arithmetic.</p>
   </section>
   <section class="card">
     <h2>Common questions</h2>
@@ -113,6 +113,8 @@
     import { solve, money, pctText, resultText, resultCsv, serializeState, parseState, sampleInput, MAX_BANDS } from "./calc.mjs";
     import { record, setUsageOptOut, usageOptedOut } from "./usage.mjs";
     const $ = (s) => document.querySelector(s);
+    // A cleared number field is missing, not zero: Number("") is 0 and would pass validation.
+    const num = (el) => (el.value.trim() === "" ? NaN : Number(el.value));
     const status = $("#form-status");
     const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     let R = null;
@@ -122,9 +124,9 @@
     function setBands(bands) { $("#bands tbody").innerHTML = bands.map(bandRow).join(""); }
     function read() {
       return {
-        sticker: Number($("#sticker").value), capacity: Number($("#cap").value), fixedCosts: Number($("#fixed").value), variableCost: Number($("#vc").value),
-        targetSurplus: Number($("#target").value), lossPer1Pct: Number($("#loss").value),
-        bands: [...document.querySelectorAll("#bands tbody tr")].map((r) => ({ label: r.querySelector(".bl").value.trim(), students: Number(r.querySelector(".bs").value), aid: Number(r.querySelector(".ba").value) })),
+        sticker: num($("#sticker")), capacity: num($("#cap")), fixedCosts: num($("#fixed")), variableCost: num($("#vc")),
+        targetSurplus: num($("#target")), lossPer1Pct: num($("#loss")),
+        bands: [...document.querySelectorAll("#bands tbody tr")].map((r) => ({ label: r.querySelector(".bl").value.trim(), students: num(r.querySelector(".bs")), aid: num(r.querySelector(".ba")) })),
       };
     }
     function fill(s) {
