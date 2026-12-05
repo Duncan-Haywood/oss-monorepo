@@ -23,11 +23,21 @@ took longer than any other job in the agent-changeable runner pool, and it repor
 
 ## Change
 
-- `contrast.mjs` runs a pool of `CONCURRENCY` tabs (default `min(8, 2 x cores)`) per
+- `contrast.mjs` runs a pool of `CONCURRENCY` tabs (default `min(4, cores)`) per
   viewport/scheme run. Each worker takes the next page from a shared cursor and files findings
   under that page's slot. The slots are flattened in run-then-page order, so the report and
   `JSON_OUT` come out in the same order as the one-tab loop. Each worker keeps one tab (one
   browser context) for the whole run, as the old loop kept one tab for all pages.
+- **A page that fails to load gets one more try in a fresh tab.** The first full-size shard runs
+  showed why. Run A (8 tabs, before this retry) died at page-run 7,400 of 9,976 with an uncaught
+  Playwright assertion (`No session with given id`, inside `CRSession._onMessage`). Run B
+  finished in 24.2 min, but 753 of its 1,624 findings were `load-failed: Page crashed`: once a
+  renderer crashes, every later `goto` in that tab fails. Run C (4 tabs, retry only for crashed
+  tabs) recovered one crash but still had 265 `load-failed`, all on `writing/` pages, timeouts and
+  interrupted navigations. Forty of those pages, re-run alone at 1 tab and at 4, loaded every time.
+  So the retry now covers any load failure, and a page that fails twice is still reported. The
+  old one-tab loop had the same weakness: one crash would have failed the rest of its run.
+  Default tabs: `min(4, cores)`. 4 and 8 measured the same, and 4 holds less renderer memory.
 - `SHARD=i/k` measures every k-th page starting at the i-th. It is printed, it is not a sample,
   and a bad value exits 2.
 - `browser-checks-ci.yml`'s plan step expands `contrast` into six matrix entries,
@@ -43,6 +53,9 @@ took longer than any other job in the agent-changeable runner pool, and it repor
 - Shards cover the list: `SAMPLE_EVERY=100 COLOR_SCHEMES=light` had 150 pages whole and
   50 + 50 + 50 as `SHARD=1/3`, `2/3`, `3/3`. The pages with findings in the union matched the
   whole run's (13 = 13).
+- Recovery: a scratch copy of the script crashed one tab's renderer on purpose (DevTools
+  `Page.crash`) before one page. The run printed "1 page-run(s) failed to load and were measured
+  once more", had no `load-failed`, and its `JSON_OUT` matched a run without the crash.
 - `python3 -m unittest test_browser_checks`: 55 tests OK. I ran the plan step's script on the
   default list, on `contrast` alone and on `sweep, journey`, and checked its output.
 - **The check was already timing-sensitive before this change.** On a larger sample
