@@ -139,11 +139,29 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
+      # `contrast` runs as six matrix jobs, "contrast 1/6" to "contrast 6/6",
+      # each measuring every sixth page (`SHARD` in contrast.mjs), so the six
+      # together read every page once. Whole, it is about 60,000 axe passes
+      # (15,000 pages x 2 widths x 2 colour schemes): at 4 tabs on a 4-core box
+      # that measured ~125 minutes on 2026-12-05, and every nightly from at
+      # least 2026-12-02 hit the harness's 45-minute timeout having reported
+      # nothing. A sixth is ~21 minutes. Raise the count here, not the timeout,
+      # when the site outgrows it (docs/history/contrast-check-perf-2026-12-05.md).
       - id: split
         env:
           CHECKS: ${{ inputs.checks || 'sideways,presets,roundtrip,highlight,contrast,optout,framerate,sweep,journey' }}
         run: |
-          python3 -c 'import json, os; print("checks=" + json.dumps([c.strip() for c in os.environ["CHECKS"].split(",") if c.strip()]))' >> "$GITHUB_OUTPUT"
+          python3 - >> "$GITHUB_OUTPUT" <<'PY'
+          import json, os
+          shards = {"contrast": 6}
+          out = []
+          for c in (c.strip() for c in os.environ["CHECKS"].split(",")):
+              if not c:
+                  continue
+              n = shards.get(c, 1)
+              out += [c] if n == 1 else [f"{c} {i}/{n}" for i in range(1, n + 1)]
+          print("checks=" + json.dumps(out))
+          PY
       # The harness has its own unit tests, and a change to it is exactly the
       # kind that makes this suite report a clean run it did not perform --
       # the false-clean-report failure its sentinel exists to stop. Once per
@@ -275,7 +293,8 @@ jobs:
           # scratch directory is not one of the places it would guess.
           PLAYWRIGHT: ${{ runner.temp }}/browser-checks/node_modules/playwright/index.js
           AXE: ${{ runner.temp }}/browser-checks/node_modules/axe-core/axe.min.js
-          CHECKS: ${{ matrix.check }}
+          # "contrast 2/6" -> CHECKS=contrast, SHARD=2/6 (split in the step).
+          MATRIX_CHECK: ${{ matrix.check }}
           # Empty on the nightly, which is the whole point: the scheduled run
           # is the whole-site sweep and must never be scoped by accident. The
           # input exists for the case the header calls out -- "anyone touching
@@ -285,6 +304,8 @@ jobs:
           ONLY: ${{ inputs.only || '' }}
         run: |
           set -euo pipefail
+          CHECKS="${MATRIX_CHECK%% *}"
+          if [ "$CHECKS" != "$MATRIX_CHECK" ]; then export SHARD="${MATRIX_CHECK#* }"; fi
           # Asked, not written down. `journey.mjs` reads a built page's
           # canonical tag, its sitemap `<loc>`s and a share link back out and
           # asserts they name the site's own origin, so the stamp decides

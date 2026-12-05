@@ -53,6 +53,7 @@
 import { loadPlaywright } from './load-playwright.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import os from 'node:os';
 import { createRequire } from 'node:module';
 import { onlySlugs, keepPagePath, describeFilter, requireNonEmpty } from './only-slugs.mjs';
 
@@ -167,7 +168,6 @@ if (sampleEvery > 1) {
 }
 requireNonEmpty(pages, only, 'built pages');
 
-console.log(`Checking ${pages.length} pages at ${BASE}, ${RUNS.map((v) => v.name).join(', ')}\n`);
 
 // One axe pass, with the sticky-panel re-measure. Returns axe's result with
 // the colour findings that passed once unstuck already removed.
@@ -218,10 +218,10 @@ async function measure(page) {
   return result;
 }
 
-function push(result, where, label) {
+function push(into, result, where, label) {
   for (const violation of result.violations) {
     for (const node of violation.nodes) {
-      findings.push({
+      into.push({
         page: where,
         viewport: label,
         rule: violation.id,
@@ -255,64 +255,106 @@ async function pressAll(page) {
   return pressed;
 }
 
+// How many pages are measured at once. Each worker owns one tab (and so one
+// browser context) per viewport/scheme run, takes the next page from a shared
+// cursor, and files its findings under that page's slot; the slots are read
+// back in run-then-page order, so the report and JSON_OUT list findings in the
+// same order a one-tab run does. One tab measured 0.27 s per page-run on
+// 2026-12-05 with the node process mostly idle (it waits on Chromium), so the
+// whole site (~15,000 pages x 4 runs) took about 4.5 h one at a time and every
+// nightly hit the harness's 45-minute timeout having reported nothing.
+// docs/history/contrast-check-perf-2026-12-05.md has the readings.
+const CONCURRENCY = Math.max(1, Number(process.env.CONCURRENCY) || Math.min(8, os.availableParallelism() * 2));
+
+// SHARD=i/k measures the i-th of k interleaved slices of the page list
+// (1-based), so k jobs together read every page exactly once. Unlike
+// SAMPLE_EVERY it is not a sample: the nightly runs all k slices, and each
+// prints which slice it is.
+const shardSpec = process.env.SHARD || '';
+if (shardSpec) {
+  const m = /^(\d+)\/(\d+)$/.exec(shardSpec);
+  const [i, k] = m ? [Number(m[1]), Number(m[2])] : [0, 0];
+  if (!m || k < 1 || i < 1 || i > k) {
+    console.error(`SHARD takes i/k with 1 <= i <= k, not ${JSON.stringify(shardSpec)}`);
+    process.exit(2);
+  }
+  const before = pages.length;
+  pages = pages.filter((_, n) => n % k === i - 1);
+  console.log(`SHARD ${i}/${k}: ${pages.length} of ${before} pages (the other slices run in their own jobs)`);
+  requireNonEmpty(pages, only, 'built pages');
+}
+
+console.log(`Checking ${pages.length} pages at ${BASE}, ${RUNS.map((v) => v.name).join(', ')}, ${CONCURRENCY} at a time\n`);
+
 const browser = await chromium.launch(LAUNCH);
-const findings = [];
+// slots[run][page]: the findings for one page in one viewport/scheme run.
+const slots = RUNS.map(() => pages.map(() => []));
 let checked = 0;
 // Colour findings dropped because they passed once their sticky panel was
 // laid out statically (see the re-measure below); printed in the summary.
 let dismissed = 0;
 
-for (const viewport of RUNS) {
-  const page = await browser.newPage({
-    viewport: { width: viewport.width, height: viewport.height },
-    colorScheme: viewport.scheme,
-    reducedMotion: 'reduce',
-  });
-  for (const relative of pages) {
-    const url = `${BASE}/${relative}`;
-    try {
-      await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 20000 });
-      // axe takes a page whose <html> and <body> are both transparent to be on
-      // white. In dark mode a page that declares `color-scheme: light dark`
-      // and paints no background sits on the browser's dark canvas instead, so
-      // its light text read as 2:1 failures it does not have (2026-11-13: 140
-      // such nodes on 14 checker pages, every one legible in a screenshot).
-      // Paint the canvas colour the reader actually sees, then measure.
-      await page.evaluate(() => {
-        const clear = (el) => /rgba\(0, 0, 0, 0\)|transparent/.test(getComputedStyle(el).backgroundColor);
-        if (!document.body || !clear(document.documentElement) || !clear(document.body)) return;
-        const probe = document.createElement('div');
-        probe.style.background = 'Canvas';
-        document.documentElement.appendChild(probe);
-        const canvas = getComputedStyle(probe).backgroundColor;
-        probe.remove();
-        document.documentElement.style.backgroundColor = canvas;
-      });
-      const result = await measure(page);
-      push(result, relative, viewport.name);
-      // CLICK: press the named buttons that exist on this page (in order),
-      // then measure again, so result panels that only appear after a click
-      // are read too. Findings already seen before the click are not repeated.
-      const pressed = await pressAll(page);
-      if (pressed.length) {
-        clicked++;
-        const seen = new Set(result.violations.flatMap((v) => v.nodes.map((n) => `${v.id} ${n.target.join(' ')}`)));
-        const after = await measure(page);
-        for (const v of after.violations) v.nodes = v.nodes.filter((n) => !seen.has(`${v.id} ${n.target.join(' ')}`));
-        push(after, relative, `${viewport.name}+click(${pressed.join(',')})`);
-      }
-    } catch (error) {
-      findings.push({
-        page: relative, viewport: viewport.name, rule: 'load-failed', impact: 'critical',
-        help: 'The page did not load', why: error.message.slice(0, 160), html: '', target: '',
-      });
+async function checkOne(page, relative, viewport, into) {
+  const url = `${BASE}/${relative}`;
+  try {
+    await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 20000 });
+    // axe takes a page whose <html> and <body> are both transparent to be on
+    // white. In dark mode a page that declares `color-scheme: light dark`
+    // and paints no background sits on the browser's dark canvas instead, so
+    // its light text read as 2:1 failures it does not have (2026-11-13: 140
+    // such nodes on 14 checker pages, every one legible in a screenshot).
+    // Paint the canvas colour the reader actually sees, then measure.
+    await page.evaluate(() => {
+      const clear = (el) => /rgba\(0, 0, 0, 0\)|transparent/.test(getComputedStyle(el).backgroundColor);
+      if (!document.body || !clear(document.documentElement) || !clear(document.body)) return;
+      const probe = document.createElement('div');
+      probe.style.background = 'Canvas';
+      document.documentElement.appendChild(probe);
+      const canvas = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      document.documentElement.style.backgroundColor = canvas;
+    });
+    const result = await measure(page);
+    push(into, result, relative, viewport.name);
+    // CLICK: press the named buttons that exist on this page (in order),
+    // then measure again, so result panels that only appear after a click
+    // are read too. Findings already seen before the click are not repeated.
+    const pressed = await pressAll(page);
+    if (pressed.length) {
+      clicked++;
+      const seen = new Set(result.violations.flatMap((v) => v.nodes.map((n) => `${v.id} ${n.target.join(' ')}`)));
+      const after = await measure(page);
+      for (const v of after.violations) v.nodes = v.nodes.filter((n) => !seen.has(`${v.id} ${n.target.join(' ')}`));
+      push(into, after, relative, `${viewport.name}+click(${pressed.join(',')})`);
     }
-    checked++;
-    if (checked % 100 === 0) console.log(`  ...${checked}/${pages.length * RUNS.length}`);
+  } catch (error) {
+    into.push({
+      page: relative, viewport: viewport.name, rule: 'load-failed', impact: 'critical',
+      help: 'The page did not load', why: error.message.slice(0, 160), html: '', target: '',
+    });
   }
-  await page.close();
+  checked++;
+  if (checked % 100 === 0) console.log(`  ...${checked}/${pages.length * RUNS.length}`);
+}
+
+for (const [r, viewport] of RUNS.entries()) {
+  let next = 0;
+  const worker = async () => {
+    const page = await browser.newPage({
+      viewport: { width: viewport.width, height: viewport.height },
+      colorScheme: viewport.scheme,
+      reducedMotion: 'reduce',
+    });
+    while (next < pages.length) {
+      const n = next++;
+      await checkOne(page, pages[n], viewport, slots[r][n]);
+    }
+    await page.close();
+  };
+  await Promise.all(Array.from({ length: Math.min(CONCURRENCY, pages.length) }, worker));
 }
 await browser.close();
+const findings = slots.flat(2);
 
 // JSON_OUT writes every finding, so a sweep's families can be counted and
 // diffed without re-parsing the grouped text below.
