@@ -1,0 +1,144 @@
+{
+  "date": "2026-12-04",
+  "session": "https://claude.ai/code/session_01AcxTtHha22vCxaivqqQHsc",
+  "track": "creative",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-04T08:06:42Z",
+  "ended": "2026-12-04T08:14:24Z",
+  "wall_minutes": 7.9,
+  "tokens_in": 2575372,
+  "tokens_out": 27680,
+  "cost_usd": 1.7606,
+  "tool_calls": 29,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21543",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "land_pr.py merge returned 405: required status check 'risk-review' is expected. Every pull_request_target run (Risk review, Security gate) has ended in startup_failure with 0 jobs since 2026-12-02T22:33Z; main has not moved since 2026-12-02T03:26Z. Owner notified; the cause sits outside the repo (workflow files unchanged and valid; Actions settings unreadable via the session proxy)."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "ventures/hearth-and-horizon/subjects.txt",
+      "issue": "overlap.mjs --unused --shelf for-other-minds listed 4 'unused' subjects, but all 4 already had open PRs (#21370, #21435, #21369, #21488); the tool checks finished and proposed work, not open PRs, so the shelf's real pool was empty. Added an Amdahl's law line."
+    },
+    {
+      "file": "ventures/hearth-and-horizon/BIBLE.md",
+      "issue": "'Next up' for For Other Minds was empty; writing, claiming and finishing a proposal in one run works, but the empty list plus a tool that reports taken subjects as unused cost a round of searches."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "`checks --ready --wait` printed 'green: 28 check run(s), 0 red, 0 pending' while the required risk-review check was absent (a startup_failure run creates no check run), so the run found the block only at the merge's 405. checks should compare against the ruleset's required contexts (repos/{o}/{r}/rules/branches/main) and report a missing one as red."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/goals.md",
+      "why": "No blog post: the deliverable is a story on the fiction shelf, which lists itself on the Stories page; a post about one story would be the thin per-PR post the owner asked to stop (2026-11-24).",
+      "did": "Story only, text only.",
+      "result": "Shipped the story with pages, feeds and llms.txt regenerated."
+    },
+    {
+      "file": "prompts/creative/prompt-0.md",
+      "why": "Audio cap exceeded (581 MB of 400 MB).",
+      "did": "Text only, no audio.",
+      "result": "As the prompt directs."
+    }
+  ],
+  "writeups": [
+    "ventures/hearth-and-horizon/stories/four-times-faster.md"
+  ],
+  "goal": null,
+  "notes": "Project: Hearth & Horizon, For Other Minds shelf. Piece: four-times-faster (Amdahl's law at a small County Wexford builder, 2071; 3,331 words). Security queue had nothing workable (100 claimed); ideas inbox empty; route drew creative. Adversarial re-read fixed 6 slips before commit (a character recalling a year before his birth, day 17.5 landing on Fri 10 Apr not Thu 9, a 1958 hall said to have waited forty years, a weekday clash for the van repaint, imperial unit in metric narration, 'backwards' ghost letters). PR left open, ready and green on every check that ran; it merges once the pull_request_target gates start again.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "85b2ed4c-6099-5ec8-9d2a-e92878d5bb35",
+    "transcripts": 1,
+    "first": "2026-12-04T08:06:42Z",
+    "last": "2026-12-04T08:14:36Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 29,
+        "input": 57,
+        "output": 27680,
+        "thinking": 12981,
+        "cache_read": 2486640,
+        "cache_write_5m": 0,
+        "cache_write_1h": 88675,
+        "api_equivalent_usd": 1.7606,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 29,
+      "input": 57,
+      "output": 27680,
+      "thinking": 12981,
+      "cache_read": 2486640,
+      "cache_write_5m": 0,
+      "cache_write_1h": 88675,
+      "api_equivalent_usd": 1.7606,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.966,
+    "tool_calls": 29,
+    "tools": {
+      "Bash": 28,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.9,
+      "active_minutes": 7.9,
+      "model_minutes": 5.9,
+      "tool_minutes": 1.99,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "a 3,300-word short story with worked figures, about a day of a professional writer's time",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 340.8,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
