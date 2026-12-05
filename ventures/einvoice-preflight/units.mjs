@@ -34,6 +34,18 @@ export const UNIT_ALIASES = {
   // a French "unité" and a Dutch "uur" share it, and the creator wrote 32 "u" of labour as 32 pieces.
   uur: "HUR", uren: "HUR", st: "C62", "st.": "C62", stuk: "C62", stuks: "C62",
   dag: "DAY", dagen: "DAY", maand: "MON", "lopende meter": "LM", "strekkende meter": "MTR",
+  // As German wholesalers, shops and their ERP exports write goods and packages
+  // (e-rechnung-mengeneinheit.html, 2026-12-02): before this the creator refused "Karton", "Paar"
+  // or "Liter". Package words take the UN/ECE Recommendation 21 code with its X prefix (XCT carton,
+  // XPX pallet); two-letter package codes such as CT, PK and RO are not on BR-CL-23's list.
+  karton: "XCT", kartons: "XCT", krt: "XCT", "krt.": "XCT", "ktn.": "XCT",
+  paar: "PR", pack: "XPK", packung: "XPK", packungen: "XPK", pck: "XPK", "pck.": "XPK", pkg: "XPK",
+  palette: "XPX", paletten: "XPX", rolle: "XRO", rollen: "XRO", rl: "XRO", "rl.": "XRO",
+  flasche: "XBO", flaschen: "XBO", "fl.": "XBO", beutel: "XBG", sack: "XSA", "säcke": "XSA",
+  eimer: "XBJ", tube: "XTU", tuben: "XTU", fass: "XBA", "fässer": "XBA", kanister: "XCI",
+  bund: "XBE", dose: "XCX", dosen: "XCX", kiste: "XCR", kisten: "XCR",
+  liter: "LTR", ltr: "LTR", gramm: "GRM", g: "GRM", kilogramm: "KGM", kilo: "KGM",
+  cm: "CMT", mm: "MMT", dutzend: "DZN", satz: "SET",
 };
 
 /**
@@ -45,6 +57,23 @@ export const AMBIGUOUS_UNITS = {
   // "u" is a unité (piece) in French and an uur (hour) in Dutch; Belgian invoices use both.
   u: { codes: ["C62", "HUR"], en: "C62 if it is a unit or piece (unité), HUR if it is an hour (uur)", fr: "C62 s'il s'agit d'unités, HUR s'il s'agit d'heures (« u » pour uur en néerlandais)" },
   "u.": { codes: ["C62", "HUR"], en: "C62 if it is a unit or piece (unité), HUR if it is an hour (uur)", fr: "C62 s'il s'agit d'unités, HUR s'il s'agit d'heures (« u » pour uur en néerlandais)" },
+  // German abbreviations that are also a valid UN/ECE code for something else (names as in
+  // LOOKALIKE_UNITS below): the creator took "Pal" as PAL and wrote a pallet as a pascal.
+  pal: { codes: ["XPX", "PAL"], en: "XPX if it is a pallet (Palette); PAL is the code for pascal", fr: "XPX s'il s'agit d'une palette ; PAL est le code du pascal" },
+  ktn: { codes: ["XCT", "KTN"], en: "XCT if it is a carton (Karton); KTN is the code for kilotonne", fr: "XCT s'il s'agit d'un carton ; KTN est le code de la kilotonne" },
+  fl: { codes: ["XBO", "FL"], en: "XBO if it is a bottle (Flasche); FL is the code for flake ton", fr: "XBO s'il s'agit d'une bouteille ; FL est le code de la « flake ton »" },
+};
+
+/**
+ * Valid codes (BR-CL-23 accepts them) that read like a German abbreviation for something else.
+ * Names: UN/ECE Recommendations 20 and 21 as the MIT npm package un-ece-recommendation 0.1.1
+ * lists them (REC_20_3, REC_21_3). INV-080 warns on these; it cannot know which was meant.
+ */
+export const LOOKALIKE_UNITS = {
+  PAL: { name: "pascal", word: "Pal. (Palette, pallet)", meant: "XPX" },
+  KTN: { name: "kilotonne", word: "Ktn. (Karton, carton)", meant: "XCT" },
+  FL: { name: "flake ton", word: "Fl. (Flasche, bottle)", meant: "XBO" },
+  STK: { name: "stick, cigarette", word: "Stk. (Stück, piece)", meant: "C62 or H87" },
 };
 
 /** The UN/ECE code for a unit a person wrote ("Std" → HUR), or "" when it is not one we know. */
@@ -52,6 +81,7 @@ export function suggestUnitCode(raw) {
   const t = typeof raw === "string" ? raw.trim() : "";
   if (!t) return "";
   if (Object.hasOwn(UNIT_ALIASES, t.toLowerCase())) return UNIT_ALIASES[t.toLowerCase()];
+  if (Object.hasOwn(AMBIGUOUS_UNITS, t.toLowerCase())) return "";
   return UNIT_CODES.has(t.toUpperCase()) ? t.toUpperCase() : "";
 }
 
@@ -76,6 +106,28 @@ export function inspectUnitCodes(invoice) {
           : ambiguous
           ? `Write ${ambiguous.en}, instead of "${raw}".`
           : "Use a UN/ECE code, for example C62 (piece), HUR (hour), MTK (square metre), MTR (metre) or LS (lump sum).",
+        path: `/lines/${index}/${key}`,
+      });
+    }
+  });
+  return findings;
+}
+
+/** INV-080 (a warning): a line unit that is a valid code but reads like a German abbreviation. */
+export function inspectLookalikeUnitCodes(invoice) {
+  if (!invoice || typeof invoice !== "object" || !Array.isArray(invoice.lines)) return [];
+  const findings = [];
+  invoice.lines.forEach((line, index) => {
+    if (!line || typeof line !== "object") return;
+    for (const [key, field] of [["unit_code", "BT-130"], ["base_quantity_unit", "BT-150"]]) {
+      const raw = typeof line[key] === "string" ? line[key].trim() : "";
+      if (!Object.hasOwn(LOOKALIKE_UNITS, raw)) continue;
+      const l = LOOKALIKE_UNITS[raw];
+      findings.push({
+        rule: "INV-080",
+        severity: "warning",
+        message: `Line ${index + 1}: unit ${raw} (${field}) is the UN/ECE code for ${l.name}. The official rules accept it, but it reads like the abbreviation ${l.word}.`,
+        fix: `If the line is counted in that unit, write ${l.meant}; keep ${raw} only if you really mean ${l.name}.`,
         path: `/lines/${index}/${key}`,
       });
     }

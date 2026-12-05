@@ -96,8 +96,8 @@ test("INV-069: the unit list is BR-CL-23's, and a paper abbreviation gets its co
   for (const [raw, code] of [["Std", "HUR"], ["m²", "MTK"], ["qm", "MTK"], ["lfm", "MTR"], ["psch", "LS"], ["Pauschale", "LS"], ["m³", "MTQ"], ["Stk", "C62"], ["hur", "HUR"]]) {
     assert.equal(suggestUnitCode(raw), code, raw);
   }
-  assert.equal(suggestUnitCode("Eimer"), "");
-  const inv = { lines: [{ unit_code: "HUR" }, { unit_code: "Std" }, { unit_code: " MTK " }, { unit_code: "Eimer", base_quantity_unit: "qm" }, {}, null] };
+  assert.equal(suggestUnitCode("Klecks"), "");
+  const inv = { lines: [{ unit_code: "HUR" }, { unit_code: "Std" }, { unit_code: " MTK " }, { unit_code: "Klecks", base_quantity_unit: "qm" }, {}, null] };
   const f = inspectUnitCodes(inv);
   assert.deepEqual(f.map((x) => x.path), ["/lines/1/unit_code", "/lines/3/unit_code", "/lines/3/base_quantity_unit"]);
   assert.match(f[0].fix, /HUR/);
@@ -125,7 +125,7 @@ test("the creator reads trade units and offers them in the German, French and En
   const g = generateInvoice(d, { format: "ubl", profile: "xrechnung" });
   assert.ok(g.ok, JSON.stringify(g.errors));
   assert.deepEqual([...g.xml.matchAll(/InvoicedQuantity unitCode="([^"]+)"/g)].map((m) => m[1]), ["HUR", "MTK", "MTR", "MTQ", "LS", "C62", "TNE", "MTR", "H87"]);
-  const bad = generateInvoice({ ...d, lines: [{ description: "x", quantity: 1, unit: "Eimer", unit_price: 1, tax_percent: 19 }] }, { format: "ubl", profile: "xrechnung" });
+  const bad = generateInvoice({ ...d, lines: [{ description: "x", quantity: 1, unit: "Klecks", unit_price: 1, tax_percent: 19 }] }, { format: "ubl", profile: "xrechnung" });
   assert.equal(bad.ok, false);
   for (const f of ["xrechnung-erstellen.html", "creer-facture-electronique.html", "create-form.mjs"]) {
     const src = read(f);

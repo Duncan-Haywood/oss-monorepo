@@ -75,5 +75,5 @@ test("the creator takes any BR-CL-23 code as written and still refuses an unknow
   const ok = buildInvoice(draft(["KWH", "MIN", "XPP", "h87"]), { profile: "en16931" });
   assert.ok(ok.ok, JSON.stringify(ok.errors));
   assert.deepEqual(ok.doc.lines.map((l) => l.unit), ["KWH", "MIN", "XPP", "H87"]);
-  assert.equal(buildInvoice(draft(["Eimer"]), { profile: "en16931" }).ok, false);
+  assert.equal(buildInvoice(draft(["Klecks"]), { profile: "en16931" }).ok, false);
 });
