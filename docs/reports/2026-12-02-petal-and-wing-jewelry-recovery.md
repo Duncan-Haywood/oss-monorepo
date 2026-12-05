@@ -87,7 +87,8 @@ view has a "Flip" button.
 
 The owner asked for every mention of the earlier brand name removed. The brand
 is Petal & Wing again, the folder is `ventures/petal-and-wing/` and the site
-path `/petal-and-wing/`. The path used from 2026-12-02 to 2026-12-05 301s here
-(`platform/pages/cloudflare/router.mjs`, `MOVED_DIRS`); its old folder keeps
+path `/petal-and-wing/`. The path used from 2026-12-02 to 2026-12-05 was never
+deployed (the last successful site deploy, 2026-12-02 02:13 UTC, predates it),
+so no redirect is kept (`MOVED_DIRS` is empty). Its old folder keeps
 only `RETIRED.md`, `NOT-A-VENTURE` and the `LICENSE` it was published under,
 which `check_venture_regression.py` and the risk review require.
