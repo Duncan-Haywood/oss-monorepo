@@ -28,13 +28,19 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "Merge refused (HTTP 405, required check risk-review expected): priv-risk-review.yml and the Security gate (pull_request_target) end in startup_failure on every PR since about 2026-12-02 22:33 UTC. Nothing has merged to main since 2026-12-02 03:26 UTC (#21249), and 100+ PRs are open. The run-time setting can't be read through the proxy (actions/permissions 403). Owner notified."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "prompts/perf/prompt-0.md",
       "issue": "suite_file_times.py reports rules/rules.test.mjs at 42.9 s but run_venture_tests.py --times does not list einvoice-preflight's per-file tail; the CI job (einvoice-preflight CI browser-test, 140 s median) was only visible via ci_profile, which the prompt lists second. Worked fine, cost a few minutes."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "land_pr.py checks reported 'green: 32 check runs' while the required risk-review check had never started (startup_failure on pull_request_target); merge then failed with 405. checks should treat a missing required check, or a startup_failure, as red."
     }
   ],
   "deviations": [],
