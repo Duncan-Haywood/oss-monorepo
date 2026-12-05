@@ -8,7 +8,7 @@
   <meta property="og:title" content="Pest Control Bid Calculator">
   <meta property="og:description" content="Bid the stop the route actually pays — stations and drive time included — and see the margin before you send the price.">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Pest Control Bid Calculator","applicationCategory":"BusinessApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":"On-site minutes by service, rodent and insect station counts, one-way drive time, initial vs recurring invoices, effective hourly with drive, walk-away price, waived-initial recovery, proposed-price margin check, printable customer proposal with scope, deposit split, price-held date and signature line"}</script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I price a pest control route stop?","acceptedAnswer":{"@type":"Answer","text":"Time the work on the lot, add the drive both ways, add chemicals and station materials, then load wage burden, overhead, and the margin you intend to keep. House size is not the cost driver — stations and drive time are."}},{"@type":"Question","name":"Why does drive time change a pest control bid?","acceptedAnswer":{"@type":"Answer","text":"A 22-minute one-way drive is 44 minutes on every visit. On a quarterly $80 account that is often more than a third of the stop, which is why the hourly rate with drive is the number to check before you accept the house."}},{"@type":"Question","name":"Should I give away the initial pest control treatment?","acceptedAnswer":{"@type":"Answer","text":"Only if later stops can recover the first-visit cost. Station installs and knockdown spray often cost more than a whole year of recurring profit on a cheap quarterly. This calculator reports how many later visits it takes."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I price a pest control route stop?","acceptedAnswer":{"@type":"Answer","text":"Time the work on the lot, add the drive both ways, add chemicals and station materials, then load wage burden, overhead, and the margin you intend to keep. Stations and drive time usually move the cost more than house size does."}},{"@type":"Question","name":"Why does drive time change a pest control bid?","acceptedAnswer":{"@type":"Answer","text":"A 22-minute one-way drive, out and back, is 44 minutes on every visit. On a quarterly $80 account that is often more than a third of the stop, which is why the hourly rate with drive is the number to check before you accept the house."}},{"@type":"Question","name":"Should I give away the initial pest control treatment?","acceptedAnswer":{"@type":"Answer","text":"Only if later stops can recover the first-visit cost. Station installs and knockdown spray can cost more than a whole year of recurring profit on a cheap quarterly: in this calculator's default bid the initial costs about $277 to run, against about $123 of profit a year at $122.69 a quarterly visit. This calculator reports how many later visits it takes."}}]}</script>
   <style>
     :root { color-scheme: light; font-family: system-ui, sans-serif; color: #1d2530; background: #eef3ef; }
     body { max-width: 1100px; margin: 0 auto; padding: 32px 18px; }
@@ -186,7 +186,7 @@
         </details>
         <details>
           <summary>Why does drive time change the bid?</summary>
-          <p>A 22-minute one-way drive is 44 minutes on every visit. On a cheap quarterly that is often more than a third of the stop. The hourly rate <em>with</em> drive is the number to check before you accept the house.</p>
+          <p>A 22-minute one-way drive, out and back, is 44 minutes on every visit. On a cheap quarterly that is often more than a third of the stop. The hourly rate <em>with</em> drive is the number to check before you accept the house.</p>
         </details>
         <details>
           <summary>Should I give away the initial?</summary>
@@ -276,11 +276,11 @@
 
   <h2>Common questions</h2>
   <h3>How do I price a pest control route stop?</h3>
-  <p>Time the work on the lot, add the drive both ways, add chemicals and station materials, then load wage burden, overhead, and the margin you intend to keep. House size is not the cost driver — stations and drive time are.</p>
+  <p>Time the work on the lot, add the drive both ways, add chemicals and station materials, then load wage burden, overhead, and the margin you intend to keep. Stations and drive time usually move the cost more than house size does.</p>
   <h3>Why does drive time change a pest control bid?</h3>
-  <p>A 22-minute one-way drive is 44 minutes on every visit. On a quarterly $80 account that is often more than a third of the stop, which is why the hourly rate with drive is the number to check before you accept the house.</p>
+  <p>A 22-minute one-way drive, out and back, is 44 minutes on every visit. On a quarterly $80 account that is often more than a third of the stop, which is why the hourly rate with drive is the number to check before you accept the house.</p>
   <h3>Should I give away the initial pest control treatment?</h3>
-  <p>Only if later stops can recover the first-visit cost. Station installs and knockdown spray often cost more than a whole year of recurring profit on a cheap quarterly. This calculator reports how many later visits it takes.</p>
+  <p>Only if later stops can recover the first-visit cost. Station installs and knockdown spray can cost more than a whole year of recurring profit on a cheap quarterly: in this calculator's default bid the initial costs about $277 to run, against about $123 of profit a year at $122.69 a quarterly visit. This calculator reports how many later visits it takes.</p>
 
   <!-- bid-price-engine-link --><p style="max-width:1060px;margin:0 auto;padding:0 18px 12px;font-size:.85rem;color:#5c5147">Want the margin, walk-away price and overrun headroom as well, or pricing a different trade? <a href="../bid-price-engine/#trade=pest-control">Price this job in the Bid Price Engine</a>, one calculator for 121 trades.</p>
   <footer>
@@ -583,9 +583,9 @@
       el('breakEven').textContent = money(result.breakEvenRecurring);
       el('annual').textContent = money(result.annualPrice);
       if (result.waiveInitial && result.visitsToRecover !== null) {
-        el('recover').textContent = `${result.visitsToRecover} (${result.monthsToRecover.toFixed(0)} months)`;
+        el('recover').textContent = `${result.visitsToRecover} (${result.monthsToRecover.toFixed(0)} months) at ${money(result.recoverPrice)} a stop`;
       } else if (result.waiveInitial) {
-        el('recover').textContent = 'never — recurring profit is zero';
+        el('recover').textContent = `never — no profit per stop at ${money(result.recoverPrice)}`;
       } else {
         el('recover').textContent = 'n/a — initial is billed';
       }

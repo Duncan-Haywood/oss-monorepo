@@ -172,7 +172,10 @@ export function calculateBid(input) {
     : null;
 
   const waiveInitial = Boolean(input.waiveInitial);
-  const profitPerVisit = recurringProfit;
+  // A waived initial is paid back out of the price the customer will actually
+  // pay: the proposed recurring price when one is entered, else the target.
+  const profitPerVisit = proposedRecurring === null ? recurringProfit : proposedRecurring - recurringCost;
+  const recoverPrice = proposedRecurring === null ? recurringPrice : proposedRecurring;
   const visitsToRecover = waiveInitial && profitPerVisit > 0
     ? Math.ceil(initialCost / profitPerVisit)
     : null;
@@ -226,6 +229,7 @@ export function calculateBid(input) {
     waiveInitial,
     visitsToRecover,
     monthsToRecover,
+    recoverPrice,
     proposed: proposedRecurring === null
       ? null
       : scoreProposed(proposedRecurring, recurringCost, recurringVisitHours),

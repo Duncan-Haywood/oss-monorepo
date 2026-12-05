@@ -105,6 +105,23 @@ Events counted: `bid_calculated`, `service_added`, `service_removed`,
 - Commercial accounts with multiple buildings are modeled as extra service
   rows, not as a property portfolio.
 
+## Known gaps
+
+From the quality audit of 2026-12-05
+([`portfolio/quality/audits/2026-12-05-pest-control-bid-calculator.json`](../../portfolio/quality/audits/2026-12-05-pest-control-bid-calculator.json)):
+
+- **The printed proposal shows only the recurring per-visit price** as "Total
+  price". It does not list the initial visit or its initial-only work. Until
+  the shared proposal generator (`platform/proposal/adopt.mjs`) gets separate
+  initial and recurring rows, add the initial charge to the proposal by hand.
+- Drive time is always one-way × 2 (out and back). A stop in the middle of a
+  route only carries the leg from the previous stop.
+- There is no one-time job mode. A single wasp-nest or bed-bug job has to be
+  priced as an initial visit.
+- There is no square-foot or linear-foot input, so spray time and product do
+  not scale with the house.
+- A blank field counts as 0, not as an error.
+
 ## Disclaimer
 
 This free tool is not legal, tax, financial, pest-control, or business

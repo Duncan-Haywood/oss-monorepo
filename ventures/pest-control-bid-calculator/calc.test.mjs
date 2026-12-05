@@ -183,3 +183,17 @@ test('frequency table matches the labels the page shows', () => {
   assert.equal(VISITS_PER_YEAR.quarterly, 4);
   assert.equal(VISITS_PER_YEAR.semiannual, 2);
 });
+
+// Quality audit 2026-12-05-pest-control-bid-calculator.json, defect 2: the
+// payback of a free initial used the target price even when a lower price was
+// on the table, so $80 showed "10 stops" although $80 is below cost.
+test('a waived initial is recovered at the proposed price, not the target', () => {
+  const base = { ...house(), waiveInitial: true };
+  const target = calculateBid(base);
+  const below = calculateBid({ ...base, proposedRecurring: String(Math.floor(target.recurringCost) - 1) });
+  assert.equal(below.visitsToRecover, null);
+  const above = calculateBid({ ...base, proposedRecurring: String(target.recurringCost + 10) });
+  assert.equal(above.recoverPrice, target.recurringCost + 10);
+  assert.equal(above.visitsToRecover, Math.ceil(target.initialCost / 10 - 1e-9));
+  assert.equal(target.recoverPrice, target.recurringPrice);
+});
