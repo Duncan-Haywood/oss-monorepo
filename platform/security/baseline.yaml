@@ -1052,3 +1052,15 @@ accepted:
     fingerprint: 1bab8db5d7702452
     reason: "libssl3 3.5.9-r0 in the golang 1.27.4-alpine3.24 build stage pinned by digest (not yet rebuilt upstream on 2026-12-01). The build stage only downloads verified Go modules and compiles a static CGO_ENABLED=0 binary; nothing from it but /out/caddy is copied into the shipped image, so the package never ships, and the QUIC flaw needs an OpenSSL QUIC server or client, which the build does not run. Code-scanning alert #1856."
     added: 2026-12-01
+  - tool: trivy-image
+    rule: CVE-2026-140230
+    path: ventures/trial-converter/Dockerfile
+    fingerprint: 4b0ae20f80e21f21
+    reason: "tar 7.5.22 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm; fixed in tar 8.0.0, which npm does not yet bundle). trivy-image scans only the FROM ref; the Dockerfile's RUN step deletes npm, npx, corepack and yarn, so the shipped image does not contain it, and the server imports only Node built-ins (dockerfile.test.mjs checks both). The fingerprint ties the entry to this tar version. Code-scanning alert #1959."
+    added: 2026-12-03
+  - tool: trivy-image
+    rule: CVE-2026-140231
+    path: ventures/trial-converter/Dockerfile
+    fingerprint: 4b0ae20f80e21f21
+    reason: "tar 7.5.22 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm; fixed in tar 8.0.0, which npm does not yet bundle). trivy-image scans only the FROM ref; the Dockerfile's RUN step deletes npm, npx, corepack and yarn, so the shipped image does not contain it, and the server imports only Node built-ins (dockerfile.test.mjs checks both). The fingerprint ties the entry to this tar version. Code-scanning alert #1960."
+    added: 2026-12-03
