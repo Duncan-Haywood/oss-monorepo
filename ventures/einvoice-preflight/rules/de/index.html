@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>E-Rechnung Fehlermeldungen erklärt: XRechnung, EN 16931, Peppol</title>
-<meta name="description" content="Was 202 Fehler bei XRechnung (BR-DE), EN 16931 (BR-CO, BR-S) und Peppol (PEPPOL-EN16931) bedeuten und wie Sie sie beheben, mit korrigiertem XML.">
+<meta name="description" content="Was 222 Fehler bei XRechnung (BR-DE), EN 16931 (BR-CO, BR-S) und Peppol (PEPPOL-EN16931) bedeuten und wie Sie sie beheben, mit korrigiertem XML.">
 <link rel="canonical" href="https://example.invalid/einvoice-preflight/rules/de/">
 <link rel="alternate" hreflang="en" href="https://example.invalid/einvoice-preflight/rules/en/">
 <link rel="alternate" hreflang="de" href="https://example.invalid/einvoice-preflight/rules/de/">
@@ -11,14 +11,14 @@
 <link rel="alternate" hreflang="nl" href="https://example.invalid/einvoice-preflight/rules/nl/">
 <link rel="alternate" hreflang="x-default" href="https://example.invalid/einvoice-preflight/rules/en/">
 <meta property="og:title" content="E-Rechnung Fehlermeldungen erklärt: XRechnung, EN 16931, Peppol">
-<meta property="og:description" content="Was 202 Fehler bei XRechnung (BR-DE), EN 16931 (BR-CO, BR-S) und Peppol (PEPPOL-EN16931) bedeuten und wie Sie sie beheben, mit korrigiertem XML.">
+<meta property="og:description" content="Was 222 Fehler bei XRechnung (BR-DE), EN 16931 (BR-CO, BR-S) und Peppol (PEPPOL-EN16931) bedeuten und wie Sie sie beheben, mit korrigiertem XML.">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Woher stammen diese Regel-IDs?","acceptedAnswer":{"@type":"Answer","text":"Aus den offiziellen Prüfartefakten: dem XRechnung-Schematron der KoSIT für BR-DE-Regeln, den EN-16931-Validierungsartefakten von CEN/TC 434 für BR-Regeln und den BIS-Billing-3-Regeln von OpenPeppol für PEPPOL-Regeln. Jede Seite nennt die Version und verlinkt sie."}},{"@type":"Question","name":"Ist eine Warnung eine Abweisung?","acceptedAnswer":{"@type":"Answer","text":"Nein. Eine Regel mit dem Schweregrad Warnung oder Hinweis weist die Rechnung in den offiziellen Regelwerken nicht allein ab, eine empfangende Plattform kann aber strenger sein. Ein Fehler (fatal) führt zur Abweisung."}}]}</script>
 <style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{margin:0}main{max-width:860px;margin:auto;padding:1.5rem 16px}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem;margin:0}h1{font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.12;margin:.3rem 0 .6rem}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1rem 1.2rem;margin:1rem 0}h2{margin:.2rem 0 .6rem;font-size:1.2rem}blockquote{margin:.4rem 0;padding:.5rem .8rem;border-left:4px solid #0b5f8a;background:#f5f8fb}dl{display:grid;grid-template-columns:max-content 1fr;gap:.3rem 1rem;margin:.6rem 0 0}dt{font-weight:600}dd{margin:0}pre{background:#15202b;color:#f1f5f9;padding:.8rem;border-radius:10px;overflow-x:auto;font-size:.85rem}pre .ln{display:block;padding-left:calc((var(--i) + 2) * 1ch);text-indent:calc((var(--i) + 2) * -1ch)}@media (max-width:700px){pre{white-space:pre-wrap;overflow-wrap:anywhere}}.note,footer{color:#3d4f5f;font-size:.88rem}.cta{background:#fffaf0;border-color:#e2c48a}.button{display:inline-block;background:#0b5f8a;color:#fff;padding:.5rem .9rem;border-radius:8px;text-decoration:none;font-weight:600}.state{display:inline-block;font-size:.78rem;font-weight:700;background:#fde7b0;color:#5b3d00;border-radius:999px;padding:.1rem .6rem}nav.langs a{margin-right:.8rem}ul.rules{columns:2 260px;padding-left:1.1rem}ul.rules li{margin:.2rem 0;break-inside:avoid}</style>
 </head><body><main>
 <header>
 <p class="eyebrow">E-invoice Preflight</p>
 <h1>Fehlermeldungen bei E-Rechnungen, erklärt</h1>
-<p>202 Prüfregeln, an denen E-Rechnungen scheitern oder die sie beanstanden, jeweils mit Bedeutung, typischen Ursachen, Lösung und korrigiertem XML-Ausschnitt. Regel-IDs und Meldungen stammen aus den offiziellen Regelwerken, die auf jeder Seite genannt sind.</p>
+<p>222 Prüfregeln, an denen E-Rechnungen scheitern oder die sie beanstanden, jeweils mit Bedeutung, typischen Ursachen, Lösung und korrigiertem XML-Ausschnitt. Regel-IDs und Meldungen stammen aus den offiziellen Regelwerken, die auf jeder Seite genannt sind.</p>
 <nav class="langs" aria-label="Andere Sprachen"><a href="../en/index.html" hreflang="en" lang="en">English</a><a href="../fr/index.html" hreflang="fr" lang="fr">Français</a><a href="../nl/index.html" hreflang="nl" lang="nl">Nederlands</a></nav>
 </header>
 <section>
@@ -105,7 +105,27 @@
 <li><a href="br-co-18.html"><strong>BR-CO-18</strong></a>: Die Rechnung hat keine Umsatzsteuer-Aufschlüsselung</li>
 <li><a href="br-co-19.html"><strong>BR-CO-19</strong></a>: Ein Abrechnungszeitraum ohne Beginn- oder Enddatum</li>
 <li><a href="br-co-26.html"><strong>BR-CO-26</strong></a>: Verkäufer hat weder Kennung noch Registernummer noch USt-IdNr.</li>
+<li><a href="br-dec-01.html"><strong>BR-DEC-01</strong></a>: Nachlassbetrag (Belegebene) mit mehr als zwei Nachkommastellen</li>
+<li><a href="br-dec-02.html"><strong>BR-DEC-02</strong></a>: Grundbetrag des Nachlasses (Belegebene) mit mehr als zwei Nachkommastellen</li>
+<li><a href="br-dec-05.html"><strong>BR-DEC-05</strong></a>: Zuschlagsbetrag (Belegebene) mit mehr als zwei Nachkommastellen</li>
+<li><a href="br-dec-06.html"><strong>BR-DEC-06</strong></a>: Grundbetrag des Zuschlags (Belegebene) mit mehr als zwei Nachkommastellen</li>
+<li><a href="br-dec-09.html"><strong>BR-DEC-09</strong></a>: Summe der Positionsnettobeträge mit mehr als zwei Nachkommastellen</li>
+<li><a href="br-dec-10.html"><strong>BR-DEC-10</strong></a>: Summe der Nachlässe mit mehr als zwei Nachkommastellen</li>
+<li><a href="br-dec-11.html"><strong>BR-DEC-11</strong></a>: Summe der Zuschläge mit mehr als zwei Nachkommastellen</li>
+<li><a href="br-dec-12.html"><strong>BR-DEC-12</strong></a>: Gesamtbetrag ohne USt mit mehr als zwei Nachkommastellen</li>
+<li><a href="br-dec-13.html"><strong>BR-DEC-13</strong></a>: Umsatzsteuer-Gesamtbetrag mit mehr als zwei Nachkommastellen</li>
+<li><a href="br-dec-14.html"><strong>BR-DEC-14</strong></a>: Gesamtbetrag mit USt mit mehr als zwei Nachkommastellen</li>
+<li><a href="br-dec-15.html"><strong>BR-DEC-15</strong></a>: USt-Gesamtbetrag in Buchungswährung mit mehr als zwei Nachkommastellen</li>
+<li><a href="br-dec-16.html"><strong>BR-DEC-16</strong></a>: Bereits gezahlter Betrag mit mehr als zwei Nachkommastellen</li>
+<li><a href="br-dec-17.html"><strong>BR-DEC-17</strong></a>: Rundungsbetrag mit mehr als zwei Nachkommastellen</li>
+<li><a href="br-dec-18.html"><strong>BR-DEC-18</strong></a>: Fälliger Betrag mit mehr als zwei Nachkommastellen</li>
+<li><a href="br-dec-19.html"><strong>BR-DEC-19</strong></a>: Bemessungsgrundlage je Steuerkategorie mit mehr als zwei Nachkommastellen</li>
+<li><a href="br-dec-20.html"><strong>BR-DEC-20</strong></a>: Steuerbetrag je Steuerkategorie mit mehr als zwei Nachkommastellen</li>
 <li><a href="br-dec-23.html"><strong>BR-DEC-23</strong></a>: Positionsnettobetrag mit mehr als zwei Nachkommastellen</li>
+<li><a href="br-dec-24.html"><strong>BR-DEC-24</strong></a>: Nachlassbetrag (Position) mit mehr als zwei Nachkommastellen</li>
+<li><a href="br-dec-25.html"><strong>BR-DEC-25</strong></a>: Grundbetrag des Nachlasses (Position) mit mehr als zwei Nachkommastellen</li>
+<li><a href="br-dec-27.html"><strong>BR-DEC-27</strong></a>: Zuschlagsbetrag (Position) mit mehr als zwei Nachkommastellen</li>
+<li><a href="br-dec-28.html"><strong>BR-DEC-28</strong></a>: Grundbetrag des Zuschlags (Position) mit mehr als zwei Nachkommastellen</li>
 <li><a href="br-e-01.html"><strong>BR-E-01</strong></a>: Steuerbefreite Positionen brauchen genau einen Aufschlüsselungseintrag E</li>
 <li><a href="br-e-02.html"><strong>BR-E-02</strong></a>: Position mit Kategorie E ohne Steuerkennung des Verkäufers</li>
 <li><a href="br-e-05.html"><strong>BR-E-05</strong></a>: Position mit Kategorie E muss den Steuersatz 0 haben</li>

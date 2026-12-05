@@ -522,3 +522,39 @@ EN 16931 and XRechnung rules
 Not done: the checker's own rules still say nothing about `Z` with a reason
 or `O` beside other categories. The official rules, which run beside them,
 catch both.
+
+## Update, 2026-12-05: two decimals (BR-DEC)
+
+Every amount on an EN 16931 invoice except prices may have at most two
+decimals, and each amount has its own rule: BR-DEC-01 to BR-DEC-28. Only
+BR-DEC-23 (the line net amount) had a page; the other twenty now do, in all
+four languages, from the document discount and its base to the amount due.
+The paid fix-and-explain edition uses the same texts, so these findings are
+now explained there without a language model.
+
+What the official tests say, checked by putting a third decimal into each
+amount of a clean UBL and a clean CII invoice:
+
+- **A trailing zero fails.** The rules count the characters after the
+  point, so `350.000` fails just as `349.999` does, though it is the same
+  amount. In UBL the same amount also draws `UBL-DT-01`.
+- **Two of them can never fire in UBL.** BR-DEC-13 (total VAT, BT-110) and
+  BR-DEC-15 (total VAT in the accounting currency, BT-111) compare the tax
+  amount's currency with a `cbc:DocumentCurrencyCode` *inside* the tax
+  amount, which no file has. A UBL invoice with `48.505` as its VAT total
+  gets `UBL-DT-01`, `BR-CO-14` and `BR-CO-15`, but no BR-DEC-13.
+- **In CII those two compare values instead.** `48.500` passes BR-DEC-13
+  there; only a real third decimal such as `48.505` fails.
+
+The usual cause is the same everywhere: a percentage or a rate applied and
+written unrounded (3 % of 1234.56 written as 37.0368; 19 % of 255.29 as
+48.5051), or a sum built before its parts were rounded. Round each part to
+cents first, then build the sums from the rounded parts, and the BR-CO sum
+rules hold as well.
+
+The [rule pages](https://duncan-haywood.github.io/oss-monorepo/einvoice-preflight/rules/)
+now cover 173 EN 16931 and Peppol rules. Of the 223 rule ids in the EN 16931
+artefacts, 141 have a written explanation; the next batch is the VAT
+category rules for allowances and charges (BR-S-03, BR-S-04 and their
+siblings). Not tax advice: the pages say what a rule checks and how to make
+the file pass.
