@@ -87,7 +87,20 @@ whole absolute expression once per node of the document.
 
 ## After
 
-See the table below for the suite. On the engine alone, the 30 examples x 3
+Whole suites, same container, before (a worktree at `origin/main`) and after
+run alternately:
+
+| suite | before | after |
+|---|---:|---:|
+| `ventures/einvoice-preflight`, `node --test` (CI `browser-test`), pair 1 | 105.2 s | 79.6 s |
+| same, pair 2 | 102.6 s | 77.6 s |
+| first reading (separate runs) | 100.9 s | 76.6 s |
+| `einvoice-pro/apps/einvoice-preflight`, `node --test --test-concurrency=4 *.test.mjs` (CI "Checker suite") | 30.2 s | 27.6 s |
+
+About **-24 %** on the free edition's suite (the bench pages that run the
+official rules dominate it), -9 % on the paid edition's checker suite (fewer
+bench pages). Test counts are unchanged except the four new tests; every
+run passed. On the engine alone, the 30 examples x 3
 passes: context selection 5.0 s -> 2.65 s, assertions unchanged (67,191
 calls before and after, which also says the same nodes were visited).
 
