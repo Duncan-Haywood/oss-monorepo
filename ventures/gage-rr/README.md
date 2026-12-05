@@ -43,7 +43,7 @@ From `node cli.mjs data/benchmark-timing.csv --interaction keep`:
 - **The reproducibility is one harness.** `single` reads 101.5 µs on average;
   `loop50` 83.4 and `median15` 85.0. Timing one short call adds the timer's own
   cost to every reading.
-- **Drop `single`** and gauge R&R falls to 14.7% with 9 distinct categories.
+- **Drop `single`** and gauge R&R falls to 14.7% with 9 distinct categories (default pooling; 15.1% with the interaction kept).
 - The 95% interval for the gauge R&R standard deviation is 11.6 to 64.1 µs
   against an estimate of 14.7: three operators give two degrees of freedom for
   reproducibility, and the interval says so.
@@ -102,6 +102,13 @@ python3 eval/reference.py > eval/reference.json   # needs numpy, scipy, statsmod
   `inter-rater-agreement`), bias and linearity studies, one-sided tolerances.
 - The 10% / 30% / ndc ≥ 5 bands are the AIAG manual's guidelines, not a law; a
   customer may require others.
+- Known gaps from the 2026-12-05 quality audit
+  (`portfolio/quality/audits/2026-12-05-gage-rr.json`): with the interaction
+  kept and estimated negative, the reproducibility interval is built around the
+  unclamped sum while the point estimate is clamped; and the negative-component
+  note always says "beyond what repeatability explains", though the crossed
+  operator term is tested against the part-by-operator interaction and the
+  nested one against part-within-operator.
 
 ## Files
 
