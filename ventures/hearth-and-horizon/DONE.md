@@ -594,6 +594,13 @@ calculation. `node bible_done.mjs` moves new Done entries here.
   memo promised, for about £15,000 a year against £41,500. Observed after:
   43 hours. Job-shop setting serves the quoting bet's readers.
 - *(Done: The Closer Goes In Last, Ballinvarra (invented), Co. Kilkenny, Mon 12 to Wed 28 Sep 2067; text only.)* Tolerance stack-up with a shared (common-cause) error: bay 9,034 / 9,041 mm, nine 1,000 mm carcasses, fillers from 32 mm stock at least 12 mm, so +10 / -23 mm; 1,140 carcasses on 96 jobs, sd 0.62 = within-job 0.15 + between-job 0.60; independent (root-sum-square) run sd 1.86 mm, about 1 in 28 million; shared part adds linearly, run sd 5.42 mm, about 1 in 31; fence zeroed 1.5 mm long, every carcass passes ±2 mm, run 9,013.8, fillers 10.1 mm; closer remade at 988.05 to a bench-measured 8,012.15, run 9,000.2; cost one spoiled carcass (about EUR 640) and an empty end bay at the Saturday opening. Keep clear of merge bias (*All Four by Friday*) and multiple comparisons.
+- *(Done: Two More Pairs of Hands, Knockcarra, 2026-12-02.)* **Two more pairs of hands**  Brooks's law on a
+  fit-out: a Mayo builder's office agent books two agency carpenters for the
+  last seven working days before a parish centre's blessing (27
+  carpenter-days left, three on the job: nine days). Five carpenters, it says,
+  finish in 5.4. The lead carpenter asks who will show them the job. With his
+  ramp-up figures the first week gets slower, and the gain by the deadline is
+  under two carpenter-days; deferring the store room and one Saturday does it.
 
 ## Little Lamps
 
