@@ -415,7 +415,7 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
     {
       path: "/how-to-quote-stainless-steel-machining",
       label: "How to quote stainless steel machining",
-      title: `How to quote stainless steel machining: 303 vs 304 vs 316 · ${SITE_NAME}`,
+      title: `How to quote stainless machining: 303 vs 304 vs 316 · ${SITE_NAME}`,
       description:
         "Quote a stainless part: bar by weight, slower cuts, end mill wear, passivation, and the same block priced in 6061, 303, 304 and 316 at three quantities.",
       changefreq: "monthly",
