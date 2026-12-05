@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "land_pr.py merge: HTTP 405, required check risk-review expected; Risk review and Security gate pull_request_target runs end startup_failure with zero jobs (merge outage since 2026-12-02, PR #21608). PR #21642 is green on all 40 other checks and stays open."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
