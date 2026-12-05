@@ -97,7 +97,8 @@ export function gao(xer, opts = {}) {
   const add = (n, t) => tests.get(n).push({ items: [], ...t, count: t.count ?? (t.items || []).length });
   const fromDcma = (n, id, label) => {
     const c = check(id);
-    if (!c) return;
+    // a DCMA point with nothing to measure is not a test the file can answer
+    if (!c || c.na) return;
     const r = (x) => (c.unit && c.unit.startsWith("%") ? Math.round(x * 10) / 10 : Math.round(x * 1000) / 1000);
     const v = c.value === null ? "n/a" : `${typeof c.value === "number" ? r(c.value) : c.value}${c.unit ? (c.unit.startsWith("%") ? c.unit : " " + c.unit) : ""}`;
     add(n, { id: `dcma-${id}`, name: label || `${c.name} (DCMA ${id})`, value: c.total ? `${v} (${c.count} of ${c.total})` : v, threshold: c.threshold, pass: !!c.pass, items: c.items, count: c.count });
@@ -346,7 +347,7 @@ export function gaoText(r, { limit = 5 } = {}) {
 const csvEsc = (v) => {
   let s = String(v ?? "");
   if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = "'" + s;
-  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 
 // one row per test, then one per activity behind a failed test
@@ -383,6 +384,6 @@ export function gaoHtml(r, { by } = {}) {
 <p>${esc(r.project.name)}; data date ${esc(r.project.dataDate)}; forecast finish ${esc(r.project.finish)}.${by ? ` Prepared by ${esc(by)}.` : ""}</p>
 <p><b>${esc(overallLine(r))}</b> ${esc(r.testsPassed)} of ${esc(r.testsTotal)} file tests pass.</p>
 ${gaoTableHtml(r, { limit: 25 }).replace(/<details/g, "<details open")}
-<p class="note">Each practice of GAO-16-89G is scored by the share of the tests listed under it that the file passes (all: fully met; three quarters: substantially; half: partially; any: minimally; none: not met), and characteristics by the average of their practices, as GAO's reports roll them up. The tests and thresholds are this tool's, not GAO's: the guide sets out practices, not numeric limits, and an auditor's rating weighs evidence beyond the schedule file. A screening aid, not an audit opinion. Made with XER Schedule Check (FSL-1.1-MIT licensed), https://marisstella.app/xer-schedule-check/.</p>
+<p class="note">Each practice of GAO-16-89G is scored by the share of the tests listed under it that the file passes (all: fully met; three quarters: substantially; half: partially; any: minimally; none: not met), and characteristics by the average of their practices, as GAO's reports roll them up. The tests and thresholds are this tool's, not GAO's: the guide sets out practices, not numeric limits, and an auditor's rating weighs evidence beyond the schedule file. A screening aid, not an audit opinion. Made with XER Schedule Check (all rights reserved), https://marisstella.app/xer-schedule-check/.</p>
 </body></html>`;
 }

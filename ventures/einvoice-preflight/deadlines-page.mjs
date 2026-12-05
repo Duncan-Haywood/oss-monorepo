@@ -8,6 +8,7 @@
 // so the output is reproducible; move it when the page is refreshed.
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
+import { PAID_EDITION_NOTE } from "./paid-edition.mjs";
 
 const here = (f) => fileURLToPath(new URL(`./${f}`, import.meta.url));
 export const FROM = "2026-11-02";
@@ -70,6 +71,7 @@ ${sections}
 <h2>Test a file before your date arrives</h2>
 <p>Open the <a href="./">checker</a>, drop your JSON, UBL, CII or Factur-X file and it runs the official EN 16931 rules in your browser, with a rule ID and a plain fix for each finding. Nothing is uploaded.</p>
 </section>
+${PAID_EDITION_NOTE}
 <footer>
 <p><strong>No warranty.</strong> This tool is provided free and as-is, without warranty of any kind, express or implied. It is not legal, tax, financial, or accounting advice, and it does not replace a qualified professional. <strong>You are responsible for reviewing and verifying its output before you rely on it.</strong> Dates come from the country pages, which cite public guidance and say where sources disagree; confirm with your tax authority.</p>
 <p><strong>Nothing leaves your browser.</strong> This page is static.</p>

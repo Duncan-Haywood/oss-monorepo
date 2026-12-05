@@ -52,7 +52,7 @@ export default function EaaEvidenceDocPage() {
         <li>A compliance certificate, warranty, or overlay widget.</li>
         <li>
           EAA-deadline urgency to a microenterprise (fewer than 10 employees <em>and</em>{" "}
-          turnover ≤ €2M). <code>qualifyEaaBuyer</code> refuses that inquiry rather than
+          turnover <em>or</em> balance sheet ≤ €2M, Recommendation 2003/361/EC Art. 2(3)). <code>qualifyEaaBuyer</code> refuses that inquiry rather than
           converting it.
         </li>
         <li>

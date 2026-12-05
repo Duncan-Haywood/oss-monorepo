@@ -1,0 +1,38 @@
+{
+  "id": "P115",
+  "title": "security_next (step 0), roadmap_claim and quality_audit refreshed main with --depth fetches that cut the session's history",
+  "status": "done",
+  "owner": "agent",
+  "effect": 3,
+  "cost": 1,
+  "problem": "In a shallow clone `git fetch --depth=N` moves the shallow boundary to N commits behind the fetched tip. security_next.py fetched `--depth=1 origin security-alerts main` on every run's step 0, roadmap_claim.py's merged_claims fetched main at --depth=200, and quality_audit.fetch_main at --depth=1. Each silently undid any deepening the session (measure, slug_dupe, fetch_ref) had done, so later history reads (roadmap_claim's 7-day front-door tally, friction_rank, merge bases) saw a window of 1 to 200 commits. CLAUDE.md, land-your-work.md and perf/prompt-0.md also told runs to fetch with --depth.",
+  "evidence": [
+    "measured 2026-11-29 in this cloud clone: origin/main 976 commits -> `git fetch -q --depth=1 origin security-alerts main` -> HEAD and origin/main 1 commit each; after re-deepening, roadmap_claim's `--depth=200` fetch -> 200",
+    "roadmap_claim --bets printed 'the clone's history starts 2026-11-28/29' right after measure had deepened 14 days; front-door tallies read 0 for every bet in one run (several 2026-11-29 run records doubt the tally)",
+    "P114 (PR #20459, same day) added a depth-1 fetch of each alert's scanned commit, which marks a commit the clone already holds as shallow"
+  ],
+  "change": "security_next: fetch the queue branch alone at depth 1 and main through fetch_ref; read a scanned commit already in the clone instead of fetching it. roadmap_claim.merged_claims and quality_audit.fetch_main go through fetch_ref. check_shallow_refspec.py (already enforced by its unit test) now also fails on a non-comment line that depth-fetches main; the hints it found (security_alerts alert files, risk_review, claim_check, research_log) and the docs now name fetch_ref.",
+  "touches": [
+    "platform/ci/security_next.py",
+    "platform/ci/roadmap_claim.py",
+    "platform/ci/quality_audit.py",
+    "platform/ci/check_shallow_refspec.py",
+    "platform/ci/security_alerts.py",
+    "platform/security/risk_review.py",
+    "CLAUDE.md",
+    ".github/prompts/land-your-work.md"
+  ],
+  "metric": "origin/main commit count before and after `security_next.py` and `roadmap_claim.py --bets` in a deepened clone; run records whose friction says roadmap_claim's front-door tally or 'history starts today' was wrong",
+  "baseline": "2026-11-29: 976 -> 1 (security_next), 976 -> 200 (roadmap_claim)",
+  "opened": "2026-11-29",
+  "source": "process run (critique: roadmap_claim front-door tally friction)",
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20464",
+  "result": "2026-11-29, same run: a 2,081-commit clone stays at 2,081 through security_next.py and roadmap_claim.py --bets, and the front-door tally reads 'since 2026-11-22' (7 days) instead of today.",
+  "history": [
+    {
+      "date": "2026-11-29",
+      "status": "done",
+      "note": "unit tests: security_next, check_shallow_refspec, security_alerts, fetch_ref, roadmap_claim, quality_audit, claim_check, risk_review pass."
+    }
+  ]
+}

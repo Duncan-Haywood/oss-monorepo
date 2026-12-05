@@ -9,7 +9,7 @@
   <meta property="og:description" content="Income tax, Medicare levy and HELP: how much of each invoice to set aside.">
   <link rel="canonical" href="./index.html">
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Australia Sole Trader Tax Set-Aside Calculator", "applicationCategory": "BusinessApplication", "operatingSystem": "Any (web browser)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "AUD"}}</script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How much of my sole trader income should I set aside for tax in Australia?", "acceptedAnswer": {"@type": "Answer", "text": "Often 20% to 30% of profit once you add income tax and the 2% Medicare levy, but it depends on your profit. Enter your income and expenses here for a number built from the actual rates."}}, {"@type": "Question", "name": "Do sole traders pay super?", "acceptedAnswer": {"@type": "Answer", "text": "Not compulsorily. You pay income tax and Medicare levy on your profit; any superannuation you contribute for yourself is voluntary."}}, {"@type": "Question", "name": "Do I pay tax quarterly as a sole trader?", "acceptedAnswer": {"@type": "Answer", "text": "After your first assessment the ATO may place you on PAYG instalments if your tax is above $1,000. Instalments are usually due 28 October, 28 February, 28 May and 28 July."}}, {"@type": "Question", "name": "When must I register for GST?", "acceptedAnswer": {"@type": "Answer", "text": "When your GST turnover reaches $75,000 in a 12-month period. GST you collect belongs to the ATO, so keep it out of your set-aside."}}, {"@type": "Question", "name": "Is my data uploaded anywhere?", "acceptedAnswer": {"@type": "Answer", "text": "No. Everything is calculated in your browser and nothing is sent."}}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How much of my sole trader income should I set aside for tax in Australia?", "acceptedAnswer": {"@type": "Answer", "text": "It depends on your profit: in 2025-26, with income tax, its offsets and the 2% Medicare levy, about 11% of a $50,000 profit, about 20% of $86,000 and about 30% of $200,000. Enter your income and expenses here for a number built from the actual rates."}}, {"@type": "Question", "name": "Do sole traders pay super?", "acceptedAnswer": {"@type": "Answer", "text": "Not compulsorily. You pay income tax and Medicare levy on your profit; any superannuation you contribute for yourself is voluntary."}}, {"@type": "Question", "name": "Do I pay tax quarterly as a sole trader?", "acceptedAnswer": {"@type": "Answer", "text": "After your first assessment the ATO may place you on PAYG instalments if your tax is above $1,000. Instalments are usually due 28 October, 28 February, 28 April and 28 July."}}, {"@type": "Question", "name": "When must I register for GST?", "acceptedAnswer": {"@type": "Answer", "text": "When your GST turnover reaches $75,000 in a 12-month period. GST you collect belongs to the ATO, so keep it out of your set-aside."}}, {"@type": "Question", "name": "Is my data uploaded anywhere?", "acceptedAnswer": {"@type": "Answer", "text": "No. Everything is calculated in your browser and nothing is sent."}}]}</script>
   <style>
     :root { font: 16px system-ui, sans-serif; color: #1b1f2a; background: #f3f4f1; }
     body { max-width: 1040px; margin: auto; padding: 28px; }
@@ -89,11 +89,11 @@
   <section class="card" id="faq">
     <h2>Common questions</h2>
     <h3>How much of my sole trader income should I set aside for tax in Australia?</h3>
-    <p>Often 20% to 30% of profit once you add income tax and the 2% Medicare levy, but it depends on your profit. Enter your income and expenses here for a number built from the actual rates.</p>
+    <p>It depends on your profit: in 2025-26, with income tax, its offsets and the 2% Medicare levy, about 11% of a $50,000 profit, about 20% of $86,000 and about 30% of $200,000. Enter your income and expenses here for a number built from the actual rates.</p>
     <h3>Do sole traders pay super?</h3>
     <p>Not compulsorily. You pay income tax and Medicare levy on your profit; any superannuation you contribute for yourself is voluntary.</p>
     <h3>Do I pay tax quarterly as a sole trader?</h3>
-    <p>After your first assessment the ATO may place you on PAYG instalments if your tax is above $1,000. Instalments are usually due 28 October, 28 February, 28 May and 28 July.</p>
+    <p>After your first assessment the ATO may place you on PAYG instalments if your tax is above $1,000. Instalments are usually due 28 October, 28 February, 28 April and 28 July.</p>
     <h3>When must I register for GST?</h3>
     <p>When your GST turnover reaches $75,000 in a 12-month period. GST you collect belongs to the ATO, so keep it out of your set-aside.</p>
     <h3>Is my data uploaded anywhere?</h3>
@@ -140,7 +140,7 @@
       last = r;
       $("#due").textContent = `Set aside ${cad(r.total)} · ${r.setAsidePct}% of income · ${cad(r.monthly)} a month`;
       const rows = [["Net business income", r.net], ["Income tax before offset", r.grossTax], ["Low income tax offset", -r.offset], ["Small business income tax offset", -r.sbito], ["Medicare levy", r.medicare], ["HELP repayment", r.helpRepay], ["Total to set aside", r.total], ["Left after tax", r.afterTax]];
-      $("#rows").innerHTML = rows.map(([k, v], i) => `<tr class="${i === 5 ? "total" : ""}"><td>${esc(k)}</td><td class="n">${cad(v)}</td></tr>`).join("");
+      $("#rows").innerHTML = rows.map(([k, v], i) => `<tr class="${k === "Total to set aside" ? "total" : ""}"><td>${esc(k)}</td><td class="n">${cad(v)}</td></tr>`).join("");
       $("#summary").textContent = summaryText(r);
       $("#report-findings").innerHTML = r.findings.map((f) => `<div class="finding"><span class="pill ${f.severity}">${f.severity}</span>${esc(f.title)}</div>`).join("");
       report.hidden = false;

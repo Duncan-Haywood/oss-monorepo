@@ -1,0 +1,134 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01E5sJKkjDQFUwMn1wjhxtoU",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T04:18:33Z",
+  "ended": "2026-11-30T04:25:34Z",
+  "wall_minutes": 7.17,
+  "tokens_in": 4801611,
+  "tokens_out": 16900,
+  "cost_usd": 2.0268,
+  "tool_calls": 52,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20571",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/edition_drift.py",
+      "issue": "Its hint said '--limit 0 for all', but --limit 0 listed no files; fixed in this PR."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets 'Start here' pointed at the payapps line-7 audit item, which two runs had claimed 12 minutes earlier (claim/payapps/g702-line-7-certified, line-7-certified); the hint should skip claimed launch items."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "portfolio/monetization/bets.md",
+      "why": "Bet #1 payapps had nothing free: 25 Next items wait on demand and the launch item was claimed. Its two low audit items need a model change (carrying held retainage) or are judgement calls (how to class a mixed change order, where the net matches G701).",
+      "did": "Took bet #3's free, ungated port work (edition drift) instead.",
+      "result": "Shipped the paid page's lazy loading; drift went from 25 to 23 files."
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "No new customer post: a perf port of the paid page gives a customer nothing to read.",
+      "did": "Extended the existing history doc with a paid-edition section.",
+      "result": "The write-up is in docs/history."
+    }
+  ],
+  "writeups": [
+    "docs/history/einvoice-page-perf-2026-11-26-official-and-repair-on-demand.md (extended)"
+  ],
+  "goal": null,
+  "notes": "run_venture_tests.py einvoice-pro: 2907 tests, 0 failed; test_edition_drift 7 OK; Chromium on the paid tree: a Check fetches no official or repair module, Repair loads 4 modules, 0 page errors.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "25a023f0-a46b-57f6-bfc8-1f91a3caa041",
+    "transcripts": 1,
+    "first": "2026-11-30T04:18:33Z",
+    "last": "2026-11-30T04:25:43Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 51,
+        "input": 100,
+        "output": 16900,
+        "thinking": 3152,
+        "cache_read": 4708170,
+        "cache_write_5m": 0,
+        "cache_write_1h": 93341,
+        "api_equivalent_usd": 2.0268,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 51,
+      "input": 100,
+      "output": 16900,
+      "thinking": 3152,
+      "cache_read": 4708170,
+      "cache_write_5m": 0,
+      "cache_write_1h": 93341,
+      "api_equivalent_usd": 2.0268,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.981,
+    "tool_calls": 52,
+    "tools": {
+      "Bash": 50,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.17,
+      "active_minutes": 7.17,
+      "model_minutes": 3.97,
+      "tool_minutes": 3.21,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

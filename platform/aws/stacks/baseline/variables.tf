@@ -1,6 +1,17 @@
+variable "account_mode" {
+  description = "organization or single (stacks/org's variable of the same name; the workflows set it from the repository variable AWS_ACCOUNT_MODE). In single mode every provider uses the workflow's own credentials: there are no member accounts to assume a role in."
+  type        = string
+  default     = "organization"
+
+  validation {
+    condition     = contains(["organization", "single"], var.account_mode)
+    error_message = "account_mode must be organization or single."
+  }
+}
+
 variable "region" {
   type    = string
-  default = "us-east-1"
+  default = "us-east-2"
 }
 
 variable "state_bucket" {
@@ -29,6 +40,12 @@ variable "log_lock_mode" {
     condition     = contains(["GOVERNANCE", "COMPLIANCE"], var.log_lock_mode)
     error_message = "log_lock_mode must be GOVERNANCE or COMPLIANCE."
   }
+}
+
+variable "security_hub_central_configuration" {
+  description = "Organization mode: run Security Hub with central configuration (one policy, FSBP and CIS in every account). Off since 2026-11-27 because AWS answered every attempt with 'organization data still syncing' and blocked the stacks behind baseline; see security.tf. Turn on in a PR once that clears."
+  type        = bool
+  default     = false
 }
 
 variable "security_hub_standards" {

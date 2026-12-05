@@ -233,6 +233,8 @@ export function renderSiteFooterNav({ toRoot = '' } = {}) {
       ['privacy/', 'Privacy Policy'],
       ['terms/', 'Terms of Use'],
       ['cookies/', 'Cookie Policy'],
+      ['pricing/', 'Pricing'],
+      ['refunds/', 'Refund Policy'],
       ['feedback/', 'Report a problem'],
       ['custom-development/', 'Custom development'],
       ['hardware/', 'Hardware designs'],
@@ -727,26 +729,81 @@ html{overflow-x:clip}
  * a cell like "`CLAUDE.md`, `prompt.md`" or "**10%** of the bill" broke into fragments
  * across rows. 161 of the blog's 500 stacked tables had such a cell. A table instead wraps
  * the label's siblings (text, <code>, <a>, <strong>) in one anonymous cell, kept together.
+ * `overflow-wrap:anywhere` breaks a long token (`(cac:AdditionalDocumentReference)`) that
+ * would otherwise push a card past its box.
+ *
+ * A row header (`<th scope="row">`, how venture pages name a row) is the card's title the same
+ * way a first `<td>` is (polish, 2026-11-25), and venture pages get this layout too:
+ * `STACK_TABLE_CHROME_CSS` below.
+ *
+ * The label is pinned left (polish, 2026-11-26): a venture's figure cell (`td.n{text-align:right}`)
+ * otherwise hands its alignment to the `::before`, and the labels of a card ragged to the right.
+ *
+ * `class="stack prose"` is for cells of sentences (polish, 2026-11-27): the label sits above
+ * its value at full card width instead of in a 34% column beside it. Before it, the e-invoicing
+ * error-code pages' rule-text cells wrapped into a 190 px column, and rows ran past the screen
+ * (br-fr-error-codes: worst 1,779 px at 390 px).
+ *
+ * `td class="prose"` does the same for one cell (polish, 2026-11-27): a table whose sentences
+ * sit in one column and whose other cells are a word or two (the e-invoicing mandates table:
+ * "Key dates" beside Status, Format and "Checked?"). Whole-table `prose` there put every short
+ * value on a line of its own under its label, +7% page height at 390 px; the cell class keeps
+ * those beside their labels and gives the dates the card's full width.
+ *
+ * `class="stack fields"` is for a calculator's editable rows (polish, 2026-11-27): each row is
+ * a card whose cells form a grid of label-above-field pairs, about three short fields to a line
+ * at 390 px; the first cell, selects, textareas and `input.wide` take a whole line, a lone
+ * button (Remove) sits right on its own line, and a checkbox sits before its label. Before it,
+ * the seven widest phone swipes on the construction front doors were input grids (463 to
+ * 1,642 px of fields in a 288 to 324 px box). Labels come from the `<thead>` at build time or,
+ * for rows a script adds, at run time (stack-labels.mjs), as for read-only tables.
  */
 export const STACK_TABLE_CSS = `
 @media (max-width:600px){
   table.stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-  table.stack,table.stack tbody,table.stack tr,table.stack td{display:block}
+  table.stack,table.stack tbody,table.stack tr,table.stack td,table.stack th[scope=row]{display:block}
   table.stack{background:none;border:0}
   table.stack tr{border:1px solid var(--pfs-line,rgba(128,128,128,.34));border-radius:10px;
     background:var(--pfs-panel,transparent);padding:2px 12px;margin:0 0 10px}
   table.stack td{border:0;border-top:1px solid var(--pfs-line,rgba(128,128,128,.34));padding:7px 0;
-    display:table;table-layout:fixed;width:100%;text-align:left}
+    display:table;table-layout:fixed;width:100%;text-align:left;overflow-wrap:anywhere}
   table.stack td::before{content:attr(data-label);display:table-cell;width:34%;min-width:6.5em;padding-right:10px;
-    vertical-align:top;color:var(--pfs-muted,inherit);font-size:13px;font-weight:600;line-height:1.5}
-  table.stack td:first-child{display:block;width:auto;border-top:0;font-weight:650;padding:9px 0 7px}
+    vertical-align:top;text-align:left;color:var(--pfs-muted,inherit);font-size:13px;font-weight:600;line-height:1.5}
+  table.stack td:first-child,table.stack th[scope=row]{display:block;width:auto;border:0;font-weight:650;padding:9px 0 7px;text-align:left}
   table.stack td:first-child::before{content:none}
+  table.stack th[scope=row]{font-size:inherit;text-transform:none;letter-spacing:normal;color:inherit}
   table.stack.compact tr{display:flex;flex-wrap:wrap;column-gap:18px}
   table.stack.compact td{flex:1 1 9.5em;width:auto;text-align:right}
   table.stack.compact td::before{width:auto;text-align:left;vertical-align:baseline}
-  table.stack.compact td:first-child{flex-basis:100%;text-align:left}
+  table.stack.compact td:first-child,table.stack.compact th[scope=row]{flex-basis:100%;text-align:left}
+  table.stack.prose td,table.stack td.prose{display:block}
+  table.stack.prose td::before,table.stack td.prose::before{display:block;width:auto;min-width:0;padding:0 0 2px}
+  table.stack.fields tr{display:grid;grid-template-columns:repeat(auto-fill,minmax(5em,1fr));gap:8px 10px;padding:10px 12px 12px}
+  table.stack.fields td,table.stack.fields td:first-child{display:flex;flex-direction:column;justify-content:flex-end;
+    width:auto;min-width:0;border:0;padding:0;font-weight:inherit}
+  table.stack.fields td::before,table.stack.fields td:first-child::before{content:attr(data-label);display:block;width:auto;min-width:0;
+    padding:0 0 3px;font-size:12px;line-height:1.3}
+  table.stack.fields td:is(:first-child,:has(select,textarea,input.wide)){grid-column:1/-1}
+  table.stack.fields td:is(:not([data-label]),[data-label=""],:has(> button:only-child))::before{content:none}
+  table.stack.fields td:has(> button:only-child){grid-column:1/-1;align-items:flex-end}
+  table.stack.fields td button{overflow-wrap:normal;white-space:nowrap}
+  table.stack.fields td:has(> input:is([type=checkbox],[type=radio]):last-child){flex-direction:row-reverse;justify-content:flex-end;align-items:center;gap:8px}
+  table.stack.fields td:has(> input:is([type=checkbox],[type=radio]):last-child)::before{padding:0}
+  table.stack.fields td :is(input:not([type=checkbox]):not([type=radio]),select,textarea){max-width:100%;min-width:0;box-sizing:border-box}
 }
 `;
+
+/**
+ * The same card layout for venture pages, written into `pf-chrome.css` (build.mjs,
+ * `renderChromeStyle`). Every `table.stack` selector is wrapped in `:where()`, so the rules
+ * keep their order among themselves but a venture's own table CSS still wins, as
+ * REFLOW_CSS's do: pay-app-guides styles its own `.stack` (label above value), and a page
+ * that opts in checks its own `table{min-width:...}`. The labels and roles are written at
+ * build time from the table's `<thead>` (stack-labels.mjs), so a venture opts in with the
+ * class alone. Polish, 2026-11-25: measured at 390 px, 98 read-only tables on the paid
+ * products' pages ran past their scroll box, and none could use the site's cards.
+ */
+export const STACK_TABLE_CHROME_CSS = STACK_TABLE_CSS.replace(/table\.stack((?:\.(?:compact|fields|prose))*)/g, ':where(table.stack$1)');
 
 /**
  * Columns of figures in Markdown tables (`th.num`, `td.num`, marked by `numericColumns` in

@@ -60,6 +60,16 @@ class ChecksTest(unittest.TestCase):
             self.assertNotIn("200", checklist)
             self.assertNotIn("238", checklist)
 
+    def test_currency_must_be_three_ascii_letters(self):
+        # Red team 2026-11-30: str.isupper() accepted "E1R", "ÉUR" and "E R".
+        for code in ("E1R", "ÉUR", "E R", "EUR\n"):
+            invoice = json.loads(json.dumps(VALID))
+            invoice["currency"] = code
+            self.assertIn("INV-004", [e["rule"] for e in check_invoice(invoice)], code)
+        invoice = json.loads(json.dumps(VALID))
+        invoice["currency"] = "HUF"
+        self.assertNotIn("INV-004", [e["rule"] for e in check_invoice(invoice)])
+
     def test_ubl_invoice_maps_to_supported_shape(self):
         self.assertEqual(check_invoice(parse_ubl_invoice(UBL_VALID)), [])
 
@@ -301,6 +311,16 @@ class ChecksTest(unittest.TestCase):
             with contextlib.redirect_stdout(output):
                 self.assertEqual(main([directory, "--format", "remediation-csv"]), 2)
             self.assertIn("INV-READ,1,Invoice could not be read.", output.getvalue())
+
+    def test_cli_csv_defuses_a_file_name_a_spreadsheet_would_run(self):
+        with tempfile.TemporaryDirectory() as directory:
+            (Path(directory) / "=HYPERLINK(1).json").write_text(json.dumps(VALID))
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                main([str(Path(directory) / "=HYPERLINK(1).json"), "--format", "csv"])
+            row = output.getvalue().splitlines()[1]
+            self.assertTrue(row.startswith("'"), row)
+            self.assertIn("=HYPERLINK(1).json", row)
 
     def test_cli_reports_output_write_failure_without_partial_file(self):
         with tempfile.TemporaryDirectory() as directory:

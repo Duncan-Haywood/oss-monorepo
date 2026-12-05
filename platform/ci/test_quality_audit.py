@@ -59,6 +59,22 @@ class QualityAuditTest(unittest.TestCase):
         assert q.validate_audit(audit(fix_prs=["u"], defects=[{"severity": "low", "what": "x", "fixed_by": "u"}])) == []
 
 
+    def test_private_flagship_subject_needs_no_public_path(self):
+        # jobshop-quote is a flagship whose app lives in private-monorepo (round 108):
+        # `sample` draws it as ventures/<name>, so validate must accept that path.
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            fy = Path(d) / "flagships.yaml"
+            fy.write_text("flagships:\n  - venture: private-only-app-xyz\n    app: private-monorepo/apps/x\n")
+            saved, q.FLAGSHIPS = q.FLAGSHIPS, fy
+            try:
+                ok = q.validate_audit(audit(subject="ventures/private-only-app-xyz", stratum="flagship", _file="2026-11-07-private-only-app-xyz.json"))
+                bad = q.validate_audit(audit(subject="ventures/not-a-flagship-xyz", _file="2026-11-07-not-a-flagship-xyz.json"))
+            finally:
+                q.FLAGSHIPS = saved
+        assert not any("not a path" in e for e in ok), ok
+        assert any("not a path" in e for e in bad), bad
+
     def test_unauditable_needs_no_scores(self):
         assert q.validate_audit(audit(status="unauditable", scores={}, evidence={}, professional="")) == []
 
@@ -72,6 +88,11 @@ class QualityAuditTest(unittest.TestCase):
         # a flagship is never drawn again in the venture stratum
         assert all(p["subject"] not in POP["flagship"] for p in one if p["stratum"] == "venture")
         assert len({p["subject"] for p in one}) == len(one)
+
+    def test_draw_skips_research_when_k_research_is_zero(self):
+        # the CLI passes k_research=0 while standalone research is paused (2026-11-25)
+        picks = q.draw("2026-11-07", audits=[], pop=POP, today=dt.date(2026, 11, 7), k_research=0)
+        assert [p["stratum"] for p in picks] == ["flagship", "venture", "venture", "platform"]
 
 
     def test_draw_rotates_flagships_and_skips_recent(self):
@@ -142,6 +163,48 @@ class QualityAuditTest(unittest.TestCase):
         extra = q.remote_audits(local, ref="HEAD")
         assert all(a["_file"] not in {l["_file"] for l in local} for a in extra)
 
+    def test_with_main_marks_takes_fixes_merged_on_main(self):
+        # queue read the checkout's audits, so a fix merged on main after the branch was cut stayed open
+        # (doc_friction 2026-11-25, PR #19000 and #18388). Build a repo where main marked defect 0 fixed.
+        import json, subprocess, tempfile
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            aud = root / "portfolio" / "quality" / "audits"
+            aud.mkdir(parents=True)
+            git = lambda *a: subprocess.run(["git", "-c", "user.email=t@t", "-c", "user.name=t", *a], cwd=root,
+                                            check=True, capture_output=True)
+            git("init", "-q", "-b", "main")
+            base = audit(defects=[{"severity": "high", "what": "a"}, {"severity": "high", "what": "b"}])
+            base.pop("_file")
+            (aud / "x.json").write_text(json.dumps(base))
+            git("add", "."); git("commit", "-qm", "base")
+            git("branch", "work")
+            on_main = json.loads(json.dumps(base))
+            on_main["defects"][0]["fixed_by"] = "https://example.invalid/pr/1"
+            on_main["fix_prs"] = ["https://example.invalid/pr/1"]
+            (aud / "x.json").write_text(json.dumps(on_main))
+            (aud / "y.json").write_text(json.dumps(dict(base, subject="ventures/other")))
+            git("add", "."); git("commit", "-qm", "fix lands on main")
+            git("checkout", "-q", "work")
+            # this branch marked defect 1 itself; main does not have that mark
+            mine = json.loads(json.dumps(base))
+            mine["defects"][1]["fixed_by"] = "https://example.invalid/pr/2"
+            (aud / "x.json").write_text(json.dumps(mine))
+            git("commit", "-qam", "my mark")
+            old_root, old_aud = q.ROOT, q.AUDITS
+            q.ROOT, q.AUDITS = root, aud
+            try:
+                local = q.load_audits(aud)
+                got, gained = q.with_main_marks(local, ref="main")
+                assert gained == 1
+                x = next(a for a in got if a["_file"] == "x.json")
+                assert [bool(dd.get("fixed_by")) for dd in x["defects"]] == [True, True]  # main's and mine
+                assert x["fix_prs"] == ["https://example.invalid/pr/1"]
+                assert any(a["_file"] == "y.json" for a in got)  # main-only audit included
+                assert q.with_main_marks(local, ref="no-such-ref-xyz") == (local, 0)  # fail-soft
+            finally:
+                q.ROOT, q.AUDITS = old_root, old_aud
+
     def test_free_seed_skips_seeds_already_used(self):
         assert q.free_seed("2026-11-10", []) == "2026-11-10"
         used = [audit(seed="2026-11-10"), audit(seed="2026-11-10-b"), audit(seed="2026-11-09")]
@@ -184,6 +247,23 @@ class QualityAuditTest(unittest.TestCase):
         used = [audit(seed=f"2026-11-13{s}") for s in ("", "-b", "-c", "-d", "-e")]
         assert q.free_seed("2026-11-13", used + [{"seed": "2026-11-13-f"}]) == "2026-11-13-g"
 
+    def test_flagship_subject_follows_the_paid_app(self):
+        # Bets 3 and 6 kept `venture:` names of their frozen free editions after the 2026-11-27 moves, so the
+        # rotation audited those and never the paid apps (reflection 4).
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            fy = Path(d) / "flagships.yaml"
+            fy.write_text("flagships:\n"
+                          "  - venture: free-edition\n    bet: 3\n    front_door: [free-edition]\n"
+                          "    app: ventures/paid-pro/apps/free-edition\n    why: >-\n      text\n"
+                          "  - venture: same\n    app: ventures/same/apps/same\n"
+                          "  - venture: private-only\n    app: private-monorepo/apps/x\n"
+                          "  - venture: no-app\n")
+            assert q.flagship_subjects(fy) == ["ventures/paid-pro", "ventures/same", "ventures/private-only",
+                                               "ventures/no-app"]
+        pop = q.population()
+        assert "ventures/einvoice-pro" in pop["flagship"] and "ventures/einvoice-preflight" not in pop["flagship"]
+
     def test_population_reads_the_repository(self):
         pop = q.population()
         assert pop["flagship"] and all(p.startswith("ventures/") for p in pop["flagship"])
@@ -215,14 +295,15 @@ class ModeNote(unittest.TestCase):
         import contextlib, io, sys
         sys.path.insert(0, str(Path(__file__).parent))
         import quality_metrics as qm
-        real = qm.mode_for
+        real, real_fetch = qm.mode_for, q.fetch_main
         out = io.StringIO()
         try:
             qm.mode_for = lambda *a, **k: {"mode": mode, "why": "w"}
+            q.fetch_main = lambda *a, **k: True  # no network in tests
             with contextlib.redirect_stdout(out):
                 rc = q.main(argv)
         finally:
-            qm.mode_for = real
+            qm.mode_for, q.fetch_main = real, real_fetch
         return rc, out.getvalue()
 
     def test_every_other_mode_names_its_command_and_post(self):
@@ -233,6 +314,8 @@ class ModeNote(unittest.TestCase):
         for cmd, post in q.MODE_STEPS.values():
             self.assertTrue(cmd.startswith("python3 platform/ci/quality_audit.py "))
             self.assertIn("docs/posts/<date>-quality-", post)
+        for mode in ("fix", "reaudit"):  # consolidated posts: extend first, new file only if none
+            self.assertTrue(q.MODE_STEPS[mode][1].startswith("extend the subject's existing post"))
 
     def test_sample_withholds_the_draw_on_another_modes_day(self):
         # Five quality runs on 2026-11-17 reported the draw-versus-mode clash although a NOTE sat above the draw.

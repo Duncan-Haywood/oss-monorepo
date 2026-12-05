@@ -31,7 +31,7 @@
     .pill { display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
     .pill.error { background: #fde8e8; color: #7f1d1d; }
     .pill.warn { background: #fef3c7; color: #78350f; }
-    pre.cmd { background: #f7f9fb; padding: 12px; border-radius: 8px; font-size: .88rem; line-height: 1.6; overflow-x: auto; }
+    pre.cmd { background: #f7f9fb; padding: 12px; border-radius: 8px; font-size: .88rem; line-height: 1.6; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
     code { overflow-wrap: anywhere; word-break: break-word; }
     .error { color: #9a3412; font-weight: 600; }
     .ok { color: #14532d; font-weight: 600; }
@@ -161,7 +161,7 @@ node cli.mjs analyze orders.csv --top-up 15 --drag 5 --json --fail-on warn</pre>
       if (days >= 1) o.days = days;
       return o;
     }
-    const usd = (n) => `${n < 0 && Math.abs(n).toFixed(2) !== "0.00" ? "-" : "+"}$${Math.abs(n).toFixed(2)}`;
+    const usd = (n) => `${n < 0 && Math.abs(n).toFixed(2) !== "0.00" ? "-" : "+"}$${Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     const pays = (b) => (!b ? "your current policy" : b.kind === "always" ? "at any drop-off" : b.kind === "never" ? "never" : b.kind === "atLeast" ? `drop-off is ${(b.drag * 100).toFixed(0)}% or more` : `drop-off is ${(b.drag * 100).toFixed(0)}% or less`);
 
     function renderReport() {

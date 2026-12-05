@@ -1,0 +1,145 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01AcxTtH51Kynk8hXVEcGo7H",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T05:06:32Z",
+  "ended": "2026-11-30T05:19:39Z",
+  "wall_minutes": 13.33,
+  "tokens_in": 15514743,
+  "tokens_out": 44913,
+  "cost_usd": 5.4008,
+  "tool_calls": 113,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20578",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "npx tsc blocked by a hook in ventures without node_modules; pnpm install then pnpm exec fixed it"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "ventures/payapps/apps/payapps/ROADMAP.md",
+      "issue": "The launch list's 'Open (quality audit 2026-11-30)' line was already held by three claims and two open PRs (#20573, #20574) building the same retainage fix; roadmap_claim --bets still offered the line as a start, which cost time to find out."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets reports every bet's Next list as 'waits on demand' with no free item, so the default route lands on a bet with nothing to build; a run has to invent the task (here, a live-funnel check)."
+    },
+    {
+      "file": "ventures/payapps/apps/payapps/ROADMAP.md",
+      "issue": "State bond statute hosts (ilga.gov, cga.ct.gov, docs.legis.wisconsin.gov, code.wvlegislature.gov, justia) still refuse or time out through the proxy on 2026-11-30, as the ROADMAP says; the 12 missing states stay blocked from cloud sessions."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "The top bet's free items were claimed or waiting on demand; instead of another feature, I checked the live funnels in a browser and fixed sign-up addresses that dead-ended on four paid products.",
+      "did": "Cross-product fix in four apps plus a guard in live_funnel_check.mjs",
+      "result": "All suites green; the live check reproduces the bug before deploy"
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "No new post: a small funnel fix does not justify one, and posts are now meant to be consolidated; the ROADMAP entries and the PR record it.",
+      "did": "ROADMAP Done entries in each app",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "ROADMAP Done entries in payapps, jobshop-quote, seller-books and cmmc"
+  ],
+  "goal": null,
+  "notes": "Security queue: none to take (exit 3). Ideas inbox empty. Routed ventures/1. Found via Playwright on live apps that /signup, /sign-up, /?signup dead-end on the products that do not use that spelling (RUM logged a jobshop-quote /signup visit on 2026-11-28). Unit: payapps 1881 (+4 skipped), jobshop-quote 1085, seller-books 528, cmmc 790; live_funnel_check.test 14/14; built clients checked in Chromium. Checked and dropped first: adding the page beacon to product marketing sites (Cloudflare RUM already counts them).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "f77c01e6-6b73-5e81-bb87-38131e2f73d3",
+    "transcripts": 1,
+    "first": "2026-11-30T05:06:32Z",
+    "last": "2026-11-30T05:19:52Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 111,
+        "input": 210,
+        "output": 44913,
+        "thinking": 11876,
+        "cache_read": 15335206,
+        "cache_write_5m": 0,
+        "cache_write_1h": 179327,
+        "api_equivalent_usd": 5.4008,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 111,
+      "input": 210,
+      "output": 44913,
+      "thinking": 11876,
+      "cache_read": 15335206,
+      "cache_write_5m": 0,
+      "cache_write_1h": 179327,
+      "api_equivalent_usd": 5.4008,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.988,
+    "tool_calls": 113,
+    "tools": {
+      "Bash": 111,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 13.33,
+      "active_minutes": 13.33,
+      "model_minutes": 8.7,
+      "tool_minutes": 4.63,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "find and reproduce the bug on four live apps, fix four routers, tests, browser checks",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 74.1,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

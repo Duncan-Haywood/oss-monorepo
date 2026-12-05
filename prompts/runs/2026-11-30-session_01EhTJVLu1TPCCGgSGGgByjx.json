@@ -1,0 +1,136 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01EhTJVLu1TPCCGgSGGgByjx",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T23:56:08Z",
+  "ended": "2026-11-30T00:09:19Z",
+  "wall_minutes": 18.09,
+  "tokens_in": 8086356,
+  "tokens_out": 62923,
+  "cost_usd": 4.3325,
+  "tool_calls": 60,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20519",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "First probe script built a malformed XML by a sloppy string replace (slimdom parse error); fixed by replacing the whole CustomizationID element."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py --bets",
+      "issue": "Pointed at bet #3 front-door pages but the einvoice front door lives in two copies (ventures/einvoice-preflight free, ventures/einvoice-pro/apps/einvoice-preflight paid); which one holds rules/ and which ROADMAP takes the entry took a few finds to learn."
+    },
+    {
+      "file": "platform/security/risk_review.py",
+      "issue": "Flags static rule pages as 'personal data/forms' on the word 'address' and as 'email sending' on the French word 'ses'; both false positives on content-only pages."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "Writing goes to consolidated posts: extended the existing 2026-11-27 Belgian Peppol post with a dated update rather than a new post.",
+      "did": "Added an 'Update, 30 November' section.",
+      "result": "One post, kept current; preflight clean."
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-27-peppol-invoice-rejected-belgium-error-codes-in-dutch.md (extended)",
+    "ventures/einvoice-preflight/rules/README.md (Peppol batch 2 paragraph)"
+  ],
+  "goal": null,
+  "notes": "Security queue empty (exit 3), ideas inbox empty, routed ventures/1. Bet #3 front door: 10 Peppol BIS rule pages x 4 languages, each claim tested under official OpenPeppol 3.0.22 via the plain engine (installed with npm i --no-save slimdom fontoxpath). rules.test.mjs 16/16; run_venture_tests einvoice-preflight ok (3128 tests, 103 s); venture-preflight einvoice-preflight clean (EXIT 0).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "f66b3a09-4f0f-58be-9e11-ed1c7296d5ae",
+    "transcripts": 1,
+    "first": "2026-11-29T23:56:08Z",
+    "last": "2026-11-30T00:14:13Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 58,
+        "input": 112,
+        "output": 62923,
+        "thinking": 8065,
+        "cache_read": 7899537,
+        "cache_write_5m": 0,
+        "cache_write_1h": 186707,
+        "api_equivalent_usd": 4.3325,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 58,
+      "input": 112,
+      "output": 62923,
+      "thinking": 8065,
+      "cache_read": 7899537,
+      "cache_write_5m": 0,
+      "cache_write_1h": 186707,
+      "api_equivalent_usd": 4.3325,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.977,
+    "tool_calls": 60,
+    "tools": {
+      "Bash": 58,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 18.09,
+      "active_minutes": 18.09,
+      "model_minutes": 8.58,
+      "tool_minutes": 9.51,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "10 rule explanations in 4 languages, each probed against the official Schematron, plus a test",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 138.5,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

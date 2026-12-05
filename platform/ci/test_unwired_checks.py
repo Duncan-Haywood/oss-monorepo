@@ -1,4 +1,6 @@
+import ast
 import io
+import re
 import sys
 import tempfile
 import unittest
@@ -114,6 +116,78 @@ class Unwired(unittest.TestCase):
     def test_a_red_suite_says_how_to_rerun_it_with_unittest(self):
         text = u.report([("test_doc_index.py", 1, "FAILED (failures=1)")])
         self.assertIn("cd platform/ci && python3 -m unittest test_doc_index", text)
+
+
+class CoveredByTreeTest(unittest.TestCase):
+    """COVERED_BY_TREE_TEST (2026-11-26): a check whose suite already runs it on
+    the tree is not run a second time, unless that suite is not green."""
+
+    TREE_ASSERT = re.compile(
+        r"\.main\((\[\])?\)\s*(,\s*0\s*\)|==\s*0)"            # main([]) == 0 / assertEqual(main(), 0)
+        r"|\[sys\.executable,\s*str\((pathlib\.)?Path\(\w+\.__file__\)\)\]"  # the script, no arguments
+        r"|\[sys\.executable,\s*str\(script\)\]"
+        r"|\[sys\.executable,\s*str\(here\s*/\s*\"check_\w+\.py\"\)\]"  # the script by name
+        r"|\bcode\s*=\s*\w+\.main\(\[\]\)[\s\S]*assertEqual\(code,\s*0\b")  # code = main([]) ... (code, 0
+
+    def test_every_named_test_still_runs_its_check_on_the_tree(self):
+        here = Path(u.__file__).resolve().parent
+        for check, test in u.COVERED_BY_TREE_TEST.items():
+            with self.subTest(check=check):
+                self.assertTrue((here / check).is_file())
+                src = (here / f"test_{check}").read_text(encoding="utf-8")
+                tree = ast.parse(src)
+                fns = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == test]
+                self.assertEqual(len(fns), 1, f"test_{check} has no single {test}")
+                body = ast.get_source_segment(src, fns[0])
+                self.assertRegex(body, self.TREE_ASSERT)
+                stem = check[:-3]
+                # main() with no argument list only matches the script when main takes none.
+                if re.search(r"\.main\(\)", body) and not re.search(r"\.main\(\[\]\)", body):
+                    csrc = (here / check).read_text(encoding="utf-8")
+                    self.assertRegex(csrc, r"(?m)^def main\(\s*(\)|root[^,)]*=)", stem)
+
+    def _run(self, suite_result):
+        ran = []
+
+        def check(p):
+            ran.append(p)
+            return p, 0, "ran"
+
+        with mock.patch.object(u, "unwired", return_value=["check_x.py", "check_y.py"]), \
+                mock.patch.object(u, "unwired_tests", return_value=["test_check_x.py"]), \
+                mock.patch.object(u, "unwired_portfolio_tests", return_value=[]), \
+                mock.patch.object(u, "unwired_node_suites", return_value=[]), \
+                mock.patch.object(u, "unwired_extra", return_value=[]), \
+                mock.patch.dict(u.COVERED_BY_TREE_TEST, {"check_x.py": "test_t", "check_y.py": "test_t"}), \
+                mock.patch.object(u.main_health, "label", side_effect=lambda p: p), \
+                mock.patch.object(u.main_health, "run", side_effect=check), \
+                mock.patch.object(u, "run_suite", return_value=("test_check_x.py", *suite_result)), \
+                redirect_stdout(io.StringIO()):
+            results = u.run_everything()
+        return ran, {n: (rc, out) for n, rc, out in results}
+
+    def test_a_green_suite_covers_its_check(self):
+        ran, results = self._run((0, "OK"))
+        # check_y has no suite in the pool, so it runs as before.
+        self.assertEqual(ran, ["check_y.py"])
+        self.assertEqual(results["check_x.py"][0], 0)
+        self.assertIn("covered by test_check_x.py", results["check_x.py"][1])
+        self.assertEqual(sorted(results), ["check_x.py", "check_y.py", "test_check_x.py"])
+
+    def test_a_red_or_skipped_suite_runs_the_check_itself(self):
+        for suite_result in ((1, "FAIL"), (0, f"{u.SKIPPED} needs yaml"),
+                             (u.main_health.TIMED_OUT, "timed out")):
+            with self.subTest(suite=suite_result):
+                ran, results = self._run(suite_result)
+                self.assertEqual(sorted(ran), ["check_x.py", "check_y.py"])
+                self.assertEqual(results["check_x.py"], (0, "ran"))
+
+    def test_checks_only_runs_every_check(self):
+        ran = []
+        with mock.patch.object(u, "unwired", return_value=["check_parse_sign.py"]), \
+                mock.patch.object(u.main_health, "run", side_effect=lambda p: (ran.append(p), (p, 0, ""))[1]):
+            u.run_everything(checks_only=True)
+        self.assertEqual(ran, ["check_parse_sign.py"])
 
 
 class PullRequestTrigger(unittest.TestCase):
@@ -355,6 +429,44 @@ class PortfolioSuites(unittest.TestCase):
     def test_a_portfolio_suite_says_how_to_rerun_it(self):
         self.assertIn("cd portfolio/ledger && python3 -m pytest -q test_x.py",
                       u.reproduce("portfolio/ledger/test_x.py"))
+
+
+class Triggers(unittest.TestCase):
+    """A suite this script runs is seen only on a pull request that starts
+    ventures-tests.yml (red-team finding 2026-11-25: platform/billing)."""
+
+    WF = ("on:\n  pull_request:\n    paths:\n      - \"ventures/**\"\n"
+          "      # a comment\n      - 'platform/ci/**'\n      - platform/pages/*.mjs\n"
+          "  push:\n    paths:\n      - \"push/only/**\"\njobs: {}\n")
+
+    def test_only_the_pull_request_paths_are_read(self):
+        self.assertEqual(u.pr_path_globs(self.WF),
+                         ["ventures/**", "platform/ci/**", "platform/pages/*.mjs"])
+        self.assertEqual(u.pr_path_globs("on:\n  pull_request:\njobs: {}\n"), [])
+
+    def test_a_star_stays_in_its_folder_and_a_double_star_does_not(self):
+        self.assertTrue(u.path_glob_re("platform/pages/*.mjs").match("platform/pages/a.mjs"))
+        self.assertFalse(u.path_glob_re("platform/pages/*.mjs").match("platform/pages/x/a.mjs"))
+        self.assertTrue(u.path_glob_re("platform/**").match("platform/billing/server.mjs"))
+
+    def test_a_suite_whose_folder_no_glob_covers_is_reported(self):
+        globs = u.pr_path_globs(self.WF)
+        got = u.untriggered([u.ROOT / "platform/billing/billing.test.mjs",
+                             u.ROOT / "platform/ci/x.test.mjs",
+                             u.ROOT / "platform/pages/y.test.mjs",
+                             u.ROOT / "push/only/z.test.mjs"], globs, u.ROOT)
+        self.assertEqual(got, ["platform/billing/billing.test.mjs", "push/only/z.test.mjs"])
+
+    def test_the_real_workflow_starts_for_every_suite_it_runs(self):
+        self.assertEqual(u.untriggered_suites(), [])
+
+    def test_the_real_workflow_installs_what_the_plain_suites_need(self):
+        # 2026-11-27: with no pytest or pyyaml on the runner, 29 suites were
+        # named skips on every ventures-tests run (job 140742180981).
+        wf = (u.ROOT / ".github/workflows/ventures-tests.yml").read_text(encoding="utf-8")
+        installs = [ln for ln in wf.splitlines()
+                    if "pip install" in ln and not ln.lstrip().startswith("#")]
+        self.assertTrue(any("pytest" in ln and "pyyaml" in ln for ln in installs), installs)
 
 if __name__ == "__main__":
     unittest.main()

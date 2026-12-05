@@ -10,17 +10,16 @@ After using this, you can **stop discovering at award time that the bond or the 
 
 - **Premium.** A rate per $1,000 of contract price, charged slice by slice through five tiers (breakpoints and rates are editable), then a credit adjustment and an optional minimum. The defaults are placeholders in the shape of a common manual schedule, not anyone's real rates.
 - **Bond-inclusive price.** The premium is part of the price it is charged on, so the price `P` is found by bisection on `P(1 - m) - premium(P) - C = 0`, where `C` is your direct cost and `m` your margin on the final price.
-- **Limits.** Single job is working capital times a multiple; aggregate is working capital times a larger multiple. Headroom is the aggregate minus the uncompleted share of current bonded contracts.
+- **Limits.** Working capital is adjusted first: the amounts you enter as ones your surety would not count (underbillings on troubled jobs, aged or related-party receivables, inventory and prepaid haircuts) come off the statement figure. The aggregate is the lesser of adjusted working capital times a multiple (default 20) and tangible net worth times a multiple (default 10; leave net worth at 0 to skip it). The single-job limit is adjusted working capital times a multiple, never above the aggregate. Headroom is the aggregate minus the uncompleted share of current bonded contracts.
 - **Burn-down.** Each current job's backlog falls in a straight line to zero over the months you give. A bid's first fitting month is the first whole month it fits both limits if nothing else is won.
 - **Which bids.** Every subset of bids is enumerated. For each, expected profit is the sum of win chance times profit, and the chance of overcommitting is computed exactly over every win/lose outcome. The tool reports the best set at zero risk, the best set within your tolerance, and the bid-on-everything baseline. A randomised test compares the search against an independent recursion.
-- **Working capital needed** is the larger of price / single multiple and (backlog + price) / aggregate multiple.
+- **Working capital needed** is the larger of price / single multiple and (backlog + price) / aggregate multiple. **Net worth needed** is (backlog + price) / net worth multiple.
 
 ## Known gaps
 
 From the [2026-11-17 quality audit](../../portfolio/quality/audits/2026-11-17-surety-bond-capacity-calculator.json), not yet fixed:
 
-- **No net worth cap.** Sureties commonly take the lesser of 10-20x working capital and 10-20x (tangible) net worth; this tool has no net worth input, so a thinly capitalised firm sees a larger aggregate than practice gives.
-- **Working capital is used as typed.** No underwriter adjustments (underbillings on troubled jobs, aged receivables, inventory haircuts) and no step for the CPA statement level (compiled, reviewed, audited), which moves the multiple a surety will use.
+- **Statement level is guidance, not a model.** The page says which multiples go with compiled, reviewed and audited statements in general terms; you type the multiple your agent gives. Net worth cap and working capital adjustments were added after the audit (see the 2026-11-29 fix post); a later audit re-checks them.
 - **Only bonded backlog** counts toward the aggregate; sureties look at all work on hand.
 
 Not modelled: retainage and cash flow, collateral, bid bond terms, joint ventures, partial wins, jobs that finish late or early, and how a surety actually underwrites.

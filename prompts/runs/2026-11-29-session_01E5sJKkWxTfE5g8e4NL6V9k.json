@@ -1,0 +1,136 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01E5sJKkWxTfE5g8e4NL6V9k",
+  "track": "polish",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T23:18:45Z",
+  "ended": "2026-11-29T23:27:29Z",
+  "wall_minutes": 8.87,
+  "tokens_in": 3049539,
+  "tokens_out": 13324,
+  "cost_usd": 1.4041,
+  "tool_calls": 43,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20515",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "First push failed CI typecheck: the new stills helper cast to HTMLSelectElement, and I had run tsc before adding it. Fixed by reading option:checked with no cast; pnpm typecheck and pnpm stills pass."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "ventures/jobshop-quote/apps/jobshop-quote/test/stills/capture.stills.ts",
+      "issue": "stills only compared prices and text, so a clipped select went into two screenshots unseen; added expectSelectUnclipped"
+    },
+    {
+      "file": "ventures/jobshop-quote/apps/jobshop-quote",
+      "issue": "`pnpm -s typecheck | tail` hides the exit code; run typecheck after the last edit, not before"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/polish/prompt-0.md",
+      "why": "no docs/posts post: a two-line layout fix in one form is not worth a reader's time",
+      "did": "polish note in docs/reports only",
+      "result": "note lists the next items"
+    }
+  ],
+  "writeups": [
+    "docs/reports/polish-2026-11-29-jobshop-machine-select.md"
+  ],
+  "goal": null,
+  "notes": "Security queue had nothing to take (exit 3); ideas inbox empty; routed polish/0; claimed item 1 of polish-2026-11-29-jobshop-per-foot-stills.md via polish_next --claim. The guard failed on the old grid (-56 px) and at 11rem (-5 px), and passed at 12rem. Checks: pnpm stills pass, tsc and biome clean, unit tests 1072 pass, site tests 208+13 pass.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "1876577a-1c5c-59e3-87b0-803f3d79ad9d",
+    "transcripts": 1,
+    "first": "2026-11-29T23:18:45Z",
+    "last": "2026-11-29T23:27:37Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 40,
+        "input": 79,
+        "output": 13324,
+        "thinking": 1785,
+        "cache_read": 2981849,
+        "cache_write_5m": 0,
+        "cache_write_1h": 67611,
+        "api_equivalent_usd": 1.4041,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 40,
+      "input": 79,
+      "output": 13324,
+      "thinking": 1785,
+      "cache_read": 2981849,
+      "cache_write_5m": 0,
+      "cache_write_1h": 67611,
+      "api_equivalent_usd": 1.4041,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.978,
+    "tool_calls": 43,
+    "tools": {
+      "Bash": 36,
+      "Read": 5,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 8.87,
+      "active_minutes": 8.87,
+      "model_minutes": 2.29,
+      "tool_minutes": 6.57,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 2.0,
+      "basis": "front-end dev: diagnose grid, add a Playwright guard, re-take stills",
+      "rate_usd_per_hour": 100.0,
+      "usd": 200.0
+    },
+    "leverage": 142.4,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

@@ -22,10 +22,12 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import fnmatch
 import hashlib
 import io
 import json
 import math
+import os
 import random
 import re
 import statistics
@@ -46,6 +48,11 @@ OUTCOMES = ("success", "partial", "failed")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 PR_REQUIRED_FROM = "2026-10-19"  # earlier records left `pr` null (34 of 34 red-team records, 2026-10-17/18)
 REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
+# The full-repo security scan runs semgrep's registry rules over every file,
+# records included, so a record quoting a flagged literal (to explain a false
+# positive) raises a new alert of its own: #1804, #1805 and #1807 on
+# 2026-11-30 were triage notes about #1612 quoting it. Describe, don't quote.
+QUOTED_FLAGGED_LITERALS = [re.compile("ws" + r"://", re.I)]
 PROMPT_RE = re.compile(r"^prompt-(\d+)\.md$")
 
 # The fields `record` writes. A record must carry the REQUIRED ones with valid
@@ -243,7 +250,14 @@ TASK_HINTS: list[tuple[str, tuple[str, ...]]] = [
     ("research", ("research programme", "research program", "phd", "paper")),
     ("process", ("the prompts", "the process", "routing", "backlog")),
     ("quality", ("quality audit", "quality-audit")),
+    ("security", ("code-scanning alert", "security_next", "security-fix/", "security queue")),
 ]
+
+# Weight-0 tracks that are never drawn but are still inferred from the task:
+# a paused track (research) must not reopen on a stray word, while the
+# security track has no weight only because step 0 of prompt.md, not the
+# draw, sends runs to it.
+INFER_UNWEIGHTED = {"security"}
 
 
 # One line per track that `route` prints under the sub-prompt, so a run sees
@@ -269,24 +283,69 @@ def infer_track(task: str, tracks: dict[str, Any]) -> str | None:
     explicit `--track` still reaches it."""
     low = task.lower()
     for track, words in TASK_HINTS:
-        if (track in tracks and float(tracks[track].get("weight", 0)) > 0
+        if (track in tracks
+                and (float(tracks[track].get("weight", 0)) > 0 or track in INFER_UNWEIGHTED)
                 and any(w in low for w in words)):
             return track
     return None
 
 
-def review_claimed(repo: str = "duncan-haywood/oss-monorepo") -> bool:
-    """True when an open PR titled "prompts: review" already holds the review claim.
+REVIEW_CLAIM_HOURS = 24
+# A review merged this recently also holds the claim. The count of runs since
+# the last review is read from the local clone, which is often hours behind
+# main, so a stale clone saw "129/120" and drew a review that had merged
+# minutes before (2026-11-30). About 120 runs take 7 hours at the usual pace.
+REVIEW_MERGED_HOURS = 3
 
-    Reads the public pulls API; any failure (offline, rate limit, proxy) says
-    False, so routing never blocks on the network."""
+
+def live_review_claim(pulls: list[dict[str, Any]], now: datetime | None = None,
+                      hours: float = REVIEW_CLAIM_HOURS,
+                      merged_hours: float = REVIEW_MERGED_HOURS) -> dict[str, Any] | None:
+    """The first of `pulls` (GitHub pulls API objects) that is a live review
+    claim, titled "prompts: review" and either open and updated within
+    `hours` or merged within `merged_hours`; else None.
+
+    A claim expires because review runs that die leave their PR open: three
+    abandoned ones from 2026-10-31 and 11-01 held the claim for over three
+    weeks, and no review ran while about 6,000 runs were recorded. A review
+    closed without merging holds nothing."""
+    now = now or datetime.now(timezone.utc)
+    for p in pulls:
+        if not str(p.get("title", "")).lower().startswith("prompts: review"):
+            continue
+        if p.get("state", "open") != "open":
+            try:
+                merged = datetime.fromisoformat(str(p.get("merged_at") or "").replace("Z", "+00:00"))
+            except ValueError:
+                continue  # closed unmerged, or no date: no claim
+            if (now - merged).total_seconds() < merged_hours * 3600:
+                return p
+            continue
+        try:
+            updated = datetime.fromisoformat(str(p.get("updated_at", "")).replace("Z", "+00:00"))
+        except ValueError:
+            return p  # unreadable date: keep the claim, as before
+        if (now - updated).total_seconds() < hours * 3600:
+            return p
+    return None
+
+
+def review_claimed(repo: str = "duncan-haywood/oss-monorepo") -> int | bool:
+    """The number of a PR titled "prompts: review" that already holds the
+    review claim (open and updated within REVIEW_CLAIM_HOURS, or merged
+    within REVIEW_MERGED_HOURS; True if it has no number); False when none
+    does.
+
+    Reads the public pulls API, newest first; any failure (offline, rate limit,
+    proxy) says False, so routing never blocks on the network."""
     import urllib.request
     try:
-        url = f"https://api.github.com/repos/{repo}/pulls?state=open&per_page=100"
+        url = (f"https://api.github.com/repos/{repo}/pulls?state=all&per_page=100"
+               "&sort=updated&direction=desc")
         with urllib.request.urlopen(url, timeout=8) as r:
             pulls = json.load(r)
-        return any(str(p.get("title", "")).lower().startswith("prompts: review")
-                   for p in pulls)
+        claim = live_review_claim(pulls)
+        return (claim.get("number") or True) if claim else False
     except Exception:
         return False
 
@@ -299,6 +358,8 @@ def route(root: Path = ROOT, track: str | None = None, skip_review: bool = False
     tracks = routing["tracks"]
     every = int(routing["review_every"])
     since = runs_since_review(load_runs(root))
+    share = float(routing.get("review_when_due", 1))
+    due, claim = since >= every, False
     inferred = infer_track(task, tracks) if task and track is None else None
     if inferred:
         track = inferred
@@ -309,8 +370,8 @@ def route(root: Path = ROOT, track: str | None = None, skip_review: bool = False
         if track not in tracks:
             raise SystemExit(f"unknown track {track!r}; tracks: {', '.join(tracks)}")
         reason = "chosen by the session (--track)"
-    elif (since >= every and not skip_review and not review_claimed()
-          and rng.random() < float(routing.get("review_when_due", 1))):
+    elif (due and not skip_review and not (claim := review_claimed())
+          and rng.random() < share):
         # Scheduled runs start in the same minute, so a due review goes to a
         # share of them rather than all of them at once.
         track = REVIEW
@@ -326,8 +387,20 @@ def route(root: Path = ROOT, track: str | None = None, skip_review: bool = False
             pick -= weight
             if pick < 0:
                 break
+        # Say why a due review was not taken: runs seeing "120/120" and a
+        # non-review track could not tell a claim from the draw (2026-11-29).
+        if not due:
+            why = ""
+        elif skip_review:
+            why = ", review due but skipped (--skip-review)"
+        elif claim:
+            pr = f"PR #{claim}" if claim is not True else "an open PR"
+            why = (f", review due but claimed by {pr} titled 'prompts: review'"
+                   " (open, or merged in the last few hours)")
+        else:
+            why = f", review due but this run not drawn for it (review_when_due {share:g})"
         reason = (f"weighted draw ({track} has weight {weights[track]:g} of {total:g}; "
-                  f"{since}/{every} runs toward the next review)")
+                  f"{since}/{every} runs toward the next review{why})")
 
     cfg = tracks[track]
     draw = rng.random()
@@ -458,6 +531,11 @@ def validate_record(root: Path, path: Path, rec: Any, tracks: dict[str, Any]) ->
     usage = rec.get("usage")
     if usage is not None:
         errors.extend(validate_usage(where, usage))
+    text = json.dumps(rec)
+    for pat in QUOTED_FLAGGED_LITERALS:
+        if pat.search(text):
+            errors.append(f"{where}: quotes {pat.pattern!r}, which the full-repo security scan flags "
+                          f"as a new alert; describe the literal (e.g. 'a plain-ws URL') instead of quoting it")
     return errors
 
 
@@ -543,7 +621,93 @@ def validate_backlog_item(root: Path, path: Path, item: Any) -> list[str]:
         errors.append(f"{where}: a done item names the pull request that did it ('pr', or \"this\" while its PR is unopened)")
     if item["status"] == "dropped" and not item.get("result"):
         errors.append(f"{where}: a dropped item says why in 'result'")
+    # Six rows (P063, P064, P067, P068, P069, P086) sat as owner work for up to 16
+    # days only because .github/ was CODEOWNERS-held; since 2026-11-24 agents merge
+    # those edits through risk-review and adversarial-gate, and the backlog told
+    # every process run "no agent-owned item can be worked now" (2026-11-30).
+    if (item["owner"] == "owner" and item["status"] in ("open", "in_progress")
+            and "codeowners" in f"{item.get('problem', '')} {item.get('change', '')}".lower()):
+        errors.append(f"{where}: owner 'owner' because of CODEOWNERS is stale: since 2026-11-24 "
+                      "agents land control-plane edits through risk-review and adversarial-gate "
+                      "(.github/CODEOWNERS header); set owner 'agent', or name the owner-only step")
     return errors
+
+
+def backlog_id_duplicates(root: Path = ROOT) -> list[tuple[str, str, str]]:
+    """(id, first file, later file) for every backlog id two files share."""
+    seen: dict[str, str] = {}
+    dups: list[tuple[str, str, str]] = []
+    for path, item in _readable_backlog(root):
+        item_id = item.get("id") if isinstance(item, dict) else None
+        if not isinstance(item_id, str):
+            continue
+        if item_id in seen:
+            dups.append((item_id, seen[item_id], path.name))
+        else:
+            seen[item_id] = path.name
+    return dups
+
+
+def _readable_backlog(root: Path) -> list[tuple[Path, Any]]:
+    folder = root / "process" / "backlog"
+    out = []
+    for path in sorted(folder.glob("*.json")) if folder.is_dir() else []:
+        try:
+            out.append((path, json.loads(path.read_text())))
+        except json.JSONDecodeError:
+            continue
+    return out
+
+
+def _git_names(repo: Path, *args: str) -> set[str] | None:
+    try:
+        out = subprocess.run(["git", "diff", "--name-only", "--diff-filter=A", *args,
+                              "--", "prompts/process/backlog/"],
+                             cwd=repo, capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if out.returncode != 0:
+        return None
+    return {Path(line).name for line in out.stdout.splitlines() if line.strip()}
+
+
+def backlog_files_added(root: Path = ROOT) -> set[str] | None:
+    """Backlog file names this checkout adds over main, or None when that is unknowable.
+
+    A push to main adds nothing to judge (a duplicate already there is a
+    warning). A pull request's CI checks out the merge commit, whose first
+    parent is main (prompts-ci.yml fetches depth 2 for this). A session's
+    working tree (untracked files too) is compared with origin/main. Unknown means the strict old check.
+    """
+    repo = root.parent
+    event = os.environ.get("GITHUB_EVENT_NAME", "")
+    if event == "push" and os.environ.get("GITHUB_REF") == "refs/heads/main":
+        return set()
+    if event == "pull_request":
+        return _git_names(repo, "HEAD^1", "HEAD")
+    if not (repo / ".git").exists():
+        return None
+    added = _git_names(repo, "origin/main")  # main against the working tree
+    if added is None:
+        return None
+    try:
+        out = subprocess.run(["git", "ls-files", "--others", "--exclude-standard",
+                              "--", "prompts/process/backlog/"],
+                             cwd=repo, capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if out.returncode != 0:
+        return None
+    return added | {Path(line).name for line in out.stdout.splitlines() if line.strip()}
+
+
+def backlog_duplicate_warnings(root: Path = ROOT) -> list[str]:
+    added = backlog_files_added(root)
+    if added is None:
+        return []
+    return [f"backlog id {i} is used by both {a} and {b} (two PRs merged in parallel); "
+            f"renumber {b} to the next free number in any PR"
+            for i, a, b in backlog_id_duplicates(root) if a not in added and b not in added]
 
 
 def backlog_rank(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -567,21 +731,65 @@ def backlog_summary(items: list[dict[str, Any]]) -> dict[str, Any]:
             "next": [f"{i['id']} {i['title']}" for i in backlog_rank(items)[:3]]}
 
 
-def print_backlog(root: Path = ROOT) -> None:
+def backlog_open_prs(items: list[dict[str, Any]], prs: list[tuple[int, str]] | None) -> dict[str, list[int]]:
+    """{id: [open PR numbers whose title names it]}; empty when the PR list is unknown."""
+    out: dict[str, list[int]] = {}
+    for i in items if prs else []:
+        pat = re.compile(rf"(?<![\w-]){re.escape(str(i['id']))}(?![\w-])")
+        hits = [n for n, t in prs if pat.search(t)]
+        if hits:
+            out[i["id"]] = hits
+    return out
+
+
+def fetch_open_prs() -> list[tuple[int, str]] | None:
+    """Open same-repo PRs from the last 48 h (friction_rank.open_prs), or None offline."""
+    try:
+        sys.path.insert(0, str(ROOT.parent / "platform" / "ci"))
+        import friction_rank  # noqa: PLC0415
+        return friction_rank.open_prs()
+    except Exception:  # noqa: BLE001 - a hint only; unknown means "search open PRs yourself"
+        return None
+
+
+def print_backlog(root: Path = ROOT, title: str | None = None,
+                  prs: list[tuple[int, str]] | None = None) -> None:
+    """`prs` ([(number, title)] of open PRs) marks rows another run is already fixing
+    (process runs 2026-11-27 and 28: the one workable row, P095, already had PR #19681)."""
     items = [item for _, item in load_backlog(root)]
+    taken = backlog_open_prs(items, prs)
+
+    def workable(i: dict[str, Any]) -> bool:
+        return i["owner"] == "agent" and not backlog_blocked(i) and i["id"] not in taken
+
+    if title:
+        # One line for a track's own rows (perf runs, 2026-11-20 to 25: 30+ friction
+        # reports re-reading owner-only perf rows before moving on).
+        rows = [i for i in backlog_rank(items) if str(i["title"]).lower().startswith(title.lower())]
+        free = [i for i in rows if workable(i)]
+        for i in free:
+            print(f"{i['id']} {i['effect']}/{i['cost']} {i['status']}: {i['title']}")
+        if not free:
+            held = ", ".join(i["id"] for i in rows) or "none"
+            print(f"No agent-workable '{title}' item (owner-owned, blocked or in an open PR: {held}); move on.")
+        return
     ranked = backlog_rank(items)
     s = backlog_summary(items)
     c = s["counts"]
     print(f"# Process backlog: {c['open']} open, {c['in_progress']} in progress, "
           f"{c['done']} done ({len(s['done_unverified'])} not yet verified), {c['dropped']} dropped\n")
-    print("Ranked by effect/cost, agent-owned first. Before taking one, search open PRs for its id.\n")
+    hint = ("rows marked (open PR #N) are taken" if prs is not None
+            else "open PRs unreadable here, so search them for its id first")
+    print(f"Ranked by effect/cost, agent-owned first; {hint}.\n")
     print("| id | owner | effect/cost | status | title |")
     print("|---|---|---|---|---|")
     for i in ranked:
         tag = " (blocked)" if backlog_blocked(i) else ""
+        if i["id"] in taken:
+            tag += " (open PR " + ", ".join(f"#{n}" for n in taken[i["id"]]) + ")"
         print(f"| {i['id']} | {i['owner']} | {i['effect']}/{i['cost']} | {i['status']} | {i['title']}{tag} |")
-    if ranked and not [i for i in ranked if i["owner"] == "agent" and not backlog_blocked(i)]:
-        print("\nNo agent-owned item can be worked now (owner rows or blocked ones only): "
+    if ranked and not [i for i in ranked if workable(i)]:
+        print("\nNo agent-owned item can be worked now (owner rows, blocked ones or rows in an open PR): "
               "use Critique mode (process prompt, \"What to do\"); a Verify-only run usually ends partial.")
     started = [i for i in ranked if i["status"] == "in_progress" and i.get("history")]
     if started:
@@ -590,6 +798,10 @@ def print_backlog(root: Path = ROOT) -> None:
             last = i["history"][-1]
             last = last.get("note", "") if isinstance(last, dict) else last
             print(f"- {i['id']}: {last[:300]}")
+    dups = backlog_id_duplicates(root)
+    if dups:
+        print("\nDuplicate ids (renumber the later file to the next free number): "
+              + ", ".join(f"{i} ({b})" for i, _, b in dups))
     if s["done_unverified"]:
         print(f"\nDone but metric not yet checked: {', '.join(s['done_unverified'])}")
 
@@ -701,7 +913,6 @@ def validate(root: Path = ROOT) -> list[str]:
             continue
         errors.extend(validate_record(root, path, rec, tracks))
 
-    seen: dict[str, str] = {}
     for path in sorted((root / "process" / "backlog").glob("*.json")) \
             if (root / "process" / "backlog").is_dir() else []:
         try:
@@ -710,11 +921,15 @@ def validate(root: Path = ROOT) -> list[str]:
             errors.append(f"prompts/process/backlog/{path.name}: invalid JSON ({exc})")
             continue
         errors.extend(validate_backlog_item(root, path, item))
-        if isinstance(item, dict) and isinstance(item.get("id"), str):
-            if item["id"] in seen:
-                errors.append(f"prompts/process/backlog/{path.name}: id {item['id']} is also "
-                              f"used by {seen[item['id']]}; take the next free number")
-            seen[item["id"]] = path.name
+    added = backlog_files_added(root)
+    for item_id, first, later in backlog_id_duplicates(root):
+        # A duplicate this branch adds fails it. One that two parallel PRs both
+        # merged is already on main: failing every later PR for it turned main
+        # red for unrelated work (doc friction 2026-11-25, P078), so it is a
+        # warning (backlog_duplicate_warnings) that any run can fix by renumbering.
+        if added is None or first in added or later in added:
+            errors.append(f"prompts/process/backlog/{later}: id {item_id} is also "
+                          f"used by {first}; take the next free number")
     errors.extend(validate_system(root))
     errors.extend(validate_posts(root))
     return errors
@@ -886,7 +1101,8 @@ def measure(root: Path = ROOT) -> dict[str, Any]:
     from derive import load_measured  # prompts/derive.py, alongside this file
     routing = load_routing(root)
     measured = load_measured(root)
-    runs = [{**rec, "_measured": measured.get(path.name)} for path, rec in load_runs(root)]
+    loaded = load_runs(root)
+    runs = [{**rec, "_measured": measured.get(path.name)} for path, rec in loaded]
     by_version: dict[tuple[str, int], list[dict[str, Any]]] = defaultdict(list)
     by_model: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
     by_input: dict[str, list[dict[str, Any]]] = defaultdict(list)
@@ -938,7 +1154,7 @@ def measure(root: Path = ROOT) -> dict[str, Any]:
         "runs": len(runs),
         "redteam": {**tally(runs), "routed_share": redteam_share(routing["tracks"]),
                     "recorded_share_last_100": round(share, 3) if share is not None else None},
-        "since_review": runs_since_review(load_runs(root)),
+        "since_review": runs_since_review(loaded),
         "review_every": routing["review_every"],
         "by_version": {f"{t}/{v}": summarise(r) for (t, v), r in sorted(by_version.items())},
         "by_model": {f"{t} {m}": summarise(r) for (t, m), r in sorted(by_model.items())},
@@ -1188,31 +1404,162 @@ def _last_change_index() -> dict[str, tuple[str, str]]:
     """path -> (sha, committer date) of the newest commit touching it, from ONE `git log` pass
     (1.6 s on a shallow clone) instead of one `git log -1 -- path` per file (50 ms each, 25 s for
     the ~490 files `measure` asks about). {} on any failure: callers fall back to the per-file call."""
+    return _memo("indexes", _last_change_indexes)[0]
+
+
+def _edge_change_index() -> dict[str, tuple[str, str]]:
+    """path -> (sha, date) of the newest shallow-root commit listing it, for paths no other commit
+    touches. Same `git log` pass as `_last_change_index`; asked only after that index misses, so it
+    stands in for the per-file call, which answers a shallow root for such paths (2026-11-26: 1668
+    per-file calls, 114 of 137 s, once the run records outgrew a 40-commit clone)."""
+    return _memo("indexes", _last_change_indexes)[1]
+
+
+def _last_change_indexes() -> tuple[dict[str, tuple[str, str]], dict[str, tuple[str, str]],
+                                     dict[str, int], list[tuple[str, str, list[str]]]]:
+    """(index, edge index, sha -> log position, merges as (sha, date, parents) newest first)."""
     idx: dict[str, tuple[str, str]] = {}
+    edge_idx: dict[str, tuple[str, str]] = {}
+    order: dict[str, int] = {}
+    merges: list[tuple[str, str, list[str]]] = []
     try:
-        out = subprocess.run(["git", "log", "--format=@%H %cI", "--name-only"], cwd=ROOT.parent,
-                             capture_output=True, text=True, timeout=120).stdout
+        # As `git log -1 -- path` sees it (2026-11-26: 5 of 1822 friction paths were dated by an
+        # older commit): `--diff-merges=c` lists the files a merge changed against every parent,
+        # which a plain log lists for no merge, and `--no-renames` lists a rename's old name too.
+        out = subprocess.run(["git", "log", "--format=@%H %cI %P", "--name-only", "--diff-merges=c",
+                              "--no-renames"],
+                             cwd=ROOT.parent, capture_output=True, text=True, timeout=120).stdout
     except (OSError, subprocess.SubprocessError):
-        return {}
+        return {}, {}, {}, []
+    into: dict[str, tuple[str, str]] = idx
     cur: tuple[str, str] | None = None
     edge = _shallow_boundary()
+    # With several shallow roots (CI's depth-2 clone of a PR merge: main's head and the PR's
+    # head), `git log -1` follows the first parent to its root, not the newest root in log order
+    # (2026-11-27: a PR head dated a day after main's turned prompts-ci red).
+    first_root = _first_parent_root() if len(edge) > 1 else None
     for line in out.splitlines():
         if line.startswith("@"):
-            sha, _, when = line[1:].partition(" ")
-            # A shallow root "adds" every file; leave those to the per-file call, which dates them.
-            cur = None if sha in edge else (sha, when)
+            sha, when, *parents = line[1:].split(" ")
+            order[sha] = len(order)
+            if len(parents) > 1 and sha not in edge:
+                merges.append((sha, when, parents))
+            # A shallow root "adds" every file: it dates a path only when no real commit does.
+            cur = (sha, when)
+            into = edge_idx if sha in edge else idx
         elif line and cur:
-            idx.setdefault(line, cur)
-    return idx
+            if cur[0] == first_root:
+                into[line] = cur
+            else:
+                into.setdefault(line, cur)
+    return idx, edge_idx, order, merges
+
+
+def _merge_hit(matches, older: tuple[str, str] | None) -> tuple[str, str] | None:
+    """The newest merge, newer than `older`, that differs from EVERY parent somewhere `matches`
+    accepts: git's directory or glob TREESAME, which `--diff-merges=c` (a file differing from
+    every parent) cannot see. P095, 2026-11-27 (PR #19644): main and the PR each added a different
+    run record, so CI's merge ref changed prompts/ through neither parent alone. Main squashes, so
+    only a PR's merge ref holds merges: one `git diff` per parent, memoised."""
+    _, _, order, merges = _memo("indexes", _last_change_indexes)
+    limit = order.get(older[0], len(order)) if older else len(order)
+    for sha, when, parents in merges:
+        if order[sha] >= limit:
+            break
+        if all(any(matches(name) for name in _parent_diff(parent, sha)) for parent in parents):
+            return sha, when
+    return None
+
+
+def _parent_diff(parent: str, sha: str) -> list[str]:
+    def run() -> list[str]:
+        try:
+            return subprocess.run(["git", "diff", "--name-only", "--no-renames", parent, sha],
+                                  cwd=ROOT.parent, capture_output=True, text=True,
+                                  timeout=60).stdout.split("\n")
+        except (OSError, subprocess.SubprocessError):
+            return []
+    return _memo(("parent-diff", parent, sha), run)
+
+
+def _first_parent_root() -> str | None:
+    """The commit HEAD's first-parent chain ends at (one `git rev-list`, ~10 ms)."""
+    try:
+        out = subprocess.run(["git", "rev-list", "--first-parent", "HEAD"], cwd=ROOT.parent,
+                             capture_output=True, text=True, timeout=60).stdout.split()
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return out[-1] if out else None
 
 
 def _changed_note(path: str) -> tuple[str, str]:
     def lookup() -> tuple[str, str]:
-        hit = _memo("index", _last_change_index).get(path)
+        hit = _index_hit(path)
+        if hit is _NO_COMMIT:
+            return "", ""
         if hit is None:
             return _changed_note_uncached(path)
         return _changed_note_uncached(path, hit)
     return _memo(("changed", path), lookup)
+
+
+_NO_COMMIT = ("", "")  # the index can tell that git would name no commit for the path
+_GIT_MAGIC = re.compile(r"[\[\\]|^:")  # pathspec rules fnmatch does not share: left to git itself
+_WILDCARDS = re.compile(r"[*?]")
+
+
+def _index_hit(path: str) -> tuple[str, str] | None:
+    """What `git log -1 -- <path>` would answer, from the one `git log` pass: a (sha, date), or
+    _NO_COMMIT, or None when only git can say. 2026-11-26: the per-file calls this replaces were
+    1668 of 1980 lookups and 114 of 137 s: files only a shallow root lists, free text in a `file`
+    field ("prompt.md / CLAUDE.md", "apps/x (private)"), directories and globs."""
+    hit = _last_change_index().get(path) or _edge_change_index().get(path)
+    if hit is not None or not _last_change_index() or _GIT_MAGIC.search(path):
+        return hit
+    full = ROOT.parent / path
+    if _WILDCARDS.search(path):
+        # With several shallow roots (a PR merge checkout), which root git dates a glob by depends
+        # on whether the merge matches the base for every file under it; a PR that adds a run
+        # record under prompts/runs/ sends git to the PR side (P099). Globs are few: git answers.
+        if len(_shallow_boundary()) > 1:
+            return None
+        return _glob_hit(path) or _NO_COMMIT
+    if full.is_dir():
+        # A directory is a glob over its files: the same rule (P099).
+        if len(_shallow_boundary()) > 1:
+            return None
+        return _dir_hit(path)
+    if not full.exists():
+        return _NO_COMMIT  # no visible commit names it, so git names none either
+    return None  # an untracked file: git has the last word
+
+
+def _glob_hit(path: str) -> tuple[str, str] | None:
+    """The newest commit touching a path a `*`/`?` pathspec matches, as `git log -1 -- <glob>`
+    answers: git's pathspec `*` crosses `/`, as `fnmatch` does (`[`, `\\` and a leading `:`
+    never get here)."""
+    def build() -> tuple[str, str] | None:
+        pattern = re.compile(fnmatch.translate(path))
+        hit = None
+        for index in (_last_change_index(), _edge_change_index()):
+            hit = next((h for name, h in index.items() if pattern.match(name)), None)
+            if hit:
+                break
+        return _merge_hit(pattern.match, hit) or hit
+    return _memo(("glob", path), build)
+
+
+def _dir_hit(path: str) -> tuple[str, str] | None:
+    """The newest commit touching anything under a directory, as `git log -1 -- <dir>` answers.
+    The indexes keep git's log order (a path is inserted at the first commit naming it), so the
+    first entry under the prefix is the newest; a real commit is preferred over a shallow root."""
+    prefix = path.rstrip("/") + "/"
+    hit = None
+    for index in (_last_change_index(), _edge_change_index()):
+        hit = next((h for name, h in index.items() if name.startswith(prefix)), None)
+        if hit:
+            break
+    return _merge_hit(lambda name: name.startswith(prefix), hit) or hit
 
 
 def _changed_note_uncached(path: str, hit: tuple[str, str] | None = None) -> tuple[str, str]:
@@ -1239,6 +1586,22 @@ _FILE_LIKE_RE = re.compile(r"[\w.-]+(?:/[\w.-]+)*\.\w+")
 _PATH_RE = re.compile(r"[\w./-]+\.(?:py|sh|mjs|md|json|yaml)\b")
 
 
+def _tracked_by_name() -> dict[str, list[str]]:
+    """Tracked files by base name, from ONE `git ls-files` (2026-11-26: one `git ls-files '*name'`
+    per bare name a report used cost 270 processes, 4.6 s)."""
+    def build() -> dict[str, list[str]]:
+        by_name: dict[str, list[str]] = defaultdict(list)
+        try:
+            out = subprocess.run(["git", "ls-files"], cwd=ROOT.parent, capture_output=True,
+                                 text=True, timeout=60).stdout
+        except (OSError, subprocess.SubprocessError):
+            return {}
+        for line in out.splitlines():
+            by_name[line.rsplit("/", 1)[-1]].append(line)
+        return dict(by_name)
+    return _memo("ls-files", build)
+
+
 def _named_files_changed(report: str) -> str:
     """Latest commit time of the repo files a report names (a complaint about pyenv.py is stale once
     pyenv.py changes, even when the file whose list it sits under did not). '' if none resolve.
@@ -1247,10 +1610,7 @@ def _named_files_changed(report: str) -> str:
     for token in dict.fromkeys(_PATH_RE.findall(report)):
         path = token
         if "/" not in token:
-            hits = _memo(("ls", token), lambda t=token: subprocess.run(
-                ["git", "ls-files", f"*{t}"], cwd=ROOT.parent,
-                capture_output=True, text=True, timeout=20).stdout.split())
-            hits = [h for h in hits if h.rsplit("/", 1)[-1] == token]
+            hits = _tracked_by_name().get(token, [])
             if len(hits) != 1:
                 continue
             path = hits[0]
@@ -1355,7 +1715,9 @@ def main(argv: list[str] | None = None) -> int:
                    "(about 70 s) to date the friction reports' files")
     p.add_argument("--section", help="print only the '## ' sections whose title contains this "
                    "text (case-insensitive), e.g. 'friction' or 'candidates'; the full output is 50KB+")
-    sub.add_parser("backlog", help="list open process improvements, best first")
+    p = sub.add_parser("backlog", help="list open process improvements, best first")
+    p.add_argument("--title", help="only the agent-workable open items whose title starts with "
+                   "this text, e.g. 'perf:', one per line, or one line saying there is none")
     p = sub.add_parser("backfill-pr", help="fill empty `pr` in run records from the merge commit subject")
     p.add_argument("--dry-run", action="store_true")
     sub.add_parser("validate", help="check routing, prompts, run records, the backlog and the guidance map")
@@ -1396,7 +1758,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{len(found)} record(s) {'would get' if args.dry_run else 'got'} a pr number")
         return 0
     if args.cmd == "backlog":
-        print_backlog(ROOT)
+        print_backlog(ROOT, args.title, fetch_open_prs())
         return 0
     if args.cmd == "map":
         print_map(ROOT, args.track)
@@ -1404,6 +1766,8 @@ def main(argv: list[str] | None = None) -> int:
     warning = redteam_band_warning(ROOT)
     if warning:
         print(f"warning: {warning}", file=sys.stderr)
+    for dup in backlog_duplicate_warnings(ROOT):
+        print(f"warning: {dup}", file=sys.stderr)
     errors = validate(ROOT)
     for err in errors:
         print(f"error: {err}", file=sys.stderr)

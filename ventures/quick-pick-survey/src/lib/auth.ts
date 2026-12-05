@@ -24,6 +24,20 @@ export async function verifyPassword(plain: string, hash: string): Promise<boole
   return bcrypt.compare(plain, hash);
 }
 
+let dummyHash: Promise<string> | null = null;
+
+/**
+ * A bcrypt hash, at the real cost, of a random value nobody knows, made once
+ * per process. Login compares a missing account's password against it so a
+ * missing account and a wrong password take the same time (otherwise timing
+ * reveals which emails are registered). Generated rather than committed: a
+ * hash in the source is a credential-shaped secret to scanners and readers.
+ */
+export function dummyPasswordHash(): Promise<string> {
+  dummyHash ??= hashPassword(randomBytes(32).toString("hex"));
+  return dummyHash;
+}
+
 export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }

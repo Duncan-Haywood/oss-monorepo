@@ -1,0 +1,388 @@
+{
+  "id": "TP-006",
+  "name": "Scoop-neck jersey bodysuit",
+  "category": "top",
+  "occasion": [
+    "day",
+    "work",
+    "evening",
+    "travel"
+  ],
+  "description": "Close-fitting long-sleeve bodysuit in fine merino-elastane jersey with a medium scoop neck, a full-coverage seat and a snap gusset at the crotch. Clean coverstitched finishes so it sits invisibly under trousers and skirts.",
+  "design_details": [
+    "Medium scoop neckline 12 cm deep at CF, back neck shallow scoop, both finished with a self binding coverstitched",
+    "Long set-in fitted sleeves with 2.5 cm coverstitched hem",
+    "Moderate-cut leg opening with full-coverage back; leg openings finished with 6 mm covered elastic turned and coverstitched",
+    "Crotch gusset lined with cotton jersey, three-snap fastening on a taped overlap",
+    "Single CB seam for shaping through the back waist; side seams 4-thread overlocked",
+    "Clear elastic in shoulder seams to stop growth"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M104 50 L78 252 L96 256 L112 108 Z\" fill=\"#fff\"/><path d=\"M 196 50 L 222 252 L 204 256 L 188 108 Z\" fill=\"#fff\"/><path d=\"M80 246 L96 250 M220 246 L204 250\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M128 40 L104 50 C108 80 110 96 112 108 C110 150 116 190 116 220 C114 250 112 270 110 290 C122 300 132 314 136 332 L164 332 C168 314 178 300 190 290 C188 270 186 250 184 220 C184 190 190 150 188 108 C190 96 192 80 196 50 L172 40 Q150 98 128 40 Z\" fill=\"#fff\"/><path d=\"M131 44 Q150 90 169 44\" stroke-dasharray=\"2 2\" stroke-width=\"0.9\"/><path d=\"M113 296 C124 304 131 316 134 330 M187 296 C176 304 169 316 166 330\" stroke-dasharray=\"2 2\" stroke-width=\"0.9\"/><path d=\"M104 50 C108 80 110 96 112 108 M196 50 C192 80 190 96 188 108\" stroke-width=\"0.9\"/><path d=\"M136 322 L164 322\" stroke-width=\"0.7\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M104 50 L78 252 L96 256 L112 108 Z\" fill=\"#fff\"/><path d=\"M 196 50 L 222 252 L 204 256 L 188 108 Z\" fill=\"#fff\"/><path d=\"M80 246 L96 250 M220 246 L204 250\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M128 40 L104 50 C108 80 110 96 112 108 C110 150 116 190 116 220 C114 250 112 270 110 296 C124 310 132 322 136 336 L164 336 C168 322 176 310 190 296 C188 270 186 250 184 220 C184 190 190 150 188 108 C190 96 192 80 196 50 L172 40 Q150 58 128 40 Z\" fill=\"#fff\"/><path d=\"M131 44 Q150 56 169 44\" stroke-dasharray=\"2 2\" stroke-width=\"0.9\"/><path d=\"M113 302 C126 312 132 322 134 334 M187 302 C174 312 168 322 166 334\" stroke-dasharray=\"2 2\" stroke-width=\"0.9\"/><path d=\"M150 52 L150 336\" stroke-width=\"0.5\"/><path d=\"M104 50 C108 80 110 96 112 108 M196 50 C192 80 190 96 188 108\" stroke-width=\"0.9\"/></svg>",
+    "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M60 60 C100 90 118 140 120 200 L180 200 C182 140 200 90 240 60 Z\" fill=\"#fff\"/><path d=\"M120 200 L180 200 L180 236 L120 236 Z\" fill=\"#fff\"/><path d=\"M120 236 L180 236 L180 272 L120 272 Z\" fill=\"#fff\"/><path d=\"M66 66 C104 96 122 140 124 196 M234 66 C196 96 178 140 176 196\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><path d=\"M124 204 L176 204 M124 268 L176 268\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><circle cx=\"132\" cy=\"218\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"218\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"168\" cy=\"218\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"132\" cy=\"254\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"254\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"168\" cy=\"254\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M120 150 L180 150\" stroke-width=\"0.8\"/><path d=\"M120 156 L180 156\" stroke-dasharray=\"2 2\" stroke-width=\"0.7\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Fine merino wool jersey with elastane",
+      "composition": "~92% superfine merino wool, 8% elastane",
+      "weight": "~180-200 gsm",
+      "width_cm": 150,
+      "consumption": 1.3,
+      "unit": "m",
+      "est_cost_per_unit": [
+        25,
+        48
+      ],
+      "alternatives": [
+        "Supima cotton-elastane jersey",
+        "Silk-elastane jersey (dressier, costlier)",
+        "Lyocell or modal-elastane jersey"
+      ],
+      "notes": "Needs 4-way stretch with good recovery (~50% width, ~30% length). Relax 24 h off the roll before cutting."
+    },
+    {
+      "role": "gusset lining",
+      "name": "Cotton jersey",
+      "composition": "100% cotton",
+      "weight": "~150 gsm",
+      "width_cm": 150,
+      "consumption": 0.1,
+      "unit": "m",
+      "est_cost_per_unit": [
+        6,
+        12
+      ]
+    },
+    {
+      "role": "elastic",
+      "name": "Covered leg elastic",
+      "composition": "Nylon-elastane or cotton-elastane, plush back",
+      "weight": "6 mm",
+      "consumption": 1.4,
+      "unit": "m",
+      "est_cost_per_unit": [
+        0.4,
+        1.2
+      ]
+    }
+  ],
+  "trims": [
+    {
+      "name": "Snap tape or press studs",
+      "spec": "Three 9-10 mm stainless or nickel-free ring snaps on a reinforced overlap",
+      "qty": 3,
+      "placement": "Crotch gusset",
+      "est_cost_each": [
+        0.2,
+        0.8
+      ]
+    },
+    {
+      "name": "Clear elastic",
+      "spec": "6 mm polyurethane, shoulder seams",
+      "qty": 1,
+      "placement": "Shoulder seams",
+      "est_cost_each": [
+        0.2,
+        0.6
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Textured nylon looper and polyester needle thread for overlock/coverstitch, colour matched",
+      "qty": 1,
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label, printed care/content label at left side seam",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Cutting",
+      "spec": "Greatest stretch around the body; single ply or low lay, no tension on fabric. Mark CB, snap positions."
+    },
+    {
+      "area": "Seams",
+      "spec": "4-thread overlock 1 cm at sides, CB, sleeves and armholes; shoulders with clear elastic caught in the overlock."
+    },
+    {
+      "area": "Neckline",
+      "spec": "Self binding 3.2 cm cut across stretch at 85-90% of neckline length, folded and overlocked to neck edge, coverstitched 3 mm from seam."
+    },
+    {
+      "area": "Leg openings",
+      "spec": "6 mm covered elastic applied at ~85% of opening length (tighter across the back), turned and coverstitched."
+    },
+    {
+      "area": "Gusset and snaps",
+      "spec": "Front and back crotch extensions faced with cotton jersey gusset lining; 2 cm overlap reinforced with a strip of knit-friendly fusible; three snaps set with a proper die, tested for pull strength."
+    },
+    {
+      "area": "Sleeve hems",
+      "spec": "2.5 cm turned hem, twin-needle coverstitch."
+    },
+    {
+      "area": "Stitching",
+      "spec": "Ballpoint 70/10-75/11 needle; differential feed set so seams neither wave nor pucker; stretch test every seam to 50%."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Bust",
+      "how": "Across front 2.5 cm below underarm, relaxed, doubled",
+      "base": 82,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Waist",
+      "how": "Narrowest point, relaxed, doubled",
+      "base": 66,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "Hip",
+      "how": "18 cm below waist, relaxed, doubled",
+      "base": 86,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "D",
+      "name": "Torso length",
+      "how": "HPS to crotch snap line at CF, relaxed",
+      "base": 70,
+      "tol": 1,
+      "grade": 1.5
+    },
+    {
+      "code": "E",
+      "name": "Neck depth",
+      "how": "HPS level to CF neck edge",
+      "base": 12,
+      "tol": 0.5,
+      "grade": 0.3
+    },
+    {
+      "code": "F",
+      "name": "Sleeve length",
+      "how": "Shoulder point to sleeve hem",
+      "base": 60,
+      "tol": 1,
+      "grade": 0.8
+    },
+    {
+      "code": "G",
+      "name": "Leg opening",
+      "how": "Along leg edge, relaxed, one side",
+      "base": 50,
+      "tol": 1,
+      "grade": 1.5
+    },
+    {
+      "code": "H",
+      "name": "Neck width",
+      "how": "HPS to HPS, straight across",
+      "base": 20,
+      "tol": 0.5,
+      "grade": 0.5
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "neck",
+      "label": "Neckline",
+      "default": "scoop",
+      "choices": [
+        {
+          "id": "crew",
+          "label": "Crew neck",
+          "instructions": "Raise CF neck 7 cm; binding shortened accordingly.",
+          "pom_delta": {
+            "E": -7,
+            "H": -3
+          }
+        },
+        {
+          "id": "scoop",
+          "label": "Medium scoop (base)"
+        },
+        {
+          "id": "deep_scoop",
+          "label": "Deep scoop",
+          "instructions": "Lower CF neck 6 cm and widen 2 cm; binding cut at 85% of new length.",
+          "pom_delta": {
+            "E": 6,
+            "H": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "sleeve",
+      "label": "Sleeve",
+      "default": "long",
+      "choices": [
+        {
+          "id": "sleeveless",
+          "label": "Sleeveless",
+          "instructions": "Armhole raised 1.5 cm, finished with self binding as neckline.",
+          "pom_delta": {
+            "F": -60
+          },
+          "material_delta": -0.35,
+          "labour_delta_minutes": -6
+        },
+        {
+          "id": "short",
+          "label": "Short sleeve",
+          "instructions": "Sleeve 18 cm, coverstitched hem.",
+          "pom_delta": {
+            "F": -42
+          },
+          "material_delta": -0.25,
+          "labour_delta_minutes": -2
+        },
+        {
+          "id": "long",
+          "label": "Long fitted sleeve (base)"
+        }
+      ]
+    },
+    {
+      "id": "leg",
+      "label": "Leg cut",
+      "default": "moderate",
+      "choices": [
+        {
+          "id": "moderate",
+          "label": "Moderate leg, full back (base)"
+        },
+        {
+          "id": "high",
+          "label": "High-cut leg",
+          "instructions": "Raise leg line 5 cm at side; back coverage unchanged.",
+          "pom_delta": {
+            "G": 6
+          }
+        },
+        {
+          "id": "thong",
+          "label": "Thong back",
+          "instructions": "Narrow back to 4 cm at crotch rising to 8 cm at waist; leg elastic tension increased at back.",
+          "pom_delta": {
+            "G": 8
+          },
+          "material_delta": -0.05
+        }
+      ]
+    },
+    {
+      "id": "fabric",
+      "label": "Fabric",
+      "default": "merino",
+      "choices": [
+        {
+          "id": "merino",
+          "label": "Merino-elastane jersey (base)"
+        },
+        {
+          "id": "silk",
+          "label": "Silk-elastane jersey",
+          "instructions": "Use fine silk jersey; reduce binding ratio to 90%; slower sewing.",
+          "labour_delta_minutes": 10,
+          "cost_delta": [
+            15,
+            35
+          ]
+        },
+        {
+          "id": "cotton",
+          "label": "Supima cotton-elastane",
+          "instructions": "Use a 200-220 gsm combed cotton-elastane; material cost roughly half of merino (lower the material line when costing)."
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Black",
+    "Ivory",
+    "Navy",
+    "Camel",
+    "Charcoal"
+  ],
+  "mtm_measurements": [
+    "Full bust",
+    "Underbust",
+    "Waist",
+    "Full hip",
+    "Girth (vertical trunk: shoulder through crotch and back)",
+    "Shoulder width",
+    "Neck to shoulder point",
+    "Arm length",
+    "Bicep",
+    "Wrist",
+    "Torso length (HPS to waist)"
+  ],
+  "labour_minutes": [
+    45,
+    75
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Possible with an overlocker and coverstitch machine; many dressmakers lack the coverstitch, so check. One fitting for torso girth, which is the critical measure."
+    },
+    "mtm_factory": {
+      "notes": "Good route with a knitwear or activewear MTM line; torso girth drives fit, so collect it carefully."
+    },
+    "bulk_factory": {
+      "notes": "Cut-and-sew knit factory; quick make. Wool-elastane needs gentle pressing and a low-tension lay.",
+      "moq": [
+        100,
+        300
+      ]
+    }
+  },
+  "qc": [
+    "All seams stretch to 50% without cracking stitches",
+    "Neckline binding flat with no waving; even width within 1 mm",
+    "Snaps aligned and hold at a firm pull; no rough edges on the inside",
+    "Leg elastic even tension, no twisting; coverstitch secured at ends",
+    "No laddering, holes or needle cuts in jersey",
+    "Measurements within tolerance on POM A-H in relaxed state"
+  ],
+  "care": "Hand wash or machine wash 30 C wool cycle in a mesh bag; dry flat; do not tumble dry.",
+  "labels": "Printed heat-transfer care/content label at CB inside neck to avoid itch; no woven label in the neckline.",
+  "packaging": "Folded flat in tissue in a recyclable envelope.",
+  "inspiration": {
+    "source": "generic archetype",
+    "ip_notes": "Jersey bodysuit is a generic basic. No logo elastic, branded waistband or signature cut-outs."
+  },
+  "open_questions": [
+    "Merino or cotton as the default fabric for this client's climate and care habits?"
+  ]
+}

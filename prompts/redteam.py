@@ -5,7 +5,7 @@
     python3 prompts/redteam.py campaign [--target FILE | --under DIR] [--mutants 8] [--seed S] [--record RUN.json]
     python3 prompts/redteam.py rerun RUN.json          # blue team: re-run escaped mutants
     python3 prompts/redteam.py tally [RUN.json ...]    # catch rate from run records
-    python3 prompts/redteam.py open [RUN.json ...]     # real defects nobody has patched yet
+    python3 prompts/redteam.py open [RUN.json ...]     # real defects nobody has patched yet (blocked ones on one line each)
 
 A *mutant* is one small, deliberate defect in a source file: a flipped
 comparison, `+` for `-`, `true` for `false`, a constant off by one. The
@@ -105,7 +105,10 @@ OPERATORS: tuple[Operator, ...] = (
 
 SKIP_LINE = re.compile(
     r"^\s*(//|#|\*|/\*|import\b|from\s+\S+\s+import\b|export\s*\{|\"\"\"|'''"
-    r"|if __name__ == )")
+    r"|if __name__ == "
+    # TypeScript declarations: type-only, so esbuild/Node strip them and no
+    # mutant there can change behaviour.
+    r"|(?:export\s+)?(?:declare\s|interface\s|type\s+\w+\s*[=<]))")
 
 
 # Docstrings and block comments, which span lines and change no behaviour.
@@ -115,7 +118,8 @@ BLOCK_CLOSE = {'"""': '"""', "'''": "'''", "/*": "*/"}
 
 
 def lang_of(path: Path) -> str | None:
-    return {".mjs": "js", ".js": "js", ".py": "py"}.get(path.suffix)
+    # TypeScript takes the JS operators: the mutated syntax is the same.
+    return {".mjs": "js", ".js": "js", ".ts": "js", ".py": "py"}.get(path.suffix)
 
 
 @dataclass(frozen=True)
@@ -186,6 +190,8 @@ def suite_for(path: Path, repo: Path = REPO) -> tuple[list[str], Path] | None:
     if rel.startswith(EXCLUDED_PREFIXES) or path.name.startswith("test_") \
             or ".test." in path.name or "/tests/" in f"/{rel}":
         return None
+    if path.suffix == ".ts":
+        return _ts_suite(path, repo)
     lang = lang_of(path)
     parts = rel.split("/")
     if lang == "js":
@@ -204,11 +210,23 @@ def suite_for(path: Path, repo: Path = REPO) -> tuple[list[str], Path] | None:
                     chain = " && ".join(shlex.join(c) for c in (
                         cmd, ["node", "platform/ci/usage_contract.mjs", "ventures"]))
                     return ["sh", "-c", chain], repo
+                guards = venture_guards(path, vdir, repo)
+                if guards:
+                    return ["node", "--test", *guards], repo
                 return cmd, repo
             return None
         sibling = path.with_name(path.stem + ".test.mjs")
         if sibling.is_file():
             return ["node", "--test", sibling.relative_to(repo).as_posix()], repo
+        # No sibling: a directory-level suite that imports this file guards it.
+        # platform/billing/ (server.mjs, client.mjs: the Paddle webhook and
+        # licence code) is tested by one billing.test.mjs, so 40 platform files
+        # read as unguarded and no campaign could reach them (2026-11-25).
+        spec = re.compile(r"""["']\./""" + re.escape(path.name) + r"""["']""")
+        importers = sorted(t.relative_to(repo).as_posix() for t in path.parent.glob("*.test.mjs")
+                           if spec.search(t.read_text(encoding="utf-8", errors="replace")))
+        if importers:
+            return ["node", "--test", *importers], repo
         return None
     if lang == "py":
         candidates = [path.with_name(f"test_{path.name}"),
@@ -229,27 +247,238 @@ def suite_for(path: Path, repo: Path = REPO) -> tuple[list[str], Path] | None:
     return None
 
 
-def list_targets(repo: Path = REPO, under: str | None = None) -> list[Path]:
-    """Guarded files; `under` keeps those below a repo-relative directory prefix."""
-    out = []
-    tracked = subprocess.run(["git", "ls-files", "*.mjs", "*.js", "*.py"], cwd=repo,
+VENTURE_SCAN = (".mjs", ".js", ".cjs", ".ts", ".html")
+
+
+def venture_guards(path: Path, vdir: Path, repo: Path = REPO) -> list[str]:
+    """The venture's *.test.mjs files that reach `path`, directly or through other files.
+
+    The whole-venture glob made every file of a large plain-JS venture read as ">20s (too
+    slow)" (residential-takeoff: 168 suites, all 111 files ruled out, 2026-11-29 friction), so
+    the bet with construction priority could not be campaigned. A test that never references
+    the file, nor any file that does, cannot catch its mutant, so the narrower suite measures
+    the same thing. References are read loosely (the basename in quotes or after a slash:
+    imports, readFileSync, script tags), which over-includes rather than misses; an empty
+    result, or one that is every suite anyway, falls back to the glob.
+    """
+    files = [f for f in vdir.rglob("*") if f.suffix in VENTURE_SCAN and f.is_file()
+             and "node_modules" not in f.parts]
+    texts = {f: f.read_text(encoding="utf-8", errors="replace") for f in files}
+    tests = {f for f in files if f.name.endswith(".test.mjs")}
+    reached, frontier, hit = {path}, [path], set()
+    while frontier:
+        name = frontier.pop().name
+        ref = re.compile(r"""["'`/]""" + re.escape(name) + r"""["'`?#]""")
+        for f, text in texts.items():
+            if f in reached or not ref.search(text):
+                continue
+            reached.add(f)
+            if f in tests:
+                hit.add(f)
+            else:
+                frontier.append(f)
+    if not hit or hit == tests:
+        return []
+    return sorted(t.relative_to(repo).as_posix() for t in hit)
+
+
+NODE_TS_TEST = re.compile(
+    r'node(?:\s+--[\w-]+(?:=[\w-]+)?)*\s+--test(?:\s+--[\w-]+(?:=[\w-]+)?)*'
+    r'(?:\s+"?[\w./*{},-]+\.ts"?)+')
+
+
+def _ts_suite(path: Path, repo: Path) -> tuple[list[str], Path] | None:
+    """The nearest package.json's `test` script, when it is a plain `node --test`
+    over .ts files (Node 22.18+ strips types, so it needs no install).
+
+    The paid bets moved into ventures/ on 2026-11-27 (payapps, jobshop-quote,
+    seller-books) are pnpm workspaces in TypeScript, and two red-team runs that
+    day found no file of theirs among the targets. Their packages (lien
+    waivers, billing, qbo-sync, cad-features) test with `node --test`; the apps
+    test with vitest: `_vitest_suite` reaches them once `pnpm install` has run."""
+    rel = path.relative_to(repo).as_posix()
+    if path.name.endswith(".d.ts") or "/test/" in f"/{rel}":
+        return None
+    d = path.parent
+    while d != repo and repo in d.parents:
+        pkg = d / "package.json"
+        if pkg.is_file():
+            try:
+                script = json.loads(pkg.read_text(encoding="utf-8")).get("scripts", {}).get("test", "")
+            except (ValueError, AttributeError):
+                return None
+            # Only a plain `node [--flags] --test <globs>.ts`, run as argv with no
+            # shell: a package.json in the tree must not be able to run anything else.
+            if isinstance(script, str) and NODE_TS_TEST.fullmatch(script.strip()):
+                return shlex.split(script), d
+            return _vitest_suite(path, d)
+        d = d.parent
+    return None
+
+
+VITEST_UNIT_CONFIG = "vitest.unit.config.ts"
+
+
+def _vitest_suite(path: Path, app: Path) -> tuple[list[str], Path] | None:
+    """The unit suites that import `path` under the app's unit vitest config, once its
+    dependencies are installed (`node_modules/.bin/vitest` exists).
+
+    The paid bets' apps (jobshop-quote, payapps, seller-books) test with vitest,
+    so their pricing, page-count and quoting code was out of every campaign's
+    reach (2026-11-28: a PDF sent as application/x-pdf counted as zero drawing
+    pages in jobshop-quote's src/shared/upload-pages.ts, and nothing could
+    measure the suite that guards it). The argv is fixed: the installed vitest
+    binary, the app's unit config and the test files, with no shell."""
+    vitest = app / "node_modules" / ".bin" / "vitest"
+    if not (vitest.is_file() and (app / VITEST_UNIT_CONFIG).is_file()):
+        return None
+    guards = vitest_guards(path, app)
+    if not guards:
+        return None
+    return ([str(vitest), "run", "--config", VITEST_UNIT_CONFIG,
+             *(t.relative_to(app).as_posix() for t in guards)], app)
+
+
+# `"@shared": fileURLToPath(new URL("./src/shared", import.meta.url))` in an app's aliases.ts.
+ALIAS_DIR = re.compile(r"""["'](@[\w-]+)["']\s*:\s*fileURLToPath\(\s*new URL\(\s*["']\./([\w./-]+)["']""")
+# A module specifier: any string literal that starts with ./, ../ or @ (an import, a
+# re-export, a dynamic import or a vi.mock path; extra matches only add a suite to run).
+SPECIFIER = re.compile(r"""["']((?:\.{1,2}/|@)[^"'\s]+)["']""")
+TS_EXT = re.compile(r"\.(?:[cm]?[jt]sx?)$")
+
+
+def vitest_guards(path: Path, app: Path) -> list[Path]:
+    """Unit test files (the sibling first) that import `path`, by relative path or alias.
+
+    Running only the sibling `<name>.test.ts` read caught mutants as escaped twice:
+    payapps' state-bond.test.ts guards lien-deadline.ts from the same directory
+    (red team 2026-11-29), and test/unit/plan-features.test.ts guards
+    src/shared/plans.ts through `@shared/plans`: a campaign on plans.ts ran 4 of its
+    tests and scored 0 of 8 (red team 2026-11-29, later). So every file in the unit
+    config's usual include (src/**, test/unit/**) whose specifiers resolve to `path`
+    runs, whatever directory it sits in."""
+    aliases: dict[str, Path] = {}
+    try:
+        text = (app / "aliases.ts").read_text(encoding="utf-8", errors="replace")
+        aliases = {name: (app / rel).resolve() for name, rel in ALIAS_DIR.findall(text)}
+    except OSError:
+        pass
+    want = TS_EXT.sub("", path.resolve().as_posix())
+
+    def resolves(test: Path, spec: str) -> bool:
+        if spec.startswith("."):
+            base = (test.parent / spec).resolve()
+        else:
+            name, _, rest = spec.partition("/")
+            if name not in aliases or not rest:
+                return False
+            base = (aliases[name] / rest).resolve()
+        got = base.as_posix()
+        return TS_EXT.sub("", got) == want or got == want
+
+    sibling = path.with_name(path.stem + ".test.ts")
+    found: list[Path] = []
+    for root in ("src", "test/unit"):
+        for t in sorted((app / root).rglob("*.test.ts*")):
+            if t == sibling or t.suffix not in (".ts", ".tsx") or t.name.endswith(".worker.test.ts") \
+                    or "node_modules" in t.parts:
+                continue
+            body = t.read_text(encoding="utf-8", errors="replace")
+            if any(resolves(t, s) for s in SPECIFIER.findall(body)):
+                found.append(t)
+    return ([sibling] if sibling.is_file() else []) + found
+
+
+def vitest_gap(path: Path, repo: Path = REPO) -> Path | None:
+    """The app directory when `path` would be a vitest target but the app's
+    dependencies are not installed, so `targets` can say why it lists nothing
+    there (doc_friction 2026-11-28: `targets --under ventures/payapps/apps/payapps/src/shared`
+    printed 0 with no hint that `pnpm install` was the missing step)."""
+    if path.suffix != ".ts" or path.name.endswith(".d.ts") or ".test." in path.name:
+        return None
+    d = path.parent
+    while d != repo and repo in d.parents:
+        if (d / "package.json").is_file():
+            if (d / VITEST_UNIT_CONFIG).is_file() and \
+                    not (d / "node_modules" / ".bin" / "vitest").is_file() and \
+                    vitest_guards(path, d):
+                return d
+            return None
+        d = d.parent
+    return None
+
+
+def _tracked_under(repo: Path, under: str | None) -> list[str]:
+    tracked = subprocess.run(["git", "ls-files", "*.mjs", "*.js", "*.ts", "*.py"], cwd=repo,
                              capture_output=True, text=True, check=True).stdout.split()
-    prefix = under.strip("/") + "/" if under else ""
-    for rel in tracked:
-        if not rel.startswith(prefix):
-            continue
+    under = under.strip("/") if under else ""
+    prefix = under + "/" if under else ""
+    if under and not (repo / under).exists():
+        prefix = under
+    return [rel for rel in tracked if rel.startswith(prefix) or rel == under]
+
+
+def uninstalled_apps(repo: Path = REPO, under: str | None = None) -> dict[Path, int]:
+    """{app dir: files out of reach} for vitest apps under `under` with no node_modules."""
+    gaps: dict[Path, int] = {}
+    for rel in _tracked_under(repo, under):
+        path = repo / rel
+        if path.is_file() and (app := vitest_gap(path, repo)) is not None:
+            gaps[app] = gaps.get(app, 0) + 1
+    return gaps
+
+
+def list_targets(repo: Path = REPO, under: str | None = None) -> list[Path]:
+    """Guarded files; `under` keeps those below a repo-relative directory, or that one
+    file when it names a file (doc_friction 2026-11-25: a file path printed 0 targets).
+    A path that is neither is read as a name prefix, so `ventures/x/salestax` lists
+    salestax-rules.mjs and salestaxreturn.mjs (three doc_friction reports, 2026-11-25/26)."""
+    out = []
+    for rel in _tracked_under(repo, under):
         path = repo / rel
         if path.is_file() and suite_for(path, repo) is not None:
             out.append(path)
     return out
 
 
+def sibling_copies(path: Path, repo: Path = REPO) -> list[Path]:
+    """The same file in other ventures' copies of a shared package.
+
+    `ventures/<v>/packages/<pkg>/` is copied into several products (billing in five), and
+    check_shared_package_drift.py / check_billing_copies.py fail a PR whose fix reaches one
+    copy only (doc_friction 2026-11-28, two red-team runs: nothing said so before the fix).
+    """
+    parts = path.resolve().relative_to(repo).parts
+    if len(parts) < 5 or parts[0] != "ventures" or parts[2] != "packages":
+        return []
+    rest = Path(*parts[3:])
+    return sorted(c for c in (repo / "ventures").glob(f"*/packages/{rest.as_posix()}")
+                  if c.is_file() and c.resolve() != path.resolve())
+
+
+def sibling_note(path: Path, repo: Path = REPO) -> str | None:
+    sibs = sibling_copies(path, repo)
+    if not sibs:
+        return None
+    names = ", ".join(s.relative_to(repo).parts[1] for s in sibs)
+    pkg = path.resolve().relative_to(repo).parts[3]
+    check = ("platform/ci/check_billing_copies.py and check_shared_package_drift.py"
+             if pkg == "billing" else "platform/ci/check_shared_package_drift.py")
+    return (f"note: this file is one copy of a shared package; {len(sibs)} sibling cop"
+            f"{'y' if len(sibs) == 1 else 'ies'} ({names}). Port a fix or a new test to every "
+            f"copy, or the PR goes red ({check}).")
+
+
 # --------------------------------------------------------------------------
 # Running
 
 
-def run_suite(cmd: list[str], cwd: Path, timeout: int = TIMEOUT_SECONDS) -> tuple[bool, float]:
-    """(passed, seconds). A timeout counts as a failure: the suite noticed."""
+def run_suite(cmd: list[str], cwd: Path, timeout: int = TIMEOUT_SECONDS,
+              output: list[str] | None = None) -> tuple[bool, float]:
+    """(passed, seconds). A timeout counts as a failure: the suite noticed.
+
+    With `output`, the suite's stdout and stderr are appended to it as text.
+    """
     start = time.monotonic()
     try:
         # No .pyc written: a same-size mutant's pyc (mtime+size match) would
@@ -261,8 +490,10 @@ def run_suite(cmd: list[str], cwd: Path, timeout: int = TIMEOUT_SECONDS) -> tupl
         proc = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                 env=env, start_new_session=True)
         try:
-            proc.communicate(timeout=timeout)
+            out, err = proc.communicate(timeout=timeout)
             passed = proc.returncode == 0
+            if output is not None:
+                output.append(out.decode("utf-8", "replace") + err.decode("utf-8", "replace"))
         except subprocess.TimeoutExpired:
             passed = False
             try:
@@ -273,6 +504,54 @@ def run_suite(cmd: list[str], cwd: Path, timeout: int = TIMEOUT_SECONDS) -> tupl
     except OSError:
         passed = False
     return passed, round(time.monotonic() - start, 1)
+
+
+# How each runner reports skipped tests: node --test "# skipped 3" (TAP) or
+# "ℹ skipped 3" (the spec reporter, which CI gets), pytest
+# "2 passed, 3 skipped", unittest "OK (skipped=3)".
+_SKIPPED = (
+    re.compile(r"^(?:#|\u2139) skipped (\d+)\s*$", re.M),
+    re.compile(r"\b(\d+) skipped\b"),
+    re.compile(r"\bskipped=(\d+)\b"),
+)
+
+
+def skipped_tests(output: str) -> int:
+    """Tests a suite's output says it skipped (the largest count any runner line gives).
+
+    A skipped test catches no mutant, so a campaign over a suite that skips
+    tests here (missing optional dependencies, 2026-11-27: einvoice-preflight's
+    Peppol readiness tests skip without slimdom and fontoxpath, which CI
+    installs) measures a lower catch rate than CI would.
+    """
+    counts = [int(n) for rx in _SKIPPED for n in rx.findall(output)]
+    return max(counts, default=0)
+
+
+def mutated_before(runs: Path | None = None) -> set[str]:
+    """Repo-relative files an earlier campaign in any run record already mutated.
+
+    `--fresh` drops them, so a run can aim at code no campaign has measured
+    (doc_friction 2026-11-25: finding a product's never-mutated files took a
+    hand grep over prompts/runs/*.json).
+    """
+    runs = runs or REPO / "prompts" / "runs"
+    seen: set[str] = set()
+    for path in runs.glob("*.json"):
+        try:
+            rec = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        rt = rec.get("redteam") if isinstance(rec, dict) else None
+        camps = rt.get("campaigns") if isinstance(rt, dict) else None
+        for camp in camps if isinstance(camps, list) else []:
+            if isinstance(camp, dict) and isinstance(camp.get("target"), str):
+                seen.add(camp["target"])
+    return seen
+
+
+def drop_mutated(targets: list[Path], seen: set[str], repo: Path = REPO) -> list[Path]:
+    return [t for t in targets if t.relative_to(repo).as_posix() not in seen]
 
 
 def draw_fast_target(pool: list[Path], seed: int, probe: int = PROBE_SECONDS,
@@ -318,7 +597,9 @@ def campaign(target: Path, mutants: int, seed: int, repo: Path = REPO,
     original = target.read_bytes()
     text = original.decode()
 
-    ok, base_seconds = run_suite(cmd, cwd, timeout)
+    base_output: list[str] = []
+    ok, base_seconds = run_suite(cmd, cwd, timeout, output=base_output)
+    base_skipped = skipped_tests("".join(base_output))
     if not ok and base_seconds >= timeout:
         raise SystemExit(f"baseline timed out after {timeout}s: `{' '.join(cmd)}` may be slow, "
                          "not red. Re-run with a larger --timeout before calling it a defect.")
@@ -332,6 +613,11 @@ def campaign(target: Path, mutants: int, seed: int, repo: Path = REPO,
           f"{round(base_seconds * n / 60, 1)} min. If a slow suite makes you kill this, "
           "run `git status` afterwards: a suite may rewrite tracked files outside the target.",
           file=sys.stderr)
+    if base_skipped:
+        print(f"warning: the baseline skipped {base_skipped} test(s). Skipped tests catch no "
+              "mutant, so an escape here may be caught in CI; install what they need (the "
+              "skip reason says) or check each escape against the skipped tests before "
+              "calling it a gap.", file=sys.stderr)
     rng = random.Random(seed)
     chosen = sorted(rng.sample(pool, min(mutants, len(pool))), key=lambda s: (s.line, s.col))
     results = []
@@ -360,8 +646,22 @@ def campaign(target: Path, mutants: int, seed: int, repo: Path = REPO,
         "target": target.relative_to(repo).as_posix(),
         "test": " ".join(cmd) + (f"  (in {cwd.relative_to(repo).as_posix() or '.'})"),
         "seed": seed, "commit": _commit(repo), "sites": len(pool),
-        "baseline_seconds": base_seconds, "mutants": results,
+        "baseline_seconds": base_seconds, "baseline_skipped": base_skipped, "mutants": results,
     }
+
+
+def _rerun_note(m: dict[str, Any], why: str | None) -> None:
+    """Set the mutant's one `[rerun: ...]` tag (or drop it, with None), keeping the rest of its note.
+
+    Each rerun used to append its tag, so two reruns on a red suite doubled the text and the
+    note had to be cleaned by hand (doc_friction 2026-11-26). A later rerun that runs the
+    mutant drops the stale tag, since it no longer describes the record.
+    """
+    base = _RERUN_TAG.sub("", m.get("note") or "").rstrip()
+    m["note"] = f"{base} [rerun: {why}]".lstrip() if why else base
+
+
+_RERUN_TAG = re.compile(r"\s*\[rerun: [^\]]*\]")
 
 
 def rerun(record_path: Path, repo: Path = REPO, timeout: int = TIMEOUT_SECONDS) -> dict[str, Any]:
@@ -378,31 +678,44 @@ def rerun(record_path: Path, repo: Path = REPO, timeout: int = TIMEOUT_SECONDS) 
             found = suite_for(target, repo)
             if found is None or not target.is_file():
                 m["caught_after_fix"] = None
-                m["note"] = (m.get("note") or "") + " [rerun: target or suite gone]"
+                _rerun_note(m, "target or suite gone")
                 continue
             key = (str(found[1]), *found[0])
             if key not in clean:
                 clean[key] = run_suite(*found, timeout=timeout)[0]
             if not clean[key]:
                 m["caught_after_fix"] = None
-                m["note"] = (m.get("note") or "") + " [rerun: suite is red without the mutant; fix it first]"
+                _rerun_note(m, "suite is red without the mutant; fix it first")
                 continue
             original = target.read_bytes()
             lines = original.decode().split("\n")
             # The blue team may have edited the file, so find the line by its
             # text, nearest the original line number.
             hits = [i for i, l in enumerate(lines, 1) if l == m["line_text"]]
+            col, moved = m["col"], None
             if not hits:
-                m["caught_after_fix"] = None
-                m["note"] = (m.get("note") or "") + " [rerun: line changed; triage by hand]"
-                continue
+                # A fix that wraps the line in a try block or moves it into a helper
+                # re-indents it (four red-team records, 2026-11-25 to 26, triaged
+                # those by hand). One line with the same text, indentation aside, is
+                # that line; the column shifts by the change in indentation.
+                text = m["line_text"].strip()
+                same = [i for i, l in enumerate(lines, 1) if l.strip() == text] if text else []
+                if len(same) != 1:
+                    m["caught_after_fix"] = None
+                    _rerun_note(m, "line changed; triage by hand" + (
+                        f" ({len(same)} lines match it ignoring indentation)" if same else ""))
+                    continue
+                hits = same
+                indent = lambda s: len(s) - len(s.lstrip())  # noqa: E731
+                col += indent(lines[same[0] - 1]) - indent(m["line_text"])
+                moved = same[0]
             line = min(hits, key=lambda i: abs(i - m["line"]))
             site = next((s for s in sites(original.decode(), lang_of(target) or "")
-                         if s.line == line and s.col == m["col"]
+                         if s.line == line and s.col == col
                          and s.operator == m["operator"]), None)
             if site is None:
                 m["caught_after_fix"] = None
-                m["note"] = (m.get("note") or "") + " [rerun: mutation no longer applies]"
+                _rerun_note(m, "mutation no longer applies")
                 continue
             try:
                 target.write_text(apply(original.decode(), site))
@@ -410,8 +723,27 @@ def rerun(record_path: Path, repo: Path = REPO, timeout: int = TIMEOUT_SECONDS) 
             finally:
                 target.write_bytes(original)
             m["caught_after_fix"] = not passed
+            _rerun_note(m, f"re-indented line found at {moved}" if moved else None)
     record_path.write_text(json.dumps(rec, indent=2) + "\n")
     return rec
+
+
+def rerun_pending(rec: dict[str, Any]) -> list[str]:
+    """One line per escaped mutant `rerun` could not settle (`caught_after_fix`
+    still null), with its reason, so a `line changed` is not lost inside the
+    record: the tally alone hid them (two red-team runs' doc friction,
+    2026-11-28 to 30, prompts/redteam/prompt-0.md)."""
+    out = []
+    for camp in (rec.get("redteam") or {}).get("campaigns", []):
+        for m in camp.get("mutants", []):
+            if m.get("caught") or m.get("triage") == "equivalent":
+                continue
+            if m.get("caught_after_fix") is not None:
+                continue
+            why = _RERUN_TAG.search(m.get("note") or "")
+            reason = why.group(0).strip()[len("[rerun: "):-1] if why else "not re-run"
+            out.append(f"{m.get('file')}:{m.get('line')} {m.get('operator')}: {reason}")
+    return out
 
 
 # --------------------------------------------------------------------------
@@ -458,18 +790,55 @@ def tally(records: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-def open_defects(records: list[tuple[str, dict[str, Any]]]) -> list[dict[str, Any]]:
+def open_defects(records: list[tuple[str, dict[str, Any]]],
+                 blocked: bool = False) -> list[dict[str, Any]]:
     """Real defects still `patched: false`, oldest record first. A later run
     that fixes one sets `patched: true` and `patched_in` (its PR) on the entry
-    in the record that found it, so the list only ever shrinks by a fix."""
+    in the record that found it, so the list only ever shrinks by a fix.
+
+    An entry whose fix waits on something a red-team run cannot do (an eval
+    set that does not exist yet, say) carries `blocked: "<what it needs>"`.
+    Those are left out unless `blocked` is true, when only they are listed,
+    so step 0 stops re-reading them every run (eight runs, 2026-11-25..26)."""
     out = []
     for name, rec in sorted(records, key=lambda r: r[0]):
         rt = rec.get("redteam")
         if not isinstance(rt, dict):
             continue
         for i, d in enumerate(rt.get("real_defects", [])):
-            if isinstance(d, dict) and not d.get("patched"):
-                out.append({"record": name, "index": i, "file": d.get("file"), "issue": d.get("issue")})
+            if not isinstance(d, dict) or d.get("patched"):
+                continue
+            why = d.get("blocked")
+            if bool(isinstance(why, str) and why.strip()) != blocked:
+                continue
+            row = {"record": name, "index": i, "file": d.get("file"), "issue": d.get("issue")}
+            if blocked:
+                row["blocked"] = why.strip()
+            out.append(row)
+    return out
+
+
+def campaign_summary(camp: dict[str, Any], rec: dict[str, Any] | None = None) -> list[str]:
+    """Labelled lines printed after a campaign: this campaign's counts, one line per
+    escape, then the whole record's counts when a record was given.
+
+    The bare tally JSON printed here covered only the campaign just run but carried no
+    label, so three red-team runs (2026-11-30 to 12-01, friction_rank.py) read it as the
+    record's total, and each read the escape list out of the record by hand."""
+    t = tally([{"redteam": {"campaigns": [camp]}}])
+    rate = "n/a" if t["catch_rate"] is None else f"{t['catch_rate']:.0%}"
+    out = [f"this campaign ({camp.get('target')}): {t['seeded']} seeded, {t['caught']} caught, "
+           f"{t['escaped']} escaped, catch rate {rate}"]
+    for m in camp.get("mutants", []):
+        if not m.get("caught"):
+            out.append(f"  ESCAPED {m.get('file')}:{m.get('line')} {m.get('operator')}: "
+                       f"{m.get('before')}  ->  {m.get('after')}")
+    if rec is not None:
+        camps = (rec.get("redteam") or {}).get("campaigns", [])
+        r = tally([rec])
+        rate = "n/a" if r["catch_rate"] is None else f"{r['catch_rate']:.0%}"
+        out.append(f"whole record ({len(camps)} campaign(s)): {r['seeded']} seeded, {r['caught']} caught, "
+                   f"{r['escaped']} escaped, {r['untriaged']} untriaged, catch rate {rate}")
     return out
 
 
@@ -491,7 +860,14 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("targets", help="files a suite guards, sampled")
     p.add_argument("--limit", type=int, default=20)
     p.add_argument("--seed", type=int)
-    p.add_argument("--under", help="only files below this directory, e.g. platform")
+    # --target is an alias: the prompt says to check a --target file with `targets --probe`
+    # first, and runs passed `targets --target <file>` and got a usage error (2026-11-30).
+    p.add_argument("--under", "--target", dest="under",
+                   help="only files below this directory, e.g. platform or "
+                   "ventures/<slug> for one product, one file, or a name prefix "
+                   "(ventures/<slug>/salestax); --target <file> is the same")
+    p.add_argument("--fresh", action="store_true",
+                   help="skip files an earlier run record's campaign already mutated")
     p.add_argument("--probe", type=int, metavar="SECONDS",
                    help="time each listed target's suite (cached per suite), giving up after "
                    "SECONDS, so a campaign is not started on a suite too slow to run")
@@ -499,6 +875,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--target", help="file to mutate; default a random guarded file")
     p.add_argument("--under", help="draw the random file from below this directory, "
                    "e.g. platform (3,500 of 3,670 guarded files are ventures)")
+    p.add_argument("--fresh", action="store_true",
+                   help="draw only files no earlier run record's campaign mutated")
     p.add_argument("--mutants", type=int, default=8)
     p.add_argument("--seed", type=int, help="default: random, printed in the result")
     p.add_argument("--timeout", type=int, default=TIMEOUT_SECONDS)
@@ -519,6 +897,9 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.cmd == "targets":
         targets = list_targets(under=args.under)
+        total = len(targets)
+        if args.fresh:
+            targets = drop_mutated(targets, mutated_before())
         rng = random.Random(args.seed)
         seen: dict[tuple[str, str], str] = {}
         for path in rng.sample(targets, min(args.limit, len(targets))):
@@ -532,7 +913,20 @@ def main(argv: list[str] | None = None) -> int:
                                  else f"{secs}s" + ("" if ok else " (red)"))
                 rel = f"{rel}\t{seen[key]}"
             print(rel)
-        print(f"({len(targets)} guarded files)", file=sys.stderr)
+        print(f"({len(targets)} guarded files" + (f", {total - len(targets)} already mutated "
+              "and skipped" if args.fresh else "") + ")", file=sys.stderr)
+        shared = [p for p in targets if sibling_copies(p)]
+        if shared:
+            print(f"({len(shared)} of them sit in a package copied into other ventures; "
+                  "campaign names the siblings a fix must reach)", file=sys.stderr)
+        for app, n in sorted(uninstalled_apps(under=args.under).items()):
+            ws = next((d for d in [app, *app.parents] if (d / "pnpm-workspace.yaml").is_file()), app)
+            print(f"{n} more file(s) in {app.relative_to(REPO).as_posix()} have a vitest sibling "
+                  f"test but no installed vitest: `cd {ws.relative_to(REPO).as_posix()} && "
+                  f"pnpm install --frozen-lockfile` brings them in", file=sys.stderr)
+        if not total and args.under and (REPO / args.under).is_file():
+            print(f"{args.under}: no test suite guards this file (suite_for found none)",
+                  file=sys.stderr)
         return 0
     if args.cmd == "campaign":
         seed = args.seed if args.seed is not None else random.randrange(1 << 30)
@@ -543,14 +937,22 @@ def main(argv: list[str] | None = None) -> int:
             target = (REPO / args.target).resolve()
         else:
             pool = list_targets(under=args.under)
+            if args.fresh:
+                pool = drop_mutated(pool, mutated_before())
             if not pool:
-                raise SystemExit(f"no guarded files under {args.under}")
+                raise SystemExit(f"no guarded files under {args.under}"
+                                 + (" that no earlier campaign mutated" if args.fresh else ""))
             target = draw_fast_target(pool, seed, args.probe)
         print(f"red team: {target.relative_to(REPO)} seed {seed}", file=sys.stderr)
+        note = sibling_note(target)
+        if note:
+            print(note, file=sys.stderr)
         camp = campaign(target, args.mutants, seed, timeout=args.timeout)
+        saved = None
         if args.record:
             try:
                 add_to_record(args.record, camp)
+                saved = json.loads(args.record.read_text())
             except (OSError, ValueError) as exc:
                 print(f"could not save to {args.record}: {exc}; the campaign is printed below",
                       file=sys.stderr)
@@ -558,19 +960,32 @@ def main(argv: list[str] | None = None) -> int:
             print("not saved: rerun with --record prompts/runs/<your record>.json "
                   "to keep this campaign in the run record", file=sys.stderr)
         print(json.dumps(camp, indent=2))
-        print(json.dumps(tally([{"redteam": {"campaigns": [camp]}}])), file=sys.stderr)
+        for line in campaign_summary(camp, saved):
+            print(line, file=sys.stderr)
         return 0
     if args.cmd == "rerun":
         rec = rerun(args.record, timeout=args.timeout)
         print(json.dumps(tally([rec]), indent=2))
+        pending = rerun_pending(rec)
+        for row in pending:
+            print(f"TRIAGE BY HAND  {row}", file=sys.stderr)
+        if pending:
+            print(f"({len(pending)} escaped mutant(s) left caught_after_fix null: "
+                  "re-apply each to the new code and set it from what the suite "
+                  "does; prompts/redteam/prompt-0.md, step on rerun)", file=sys.stderr)
         return 0
     paths = args.records or sorted((REPO / "prompts" / "runs").glob("*.json"))
     if args.cmd == "open":
-        found = open_defects([(p.name, json.loads(p.read_text())) for p in paths])
+        recs = [(p.name, json.loads(p.read_text())) for p in paths]
+        found = open_defects(recs)
+        parked = open_defects(recs, blocked=True)
         for d in found:
             print(f"{d['record']} #{d['index']}  {d['file']}\n    {d['issue']}")
+        for d in parked:
+            print(f"blocked: {d['record']} #{d['index']}  {d['file']}: needs {d['blocked']}")
         print(f"({len(found)} open: fix them first, then set patched: true and "
-              "patched_in on the entry)", file=sys.stderr)
+              f"patched_in on the entry; {len(parked)} blocked, skip unless you can "
+              "supply what it needs)", file=sys.stderr)
         return 0
     print(json.dumps(tally([json.loads(p.read_text()) for p in paths]), indent=2))
     return 0

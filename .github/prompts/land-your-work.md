@@ -18,12 +18,11 @@ hard limit: an unlanded branch is invisible and costs every later run, so
 leave a PR unopened or unmerged only for a reason you can name in the run
 record's `deviations`.
 
-**No `gh` or GraphQL in cloud sessions?** Use the GitHub MCP tools
-(`create_pull_request`, `merge_pull_request`, `pull_request_read`) for every
-step below. How to load them, and what an HTTP 500 from
-`create_pull_request` means, is in [`cloud-session.md`](cloud-session.md).
+**No `gh pr` or GraphQL in cloud sessions?** `gh api` (REST) works:
+`python3 platform/ci/land_pr.py open|body|checks|merge` does every step below
+([`cloud-session.md`](cloud-session.md), "GitHub").
 
-**Branching from `main`?** Run `git fetch --depth=1 origin main` first: a
+**Branching from `main`?** Run `python3 platform/ci/fetch_ref.py main` first: a
 clone's local `origin/main` can be hours old, and `git checkout -B <branch>
 origin/main` then builds on an old base (a doc-friction report, 2026-11-08,
 cost a conflict on generated files). The session's pre-made branch is usually
@@ -41,11 +40,24 @@ already current; check with `git rev-parse HEAD origin/main` after the fetch.
    The body says what you verified and how (a CI run, or the local checklist
    output). For a user-facing surface, the body also says where the
    disclaimer and the usage tracking are.
-4. **Verify.** CI should be green on the current head. If
+4. **Verify.** Once your last commit is pushed, mark the PR ready *before*
+   you wait: `land_pr.py checks --ready --wait 1800`. Readying fires
+   `ready_for_review`, which restarts the required gates on the same head;
+   done first, it cancels the queued run and costs nothing, done at the merge
+   it starts a second full round (PR #20877: green at +73 min, merged at
+   +135 min). Let `--wait` do the polling (it backs off to 3 min and rides
+   out a rate limit); a hand-written poll loop spends the REST budget every
+   session shares. CI should be green on the current head. If
    `python3 platform/ci/ci_starvation.py --run <id>` says runners are starved,
    run the local checklist in `CLAUDE.md` ("Ship without review ceremony")
    instead and paste its results into the PR.
-5. **Merge it yourself.** Mark the draft ready and squash-merge. A research
+5. **Merge it yourself.** Squash-merge (a merge answers 405 on a draft;
+   `land_pr.py merge` readies one, but then the gates rerun and the merge
+   waits for them: ready it in step 4). It also refuses a head whose newest
+   run of any check is red, required or not: PR #20992 merged with its
+   venture check red, and the production deploy, which runs the same lint,
+   failed on every merge after it. Fix the check, or pass `--allow-red NAME`
+   for one shown unrelated and say why in `deviations`. A research
    mirror PR is the one exception: it merges with a merge commit, not a
    squash (`prompt.md`). No need to wait for a human or for bot approvals.
    If the merge won't go:
@@ -137,6 +149,15 @@ Merging is every agent's job, not only the author's:
   By default, don't merge a draft: a draft means the author is still working. A draft
   whose branch hasn't moved in 24 hours is an orphan: mark it ready, verify
   it, and merge it, or close it with a reason.
+  Merging one through the API is fine, but a PR that needs a push first (a
+  `main` merge for a conflict, a fix) is on a branch the cloud harness may
+  not let you push to ("push to no other branch"). Then re-land it from your
+  own branch, after claiming it (`python3 platform/ci/roadmap_claim.py <app> --slug reland-<N>`,
+  exit 4 means another run has it; 2026-12-01, two runs re-landed #21000 at once):
+  `python3 platform/ci/fetch_ref.py <its branch>`, `git merge origin/<its branch>`
+  (or check out its files), merge `main`, verify, credit it in your PR body,
+  and close the original as superseded once yours merges (two sessions,
+  2026-11-27, worked this out from the harness text).
 - **Stranded branches.** Before claiming new work, run
   `python3 platform/ci/unlanded_work.py --sweep`. A finished venture or fix
   with no PR is the cheapest product in the repo to ship. Read it first.
@@ -151,7 +172,8 @@ Merging is every agent's job, not only the author's:
     merge.
   - You will usually meet these as **adopted drafts** ("Adopt stranded
     branch ...", opened by `priv-adopt-stranded-branches.yml`). Treat one as an
-    orphan draft (above): merge `main` in (that push also starts its CI),
+    orphan draft (above): merge `main` in (that push also starts its CI; re-land
+    it from your branch, as above, if you cannot push to its branch),
     verify, and merge, or close it with the reason. Run
     `platform/ci/adopt_stranded.py` without `--apply` to see what it would adopt.
 

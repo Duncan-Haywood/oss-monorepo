@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e551b'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EE%3C/text%3E%3C/svg%3E"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visualiser une facture électronique (Factur-X, UBL, CII), gratuit</title>
+<meta name="description" content="Ouvrir une facture Factur-X, UBL ou CII reçue : lignes, TVA, SIREN, net à payer et IBAN lisibles, dans le navigateur, sans envoi ni compte.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/visualiser-facture-electronique.html">
+<link rel="alternate" hreflang="fr" href="https://example.invalid/einvoice-preflight/visualiser-facture-electronique.html">
+<link rel="alternate" hreflang="de" href="https://example.invalid/einvoice-preflight/xrechnung-anzeigen.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Visualiser une facture électronique (Factur-X, UBL, CII), gratuit">
+<meta property="og:description" content="Ouvrir une facture Factur-X, UBL ou CII reçue : lignes, TVA, SIREN, net à payer et IBAN lisibles, dans le navigateur, sans envoi ni compte.">
+<meta property="og:url" content="https://example.invalid/einvoice-preflight/visualiser-facture-electronique.html">
+<meta property="og:locale" content="fr_FR">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Comment ouvrir un fichier Factur-X, UBL ou CII ?", "acceptedAnswer": {"@type": "Answer", "text": "Un fichier UBL ou CII est un fichier XML sans mise en page : l'ouvrir d'un double clic n'affiche que du code. Un Factur-X est un PDF qui porte ce fichier XML en pièce jointe. Déposez le fichier sur cette page : vendeur, client, lignes, TVA, net à payer et coordonnées bancaires s'affichent comme une facture. Le fichier est lu dans votre navigateur et n'est pas envoyé."}}, {"@type": "Question", "name": "Dois-je déjà pouvoir recevoir des factures électroniques ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui. Depuis le 1er septembre 2026, toutes les entreprises établies en France, quelle que soit leur taille, doivent être en capacité de recevoir des factures électroniques, par l'intermédiaire d'une plateforme agréée. Les grandes entreprises et les ETI doivent aussi les émettre depuis cette date ; les PME et les micro-entreprises à partir du 1er septembre 2027."}}, {"@type": "Question", "name": "Ma plateforme agréée affiche déjà mes factures. À quoi sert cette page ?", "acceptedAnswer": {"@type": "Answer", "text": "Si votre plateforme vous montre la facture, vous n'en avez pas besoin. Elle sert quand vous avez le fichier seul : un XML téléchargé depuis la plateforme ou un logiciel, un Factur-X reçu par e-mail d'un fournisseur étranger, une facture qu'un client ou un expert-comptable vous transmet, ou un fichier que vous voulez lire avant de l'importer en comptabilité."}}, {"@type": "Question", "name": "Le PDF d'un Factur-X et ses données peuvent-ils différer ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui, ce sont deux parties du même fichier, écrites par le logiciel du vendeur. Cette page affiche les données XML, celles que lisent les plateformes et les logiciels comptables. Comparez le net à payer affiché ici avec celui de la page PDF ; s'ils diffèrent, demandez une facture corrigée au vendeur."}}, {"@type": "Question", "name": "Puis-je imprimer cet affichage et l'archiver ?", "acceptedAnswer": {"@type": "Answer", "text": "Cet affichage est une aide à la lecture, pas la facture. Conservez le fichier reçu tel quel (le XML, ou le PDF Factur-X avec son XML). Comment l'archiver dans votre comptabilité, voyez-le avec votre expert-comptable."}}, {"@type": "Question", "name": "La facture est-elle correcte si elle s'affiche ici ?", "acceptedAnswer": {"@type": "Answer", "text": "Pas forcément. L'affichage montre ce que contient le fichier et ne recalcule rien. Pour savoir si les totaux, la TVA, le SIREN et les mentions respectent les règles EN 16931 et BR-FR, ouvrez le même fichier dans le vérificateur, avec les règles françaises déjà cochées."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{max-width:900px;margin:auto;padding:1.5rem}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem}header{margin:1rem 0}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.05;margin:.3rem 0;max-width:26ch}.lede{font-size:1.05rem;max-width:64ch;color:#3d4f5f}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1.1rem 1.3rem;box-shadow:0 8px 24px #15202b10;margin:1rem 0}h2{margin-top:0}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.92rem}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #d3dbe4;vertical-align:top}th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:#3d4f5f}.fine,.note{font-size:.88rem;color:#3d4f5f}footer{color:#3d4f5f;font-size:.86rem}footer p{margin:.6rem 0}.cta{display:inline-block;background:#0b5f8a;color:#fff;padding:.6rem 1rem;border-radius:10px;text-decoration:none;font-weight:600;margin:.2rem .4rem .2rem 0;border:0;font:inherit;cursor:pointer}.cta.alt{background:#fff;color:#0b5f8a;border:1px solid #0b5f8a}#drop{border:2px dashed #0b5f8a;border-radius:12px;padding:1.4rem;text-align:center;background:#f6fafc}#drop.over{background:#e1f0f8}#drop label{font-weight:600;cursor:pointer}#error{color:#9b1c1c;font-weight:600}.num{text-align:right;white-space:nowrap}.code{font-family:ui-monospace,monospace;font-size:.85em;color:#3d4f5f;overflow-wrap:anywhere}dd{overflow-wrap:anywhere}.inv-head{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;margin:0 0 1rem}.inv-head h2{margin:.1rem 0}.inv-kind{margin:0;font-weight:700;color:#0b5f8a;text-transform:uppercase;letter-spacing:.04em;font-size:.85rem}dl{display:grid;grid-template-columns:auto 1fr;gap:.2rem .8rem;margin:.4rem 0;font-size:.92rem}dt{color:#3d4f5f}dd{margin:0}.parties{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem}.party h3,.pay h3,.notes h3{font-size:.95rem;margin:.6rem 0 .2rem}.lines caption{text-align:left;font-weight:700;padding:.3rem 0}table.sums{max-width:460px;margin-left:auto}table.sums th{text-transform:none;letter-spacing:0;font-size:.92rem;font-weight:400;color:#15202b}tr.payable th,tr.payable td{font-weight:700;border-top:2px solid #15202b}@media print{body{background:#fff;padding:0}main>section:not(#view),main>header,footer,.eyebrow,.noprint{display:none}#view{border:0;box-shadow:none}}</style>
+</head>
+<body>
+<main>
+<p class="eyebrow"><a href="./" hreflang="en">E-invoice Preflight</a> · <a href="verifier-facture-electronique.html">Vérifier une facture électronique</a> · <a href="creer-facture-electronique.html">Créer une facture électronique</a> · <a href="xrechnung-anzeigen.html" hreflang="de" lang="de">Deutsch</a></p>
+<header>
+<h1>Visualiser une facture électronique reçue</h1>
+<p class="lede">Vous avez reçu un fichier XML ou un Factur-X, et l'ouvrir n'affiche que du code ? Déposez-le ici. La page montre le vendeur, le client, les lignes, la TVA, le net à payer et les coordonnées bancaires comme on lit une facture : gratuitement, sans compte, et le fichier ne quitte pas votre ordinateur.</p>
+</header>
+<section id="open">
+<h2>Ouvrir une facture</h2>
+<div id="drop">
+<p><label for="file">Choisir un fichier Factur-X (PDF), UBL ou CII (XML)</label><br><input id="file" type="file" accept=".xml,.pdf,application/xml,text/xml,application/pdf"></p>
+<p class="fine">ou déposer le fichier ici · <button type="button" id="sample" class="cta alt">Voir un exemple de facture</button></p>
+</div>
+<p id="error" role="alert" hidden></p>
+<p class="fine"><label><input id="usageOptOut" type="checkbox"> Ne pas compter</label> : la page compte seulement combien de factures ont été affichées chaque jour, dans votre navigateur, sans contenu, nom de fichier ni montant.</p>
+</section>
+<section id="view" hidden aria-live="polite">
+<div id="invoice"></div>
+<p class="noprint"><a class="cta" id="check" href="./?profil=france#drop">Vérifier cette facture</a> <button type="button" class="cta alt" id="print">Imprimer l'affichage</button></p>
+<p class="fine noprint">L'affichage montre ce que contient le fichier et ne recalcule rien. Si les totaux, la TVA, le SIREN et les mentions respectent les règles, c'est le vérificateur qui le dit : déposez-y le même fichier (les règles françaises BR-FR sont déjà cochées ; le vérificateur est en anglais, avec le texte français de chaque règle BR-FR).</p>
+</section>
+<section>
+<h2>Ce qui est affiché</h2>
+<ul>
+<li><strong>En-tête :</strong> type de document (facture, avoir, facture rectificative, facture d'acompte, autofacture), numéro, date, échéance, période, référence acheteur, bon de commande, facture d'origine d'un avoir et cadre de facturation (BT-23 : S1, B1, M1 et les autres codes).</li>
+<li><strong>Parties :</strong> vendeur et client avec adresse, SIREN ou SIRET, numéro de TVA, adresse électronique et contact.</li>
+<li><strong>Lignes :</strong> désignation, quantité, prix unitaire, taux de TVA, montant HT, remises et frais.</li>
+<li><strong>Totaux :</strong> total HT, TVA par taux ou par catégorie (autoliquidation, exonération, livraison intracommunautaire, avec le motif), total TTC, déjà payé, net à payer.</li>
+<li><strong>Paiement et mentions :</strong> moyen de paiement, IBAN, BIC, référence, conditions, et les mentions codées de la réforme (pénalités de retard PMD, indemnité de recouvrement PMT, escompte AAB).</li>
+</ul>
+<p>Sont lus Factur-X et ZUGFeRD 2.x (le XML intégré au PDF), UBL et CII, y compris les factures Peppol BIS et XRechnung. Les formats nationaux d'autres pays (FatturaPA, par exemple) ne sont pas affichés.</p>
+<p class="fine">Ne sont pas affichés les champs que le lecteur ne reprend pas, comme les unités de mesure, les références d'articles et les pièces jointes du XML. Le fichier lui-même reste la référence.</p>
+</section>
+<section>
+<h2>Recevoir des factures électroniques : ce qui s'applique depuis le 1er septembre 2026</h2>
+<p>Depuis le 1er septembre 2026, toutes les entreprises établies en France doivent être en capacité de recevoir des factures électroniques, par l'intermédiaire d'une plateforme agréée qu'elles choisissent. Les grandes entreprises et les ETI doivent aussi les émettre ; les PME et les micro-entreprises le devront à partir du 1er septembre 2027. Les factures arrivent dans l'un des trois formats du socle : Factur-X, UBL ou CII.</p>
+<p>La plupart des plateformes affichent les factures qu'elles reçoivent. Cette page sert quand vous n'avez que le fichier : un XML exporté d'une plateforme ou d'un logiciel, un Factur-X envoyé par e-mail par un fournisseur étranger, ou une facture qu'un client ou un cabinet vous transmet.</p>
+<p class="fine">Sources : <a href="https://www.impots.gouv.fr/professionnel/je-decouvre-la-facturation-electronique" rel="noopener">impots.gouv.fr, « Je découvre la facturation électronique »</a>. Le calendrier en détail : <a href="france-e-invoice-mandate.html" hreflang="en" lang="en">la réforme française (en anglais)</a>. Ceci est un résumé, pas un conseil fiscal.</p>
+</section>
+<section>
+<h2>Vous émettez aussi des factures ?</h2>
+<p><a href="creer-facture-electronique.html">Créez une facture Factur-X, UBL ou CII</a> à partir d'un formulaire, contrôlée avant le téléchargement, et <a href="verifier-facture-electronique.html">vérifiez une facture</a> avant qu'une plateforme ne la rejette. Un code BR-FR renvoyé ? <a href="br-fr-error-codes.html" hreflang="en" lang="en">Les codes BR-FR expliqués</a> et les <a href="rules/fr/">explications des règles en français</a>. Micro-entrepreneur : <a href="facture-electronique-micro-entrepreneur.html">la facture électronique en franchise en base</a>. Les mentions ajoutées en 2026 : <a href="nouvelles-mentions-obligatoires-facture-2026.html">nouvelles mentions obligatoires</a>.</p>
+</section>
+<section>
+<h2>Pour les experts-comptables et les équipes de facturation</h2>
+<p>Un service payant, qui explique en français chaque règle non respectée, propose un fichier corrigé et contrôle les factures de nombreux clients à la fois, est en préparation. Rien n'est encore en vente : <a href="https://marisstella.app/industries/eu-e-invoicing/">accès anticipé et échéances</a>.</p>
+</section>
+<section id="faq">
+<h2>Questions fréquentes</h2>
+<h3>Comment ouvrir un fichier Factur-X, UBL ou CII ?</h3>
+<p>Un fichier UBL ou CII est un fichier XML sans mise en page : l'ouvrir d'un double clic n'affiche que du code. Un Factur-X est un PDF qui porte ce fichier XML en pièce jointe. Déposez le fichier sur cette page : vendeur, client, lignes, TVA, net à payer et coordonnées bancaires s'affichent comme une facture. Le fichier est lu dans votre navigateur et n'est pas envoyé.</p>
+<h3>Dois-je déjà pouvoir recevoir des factures électroniques ?</h3>
+<p>Oui. Depuis le 1er septembre 2026, toutes les entreprises établies en France, quelle que soit leur taille, doivent être en capacité de recevoir des factures électroniques, par l'intermédiaire d'une plateforme agréée. Les grandes entreprises et les ETI doivent aussi les émettre depuis cette date ; les PME et les micro-entreprises à partir du 1er septembre 2027.</p>
+<h3>Ma plateforme agréée affiche déjà mes factures. À quoi sert cette page ?</h3>
+<p>Si votre plateforme vous montre la facture, vous n'en avez pas besoin. Elle sert quand vous avez le fichier seul : un XML téléchargé depuis la plateforme ou un logiciel, un Factur-X reçu par e-mail d'un fournisseur étranger, une facture qu'un client ou un expert-comptable vous transmet, ou un fichier que vous voulez lire avant de l'importer en comptabilité.</p>
+<h3>Le PDF d'un Factur-X et ses données peuvent-ils différer ?</h3>
+<p>Oui, ce sont deux parties du même fichier, écrites par le logiciel du vendeur. Cette page affiche les données XML, celles que lisent les plateformes et les logiciels comptables. Comparez le net à payer affiché ici avec celui de la page PDF ; s'ils diffèrent, demandez une facture corrigée au vendeur.</p>
+<h3>Puis-je imprimer cet affichage et l'archiver ?</h3>
+<p>Cet affichage est une aide à la lecture, pas la facture. Conservez le fichier reçu tel quel (le XML, ou le PDF Factur-X avec son XML). Comment l'archiver dans votre comptabilité, voyez-le avec votre expert-comptable.</p>
+<h3>La facture est-elle correcte si elle s'affiche ici ?</h3>
+<p>Pas forcément. L'affichage montre ce que contient le fichier et ne recalcule rien. Pour savoir si les totaux, la TVA, le SIREN et les mentions respectent les règles EN 16931 et BR-FR, ouvrez le même fichier dans le vérificateur, avec les règles françaises déjà cochées.</p>
+</section>
+<footer>
+<p><strong>Sans garantie (no warranty).</strong> Cet outil est gratuit et fourni sans aucune garantie, expresse ou implicite. Il ne constitue pas un conseil juridique, fiscal, financier ou comptable et ne remplace pas un professionnel (not legal, tax, financial, or accounting advice). <strong>Vérifiez le résultat vous-même avant de vous y fier.</strong> Dans la mesure permise par la loi, les auteurs ne sont pas responsables des dommages liés à son utilisation.</p>
+<p><strong>Rien ne quitte votre navigateur (never uploaded).</strong> Le fichier est lu et affiché localement. Les dates et les obligations peuvent changer ; seuls les textes publiés par la DGFiP font foi.</p>
+<p class="support">Free to use and source available. Gratuit et au code ouvert : le <a href="LICENSE" rel="noopener">code est sous licence FSL-1.1-MIT</a> ; <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> est facultatif et ne change rien à ce que fait l'outil.</p>
+</footer>
+</main>
+<script type="module">
+import { loadInvoiceForView } from "./viewer-load.mjs";
+import { renderInvoiceHtml } from "./viewer.mjs";
+import { generateInvoice } from "./generate.mjs";
+import { draftFor } from "./create-examples-fr.mjs";
+import { recordUsage, readOptOut, writeOptOut, usageStorage } from "./usage.mjs";
+
+const fileInput = document.getElementById("file");
+const drop = document.getElementById("drop");
+const errorBox = document.getElementById("error");
+const view = document.getElementById("view");
+const target = document.getElementById("invoice");
+const optOut = document.getElementById("usageOptOut");
+optOut.checked = readOptOut(usageStorage());
+optOut.addEventListener("change", () => writeOptOut(usageStorage(), optOut.checked));
+
+async function show(name, bytes) {
+  errorBox.hidden = true;
+  try {
+    const { invoice, source } = await loadInvoiceForView(name, bytes, { lang: "fr" });
+    target.innerHTML = renderInvoiceHtml(invoice, { source, lang: "fr" });
+    view.hidden = false;
+    view.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    recordUsage(usageStorage(), optOut.checked, "facture_viewed");
+  } catch (error) {
+    view.hidden = true;
+    errorBox.textContent = error && error.message ? error.message : String(error);
+    errorBox.hidden = false;
+  }
+}
+
+async function readFile(file) {
+  if (!file) return;
+  await show(file.name, new Uint8Array(await file.arrayBuffer()));
+}
+
+fileInput.addEventListener("change", () => readFile(fileInput.files[0]));
+drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
+drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); readFile(e.dataTransfer.files[0]); });
+// The example is the French creator's "services" invoice, written as CII with the France rules.
+document.getElementById("sample").addEventListener("click", () => {
+  const { xml } = generateInvoice(draftFor("services"), { format: "cii", profile: "france" });
+  show("facture-exemple.xml", new TextEncoder().encode(xml));
+});
+document.getElementById("print").addEventListener("click", () => window.print());
+</script>
+</body></html>

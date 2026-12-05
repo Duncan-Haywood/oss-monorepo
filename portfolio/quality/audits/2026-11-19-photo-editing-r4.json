@@ -194,7 +194,8 @@
    "what": "Cull luma is ffmpeg format=gray, i.e. BT.601 (red 76, green 149) not BT.709 (54, 182), undocumented in code or README; exposure is mean luma vs a fixed 120, penalising low-key frames. Open since r3.",
    "where": "ventures/photo-editing/src/shootflow/frame_analysis.py:190,935",
    "category": "domain-rule",
-   "origin": "spec"
+   "origin": "spec",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20393"
   },
   {
    "severity": "medium",
@@ -231,7 +232,8 @@
    "what": "AGENTS.md says stdlib-only, zero third-party dependencies and no pytest; numpy (incl. LAPACK eigvalsh) is used by raw_develop_np/noise_pca and C is compiled at run time via ctypes.",
    "where": "ventures/photo-editing/AGENTS.md:7,22",
    "category": "stale-docs",
-   "origin": "maintenance"
+   "origin": "maintenance",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20393"
   },
   {
    "severity": "low",
@@ -241,6 +243,6 @@
    "origin": "implementation"
   }
  ],
- "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/17767"],
+ "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/17767", "https://github.com/Duncan-Haywood/oss-monorepo/pull/20393"],
  "verdict": "Fourth audit; the project more than doubled since r3 by adding a camera-raw developer. That half is strong: the colour matrices match Lindbloom's published Bradford-adapted sRGB matrix to 2e-4, the CIE 1931 table and Robertson CCT match published values, the sRGB curve is IEC-exact, and the lossless-JPEG decoder reproduces ffmpeg-encoded streams with 0 mismatches. The suite is now green (1,445 passed, 0 failed), and the r3 high defect (the page denying rendering) is fixed. It still does not meet the bar: the cull, the product's lead job, has the same two unpinned scoring constants seeded in all four rounds (both survived again), measures exposure in BT.601 not BT.709, and kept a sigma-6 blurred frame as an alternate. The page's raw-format count was stale (12 vs 15; fixed in the working tree with a test) and llms.txt still names a non-installed `shootflow` command. Scores 3/3/2/2/3/2/2."
 }

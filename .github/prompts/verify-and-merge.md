@@ -12,7 +12,7 @@ The checklist (moved here from `CLAUDE.md` by process backlog P030; `platform/ci
 ```
 python3 platform/ci/checklist_coverage.py  # fails if a line below is missing
 python3 platform/ci/sync_tree_counts.py  # AFTER merging main: fixes the counts a concurrent merge just invalidated
-node --test platform/marketing/*.test.mjs platform/pages/*.test.mjs  # ~22 min in a cloud session (measured 2026-10-18): run_in_background
+node --test platform/marketing/*.test.mjs platform/pages/*.test.mjs  # pages part ~5.5 min in a fresh cloud session, cold card cache (2026-11-27; was ~22 min on 2026-10-18): run_in_background
 python3 platform/ci/check_post_frontmatter.py  # 1s: new/edited post? description over 160 chars or missing tags turns main red (twice 2026-10-26)
 node --test platform/agents/*.test.mjs        # imports every venture engine; ~10 s
 node --test platform/proposal/*.test.mjs
@@ -23,12 +23,16 @@ node --test platform/deploy/*.test.mjs
 node --test platform/distribution/*.test.mjs
 node --test platform/llm/*.test.mjs
 node --test platform/devstats/*.test.mjs
+node --test platform/perf/*.test.mjs           # module-weight / module-exclusive; <1 s
 node --test platform/daily/*.test.mjs
 node --test platform/aws/stacks/email-ops/sender/*.test.mjs  # SES sender, consent store, unsubscribe
 (cd platform/audio && python3 -m unittest test_narrate)  # the narration engine; needs numpy, ffmpeg for the Master case
 node --test platform/counter/*.test.mjs
 node --test platform/analytics/*.test.mjs
+node --test platform/theme/*.test.mjs
 node --test platform/edge/*.test.mjs           # the site's feedback/counts Worker (platform/edge)
+node --test platform/email/*.test.mjs          # the agent-managed inboxes Worker (platform/email)
+node --test platform/email/aws/*.test.mjs      # its SES inbound adapter (the AWS move)
 node --test platform/ci/*.test.mjs             # venture YAML readers guard (PR #16739)
 node --test platform/aws/stacks/saas-starter/runtime/test/*.test.mjs  # needs `npm ci` there first; the Postgres e2e skips unless PG_SUPERUSER_URL is set
 node --test portfolio/requests/*.test.mjs       # the open custom development request queue
@@ -38,7 +42,8 @@ node --test 'ventures/<slug>/**/*.test.mjs'   # quote it: 21 ventures keep suite
 node --test research/marriage-divorce-evidence/app/tests/*.test.mjs
 node --test research/civ-levers/app/tests/*.test.mjs
 node --test platform/aws/stacks/site/deploy/*.test.mjs platform/aws/modules/static-site/functions/*.test.mjs  # the AWS site: publisher, CloudFront Functions, verify-live.sh against an emulator
-python3 platform/ci/run_venture_tests.py --changed   # every venture your branch touches, in parallel (no args: all ~1,300, minutes not hours)
+python3 platform/ci/run_venture_tests.py --changed   # every venture your branch touches, in parallel (no args: all ~1,300, minutes not hours); also the pnpm bets' vitest/typecheck steps (installs first; e2e stays CI's; `--no-js` skips)
+python3 platform/ci/venture_lint.py    # the pnpm ventures' `biome ci` lint, over your changed files only, pinned version (run_venture_tests --changed includes it; `--fix` applies safe fixes; `npx biome` runs an unrelated package)
 # No pytest/numpy? PY=$(python3 platform/ci/pyenv.py pytest numpy), then "$PY" -m pytest: some images split python3 from what pip/apt install into.
 (cd platform/ci && rc=0; for m in test_*.py; do python3 -m unittest "${m%.py}" || { echo "FAILED $m"; rc=1; }; done; exit $rc)  # runs every module, lists each failure
 (cd platform/ci/agent_review && python3 -m unittest test_review)
@@ -50,6 +55,8 @@ python3 -m pytest platform/aws/stacks/spend/kill_switch -q
 python3 -m pytest portfolio/ledger portfolio/scoring portfolio/router portfolio/usage portfolio/pipeline -q  # >4 min in a shallow clone (router's real-portfolio tests; run reports 2026-10-19): run_in_background
 python3 -m pytest portfolio/work -q                      # directions and tasks registry (workctl.py), under 1 s
 python3 -m pytest platform/aws/stacks/dns/scripts -q    # Route 53 export and zone diff (cf_export.py, zone_diff.py), under 1 s
+python3 -m pytest platform/aws/cutover -q    # Cloudflare -> AWS cutover orchestrator against its fakes, under 2 s
+python3 -m pytest platform/aws/tests -q    # bootstrap.yaml: organization mode unchanged, single-account denies match stacks/org; status.sh against a fake aws CLI
 python3 -m pytest portfolio/research/<probe> -q          # one at a time: 4 share a test_measure.py basename
 python3 -m pytest portfolio/pipeline/probes/<probe> -q   # one at a time: root pytest --ignore's this tree
 python3 -m pytest prompts -q && python3 prompts/promptctl.py validate   # prompt.md, prompts/, run records
@@ -166,9 +173,14 @@ longer served, so there is no need to run `publish-branch.sh` by hand.
   branch) when it has `workflow_dispatch`; otherwise run its checks locally
   (`run_workflow_locally.py`). An empty commit or a close/reopen is not the fix.
 - **Classify before you debug:** `python3 platform/ci/ci_starvation.py --run
-  <run_id>` (or a job id, or `--from-json <file>`; it needs no `gh`). It
+  <run_id>` (or a job id, or `--from-json <file>`; it needs no `gh`; add
+  `--repo Duncan-Haywood/private-monorepo` for the private repository, or
+  save the MCP `actions_list`/`actions_get` jobs JSON for `--from-json`
+  when the session cannot read it through `gh`). It
   votes only on `runner_id`, because a starved job has `runner_id: 0` and
-  no steps. Exit 0: every job got a runner, so a failure is real and yours.
+  no steps. A run with no jobs at all (the 2026-11-29 outages) is judged
+  from the run object, which `--run` reads itself and `--run-json <file>`
+  supplies beside `--from-json`. Exit 0: every job got a runner, so a failure is real and yours.
   Exit 1: starved, so verify locally and say what you ran. Exit 2: the run
   cannot answer. GitHub's managed `pages build and deployment` runs through
   starvation and says nothing about Actions, so classify a `.github/`

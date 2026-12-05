@@ -1,0 +1,457 @@
+{
+  "id": "DR-015",
+  "name": "Asymmetric sunray-pleated midi dress",
+  "category": "dress",
+  "occasion": [
+    "cocktail",
+    "day",
+    "evening"
+  ],
+  "description": "Sleeveless V-neck dress with a fitted, self-lined crepe bodice and a sunray-pleated skirt whose hem slopes from just below the knee on the right to mid-calf on the left. The skirt is cut as a circle with an off-centre hem, sent to a specialist pleater for permanent heat-set sunray pleats, then joined at the natural waist. Centre-back invisible zip.",
+  "design_details": [
+    "V neckline 12 cm deep at CF; bodice self-lined, edges understitched",
+    "Bodice shaped with front and back waist darts; sleeveless with cut-in armholes",
+    "Sunray (accordion-from-centre) pleats radiating from the waist, ~1.2 cm at waist opening to ~3.5 cm at hem",
+    "Asymmetric hem: 62 cm waist-to-hem at the short (wearer's right) side, 85 cm at the long side, a straight diagonal",
+    "CB invisible zip 50 cm crossing the waist seam",
+    "Hem edge finished narrow (baby-locked or rolled) before pleating so it follows the pleat"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M134 36 L150 72 L166 36 L194 44 C190 62 186 80 190 92 C188 120 186 145 184 165 L116 165 C114 145 112 120 110 92 C114 80 110 62 106 44 Z\" fill=\"#fff\"/><path d=\"M130 165 L133 125\" stroke-width=\"1\"/><path d=\"M170 165 L167 125\" stroke-width=\"1\"/><path d=\"M116 165 L184 165 L246.0 371.0 L239.0 372.2 L232.0 365.5 L225.0 366.7 L218.0 359.9 L211.0 361.2 L204.0 354.4 L197.0 355.6 L190.0 348.8 L183.0 350.1 L176.0 343.3 L169.0 344.5 L162.0 337.8 L155.0 339.0 L148.0 332.2 L141.0 333.5 L134.0 326.7 L127.0 327.9 L120.0 321.2 L113.0 322.4 L106.0 315.6 L99.0 316.8 L92.0 310.1 L85.0 311.3 L78.0 304.5 L71.0 305.8 L64.0 299.0 Z\" fill=\"#fff\"/><path d=\"M181.4 166 L239.0 372.2\" stroke-width=\"0.8\"/><path d=\"M178.8 166 L232.0 365.5\" stroke-width=\"0.5\"/><path d=\"M176.2 166 L225.0 366.7\" stroke-width=\"0.8\"/><path d=\"M173.5 166 L218.0 359.9\" stroke-width=\"0.5\"/><path d=\"M170.9 166 L211.0 361.2\" stroke-width=\"0.8\"/><path d=\"M168.3 166 L204.0 354.4\" stroke-width=\"0.5\"/><path d=\"M165.7 166 L197.0 355.6\" stroke-width=\"0.8\"/><path d=\"M163.1 166 L190.0 348.8\" stroke-width=\"0.5\"/><path d=\"M160.5 166 L183.0 350.1\" stroke-width=\"0.8\"/><path d=\"M157.8 166 L176.0 343.3\" stroke-width=\"0.5\"/><path d=\"M155.2 166 L169.0 344.5\" stroke-width=\"0.8\"/><path d=\"M152.6 166 L162.0 337.8\" stroke-width=\"0.5\"/><path d=\"M150.0 166 L155.0 339.0\" stroke-width=\"0.8\"/><path d=\"M147.4 166 L148.0 332.2\" stroke-width=\"0.5\"/><path d=\"M144.8 166 L141.0 333.5\" stroke-width=\"0.8\"/><path d=\"M142.2 166 L134.0 326.7\" stroke-width=\"0.5\"/><path d=\"M139.5 166 L127.0 327.9\" stroke-width=\"0.8\"/><path d=\"M136.9 166 L120.0 321.2\" stroke-width=\"0.5\"/><path d=\"M134.3 166 L113.0 322.4\" stroke-width=\"0.8\"/><path d=\"M131.7 166 L106.0 315.6\" stroke-width=\"0.5\"/><path d=\"M129.1 166 L99.0 316.8\" stroke-width=\"0.8\"/><path d=\"M126.5 166 L92.0 310.1\" stroke-width=\"0.5\"/><path d=\"M123.8 166 L85.0 311.3\" stroke-width=\"0.8\"/><path d=\"M121.2 166 L78.0 304.5\" stroke-width=\"0.5\"/><path d=\"M118.6 166 L71.0 305.8\" stroke-width=\"0.8\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M134 36 Q150 46 166 36 L194 44 C190 62 186 80 190 92 C188 120 186 145 184 165 L116 165 C114 145 112 120 110 92 C114 80 110 62 106 44 Z\" fill=\"#fff\"/><path d=\"M128 165 L131 118\" stroke-width=\"1\"/><path d=\"M172 165 L169 118\" stroke-width=\"1\"/><path d=\"M150 41 L150 165\" stroke-width=\"1\"/><path d=\"M147 42 L147 165\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M153 42 L153 165\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M116 165 L184 165 L236.0 299.0 L229.0 305.8 L222.0 304.5 L215.0 311.3 L208.0 310.1 L201.0 316.8 L194.0 315.6 L187.0 322.4 L180.0 321.2 L173.0 327.9 L166.0 326.7 L159.0 333.5 L152.0 332.2 L145.0 339.0 L138.0 337.8 L131.0 344.5 L124.0 343.3 L117.0 350.1 L110.0 348.8 L103.0 355.6 L96.0 354.4 L89.0 361.2 L82.0 359.9 L75.0 366.7 L68.0 365.5 L61.0 372.2 L54.0 371.0 Z\" fill=\"#fff\"/><path d=\"M181.4 166 L229.0 305.8\" stroke-width=\"0.8\"/><path d=\"M178.8 166 L222.0 304.5\" stroke-width=\"0.5\"/><path d=\"M176.2 166 L215.0 311.3\" stroke-width=\"0.8\"/><path d=\"M173.5 166 L208.0 310.1\" stroke-width=\"0.5\"/><path d=\"M170.9 166 L201.0 316.8\" stroke-width=\"0.8\"/><path d=\"M168.3 166 L194.0 315.6\" stroke-width=\"0.5\"/><path d=\"M165.7 166 L187.0 322.4\" stroke-width=\"0.8\"/><path d=\"M163.1 166 L180.0 321.2\" stroke-width=\"0.5\"/><path d=\"M160.5 166 L173.0 327.9\" stroke-width=\"0.8\"/><path d=\"M157.8 166 L166.0 326.7\" stroke-width=\"0.5\"/><path d=\"M155.2 166 L159.0 333.5\" stroke-width=\"0.8\"/><path d=\"M152.6 166 L152.0 332.2\" stroke-width=\"0.5\"/><path d=\"M150.0 166 L145.0 339.0\" stroke-width=\"0.8\"/><path d=\"M147.4 166 L138.0 337.8\" stroke-width=\"0.5\"/><path d=\"M144.8 166 L131.0 344.5\" stroke-width=\"0.8\"/><path d=\"M142.2 166 L124.0 343.3\" stroke-width=\"0.5\"/><path d=\"M139.5 166 L117.0 350.1\" stroke-width=\"0.8\"/><path d=\"M136.9 166 L110.0 348.8\" stroke-width=\"0.5\"/><path d=\"M134.3 166 L103.0 355.6\" stroke-width=\"0.8\"/><path d=\"M131.7 166 L96.0 354.4\" stroke-width=\"0.5\"/><path d=\"M129.1 166 L89.0 361.2\" stroke-width=\"0.8\"/><path d=\"M126.5 166 L82.0 359.9\" stroke-width=\"0.5\"/><path d=\"M123.8 166 L75.0 366.7\" stroke-width=\"0.8\"/><path d=\"M121.2 166 L68.0 365.5\" stroke-width=\"0.5\"/><path d=\"M118.6 166 L61.0 372.2\" stroke-width=\"0.8\"/><path d=\"M150 166 L150 215\" stroke-width=\"1\"/><path d=\"M147 215 L153 215\" stroke-width=\"1\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "High-twist polyester georgette (skirt)",
+      "composition": "100% polyester",
+      "weight": "75-90 gsm",
+      "width_cm": 150,
+      "consumption": 3.6,
+      "unit": "m",
+      "est_cost_per_unit": [
+        9,
+        20
+      ],
+      "alternatives": [
+        "Polyester crepe de chine (smoother, less sheer)",
+        "Silk georgette: lovely hand but sunray pleats in silk relax with wear and humidity and must be re-pleated after cleaning"
+      ],
+      "notes": "Thermoplastic fibre is chosen so the pleats are permanent. Skirt is cut as a full circle in two half-circle panels on the cross before pleating; confirm cut size with the pleater, who sets the waist radius for their moulds. Includes waste from the circle cut and asymmetric hem."
+    },
+    {
+      "role": "bodice",
+      "name": "Polyester double crepe or crepe-back satin (bodice and bodice lining)",
+      "composition": "100% polyester",
+      "weight": "180-220 gsm",
+      "width_cm": 150,
+      "consumption": 0.8,
+      "unit": "m",
+      "est_cost_per_unit": [
+        12,
+        24
+      ],
+      "notes": "Colour matched to the georgette; ask the mill for both from one dye lot."
+    },
+    {
+      "role": "lining",
+      "name": "Polyester or cupro skirt slip",
+      "composition": "Cupro or polyester habotai",
+      "weight": "~60-70 gsm",
+      "width_cm": 140,
+      "consumption": 1.0,
+      "unit": "m",
+      "est_cost_per_unit": [
+        6,
+        14
+      ],
+      "notes": "A-line slip lining under the pleats, hemmed to the short-side length minus 4 cm, so it never shows at the high side."
+    },
+    {
+      "role": "interfacing",
+      "name": "Lightweight fusible tricot",
+      "composition": "Polyester",
+      "weight": "~30 gsm",
+      "width_cm": 90,
+      "consumption": 0.2,
+      "unit": "m",
+      "est_cost_per_unit": [
+        4,
+        8
+      ],
+      "notes": "V neck stay and zip allowances."
+    }
+  ],
+  "trims": [
+    {
+      "name": "Sunray pleating service",
+      "spec": "Outsourced pleater: sunray pleat, heat set in paper moulds, per skirt",
+      "qty": 1,
+      "placement": "Skirt",
+      "est_cost_each": [
+        35,
+        90
+      ]
+    },
+    {
+      "name": "Invisible zip",
+      "spec": "No. 3 invisible, 50 cm",
+      "qty": 1,
+      "placement": "CB",
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Waist stay",
+      "spec": "2.5 cm grosgrain ribbon, cut to waist + 4 cm, with hook and bar",
+      "qty": 1,
+      "placement": "Inside waist seam",
+      "est_cost_each": [
+        1.5,
+        4
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Polyester Tex 18-24; woolly nylon for baby-lock hem",
+      "qty": 1,
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label on back neck facing; care/content label at left side seam of bodice lining",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Skirt cut",
+      "spec": "Two half-circle panels drafted with the hem line rotated to give the asymmetric slope; side seams joined with a 0.6 cm overlocked seam before pleating; hem baby-locked or 3 mm rolled. Pleater confirms waist radius and seam position (seams should fall in a pleat fold)."
+    },
+    {
+      "area": "Pleating",
+      "spec": "Skirt sent flat to a specialist pleater for sunray heat-setting. On return, check pleat count, hem slope and that the hem finish has followed the folds. Allow one week for this step."
+    },
+    {
+      "area": "Bodice",
+      "spec": "Darts tied off; shell and self lining assembled separately and bagged at neck and armholes, understitched; V point stayed with tricot and a 1 cm organza or tricot patch. Shoulders joined by pulling through (sleeveless bagging method)."
+    },
+    {
+      "area": "Waist join",
+      "spec": "Pleated skirt eased to bodice waist at the pleater's marked waist, pleats held with a basting stitch 0.5 cm in; seam 1 cm, overlocked, pressed up into the bodice. Grosgrain waist stay tacked to side seams and darts."
+    },
+    {
+      "area": "Lining",
+      "spec": "Slip lining joined to bodice lining at the waist, hem 2 cm machine hem, 4 cm shorter than the short side of the shell."
+    },
+    {
+      "area": "Closure",
+      "spec": "Invisible zip set through bodice and top 15 cm of pleated skirt; pleats at CB stitched shut flat behind the zip so the zip lies in a fold."
+    },
+    {
+      "area": "Pressing",
+      "spec": "Never press the skirt flat. Steam bodice only, low heat for polyester; hang skirt on a form to relax."
+    },
+    {
+      "area": "Stitching",
+      "spec": "12-14 SPI, size 65/9-70/10 microtex needle."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Bust",
+      "how": "Across front 2.5 cm below underarm, doubled",
+      "base": 92,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Waist",
+      "how": "Along waist seam, doubled",
+      "base": 74,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "D",
+      "name": "Front length, short side",
+      "how": "HPS on short side to hem, straight down",
+      "base": 104,
+      "tol": 1.5,
+      "grade": 1
+    },
+    {
+      "code": "E",
+      "name": "Front length, long side",
+      "how": "HPS on long side to hem, straight down",
+      "base": 127,
+      "tol": 1.5,
+      "grade": 1
+    },
+    {
+      "code": "F",
+      "name": "Across shoulder",
+      "how": "Shoulder point to shoulder point",
+      "base": 34,
+      "tol": 0.5,
+      "grade": 1
+    },
+    {
+      "code": "G",
+      "name": "Armhole depth",
+      "how": "Shoulder point to underarm, straight",
+      "base": 21,
+      "tol": 0.5,
+      "grade": 0.5
+    },
+    {
+      "code": "H",
+      "name": "Front neck drop",
+      "how": "HPS level to V point",
+      "base": 15,
+      "tol": 0.5,
+      "grade": 0.3
+    },
+    {
+      "code": "K",
+      "name": "Nape to waist",
+      "how": "CB neck to waist seam",
+      "base": 41,
+      "tol": 0.5,
+      "grade": 0.6
+    },
+    {
+      "code": "P",
+      "name": "Pleat width at hem",
+      "how": "Fold to fold on the outside, mid-hem",
+      "base": 3.5,
+      "tol": 0.3,
+      "grade": 0
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "hem",
+      "label": "Hem shape",
+      "default": "diagonal",
+      "choices": [
+        {
+          "id": "diagonal",
+          "label": "Diagonal slope, short right (base)"
+        },
+        {
+          "id": "diagonal_left",
+          "label": "Diagonal slope, short left",
+          "instructions": "Mirror the hem line on the half-circle panels."
+        },
+        {
+          "id": "level",
+          "label": "Level midi hem",
+          "instructions": "Level hem at 80 cm waist-to-hem; drop the slope.",
+          "pom_delta": {
+            "D": 18,
+            "E": -5
+          },
+          "material_delta": 0.2
+        }
+      ]
+    },
+    {
+      "id": "length",
+      "label": "Overall length",
+      "default": "midi",
+      "choices": [
+        {
+          "id": "short",
+          "label": "Shorter (-10 cm both sides)",
+          "instructions": "Reduce circle radius 10 cm; tell the pleater the new radius.",
+          "pom_delta": {
+            "D": -10,
+            "E": -10
+          },
+          "material_delta": -0.6
+        },
+        {
+          "id": "midi",
+          "label": "Midi (base)"
+        },
+        {
+          "id": "long",
+          "label": "Longer (+12 cm both sides)",
+          "instructions": "Increase radius 12 cm; may need panels split into quarter circles at 150 cm width.",
+          "pom_delta": {
+            "D": 12,
+            "E": 12
+          },
+          "material_delta": 0.9,
+          "labour_delta_minutes": 10,
+          "cost_delta": [
+            5,
+            15
+          ]
+        }
+      ]
+    },
+    {
+      "id": "neckline",
+      "label": "Bodice neckline",
+      "default": "v",
+      "choices": [
+        {
+          "id": "v",
+          "label": "V neck (base)"
+        },
+        {
+          "id": "halter",
+          "label": "Halter with button at nape",
+          "instructions": "Re-draft bodice as halter, cut-away shoulders, 1.5 cm neck band with one covered button and loop at nape; zip shortened.",
+          "pom_delta": {
+            "F": -10
+          },
+          "labour_delta_minutes": 30,
+          "cost_delta": [
+            0.5,
+            1.5
+          ]
+        },
+        {
+          "id": "one_shoulder",
+          "label": "One shoulder",
+          "instructions": "Asymmetric one-shoulder bodice on the long-hem side, mirrored diagonal; add 4 cm silicone gripper tape inside the top edge.",
+          "labour_delta_minutes": 35,
+          "cost_delta": [
+            1,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sleeve",
+      "label": "Sleeve",
+      "default": "none",
+      "choices": [
+        {
+          "id": "none",
+          "label": "Sleeveless (base)"
+        },
+        {
+          "id": "flutter",
+          "label": "Pleated flutter cap",
+          "instructions": "Add 10 cm circular flutter caps cut from the georgette and pleated with the skirt; bodice armhole lowered 1 cm and bound.",
+          "pom_delta": {
+            "G": 1
+          },
+          "material_delta": 0.3,
+          "labour_delta_minutes": 30,
+          "cost_delta": [
+            8,
+            20
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fit",
+      "label": "Bodice fit",
+      "default": "fitted",
+      "choices": [
+        {
+          "id": "fitted",
+          "label": "Fitted (base, ~5 cm ease at bust)"
+        },
+        {
+          "id": "blouson",
+          "label": "Soft blouson over an elastic waist stay",
+          "instructions": "Add 3 cm length to bodice and 6 cm at bust and waist; replace grosgrain stay with 2 cm elastic stay at waist.",
+          "pom_delta": {
+            "A": 6,
+            "B": 6,
+            "K": 3
+          },
+          "labour_delta_minutes": 10
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Black",
+    "Dusty rose",
+    "Sage",
+    "Silver grey",
+    "Cobalt"
+  ],
+  "mtm_measurements": [
+    "Full bust",
+    "High bust",
+    "Underbust",
+    "Waist",
+    "Full hip",
+    "Across back shoulder",
+    "Shoulder point to bust point",
+    "Nape to waist",
+    "Front shoulder to waist",
+    "Waist to knee",
+    "Waist to mid-calf",
+    "Height (with shoes worn)"
+  ],
+  "labour_minutes": [
+    150,
+    220
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "The atelier must have a relationship with a pleating house; the pleater sets the cut size. Toile the bodice in calico; skirt cannot be toiled cheaply, so confirm hem slope on a paper or muslin circle before cutting."
+    },
+    "mtm_factory": {
+      "notes": "Factory needs a local pleater; add a week to lead time for pleating. Bodice is routine; waist join of a pleated skirt needs a careful operator."
+    },
+    "bulk_factory": {
+      "notes": "Common bulk category; pleating is done in batches and is cheaper per unit at volume. Check pleat retention after a wash test on the first sample.",
+      "moq": [
+        50,
+        200
+      ]
+    }
+  },
+  "qc": [
+    "Pleats evenly spaced and radiating from the waist, no crushed or doubled pleats",
+    "Hem slope matches spec within 1.5 cm at both sides; hem finish follows each fold",
+    "Waist seam level; pleats evenly distributed with no bunching at side seams or CB",
+    "Zip lies in a pleat fold and is not visible when worn",
+    "Lining shorter than the shell at every point of the hem",
+    "Bodice edges do not roll; V point sharp and stable",
+    "Measurements within tolerance on all POMs"
+  ],
+  "care": "Hand wash cool or gentle machine wash in a mesh bag, twisted lengthwise to hold the pleats; drip dry hanging. Do not iron the skirt; steam bodice only. Dry clean is fine if the cleaner is told it is pleated.",
+  "labels": "Main woven label on back neck facing; care/content label (100% polyester, country of origin, RN/CA no. where required) at left side seam of the bodice lining.",
+  "packaging": "Skirt twisted into a rope along its length, then coiled, or hung by the waist loops; never folded across the pleats.",
+  "inspiration": {
+    "source": "generic archetype",
+    "ip_notes": "Sunray pleating and asymmetric hems are generic techniques. Avoided the micro-pleated fabric-first garment method associated with patented/branded pleating lines; this is ordinary sunray pleating of a cut skirt. No logos or branded hardware."
+  },
+  "open_questions": [
+    "Fibre: polyester gives permanent pleats; silk would need re-pleating after every clean. Confirm the client is happy with polyester for this piece.",
+    "Which pleating house, and their minimum charge for a single skirt (may exceed the planning range).",
+    "Slope direction (short on right or left) per client preference."
+  ]
+}

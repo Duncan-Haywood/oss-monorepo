@@ -1,0 +1,127 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01EhTJVNLo1mjHw3QmXrNKYt",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T14:56:06Z",
+  "ended": "2026-11-30T15:01:06Z",
+  "wall_minutes": 5.16,
+  "tokens_in": 4139345,
+  "tokens_out": 14878,
+  "cost_usd": 1.8264,
+  "tool_calls": 46,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20709",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "First new UBL/CII test used profile 'france', which requires PMD/PMT/AAB notes the shared draft lacks; switched to the default profile as the file's other tests do.",
+    "Rewriting edition_drift_reviewed.json with json.dumps reformatted the whole file (146-line diff); reverted and appended the entries as text."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets offered 'Port first' for wall-framing-takeoff, but the only drift was a key list the paid copy already exceeds. A key-set comparison for textNumberErrors-style lists would avoid the false offer."
+    },
+    {
+      "file": "platform/ci/edition_drift.py",
+      "issue": "Its report was computed against a branch that main had moved past (PR #20699 landed during the run), so the drift line changed under me; merging origin/main before reading it would save a cycle."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "No post or agent doc: the work is a port of a fix already written up in the free edition's PR (#20689), with nothing new for a reader.",
+      "did": "Recorded the port in the paid ROADMAP Done list and in edition_drift_reviewed.json instead.",
+      "result": "Drift is 0 for both slugs, so the next run won't be sent back to this."
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Security queue had nothing to take (exit 3; 245 alerts, all claimed). No ideas or requests. The ventures route took 'Port first' from roadmap_claim --bets. Verification: run_venture_tests --changed passed einvoice-preflight (3193 tests) and einvoice-pro (2926 tests, 2 TS billing steps not run); test_edition_drift 10 passed; the new tests fail on the old tax.mjs (3) and on the old cii.mjs alone (1).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "0b625dc1-cc70-55a8-aa3b-6a61d327250c",
+    "transcripts": 1,
+    "first": "2026-11-30T14:56:06Z",
+    "last": "2026-11-30T15:01:15Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 46,
+        "input": 87,
+        "output": 14878,
+        "thinking": 1269,
+        "cache_read": 4049436,
+        "cache_write_5m": 0,
+        "cache_write_1h": 89822,
+        "api_equivalent_usd": 1.8264,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 46,
+      "input": 87,
+      "output": 14878,
+      "thinking": 1269,
+      "cache_read": 4049436,
+      "cache_write_5m": 0,
+      "cache_write_1h": 89822,
+      "api_equivalent_usd": 1.8264,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.978,
+    "tool_calls": 46,
+    "tools": {
+      "Bash": 46
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.16,
+      "active_minutes": 5.16,
+      "model_minutes": 2.33,
+      "tool_minutes": 2.82,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

@@ -26,7 +26,7 @@ Start with `python3 prompts/promptctl.py backlog` and
 right now. This is your call, and these are only defaults:
 
 - **Solve** (the usual choice while agent-owned items are open). Take a
-  high-ranked item from the backlog (search open PRs for its id first) and fix
+  high-ranked item from the backlog (`backlog` marks rows an open PR names) and fix
   the problem it describes. The written `change` is a suggestion, so if you see
   a better fix, ship that. Set the item to `done` with your PR. Prefer a check,
   a tool fix, or a deletion over new prose.
@@ -86,13 +86,15 @@ file the two new problems you hit along the way.
 - For a random sample of merged PRs, list `git log origin/main --merges
   --since=<date> --format=%s` and pick with `shuf --random-source=<(yes)`, so
   the next run can repeat the pick.
-- **Verify from a cloud session.** The proxy answers 403 for
-  `duncan-haywood.github.io`, so a live metric (llms.txt bytes, sitemap
-  `<lastmod>`) cannot be read. Run the build tests that bound it
+- **Verify from a cloud session.** Whether the live site
+  (`marisstella.app`) answers depends on the environment's network policy:
+  `python3 platform/ci/egress_probe.py marisstella` says which in a second
+  (200 on 2026-11-30, a 403 in other sessions). When it answers, read the
+  live metric (llms.txt bytes, sitemap `<lastmod>`) with curl. When it is
+  refused, run the build tests that bound it
   (`node --test --test-name-pattern=<word> platform/pages/*.test.mjs`, in
   `run_in_background`; over 120 s; wait with `python3 platform/ci/wait_for.py out.log`, since foreground `sleep` is blocked) and write the result as "verified by
-  build tests; live site unreachable from cloud", leaving the live check
-  to a run that can reach it. `measure` takes ~70 s: background it too, or
+  build tests; live site refused by this session's proxy". `measure` takes ~70 s: background it too, or
   pass `--no-fetch`.
 - Another process run may be working at the same time. That is fine: put the
   backlog id or the lens in your PR title, and check open PRs before you

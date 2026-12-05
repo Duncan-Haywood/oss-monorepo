@@ -1,0 +1,390 @@
+{
+ "id": "LG-005",
+ "name": "Silk slip nightgown",
+ "category": "lounge",
+ "occasion": [
+  "lounge"
+ ],
+ "description": "Calf-length slip nightgown in silk charmeuse with a V neckline bound in self bias, a softly gathered bust over a shaped empire seam, and a bias-cut skirt that falls straight to the calf. Fine adjustable rouleau straps, a scooped back and one side slit for walking. Lighter and easier than an evening slip, made to be slept in and washed.",
+ "design_details": [
+  "Front V neckline to 13 cm below the strap line, finished with a 5 mm self bias binding",
+  "Bust panel cut on the straight grain with fine gathers into an empire seam 8 cm below the bust point",
+  "Skirt cut on the bias from the empire seam, CB seam, no CF seam",
+  "Scooped back neckline finished with self bias binding, back sits 12 cm above the waist",
+  "0.4 cm rouleau straps, adjustable at the back with covered sliders",
+  "20 cm slit at the left side seam, faced with a narrow self facing and bar-tacked at the top",
+  "3 mm rolled hem after 24 h hang"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M110 72 L118 20 M190 72 L182 20\" stroke-width=\"2\"/><path d=\"M106 72 L150 128 L194 72 C196 100 198 120 196 140 C202 220 220 310 232 376 C190 384 110 384 68 376 C80 310 98 220 104 140 C102 120 104 100 106 72 Z\" fill=\"#fff\"/><path d=\"M106 72 L150 128 L194 72 L194 80 L150 136 L106 80 Z\" fill=\"#fff\"/><path d=\"M108 76 L150 131 L192 76\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M104 140 C130 150 170 150 196 140\" stroke-width=\"1.2\"/><path d=\"M128 142 L126 150 M140 145 L139 153 M160 145 L161 153 M172 142 L174 150\" stroke-width=\"0.8\"/><path d=\"M150 136 L150 146\" stroke-width=\"0.8\"/><path d=\"M218 300 L230 376\" stroke-width=\"1.2\"/><path d=\"M215 300 L218 300\" stroke-width=\"2.5\"/><path d=\"M70 372 C110 380 190 380 230 372\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M110 60 L118 20 M190 60 L182 20\" stroke-width=\"2\"/><rect x=\"114\" y=\"34\" width=\"8\" height=\"5\" rx=\"1\" stroke-width=\"1\"/><rect x=\"178\" y=\"34\" width=\"8\" height=\"5\" rx=\"1\" stroke-width=\"1\"/><path d=\"M106 60 C120 90 180 90 194 60 C196 100 198 120 196 140 C202 220 220 310 232 376 C190 384 110 384 68 376 C80 310 98 220 104 140 C102 120 104 100 106 60 Z\" fill=\"#fff\"/><path d=\"M108 66 C122 96 178 96 192 66\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M104 140 C130 150 170 150 196 140\" stroke-width=\"1.2\"/><path d=\"M150 82 L150 380\" stroke-width=\"0.8\"/><path d=\"M82 300 L70 376\" stroke-width=\"1.2\"/><path d=\"M82 300 L85 300\" stroke-width=\"2.5\"/><path d=\"M70 372 C110 380 190 380 230 372\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/></svg>"
+ },
+ "base_size": "M (UK 12 / US 8 / EU 40)",
+ "size_range": [
+  "XS",
+  "S",
+  "M",
+  "L",
+  "XL"
+ ],
+ "materials": [
+  {
+   "role": "shell",
+   "name": "Silk charmeuse (satin)",
+   "composition": "100% mulberry silk",
+   "weight": "19 momme (~82 gsm)",
+   "width_cm": 114,
+   "consumption": 2.4,
+   "unit": "m",
+   "est_cost_per_unit": [
+    24,
+    48
+   ],
+   "alternatives": [
+    "22 momme charmeuse (heavier, more opaque)",
+    "Sandwashed silk crepe de chine for a matte, washable version",
+    "Silk-modal jersey for a stretch, non-bias version (repattern)"
+   ],
+   "notes": "Bias skirt plus straight bodice, binding and rouleau; includes ~35% bias allowance and 8% cutting waste at 115 cm finished length."
+  },
+  {
+   "role": "stay",
+   "name": "Silk organza",
+   "composition": "100% silk",
+   "weight": "~35 gsm",
+   "width_cm": 140,
+   "consumption": 0.1,
+   "unit": "m",
+   "est_cost_per_unit": [
+    15,
+    25
+   ],
+   "notes": "Stay tape for empire seam and V point, slit facing interfacing."
+  }
+ ],
+ "trims": [
+  {
+   "name": "Strap sliders",
+   "spec": "6 mm metal-core sliders covered in self silk, or plain metal in client-chosen finish",
+   "qty": 2,
+   "placement": "Back straps",
+   "est_cost_each": [
+    0.5,
+    2
+   ]
+  },
+  {
+   "name": "Strap rings",
+   "spec": "6 mm metal rings matching sliders",
+   "qty": 2,
+   "placement": "Back strap anchors",
+   "est_cost_each": [
+    0.3,
+    1.5
+   ]
+  },
+  {
+   "name": "Thread",
+   "spec": "Silk or fine polyester Tex 18-24, colour matched",
+   "qty": 1,
+   "est_cost_each": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "Labels",
+   "spec": "Small woven main label at CB binding, printed care/content label at left side seam",
+   "qty": 2,
+   "est_cost_each": [
+    0.3,
+    1.2
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Cutting",
+   "spec": "Bodice on straight grain, skirt on true bias, single ply on paper, weights not pins. Bias binding strips cut 3 cm wide and pre-stretched with steam."
+  },
+  {
+   "area": "Bust",
+   "spec": "Two rows of long gathering stitches within seam allowance; gathers distributed between notches (centre 10 cm of each cup); empire seam stayed with silk organza strip so it cannot grow."
+  },
+  {
+   "area": "Empire seam",
+   "spec": "1 cm seam, overlocked or French-enclosed with a 5 mm self bias, pressed toward bodice."
+  },
+  {
+   "area": "CB and side seams",
+   "spec": "1 cm French seam on the bias, slightly stretched while sewing; left side seam stops 20 cm above hem for slit."
+  },
+  {
+   "area": "Slit",
+   "spec": "Slit edges finished with 1 cm narrow turned self facing, backed with organza at the top; bar-tack 8 mm at slit top."
+  },
+  {
+   "area": "Neckline and back",
+   "spec": "5 mm self bias binding applied as a Hong Kong-style bound edge; V point mitred and hand-finished; straps sandwiched in binding at front, through ring at back."
+  },
+  {
+   "area": "Straps",
+   "spec": "Rouleau 0.4 cm finished, cut on bias, front fixed, back through ring and slider; default slider setting marked in the order."
+  },
+  {
+   "area": "Hem",
+   "spec": "Hang 24 h, level on the stand, 3 mm rolled hem by hand or rolled-hem foot."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Bust",
+   "how": "Across front at bust point level, doubled",
+   "base": 92,
+   "tol": 1,
+   "grade": 4
+  },
+  {
+   "code": "B",
+   "name": "Empire seam",
+   "how": "Along empire seam, all round",
+   "base": 82,
+   "tol": 1,
+   "grade": 4
+  },
+  {
+   "code": "C",
+   "name": "Hip",
+   "how": "20 cm below natural waist, doubled",
+   "base": 104,
+   "tol": 1.5,
+   "grade": 4
+  },
+  {
+   "code": "D",
+   "name": "Front length",
+   "how": "Strap attachment at front to hem, straight down",
+   "base": 115,
+   "tol": 1,
+   "grade": 1
+  },
+  {
+   "code": "E",
+   "name": "Hem sweep",
+   "how": "Along hem edge, all round",
+   "base": 160,
+   "tol": 3,
+   "grade": 6
+  },
+  {
+   "code": "F",
+   "name": "Strap length",
+   "how": "Front attachment to back ring at default slider setting",
+   "base": 40,
+   "tol": 0.5,
+   "grade": 1
+  },
+  {
+   "code": "G",
+   "name": "Front V depth",
+   "how": "Level of strap attachment to V point",
+   "base": 13,
+   "tol": 0.5,
+   "grade": 0.3
+  },
+  {
+   "code": "H",
+   "name": "Back neck drop",
+   "how": "Level of back strap attachment to lowest point of back neckline",
+   "base": 8,
+   "tol": 0.5,
+   "grade": 0
+  },
+  {
+   "code": "I",
+   "name": "Slit height",
+   "how": "Hem to bar-tack",
+   "base": 20,
+   "tol": 0.5,
+   "grade": 0
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "length",
+   "label": "Length",
+   "default": "calf",
+   "choices": [
+    {
+     "id": "knee",
+     "label": "Above knee",
+     "instructions": "Shorten 25 cm on the bias skirt; reduce slit to 12 cm.",
+     "pom_delta": {
+      "D": -25,
+      "E": -25,
+      "I": -8
+     },
+     "material_delta": -0.6
+    },
+    {
+     "id": "calf",
+     "label": "Calf (base)"
+    },
+    {
+     "id": "floor",
+     "label": "Floor length",
+     "instructions": "Lengthen 25 cm; add 1 cm flare each side below hip; slit to 30 cm.",
+     "pom_delta": {
+      "D": 25,
+      "E": 30,
+      "I": 10
+     },
+     "material_delta": 0.7,
+     "labour_delta_minutes": 10
+    }
+   ]
+  },
+  {
+   "id": "neckline",
+   "label": "Front neckline",
+   "default": "v",
+   "choices": [
+    {
+     "id": "straight",
+     "label": "Straight neckline, no gathers",
+     "instructions": "Replace V bodice with a straight-across bias bodice with two small bust darts.",
+     "pom_delta": {
+      "G": -11
+     },
+     "labour_delta_minutes": -5
+    },
+    {
+     "id": "v",
+     "label": "Gathered V (base)"
+    },
+    {
+     "id": "deep_v",
+     "label": "Deep V",
+     "instructions": "Drop V point 6 cm; add a hidden 1 cm silk elastic in the neckline binding at the V edges to stop gaping.",
+     "pom_delta": {
+      "G": 6
+     },
+     "labour_delta_minutes": 10,
+     "cost_delta": [
+      0.5,
+      1.5
+     ]
+    }
+   ]
+  },
+  {
+   "id": "straps",
+   "label": "Straps",
+   "default": "fine_adjustable",
+   "choices": [
+    {
+     "id": "fine_adjustable",
+     "label": "Fine adjustable rouleau (base)"
+    },
+    {
+     "id": "wide_fixed",
+     "label": "1.5 cm fixed self-fabric straps",
+     "instructions": "Cut straight-grain straps, turned and edge-pressed, set to client length; omit sliders and rings.",
+     "labour_delta_minutes": 5,
+     "cost_delta": [
+      0,
+      0
+     ]
+    },
+    {
+     "id": "cross_back",
+     "label": "Crossed back rouleau",
+     "instructions": "Straps cross at CB; lengthen by 6 cm each; one slider per strap.",
+     "pom_delta": {
+      "F": 6
+     },
+     "labour_delta_minutes": 10
+    }
+   ]
+  },
+  {
+   "id": "trim",
+   "label": "Edge trim",
+   "default": "bias",
+   "choices": [
+    {
+     "id": "bias",
+     "label": "Self bias binding (base)"
+    },
+    {
+     "id": "lace",
+     "label": "Leavers or cotton-silk lace edge at V neckline and hem",
+     "instructions": "Apply 3-5 cm lace edging at neckline over a narrow self binding and lap at hem with lace motif hand-cut and zigzag-appliquéd; generic floral lace only, no branded pattern.",
+     "labour_delta_minutes": 50,
+     "cost_delta": [
+      25,
+      70
+     ]
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Ivory",
+  "Champagne",
+  "Black",
+  "Blush",
+  "Dusty blue",
+  "Ink navy"
+ ],
+ "mtm_measurements": [
+  "Full bust",
+  "Underbust",
+  "Bust point to bust point",
+  "Shoulder point to bust point",
+  "Shoulder to underbust (front)",
+  "Waist",
+  "Full hip",
+  "Back strap position (shoulder to bra-strap line)",
+  "Shoulder to desired hem (front)"
+ ],
+ "labour_minutes": [
+  100,
+  150
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Ideal route. One fitting in a poly-satin bias toile to set strap length, V depth and empire seam position; the skirt must hang 24 h before the hem. Silk satin shows every needle mark: new 60/8-70/10 microtex needles, test seam on offcut, no pins in the face."
+  },
+  "mtm_factory": {
+   "notes": "Needs a lingerie or bias-silk line; check the first unit for gather balance and binding width consistency at the V point."
+  },
+  "bulk_factory": {
+   "notes": "Bias skirts and narrow bindings slow bulk lines down; expect 5-8% fabric reject and ask for a pre-production sample on the exact fabric.",
+   "moq": [
+    30,
+    100
+   ]
+  }
+ },
+ "qc": [
+  "Gathers balanced on both cups within 0.5 cm of notch positions",
+  "V point sharp, binding even 5 mm all round, no puckering at the mitre",
+  "Empire seam level and does not stretch; bias skirt not twisting",
+  "Straps equal length within 0.3 cm; sliders hold",
+  "Slit bar-tack secure; slit lies flat",
+  "Hem level within 0.5 cm after 24 h hang",
+  "Measurements within tolerance on POM A-I"
+ ],
+ "care": "Hand wash cold with silk detergent; do not wring; dry flat or on a padded hanger; cool iron on reverse with press cloth. Dry cleaning also fine.",
+ "labels": "Small woven main label inside CB back binding; care/content label (100% silk, country of origin, RN/CA no. where required) at left side seam 8 cm below empire seam.",
+ "packaging": "Folded loosely around tissue with no hard creases on the bias, in a silk or cotton pouch.",
+ "inspiration": {
+  "source": "generic archetype",
+  "ip_notes": "Empire-seam silk nightgown is a generic lingerie archetype. Lace option specifies generic stock lace; no brand-specific lace pattern, embroidery, monogram or signature strap hardware."
+ },
+ "open_questions": [
+  "Lace option: whether the client wants lace at all, and if so a stock pattern chosen from swatches."
+ ]
+}

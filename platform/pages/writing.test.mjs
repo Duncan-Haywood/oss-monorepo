@@ -5,7 +5,12 @@ import os from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
 import { spawnSync } from 'node:child_process';
-import { AGENT_BLOG, autoSeoTitle, BLOG, bodyMatcher, buildWriting, PAGE_SIZE as WRITING_PAGE_SIZE, TOPICS, loadPosts, parseFrontMatter, postPageTitle, rankRelated, relatedPosts, renderFeed, renderIndex, renderPost, renderSearchIndex, searchText, TITLE_BUDGET, WRITING_PATH } from './writing.mjs';
+
+// A built blog page and the stylesheet it links (pf-writing.css at the site
+// root since 2026-11-26), for the tests that check its CSS rules.
+const pageWithStyle = async (out, rel) =>
+  `${await fs.readFile(path.join(out, rel), 'utf8')}\n${await fs.readFile(path.join(out, WRITING_STYLE_FILE), 'utf8')}`;
+import { AGENT_BLOG, WRITING_STYLE_FILE, renderWritingStyle, autoSeoTitle, BLOG, bodyMatcher, buildWriting, PAGE_SIZE as WRITING_PAGE_SIZE, TOPICS, loadPosts, parseFrontMatter, postPageTitle, rankRelated, rankRelatedBySort, relatedPosts, renderFeed, renderIndex, renderPost, renderSearchIndex, searchText, TITLE_BUDGET, WRITING_PATH } from './writing.mjs';
 
 const BASE = 'https://example.test/site/';
 
@@ -364,6 +369,31 @@ test('rankRelated ranks by rare shared tags and title words, not by recency', ()
   for (const p of posts.slice(2, 5)) assert.ok(!rankRelated(p, posts, 3).some((r) => r.slug.startsWith('new-')), p.slug);
 });
 
+// rankRelated keeps the best k as candidates arrive instead of sorting every
+// candidate (docs/history/pages-build-perf-2026-11-25-related-top-k.md). Pinned
+// against the full sort on ties in score and date, duplicate slugs, a post not
+// in the array, an unparseable date and odd list lengths.
+test('rankRelated gives the same lists as the full sort it replaced', () => {
+  let seed = 7;
+  const rand = (k) => ((seed = (seed * 1103515245 + 12345) % 2147483648) % k);
+  const words = ['hull', 'catamaran', 'retainage', 'lien', 'waiver', 'payroll', 'tank', 'curve', 'shed', 'roof'];
+  const mk = (i) => ({
+    slug: `p${i % 97 === 0 ? 0 : i}`,
+    date: `2026-${String(1 + rand(3)).padStart(2, '0')}-${String(1 + rand(5)).padStart(2, '0')}`,
+    topic: ['tools', 'research', 'business'][rand(3)],
+    tags: Array.from({ length: rand(4) }, () => `t${rand(12)}`),
+    title: Array.from({ length: 1 + rand(4) }, () => words[rand(words.length)]).join(' '),
+  });
+  const posts = Array.from({ length: 300 }, (_, i) => mk(i));
+  const outsider = { ...mk(999), slug: 'outsider' };
+  const slugs = (list) => list.map((p) => p.slug);
+  for (const n of [1, 2, 5, 20, 400, 0, -1, 2.5]) {
+    for (const p of [...posts, outsider]) assert.deepEqual(slugs(rankRelated(p, posts, n)), slugs(rankRelatedBySort(p, posts, n)), `${p.slug} n=${n}`);
+  }
+  const odd = posts.map((p, i) => (i === 5 ? { ...p, date: 'not a date' } : p));
+  for (const p of odd) assert.deepEqual(slugs(rankRelated(p, odd, 5)), slugs(rankRelatedBySort(p, odd, 5)), p.slug);
+});
+
 test('relatedPosts gives every post an inbound link, taken from the weakest slot of its best match', () => {
   const mk = (slug, date, topic, tags) => ({ slug, date, topic, tags, title: slug });
   const posts = [
@@ -457,7 +487,7 @@ test('finder: menus share the search box height and Clear sits beside the count,
   const root = repoWith({ '2026-10-01-one.md': post('One', '2026-10-01') });
   const out = mkdtempSync(path.join(os.tmpdir(), 'writing-finder-row-'));
   await buildWriting(out, BASE, { root });
-  const html = await fs.readFile(path.join(out, WRITING_PATH, 'index.html'), 'utf8');
+  const html = await pageWithStyle(out, path.join(WRITING_PATH, 'index.html'));
   const h = (sel) => html.match(new RegExp(sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' \\{[^}]*?height:(\\d+px)'))?.[1];
   assert.equal(h('.finder input[type=search]'), '42px');
   assert.equal(h('.finder select'), '42px');
@@ -508,7 +538,7 @@ test('a long "Claim: detail" headline with no seo_title gets the clean cut autom
 });
 
 // Paging: one index page of every post was 2.3 MB (site-perf-paginate-indexes).
-import { PAGE_SIZE, renderPostRows } from './writing.mjs';
+import { PAGE_SIZE, renderPostRows, topicLabel } from './writing.mjs';
 
 function manyPosts(n) {
   const files = {};
@@ -549,7 +579,7 @@ test('an index over PAGE_SIZE posts lists the newest page, pages the rest, and e
   assert.match(second, /rel="next" href="\.\.\/\.\.\/page\/3\/"/);
   const rows = JSON.parse(await fs.readFile(path.join(dir, 'posts.json'), 'utf8'));
   assert.equal(rows.length, n);
-  assert.equal(rows[0].length, 9);
+  assert.equal(rows[0].length, 7);
   assert.ok(first.length < 150_000);
 });
 
@@ -568,12 +598,13 @@ test('a post may not take the slug "page", which holds the numbered index pages'
   assert.throws(() => loadPosts(root), /page/);
 });
 
-test('posts.json rows are the finder cards: slug, title, description, date, minutes, topic, label, tags, text', () => {
+test('posts.json rows are the finder cards: slug, title, description, date, minutes, topic, tags', () => {
   const rows = JSON.parse(renderPostRows(loadPosts(repoWith({ '2026-10-01-a.md': post('A', '2026-10-01') }))));
+  assert.equal(rows[0].length, 7);
   assert.equal(rows[0][0], 'a');
   assert.equal(rows[0][1], 'A');
   assert.equal(rows[0][3], '2026-10-01');
-  assert.match(rows[0][7], /agents/);
+  assert.match(rows[0][6], /agents/);
 });
 
 test('reading time rounds words / 230 to the nearest minute (exactly 345 words is 2, not 1)', () => {
@@ -601,7 +632,7 @@ test('finder: topic chips are one sideways row on a phone, faded at the end that
   const root = repoWith({ '2026-10-01-one.md': post('One', '2026-10-01') });
   const out = mkdtempSync(path.join(os.tmpdir(), 'writing-finder-chips-'));
   await buildWriting(out, BASE, { root });
-  const html = await fs.readFile(path.join(out, WRITING_PATH, 'index.html'), 'utf8');
+  const html = await pageWithStyle(out, path.join(WRITING_PATH, 'index.html'));
   const phone = html.match(/@media \(max-width:639px\) \{([\s\S]*?)\n  \}/)?.[1] || '';
   assert.match(phone, /\.chips \{ flex-wrap:nowrap; overflow-x:auto;/);
   assert.match(phone, /\.chips > \* \{ flex:none; white-space:nowrap;/, 'every chip, buttons and the podcast index\'s links alike, keeps its width in the row');
@@ -756,7 +787,7 @@ test('Tools and projects: a project with three posts gets its own page, linked f
 
 test('the phone keeps the "By project" chips to one sideways row', async () => {
   const { renderTopicPage } = await import('./writing.mjs');
-  const html = renderTopicPage([], 'tools', { projects: [{ slug: 'x', name: 'X', count: 3 }] });
+  const html = renderTopicPage([], 'tools', { projects: [{ slug: 'x', name: 'X', count: 3 }] }) + renderWritingStyle();
   assert.match(html, /@media \(max-width:639px\) \{\s*\.topic-nav\.lead ul \{ flex-wrap:nowrap; overflow-x:auto;/);
 });
 
@@ -915,6 +946,56 @@ test('finder: a search over posts.json renders each card with its date and readi
   assert.equal(card.dataset.topic, 'agents');
   const meta = text(card.children[2]);
   assert.match(meta, /5 March 2026 · 7 min read/);
+});
+
+// Runs the index's finder script against a fake DOM, answering posts.json with `rows`, and
+// returns the cards it rendered for `?q=<query>`.
+async function finderCards(rows, query) {
+  const root = repoWith({ '2026-10-16-hello.md': post('Hello', '2026-10-16') });
+  const out = mkdtempSync(path.join(os.tmpdir(), 'writing-finder-rows-'));
+  await buildWriting(out, BASE, { root });
+  const index = await fs.readFile(path.join(out, WRITING_PATH, 'index.html'), 'utf8');
+  const script = [...index.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\b[^>]*>/gi)].map((m) => m[1]).find((s) => s.includes("getElementById('posts')"));
+  const node = (tag) => ({ tag, dataset: {}, children: [], textContent: '', hidden: false, appendChild(c) { this.children.push(c); } });
+  const el = () => ({ value: '', hidden: true, textContent: '', dataset: {}, addEventListener() {}, setAttribute() {}, focus() {} });
+  let shown = [];
+  const list = { dataset: { all: 'posts.json', total: String(rows.length) }, children: [], appendChild() {}, replaceChildren(...xs) { shown = xs; } };
+  const els = { posts: list, q: el(), tag: { ...el(), selectedIndex: 0 }, sort: el(), count: el(), none: el(), clear: el(), finder: el(), pager: el() };
+  vm.runInNewContext(script, {
+    document: { getElementById: (id) => els[id], querySelectorAll: () => [], createElement: node, createTextNode: (t) => ({ tag: '#text', textContent: t }) },
+    location: { search: `?q=${encodeURIComponent(query)}`, pathname: '/writing/' }, history: { replaceState() {} },
+    fetch: (url) => Promise.resolve({ ok: true, json: () => (url === 'posts.json' ? rows : {}) }),
+    URLSearchParams, Array, String, Number, Date, Boolean, Object,
+  });
+  for (let i = 0; i < 10 && !shown.length; i++) await new Promise((r) => setImmediate(r));
+  return shown;
+}
+
+test('finder: a seven-column row rebuilds the same card text, tags and topic label the build wrote before (2026-11-25)', async () => {
+  const posts = [
+    { slug: 'a', title: 'Retainage  In\tQuickBooks', description: 'How to  bill it.\nTwo lines', date: '2026-11-01', minutes: 3, topic: 'business', tags: ['pay-application-generator', 'retainage'] },
+    { slug: 'b', title: 'Écoute', description: '', date: '2026-11-02', minutes: 1, topic: 'agents', tags: [] },
+    { slug: 'c', title: 'Unknown topic', description: 'd', date: '2026-11-03', minutes: 2, topic: 'no-such-topic', tags: ['x'] },
+  ];
+  // What the nine-column file held for each post, rebuilt from the pre-2026-11-25 formula.
+  const oldText = (p) => [p.title, p.description, p.tags.join(' '), topicLabel(p.topic)].join(' ').toLowerCase().replace(/\s+/g, ' ');
+  const rows = JSON.parse(renderPostRows(posts));
+  const cards = await finderCards(rows, 'e');
+  assert.equal(cards.length, 3);
+  cards.forEach((card, i) => {
+    assert.equal(card.dataset.text, oldText(posts[i]), posts[i].slug);
+    assert.equal(card.dataset.tags, posts[i].tags.join(' '));
+    assert.equal(card.dataset.topic, posts[i].topic);
+    assert.equal(card.children[2].children[0].textContent, topicLabel(posts[i].topic));
+  });
+});
+
+test('finder: a nine-column row from an older posts.json still renders its card', async () => {
+  const old = [['deep', 'Deep', 'D', '2026-03-05', 7, 'agents', 'Agents label', 'a b', 'deep d a b agents label']];
+  const [card] = await finderCards(old, 'deep');
+  assert.equal(card.dataset.text, 'deep d a b agents label');
+  assert.equal(card.dataset.tags, 'a b');
+  assert.equal(card.children[2].children[0].textContent, 'Agents label');
 });
 
 test('posts for a paid product line\'s customers lead the blog as "For your business" (2026-11-25)', async () => {

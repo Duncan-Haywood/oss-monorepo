@@ -32,6 +32,16 @@ def test_same_problem_clusters_and_counts_sessions(tmp_path):
     assert len(out) == 3  # other file never merges in
 
 
+def test_a_bridging_report_does_not_chain_two_problems(tmp_path):
+    # Single link put all three in one row (the bridge overlaps each side by 2/7);
+    # average link keeps the third out, since it shares nothing with the first.
+    write(tmp_path, "r1.json", "2026-11-01", [{"file": "t.py", "issue": "alpha beta gamma delta"}])
+    write(tmp_path, "r2.json", "2026-11-01", [{"file": "t.py", "issue": "alpha beta gamma epsilon zeta"}])
+    write(tmp_path, "r3.json", "2026-11-01", [{"file": "t.py", "issue": "epsilon zeta theta iota kappa"}])
+    out = fr.rank(fr.load(tmp_path), min_sessions=1)
+    assert sorted(c["sessions"] for c in out) == [1, 2]
+
+
 def test_window_none_entries_and_bad_records(tmp_path):
     write(tmp_path, "old.json", "2026-09-01", [{"file": "a.md", "issue": "old thing broke here"}])
     write(tmp_path, "new.json", "2026-11-02", [{"file": "a.md", "issue": "none significant"}])
@@ -56,6 +66,19 @@ def test_main_json(tmp_path, capsys, monkeypatch):
     assert fr.main(["--runs", str(tmp_path), "--days", "0", "--json"]) == 0
     row = json.loads(capsys.readouterr().out)[0]
     assert row["sessions"] == 2 and row["prs"] == []  # read (not None), "x" too short to claim
+    # Each report's own words, newest first (dated by record date here).
+    assert sorted(t["issue"] for t in row["texts"]) == ["flag is easy to skip", "the flag is easy to skip again"]
+    assert set(row["texts"][0]) == {"at", "issue"} and "dated" not in row
+
+
+def test_json_texts_are_newest_first(tmp_path, capsys):
+    write(tmp_path, "r1.json", "2026-11-01", [{"file": "x.md", "issue": "the flag is easy to skip"}])
+    write(tmp_path, "r2.json", "2026-11-03", [{"file": "x.md", "issue": "the flag is easy to skip, later"}])
+    assert fr.main(["--runs", str(tmp_path), "--days", "0", "--no-git", "--no-prs", "--json"]) == 0
+    texts = json.loads(capsys.readouterr().out)[0]["texts"]
+    assert [t["at"] for t in texts] == ["2026-11-03", "2026-11-01"]
+    assert fr.main(["--runs", str(tmp_path), "--days", "0", "--no-git", "--no-prs"]) == 0
+    assert "texts" not in capsys.readouterr().out
 
 
 def test_named_keeps_code_only():
@@ -68,6 +91,14 @@ def test_load_keeps_record_end_time(tmp_path):
     (tmp_path / "r.json").write_text(json.dumps({"date": "2026-11-13", "ended": "2026-11-13T10:00:00Z",
                                                  "doc_friction": [{"file": "a.py", "issue": "slow thing"}]}))
     assert list(fr.load(tmp_path))[0][4] == "2026-11-13T10:00:00Z"
+
+
+def test_load_prefers_start_time(tmp_path):
+    # The session read the docs at its start; a fix merged mid-session answers it.
+    (tmp_path / "r.json").write_text(json.dumps({"date": "2026-11-25", "started": "2026-11-25T06:30:00Z",
+                                                 "ended": "2026-11-25T08:09:00Z",
+                                                 "doc_friction": [{"file": "a.py", "issue": "slow thing"}]}))
+    assert list(fr.load(tmp_path))[0][4] == "2026-11-25T06:30:00Z"
 
 
 def test_changes_drops_shallow_boundary(tmp_path):
@@ -337,6 +368,28 @@ def test_record_verdict_refuses_a_regex_that_matches_nothing(tmp_path, capsys):
     assert (rec["file"], rec["verdict"], rec["by"]) == ("a.md", "fixed", "#2") and rec["at"].endswith("Z")
 
 
+def test_record_verdict_widens_to_the_whole_cluster_and_refuses_a_sprawling_regex(tmp_path, capsys):
+    runs = tmp_path / "runs"
+    runs.mkdir()
+    write(runs, "r1.json", "2026-11-10", [{"file": "a.md", "issue": "the done list is very long to scan"}])
+    write(runs, "r2.json", "2026-11-11", [{"file": "a.md", "issue": "scan of the done list very long, takes ages"}])
+    write(runs, "r3.json", "2026-11-11", [{"file": "a.md", "issue": "proxy refused the archive host outright"}])
+    v = tmp_path / "v.json"
+    args = ["--runs", str(runs), "--verdicts", str(v), "--record-verdict", "a.md", "--verdict", "fixed", "--by", "#3"]
+    assert fr.main(args + ["--match", "to scan$"]) == 0
+    assert "1 cluster(s)" in capsys.readouterr().out
+    rx = fr.load_verdicts(v)[0]["re"]
+    assert rx.search("scan of the done list very long, takes ages")  # the sibling report, not caught by the regex
+    assert not rx.search("proxy refused the archive host outright")  # another cluster is left alone
+    topics = ["router draw", "pytest missing", "proxy blocks irs", "shallow clone", "stale ledger",
+              "lint step", "wait tool"]
+    for k, t in enumerate(topics):
+        write(runs, f"s{k}.json", "2026-11-12", [{"file": "a.md", "issue": f"zz {t}"}])
+    v.unlink()
+    assert fr.main(args + ["--match", "zz"]) == 2 and not v.exists()
+    assert "narrow it" in capsys.readouterr().err
+
+
 def test_real_verdicts_file_is_well_formed_and_each_matches_a_report():
     raw = json.loads(fr.VERDICTS.read_text())
     loaded = fr.load_verdicts()
@@ -344,7 +397,7 @@ def test_real_verdicts_file_is_well_formed_and_each_matches_a_report():
     reports = list(fr.load())
     for v in loaded:
         assert v["verdict"] in fr.VERDICT_KINDS and v.get("by")
-        assert any(f == v["file"] and v["re"].search(i) for _, _, f, i, _ in reports), v["match"]
+        assert any(f == v["file"] and v["re"].search(i) for _, _, f, i, *_ in reports), v["match"]
 
 
 def test_fix_hints_need_a_fix_track_commit_on_the_reported_file_after_the_report():
@@ -378,3 +431,127 @@ def test_live_lists_hinted_rows_after_the_others(tmp_path, capsys, monkeypatch):
     assert [c["file"] for c in out] == ["b.md", "a.md"] and out[1]["fixes"][0][1] == "abc123"
     assert fr.main(base + ["--live"]) == 0
     assert "edited since by a fix commit: 2026-11-12 abc123 process: shorter done list" in capsys.readouterr().out
+
+
+def test_confirmations_are_not_friction():
+    for ok in ["add_repo + one clone of private-monorepo worked first time (under a minute); the guide was accurate.",
+               "bare python3 lacks numpy; pyenv.py returned /usr/bin/python3.13 at once, as documented.",
+               "Accurate: add_repo + one inline clone worked first time and register_repo_root was not needed."[:40]]:
+        assert fr.is_confirmation(ok), ok
+    for real in ["add_repo succeeded but the clone was refused by the classifier",
+                 "Worked as documented, but the note could name photo-editing too",
+                 "The 'clone refused' warning didn't apply; worth a line",
+                 "Asks for a site build (7-20 min); skipped it, no friction otherwise.",
+                 "slow test suite"]:
+        assert not fr.is_confirmation(real), real
+
+
+def test_doc_affirmations_are_not_friction():
+    # 2026-11-26: 17 of cloud-session.md's 19 live reports said the doc was right
+    # while using "isn't"/"still" about add_repo's own text.
+    for ok in ["add_repo's result again names register_repo_root, which isn't available here. "
+               "The doc already says to skip it, and that worked.",
+               "The private clone and add_repo steps worked first time, as written. "
+               "The note to skip register_repo_root is still right.",
+               "add_repo's result again asked to call register_repo_root, which ToolSearch does not offer; "
+               "the doc's 'skip it' was right and saved time.",
+               "add_repo's result still names register_repo_root, which is not available, as the doc already says.",
+               "Accurate: add_repo + one inline clone worked first time and register_repo_root was not needed. No friction.",
+               "add_repo's result says to call register_repo_root; cloud-session.md correctly says to skip it."]:
+        assert fr.is_confirmation(ok), ok
+    for real in ["the doc already says to skip it, but the tool text is stale",
+                 "add_repo worked first time; the payapps-site app needed its own pnpm install, "
+                 "which the doc does not mention",
+                 "as the section says, no friction; private CI jobs fail in 2 s with 404 logs",
+                 "Asks for a site build (7-20 min); skipped it, no friction otherwise."]:
+        assert not fr.is_confirmation(real), real
+
+
+def test_expected_outcomes_are_not_friction():
+    # 2026-11-28..12-01: 49 step-0 entries saying the queue had nothing to take were the
+    # top three live clusters, since "beyond", "cost" and "but" read as caveats.
+    for ok in ["security_next.py --claim listed 1 alert, already claimed by another run: "
+               "exit 3 worked as documented, no friction beyond the extra ~30 s",
+               "--claim reported 1 queued alert already claimed; nothing to take, went to route "
+               "as documented (no friction beyond a 20 s run).",
+               "Security queue: 15 alerts all claimed by other runs, 0 workable; the step cost ~2 min "
+               "and is fine as is.",
+               "security_next.py --claim found 2 alerts both already claimed; fine, went to route as told.",
+               "security queue: 1 alert, already claimed; the claim step was quick and clear",
+               "--claim: 1 queued, 1 claimed, 0 workable; cost one call, nothing to fix."]:
+        assert fr.is_confirmation(ok), ok
+    for real in ["security_next.py --claim reported 1 alert, already claimed; fine, but it took ~40 s "
+                 "and gave nothing to do",
+                 "Next steps asked for P>1 RTL; fine, but no document says which python has numpy",
+                 "route output said candidate prompt; fine. Cwd drift after cd cost a stray branch checkout.",
+                 "Step 0's claim was clear enough as designed, but the first line read as if this run had claimed it",
+                 "The security queue had 16 alerts, all claimed: correct, but each run pays a ~5 s fetch",
+                 "header build runs make_figures.py; fine in-tree, broke a scratch-copy build.",
+                 "no friction beyond the audio cap: 577 MB, so text only again"]:
+        assert not fr.is_confirmation(real), real
+
+
+def test_load_skips_confirmations(tmp_path):
+    (tmp_path / "r.json").write_text(json.dumps({"date": "2026-11-25", "doc_friction": [
+        {"file": "a.md", "issue": "add_repo + one clone worked first time as documented; no friction"},
+        {"file": "a.md", "issue": "migration numbers collide between parallel runs"}]}))
+    assert [e[3] for e in fr.load(tmp_path)] == ["migration numbers collide between parallel runs"]
+
+
+def test_by_design_holds_while_later_reports_restate_it(tmp_path):
+    runs = tmp_path / "runs"
+    runs.mkdir()
+    write(runs, "r1.json", "2026-11-10", [{"file": "a.md", "issue": "the tool result names a missing helper tool"}])
+    write(runs, "r2.json", "2026-11-14", [{"file": "a.md", "issue": "the tool result names a missing helper tool again"}])
+    v = _verdicts(tmp_path, [{"file": "a.md", "match": "missing helper", "verdict": "by-design", "by": "x",
+                              "at": "2026-11-12"}])
+    c = fr.apply_verdicts(fr.rank(fr.load(runs)), fr.load_verdicts(v))[0]
+    assert c["verdict"]["by"] == "x" and c["reopened"] is None
+    # a later report the regex misses reopens it, and a fixed verdict never holds this way
+    write(runs, "r3.json", "2026-11-15", [{"file": "a.md", "issue": "the tool result names a missing tool, helper gone"}])
+    c = fr.apply_verdicts(fr.rank(fr.load(runs)), fr.load_verdicts(v))[0]
+    assert c["reports"] == 3 and c["verdict"] is None and c["reopened"]["by"] == "x"
+    f = _verdicts(tmp_path, [{"file": "a.md", "match": "tool result", "verdict": "fixed", "by": "y",
+                              "at": "2026-11-12"}])
+    c = fr.apply_verdicts(fr.rank(fr.load(runs)), fr.load_verdicts(f))[0]
+    assert c["verdict"] is None and c["reopened"]["by"] == "y"
+
+
+def test_edit_hints_flag_any_later_edit_of_a_doc_only_cluster_file():
+    commits = [("2026-11-28T12:00:00+00:00", "aaa", "jobshop (bet #2): first article list", ["p/bets.md"]),
+               ("2026-11-27T12:00:00+00:00", "bbb", "older edit", ["p/bets.md"])]
+    doc = {"file": "p/bets.md", "last_at": "2026-11-28T06:39:00Z", "names": []}
+    code = {"file": "p/bets.md", "last_at": "2026-11-28T06:39:00Z", "names": ["tool.py"]}
+    late = {"file": "p/bets.md", "last_at": "2026-11-28T13:00:00Z", "names": []}
+    fr.edit_hints([doc, code, late], commits)
+    assert doc["edited"][1] == "aaa"  # a venture commit counts for a doc-only row
+    assert code["edited"] is None and late["edited"] is None  # code rows use annotate; none after
+
+
+def test_norm_file_drops_a_trailing_flag():
+    assert fr.norm_file("platform/ci/roadmap_claim.py --bets") == "platform/ci/roadmap_claim.py"
+    assert fr.norm_file("prompts/x.md (step 2)") == "prompts/x.md"
+
+
+def test_norm_file_splits_joined_files_and_keeps_their_code_names(tmp_path):
+    assert fr.norm_file("portfolio/monetization/bets.md / roadmap_claim.py") == "portfolio/monetization/bets.md"
+    assert fr.norm_file("ventures/a vs ventures/b/apps/a") == "ventures/a"
+    assert fr.norm_file("x.md + y.md") == "x.md" and fr.norm_file("x.md; y.md") == "x.md"
+    assert fr.norm_file("platform/ci/a-b/c.py") == "platform/ci/a-b/c.py"  # a path's own slashes stay
+    write(tmp_path, "r1.json", "2026-11-28", [{"file": "p/bets.md / roadmap_claim.py", "issue": "every bet gated"}])
+    write(tmp_path, "r2.json", "2026-11-29", [{"file": "p/bets.md", "issue": "every bet gated so nothing free"}])
+    out = fr.rank(fr.load(tmp_path), min_sessions=1)
+    assert len(out) == 1 and out[0]["sessions"] == 2  # the joined report clusters with the plain one
+    assert "roadmap_claim.py" in out[0]["names"]  # and the tool after the slash still counts
+
+
+def test_hints_match_a_directory_cluster_by_any_file_under_it():
+    commits = [("2026-11-29T12:00:00+00:00", "aaa", "process: drift check", ["ventures/a/README.md"]),
+               ("2026-11-29T11:00:00+00:00", "bbb", "other", ["ventures/ab/x.md"])]
+    c = {"file": "ventures/a", "last_at": "2026-11-29T06:00:00Z", "names": []}
+    fr.edit_hints([c], commits)
+    fr.fix_hints([c], commits)
+    assert c["edited"][1] == "aaa" and [f[1] for f in c["fixes"]] == ["aaa"]
+    sibling = {"file": "ventures/a", "last_at": "2026-11-29T11:30:00Z", "names": []}
+    fr.edit_hints([sibling], commits[1:])
+    assert sibling["edited"] is None  # ventures/ab is not under ventures/a

@@ -3,6 +3,7 @@ title: "Paint now counts the trim you already ordered"
 date: 2026-11-05
 tags: [wall-framing-takeoff, construction, product]
 description: "Run --paint with --trim and the framing takeoff paints the same baseboard and casing it lists."
+folded_into: writing/trim-and-paint-takeoff-baseboard-casing-shoe-and-gallons-from-the-plan/
 ---
 
 The paint takeoff added yesterday asked you to type the lineal feet of trim to

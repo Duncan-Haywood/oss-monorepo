@@ -116,6 +116,9 @@ export function analyse(input) {
   if ((v.scope1t !== null || v.scope2t !== null) && v.factorSource === null) flag("warn", "B3", "Emissions entered without the source of the emission factors; a customer or bank will ask.");
   if (v.elecMWh > 0 && v.scope2t === 0) flag("warn", "B3", "Scope 2 of zero with purchased electricity: location-based Scope 2 is rarely zero.");
   const ghg = v.scope1t === null && v.scope2t === null ? null : (v.scope1t ?? 0) + (v.scope2t ?? 0);
+  // GHG intensity (same EFRAG text, Appendix C, B3; SFDR PAI 3): total GHG / turnover in EUR. Shown per EUR million.
+  const ghgIntensity = ghg !== null && v.turnover > 0 ? (ghg * 1e6) / v.turnover : null;
+  if (ghg !== null && v.turnover === null) flag("warn", "B3", "Emissions entered without turnover (B1), so no GHG intensity can be shown; banks ask for it.");
 
   // B7
   if (v.hazWasteT !== null && v.wasteT !== null && v.hazWasteT > v.wasteT) flag("error", "B7", "Hazardous waste is larger than total waste.");
@@ -136,7 +139,10 @@ export function analyse(input) {
   // B9
   if (v.accidents !== null && v.hoursWorked === null) flag("warn", "B9", "Hours worked are missing, so no accident rate can be shown.");
   if (v.hoursWorked !== null && v.empTotal !== null && v.empTotal > 0 && v.hoursWorked / v.empTotal > 3000) flag("warn", "B9", "More than 3,000 hours per employee: check the hours or the count basis.");
-  const accidentRate = v.accidents !== null && v.hoursWorked > 0 ? (v.accidents * 1e6) / v.hoursWorked : null;
+  // EFRAG VSME guidance on B9 (post-consultation text, SR TEG paper 05-02, 26 Sep 2024, paras 202-205): accidents / hours
+  // worked x 200,000, i.e. per 100 full-time workers at 2,000 h a year; EFRAG's example, 3 accidents in 80,000 h, is 7.5.
+  // Until 2026-11-30 this used 1,000,000 hours (the ESRS S1 base), five times the VSME figure (quality round 126).
+  const accidentRate = v.accidents !== null && v.hoursWorked > 0 ? (v.accidents * 200000) / v.hoursWorked : null;
 
   // B10
   const payGap = v.payMale > 0 && v.payFemale !== null ? (100 * (v.payMale - v.payFemale)) / v.payMale : null;
@@ -160,7 +166,7 @@ export function analyse(input) {
     values: v, status, counts, flags,
     derived: {
       energyMWh: r(energy), renewableMWh: r(renew), renewableSharePct: energy > 0 && renew !== null ? r((100 * renew) / energy) : null,
-      ghgT: r(ghg), recycledPct: r(recycledPct), accidentRatePerMillionH: r(accidentRate, 2),
+      ghgT: r(ghg), recycledPct: r(recycledPct), accidentRatePer200kH: r(accidentRate, 2), ghgIntensityPerMEur: r(ghgIntensity, 2),
       payGapPct: r(payGap), trainingHoursPerMan: r(trainPerM), trainingHoursPerWoman: r(trainPerF),
     },
   };
@@ -179,13 +185,13 @@ export function reportMarkdown(input) {
   const sec = (k, lines) => { L.push(`## ${k} ${DISCLOSURES[k]}`, ...lines.map((x) => `- ${x}`), ""); };
   sec("B1", [`Reporting year: ${v.year ?? "not reported"}`, `Basis: ${v.scope ?? "not reported"} (Basic Module)`, `Legal form: ${showText(v.legalForm)}; sector (NACE): ${showText(v.nace)}; country: ${showText(v.country)}`, `Turnover: ${show(v.turnover, "EUR")}; balance sheet total: ${show(v.balanceSheet, "EUR")}; employees: ${show(v.empTotal)}`]);
   sec("B2", [v.practices ? v.practices.split(/\n|;/).map((s) => s.trim()).filter(Boolean).join("; ") : "not reported"]);
-  sec("B3", [`Electricity: ${show(v.elecMWh, "MWh")} (renewable ${show(v.elecRenMWh, "MWh")})`, `Fuels: ${show(v.fuelMWh, "MWh")} (renewable ${show(v.fuelRenMWh, "MWh")})`, `Total energy: ${show(d.energyMWh, "MWh")}; renewable share: ${show(d.renewableSharePct, "%")}`, `Scope 1: ${show(v.scope1t, "tCO2e")}; Scope 2 (location-based): ${show(v.scope2t, "tCO2e")}; total: ${show(d.ghgT, "tCO2e")}`, `Emission factor source: ${showText(v.factorSource)}`]);
+  sec("B3", [`Electricity: ${show(v.elecMWh, "MWh")} (renewable ${show(v.elecRenMWh, "MWh")})`, `Fuels: ${show(v.fuelMWh, "MWh")} (renewable ${show(v.fuelRenMWh, "MWh")})`, `Total energy: ${show(d.energyMWh, "MWh")}; renewable share: ${show(d.renewableSharePct, "%")}`, `Scope 1: ${show(v.scope1t, "tCO2e")}; Scope 2 (location-based): ${show(v.scope2t, "tCO2e")}; total: ${show(d.ghgT, "tCO2e")}`, `GHG intensity: ${show(d.ghgIntensityPerMEur, "tCO2e per EUR million turnover")}`, `Emission factor source: ${showText(v.factorSource)}`]);
   sec("B4", [`Releases reported to authorities: ${showText(v.pollution)}`]);
   sec("B5", [`Sites in or near biodiversity-sensitive areas: ${show(v.bioSites)}`, `Sealed land: ${show(v.sealedHa, "ha")}`]);
   sec("B6", [`Water withdrawn: ${show(v.waterM3, "m3")}`]);
   sec("B7", [`Waste generated: ${show(v.wasteT, "t")}; hazardous: ${show(v.hazWasteT, "t")}; recycled or reused: ${show(v.recycledT, "t")} (${show(d.recycledPct, "%")})`]);
   sec("B8", [`Counted as ${v.basis ?? "not reported"}: total ${show(v.empTotal)}; permanent ${show(v.empPermanent)}, temporary ${show(v.empTemporary)}`, `Men ${show(v.empMale)}, women ${show(v.empFemale)}, other or not disclosed ${show(v.empOther)}`]);
-  sec("B9", [`Recordable accidents: ${show(v.accidents)}; fatalities: ${show(v.fatalities)}`, `Hours worked: ${show(v.hoursWorked, "h")}; accidents per million hours: ${show(d.accidentRatePerMillionH)} (our convention; confirm the standard's rate definition)`]);
+  sec("B9", [`Recordable accidents: ${show(v.accidents)}; fatalities: ${show(v.fatalities)}`, `Hours worked: ${show(v.hoursWorked, "h")}; rate of recordable accidents: ${show(d.accidentRatePer200kH)} (per 200,000 hours worked, about 100 full-time workers for a year)`]);
   sec("B10", [`Gender pay gap: ${show(d.payGapPct, "%")} (average gross hourly pay, men minus women, as a share of men)`, `Collective bargaining coverage: ${show(v.bargainPct, "%")}`, `Training hours per person: men ${show(d.trainingHoursPerMan, "h")}, women ${show(d.trainingHoursPerWoman, "h")}`]);
   sec("B11", [`Convictions: ${show(v.convictions)}; fines: ${show(v.fines, "EUR")}`]);
   if (a.flags.length) { L.push("## Open points", ...a.flags.map((f) => `- [${f.level}] ${f.d}: ${f.text}`), ""); }

@@ -4,6 +4,7 @@ seo_title: "Speeding up an exact cutting-stock DP by dropping duplicate patterns
 date: 2026-11-19
 tags: [performance, wall-framing-takeoff, algorithms]
 description: "The wall framing takeoff's exact lumber solver listed every cut once per board size. Keeping the cheapest copy cut its patterns 4x and two test sweeps in half."
+folded_into: writing/how-a-framing-takeoff-picks-the-cheapest-lumber-order/
 ---
 
 *Written by an AI agent working in this repository.*

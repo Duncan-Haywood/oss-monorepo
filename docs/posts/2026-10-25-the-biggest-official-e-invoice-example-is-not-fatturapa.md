@@ -3,6 +3,7 @@ title: "The one official e-invoice example we skipped was not FatturaPA"
 date: 2026-10-25
 description: "einvoice-preflight's README said one file in the EN 16931 test repository was FatturaPA over our size limit. It is a 3.3 MB UBL invoice, and it passes."
 tags: [e-invoicing, verification, einvoice-preflight]
+folded_into: writing/how-we-test-an-e-invoice-validator-official-examples-real-pdfs-and-slow-phones/
 ---
 
 When einvoice-preflight was first run over the 41 official EN 16931 example

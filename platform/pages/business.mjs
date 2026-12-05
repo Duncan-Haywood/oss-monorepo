@@ -10,11 +10,17 @@
 //
 // Honesty rules this file is held to (prompts/goals.md, hard limits; checked
 // by business.test.mjs):
-//   * `status: 'live'` only for a product a visitor can open and use today.
-//     On 2026-11-24 that is Grant Autopilot alone (served at /grants/ by the
-//     site Worker). Everything else is 'early-access' (software being built,
-//     the free tools beside it are live) or 'long-term' (hardware designs;
-//     nothing has been physically built).
+//   * `status: 'live'` only for a product a visitor can open, use and buy
+//     today. On 2026-11-24 that is Grant Autopilot alone (served at /grants/ by
+//     the site Worker).
+//   * `status: 'open-free'` for a hosted app a stranger can sign up to and use
+//     on its free plan today, while its paid plans are not on sale (checkout
+//     dark until the owner's Paddle account is set). Its `appUrl` is the
+//     deployed app's sign-up page; the deploy record that proves it answers
+//     is named beside it. On 2026-11-27: PayApps, Job Shop Quote and Seller Books.
+//   * Everything else is 'early-access' (software being built, the free tools
+//     beside it are live) or 'long-term' (hardware designs; nothing has been
+//     physically built).
 //   * Problems are the customer's jobs in plain words. No percentages, no
 //     customer counts, no testimonials, no prices that no checkout backs.
 //
@@ -26,16 +32,21 @@
 //   product   one sentence: what the product does for them
 //   status    'live' | 'early-access' | 'long-term'
 //   href      site-relative link to the product when live, else null
+//   appName   the app's own name, when it has one a visitor signs up to
+//   appUrl    absolute sign-up URL of the deployed app, only when 'open-free'
 //   industry  an INDUSTRIES slug, or null (hardware lines)
 //   kind      'software' | 'hardware'
 //   tools     slugs of free tools on this site that do part of the job today
 //             (a page that renders them drops any the build did not publish)
+//   aliases   optional: other post tags that name this line (its venture's slug), so a
+//             blog post tagged `payapps` gets the line's product box (lineForTags)
 
 /** Where early-access requests go: the agent-managed inbox (platform/edge/inbox.mjs). */
 export const CONTACT_EMAIL = 'hello@marisstella.app';
 
 export const STATUS = Object.freeze({
   live: Object.freeze({ label: 'Live', note: 'Open it and use it today.' }),
+  'open-free': Object.freeze({ label: 'Open · free plan', note: 'Sign up and use it today on the free plan. Nothing is sold yet.' }),
   'early-access': Object.freeze({ label: 'In development · early access', note: 'Being built now. The free tools beside it work today.' }),
   'long-term': Object.freeze({ label: 'Long-term · open design', note: 'An open design. Nothing has been physically built yet.' }),
 });
@@ -238,7 +249,7 @@ export function buildFirstHref(ind) {
   return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Build first for ${ind.name}`)}`;
 }
 
-const line = (o) => Object.freeze({ ...o, problems: Object.freeze([...o.problems]), tools: Object.freeze([...(o.tools ?? [])]) });
+const line = (o) => Object.freeze({ ...o, problems: Object.freeze([...o.problems]), tools: Object.freeze([...(o.tools ?? [])]), aliases: Object.freeze([...(o.aliases ?? [])]) });
 
 export const PRODUCT_LINES = Object.freeze([
   line({
@@ -252,11 +263,16 @@ export const PRODUCT_LINES = Object.freeze([
       'Getting approved change orders onto the next bill',
     ],
     product: 'Pay applications, retainage, lien waivers and change orders in one place, growing into a suite for running the whole job.',
-    status: 'early-access',
+    status: 'open-free',
     href: null,
+    appName: 'PayApps',
+    // Deployed from ventures/payapps (ventures/payapps/DEPLOY.md); the same origin as
+    // ventures/pay-app-guides/cta.mjs and industry-construction.mjs.
+    appUrl: 'https://payapps.marisstella.app/?signup&from=products',
     industry: 'construction',
     kind: 'software',
     tools: ['pay-application-generator', 'retainage-cashflow-calculator', 'lien-waiver-checker', 'mechanics-lien-deadline-calculator'],
+    aliases: ['payapps', 'pay-app-guides'],
   }),
   line({
     id: 'jobshop-quoting',
@@ -268,11 +284,16 @@ export const PRODUCT_LINES = Object.freeze([
       'Fitting new work around the jobs already on the floor',
     ],
     product: 'RFQ in, priced quote out, using your shop’s own rates and setup times.',
-    status: 'early-access',
+    status: 'open-free',
     href: null,
+    appName: 'Job Shop Quote',
+    // Deployed from ventures/jobshop-quote (jobshop-quote-deploy run 46018975911, 2026-11-27, health ok);
+    // the same origin as ventures/machine-shop-guides/cta.mjs and industry-manufacturing.mjs.
+    appUrl: 'https://jobshop-quote.marisstella.app/sign-up?from=products',
     industry: 'manufacturing',
     kind: 'software',
     tools: ['cnc-machining-quote-calculator', 'job-shop-scheduler'],
+    aliases: ['jobshop-quote'],
   }),
   line({
     id: 'einvoice-fix',
@@ -290,6 +311,29 @@ export const PRODUCT_LINES = Object.freeze([
     industry: 'eu-e-invoicing',
     kind: 'software',
     tools: ['einvoice-preflight'],
+    aliases: ['einvoice-pro'],
+  }),
+  line({
+    id: 'cmmc-workspace',
+    name: 'CMMC and ISO 9001 paperwork',
+    customer: 'Small defense and aerospace machine shops',
+    problems: [
+      'Writing the System Security Plan and POA&M without a consultant',
+      'Knowing your SPRS score and which open requirements cost the most points',
+      'Keeping the yearly affirmation and its evidence current',
+      'Keeping ISO 9001 records beside the security work',
+    ],
+    product: 'CMMC Level 1 and Level 2 self-assessment and ISO 9001 records in one workspace. It does not certify anyone.',
+    status: 'open-free',
+    href: null,
+    appName: 'CMMC Workspace',
+    // Deployed from ventures/cmmc (cmmc-deploy run 46022366507, 2026-11-27; ventures/cmmc/DEPLOY.md).
+    // `/signup` opens "Create account" (apps/cmmc/src/client/lib/auth-mode.ts).
+    appUrl: 'https://cmmc.marisstella.app/signup?from=products',
+    industry: 'manufacturing',
+    kind: 'software',
+    tools: ['machine-shop-guides'],
+    aliases: ['cmmc'],
   }),
   line({
     id: 'seller-books',
@@ -302,8 +346,12 @@ export const PRODUCT_LINES = Object.freeze([
       'Getting a Schedule C-ready profit and loss at tax time',
     ],
     product: 'Payout reports from each platform in, fees split out, a Schedule C-ready profit and loss out.',
-    status: 'early-access',
+    status: 'open-free',
     href: null,
+    appName: 'Seller Books',
+    // Deployed from ventures/seller-books (ventures/seller-books/DEPLOY.md, "First deploy";
+    // /api/health answered on the custom domain 2026-11-27).
+    appUrl: 'https://seller-books.marisstella.app/signup?from=products',
     industry: 'online-sellers',
     kind: 'software',
     tools: ['reseller-books', 'ebay-fee-calculator', 'poshmark-fee-calculator', 'ebay-payout-to-journal'],
@@ -339,6 +387,7 @@ export const PRODUCT_LINES = Object.freeze([
     industry: 'nonprofits',
     kind: 'software',
     tools: ['grant-deadline-tracker', 'grant-reporting-tracker', 'grant-indirect-cost-calculator'],
+    aliases: ['grants'],
   }),
   line({
     id: 'robot-mower',
@@ -389,7 +438,7 @@ export const PRODUCT_LINES = Object.freeze([
 
 /** Software lines first, live before early access, otherwise in file order (bets.md's ranking). */
 export function softwareLines(lines = PRODUCT_LINES) {
-  const rank = { live: 0, 'early-access': 1, 'long-term': 2 };
+  const rank = { live: 0, 'open-free': 1, 'early-access': 2, 'long-term': 3 };
   return lines.filter((l) => l.kind === 'software').map((l, i) => ({ l, i }))
     .sort((a, b) => rank[a.l.status] - rank[b.l.status] || a.i - b.i).map(({ l }) => l);
 }
@@ -401,6 +450,44 @@ export function hardwareLines(lines = PRODUCT_LINES) {
 /** The lines for one industry slug. */
 export function linesForIndustry(slug, lines = PRODUCT_LINES) {
   return lines.filter((l) => l.industry === slug);
+}
+
+/** Lines a visitor can use today: live, or open on a free plan. */
+export function usableLines(lines = PRODUCT_LINES) {
+  return lines.filter((l) => l.status === 'live' || l.status === 'open-free');
+}
+
+/** "A", "A and B", "A, B and C". */
+export function joinNames(names) {
+  return names.length <= 2 ? names.join(' and ') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+}
+
+/**
+ * One sentence on what a visitor can use today, from the statuses alone:
+ * "Grant Autopilot is live, and PayApps and Seller Books are open on a free plan."
+ */
+export function usableSentence(lines = PRODUCT_LINES) {
+  const name = (l) => l.appName || l.name;
+  const live = lines.filter((l) => l.status === 'live').map(name);
+  const open = lines.filter((l) => l.status === 'open-free').map(name);
+  const parts = [];
+  if (live.length) parts.push(`${joinNames(live)} ${live.length === 1 ? 'is' : 'are'} live`);
+  if (open.length) parts.push(`${joinNames(open)} ${open.length === 1 ? 'is' : 'are'} open on a free plan`);
+  if (!parts.length) return 'Nothing is open yet.';
+  return `${parts.join(', and ')}.`;
+}
+
+/**
+ * The software line a blog post is about, from its tags: the first tag (in the post's own order)
+ * that is a line's id, one of its free tools or one of its `aliases`. Null when none is. The blog
+ * puts that line's product box under a "For your business" post (writing.mjs, renderProductBox).
+ */
+export function lineForTags(tags = [], lines = softwareLines()) {
+  for (const t of tags) {
+    const l = lines.find((x) => x.id === t || x.tools.includes(t) || x.aliases.includes(t));
+    if (l) return l;
+  }
+  return null;
 }
 
 /** A mailto link asking for early access to a line. */

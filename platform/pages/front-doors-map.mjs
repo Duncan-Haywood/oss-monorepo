@@ -31,16 +31,19 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
 export const MAP_FILE = path.join(HERE, 'front-doors.json');
 
-const BUSINESS_CATEGORIES = ['trades', 'sales', 'backoffice', 'bookkeeping', 'evidence', 'imports', 'logistics', 'services', 'marketplace', 'food-service', 'more'];
+const BUSINESS_CATEGORIES = ['trades', 'sales', 'backoffice', 'bookkeeping', 'evidence', 'imports', 'logistics', 'services', 'job-shops', 'marketplace', 'food-service', 'more'];
 
 /**
  * The five industry pages (owned by the hub's renderers, not this file) and
  * what may honestly be said about the product behind each. Every product is
- * "in development — early access" except Grant Autopilot, which is live; none
- * of them is the free tool the line sits on (`note`).
+ * "in development — early access" except Grant Autopilot, which is live, and
+ * PayApps, Seller Books, Job Shop Quote and CMMC Workspace, which are open on a
+ * free plan with paid plans not on sale (business.mjs, status 'open-free'); none of them is the free tool
+ * the line sits on (`note`). `open: true` changes the link from "see what is
+ * being built" to "start free".
  */
 export const INDUSTRIES = {
-  'e-invoicing': {
+  'eu-e-invoicing': {
     label: 'E-invoicing',
     product: 'E-invoice fix-and-explain for EU SMEs and their accountants: every failed rule in plain language, with a corrected file',
     status: 'In development — early access',
@@ -57,20 +60,28 @@ export const INDUSTRIES = {
   },
   manufacturing: {
     label: 'Manufacturing',
-    product: 'RFQ-to-quote for CNC and fabrication job shops, and a CMMC and ISO 9001 workspace for small defense suppliers',
-    status: 'In development — early access',
+    product: 'Job Shop Quote, RFQ-to-quote for CNC and fabrication job shops, and CMMC Workspace for small defense suppliers (CMMC Level 1/2, ISO 9001)',
+    // Both deployed 2026-11-27 (jobshop-quote-deploy run 46018975911, cmmc-deploy run 46022366507);
+    // free plans only, paid plans not on sale (ventures/machine-shop-guides/cta.mjs states each plan).
+    status: 'Open — free on Level 1 or 40 RFQs a month',
+    open: true,
     slugs: [
       'cnc-machining-quote-calculator', 'job-shop-scheduler', 'laser-cutting-engraving-job-price-calculator', 'powder-coating-job-price-calculator',
       'mobile-welding-job-price-calculator', 'spc-control-charts', 'assembly-line-balancer', 'dxf-nesting', '3d-print-price-calculator',
       'machine-shop-guides',
+      // Added 2026-11-30: a gauge study is the measurement-system check a machine shop's
+      // quality person runs, and CMMC Workspace's Gauges tab keeps the same gauges'
+      // calibration (ISO 9001 7.1.5). Its shelf is research-algorithms, so no token rule reaches it.
+      'gage-rr',
     ],
     tokens: ['cnc', 'machining', 'cmmc', 'as9100', 'dfars', 'itar', 'fabrication', 'fabricator', 'manufacturing', 'manufacturer'],
     tokenCategories: BUSINESS_CATEGORIES,
   },
   construction: {
     label: 'Construction',
-    product: 'Pay-app billing for subcontractors (G702/G703, retainage, lien waivers, change orders), growing into a contractor suite',
-    status: 'In development — early access',
+    product: 'PayApps, pay-app billing for subcontractors (G702/G703, retainage, change orders), growing into a contractor suite',
+    status: 'Open — free on one job',
+    open: true,
     slugs: [
       // Outdoor and envelope work done by building contractors; the rest of
       // those two shelves (lawn care, snow, cleaning) is service work.
@@ -81,6 +92,10 @@ export const INDUSTRIES = {
       'bid-leveling-worksheet', 'contractor-bid-readiness', 'experience-mod-calculator', 'fixed-bid-overrun-forecaster',
       'handyman-minimum-job-calculator', 'hvac-repair-tier-price-calculator', 'job-margin-variance', 'plumber-flat-rate-price-calculator',
       'project-estimate-calibrator', 'quote-margin-check', 'coi-expiry-gap-checker', 'trade-bid-studio',
+      // Added 2026-11-30, both read from their pages: the crew-hour cost of a trade contractor
+      // (trades-paid shelf, which also holds farm and freelance tools, so it is not mapped whole),
+      // and the TRIR/DART figures a GC's prequalification form asks a subcontractor for.
+      'shop-rate-calculator', 'osha-trir-dart-calculator',
     ],
     subcategories: ['trades-mep', 'trades-roof', 'trades-openings', 'trades-interior', 'trades-site'],
     tokens: [
@@ -94,8 +109,9 @@ export const INDUSTRIES = {
   },
   'online-sellers': {
     label: 'Online sellers',
-    product: 'Profit and Schedule C books for resellers who sell on several platforms',
-    status: 'In development — early access',
+    product: 'Seller Books, profit and Schedule C books for resellers who sell on several platforms',
+    status: 'Open — free on one platform',
+    open: true,
     // Not the whole marketplace shelf: it also holds short-term-rental hosts,
     // course creators, streamers and gig platforms, who are not this
     // product's customers. Resellers and store owners only.
@@ -117,6 +133,10 @@ export const INDUSTRIES = {
 export const PAGE_DOORS = {
   trades: 'construction',
   marketplace: 'online-sellers',
+  // The "Machine & fabrication shops" shelf (build.mjs, CATEGORIES): CNC, laser, coating
+  // and nesting tools for the job shops Job Shop Quote and CMMC Workspace are for. Added
+  // 2026-11-30; until then the one shelf that is manufacturing by definition had no door.
+  'job-shops': 'manufacturing',
   'for-roofers': 'construction',
   'for-hvac': 'construction',
   'for-plumbers': 'construction',
@@ -171,7 +191,7 @@ export async function buildMap(root = ROOT) {
     }
   }
   const industries = Object.fromEntries(
-    Object.entries(INDUSTRIES).map(([id, { label, product, status }]) => [id, { label, product, status }]),
+    Object.entries(INDUSTRIES).map(([id, { label, product, status, open }]) => [id, open ? { label, product, status, open } : { label, product, status }]),
   );
   return {
     about: 'Generated by platform/pages/front-doors-map.mjs (edit the rules there, then rerun it). Maps free tool slugs and category/audience page ids to the industry page (industries/<slug>/) of the paid product their visitors are plausibly customers for. Read by front-doors.mjs; a door renders only when its industry page is in the built site.',

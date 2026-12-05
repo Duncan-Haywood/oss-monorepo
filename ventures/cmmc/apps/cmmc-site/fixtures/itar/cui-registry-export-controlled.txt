@@ -1,0 +1,64 @@
+CUI Category: Export Controlled
+Banner Marking for Specified Authorities: CUI//SP-EXPT
+Banner Marking for Basic Authorities: CUI
+Category Description:
+Unclassified information concerning certain items, commodities, technology, software, or other information whose export could reasonably be expected to adversely affect the United States national security and nonproliferation objectives. To include dual use items; items identified in export administration regulations, international traffic in arms regulations (ITAR) and the munitions list; license applications; and sensitive nuclear technology information.
+Category Marking:
+EXPT
+Alternative Banner Marking for Basic Authorities:
+CUI//EXPT
+How to Locate the Source Documents for CUI Authorities
+Safeguarding and/or Dissemination Authority
+Basic or
+Specified
+Banner Marking
+Sanctions
+50 USC 4614(c)
+Basic
+CUI
+13 USC 301(g)
+Basic
+CUI
+15 CFR 736, Supplement No. 2
+Specified
+CUI//SP-EXPT
+42 USC 2077(a)
+Specified
+CUI//SP-EXPT
+42 USC 2156
+Basic
+CUI
+42 USC 2168(a)
+Basic
+CUI
+42 USC 2168(b)
+42 USC 2168(c)
+15 CFR 718.3
+Specified
+CUI//SP-EXPT
+22 CFR 124.9(a)(5)
+Basic
+CUI
+22 CFR 127.3
+22 CFR 120.21
+Specified
+CUI//SP-EXPT
+50 USC 4605(l)(5)
+Basic
+CUI
+15 CFR 748.1(c)
+Specified
+CUI//SP-EXPT
+15 CFR 760.5(c)
+Specified
+CUI//SP-EXPT
+10 USC 130(a)
+Basic
+CUI
+32 CFR 250.4(a)
+Basic
+CUI
+32 CFR 250.9
+Specified
+CUI//SP-EXPT
+This page was last reviewed on May 8, 2025.

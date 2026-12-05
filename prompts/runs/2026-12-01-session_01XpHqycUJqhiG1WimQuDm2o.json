@@ -1,0 +1,143 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01XpHqycUJqhiG1WimQuDm2o",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow the instructions in ./prompt.md",
+  "input_sha256": "a95acf6830a32a2c29069de8f58ac9e91b9d15222370af23d20d85212df760f1",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T15:39:22Z",
+  "ended": "2026-12-01T15:48:53Z",
+  "wall_minutes": 9.79,
+  "tokens_in": 8270633,
+  "tokens_out": 31143,
+  "cost_usd": 3.2494,
+  "tool_calls": 86,
+  "task": "jobshop-quote (bet #2): read a general ISO 2768 class at the part's measured CAD sizes [iso-2768-untoleranced-dims]",
+  "projects": [
+    "jobshop-quote"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21093",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 8,
+  "outcome": "success",
+  "errors": [
+    "Merged main into stalled PR #21000 on my branch and verified it (typecheck, 1272 unit, 434 worker, build green), then found that two other sessions had opened re-lands (#21087, #21089) in the same minute; discarded my copy (about 15 min lost).",
+    "A background test command combining subshells and `||` was refused by the removal safety check even though it deleted nothing; rerunning it as a plain command worked."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "'Other agents' unlanded work' says to re-land a stalled PR from your own branch but gives no claim step. roadmap_claim --bets lists the same 'Finish first' PR to every run, so three sessions re-landed #21000 at once. A re-land needs a claim (`--slug <slug>-reland`) before the merge, like other work."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "The 'Start here' advice points every run at the same front-door/Not-done picks. Two gaps I checked (a G702 pay application template, comparing yards on the page) were already built. The 'Not done' list should drop entries a later Done entry closed."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "The 'Start here' line favours front-door pages when every Next item waits on demand. I took a ROADMAP 'Not done' product gap instead: it is in the same list, and the fleet has already saturated front-door pages for #1 to #6.",
+      "did": "Built the CAD-size ISO 2768 read in the paid app.",
+      "result": "Shipped with unit and e2e tests."
+    },
+    {
+      "file": "prompt.md",
+      "why": "No new blog post. The change is a small extension of the tolerance check, which the existing /machining-tolerances guide and the module copy already describe, so I updated the module copy and did not write a thin post (CLAUDE.md asks for consolidated posts).",
+      "did": "Updated the jobshop-site module-data line and re-exported the catalogue.",
+      "result": "The site describes the new behaviour."
+    }
+  ],
+  "writeups": [
+    "ventures/jobshop-quote/apps/jobshop-site/src/site/module-data.ts (drawing tolerance check module copy)",
+    "ventures/jobshop-quote/apps/jobshop-quote/ROADMAP.md (Done entry)"
+  ],
+  "goal": null,
+  "notes": "Security queue: 12 alerts, all claimed (exit 3). Ideas inbox empty. Route: ventures/1. Verification: tolerance.test.ts 29 pass (6 new); jobshop-quote unit 128 files / 1272 tests pass; jobshop-site unit 31 files / 289 pass; e2e 18-tolerance-check + 19-cad-hand-part 2 passed; typecheck clean; risk_review: nothing blocked.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "e0ed58a9-27b7-5c4d-8cf7-5e279ae371a6",
+    "transcripts": 1,
+    "first": "2026-12-01T15:39:22Z",
+    "last": "2026-12-01T15:49:09Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 83,
+        "input": 155,
+        "output": 31143,
+        "thinking": 6460,
+        "cache_read": 8145879,
+        "cache_write_5m": 0,
+        "cache_write_1h": 124599,
+        "api_equivalent_usd": 3.2494,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 83,
+      "input": 155,
+      "output": 31143,
+      "thinking": 6460,
+      "cache_read": 8145879,
+      "cache_write_5m": 0,
+      "cache_write_1h": 124599,
+      "api_equivalent_usd": 3.2494,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.985,
+    "tool_calls": 86,
+    "tools": {
+      "Bash": 86
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 9.79,
+      "active_minutes": 9.79,
+      "model_minutes": 4.94,
+      "tool_minutes": 4.84,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "senior dev: reader change, UI wiring, unit+e2e tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 123.1,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

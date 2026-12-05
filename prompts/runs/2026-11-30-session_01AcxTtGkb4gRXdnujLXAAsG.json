@@ -1,0 +1,147 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01AcxTtGkb4gRXdnujLXAAsG",
+  "track": "polish",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T17:06:40Z",
+  "ended": "2026-11-30T17:12:58Z",
+  "wall_minutes": 6.53,
+  "tokens_in": 2997214,
+  "tokens_out": 13339,
+  "cost_usd": 1.3816,
+  "tool_calls": 42,
+  "task": "Polish item 1 (and 2) of docs/reports/polish-2026-11-30-payapps-co-phone.md: PayApps QuickBooks card payment row on a phone, one date format",
+  "projects": [
+    "payapps"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20744",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 0,
+  "outcome": "success",
+  "errors": [
+    {
+      "what": "GitHub REST rate limit (0 remaining) when opening the PR",
+      "fix": "waited for the reset (~7 min)"
+    },
+    {
+      "what": "biome formatting on two edited files",
+      "fix": "biome check --write"
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/security/risk_review.py",
+      "issue": "flags 'Personal data, tracking or forms' on the word 'phone' in layout comments and still names; a false positive on every phone-layout polish PR"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/polish/prompt-0.md",
+      "why": "no docs/posts post: a two-line layout fix and a date format are not worth a reader's post",
+      "did": "report in docs/reports/ only, like the previous payapps phone polish runs",
+      "result": "report carries before/after and the next list"
+    },
+    {
+      "file": "prompts/polish/prompt-0.md",
+      "why": "took items 1 and 2 together; both are the same card and still",
+      "did": "one PR, one still re-capture",
+      "result": "both fixed"
+    }
+  ],
+  "writeups": [
+    "docs/reports/polish-2026-11-30-payapps-qbo-phone.md"
+  ],
+  "goal": "bet #1 PayApps: the QuickBooks still on the site's paid-feature pages reads cleanly on a phone",
+  "notes": "Local verification: pnpm stills 1 passed before (main) and after; e2e 01-first-pay-app, 03-phone-width, 04-second-month, 07-joint-check 4 passed; apps/payapps vitest unit 2009 passed 4 skipped; tsc --noEmit clean; payapps-site test:unit 58 passed, typecheck clean; biome clean. Phone still 748x406 -> 748x398; laptop still same size, date text only.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "3840958f-b3e8-545f-bd93-050b951a6a77",
+    "transcripts": 1,
+    "first": "2026-11-30T17:06:40Z",
+    "last": "2026-11-30T17:13:12Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 39,
+        "input": 76,
+        "output": 13339,
+        "thinking": 2294,
+        "cache_read": 2931105,
+        "cache_write_5m": 0,
+        "cache_write_1h": 66033,
+        "api_equivalent_usd": 1.3816,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 39,
+      "input": 76,
+      "output": 13339,
+      "thinking": 2294,
+      "cache_read": 2931105,
+      "cache_write_5m": 0,
+      "cache_write_1h": 66033,
+      "api_equivalent_usd": 1.3816,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.978,
+    "tool_calls": 42,
+    "tools": {
+      "Bash": 37,
+      "Read": 3,
+      "ToolSearch": 1,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 6.53,
+      "active_minutes": 6.53,
+      "model_minutes": 3.06,
+      "tool_minutes": 3.48,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 1.5,
+      "basis": "a front-end dev: diagnose wrap, fix classes, re-run stills, re-export, write note",
+      "rate_usd_per_hour": 100.0,
+      "usd": 150.0
+    },
+    "leverage": 108.6,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

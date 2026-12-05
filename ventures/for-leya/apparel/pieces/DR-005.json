@@ -1,0 +1,394 @@
+{
+  "id": "DR-005",
+  "name": "Halter-neck draped matte jersey gown",
+  "category": "dress",
+  "occasion": [
+    "evening",
+    "resort"
+  ],
+  "description": "Floor-length halter gown in matte jersey with a gathered front bodice rising into a narrow neckband that fastens at the back of the neck, a bare back to the waist, and a shirred waistband over a fluid, softly flared skirt. Built for movement and travel: pull-on, no zip, crease resistant.",
+  "design_details": [
+    "Gathered front bodice drawn into a 2.5 cm neckband; band closes at back neck with two hooks and bars",
+    "Cut-in halter armholes finished with a self binding",
+    "Back open to the waist; back edge stabilised with clear elastic",
+    "Self waistband 2 cm wide with internal elastic, shirred over the waist seam",
+    "Softly flared six-panel skirt, floor-length, pull-on with no closure",
+    "Front bodice self-lined; optional built-in soft cups"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M114 136 C100 200 82 300 70 382 C120 390 180 390 230 382 C218 300 200 200 186 136 Z\" fill=\"#fff\"/><path d=\"M130 142 C126 220 116 300 106 384\" stroke-width=\"0.8\"/><path d=\"M170 142 C174 220 184 300 194 384\" stroke-width=\"0.8\"/><path d=\"M150 142 L150 386\" stroke-width=\"0.8\"/><path d=\"M74 376 C120 383 180 383 226 376\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M138 26 L162 26 L164 34 C176 50 190 66 198 82 C194 104 188 122 186 136 L114 136 C112 122 106 104 102 82 C110 66 124 50 136 34 Z\" fill=\"#fff\"/><path d=\"M136 24 L164 24 L164 34 L136 34 Z\" fill=\"#fff\"/><path d=\"M142 36 C130 70 122 100 120 126\" stroke-width=\"0.8\"/><path d=\"M146 36 C140 70 136 100 135 126\" stroke-width=\"0.8\"/><path d=\"M154 36 C160 70 164 100 165 126\" stroke-width=\"0.8\"/><path d=\"M158 36 C170 70 178 100 180 126\" stroke-width=\"0.8\"/><path d=\"M139 38 C127 54 114 68 107 82\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M161 38 C173 54 186 68 193 82\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M113 128 L187 128\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M113 132 L187 132\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M114 136 C100 200 82 300 70 382 C120 390 180 390 230 382 C218 300 200 200 186 136 Z\" fill=\"#fff\"/><path d=\"M130 142 C126 220 116 300 106 384\" stroke-width=\"0.8\"/><path d=\"M170 142 C174 220 184 300 194 384\" stroke-width=\"0.8\"/><path d=\"M150 142 L150 386\" stroke-width=\"0.8\"/><path d=\"M74 376 C120 383 180 383 226 376\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M136 30 L142 34 C128 52 116 68 108 84 L102 82 C112 64 124 46 136 30 Z\" fill=\"#fff\"/><path d=\"M164 30 L158 34 C172 52 184 68 192 84 L198 82 C188 64 176 46 164 30 Z\" fill=\"#fff\"/><path d=\"M102 82 L108 84 C114 104 120 118 124 128 L114 136 C112 122 106 104 102 82 Z\" fill=\"#fff\"/><path d=\"M198 82 L192 84 C186 104 180 118 176 128 L186 136 C188 122 194 104 198 82 Z\" fill=\"#fff\"/><path d=\"M114 128 L186 128 L186 136 L114 136 Z\" fill=\"#fff\"/><path d=\"M116 132 L184 132\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M136 24 L164 24 L164 34 L136 34 Z\" fill=\"#fff\"/><path d=\"M147 27 L153 27 M147 31 L153 31\" stroke-width=\"1\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Matte jersey",
+      "composition": "Typically viscose/elastane (approx. 92/8) or acetate/elastane",
+      "weight": "~220 gsm",
+      "width_cm": 150,
+      "consumption": 3.0,
+      "unit": "m",
+      "est_cost_per_unit": [
+        15,
+        32
+      ],
+      "alternatives": [
+        "Silk jersey (more fluid, higher cost)",
+        "Fine merino jersey for a cooler-weather version"
+      ],
+      "notes": "Cut single ply, relaxed 24 h off the roll; greatest stretch around the body."
+    },
+    {
+      "role": "bodice lining",
+      "name": "Self matte jersey or power mesh",
+      "composition": "Viscose/elastane or nylon/elastane",
+      "width_cm": 150,
+      "consumption": 0.4,
+      "unit": "m",
+      "est_cost_per_unit": [
+        10,
+        25
+      ]
+    }
+  ],
+  "trims": [
+    {
+      "name": "Waist elastic",
+      "spec": "20 mm soft knitted elastic, cut to client waist minus 6 cm",
+      "qty": 1,
+      "placement": "Waistband",
+      "est_cost_each": [
+        0.5,
+        1.5
+      ]
+    },
+    {
+      "name": "Clear elastic",
+      "spec": "6 mm clear polyurethane elastic, 1.2 m",
+      "qty": 1,
+      "placement": "Back edge, armholes",
+      "est_cost_each": [
+        0.3,
+        1
+      ]
+    },
+    {
+      "name": "Hooks and bars",
+      "spec": "Size 2 trouser hooks, flat, hand sewn",
+      "qty": 2,
+      "placement": "Back neckband",
+      "est_cost_each": [
+        0.2,
+        0.6
+      ]
+    },
+    {
+      "name": "Stay tape",
+      "spec": "Knit stay tape, 9 mm, 0.5 m",
+      "qty": 1,
+      "placement": "Neckband and shoulders",
+      "est_cost_each": [
+        0.2,
+        0.5
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Woolly nylon (loopers) and polyester core-spun (needle), colour matched",
+      "qty": 1,
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label, printed care/content label at left side seam",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Cutting",
+      "spec": "Single ply, nap one way, rotary cut on a self-healing mat. Grain lines checked against the rib; skirt panels cut on the straight grain."
+    },
+    {
+      "area": "Seams",
+      "spec": "4-thread overlock, 1 cm seam allowance, differential feed set to avoid waving; skirt seams hung 24 h before hemming."
+    },
+    {
+      "area": "Bodice",
+      "spec": "Front bodice self-lined, gathered to the neckband with two rows of long stitch over clear elastic; neckband interfaced with knit stay tape, closed with hooks and bars at back neck."
+    },
+    {
+      "area": "Armholes and back edge",
+      "spec": "Clear elastic at 10% negative tension on back edge; armhole binding 1 cm self bias strip, twin-needle (stretch) or coverstitched."
+    },
+    {
+      "area": "Waist",
+      "spec": "Bodice and skirt joined with overlock, encased in a 2 cm self waistband with 20 mm elastic, shirred evenly; band stitched in the ditch with a stretch stitch."
+    },
+    {
+      "area": "Hem",
+      "spec": "Levelled after 24 h hang; 2 cm turned hem finished with a 3-needle coverstitch, or hand catch-stitched for an invisible finish."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Bust (relaxed)",
+      "how": "Across front at fullest point, doubled, unstretched",
+      "base": 84,
+      "tol": 1.5,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Waist (relaxed)",
+      "how": "Along waistband, unstretched, doubled",
+      "base": 66,
+      "tol": 1.5,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "Waist (extended)",
+      "how": "Waistband fully stretched, doubled",
+      "base": 100,
+      "tol": 2,
+      "grade": 4
+    },
+    {
+      "code": "D",
+      "name": "Front length",
+      "how": "Top of neckband to hem at CF",
+      "base": 152,
+      "tol": 2,
+      "grade": 1.5
+    },
+    {
+      "code": "E",
+      "name": "Hem sweep",
+      "how": "Along hem edge, all round",
+      "base": 240,
+      "tol": 4,
+      "grade": 6
+    },
+    {
+      "code": "F",
+      "name": "Neckband length",
+      "how": "Hook to bar, closed",
+      "base": 36,
+      "tol": 0.5,
+      "grade": 1
+    },
+    {
+      "code": "G",
+      "name": "Back opening depth",
+      "how": "Back neck band to top of waistband at CB",
+      "base": 44,
+      "tol": 1,
+      "grade": 1
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "cups",
+      "label": "Bust support",
+      "default": "none",
+      "choices": [
+        {
+          "id": "none",
+          "label": "None (base)"
+        },
+        {
+          "id": "soft_cups",
+          "label": "Built-in soft foam cups",
+          "instructions": "Add sew-in moulded foam cups between shell and lining, tacked at the side and centre front; add a 15 mm elastic under-bust band inside.",
+          "material_delta": 0.1,
+          "labour_delta_minutes": 25,
+          "cost_delta": [
+            4,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "id": "back",
+      "label": "Back",
+      "default": "open_waist",
+      "choices": [
+        {
+          "id": "open_waist",
+          "label": "Open to waist (base)"
+        },
+        {
+          "id": "half",
+          "label": "Half back",
+          "instructions": "Raise back to bra-strap height with a self-lined back bodice; add a 20 cm invisible zip at CB.",
+          "pom_delta": {
+            "G": -26
+          },
+          "material_delta": 0.25,
+          "labour_delta_minutes": 35,
+          "cost_delta": [
+            2,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "neck",
+      "label": "Neck fastening",
+      "default": "hooks",
+      "choices": [
+        {
+          "id": "hooks",
+          "label": "Hooks and bars (base)"
+        },
+        {
+          "id": "ties",
+          "label": "Self ties",
+          "instructions": "Extend neckband into two 45 cm self-tube ties.",
+          "pom_delta": {
+            "F": 90
+          },
+          "material_delta": 0.1,
+          "labour_delta_minutes": 15
+        },
+        {
+          "id": "button",
+          "label": "Covered button and loop",
+          "instructions": "Single self-covered 12 mm button with rouleau loop.",
+          "material_delta": 0,
+          "labour_delta_minutes": 10,
+          "cost_delta": [
+            0.8,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "skirt",
+      "label": "Skirt",
+      "default": "flared",
+      "choices": [
+        {
+          "id": "flared",
+          "label": "Soft flare (base)"
+        },
+        {
+          "id": "column",
+          "label": "Narrow column with side slit",
+          "instructions": "Take in skirt panels to a column, add a 60 cm left side slit, stay-taped.",
+          "pom_delta": {
+            "E": -70
+          },
+          "material_delta": -0.6,
+          "labour_delta_minutes": 10
+        },
+        {
+          "id": "full",
+          "label": "Full circle skirt",
+          "instructions": "Replace six panels with a full circle in two pieces.",
+          "pom_delta": {
+            "E": 160
+          },
+          "material_delta": 1.2,
+          "labour_delta_minutes": 10
+        }
+      ]
+    },
+    {
+      "id": "length",
+      "label": "Length",
+      "default": "floor",
+      "choices": [
+        {
+          "id": "floor",
+          "label": "Floor (base)"
+        },
+        {
+          "id": "midi",
+          "label": "Midi",
+          "instructions": "Shorten 40 cm at lengthen/shorten line.",
+          "pom_delta": {
+            "D": -40,
+            "E": -50
+          },
+          "material_delta": -0.8
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Black",
+    "Terracotta",
+    "Ivory",
+    "Cobalt",
+    "Olive"
+  ],
+  "mtm_measurements": [
+    "Full bust",
+    "Underbust",
+    "Waist",
+    "Full hip",
+    "Neck base circumference",
+    "Neck point to bust point",
+    "Back neck to waist",
+    "Waist to floor (with chosen shoes)",
+    "Height (with shoes worn)"
+  ],
+  "labour_minutes": [
+    180,
+    260
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Straightforward for a maker with an overlocker and coverstitch; one fitting at the neckband and bodice coverage. Toile in a cheap matte jersey of the same stretch."
+    },
+    "mtm_factory": {
+      "notes": "Good fit for a knit factory; graded pattern adjusts easily. Specify stretch percentage on the order so pattern negative ease is applied correctly."
+    },
+    "bulk_factory": {
+      "notes": "Simplest of the evening pieces in bulk; knit lines run it efficiently. Confirm fabric stretch recovery test before cutting.",
+      "moq": [
+        50,
+        150
+      ]
+    }
+  },
+  "qc": [
+    "Gathers evenly distributed across the neckband within 0.5 cm",
+    "Back edge lies flat against the body with no gape or rippling",
+    "Seams stretch to 80% of fabric stretch without popping; no skipped stitches",
+    "Hem level within 1 cm after hang; no waving",
+    "Measurements within tolerance on POM A-G"
+  ],
+  "care": "Hand wash cold or gentle machine cycle in a mesh bag; dry flat. Do not tumble dry. Cool iron on the reverse if needed.",
+  "labels": "Main woven label on the inside neckband; care/content label (fibre content, country of origin, RN/CA no. where required) at left side seam of the skirt, 10 cm below waist.",
+  "packaging": "Rolled in tissue (jersey travels well) or hung by inner hanging loops from the waist, never by the neckband.",
+  "inspiration": {
+    "source": "generic archetype",
+    "ip_notes": "Draped matte jersey halter gowns are a 1930s-1970s generic evening style. No signature pleating technique, branded metal hardware or logo is used; closure is plain hooks."
+  },
+  "open_questions": [
+    "Choice between viscose and acetate matte jersey (hand feel and pilling resistance differ) to be made from swatches.",
+    "Whether the client needs bust support (soft cups option)."
+  ]
+}

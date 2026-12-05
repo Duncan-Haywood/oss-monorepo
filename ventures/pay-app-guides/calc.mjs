@@ -213,7 +213,7 @@ export function quickbooksLines({ billed, rate = "10", held, released } = {}) {
 }
 
 // Prompt payment: when a contractor must pass the owner's payment down to a
-// sub, and simple interest on what is late. Each row was read from the
+// sub, and simple interest on what is late. The first seven rows were read from the
 // legislature's own text through search results on 2026-11-25 (see
 // prompt-payment-laws.html). `rate` is null where the text we could read
 // did not confirm a figure: the page says so instead of guessing.
@@ -232,12 +232,27 @@ export const PROMPT_PAY = {
     url: "https://law.lis.virginia.gov/vacode/title2.2/chapter43/section2.2-4354/" },
   fl: { state: "Florida (local government work)", law: "Florida Statutes §218.735(6)", days: 10, rate: null, per: "month", method: "prorata",
     url: "https://www.leg.state.fl.us/Statutes/index.cfm?App_mode=Display_Statute&URL=0200-0299%2F0218%2FSections%2F0218.735.html" },
+  // Added 2026-11-28, each read whole on the state's own code site that day
+  // (sources/2026-11-28-prompt-pay-four-states.md). Kansas is in the page's table but not here:
+  // K.S.A. 16-1803 counts 7 business days, and this calculator counts calendar days.
+  mn: { state: "Minnesota", law: "Minn. Stat. §337.10, subd. 3", days: 10, rate: 0.015, per: "month", method: "prorata",
+    url: "https://www.revisor.mn.gov/statutes/cite/337.10" },
+  oh: { state: "Ohio", law: "Ohio Rev. Code §4113.61", days: 10, rate: 0.18, per: "year", method: "prorata",
+    url: "https://codes.ohio.gov/ohio-revised-code/section-4113.61" },
+  ny: { state: "New York", law: "General Business Law §756-a, §756-b", days: 7, rate: 0.01, per: "month", method: "fraction",
+    url: "https://www.nysenate.gov/legislation/laws/GBS/756-B" },
 };
 
 const DAY = 86400000;
+// A day count typed as plain digits; anything else (blank, "1e1", "0x7", "7.5") is NaN.
+const wholeNumber = (v) => {
+  const t = String(v ?? "").trim();
+  return /^\d+$/.test(t) ? Number(t) : NaN;
+};
 function parseDate(v) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v ?? "").trim());
-  if (!m) return NaN;
+  // A year before 1900 is a two-digit typo (Chrome keeps "26" as 0026); Date.UTC would read 0026 as 1926.
+  if (!m || +m[1] < 1900) return NaN;
   const t = Date.UTC(+m[1], +m[2] - 1, +m[3]);
   const d = new Date(t);
   return d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3] ? t : NaN;
@@ -255,7 +270,8 @@ export function promptPayInterest({ amount, received, paid, days, rate, per = "m
   const rec = parseDate(received);
   const pd = parseDate(paid);
   // A blank day count is an error, not 0: Number("") is 0, which moved the due date to the day the GC was paid (red team 2026-11-25).
-  const n = String(days ?? "").trim() === "" ? NaN : Number(String(days).trim());
+  // Digits only: Number() read "0x7" as 7 and "1e1" as 10 (red team 2026-11-25).
+  const n = wholeNumber(days);
   if (Number.isNaN(a) || a <= 0) errors.push("Enter the amount owed to you as a positive number.");
   if (Number.isNaN(rec)) errors.push("Enter the date the contractor was paid as YYYY-MM-DD.");
   if (Number.isNaN(pd)) errors.push("Enter the date you were paid (or today) as YYYY-MM-DD.");
@@ -298,13 +314,15 @@ export function retainageRelease({ held, released = "", trigger, days, today, pr
   const r = toCents(released);
   const t = parseDate(trigger);
   const now = parseDate(today);
-  const n = Number(String(days ?? "").trim());
+  const n = wholeNumber(days);
   if (Number.isNaN(h) || h <= 0) errors.push("Enter the retainage held on this job as a positive number.");
   if (Number.isNaN(r) || r < 0) errors.push("Retainage already released must be 0 or a positive number.");
   else if (!Number.isNaN(h) && r > h) errors.push("Retainage already released cannot be more than the retainage held.");
+  // A letter asking for "$0.00 ... past due" was written when everything was already released (red team 2026-11-25).
+  else if (!Number.isNaN(h) && h > 0 && r === h) errors.push("All the retainage held has been released: nothing left to release.");
   if (Number.isNaN(t)) errors.push("Enter the date the release clock started (for example substantial completion) as YYYY-MM-DD.");
   if (Number.isNaN(now)) errors.push("Enter today's date as YYYY-MM-DD.");
-  if (String(days ?? "").trim() === "" || !Number.isInteger(n) || n < 0 || n > 730) errors.push("Days to release must be a whole number from 0 to 730, from your subcontract or the statute.");
+  if (!Number.isInteger(n) || n < 0 || n > 730) errors.push("Days to release must be a whole number from 0 to 730, from your subcontract or the statute.");
   if (errors.length) return { errors };
   const owed = h - r;
   const due = t + n * DAY;

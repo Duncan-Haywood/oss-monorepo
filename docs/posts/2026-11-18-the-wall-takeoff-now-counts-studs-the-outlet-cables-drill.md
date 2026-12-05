@@ -3,6 +3,7 @@ title: "The wall takeoff now counts the studs the outlet cables drill"
 date: 2026-11-18
 tags: [construction, wall-framing-takeoff, electrical, process]
 description: "A finished cable-hole count sat unmerged for 14 days in a conflicted PR. It now ships: studs bored between neighbouring receptacle boxes, per wall face."
+folded_into: writing/rough-in-takeoff-outlets-cable-drain-pex-ducts-and-stud-holes-from-the-plan/
 ---
 
 The [wall-framing takeoff](../../ventures/wall-framing-takeoff/README.md)

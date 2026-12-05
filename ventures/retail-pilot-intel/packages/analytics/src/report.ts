@@ -13,7 +13,14 @@ export interface ReportOptions {
   storeId?: string;
   /** IANA time zone whose calendar day is reported (default Europe/Rome). */
   timeZone?: string;
+  /**
+   * Count the `--sample` stub events too. Only for smoke-testing the pipeline
+   * (`pnpm bootstrap`); a store's real report must leave this off.
+   */
+  includeSynthetic?: boolean;
 }
+
+const realOnly = (options: ReportOptions): string => (options.includeSynthetic ? "1 = 1" : "synthetic = 0");
 
 export interface DailySummary {
   date: string;
@@ -64,15 +71,29 @@ function zoneOffsetMinutes(instantMs: number, timeZone: string): number {
   return Math.round((asUtc - Math.floor(instantMs / 1000) * 1000) / 60000);
 }
 
-/** UTC instant of local midnight at the start of `isoDate` in `timeZone`. */
+/**
+ * UTC instant at which local `isoDate` begins in `timeZone`: local midnight,
+ * or, where a DST change skips midnight (America/Havana and America/Santiago
+ * spring forward at 00:00), the first instant after the jump.
+ */
 function localMidnightUtcMs(isoDate: string, timeZone: string): number {
   const [year, month, day] = isoDate.split("-").map(Number) as [number, number, number];
   const wall = Date.UTC(year, month - 1, day);
-  let guess = wall - zoneOffsetMinutes(wall, timeZone) * 60000;
-  // A DST change between the first guess and the true instant shifts the offset once.
-  const corrected = wall - zoneOffsetMinutes(guess, timeZone) * 60000;
-  if (corrected !== guess) guess = corrected;
-  return guess;
+  // Every offset the zone uses within 14 hours of the wall time; a day has at
+  // most one change near midnight, so the true start is one of these.
+  const offsets = new Set(
+    [-14, 0, 14].map((h) => zoneOffsetMinutes(wall + h * 3600000, timeZone)),
+  );
+  const candidates = [...offsets].map((o) => wall - o * 60000);
+  // A candidate is local midnight if the zone really is at that offset then.
+  const exact = candidates.filter(
+    (c) => zoneOffsetMinutes(c, timeZone) * 60000 === wall - c,
+  );
+  if (exact.length > 0) return Math.min(...exact);
+  // Midnight does not exist that day: the day starts at the jump, which is the
+  // earliest candidate already on the local date.
+  const onDay = candidates.filter((c) => localIsoDate(new Date(c), timeZone) === isoDate);
+  return Math.min(...onDay);
 }
 
 /**
@@ -106,12 +127,12 @@ const IN_DAY = (column: string): string =>
   `julianday(${column}) >= julianday(?) AND julianday(${column}) < julianday(?)`;
 const STORE = "(? IS NULL OR store_id = ?)";
 
-function storesInWindow(db: DatabaseSync, start: string, end: string): string[] {
+function storesInWindow(db: DatabaseSync, start: string, end: string, real: string): string[] {
   const rows = db
     .prepare(
-      `SELECT store_id FROM aggregate_events WHERE synthetic = 0 AND ${IN_DAY("bucket_start")}
+      `SELECT store_id FROM aggregate_events WHERE ${real} AND ${IN_DAY("bucket_start")}
        UNION
-       SELECT store_id FROM sale_events WHERE synthetic = 0 AND ${IN_DAY("closed_at")}
+       SELECT store_id FROM sale_events WHERE ${real} AND ${IN_DAY("closed_at")}
        ORDER BY store_id`,
     )
     .all(start, end, start, end) as { store_id: string }[];
@@ -121,11 +142,12 @@ function storesInWindow(db: DatabaseSync, start: string, end: string): string[] 
 export function dailySummary(dbPath: string, day: string, options: ReportOptions = {}): DailySummary {
   const timeZone = options.timeZone ?? DEFAULT_TIME_ZONE;
   const [start, end] = localDayBoundsUtc(day, timeZone);
+  const real = realOnly(options);
   const db = openDb(dbPath);
   try {
     let storeId = options.storeId ?? null;
     if (storeId === null) {
-      const stores = storesInWindow(db, start, end);
+      const stores = storesInWindow(db, start, end, real);
       if (stores.length > 1) {
         throw new ReportScopeError(
           "multiple_stores",
@@ -140,7 +162,7 @@ export function dailySummary(dbPath: string, day: string, options: ReportOptions
           db
             .prepare(
               `SELECT COALESCE(SUM(value), 0) AS v FROM aggregate_events
-               WHERE metric = ? AND synthetic = 0 AND ${STORE} AND ${IN_DAY("bucket_start")}`,
+               WHERE metric = ? AND ${real} AND ${STORE} AND ${IN_DAY("bucket_start")}`,
             )
             .get(name, storeId, storeId, start, end) as { v: number }
         ).v,
@@ -150,7 +172,7 @@ export function dailySummary(dbPath: string, day: string, options: ReportOptions
     const sales = db
       .prepare(
         `SELECT currency, COUNT(*) AS c, COALESCE(SUM(total_cents), 0) AS revenue
-         FROM sale_events WHERE synthetic = 0 AND ${STORE} AND ${IN_DAY("closed_at")}
+         FROM sale_events WHERE ${real} AND ${STORE} AND ${IN_DAY("closed_at")}
          GROUP BY currency ORDER BY currency`,
       )
       .all(storeId, storeId, start, end) as { currency: string; c: number; revenue: number }[];
@@ -186,6 +208,9 @@ export function dailySummary(dbPath: string, day: string, options: ReportOptions
 export function printReport(dbPath = DEFAULT_DB, day: string, options: ReportOptions = {}): void {
   const summary = dailySummary(dbPath, day, options);
   console.log("Daily funnel summary");
+  if (options.includeSynthetic) {
+    console.log("  (includes synthetic --sample events: a pipeline check, not a store's figures)");
+  }
   for (const [k, v] of Object.entries(summary)) {
     console.log(`  ${k}: ${v}`);
   }

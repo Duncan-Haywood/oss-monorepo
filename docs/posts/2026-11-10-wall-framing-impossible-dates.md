@@ -3,6 +3,7 @@ title: "February 30th is no longer March 2nd in the construction schedule"
 description: "The wall-framing takeoff's schedule and order-by dates now refuse a calendar day that does not exist instead of quietly reading it as the next month."
 date: 2026-11-10
 tags: [wall-framing-takeoff, schedule, construction]
+folded_into: writing/new-home-construction-schedule-critical-path-crews-weather-and-cash/
 ---
 
 JavaScript's `Date` reads `2026-02-30` as March 2. The wall-framing takeoff

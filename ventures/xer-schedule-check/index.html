@@ -41,6 +41,7 @@
     .pill.fail { background: #f8dcd6; color: #7a1f10; }
     table.ribbon td { text-align: right; white-space: nowrap; }
     table.ribbon td.bad { background: #f8dcd6; color: #7a1f10; font-weight: 600; }
+    table.ribbon td.na { color: #666; }
     table.ribbon tr.total th, table.ribbon tr.total td { border-top: 2px solid currentColor; }
     .pill.warn { background: #fdf0d5; color: #6d520e; }
     .big { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 10px 0 14px; }
@@ -586,7 +587,7 @@
     <p>Everything runs in your browser. Your schedule is never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>schedule_checked</code>, <code>example_loaded</code>, <code>findings_downloaded</code>, <code>updates_compared</code>, <code>windows_analysed</code>, <code>constraints_log_used</code>, <code>tia_run</code>, <code>tia_party_split</code>, <code>tia_stepwise</code>, <code>collapse_run</code>, <code>as_planned_compared</code>, <code>drag_run</code>, <code>redundant_found</code>, <code>progress_reviewed</code>, <code>spec_checked</code>, <code>calendars_reviewed</code>, <code>gao_scored</code>, <code>crash_run</code>, <code>converted_to_project</code>, <code>converted_to_excel</code>, <code>converted_to_p6</code>, <code>narrative_written</code>) are counted only in local storage on your device, never with any of your data, and are switched off by Do Not Track.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>More for builders: <a href="../submittal-register/">submittal register from the spec book</a>, <a href="../ids-model-check/">IFC model check against an IDS</a>, <a href="../wall-framing-takeoff/">wall framing takeoff</a>.</p>
-    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source visible. If this helped, the <a href="LICENSE" rel="noopener">code is under an all-rights-reserved notice</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -596,24 +597,17 @@
     import { ribbon, ribbonHtml, ribbonCsv, ribbonOptions } from "./ribbon.mjs";
     import { EXAMPLE_XER, EXAMPLE_PREV_XER } from "./example.mjs";
     import { compare, compareCsv } from "./compare.mjs";
-    import { narrative, narrativeText, narrativeHtml } from "./narrative.mjs";
     import { record, setUsageOptOut, usageOptedOut } from "./usage.mjs";
-    import { mspdiText, msprojectSummary } from "./msproject.mjs";
     import { reviewHtml, reviewItems, windowsFor } from "./report.mjs";
     import { riskAnalysisAsync, riskCsv, parseRanges, parseRisks, parseBranches, branchRows } from "./risk.mjs";
     import { udfFields, guessRangeFields, rangesFromUdf, udfRangeNote } from "./udf-ranges.mjs";
     import { formatDate } from "./xer.mjs";
     import { levelAsync, levelCsv } from "./level.mjs";
-    import { windows, windowsCsv } from "./windows.mjs";
     import { schedule } from "./cpm.mjs";
     import { floatPaths, floatPathsCsv, finishActivity } from "./floatpaths.mjs";
-    import { collapsedAsBuilt, collapsedCsv, collapsedTableHtml, EXAMPLE_DELAYS } from "./collapse.mjs";
     import { xerText, xerBytes } from "./xer.mjs";
     import { pmxmlToXer } from "./pmxml.mjs";
     import { earnedValue, earnedValueCsv, sCurveCsv, sCurveSvg } from "./evm.mjs";
-    import { earnedValueSeries, earnedValueSeriesCsv } from "./evmseries.mjs";
-    import { trend, trendCsv } from "./trend.mjs";
-    import { lookahead, lookaheadCsv, lookaheadHtml } from "./lookahead.mjs";
     import { constraintLogCsv, EXAMPLE_LOG, pastLabel } from "./constraints.mjs";
     import { gantt, ganttSvg, ganttHtml, ganttCsv, visibleRows, ganttLegend, codeTypes, groupsPhrase } from "./gantt.mjs";
 
@@ -633,6 +627,13 @@
     const milestonesModule = onDemand(() => import("./milestones.mjs"));
     const tiaModule = onDemand(() => import("./tia.mjs"));
     const asplannedModule = onDemand(() => import("./asplanned.mjs"));
+    const msprojectModule = onDemand(() => import("./msproject.mjs"));
+    const collapseModule = onDemand(() => import("./collapse.mjs"));
+    const lookaheadModule = onDemand(() => import("./lookahead.mjs"));
+    const narrativeModule = onDemand(() => import("./narrative.mjs"));
+    const windowsModule = onDemand(() => import("./windows.mjs"));
+    const evmseriesModule = onDemand(() => import("./evmseries.mjs"));
+    const trendModule = onDemand(() => import("./trend.mjs"));
 
     const $ = (sel) => document.querySelector(sel);
     const status = $("#form-status"), report = $("#report");
@@ -652,12 +653,12 @@
       last = r;
       const p = r.project;
       $("#warnings").innerHTML = r.warnings.length ? `<div class="warnbox"><strong>Read with care:</strong><ul>${r.warnings.slice(0, 20).map((w) => `<li>${esc(w)}</li>`).join("")}</ul></div>` : "";
-      const tiles = [[`${r.passed} of 14`, "DCMA points pass"], [p.dataDate || "n/a", "data date"], [p.finish || "n/a", "forecast finish (recomputed)"], [p.mustFinish || "none", "must finish by"], [`${p.open} / ${p.activities}`, "open / all activities"]];
+      const tiles = [[`${r.passed} of ${r.measured}`, r.notMeasured.length ? `DCMA points pass (${r.notMeasured.length} not measurable)` : "DCMA points pass"], [p.dataDate || "n/a", "data date"], [p.finish || "n/a", "forecast finish (recomputed)"], [p.mustFinish || "none", "must finish by"], [`${p.open} / ${p.activities}`, "open / all activities"]];
       $("#big").innerHTML = tiles.map(([x, l]) => `<div><strong>${esc(x)}</strong>${esc(l)}</div>`).join("");
       const s = p.settings;
       $("#settings").textContent = `${p.name} · ${/^MSPDI/.test(p.version || "") ? "Microsoft Project XML" + p.version.slice(5) : "P6 " + (p.version || "?")} · ${p.relationships} relationships · ${p.calendars} calendar${p.calendars === 1 ? "" : "s"} · float: ${s.floatType.replace("FT_", "")} · lag calendar: ${s.lagCalendar.replace("rcal_", "")} · ${s.progressOverride ? "progress override" : "retained logic"}`;
-      $("#score tbody").innerHTML = r.checks.map((c) => `<tr><td class="n">${c.id}</td><td><a href="#check-${c.id}">${esc(c.name)}</a></td><td class="n">${esc(fmt(c.value, c.unit))}${c.unit ? " " + esc(c.unit) : ""}</td><td>${esc(c.threshold)}</td><td><span class="pill ${c.pass ? "pass" : "fail"}">${c.pass ? "pass" : "fail"}</span></td><td class="n">${c.total ? `${c.count} / ${c.total}` : ""}</td></tr>`).join("");
-      $("#details").innerHTML = r.checks.map((c) => `<div id="check-${c.id}"><h3>${c.id}. ${esc(c.name)} <span class="pill ${c.pass ? "pass" : "fail"}">${c.pass ? "pass" : "fail"}</span></h3><p class="note">${esc(c.note)}</p>${c.items.length ? `<details><summary>${c.items.length} item${c.items.length === 1 ? "" : "s"}</summary>${itemsTable(c.items)}</details>` : ""}</div>`).join("");
+      $("#score tbody").innerHTML = r.checks.map((c) => `<tr><td class="n">${c.id}</td><td><a href="#check-${c.id}">${esc(c.name)}</a></td><td class="n">${esc(fmt(c.value, c.unit))}${c.unit ? " " + esc(c.unit) : ""}</td><td>${esc(c.threshold)}</td><td><span class="pill ${c.na ? "warn" : c.pass ? "pass" : "fail"}">${c.na ? "n/a" : c.pass ? "pass" : "fail"}</span></td><td class="n">${c.total ? `${c.count} / ${c.total}` : ""}</td></tr>`).join("");
+      $("#details").innerHTML = r.checks.map((c) => `<div id="check-${c.id}"><h3>${c.id}. ${esc(c.name)} <span class="pill ${c.na ? "warn" : c.pass ? "pass" : "fail"}">${c.na ? "n/a" : c.pass ? "pass" : "fail"}</span></h3><p class="note">${esc(c.note)}</p>${c.items.length ? `<details><summary>${c.items.length} item${c.items.length === 1 ? "" : "s"}</summary>${itemsTable(c.items)}</details>` : ""}</div>`).join("");
       $("#extra").innerHTML = r.extra.map((e) => `<div><h3>${esc(e.name)} <span class="pill ${e.pass ? "pass" : "warn"}">${e.count}</span></h3><p class="note">${esc(e.note)}</p>${e.items.length ? `<details><summary>${e.items.length} item${e.items.length === 1 ? "" : "s"}</summary>${itemsTable(e.items)}</details>` : ""}</div>`).join("");
       const rc = r.recompute;
       $("#recompute").textContent = rc.compared
@@ -697,7 +698,7 @@
       try {
         const r = assess(xer, { projId, baseline: dcmaBase });
         render(r);
-        status.textContent = `Done: ${r.passed} of 14 points pass${r.baseline && r.baseline.source === "file" ? `; missed tasks and BEI against the baseline (${r.baseline.matched} of ${r.baseline.activities} activities matched by activity ID)` : ""}. Scroll down for the detail.`;
+        status.textContent = `Done: ${r.passed} of ${r.measured} points pass${r.notMeasured.length ? ` (${r.notMeasured.length} not measurable on this file)` : ""}${r.baseline && r.baseline.source === "file" ? `; missed tasks and BEI against the baseline (${r.baseline.matched} of ${r.baseline.activities} activities matched by activity ID)` : ""}. Scroll down for the detail.`;
         return true;
       } catch (e) {
         status.textContent = `Could not assess this file: ${e.message}`;
@@ -799,9 +800,10 @@
         out.innerHTML = `<p class="note">Could not write the workbook: ${esc(e.message)}</p>`;
       }
     });
-    $("#conv-xml").addEventListener("click", () => {
+    $("#conv-xml").addEventListener("click", async () => {
       if (!xer || xer.format === "mspdi") return;
       try {
+        const { mspdiText, msprojectSummary } = await msprojectModule();
         const r = mspdiText(xer, { projId: last ? last.project.id : null, codeNames: $("#conv-code-names").checked, outlineCodes: $("#conv-outline-codes").checked, allResources: $("#conv-all-resources").checked });
         save(new Blob([r.xml], { type: "application/xml" }), `${fileName}${r.project.name && r.project.name !== fileName ? `-${r.project.name.replace(/[^\w.-]+/g, "_")}` : ""}.xml`);
         $("#conv-out").innerHTML = `<p class="note">${esc(r.project.name)}: ${esc(msprojectSummary(r))}.</p>${r.warnings.length ? `<div class="warnbox"><strong>What Project will do differently</strong><ul>${r.warnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul></div>` : ""}`;
@@ -896,12 +898,13 @@
     $("#tia-csv").addEventListener("click", async () => { if (!lastTia) return; const { timeImpactCsv } = await tiaModule(); save(new Blob([timeImpactCsv(lastTia)], { type: "text/csv" }), `${fileName}-time-impact.csv`); record("findings_downloaded"); });
     $("#tia-xer").addEventListener("click", () => { if (!lastTia) return; save(new Blob([xerText(lastTia.impactedXer)], { type: "text/plain" }), `${fileName}-impacted.xer`); record("findings_downloaded"); });
     let lastCab = null;
-    $("#cab-example").addEventListener("click", () => { $("#cab-list").value = EXAMPLE_DELAYS; });
+    $("#cab-example").addEventListener("click", async () => { const { EXAMPLE_DELAYS } = await collapseModule(); $("#cab-list").value = EXAMPLE_DELAYS; });
     $("#cab-file").addEventListener("change", async (e) => { const f = e.target.files[0]; if (f) $("#cab-list").value = await f.text(); });
-    $("#cab-run").addEventListener("click", () => {
+    $("#cab-run").addEventListener("click", async () => {
       const st = $("#cab-status");
       if (!xer || !last) { st.textContent = "Open a schedule first (or load the example above)."; return; }
       try {
+        const { collapsedAsBuilt, collapsedTableHtml } = await collapseModule();
         const r = collapsedAsBuilt(xer, $("#cab-list").value.trim(), { projId: last.project.id });
         lastCab = r;
         st.innerHTML = r.rows.length
@@ -915,7 +918,7 @@
         $("#cab-out").innerHTML = "";
       }
     });
-    $("#cab-csv").addEventListener("click", () => { if (!lastCab) return; save(new Blob([collapsedCsv(lastCab)], { type: "text/csv" }), `${fileName}-collapsed-as-built.csv`); record("findings_downloaded"); });
+    $("#cab-csv").addEventListener("click", async () => { if (!lastCab) return; const { collapsedCsv } = await collapseModule(); save(new Blob([collapsedCsv(lastCab)], { type: "text/csv" }), `${fileName}-collapsed-as-built.csv`); record("findings_downloaded"); });
     $("#cab-xer").addEventListener("click", () => { if (!lastCab) return; save(new Blob([xerText(lastCab.collapsedXer)], { type: "text/plain" }), `${fileName}-collapsed.xer`); record("findings_downloaded"); });
     $("#cab-model").addEventListener("click", () => { if (!lastCab) return; save(new Blob([xerText(lastCab.asBuiltXer)], { type: "text/plain" }), `${fileName}-as-built-model.xer`); record("findings_downloaded"); });
     let lastApab = null, apabBase = null;
@@ -1161,8 +1164,8 @@
           $("#mc-out").innerHTML = "";
           st.textContent = `None: no milestone among the ${r.open} open activities is held later than its logic by its own calendar in a way that holds work back.`;
         } else {
-          st.textContent = `${r.milestones.length} milestone${r.milestones.length === 1 ? "" : "s"} hold work back. With milestones on a 24-hour calendar, ${r.activities.length} activities could start or finish earlier and ${r.gainFloat} of ${r.open} open activities gain total float (up to ${r.maxGain} h)${r.leavesCritical ? `; ${r.leavesCritical} that P6 marks critical are not` : ""}; ${fin}.`;
-          const rows = r.milestones.flatMap((m) => m.successors.map((x) => `<tr><td>${esc(m.code)} <span class="note">${esc(m.calendar)}</span></td><td>${esc(m.sits)}</td><td>${esc(m.logicGives)}</td><td>${esc(x.code)} <span class="note">${esc(x.calendar)}</span></td><td>${esc(x.start)}</td><td>${esc(x.couldStart)}</td><td class="n">${x.hours}</td></tr>`));
+          st.textContent = `${r.milestones.length} milestone${r.milestones.length === 1 ? " holds" : "s hold"} work back. With milestones on a 24-hour calendar, ${r.activities.length} ${r.activities.length === 1 ? "activity" : "activities"} could start or finish earlier and ${r.gainFloat} of ${r.open} open activities gain total float (up to ${r.maxGain} h)${r.leavesCritical ? `; ${r.leavesCritical} that P6 marks critical are not` : ""}; ${fin}.`;
+          const rows = r.milestones.flatMap((m) => m.successors.map((x) => `<tr><td>${esc(m.code)} <span class="note">${esc(m.calendar)}</span></td><td>${esc(m.sits)}</td><td>${esc(m.logicGives)}</td><td>${esc(x.code)}${x.remaining ? " (remaining work)" : ""} <span class="note">${esc(x.calendar)}</span></td><td>${esc(x.start)}</td><td>${esc(x.couldStart)}</td><td class="n">${x.hours}</td></tr>`));
           const ms = `<h3>Milestones that hold work back</h3><div class="tablewrap"><table><thead><tr><th>Milestone</th><th>Sits at</th><th>On 24 h</th><th>Successor</th><th>Starts</th><th>Could start</th><th class="n">Hours lost</th></tr></thead><tbody>${rows.slice(0, LIMIT).join("")}</tbody></table></div>`;
           const acts = `<h3>Activities that could start earlier</h3><div class="tablewrap"><table><thead><tr><th>Activity</th><th>Name</th><th>Starts</th><th>Could start</th><th class="n">Hours</th><th class="n">Total float, P6 (h)</th><th class="n">On 24 h (h)</th></tr></thead><tbody>${r.activities.slice(0, LIMIT).map((a) => `<tr><td>${esc(a.code)}</td><td>${esc(a.name)}</td><td>${esc(a.start)}</td><td>${esc(a.couldStart)}</td><td class="n">${a.hours}</td><td class="n">${a.tf}</td><td class="n">${a.tf24}</td></tr>`).join("")}</tbody></table></div>`;
           $("#mc-out").innerHTML = (rows.length ? ms : "") + (r.activities.length ? acts : "");
@@ -1289,10 +1292,11 @@
     $("#gantt-csv").addEventListener("click", () => { if (!lastGantt) return; save(new Blob([ganttCsv(lastGantt)], { type: "text/csv" }), `${fileName}-gantt.csv`); record("findings_downloaded"); });
     // ---- look-ahead
     let lastLa = null;
-    $("#la-run").addEventListener("click", () => {
+    $("#la-run").addEventListener("click", async () => {
       if (!xer || !last) return;
       const st = $("#la-status");
       try {
+        const { lookahead } = await lookaheadModule();
         const la = lookahead(xer, { weeks: Number($("#la-weeks").value) || 3, from: $("#la-from").value || null, projId: last.project.id, constraints: $("#la-log").value.trim() || null });
         lastLa = la;
         const m = la.summary;
@@ -1319,11 +1323,11 @@
         record("lookahead_run");
       } catch (e) { st.textContent = `Could not build the look-ahead: ${e.message}`; }
     });
-    $("#la-print").addEventListener("click", () => { if (!lastLa) return; save(new Blob([lookaheadHtml(lastLa)], { type: "text/html" }), `${fileName}-lookahead-${lastLa.through}.html`); record("findings_downloaded"); });
+    $("#la-print").addEventListener("click", async () => { if (!lastLa) return; const { lookaheadHtml } = await lookaheadModule(); save(new Blob([lookaheadHtml(lastLa)], { type: "text/html" }), `${fileName}-lookahead-${lastLa.through}.html`); record("findings_downloaded"); });
     $("#la-log-csv").addEventListener("click", () => { if (!lastLa?.constraintLog) return; save(new Blob([constraintLogCsv(lastLa.constraintLog)], { type: "text/csv" }), `${fileName}-constraints-${lastLa.from.slice(0, 10)}.csv`); record("findings_downloaded"); });
     $("#la-log-example").addEventListener("click", () => { $("#la-log").value = EXAMPLE_LOG; });
     $("#la-log-file").addEventListener("change", async (e) => { const f = e.target.files[0]; if (f) $("#la-log").value = await f.text(); });
-    $("#la-csv").addEventListener("click", () => { if (!lastLa) return; save(new Blob([lookaheadCsv(lastLa)], { type: "text/csv" }), `${fileName}-lookahead-${lastLa.through}.csv`); record("findings_downloaded"); });
+    $("#la-csv").addEventListener("click", async () => { if (!lastLa) return; const { lookaheadCsv } = await lookaheadModule(); save(new Blob([lookaheadCsv(lastLa)], { type: "text/csv" }), `${fileName}-lookahead-${lastLa.through}.csv`); record("findings_downloaded"); });
     // ---- finish date risk
     let lastRisk = null, riskBusy = false;
     $("#risk-run").addEventListener("click", async () => {
@@ -1450,7 +1454,7 @@
     }
     // earned value by window, for cost- or hours-loaded updates
     let lastWinEv = null;
-    function renderWinEv(list) {
+    function renderWinEv(list, earnedValueSeries) {
       lastWinEv = null;
       $("#win-ev").innerHTML = "";
       $("#win-ev-download").hidden = true;
@@ -1468,10 +1472,10 @@
       $("#win-ev").innerHTML = `<h3>Earned value by window</h3><p class="note">Promised: what the previous update's own forecast would have earned by the next data date. Earned / promised is 1.000 when the period went exactly as that update said; a re-planned baseline cannot hide a shortfall here. Baseline: the planned dates of the earliest update (${esc(r.baseline)}), held for the series.</p>${r.warnings.length ? `<div class="warnbox">${r.warnings.slice(0, 10).map(esc).join("<br>")}</div>` : ""}<div class="tablewrap"><table id="win-ev-table"><thead><tr><th>Window</th><th>Data dates</th><th class="n">Promised</th><th class="n">Earned</th><th class="n">Earned / promised</th><th class="n">Baseline planned</th><th class="n">SPI (baseline)</th><th class="n">Spent</th><th class="n">CPI</th><th class="n">Budget change</th></tr></thead><tbody>${rows}</tbody></table></div>${detail}`;
       $("#win-ev-download").hidden = false;
     }
-    $("#win-ev-download").addEventListener("click", () => { if (!lastWinEv) return; save(new Blob([earnedValueSeriesCsv(lastWinEv)], { type: "text/csv" }), `${(lastWinEv.project || "project").replace(/[^\w.-]+/g, "-")}-earned-value-windows.csv`); record("findings_downloaded"); });
+    $("#win-ev-download").addEventListener("click", async () => { if (!lastWinEv) return; const { earnedValueSeriesCsv } = await evmseriesModule(); save(new Blob([earnedValueSeriesCsv(lastWinEv)], { type: "text/csv" }), `${(lastWinEv.project || "project").replace(/[^\w.-]+/g, "-")}-earned-value-windows.csv`); record("findings_downloaded"); });
     // schedule health across the updates
     let lastTrend = null;
-    function renderTrend(list) {
+    function renderTrend(list, trend) {
       lastTrend = null;
       $("#win-trend").innerHTML = "";
       $("#win-trend-download").hidden = true;
@@ -1480,8 +1484,8 @@
       lastTrend = r;
       const s = r.summary, U = r.updates;
       const pc = (x) => (x === null || x === undefined ? "-" : `${Math.round(x * 100)}%`);
-      const rows = U.map((u) => `<tr><td>${esc(u.label)}</td><td>${esc(u.dataDate.slice(0, 10))}</td><td class="n"><span class="pill ${u.passed >= 12 ? "pass" : u.passed >= 9 ? "warn" : "fail"}">${u.passed}/14</span></td><td>${esc(u.finish.slice(0, 10))}</td><td class="n">${sgn(u.finishMoved)}</td><td class="n">${u.open}</td><td class="n">${u.critical}</td><td class="n">${u.negative}</td><td class="n">${u.nearCritical}</td><td class="n">${pc(u.pathKept)}</td><td class="n">${u.baselineExecution.bei ?? "-"}</td><td class="n">${u.baselineExecution.missed}</td></tr>`).join("");
-      const grid = U[0].points.map((pt, i) => `<tr><td>${pt.id}. ${esc(pt.name)}</td>${U.map((u) => `<td class="n"><span class="pill ${u.points[i].pass ? "pass" : "fail"}" title="${esc(String(u.points[i].value ?? ""))} ${esc(u.points[i].unit || "")}">${u.points[i].pass ? "pass" : "fail"}</span></td>`).join("")}</tr>`).join("");
+      const rows = U.map((u) => `<tr><td>${esc(u.label)}</td><td>${esc(u.dataDate.slice(0, 10))}</td><td class="n"><span class="pill ${u.passed >= 12 ? "pass" : u.passed >= 9 ? "warn" : "fail"}">${u.passed}/${u.measured ?? 14}</span></td><td>${esc(u.finish.slice(0, 10))}</td><td class="n">${sgn(u.finishMoved)}</td><td class="n">${u.open}</td><td class="n">${u.critical}</td><td class="n">${u.negative}</td><td class="n">${u.nearCritical}</td><td class="n">${pc(u.pathKept)}</td><td class="n">${u.baselineExecution.bei ?? "-"}</td><td class="n">${u.baselineExecution.missed}</td></tr>`).join("");
+      const grid = U[0].points.map((pt, i) => `<tr><td>${pt.id}. ${esc(pt.name)}</td>${U.map((u) => `<td class="n"><span class="pill ${u.points[i].na ? "warn" : u.points[i].pass ? "pass" : "fail"}" title="${esc(String(u.points[i].value ?? ""))} ${esc(u.points[i].unit || "")}">${u.points[i].na ? "n/a" : u.points[i].pass ? "pass" : "fail"}</span></td>`).join("")}</tr>`).join("");
       const newly = U.filter((u) => u.newlyFailing.length).map((u) => `<p><strong>${esc(u.label)}</strong>: ${u.newlyFailing.map((n) => `${esc(n.name)} ${n.count} (${esc(n.codes.slice(0, 8).join(", "))}${n.count > 8 ? ", ..." : ""})`).join("; ")}</p>`).join("");
       const CAUSE = { "finish later": "its own forecast finish moved later", "late finish earlier": "late finish moved earlier (work after it tightened)", both: "finish later and late finish earlier", calendar: "calendar arithmetic" };
       const ero = r.erosion.slice(0, 40).map((e) => `<tr><td>${esc(e.code)}</td><td>${esc(e.name)}</td><td>${esc(e.float.join(" → "))}</td><td class="n">${e.perMonth}</td><td class="n">${e.floatNow > 0 ? e.monthsToZero : `<span class="pill fail">critical</span>`}</td><td>${esc(Object.hasOwn(CAUSE, e.cause) ? CAUSE[e.cause] : e.cause)}</td></tr>`).join("");
@@ -1495,13 +1499,14 @@
         ${ero ? `<h4>Losing float</h4><p class="note">Activities open in the last update, in at least three updates, whose float fell: working days of float in each update, the loss per month fitted across them, and the months to zero at that rate. Float can also fall with nothing late: work under way whose successors are start-to-start has its late finish pulled in as its remaining duration shrinks.</p><div class="tablewrap"><table id="erosion-table"><thead><tr><th>Activity</th><th>Name</th><th>Float by update (days)</th><th class="n">Per month</th><th class="n">Months to zero</th><th>Where it went</th></tr></thead><tbody>${ero}</tbody></table></div>` : ""}`;
       $("#win-trend-download").hidden = false;
     }
-    $("#win-trend-download").addEventListener("click", () => { if (!lastTrend) return; save(new Blob([trendCsv(lastTrend)], { type: "text/csv" }), `${(lastTrend.project || "project").replace(/[^\w.-]+/g, "-")}-health-trend.csv`); record("findings_downloaded"); });
-    function runWindows(list, note) {
+    $("#win-trend-download").addEventListener("click", async () => { if (!lastTrend) return; const { trendCsv } = await trendModule(); save(new Blob([trendCsv(lastTrend)], { type: "text/csv" }), `${(lastTrend.project || "project").replace(/[^\w.-]+/g, "-")}-health-trend.csv`); record("findings_downloaded"); });
+    async function runWindows(list, note) {
       try {
+        const [{ windows }, { earnedValueSeries }, { trend }] = await Promise.all([windowsModule(), evmseriesModule(), trendModule()]);
         const r = windows(list);
         renderWindows(r);
-        renderWinEv(list);
-        renderTrend(list);
+        renderWinEv(list, earnedValueSeries);
+        renderTrend(list, trend);
         $("#win-status").textContent = note || `Done: ${r.windows.length} windows from ${r.updates.length} updates, in data-date order.`;
         return true;
       } catch (e) {
@@ -1519,13 +1524,13 @@
         try { list.push({ xer: parseSchedule(decodeXer(new Uint8Array(await f.arrayBuffer()))), label: f.name.replace(/\.(xer|xml)$/i, "") }); } catch (err) { $("#win-status").textContent = `${f.name} does not look like an XER or Microsoft Project XML file: ${err.message}`; return; }
       }
       $("#win-status").textContent = `Scheduling ${files.length} updates...`;
-      setTimeout(() => { if (runWindows(list)) record("windows_analysed"); }, 20);
+      setTimeout(async () => { if (await runWindows(list)) record("windows_analysed"); }, 20);
     });
     $("#load-example-series").addEventListener("click", async () => {
       const { exampleSeries } = await exampleSeriesModule();
-      if (runWindows(exampleSeries(), "Example: four invented monthly updates of an office fit-out with planted changes (paint re-estimated in May, board and tape running long in June), not a real project.")) record("example_loaded");
+      if (await runWindows(exampleSeries(), "Example: four invented monthly updates of an office fit-out with planted changes (paint re-estimated in May, board and tape running long in June), not a real project.")) record("example_loaded");
     });
-    $("#win-download").addEventListener("click", () => { if (!lastWin) return; save(new Blob([windowsCsv(lastWin)], { type: "text/csv" }), `${(lastWin.project || "project").replace(/[^\w.-]+/g, "-")}-windows.csv`); record("findings_downloaded"); });
+    $("#win-download").addEventListener("click", async () => { if (!lastWin) return; const { windowsCsv } = await windowsModule(); save(new Blob([windowsCsv(lastWin)], { type: "text/csv" }), `${(lastWin.project || "project").replace(/[^\w.-]+/g, "-")}-windows.csv`); record("findings_downloaded"); });
     $("#win-download-json").addEventListener("click", () => { if (!lastWin) return; save(new Blob([JSON.stringify(lastWin, null, 2)], { type: "application/json" }), `${(lastWin.project || "project").replace(/[^\w.-]+/g, "-")}-windows.json`); record("findings_downloaded"); });
     // ---- update-to-update comparison
     let prevXer = null, lastCmp = null;
@@ -1616,25 +1621,28 @@
     });
     $("#rev-download").addEventListener("click", () => { if (!last) return; save(new Blob([reviewHtml(last, lastCmp, reviewMeta())], { type: "text/html" }), `${fileName}-schedule-review.html`); record("review_printed"); });
     $("#cmp-download").addEventListener("click", () => { if (!lastCmp) return; save(new Blob([compareCsv(lastCmp)], { type: "text/csv" }), `${fileName}-update-changes.csv`); record("findings_downloaded"); });
-    function buildNarrative() {
+    async function buildNarrative() {
       if (!lastCmp || !xer) return null;
       const projId = $("#proj-wrap").hidden ? undefined : $("#proj").value;
+      const [{ lookahead }, { narrative }] = await Promise.all([lookaheadModule(), narrativeModule()]);
       const la = lookahead(xer, { weeks: Number($("#nar-weeks").value) || 4, projId: last ? last.project.id : projId });
       const n = narrative(lastCmp, { lookahead: la });
       $("#nar-status").textContent = `Drafted: ${n.sections.length} sections, ${n.fillIns} highlighted fill-in${n.fillIns === 1 ? "" : "s"} left for causes and reasons.`;
       return n;
     }
     const narMeta = () => ({ by: $("#nar-by").value.trim(), to: $("#nar-to").value.trim() });
-    $("#nar-print").addEventListener("click", () => {
-      const n = buildNarrative();
-      if (!n) return;
+    $("#nar-print").addEventListener("click", async () => {
+      if (!lastCmp || !xer) return;
+      // open the window inside the click, before the awaited module load, so a popup blocker still counts it as the user's
       const w = window.open("", "_blank");
       if (!w) { $("#nar-status").textContent = "The browser blocked the new window: use Download narrative (HTML) and print that file."; return; }
-      w.document.write(narrativeHtml(n, narMeta())); w.document.close(); w.focus(); setTimeout(() => w.print(), 300);
+      let n, html;
+      try { n = await buildNarrative(); html = (await narrativeModule()).narrativeHtml(n, narMeta()); } catch (e) { w.close(); $("#nar-status").textContent = `Could not draft the narrative: ${e.message}`; return; }
+      w.document.write(html); w.document.close(); w.focus(); setTimeout(() => w.print(), 300);
       record("narrative_written");
     });
-    $("#nar-download").addEventListener("click", () => { const n = buildNarrative(); if (!n) return; save(new Blob([narrativeHtml(n, narMeta())], { type: "text/html" }), `${fileName}-schedule-narrative.html`); record("narrative_written"); });
-    $("#nar-download-text").addEventListener("click", () => { const n = buildNarrative(); if (!n) return; save(new Blob([narrativeText(n)], { type: "text/plain" }), `${fileName}-schedule-narrative.txt`); record("narrative_written"); });
+    $("#nar-download").addEventListener("click", async () => { const n = await buildNarrative(); if (!n) return; const { narrativeHtml } = await narrativeModule(); save(new Blob([narrativeHtml(n, narMeta())], { type: "text/html" }), `${fileName}-schedule-narrative.html`); record("narrative_written"); });
+    $("#nar-download-text").addEventListener("click", async () => { const n = await buildNarrative(); if (!n) return; const { narrativeText } = await narrativeModule(); save(new Blob([narrativeText(n)], { type: "text/plain" }), `${fileName}-schedule-narrative.txt`); record("narrative_written"); });
     $("#cmp-download-json").addEventListener("click", () => { if (!lastCmp) return; save(new Blob([JSON.stringify(lastCmp, null, 2)], { type: "application/json" }), `${fileName}-update-comparison.json`); record("findings_downloaded"); });
     $("#optout").addEventListener("click", (event) => { setUsageOptOut(true); event.target.textContent = "Usage counting is off"; event.target.disabled = true; });
     if (usageOptedOut()) { const c = document.getElementById("optout"); if (c) { c.textContent = "Usage counting is off"; c.disabled = true; } }

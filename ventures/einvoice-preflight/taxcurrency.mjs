@@ -33,3 +33,48 @@ export function inspectAccountingCurrencyTax(invoice) {
     path: "/totals/tax_accounting_currency",
   }];
 }
+
+// INV-071 and INV-072 (2026-11-30): the VAT accounting currency (BT-6) and the VAT total in it
+// (BT-111), read from UBL and CII files (`tax_currency`, `tax_amount_currencies`).
+//
+// EN 16931 BR-53: when BT-6 is given, the VAT total must also be given in that currency, and
+// BR-CL-05: BT-6 is an ISO 4217 alpha-3 code. A German seller billing in US dollars that writes
+// TaxCurrencyCode EUR and forgets the euro TaxTotalAmount fails the official rules; before this the
+// built-in checks said nothing (fremdwaehrung-bench.mjs, e-rechnung-fremdwaehrung.html).
+// INV-072 is a warning: a VAT total in a second currency with no BT-6 passes every official
+// rule, but nothing in the file says that second figure is the VAT accounting total, so a
+// receiver's software may drop it.
+export function inspectTaxCurrency(invoice) {
+  if (!invoice || typeof invoice !== "object" || Array.isArray(invoice)) return [];
+  const codes = Array.isArray(invoice.tax_amount_currencies) ? invoice.tax_amount_currencies.map((c) => String(c ?? "").trim()) : [];
+  const currency = typeof invoice.currency === "string" ? invoice.currency.trim() : "";
+  const findings = [];
+  if (typeof invoice.tax_currency === "string") {
+    const bt6 = invoice.tax_currency.trim();
+    if (!/^[A-Z]{3}$/.test(bt6)) {
+      findings.push({
+        rule: "INV-071",
+        message: `The VAT accounting currency (BT-6) "${bt6}" is not a three-letter uppercase ISO 4217 code (EN 16931 BR-CL-05); the official rules reject it.`,
+        fix: `Write it as the ISO code in capitals, for example EUR${bt6 ? ` (not "${bt6}")` : ""}, and use the same code in the currencyID of the VAT total in that currency (BT-111).`,
+        path: "/tax_currency",
+      });
+    } else if (!codes.includes(bt6)) {
+      findings.push({
+        rule: "INV-071",
+        message: `The file names ${bt6} as its VAT accounting currency (BT-6) but gives no VAT total in ${bt6} (BT-111, EN 16931 BR-53); the official rules reject it.`,
+        fix: `Add the VAT total converted to ${bt6} with currencyID="${bt6}" next to the VAT total in ${currency || "the invoice currency"}, or remove BT-6 if no ${bt6} figure is required.`,
+        path: "/tax_currency",
+      });
+    }
+  } else if (/^[A-Z]{3}$/.test(currency) && codes.some((code) => code && code !== currency)) {
+    const other = codes.find((code) => code && code !== currency);
+    findings.push({
+      rule: "INV-072",
+      severity: "warning",
+      message: `The file gives a VAT total in ${other} beside the one in ${currency}, but names no VAT accounting currency (BT-6). The official rules let it through; nothing in the file says the ${other} figure is the VAT total for tax purposes, so the receiver's software may ignore it.`,
+      fix: `Add the VAT accounting currency code ${other} (BT-6: TaxCurrencyCode), or remove the second VAT total if it is not needed.`,
+      path: "/tax_amount_currencies",
+    });
+  }
+  return findings;
+}

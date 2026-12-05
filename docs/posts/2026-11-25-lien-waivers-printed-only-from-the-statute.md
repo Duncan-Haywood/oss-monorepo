@@ -55,5 +55,19 @@ the same screen as the pay application they belong to. The plans are
 $179 a month for Crew and $249 for Company. They are untested prices,
 and checkout stays dark until the owner switches it on.
 
+**Update, 2026-11-30: the day a waiver went out.** A conditional waiver
+usually goes to the GC with the application, and the sub often marks it
+sent in the app days later. Until now "Mark sent" always recorded today,
+so the record could be wrong by a week or more. That date matters. In
+Georgia, a waiver becomes conclusively effective 90 days after it was
+signed unless an affidavit of nonpayment is filed first (O.C.G.A.
+§ 44-14-366), and the app counts those days from the sent date, its
+stand-in for the signing date. A late date puts the deadline late. A draft waiver now shows a "Sent on" date next to "Mark
+sent". It starts at today and can be moved back. The server refuses a
+date in the future, and refuses a sent date on a waiver that is not
+marked sent. The product's screenshots use this too: the worked example's
+conditional waiver now reads "Sent 2026-09-30", the day application #1
+went out, not the day the screenshots were taken.
+
 Not legal advice: lien law varies by state and changes, so have counsel
 review a waiver before relying on it.

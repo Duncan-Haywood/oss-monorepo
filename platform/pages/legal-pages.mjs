@@ -22,14 +22,14 @@ export const TERMS_PATH = 'terms/';
 export const COOKIES_PATH = 'cookies/';
 
 export const LEGAL_OPERATOR = Object.freeze({
-  name: 'Mary Stella Labs, LLC',
-  jurisdiction: 'New Mexico',
+  name: 'Maris Stella Labs LLC',
+  jurisdiction: 'Colorado',
   country: 'USA',
   email: 'hello@marisstella.app',
 });
 
 /** The date the text of these documents last changed. Bump with any edit. */
-export const LEGAL_UPDATED = '2026-11-25';
+export const LEGAL_UPDATED = '2026-12-01';
 
 const esc = (s) => String(s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -86,9 +86,20 @@ export function legalDocuments({ toRoot = '../', analytics = false, counter = fa
       published in our public GitHub repository. Email addresses are removed from the text first;
       do not include anything you would not want published.</li>`
       : '',
+    feedback
+      ? `<li><strong>Early-access sign-ups.</strong> If you ask for early access to a paid product on a
+      page such as ${link('industries/construction/', 'Construction')}, we keep the email address you
+      give, the product, the optional trade and note you add, the page and the time, privately with our
+      host. Nothing from it is published: only the number of sign-ups per product is public. We use it
+      to email you when that product opens and for nothing else; an AI assistant working for us may read
+      the list to count and sort sign-ups. We keep it at most one year. Email ${mail} and we delete your
+      address from every list.</li>`
+      : '',
     `<li><strong>Email you send us.</strong> If you write to one of this site's addresses, we keep your
-      message and address to answer you, for up to 90 days unless we need it longer to deal with your
-      request or a legal claim. Ask and we delete it sooner.</li>`,
+      message and address to answer you. An AI assistant reads and sorts the mail and drafts replies;
+      anything about a legal matter, a refund, security, your personal data, or asking for a person goes
+      to a person instead, and a reply the AI wrote says so. How long we keep it is under "How long we
+      keep it" below. Ask and we delete it sooner, unless the law requires us to keep it.</li>`,
   ].filter(Boolean).join('\n      ');
 
   const privacy = `
@@ -117,7 +128,9 @@ export function legalDocuments({ toRoot = '../', analytics = false, counter = fa
         our legitimate interest in knowing which pages and tools people use and where visitors come
         from, so we can improve them. The measurement is cookieless and aggregate, and you can object
         at any time (see "Your choices").</li>
-        <li><strong>Answering you</strong> (email and feedback): our legitimate interest in replying, or
+${feedback ? `        <li><strong>Early-access sign-ups</strong>: your consent, given by ticking the box on the form
+        (art. 6(1)(a)); you can withdraw it at any time by emailing us.</li>
+` : ''}        <li><strong>Answering you</strong> (email and feedback): our legitimate interest in replying, or
         steps you ask for before entering a contract with us (art. 6(1)(b)).</li>
         <li><strong>Legal obligations</strong> where the law requires us to keep or disclose
         information (art. 6(1)(c)).</li>
@@ -126,7 +139,9 @@ export function legalDocuments({ toRoot = '../', analytics = false, counter = fa
       <h2>Who receives it</h2>
       <ul>
         <li><strong>Cloudflare, Inc.</strong> hosts the site${analytics ? ', provides the analytics' : ''}
-        and stores email sent to us, as our processor, under its data processing addendum.</li>
+        and stores email sent to us${feedback ? ' and early-access sign-ups' : ''}, as our processor, under its data processing addendum.</li>
+        <li><strong>Anthropic, PBC</strong> provides the AI assistant that reads, sorts and drafts
+        replies to email sent to us${feedback ? ', and may read the early-access list,' : ''} as our processor under its commercial terms.</li>
         <li><strong>GitHub, Inc.</strong> hosts our public repository, where aggregate
         counts${feedback ? ' and published feedback' : ''} are committed.</li>
         <li>Authorities or others where the law requires it, or to protect our rights.</li>
@@ -143,8 +158,12 @@ export function legalDocuments({ toRoot = '../', analytics = false, counter = fa
       <ul>
         <li>Analytics and request statistics: kept by Cloudflare under its retention schedule; we
         copy only aggregate daily totals into our repository, where they stay.</li>
-        <li>Email: up to 90 days, as above.</li>
-        <li>Local storage on your device: until you clear it; we never receive it.</li>
+        <li>Email: up to 90 days for most addresses; security reports up to 1 year; privacy and data
+        requests up to 3 years, to show how we handled them; billing and payment mail up to 7 years,
+        for tax and accounting records. Longer only where we need it for a legal claim.</li>
+${feedback ? `        <li>Early-access sign-ups: at most one year from the sign-up, then deleted automatically;
+        sooner if you ask.</li>
+` : ''}        <li>Local storage on your device: until you clear it; we never receive it.</li>
       </ul>
 
       <h2>Cookies and similar technologies</h2>
@@ -196,7 +215,9 @@ export function legalDocuments({ toRoot = '../', analytics = false, counter = fa
       tools, guides, research and downloads on it (the "Site"), operated by ${esc(LEGAL_OPERATOR.name)}
       ("we", "us"). By using the Site you agree to them. If you do not agree, do not use the Site. Our
       paid products are governed by their own terms of service, which you accept when you sign up;
-      if those conflict with these, the product terms win for that product.</p>
+      if those conflict with these, the product terms win for that product. Paid products are paid for
+      through Paddle, our merchant of record, with a 30-day money-back guarantee: see the
+      ${link('refunds/', 'Refund Policy')} and ${link('pricing/', 'Pricing')}.</p>
 
       <h2>1. The free tools</h2>
       <p>The free tools are provided free of charge, for general information. They are not legal,
@@ -277,6 +298,7 @@ export function legalDocuments({ toRoot = '../', analytics = false, counter = fa
         <thead><tr><th>Name or kind</th><th>Set by</th><th>Purpose</th><th>Lasts</th></tr></thead>
         <tbody>
           <tr><td>Local storage: saved inputs, shop rates, saved bids and settings</td><td>This site, in your browser</td><td>Keeps what you entered in a tool for next time, at your request. Never sent to us.</td><td>Until you clear it</td></tr>
+          <tr><td>Local storage: your light or dark theme choice</td><td>This site, in your browser</td><td>Remembers whether you picked Auto, Light or Dark, so every page opens in it. Never sent to us.</td><td>Until you clear it or pick Auto</td></tr>
           <tr><td>Local storage: usage tallies and the opt-out choice</td><td>This site, in your browser</td><td>Counts which tools you open, on your device only, and remembers if you opted out${counter ? ' of counting' : ''}.</td><td>Until you clear it</td></tr>
           <tr><td>Offline cache (service worker)</td><td>This site, in your browser</td><td>Lets tools you have opened keep working without a connection.</td><td>Until you clear it or a new version replaces it</td></tr>
           <tr><td><code>__cf_bm</code>, <code>cf_clearance</code> and similar</td><td>Cloudflare</td><td>Strictly necessary security cookies, set only when Cloudflare needs to tell people from bots or after a security challenge.</td><td>Up to 30 minutes (<code>__cf_bm</code>) or as Cloudflare sets</td></tr>

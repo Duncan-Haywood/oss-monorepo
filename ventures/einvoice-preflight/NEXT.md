@@ -4,6 +4,8 @@
 
 ## Parked from flagships.yaml `next:`
 
+- (2026-11-28) the creator's France profile (BT-30 SIREN, BT-23 billing mode, coded PMD/PMT/AAB notes, BT-121 VATEX codes; generate.mjs, generate-france.test.mjs, micro-entrepreneur-bench.mjs) landed in the free edition only: port it to ventures/einvoice-pro/apps/einvoice-preflight/generate.mjs (its creator has diverged: line allowances, more units), and check a real platform's answer to a franchise-en-base invoice without a VAT number (BR-E-02); with it, the four mentions of 1 September 2026 (`vat_on_debits` as BT-8, `delivery_address` as BT-70/BT-75..80, a buyer SIRET refused per BR-FR-32; mentions-2026-bench.mjs, 2026-11-28) and the checker's FR-009 (SIRET under scheme 0002), which also wants an entry in the paid edition's explain catalogs
+- (2026-11-28) built-in BR-CO-26 and BR-Z-10: both are reported only by the official Schematron (`kleinunternehmer-bench.mjs`). For BR-CO-26 the readers keep only schemed party ids (`party_ids`), so read the plain `ram:ID` / `cac:PartyIdentification` too, then report a seller with none of BT-29, BT-30 or BT-31 (the creator refuses one since 2026-11-28); BR-Z-10 is a Z row that carries an exemption reason
 - (2026-11-16) a real Ginfes, Betha or DSF reply
 - (2026-11-16) refresh the Bulgaria page when its draft passes
 - (2026-11-17) ABRASF NFS-e 2.00-2.04 landed (README): open: ISS retained on a real file, city provider schemas, 1.0x sets, DSF, 12 single-file 1.0x (Rio, BH, Curitiba,...) landed (README): open: a DSF 1.00/Abaco file
@@ -28,13 +30,12 @@
 
 ## From the quality audit of 2026-11-19
 
-[`portfolio/quality/audits/2026-11-19-einvoice-preflight.json`](../../portfolio/quality/audits/2026-11-19-einvoice-preflight.json). The large-amount rounding defect is fixed (PR #17724); open:
+[`portfolio/quality/audits/2026-11-19-einvoice-preflight.json`](../../portfolio/quality/audits/2026-11-19-einvoice-preflight.json). The large-amount rounding defect is fixed (PR #17724); BR-CO-17's one-unit tolerance is matched on the built-in route as a warning (2026-11-25, eval/brco17-tolerance-2026-11-25.md); remainder-10 BG/CZ VAT numbers are tested and cross-checked, 0 of 9,000 off vs python-stdnum (2026-11-25, eval/vat-remainder10-2026-11-25.md); open:
 
-- BR-CO-17: a VAT subtotal 0.01 off taxable x rate is a blocking INV-038/INV-018 here, while CEN's Schematron accepts it within one unit (151 of 600 random invoices). Downgrade to a warning or match CEN, and say so on the page.
-- The page and the Python CLI do not run the same rules (Norway and Switzerland VAT, profiles, PDF checks are JS only; fix texts differ), though `checks.mjs` and the page say they do. Fourth audit to report it.
-- CI runs `node --test` without slimdom and fontoxpath, so the 139 tests of the official route are skipped there.
-- No test has a remainder-10 Bulgarian or Czech VAT number.
-- The cent-rounding idiom is copied in seven files; one integer-cents helper would remove the class of bug.
+- The page and the Python CLI do not run the same rules (profiles and PDF checks are JS only; fix texts differ; Norway and Switzerland VAT ported to the CLI 2026-11-28). 2026-11-25: the claims are corrected (the page and `checks.mjs` now say what differs), and `eval/page-cli-parity.mjs` measures it: on the 42 shipped JSON/UBL/CII/Factur-X files both read, the rule ids now differ only by PDF-001 on 3 PDFs (one CII bug fixed on the way: the CLI never ran INV-044/045/046 on CII). Open: port the PDF envelope checks, compare fix texts, and run the harness on generated files, not only shipped ones.
+- ~~CI runs `node --test` without slimdom and fontoxpath~~ closed: the workflow installs both (re-audit 2026-11-28).
+- The cent-rounding idiom is copied in seven files; one integer-cents helper would remove the class of bug. The 2026-11-28 re-audit ([`2026-11-28-einvoice-preflight-reaudit.json`](../../portfolio/quality/audits/2026-11-28-einvoice-preflight-reaudit.json)) found it still cut a cent at 10^13 units (the UBL repair broke a correct IDR invoice); fixed in four copies with `large-amount-rounding.test.mjs`, but the helper is still copied.
+- INV-005 still blocks a buyer known by name alone, which EN 16931 allows (deliberate; re-audit 2026-11-28 left it open).
 
 ## The flagship row as it stood before the 2026-11-24 bet ranking
 

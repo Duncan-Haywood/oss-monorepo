@@ -1,0 +1,132 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01E5sJKjkRJkLNHpvDb6cNmo",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T08:10:23Z",
+  "ended": "2026-12-01T08:17:23Z",
+  "wall_minutes": 7.14,
+  "tokens_in": 4521075,
+  "tokens_out": 30901,
+  "cost_usd": 2.4883,
+  "tool_calls": 44,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20979",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "First venture test run failed: new page missing from sitemap.xml, og:description over 200 chars; both fixed before merge."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "ventures/pay-app-guides/nav.mjs",
+      "issue": "The 'Add a page' comment lists GROUPS, industry-construction.mjs and llms-answers but not sitemap.xml, which page.test.mjs also requires."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No new docs/posts entry: the work is itself a customer-facing SEO guide page for bet #1, which is the consolidated-marketing-page direction.",
+      "did": "Shipped the guide page + calculator as the write-up.",
+      "result": "One customer page instead of a dev post."
+    }
+  ],
+  "writeups": [
+    "ventures/pay-app-guides/allowance-billing.html",
+    "ventures/pay-app-guides/README.md (page table row)"
+  ],
+  "goal": null,
+  "notes": "Security queue: none to take (exit 3). Ideas inbox empty. Route: ventures/1. roadmap_claim --bets: no free Next items; took a bet #1 front-door search page. Claimed claim/payapps/allowance-billing. Local: run_venture_tests.py pay-app-guides 0 failed (578 tests + site page checks); allowance.test.mjs 7/7; Playwright smoke at 390px: example loads, net +$4,714.00, no console errors, no horizontal scroll.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "3bb82c54-d3b0-5399-8aaf-742eb5ebb77a",
+    "transcripts": 1,
+    "first": "2026-12-01T08:10:23Z",
+    "last": "2026-12-01T08:17:32Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 42,
+        "input": 82,
+        "output": 30901,
+        "thinking": 5394,
+        "cache_read": 4397180,
+        "cache_write_5m": 0,
+        "cache_write_1h": 123813,
+        "api_equivalent_usd": 2.4883,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 42,
+      "input": 82,
+      "output": 30901,
+      "thinking": 5394,
+      "cache_read": 4397180,
+      "cache_write_5m": 0,
+      "cache_write_1h": 123813,
+      "api_equivalent_usd": 2.4883,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.973,
+    "tool_calls": 44,
+    "tools": {
+      "Bash": 40,
+      "Write": 3,
+      "Read": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.14,
+      "active_minutes": 7.14,
+      "model_minutes": 4.47,
+      "tool_minutes": 2.67,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 5.0,
+      "basis": "guide page, calculator module with tests and wiring, as a senior dev/writer would take",
+      "rate_usd_per_hour": 100.0,
+      "usd": 500.0
+    },
+    "leverage": 200.9,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
