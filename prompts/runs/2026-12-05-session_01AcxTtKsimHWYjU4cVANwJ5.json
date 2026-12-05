@@ -28,13 +28,19 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "land_pr.py merge: HTTP 405 'Required status check \"risk-review\" is expected'. Every pull_request_target run (Risk review, Security gate) ends startup_failure with 0 jobs, all 800 most recent back to >=2026-12-04 09:24Z; main has not moved since 2026-12-02 03:26Z; >100 open PRs. Actions settings API refused by the proxy; owner notified."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "portfolio/quality/README.md",
       "issue": "Verifying a test catches the old bug by `git stash` also stashes the new test file edit; the README's mutation advice covers quality_mutate.py but a 'does my new test fail on the old code' recipe would save a false 'test passes on old code' reading (cost one re-run here)."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "No guidance for required pull_request_target gates ending startup_failure repo-wide (merge 405 'expected'); land_pr.py checks reports 'green' while the required gates never ran, because they report no check run at all."
     }
   ],
   "deviations": [
@@ -49,7 +55,7 @@
     "docs/posts/2026-12-05-quality-audit-round-146.md"
   ],
   "goal": null,
-  "notes": "Sample mode. Seed 2026-12-05-f-b5c4, round 146. Subjects: ventures/crown-molding-bid-calculator (meets bar), ventures/trial-conversion-timing-analyzer (not: hold-out 'unstable' verdict fired on 25-44% of stationary datasets). Share meeting bar this round 1/2; overall sampled 44/470 (Wilson 7-12%). Fix PR: #21640 (z-test on hold-out + 2 tests killing surviving mutants; cathedral spring-angle claim corrected + page test). Security queue: 0 workable.",
+  "notes": "Sample mode. Seed 2026-12-05-f-b5c4, round 146. Subjects: ventures/crown-molding-bid-calculator (meets bar), ventures/trial-conversion-timing-analyzer (not: hold-out 'unstable' verdict fired on 25-44% of stationary datasets). Share meeting bar this round 1/2; overall sampled 44/470 (Wilson 7-12%). Fix PR: #21640 (z-test on hold-out + 2 tests killing surviving mutants; cathedral spring-angle claim corrected + page test). Security queue: 0 workable. PR left open, green on 29 check runs, unmergeable until the gates start again.",
   "corrections": [],
   "redteam": null,
   "usage": {
