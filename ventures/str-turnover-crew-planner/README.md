@@ -3,7 +3,7 @@
 Booking turnovers in the order owners ask, or biggest fee first, fills a busy checkout day with the wrong work.
 Paste the day's turnovers (fee, supplies, clean minutes, checkout, next check-in, where each unit is) and get the
 exact set of cleans with the highest profit, which of your one to three crews does each and in what order, the
-fee each declined turnover would need, what a second or third crew adds, and what first-come and biggest-fee-first
+fee each declined turnover would need (rerun with a different crew count to see what a second or third crew adds), and what first-come and biggest-fee-first
 booking leave behind. Browser page or zero-dependency CLI.
 
 **Live tool:** https://marisstella.app/str-turnover-crew-planner/
